@@ -17,7 +17,7 @@ export default async function SettingsPage() {
   ];
 
   return (
-    <div className="flex max-w-xl flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Settings" description="Your organisation's details." />
       <CardRoot>
         <CardContent className="flex flex-col gap-4">

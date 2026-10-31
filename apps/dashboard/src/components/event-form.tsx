@@ -149,47 +149,55 @@ export function EventForm({
 
   return (
     <Form
-      className={`flex flex-col gap-4 ${isInDrawer ? 'p-1' : 'max-w-xl'}`}
+      className={isInDrawer ? 'flex flex-col gap-4 p-1' : 'grid gap-x-8 gap-y-4 lg:grid-cols-2'}
       validationBehavior="aria"
       onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
     >
-      {formError && <FormError message={formError} />}
+      {formError && (
+        <div className="lg:col-span-2">
+          <FormError message={formError} />
+        </div>
+      )}
 
-      <FormTextField control={control} name="name" label="Event name" isDisabled={isDisabled} />
-      <FormTextField
-        multiline
-        control={control}
-        name="description"
-        label="Description"
-        isDisabled={isDisabled}
-        isRequired={false}
-      />
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <DateTimeField control={control} name="startsAt" label="Starts" isDisabled={isDisabled} />
-        <DateTimeField control={control} name="endsAt" label="Ends" isDisabled={isDisabled} />
+      <div className="flex flex-col gap-4">
+        <FormTextField control={control} name="name" label="Event name" isDisabled={isDisabled} />
+        <FormTextField
+          multiline
+          control={control}
+          name="description"
+          label="Description"
+          isDisabled={isDisabled}
+          isRequired={false}
+        />
       </div>
-      <TimezoneField control={control} name="timezone" isDisabled={isDisabled} />
 
-      <FormTextField control={control} name="venueName" label="Venue" isDisabled={isDisabled} />
-      <FormTextField
-        control={control}
-        name="venueAddress"
-        label="Address"
-        autoComplete="street-address"
-        isDisabled={isDisabled}
-      />
-      <FormTextField
-        control={control}
-        name="city"
-        label="City"
-        autoComplete="address-level2"
-        isDisabled={isDisabled}
-      />
+      <div className="flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <DateTimeField control={control} name="startsAt" label="Starts" isDisabled={isDisabled} />
+          <DateTimeField control={control} name="endsAt" label="Ends" isDisabled={isDisabled} />
+        </div>
+        <TimezoneField control={control} name="timezone" isDisabled={isDisabled} />
+
+        <FormTextField control={control} name="venueName" label="Venue" isDisabled={isDisabled} />
+        <FormTextField
+          control={control}
+          name="venueAddress"
+          label="Address"
+          autoComplete="street-address"
+          isDisabled={isDisabled}
+        />
+        <FormTextField
+          control={control}
+          name="city"
+          label="City"
+          autoComplete="address-level2"
+          isDisabled={isDisabled}
+        />
+      </div>
 
       {canEdit && (
         <Button
-          className={isInDrawer ? 'w-full' : 'self-start'}
+          className={isInDrawer ? 'w-full' : 'justify-self-start lg:col-span-2'}
           type="submit"
           isPending={formState.isSubmitting}
         >

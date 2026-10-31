@@ -37,7 +37,7 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 | Signature motif | The ticket stub, on issued tickets only |
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
 | Dark mode | Public pages are always dark. Doc 16 tracks the sunlight risk |
-| Dashboard | Default HeroUI with Inter, following the system's light or dark setting |
+| Dashboard | Default HeroUI with Inter, following the system's light or dark setting. Pages use the full width, with no centred column |
 | Sign-in and sign-up | Two columns on desktop: full-height artwork with one line of copy on the left, and the logo above a plain form on the right. Phones show only the form. The artwork stays dark in both themes |
 
 **Avoid:** purple gradients, glassmorphism everywhere, generic hero illustrations, stock dashboard card grids, and icons in coloured circles.

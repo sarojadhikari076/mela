@@ -17,7 +17,7 @@ export default async function DashboardPage() {
   const [user, organization] = await Promise.all([getCurrentUser(), getActiveMembership()]);
 
   return (
-    <div className="flex max-w-xl flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={`Welcome, ${user?.name.split(/\s+/)[0] ?? ''}`}
         description={`You're managing ${organization?.name ?? 'your organisation'}.`}

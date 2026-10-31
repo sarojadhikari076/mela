@@ -12,7 +12,7 @@ type EmptySectionProps = {
 /** A section of the dashboard with nothing in it yet. */
 export function EmptySection({ title, description, emptyTitle, emptyHint }: EmptySectionProps) {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader title={title} description={description} />
       <EmptyStateRoot className="flex flex-col items-center gap-1 rounded-3xl border border-separator px-6 py-16 text-center">
         <Heading level={2} className="text-lg">

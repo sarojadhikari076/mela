@@ -88,9 +88,7 @@ export default async function AppLayout({
             </div>
           </header>
 
-          <main className="mx-auto min-h-0 w-full max-w-5xl flex-1 overflow-y-auto px-4 py-8 lg:px-8">
-            {children}
-          </main>
+          <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
         </div>
 
         <ToastProvider />

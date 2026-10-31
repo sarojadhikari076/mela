@@ -7,17 +7,16 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** The owner's five dashboard improvements. The app layout, command palette and events page are done, and full-width pages are next. See "Next step". Catalog slice 1 of 4 is done: categories, ticket statuses, sales windows, releases, add-ons, own limits and the kanban board. Option groups, images and the event lifecycle follow the five improvements. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** The owner's five dashboard improvements. Only the separate ticket manager page is left. See "Next step". Catalog slice 1 of 4 is done: categories, ticket statuses, sales windows, releases, add-ons, own limits and the kanban board. Option groups, images and the event lifecycle follow the five improvements. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-**Working through the owner's dashboard list.** The app layout, command palette and events page are done. The owner asked for these one at a time, each committed before the next, using heroui.pro as the UI reference and building our own version on free HeroUI. Do them before the slices below:
+**Working through the owner's dashboard list.** The app layout, command palette, events page and full-width pages are done. The owner asked for these one at a time, each committed before the next, using heroui.pro as the UI reference and building our own version on free HeroUI. Do them before the slices below:
 
-1. **Full width:** remove `max-w-5xl` from `main` in `app/(app)/layout.tsx`.
-2. **Separate ticket manager page:** outside the event header layout, filling the viewport, with each column scrolling on its own and a sticky header and "Add ticket" footer.
+1. **Separate ticket manager page:** outside the event header layout, filling the viewport, with each column scrolling on its own and a sticky header and "Add ticket" footer.
 
 Then continue with the catalog slices:
 
