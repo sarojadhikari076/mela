@@ -1,5 +1,6 @@
 import { EmptyStateRoot, Heading, Paragraph } from '@heroui/react';
 import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -34,7 +35,12 @@ export default async function EventsPage({
       </div>
 
       {items.length > 0 ? (
-        <EventsTable events={items} />
+        <EventsTable
+          events={items.map((event) => ({
+            ...event,
+            startsLabel: formatDateTime(event.startsAt, { timeZone: event.timezone }),
+          }))}
+        />
       ) : (
         <EmptyStateRoot className="flex flex-col items-center gap-1 rounded-3xl border border-separator px-6 py-16 text-center">
           <Heading level={2} className="text-lg">

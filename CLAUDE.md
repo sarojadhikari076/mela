@@ -40,6 +40,7 @@ Live project state: @docs/STATUS.md
 - Check current library docs with Context7 before using a library API.
 - Write tests first for anything touching money, inventory, auth or tenancy.
 - Don't start the next feature until the current one is verified, unless the owner says so.
+- Test as the seeded account, `admin@ticketpulse.com` with `Admin@123`, so the owner sees the same data. Other roles use `manager@`, `finance@` and `door@ticketpulse.com` with the same password. New features add realistic data to `apps/api/src/seed.ts`, and `pnpm test:e2e` signs in as admin. Only journeys that need a brand-new user create one.
 
 ## Every slice commit must update the docs
 
@@ -71,6 +72,7 @@ Run these from the repository root.
 | `pnpm test:e2e` | Playwright tests in a real browser. Needs `pnpm dev` running. First run on a machine: `pnpm --filter @ticketpulse/dashboard exec playwright install chromium` |
 | `pnpm build` | Builds every package and app |
 | `pnpm format` | Formats the repository |
+| `pnpm db:seed` | Adds the shared local test accounts and data. Safe to repeat, and `pnpm dev` runs it. Refuses anything but a local development database |
 | `pnpm db:migrate` | Creates and applies a migration after a schema change |
 | `pnpm openapi` | Regenerates `packages/api-client/openapi.json` after an endpoint changes |
 | `pnpm --filter <package> <script>` | Runs one script in one package, such as `pnpm --filter @ticketpulse/api test` |

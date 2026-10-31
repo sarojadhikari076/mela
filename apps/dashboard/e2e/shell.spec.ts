@@ -1,6 +1,4 @@
-import { expect, test } from '@playwright/test';
-
-import { STORAGE_STATE } from './support';
+import { expect, test, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 

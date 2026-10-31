@@ -12,13 +12,15 @@ import {
   TableScrollContainer,
 } from '@heroui/react';
 import type { EventView } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
 import type { Route } from 'next';
 
 import { EVENT_STATUS_LABELS } from '../lib/event-status';
 import { TextLink } from './text-link';
 
-export function EventsTable({ events }: { events: EventView[] }) {
+/** `startsLabel` is formatted on the server, because browsers name timezones differently. */
+export type EventRow = EventView & { startsLabel: string };
+
+export function EventsTable({ events }: { events: EventRow[] }) {
   return (
     <TableRoot>
       <TableScrollContainer>
@@ -30,12 +32,12 @@ export function EventsTable({ events }: { events: EventView[] }) {
             <TableColumn>Status</TableColumn>
           </TableHeader>
           <TableBody>
-            {events.map(({ id, name, startsAt, timezone, venueName, city, status }) => (
+            {events.map(({ id, name, startsLabel, venueName, city, status }) => (
               <TableRow key={id} id={id}>
                 <TableCell>
                   <TextLink href={`/events/${id}` as Route}>{name}</TextLink>
                 </TableCell>
-                <TableCell>{formatDateTime(startsAt, { timeZone: timezone })}</TableCell>
+                <TableCell>{startsLabel}</TableCell>
                 <TableCell>
                   {venueName}, {city}
                 </TableCell>

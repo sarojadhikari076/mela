@@ -1,6 +1,30 @@
-import { expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
-export const STORAGE_STATE = '.playwright/organiser.json';
+/** Every test fails on an uncaught page error, such as a hydration mismatch. */
+export const test = base.extend<{ noPageErrors: undefined }>({
+  noPageErrors: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+
+      page.on('pageerror', (error) => errors.push(error.message));
+      await use(undefined);
+      expect(errors).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+/** The shared local account from `pnpm db:seed`, so anyone can see what these tests create. */
+export const ADMIN = { email: 'admin@ticketpulse.com', password: 'Admin@123' };
+export const FINANCE = { email: 'finance@ticketpulse.com', password: 'Admin@123' };
+export const SEEDED_ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
+
+export const STORAGE_STATE = '.playwright/admin.json';
+
+/** Only for journeys that need someone new, such as creating a first organisation. */
+export const NEW_ORGANISER_STATE = '.playwright/new-organiser.json';
 export const NAME = 'Playwright Organiser';
 export const PASSWORD = 'e2e-only-test-password';
 
@@ -40,4 +64,12 @@ export async function createEvent(page: Page, name: string) {
   await fillEvent(page, name);
   await page.getByRole('button', { name: 'Create event' }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+}
+
+export async function signIn(page: Page, { email, password }: { email: string; password: string }) {
+  await page.goto('/sign-in');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL('/');
 }

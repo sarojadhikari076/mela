@@ -11,4 +11,5 @@ fi
 
 pnpm services:up
 pnpm db:deploy
+pnpm db:seed
 exec pnpm turbo run dev

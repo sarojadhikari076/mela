@@ -1,6 +1,4 @@
-import { expect, test } from '@playwright/test';
-
-import { fillDateTime, fillEvent, STORAGE_STATE } from './support';
+import { expect, test, fillDateTime, fillEvent, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 

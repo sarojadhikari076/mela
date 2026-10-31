@@ -62,6 +62,7 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 056 | Fees are passed on to the buyer by default, stored per event | Accepted | Absorbed by default | The organiser setting is a Phase 2 item, and something had to be the default. Passing on means organisers receive the price they set, and buyers still see one all-in price. Change it in `Event.feeMode` |
 | 057 | An absorbed fee stops at the ticket price, and paid tickets start at 50p | Accepted | Letting the fee exceed the price | Stripe refuses an application fee above the charge. Below 50p a ticket would be mostly fees |
 | 058 | Pools and ticket types are separate things to set up | Accepted | Hiding pools behind a capacity box on each ticket | Shared capacity is a launch feature, and a ticket can draw from two pools. If first-time testers struggle, add a shortcut that creates a pool with the ticket |
+| 059 | One seeded local account, shared by the owner and AI sessions | Accepted | Throwaway accounts per session | Owner's choice: both see the same data. Its password is below the sign-up minimum, so the seed writes it directly and refuses anything but a local development database. Never reuse it anywhere real |
 
 ## Notes on the ORM decision
 

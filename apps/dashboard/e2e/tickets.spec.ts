@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
-import { createEvent, STORAGE_STATE } from './support';
+import { expect, test, createEvent, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 

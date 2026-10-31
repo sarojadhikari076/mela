@@ -23,6 +23,8 @@ Nothing yet. Items move here once the owner has tested them.
 
 ## Built, waiting for the owner to test
 
+**Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin, so events named like `Festival 1793...` in the list are test data.
+
 **Tickets.** Needs `pnpm dev` restarted, so the new migration and routes load.
 
 1. Open an event and choose the Tickets tab. It explains that a capacity pool comes first, and "Add ticket" is disabled.
@@ -84,13 +86,13 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Auth isn't finished.** Still to come: Google and passkey sign-up (doc 03, M1, and Google needs OAuth credentials), forgotten password and email verification (both need email delivery, so there's deliberately no "Forgot password?" link yet), a breached-password check (doc 09, not added because it calls an outside service on sign-up), and 2FA (M3).
 - **Accounts made before Argon2id can't sign in.** Any local test account created with the old scrypt setup returns an error. Create a new one. No real accounts exist.
 - **New routes can 404 under a running `pnpm dev`.** Next's dev server missed folders created before their files. Restart `pnpm dev`, or move the folder out and back. Production builds aren't affected.
-- **E2E tests leave data behind.** Each `pnpm test:e2e` run adds one `e2e-*@example.com` user and two organisations to the local database. Harmless locally.
+- **E2E tests leave data behind.** Each `pnpm test:e2e` run adds about ten test events to the admin's organisation, and one `e2e-*@example.com` user with two organisations. Harmless locally, but the admin's event list grows. There's no clean-up command yet.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
 - **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
 - **Events are drafts only.** Publishing, images, deleting, multi-day scheduling and ticket types don't exist yet. Each event has exactly one occurrence.
 - **Event managers can edit every event in the organisation,** not only assigned ones (doc 03). Assignment comes with team invites in Phase 2.
 - **The command palette doesn't search events yet.** It only jumps to pages.
-- **Organisations can't be edited or deleted yet, and invites don't exist.** Only owners can exist through the product today, so the non-owner view of Team is covered by API tests but hasn't been seen in a browser.
+- **Organisations can't be edited or deleted yet, and invites don't exist.** Only owners can exist through the product today, so non-owners only come from the seed.
 - **Better Auth still has unused invitation tables and a rule from its plugin.** Nothing can reach them while its organization routes are closed.
 - **Module boundary rule 2 has no automated check.** See doc 16.
 
@@ -113,6 +115,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Shared test data: added `pnpm db:seed` with the admin account the owner chose and one account per role, and moved browser tests onto it. Seeded data exposed a hydration failure on the events list that lost early clicks, now fixed, and every browser test now fails on an uncaught page error.
 - Ticket types: built `packages/pricing` test-first with property tests, added the inventory and catalog modules, the oversell constraint, and a Tickets tab with a live all-in price.
 - Events: added the events module, `TenantPrismaService`, composite tenant foreign keys, list, create and edit screens, timezone-safe times and `If-Match` edit protection. Replaced HeroUI's ComboBox with Autocomplete after repeat runs exposed an intermittent bug.
 - Organizations: added the organizations module, deny-by-default `PolicyGuard`, tenant context, Origin checks, a route-driven authorization harness, onboarding, the organisation switcher, and real Team and Settings pages.

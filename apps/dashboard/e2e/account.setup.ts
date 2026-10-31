@@ -1,15 +1,29 @@
-import { expect, test as setup } from '@playwright/test';
+import {
+  expect,
+  test as setup,
+  ADMIN,
+  NAME,
+  NEW_ORGANISER_STATE,
+  organizationName,
+  organiserEmail,
+  PASSWORD,
+  signIn,
+  STORAGE_STATE,
+} from './support';
 
-import { NAME, organizationName, organiserEmail, PASSWORD, STORAGE_STATE } from './support';
+setup('sign in as the seeded admin', async ({ page }) => {
+  await signIn(page, ADMIN);
+  await expect(page.getByRole('heading', { name: 'Welcome, Admin' })).toBeVisible();
+  await page.context().storageState({ path: STORAGE_STATE });
+});
 
-setup('create an organiser account', async ({ page }) => {
+setup('a new organiser has to create an organisation first', async ({ page }) => {
   await page.goto('/sign-up');
   await page.getByLabel('Your name').fill(NAME);
   await page.getByLabel('Email').fill(organiserEmail());
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
 
-  // A new organiser can't reach the dashboard until they have an organization.
   await expect(page).toHaveURL('/organizations/new');
   await page.goto('/events');
   await expect(page).toHaveURL('/organizations/new');
@@ -20,5 +34,5 @@ setup('create an organiser account', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Welcome, Playwright' })).toBeVisible();
   await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
-  await page.context().storageState({ path: STORAGE_STATE });
+  await page.context().storageState({ path: NEW_ORGANISER_STATE });
 });

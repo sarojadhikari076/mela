@@ -1,50 +1,87 @@
-import { expect, test } from '@playwright/test';
+import {
+  expect,
+  test,
+  ADMIN,
+  FINANCE,
+  NEW_ORGANISER_STATE,
+  organizationName,
+  SEEDED_ORGANIZATION,
+  signIn,
+  STORAGE_STATE,
+} from './support';
 
-import { NAME, organizationName, organiserEmail, STORAGE_STATE } from './support';
+test.describe('as the owner', () => {
+  test.use({ storageState: STORAGE_STATE });
 
-test.use({ storageState: STORAGE_STATE });
+  test('the team page lists everyone and their roles', async ({ page }) => {
+    await page.goto('/team');
 
-test('the team page lists the owner', async ({ page }) => {
-  await page.goto('/team');
+    await expect(page.getByRole('row', { name: /Admin/ })).toContainText(ADMIN.email);
+    await expect(page.getByRole('row', { name: /Admin/ })).toContainText('Owner');
+    await expect(page.getByRole('row', { name: /Finn Finance/ })).toContainText('Finance');
+    await expect(page.getByRole('row', { name: /Dee Door/ })).toContainText('Door staff');
+  });
 
-  const row = page.getByRole('row', { name: new RegExp(NAME) });
+  test('settings shows the organisation and the role', async ({ page }) => {
+    await page.goto('/settings');
 
-  await expect(row).toContainText(organiserEmail());
-  await expect(row).toContainText('Owner');
+    await expect(page.getByLabel('Organisation name')).toHaveValue(SEEDED_ORGANIZATION.name);
+    await expect(page.getByLabel('Your role')).toHaveValue('Owner');
+  });
+
+  test('a taken web address is explained on the field', async ({ page }) => {
+    await page.goto('/organizations/new');
+    await page.getByLabel('Organisation name').fill(SEEDED_ORGANIZATION.name);
+    await page.getByRole('button', { name: 'Create organisation' }).click();
+
+    await expect(page.getByText('That web address is taken. Try another.')).toBeVisible();
+    await expect(page).toHaveURL('/organizations/new');
+  });
 });
 
-test('settings shows the organisation and the role', async ({ page }) => {
-  await page.goto('/settings');
+test.describe('as finance', () => {
+  test('the team is hidden, and events are read-only', async ({ page }) => {
+    await signIn(page, FINANCE);
 
-  await expect(page.getByLabel('Organisation name')).toHaveValue(organizationName());
-  await expect(page.getByLabel('Your role')).toHaveValue('Owner');
+    await page.goto('/team');
+    await expect(page.getByText('Only owners and admins can see the team')).toBeVisible();
+
+    await page.goto('/events');
+    await expect(page.getByRole('row', { name: /Moonlight Jazz Night/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Create event' })).toBeHidden();
+
+    await page.getByRole('link', { name: 'Moonlight Jazz Night' }).click();
+    await expect(page.getByLabel('Event name')).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Save changes' })).toBeHidden();
+
+    await page.getByRole('link', { name: 'Tickets' }).click();
+    await expect(page.getByRole('row', { name: /Standard/ })).toContainText('£25.00');
+    await expect(page.getByRole('button', { name: 'Add ticket' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Add pool' })).toBeHidden();
+  });
 });
 
-test('a taken web address is explained on the field', async ({ page }) => {
-  await page.goto('/organizations/new');
-  await page.getByLabel('Organisation name').fill(organizationName());
-  await page.getByRole('button', { name: 'Create organisation' }).click();
+test.describe('as a new organiser', () => {
+  // Creating organisations here keeps the admin's switcher clean.
+  test.use({ storageState: NEW_ORGANISER_STATE });
 
-  await expect(page.getByText('That web address is taken. Try another.')).toBeVisible();
-  await expect(page).toHaveURL('/organizations/new');
-});
+  test('a second organisation can be created and switched between', async ({ page }) => {
+    const second = `Second ${organizationName()}`;
 
-test('a second organisation can be created and switched between', async ({ page }) => {
-  const second = `Second ${organizationName()}`;
+    await page.goto('/');
+    await page.getByRole('button', { name: /Switch organisation/ }).click();
+    await page.getByRole('menuitem', { name: 'New organisation' }).click();
+    await expect(page).toHaveURL('/organizations/new');
 
-  await page.goto('/');
-  await page.getByRole('button', { name: /Switch organisation/ }).click();
-  await page.getByRole('menuitem', { name: 'New organisation' }).click();
-  await expect(page).toHaveURL('/organizations/new');
+    await page.getByLabel('Organisation name').fill(second);
+    await page.getByRole('button', { name: 'Create organisation' }).click();
+    await expect(page.getByText(`You're managing ${second}.`)).toBeVisible();
 
-  await page.getByLabel('Organisation name').fill(second);
-  await page.getByRole('button', { name: 'Create organisation' }).click();
-  await expect(page.getByText(`You're managing ${second}.`)).toBeVisible();
+    await page.getByRole('button', { name: /Switch organisation/ }).click();
+    await page.getByRole('menuitem', { name: organizationName(), exact: true }).click();
+    await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
 
-  await page.getByRole('button', { name: /Switch organisation/ }).click();
-  await page.getByRole('menuitem', { name: organizationName(), exact: true }).click();
-  await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
-
-  await page.reload();
-  await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
+  });
 });
