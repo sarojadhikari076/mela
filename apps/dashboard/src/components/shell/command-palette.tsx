@@ -56,13 +56,14 @@ export function CommandPalette() {
     <>
       <Button
         aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+        aria-label="Search"
         variant="tertiary"
         onPress={() => {
           setIsOpen(true);
         }}
       >
         <Magnifier aria-hidden="true" />
-        Search
+        <span className="hidden sm:inline">Search</span>
         <KbdRoot className="hidden sm:inline-flex">
           <KbdContent>{isMac ? '⌘K' : 'Ctrl K'}</KbdContent>
         </KbdRoot>

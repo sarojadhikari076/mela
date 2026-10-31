@@ -55,7 +55,10 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 049 | The organizations module owns organizations and members, and Better Auth's organization routes are closed except `set-active` | Accepted | Calling Better Auth's organization API from the dashboard | Those routes would be a second way in that skips our schemas, roles and tenant guard. Better Auth still keeps the active organization on the session |
 | 050 | Someone outside an organization gets 404, and the wrong role gets 403 | Accepted | 403 for both | Doc 06: a wrong tenant behaves like a missing record, so nobody can probe which organizations exist |
 | 051 | The active organization is a session preference, and API routes always take `:orgId` | Accepted | Reading the tenant from the session | Authorization never depends on session state, and a stale or missing choice falls back to the first membership |
-| 052 | The Prisma tenant extension waits for the first tenant-owned table beyond `member` | Accepted | Building it now | It has nothing to scope yet. `TenantContext` is in place for it. Build it with events |
+| 052 | Build the Prisma tenant extension with events | Done | Building it with organizations | It needed a tenant-owned table to scope. It's now `TenantPrismaService` |
+| 053 | Event routes sit under `/v1/organizations/:orgId/events` | Accepted | `/v1/events/:id`, as doc 08 first listed | The tenant is checked before any event is looked up, and the route-driven authorization tests cover them automatically |
+| 054 | Event web addresses come from the name and don't change on rename | Accepted | Asking the organiser, or following the name | Shared links keep working, and the form stays short. A clash adds a short suffix |
+| 055 | Finance and door staff can read events, and only owners, admins and event managers can change them | Accepted | Hiding events from them | Door staff need event details. Limiting event managers to assigned events comes with team invites in Phase 2 |
 
 ## Notes on the ORM decision
 

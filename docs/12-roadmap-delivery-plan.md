@@ -83,7 +83,7 @@ flowchart LR
 
 **Selling structure**
 
-- [ ] Events and occurrences
+- [x] Events and occurrences (one occurrence per event, with images and publishing still to come)
 - [ ] Ticket types, inventory pools
 - [ ] `packages/pricing` with property tests
 - [ ] Inventory holds with concurrency tests

@@ -11,6 +11,7 @@ model Organization {
 
   members     Member[]
   invitations Invitation[]
+  events      Event[]
 
   @@map("organization")
 }

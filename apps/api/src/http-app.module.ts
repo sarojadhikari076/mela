@@ -6,11 +6,12 @@ import { CoreModule } from './core/core.module.js';
 import { HealthModule } from './core/health/health.module.js';
 import { OriginGuard } from './core/http/origin.guard.js';
 import { ProblemDetailsFilter } from './core/http/problem-details.filter.js';
+import { EventsModule } from './modules/events/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
 
 @Module({
-  imports: [CoreModule, HealthModule, IdentityModule, OrganizationsModule],
+  imports: [CoreModule, HealthModule, IdentityModule, OrganizationsModule, EventsModule],
   providers: [
     { provide: APP_GUARD, useClass: OriginGuard },
     { provide: APP_PIPE, useClass: ZodValidationPipe },

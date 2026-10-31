@@ -1,4 +1,4 @@
-export const STORAGE_STATE = 'test-results/.auth/organiser.json';
+export const STORAGE_STATE = '.playwright/organiser.json';
 export const NAME = 'Playwright Organiser';
 export const PASSWORD = 'e2e-only-test-password';
 

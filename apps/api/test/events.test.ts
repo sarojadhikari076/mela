@@ -1,0 +1,263 @@
+import type { INestApplication } from '@nestjs/common';
+import { eventListSchema, eventSchema, problemSchema } from '@ticketpulse/contracts';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { PrismaService } from '../src/core/database/prisma.service.js';
+import {
+  addMember,
+  createAccount,
+  createOrganization,
+  DASHBOARD_ORIGIN,
+  type Account,
+} from './support/accounts.js';
+import { createHttpApp } from './support/create-http-app.js';
+
+const details = {
+  name: 'Riverside Festival',
+  description: 'Three days by the river.',
+  venueName: 'Riverside Park',
+  venueAddress: '1 River Road',
+  city: 'Bristol',
+  timezone: 'Europe/London',
+  startsAt: '2027-07-02T15:00:00.000Z',
+  endsAt: '2027-07-04T22:00:00.000Z',
+};
+
+describe('events', () => {
+  let app: INestApplication<App>;
+  let owner: Account;
+  let organizationId: string;
+  let otherOwner: Account;
+  let otherOrganizationId: string;
+
+  beforeAll(async () => {
+    app = await createHttpApp();
+    owner = await createAccount(app);
+    organizationId = (await createOrganization(app, owner)).id;
+    otherOwner = await createAccount(app);
+    otherOrganizationId = (await createOrganization(app, otherOwner)).id;
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const eventsPath = (orgId = organizationId) => `/v1/organizations/${orgId}/events`;
+
+  const create = (account: Account, body: object = details, orgId = organizationId) =>
+    request(app.getHttpServer())
+      .post(eventsPath(orgId))
+      .set('Cookie', account.cookie)
+      .set('Origin', DASHBOARD_ORIGIN)
+      .send(body);
+
+  const update = (account: Account, id: string, version: string | null, body: object = details) => {
+    const call = request(app.getHttpServer())
+      .patch(`${eventsPath()}/${id}`)
+      .set('Cookie', account.cookie)
+      .set('Origin', DASHBOARD_ORIGIN);
+
+    return (version === null ? call : call.set('If-Match', version)).send(body);
+  };
+
+  const get = (account: Account, path: string) =>
+    request(app.getHttpServer()).get(path).set('Cookie', account.cookie);
+
+  async function createEvent(body: object = details) {
+    return eventSchema.parse((await create(owner, body).expect(201)).body);
+  }
+
+  it('creates a draft with a web address from its name', async () => {
+    const event = await createEvent({ ...details, name: 'Moonlight Café Nights' });
+
+    expect(event).toMatchObject({
+      status: 'DRAFT',
+      slug: 'moonlight-cafe-nights',
+      version: 1,
+      startsAt: details.startsAt,
+      endsAt: details.endsAt,
+    });
+  });
+
+  it('gives a second event with the same name a different web address', async () => {
+    const first = await createEvent({ ...details, name: 'Same Name' });
+    const second = await createEvent({ ...details, name: 'Same Name' });
+
+    expect(second.slug).not.toBe(first.slug);
+    expect(second.slug).toMatch(/^same-name-[a-z0-9]+$/);
+  });
+
+  it.each([
+    ['an end before the start', { endsAt: '2027-07-01T15:00:00.000Z' }, 'endsAt'],
+    ['an end equal to the start', { endsAt: details.startsAt }, 'endsAt'],
+    ['an unknown timezone', { timezone: 'Mars/Olympus' }, 'timezone'],
+    ['a blank name', { name: '   ' }, 'name'],
+  ])('rejects %s', async (_case, change, field) => {
+    const response = await create(owner, { ...details, ...change }).expect(422);
+
+    expect(problemSchema.parse(response.body)).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      meta: { fields: [expect.objectContaining({ path: field })] },
+    });
+  });
+
+  it('rejects unknown fields, so a client cannot set the status', async () => {
+    await create(owner, { ...details, status: 'PUBLISHED' }).expect(422);
+  });
+
+  it('refuses an end before the start at the database', async () => {
+    const { id } = await createEvent();
+
+    await expect(
+      app.get(PrismaService).occurrence.updateMany({
+        where: { eventId: id },
+        data: { endsAt: new Date('2020-01-01T00:00:00.000Z') },
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("refuses an occurrence that points at another organization's event", async () => {
+    const { id } = await createEvent();
+
+    await expect(
+      app.get(PrismaService).occurrence.create({
+        data: {
+          eventId: id,
+          organizationId: otherOrganizationId,
+          startsAt: new Date(details.startsAt),
+          endsAt: new Date(details.endsAt),
+        },
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('lets finance and door staff read events but not change them', async () => {
+    const { id, version } = await createEvent();
+
+    for (const role of ['finance', 'door_staff'] as const) {
+      const member = await createAccount(app);
+
+      await addMember(app, organizationId, member, role);
+      await get(member, `${eventsPath()}/${id}`).expect(200);
+      await create(member).expect(403);
+      await update(member, id, String(version)).expect(403);
+    }
+  });
+
+  it('lets an event manager create events', async () => {
+    const manager = await createAccount(app);
+
+    await addMember(app, organizationId, manager, 'event_manager');
+    await create(manager).expect(201);
+  });
+
+  it('pages through events, newest first, without repeats', async () => {
+    const organization = await createOrganization(app, otherOwner);
+    const created = [];
+
+    for (const name of ['One', 'Two', 'Three']) {
+      const response = await create(otherOwner, { ...details, name }, organization.id).expect(201);
+
+      created.push(eventSchema.parse(response.body).id);
+    }
+
+    const firstPage = eventListSchema.parse(
+      (await get(otherOwner, `${eventsPath(organization.id)}?limit=2`).expect(200)).body,
+    );
+    const secondPage = eventListSchema.parse(
+      (
+        await get(
+          otherOwner,
+          `${eventsPath(organization.id)}?limit=2&cursor=${firstPage.nextCursor ?? ''}`,
+        ).expect(200)
+      ).body,
+    );
+
+    expect([...firstPage.items, ...secondPage.items].map(({ id }) => id)).toEqual(
+      created.reverse(),
+    );
+    expect(secondPage.nextCursor).toBeNull();
+  });
+
+  it('updates an event and its dates, and moves the version on', async () => {
+    const { id, slug } = await createEvent();
+    const response = await update(owner, id, '1', {
+      ...details,
+      name: 'Renamed',
+      timezone: 'Europe/Paris',
+      startsAt: '2027-08-01T10:00:00.000Z',
+      endsAt: '2027-08-01T12:00:00.000Z',
+    }).expect(200);
+
+    expect(eventSchema.parse(response.body)).toMatchObject({
+      name: 'Renamed',
+      // A shared link keeps working after a rename.
+      slug,
+      timezone: 'Europe/Paris',
+      startsAt: '2027-08-01T10:00:00.000Z',
+      version: 2,
+    });
+  });
+
+  it('refuses an edit made from a stale version', async () => {
+    const { id } = await createEvent();
+
+    await update(owner, id, '1').expect(200);
+
+    const response = await update(owner, id, '1').expect(409);
+
+    expect(problemSchema.parse(response.body).code).toBe('EVENT_EDIT_CONFLICT');
+  });
+
+  it('lets only one of two parallel edits win', async () => {
+    const { id } = await createEvent();
+    const responses = await Promise.all([update(owner, id, '1'), update(owner, id, '1')]);
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([200, 409]);
+  });
+
+  it('requires If-Match on an edit', async () => {
+    const { id } = await createEvent();
+    const response = await update(owner, id, null).expect(428);
+
+    expect(problemSchema.parse(response.body).code).toBe('EVENT_VERSION_REQUIRED');
+  });
+
+  it('treats a malformed event id as missing', async () => {
+    await get(owner, `${eventsPath()}/not-a-uuid`).expect(404);
+  });
+
+  describe('across tenants', () => {
+    it("treats another organization's event as missing, even through the attacker's own organization", async () => {
+      const { id } = await createEvent();
+      const path = `${eventsPath(otherOrganizationId)}/${id}`;
+
+      const read = await get(otherOwner, path).expect(404);
+
+      expect(problemSchema.parse(read.body).code).toBe('EVENT_NOT_FOUND');
+
+      await request(app.getHttpServer())
+        .patch(path)
+        .set('Cookie', otherOwner.cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .set('If-Match', '1')
+        .send(details)
+        .expect(404);
+
+      const unchanged = eventSchema.parse(
+        (await get(owner, `${eventsPath()}/${id}`).expect(200)).body,
+      );
+
+      expect(unchanged.version).toBe(1);
+    });
+
+    it("never lists another organization's events", async () => {
+      const { id } = await createEvent();
+      const response = await get(otherOwner, eventsPath(otherOrganizationId)).expect(200);
+
+      expect(eventListSchema.parse(response.body).items.map((event) => event.id)).not.toContain(id);
+    });
+  });
+});

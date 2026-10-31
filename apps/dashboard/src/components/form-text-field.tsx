@@ -1,6 +1,6 @@
 'use client';
 
-import { Description, FieldError, Input, Label, TextField } from '@heroui/react';
+import { Description, FieldError, Input, Label, TextArea, TextField } from '@heroui/react';
 import type { ComponentProps } from 'react';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
@@ -12,6 +12,9 @@ type FormTextFieldProps<Values extends FieldValues> = {
   type?: ComponentProps<typeof TextField>['type'];
   autoComplete?: string;
   onValueChange?: (value: string) => void;
+  multiline?: boolean;
+  isRequired?: boolean;
+  isDisabled?: boolean;
 };
 
 /** A HeroUI text field wired to React Hook Form, showing the schema's message on error. */
@@ -23,6 +26,9 @@ export function FormTextField<Values extends FieldValues>({
   type = 'text',
   autoComplete,
   onValueChange,
+  multiline = false,
+  isRequired = true,
+  isDisabled,
 }: FormTextFieldProps<Values>) {
   return (
     <Controller
@@ -31,7 +37,8 @@ export function FormTextField<Values extends FieldValues>({
       render={({ field, fieldState }) => (
         <TextField
           fullWidth
-          isRequired
+          isRequired={isRequired}
+          isDisabled={isDisabled}
           validationBehavior="aria"
           type={type}
           name={field.name}
@@ -44,7 +51,11 @@ export function FormTextField<Values extends FieldValues>({
           isInvalid={fieldState.invalid}
         >
           <Label>{label}</Label>
-          <Input ref={field.ref} autoComplete={autoComplete} />
+          {multiline ? (
+            <TextArea ref={field.ref} rows={5} />
+          ) : (
+            <Input ref={field.ref} autoComplete={autoComplete} />
+          )}
           {description && !fieldState.invalid && <Description>{description}</Description>}
           <FieldError>{fieldState.error?.message}</FieldError>
         </TextField>

@@ -151,7 +151,7 @@ Shared schema with `organization_id`.
 **Protection layers:**
 
 1. An authorization guard resolves the organization from the route and verifies membership.
-2. Tenant context is stored in request-scoped CLS (`TenantContext`). A Prisma client extension will add the scope automatically once tenant-owned tables beyond `member` exist.
+2. Tenant context is stored in request-scoped CLS (`TenantContext`). `TenantPrismaService` adds the scope to every query, refuses models outside its list and operations it doesn't know, and throws if no tenant is set. Tenant-owned tables are reached only through it. Child tables use a composite foreign key that includes `organization_id`, so a row can't point at another tenant's parent.
 3. Lookup by id always includes `organization_id`, so a wrong tenant behaves like a missing record.
 4. An automated test iterates through every tenant route and attempts cross-tenant access.
 

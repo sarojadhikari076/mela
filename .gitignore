@@ -20,6 +20,7 @@ packages/db/src/generated/
 # Test output
 coverage/
 playwright-report/
+.playwright/
 test-results/
 
 # Environment files. Only the committed examples hold no secrets.

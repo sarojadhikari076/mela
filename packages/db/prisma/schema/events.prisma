@@ -1,0 +1,53 @@
+// Owned by the events module.
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  ARCHIVED
+
+  @@map("event_status")
+}
+
+model Event {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @map("organization_id") @db.Uuid
+  name           String
+  // Unique across the platform, because public pages live at /e/<slug>.
+  slug           String      @unique
+  status         EventStatus @default(DRAFT)
+  description    String
+  venueName      String      @map("venue_name")
+  venueAddress   String      @map("venue_address")
+  city           String
+  timezone       String
+  // Moves on with every edit, for If-Match. See docs/08-api-design.md.
+  version        Int         @default(1)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  occurrences  Occurrence[]
+
+  // The target of Occurrence's composite foreign key.
+  @@unique([id, organizationId])
+  @@index([organizationId, id(sort: Desc)])
+  @@map("event")
+}
+
+model Occurrence {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  eventId        String   @map("event_id") @db.Uuid
+  startsAt       DateTime @map("starts_at") @db.Timestamptz
+  endsAt         DateTime @map("ends_at") @db.Timestamptz
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Including the organization means an occurrence can't point at another tenant's event.
+  event Event @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([eventId])
+  @@index([organizationId])
+  @@map("occurrence")
+}

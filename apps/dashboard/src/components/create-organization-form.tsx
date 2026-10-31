@@ -6,6 +6,7 @@ import { organizationsControllerCreate } from '@ticketpulse/api-client';
 import {
   createOrganizationSchema,
   ORGANIZATION_SLUG_MAX_LENGTH,
+  toSlug,
   type CreateOrganizationInput,
 } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
@@ -18,16 +19,6 @@ import { FormError } from './form-error';
 import { FormTextField } from './form-text-field';
 
 const UNREACHABLE = "We couldn't reach the server. Check your connection and try again.";
-
-function toSlug(name: string): string {
-  return name
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .slice(0, ORGANIZATION_SLUG_MAX_LENGTH)
-    .replace(/^-+|-+$/g, '');
-}
 
 export function CreateOrganizationForm() {
   const router = useRouter();
@@ -87,7 +78,9 @@ export function CreateOrganizationForm() {
         onValueChange={(name) => {
           // Follows the name until the organiser edits the address themselves.
           if (!formState.dirtyFields.slug) {
-            setValue('slug', toSlug(name), { shouldValidate: formState.isSubmitted });
+            setValue('slug', toSlug(name, ORGANIZATION_SLUG_MAX_LENGTH), {
+              shouldValidate: formState.isSubmitted,
+            });
           }
         }}
       />

@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { INestApplication } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
 import { problemSchema } from '@ticketpulse/contracts';
@@ -46,7 +48,7 @@ describe('authorization across every route', () => {
 
   const send = ({ method, path }: { method: HttpMethod; path: string }) =>
     request(app.getHttpServer())
-      [method](path.replace('{orgId}', organizationId))
+      [method](path.replace('{orgId}', organizationId).replace(/\{\w+\}/g, randomUUID()))
       .set('Origin', DASHBOARD_ORIGIN);
 
   it('finds the tenant routes it should be testing', () => {
@@ -54,6 +56,10 @@ describe('authorization across every route', () => {
     expect(tenantRoutes).toContainEqual({
       method: 'get',
       path: '/v1/organizations/{orgId}/members',
+    });
+    expect(tenantRoutes).toContainEqual({
+      method: 'patch',
+      path: '/v1/organizations/{orgId}/events/{eventId}',
     });
   });
 

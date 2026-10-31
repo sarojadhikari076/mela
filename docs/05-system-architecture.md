@@ -50,6 +50,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | UI | HeroUI + Tailwind | 3.2 / 4.3 | Accessible React Aria base, CSS-variable theming |
 | Icons | @gravity-ui/icons | 2.23 | The set HeroUI's docs use |
 | Accessible primitives | react-aria-components | 1.22 | Already HeroUI's peer dependency. Used directly only where HeroUI doesn't export a part, such as `Autocomplete` |
+| Dates in forms | @internationalized/date | 3.12 | HeroUI's date components use it, and it converts wall-clock time safely across timezones |
 | Dashboard tables | TanStack Table | 9.3 | HeroUI's DataGrid is a paid Pro component |
 | Client state | TanStack Query | 5 | Server state with no global store |
 | Fonts | Space Grotesk and Archivo on the storefront, Inter on the dashboard | n/a | Free fonts, self-hosted through `next/font` |

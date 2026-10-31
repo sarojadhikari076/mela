@@ -1,5 +1,7 @@
 import { createClient, createConfig, type Client } from './generated/client/index.js';
 import {
+  eventsControllerFind,
+  eventsControllerList,
   healthControllerReady,
   meControllerMe,
   organizationsControllerList,
@@ -7,6 +9,8 @@ import {
 } from './generated/sdk.gen.js';
 import type {
   CurrentUserDtoOutput,
+  EventDtoOutput,
+  EventListDtoOutput,
   MemberListDtoOutput,
   MembershipListDtoOutput,
   ReadinessDtoOutput,
@@ -120,4 +124,52 @@ export async function listMembers(
   }
 
   return data.items;
+}
+
+export async function listEvents(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  cursor?: string,
+): Promise<EventListDtoOutput> {
+  const { data, response } = await eventsControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId },
+    ...(cursor && { query: { cursor } }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!data) {
+    throw new Error(`Could not load events: ${response?.status ?? 'no response'}`);
+  }
+
+  return data;
+}
+
+/** Returns null when the event doesn't exist in this organization. */
+export async function getEvent(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<EventDtoOutput | null> {
+  const { data, response } = await eventsControllerFind({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 404) {
+    return null;
+  }
+
+  if (!data) {
+    throw new Error(`Could not load the event: ${response?.status ?? 'no response'}`);
+  }
+
+  return data;
 }

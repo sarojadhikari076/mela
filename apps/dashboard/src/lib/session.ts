@@ -1,5 +1,7 @@
 import {
   getCurrentUser as fetchCurrentUser,
+  getEvent as fetchEvent,
+  listEvents,
   listMembers,
   listMemberships,
 } from '@ticketpulse/api-client';
@@ -28,4 +30,12 @@ export const getActiveMembership = cache(async () => {
 
 export async function getMembers(organizationId: string) {
   return listMembers(getApiClient(), await getCookie(), organizationId);
+}
+
+export async function getEvents(organizationId: string, cursor?: string) {
+  return listEvents(getApiClient(), await getCookie(), organizationId, cursor);
+}
+
+export async function getEvent(organizationId: string, eventId: string) {
+  return fetchEvent(getApiClient(), await getCookie(), organizationId, eventId);
 }
