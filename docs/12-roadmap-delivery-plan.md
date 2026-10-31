@@ -14,8 +14,7 @@ flowchart LR
   d -->|no| b
   d -->|yes| e[Owner tests and inspects]
   e -->|changes needed| b
-  e -->|verified| f[Push main]
-  f --> g[Update docs]
+  e -->|verified| g[Update docs]
 ```
 
 1. Read the docs for the area being changed.
@@ -23,13 +22,13 @@ flowchart LR
 3. Commit each slice locally on `main`, with `docs/STATUS.md` updated in the same commit. There are no feature branches or PRs.
 4. When the full flow works, the owner tests it and inspects the code. This can take several sessions.
 5. Fixes become more local commits.
-6. Once verified, push `main`, tick the checklist here, and update any docs that changed.
+6. Once verified, tick the checklist here and update any docs that changed. Nothing is pushed before the release gate below.
 
 ## Milestones
 
 | Milestone | Reached when |
 |---|---|
-| **M1: Demo slice** | End-to-end purchase deployed in Stripe test mode. Ready to show recruiters |
+| **M1: Demo slice** | End-to-end purchase working locally in Stripe test mode. Ready to demo |
 | **M2: Private alpha** | Core product complete, and a small real event has run on it |
 | **M3: Public launch** | Self-serve sign-up is open, with all first-release features |
 | **M4: Design partner** | The festival is onboarded for its 2028 on-sale. Confirm the date with them |
@@ -41,7 +40,8 @@ flowchart LR
 | 0 | Foundations | |
 | 1 | Walking skeleton | **M1** |
 | 2 | Organiser product | |
-| 3 | Buyer experience and operations | **M2** |
+| 3 | Buyer experience and operations | |
+| Release gate | First push, CI and staging | **M2** |
 | 4 | Door, guest lists, reporting | |
 | 5 | Payment plans | |
 | 6 | Reserved seating | |
@@ -52,27 +52,22 @@ flowchart LR
 
 ## Phase 0: Foundations
 
-**Goal:** a deployed "hello world" through the full pipeline, so every later feature ships from the start.
-
-The CI and deployment pipeline counts as one feature flow, and pushing is part of building and testing it. Once Phase 0 is done, the normal rule applies: push only after the owner has tested a complete feature.
+**Goal:** a local "hello world" through every layer, so each later feature builds on a working foundation. Everything stays on this machine until the release gate.
 
 - [x] Run `git init -b main`, add a `.gitignore`, and commit the docs and agent setup
 - [x] Add `README.md`, and add the real commands to `CLAUDE.md`
 - [x] Monorepo: pnpm, Turborepo, shared config
 - [x] Install the tested version set from doc 05, with no overrides or forced installs
-- [ ] Prove at runtime: Prisma 7 with Neon pooling and transactions (passes behind local PgBouncer in transaction mode. Neon itself is still to do)
+- [x] Prove at runtime: Prisma 7 with transactions behind a transaction-mode pooler
 - [x] Prove at runtime: Better Auth inside NestJS
 - [x] Prove at runtime: BullMQ jobs with Redis
 - [x] Update doc 05 if any tested version has to change
 - [x] Scaffold `web`, `dashboard`, `api` with main and worker entry points
 - [x] Docker Compose for local services, and one-command dev
 - [x] Local commit hooks: lint, types, boundaries, secret scanning, affected tests
-- [ ] Create the GitHub repository, private until the licence is decided
-- [ ] CI on push: full tests and security scans (workflows written and linted, not yet run on GitHub)
-- [ ] Deploy all apps to staging, with Sentry and health checks
-- [ ] Three visual directions, then pick one and build tokens
+- [ ] Moodboard of real sites, then pick a direction and set the tokens
 
-**Exit test:** a push to `main` deploys automatically, and an API health call shows on a live web page.
+**Exit test:** `pnpm dev` from a fresh clone shows an API health call on a local web page, and every check passes.
 
 ## Phase 1: Walking skeleton
 
@@ -106,7 +101,7 @@ The CI and deployment pipeline counts as one feature flow, and pushing is part o
 - [ ] Stripe test-clock proof that direct charges support payment plans
 - [ ] Record a 2-minute demo
 
-**M1 exit test:** a stranger can buy a test ticket on a live URL. 100 concurrent buyers for 1 ticket yields exactly 1 sale.
+**M1 exit test:** the owner buys a test ticket end to end on the local stack, in Stripe test mode. 100 concurrent buyers for 1 ticket yields exactly 1 sale.
 
 ## Phase 2: Organiser product
 
@@ -141,6 +136,18 @@ The CI and deployment pipeline counts as one feature flow, and pushing is part o
 - [ ] Usability test with five people
 - [ ] Stripe live mode, terms, privacy notice drafts
 - [ ] Limited company and legal setup begins
+
+## Release gate: first push and deployment
+
+Everything stays local until the MVP is built end to end. The MVP is the feature set of Phases 1 to 3. The owner opens this gate, and can move it to a later phase if the product needs more first.
+
+- [ ] Create the GitHub repository, private until the licence is decided
+- [ ] First push, and CI on push: full tests and security scans (workflows are written and linted, but have never run)
+- [ ] Deploy all apps to staging, with Sentry and health checks
+- [ ] Prove Prisma on Neon's pooled endpoint, by repeating `apps/api/test/transactions.test.ts` against it
+- [ ] Repeat the M1 oversell test on staging
+
+**Exit test:** a push to `main` deploys automatically, and a stranger can buy a test ticket on a live URL.
 
 **M2 exit test:** a small real event, even a friend's free or low-price event, sells real tickets and checks people in at the door.
 

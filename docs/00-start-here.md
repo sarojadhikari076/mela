@@ -49,7 +49,7 @@ Every doc is written so that a person or a Claude session can start from it with
 | Language | TypeScript 6 |
 | Versions | Newest stable set that works together, with no workarounds. See doc 05 |
 | Delivery | AI builds, the owner tests and inspects. Phases in sequence, with no dates |
-| Source control | One `main` branch, no PRs. Commit each slice locally until the feature flow is complete |
+| Source control | One `main` branch, no PRs. Everything stays local until the release gate in doc 12 |
 | Documentation | Markdown in `docs/`, in this repository |
 | Repository | Public, under the owner's personal GitHub account |
 

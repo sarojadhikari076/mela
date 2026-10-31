@@ -18,7 +18,7 @@
 - Conventional Commits: `feat(checkout): add promo code validation`.
 - Build one vertical slice, then commit it locally. Repeat until the full feature flow is complete.
 - Each commit leaves the app building and its tests passing.
-- Push only when the full feature flow is complete and the owner has tested it.
+- Nothing is pushed before the release gate in doc 12. After that, push only when the full feature flow is complete and the owner has tested it.
 - Anything pushed to `main` must be deployable.
 - Local hooks run lint, types, boundary checks, secret scanning and affected tests on every commit.
 
@@ -39,7 +39,7 @@ Coverage percentage is not a target. Confidence in the riskiest behaviour is.
 | Integration | Vitest, Testcontainers | Real Postgres and Redis: repositories, use cases, transactions |
 | API | Supertest | Auth, validation, tenancy, error shapes |
 | Contract | OpenAPI diff | No accidental breaking changes |
-| End-to-end | Playwright | Critical journeys on staging |
+| End-to-end | Playwright | Critical journeys, locally until the release gate and then on staging |
 | Accessibility | axe with Playwright | Buyer journeys |
 | Visual | Storybook, Playwright snapshots | Shared components |
 | Load | k6 | On-sale, checkout, scan bursts |
@@ -73,7 +73,7 @@ Use a fake clock for all time-based logic. Never use real sleeps in tests.
 - [ ] Logs and metrics added for new critical paths
 - [ ] `docs/STATUS.md` and any other affected docs updated
 - [ ] Owner has tested it and inspected the code
-- [ ] Pushed to `main` and passing on staging
+- [ ] After the release gate: pushed to `main` and passing on staging
 
 ## Performance budgets
 

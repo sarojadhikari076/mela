@@ -17,6 +17,8 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 
 ## Visual direction
 
+**Owner's constraint:** stay close to HeroUI's default look, which already looks good. Set the direction through a few tokens (accent, radius, fonts) and strong event imagery, not by restyling components. Where the table below asks for more than that, this constraint wins.
+
 | Element | Direction |
 |---|---|
 | Personality | Warm, editorial, confident, festival-poster energy on public pages |
@@ -159,8 +161,8 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
 
 ## Design process
 
-1. **Phase 0:** moodboard and three visual directions for the event page, built as throwaway prototypes.
-2. Choose one, then define tokens and core components.
+1. **Phase 0:** a moodboard of real ticketing sites, and the owner picks a direction.
+2. Apply it as a small set of tokens on top of HeroUI's defaults.
 3. Build screens directly in code, using Storybook for shared components.
 4. Run each major flow through `/web-design-guidelines` and a real phone before marking it verified.
 5. Test checkout with five real people before M2.

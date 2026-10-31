@@ -6,7 +6,7 @@
 |---|---|---|---|
 | AI builds faster than the owner can verify | High | High | Finish verifying each feature before starting the next, and use the cut list in doc 12 |
 | Broken code reaches `main` with no PR gate | Medium | High | Local hooks, AI review, owner testing before push, and staging before production |
-| Unpushed local commits are lost | Low | High | Keep feature flows small, and back up the development machine |
+| The only copy of the code is on one machine until the release gate | Medium | Critical | Back up the machine with Time Machine, and keep a regular `git bundle` copy of the repository in private cloud storage |
 | Seating grows out of control | Medium | High | Generator-based builder only, with a fixed scope |
 | Money bug | Medium | Critical | Test-first, reconciliation, staged rollout |
 | Payment plan default disputes | Medium | High | Clear terms before purchase, and reminders |
@@ -16,6 +16,7 @@
 | Discovery has no supply | High | Medium | Lead with organiser-branded pages |
 | Solo operator unavailable on an event day | Medium | High | Runbooks, alerts, self-service, event-day cover plan |
 | Library churn | Medium | Medium | Tested version set, committed lockfile, deliberate upgrades, Context7 |
+| CI, hosting and Neon stay unproven until the release gate, so problems surface late | Medium | Medium | Local PgBouncer and clean-clone checks cover most of it. Allow for fixes at the gate, and run the full checks before every owner test |
 | Stripe restricts the platform | Low | Critical | Review Stripe's restricted business rules early, and keep clean records |
 | AI costs or poor output | Low | Medium | Spending caps, evaluation set, human review |
 | `multer` 2.4.0 has a high-severity denial-of-service advisory (GHSA-q7qp-rjg7-q26m). NestJS 11 pins it exactly, the fix needs 2.5.0, and Nest 12 is blocked by `nestjs-zod` | Low | Medium | Only multipart routes reach it, and the API has none. It's listed in `auditConfig` so CI stays strict for everything else. Remove the exception when Nest ships the fix. Don't add an upload route through Nest before then: uploads go directly to R2 |
@@ -39,7 +40,7 @@
 | Question | Owner | Needed by |
 |---|---|---|
 | Final licence for the public repo | Saroj | Phase 0 |
-| Does Prisma behave on Neon's real pooled endpoint? It passes behind PgBouncer in transaction mode locally | Claude + Saroj | Phase 0, once staging exists |
+| Does Prisma behave on Neon's real pooled endpoint? It passes behind PgBouncer in transaction mode locally | Claude + Saroj | Release gate |
 | Trading entity: limited company or sole trader | Saroj, with an accountant | Before M2 |
 | VAT registration and the treatment of platform fees | Accountant | Before M2 |
 | Is a Stripe Tax setup needed? | Saroj | Before M2 |

@@ -41,6 +41,8 @@ Production data never leaves production. A single command, `pnpm dev`, must star
 
 ## CI/CD
 
+Nothing in this section runs until the release gate in doc 12. Until then, the local hook and the checks before each owner test do this job.
+
 There is one branch, `main`, and no pull requests or preview environments. Checks run locally on every commit, and GitHub Actions runs the full suite on every push. CodeQL needs a public repository on the free plan, so it starts working when the repository goes public.
 
 Commits stay on the local machine until a whole feature flow is complete and the owner has tested it.

@@ -33,7 +33,8 @@ Live project state: @docs/STATUS.md
 - `docs/` is the single source of truth. If the code and docs disagree, stop and resolve it.
 - Work only on `main`. No feature branches and no pull requests.
 - Build one vertical slice, make it pass, commit it locally, then start the next.
-- Don't push until the full feature flow is complete and the owner has tested it. The one exception is Phase 0's CI and deployment setup, which needs pushes to prove it works.
+- Everything stays on this machine for now. Don't create a GitHub repository, push or deploy until the owner opens the release gate in doc 12.
+- Nothing runs CI yet, so run `pnpm check`, `pnpm test:integration` and `pnpm build` before asking the owner to test a feature.
 - Follow the tested versions in doc 05. No overrides, forced installs or pre-release versions.
 - Plans use phases and exit tests. Never add dates or time estimates.
 - Check current library docs with Context7 before using a library API.

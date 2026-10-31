@@ -40,6 +40,8 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 034 | Hold ESLint at 9 | Accepted | ESLint 10 | Compatible wins: `eslint-config-next`'s plugins don't accept 10. A cost, because npm marks 9 as unsupported. See doc 16 |
 | 035 | One `.env` at the repository root for local development | Accepted | One file per app | One place to look, and one command creates it. Hosts set real environment variables |
 | 036 | One API image for HTTP, worker and migrations | Accepted | A separate migration image | Build once and promote the same image. The Prisma CLI becomes a production dependency |
+| 037 | Stay local until the MVP is built end to end | Accepted | Deploy from Phase 0 | Owner's choice: get the product right before running infrastructure. No hosting cost or pipeline upkeep yet. The cost is no off-machine copy and late proof of CI and Neon. See doc 16 |
+| 038 | Stay close to HeroUI's default look | Accepted | A heavily themed custom design system | Owner's choice: the defaults already look good. Direction comes from a few tokens and event imagery, which keeps upgrades cheap |
 
 ## Notes on the ORM decision
 
