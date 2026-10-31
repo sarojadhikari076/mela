@@ -7,15 +7,17 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** None. The email and password auth slice is built and waiting for the owner's test. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Making the catalog a real product, at the owner's request. Slice 1 of 4 is done: categories, ticket statuses, sales windows, releases, add-ons, own limits and the kanban board. Option groups, images and the event lifecycle are next. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-1. The owner tests the auth slice and the local stack, using the steps below.
-2. Build Stripe Connect onboarding, the last Identity item in doc 12. It needs a Stripe test account from the owner. Without one, the remaining backend and dashboard work is Phase 2's organiser product. The checkout API, public event page and first k6 oversell test follow once the storefront work starts.
+1. **Slice 2, option groups.** One event-level concept, attached to many tickets, replaces separate variants, modifiers and doc 08's `/questions`. A group is single choice, multiple choice or text, asked per item or per order, required or optional. A choice has a price change (0 or at least 50p, never negative) and optional stock, which is a dedicated pool, so T-shirt sizes and wheelchair spaces can't oversell. A sensitive flag marks access needs as health data (doc 09: limit who sees it, and how long it's kept). Offer presets: T-shirt size, access requirements, dietary needs, vehicle registration. Add an Options tab and pick groups in the ticket drawer.
+2. **Slice 3, images.** Presigned PUT straight to object storage, never through Nest (doc 16, multer), then a completion call that checks the file with `sharp`, re-encodes it to WebP and strips metadata. Use a `media` module, `ObjectStorage` adapter and `STORAGE_*` settings, and add them to `.env` and `.env.example`. Event cover, event logo, ticket image. Locally use SeaweedFS `chrislusf/seaweedfs:4.50`: `server -s3 -s3.config=...`, with an anonymous read identity. The MinIO images are gone from Docker Hub and quay.io. A probe proved presigned PUT, public GET, CORS and refusal of a wrong type or size. The S3 client needs `requestChecksumCalculation: 'WHEN_REQUIRED'`, or uploads fail with BadDigest. `@aws-sdk/*` and `sharp` are already installed for this.
+3. **Slice 4, event lifecycle.** Publish, cancel and archive as a tested state machine, with a readiness check in the catalog module, which can see tickets. Add event type, summary, minimum age and refund policy.
+4. Then Stripe Connect onboarding, which needs a Stripe test account from the owner.
 
 ## Built and verified
 
@@ -25,13 +27,15 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
-**Tickets.** Needs `pnpm dev` restarted, so the new migration and routes load.
+**Ticket board.** Needs `pnpm dev` restarted, so the new migration and routes load. Riverside Festival 2027 is seeded with six categories and 16 items.
 
-1. Open an event and choose the Tickets tab. It explains that a capacity pool comes first, and "Add ticket" is disabled.
-2. Add a pool, then a ticket at £20. Before saving, the dialog shows "Buyers pay £20.65. You receive £20.00".
-3. Add a free ticket. The price field disappears and the buyer pays £0.00.
-4. Try a price of 12.345 or 0.10, and a capacity of "abc". Each is explained.
-5. Edit a ticket's price. The all-in price recalculates.
+1. Open Riverside Festival 2027 and choose Tickets. Early Bird is sold out, Weekend Pass is on sale because it was released after it, and Final Release is waiting.
+2. Drag a card within a column, drag one to another column, and drag a column by its grip. Reload: everything stays.
+3. Focus a grip and press the arrow keys. On a phone, use the card's "Move to" menu.
+4. Add a ticket from a column. Set a quantity, a sales window, "Release after" and "Only sold with another ticket". Before saving, the drawer shows "Buyers pay £20.65. You receive £20.00" for £20.
+5. From a card's menu, pause, duplicate and archive. Archived tickets only show under the Archived filter.
+6. Create a new event and open Tickets. It offers Festival, Gig and Conference starter categories.
+7. Shared pools moved to the Capacity tab.
 
 **Events.** Needs `pnpm dev` restarted, so the new migration and routes load.
 
@@ -91,7 +95,12 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Holds have no route or screen yet.** `HoldsService` is ready for checkout to call. Extending a hold when payment starts, turning it into a sale, and limiting active holds per buyer all arrive with checkout. The "On hold" column only changes through seed data until then.
 - **Nothing consumes domain events yet.** `hold.expired` is published and then logged by `DomainEventsProcessor`.
 - **The concurrency tests run 100 parallel transactions, not an on-sale load.** The k6 run in doc 12 is still to come.
+- **Slices 2 to 4 of the catalog work aren't built.** See "Next step". Options, images and publishing don't exist yet, though `sharp` and `@aws-sdk/*` are installed and unused. Seeded T-shirts have no sizes until slice 2.
+- **Sales rules aren't enforced yet,** because checkout doesn't exist. It must use `resolveSalesStates`, order limits, add-on parents and age rules.
+- **`pnpm audit` reports 3 high js-yaml advisories,** through `@hey-api/openapi-ts`, a build-time tool. They were there before this work. Check for an upgrade.
+- **Unlisted tickets have no code or link yet.** That arrives with promo codes.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
+- **The dashboard home and event list are unchanged,** and the event page has no cover image until slice 3.
 - **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
 - **Events are drafts only.** Publishing, images, deleting, multi-day scheduling and ticket types don't exist yet. Each event has exactly one occurrence.
 - **Event managers can edit every event in the organisation,** not only assigned ones (doc 03). Assignment comes with team invites in Phase 2.
@@ -119,6 +128,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Ticket board: the owner asked for a real product. Researched pretix, Hi.Events, Eventbrite, Humanitix, Ticket Fairy and UK access practice, then added categories, statuses with derived sales states, sales and entry windows, releases, add-ons, order limits, own limits as dedicated pools, and a kanban board by mouse, touch, keyboard and menu. dnd-kit's keyboard sensor fought the scrolling board, so arrow keys move items directly. Moved tickets to a slide-over editor and pools to a Capacity tab.
 - Inventory holds: added `HoldsService`, the 15-minute expiry sweeper, the outbox and its relay, and an injectable `Clock`. 100 parallel buyers for 1 ticket gets exactly 1 hold. Three deliberately broken guards were each caught by the tests, and the real worker released an expired hold on the running stack.
 - Shared test data: added `pnpm db:seed` with the admin account the owner chose and one account per role, and moved browser tests onto it. Seeded data exposed a hydration failure on the events list that lost early clicks, now fixed, and every browser test now fails on an uncaught page error.
 - Ticket types: built `packages/pricing` test-first with property tests, added the inventory and catalog modules, the oversell constraint, and a Tickets tab with a live all-in price.

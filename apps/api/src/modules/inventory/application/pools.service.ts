@@ -3,9 +3,10 @@ import type { PoolInput, PoolList, PoolView } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
 import { parseVersion } from '../../../core/http/if-match.js';
+import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
 import { EventsService } from '../../events/index.js';
 import { PoolNotFoundError, PoolNotInEventError } from '../domain/pool-errors.js';
-import { PoolsRepository } from '../infrastructure/pools.repository.js';
+import { PoolsRepository, type PoolStock } from '../infrastructure/pools.repository.js';
 
 @Injectable()
 export class PoolsService {
@@ -39,6 +40,29 @@ export class PoolsService {
     }
 
     return this.pools.update(poolId, eventId, parseVersion(ifMatch), input);
+  }
+
+  /** Every pool in the event, for showing how much of something is left. */
+  stock(eventId: string): Promise<PoolStock[]> {
+    return this.pools.stock(eventId);
+  }
+
+  /** A limit that belongs to one ticket or option, so organisers set it there, not as a pool. */
+  createDedicated(
+    transaction: TenantTransaction,
+    eventId: string,
+    input: PoolInput,
+  ): Promise<string> {
+    return this.pools.createDedicated(transaction, eventId, input);
+  }
+
+  updateDedicated(transaction: TenantTransaction, poolId: string, input: PoolInput): Promise<void> {
+    return this.pools.updateDedicated(transaction, poolId, input);
+  }
+
+  /** Stops a limit being removed while something is sold or held against it. */
+  assertUnused(transaction: TenantTransaction, poolId: string): Promise<void> {
+    return this.pools.assertUnused(transaction, poolId);
   }
 
   /** How the catalog checks a ticket type only draws from its own event's pools. */

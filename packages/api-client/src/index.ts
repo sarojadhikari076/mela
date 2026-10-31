@@ -7,6 +7,7 @@ import {
   organizationsControllerList,
   organizationsControllerMembers,
   poolsControllerList,
+  ticketCategoriesControllerList,
   ticketTypesControllerList,
 } from './generated/sdk.gen.js';
 import type {
@@ -16,6 +17,7 @@ import type {
   MemberListDtoOutput,
   MembershipListDtoOutput,
   PoolListDtoOutput,
+  CategoryListDtoOutput,
   ReadinessDtoOutput,
   TicketTypeListDtoOutput,
 } from './generated/types.gen.js';
@@ -194,6 +196,27 @@ export async function listPools(
 
   if (!data) {
     throw new Error(`Could not load capacity pools: ${response?.status ?? 'no response'}`);
+  }
+
+  return data.items;
+}
+
+export async function listCategories(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<CategoryListDtoOutput['items']> {
+  const { data, response } = await ticketCategoriesControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!data) {
+    throw new Error(`Could not load categories: ${response?.status ?? 'no response'}`);
   }
 
   return data.items;

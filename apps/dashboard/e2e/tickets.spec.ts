@@ -1,118 +1,347 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test, createEvent, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
-async function addPool(page: Page, name: string, capacity: string) {
-  await page.getByRole('button', { name: 'Add pool' }).click();
-
-  const dialog = page.getByRole('dialog', { name: 'Add capacity pool' });
-
-  await dialog.getByLabel('Name').fill(name);
-  await dialog.getByLabel('Capacity').fill(capacity);
-  await dialog.getByRole('button', { name: 'Add pool' }).click();
-  await expect(dialog).toBeHidden();
-}
-
-async function openTickets(page: Page, name: string) {
+/** Opens a new event's board with the Tickets and Merchandise columns from the gig starter. */
+async function openBoard(page: Page, name: string) {
   await createEvent(page, name);
-  await page.getByRole('link', { name: 'Tickets' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Capacity pools' })).toBeVisible();
+  await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+  await page.getByRole('button', { name: 'Gig or club night' }).click();
+  await expect(page.getByRole('region', { name: 'Merchandise' })).toBeVisible();
 }
 
-test('a first-time organiser is guided from a pool to an all-in price', async ({ page }) => {
-  await openTickets(page, `E2E Pricing ${String(Date.now())}`);
+async function addTicket(page: Page, column: string, name: string, price = '20', quantity = '100') {
+  await page.getByRole('button', { name: `Add ticket to ${column}` }).click();
 
-  await expect(page.getByText('Add a capacity pool first')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add ticket' })).toBeDisabled();
+  const drawer = page.getByRole('dialog', { name: `Add to ${column}` });
 
-  await addPool(page, 'General admission', '500');
-  await expect(page.getByRole('row', { name: /General admission/ })).toContainText('500');
+  await drawer.getByRole('textbox', { name: 'Name' }).fill(name);
+  await drawer.getByLabel('Price (£)').fill(price);
+  await drawer.getByLabel('Quantity').fill(quantity);
+  await drawer.getByRole('button', { name: 'Add ticket' }).click();
+  await expect(drawer).toBeHidden();
+  await expect(card(page, name)).toBeVisible();
+}
 
-  await page.getByRole('button', { name: 'Add ticket' }).click();
+const card = (page: Page, name: string) => page.getByTestId(`ticket-${name}`);
 
-  const dialog = page.getByRole('dialog', { name: 'Add ticket' });
+const namesIn = (column: Locator) => column.locator('[data-testid^="ticket-"]');
 
-  await dialog.getByLabel('Name').fill('Weekend Pass');
-  await dialog.getByLabel('Price (£)').fill('20');
+async function expectOrder(page: Page, column: string, names: string[]) {
+  await expect
+    .poll(() =>
+      namesIn(page.getByRole('region', { name: column })).evaluateAll((cards) =>
+        cards.map((element) => element.getAttribute('data-testid')?.replace('ticket-', '')),
+      ),
+    )
+    .toEqual(names);
+}
 
-  // The only pool is already ticked, and the fee shows before saving.
-  await expect(dialog.getByRole('checkbox', { name: 'General admission' })).toBeChecked();
-  await expect(dialog.getByText('Buyers pay £20.65. You receive £20.00')).toBeVisible();
+/** Moves in steps, because a single jump wouldn't pass the drag threshold or the collisions. */
+async function drag(page: Page, from: Locator, to: Locator, offsetY = 0) {
+  const start = await from.boundingBox();
+  const end = await to.boundingBox();
 
-  await dialog.getByRole('button', { name: 'Add ticket' }).click();
-  await expect(dialog).toBeHidden();
+  if (!start || !end) {
+    throw new Error('Nothing to drag');
+  }
 
-  const row = page.getByRole('row', { name: /Weekend Pass/ });
+  await page.mouse.move(start.x + start.width / 2, start.y + 16);
+  await page.mouse.down();
+  await page.mouse.move(start.x + start.width / 2, start.y + 30, { steps: 5 });
+  await page.mouse.move(end.x + end.width / 2, end.y + offsetY, { steps: 15 });
+  await page.mouse.move(end.x + end.width / 2, end.y + offsetY + 2, { steps: 3 });
+  await page.mouse.up();
+}
 
-  await expect(row).toContainText('£20.00');
-  await expect(row).toContainText('£20.65');
-  await expect(row).toContainText('General admission');
+test('a new event starts from a set of categories, and shows the all-in price', async ({
+  page,
+}) => {
+  await createEvent(page, `E2E Pricing ${String(Date.now())}`);
+  await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+
+  await expect(page.getByText('How do you want to sell this event?')).toBeVisible();
+  await page.getByRole('button', { name: 'Festival' }).click();
+
+  for (const column of ['General admission', 'VIP', 'Camping', 'Parking', 'Merchandise']) {
+    await expect(page.getByRole('region', { name: column })).toBeVisible();
+  }
+
+  await page.getByRole('button', { name: 'Add ticket to General admission' }).click();
+
+  const drawer = page.getByRole('dialog', { name: 'Add to General admission' });
+
+  await drawer.getByRole('textbox', { name: 'Name' }).fill('Weekend Pass');
+  await drawer.getByLabel('Price (£)').fill('20');
+  await drawer.getByLabel('Quantity').fill('500');
+  await expect(drawer.getByText('Buyers pay £20.65. You receive £20.00')).toBeVisible();
+  await drawer.getByRole('button', { name: 'Add ticket' }).click();
+  await expect(drawer).toBeHidden();
+
+  const ticket = card(page, 'Weekend Pass');
+
+  await expect(ticket).toContainText('£20.65');
+  await expect(ticket).toContainText('You get £20.00');
+  await expect(ticket).toContainText('500 left of 500');
+  await expect(ticket).toContainText('Ready');
 });
 
 test('a free ticket hides the price and costs nothing', async ({ page }) => {
-  await openTickets(page, `E2E Free ${String(Date.now())}`);
-  await addPool(page, 'Guests', '20');
-  await page.getByRole('button', { name: 'Add ticket' }).click();
+  await openBoard(page, `E2E Free ${String(Date.now())}`);
+  await page.getByRole('button', { name: 'Add ticket to Tickets' }).click();
 
-  const dialog = page.getByRole('dialog', { name: 'Add ticket' });
+  const drawer = page.getByRole('dialog', { name: 'Add to Tickets' });
 
-  await dialog.getByLabel('Name').fill('Guest');
-  await dialog.getByText('Free', { exact: true }).click();
+  await drawer.getByRole('textbox', { name: 'Name' }).fill('Guest');
+  await drawer.getByText('Free', { exact: true }).click();
 
-  await expect(dialog.getByLabel('Price (£)')).toBeHidden();
-  await expect(dialog.getByText('Buyers pay £0.00')).toBeVisible();
+  await expect(drawer.getByLabel('Price (£)')).toBeHidden();
+  await expect(drawer.getByText('Buyers pay £0.00')).toBeVisible();
 
-  await dialog.getByRole('button', { name: 'Add ticket' }).click();
-  await expect(page.getByRole('row', { name: /Guest/ }).last()).toContainText('£0.00');
+  await drawer.getByLabel('Quantity').fill('20');
+  await drawer.getByRole('button', { name: 'Add ticket' }).click();
+  await expect(card(page, 'Guest')).toContainText('Free');
 });
 
-test('prices are checked as they are typed', async ({ page }) => {
-  await openTickets(page, `E2E Validation ${String(Date.now())}`);
-  await addPool(page, 'General admission', '10');
-  await page.getByRole('button', { name: 'Add ticket' }).click();
+test('prices and limits are checked as they are typed', async ({ page }) => {
+  await openBoard(page, `E2E Validation ${String(Date.now())}`);
+  await page.getByRole('button', { name: 'Add ticket to Tickets' }).click();
 
-  const dialog = page.getByRole('dialog', { name: 'Add ticket' });
-  const price = dialog.getByLabel('Price (£)');
-  const submit = dialog.getByRole('button', { name: 'Add ticket' });
+  const drawer = page.getByRole('dialog', { name: 'Add to Tickets' });
+  const price = drawer.getByLabel('Price (£)');
+  const submit = drawer.getByRole('button', { name: 'Add ticket' });
 
-  await dialog.getByLabel('Name').fill('Bad');
+  await drawer.getByRole('textbox', { name: 'Name' }).fill('Bad');
   await price.fill('12.345');
   await submit.click();
-  await expect(dialog.getByText('Enter an amount, like 12.50')).toBeVisible();
+  await expect(drawer.getByText('Enter an amount, like 12.50')).toBeVisible();
+  await expect(drawer.getByText('Say how many are available')).toBeVisible();
 
   await price.fill('0.10');
-  await expect(dialog.getByText('Charge at least £0.50')).toBeVisible();
+  await expect(drawer.getByText('Charge at least £0.50')).toBeVisible();
+});
+
+test('a problem in a collapsed section opens it', async ({ page }) => {
+  await openBoard(page, `E2E Advanced ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'Pass');
+  await card(page, 'Pass').getByRole('button', { name: 'Pass actions' }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+  const drawer = page.getByRole('dialog', { name: 'Edit ticket' });
+
+  await drawer.getByRole('button', { name: /Order limits/ }).click();
+  await drawer.getByLabel('Minimum per order').fill('5');
+  await drawer.getByLabel('Maximum per order').fill('2');
+  await drawer.getByRole('button', { name: /Order limits/ }).click();
+  await drawer.getByRole('button', { name: 'Save changes' }).click();
+
+  await expect(drawer.getByText('Allow at least the minimum')).toBeVisible();
 });
 
 test('a ticket can be edited, and the new price is recalculated', async ({ page }) => {
-  await openTickets(page, `E2E Edit ${String(Date.now())}`);
-  await addPool(page, 'General admission', '10');
-  await page.getByRole('button', { name: 'Add ticket' }).click();
+  await openBoard(page, `E2E Edit ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'Day Pass');
 
-  const add = page.getByRole('dialog', { name: 'Add ticket' });
-
-  await add.getByLabel('Name').fill('Day Pass');
-  await add.getByLabel('Price (£)').fill('20');
-  await add.getByRole('button', { name: 'Add ticket' }).click();
-  await expect(add).toBeHidden();
-
-  await page.getByRole('button', { name: 'Edit Day Pass' }).click();
+  await card(page, 'Day Pass').getByRole('button', { name: 'Day Pass actions' }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
 
   const edit = page.getByRole('dialog', { name: 'Edit ticket' });
 
   await expect(edit.getByLabel('Price (£)')).toHaveValue('20.00');
+  await expect(edit.getByLabel('Quantity')).toHaveValue('100');
   await edit.getByLabel('Price (£)').fill('30');
   await edit.getByRole('button', { name: 'Save changes' }).click();
   await expect(edit).toBeHidden();
 
-  await expect(page.getByRole('row', { name: /Day Pass/ })).toContainText('£30.80');
+  await expect(card(page, 'Day Pass')).toContainText('£30.80');
 });
 
-test('a pool capacity can be changed', async ({ page }) => {
-  await openTickets(page, `E2E Capacity ${String(Date.now())}`);
-  await addPool(page, 'General admission', '10');
+test('a card can be dragged between columns and stays there after a reload', async ({ page }) => {
+  await openBoard(page, `E2E Drag ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'T-Shirt');
+
+  await drag(page, card(page, 'T-Shirt'), page.getByRole('region', { name: 'Merchandise' }), 120);
+
+  await expectOrder(page, 'Merchandise', ['T-Shirt']);
+  await expect(page.getByRole('region', { name: 'Tickets' })).toContainText('Nothing here yet');
+
+  await page.reload();
+  await expectOrder(page, 'Merchandise', ['T-Shirt']);
+});
+
+test('cards can be reordered within a column', async ({ page }) => {
+  await openBoard(page, `E2E Reorder ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'First');
+  await addTicket(page, 'Tickets', 'Second');
+  await addTicket(page, 'Tickets', 'Third');
+
+  await drag(page, card(page, 'Third'), card(page, 'First'), 8);
+  await expectOrder(page, 'Tickets', ['Third', 'First', 'Second']);
+
+  await page.reload();
+  await expectOrder(page, 'Tickets', ['Third', 'First', 'Second']);
+});
+
+test('cards move with the arrow keys, keeping focus and saying what happened', async ({ page }) => {
+  await openBoard(page, `E2E Keyboard ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'First');
+  await addTicket(page, 'Tickets', 'Second');
+
+  const handle = page.getByRole('button', { name: 'Reorder Second' });
+
+  await handle.focus();
+  await page.keyboard.press('ArrowUp');
+  await expectOrder(page, 'Tickets', ['Second', 'First']);
+  await expect(page.getByTestId('board-announcement')).toHaveText(
+    'Second moved to position 1 in Tickets.',
+  );
+  await expect(handle).toBeFocused();
+
+  await page.keyboard.press('ArrowRight');
+  await expectOrder(page, 'Merchandise', ['Second']);
+  await expectOrder(page, 'Tickets', ['First']);
+  await expect(handle).toBeFocused();
+
+  await page.reload();
+  await expectOrder(page, 'Merchandise', ['Second']);
+});
+
+test('columns can be reordered, and a drag can be cancelled', async ({ page }) => {
+  await openBoard(page, `E2E Columns ${String(Date.now())}`);
+
+  const titles = () => page.getByRole('heading', { level: 2 }).allTextContents();
+  const access = page.getByRole('button', { name: 'Reorder Access' });
+
+  await expect.poll(titles).toEqual(['Tickets', 'Merchandise', 'Access']);
+
+  const box = await access.boundingBox();
+
+  await page.mouse.move((box?.x ?? 0) + 4, (box?.y ?? 0) + 4);
+  await page.mouse.down();
+  await page.mouse.move((box?.x ?? 0) - 340, (box?.y ?? 0) + 8, { steps: 15 });
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect.poll(titles).toEqual(['Tickets', 'Merchandise', 'Access']);
+
+  await access.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(titles).toEqual(['Tickets', 'Access', 'Merchandise']);
+  await expect(access).toBeFocused();
+
+  await page.reload();
+  await expect.poll(titles).toEqual(['Tickets', 'Access', 'Merchandise']);
+
+  const moved = await page.getByRole('button', { name: 'Reorder Merchandise' }).boundingBox();
+  const target = await page.getByRole('region', { name: 'Tickets' }).boundingBox();
+
+  await page.mouse.move((moved?.x ?? 0) + 4, (moved?.y ?? 0) + 4);
+  await page.mouse.down();
+  await page.mouse.move((target?.x ?? 0) + 40, (target?.y ?? 0) + 20, { steps: 25 });
+  await page.mouse.up();
+  await expect.poll(titles).toEqual(['Merchandise', 'Tickets', 'Access']);
+});
+
+test('a menu moves a card, for phones and anyone who would rather not drag', async ({ page }) => {
+  await openBoard(page, `E2E Move ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'Hoodie');
+
+  await card(page, 'Hoodie').getByRole('button', { name: 'Hoodie actions' }).click();
+  await page.getByRole('menuitem', { name: 'Merchandise' }).click();
+
+  await expectOrder(page, 'Merchandise', ['Hoodie']);
+  await page.reload();
+  await expectOrder(page, 'Merchandise', ['Hoodie']);
+});
+
+test('a ticket can be paused, copied and archived', async ({ page }) => {
+  await openBoard(page, `E2E Status ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'Tier 1');
+
+  const open = async (name: string, action: string) => {
+    await card(page, name)
+      .getByRole('button', { name: `${name} actions` })
+      .click();
+    await page.getByRole('menuitem', { name: action }).click();
+  };
+
+  await open('Tier 1', 'Pause sales');
+  await expect(card(page, 'Tier 1')).toContainText('Paused');
+
+  await open('Tier 1', 'Make live');
+  await expect(card(page, 'Tier 1')).toContainText('Ready');
+
+  await open('Tier 1', 'Duplicate');
+  await expect(card(page, 'Tier 1 (copy)')).toContainText('Draft');
+
+  await open('Tier 1 (copy)', 'Archive');
+  await expect(card(page, 'Tier 1 (copy)')).toBeHidden();
+
+  await page.getByRole('button', { name: 'Filter by status' }).click();
+  await page.getByRole('option', { name: 'Archived' }).click();
+  await expect(card(page, 'Tier 1 (copy)')).toBeVisible();
+  await expect(card(page, 'Tier 1')).toBeHidden();
+});
+
+test('only empty categories can be removed', async ({ page }) => {
+  await openBoard(page, `E2E Category ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'Pass');
+
+  await page.getByRole('button', { name: 'Tickets options' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Move its tickets to remove' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Access options' }).click();
+  await page.getByRole('menuitem', { name: 'Remove category' }).click();
+  await expect(page.getByRole('region', { name: 'Access' })).toBeHidden();
+});
+
+test('searching filters the board and turns dragging off', async ({ page }) => {
+  await openBoard(page, `E2E Search ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'Standing');
+  await addTicket(page, 'Tickets', 'Balcony');
+
+  await page.getByRole('searchbox', { name: 'Search tickets' }).fill('bal');
+
+  await expect(card(page, 'Balcony')).toBeVisible();
+  await expect(card(page, 'Standing')).toBeHidden();
+  await expect(page.getByText('Clear the search and filter to drag tickets.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reorder Balcony' })).toBeHidden();
+});
+
+test('a release waits for the ticket before it', async ({ page }) => {
+  await openBoard(page, `E2E Release ${String(Date.now())}`);
+  await addTicket(page, 'Tickets', 'Early Bird');
+
+  await page.getByRole('button', { name: 'Add ticket to Tickets' }).click();
+
+  const drawer = page.getByRole('dialog', { name: 'Add to Tickets' });
+
+  await drawer.getByRole('textbox', { name: 'Name' }).fill('Standard');
+  await drawer.getByLabel('Price (£)').fill('30');
+  await drawer.getByLabel('Quantity').fill('100');
+  await drawer.getByRole('button', { name: /Release after/ }).click();
+  await page.getByRole('option', { name: 'Early Bird' }).click();
+  await drawer.getByRole('button', { name: 'Add ticket' }).click();
+  await expect(drawer).toBeHidden();
+
+  await expect(card(page, 'Standard')).toContainText('Waiting');
+  await expect(card(page, 'Standard')).toContainText('After Early Bird ends');
+});
+
+test('shared capacity is managed on its own page', async ({ page }) => {
+  await createEvent(page, `E2E Capacity ${String(Date.now())}`);
+  await page.getByRole('link', { name: 'Capacity', exact: true }).click();
+
+  await page.getByRole('button', { name: 'Add pool' }).click();
+
+  const add = page.getByRole('dialog', { name: 'Add capacity pool' });
+
+  await add.getByLabel('Name').fill('General admission');
+  await add.getByLabel('Capacity').fill('10');
+  await add.getByRole('button', { name: 'Add pool' }).click();
+  await expect(add).toBeHidden();
 
   await page.getByRole('button', { name: 'Edit General admission' }).click();
 

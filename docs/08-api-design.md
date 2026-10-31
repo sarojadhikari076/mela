@@ -117,7 +117,13 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/events/:eventId
 /v1/organizations/:orgId/events/:eventId/publish
 /v1/organizations/:orgId/events/:eventId/duplicate
+/v1/organizations/:orgId/events/:eventId/ticket-categories
+/v1/organizations/:orgId/events/:eventId/ticket-categories/starter
+/v1/organizations/:orgId/events/:eventId/ticket-categories/order
 /v1/organizations/:orgId/events/:eventId/ticket-types
+/v1/organizations/:orgId/events/:eventId/ticket-types/:ticketTypeId/move
+/v1/organizations/:orgId/events/:eventId/ticket-types/:ticketTypeId/status
+/v1/organizations/:orgId/events/:eventId/ticket-types/:ticketTypeId/duplicate
 /v1/organizations/:orgId/events/:eventId/pools
 /v1/organizations/:orgId/events/:eventId/pools/:poolId
 /v1/organizations/:orgId/events/:eventId/questions

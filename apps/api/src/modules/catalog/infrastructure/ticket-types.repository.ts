@@ -1,51 +1,128 @@
 import { Injectable } from '@nestjs/common';
-import type { TicketKind, TicketTypeInput } from '@ticketpulse/contracts';
+import type {
+  TicketBoardOrder,
+  TicketItemType,
+  TicketKind,
+  TicketSaleMode,
+  TicketStatus,
+  TicketTypeInput,
+  TicketVisibility,
+} from '@ticketpulse/contracts';
 import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
 import {
+  TenantPrismaService,
+  type TenantTransaction,
+} from '../../../core/tenancy/tenant-prisma.service.js';
+import { PoolsService } from '../../inventory/index.js';
+import {
+  CategoryNotFoundError,
   TicketTypeEditConflictError,
   TicketTypeNotFoundError,
 } from '../domain/ticket-type-errors.js';
 
-const WITH_POOLS = { pools: { select: { poolId: true } } } as const;
+const WITH_LINKS = {
+  pools: { select: { poolId: true } },
+  parents: { select: { parentId: true } },
+} as const;
+const BOARD_ORDER = [{ position: 'asc' }, { id: 'asc' }] as const;
 const currencySchema = z.enum(SUPPORTED_CURRENCIES);
 
 export type TicketTypeRecord = {
   id: string;
+  categoryId: string;
+  position: number;
   name: string;
   description: string;
+  itemType: TicketItemType;
+  saleMode: TicketSaleMode;
+  status: TicketStatus;
+  visibility: TicketVisibility;
   kind: TicketKind;
   priceMinor: number;
   currency: (typeof SUPPORTED_CURRENCIES)[number];
+  /** Every pool it draws on, including its own limit. */
   poolIds: string[];
+  parentIds: string[];
+  salesStartsAt: Date | null;
+  salesEndsAt: Date | null;
+  validFrom: Date | null;
+  validUntil: Date | null;
+  releaseAfterId: string | null;
+  minPerOrder: number;
+  maxPerOrder: number;
+  maxPerParent: number | null;
+  minimumAge: number | null;
   version: number;
 };
 
-type TicketTypeRow = Omit<TicketTypeRecord, 'poolIds' | 'currency'> & {
+type TicketTypeRow = Omit<TicketTypeRecord, 'poolIds' | 'parentIds' | 'currency'> & {
   currency: string;
   pools: { poolId: string }[];
+  parents: { parentId: string }[];
 };
 
-function toRecord({ pools, ...row }: TicketTypeRow): TicketTypeRecord {
-  const { id, name, description, kind, priceMinor, version } = row;
+function toRecord(row: TicketTypeRow): TicketTypeRecord {
+  const { id, categoryId, position, name, description, itemType, saleMode } = row;
+  const { status, visibility, kind, priceMinor, salesStartsAt, salesEndsAt } = row;
+  const { validFrom, validUntil, releaseAfterId, minPerOrder, maxPerOrder } = row;
+  const { maxPerParent, minimumAge, version } = row;
 
   return {
     id,
+    categoryId,
+    position,
     name,
     description,
+    itemType,
+    saleMode,
+    status,
+    visibility,
     kind,
     priceMinor,
+    salesStartsAt,
+    salesEndsAt,
+    validFrom,
+    validUntil,
+    releaseAfterId,
+    minPerOrder,
+    maxPerOrder,
+    maxPerParent,
+    minimumAge,
     version,
     currency: currencySchema.parse(row.currency),
-    poolIds: pools.map(({ poolId }) => poolId),
+    poolIds: row.pools.map(({ poolId }) => poolId),
+    parentIds: row.parents.map(({ parentId }) => parentId),
   };
 }
 
-function detailsOf({ poolIds: _poolIds, ...details }: TicketTypeInput) {
-  return details;
+const toDate = (value: string | null) => (value === null ? null : new Date(value));
+
+function columnsOf(input: TicketTypeInput) {
+  const { name, description, itemType, saleMode, visibility, kind, priceMinor, currency } = input;
+  const { releaseAfterId, minPerOrder, maxPerOrder, maxPerParent, minimumAge } = input;
+
+  return {
+    name,
+    description,
+    itemType,
+    saleMode,
+    visibility,
+    kind,
+    priceMinor,
+    currency,
+    releaseAfterId,
+    minPerOrder,
+    maxPerOrder,
+    maxPerParent,
+    minimumAge,
+    salesStartsAt: toDate(input.salesStartsAt),
+    salesEndsAt: toDate(input.salesEndsAt),
+    validFrom: toDate(input.validFrom),
+    validUntil: toDate(input.validUntil),
+  };
 }
 
 @Injectable()
@@ -53,50 +130,133 @@ export class TicketTypesRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
     private readonly tenant: TenantContext,
+    private readonly pools: PoolsService,
   ) {}
 
   async list(eventId: string): Promise<TicketTypeRecord[]> {
     const rows = await this.prisma.client.ticketType.findMany({
       where: { eventId },
-      orderBy: { id: 'asc' },
-      include: WITH_POOLS,
+      orderBy: [...BOARD_ORDER],
+      include: WITH_LINKS,
     });
 
     return rows.map(toRecord);
   }
 
-  create(eventId: string, input: TicketTypeInput): Promise<TicketTypeRecord> {
+  async find(id: string, eventId: string): Promise<TicketTypeRecord | null> {
+    const row = await this.prisma.client.ticketType.findFirst({
+      where: { id, eventId },
+      include: WITH_LINKS,
+    });
+
+    return row && toRecord(row);
+  }
+
+  private async writeLinks(
+    transaction: TenantTransaction,
+    id: string,
+    eventId: string,
+    poolIds: string[],
+    parentIds: string[],
+  ): Promise<void> {
     const { organizationId } = this.tenant;
+    const scope = { eventId, organizationId };
+
+    await transaction.ticketTypePool.deleteMany({ where: { ticketTypeId: id } });
+    await transaction.ticketAddOn.deleteMany({ where: { addOnId: id } });
+
+    for (const poolId of poolIds) {
+      await transaction.ticketTypePool.create({ data: { ticketTypeId: id, poolId, ...scope } });
+    }
+
+    for (const parentId of parentIds) {
+      await transaction.ticketAddOn.create({ data: { addOnId: id, parentId, ...scope } });
+    }
+  }
+
+  /** Takes the row lock moves use, so a new card can't land on a position being rewritten. */
+  private async lockCategory(
+    transaction: TenantTransaction,
+    id: string,
+    eventId: string,
+  ): Promise<void> {
+    const { count } = await transaction.ticketCategory.updateMany({
+      where: { id, eventId },
+      data: { updatedAt: new Date() },
+    });
+
+    if (count === 0) {
+      throw new CategoryNotFoundError();
+    }
+  }
+
+  private async nextPosition(
+    transaction: TenantTransaction,
+    categoryId: string,
+    eventId: string,
+  ): Promise<number> {
+    const last = await transaction.ticketType.findFirst({
+      where: { categoryId, eventId },
+      orderBy: { position: 'desc' },
+      select: { position: true },
+    });
+
+    return (last?.position ?? -1) + 1;
+  }
+
+  create(
+    eventId: string,
+    input: TicketTypeInput,
+    status: TicketStatus = 'ACTIVE',
+  ): Promise<TicketTypeRecord> {
+    const { organizationId } = this.tenant;
+    const { categoryId, ownCapacity, poolIds, parentIds, name } = input;
 
     return this.prisma.client.$transaction(async (transaction) => {
+      await this.lockCategory(transaction, categoryId, eventId);
+
+      const ownPool =
+        ownCapacity === null
+          ? []
+          : [
+              await this.pools.createDedicated(transaction, eventId, {
+                name,
+                capacity: ownCapacity,
+              }),
+            ];
       const { id } = await transaction.ticketType.create({
-        data: { ...detailsOf(input), eventId, organizationId },
+        data: {
+          ...columnsOf(input),
+          status,
+          eventId,
+          organizationId,
+          categoryId,
+          position: await this.nextPosition(transaction, categoryId, eventId),
+        },
       });
 
-      for (const poolId of input.poolIds) {
-        await transaction.ticketTypePool.create({
-          data: { ticketTypeId: id, poolId, eventId, organizationId },
-        });
-      }
+      await this.writeLinks(transaction, id, eventId, [...ownPool, ...poolIds], parentIds);
 
       return toRecord(
-        await transaction.ticketType.findUniqueOrThrow({ where: { id }, include: WITH_POOLS }),
+        await transaction.ticketType.findUniqueOrThrow({ where: { id }, include: WITH_LINKS }),
       );
     });
   }
 
+  /** `ownPoolId` is the pool behind the ticket's current limit, when it has one. */
   update(
     id: string,
     eventId: string,
     version: number,
     input: TicketTypeInput,
+    ownPoolId: string | null,
   ): Promise<TicketTypeRecord> {
-    const { organizationId } = this.tenant;
+    const { ownCapacity, poolIds, parentIds, name } = input;
 
     return this.prisma.client.$transaction(async (transaction) => {
       const { count } = await transaction.ticketType.updateMany({
         where: { id, eventId, version },
-        data: { ...detailsOf(input), version: { increment: 1 } },
+        data: { ...columnsOf(input), version: { increment: 1 } },
       });
 
       if (count === 0) {
@@ -108,17 +268,110 @@ export class TicketTypesRepository {
         throw exists ? new TicketTypeEditConflictError() : new TicketTypeNotFoundError();
       }
 
-      await transaction.ticketTypePool.deleteMany({ where: { ticketTypeId: id } });
+      let ownPool = ownPoolId;
 
-      for (const poolId of input.poolIds) {
-        await transaction.ticketTypePool.create({
-          data: { ticketTypeId: id, poolId, eventId, organizationId },
+      if (ownCapacity === null && ownPoolId !== null) {
+        // The pool row stays, unlinked, because expired holds still point at it.
+        await this.pools.assertUnused(transaction, ownPoolId);
+        ownPool = null;
+      } else if (ownCapacity !== null && ownPoolId !== null) {
+        await this.pools.updateDedicated(transaction, ownPoolId, { name, capacity: ownCapacity });
+      } else if (ownCapacity !== null) {
+        ownPool = await this.pools.createDedicated(transaction, eventId, {
+          name,
+          capacity: ownCapacity,
         });
       }
 
+      await this.writeLinks(
+        transaction,
+        id,
+        eventId,
+        [...(ownPool === null ? [] : [ownPool]), ...poolIds],
+        parentIds,
+      );
+
       return toRecord(
-        await transaction.ticketType.findUniqueOrThrow({ where: { id }, include: WITH_POOLS }),
+        await transaction.ticketType.findUniqueOrThrow({ where: { id }, include: WITH_LINKS }),
       );
     });
+  }
+
+  async setStatus(id: string, eventId: string, status: TicketStatus): Promise<TicketTypeRecord> {
+    const { count } = await this.prisma.client.ticketType.updateMany({
+      where: { id, eventId },
+      data: { status },
+    });
+
+    if (count === 0) {
+      throw new TicketTypeNotFoundError();
+    }
+
+    return toRecord(
+      await this.prisma.client.ticketType.findUniqueOrThrow({
+        where: { id },
+        include: WITH_LINKS,
+      }),
+    );
+  }
+
+  /**
+   * Says where the card should go rather than which numbers to write, so a board that's slightly
+   * out of date still does what the organiser meant. Locking the target category keeps two moves
+   * into it from interleaving. Leaving gaps in the old category is harmless.
+   */
+  async move(
+    id: string,
+    eventId: string,
+    categoryId: string,
+    beforeTicketTypeId: string | null,
+  ): Promise<void> {
+    await this.prisma.client.$transaction(async (transaction) => {
+      await this.lockCategory(transaction, categoryId, eventId);
+
+      const cards = await transaction.ticketType.findMany({
+        where: { categoryId, eventId, id: { not: id } },
+        orderBy: [...BOARD_ORDER],
+        select: { id: true, position: true },
+      });
+      const { count } = await transaction.ticketType.updateMany({
+        where: { id, eventId },
+        data: { categoryId },
+      });
+
+      if (count === 0) {
+        throw new TicketTypeNotFoundError();
+      }
+
+      const before = cards.findIndex((card) => card.id === beforeTicketTypeId);
+      const target = before === -1 ? cards.length : before;
+      const order = [...cards.slice(0, target), { id, position: -1 }, ...cards.slice(target)];
+
+      for (const [position, card] of order.entries()) {
+        if (card.position !== position) {
+          await transaction.ticketType.update({ where: { id: card.id }, data: { position } });
+        }
+      }
+    });
+  }
+
+  async boardOrder(eventId: string): Promise<TicketBoardOrder> {
+    const categories = await this.prisma.client.ticketCategory.findMany({
+      where: { eventId },
+      orderBy: [...BOARD_ORDER],
+      select: { id: true },
+    });
+    const tickets = await this.prisma.client.ticketType.findMany({
+      where: { eventId },
+      orderBy: [...BOARD_ORDER],
+      select: { id: true, categoryId: true },
+    });
+
+    return {
+      categories: categories.map(({ id }) => ({
+        id,
+        ticketTypeIds: tickets.filter(({ categoryId }) => categoryId === id).map((row) => row.id),
+      })),
+    };
   }
 }

@@ -26,10 +26,26 @@ const ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
 
 type SeedTicket = {
   name: string;
+  category: string;
   description?: string;
   kind: 'PAID' | 'FREE' | 'DONATION';
   priceMinor: number;
-  pools: string[];
+  pools?: string[];
+  ownCapacity?: number;
+  ownSold?: number;
+  itemType?: 'ADMISSION' | 'MERCHANDISE' | 'PARKING' | 'CAMPING' | 'FOOD_AND_DRINK' | 'UPGRADE';
+  saleMode?: 'STANDALONE' | 'ADD_ON';
+  status?: 'DRAFT' | 'ACTIVE' | 'PAUSED';
+  visibility?: 'PUBLIC' | 'HIDDEN_WHEN_UNAVAILABLE' | 'UNLISTED' | 'STAFF_ONLY';
+  salesStartsAt?: string;
+  salesEndsAt?: string;
+  validFrom?: string;
+  validUntil?: string;
+  releaseAfter?: string;
+  maxPerOrder?: number;
+  maxPerParent?: number;
+  minimumAge?: number;
+  parents?: string[];
 };
 
 type SeedEvent = {
@@ -39,8 +55,10 @@ type SeedEvent = {
   venueName: string;
   venueAddress: string;
   city: string;
+  status?: 'DRAFT' | 'PUBLISHED';
   startsAt: string;
   endsAt: string;
+  categories: string[];
   pools: { name: string; capacity: number; sold?: number; held?: number }[];
   tickets: SeedTicket[];
 };
@@ -53,23 +71,183 @@ const EVENTS: SeedEvent[] = [
     venueName: 'Riverside Park',
     venueAddress: '1 River Road',
     city: 'Bristol',
+    status: 'PUBLISHED',
     startsAt: '2027-07-02T15:00:00.000Z',
     endsAt: '2027-07-04T21:00:00.000Z',
+    categories: ['General admission', 'VIP', 'Camping', 'Parking', 'Merchandise', 'Access'],
     pools: [
-      { name: 'Site capacity', capacity: 5000 },
-      { name: 'Camping', capacity: 800 },
+      { name: 'Site capacity', capacity: 5000, sold: 1240, held: 18 },
+      { name: 'Camping', capacity: 800, sold: 310 },
     ],
     tickets: [
-      { name: 'Early Bird Weekend', kind: 'PAID', priceMinor: 8500, pools: ['Site capacity'] },
-      { name: 'Weekend Pass', kind: 'PAID', priceMinor: 12000, pools: ['Site capacity'] },
+      {
+        name: 'Early Bird Weekend',
+        category: 'General admission',
+        description: 'Our lowest price, for the first 500 people.',
+        kind: 'PAID',
+        priceMinor: 8500,
+        pools: ['Site capacity'],
+        ownCapacity: 500,
+        ownSold: 500,
+      },
+      {
+        name: 'Weekend Pass',
+        category: 'General admission',
+        description: 'Entry for all three days.',
+        kind: 'PAID',
+        priceMinor: 12000,
+        pools: ['Site capacity'],
+        releaseAfter: 'Early Bird Weekend',
+      },
+      {
+        name: 'Final Release Weekend',
+        category: 'General admission',
+        kind: 'PAID',
+        priceMinor: 14000,
+        pools: ['Site capacity'],
+        releaseAfter: 'Weekend Pass',
+      },
+      {
+        name: 'Saturday Day Pass',
+        category: 'General admission',
+        description: 'Saturday only, from 10am until the last act.',
+        kind: 'PAID',
+        priceMinor: 6500,
+        pools: ['Site capacity'],
+        salesStartsAt: '2027-03-01T10:00:00.000Z',
+        validFrom: '2027-07-03T09:00:00.000Z',
+        validUntil: '2027-07-03T23:00:00.000Z',
+      },
+      {
+        name: 'Sunday Day Pass',
+        category: 'General admission',
+        description: 'Sunday only, from 10am until the last act.',
+        kind: 'PAID',
+        priceMinor: 6500,
+        pools: ['Site capacity'],
+        salesStartsAt: '2027-03-01T10:00:00.000Z',
+        validFrom: '2027-07-04T09:00:00.000Z',
+        validUntil: '2027-07-04T21:00:00.000Z',
+      },
+      {
+        name: 'VIP Weekend',
+        category: 'VIP',
+        description: 'Private bar, viewing deck and fast-track entry. Over 18s only.',
+        kind: 'PAID',
+        priceMinor: 22000,
+        pools: ['Site capacity'],
+        ownCapacity: 300,
+        ownSold: 112,
+        minimumAge: 18,
+      },
+      {
+        name: 'Backstage Tour',
+        category: 'VIP',
+        description: 'A guided tour on Saturday afternoon.',
+        kind: 'PAID',
+        priceMinor: 3500,
+        itemType: 'UPGRADE',
+        saleMode: 'ADD_ON',
+        ownCapacity: 40,
+        ownSold: 40,
+        maxPerParent: 1,
+        parents: ['VIP Weekend'],
+      },
       {
         name: 'Weekend + Camping',
+        category: 'Camping',
         description: 'Entry for all three days, with a camping pitch.',
         kind: 'PAID',
         priceMinor: 16000,
         pools: ['Site capacity', 'Camping'],
       },
-      { name: 'Volunteer', kind: 'FREE', priceMinor: 0, pools: ['Site capacity'] },
+      {
+        name: 'Campervan Pitch',
+        category: 'Camping',
+        description: 'A hard-standing pitch. Up to 7.5 tonnes.',
+        kind: 'PAID',
+        priceMinor: 6000,
+        itemType: 'CAMPING',
+        saleMode: 'ADD_ON',
+        ownCapacity: 60,
+        ownSold: 22,
+        salesEndsAt: '2027-06-20T22:59:00.000Z',
+      },
+      {
+        name: 'Weekend Parking',
+        category: 'Parking',
+        description: 'A space in the main car park for the whole weekend.',
+        kind: 'PAID',
+        priceMinor: 1500,
+        itemType: 'PARKING',
+        saleMode: 'ADD_ON',
+        ownCapacity: 900,
+        ownSold: 266,
+      },
+      {
+        name: 'Blue Badge Parking',
+        category: 'Parking',
+        description:
+          'Step-free spaces beside the accessible entrance. Free for Blue Badge holders.',
+        kind: 'FREE',
+        priceMinor: 0,
+        itemType: 'PARKING',
+        saleMode: 'ADD_ON',
+        ownCapacity: 40,
+        ownSold: 9,
+        maxPerParent: 1,
+      },
+      {
+        name: 'Festival T-Shirt',
+        category: 'Merchandise',
+        description: 'Collect from the merch tent. Printed on organic cotton.',
+        kind: 'PAID',
+        priceMinor: 2500,
+        itemType: 'MERCHANDISE',
+        saleMode: 'ADD_ON',
+        ownCapacity: 400,
+        ownSold: 145,
+      },
+      {
+        name: 'Festival Hoodie',
+        category: 'Merchandise',
+        description: 'Heavyweight, with the 2027 line-up on the back.',
+        kind: 'PAID',
+        priceMinor: 4500,
+        itemType: 'MERCHANDISE',
+        saleMode: 'ADD_ON',
+        ownCapacity: 200,
+        ownSold: 61,
+      },
+      {
+        name: 'Tote Bag',
+        category: 'Merchandise',
+        kind: 'PAID',
+        priceMinor: 1200,
+        itemType: 'MERCHANDISE',
+        saleMode: 'ADD_ON',
+        status: 'PAUSED',
+        ownCapacity: 150,
+      },
+      {
+        name: 'Personal Assistant',
+        category: 'Access',
+        description: 'Free for one essential companion with any ticket.',
+        kind: 'FREE',
+        priceMinor: 0,
+        saleMode: 'ADD_ON',
+        pools: ['Site capacity'],
+        maxPerParent: 1,
+      },
+      {
+        name: 'Volunteer',
+        category: 'Access',
+        description: 'Issued by the volunteer team.',
+        kind: 'FREE',
+        priceMinor: 0,
+        pools: ['Site capacity'],
+        visibility: 'STAFF_ONLY',
+      },
     ],
   },
   {
@@ -81,12 +259,29 @@ const EVENTS: SeedEvent[] = [
     city: 'Bath',
     startsAt: '2027-03-12T19:30:00.000Z',
     endsAt: '2027-03-12T22:30:00.000Z',
+    categories: ['Seats', 'Extras'],
     // Sold and on-hold counts are set by hand until checkout exists, so these screens have
     // something to show, and capacity can be tested against them.
     pools: [{ name: 'Main room', capacity: 120, sold: 40, held: 3 }],
     tickets: [
-      { name: 'Standard', kind: 'PAID', priceMinor: 2500, pools: ['Main room'] },
-      { name: 'Concession', kind: 'PAID', priceMinor: 1500, pools: ['Main room'] },
+      { name: 'Standard', category: 'Seats', kind: 'PAID', priceMinor: 2500, pools: ['Main room'] },
+      {
+        name: 'Concession',
+        category: 'Seats',
+        description: 'For students, under 25s and people claiming benefits.',
+        kind: 'PAID',
+        priceMinor: 1500,
+        pools: ['Main room'],
+      },
+      {
+        name: 'Interval Drink',
+        category: 'Extras',
+        kind: 'PAID',
+        priceMinor: 650,
+        itemType: 'FOOD_AND_DRINK',
+        saleMode: 'ADD_ON',
+        ownCapacity: 100,
+      },
     ],
   },
   {
@@ -98,11 +293,19 @@ const EVENTS: SeedEvent[] = [
     city: 'Bristol',
     startsAt: '2027-05-16T11:00:00.000Z',
     endsAt: '2027-05-16T16:00:00.000Z',
+    categories: ['Entry'],
     pools: [{ name: 'General admission', capacity: 300 }],
     tickets: [
-      { name: 'Free Entry', kind: 'FREE', priceMinor: 0, pools: ['General admission'] },
+      {
+        name: 'Free Entry',
+        category: 'Entry',
+        kind: 'FREE',
+        priceMinor: 0,
+        pools: ['General admission'],
+      },
       {
         name: 'Pay What You Like',
+        category: 'Entry',
         kind: 'DONATION',
         priceMinor: 0,
         pools: ['General admission'],
@@ -149,49 +352,142 @@ async function seedUser(
   return id;
 }
 
+type Transaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+
+/**
+ * Lays out a seeded event's board. It only runs once per event, when the event's first category
+ * is missing, so anything changed by hand in the dashboard survives the next `pnpm dev`.
+ */
+async function seedCatalog(
+  transaction: Transaction,
+  scope: { eventId: string; organizationId: string },
+  seed: SeedEvent,
+) {
+  const { eventId } = scope;
+  const legacyTickets = await transaction.ticketType.findMany({ where: { eventId } });
+  const legacyCategories = await transaction.ticketCategory.findMany({ where: { eventId } });
+  const poolIds = new Map<string, string>();
+  const categoryIds = new Map<string, string>();
+  const ticketIds = new Map<string, string>();
+
+  for (const pool of seed.pools) {
+    const existing = await transaction.inventoryPool.findFirst({
+      where: { eventId, name: pool.name, isDedicated: false },
+    });
+    const { id } = existing
+      ? await transaction.inventoryPool.update({ where: { id: existing.id }, data: pool })
+      : await transaction.inventoryPool.create({ data: { ...pool, ...scope } });
+
+    poolIds.set(pool.name, id);
+  }
+
+  for (const [position, name] of seed.categories.entries()) {
+    const { id } = await transaction.ticketCategory.create({
+      data: { name, description: '', position, ...scope },
+    });
+
+    categoryIds.set(name, id);
+  }
+
+  for (const [position, ticket] of seed.tickets.entries()) {
+    const { category, pools = [], ownCapacity, ownSold, releaseAfter, parents = [] } = ticket;
+    const { salesStartsAt, salesEndsAt, validFrom, validUntil, name } = ticket;
+    const data = {
+      name,
+      description: ticket.description ?? '',
+      kind: ticket.kind,
+      priceMinor: ticket.priceMinor,
+      itemType: ticket.itemType ?? 'ADMISSION',
+      saleMode: ticket.saleMode ?? 'STANDALONE',
+      status: ticket.status ?? 'ACTIVE',
+      visibility: ticket.visibility ?? 'PUBLIC',
+      maxPerOrder: ticket.maxPerOrder ?? 10,
+      maxPerParent: ticket.maxPerParent ?? null,
+      minimumAge: ticket.minimumAge ?? null,
+      categoryId: categoryIds.get(category) ?? '',
+      position,
+      salesStartsAt: salesStartsAt ? new Date(salesStartsAt) : null,
+      salesEndsAt: salesEndsAt ? new Date(salesEndsAt) : null,
+      validFrom: validFrom ? new Date(validFrom) : null,
+      validUntil: validUntil ? new Date(validUntil) : null,
+      releaseAfterId: releaseAfter ? (ticketIds.get(releaseAfter) ?? null) : null,
+    };
+    const existing = legacyTickets.find((legacy) => legacy.name === name);
+    const { id } = existing
+      ? await transaction.ticketType.update({ where: { id: existing.id }, data })
+      : await transaction.ticketType.create({ data: { ...data, currency: 'GBP', ...scope } });
+
+    ticketIds.set(name, id);
+    await transaction.ticketTypePool.deleteMany({ where: { ticketTypeId: id } });
+
+    const links = pools.map((pool) => poolIds.get(pool) ?? '');
+
+    if (ownCapacity !== undefined) {
+      const pool = await transaction.inventoryPool.create({
+        data: {
+          name,
+          capacity: ownCapacity,
+          sold: ownSold ?? 0,
+          isDedicated: true,
+          ...scope,
+        },
+      });
+
+      links.push(pool.id);
+    }
+
+    for (const poolId of links) {
+      await transaction.ticketTypePool.create({ data: { ticketTypeId: id, poolId, ...scope } });
+    }
+
+    for (const parent of parents) {
+      await transaction.ticketAddOn.create({
+        data: { addOnId: id, parentId: ticketIds.get(parent) ?? '', ...scope },
+      });
+    }
+  }
+
+  await transaction.ticketCategory.deleteMany({
+    where: { id: { in: legacyCategories.map(({ id }) => id) }, ticketTypes: { none: {} } },
+  });
+}
+
 async function seedEvent(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
-  if (await prisma.event.findUnique({ where: { slug: seed.slug } })) {
+  const { name, slug, description, venueName, venueAddress, city, status = 'DRAFT' } = seed;
+  const existing = await prisma.event.findUnique({ where: { slug } });
+  const [firstCategory] = seed.categories;
+
+  if (
+    existing &&
+    (await prisma.ticketCategory.findFirst({
+      where: { eventId: existing.id, name: firstCategory },
+    }))
+  ) {
     return;
   }
 
-  const { name, slug, description, venueName, venueAddress, city } = seed;
-
   await prisma.$transaction(async (transaction) => {
-    const event = await transaction.event.create({
-      data: {
-        organizationId,
-        name,
-        slug,
-        description,
-        venueName,
-        venueAddress,
-        city,
-        timezone: TIMEZONE,
-        occurrences: {
-          create: { startsAt: new Date(seed.startsAt), endsAt: new Date(seed.endsAt) },
+    const event =
+      existing ??
+      (await transaction.event.create({
+        data: {
+          organizationId,
+          name,
+          slug,
+          description,
+          venueName,
+          venueAddress,
+          city,
+          status,
+          timezone: TIMEZONE,
+          occurrences: {
+            create: { startsAt: new Date(seed.startsAt), endsAt: new Date(seed.endsAt) },
+          },
         },
-      },
-    });
-    const scope = { eventId: event.id, organizationId };
-    const poolIds = new Map<string, string>();
+      }));
 
-    for (const pool of seed.pools) {
-      const { id } = await transaction.inventoryPool.create({ data: { ...pool, ...scope } });
-
-      poolIds.set(pool.name, id);
-    }
-
-    for (const { pools, description: about = '', ...ticket } of seed.tickets) {
-      const { id } = await transaction.ticketType.create({
-        data: { ...ticket, description: about, currency: 'GBP', ...scope },
-      });
-
-      for (const pool of pools) {
-        await transaction.ticketTypePool.create({
-          data: { ticketTypeId: id, poolId: poolIds.get(pool) ?? '', ...scope },
-        });
-      }
-    }
+    await transaction.event.update({ where: { id: event.id }, data: { status } });
+    await seedCatalog(transaction, { eventId: event.id, organizationId }, seed);
   });
 }
 
@@ -200,6 +496,7 @@ async function removeTestData(prisma: PrismaClient): Promise<number> {
 
   return prisma.$transaction(async (transaction) => {
     await transaction.ticketType.deleteMany({ where: { event } });
+    await transaction.ticketCategory.deleteMany({ where: { event } });
     await transaction.inventoryPool.deleteMany({ where: { event } });
 
     return (await transaction.event.deleteMany({ where: event })).count;

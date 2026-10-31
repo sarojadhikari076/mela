@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type {
   EventView,
+  TicketBoardOrder,
+  TicketMove,
+  TicketSalesState,
+  TicketStatus,
+  TicketStock,
   TicketTypeInput,
   TicketTypeList,
   TicketTypeView,
@@ -9,30 +14,85 @@ import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import { z } from 'zod';
 
 import { parseVersion } from '../../../core/http/if-match.js';
+import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
-import { PoolsService } from '../../inventory/index.js';
-import { TicketTypeNotFoundError } from '../domain/ticket-type-errors.js';
+import { PoolsService, type PoolStock } from '../../inventory/index.js';
+import { createsReleaseCycle, resolveSalesStates } from '../domain/sales-state.js';
+import {
+  CategoryNotInEventError,
+  InvalidAddOnParentError,
+  InvalidReleaseError,
+  TicketTypeNotFoundError,
+} from '../domain/ticket-type-errors.js';
 import {
   TicketTypesRepository,
   type TicketTypeRecord,
 } from '../infrastructure/ticket-types.repository.js';
 
+const NO_STOCK: TicketStock = { capacity: 0, sold: 0, held: 0, available: 0 };
+
+/** A ticket that draws on several pools can only sell as many as the tightest one allows. */
+function stockOf({ poolIds }: TicketTypeRecord, stock: ReadonlyMap<string, PoolStock>) {
+  const pools = poolIds.flatMap((id) => stock.get(id) ?? []);
+  const tightest = pools.reduce<PoolStock | undefined>(
+    (lowest, pool) => (!lowest || pool.available < lowest.available ? pool : lowest),
+    undefined,
+  );
+  const { capacity, sold, held, available } = tightest ?? NO_STOCK;
+
+  return { capacity, sold, held, available };
+}
+
+const toIso = (value: Date | null) => value?.toISOString() ?? null;
+
 /** The server calculates every price. See rule 2 in docs/00-start-here.md. */
-function toView(record: TicketTypeRecord, { feeMode }: EventView): TicketTypeView {
-  const { id, name, description, kind, priceMinor, currency, poolIds, version } = record;
+function toView(
+  record: TicketTypeRecord,
+  { feeMode }: EventView,
+  stock: ReadonlyMap<string, PoolStock>,
+  salesState: TicketSalesState,
+): TicketTypeView {
+  const { id, categoryId, name, description, itemType, saleMode, status, visibility } = record;
+  const { kind, priceMinor, currency, poolIds, parentIds, releaseAfterId } = record;
+  const { minPerOrder, maxPerOrder, maxPerParent, minimumAge, version } = record;
   const quote = quoteTicket(priceMinor, feeMode, STANDARD_FEE_SCHEDULE);
+  const ownPool = poolIds.map((poolId) => stock.get(poolId)).find((pool) => pool?.isDedicated);
 
   return {
     id,
+    categoryId,
     name,
     description,
+    itemType,
+    saleMode,
+    status,
+    visibility,
+    salesState,
     kind,
-    poolIds,
+    parentIds,
+    releaseAfterId,
+    minPerOrder,
+    maxPerOrder,
+    maxPerParent,
+    minimumAge,
     version,
+    ownCapacity: ownPool?.capacity ?? null,
+    poolIds: poolIds.filter((poolId) => !stock.get(poolId)?.isDedicated),
+    stock: stockOf(record, stock),
+    salesStartsAt: toIso(record.salesStartsAt),
+    salesEndsAt: toIso(record.salesEndsAt),
+    validFrom: toIso(record.validFrom),
+    validUntil: toIso(record.validUntil),
     price: { amountMinor: priceMinor, currency },
     buyerPays: { amountMinor: quote.buyerPaysMinor, currency },
     organiserReceives: { amountMinor: quote.organiserReceivesMinor, currency },
   };
+}
+
+function requireUuid(id: string): void {
+  if (!z.uuid().safeParse(id).success) {
+    throw new TicketTypeNotFoundError();
+  }
 }
 
 @Injectable()
@@ -41,21 +101,81 @@ export class TicketTypesService {
     private readonly ticketTypes: TicketTypesRepository,
     private readonly events: EventsService,
     private readonly pools: PoolsService,
+    private readonly clock: Clock,
   ) {}
 
-  async list(eventId: string): Promise<TicketTypeList> {
-    const event = await this.events.find(eventId);
-    const records = await this.ticketTypes.list(eventId);
+  /** Sales states depend on other tickets, so one ticket's view still needs the whole event. */
+  private async views(event: EventView): Promise<TicketTypeView[]> {
+    const [records, poolStock] = await Promise.all([
+      this.ticketTypes.list(event.id),
+      this.pools.stock(event.id),
+    ]);
+    const stock = new Map(poolStock.map((pool) => [pool.id, pool]));
+    const states = resolveSalesStates(
+      records.map((record) => ({ ...record, available: stockOf(record, stock).available })),
+      { status: event.status, endsAt: new Date(event.endsAt) },
+      this.clock.now(),
+    );
 
-    return { items: records.map((record) => toView(record, event)) };
+    return records.map((record) => toView(record, event, stock, states.get(record.id) ?? 'DRAFT'));
+  }
+
+  private async view(event: EventView, id: string): Promise<TicketTypeView> {
+    const view = (await this.views(event)).find((ticket) => ticket.id === id);
+
+    if (!view) {
+      throw new TicketTypeNotFoundError();
+    }
+
+    return view;
+  }
+
+  private async assertLinksValid(
+    eventId: string,
+    input: TicketTypeInput,
+    ticketTypeId: string | null,
+  ): Promise<void> {
+    await this.pools.assertInEvent(eventId, input.poolIds);
+
+    const records = await this.ticketTypes.list(eventId);
+    const byId = new Map(records.map((record) => [record.id, record]));
+
+    if (input.releaseAfterId !== null) {
+      const chain = new Map(records.map(({ id, releaseAfterId }) => [id, releaseAfterId]));
+
+      if (
+        !byId.has(input.releaseAfterId) ||
+        (ticketTypeId !== null && createsReleaseCycle(ticketTypeId, input.releaseAfterId, chain))
+      ) {
+        throw new InvalidReleaseError();
+      }
+    }
+
+    // Parents are always sold on their own, so a basket can never need an add-on's add-on.
+    const parentsValid = input.parentIds.every(
+      (id) => id !== ticketTypeId && byId.get(id)?.saleMode === 'STANDALONE',
+    );
+    const isAddOnWithAddOns =
+      input.saleMode === 'ADD_ON' &&
+      records.some(({ parentIds }) => ticketTypeId !== null && parentIds.includes(ticketTypeId));
+
+    if (!parentsValid || isAddOnWithAddOns) {
+      throw new InvalidAddOnParentError();
+    }
+  }
+
+  async list(eventId: string): Promise<TicketTypeList> {
+    return { items: await this.views(await this.events.find(eventId)) };
   }
 
   async create(eventId: string, input: TicketTypeInput): Promise<TicketTypeView> {
     const event = await this.events.find(eventId);
 
-    await this.pools.assertInEvent(eventId, input.poolIds);
+    await this.assertLinksValid(eventId, input, null);
 
-    return toView(await this.ticketTypes.create(eventId, input), event);
+    const { id } = await this.ticketTypes.create(eventId, input);
+
+    return this.view(event, id);
   }
 
   async update(
@@ -66,14 +186,92 @@ export class TicketTypesService {
   ): Promise<TicketTypeView> {
     const event = await this.events.find(eventId);
 
-    if (!z.uuid().safeParse(ticketTypeId).success) {
+    requireUuid(ticketTypeId);
+
+    const version = parseVersion(ifMatch);
+    const existing = await this.ticketTypes.find(ticketTypeId, eventId);
+
+    if (!existing) {
       throw new TicketTypeNotFoundError();
     }
 
-    const version = parseVersion(ifMatch);
+    // The board moves cards between categories, so an edit form can't drag one back.
+    if (input.categoryId !== existing.categoryId) {
+      throw new CategoryNotInEventError();
+    }
 
-    await this.pools.assertInEvent(eventId, input.poolIds);
+    await this.assertLinksValid(eventId, input, ticketTypeId);
 
-    return toView(await this.ticketTypes.update(ticketTypeId, eventId, version, input), event);
+    const stock = await this.pools.stock(eventId);
+    const dedicated = new Set(stock.filter((pool) => pool.isDedicated).map(({ id }) => id));
+    const ownPoolId = existing.poolIds.find((id) => dedicated.has(id)) ?? null;
+
+    await this.ticketTypes.update(ticketTypeId, eventId, version, input, ownPoolId);
+
+    return this.view(event, ticketTypeId);
+  }
+
+  async setStatus(
+    eventId: string,
+    ticketTypeId: string,
+    status: TicketStatus,
+  ): Promise<TicketTypeView> {
+    const event = await this.events.find(eventId);
+
+    requireUuid(ticketTypeId);
+    await this.ticketTypes.setStatus(ticketTypeId, eventId, status);
+
+    return this.view(event, ticketTypeId);
+  }
+
+  /** A copy starts as a draft, so it can't go on sale before the organiser has changed it. */
+  async duplicate(eventId: string, ticketTypeId: string): Promise<TicketTypeView> {
+    const event = await this.events.find(eventId);
+
+    requireUuid(ticketTypeId);
+
+    const view = await this.view(event, ticketTypeId);
+    const { id } = await this.ticketTypes.create(
+      eventId,
+      {
+        categoryId: view.categoryId,
+        name: `${view.name} (copy)`,
+        description: view.description,
+        itemType: view.itemType,
+        saleMode: view.saleMode,
+        visibility: view.visibility,
+        kind: view.kind,
+        priceMinor: view.price.amountMinor,
+        currency: view.price.currency,
+        ownCapacity: view.ownCapacity,
+        poolIds: view.poolIds,
+        salesStartsAt: view.salesStartsAt,
+        salesEndsAt: view.salesEndsAt,
+        validFrom: view.validFrom,
+        validUntil: view.validUntil,
+        releaseAfterId: null,
+        minPerOrder: view.minPerOrder,
+        maxPerOrder: view.maxPerOrder,
+        maxPerParent: view.maxPerParent,
+        minimumAge: view.minimumAge,
+        parentIds: view.parentIds,
+      },
+      'DRAFT',
+    );
+
+    return this.view(event, id);
+  }
+
+  async move(
+    eventId: string,
+    ticketTypeId: string,
+    { categoryId, beforeTicketTypeId }: TicketMove,
+  ): Promise<TicketBoardOrder> {
+    await this.events.find(eventId);
+
+    requireUuid(ticketTypeId);
+    await this.ticketTypes.move(ticketTypeId, eventId, categoryId, beforeTicketTypeId);
+
+    return this.ticketTypes.boardOrder(eventId);
   }
 }

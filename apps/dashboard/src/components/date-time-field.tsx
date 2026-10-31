@@ -1,6 +1,15 @@
 'use client';
 
-import { Calendar, DateField, DatePicker, FieldError, I18nProvider, Label } from '@heroui/react';
+import {
+  Button,
+  Calendar,
+  DateField,
+  DatePicker,
+  Description,
+  FieldError,
+  I18nProvider,
+  Label,
+} from '@heroui/react';
 import { parseDateTime } from '@internationalized/date';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
@@ -9,6 +18,8 @@ type DateTimeFieldProps<Values extends FieldValues> = {
   name: FieldPath<Values>;
   label: string;
   isDisabled?: boolean;
+  isRequired?: boolean;
+  description?: string;
 };
 
 /**
@@ -20,6 +31,8 @@ export function DateTimeField<Values extends FieldValues>({
   name,
   label,
   isDisabled,
+  isRequired = true,
+  description,
 }: DateTimeFieldProps<Values>) {
   return (
     <Controller
@@ -34,7 +47,7 @@ export function DateTimeField<Values extends FieldValues>({
             hourCycle={24}
             isDisabled={isDisabled}
             isInvalid={fieldState.invalid}
-            isRequired
+            isRequired={isRequired}
             name={field.name}
             validationBehavior="aria"
             value={field.value ? parseDateTime(field.value) : null}
@@ -53,7 +66,20 @@ export function DateTimeField<Values extends FieldValues>({
                 </DatePicker.Trigger>
               </DateField.Suffix>
             </DateField.Group>
+            {description && !fieldState.invalid && <Description>{description}</Description>}
             <FieldError>{fieldState.error?.message}</FieldError>
+            {!isRequired && field.value && (
+              <Button
+                aria-label={`Clear ${label}`}
+                size="sm"
+                variant="ghost"
+                onPress={() => {
+                  field.onChange('');
+                }}
+              >
+                Clear
+              </Button>
+            )}
             <DatePicker.Popover>
               <Calendar aria-label={label}>
                 <Calendar.Header>

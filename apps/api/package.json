@@ -20,6 +20,8 @@
     "test:integration": "vitest run --project integration"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
+    "@aws-sdk/s3-request-presigner": "catalog:",
     "@nestjs-cls/transactional": "catalog:",
     "@nestjs-cls/transactional-adapter-prisma": "catalog:",
     "@nestjs/bullmq": "catalog:",
@@ -50,6 +52,7 @@
     "reflect-metadata": "catalog:",
     "resend": "catalog:",
     "rxjs": "catalog:",
+    "sharp": "catalog:",
     "stripe": "catalog:",
     "zod": "catalog:"
   },

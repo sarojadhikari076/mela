@@ -121,7 +121,8 @@ Settings
 | Command palette | `⌘K` to jump to any order, attendee or event |
 | Setup checklist | Guides a new organiser through publishing |
 | Live page preview | Side-by-side editing of the event page |
-| Slide-over panels | Order details without losing the table position |
+| Ticket board | Kanban columns by category, with cards dragged by mouse or touch, moved by arrow keys, or moved with a menu. Filtering turns dragging off, because positions in a filtered list mean nothing |
+| Slide-over panels | Order details without losing the table position, and the ticket editor |
 | Saved table views | Filters and columns persist per user |
 | Inline edit | Capacity and price updates in the table |
 | Undo toast | For safe reversible actions |

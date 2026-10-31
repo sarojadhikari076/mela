@@ -14,6 +14,8 @@ model InventoryPool {
   eventId        String   @map("event_id") @db.Uuid
   name           String
   capacity       Int
+  // Belongs to one ticket or option as its own limit, so it stays out of the shared pool list.
+  isDedicated    Boolean  @default(false) @map("is_dedicated")
   held           Int      @default(0)
   sold           Int      @default(0)
   // Moves on with every organiser edit, for If-Match. Holds and sales don't touch it.

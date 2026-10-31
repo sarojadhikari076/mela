@@ -34,9 +34,10 @@ model Event {
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   occurrences  Occurrence[]
   pools        InventoryPool[]
+  categories   TicketCategory[]
   ticketTypes  TicketType[]
 
   // The target of Occurrence's composite foreign key.

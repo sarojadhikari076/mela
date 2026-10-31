@@ -61,6 +61,9 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **M3*
 | VAT setting per organization | M | M2 |
 | Waitlist on sold-out tickets | S | Post |
 | Drag to reorder ticket types and categories | S | M2 |
+| Ticket statuses: draft, active, paused, archived, with derived sales states | M | M2 |
+| Entry windows for day passes | M | M2 |
+| Starter category sets by event type | S | M2 |
 
 ## Organiser: promotions
 

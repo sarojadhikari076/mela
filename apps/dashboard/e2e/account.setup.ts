@@ -28,8 +28,11 @@ setup('a new organiser has to create an organisation first', async ({ page }) =>
   await page.goto('/events');
   await expect(page).toHaveURL('/organizations/new');
 
-  await page.getByLabel('Organisation name').fill(organizationName());
-  await expect(page.getByLabel('Web address')).toHaveValue(/^riverside-\d+$/);
+  // A dev server can still be hydrating here, and text typed before that doesn't reach the form.
+  await expect(async () => {
+    await page.getByLabel('Organisation name').fill(organizationName());
+    await expect(page.getByLabel('Web address')).toHaveValue(/^riverside-\d+$/, { timeout: 1_000 });
+  }).toPass();
   await page.getByRole('button', { name: 'Create organisation' }).click();
 
   await expect(page.getByRole('heading', { name: 'Welcome, Playwright' })).toBeVisible();

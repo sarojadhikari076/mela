@@ -8,6 +8,8 @@ const TENANT_MODELS = new Set([
   'Event',
   'Occurrence',
   'InventoryPool',
+  'TicketAddOn',
+  'TicketCategory',
   'TicketType',
   'TicketTypePool',
 ]);
@@ -58,10 +60,18 @@ function createTenantClient(prisma: PrismaService, tenant: TenantContext) {
   });
 }
 
+type TenantClient = ReturnType<typeof createTenantClient>;
+
+/**
+ * Hand this across modules when their writes must succeed together, as doc 05's exception allows.
+ * Each module's repository still only touches its own tables.
+ */
+export type TenantTransaction = Parameters<Parameters<TenantClient['$transaction']>[0]>[0];
+
 /** The only way a repository reaches tenant-owned tables. See docs/06-domain-model.md. */
 @Injectable()
 export class TenantPrismaService {
-  readonly client: ReturnType<typeof createTenantClient>;
+  readonly client: TenantClient;
 
   constructor(prisma: PrismaService, tenant: TenantContext) {
     this.client = createTenantClient(prisma, tenant);

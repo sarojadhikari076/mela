@@ -61,6 +61,33 @@ CREATE TABLE inventory_pool (
 
 A ticket type draws from one or more pools. A "Weekend + Camping" ticket can consume both a site-capacity pool and a camping pool, and an early-bird and a standard ticket can share one pool.
 
+### Catalog
+
+```mermaid
+erDiagram
+  EVENT ||--o{ TICKET_CATEGORY : groups
+  TICKET_CATEGORY ||--o{ TICKET_TYPE : holds
+  TICKET_TYPE ||--o{ TICKET_TYPE_POOL : draws_from
+  TICKET_TYPE }o--o| TICKET_TYPE : released_after
+  TICKET_TYPE ||--o{ TICKET_ADD_ON : offered_with
+```
+
+| Concept | Where | Meaning |
+|---|---|---|
+| Category | `ticket_category` | A heading for buyers and a column for organisers. It only groups |
+| Item type | `ticket_type.item_type` | Entry, merchandise, parking, camping, food and drink, upgrade or other. Only an entry ticket issues a QR code |
+| Sale mode | `ticket_type.sale_mode` | Sold alone, or only as an add-on. `ticket_add_on` names the tickets it goes with, and no rows means every entry ticket |
+| Status | `ticket_type.status` | The organiser's intent: draft, active, paused or archived |
+| Sales state | Never stored | Worked out by `resolveSalesStates` in the catalog module, from the status, dates, stock, earlier releases and the event |
+| Own limit | A pool with `is_dedicated` | A ticket's own quantity. It's a normal pool, so holds and `pool_not_oversold` protect it |
+| Sales window | `sales_starts_at`, `sales_ends_at` | When it can be bought. Null means open-ended |
+| Entry window | `valid_from`, `valid_until` | When it admits someone, for day passes. Null means the whole event |
+| Release | `release_after_id` | Goes on sale once the earlier ticket sells out, ends or is archived |
+
+Checks enforce that windows end after they start, order limits make sense, only add-ons have a per-parent limit, and nothing is released after itself. Composite foreign keys stop a ticket pointing at another event's category, release or add-on parent.
+
+`position` orders categories and cards. A move rewrites the target category's positions while holding a row lock on it, and doesn't change `version`.
+
 ### Order pricing snapshot
 
 An order stores everything needed to explain it for years, independent of later catalogue changes.

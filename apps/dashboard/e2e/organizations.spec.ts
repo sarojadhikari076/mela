@@ -54,9 +54,14 @@ test.describe('as finance', () => {
     await expect(page.getByLabel('Event name')).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Save changes' })).toBeHidden();
 
-    await page.getByRole('link', { name: 'Tickets' }).click();
-    await expect(page.getByRole('row', { name: /Standard/ })).toContainText('£25.00');
-    await expect(page.getByRole('button', { name: 'Add ticket' })).toBeHidden();
+    await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+    await expect(page.getByTestId('ticket-Standard')).toContainText('£25.00');
+    await expect(page.getByRole('button', { name: /^Add ticket/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Reorder Standard' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Standard actions' })).toBeHidden();
+
+    await page.getByRole('link', { name: 'Capacity', exact: true }).click();
+    await expect(page.getByRole('row', { name: /Main room/ })).toContainText('120');
     await expect(page.getByRole('button', { name: 'Add pool' })).toBeHidden();
   });
 });

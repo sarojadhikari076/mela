@@ -36,6 +36,7 @@ describe('capacity pools and ticket types', () => {
   let organizationId: string;
   let eventId: string;
   let poolId: string;
+  let categoryId: string;
 
   const send = (method: 'post' | 'patch', account: Account, path: string, version?: number) => {
     const call = request(app.getHttpServer())
@@ -68,13 +69,36 @@ describe('capacity pools and ticket types', () => {
     return poolSchema.parse(response.body);
   }
 
+  async function createCategory(event = eventId) {
+    const response = await send('post', owner, `${eventPath(event)}/ticket-categories`)
+      .send({ name: 'General admission', description: '' })
+      .expect(201);
+
+    return (response.body as { id: string }).id;
+  }
+
   const ticket = (change: object = {}) => ({
+    categoryId,
     name: 'Weekend Pass',
     description: 'All three days.',
+    itemType: 'ADMISSION',
+    saleMode: 'STANDALONE',
+    visibility: 'PUBLIC',
     kind: 'PAID',
     priceMinor: 2000,
     currency: 'GBP',
+    ownCapacity: null,
     poolIds: [poolId],
+    salesStartsAt: null,
+    salesEndsAt: null,
+    validFrom: null,
+    validUntil: null,
+    releaseAfterId: null,
+    minPerOrder: 1,
+    maxPerOrder: 10,
+    maxPerParent: null,
+    minimumAge: null,
+    parentIds: [],
     ...change,
   });
 
@@ -87,6 +111,7 @@ describe('capacity pools and ticket types', () => {
     organizationId = (await createOrganization(app, owner)).id;
     eventId = await createEvent(owner, organizationId);
     poolId = (await createPool()).id;
+    categoryId = await createCategory();
   });
 
   afterAll(async () => {
@@ -196,11 +221,12 @@ describe('capacity pools and ticket types', () => {
     it('quotes the event fee mode', async () => {
       const id = await createEvent(owner, organizationId);
       const pool = await createPool(10, id);
+      const category = await createCategory(id);
 
       await app.get(PrismaService).event.update({ where: { id }, data: { feeMode: 'ABSORB' } });
 
       const response = await send('post', owner, `${eventPath(id)}/ticket-types`)
-        .send(ticket({ poolIds: [pool.id] }))
+        .send(ticket({ poolIds: [pool.id], categoryId: category }))
         .expect(201);
 
       expect(ticketTypeSchema.parse(response.body)).toMatchObject({
@@ -236,7 +262,7 @@ describe('capacity pools and ticket types', () => {
       ['a fractional price', { priceMinor: 19.99 }, 'priceMinor'],
       ['an enormous price', { priceMinor: 1_000_001 }, 'priceMinor'],
       ['an unsupported currency', { currency: 'USD' }, 'currency'],
-      ['no pools', { poolIds: [] }, 'poolIds'],
+      ['nothing to limit it', { poolIds: [] }, 'ownCapacity'],
     ])('rejects %s', async (_case, change, field) => {
       const response = await createTicket(ticket(change)).expect(422);
 
