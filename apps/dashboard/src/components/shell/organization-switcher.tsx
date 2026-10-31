@@ -2,6 +2,8 @@
 
 import { Check, ChevronsExpandVertical, Plus } from '@gravity-ui/icons';
 import {
+  AvatarFallback,
+  AvatarRoot,
   buttonVariants,
   DropdownItem,
   DropdownMenu,
@@ -16,6 +18,7 @@ import type { Membership } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 
 import { authClient, runAuthCall } from '../../lib/auth-client';
+import { useSidebar } from './sidebar-state';
 
 const NEW_ORGANIZATION = 'new-organization';
 
@@ -28,6 +31,7 @@ export function OrganizationSwitcher({
 }) {
   const router = useRouter();
   const active = organizations.find(({ id }) => id === activeId);
+  const { isCollapsed } = useSidebar();
 
   async function switchTo(organizationId: string) {
     const failure = await runAuthCall(() => authClient.organization.setActive({ organizationId }));
@@ -44,12 +48,22 @@ export function OrganizationSwitcher({
     <DropdownRoot>
       <DropdownTrigger
         aria-label={`Organisation: ${active?.name ?? ''}. Switch organisation`}
-        className={buttonVariants({ variant: 'tertiary', className: 'w-full' })}
+        className={
+          isCollapsed
+            ? 'mx-auto rounded-full'
+            : buttonVariants({ variant: 'tertiary', className: 'w-full' })
+        }
       >
-        <span className="flex w-full min-w-0 items-center justify-between gap-2">
-          <span className="truncate">{active?.name}</span>
-          <ChevronsExpandVertical aria-hidden="true" className="shrink-0" />
-        </span>
+        {isCollapsed ? (
+          <AvatarRoot size="sm">
+            <AvatarFallback>{active?.name.charAt(0).toUpperCase()}</AvatarFallback>
+          </AvatarRoot>
+        ) : (
+          <span className="flex w-full min-w-0 items-center justify-between gap-2">
+            <span className="truncate">{active?.name}</span>
+            <ChevronsExpandVertical aria-hidden="true" className="shrink-0" />
+          </span>
+        )}
       </DropdownTrigger>
       <DropdownPopover placement="bottom start">
         <DropdownMenu

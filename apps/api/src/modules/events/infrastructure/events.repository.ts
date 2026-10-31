@@ -83,6 +83,17 @@ export class EventsRepository {
     };
   }
 
+  async listPublished(limit: number): Promise<EventView[]> {
+    const rows = await this.prisma.client.event.findMany({
+      where: { status: 'PUBLISHED' },
+      orderBy: { id: 'desc' },
+      take: limit,
+      include: WITH_OCCURRENCES,
+    });
+
+    return rows.map(toView);
+  }
+
   async find(id: string): Promise<EventView | null> {
     const row = await this.prisma.client.event.findUnique({
       where: { id },

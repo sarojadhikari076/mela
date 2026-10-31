@@ -8,13 +8,105 @@ test('the sidebar moves between sections and marks the current one', async ({ pa
 
   await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
-  for (const section of ['Events', 'Audience', 'Finance', 'Team', 'Settings']) {
-    await nav.getByRole('link', { name: section }).click();
+  for (const [link, section] of [
+    ['All events', 'Events'],
+    ['Audience', 'Audience'],
+    ['Finance', 'Finance'],
+    ['Team', 'Team'],
+    ['Settings', 'Settings'],
+  ] as const) {
+    await nav.getByRole('link', { name: link }).click();
 
     await expect(page).toHaveURL(`/${section.toLowerCase()}`);
     await expect(page.getByRole('heading', { level: 1, name: section })).toBeVisible();
-    await expect(nav.getByRole('link', { name: section })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: link })).toHaveAttribute('aria-current', 'page');
   }
+});
+
+test('a section with children opens and closes', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  const events = nav.getByRole('button', { name: 'Events' });
+
+  await expect(events).toHaveAttribute('aria-expanded', 'true');
+  await events.click();
+  await expect(events).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.getByRole('link', { name: 'All events' })).toBeHidden();
+});
+
+test('inside an event, the sidebar nests it and the navbar shows the trail', async ({ page }) => {
+  await page.goto('/events');
+  // The dev server can still be hydrating, and a click before that is lost.
+  await expect(async () => {
+    await page.getByRole('link', { name: 'Moonlight Jazz Night' }).first().click();
+    await expect(page).toHaveURL(/\/events\/[\da-f-]+$/, { timeout: 1_000 });
+  }).toPass();
+
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+
+  await expect(nav.getByText('Moonlight Jazz Night')).toBeVisible();
+  await nav.getByRole('link', { name: 'Capacity' }).click();
+
+  await expect(page).toHaveURL(/\/capacity$/);
+  await expect(nav.getByRole('link', { name: 'Capacity' })).toHaveAttribute('aria-current', 'page');
+  await expect(trail).toContainText('Moonlight Jazz Night');
+  await expect(trail).toContainText('Capacity');
+
+  await trail.getByRole('link', { name: 'Events' }).click();
+  await expect(page).toHaveURL('/events');
+  await expect(nav.getByText('Moonlight Jazz Night')).toBeHidden();
+});
+
+test('the sidebar collapses to a rail, and remembers across a reload', async ({ page }) => {
+  await page.goto('/');
+
+  const sidebar = page.locator('aside');
+  const width = async () => (await sidebar.boundingBox())?.width ?? 0;
+
+  await expect.poll(width).toBe(240);
+
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await expect.poll(width).toBe(56);
+
+  await page.reload();
+  await expect.poll(width).toBe(56);
+
+  const finance = page.getByRole('link', { name: 'Finance' });
+
+  // React Aria needs to have seen the pointer move before it treats a hover as a mouse hover.
+  await page.getByRole('link', { name: 'Audience' }).hover();
+  await finance.hover();
+  await expect(page.getByRole('tooltip')).toHaveText('Finance');
+  await finance.click();
+  await expect(page).toHaveURL('/finance');
+
+  await expect(async () => {
+    await page.keyboard.press('ControlOrMeta+b');
+    await expect.poll(width, { timeout: 1_000 }).toBe(240);
+  }).toPass();
+});
+
+test('notifications list what needs attention and link to it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Notifications/ }).click();
+
+  const panel = page.getByRole('dialog', { name: 'Notifications' });
+
+  await expect(panel).toContainText('Early Bird Weekend');
+  await panel.getByRole('link', { name: /Early Bird Weekend/ }).click();
+
+  await expect(page).toHaveURL(/\/tickets$/);
+  await expect(panel).toBeHidden();
+});
+
+test('the account menu shows who you are and how to leave', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Account menu' }).click();
+
+  await expect(page.getByText('Owner at Riverside Events')).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Team' }).click();
+  await expect(page).toHaveURL('/team');
 });
 
 test('the command palette opens from the keyboard and jumps to a page', async ({ page }) => {
@@ -55,7 +147,7 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Open menu' }).click();
     const drawer = page.getByRole('dialog', { name: 'Menu' });
 
-    await drawer.getByRole('link', { name: 'Events' }).click();
+    await drawer.getByRole('link', { name: 'All events' }).click();
 
     await expect(page).toHaveURL('/events');
     await expect(drawer).toBeHidden();

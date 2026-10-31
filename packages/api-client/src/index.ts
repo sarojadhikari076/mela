@@ -1,5 +1,6 @@
 import { createClient, createConfig, type Client } from './generated/client/index.js';
 import {
+  attentionControllerList,
   eventsControllerFind,
   eventsControllerList,
   healthControllerReady,
@@ -11,6 +12,7 @@ import {
   ticketTypesControllerList,
 } from './generated/sdk.gen.js';
 import type {
+  AttentionListDtoOutput,
   CurrentUserDtoOutput,
   EventDtoOutput,
   EventListDtoOutput,
@@ -196,6 +198,26 @@ export async function listPools(
 
   if (!data) {
     throw new Error(`Could not load capacity pools: ${response?.status ?? 'no response'}`);
+  }
+
+  return data.items;
+}
+
+export async function listAttention(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<AttentionListDtoOutput['items']> {
+  const { data, response } = await attentionControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!data) {
+    throw new Error(`Could not load alerts: ${response?.status ?? 'no response'}`);
   }
 
   return data.items;

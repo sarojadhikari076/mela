@@ -32,7 +32,10 @@ import {
 const NO_STOCK: TicketStock = { capacity: 0, sold: 0, held: 0, available: 0 };
 
 /** A ticket that draws on several pools can only sell as many as the tightest one allows. */
-function stockOf({ poolIds }: TicketTypeRecord, stock: ReadonlyMap<string, PoolStock>) {
+export function stockOf(
+  { poolIds }: Pick<TicketTypeRecord, 'poolIds'>,
+  stock: ReadonlyMap<string, PoolStock>,
+) {
   const pools = poolIds.flatMap((id) => stock.get(id) ?? []);
   const tightest = pools.reduce<PoolStock | undefined>(
     (lowest, pool) => (!lowest || pool.available < lowest.available ? pool : lowest),

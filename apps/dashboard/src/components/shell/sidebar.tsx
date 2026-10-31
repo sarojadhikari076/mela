@@ -1,0 +1,61 @@
+'use client';
+
+import { LayoutSideContentLeft } from '@gravity-ui/icons';
+import {
+  Button,
+  KbdContent,
+  KbdRoot,
+  ScrollShadow,
+  TooltipContent,
+  TooltipRoot,
+} from '@heroui/react';
+import type { ReactNode } from 'react';
+
+import { useSidebar } from './sidebar-state';
+
+/** Narrow enough for a rail, and wide enough that an icon still has a 40px target. */
+const EXPANDED_WIDTH = 'w-60';
+const COLLAPSED_WIDTH = 'w-14';
+
+export function DesktopSidebar({ header, children }: { header: ReactNode; children: ReactNode }) {
+  const { isCollapsed } = useSidebar();
+
+  return (
+    <aside
+      className={`hidden h-dvh shrink-0 flex-col border-r border-separator transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex ${isCollapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH}`}
+      data-collapsed={isCollapsed}
+    >
+      {header}
+      <ScrollShadow hideScrollBar className="min-h-0 flex-1 px-2 py-3">
+        {children}
+      </ScrollShadow>
+    </aside>
+  );
+}
+
+export function SidebarToggle() {
+  const { isCollapsed, toggle } = useSidebar();
+  const label = isCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+
+  return (
+    <TooltipRoot delay={300}>
+      <Button
+        isIconOnly
+        aria-keyshortcuts="Meta+B Control+B"
+        aria-label={label}
+        className="hidden lg:inline-flex"
+        size="sm"
+        variant="ghost"
+        onPress={toggle}
+      >
+        <LayoutSideContentLeft aria-hidden />
+      </Button>
+      <TooltipContent className="flex items-center gap-2" placement="bottom">
+        {label}
+        <KbdRoot>
+          <KbdContent>B</KbdContent>
+        </KbdRoot>
+      </TooltipContent>
+    </TooltipRoot>
+  );
+}

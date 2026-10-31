@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { EventTabs } from '../../../../components/event-tabs';
-import { PageBreadcrumbs } from '../../../../components/shell/page-breadcrumbs';
 import { PageHeader } from '../../../../components/shell/page-header';
 import { EVENT_STATUS_LABELS } from '../../../../lib/event-status';
 import { getActiveMembership, getEvent } from '../../../../lib/session';
@@ -28,7 +27,6 @@ export default async function EventLayout({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageBreadcrumbs items={[{ label: 'Events', href: '/events' }, { label: event.name }]} />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageHeader
           title={event.name}
@@ -36,7 +34,9 @@ export default async function EventLayout({
         />
         <Chip>{EVENT_STATUS_LABELS[event.status]}</Chip>
       </div>
-      <EventTabs eventId={event.id} />
+      <div className="lg:hidden">
+        <EventTabs eventId={event.id} />
+      </div>
       {children}
     </div>
   );

@@ -112,6 +112,7 @@ POST /v1/me/orders/:code/plan/pay
 ```
 /v1/organizations/:orgId
 /v1/organizations/:orgId/members
+/v1/organizations/:orgId/attention
 /v1/organizations/:orgId/stripe/onboarding-link
 /v1/organizations/:orgId/events
 /v1/organizations/:orgId/events/:eventId

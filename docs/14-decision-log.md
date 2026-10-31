@@ -73,6 +73,9 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 067 | A move says where a card lands, and the server renumbers under a row lock | Accepted | Clients send positions, or fractional ranks | A slightly stale board still does what the organiser meant. Categories hold few cards, so renumbering is cheap. Moves don't change `version`, so dragging can't conflict with an open editor |
 | 068 | `@dnd-kit/core` and `sortable` for the board | Accepted | React Aria's drag and drop, `@dnd-kit/react` | React Aria can't nest a sortable list of cards inside sortable columns cleanly, so this is the exception to decision 047. `@dnd-kit/react` is still 0.x |
 | 069 | Keyboard users move items with arrow keys on the handle, directly | Accepted | dnd-kit's `KeyboardSensor` | The sensor scrolled the board instead of moving the item near an edge. Direct moves are predictable, announce themselves and keep focus. A "Move to" menu covers touch |
+| 070 | HeroUI Pro's public docs are the UI reference, and we build our own version on free HeroUI | Accepted | Buying Pro, or designing each screen from scratch | Owner's choice. Pro's patterns are studied, and none of its code or assets are copied |
+| 071 | Breadcrumbs and the nested event menu are parallel routes, with named routes in each slot | Accepted | A client effect that fills them in, or one catch-all in the slot | Both render on the server, so the event name is there on first paint. A catch-all at a slot's root claims every URL, including sign-in, and turns them into 404s. A slot with no match keeps its old content, so `@eventnav` has empty pages for the other sections |
+| 072 | The bell lists live conditions from `GET /organizations/:orgId/attention` | Accepted | An inbox with read state | An alert clears itself once it's dealt with, so there's nothing to store or dismiss. An inbox can come with real events to report |
 
 ## Notes on the ORM decision
 

@@ -12,33 +12,30 @@ import {
   DrawerHeading,
   DrawerRoot,
 } from '@heroui/react';
-import type { Membership } from '@ticketpulse/contracts';
 import { Logo } from '@ticketpulse/ui';
-import { useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 
-import { NavLinks } from './nav-links';
-import { OrganizationSwitcher } from './organization-switcher';
+import { ExpandedSidebarScope } from './sidebar-state';
 
-export function MobileNav({
-  organizations,
-  activeId,
-}: {
-  organizations: Membership[];
-  activeId: string;
-}) {
+/** The same navigation as the desktop sidebar, always with its labels. */
+export function MobileNav({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const close = useCallback(() => {
+    setIsOpen(false);
+  }, []);
 
   return (
     <DrawerRoot>
       <Button
         isIconOnly
         aria-label="Open menu"
+        size="sm"
         variant="ghost"
         onPress={() => {
           setIsOpen(true);
         }}
       >
-        <Bars />
+        <Bars aria-hidden />
       </Button>
       <DrawerBackdrop isOpen={isOpen} onOpenChange={setIsOpen}>
         <DrawerContent placement="left">
@@ -50,12 +47,7 @@ export function MobileNav({
               </DrawerHeading>
             </DrawerHeader>
             <DrawerBody className="flex flex-col gap-4">
-              <OrganizationSwitcher organizations={organizations} activeId={activeId} />
-              <NavLinks
-                onNavigate={() => {
-                  setIsOpen(false);
-                }}
-              />
+              <ExpandedSidebarScope onNavigate={close}>{children}</ExpandedSidebarScope>
             </DrawerBody>
           </DrawerDialog>
         </DrawerContent>

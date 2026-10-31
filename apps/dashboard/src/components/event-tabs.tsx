@@ -1,18 +1,15 @@
 'use client';
 
 import { buttonVariants } from '@heroui/react';
-import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { eventNavItems } from '../lib/navigation';
+
+/** The sidebar does this job on a wide screen. A phone would need to open the drawer first. */
 export function EventTabs({ eventId }: { eventId: string }) {
   const pathname = usePathname();
-  const base = `/events/${eventId}`;
-  const tabs = [
-    { label: 'Details', href: base },
-    { label: 'Tickets', href: `${base}/tickets` },
-    { label: 'Capacity', href: `${base}/capacity` },
-  ];
+  const tabs = eventNavItems(eventId);
 
   return (
     <nav aria-label="Event" className="flex gap-1">
@@ -24,7 +21,7 @@ export function EventTabs({ eventId }: { eventId: string }) {
             key={href}
             aria-current={active ? 'page' : undefined}
             className={buttonVariants({ variant: active ? 'secondary' : 'ghost', size: 'sm' })}
-            href={href as Route}
+            href={href}
           >
             {label}
           </NextLink>

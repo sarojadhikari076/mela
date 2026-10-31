@@ -134,7 +134,7 @@ Selection controls and inputs on a Card or Modal use the `secondary` variant, be
 
 Event times are entered as wall-clock time in the event's timezone and stored in UTC. Use HeroUI's Autocomplete for long pick-lists, not ComboBox, whose popover closed unpredictably inside the event form.
 
-HeroUI v3 has no Navbar or Sidebar. The shell is a sticky sidebar on desktop and a left Drawer on phones, sharing `NavLinks`, with a top bar for search and the account menu. Add breadcrumbs when nested pages arrive.
+HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses to a 56px icon rail with tooltips, using Cmd or Ctrl B or the navbar toggle, and remembers its state in a cookie. Sections with children open and close, and the event you're inside nests under Events. Phones use a left Drawer with the same navigation. The navbar holds the sidebar toggle, breadcrumbs, search, notifications and the account menu, and only the main column scrolls.
 
 ### Dashboard home
 

@@ -44,7 +44,11 @@ export class PoolsService {
 
   /** Every pool in the event, for showing how much of something is left. */
   stock(eventId: string): Promise<PoolStock[]> {
-    return this.pools.stock(eventId);
+    return this.pools.stock([eventId]);
+  }
+
+  stockForEvents(eventIds: string[]): Promise<PoolStock[]> {
+    return this.pools.stock(eventIds);
   }
 
   /** A limit that belongs to one ticket or option, so organisers set it there, not as a pool. */

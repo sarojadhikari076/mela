@@ -237,12 +237,30 @@ export const ticketTypeSchema = z.object({
 /** In board order: by category, then by position within it. */
 export const ticketTypeListSchema = z.object({ items: z.array(ticketTypeSchema) });
 
+/** Live conditions an organiser may want to act on, so they clear themselves when resolved. */
+export const ATTENTION_KINDS = ['SOLD_OUT', 'LOW_STOCK', 'SALES_ENDING', 'PAUSED'] as const;
+
+export const attentionItemSchema = z.object({
+  kind: z.enum(ATTENTION_KINDS),
+  eventId: z.uuid(),
+  eventName: z.string(),
+  ticketTypeId: z.uuid(),
+  ticketName: z.string(),
+  available: z.number().int(),
+  salesEndsAt: z.iso.datetime().nullable(),
+});
+
+export const attentionListSchema = z.object({ items: z.array(attentionItemSchema) });
+
 export type PoolInput = z.infer<typeof poolInputSchema>;
 export type PoolView = z.infer<typeof poolSchema>;
 export type PoolList = z.infer<typeof poolListSchema>;
 export type TicketTypeInput = z.infer<typeof ticketTypeInputSchema>;
 export type TicketTypeView = z.infer<typeof ticketTypeSchema>;
 export type TicketTypeList = z.infer<typeof ticketTypeListSchema>;
+export type AttentionItem = z.infer<typeof attentionItemSchema>;
+export type AttentionKind = (typeof ATTENTION_KINDS)[number];
+export type AttentionList = z.infer<typeof attentionListSchema>;
 export type TicketKind = (typeof TICKET_KINDS)[number];
 export type TicketItemType = (typeof TICKET_ITEM_TYPES)[number];
 export type TicketSaleMode = (typeof TICKET_SALE_MODES)[number];

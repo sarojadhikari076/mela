@@ -32,6 +32,7 @@ const currencySchema = z.enum(SUPPORTED_CURRENCIES);
 
 export type TicketTypeRecord = {
   id: string;
+  eventId: string;
   categoryId: string;
   position: number;
   name: string;
@@ -65,13 +66,14 @@ type TicketTypeRow = Omit<TicketTypeRecord, 'poolIds' | 'parentIds' | 'currency'
 };
 
 function toRecord(row: TicketTypeRow): TicketTypeRecord {
-  const { id, categoryId, position, name, description, itemType, saleMode } = row;
+  const { id, eventId, categoryId, position, name, description, itemType, saleMode } = row;
   const { status, visibility, kind, priceMinor, salesStartsAt, salesEndsAt } = row;
   const { validFrom, validUntil, releaseAfterId, minPerOrder, maxPerOrder } = row;
   const { maxPerParent, minimumAge, version } = row;
 
   return {
     id,
+    eventId,
     categoryId,
     position,
     name,
@@ -137,6 +139,15 @@ export class TicketTypesRepository {
     const rows = await this.prisma.client.ticketType.findMany({
       where: { eventId },
       orderBy: [...BOARD_ORDER],
+      include: WITH_LINKS,
+    });
+
+    return rows.map(toRecord);
+  }
+
+  async listForEvents(eventIds: string[]): Promise<TicketTypeRecord[]> {
+    const rows = await this.prisma.client.ticketType.findMany({
+      where: { eventId: { in: eventIds } },
       include: WITH_LINKS,
     });
 

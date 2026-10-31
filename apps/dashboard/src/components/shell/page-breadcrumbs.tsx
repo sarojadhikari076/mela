@@ -14,13 +14,15 @@ export function PageBreadcrumbs({ items }: { items: { label: string; href?: Rout
         router.push(href as Route);
       }}
     >
-      <BreadcrumbsRoot>
-        {items.map(({ label, href }) => (
-          <BreadcrumbsItem key={label} href={href}>
-            {label}
-          </BreadcrumbsItem>
-        ))}
-      </BreadcrumbsRoot>
+      <nav aria-label="Breadcrumb">
+        <BreadcrumbsRoot>
+          {items.map(({ label, href }) => (
+            <BreadcrumbsItem key={label} href={href}>
+              {label}
+            </BreadcrumbsItem>
+          ))}
+        </BreadcrumbsRoot>
+      </nav>
     </RouterProvider>
   );
 }

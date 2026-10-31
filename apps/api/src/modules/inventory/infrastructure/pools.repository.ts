@@ -39,8 +39,10 @@ export class PoolsRepository {
     return rows.map(toView);
   }
 
-  async stock(eventId: string): Promise<PoolStock[]> {
-    const rows = await this.prisma.client.inventoryPool.findMany({ where: { eventId } });
+  async stock(eventIds: string[]): Promise<PoolStock[]> {
+    const rows = await this.prisma.client.inventoryPool.findMany({
+      where: { eventId: { in: eventIds } },
+    });
 
     return rows.map((row) => ({ ...toView(row), isDedicated: row.isDedicated }));
   }

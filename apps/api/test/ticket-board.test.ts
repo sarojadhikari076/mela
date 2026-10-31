@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import {
+  attentionListSchema,
   categoryListSchema,
   categorySchema,
   poolListSchema,
@@ -560,6 +561,58 @@ describe('the ticket board', () => {
       });
 
       expect(new Set(links.map(({ poolId }) => poolId)).size).toBe(2);
+    });
+  });
+
+  describe('what needs attention', () => {
+    const attention = async (account = owner) => {
+      const response = await request(app.getHttpServer())
+        .get(`/v1/organizations/${organizationId}/attention`)
+        .set('Cookie', account.cookie)
+        .expect(200);
+
+      return attentionListSchema
+        .parse(response.body)
+        .items.filter((item) => item.eventId === eventId);
+    };
+
+    it('only looks at published events, and clears itself when resolved', async () => {
+      const prisma = app.get(PrismaService);
+      const { id } = await createTicket({ name: 'Nearly gone', ownCapacity: 10 });
+      const { poolId } = await prisma.ticketTypePool.findFirstOrThrow({
+        where: { ticketTypeId: id },
+      });
+
+      await prisma.inventoryPool.update({ where: { id: poolId }, data: { sold: 9 } });
+      expect(await attention()).toEqual([]);
+
+      await prisma.event.update({ where: { id: eventId }, data: { status: 'PUBLISHED' } });
+      expect(await attention()).toMatchObject([
+        { kind: 'LOW_STOCK', ticketName: 'Nearly gone', available: 1 },
+      ]);
+
+      await prisma.inventoryPool.update({ where: { id: poolId }, data: { capacity: 100 } });
+      expect(await attention()).toEqual([]);
+    });
+
+    it("doesn't show another organization's tickets", async () => {
+      const prisma = app.get(PrismaService);
+
+      await createTicket({ name: 'Paused one' }).then(({ id }) =>
+        send('post', owner, `${eventPath()}/ticket-types/${id}/status`)
+          .send({ status: 'PAUSED' })
+          .expect(200),
+      );
+      await prisma.event.update({ where: { id: eventId }, data: { status: 'PUBLISHED' } });
+
+      expect(await attention()).toHaveLength(1);
+
+      const stranger = await createAccount(app);
+
+      await request(app.getHttpServer())
+        .get(`/v1/organizations/${organizationId}/attention`)
+        .set('Cookie', stranger.cookie)
+        .expect(404);
     });
   });
 

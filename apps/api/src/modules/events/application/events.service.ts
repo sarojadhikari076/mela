@@ -44,6 +44,10 @@ export class EventsService {
     return this.events.list(query);
   }
 
+  listPublished(limit: number): Promise<EventView[]> {
+    return this.events.listPublished(limit);
+  }
+
   async find(id: string): Promise<EventView> {
     const event = z.uuid().safeParse(id).success ? await this.events.find(id) : null;
 

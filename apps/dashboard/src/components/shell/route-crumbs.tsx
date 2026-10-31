@@ -1,0 +1,41 @@
+import type { Route } from 'next';
+
+import { getActiveMembership, getEvent } from '../../lib/session';
+import { PageBreadcrumbs } from './page-breadcrumbs';
+
+const LABELS: Record<string, string> = {
+  events: 'Events',
+  new: 'Create event',
+  tickets: 'Tickets',
+  capacity: 'Capacity',
+  audience: 'Audience',
+  finance: 'Finance',
+  team: 'Team',
+  settings: 'Settings',
+};
+
+const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+
+/**
+ * The URL says where you are, and only an event needs a lookup. The `@crumbs` slot names each
+ * section rather than using one catch-all at its root, which would claim every URL in the app,
+ * sign-in included, and turn them into 404s.
+ */
+export async function RouteCrumbs({ segments }: { segments: string[] }) {
+  const organization = await getActiveMembership();
+
+  const items = await Promise.all(
+    segments.map(async (segment, index) => {
+      const isEvent = segments[index - 1] === 'events' && UUID.test(segment);
+      const event = isEvent && organization ? await getEvent(organization.id, segment) : null;
+      const isLast = index === segments.length - 1;
+
+      return {
+        label: event?.name ?? LABELS[segment] ?? segment,
+        href: isLast ? undefined : (`/${segments.slice(0, index + 1).join('/')}` as Route),
+      };
+    }),
+  );
+
+  return <PageBreadcrumbs items={items} />;
+}
