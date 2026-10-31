@@ -110,7 +110,7 @@ flowchart LR
 - [x] Dashboard shell, navigation, command palette (page jumps now, with search over events, orders and attendees as those arrive)
 - [ ] Event editor with live preview, publish flow, scheduled publish (the edit drawer is done)
 - [x] Categories, ticket board, sales windows, releases, add-ons, per-order limits (checkout enforces them when it arrives)
-- [ ] Custom questions per order and per attendee
+- [x] Custom questions per order and per attendee, as option groups (buyers answer them in checkout)
 - [ ] Promo codes with atomic limits
 - [ ] Fee modes and VAT settings
 - [ ] Image upload and event theming

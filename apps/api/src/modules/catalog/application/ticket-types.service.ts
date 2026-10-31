@@ -17,6 +17,8 @@ import { parseVersion } from '../../../core/http/if-match.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { PoolsService, type PoolStock } from '../../inventory/index.js';
+import { OptionGroupNotInEventError } from '../domain/option-group-errors.js';
+import { requiredOptionLimit } from '../domain/option-stock.js';
 import { createsReleaseCycle, resolveSalesStates } from '../domain/sales-state.js';
 import {
   CategoryNotInEventError,
@@ -25,16 +27,24 @@ import {
   TicketTypeNotFoundError,
 } from '../domain/ticket-type-errors.js';
 import {
+  OptionGroupsRepository,
+  type OptionGroupRecord,
+} from '../infrastructure/option-groups.repository.js';
+import {
   TicketTypesRepository,
   type TicketTypeRecord,
 } from '../infrastructure/ticket-types.repository.js';
 
 const NO_STOCK: TicketStock = { capacity: 0, sold: 0, held: 0, available: 0 };
 
-/** A ticket that draws on several pools can only sell as many as the tightest one allows. */
+/**
+ * A ticket that draws on several pools can only sell as many as the tightest one allows, and no
+ * more than its required options can still be answered.
+ */
 export function stockOf(
-  { poolIds }: Pick<TicketTypeRecord, 'poolIds'>,
+  { poolIds, optionGroupIds }: Pick<TicketTypeRecord, 'poolIds' | 'optionGroupIds'>,
   stock: ReadonlyMap<string, PoolStock>,
+  optionGroups: readonly OptionGroupRecord[],
 ) {
   const pools = poolIds.flatMap((id) => stock.get(id) ?? []);
   const tightest = pools.reduce<PoolStock | undefined>(
@@ -42,8 +52,17 @@ export function stockOf(
     undefined,
   );
   const { capacity, sold, held, available } = tightest ?? NO_STOCK;
+  const optionLimit = requiredOptionLimit(
+    optionGroups.filter(({ id }) => optionGroupIds.includes(id)),
+    (poolId) => stock.get(poolId)?.available ?? 0,
+  );
 
-  return { capacity, sold, held, available };
+  return {
+    capacity,
+    sold,
+    held,
+    available: optionLimit === null ? available : Math.min(available, optionLimit),
+  };
 }
 
 const toIso = (value: Date | null) => value?.toISOString() ?? null;
@@ -53,11 +72,12 @@ function toView(
   record: TicketTypeRecord,
   { feeMode }: EventView,
   stock: ReadonlyMap<string, PoolStock>,
+  optionGroups: readonly OptionGroupRecord[],
   salesState: TicketSalesState,
 ): TicketTypeView {
   const { id, categoryId, name, description, itemType, saleMode, status, visibility } = record;
   const { kind, priceMinor, currency, poolIds, parentIds, releaseAfterId } = record;
-  const { minPerOrder, maxPerOrder, maxPerParent, minimumAge, version } = record;
+  const { minPerOrder, maxPerOrder, maxPerParent, minimumAge, optionGroupIds, version } = record;
   const quote = quoteTicket(priceMinor, feeMode, STANDARD_FEE_SCHEDULE);
   const ownPool = poolIds.map((poolId) => stock.get(poolId)).find((pool) => pool?.isDedicated);
 
@@ -78,10 +98,11 @@ function toView(
     maxPerOrder,
     maxPerParent,
     minimumAge,
+    optionGroupIds,
     version,
     ownCapacity: ownPool?.capacity ?? null,
     poolIds: poolIds.filter((poolId) => !stock.get(poolId)?.isDedicated),
-    stock: stockOf(record, stock),
+    stock: stockOf(record, stock, optionGroups),
     salesStartsAt: toIso(record.salesStartsAt),
     salesEndsAt: toIso(record.salesEndsAt),
     validFrom: toIso(record.validFrom),
@@ -102,6 +123,7 @@ function requireUuid(id: string): void {
 export class TicketTypesService {
   constructor(
     private readonly ticketTypes: TicketTypesRepository,
+    private readonly optionGroups: OptionGroupsRepository,
     private readonly events: EventsService,
     private readonly pools: PoolsService,
     private readonly clock: Clock,
@@ -109,18 +131,24 @@ export class TicketTypesService {
 
   /** Sales states depend on other tickets, so one ticket's view still needs the whole event. */
   private async views(event: EventView): Promise<TicketTypeView[]> {
-    const [records, poolStock] = await Promise.all([
+    const [records, poolStock, optionGroups] = await Promise.all([
       this.ticketTypes.list(event.id),
       this.pools.stock(event.id),
+      this.optionGroups.list(event.id),
     ]);
     const stock = new Map(poolStock.map((pool) => [pool.id, pool]));
     const states = resolveSalesStates(
-      records.map((record) => ({ ...record, available: stockOf(record, stock).available })),
+      records.map((record) => ({
+        ...record,
+        available: stockOf(record, stock, optionGroups).available,
+      })),
       { status: event.status, endsAt: new Date(event.endsAt) },
       this.clock.now(),
     );
 
-    return records.map((record) => toView(record, event, stock, states.get(record.id) ?? 'DRAFT'));
+    return records.map((record) =>
+      toView(record, event, stock, optionGroups, states.get(record.id) ?? 'DRAFT'),
+    );
   }
 
   private async view(event: EventView, id: string): Promise<TicketTypeView> {
@@ -139,6 +167,12 @@ export class TicketTypesService {
     ticketTypeId: string | null,
   ): Promise<void> {
     await this.pools.assertInEvent(eventId, input.poolIds);
+
+    const { optionGroupIds } = input;
+
+    if ((await this.optionGroups.countInEvent(eventId, optionGroupIds)) !== optionGroupIds.length) {
+      throw new OptionGroupNotInEventError();
+    }
 
     const records = await this.ticketTypes.list(eventId);
     const byId = new Map(records.map((record) => [record.id, record]));
@@ -258,6 +292,7 @@ export class TicketTypesService {
         maxPerParent: view.maxPerParent,
         minimumAge: view.minimumAge,
         parentIds: view.parentIds,
+        optionGroupIds: view.optionGroupIds,
       },
       'DRAFT',
     );

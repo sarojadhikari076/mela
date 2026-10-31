@@ -8,6 +8,7 @@ import {
   getActiveMembership,
   getCategories,
   getEvent,
+  getOptionGroups,
   getPools,
   getTicketTypes,
 } from '../../../../../lib/session';
@@ -28,9 +29,10 @@ export default async function EventTicketsPage({
     notFound();
   }
 
-  const [categories, pools, ticketTypes] = await Promise.all([
+  const [categories, pools, optionGroups, ticketTypes] = await Promise.all([
     getCategories(organization.id, eventId),
     getPools(organization.id, eventId),
+    getOptionGroups(organization.id, eventId),
     getTicketTypes(organization.id, eventId),
   ]);
 
@@ -44,6 +46,7 @@ export default async function EventTicketsPage({
         event={event}
         categories={categories}
         pools={pools}
+        optionGroups={optionGroups}
         ticketTypes={toBoardTickets(ticketTypes, event)}
         canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
       />

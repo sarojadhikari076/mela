@@ -6,6 +6,7 @@ import {
   listEvents,
   listMembers,
   listMemberships,
+  listOptionGroups,
   listPools,
   listTicketTypes,
 } from '@ticketpulse/api-client';
@@ -47,6 +48,10 @@ export const getEvent = cache(async (organizationId: string, eventId: string) =>
 
 export async function getPools(organizationId: string, eventId: string) {
   return listPools(getApiClient(), await getCookie(), organizationId, eventId);
+}
+
+export async function getOptionGroups(organizationId: string, eventId: string) {
+  return listOptionGroups(getApiClient(), await getCookie(), organizationId, eventId);
 }
 
 export async function getAttention(organizationId: string) {

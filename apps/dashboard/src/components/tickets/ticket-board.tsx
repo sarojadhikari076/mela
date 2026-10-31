@@ -60,6 +60,7 @@ import {
   type CategoryStarter,
   type CategoryView,
   type EventView,
+  type OptionGroupView,
   type PoolView,
   type TicketSalesState,
   type TicketStatus,
@@ -337,6 +338,7 @@ export function TicketBoard({
   event,
   categories,
   pools,
+  optionGroups,
   ticketTypes,
   canEdit,
 }: {
@@ -344,6 +346,7 @@ export function TicketBoard({
   event: EventView;
   categories: CategoryView[];
   pools: PoolView[];
+  optionGroups: OptionGroupView[];
   ticketTypes: BoardTicket[];
   canEdit: boolean;
 }) {
@@ -1022,6 +1025,7 @@ export function TicketBoard({
           event={event}
           category={panel.category}
           pools={pools}
+          optionGroups={optionGroups}
           ticketTypes={allTickets}
           ticket={panel.ticket}
           onClose={() => {

@@ -73,6 +73,7 @@ export function TicketCard({
   isOverlay?: boolean;
 }) {
   const { name, itemType, saleMode, salesState, visibility, minimumAge, timing, entry } = ticket;
+  const optionCount = ticket.optionGroupIds.length;
   const Icon = TICKET_ITEM_TYPE_ICONS[itemType];
   const visibilityBadge = TICKET_VISIBILITY_BADGES[visibility];
 
@@ -96,6 +97,11 @@ export function TicketCard({
         {saleMode === 'ADD_ON' && <Chip size="sm">Add-on</Chip>}
         {minimumAge !== null && <Chip size="sm">{minimumAge}+</Chip>}
         {visibilityBadge && <Chip size="sm">{visibilityBadge}</Chip>}
+        {optionCount > 0 && (
+          <Chip size="sm">
+            {optionCount} {optionCount === 1 ? 'option' : 'options'}
+          </Chip>
+        )}
       </div>
 
       {(timing ?? entry) && (

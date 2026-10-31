@@ -51,6 +51,22 @@ enum TicketVisibility {
   @@map("ticket_visibility")
 }
 
+enum OptionGroupType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  // Has no choices. The buyer types an answer.
+  TEXT
+
+  @@map("option_group_type")
+}
+
+enum OptionGroupScope {
+  PER_ITEM
+  PER_ORDER
+
+  @@map("option_group_scope")
+}
+
 // A column on the ticket board, and a heading on the event page.
 model TicketCategory {
   id             String   @id @default(uuid(7)) @db.Uuid
@@ -109,13 +125,14 @@ model TicketType {
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
 
-  event        Event            @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  category     TicketCategory   @relation(fields: [categoryId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
-  releaseAfter TicketType?      @relation("ReleaseChain", fields: [releaseAfterId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
-  releases     TicketType[]     @relation("ReleaseChain")
+  event        Event                   @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  category     TicketCategory          @relation(fields: [categoryId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
+  releaseAfter TicketType?             @relation("ReleaseChain", fields: [releaseAfterId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
+  releases     TicketType[]            @relation("ReleaseChain")
   pools        TicketTypePool[]
-  parents      TicketAddOn[]    @relation("AddOn")
-  addOns       TicketAddOn[]    @relation("Parent")
+  parents      TicketAddOn[]           @relation("AddOn")
+  addOns       TicketAddOn[]           @relation("Parent")
+  optionGroups TicketTypeOptionGroup[]
 
   // The target of TicketTypePool's composite foreign key.
   @@unique([id, eventId, organizationId])
@@ -156,4 +173,69 @@ model TicketTypePool {
   @@index([poolId])
   @@index([organizationId])
   @@map("ticket_type_pool")
+}
+
+// Something asked when a ticket is bought, such as a size or access needs. One group can be
+// attached to many tickets, so it belongs to the event.
+model OptionGroup {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  eventId        String           @map("event_id") @db.Uuid
+  name           String
+  description    String
+  type           OptionGroupType
+  scope          OptionGroupScope
+  isRequired     Boolean          @map("is_required")
+  // Answers can be health data, such as access needs. See doc 09.
+  isSensitive    Boolean          @map("is_sensitive")
+  version        Int              @default(1)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  event       Event                   @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  choices     OptionChoice[]
+  ticketTypes TicketTypeOptionGroup[]
+
+  // The target of the composite foreign keys below.
+  @@unique([id, eventId, organizationId])
+  @@index([eventId])
+  @@index([organizationId])
+  @@map("option_group")
+}
+
+model OptionChoice {
+  id               String  @id @default(uuid(7)) @db.Uuid
+  organizationId   String  @map("organization_id") @db.Uuid
+  eventId          String  @map("event_id") @db.Uuid
+  groupId          String  @map("group_id") @db.Uuid
+  name             String
+  position         Int
+  // Added to the item's price. Never negative, because discounts belong to promo codes.
+  priceChangeMinor Int     @map("price_change_minor")
+  currency         String  @db.Char(3)
+  // A dedicated pool when the choice has its own stock, so holds protect it like any ticket.
+  poolId           String? @unique @map("pool_id") @db.Uuid
+
+  group OptionGroup    @relation(fields: [groupId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Cascade)
+  pool  InventoryPool? @relation(fields: [poolId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([groupId, position])
+  @@index([eventId])
+  @@index([organizationId])
+  @@map("option_choice")
+}
+
+model TicketTypeOptionGroup {
+  ticketTypeId   String @map("ticket_type_id") @db.Uuid
+  groupId        String @map("group_id") @db.Uuid
+  eventId        String @map("event_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+
+  ticketType TicketType  @relation(fields: [ticketTypeId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Cascade)
+  group      OptionGroup @relation(fields: [groupId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Cascade)
+
+  @@id([ticketTypeId, groupId])
+  @@index([groupId])
+  @@index([organizationId])
+  @@map("ticket_type_option_group")
 }

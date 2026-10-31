@@ -25,6 +25,7 @@ model InventoryPool {
 
   event       Event            @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   ticketTypes TicketTypePool[]
+  options     OptionChoice[]
   holds       Hold[]
 
   // The target of TicketTypePool's composite foreign key.

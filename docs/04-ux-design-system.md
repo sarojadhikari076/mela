@@ -109,7 +109,7 @@ A beautiful ticket view that works offline after first load, with screen brightn
 ```
 Home (needs attention, upcoming events)
 Events
-  └ Event: Overview · Tickets · Page · Orders · Attendees · Promotions
+  └ Event: Overview · Tickets · Options · Page · Orders · Attendees · Promotions
            · Seating · Door · Reports · Settings
 Audience
 Finance
@@ -125,6 +125,7 @@ Settings
 | Setup checklist | Guides a new organiser through publishing |
 | Live page preview | Side-by-side editing of the event page |
 | Ticket board | A full-height page of Kanban columns by category. Only columns scroll, inside a fixed title and an "Add ticket" footer, and each column is a flat list with a line between tickets. Cards move by mouse, touch, arrow keys or a menu. Grips and menus sit at the end of the row and appear on hover where a device can hover, keeping their space while hidden so nothing shifts or looks indented. The category's count sits beside its name. Fee notes live in a tooltip beside the page title, which a tap also opens. Filtering turns dragging off, because positions in a filtered list mean nothing |
+| Option list | An event's options are one bordered list, each row showing how it's answered, its choices with price and stock left, and which tickets ask it. An empty list offers the presets. Tickets pick options as bordered cards in the ticket drawer, following HeroUI Pro's Checkbox Button Group |
 | Slide-over panels | Every drawer opens from the right, including phone navigation. Use `SideDrawer`, which sizes the panel: on `DrawerContent`, a width moves the whole drawer to the left of the page. Used for order details without losing the table position, plus event details and the event and ticket editors |
 | Card and table views | Lists that benefit from artwork offer both, with the choice remembered in a cookie. Choosing an item opens its details in a drawer |
 | Saved table views | Filters and columns persist per user |
@@ -133,6 +134,8 @@ Settings
 | Confirm by typing | Only for destructive bulk actions, such as cancelling an event |
 
 HeroUI's Command, DataGrid and Filters components are paid Pro items, so build these with TanStack Table and our own filter bar on top of the free primitives. The command palette uses HeroUI's Modal, SearchField and ListBox with React Aria's `Autocomplete`.
+
+A drawer's whole-form errors sit in its footer above the save button, because a long form can scroll its top out of view. In a long editor, a failed save also says there to check the fields marked in red, because a field's own message can land just out of view.
 
 Selection controls and inputs on a Card or Modal use the `secondary` variant, because the default disappears into the surface.
 

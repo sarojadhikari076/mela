@@ -127,7 +127,8 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/events/:eventId/ticket-types/:ticketTypeId/duplicate
 /v1/organizations/:orgId/events/:eventId/pools
 /v1/organizations/:orgId/events/:eventId/pools/:poolId
-/v1/organizations/:orgId/events/:eventId/questions
+/v1/organizations/:orgId/events/:eventId/option-groups
+/v1/organizations/:orgId/events/:eventId/option-groups/:groupId
 /v1/organizations/:orgId/events/:eventId/promo-codes
 /v1/organizations/:orgId/events/:eventId/orders
 /v1/organizations/:orgId/events/:eventId/attendees

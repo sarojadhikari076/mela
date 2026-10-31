@@ -6,6 +6,7 @@ import { EventsService } from '../../events/index.js';
 import { PoolsService } from '../../inventory/index.js';
 import { attentionKindFor } from '../domain/attention.js';
 import { resolveSalesStates } from '../domain/sales-state.js';
+import { OptionGroupsRepository } from '../infrastructure/option-groups.repository.js';
 import { TicketTypesRepository } from '../infrastructure/ticket-types.repository.js';
 import { stockOf } from './ticket-types.service.js';
 
@@ -24,6 +25,7 @@ export class AttentionService {
   constructor(
     private readonly events: EventsService,
     private readonly ticketTypes: TicketTypesRepository,
+    private readonly optionGroups: OptionGroupsRepository,
     private readonly pools: PoolsService,
     private readonly clock: Clock,
   ) {}
@@ -31,9 +33,10 @@ export class AttentionService {
   async list(): Promise<AttentionList> {
     const events = await this.events.listPublished(EVENTS_CHECKED);
     const eventIds = events.map(({ id }) => id);
-    const [records, poolStock] = await Promise.all([
+    const [records, poolStock, optionGroups] = await Promise.all([
       this.ticketTypes.listForEvents(eventIds),
       this.pools.stockForEvents(eventIds),
+      this.optionGroups.listForEvents(eventIds),
     ]);
     const stock = new Map(poolStock.map((pool) => [pool.id, pool]));
     const now = this.clock.now();
@@ -41,7 +44,7 @@ export class AttentionService {
     const items = events.flatMap((event) => {
       const tickets = records
         .filter(({ eventId }) => eventId === event.id)
-        .map((record) => ({ ...record, ...stockOf(record, stock) }));
+        .map((record) => ({ ...record, ...stockOf(record, stock, optionGroups) }));
       const states = resolveSalesStates(
         tickets,
         { status: event.status, endsAt: new Date(event.endsAt) },

@@ -26,6 +26,7 @@ import {
 const WITH_LINKS = {
   pools: { select: { poolId: true } },
   parents: { select: { parentId: true } },
+  optionGroups: { select: { groupId: true } },
 } as const;
 const BOARD_ORDER = [{ position: 'asc' }, { id: 'asc' }] as const;
 const currencySchema = z.enum(SUPPORTED_CURRENCIES);
@@ -47,6 +48,7 @@ export type TicketTypeRecord = {
   /** Every pool it draws on, including its own limit. */
   poolIds: string[];
   parentIds: string[];
+  optionGroupIds: string[];
   salesStartsAt: Date | null;
   salesEndsAt: Date | null;
   validFrom: Date | null;
@@ -59,10 +61,14 @@ export type TicketTypeRecord = {
   version: number;
 };
 
-type TicketTypeRow = Omit<TicketTypeRecord, 'poolIds' | 'parentIds' | 'currency'> & {
+type TicketTypeRow = Omit<
+  TicketTypeRecord,
+  'poolIds' | 'parentIds' | 'optionGroupIds' | 'currency'
+> & {
   currency: string;
   pools: { poolId: string }[];
   parents: { parentId: string }[];
+  optionGroups: { groupId: string }[];
 };
 
 function toRecord(row: TicketTypeRow): TicketTypeRecord {
@@ -97,6 +103,7 @@ function toRecord(row: TicketTypeRow): TicketTypeRecord {
     currency: currencySchema.parse(row.currency),
     poolIds: row.pools.map(({ poolId }) => poolId),
     parentIds: row.parents.map(({ parentId }) => parentId),
+    optionGroupIds: row.optionGroups.map(({ groupId }) => groupId),
   };
 }
 
@@ -168,13 +175,14 @@ export class TicketTypesRepository {
     id: string,
     eventId: string,
     poolIds: string[],
-    parentIds: string[],
+    { parentIds, optionGroupIds }: Pick<TicketTypeInput, 'parentIds' | 'optionGroupIds'>,
   ): Promise<void> {
     const { organizationId } = this.tenant;
     const scope = { eventId, organizationId };
 
     await transaction.ticketTypePool.deleteMany({ where: { ticketTypeId: id } });
     await transaction.ticketAddOn.deleteMany({ where: { addOnId: id } });
+    await transaction.ticketTypeOptionGroup.deleteMany({ where: { ticketTypeId: id } });
 
     for (const poolId of poolIds) {
       await transaction.ticketTypePool.create({ data: { ticketTypeId: id, poolId, ...scope } });
@@ -182,6 +190,12 @@ export class TicketTypesRepository {
 
     for (const parentId of parentIds) {
       await transaction.ticketAddOn.create({ data: { addOnId: id, parentId, ...scope } });
+    }
+
+    for (const groupId of optionGroupIds) {
+      await transaction.ticketTypeOptionGroup.create({
+        data: { ticketTypeId: id, groupId, ...scope },
+      });
     }
   }
 
@@ -221,7 +235,7 @@ export class TicketTypesRepository {
     status: TicketStatus = 'ACTIVE',
   ): Promise<TicketTypeRecord> {
     const { organizationId } = this.tenant;
-    const { categoryId, ownCapacity, poolIds, parentIds, name } = input;
+    const { categoryId, ownCapacity, poolIds, name } = input;
 
     return this.prisma.client.$transaction(async (transaction) => {
       await this.lockCategory(transaction, categoryId, eventId);
@@ -246,7 +260,7 @@ export class TicketTypesRepository {
         },
       });
 
-      await this.writeLinks(transaction, id, eventId, [...ownPool, ...poolIds], parentIds);
+      await this.writeLinks(transaction, id, eventId, [...ownPool, ...poolIds], input);
 
       return toRecord(
         await transaction.ticketType.findUniqueOrThrow({ where: { id }, include: WITH_LINKS }),
@@ -262,7 +276,7 @@ export class TicketTypesRepository {
     input: TicketTypeInput,
     ownPoolId: string | null,
   ): Promise<TicketTypeRecord> {
-    const { ownCapacity, poolIds, parentIds, name } = input;
+    const { ownCapacity, poolIds, name } = input;
 
     return this.prisma.client.$transaction(async (transaction) => {
       const { count } = await transaction.ticketType.updateMany({
@@ -299,7 +313,7 @@ export class TicketTypesRepository {
         id,
         eventId,
         [...(ownPool === null ? [] : [ownPool]), ...poolIds],
-        parentIds,
+        input,
       );
 
       return toRecord(

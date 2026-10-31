@@ -7,6 +7,7 @@ const LABELS: Record<string, string> = {
   events: 'Events',
   new: 'Create event',
   tickets: 'Tickets',
+  options: 'Options',
   capacity: 'Capacity',
   audience: 'Audience',
   finance: 'Finance',

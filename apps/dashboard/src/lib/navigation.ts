@@ -6,6 +6,7 @@ import {
   LayoutHeaderCellsLarge,
   Person,
   Persons,
+  Sliders,
   Ticket,
 } from '@gravity-ui/icons';
 import type { Route } from 'next';
@@ -70,6 +71,7 @@ export function eventNavItems(eventId: string): NavItem[] {
   return [
     { href: base as Route, label: 'Overview', icon: LayoutHeaderCellsLarge },
     { href: `${base}/tickets` as Route, label: 'Tickets', icon: Ticket },
+    { href: `${base}/options` as Route, label: 'Options', icon: Sliders },
     { href: `${base}/capacity` as Route, label: 'Capacity', icon: Layers },
   ];
 }

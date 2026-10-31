@@ -99,6 +99,7 @@ describe('capacity pools and ticket types', () => {
     maxPerParent: null,
     minimumAge: null,
     parentIds: [],
+    optionGroupIds: [],
     ...change,
   });
 

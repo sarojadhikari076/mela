@@ -19,6 +19,8 @@ The storefront shows the **all-in price** per ticket from the first view. A brea
 
 The fee is charged per ticket, and free tickets pay none. An absorbed fee stops at the ticket price, because Stripe refuses an application fee above the charge. Prices include VAT, and the VAT figure is the portion inside the subtotal. Which rate applies, and how the platform fee is treated, are still open in doc 16.
 
+A choice's price change is added to the item's unit price before step 1, so fees are worked out on the total. Only per-item options can have one. A free ticket with a paid choice therefore pays a fee, because it's no longer free.
+
 Property-based tests with fast-check prove invariants, such as: the total is never negative, and the parts always sum to the total.
 
 ## 2. Holding inventory
@@ -42,6 +44,7 @@ This single conditional update is atomic, with no read-then-write gap. The CHECK
 - A hold lasts 15 minutes and is enforced by the server. The countdown in the browser is only a display.
 - A sweeper job releases expired holds every 30 seconds.
 - Limit the number of active holds per buyer, device and IP, to stop capacity being hoarded by bots. This arrives with checkout, which knows who the buyer is.
+- A choice with stock adds its dedicated pool to the basket, so a size or wheelchair space is held in the same transaction as the ticket. Checkout does this when it arrives.
 - A partial unique index allows one active hold per checkout and pool, so a repeated request can't hold capacity twice.
 - Overlapping sweepers claim holds with `FOR UPDATE SKIP LOCKED`, so capacity is only returned once. Each expiry writes `hold.expired` to the outbox in the same transaction.
 

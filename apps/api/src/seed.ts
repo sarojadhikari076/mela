@@ -48,6 +48,17 @@ type SeedTicket = {
   parents?: string[];
 };
 
+type SeedOption = {
+  name: string;
+  description?: string;
+  type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TEXT';
+  scope?: 'PER_ITEM' | 'PER_ORDER';
+  isRequired?: boolean;
+  isSensitive?: boolean;
+  tickets: string[];
+  choices?: { name: string; priceChangeMinor?: number; capacity?: number; sold?: number }[];
+};
+
 type SeedEvent = {
   name: string;
   slug: string;
@@ -61,6 +72,7 @@ type SeedEvent = {
   categories: string[];
   pools: { name: string; capacity: number; sold?: number; held?: number }[];
   tickets: SeedTicket[];
+  options?: SeedOption[];
 };
 
 const EVENTS: SeedEvent[] = [
@@ -247,6 +259,61 @@ const EVENTS: SeedEvent[] = [
         priceMinor: 0,
         pools: ['Site capacity'],
         visibility: 'STAFF_ONLY',
+      },
+    ],
+    options: [
+      {
+        name: 'T-shirt size',
+        type: 'SINGLE_CHOICE',
+        isRequired: true,
+        tickets: ['Festival T-Shirt'],
+        choices: [
+          { name: 'Small', capacity: 80, sold: 30 },
+          { name: 'Medium', capacity: 140, sold: 62 },
+          { name: 'Large', capacity: 120, sold: 41 },
+          { name: 'XXL', priceChangeMinor: 200, capacity: 60, sold: 12 },
+        ],
+      },
+      {
+        name: 'Access requirements',
+        description: 'Tell us what you need, so we can plan for it.',
+        type: 'MULTIPLE_CHOICE',
+        isSensitive: true,
+        tickets: ['Weekend Pass', 'Weekend + Camping', 'VIP Weekend'],
+        choices: [
+          { name: 'Wheelchair space', capacity: 24, sold: 9 },
+          { name: 'Step-free route' },
+          { name: 'Hearing loop' },
+          { name: 'British Sign Language interpreter' },
+          { name: 'Assistance dog' },
+        ],
+      },
+      {
+        name: 'Dietary needs',
+        description: 'For the VIP dinner on Saturday.',
+        type: 'MULTIPLE_CHOICE',
+        isSensitive: true,
+        tickets: ['VIP Weekend'],
+        choices: [
+          { name: 'Vegetarian' },
+          { name: 'Vegan' },
+          { name: 'Halal' },
+          { name: 'Gluten free' },
+          { name: 'Nut allergy' },
+        ],
+      },
+      {
+        name: 'Vehicle registration',
+        type: 'TEXT',
+        isRequired: true,
+        tickets: ['Weekend Parking', 'Blue Badge Parking', 'Campervan Pitch'],
+      },
+      {
+        name: 'How did you hear about us?',
+        type: 'SINGLE_CHOICE',
+        scope: 'PER_ORDER',
+        tickets: ['Weekend Pass', 'Weekend + Camping', 'VIP Weekend'],
+        choices: [{ name: 'Friends' }, { name: 'Social media' }, { name: 'Came last year' }],
       },
     ],
   },
@@ -452,10 +519,75 @@ async function seedCatalog(
   });
 }
 
+/** Runs apart from the board, because events seeded before options existed have one already. */
+async function seedOptions(
+  transaction: Transaction,
+  scope: { eventId: string; organizationId: string },
+  options: SeedOption[],
+) {
+  const { eventId } = scope;
+
+  if (options.length === 0 || (await transaction.optionGroup.findFirst({ where: { eventId } }))) {
+    return;
+  }
+
+  const tickets = await transaction.ticketType.findMany({ where: { eventId } });
+
+  for (const option of options) {
+    const { name, description = '', type, choices = [] } = option;
+    const { id: groupId } = await transaction.optionGroup.create({
+      data: {
+        name,
+        description,
+        type,
+        scope: option.scope ?? 'PER_ITEM',
+        isRequired: option.isRequired ?? false,
+        isSensitive: option.isSensitive ?? false,
+        ...scope,
+      },
+    });
+
+    for (const [position, choice] of choices.entries()) {
+      const { capacity, sold = 0 } = choice;
+      const pool =
+        capacity === undefined
+          ? null
+          : await transaction.inventoryPool.create({
+              data: {
+                name: `${name}: ${choice.name}`,
+                capacity,
+                sold,
+                isDedicated: true,
+                ...scope,
+              },
+            });
+
+      await transaction.optionChoice.create({
+        data: {
+          groupId,
+          name: choice.name,
+          position,
+          priceChangeMinor: choice.priceChangeMinor ?? 0,
+          currency: 'GBP',
+          poolId: pool?.id ?? null,
+          ...scope,
+        },
+      });
+    }
+
+    for (const { id: ticketTypeId } of tickets.filter((ticket) =>
+      option.tickets.includes(ticket.name),
+    )) {
+      await transaction.ticketTypeOptionGroup.create({ data: { ticketTypeId, groupId, ...scope } });
+    }
+  }
+}
+
 async function seedEvent(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
   const { name, slug, description, venueName, venueAddress, city, status = 'DRAFT' } = seed;
   const existing = await prisma.event.findUnique({ where: { slug } });
   const [firstCategory] = seed.categories;
+  const options = seed.options ?? [];
 
   if (
     existing &&
@@ -463,6 +595,10 @@ async function seedEvent(prisma: PrismaClient, organizationId: string, seed: See
       where: { eventId: existing.id, name: firstCategory },
     }))
   ) {
+    await prisma.$transaction((transaction) =>
+      seedOptions(transaction, { eventId: existing.id, organizationId }, options),
+    );
+
     return;
   }
 
@@ -488,6 +624,7 @@ async function seedEvent(prisma: PrismaClient, organizationId: string, seed: See
 
     await transaction.event.update({ where: { id: event.id }, data: { status } });
     await seedCatalog(transaction, { eventId: event.id, organizationId }, seed);
+    await seedOptions(transaction, { eventId: event.id, organizationId }, options);
   });
 }
 
@@ -495,6 +632,7 @@ async function removeTestData(prisma: PrismaClient): Promise<number> {
   const event = { slug: { startsWith: TEST_SLUG_PREFIX } };
 
   return prisma.$transaction(async (transaction) => {
+    await transaction.optionGroup.deleteMany({ where: { event } });
     await transaction.ticketType.deleteMany({ where: { event } });
     await transaction.ticketCategory.deleteMany({ where: { event } });
     await transaction.inventoryPool.deleteMany({ where: { event } });

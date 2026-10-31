@@ -3,19 +3,29 @@ import { Module } from '@nestjs/common';
 import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
 import { AttentionController } from './api/attention.controller.js';
+import { OptionGroupsController } from './api/option-groups.controller.js';
 import { TicketCategoriesController } from './api/ticket-categories.controller.js';
 import { TicketTypesController } from './api/ticket-types.controller.js';
 import { AttentionService } from './application/attention.service.js';
+import { OptionGroupsService } from './application/option-groups.service.js';
 import { TicketCategoriesService } from './application/ticket-categories.service.js';
 import { TicketTypesService } from './application/ticket-types.service.js';
+import { OptionGroupsRepository } from './infrastructure/option-groups.repository.js';
 import { TicketCategoriesRepository } from './infrastructure/ticket-categories.repository.js';
 import { TicketTypesRepository } from './infrastructure/ticket-types.repository.js';
 
 @Module({
   imports: [EventsModule, InventoryModule],
-  controllers: [AttentionController, TicketCategoriesController, TicketTypesController],
+  controllers: [
+    AttentionController,
+    OptionGroupsController,
+    TicketCategoriesController,
+    TicketTypesController,
+  ],
   providers: [
     AttentionService,
+    OptionGroupsRepository,
+    OptionGroupsService,
     TicketCategoriesRepository,
     TicketCategoriesService,
     TicketTypesRepository,

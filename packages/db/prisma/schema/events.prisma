@@ -39,6 +39,7 @@ model Event {
   pools        InventoryPool[]
   categories   TicketCategory[]
   ticketTypes  TicketType[]
+  optionGroups OptionGroup[]
 
   // The target of Occurrence's composite foreign key.
   @@unique([id, organizationId])

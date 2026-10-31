@@ -36,12 +36,18 @@ export const TICKET_SALES_STATES = [
   'ENDED',
 ] as const;
 
+export const OPTION_GROUP_TYPES = ['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TEXT'] as const;
+/** Whether each item in the basket is asked, or the whole order once. */
+export const OPTION_GROUP_SCOPES = ['PER_ITEM', 'PER_ORDER'] as const;
+
 /** Stripe's minimum charge is lower, but a cheaper paid ticket would be mostly fees. */
 export const MIN_PAID_PRICE_MINOR = 50;
 export const MAX_PRICE_MINOR = 1_000_000;
 export const MAX_POOL_CAPACITY = 1_000_000;
 export const MAX_POOLS_PER_TICKET_TYPE = 10;
 export const MAX_CATEGORIES_PER_EVENT = 30;
+export const MAX_OPTION_GROUPS_PER_EVENT = 50;
+export const MAX_CHOICES_PER_OPTION_GROUP = 50;
 export const MAX_PER_ORDER = 100;
 export const MAX_MINIMUM_AGE = 120;
 export const DEFAULT_MAX_PER_ORDER = 10;
@@ -159,6 +165,10 @@ export const ticketTypeInputSchema = z
     minimumAge: z.number().int().min(1).max(MAX_MINIMUM_AGE).nullable(),
     /** The tickets an add-on can be bought with. Empty means every admission ticket. */
     parentIds: z.array(z.uuid()).max(MAX_PER_ORDER),
+    optionGroupIds: z
+      .array(z.uuid())
+      .max(MAX_OPTION_GROUPS_PER_EVENT)
+      .refine((ids) => new Set(ids).size === ids.length, 'Choose each option once'),
   })
   .refine(({ kind, priceMinor }) => kind !== 'FREE' || priceMinor === 0, {
     path: ['priceMinor'],
@@ -228,6 +238,7 @@ export const ticketTypeSchema = z.object({
   maxPerParent: z.number().int().nullable(),
   minimumAge: z.number().int().nullable(),
   parentIds: z.array(z.uuid()),
+  optionGroupIds: z.array(z.uuid()),
   /** Calculated by the API. The all-in price is what a buyer sees first. */
   buyerPays: moneySchema,
   organiserReceives: moneySchema,
@@ -236,6 +247,147 @@ export const ticketTypeSchema = z.object({
 
 /** In board order: by category, then by position within it. */
 export const ticketTypeListSchema = z.object({ items: z.array(ticketTypeSchema) });
+
+export const optionChoiceInputSchema = z.strictObject({
+  /** Null for a new choice. Sending the id keeps the choice's stock when the group is saved. */
+  id: z.uuid().nullable(),
+  name: nameSchema,
+  /** Added to the item's price. Discounts belong to promo codes, so it's never negative. */
+  priceChangeMinor: z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_PRICE_MINOR)
+    .refine(
+      (amount) => amount === 0 || amount >= MIN_PAID_PRICE_MINOR,
+      'Charge nothing, or at least the minimum price',
+    ),
+  currency: z.enum(SUPPORTED_CURRENCIES),
+  /** How many can be chosen across every ticket that offers it. Null means no limit. */
+  capacity: z.number().int().min(0).max(MAX_POOL_CAPACITY).nullable(),
+});
+
+export const optionGroupInputSchema = z
+  .strictObject({
+    name: nameSchema,
+    description: z.string().trim().max(DESCRIPTION_MAX_LENGTH),
+    type: z.enum(OPTION_GROUP_TYPES),
+    scope: z.enum(OPTION_GROUP_SCOPES),
+    isRequired: z.boolean(),
+    /** Answers can be health data, such as access needs. See doc 09. */
+    isSensitive: z.boolean(),
+    choices: z.array(optionChoiceInputSchema).max(MAX_CHOICES_PER_OPTION_GROUP),
+  })
+  .refine(({ type, choices }) => (type === 'TEXT') === (choices.length === 0), {
+    path: ['choices'],
+    message: 'Add a choice, or let buyers type an answer',
+  })
+  .refine(
+    ({ choices }) => new Set(choices.map(({ name }) => name.toLowerCase())).size === choices.length,
+    { path: ['choices'], message: 'Give each choice its own name' },
+  )
+  // An order has no item for a price or stock to attach to, and fees are charged per ticket.
+  .refine(
+    ({ scope, choices }) =>
+      scope === 'PER_ITEM' ||
+      choices.every(
+        ({ priceChangeMinor, capacity }) => priceChangeMinor === 0 && capacity === null,
+      ),
+    { path: ['scope'], message: 'Only options asked per ticket can have a price or stock' },
+  )
+  // Otherwise the real lowest price would be above the headline. See rule 7 in doc 00.
+  .refine(
+    ({ type, isRequired, choices }) =>
+      type === 'TEXT' ||
+      !isRequired ||
+      choices.some(({ priceChangeMinor }) => priceChangeMinor === 0),
+    { path: ['choices'], message: 'A required option needs a choice with no extra cost' },
+  );
+
+export const optionChoiceSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  priceChange: moneySchema,
+  /** Null means no limit. */
+  stock: ticketStockSchema.nullable(),
+});
+
+export const optionGroupSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string(),
+  type: z.enum(OPTION_GROUP_TYPES),
+  scope: z.enum(OPTION_GROUP_SCOPES),
+  isRequired: z.boolean(),
+  isSensitive: z.boolean(),
+  choices: z.array(optionChoiceSchema),
+  /** The tickets that ask this. */
+  ticketTypeIds: z.array(z.uuid()),
+  version: z.number().int(),
+});
+
+export const optionGroupListSchema = z.object({ items: z.array(optionGroupSchema) });
+
+export type OptionGroupPreset = {
+  label: string;
+  name: string;
+  description: string;
+  type: (typeof OPTION_GROUP_TYPES)[number];
+  scope: (typeof OPTION_GROUP_SCOPES)[number];
+  isRequired: boolean;
+  isSensitive: boolean;
+  choices: readonly string[];
+};
+
+/** Fill the editor, so an organiser sees and can change what they're about to ask. */
+export const OPTION_GROUP_PRESETS = [
+  {
+    label: 'T-shirt size',
+    name: 'T-shirt size',
+    description: '',
+    type: 'SINGLE_CHOICE',
+    scope: 'PER_ITEM',
+    isRequired: true,
+    isSensitive: false,
+    choices: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+  },
+  {
+    label: 'Access requirements',
+    name: 'Access requirements',
+    description: 'Tell us what you need, so we can plan for it.',
+    type: 'MULTIPLE_CHOICE',
+    scope: 'PER_ITEM',
+    isRequired: false,
+    isSensitive: true,
+    choices: [
+      'Wheelchair space',
+      'Step-free route',
+      'Hearing loop',
+      'British Sign Language interpreter',
+      'Assistance dog',
+    ],
+  },
+  {
+    label: 'Dietary needs',
+    name: 'Dietary needs',
+    description: '',
+    type: 'MULTIPLE_CHOICE',
+    scope: 'PER_ITEM',
+    isRequired: false,
+    isSensitive: true,
+    choices: ['Vegetarian', 'Vegan', 'Halal', 'Kosher', 'Gluten free', 'Dairy free', 'Nut allergy'],
+  },
+  {
+    label: 'Vehicle registration',
+    name: 'Vehicle registration',
+    description: '',
+    type: 'TEXT',
+    scope: 'PER_ITEM',
+    isRequired: true,
+    isSensitive: false,
+    choices: [],
+  },
+] as const satisfies readonly OptionGroupPreset[];
 
 /** Live conditions an organiser may want to act on, so they clear themselves when resolved. */
 export const ATTENTION_KINDS = ['SOLD_OUT', 'LOW_STOCK', 'SALES_ENDING', 'PAUSED'] as const;
@@ -275,3 +427,9 @@ export type CategoryView = z.infer<typeof categorySchema>;
 export type CategoryList = z.infer<typeof categoryListSchema>;
 export type CategoryOrder = z.infer<typeof categoryOrderSchema>;
 export type CategoryStarter = keyof typeof CATEGORY_STARTERS;
+export type OptionGroupType = (typeof OPTION_GROUP_TYPES)[number];
+export type OptionGroupScope = (typeof OPTION_GROUP_SCOPES)[number];
+export type OptionChoiceInput = z.infer<typeof optionChoiceInputSchema>;
+export type OptionGroupInput = z.infer<typeof optionGroupInputSchema>;
+export type OptionGroupView = z.infer<typeof optionGroupSchema>;
+export type OptionGroupList = z.infer<typeof optionGroupListSchema>;

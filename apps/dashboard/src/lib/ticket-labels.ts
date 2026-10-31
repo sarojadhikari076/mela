@@ -9,6 +9,8 @@ import {
   TShirt,
 } from '@gravity-ui/icons';
 import type {
+  OptionGroupScope,
+  OptionGroupType,
   TicketItemType,
   TicketKind,
   TicketSalesState,
@@ -85,6 +87,28 @@ export const TICKET_VISIBILITY_BADGES: Record<TicketVisibility, string | null> =
   HIDDEN_WHEN_UNAVAILABLE: 'Hidden until on sale',
   UNLISTED: 'Private link',
   STAFF_ONLY: 'Staff only',
+};
+
+export const OPTION_TYPE_LABELS: Record<OptionGroupType, string> = {
+  SINGLE_CHOICE: 'Buyers pick one',
+  MULTIPLE_CHOICE: 'Buyers pick any',
+  TEXT: 'Buyers type an answer',
+};
+
+export const OPTION_SCOPE_LABELS: Record<OptionGroupScope, string> = {
+  PER_ITEM: 'Once for each ticket',
+  PER_ORDER: 'Once for the whole order',
+};
+
+export const OPTION_TYPE_BADGES: Record<OptionGroupType, string> = {
+  SINGLE_CHOICE: 'Pick one',
+  MULTIPLE_CHOICE: 'Pick any',
+  TEXT: 'Typed answer',
+};
+
+export const OPTION_SCOPE_BADGES: Record<OptionGroupScope, string> = {
+  PER_ITEM: 'Per ticket',
+  PER_ORDER: 'Per order',
 };
 
 export { ArrowShapeTurnUpRight as AddOnIcon };

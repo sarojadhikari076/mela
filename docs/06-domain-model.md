@@ -70,6 +70,10 @@ erDiagram
   TICKET_TYPE ||--o{ TICKET_TYPE_POOL : draws_from
   TICKET_TYPE }o--o| TICKET_TYPE : released_after
   TICKET_TYPE ||--o{ TICKET_ADD_ON : offered_with
+  EVENT ||--o{ OPTION_GROUP : asks
+  OPTION_GROUP ||--o{ OPTION_CHOICE : offers
+  OPTION_CHOICE |o--o| INVENTORY_POOL : limited_by
+  TICKET_TYPE }o--o{ OPTION_GROUP : asks
 ```
 
 | Concept | Where | Meaning |
@@ -83,8 +87,14 @@ erDiagram
 | Sales window | `sales_starts_at`, `sales_ends_at` | When it can be bought. Null means open-ended |
 | Entry window | `valid_from`, `valid_until` | When it admits someone, for day passes. Null means the whole event |
 | Release | `release_after_id` | Goes on sale once the earlier ticket sells out, ends or is archived |
+| Option group | `option_group` | One thing to ask, attached to any number of tickets through `ticket_type_option_group`. Single choice, multiple choice or text, asked per item or per order, required or optional. `is_sensitive` marks answers that may be health data |
+| Choice | `option_choice` | One answer. `price_change_minor` is 0 or at least 50p, and never negative. `pool_id` points at a dedicated pool when the choice has stock, so holds and `pool_not_oversold` protect it like a ticket's own limit |
 
-Checks enforce that windows end after they start, order limits make sense, only add-ons have a per-parent limit, and nothing is released after itself. Composite foreign keys stop a ticket pointing at another event's category, release or add-on parent.
+Checks enforce that windows end after they start, order limits make sense, only add-ons have a per-parent limit, and nothing is released after itself. Composite foreign keys stop a ticket pointing at another event's category, release or add-on parent, and stop an option or its stock crossing events.
+
+Rules that span tables live in `optionGroupInputSchema`: text questions have no choices, per-order options have no price or stock, and a required option needs a free choice. A ticket's `stock.available` also falls when a required option has run out, because every choice has stock and none is left. It's derived by `requiredOptionLimit`, so nothing is stored.
+
+Removing a choice or an option is refused while its stock is sold or held. The pool row stays, unlinked, because expired holds still point at it.
 
 `position` orders categories and cards. A move rewrites the target category's positions while holding a row lock on it, and doesn't change `version`.
 

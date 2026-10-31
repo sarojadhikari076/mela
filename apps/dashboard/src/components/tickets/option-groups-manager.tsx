@@ -1,0 +1,353 @@
+'use client';
+
+import { Ellipsis, Sliders } from '@gravity-ui/icons';
+import {
+  AlertDialogBackdrop,
+  AlertDialogBody,
+  AlertDialogContainer,
+  AlertDialogDialog,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogHeading,
+  AlertDialogIcon,
+  Button,
+  Chip,
+  DropdownItem,
+  DropdownMenu,
+  DropdownPopover,
+  DropdownRoot,
+  EmptyStateRoot,
+  Heading,
+  Label,
+  Paragraph,
+  toast,
+} from '@heroui/react';
+import { optionGroupsControllerRemove } from '@ticketpulse/api-client';
+import {
+  OPTION_GROUP_PRESETS,
+  type OptionGroupPreset,
+  type OptionGroupView,
+} from '@ticketpulse/contracts';
+import { formatMoney } from '@ticketpulse/i18n';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+import { browserApi } from '../../lib/browser-api';
+import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/ticket-labels';
+import { OptionGroupDrawer } from './option-group-drawer';
+
+const IN_USE = 'Some of this option is sold or held, so it can’t be removed.';
+const UNREACHABLE = "We couldn't reach the server. Nothing has been removed.";
+const FROM_SCRATCH = 'scratch';
+
+function describeChoice({ name, priceChange, stock }: OptionGroupView['choices'][number]) {
+  const parts = [name];
+
+  if (priceChange.amountMinor > 0) {
+    parts.push(`+${formatMoney(priceChange)}`);
+  }
+
+  if (stock) {
+    parts.push(`(${stock.available.toLocaleString('en-GB')} left)`);
+  }
+
+  return parts.join(' ');
+}
+
+function askedOn(group: OptionGroupView, ticketNames: ReadonlyMap<string, string>) {
+  const names = group.ticketTypeIds.flatMap((id) => ticketNames.get(id) ?? []);
+
+  return names.length === 0 ? 'Not on any ticket yet' : `On ${names.join(', ')}`;
+}
+
+function AddOptionMenu({ onPick }: { onPick: (preset?: OptionGroupPreset) => void }) {
+  return (
+    <DropdownRoot>
+      <Button variant="secondary">Add option</Button>
+      <DropdownPopover>
+        <DropdownMenu
+          aria-label="Add option"
+          onAction={(key) => {
+            onPick(OPTION_GROUP_PRESETS.find(({ label }) => label === key));
+          }}
+        >
+          {[
+            ...OPTION_GROUP_PRESETS.map(({ label }) => (
+              <DropdownItem key={label} id={label} textValue={label}>
+                <Label>{label}</Label>
+              </DropdownItem>
+            )),
+            <DropdownItem key={FROM_SCRATCH} id={FROM_SCRATCH} textValue="Start from scratch">
+              <Label>Start from scratch</Label>
+            </DropdownItem>,
+          ]}
+        </DropdownMenu>
+      </DropdownPopover>
+    </DropdownRoot>
+  );
+}
+
+function OptionRow({
+  group,
+  ticketNames,
+  canEdit,
+  onEdit,
+  onRemove,
+}: {
+  group: OptionGroupView;
+  ticketNames: ReadonlyMap<string, string>;
+  canEdit: boolean;
+  onEdit: () => void;
+  onRemove: () => void;
+}) {
+  const { name, description, type, scope, isRequired, isSensitive, choices } = group;
+
+  return (
+    <li className="flex items-start gap-3 p-4" data-testid={`option-${name}`}>
+      <Sliders aria-hidden className="mt-0.5 shrink-0 text-muted" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <Heading level={3} className="text-sm leading-5 font-semibold break-words">
+          {name}
+        </Heading>
+        {description && (
+          <Paragraph size="sm" className="text-muted">
+            {description}
+          </Paragraph>
+        )}
+        <div className="flex flex-wrap gap-1">
+          <Chip size="sm">{OPTION_TYPE_BADGES[type]}</Chip>
+          <Chip size="sm">{OPTION_SCOPE_BADGES[scope]}</Chip>
+          <Chip size="sm">{isRequired ? 'Required' : 'Optional'}</Chip>
+          {isSensitive && (
+            <Chip color="warning" size="sm" variant="soft">
+              Health data
+            </Chip>
+          )}
+        </div>
+        {choices.length > 0 && (
+          <Paragraph size="sm">{choices.map(describeChoice).join(' · ')}</Paragraph>
+        )}
+        <Paragraph size="sm" className="text-muted">
+          {askedOn(group, ticketNames)}
+        </Paragraph>
+      </div>
+      {canEdit && (
+        <DropdownRoot>
+          <Button isIconOnly aria-label={`${name} actions`} size="sm" variant="ghost">
+            <Ellipsis aria-hidden />
+          </Button>
+          <DropdownPopover>
+            <DropdownMenu
+              aria-label={`${name} actions`}
+              onAction={(key) => {
+                if (key === 'edit') {
+                  onEdit();
+                } else {
+                  onRemove();
+                }
+              }}
+            >
+              <DropdownItem id="edit" textValue="Edit">
+                <Label>Edit</Label>
+              </DropdownItem>
+              <DropdownItem id="remove" textValue="Remove" variant="danger">
+                <Label>Remove</Label>
+              </DropdownItem>
+            </DropdownMenu>
+          </DropdownPopover>
+        </DropdownRoot>
+      )}
+    </li>
+  );
+}
+
+function RemoveDialog({
+  group,
+  onCancel,
+  onConfirm,
+}: {
+  group: OptionGroupView;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const count = group.ticketTypeIds.length;
+
+  return (
+    <AlertDialogBackdrop
+      isOpen
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel();
+        }
+      }}
+    >
+      <AlertDialogContainer>
+        <AlertDialogDialog aria-label={`Remove ${group.name}?`}>
+          <AlertDialogHeader>
+            <AlertDialogIcon status="danger" />
+            <AlertDialogHeading>Remove {group.name}?</AlertDialogHeading>
+          </AlertDialogHeader>
+          <AlertDialogBody>
+            <Paragraph size="sm">
+              {count === 0
+                ? 'Buyers won’t be asked this any more.'
+                : `It comes off ${String(count)} ${count === 1 ? 'ticket' : 'tickets'}, and buyers won’t be asked this any more.`}
+            </Paragraph>
+          </AlertDialogBody>
+          <AlertDialogFooter>
+            <Button slot="close" variant="tertiary">
+              Cancel
+            </Button>
+            <Button variant="danger" onPress={onConfirm}>
+              Remove option
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogDialog>
+      </AlertDialogContainer>
+    </AlertDialogBackdrop>
+  );
+}
+
+type Panel = { group?: OptionGroupView; preset?: OptionGroupPreset };
+
+export function OptionGroupsManager({
+  organizationId,
+  eventId,
+  groups,
+  ticketNames,
+  canEdit,
+}: {
+  organizationId: string;
+  eventId: string;
+  groups: OptionGroupView[];
+  /** Ticket names by id, to say where each option is asked. */
+  ticketNames: Record<string, string>;
+  canEdit: boolean;
+}) {
+  const router = useRouter();
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [removing, setRemoving] = useState<OptionGroupView | null>(null);
+  const names = new Map(Object.entries(ticketNames));
+
+  async function remove(group: OptionGroupView) {
+    setRemoving(null);
+
+    try {
+      const { error, response } = await optionGroupsControllerRemove({
+        client: browserApi,
+        path: { orgId: organizationId, eventId, groupId: group.id },
+      });
+
+      if (response?.ok) {
+        toast.success('Option removed');
+        router.refresh();
+        return;
+      }
+
+      const isInUse = (error as { code?: string } | undefined)?.code === 'POOL_CAPACITY_TOO_LOW';
+
+      toast.danger(isInUse ? IN_USE : UNREACHABLE);
+    } catch {
+      toast.danger(UNREACHABLE);
+    }
+  }
+
+  return (
+    <section aria-label="Options" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <Heading level={2} className="text-lg">
+            Options
+          </Heading>
+          <Paragraph size="sm" className="text-muted">
+            What you ask buyers, like a size or access needs. Create an option once, then pick it on
+            each ticket that needs it.
+          </Paragraph>
+        </div>
+        {canEdit && groups.length > 0 && (
+          <AddOptionMenu
+            onPick={(preset) => {
+              setPanel({ preset });
+            }}
+          />
+        )}
+      </div>
+
+      {groups.length === 0 ? (
+        <EmptyStateRoot className="flex flex-col items-center gap-4 rounded-3xl border border-separator px-6 py-10 text-center">
+          <div className="flex flex-col gap-1">
+            <Heading level={3} className="text-base">
+              No options yet
+            </Heading>
+            <Paragraph size="sm" className="text-muted">
+              {canEdit
+                ? 'Start from a common one, and change it to suit your event.'
+                : 'Options that buyers are asked will show here.'}
+            </Paragraph>
+          </div>
+          {canEdit && (
+            <div className="flex flex-wrap justify-center gap-2">
+              {OPTION_GROUP_PRESETS.map((preset) => (
+                <Button
+                  key={preset.label}
+                  variant="secondary"
+                  onPress={() => {
+                    setPanel({ preset });
+                  }}
+                >
+                  {preset.label}
+                </Button>
+              ))}
+              <Button
+                variant="ghost"
+                onPress={() => {
+                  setPanel({});
+                }}
+              >
+                Start from scratch
+              </Button>
+            </div>
+          )}
+        </EmptyStateRoot>
+      ) : (
+        <ul className="flex flex-col divide-y divide-separator rounded-3xl border border-separator">
+          {groups.map((group) => (
+            <OptionRow
+              key={group.id}
+              canEdit={canEdit}
+              group={group}
+              ticketNames={names}
+              onEdit={() => {
+                setPanel({ group });
+              }}
+              onRemove={() => {
+                setRemoving(group);
+              }}
+            />
+          ))}
+        </ul>
+      )}
+
+      {panel && (
+        <OptionGroupDrawer
+          organizationId={organizationId}
+          eventId={eventId}
+          group={panel.group}
+          preset={panel.preset}
+          onClose={() => {
+            setPanel(null);
+          }}
+        />
+      )}
+      {removing && (
+        <RemoveDialog
+          group={removing}
+          onCancel={() => {
+            setRemoving(null);
+          }}
+          onConfirm={() => void remove(removing)}
+        />
+      )}
+    </section>
+  );
+}

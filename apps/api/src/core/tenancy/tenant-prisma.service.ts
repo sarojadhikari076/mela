@@ -8,9 +8,12 @@ const TENANT_MODELS = new Set([
   'Event',
   'Occurrence',
   'InventoryPool',
+  'OptionChoice',
+  'OptionGroup',
   'TicketAddOn',
   'TicketCategory',
   'TicketType',
+  'TicketTypeOptionGroup',
   'TicketTypePool',
 ]);
 

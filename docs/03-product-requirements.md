@@ -56,7 +56,7 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **M3*
 | Per-order minimum and maximum | M | M2 |
 | Hidden tickets unlocked by code | S | M3 |
 | Age-restricted ticket flag with buyer declaration | M | M2 |
-| Custom questions per order or per attendee | M | M2 |
+| Options per order or per item: a choice, several choices or typed text, with an optional price and stock, and presets for sizes, access and dietary needs (replaces separate variants and questions) | M | M2 |
 | Fee mode: absorb or pass on | M | M2 |
 | VAT setting per organization | M | M2 |
 | Waitlist on sold-out tickets | S | Post |

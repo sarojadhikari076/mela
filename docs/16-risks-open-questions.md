@@ -28,6 +28,7 @@
 | `@hey-api/openapi-ts` is still 0.x, so upgrades can break generated code | Medium | Low | Pinned exactly. The generated output sits behind `packages/api-client`, so a change stays in one package |
 | The sign-in and sign-up forms can put a password in the URL. They have no `method`, so a submit before the page hydrates is a native GET to `/sign-in?email=...&password=...`, which reaches browser history and server logs | Medium | High | Stop it before the release gate, with a test: the form must never submit natively. Only seeded local accounts are affected today |
 | The Netflix preset's dark `--danger` is 2.62:1 as text on an overlay, and its light `--muted` is 4.42:1 on the background. Both miss WCAG AA (4.5:1). Dark "Sign out" is the clearest example | High | Medium | The preset is unchanged on purpose (decision 074). Decide whether to adjust these before buyer journeys, which doc 04 holds to AA |
+| A required option's free choice sells out, leaving only paid choices, so the real lowest price rises above the headline | Medium | Medium | The storefront must work out the "from" price from choices still available, with a test, when the event page arrives |
 | A rule that no tool enforces decays | Medium | Medium | Rule 2 in doc 05, that repositories touch only their own tables, has no automated check yet. Add one when two modules have repositories |
 
 ## Assumptions to validate
@@ -54,7 +55,7 @@
 | When does the design partner's 2028 on-sale begin? | Saroj, with the organiser | Before M3 |
 | Brand identity and logo. The dashboard uses a provisional ticket wordmark and an Unsplash concert photo until then | Saroj | Phase 0 |
 | Do payment plans require a credit licence in our specific form? | Solicitor | Before Phase 5 goes live |
-| Does collecting health-related answers need more controls? | Solicitor | Before M3 |
+| Does collecting health-related answers need more controls, and is 30 days after the event the right retention period? See decision 082 | Solicitor | Before M3 |
 | Insurance | Broker | Before M3 |
 | Which docs stay out of the public repo, such as pricing and partner details? | Saroj | Before the repo goes public |
 

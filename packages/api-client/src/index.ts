@@ -5,6 +5,7 @@ import {
   eventsControllerList,
   healthControllerReady,
   meControllerMe,
+  optionGroupsControllerList,
   organizationsControllerList,
   organizationsControllerMembers,
   poolsControllerList,
@@ -18,6 +19,7 @@ import type {
   EventListDtoOutput,
   MemberListDtoOutput,
   MembershipListDtoOutput,
+  OptionGroupListDtoOutput,
   PoolListDtoOutput,
   CategoryListDtoOutput,
   ReadinessDtoOutput,
@@ -180,6 +182,27 @@ export async function getEvent(
   }
 
   return data;
+}
+
+export async function listOptionGroups(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<OptionGroupListDtoOutput['items']> {
+  const { data, response } = await optionGroupsControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!data) {
+    throw new Error(`Could not load options: ${response?.status ?? 'no response'}`);
+  }
+
+  return data.items;
 }
 
 export async function listPools(

@@ -79,6 +79,8 @@ Every doc is written so that a person or a Claude session can start from it with
 | Ticket type | A sellable item, such as "Weekend Pass". Add-ons, merchandise and parking are ticket types too |
 | Add-on | A ticket type that can only be bought alongside another ticket |
 | Release | A ticket that goes on sale once an earlier one sells out or ends |
+| Option group | Something asked when a ticket is bought, such as T-shirt size or access requirements. It belongs to the event, and many tickets can share it. Screens call it an "option" |
+| Choice | One answer in an option group. It can add to the price and have its own stock |
 | Inventory pool | Shared capacity that one or more ticket types draw from |
 | Hold | A short-lived reservation of capacity during checkout |
 | Checkout | A buyer's in-progress purchase, before it becomes an order |

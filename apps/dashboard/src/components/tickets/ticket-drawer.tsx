@@ -19,7 +19,6 @@ import {
   Radio,
   RadioGroup,
   Spinner,
-  Switch,
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -36,6 +35,7 @@ import {
   TICKET_VISIBILITIES,
   type CategoryView,
   type EventView,
+  type OptionGroupView,
   type PoolView,
   type TicketKind,
   type TicketTypeInput,
@@ -48,6 +48,8 @@ import {
   quoteTicket,
   STANDARD_FEE_SCHEDULE,
 } from '@ticketpulse/pricing';
+import type { Route } from 'next';
+import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form';
@@ -56,6 +58,8 @@ import { z } from 'zod';
 import { browserApi } from '../../lib/browser-api';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import {
+  OPTION_SCOPE_BADGES,
+  OPTION_TYPE_BADGES,
   TICKET_ITEM_TYPE_LABELS,
   TICKET_KIND_LABELS,
   TICKET_VISIBILITY_LABELS,
@@ -64,6 +68,7 @@ import type { BoardTicket } from '../../lib/ticket-timing';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
 import { FormSelectField, NO_SELECTION } from '../form-select-field';
+import { FormSwitch } from '../form-switch';
 import { FormTextField } from '../form-text-field';
 import { SideDrawer } from '../side-drawer';
 
@@ -99,6 +104,7 @@ const ticketFormSchema = z
     maxPerParent: z.string(),
     minimumAge: z.string(),
     parentIds: z.array(z.string()),
+    optionGroupIds: z.array(z.string()),
   })
   .superRefine((values, context) => {
     const problem = (path: string, message: string) => {
@@ -194,6 +200,7 @@ function toInput(values: TicketFormValues, timezone: string): TicketTypeInput {
     maxPerParent: values.isAddOn ? optionalNumber(values.maxPerParent) : null,
     minimumAge: optionalNumber(values.minimumAge),
     parentIds: values.isAddOn ? values.parentIds : [],
+    optionGroupIds: values.optionGroupIds,
   };
 }
 
@@ -226,6 +233,7 @@ function toFormValues(
     maxPerParent: String(ticket?.maxPerParent ?? ''),
     minimumAge: String(ticket?.minimumAge ?? ''),
     parentIds: ticket?.parentIds ?? [],
+    optionGroupIds: ticket?.optionGroupIds ?? [],
   };
 }
 
@@ -270,6 +278,14 @@ function FormSection({ title, children }: { title: string; children: ReactNode }
   );
 }
 
+function describeOption({ type, scope, isRequired }: OptionGroupView) {
+  return [
+    OPTION_TYPE_BADGES[type],
+    OPTION_SCOPE_BADGES[scope],
+    isRequired ? 'Required' : 'Optional',
+  ].join(' · ');
+}
+
 /** Advanced fields stay collapsed until they matter, but a problem inside one must show. */
 const ADVANCED_FIELDS = ['minPerOrder', 'maxPerOrder', 'minimumAge', 'validFrom', 'validUntil'];
 
@@ -282,6 +298,7 @@ export function TicketDrawer({
   event,
   category,
   pools,
+  optionGroups,
   ticketTypes,
   ticket,
   onClose,
@@ -290,6 +307,7 @@ export function TicketDrawer({
   event: EventView;
   category: CategoryView;
   pools: PoolView[];
+  optionGroups: OptionGroupView[];
   ticketTypes: BoardTicket[];
   ticket?: BoardTicket;
   onClose: () => void;
@@ -369,8 +387,6 @@ export function TicketDrawer({
             })(submitEvent);
           }}
         >
-          {formError && <FormError message={formError} />}
-
           <FormSection title="What you're selling">
             <FormSelectField
               control={control}
@@ -508,20 +524,11 @@ export function TicketDrawer({
           </FormSection>
 
           <FormSection title="How it's sold">
-            <Controller
+            <FormSwitch
               control={control}
               name="isAddOn"
-              render={({ field }) => (
-                <Switch isSelected={field.value} onChange={field.onChange}>
-                  <Switch.Control>
-                    <Switch.Thumb />
-                  </Switch.Control>
-                  <Switch.Content>
-                    <Label>Only sold with another ticket</Label>
-                    <Description>For parking, merchandise and other extras.</Description>
-                  </Switch.Content>
-                </Switch>
-              )}
+              label="Only sold with another ticket"
+              description="For parking, merchandise and other extras."
             />
             {isAddOn && (
               <>
@@ -559,6 +566,50 @@ export function TicketDrawer({
                   description="For example, 1 for a free companion ticket. Leave blank for no limit."
                 />
               </>
+            )}
+          </FormSection>
+
+          <FormSection title="What buyers are asked">
+            {optionGroups.length === 0 ? (
+              <Paragraph size="sm" className="text-muted">
+                No options yet. Add sizes, access needs and other questions on the{' '}
+                <NextLink className="underline" href={`/events/${event.id}/options` as Route}>
+                  Options page
+                </NextLink>
+                .
+              </Paragraph>
+            ) : (
+              <Controller
+                control={control}
+                name="optionGroupIds"
+                render={({ field }) => (
+                  <CheckboxGroup
+                    aria-label="What buyers are asked"
+                    name={field.name}
+                    value={field.value}
+                    variant="secondary"
+                    onChange={field.onChange}
+                  >
+                    {optionGroups.map((group) => (
+                      <Checkbox
+                        key={group.id}
+                        className="rounded-2xl border border-separator p-3 data-[selected=true]:border-accent"
+                        value={group.id}
+                      >
+                        <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                          <div className="flex min-w-0 flex-col">
+                            <span className="text-sm font-medium">{group.name}</span>
+                            <span className="text-xs text-muted">{describeOption(group)}</span>
+                          </div>
+                        </Checkbox.Content>
+                      </Checkbox>
+                    ))}
+                  </CheckboxGroup>
+                )}
+              />
             )}
           </FormSection>
 
@@ -611,7 +662,13 @@ export function TicketDrawer({
           </Disclosure>
         </Form>
       </DrawerBody>
-      <DrawerFooter>
+      <DrawerFooter className="flex-col items-stretch">
+        {/* Beside the button, because a long form can scroll its top out of view. */}
+        {formError && (
+          <div role="alert">
+            <FormError message={formError} />
+          </div>
+        )}
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>
