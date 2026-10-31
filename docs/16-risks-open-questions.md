@@ -1,0 +1,52 @@
+# 16. Risks & Open Questions
+
+## Top risks
+
+| Risk | Likelihood | Impact | Response |
+|---|---|---|---|
+| AI builds faster than the owner can verify | High | High | Finish verifying each feature before starting the next, and use the cut list in doc 12 |
+| Broken code reaches `main` with no PR gate | Medium | High | Local hooks, AI review, owner testing before push, and staging before production |
+| Unpushed local commits are lost | Low | High | Keep feature flows small, and back up the development machine |
+| Seating grows out of control | Medium | High | Generator-based builder only, with a fixed scope |
+| Money bug | Medium | Critical | Test-first, reconciliation, staged rollout |
+| Payment plan default disputes | Medium | High | Clear terms before purchase, and reminders |
+| Fraudulent organiser | Medium | High | Stripe KYC, moderation, limits on new accounts |
+| Legal misstep | Medium | High | Solicitor review before M3 |
+| Organisers don't switch | High | High | Talk to organisers early, and start with the design partner |
+| Discovery has no supply | High | Medium | Lead with organiser-branded pages |
+| Solo operator unavailable on an event day | Medium | High | Runbooks, alerts, self-service, event-day cover plan |
+| Library churn | Medium | Medium | Tested version set, committed lockfile, deliberate upgrades, Context7 |
+| Stripe restricts the platform | Low | Critical | Review Stripe's restricted business rules early, and keep clean records |
+| AI costs or poor output | Low | Medium | Spending caps, evaluation set, human review |
+
+## Assumptions to validate
+
+| Assumption | How to test | By |
+|---|---|---|
+| Festivals will pay for native payment plans | Interview 10 organisers | M1 |
+| Direct charges fit payment plans on connected accounts | Stripe test-clock proof of concept | Phase 1 |
+| The proposed fee is acceptable | Pricing conversations | M2 |
+| Reserved seating is worth including at launch | Ask each organiser interviewed | M2, with an option to defer |
+| A web scanner is good enough outdoors | Test at the first real event | M2 |
+| 1,000 concurrent buyers is a meaningful target | Compare with design partner's busiest on-sale | Phase 4 |
+
+## Open questions
+
+| Question | Owner | Needed by |
+|---|---|---|
+| Final licence for the public repo | Saroj | Phase 0 |
+| Do Prisma, Better Auth and BullMQ all work at runtime on the tested version set? | Claude + Saroj | Phase 0 |
+| Trading entity: limited company or sole trader | Saroj, with an accountant | Before M2 |
+| VAT registration and the treatment of platform fees | Accountant | Before M2 |
+| Is a Stripe Tax setup needed? | Saroj | Before M2 |
+| Which real event is the alpha? | Saroj | Phase 2 |
+| When does the design partner's 2028 on-sale begin? | Saroj, with the organiser | Before M3 |
+| Brand identity and logo | Saroj | Phase 0 |
+| Do payment plans require a credit licence in our specific form? | Solicitor | Before Phase 5 goes live |
+| Does collecting health-related answers need more controls? | Solicitor | Before M3 |
+| Insurance | Broker | Before M3 |
+| Which docs stay out of the public repo, such as pricing and partner details? | Saroj | Before the repo goes public |
+
+## Reviewing this page
+
+Review risks at the end of every phase. When an assumption is settled, record the result here and write an ADR if it changes the design.

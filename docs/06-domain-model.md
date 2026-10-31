@@ -1,0 +1,171 @@
+# 06. Domain Model & Database
+
+## Schema rules
+
+| Rule | Detail |
+|---|---|
+| Primary keys | UUIDv7, time-ordered and not guessable by counting |
+| Public references | Short human codes for orders, such as `TP-7K3M9Q` |
+| Money | `amount_minor INTEGER` + `currency CHAR(3)` |
+| Time | `timestamptz` in UTC, plus an IANA timezone on the event |
+| Tenancy | `organization_id` on every tenant-owned table |
+| Deletion | Soft delete only for user-managed content. Financial rows are never deleted |
+| Flexible data | JSONB only for true snapshots and custom answers, never for queryable facts |
+| Constraints | Enforce invariants with CHECK, UNIQUE and FK constraints as well as code |
+| Schema files | Prisma multi-file schema, one file per module |
+
+## Core model
+
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ MEMBER : has
+  USER ||--o{ MEMBER : joins
+  ORGANIZATION ||--o{ EVENT : runs
+  EVENT ||--|{ OCCURRENCE : scheduled_as
+  EVENT ||--o{ TICKET_TYPE : sells
+  EVENT ||--o{ INVENTORY_POOL : limits
+  TICKET_TYPE }o--o{ INVENTORY_POOL : draws_from
+  CHECKOUT ||--o{ HOLD : reserves
+  HOLD }o--|| INVENTORY_POOL : against
+  EVENT ||--o{ ORDER : receives
+  ORDER ||--|{ ORDER_ITEM : contains
+  ORDER_ITEM ||--o{ TICKET : issues
+  ORDER ||--o{ PAYMENT : paid_by
+  PAYMENT ||--o{ REFUND : reversed_by
+  ORDER ||--o| PAYMENT_PLAN : financed_by
+  PAYMENT_PLAN ||--|{ INSTALMENT : schedules
+  TICKET ||--o{ SCAN : checked_by
+  OCCURRENCE ||--o| SEATING_PLAN : uses
+  SEATING_PLAN ||--|{ SEAT : contains
+  TICKET ||--o| SEAT : assigned
+```
+
+## Key tables
+
+### Inventory
+
+```sql
+CREATE TABLE inventory_pool (
+  id              uuid PRIMARY KEY,
+  organization_id uuid NOT NULL REFERENCES organization(id),
+  event_id        uuid NOT NULL REFERENCES event(id),
+  name            text NOT NULL,
+  capacity        integer NOT NULL CHECK (capacity >= 0),
+  held            integer NOT NULL DEFAULT 0 CHECK (held >= 0),
+  sold            integer NOT NULL DEFAULT 0 CHECK (sold >= 0),
+  CONSTRAINT pool_not_oversold CHECK (held + sold <= capacity)
+);
+```
+
+A ticket type draws from one or more pools. A "Weekend + Camping" ticket can consume both a site-capacity pool and a camping pool, and an early-bird and a standard ticket can share one pool.
+
+### Order pricing snapshot
+
+An order stores everything needed to explain it for years, independent of later catalogue changes.
+
+```
+order: subtotal_minor, discount_minor, buyer_fee_minor, vat_minor,
+       total_minor, platform_fee_minor, currency, fee_mode, pricing_version
+order_item: ticket_type_id, name_snapshot, unit_price_minor, quantity,
+            discount_minor, buyer_fee_minor, vat_rate_bp
+```
+
+Rates are stored in basis points. 20% VAT is `2000`.
+
+### Reliability tables
+
+```
+outbox_event     id, topic, payload, created_at, published_at
+webhook_event    provider, provider_event_id, payload, status   UNIQUE(provider, provider_event_id)
+idempotency_key  key, scope, request_hash, response, expires_at UNIQUE(key, scope)
+audit_log        organization_id, actor_id, action, target, before, after, ip, at
+```
+
+`audit_log` and financial tables are append-only. Application database roles are not granted UPDATE or DELETE on them.
+
+### Scanning
+
+```sql
+CREATE UNIQUE INDEX one_admission_per_ticket
+  ON scan (ticket_id, occurrence_id)
+  WHERE result = 'ADMITTED' AND voided_at IS NULL;
+```
+
+Multi-day tickets get one admission per occurrence or day, as the ticket type defines.
+
+## State machines
+
+Keep each transition in one domain function, with a test for every legal and illegal move.
+
+### Order
+
+```mermaid
+stateDiagram-v2
+  [*] --> AWAITING_PAYMENT
+  AWAITING_PAYMENT --> PAID
+  AWAITING_PAYMENT --> PLAN_ACTIVE: deposit paid
+  AWAITING_PAYMENT --> EXPIRED
+  PLAN_ACTIVE --> PAID: final instalment
+  PLAN_ACTIVE --> DEFAULTED: retries exhausted
+  PLAN_ACTIVE --> CANCELLED
+  PAID --> PARTIALLY_REFUNDED
+  PAID --> REFUNDED
+  PARTIALLY_REFUNDED --> REFUNDED
+  PAID --> CANCELLED
+  DEFAULTED --> [*]
+  REFUNDED --> [*]
+  CANCELLED --> [*]
+  EXPIRED --> [*]
+```
+
+### Ticket
+
+| State | Meaning |
+|---|---|
+| `RESERVED` | Held on a payment plan, not yet valid for entry |
+| `VALID` | Can be admitted |
+| `VOID` | Refunded, cancelled or replaced |
+
+Admission is derived from `scan` rows rather than stored on the ticket, so a scan history can never disagree with a status flag.
+
+### Instalment
+
+`SCHEDULED → PROCESSING → PAID`, or `PROCESSING → FAILED → PROCESSING` during retries, ending in `ABANDONED` if retries run out. Instalments can also become `CANCELLED`.
+
+## Indexes that matter
+
+| Query | Index |
+|---|---|
+| Sweep expired holds | Partial on `hold(expires_at) WHERE status = 'ACTIVE'` |
+| Due instalments | Partial on `instalment(due_at) WHERE status = 'SCHEDULED'` |
+| Outbox relay | Partial on `outbox_event(created_at) WHERE published_at IS NULL` |
+| Order search | GIN trigram on buyer name, email and order code, scoped by organization |
+| Discovery | GIN on event search vector, B-tree on `(status, starts_at)` |
+
+Partial indexes stay small because finished rows drop out.
+
+## Multi-tenancy
+
+Shared schema with `organization_id`.
+
+**Protection layers:**
+
+1. An authorization guard resolves the organization from the route and verifies membership.
+2. Tenant context is stored in request-scoped CLS, and a Prisma client extension adds the scope automatically.
+3. Lookup by id always includes `organization_id`, so a wrong tenant behaves like a missing record.
+4. An automated test iterates through every tenant route and attempts cross-tenant access.
+
+PostgreSQL row-level security is a planned hardening step. It is deferred because `SET LOCAL` needs a transaction around each query, which adds pooling and performance cost that should be measured first.
+
+## Migrations
+
+- Prisma Migrate generates SQL. Hand-edit it for partial indexes, CHECK constraints and search vectors that Prisma cannot express.
+- Follow expand and contract: add new, write both, backfill, switch reads, remove old. Never make a breaking change in one deploy.
+- Run migrations in CI as a separate deploy step, before new code rolls out.
+- Test each migration against a production-sized anonymised snapshot before launch.
+
+## Prisma usage
+
+- Prisma 7 uses a driver adapter, `@prisma/adapter-pg`, and `prisma.config.ts`. Confirm exact setup in Phase 0.
+- Use the query API for normal CRUD.
+- Use `$queryRaw`, `$executeRaw` or TypedSQL for capacity updates, reporting and search. Atomic conditional SQL is clearer and safer here than an ORM abstraction.

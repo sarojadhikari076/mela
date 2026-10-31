@@ -1,0 +1,155 @@
+# 08. API Design
+
+## Style
+
+REST over HTTPS with OpenAPI, under `/v1`. It suits a future public API, the mobile scanner and third-party integrations better than a TypeScript-only RPC layer.
+
+**Contract flow**
+
+```mermaid
+flowchart LR
+  z[Zod schemas in packages/contracts] --> n[Nest controllers validate]
+  n --> o[OpenAPI document]
+  o --> c[packages/api-client]
+  c --> w[web, dashboard, scanner]
+```
+
+CI regenerates the OpenAPI document and fails on an unintended breaking change.
+
+## Conventions
+
+| Topic | Rule |
+|---|---|
+| Resources | Plural nouns, such as `/v1/events/:id/ticket-types` |
+| Actions | Sub-resources for commands, such as `POST /v1/orders/:id/refunds` |
+| IDs | UUIDv7 strings |
+| Money | `{ "amountMinor": 2500, "currency": "GBP" }` |
+| Dates | ISO 8601 UTC, and the event carries its timezone |
+| Pagination | Cursor based: `?limit=50&cursor=...` |
+| Filtering | Explicit query parameters |
+| Errors | RFC 9457 `application/problem+json` with a stable `code` |
+| Idempotency | `Idempotency-Key` header is required on money-related POST requests |
+| Concurrency | `If-Match` with a version on organiser edits, so edits don't silently overwrite |
+| Correlation | `X-Request-Id` accepted and returned, and included in all logs |
+| Rate limits | Standard `RateLimit-*` headers, returning 429 |
+
+## Example error
+
+```json
+{
+  "type": "https://ticketpulse.co.uk/errors/insufficient-capacity",
+  "title": "Not enough tickets left",
+  "status": 409,
+  "code": "INSUFFICIENT_CAPACITY",
+  "detail": "Only 2 Weekend Passes remain.",
+  "requestId": "01J9Z8...",
+  "meta": { "ticketTypeId": "...", "available": 2 }
+}
+```
+
+## Authorization
+
+Every route must declare a policy. The global guard denies anything that does not.
+
+```ts
+@Public()                                    // buyer storefront
+@RequireRole('finance')                      // organisation scoped
+@RequirePermission('orders.refund')          // fine grained
+@EventScoped()                               // door staff limited to one event
+@BuyerToken('order')                         // signed link access
+```
+
+## Endpoint groups
+
+### Public
+
+```
+GET  /v1/public/events?city=&from=&category=&q=&cursor=
+GET  /v1/public/events/:slug
+GET  /v1/public/events/:slug/availability
+GET  /v1/public/organizers/:slug
+```
+
+Availability uses a short CDN cache of 2-5 seconds. It is advisory only, because the hold decides the truth.
+
+### Checkout
+
+```
+POST   /v1/checkouts
+GET    /v1/checkouts/:id
+PATCH  /v1/checkouts/:id
+POST   /v1/checkouts/:id/promo-code
+POST   /v1/checkouts/:id/seats
+POST   /v1/checkouts/:id/payment
+DELETE /v1/checkouts/:id
+```
+
+Each checkout has a secret token, so only the buyer holding it can access it.
+
+### Buyer
+
+```
+POST /v1/ticket-lookup/request-code
+POST /v1/ticket-lookup/verify-code
+GET  /v1/me/orders/:code
+GET  /v1/me/tickets/:id
+GET  /v1/me/tickets/:id/pdf
+GET  /v1/me/orders/:code/plan
+POST /v1/me/orders/:code/plan/payment-method
+POST /v1/me/orders/:code/plan/pay
+```
+
+### Organiser
+
+```
+/v1/organizations/:orgId
+/v1/organizations/:orgId/members
+/v1/organizations/:orgId/stripe/onboarding-link
+/v1/organizations/:orgId/events
+/v1/events/:id/publish
+/v1/events/:id/duplicate
+/v1/events/:id/ticket-types
+/v1/events/:id/pools
+/v1/events/:id/questions
+/v1/events/:id/promo-codes
+/v1/events/:id/orders
+/v1/events/:id/attendees
+/v1/events/:id/guest-lists
+/v1/events/:id/box-office/orders
+/v1/events/:id/reports/sales
+/v1/events/:id/exports
+/v1/orders/:id/refunds
+/v1/orders/:id/resend
+/v1/orders/:id/cancel
+/v1/seating-plans
+/v1/assistant/draft-event
+/v1/assistant/ask
+```
+
+### Check-in
+
+```
+GET  /v1/events/:id/checkin/manifest
+POST /v1/events/:id/checkin/scans
+POST /v1/events/:id/checkin/sync
+GET  /v1/events/:id/checkin/search?q=
+GET  /v1/events/:id/checkin/stats
+```
+
+### Inbound webhooks
+
+```
+POST /v1/webhooks/stripe
+```
+
+The handler verifies the signature against the raw body, stores the event, acknowledges quickly, then processes it on a queue. Stripe retries slow or failing endpoints, so heavy work must not happen in the request.
+
+## Public API and outbound webhooks
+
+Scheduled for after launch, but designed for now.
+
+- API keys per organization, hashed at rest, with scopes.
+- Webhook subscriptions signed with HMAC, delivered with retries.
+- Example events: `order.paid`, `order.refunded`, `ticket.checked_in`.
+
+Publish these from the same outbox so no second eventing system is needed.

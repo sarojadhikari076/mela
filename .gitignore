@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Turborepo
+.turbo/
+
+# Generated code
+packages/db/src/generated/
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+
+# Environment files. Only the committed examples hold no secrets.
+.env
+.env.*
+!.env.example
+
+# Deployment tooling
+.vercel/
+.railway/
+
+# Logs
+*.log
+
+# Operating system and editors
+.DS_Store
+.idea/
+*.swp
+
+# Local Claude Code settings
+.claude/settings.local.json

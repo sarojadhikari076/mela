@@ -1,0 +1,108 @@
+# 11. Engineering Standards
+
+## Code
+
+- TypeScript `strict`, plus `noUncheckedIndexedAccess`. No `any` without a written reason.
+- Business rules live in `domain/`, as plain functions and objects that are testable without NestJS.
+- Name things using the glossary in doc 00.
+- Prefer explicit code to clever abstractions. Three similar lines beat a premature helper.
+- Errors are typed domain errors, mapped to problem responses in one place.
+- No hard-coded business values: no event names, currencies or fee rates in code.
+- Logs never include card data, tokens or personal data.
+- Dates through a single helper, using event timezone for display.
+- Money through a `Money` type from `packages/pricing`.
+
+## Git
+
+- One branch only: `main`. No feature branches and no pull requests.
+- Conventional Commits: `feat(checkout): add promo code validation`.
+- Build one vertical slice, then commit it locally. Repeat until the full feature flow is complete.
+- Each commit leaves the app building and its tests passing.
+- Push only when the full feature flow is complete and the owner has tested it.
+- Anything pushed to `main` must be deployable.
+- Local hooks run lint, types, boundary checks, secret scanning and affected tests on every commit.
+
+## Review before pushing
+
+There are no PRs, so review happens on the local commits. When a feature flow is complete, run `/review` and `/code-review` on the commits since the last push, and the owner tests the feature and inspects the code. This can take several sessions. Any change touching money, auth or tenancy also gets `/security-review`.
+
+Fixes from that review are new local commits. Record what was tested and any known risks in the docs before pushing.
+
+## Testing strategy
+
+Coverage percentage is not a target. Confidence in the riskiest behaviour is.
+
+| Layer | Tool | Scope |
+|---|---|---|
+| Static | TypeScript, ESLint, dependency-cruiser | Types and module boundaries |
+| Unit | Vitest, fast-check | Pricing, state machines, schedule calculation |
+| Integration | Vitest, Testcontainers | Real Postgres and Redis: repositories, use cases, transactions |
+| API | Supertest | Auth, validation, tenancy, error shapes |
+| Contract | OpenAPI diff | No accidental breaking changes |
+| End-to-end | Playwright | Critical journeys on staging |
+| Accessibility | axe with Playwright | Buyer journeys |
+| Visual | Storybook, Playwright snapshots | Shared components |
+| Load | k6 | On-sale, checkout, scan bursts |
+| Failure | Stripe CLI, fault injection | Duplicate, delayed and missing webhooks |
+
+### Must-have tests
+
+Write these before or with the feature.
+
+1. **Oversell:** 100 parallel buyers for 1 ticket yields exactly 1 sale. Repeat across pools and seats.
+2. **Webhook replay:** each event delivered twice and out of order.
+3. **Crash safety:** stop between payment and order creation, then recover through reconciliation.
+4. **Instalments:** a mocked clock runs a whole plan, including failures, retries and default.
+5. **Pricing properties:** parts always sum to totals, and nothing goes negative.
+6. **Tenant isolation:** auto-generated from the route list.
+7. **Authorization:** a test fails if any route has no policy.
+8. **Double scan:** concurrent scans admit only once.
+9. **Refund consistency:** money, tickets and inventory stay aligned.
+
+Use a fake clock for all time-based logic. Never use real sleeps in tests.
+
+## Definition of done
+
+- [ ] Acceptance criteria met
+- [ ] Tests added at the right layer
+- [ ] Types, lint and boundaries pass
+- [ ] Every state handled: empty, loading, error
+- [ ] Checked on a real phone, if user-facing
+- [ ] Accessible by keyboard
+- [ ] Authorization and tenant scope verified
+- [ ] Logs and metrics added for new critical paths
+- [ ] `docs/STATUS.md` and any other affected docs updated
+- [ ] Owner has tested it and inspected the code
+- [ ] Pushed to `main` and passing on staging
+
+## Performance budgets
+
+Enforced in CI with Lighthouse CI.
+
+| Budget | Limit |
+|---|---|
+| Event page JS, first load | 150 KB gzip |
+| Checkout JS, excluding Stripe | 200 KB gzip |
+| LCP on mid-range mobile | 2.0s |
+| API query count per request | Investigated above 10 |
+
+## Dependencies
+
+Each new dependency must justify itself. Check maintenance, size, licence, security and whether it fits the tested version set. Follow the version policy in doc 05: no overrides, forced installs or pre-release versions.
+
+Update dependencies deliberately, as their own task. A major upgrade happens only when the whole set supports it.
+
+## Documentation
+
+| What | Where |
+|---|---|
+| Product, plans, research, architecture | `docs/` |
+| Decisions | `docs/14-decision-log.md` |
+| Domain language | Glossary in doc 00 |
+| Operational procedures | `docs/runbooks/` |
+| Live build state | `docs/STATUS.md` |
+| Repo basics | `README.md` for setup, and `CLAUDE.md` for AI session instructions |
+| API | Generated OpenAPI |
+| Components | Storybook |
+
+`docs/` is the single source of truth for people and AI. Never keep plans or design docs anywhere else. Check it before starting work, and update it in the same commits as the code it describes.

@@ -1,0 +1,55 @@
+# 14. Decision Log
+
+This is the decision record for people and AI. Check it before reopening a decision. A major decision can have its own file in `docs/adr/`, with context, options and consequences.
+
+| # | Decision | Status | Main alternative | Why |
+|---|---|---|---|---|
+| 001 | Modular monolith | Accepted | Microservices | One developer, and core flows need one transaction. Module boundaries keep extraction possible |
+| 002 | pnpm + Turborepo monorepo | Accepted | Separate repos | Shared contracts, atomic changes, one CI |
+| 003 | Two Next.js apps | Accepted | One app with route groups | Isolates storefront speed and failures from dashboard weight |
+| 004 | Prisma 7 | Accepted | Drizzle, TypeORM | Owner's choice: excellent tooling and migrations, plus existing experience. Critical capacity logic uses raw SQL |
+| 005 | REST + OpenAPI | Accepted | tRPC, oRPC, GraphQL | Serves web, mobile and a future public API with one contract |
+| 006 | Zod shared schemas | Accepted | class-validator | One validation language across client, server and docs |
+| 007 | Better Auth | Accepted | Clerk, Auth.js | Self-hosted, no per-user cost, built-in organisations, passkeys and 2FA. Data stays in our database |
+| 008 | Stripe Connect direct charges, Accounts v2 | Accepted | Destination charges | Organiser is the seller, carries refund and dispute impact, and it matches Stripe's SaaS guidance |
+| 009 | Capacity counters in PostgreSQL | Accepted | Redis counters | Single source of truth with transactional guarantees. Move hot reads to Redis only if tests prove the need |
+| 010 | Transactional outbox | Accepted | Publish after commit | Prevents lost side effects after a crash |
+| 011 | Integer minor units for money | Accepted | Decimals | Exact and simple. Rounding stays explicit |
+| 012 | Shared schema multi-tenancy | Accepted | One schema per tenant | Simple operations. Defence in depth through scoping and tests. RLS to be evaluated later |
+| 013 | BullMQ | Accepted | pg-boss | Mature delayed jobs and Nest integration, with Redis needed anyway |
+| 014 | Web scanner first, native later | Accepted | Native at launch | Ships a complete product sooner. Offline work carries over |
+| 015 | Signed QR credentials | Accepted | Random lookup codes | Offline verification |
+| 016 | HeroUI + TanStack Table | Accepted | shadcn/ui | Owner's preference. Free core is enough, with custom data grids on TanStack |
+| 017 | PostgreSQL search at launch | Accepted | Typesense, Algolia | One less service until scale demands one |
+| 018 | Managed containers + Vercel | Accepted | AWS with Terraform, single VPS | Lowest operational load for one person at this budget, and containers stay portable |
+| 019 | Stripe-only at launch | Accepted | Several payment providers | Covers cards, wallets and pay by bank. Keep a small provider interface for future additions |
+| 020 | Public repository | Accepted | Private | Recruiters can inspect the code |
+| 021 | Licence | **Proposed** | AGPL-3.0 vs source-available vs all rights reserved | Decide in Phase 0. See below |
+| 022 | TypeScript 6 | Accepted | TypeScript 7 | `@thallesp/nestjs-better-auth` supports up to 6. Tested with a clean install and strict compile |
+| 023 | NestJS 11 | Accepted | NestJS 12 | `nestjs-zod` supports up to 11, so 12 can't install cleanly. Tested with a clean install and strict compile |
+| 024 | Compatible versions over latest | Accepted | Always use the newest | Newest stable versions that fit together, with no overrides, forced installs or pre-release versions. See doc 05 |
+| 025 | One `main` branch, no PRs | Accepted | Feature branches and PRs | AI builds and the owner verifies. Each slice is committed locally, and pushed when the full feature flow is complete and tested |
+| 026 | `docs/` in the repository is the single source of truth | Accepted | Notion | Versioned with the code, free, and readable by AI with no connector. One place for people and AI to check before any work |
+| 027 | Phases and exit tests, no dates | Accepted | Calendar timeline | AI build speed makes human-style estimates meaningless. Progress is measured by verified exit tests |
+| 028 | `CLAUDE.md`, `docs/STATUS.md` and a Stop hook carry context between sessions | Accepted | Briefing each session by hand, or machine-local memory | Context loads automatically, travels with the repo, and the hook catches missed updates |
+
+## Notes on the ORM decision
+
+Prisma's trade-offs should be managed deliberately:
+
+- Pin 7.10.x, because npm's `latest` tag is currently an 8.0 release candidate. Revisit v8 once it is stable.
+- Use raw conditional SQL for inventory and seats, instead of read-then-update through the ORM.
+- Hand-edit migrations for constraints Prisma can't express.
+- Keep Prisma inside `infrastructure/`, so domain code is not coupled to it.
+
+## Notes on licensing
+
+Choose this before the repository goes public, because changing it later is awkward.
+
+| Option | Effect |
+|---|---|
+| AGPL-3.0 | Open source. Competitors who host it must publish changes |
+| Source-available | Visible for review, and commercial reuse restricted. Not open source |
+| All rights reserved | Visible, but nobody may reuse it |
+
+**Also:** do not copy code from Hi.Events or pretix. Both are AGPL with additional terms. Study their behaviour, and write your own implementation.

@@ -1,0 +1,135 @@
+# 09. Security, Privacy & Compliance
+
+This doc is a plan, not legal advice. Items marked **Legal review** need a qualified UK solicitor before launch.
+
+## Security baseline
+
+Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10** in design reviews.
+
+## Threat model
+
+| Threat | Example | Controls |
+|---|---|---|
+| Price tampering | Client sends a negative donation or edited total | Server-side pricing, strict schemas that reject unknown fields, min/max on all numbers |
+| Forged payment confirmation | Fake webhook marks an order paid | Signature verification on raw body, fetch state from Stripe, verify connected account |
+| Replay | Webhook or request repeated | Unique event ids and idempotency keys |
+| Oversell | Race on last ticket | Conditional updates and CHECK constraints |
+| Ticket forgery | Guessing or generating a QR | Ed25519 signatures, high-entropy credentials |
+| Ticket count mismatch | Requesting more attendees than paid for | Tickets are derived from paid quantities on the server only |
+| Cross-tenant access | Reading another organiser's orders | Tenant scoping and automated isolation tests |
+| Broken authorization | Unguarded endpoint | Deny by default, with a test that fails if a route has no policy |
+| Data exposure | Returning a password hash or other private fields | Explicit response schemas: only declared fields are serialised |
+| Account takeover | Credential stuffing | Rate limits, passkeys, 2FA for organisers, breached-password check |
+| Inventory hoarding | Bots holding capacity | Hold limits, rate limits, bot detection, waiting room |
+| Card testing | Bots trying stolen cards | Stripe Radar, rate limits, Turnstile on risky flows |
+| Promo abuse | Guessing or reusing codes | Atomic usage counters, per-customer limits, rate limits |
+| Email enumeration | Probing who has tickets | Identical responses, rate limits |
+| Fraudulent organiser | Fake event collects money | Stripe KYC, moderation before discovery listing, payout delay rules, report-a-listing flow |
+| Prompt injection | Malicious text in AI input | AI has no write tools, output is reviewed, tools are read-only and tenant-scoped |
+| Secret leakage | Key committed to git | Secret scanning in the local commit hook and CI, env-managed secrets, short rotation runbook |
+| Supply chain | Malicious dependency | Lockfile, audit in CI, minimal dependencies |
+
+## Application controls
+
+**Authentication**
+
+- Sessions in `HttpOnly`, `Secure`, `SameSite=Lax` cookies on the parent domain.
+- Passwords hashed with Argon2id, if passwords are used at all. Passkeys and email links are encouraged.
+- 2FA required for Owner, Admin and Finance roles at launch.
+- Short door-staff sessions, revocable per device.
+- No long-lived JWT access tokens.
+
+**HTTP**
+
+- Allow-listed CORS origins.
+- Helmet headers, HSTS, and a nonce-based CSP. Stripe's required domains are allow-listed.
+- CSRF protection for cookie-authenticated mutations, via Origin checks.
+- Global rate limit, with tighter limits on auth, lookup, promo and checkout.
+- Body size limits.
+- API docs are not publicly exposed in production until the public API launches.
+
+**Data**
+
+- TLS everywhere, with encryption at rest from the hosting providers.
+- Sensitive fields such as API keys hashed.
+- Audit logs for refunds, role changes, exports, impersonation and payout changes.
+- Exports expire, and are downloaded through signed URLs.
+- Least-privilege database roles, with separate migration and runtime users.
+
+**Files**
+
+- Uploads through signed URLs, type and size limits, images re-encoded.
+- Sanitise rich text server-side.
+
+**Payments**
+
+- Card data never reaches our servers. Stripe Elements keeps the platform on the simplest PCI path, expected to be SAQ A. Confirm with Stripe.
+
+## Security process
+
+| When | Activity |
+|---|---|
+| Every commit | Lint rules and secret scan through local hooks |
+| Every push to `main` | Dependency audit and CodeQL in CI |
+| Every feature touching money, auth or tenancy | Threat notes in the docs, and `/security-review` before pushing |
+| Regularly | Dependency update review, following the version policy in doc 05 |
+| Before M3 | OWASP ZAP scan and a manual pass using this table |
+| Before M3 | External penetration test if budget allows |
+| Any time | `SECURITY.md` explains how to report a vulnerability |
+
+## UK privacy (UK GDPR and DPA 2018)
+
+**Roles**
+
+- The organiser is the controller for attendee data.
+- TicketPulse is the processor for that data, and controller for its own organiser accounts and platform operations.
+
+**Requirements**
+
+| Requirement | Action |
+|---|---|
+| ICO registration | Register and pay the data protection fee **Legal review** |
+| Privacy notice | Separate notices for buyers and organisers |
+| Data processing agreement | Part of organiser terms |
+| Subprocessor list | Publish Stripe, hosting, email, Sentry and so on |
+| Records of processing | Keep a simple register |
+| DPIA | Complete one, particularly for dietary or accessibility questions |
+| Special category data | Warn organisers when collecting health-related answers, and restrict access |
+| Rights requests | Self-service export and erasure tooling |
+| Erasure | Pseudonymise personal fields while keeping financial records as legally required |
+| Retention | Define per data type, and run a scheduled purge |
+| International transfers | Record the transfer mechanism per vendor |
+| Breach response | 72-hour ICO process in the runbook |
+| Children | Under-age attendees need care. Buyers must be adults **Legal review** |
+
+Do not send attendee personal data to the AI provider. The assistant works with aggregates only.
+
+## Consumer law
+
+| Rule | Product requirement |
+|---|---|
+| DMCC Act 2024: drip pricing | Every headline price includes all mandatory fees. Optional extras are clearly optional |
+| DMCC Act: fake reviews and urgency | Countdown timers and "few left" labels must always be true |
+| Consumer Contracts Regulations 2013 | Date-specific leisure bookings are generally exempt from the 14-day cancellation right. State this clearly **Legal review** |
+| Consumer Rights Act 2015 | Clear terms. Resale needs face value and restriction details |
+| Planned resale cap | Transfers launch at no more than face value, ahead of any new law |
+| Refund expectations | Show each organiser's refund policy before purchase |
+| Payment plans | Confirm exemption from consumer credit rules for interest-free plans. Show the total clearly **Legal review** |
+| Charity donations | Charitable fundraising rules may apply. Limit v1 to the organiser's own donation option, and check the rest **Legal review** |
+
+## Marketing and cookies
+
+- Strictly necessary cookies only by default.
+- Analytics and advertising pixels run only after consent, under PECR.
+- Marketing opt-in is off by default, recorded per organization, and easy to withdraw.
+- Transactional email carries no marketing content.
+
+## Accessibility
+
+Target **WCAG 2.2 AA** on all buyer journeys. Publish an accessibility statement. Each seat map needs a non-visual alternative, and timers need enough warning, with an option to extend.
+
+## Legal documents needed before launch
+
+Organiser terms, buyer terms, privacy notices, cookie notice, data processing agreement, acceptable use policy, and refund policy guidance. Stripe's Connected Account Agreement must be accepted during onboarding. **Legal review** applies to all.
+
+Also consider public liability and professional indemnity or cyber insurance once real money is flowing, and form a limited company before taking fees.

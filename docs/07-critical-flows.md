@@ -1,0 +1,249 @@
+# 07. Critical Flows
+
+These flows are where ticketing systems fail. Each must have tests before it has a UI.
+
+## 1. Pricing
+
+`packages/pricing` is a pure, versioned library with no I/O. Both the API and the browser use it, but only the API's result is trusted.
+
+Calculation order:
+
+1. Sum unit price × quantity.
+2. Apply discounts.
+3. Calculate the platform fee, with its percentage, fixed part and cap.
+4. If the fee is passed on, add it to the buyer's price.
+5. Work out VAT portions for reporting.
+6. Round each step explicitly, to the minor unit.
+
+The storefront shows the **all-in price** per ticket from the first view. A breakdown can appear on request, but always alongside the total.
+
+Property-based tests with fast-check prove invariants, such as: the total is never negative, and the parts always sum to the total.
+
+## 2. Holding inventory
+
+A hold is a server-side promise that capacity is reserved for a limited time.
+
+```sql
+UPDATE inventory_pool
+SET held = held + $quantity
+WHERE id = $pool_id
+  AND held + sold + $quantity <= capacity;
+-- 0 rows affected means sold out
+```
+
+This single conditional update is atomic, with no read-then-write gap. The CHECK constraint is the final guard if application code is ever wrong.
+
+**Rules**
+
+- Lock pools in a stable order, sorted by id, so two checkouts cannot deadlock.
+- All pools in a basket succeed together in one transaction, or none do.
+- A hold lasts 15 minutes and is enforced by the server. The countdown in the browser is only a display.
+- A sweeper job releases expired holds every 30 seconds.
+- Limit the number of active holds per buyer, device and IP, to stop capacity being hoarded by bots.
+
+## 3. Checkout
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as API
+  participant D as Postgres
+  participant S as Stripe
+  B->>A: POST /checkouts (items, idempotency key)
+  A->>D: Validate, place holds, save quote
+  A-->>B: checkout id, price, expiry
+  B->>A: PATCH details, attendees, promo code
+  A-->>B: Updated quote
+  B->>A: POST /checkouts/:id/payment
+  A->>S: Create PaymentIntent on connected account
+  A-->>B: client secret
+  B->>S: Confirm with Payment Element
+  S-->>A: payment_intent.succeeded webhook
+  A->>D: One transaction: hold to sold, create order, tickets, outbox
+  A-->>B: Order confirmed
+```
+
+**The webhook decides the outcome, never the browser redirect.** The confirmation page polls order status and shows "confirming" until the webhook lands.
+
+**Edge cases**
+
+| Case | Handling |
+|---|---|
+| Hold expires during payment | Starting payment extends the hold once by 10 minutes |
+| Payment succeeds after hold expired | Try to re-acquire capacity. If it fails, refund automatically and tell the buyer |
+| Double click on pay | Idempotency key returns the same result |
+| Webhook arrives twice | `webhook_event` uniqueness turns the replay into a no-op |
+| Webhook arrives out of order | Handlers fetch the current object from Stripe and act on that state |
+| Webhook endpoint is down | Stripe retries. A reconciliation job also checks open payments |
+| Tab is closed after paying | The webhook completes the order. Tickets arrive by email anyway |
+
+## 4. Stripe Connect model
+
+**Decision: Accounts v2 with direct charges and an application fee.**
+
+Stripe describes [direct charges as best suited to SaaS platforms](https://docs.stripe.com/connect/charges). The organiser is the seller, the payment lands in their balance, and refunds and chargebacks reduce their balance. The platform earns through `application_fee_amount`. Stripe notes that direct charges are not recommended for legacy Express and Custom accounts, so use Accounts v2.
+
+```ts
+await stripe.paymentIntents.create(
+  {
+    amount: order.totalMinor,
+    currency: 'gbp',
+    application_fee_amount: order.platformFeeMinor,
+    automatic_payment_methods: { enabled: true },
+    metadata: { checkoutId },
+  },
+  { stripeAccount: organization.stripeAccountId, idempotencyKey },
+);
+```
+
+**Consequences**
+
+- Organisers need a Stripe account and full onboarding before selling.
+- Stripe statements show the organiser, which is right because they are the seller.
+- Customers and saved cards live on the connected account.
+- Organisers manage their own disputes, supported by evidence export from TicketPulse.
+- Webhooks use a Connect endpoint and carry the `account` id. The handler must verify it matches the expected organization.
+
+Confirm exact Accounts v2 settings and Stripe Tax requirements during Phase 1.
+
+## 5. Issuing tickets
+
+Payment confirmation writes `order.paid` to the outbox. A worker then:
+
+1. Generates a signed QR credential per ticket.
+2. Renders the PDF.
+3. Sends confirmation emails, and attendee emails if requested.
+4. Updates read models.
+
+**QR format**
+
+```
+tp1.<ticket_id>.<key_id>.<ed25519_signature>
+```
+
+Signing lets the scanner verify a ticket offline. Key ids allow rotation per event. The signature is high-entropy, so ticket codes cannot be guessed.
+
+Short manual codes are stored separately and looked up online, for damaged screens or printed lists.
+
+**Anti-screenshot option:** the web ticket can show a QR that rotates with a time-based token. It needs a network at the gate, so it stays optional per event.
+
+## 6. Refunds and cancellations
+
+| Action | Rules |
+|---|---|
+| Full refund | Refund payment, void tickets, return capacity |
+| Partial, by ticket | Same, for chosen tickets |
+| Partial, by amount | Money only, tickets stay valid |
+| Platform fee | Organiser policy decides. Stripe supports `refund_application_fee` |
+| Event cancelled | Bulk refund job with progress, retries and a report |
+
+Rules that apply throughout:
+
+- Refund is a saga. Create a `refund` row in `PENDING`, call Stripe, and then finish on the webhook.
+- Refunds need the Finance, Admin or Owner role, and they write to the audit log.
+- A scanned ticket cannot be refunded without an explicit override.
+- Capacity returns to the pool only when the organiser chooses to resell it.
+
+## 7. Payment plans
+
+**Setup.** The organiser defines deposit percentage, instalment count, last payment date and failure policy.
+
+**Purchase**
+
+1. Buyer sees the entire schedule before paying, including dates, amounts and total.
+2. Deposit is charged on-session on the connected account, with `setup_future_usage: 'off_session'`.
+3. Order becomes `PLAN_ACTIVE`. Capacity moves to sold. Tickets are created as `RESERVED`, unless the organiser chooses to issue valid tickets early.
+4. Instalment rows are written with exact amounts. Any rounding remainder goes on the final instalment, so the total always matches.
+
+**Collection**
+
+```mermaid
+flowchart LR
+  r[Reminder 3 days before] --> c[Charge off-session]
+  c -->|success| p[Mark paid]
+  c -->|fail| f[Notify and offer card update]
+  f --> rt[Retry after 1, 3 and 7 days]
+  rt -->|success| p
+  rt -->|exhausted| g[Grace period]
+  g --> d[Apply organiser policy: defaulted]
+  p --> last{Last one?}
+  last -->|yes| v[Tickets valid and sent]
+```
+
+- A scheduler job picks due instalments in small batches, using `FOR UPDATE SKIP LOCKED`, so it is safe to run on many workers.
+- A deterministic idempotency key such as `instalment:<id>:attempt:<n>` prevents a double charge.
+- Off-session charges may require authentication. If so, email a secure link so the buyer can approve it.
+- Buyers manage plans with a signed link: see the schedule, change the card, pay early, or pay the balance.
+- On default, the organiser's policy decides whether to retain money and release capacity. Those terms must be shown at purchase.
+
+**Legal check needed:** guidance suggests [interest-free plans are generally outside consumer credit regulation](https://tickts.co.uk/blog/event-payment-plans-guide). That source is a competitor's blog. Get legal confirmation before launch. See doc 09.
+
+## 8. Reserved seating
+
+**Scope for launch:** a generator-based builder. Organisers add sections and define rows and seats, then assign price zones. Free-form drawing comes later.
+
+**Model**
+
+- `seating_plan` holds sections, rows and layout coordinates. It is reusable across events.
+- `seat_inventory` has one row per seat per occurrence: `AVAILABLE`, `HELD`, `SOLD` or `BLOCKED`.
+
+```sql
+UPDATE seat_inventory
+SET status = 'HELD', hold_id = $hold_id
+WHERE occurrence_id = $occurrence_id
+  AND seat_id = ANY($seat_ids)
+  AND status = 'AVAILABLE';
+-- rows affected must equal the number of seats, or the transaction rolls back
+```
+
+Taking seats is all-or-nothing, so a buyer never gets half of their group.
+
+**Frontend**
+
+- Render with SVG up to about 5,000 seats, and switch to canvas above that if testing shows the need.
+- Live updates arrive over Server-Sent Events, fed by Redis pub/sub, with polling as a fallback.
+- The map must not be the only way to choose. Provide a list-based seat picker for keyboard and screen-reader users, and a best-available option.
+
+## 9. Check-in
+
+```mermaid
+flowchart TD
+  a[Camera reads QR] --> b{Verify signature}
+  b -->|invalid| x[Reject]
+  b -->|valid| c{Online?}
+  c -->|yes| d[POST scan: unique index decides]
+  c -->|no| e[Check local manifest and local scans]
+  d --> f[Show result]
+  e --> g[Queue scan, show result]
+  g --> h[Sync when online, flag conflicts]
+```
+
+- Before doors, the scanner downloads an encrypted event manifest, with ticket status and attendee names.
+- Local storage uses IndexedDB, and the manifest is removed after the event.
+- Online, the unique index makes double admission impossible.
+- Offline, two devices cannot coordinate. Duplicates are detected at sync and shown to staff. Assigning separate ticket groups to separate gates reduces the risk.
+- Door staff sessions are event-scoped and short-lived.
+
+## 10. Virtual waiting room
+
+Disabled by default, and enabled for each high-demand on-sale.
+
+1. Traffic goes to a static queue page that the CDN serves, so the API isn't touched.
+2. Visitors join a Redis sorted set. Those arriving before sale time get a random position, so being early offers no advantage.
+3. A worker admits batches at a rate that the system has been proven to sustain.
+4. Admission is a short-lived signed token that the checkout endpoint requires.
+
+## 11. Background jobs
+
+| Job | Schedule |
+|---|---|
+| Outbox relay | Continuous |
+| Sweep expired holds | Every 30 seconds |
+| Charge due instalments | Every 15 minutes |
+| Instalment reminders | Hourly |
+| Reconcile open payments with Stripe | Hourly |
+| Publish scheduled events | Every minute |
+| Refresh reporting read models | Event-driven, with a nightly rebuild |
+| Daily financial reconciliation | Nightly |
+
+Every job must be idempotent, have a retry policy, and send exhausted failures to a visible dead-letter queue with an alert.

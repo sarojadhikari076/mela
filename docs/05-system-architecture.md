@@ -1,0 +1,232 @@
+# 05. System Architecture
+
+## Summary
+
+A pnpm and Turborepo monorepo holding two Next.js apps, one NestJS modular monolith that runs as an API process and a worker process, and shared packages. PostgreSQL is the source of truth. Redis handles queues and short-lived state. Stripe holds the money.
+
+```mermaid
+flowchart TB
+  buyer[Buyer] --> cdn[Vercel Edge]
+  organiser[Organiser] --> cdn
+  door[Door staff] --> cdn
+  cdn --> web["apps/web: storefront, discovery, scanner"]
+  cdn --> dash["apps/dashboard: organiser and platform admin"]
+  web --> api["apps/api: NestJS HTTP"]
+  dash --> api
+  stripe[Stripe] -- webhooks --> api
+  api --> pg[(PostgreSQL)]
+  api --> redis[(Redis)]
+  worker["apps/api: worker process"] --> pg
+  worker --> redis
+  worker --> resend[Email]
+  worker --> stripe
+  api --> stripe
+  api --> r2[Object storage]
+  api --> claude[Claude API]
+```
+
+## Stack
+
+### Version policy
+
+Use the newest **stable** versions that work together. When "latest" and "compatible" disagree, compatible wins.
+
+1. **No workarounds.** No `overrides`, `resolutions`, `--force`, `--legacy-peer-deps` or patched packages.
+2. **No pre-release versions.** No RC, beta or canary releases.
+3. **The whole set moves together.** Upgrade a major version only when every package that depends on it supports the new one.
+4. **Each major upgrade is its own task.** It needs a clean install, a build and the full test suite.
+5. **The lockfile is committed.** Everyone installs exactly the same versions.
+
+The table below is a tested set. It passed a strict dependency resolve with no conflicts, a strict TypeScript compile of a small NestJS app, and a Next.js production build with HeroUI and Tailwind. Running a database, sign-in and queues against it is proven in Phase 0.
+
+### Tested versions
+
+| Layer | Choice | Version | Why |
+|---|---|---|---|
+| Runtime | Node.js LTS | 24 | Current LTS line, satisfies all packages below |
+| Monorepo | pnpm + Turborepo | Turbo 2.11 | Fast, cached, simple |
+| Language | TypeScript strict | 6.0 | One language across the stack |
+| Web | Next.js + React | 16.4 / 19.3 | Partial prerendering suits event pages |
+| UI | HeroUI + Tailwind | 3.2 / 4.3 | Accessible React Aria base, CSS-variable theming |
+| Dashboard tables | TanStack Table | 9.3 | HeroUI's DataGrid is a paid Pro component |
+| Client state | TanStack Query | 5 | Server state with no global store |
+| Forms | React Hook Form + Zod | 7.91 / 4.6 | Same schema on client and server |
+| Charts | Recharts | 3.10 | Enough for dashboards |
+| API | NestJS | 11.2 | Structured modules, dependency injection |
+| Validation | Zod via nestjs-zod | 5.5 | One schema family, and it generates OpenAPI |
+| ORM | Prisma | 7.10 | Strong tooling, latest stable line |
+| Transactions | nestjs-cls transactional, Prisma adapter | 4 / 2 | Clean unit of work across services |
+| Database | PostgreSQL | 17 or 18 | Whichever the managed host offers stably |
+| Queue | BullMQ with @nestjs/bullmq | 6.5 / 11.0 | Delayed jobs and retries, official Nest module |
+| Cache and ephemeral state | Redis | 7+ | Queues, rate limits, waiting room |
+| Auth | Better Auth with @thallesp/nestjs-better-auth | 1.7 / 2.8 | Self-hosted, organisations, passkeys, 2FA |
+| Payments | Stripe, Accounts v2 | SDK 23.1 | See doc 07 |
+| Email | Resend + React Email | Pin in Phase 0 | Templates in code |
+| Files | Cloudflare R2 | n/a | Cheap, no egress fees |
+| Search | PostgreSQL full text + pg_trgm | n/a | Enough for launch, with no extra service |
+| AI | Claude API | Claude 5 family | See doc 13 |
+| Errors | Sentry | 11.10 | Errors plus release tracking |
+| Telemetry | OpenTelemetry + Grafana Cloud | n/a | Traces, metrics and logs |
+| Product analytics | PostHog | n/a | Funnels, with consent |
+| Mobile, later | Expo | Choose when that phase starts | Native scanner, sharing the contract package |
+
+### Why some versions are held back
+
+| Package | Using | Newest | Why |
+|---|---|---|---|
+| NestJS and its official packages | 11 | 12 | `nestjs-zod` supports NestJS up to 11, so 12 can't install cleanly |
+| TypeScript | 6 | 7 | `@thallesp/nestjs-better-auth` supports TypeScript up to 6 |
+| Prisma | 7.10 | 8 RC | Version 8 is a release candidate |
+
+These are not permanent. Move up once the blocking package supports the new version and the whole set passes the same checks.
+
+**Install warning:** npm's `latest` tag for Prisma currently points to `8.0.0-rc.29`, so a plain `pnpm add prisma` installs a release candidate. Always install `prisma@7.10.x` and `@prisma/client@7.10.x` explicitly.
+
+**Matching NestJS packages:** with NestJS 11, use `@nestjs/swagger` 11, `@nestjs/bullmq` 11, `@nestjs/cli` 11, `@nestjs/config` 4 and `@nestjs/throttler` 6.
+
+## Repository layout
+
+```
+ticketpulse/
+├── apps/
+│   ├── web/              # Storefront, discovery, buyer tickets, PWA scanner
+│   ├── dashboard/        # Organiser dashboard and platform admin
+│   ├── api/              # NestJS: main-http.ts and main-worker.ts
+│   └── scanner/          # Expo app, added after launch
+├── packages/
+│   ├── contracts/        # Zod schemas and endpoint definitions
+│   ├── api-client/       # Typed client generated from OpenAPI
+│   ├── db/               # Prisma schema, migrations, seed
+│   ├── pricing/          # Pure pricing and fee calculations
+│   ├── ui/               # Theme, tokens, shared components
+│   ├── emails/           # React Email templates
+│   ├── i18n/             # Formatting for money, dates, timezones
+│   └── config/           # Shared TypeScript, lint and test config
+├── infra/                # Docker Compose, Dockerfiles, deployment config
+├── load-tests/           # k6 scenarios
+├── docs/                 # Plans, architecture, decisions, runbooks
+├── .claude/              # Project hooks for AI sessions
+├── CLAUDE.md             # Loaded by every AI session
+└── turbo.json
+```
+
+### Why two Next.js apps
+
+The storefront is public and must be extremely fast, while the dashboard is private and data-heavy. Separate apps keep their bundles, deployments and failure modes apart. A bad dashboard release cannot take ticket sales down.
+
+### Why one API
+
+A modular monolith has the clean boundaries of services without network failures or distributed transactions. Selling a ticket must atomically touch inventory, orders and payments, and one database transaction is the simplest correct way to do that.
+
+## Backend modules
+
+Each module lives in `apps/api/src/modules/<name>`.
+
+| Module | Owns |
+|---|---|
+| `identity` | Users, sessions, API keys |
+| `organizations` | Tenants, members, roles, Stripe account link |
+| `events` | Events, occurrences, venues, content |
+| `catalog` | Ticket types, add-ons, questions, sales windows |
+| `inventory` | Pools, holds, capacity guarantees |
+| `seating` | Plans, sections, seats, seat assignment |
+| `promotions` | Discount codes |
+| `checkout` | In-progress purchases, price quotes |
+| `orders` | Orders, order items, timeline |
+| `payments` | Stripe integration, payments, refunds, webhook intake |
+| `payment-plans` | Schedules, instalments, retries, default handling |
+| `ticketing` | Issued tickets, QR signing, PDFs |
+| `checkin` | Scans, gates, offline sync |
+| `notifications` | Emails, reminders, preferences |
+| `reporting` | Read models, exports |
+| `discovery` | Public listing, search, moderation |
+| `assistant` | AI features |
+| `audit` | Audit log |
+| `platform-admin` | Back-office tooling |
+
+### Module structure
+
+```
+modules/orders/
+├── orders.module.ts
+├── index.ts                # The only public surface
+├── api/                    # Controllers, HTTP mapping
+├── application/            # Use cases
+├── domain/                 # Entities, state machine, rules: no framework imports
+├── infrastructure/         # Prisma repositories, adapters
+└── events/                 # Domain events published and consumed
+```
+
+### Boundary rules, enforced in CI
+
+1. A module imports another module only through its `index.ts`.
+2. A module's repositories touch only that module's tables.
+3. `domain/` imports no NestJS, Prisma or HTTP code.
+4. No circular dependencies between modules.
+
+Enforce these with dependency-cruiser. A rule that CI does not check will decay.
+
+**Pragmatic exception:** a purchase confirmation spans inventory, orders and payments in one transaction. These modules expose transaction-aware methods, using the shared transaction context, rather than pretending they are remote services.
+
+### Communication between modules
+
+| Need | Mechanism |
+|---|---|
+| Must succeed together | Direct call inside one transaction |
+| React to something that happened | Domain event via the transactional outbox |
+
+```mermaid
+flowchart LR
+  uc[Use case] -->|same transaction| table[(Business tables)]
+  uc -->|same transaction| outbox[(outbox table)]
+  relay[Outbox relay] --> outbox
+  relay --> q[BullMQ]
+  q --> email[Send tickets]
+  q --> reports[Update read models]
+  q --> hooks[Outbound webhooks]
+```
+
+Writing the event in the same transaction means a crash can never leave an order paid with no ticket email queued. Consumers must be idempotent, because delivery is at least once.
+
+## Frontend architecture
+
+### Storefront rendering
+
+Event pages use Next.js Cache Components with partial prerendering.
+
+| Part of the page | Strategy |
+|---|---|
+| Hero, description, lineup, FAQs | Cached, tagged `event:<id>`, invalidated on edit |
+| Live availability and prices | Dynamic, streamed inside Suspense |
+| Checkout | Fully dynamic, client-driven |
+
+Publishing an event calls an internal revalidation endpoint, so edits appear within seconds without sacrificing CDN speed.
+
+### Data access
+
+- Server components call the API using the generated client.
+- Dashboard pages use TanStack Query with the same client.
+- Next.js server actions are not used for business logic. All logic stays in the API, so the future mobile app and public API get identical behaviour.
+
+### Tenant routing
+
+| URL | Purpose |
+|---|---|
+| `ticketpulse.co.uk/` | Discovery |
+| `ticketpulse.co.uk/o/<org-slug>` | Organiser profile |
+| `ticketpulse.co.uk/e/<event-slug>` | Event page |
+| `app.ticketpulse.co.uk` | Dashboard |
+| `api.ticketpulse.co.uk` | API |
+| Custom domains | After launch |
+
+## Scaling path
+
+Do not build later stages early. Each has a clear trigger.
+
+| Stage | Trigger | Change |
+|---|---|---|
+| 1. Launch | Now | 2 API and 1 worker container, one Postgres, one Redis |
+| 2. Growth | Sustained p95 over target | More API replicas, read replica for reports, tuned indexes |
+| 3. Big on-sales | First sale above 5,000 tickets in an hour | Waiting room enabled by default, CDN-served availability |
+| 4. Heavy search | Search dominates DB load | Move search to Typesense |
+| 5. Team growth | Module needs independent scaling or ownership | Extract it into a service. Outbox events become the contract |

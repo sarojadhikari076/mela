@@ -1,0 +1,61 @@
+# TicketPulse
+
+Self-serve ticketing SaaS for festivals and independent events. AI builds the product, and the owner (Saroj) tests it and inspects the code. Read this file and act on it without asking the owner to explain the project.
+
+Project overview, decisions and rules: @docs/00-start-here.md
+
+Live project state: @docs/STATUS.md
+
+## Start of every session
+
+1. Use the status above to see what's built, what's broken and what comes next.
+2. If the owner gives no specific task, continue from "Next step" in `docs/STATUS.md`.
+3. Check `git log --oneline -20` and `git status`. If they disagree with the status file, trust Git and correct the file.
+4. Read only the docs for the area you're about to change:
+
+| Working on | Read |
+|---|---|
+| Choosing work, phase checklist | `docs/12-roadmap-delivery-plan.md` |
+| Feature behaviour and priority | `docs/03-product-requirements.md` |
+| UI and copy | `docs/04-ux-design-system.md` |
+| Packages, versions, modules, repo layout | `docs/05-system-architecture.md` |
+| Database and state machines | `docs/06-domain-model.md` |
+| Pricing, holds, checkout, payments, refunds, plans, seating, check-in, jobs | `docs/07-critical-flows.md` |
+| Endpoints | `docs/08-api-design.md` |
+| Auth, privacy, legal | `docs/09-security-privacy-compliance.md` |
+| Hosting, CI, observability | `docs/10-infrastructure-operations.md` |
+| Code rules, testing, definition of done | `docs/11-engineering-standards.md` |
+| Why something was decided | `docs/14-decision-log.md` |
+| Risks and unanswered questions | `docs/16-risks-open-questions.md` |
+
+## How work happens
+
+- `docs/` is the single source of truth. If the code and docs disagree, stop and resolve it.
+- Work only on `main`. No feature branches and no pull requests.
+- Build one vertical slice, make it pass, commit it locally, then start the next.
+- Don't push until the full feature flow is complete and the owner has tested it. The one exception is Phase 0's CI and deployment setup, which needs pushes to prove it works.
+- Follow the tested versions in doc 05. No overrides, forced installs or pre-release versions.
+- Plans use phases and exit tests. Never add dates or time estimates.
+- Check current library docs with Context7 before using a library API.
+- Write tests first for anything touching money, inventory, auth or tenancy.
+- Don't start the next feature until the current one is verified, unless the owner says so.
+
+## Every slice commit must update the docs
+
+Include these in the same commit:
+
+- `docs/STATUS.md`: always.
+- `docs/12-roadmap-delivery-plan.md`: tick finished checklist items.
+- `docs/14-decision-log.md`: any new decision.
+- `docs/16-risks-open-questions.md`: any new risk or open question.
+- Any other doc the change made out of date.
+
+Record anything broken or unfinished under "Known problems" in `docs/STATUS.md` as soon as you find it. Write it for a reader with no memory of this session.
+
+## Before ending a session
+
+Make sure `docs/STATUS.md` says exactly where the work stopped and the precise next step, so a new session can continue with no extra explanation. Tell the owner what's ready to test and how to test it.
+
+## Commands
+
+No application code exists yet. Add the install, dev, test, lint and build commands here during Phase 0.

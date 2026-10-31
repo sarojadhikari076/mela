@@ -1,0 +1,225 @@
+# 03. Product Requirements
+
+Priority: **M** must have for launch, **S** should have, **L** later.\
+Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **M3** public launch, **Post** after launch.
+
+## Roles
+
+| Role | Scope | Can do |
+|---|---|---|
+| Buyer | Their own orders | Buy, manage tickets, manage a payment plan |
+| Attendee | Their own ticket | View, receive by transfer |
+| Owner | Organization | Everything, including payouts and deleting the organization |
+| Admin | Organization | Everything except billing ownership |
+| Event manager | Assigned events | Create and edit events, view orders |
+| Finance | Organization | Orders, refunds, reports, no event editing |
+| Door staff | Assigned events | Scan and search attendees only |
+| Platform admin | Whole platform | Moderate, support, suspend, every action audited |
+
+## Organiser: account and setup
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Sign up with email, Google, or passkey | M | M1 |
+| Create organization, profile, logo, brand colour | M | M1 |
+| Connect Stripe with guided onboarding and status | M | M1 |
+| Invite team members with roles | M | M2 |
+| Two-factor authentication for organisers | M | M3 |
+| Guided setup checklist | M | M2 |
+| Audit log of sensitive actions | M | M2 |
+| Custom domains | L | Post |
+
+## Organiser: events
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Create event: details, dates, venue, timezone, images | M | M1 |
+| Rich description and FAQs | M | M2 |
+| Multi-day events and multiple occurrences | M | M2 |
+| Draft, scheduled publish, published, cancelled, archived | M | M2 |
+| Preview before publishing | M | M2 |
+| Duplicate an event for next year | M | M2 |
+| Timetable or lineup section | S | M3 |
+| Terms and refund policy per event | M | M2 |
+| SEO metadata and share images | M | M2 |
+| Embeddable ticket widget | S | Post |
+
+## Organiser: tickets and capacity
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Paid, free and donation ticket types | M | M1 |
+| Shared inventory pools | M | M1 |
+| Sales windows per ticket type | M | M2 |
+| Early-bird releases that open as earlier ones sell out | M | M2 |
+| Add-ons such as parking, camping and merchandise | M | M2 |
+| Per-order minimum and maximum | M | M2 |
+| Hidden tickets unlocked by code | S | M3 |
+| Age-restricted ticket flag with buyer declaration | M | M2 |
+| Custom questions per order or per attendee | M | M2 |
+| Fee mode: absorb or pass on | M | M2 |
+| VAT setting per organization | M | M2 |
+| Waitlist on sold-out tickets | S | Post |
+| Drag to reorder ticket types and categories | S | M2 |
+
+## Organiser: promotions
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Percentage and fixed discount codes | M | M2 |
+| Limits by ticket type, total uses, per customer, date range | M | M2 |
+| Bulk code generation | S | M3 |
+| Tracking links for campaigns | S | M3 |
+| Automatic group discounts | L | Post |
+
+## Organiser: orders and attendees
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Search and filter orders and attendees | M | M2 |
+| Order timeline showing every state change | M | M2 |
+| Full and partial refunds | M | M2 |
+| Cancel an order, with inventory released | M | M2 |
+| Resend tickets | M | M2 |
+| Edit attendee details | M | M2 |
+| Guest lists by manual entry and CSV upload | M | M3 |
+| Box office sale for cash or card on the door | M | M3 |
+| Bulk message attendees of an event | S | M3 |
+| Export to CSV | M | M2 |
+
+## Organiser: payment plans
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Enable plans per event or ticket type | M | M3 |
+| Configure deposit, instalment count, final payment date | M | M3 |
+| Minimum order value | M | M3 |
+| Choose when tickets are issued | M | M3 |
+| Failed-payment policy with retries and grace period | M | M3 |
+| Plan overview: on track, overdue, defaulted | M | M3 |
+| Forecast of expected income | S | M3 |
+| Cancel a plan manually, with refund rules | M | M3 |
+| Direct Debit as a plan payment method | L | Post |
+
+## Organiser: reserved seating
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Seating plan builder with sections, rows and seats | M | M3 |
+| Reusable venue plans | M | M3 |
+| Price zones mapped to ticket types | M | M3 |
+| Block seats for holds and accessibility | M | M3 |
+| Seat assignment for guests | S | M3 |
+| Mix of seated and general admission in one event | S | M3 |
+| Free-form shapes and curved rows | L | Post |
+
+## Organiser: door
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Installable web scanner, using the device camera | M | M2 |
+| Offline-tolerant scanning with later sync | M | M3 |
+| Manual attendee search | M | M2 |
+| Door staff invite with event-limited access | M | M2 |
+| Gates with different entry rules | S | M3 |
+| Live attendance dashboard | S | M3 |
+| Native iOS and Android scanner | S | Post |
+
+## Organiser: reporting
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Live dashboard: sales, revenue, capacity | M | M2 |
+| Sales by ticket type, day, code and channel | M | M3 |
+| Financial report that reconciles to Stripe | M | M3 |
+| Saved exports | S | Post |
+
+## Organiser: AI assistant
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Draft an event page from a short brief or a pasted flyer text | M | M3 |
+| Suggest ticket structure for an event type | S | M3 |
+| Ask questions about sales in plain English | M | M3 |
+| Draft attendee announcements | S | Post |
+
+AI output is always a suggestion that a person reviews. It never publishes, refunds or messages anyone on its own.
+
+## Buyer: discovery
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Organiser-branded event page | M | M1 |
+| Organiser profile page listing events | M | M2 |
+| Homepage with featured and upcoming events | M | M3 |
+| Browse by city, category and date | M | M3 |
+| Search | M | M3 |
+| Structured data and sitemaps for search engines | M | M3 |
+| Organiser opt-in plus moderation before listing | M | M3 |
+| Follow an organiser | L | Post |
+
+## Buyer: checkout
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Ticket selection with all-in pricing | M | M1 |
+| Guest checkout | M | M1 |
+| Countdown with server-side hold | M | M1 |
+| Card, Apple Pay and Google Pay | M | M1 |
+| Pay by bank | S | M3 |
+| Attendee details and custom questions | M | M2 |
+| Promo code entry | M | M2 |
+| Pick seats on a map | M | M3 |
+| Choose a payment plan with a clear schedule before paying | M | M3 |
+| Donation at checkout | S | M3 |
+| Accessible, keyboard and screen-reader friendly | M | M2 |
+| Virtual waiting room for high-demand sales | S | M3 |
+
+## Buyer: after purchase
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Confirmation email with tickets | M | M1 |
+| Web ticket view with QR code | M | M1 |
+| PDF ticket | M | M2 |
+| Find my tickets by email code, with no account needed | M | M2 |
+| Optional account showing all orders | S | M3 |
+| Manage plan: view schedule, change card, pay early | M | M3 |
+| Reminders before each instalment | M | M3 |
+| Add to Apple Wallet and Google Wallet | S | Post |
+| Transfer a ticket to a friend | S | Post |
+| Add to calendar | M | M2 |
+
+## Platform admin
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Organization and event search | M | M2 |
+| Approve events for discovery | M | M3 |
+| Suspend an organization | M | M3 |
+| View as organiser, read-only and audited | S | M3 |
+| Platform revenue and health metrics | M | M3 |
+| Import orders and attendees from CSV for migrating organisers | S | Post |
+
+## Quality requirements
+
+| Area | Target |
+|---|---|
+| Event page | LCP under 2.0s on mobile at p75, CLS under 0.1 |
+| Checkout API | p95 under 300ms, excluding Stripe's own time |
+| Availability | 99.9% monthly for buying and scanning |
+| Capacity correctness | Zero oversells, proven by concurrency tests |
+| On-sale load | 1,000 concurrent buyers and 200 holds per second on one pool, proven by published k6 runs |
+| Scan response | Under 300ms online, under 100ms offline |
+| Accessibility | WCAG 2.2 AA on all buyer journeys |
+| Data recovery | Point-in-time restore, RPO 5 minutes, RTO 1 hour |
+
+## Acceptance criteria for the core journey
+
+1. An organiser with a new account can publish a paid event in under 15 minutes.
+2. A buyer on a phone can pay with Apple Pay in under 90 seconds.
+3. When the last ticket has 100 simultaneous buyers, exactly one succeeds.
+4. Replaying any Stripe webhook leaves orders, inventory and emails unchanged.
+5. A failed instalment retries on schedule, notifies the buyer, and follows the organiser's policy.
+6. Online, a ticket is admitted only once across all devices. Offline devices cannot coordinate, so any duplicate entry is detected and flagged when they sync.
+7. A member of one organization cannot read or change another's data through any endpoint.

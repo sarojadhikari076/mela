@@ -1,0 +1,253 @@
+# 12. Roadmap & Delivery Plan
+
+This is the build order and the feature checklist. The current position, known problems and next step live in `docs/STATUS.md`. AI builds the features, and the owner tests them and inspects the code over several sessions. There are no dates or time estimates: a phase is finished when its exit test passes.
+
+Tick a checklist item when that slice is committed. A phase is done only when the owner has verified its exit test.
+
+## How each feature gets built
+
+```mermaid
+flowchart LR
+  a[Read docs] --> b[Build one vertical slice]
+  b --> c[Commit locally on main]
+  c --> d{Full feature flow complete?}
+  d -->|no| b
+  d -->|yes| e[Owner tests and inspects]
+  e -->|changes needed| b
+  e -->|verified| f[Push main]
+  f --> g[Update docs]
+```
+
+1. Read the docs for the area being changed.
+2. Build the feature as thin vertical slices, each working end to end.
+3. Commit each slice locally on `main`, with `docs/STATUS.md` updated in the same commit. There are no feature branches or PRs.
+4. When the full flow works, the owner tests it and inspects the code. This can take several sessions.
+5. Fixes become more local commits.
+6. Once verified, push `main`, tick the checklist here, and update any docs that changed.
+
+## Milestones
+
+| Milestone | Reached when |
+|---|---|
+| **M1: Demo slice** | End-to-end purchase deployed in Stripe test mode. Ready to show recruiters |
+| **M2: Private alpha** | Core product complete, and a small real event has run on it |
+| **M3: Public launch** | Self-serve sign-up is open, with all first-release features |
+| **M4: Design partner** | The festival is onboarded for its 2028 on-sale. Confirm the date with them |
+
+## Build order
+
+| Phase | Focus | Leads to |
+|---|---|---|
+| 0 | Foundations | |
+| 1 | Walking skeleton | **M1** |
+| 2 | Organiser product | |
+| 3 | Buyer experience and operations | **M2** |
+| 4 | Door, guest lists, reporting | |
+| 5 | Payment plans | |
+| 6 | Reserved seating | |
+| 7 | Discovery and AI assistant | |
+| 8 | Hardening and launch preparation | **M3** |
+
+---
+
+## Phase 0: Foundations
+
+**Goal:** a deployed "hello world" through the full pipeline, so every later feature ships from the start.
+
+The CI and deployment pipeline counts as one feature flow, and pushing is part of building and testing it. Once Phase 0 is done, the normal rule applies: push only after the owner has tested a complete feature.
+
+- [x] Run `git init -b main`, add a `.gitignore`, and commit the docs and agent setup
+- [ ] Add `README.md`, and add the real commands to `CLAUDE.md`
+- [ ] Monorepo: pnpm, Turborepo, shared config
+- [ ] Install the tested version set from doc 05, with no overrides or forced installs
+- [ ] Prove at runtime: Prisma 7 with Neon pooling and transactions
+- [ ] Prove at runtime: Better Auth inside NestJS
+- [ ] Prove at runtime: BullMQ jobs with Redis
+- [ ] Update doc 05 if any tested version has to change
+- [ ] Scaffold `web`, `dashboard`, `api` with main and worker entry points
+- [ ] Docker Compose for local services, and one-command dev
+- [ ] Local commit hooks: lint, types, boundaries, secret scanning, affected tests
+- [ ] Create the GitHub repository, private until the licence is decided
+- [ ] CI on push: full tests and security scans
+- [ ] Deploy all apps to staging, with Sentry and health checks
+- [ ] Three visual directions, then pick one and build tokens
+
+**Exit test:** a push to `main` deploys automatically, and an API health call shows on a live web page.
+
+## Phase 1: Walking skeleton
+
+**Goal:** the thinnest real purchase, through every layer. Plain UI is fine except for the event page and checkout.
+
+**Identity and tenancy**
+
+- [ ] Better Auth: sign-up, sign-in, sessions
+- [ ] Organizations, members, roles
+- [ ] Deny-by-default authorization guard and tenant context
+- [ ] Automated tenant and authorization test harness
+- [ ] Stripe Connect onboarding in test mode
+
+**Selling structure**
+
+- [ ] Events and occurrences
+- [ ] Ticket types, inventory pools
+- [ ] `packages/pricing` with property tests
+- [ ] Inventory holds with concurrency tests
+- [ ] Sweeper job, outbox relay
+- [ ] Public event page with all-in prices
+
+**Paying and receiving**
+
+- [ ] Checkout API and page
+- [ ] Payment Element with Apple Pay and Google Pay
+- [ ] Webhook intake, idempotent processing
+- [ ] Order creation, signed QR tickets
+- [ ] Confirmation email and web ticket
+- [ ] First k6 oversell test
+- [ ] Stripe test-clock proof that direct charges support payment plans
+- [ ] Record a 2-minute demo
+
+**M1 exit test:** a stranger can buy a test ticket on a live URL. 100 concurrent buyers for 1 ticket yields exactly 1 sale.
+
+## Phase 2: Organiser product
+
+**Goal:** an organiser can run a real event alone.
+
+- [ ] Dashboard shell, navigation, command palette
+- [ ] Event editor with live preview, publish flow, scheduled publish
+- [ ] Sales windows, releases, add-ons, per-order limits
+- [ ] Custom questions per order and per attendee
+- [ ] Promo codes with atomic limits
+- [ ] Fee modes and VAT settings
+- [ ] Image upload and event theming
+- [ ] Team invites and roles
+- [ ] Setup checklist
+- [ ] Duplicate event
+- [ ] Audit log
+
+**Exit test:** a non-technical friend publishes an event unaided in under 15 minutes.
+
+## Phase 3: Buyer experience and operations
+
+**Goal:** a complete, polished purchase and aftercare experience.
+
+- [ ] Final checkout design: attendee details, questions, promo codes, accessibility
+- [ ] PDF tickets, polished emails, add to calendar
+- [ ] Find My Tickets by email code
+- [ ] Order search, order timeline, attendee editing
+- [ ] Full and partial refunds, cancellations
+- [ ] Basic dashboard and CSV exports
+- [ ] Basic PWA scanner with manual search
+- [ ] Reconciliation job
+- [ ] Usability test with five people
+- [ ] Stripe live mode, terms, privacy notice drafts
+- [ ] Limited company and legal setup begins
+
+**M2 exit test:** a small real event, even a friend's free or low-price event, sells real tickets and checks people in at the door.
+
+## Phase 4: Door, guests and reporting
+
+- [ ] Offline manifests, offline scanning, sync with conflict flags
+- [ ] Gates and live attendance
+- [ ] Guest lists: manual and CSV with preview and validation
+- [ ] Box office sale mode
+- [ ] Reporting read models
+- [ ] Sales, promo and financial reports
+- [ ] Attendee messaging
+
+**Exit test:** a test event admits 100 simulated scans in airplane mode and syncs correctly.
+
+## Phase 5: Payment plans
+
+The sharpest differentiator. Keep it as robust as payments themselves.
+
+- [ ] Plan configuration and policy
+- [ ] Schedule calculator with property tests
+- [ ] Deposit checkout with saved payment method
+- [ ] Instalment state machine, scheduler, retries
+- [ ] Off-session authentication recovery flow
+- [ ] Buyer self-service page
+- [ ] Reminder and failure emails
+- [ ] Organiser plan dashboard and forecast
+- [ ] Default handling, ticket issuing rules
+- [ ] Simulated full-year plan with a fake clock
+
+**Exit test:** a Stripe test-clock run covers success, failure, recovery and default.
+
+## Phase 6: Reserved seating
+
+- [ ] Seating model, seat inventory, atomic seat holds and concurrency tests
+- [ ] Plan builder, price zones, blocked seats
+- [ ] Buyer seat map, list-based alternative, live updates, best available
+- [ ] Seats on tickets and in the scanner
+
+**Exit test:** 1,000 simulated buyers contest a 500-seat plan with no double sale.
+
+## Phase 7: Discovery and AI
+
+**Discovery**
+
+- [ ] Public homepage, browse, filters, search
+- [ ] Event listing opt-in, moderation queue
+- [ ] Structured data, sitemaps, Open Graph images
+
+**AI assistant**
+
+- [ ] Draft an event from a brief, with human review
+- [ ] Sales questions through read-only aggregate tools
+- [ ] Per-organization limits, logging, evaluation set
+
+**Exit test:** an organiser drafts a real event page with the assistant, and approved events appear in discovery and search.
+
+## Phase 8: Hardening and launch
+
+- [ ] Waiting room, tested
+- [ ] k6 runs at target load, with results published
+- [ ] ZAP scan and threat-model walkthrough
+- [ ] External penetration test if budget allows
+- [ ] Accessibility audit with VoiceOver
+- [ ] Runbooks, restore drill, alert tests
+- [ ] Solicitor review of terms, privacy, plans and donations
+- [ ] ICO registration
+- [ ] Marketing site, pricing page, help docs
+- [ ] Status page and support email
+- [ ] Case study draft, architecture diagrams, demo video
+
+**Launch**
+
+- [ ] Open self-serve sign-up, with limits on new organisers
+- [ ] Personally onboard the first organisers
+- [ ] Post the launch and the engineering write-ups
+- [ ] Review errors and funnel data daily at first
+
+**M3 exit test:** a new organiser with no help publishes an event, and a real buyer completes a purchase.
+
+## After launch
+
+In priority order:
+
+1. Fix what real users find
+2. Native Expo scanner
+3. Apple and Google Wallet, ticket transfers, waitlists
+4. Public API, webhooks, embeddable widget, custom domains
+5. CSV import tooling and design-partner onboarding for its 2028 sales
+6. Pro plan, Direct Debit plans, EU currencies, free-form seat maps
+
+## If scope needs cutting
+
+The limit is no longer how fast code can be written. It's how much can be properly tested and inspected. Protect the core, and cut or defer in this order:
+
+1. AI sales questions, keeping event drafting
+2. Waiting room, if no launch customer needs it
+3. Box office mode
+4. Discovery search and filters, keeping a simple listing
+5. Seating builder refinements
+6. Move seating to just after launch, if it threatens payment-plan quality
+
+Never cut: tests on money and inventory, security controls, or legal review.
+
+## At the end of each phase
+
+- Confirm the exit test passed
+- Update this page and any docs that changed
+- Record new decisions in doc 14 and new risks in doc 16
+- Add an entry to the portfolio plan in doc 15

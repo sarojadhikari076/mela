@@ -1,0 +1,127 @@
+# 10. Infrastructure & Operations
+
+## Hosting
+
+| Component | Choice | Why |
+|---|---|---|
+| Web and dashboard | Vercel | Best fit for Next.js features |
+| API and worker | Railway, as Docker containers | Simple, cheap, and portable because they're standard containers |
+| PostgreSQL | Neon | Point-in-time restore |
+| Redis | Railway Redis | BullMQ polls constantly, which suits a fixed-cost instance |
+| Object storage | Cloudflare R2 | No egress fees |
+| DNS, WAF, Turnstile | Cloudflare | Free plan is enough to start |
+| Email | Resend | Developer-friendly, with templates in code |
+
+Because the API ships as a Docker image, moving to Fly.io, AWS ECS or another host later is a deployment change, not a rewrite.
+
+Connection pooling needs care. Neon's pooled endpoint runs PgBouncer, so verify that Prisma, transactions and any advisory locks behave correctly in Phase 0.
+
+## Estimated monthly cost
+
+These are planning estimates. Confirm against each vendor's pricing during setup.
+
+| Item | Estimate |
+|---|---|
+| Vercel Pro, because commercial use needs a paid plan | £16 |
+| Railway: API, worker, Redis | £15-25 |
+| Neon | £15 |
+| Domain, R2, Resend, Sentry, Grafana, PostHog | £0-5 on free tiers |
+| **Total** | **About £45-60** |
+| Claude API | Usage based, with a per-organization budget |
+
+## Environments
+
+| Environment | Purpose | Data |
+|---|---|---|
+| Local | Docker Compose: Postgres, Redis, Mailpit, Stripe CLI | Seed data |
+| Staging | Mirrors production, Stripe test mode | Synthetic data |
+| Production | Live | Real data |
+
+Production data never leaves production. A single command, `pnpm dev`, must start everything locally.
+
+## CI/CD
+
+There is one branch, `main`, and no pull requests or preview environments. Checks run locally on every commit, and GitHub Actions runs the full suite on every push, using Turborepo's remote cache.
+
+Commits stay on the local machine until a whole feature flow is complete and the owner has tested it.
+
+```mermaid
+flowchart LR
+  s[Build one slice] --> h[Local hook: lint, types, boundaries, affected tests]
+  h --> c[Commit locally on main]
+  c --> q{Feature flow complete?}
+  q -->|no| s
+  q -->|yes| v[Owner tests and inspects]
+  v --> p[Push main]
+  p --> ci[CI: all tests, Playwright, security scans]
+  ci --> st[Deploy staging, run migrations]
+  st --> sm[Smoke tests]
+  sm --> pd[Promote to production by hand]
+```
+
+- Every commit is one working vertical slice on `main`.
+- With no PR gate, local hooks and a review before pushing do that job. See doc 11.
+- Use feature flags only to hide a pushed feature until it's ready to release.
+- Build each image once, and promote the same image.
+- Migrations run before the new version rolls out, and must be backward compatible.
+- Rollback means redeploying the previous image. Schema changes stay compatible, so this is safe.
+
+## Containers
+
+- Multi-stage builds, with `turbo prune` for small images.
+- Run as a non-root user.
+- Health endpoints: `/health/live` and `/health/ready`.
+- Graceful shutdown: stop new work, finish running requests and jobs.
+
+## Observability
+
+| Signal | Tool | Detail |
+|---|---|---|
+| Errors | Sentry | Source maps, release tracking, alert on new issues |
+| Logs | Pino to Grafana Loki | Structured JSON, request id, no personal data |
+| Traces | OpenTelemetry to Tempo | Request to database to queue, across async work |
+| Metrics | Prometheus-format to Grafana | Business and technical metrics |
+| Uptime | External checks | Event page, API, checkout |
+| Product | PostHog | Funnels, with consent |
+
+### Service level objectives
+
+| SLO | Target |
+|---|---|
+| Buying availability | 99.9% monthly |
+| Checkout API p95 | Under 300ms |
+| Ticket email sent after payment | 99% within 60 seconds |
+| Outbox delay | p99 under 10 seconds |
+| Webhook processing | p99 under 30 seconds |
+
+### Alerts
+
+Alert on symptoms that need a person:
+
+- Payment success rate falls sharply.
+- Outbox or webhook backlog is growing.
+- Dead-letter queue is not empty.
+- Instalment charge job failed or skipped.
+- Reconciliation mismatch.
+- Error rate or latency SLO is burning.
+
+## Backups and recovery
+
+- Point-in-time recovery, with a 5-minute RPO target.
+- Monthly restore drill into a scratch database. An untested backup is not a backup.
+- Stripe remains an independent record of payments, and reconciliation can rebuild payment state.
+
+## Runbooks
+
+Create these in `docs/runbooks/`, written so a tired person can follow them:
+
+Stripe outage, database restore, stuck queue, webhook backlog, bad deployment, leaked secret, security incident, personal data breach, big on-sale day, event-day support.
+
+## On-sale day checklist
+
+1. Scale API and worker up beforehand.
+2. Enable the waiting room if needed.
+3. Freeze deployments.
+4. Warm caches.
+5. Watch the dashboard, with a rollback ready.
+6. Keep a status page and a support channel available.
