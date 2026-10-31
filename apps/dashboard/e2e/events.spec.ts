@@ -3,7 +3,7 @@ import { expect, test, fillDateTime, fillEvent, STORAGE_STATE } from './support'
 test.use({ storageState: STORAGE_STATE });
 
 test('an organiser creates a draft, and it appears in the list', async ({ page }) => {
-  const name = `Festival ${String(Date.now())}`;
+  const name = `E2E Festival ${String(Date.now())}`;
 
   await page.goto('/events');
   await page.getByRole('link', { name: 'Create event' }).click();
@@ -36,7 +36,7 @@ test('the form explains what is missing or wrong', async ({ page }) => {
 });
 
 test('times stay as typed in the event timezone', async ({ page }) => {
-  const name = `Paris ${String(Date.now())}`;
+  const name = `E2E Paris ${String(Date.now())}`;
 
   await page.goto('/events/new');
   await fillEvent(page, name);
@@ -58,7 +58,7 @@ test('times stay as typed in the event timezone', async ({ page }) => {
 });
 
 test('saving an edit keeps the form usable for the next one', async ({ page }) => {
-  const name = `Editable ${String(Date.now())}`;
+  const name = `E2E Editable ${String(Date.now())}`;
 
   await page.goto('/events/new');
   await fillEvent(page, name);
@@ -80,7 +80,7 @@ test('a second tab that saves late is told, and nothing is overwritten', async (
   page,
   context,
 }) => {
-  const name = `Conflict ${String(Date.now())}`;
+  const name = `E2E Conflict ${String(Date.now())}`;
 
   await page.goto('/events/new');
   await fillEvent(page, name);

@@ -23,7 +23,7 @@ Nothing yet. Items move here once the owner has tested them.
 
 ## Built, waiting for the owner to test
 
-**Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin, so events named like `Festival 1793...` in the list are test data.
+**Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
 **Tickets.** Needs `pnpm dev` restarted, so the new migration and routes load.
 
@@ -86,7 +86,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Auth isn't finished.** Still to come: Google and passkey sign-up (doc 03, M1, and Google needs OAuth credentials), forgotten password and email verification (both need email delivery, so there's deliberately no "Forgot password?" link yet), a breached-password check (doc 09, not added because it calls an outside service on sign-up), and 2FA (M3).
 - **Accounts made before Argon2id can't sign in.** Any local test account created with the old scrypt setup returns an error. Create a new one. No real accounts exist.
 - **New routes can 404 under a running `pnpm dev`.** Next's dev server missed folders created before their files. Restart `pnpm dev`, or move the folder out and back. Production builds aren't affected.
-- **E2E tests leave data behind.** Each `pnpm test:e2e` run adds about ten test events to the admin's organisation, and one `e2e-*@example.com` user with two organisations. Harmless locally, but the admin's event list grows. There's no clean-up command yet.
+- **E2E tests leave one thing behind.** Each `pnpm test:e2e` run adds one `e2e-*@example.com` user with two organisations, which never appear in the admin's account. Test events are removed at the end of each run. Passing `--no-deps` skips that clean-up.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
 - **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
 - **Events are drafts only.** Publishing, images, deleting, multi-day scheduling and ticket types don't exist yet. Each event has exactly one occurrence.

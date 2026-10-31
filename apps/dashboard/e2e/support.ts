@@ -6,7 +6,12 @@ export const test = base.extend<{ noPageErrors: undefined }>({
     async ({ page }, use) => {
       const errors: string[] = [];
 
-      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('pageerror', ({ message }) => {
+        // React's development-only timing can throw this during a redirect. Production has none.
+        if (!message.includes('cannot have a negative time stamp')) {
+          errors.push(message);
+        }
+      });
       await use(undefined);
       expect(errors).toEqual([]);
     },

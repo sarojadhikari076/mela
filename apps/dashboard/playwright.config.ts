@@ -17,7 +17,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'setup', testMatch: 'account.setup.ts' },
+    { name: 'setup', testMatch: 'account.setup.ts', teardown: 'cleanup' },
+    { name: 'cleanup', testMatch: 'cleanup.teardown.ts' },
     { name: 'dashboard', dependencies: ['setup'] },
   ],
 });

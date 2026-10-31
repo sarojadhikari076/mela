@@ -22,7 +22,7 @@ async function openTickets(page: Page, name: string) {
 }
 
 test('a first-time organiser is guided from a pool to an all-in price', async ({ page }) => {
-  await openTickets(page, `Pricing ${String(Date.now())}`);
+  await openTickets(page, `E2E Pricing ${String(Date.now())}`);
 
   await expect(page.getByText('Add a capacity pool first')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add ticket' })).toBeDisabled();
@@ -52,7 +52,7 @@ test('a first-time organiser is guided from a pool to an all-in price', async ({
 });
 
 test('a free ticket hides the price and costs nothing', async ({ page }) => {
-  await openTickets(page, `Free ${String(Date.now())}`);
+  await openTickets(page, `E2E Free ${String(Date.now())}`);
   await addPool(page, 'Guests', '20');
   await page.getByRole('button', { name: 'Add ticket' }).click();
 
@@ -69,7 +69,7 @@ test('a free ticket hides the price and costs nothing', async ({ page }) => {
 });
 
 test('prices are checked as they are typed', async ({ page }) => {
-  await openTickets(page, `Validation ${String(Date.now())}`);
+  await openTickets(page, `E2E Validation ${String(Date.now())}`);
   await addPool(page, 'General admission', '10');
   await page.getByRole('button', { name: 'Add ticket' }).click();
 
@@ -87,7 +87,7 @@ test('prices are checked as they are typed', async ({ page }) => {
 });
 
 test('a ticket can be edited, and the new price is recalculated', async ({ page }) => {
-  await openTickets(page, `Edit ${String(Date.now())}`);
+  await openTickets(page, `E2E Edit ${String(Date.now())}`);
   await addPool(page, 'General admission', '10');
   await page.getByRole('button', { name: 'Add ticket' }).click();
 
@@ -111,7 +111,7 @@ test('a ticket can be edited, and the new price is recalculated', async ({ page 
 });
 
 test('a pool capacity can be changed', async ({ page }) => {
-  await openTickets(page, `Capacity ${String(Date.now())}`);
+  await openTickets(page, `E2E Capacity ${String(Date.now())}`);
   await addPool(page, 'General admission', '10');
 
   await page.getByRole('button', { name: 'Edit General admission' }).click();

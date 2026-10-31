@@ -4,7 +4,7 @@ import { hashPassword } from './modules/identity/infrastructure/password.js';
 
 /**
  * The shared test data for local development: run it with `pnpm db:seed`. It's safe to repeat,
- * and it leaves anything already there alone. The password is written directly, so it skips
+ * and it leaves anything already there alone. `--remove-test-data` removes browser test events. The password is written directly, so it skips
  * sign-up's length rule. That's why this refuses to run anywhere but a local development database.
  */
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -18,6 +18,9 @@ const USERS = [
   { name: 'Finn Finance', email: 'finance@ticketpulse.com', role: 'finance' },
   { name: 'Dee Door', email: 'door@ticketpulse.com', role: 'door_staff' },
 ] as const;
+
+/** Browser tests name their events with this, so each run can remove what it made. */
+const TEST_SLUG_PREFIX = 'e2e-';
 
 const ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
 
@@ -192,30 +195,50 @@ async function seedEvent(prisma: PrismaClient, organizationId: string, seed: See
   });
 }
 
-const databaseUrl = assertLocalDevelopment(process.env.DATABASE_URL);
-const prisma = new PrismaClient({ adapter: createDatabaseAdapter(databaseUrl) });
-const password = await hashPassword(PASSWORD);
+async function removeTestData(prisma: PrismaClient): Promise<number> {
+  const event = { slug: { startsWith: TEST_SLUG_PREFIX } };
 
-const organization = await prisma.organization.upsert({
-  where: { slug: ORGANIZATION.slug },
-  update: {},
-  create: ORGANIZATION,
-});
+  return prisma.$transaction(async (transaction) => {
+    await transaction.ticketType.deleteMany({ where: { event } });
+    await transaction.inventoryPool.deleteMany({ where: { event } });
 
-for (const user of USERS) {
-  const userId = await seedUser(prisma, user, password);
-
-  await prisma.member.upsert({
-    where: { organizationId_userId: { organizationId: organization.id, userId } },
-    update: { role: user.role },
-    create: { organizationId: organization.id, userId, role: user.role },
+    return (await transaction.event.deleteMany({ where: event })).count;
   });
 }
 
-for (const event of EVENTS) {
-  await seedEvent(prisma, organization.id, event);
+async function seed(prisma: PrismaClient): Promise<void> {
+  const password = await hashPassword(PASSWORD);
+
+  const organization = await prisma.organization.upsert({
+    where: { slug: ORGANIZATION.slug },
+    update: {},
+    create: ORGANIZATION,
+  });
+
+  for (const user of USERS) {
+    const userId = await seedUser(prisma, user, password);
+
+    await prisma.member.upsert({
+      where: { organizationId_userId: { organizationId: organization.id, userId } },
+      update: { role: user.role },
+      create: { organizationId: organization.id, userId, role: user.role },
+    });
+  }
+
+  for (const event of EVENTS) {
+    await seedEvent(prisma, organization.id, event);
+  }
+
+  console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
+}
+
+const databaseUrl = assertLocalDevelopment(process.env.DATABASE_URL);
+const prisma = new PrismaClient({ adapter: createDatabaseAdapter(databaseUrl) });
+
+if (process.argv.includes('--remove-test-data')) {
+  console.log(`Removed ${String(await removeTestData(prisma))} test events.`);
+} else {
+  await seed(prisma);
 }
 
 await prisma.$disconnect();
-
-console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
