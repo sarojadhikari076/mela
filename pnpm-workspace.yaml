@@ -19,6 +19,13 @@ allowBuilds:
   protobufjs: false
   ssh2: false
 
+# Each exception here is a known risk with a removal trigger. See docs/16-risks-open-questions.md.
+auditConfig:
+  ignoreGhsas:
+    # multer DoS, only reachable through multipart routes, and the API has none. NestJS 11 pins
+    # the vulnerable version. Remove when Nest ships multer 2.5+, or before adding an upload route.
+    - GHSA-q7qp-rjg7-q26m
+
 # Every version lives here, so the whole set moves together. Packages refer to
 # these with "catalog:". Change a version only as part of a deliberate upgrade.
 catalog:

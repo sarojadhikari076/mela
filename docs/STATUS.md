@@ -39,6 +39,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **CI has never run.** The workflows pass `actionlint`, but they need a GitHub repository to run. CodeQL only runs once the repository is public.
 - **The API image is 990 MB.** It works, but about 295 MB of it is Next.js. `better-auth` lists `next` as an optional peer dependency, and pnpm links it from the web apps elsewhere in the workspace. `autoInstallPeers: false` and re-resolving the pruned workspace didn't remove it. Look at this again with the deployment work, without using overrides.
 - **ESLint is held at 9, which npm marks as unsupported.** See doc 05 and doc 16.
+- **One audit exception.** `multer` has a high-severity advisory that only an override could fix now. No API route reaches it. The exception is in `pnpm-workspace.yaml`, and doc 16 says when to remove it.
 - **Not wired up yet, on purpose:** Sentry (installed, needs a DSN, comes with the deployment), rate limiting (needs Redis storage), a CSP on the Next.js apps (comes with Stripe in Phase 1), and Argon2id passwords from doc 09 (Better Auth still uses its default scrypt, so change this with the Phase 1 sign-up work).
 - **Module boundary rule 2 has no automated check.** See doc 16.
 

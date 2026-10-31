@@ -18,6 +18,7 @@
 | Library churn | Medium | Medium | Tested version set, committed lockfile, deliberate upgrades, Context7 |
 | Stripe restricts the platform | Low | Critical | Review Stripe's restricted business rules early, and keep clean records |
 | AI costs or poor output | Low | Medium | Spending caps, evaluation set, human review |
+| `multer` 2.4.0 has a high-severity denial-of-service advisory (GHSA-q7qp-rjg7-q26m). NestJS 11 pins it exactly, the fix needs 2.5.0, and Nest 12 is blocked by `nestjs-zod` | Low | Medium | Only multipart routes reach it, and the API has none. It's listed in `auditConfig` so CI stays strict for everything else. Remove the exception when Nest ships the fix. Don't add an upload route through Nest before then: uploads go directly to R2 |
 | ESLint 9 no longer gets support | Medium | Low | Lint runs locally and in CI only, so nothing ships to users. Move to 10 when the `eslint-config-next` plugins accept it |
 | `@hey-api/openapi-ts` is still 0.x, so upgrades can break generated code | Medium | Low | Pinned exactly. The generated output sits behind `packages/api-client`, so a change stays in one package |
 | A rule that no tool enforces decays | Medium | Medium | Rule 2 in doc 05, that repositories touch only their own tables, has no automated check yet. Add one when two modules have repositories |

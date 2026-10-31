@@ -20,6 +20,9 @@
     },
     "typecheck": {
       "dependsOn": ["generate"]
+    },
+    "test": {
+      "dependsOn": ["generate"]
     }
   }
 }
