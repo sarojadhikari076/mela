@@ -39,7 +39,7 @@ export function FormTextField<Values extends FieldValues>({
           isInvalid={fieldState.invalid}
         >
           <Label>{label}</Label>
-          <Input ref={field.ref} variant="secondary" autoComplete={autoComplete} />
+          <Input ref={field.ref} autoComplete={autoComplete} />
           {description && !fieldState.invalid && <Description>{description}</Description>}
           <FieldError>{fieldState.error?.message}</FieldError>
         </TextField>

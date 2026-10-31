@@ -1,12 +1,4 @@
-import {
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardRoot,
-  CardTitle,
-  Paragraph,
-} from '@heroui/react';
+import { Heading, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 
 import { SignUpForm } from '../../../components/sign-up-form';
@@ -16,19 +8,19 @@ export const metadata: Metadata = { title: 'Create your account · TicketPulse' 
 
 export default function SignUpPage() {
   return (
-    <CardRoot>
-      <CardHeader>
-        <CardTitle>Create your account</CardTitle>
-        <CardDescription>Set up events and start selling tickets.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SignUpForm />
-      </CardContent>
-      <CardFooter>
-        <Paragraph size="sm">
-          Already have an account? <TextLink href="/sign-in">Sign in</TextLink>
-        </Paragraph>
-      </CardFooter>
-    </CardRoot>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <Heading level={1} className="text-2xl">
+          Create your account
+        </Heading>
+        <Paragraph>Set up events and start selling tickets.</Paragraph>
+      </div>
+
+      <SignUpForm />
+
+      <Paragraph size="sm">
+        Already have an account? <TextLink href="/sign-in">Sign in</TextLink>
+      </Paragraph>
+    </div>
   );
 }

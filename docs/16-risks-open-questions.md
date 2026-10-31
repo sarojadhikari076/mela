@@ -49,7 +49,7 @@
 | Is a Stripe Tax setup needed? | Saroj | Before M2 |
 | Which real event is the alpha? | Saroj | Phase 2 |
 | When does the design partner's 2028 on-sale begin? | Saroj, with the organiser | Before M3 |
-| Brand identity and logo | Saroj | Phase 0 |
+| Brand identity and logo. The dashboard uses a provisional ticket wordmark and a generated stage image until then | Saroj | Phase 0 |
 | Do payment plans require a credit licence in our specific form? | Solicitor | Before Phase 5 goes live |
 | Does collecting health-related answers need more controls? | Solicitor | Before M3 |
 | Insurance | Broker | Before M3 |

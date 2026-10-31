@@ -1,4 +1,5 @@
-import { Heading, ToastProvider } from '@heroui/react';
+import { ToastProvider } from '@heroui/react';
+import { Logo } from '@ticketpulse/ui';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
@@ -16,9 +17,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="flex items-center justify-between gap-4 border-b border-separator px-4 py-2">
-        <Heading level={2} className="text-base">
-          TicketPulse
-        </Heading>
+        <Logo />
         <UserMenu name={user.name} email={user.email} />
       </header>
       {children}

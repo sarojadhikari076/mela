@@ -49,6 +49,7 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 043 | Argon2id at OWASP's minimum cost, through `@node-rs/argon2` | Accepted | Better Auth's default scrypt, or 64 MiB as in its docs | Doc 09 requires Argon2id. 19 MiB suits small containers and limits sign-in as a way to exhaust memory. Each hash records its cost, so it can rise later |
 | 044 | Rate limit auth through a custom Redis store | Accepted | Better Auth's `secondaryStorage` | `secondaryStorage` would also move sessions out of Postgres. The custom store only holds counters, atomically |
 | 045 | The dashboard checks the session with `GET /v1/me` on the server | Accepted | A Next.js proxy that only looks for the cookie | Revoked sessions stop working straight away, and an outage shows an error rather than a false sign-out. It costs one API call per page |
+| 046 | Two-column auth pages, with a generated stage image and a provisional logo | Accepted | A centred card, or a licensed stock photo | Owner's choice of layout. The image was generated locally, so it has no licence to track. Swap `apps/dashboard/src/app/(auth)/stage.jpg` and `packages/ui/src/logo.tsx` when real assets exist |
 
 ## Notes on the ORM decision
 

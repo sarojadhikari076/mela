@@ -25,7 +25,7 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Dashboard auth, by email and password.** Needs `pnpm dev` running.
 
-1. Open http://localhost:3001. You're sent to the sign-in page.
+1. Open http://localhost:3001. You're sent to the sign-in page, with artwork on the left and the form on the right. Narrow the window to see the form alone.
 2. Choose "Create an account" and submit it empty, then with a password under 12 characters. Each field shows what to fix.
 3. Create an account. You land on the dashboard, welcomed by first name, and a reload keeps you signed in.
 4. Open the avatar menu at the top right and choose "Sign out". You're back at sign-in, and http://localhost:3001 no longer lets you in.
@@ -76,6 +76,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Auth page design: at the owner's request, moved sign-in and sign-up to two columns, with generated stage artwork on the left and a provisional logo above the form. Compared Eventbrite, Stripe and split-screen examples first.
 - Dashboard auth: built sign-up, sign-in and sign-out across the API, contracts and dashboard. Added Argon2id, Redis-backed auth rate limits, allow-listed CORS and a server-side session check. The browser test found nested buttons in the account menu and a silent failure when the network drops, both fixed. The owner set the build order: backend and dashboard first, in vertical slices, using HeroUI components.
 - Design direction: the owner moved all pushing and deployment to a release gate after the MVP, and asked to stay close to HeroUI's defaults. After comparing real ticketing sites, the owner chose Shotgun's look, applied as the Stage theme on the storefront only.
 - Phase 0 scaffold: built the monorepo, API with worker, both web apps, all shared packages, local services with PgBouncer, hooks, API image and CI workflows. Proved Better Auth and BullMQ at runtime, and Prisma behind a transaction-mode pooler. Held ESLint at 9, dropped the Nest CLI, and moved to `@hey-api/openapi-ts`, because a strict install rejected the alternatives.
