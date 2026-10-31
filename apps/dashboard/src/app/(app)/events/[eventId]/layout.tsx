@@ -1,11 +1,13 @@
-import { Chip } from '@heroui/react';
+import { Chip, Paragraph } from '@heroui/react';
 import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { formatDateTime } from '@ticketpulse/i18n';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { EventTabs } from '../../../../components/event-tabs';
+import { EventHeaderActions } from '../../../../components/events/event-header-actions';
 import { PageHeader } from '../../../../components/shell/page-header';
-import { EVENT_STATUS_LABELS } from '../../../../lib/event-status';
+import { EVENT_STATUS_COLORS, EVENT_STATUS_LABELS } from '../../../../lib/event-status';
 import { getActiveMembership, getEvent } from '../../../../lib/session';
 
 export default async function EventLayout({
@@ -23,16 +25,27 @@ export default async function EventLayout({
     notFound();
   }
 
-  const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
+  const starts = formatDateTime(event.startsAt, { timeZone: event.timezone });
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader
-          title={event.name}
-          description={canEdit ? 'Set up this event.' : "This event's details."}
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <PageHeader title={event.name} />
+            <Chip color={EVENT_STATUS_COLORS[event.status]} size="sm" variant="soft">
+              {EVENT_STATUS_LABELS[event.status]}
+            </Chip>
+          </div>
+          <Paragraph className="text-muted">
+            {starts} · {event.venueName}, {event.city}
+          </Paragraph>
+        </div>
+        <EventHeaderActions
+          canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
+          event={event}
+          organizationId={organization.id}
         />
-        <Chip>{EVENT_STATUS_LABELS[event.status]}</Chip>
       </div>
       <div className="lg:hidden">
         <EventTabs eventId={event.id} />

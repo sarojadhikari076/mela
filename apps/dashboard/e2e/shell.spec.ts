@@ -1,4 +1,4 @@
-import { expect, test, STORAGE_STATE } from './support';
+import { expect, openEvent, test, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -35,12 +35,7 @@ test('a section with children opens and closes', async ({ page }) => {
 });
 
 test('inside an event, the sidebar nests it and the navbar shows the trail', async ({ page }) => {
-  await page.goto('/events');
-  // The dev server can still be hydrating, and a click before that is lost.
-  await expect(async () => {
-    await page.getByRole('link', { name: 'Moonlight Jazz Night' }).first().click();
-    await expect(page).toHaveURL(/\/events\/[\da-f-]+$/, { timeout: 1_000 });
-  }).toPass();
+  await openEvent(page, 'Moonlight Jazz Night');
 
   const nav = page.getByRole('navigation', { name: 'Main' });
   const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
@@ -146,11 +141,7 @@ test('the command palette finds events by name or place', async ({ page }) => {
 });
 
 test('inside an event, the palette offers its pages first', async ({ page }) => {
-  await page.goto('/events');
-  await expect(async () => {
-    await page.getByRole('link', { name: 'Moonlight Jazz Night' }).first().click();
-    await expect(page).toHaveURL(/\/events\/[\da-f-]+$/, { timeout: 1_000 });
-  }).toPass();
+  await openEvent(page, 'Moonlight Jazz Night');
 
   await page.getByRole('button', { name: 'Search' }).click();
   await page.getByRole('option', { name: 'Capacity' }).click();

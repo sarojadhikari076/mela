@@ -67,7 +67,22 @@ export async function fillEvent(page: Page, name: string) {
 export async function createEvent(page: Page, name: string) {
   await page.goto('/events/new');
   await fillEvent(page, name);
-  await page.getByRole('button', { name: 'Create event' }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Create event' }).click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+}
+
+/** Opens a seeded event through its details drawer, as an organiser would. */
+export async function openEvent(page: Page, name: string) {
+  await page.goto('/events');
+
+  const open = page.getByRole('dialog', { name }).getByRole('link', { name: 'Open event' });
+
+  // The dev server can still be hydrating, and a click before that is lost.
+  await expect(async () => {
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(open).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await open.click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 

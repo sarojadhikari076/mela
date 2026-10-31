@@ -8,6 +8,7 @@ import {
   SEEDED_ORGANIZATION,
   signIn,
   STORAGE_STATE,
+  openEvent,
 } from './support';
 
 test.describe('as the owner', () => {
@@ -47,10 +48,12 @@ test.describe('as finance', () => {
     await expect(page.getByText('Only owners and admins can see the team')).toBeVisible();
 
     await page.goto('/events');
-    await expect(page.getByRole('row', { name: /Moonlight Jazz Night/ })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Moonlight Jazz Night', exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Create event' })).toBeHidden();
 
-    await page.getByRole('link', { name: 'Moonlight Jazz Night' }).click();
+    await openEvent(page, 'Moonlight Jazz Night');
     await expect(page.getByLabel('Event name')).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Save changes' })).toBeHidden();
 

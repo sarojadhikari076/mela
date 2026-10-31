@@ -75,10 +75,14 @@ export function EventForm({
   organizationId,
   event,
   canEdit = true,
+  isInDrawer = false,
+  onSaved,
 }: {
   organizationId: string;
   event?: EventView;
   canEdit?: boolean;
+  isInDrawer?: boolean;
+  onSaved?: () => void;
 }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -102,7 +106,10 @@ export function EventForm({
       return;
     }
 
+    onSaved?.();
+    // The list behind the drawer and the sidebar both need to know about it.
     router.push(`/events/${data.id}`);
+    router.refresh();
   }
 
   async function update(eventId: string, input: EventInput) {
@@ -126,6 +133,7 @@ export function EventForm({
     setVersion(data.version);
     reset(toFormValues(data));
     toast.success('Event saved');
+    onSaved?.();
     router.refresh();
   }
 
@@ -141,7 +149,7 @@ export function EventForm({
 
   return (
     <Form
-      className="flex max-w-xl flex-col gap-4"
+      className={`flex flex-col gap-4 ${isInDrawer ? 'p-1' : 'max-w-xl'}`}
       validationBehavior="aria"
       onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
     >
@@ -180,7 +188,11 @@ export function EventForm({
       />
 
       {canEdit && (
-        <Button className="self-start" type="submit" isPending={formState.isSubmitting}>
+        <Button
+          className={isInDrawer ? 'w-full' : 'self-start'}
+          type="submit"
+          isPending={formState.isSubmitting}
+        >
           {({ isPending }) => (
             <>
               {isPending && <Spinner color="current" size="sm" />}

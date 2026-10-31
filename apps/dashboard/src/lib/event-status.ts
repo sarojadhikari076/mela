@@ -6,3 +6,13 @@ export const EVENT_STATUS_LABELS: Record<EventView['status'], string> = {
   CANCELLED: 'Cancelled',
   ARCHIVED: 'Archived',
 };
+
+export const EVENT_STATUS_COLORS: Record<
+  EventView['status'],
+  'default' | 'accent' | 'success' | 'danger'
+> = {
+  DRAFT: 'default',
+  PUBLISHED: 'success',
+  CANCELLED: 'danger',
+  ARCHIVED: 'default',
+};
