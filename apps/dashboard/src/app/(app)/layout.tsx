@@ -79,12 +79,7 @@ export default async function AppLayout({
             <div className="ml-auto flex items-center gap-2">
               <CommandPalette organizationId={active.id} canEditEvents={canEditEvents} />
               <NotificationsMenu items={attention} />
-              <UserMenu
-                name={user.name}
-                email={user.email}
-                organizationName={active.name}
-                role={active.role}
-              />
+              <UserMenu name={user.name} email={user.email} role={active.role} />
             </div>
           </header>
 

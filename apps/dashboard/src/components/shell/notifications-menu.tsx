@@ -63,7 +63,7 @@ export function NotificationsMenu({ items }: { items: AttentionItem[] }) {
         )}
       </BadgeAnchor>
       <PopoverContent className="w-80 max-w-[calc(100vw-2rem)]" placement="bottom end">
-        <PopoverDialog aria-label="Notifications" className="flex flex-col gap-2 p-1">
+        <PopoverDialog aria-label="Notifications" className="flex flex-col gap-3 p-3">
           <PopoverHeading className="px-2 pt-1 text-sm font-semibold">
             Needs your attention
           </PopoverHeading>
@@ -74,14 +74,14 @@ export function NotificationsMenu({ items }: { items: AttentionItem[] }) {
               </Paragraph>
             </EmptyStateRoot>
           ) : (
-            <ScrollShadow hideScrollBar className="flex max-h-96 flex-col gap-0.5">
+            <ScrollShadow hideScrollBar className="flex max-h-96 flex-col gap-1">
               {items.map((item) => {
                 const Icon = ICONS[item.kind];
 
                 return (
                   <NextLink
                     key={`${item.kind}-${item.ticketTypeId}`}
-                    className="flex items-start gap-2.5 rounded-xl p-2 outline-none transition-colors hover:bg-default focus-visible:ring-2 focus-visible:ring-focus"
+                    className="flex items-start gap-3 rounded-xl px-2 py-2.5 outline-none transition-colors hover:bg-default focus-visible:ring-2 focus-visible:ring-focus"
                     href={`/events/${item.eventId}/tickets` as Route}
                     onClick={() => {
                       setIsOpen(false);

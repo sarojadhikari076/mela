@@ -6,15 +6,11 @@ import {
   CheckboxGroup,
   Description,
   Disclosure,
-  DrawerBackdrop,
   DrawerBody,
   DrawerCloseTrigger,
-  DrawerContent,
-  DrawerDialog,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
-  DrawerRoot,
   FieldError,
   Form,
   Heading,
@@ -69,6 +65,7 @@ import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
 import { FormSelectField, NO_SELECTION } from '../form-select-field';
 import { FormTextField } from '../form-text-field';
+import { SideDrawer } from '../side-drawer';
 
 const CURRENCY = 'GBP';
 const FORM_ID = 'ticket-form';
@@ -354,293 +351,276 @@ export function TicketDrawer({
   const title = ticket ? 'Edit ticket' : `Add to ${category.name}`;
 
   return (
-    <DrawerRoot>
-      <DrawerBackdrop
-        isOpen
-        onOpenChange={(isOpen) => {
-          if (!isOpen) {
-            onClose();
-          }
-        }}
-      >
-        <DrawerContent className="sm:!w-[32rem] sm:!max-w-[32rem]" placement="right">
-          <DrawerDialog aria-label={title}>
-            <DrawerCloseTrigger />
-            <DrawerHeader>
-              <DrawerHeading>{title}</DrawerHeading>
-            </DrawerHeader>
-            <DrawerBody>
-              <Form
-                className="flex flex-col gap-8 p-1"
-                id={FORM_ID}
-                validationBehavior="aria"
-                onSubmit={(submitEvent) => {
-                  void handleSubmit(save, (errors) => {
-                    if (hasAdvancedError(errors)) {
-                      setAdvancedOpen(true);
-                    }
-                  })(submitEvent);
-                }}
-              >
-                {formError && <FormError message={formError} />}
+    <SideDrawer label={title} width="md" onClose={onClose}>
+      <DrawerCloseTrigger />
+      <DrawerHeader>
+        <DrawerHeading>{title}</DrawerHeading>
+      </DrawerHeader>
+      <DrawerBody>
+        <Form
+          className="flex flex-col gap-8 p-1"
+          id={FORM_ID}
+          validationBehavior="aria"
+          onSubmit={(submitEvent) => {
+            void handleSubmit(save, (errors) => {
+              if (hasAdvancedError(errors)) {
+                setAdvancedOpen(true);
+              }
+            })(submitEvent);
+          }}
+        >
+          {formError && <FormError message={formError} />}
 
-                <FormSection title="What you're selling">
-                  <FormSelectField
-                    control={control}
-                    name="itemType"
-                    label="Type"
-                    description="Only entry tickets get a QR code that lets someone in."
-                    options={TICKET_ITEM_TYPES.map((value) => ({
-                      value,
-                      label: TICKET_ITEM_TYPE_LABELS[value],
-                    }))}
-                  />
-                  <FormTextField control={control} name="name" label="Name" variant="secondary" />
-                  <FormTextField
-                    control={control}
-                    multiline
-                    name="description"
-                    label="Description"
+          <FormSection title="What you're selling">
+            <FormSelectField
+              control={control}
+              name="itemType"
+              label="Type"
+              description="Only entry tickets get a QR code that lets someone in."
+              options={TICKET_ITEM_TYPES.map((value) => ({
+                value,
+                label: TICKET_ITEM_TYPE_LABELS[value],
+              }))}
+            />
+            <FormTextField control={control} name="name" label="Name" variant="secondary" />
+            <FormTextField
+              control={control}
+              multiline
+              name="description"
+              label="Description"
+              variant="secondary"
+              isRequired={false}
+            />
+          </FormSection>
+
+          <FormSection title="Price">
+            <Controller
+              control={control}
+              name="kind"
+              render={({ field }) => (
+                <RadioGroup
+                  name={field.name}
+                  orientation="horizontal"
+                  variant="secondary"
+                  value={field.value}
+                  onChange={field.onChange}
+                >
+                  <Label>How buyers pay</Label>
+                  {TICKET_KINDS.map((value) => (
+                    <Radio key={value} value={value}>
+                      <Radio.Content>
+                        <Radio.Control>
+                          <Radio.Indicator />
+                        </Radio.Control>
+                        {TICKET_KIND_LABELS[value]}
+                      </Radio.Content>
+                    </Radio>
+                  ))}
+                </RadioGroup>
+              )}
+            />
+            {kind !== 'FREE' && (
+              <FormTextField
+                control={control}
+                name="price"
+                label={kind === 'DONATION' ? 'Minimum amount (£)' : 'Price (£)'}
+                variant="secondary"
+              />
+            )}
+            <QuotePreview kind={kind} price={price} feeMode={event.feeMode} />
+          </FormSection>
+
+          <FormSection title="How many are available">
+            <FormTextField
+              control={control}
+              name="ownCapacity"
+              label="Quantity"
+              variant="secondary"
+              isRequired={false}
+              description="The most you'll sell of this. Leave blank if shared capacity is the only limit."
+            />
+            {pools.length > 0 && (
+              <Controller
+                control={control}
+                name="poolIds"
+                render={({ field, fieldState }) => (
+                  <CheckboxGroup
+                    isInvalid={fieldState.invalid}
+                    name={field.name}
+                    validationBehavior="aria"
+                    value={field.value}
                     variant="secondary"
-                    isRequired={false}
-                  />
-                </FormSection>
-
-                <FormSection title="Price">
-                  <Controller
-                    control={control}
-                    name="kind"
-                    render={({ field }) => (
-                      <RadioGroup
-                        name={field.name}
-                        orientation="horizontal"
-                        variant="secondary"
-                        value={field.value}
-                        onChange={field.onChange}
-                      >
-                        <Label>How buyers pay</Label>
-                        {TICKET_KINDS.map((value) => (
-                          <Radio key={value} value={value}>
-                            <Radio.Content>
-                              <Radio.Control>
-                                <Radio.Indicator />
-                              </Radio.Control>
-                              {TICKET_KIND_LABELS[value]}
-                            </Radio.Content>
-                          </Radio>
-                        ))}
-                      </RadioGroup>
-                    )}
-                  />
-                  {kind !== 'FREE' && (
-                    <FormTextField
-                      control={control}
-                      name="price"
-                      label={kind === 'DONATION' ? 'Minimum amount (£)' : 'Price (£)'}
-                      variant="secondary"
-                    />
-                  )}
-                  <QuotePreview kind={kind} price={price} feeMode={event.feeMode} />
-                </FormSection>
-
-                <FormSection title="How many are available">
-                  <FormTextField
-                    control={control}
-                    name="ownCapacity"
-                    label="Quantity"
-                    variant="secondary"
-                    isRequired={false}
-                    description="The most you'll sell of this. Leave blank if shared capacity is the only limit."
-                  />
-                  {pools.length > 0 && (
-                    <Controller
-                      control={control}
-                      name="poolIds"
-                      render={({ field, fieldState }) => (
-                        <CheckboxGroup
-                          isInvalid={fieldState.invalid}
-                          name={field.name}
-                          validationBehavior="aria"
-                          value={field.value}
-                          variant="secondary"
-                          onChange={field.onChange}
-                        >
-                          <Label>Also counts towards</Label>
-                          <Description>
-                            Each sale uses one place in every pool you tick.
-                          </Description>
-                          {pools.map(({ id, name }) => (
-                            <Checkbox key={id} value={id}>
-                              <Checkbox.Content>
-                                <Checkbox.Control>
-                                  <Checkbox.Indicator />
-                                </Checkbox.Control>
-                                {name}
-                              </Checkbox.Content>
-                            </Checkbox>
-                          ))}
-                          <FieldError>{fieldState.error?.message}</FieldError>
-                        </CheckboxGroup>
-                      )}
-                    />
-                  )}
-                </FormSection>
-
-                <FormSection title="When it's on sale">
-                  <DateTimeField
-                    control={control}
-                    name="salesStartsAt"
-                    label="Sales start"
-                    isRequired={false}
-                    description={`Leave blank to start when the event is published. Times are in ${event.timezone}.`}
-                  />
-                  <DateTimeField
-                    control={control}
-                    name="salesEndsAt"
-                    label="Sales end"
-                    isRequired={false}
-                    description="Leave blank to sell until the event ends."
-                  />
-                  <FormSelectField
-                    control={control}
-                    name="releaseAfterId"
-                    label="Release after"
-                    description="Goes on sale once the ticket you choose sells out or ends."
-                    options={[
-                      { value: NO_SELECTION, label: 'Not part of a release' },
-                      ...others.map(({ id, name }) => ({ value: id, label: name })),
-                    ]}
-                  />
-                  <FormSelectField
-                    control={control}
-                    name="visibility"
-                    label="Who can see it"
-                    options={TICKET_VISIBILITIES.map((value) => ({
-                      value,
-                      label: TICKET_VISIBILITY_LABELS[value],
-                    }))}
-                  />
-                </FormSection>
-
-                <FormSection title="How it's sold">
-                  <Controller
-                    control={control}
-                    name="isAddOn"
-                    render={({ field }) => (
-                      <Switch isSelected={field.value} onChange={field.onChange}>
-                        <Switch.Control>
-                          <Switch.Thumb />
-                        </Switch.Control>
-                        <Switch.Content>
-                          <Label>Only sold with another ticket</Label>
-                          <Description>For parking, merchandise and other extras.</Description>
-                        </Switch.Content>
-                      </Switch>
-                    )}
-                  />
-                  {isAddOn && (
-                    <>
-                      <Controller
-                        control={control}
-                        name="parentIds"
-                        render={({ field }) => (
-                          <CheckboxGroup
-                            name={field.name}
-                            value={field.value}
-                            variant="secondary"
-                            onChange={field.onChange}
-                          >
-                            <Label>Offered with</Label>
-                            <Description>
-                              Tick none to offer it with every entry ticket.
-                            </Description>
-                            {parents.map(({ id, name }) => (
-                              <Checkbox key={id} value={id}>
-                                <Checkbox.Content>
-                                  <Checkbox.Control>
-                                    <Checkbox.Indicator />
-                                  </Checkbox.Control>
-                                  {name}
-                                </Checkbox.Content>
-                              </Checkbox>
-                            ))}
-                          </CheckboxGroup>
-                        )}
-                      />
-                      <FormTextField
-                        control={control}
-                        name="maxPerParent"
-                        label="Limit per ticket"
-                        variant="secondary"
-                        isRequired={false}
-                        description="For example, 1 for a free companion ticket. Leave blank for no limit."
-                      />
-                    </>
-                  )}
-                </FormSection>
-
-                <Disclosure isExpanded={advancedOpen} onExpandedChange={setAdvancedOpen}>
-                  <Disclosure.Heading>
-                    <Disclosure.Trigger>
-                      Order limits, age and entry times
-                      <Disclosure.Indicator />
-                    </Disclosure.Trigger>
-                  </Disclosure.Heading>
-                  <Disclosure.Content>
-                    <Disclosure.Body className="flex flex-col gap-4 pt-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <FormTextField
-                          control={control}
-                          name="minPerOrder"
-                          label="Minimum per order"
-                          variant="secondary"
-                        />
-                        <FormTextField
-                          control={control}
-                          name="maxPerOrder"
-                          label="Maximum per order"
-                          variant="secondary"
-                        />
-                      </div>
-                      <FormTextField
-                        control={control}
-                        name="minimumAge"
-                        label="Minimum age"
-                        variant="secondary"
-                        isRequired={false}
-                        description="Buyers confirm this at checkout, and the door can check it."
-                      />
-                      <DateTimeField
-                        control={control}
-                        name="validFrom"
-                        label="Entry from"
-                        isRequired={false}
-                        description="For day passes. Leave blank to allow entry for the whole event."
-                      />
-                      <DateTimeField
-                        control={control}
-                        name="validUntil"
-                        label="Entry until"
-                        isRequired={false}
-                      />
-                    </Disclosure.Body>
-                  </Disclosure.Content>
-                </Disclosure>
-              </Form>
-            </DrawerBody>
-            <DrawerFooter>
-              <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
-                {({ isPending }) => (
-                  <>
-                    {isPending && <Spinner color="current" size="sm" />}
-                    {ticket ? 'Save changes' : 'Add ticket'}
-                  </>
+                    onChange={field.onChange}
+                  >
+                    <Label>Also counts towards</Label>
+                    <Description>Each sale uses one place in every pool you tick.</Description>
+                    {pools.map(({ id, name }) => (
+                      <Checkbox key={id} value={id}>
+                        <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
+                          {name}
+                        </Checkbox.Content>
+                      </Checkbox>
+                    ))}
+                    <FieldError>{fieldState.error?.message}</FieldError>
+                  </CheckboxGroup>
                 )}
-              </Button>
-            </DrawerFooter>
-          </DrawerDialog>
-        </DrawerContent>
-      </DrawerBackdrop>
-    </DrawerRoot>
+              />
+            )}
+          </FormSection>
+
+          <FormSection title="When it's on sale">
+            <DateTimeField
+              control={control}
+              name="salesStartsAt"
+              label="Sales start"
+              isRequired={false}
+              description={`Leave blank to start when the event is published. Times are in ${event.timezone}.`}
+            />
+            <DateTimeField
+              control={control}
+              name="salesEndsAt"
+              label="Sales end"
+              isRequired={false}
+              description="Leave blank to sell until the event ends."
+            />
+            <FormSelectField
+              control={control}
+              name="releaseAfterId"
+              label="Release after"
+              description="Goes on sale once the ticket you choose sells out or ends."
+              options={[
+                { value: NO_SELECTION, label: 'Not part of a release' },
+                ...others.map(({ id, name }) => ({ value: id, label: name })),
+              ]}
+            />
+            <FormSelectField
+              control={control}
+              name="visibility"
+              label="Who can see it"
+              options={TICKET_VISIBILITIES.map((value) => ({
+                value,
+                label: TICKET_VISIBILITY_LABELS[value],
+              }))}
+            />
+          </FormSection>
+
+          <FormSection title="How it's sold">
+            <Controller
+              control={control}
+              name="isAddOn"
+              render={({ field }) => (
+                <Switch isSelected={field.value} onChange={field.onChange}>
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                  <Switch.Content>
+                    <Label>Only sold with another ticket</Label>
+                    <Description>For parking, merchandise and other extras.</Description>
+                  </Switch.Content>
+                </Switch>
+              )}
+            />
+            {isAddOn && (
+              <>
+                <Controller
+                  control={control}
+                  name="parentIds"
+                  render={({ field }) => (
+                    <CheckboxGroup
+                      name={field.name}
+                      value={field.value}
+                      variant="secondary"
+                      onChange={field.onChange}
+                    >
+                      <Label>Offered with</Label>
+                      <Description>Tick none to offer it with every entry ticket.</Description>
+                      {parents.map(({ id, name }) => (
+                        <Checkbox key={id} value={id}>
+                          <Checkbox.Content>
+                            <Checkbox.Control>
+                              <Checkbox.Indicator />
+                            </Checkbox.Control>
+                            {name}
+                          </Checkbox.Content>
+                        </Checkbox>
+                      ))}
+                    </CheckboxGroup>
+                  )}
+                />
+                <FormTextField
+                  control={control}
+                  name="maxPerParent"
+                  label="Limit per ticket"
+                  variant="secondary"
+                  isRequired={false}
+                  description="For example, 1 for a free companion ticket. Leave blank for no limit."
+                />
+              </>
+            )}
+          </FormSection>
+
+          <Disclosure isExpanded={advancedOpen} onExpandedChange={setAdvancedOpen}>
+            <Disclosure.Heading>
+              <Disclosure.Trigger>
+                Order limits, age and entry times
+                <Disclosure.Indicator />
+              </Disclosure.Trigger>
+            </Disclosure.Heading>
+            <Disclosure.Content>
+              <Disclosure.Body className="flex flex-col gap-4 pt-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormTextField
+                    control={control}
+                    name="minPerOrder"
+                    label="Minimum per order"
+                    variant="secondary"
+                  />
+                  <FormTextField
+                    control={control}
+                    name="maxPerOrder"
+                    label="Maximum per order"
+                    variant="secondary"
+                  />
+                </div>
+                <FormTextField
+                  control={control}
+                  name="minimumAge"
+                  label="Minimum age"
+                  variant="secondary"
+                  isRequired={false}
+                  description="Buyers confirm this at checkout, and the door can check it."
+                />
+                <DateTimeField
+                  control={control}
+                  name="validFrom"
+                  label="Entry from"
+                  isRequired={false}
+                  description="For day passes. Leave blank to allow entry for the whole event."
+                />
+                <DateTimeField
+                  control={control}
+                  name="validUntil"
+                  label="Entry until"
+                  isRequired={false}
+                />
+              </Disclosure.Body>
+            </Disclosure.Content>
+          </Disclosure>
+        </Form>
+      </DrawerBody>
+      <DrawerFooter>
+        <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
+          {({ isPending }) => (
+            <>
+              {isPending && <Spinner color="current" size="sm" />}
+              {ticket ? 'Save changes' : 'Add ticket'}
+            </>
+          )}
+        </Button>
+      </DrawerFooter>
+    </SideDrawer>
   );
 }

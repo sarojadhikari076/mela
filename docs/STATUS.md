@@ -7,14 +7,14 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Catalog slice 2, option groups, is next. The owner's five dashboard improvements are built and waiting for their test. Catalog slice 1 of 4 is done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Catalog slice 2, option groups, is next. The owner's five dashboard improvements and the UI polish pass are built and waiting for their test. Catalog slice 1 of 4 is done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-The owner's five dashboard improvements are done and waiting for their test. Continue with the catalog slices, using heroui.pro as the UI reference and building our own version on free HeroUI:
+The owner's five dashboard improvements and the UI polish pass are done and waiting for their test. Continue with the catalog slices, using heroui.pro as the UI reference and building our own version on free HeroUI:
 
 1. **Slice 2, option groups.** One event-level concept, attached to many tickets, replaces separate variants, modifiers and doc 08's `/questions`. A group is single choice, multiple choice or text, asked per item or per order, required or optional. A choice has a price change (0 or at least 50p, never negative) and optional stock, which is a dedicated pool, so T-shirt sizes and wheelchair spaces can't oversell. A sensitive flag marks access needs as health data (doc 09: limit who sees it, and how long it's kept). Offer presets: T-shirt size, access requirements, dietary needs, vehicle registration. Add an Options tab and pick groups in the ticket drawer.
 2. **Slice 3, images.** Presigned PUT straight to object storage, never through Nest (doc 16, multer), then a completion call that checks the file with `sharp`, re-encodes it to WebP and strips metadata. Use a `media` module, `ObjectStorage` adapter and `STORAGE_*` settings, and add them to `.env` and `.env.example`. Event cover, event logo, ticket image. Locally use SeaweedFS `chrislusf/seaweedfs:4.50`: `server -s3 -s3.config=...`, with an anonymous read identity. The MinIO images are gone from Docker Hub and quay.io. A probe proved presigned PUT, public GET, CORS and refusal of a wrong type or size. The S3 client needs `requestChecksumCalculation: 'WHEN_REQUIRED'`, or uploads fail with BadDigest. `@aws-sdk/*` and `sharp` are already installed for this.
@@ -28,6 +28,16 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**UI polish and theme.** The whole app uses HeroUI's Netflix theme. Needs `pnpm dev` restarted. If pages reload over and over, see the Turbopack entry under Known problems.
+
+1. Open the account menu. Your name and email are two rows, with your role as a small label. Choose System, Light and Dark, then reload. Your choice stays.
+2. Open the bell and check the spacing.
+3. On a wide window, open an event from Events. The drawer is against the right edge. Do the same with Edit, and with Add ticket on the board.
+4. At phone width, the same drawer shows Edit and Tickets side by side above Open event. The menu button's drawer also opens from the right.
+5. Open Manage tickets. Tickets have a line between them, the count sits beside each category, and hovering shows the grip and menu at the end of the row without moving anything. Titles line up with prices.
+6. Hover or tap the info icon beside Tickets to read how fees work. It replaces the note under the board.
+7. Open http://localhost:3000. The storefront is near-black, with its own type.
 
 **Events page.** Open Events.
 
@@ -112,11 +122,15 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **`pnpm audit` reports 3 high js-yaml advisories,** through `@hey-api/openapi-ts`, a build-time tool. They were there before this work. Check for an upgrade.
 - **Unlisted tickets have no code or link yet.** That arrives with promo codes.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
-- **The dashboard home and event list are unchanged,** and the event page has no cover image until slice 3.
+- **Event artwork is a placeholder.** Cards and drawers use a generated colour block until slice 3 adds real images. The dashboard home still has no sales summary.
 - **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
-- **Events are drafts only.** Publishing, images, deleting, multi-day scheduling and ticket types don't exist yet. Each event has exactly one occurrence.
+- **Events can't be published from the product yet.** They stay drafts unless the seed publishes them. Publishing, images, deleting and multi-day scheduling don't exist yet, and each event has exactly one occurrence.
 - **Event managers can edit every event in the organisation,** not only assigned ones (doc 03). Assignment comes with team invites in Phase 2.
-- **The command palette doesn't search events yet.** It only jumps to pages.
+- **The command palette only searches the first 50 events.** Orders and attendees join it once they exist.
+- **Passwords can reach the URL on sign-in and sign-up.** Submitting before the page hydrates does a native GET, with the password in the query string, because the forms have no `method`. Seen in a scripted browser on a slow load. It isn't new, and only local accounts exist. See doc 16.
+- **The Netflix theme misses AA in two places.** Dark `--danger` as text is 2.62:1, which makes "Sign out" hard to read, and light `--muted` is 4.42:1. The preset is unchanged on purpose. See doc 16.
+- **A stale Turbopack cache can reload pages forever.** Installing a package while `pnpm dev` runs left it sending `HMR hash mismatch` about five times a second, and forms never hydrated. Stop `pnpm dev`, delete `apps/dashboard/.next`, and start it again.
+- **Two seeded tickets may show as on sale, not paused.** Weekend + Camping and Tote Bag were set to `ACTIVE` at 22:05 on 31 October, during a test run. No browser test touches them by name, and the cause wasn't found. It may have been a manual change. `pnpm db:seed` doesn't reset existing tickets.
 - **Organisations can't be edited or deleted yet, and invites don't exist.** Only owners can exist through the product today, so non-owners only come from the seed.
 - **Better Auth still has unused invitation tables and a rule from its plugin.** Nothing can reach them while its organization routes are closed.
 - **Module boundary rule 2 has no automated check.** See doc 16.
@@ -140,6 +154,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- UI polish: applied HeroUI's Netflix preset to every app and added a System, Light and Dark control with `next-themes`. Found that a width on `DrawerContent` was pinning drawers to the left of wide windows, and fixed it with `SideDrawer`. Moved the board's grips and menus to the end of each row, added lines between tickets, and moved the fee note into a tooltip that also works on touch.
 - Ticket manager and full width: moved the board to its own full-height page, where columns scroll inside a fixed title and footer, and grips and menus appear on hover, following HeroUI Pro's Kanban. Removed the centred column from every dashboard page.
 - Events page: added a card and table toggle remembered in a cookie, search and status filters, details and edit drawers, and an overview page for each event, replacing the form that used to be there.
 - App layout: rebuilt the shell from HeroUI Pro's public Sidebar and App Layout docs, with a nested collapsible sidebar, navbar breadcrumbs, a live attention feed behind the bell, and a fuller account menu. A catch-all at a parallel slot's root turned every page into a 404, so slots now name their routes.
@@ -149,9 +164,3 @@ Newest first. Keep the last 10.
 - Ticket types: built `packages/pricing` test-first with property tests, added the inventory and catalog modules, the oversell constraint, and a Tickets tab with a live all-in price.
 - Events: added the events module, `TenantPrismaService`, composite tenant foreign keys, list, create and edit screens, timezone-safe times and `If-Match` edit protection. Replaced HeroUI's ComboBox with Autocomplete after repeat runs exposed an intermittent bug.
 - Organizations: added the organizations module, deny-by-default `PolicyGuard`, tenant context, Origin checks, a route-driven authorization harness, onboarding, the organisation switcher, and real Team and Settings pages.
-- Dashboard shell: added the sidebar, top bar, phone drawer, command palette and empty section pages, using HeroUI parts because v3 has no Navbar or Sidebar. Installed Playwright at the owner's request, with 11 tests across auth and the shell.
-- Auth page design: at the owner's request, moved sign-in and sign-up to two columns, with an Unsplash concert photo on the left and a provisional logo above the form. Compared Eventbrite, Stripe and split-screen examples first.
-- Dashboard auth: built sign-up, sign-in and sign-out across the API, contracts and dashboard. Added Argon2id, Redis-backed auth rate limits, allow-listed CORS and a server-side session check. The browser test found nested buttons in the account menu and a silent failure when the network drops, both fixed. The owner set the build order: backend and dashboard first, in vertical slices, using HeroUI components.
-- Design direction: the owner moved all pushing and deployment to a release gate after the MVP, and asked to stay close to HeroUI's defaults. After comparing real ticketing sites, the owner chose Shotgun's look, applied as the Stage theme on the storefront only.
-- Phase 0 scaffold: built the monorepo, API with worker, both web apps, all shared packages, local services with PgBouncer, hooks, API image and CI workflows. Proved Better Auth and BullMQ at runtime, and Prisma behind a transaction-mode pooler. Held ESLint at 9, dropped the Nest CLI, and moved to `@hey-api/openapi-ts`, because a strict install rejected the alternatives.
-- Planning: researched the market, wrote docs 00-16, tested the version set, and set up automatic context for AI sessions. A fresh session passed a no-briefing test.

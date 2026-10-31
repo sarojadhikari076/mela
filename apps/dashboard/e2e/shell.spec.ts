@@ -99,9 +99,38 @@ test('the account menu shows who you are and how to leave', async ({ page }) => 
   await page.goto('/');
   await page.getByRole('button', { name: 'Account menu' }).click();
 
-  await expect(page.getByText('Owner at Riverside Events')).toBeVisible();
+  await expect(page.getByText('Owner', { exact: true })).toBeVisible();
+  await expect(page.getByText('admin@ticketpulse.com')).toBeVisible();
   await page.getByRole('menuitem', { name: 'Team' }).click();
   await expect(page).toHaveURL('/team');
+});
+
+test('the account menu sets the theme, which survives a reload', async ({ page }) => {
+  const html = page.locator('html');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+
+  // The menu only opens once the page has hydrated, so keep trying until it does.
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    await expect(page.getByRole('radio', { name: 'System' })).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await expect(page.getByRole('radio', { name: 'System' })).toBeChecked();
+  await expect(html).not.toHaveClass(/\bdark\b/);
+
+  await page.getByRole('radio', { name: 'Dark' }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+
+  await page.reload();
+  await expect(html).toHaveClass(/\bdark\b/);
+
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked({ timeout: 1_000 });
+  }).toPass();
+  await page.getByRole('radio', { name: 'System' }).click();
+  await expect(html).not.toHaveClass(/\bdark\b/);
 });
 
 const SEARCH = 'Search events, pages and actions';

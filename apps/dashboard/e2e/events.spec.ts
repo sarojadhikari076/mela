@@ -1,5 +1,5 @@
 import { expect, test, createEvent, fillDateTime, fillEvent, STORAGE_STATE } from './support';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -67,6 +67,16 @@ test('the list remembers its view and can be searched and filtered', async ({ pa
   await expect(page.getByText('No events match')).toBeVisible();
 });
 
+/** A drawer's width belongs on its panel. On HeroUI's wrapper, it lands on the left of the page. */
+async function expectAgainstRightEdge(drawer: Locator) {
+  await expect(async () => {
+    const box = await drawer.boundingBox();
+    const viewport = drawer.page().viewportSize();
+
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBe(viewport?.width);
+  }).toPass();
+}
+
 test('details open in a drawer, which leads to the editor and back', async ({ page }) => {
   await page.goto('/events');
 
@@ -78,12 +88,14 @@ test('details open in a drawer, which leads to the editor and back', async ({ pa
   }).toPass();
   await expect(details).toContainText('Victoria Park');
   await expect(details).toContainText('/e/community-picnic');
+  await expectAgainstRightEdge(details);
 
   await details.getByRole('button', { name: 'Edit' }).click();
 
   const editor = page.getByRole('dialog', { name: 'Edit event' });
 
   await expect(editor.getByLabel('Event name')).toHaveValue('Community Picnic');
+  await expectAgainstRightEdge(editor);
   await page.keyboard.press('Escape');
   await expect(details).toBeVisible();
 });

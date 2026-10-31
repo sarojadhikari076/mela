@@ -5,27 +5,85 @@
 @source './dist';
 
 /*
- * "Stage": the public site's theme, which sits on top of HeroUI's dark theme. Use it with
- * `class="dark" data-theme="stage"` on <html>. Anything without it stays default HeroUI.
+ * HeroUI's "Netflix" preset, exactly as its theme builder generates it, for every app. Replace
+ * these blocks to change theme: https://heroui.com/en/themes?base=0&chroma=0.2349&formRadius=extra-small&hue=27.99&lightness=0.5814&radius=extra-small
  * See docs/04-ux-design-system.md.
  */
-[data-theme='stage'] {
+:root {
   --radius: 0.125rem;
+  --field-radius: 0.125rem;
 
-  --background: oklch(0.2264 0 0);
-  --surface: oklch(0.2574 0 0);
-  --surface-secondary: oklch(0.29 0 0);
-  --surface-tertiary: oklch(0.32 0 0);
-  --overlay: oklch(0.2574 0 0);
-  --default: oklch(0.3 0 0);
-  --field-background: oklch(0.2574 0 0);
-  --border: oklch(0.33 0 0);
-  --separator: oklch(0.29 0 0);
-
-  --accent: var(--snow);
-  --accent-foreground: var(--background);
+  --background: oklch(97.02% 0 27.99);
+  --foreground: oklch(21.03% 0 27.99);
+  --accent: oklch(58.14% 0.2349 27.99);
+  --accent-foreground: oklch(99.11% 0 0);
+  --focus: oklch(58.14% 0.2349 27.99);
+  --muted: oklch(55.17% 0 27.99);
+  --default: oklch(94% 0 27.99);
+  --default-foreground: oklch(21.03% 0.0059 27.99);
+  --surface: oklch(100% 0 27.99);
+  --surface-foreground: oklch(21.03% 0 27.99);
+  --surface-secondary: oklch(95.24% 0 27.99);
+  --surface-secondary-foreground: oklch(21.03% 0 27.99);
+  --surface-tertiary: oklch(93.73% 0 27.99);
+  --surface-tertiary-foreground: oklch(21.03% 0 27.99);
+  --overlay: oklch(100% 0 27.99);
+  --overlay-foreground: oklch(21.03% 0 27.99);
+  --scrollbar: oklch(87.1% 0 27.99);
+  --segment: oklch(100% 0 27.99);
+  --segment-foreground: oklch(21.03% 0 27.99);
+  --border: oklch(90% 0 27.99);
+  --separator: oklch(92% 0 27.99);
+  --field-background: oklch(100% 0 27.99);
+  --field-border: transparent;
+  --field-foreground: oklch(21.03% 0 27.99);
+  --field-placeholder: oklch(55.17% 0 27.99);
+  --success: oklch(0.5148 0.1337 146.82);
+  --success-foreground: oklch(98% 0.0134 146.82);
+  --warning: oklch(0.561 0.116571 78.9352);
+  --warning-foreground: oklch(98% 0.0117 78.94);
+  --danger: oklch(0.4823 0.1938 27.64);
+  --danger-foreground: oklch(98% 0.0194 27.64);
 }
 
+.dark {
+  --background: oklch(12% 0 27.99);
+  --foreground: oklch(99.11% 0 27.99);
+  --accent: oklch(58.14% 0.2349 27.99);
+  --accent-foreground: oklch(99.11% 0 0);
+  --focus: oklch(58.14% 0.2349 27.99);
+  --muted: oklch(70.5% 0 27.99);
+  --default: oklch(27.4% 0 27.99);
+  --default-foreground: oklch(99.11% 0 0);
+  --surface: oklch(21.03% 0 27.99);
+  --surface-foreground: oklch(99.11% 0 27.99);
+  --surface-secondary: oklch(25.7% 0 27.99);
+  --surface-secondary-foreground: oklch(99.11% 0 27.99);
+  --surface-tertiary: oklch(27.21% 0 27.99);
+  --surface-tertiary-foreground: oklch(99.11% 0 27.99);
+  --overlay: oklch(21.03% 0 27.99);
+  --overlay-foreground: oklch(99.11% 0 27.99);
+  --scrollbar: oklch(70.5% 0 27.99);
+  --segment: oklch(39.64% 0 27.99);
+  --segment-foreground: oklch(99.11% 0 27.99);
+  --border: oklch(28% 0 27.99);
+  --separator: oklch(25% 0 27.99);
+  --field-background: oklch(21.03% 0 27.99);
+  --field-border: transparent;
+  --field-foreground: oklch(99.11% 0 27.99);
+  --field-placeholder: oklch(70.5% 0 27.99);
+  --success: oklch(0.7677 0.1899 148.1);
+  --success-foreground: oklch(15% 0.05 148.1);
+  --warning: oklch(0.8239 0.153 74.6);
+  --warning-foreground: oklch(15% 0.0459 74.6);
+  --danger: oklch(0.4964 0.1994 28.56);
+  --danger-foreground: oklch(98% 0.0199 28.56);
+}
+
+/*
+ * "Stage": the public site's type, on HeroUI's dark colours. Use it with
+ * `class="dark" data-theme="stage"` on <html>.
+ */
 @layer base {
   [data-theme='stage'] :is(h1, h2) {
     font-family: var(--font-display);

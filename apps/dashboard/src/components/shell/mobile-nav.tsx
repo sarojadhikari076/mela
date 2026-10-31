@@ -38,7 +38,7 @@ export function MobileNav({ children }: { children: ReactNode }) {
         <Bars aria-hidden />
       </Button>
       <DrawerBackdrop isOpen={isOpen} onOpenChange={setIsOpen}>
-        <DrawerContent placement="left">
+        <DrawerContent placement="right">
           <DrawerDialog aria-label="Menu">
             <DrawerCloseTrigger />
             <DrawerHeader>

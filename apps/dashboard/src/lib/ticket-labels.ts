@@ -59,14 +59,14 @@ export const TICKET_SALES_STATE_LABELS: Record<TicketSalesState, string> = {
 
 export const TICKET_SALES_STATE_COLORS: Record<
   TicketSalesState,
-  'default' | 'accent' | 'success' | 'warning' | 'danger'
+  'default' | 'success' | 'warning' | 'danger'
 > = {
   DRAFT: 'default',
   ARCHIVED: 'default',
   PAUSED: 'warning',
-  READY: 'accent',
-  SCHEDULED: 'accent',
-  WAITING_FOR_RELEASE: 'accent',
+  READY: 'default',
+  SCHEDULED: 'default',
+  WAITING_FOR_RELEASE: 'default',
   ON_SALE: 'success',
   SOLD_OUT: 'danger',
   ENDED: 'default',

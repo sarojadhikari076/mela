@@ -40,10 +40,10 @@ function StockMeter({ ticket: { name, stock } }: { ticket: BoardTicket }) {
   const taken = stock.sold + stock.held;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-0.5">
       <Meter
         aria-label={`${name}: ${count(taken)} of ${count(stock.capacity)} taken`}
-        color={stock.available === 0 ? 'danger' : 'accent'}
+        color={stock.available === 0 ? 'danger' : 'success'}
         maxValue={Math.max(stock.capacity, 1)}
         size="sm"
         value={taken}
@@ -59,16 +59,17 @@ function StockMeter({ ticket: { name, stock } }: { ticket: BoardTicket }) {
   );
 }
 
-/** Only the facts an organiser scans for. Everything else is one click away in the editor. */
+/**
+ * Only the facts an organiser scans for. Everything else is one click away in the editor. On the
+ * board it sits flat in its column, with a line between tickets, and only lifts off while dragged.
+ */
 export function TicketCard({
   ticket,
-  handle,
-  menu,
+  controls,
   isOverlay = false,
 }: {
   ticket: BoardTicket;
-  handle?: ReactNode;
-  menu?: ReactNode;
+  controls?: ReactNode;
   isOverlay?: boolean;
 }) {
   const { name, itemType, saleMode, salesState, visibility, minimumAge, timing, entry } = ticket;
@@ -76,12 +77,13 @@ export function TicketCard({
   const visibilityBadge = TICKET_VISIBILITY_BADGES[visibility];
 
   return (
-    <Card className={`gap-3 p-3 ${isOverlay ? 'rotate-1 cursor-grabbing shadow-xl' : ''}`}>
+    <Card
+      className={`gap-1.5 px-3 py-2.5 ${isOverlay ? 'rotate-1 cursor-grabbing shadow-xl' : 'rounded-none bg-transparent shadow-none'}`}
+    >
       <div className="flex items-start gap-2">
-        {handle}
         <Icon aria-hidden className="mt-0.5 shrink-0 text-muted" />
         <Card.Title className="min-w-0 flex-1 text-sm leading-5 break-words">{name}</Card.Title>
-        {menu}
+        {controls}
       </div>
 
       <PriceLine ticket={ticket} />

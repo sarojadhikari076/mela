@@ -26,7 +26,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Ellipsis, Grip, Plus } from '@gravity-ui/icons';
+import { CircleInfo, Ellipsis, Grip, Plus } from '@gravity-ui/icons';
 import {
   Button,
   Card,
@@ -45,6 +45,7 @@ import {
   SearchField,
   Select,
   toast,
+  Tooltip,
 } from '@heroui/react';
 import {
   ticketCategoriesControllerAddStarter,
@@ -82,7 +83,10 @@ type OpenPanel =
 
 type Dragged = { type: 'card'; ticket: BoardTicket } | { type: 'column'; column: Column } | null;
 
-/** Quiet until wanted on a device that can hover. Touch and keyboard users always get them. */
+/**
+ * Quiet until wanted on a device that can hover. Touch and keyboard users always get them. They
+ * keep their space while hidden and sit at the end of the row, so nothing shifts or looks indented.
+ */
 const REVEAL_ON_CARD =
   'pointer-fine:opacity-0 pointer-fine:group-hover/card:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:group-focus-within/card:opacity-100 transition-opacity';
 const REVEAL_ON_COLUMN =
@@ -174,21 +178,24 @@ function SortableCard({
     >
       <TicketCard
         ticket={ticket}
-        menu={menu}
-        handle={
-          !isDragDisabled && (
-            <button
-              ref={setActivatorNodeRef}
-              aria-label={`Reorder ${ticket.name}`}
-              className={`-ml-1 shrink-0 cursor-grab rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_CARD}`}
-              data-handle={ticket.id}
-              type="button"
-              {...attributes}
-              onKeyDown={onHandleKeyDown}
-            >
-              <Grip aria-hidden />
-            </button>
-          )
+        controls={
+          // Pulled into the row's padding, so a 32px button doesn't make the title's row taller.
+          <div className="-my-1.5 -mr-1.5 flex shrink-0 items-center">
+            {!isDragDisabled && (
+              <button
+                ref={setActivatorNodeRef}
+                aria-label={`Reorder ${ticket.name}`}
+                className={`shrink-0 cursor-grab rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_CARD}`}
+                data-handle={ticket.id}
+                type="button"
+                {...attributes}
+                onKeyDown={onHandleKeyDown}
+              >
+                <Grip aria-hidden />
+              </button>
+            )}
+            {menu}
+          </div>
         }
       />
     </div>
@@ -230,26 +237,28 @@ function SortableColumn({
       className={`group/column flex h-full w-72 shrink-0 snap-start flex-col rounded-3xl bg-default/50 ${isDragging ? 'opacity-40' : ''}`}
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
-      <header className="flex shrink-0 items-center gap-2 px-4 pt-3 pb-2">
-        {!isDragDisabled && (
-          <button
-            ref={setActivatorNodeRef}
-            aria-label={`Reorder ${category.name}`}
-            className={`-ml-1 shrink-0 cursor-grab touch-none rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_COLUMN}`}
-            data-handle={category.id}
-            type="button"
-            {...attributes}
-            {...listeners}
-            onKeyDown={onHandleKeyDown}
-          >
-            <Grip aria-hidden />
-          </button>
-        )}
-        <Heading level={2} className="min-w-0 flex-1 truncate text-sm font-semibold">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-separator pr-2.5 pl-4">
+        <Heading level={2} className="min-w-0 truncate text-sm font-semibold">
           {category.name}
         </Heading>
         <Chip size="sm">{tickets.length}</Chip>
-        {menu && <div className={REVEAL_ON_COLUMN}>{menu}</div>}
+        <div className="ml-auto flex shrink-0 items-center">
+          {!isDragDisabled && (
+            <button
+              ref={setActivatorNodeRef}
+              aria-label={`Reorder ${category.name}`}
+              className={`shrink-0 cursor-grab touch-none rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_COLUMN}`}
+              data-handle={category.id}
+              type="button"
+              {...attributes}
+              {...listeners}
+              onKeyDown={onHandleKeyDown}
+            >
+              <Grip aria-hidden />
+            </button>
+          )}
+          {menu && <div className={REVEAL_ON_COLUMN}>{menu}</div>}
+        </div>
       </header>
 
       <SortableContext
@@ -258,7 +267,7 @@ function SortableColumn({
         strategy={verticalListSortingStrategy}
       >
         {/* Only this part scrolls, so the title and the add button are always in reach. */}
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-2 py-1">
+        <div className="flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto overscroll-contain px-1">
           {children}
         </div>
       </SortableContext>
@@ -278,6 +287,30 @@ function SortableColumn({
         </footer>
       )}
     </section>
+  );
+}
+
+/** Pressing it opens it too, because a touch screen has no hover and doesn't count as focus. */
+function FeeInfo({ feeMode }: { feeMode: EventView['feeMode'] }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Tooltip delay={0} isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Button
+        isIconOnly
+        aria-label="How fees work"
+        size="sm"
+        variant="ghost"
+        onPress={() => {
+          setIsOpen(true);
+        }}
+      >
+        <CircleInfo aria-hidden />
+      </Button>
+      <Tooltip.Content className="max-w-xs" placement="bottom start">
+        {FEE_NOTES[feeMode]} Stripe&apos;s processing fee is charged separately.
+      </Tooltip.Content>
+    </Tooltip>
   );
 }
 
@@ -738,9 +771,12 @@ export function TicketBoard({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-col">
-          <Heading level={1} className="text-lg leading-tight">
-            Tickets
-          </Heading>
+          <div className="flex items-center gap-1">
+            <Heading level={1} className="text-lg leading-tight">
+              Tickets
+            </Heading>
+            <FeeInfo feeMode={event.feeMode} />
+          </div>
           <BoardSummary tickets={allTickets} />
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -969,10 +1005,6 @@ export function TicketBoard({
           )}
         </DragOverlay>
       </DndContext>
-
-      <Paragraph size="sm" className="shrink-0 text-muted">
-        {FEE_NOTES[event.feeMode]} Stripe&apos;s processing fee is charged separately.
-      </Paragraph>
 
       {panel?.kind === 'category' && (
         <CategoryDialog

@@ -19,25 +19,26 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 
 **Owner's constraint:** stay close to HeroUI's default look, which already looks good. Set the direction through a few tokens and strong event imagery, not by restyling components.
 
-**The chosen direction is Stage,** modelled on [Shotgun's event pages](https://shotgun.live/en/cities/london): dark and confident, with the organiser's artwork bringing the colour. The values below were measured from Shotgun's live pages. We borrow the approach, not the brand, so no Shotgun assets or paid fonts.
+**Every app uses HeroUI's Netflix preset,** by the owner's choice (doc 14, decision 074): near-black or light grey neutrals, one red accent and small corners. It comes from [HeroUI's theme builder](https://heroui.com/en/themes), and `packages/ui/theme.css` holds its values unchanged.
+
+**Stage is now the storefront's type and layout,** modelled on [Shotgun's event pages](https://shotgun.live/en/cities/london): confident, with the organiser's artwork bringing the colour. We borrow the approach, not the brand, so no Shotgun assets or paid fonts.
 
 | Element | Direction |
 |---|---|
 | Personality | Dark, confident, music-first. The artwork brings the colour |
-| Base palette | Neutral dark grey `#1c1c1c`, not black, with surfaces one step lighter |
-| Primary action | White button with dark text. There is no coloured accent |
-| Highlight | Coral `oklch(0.72 0.16 35)` for dates and urgency only. Passes AA on the background and on surfaces |
+| Base palette | The Netflix preset's neutrals, with no tint: `oklch(12%)` background and `oklch(21%)` surfaces in dark, `oklch(97%)` and white in light |
+| Primary action | Red `oklch(58.14% 0.2349 27.99)` with white text, at 4.67:1. It's the only accent, so red never means "fine" or "ready": those states are neutral or green |
 | Display type | Archivo at full width and weight, uppercase, on `h1` and `h2`. It's the closest free match to Shotgun's paid Monument Extended |
 | Body type | Space Grotesk |
 | Numbers | Tabular figures in all prices and tables |
-| Corners | `--radius: 0.125rem`, which makes buttons and cards 6px |
+| Corners | `--radius` and `--field-radius` of `0.125rem`, which makes buttons and cards 6px |
 | Elevation | Surface steps and thin borders, with shadows reserved for overlays |
 | Imagery | Organiser artwork, beside the title on desktop and below it on phones |
 | Page glow | The artwork blurred by 64px, behind the top 480px of the page and fading into the background |
 | Signature motif | The ticket stub, on issued tickets only |
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
 | Dark mode | Public pages are always dark. Doc 16 tracks the sunlight risk |
-| Dashboard | Default HeroUI with Inter, following the system's light or dark setting. Pages use the full width, with no centred column |
+| Dashboard | The Netflix preset with Inter. It follows the system's light or dark setting until the account menu's System, Light and Dark control says otherwise. Pages use the full width, with no centred column |
 | Sign-in and sign-up | Two columns on desktop: full-height artwork with one line of copy on the left, and the logo above a plain form on the right. Phones show only the form. The artwork stays dark in both themes |
 
 **Avoid:** purple gradients, glassmorphism everywhere, generic hero illustrations, stock dashboard card grids, and icons in coloured circles.
@@ -46,11 +47,13 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 
 ## Theming
 
-HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.css`. Stage is a named theme on top of HeroUI's dark theme, which `apps/web` turns on with `class="dark" data-theme="stage"` on `<html>`. Anything without that attribute stays default HeroUI, which is how the dashboard stays unchanged.
+HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.css`. The Netflix values apply to every app through `:root` and `.dark`. To change theme, replace those two blocks with the theme builder's values, and keep the link in the comment above them current. Stage only adds the storefront's display type, which `apps/web` turns on with `class="dark" data-theme="stage"` on `<html>`.
 
-Keep the list of tokens short. Before adding a token or a custom style, check whether a HeroUI variant already does the job.
+`next-themes` applies the `dark` class on the dashboard and remembers the choice in the browser. The storefront stays dark.
 
-**Organiser branding:** each organiser picks a brand colour. The system derives a full accessible scale in OKLCH and adjusts it until text contrast passes AA, so no organiser can publish an unreadable page. The colour fills the page glow when an event has no artwork, and can tint highlights. Primary buttons stay white.
+Don't add tokens to the preset. Before adding a custom style, check whether a HeroUI variant already does the job.
+
+**Organiser branding:** each organiser picks a brand colour. The system derives a full accessible scale in OKLCH and adjusts it until text contrast passes AA, so no organiser can publish an unreadable page. The colour fills the page glow when an event has no artwork, and can tint highlights. Primary buttons stay red.
 
 ## Motion
 
@@ -121,8 +124,8 @@ Settings
 | Command palette | `⌘K` to search events, pages and actions, grouped, with the current event's pages first and keyboard hints in the footer. Orders and attendees join it as they arrive |
 | Setup checklist | Guides a new organiser through publishing |
 | Live page preview | Side-by-side editing of the event page |
-| Ticket board | A full-height page of Kanban columns by category. Only columns scroll, inside a fixed title and an "Add ticket" footer. Cards move by mouse, touch, arrow keys or a menu, and grips and menus appear on hover where a device can hover. Filtering turns dragging off, because positions in a filtered list mean nothing |
-| Slide-over panels | Order details without losing the table position, plus event details and the event and ticket editors |
+| Ticket board | A full-height page of Kanban columns by category. Only columns scroll, inside a fixed title and an "Add ticket" footer, and each column is a flat list with a line between tickets. Cards move by mouse, touch, arrow keys or a menu. Grips and menus sit at the end of the row and appear on hover where a device can hover, keeping their space while hidden so nothing shifts or looks indented. The category's count sits beside its name. Fee notes live in a tooltip beside the page title, which a tap also opens. Filtering turns dragging off, because positions in a filtered list mean nothing |
+| Slide-over panels | Every drawer opens from the right, including phone navigation. Use `SideDrawer`, which sizes the panel: on `DrawerContent`, a width moves the whole drawer to the left of the page. Used for order details without losing the table position, plus event details and the event and ticket editors |
 | Card and table views | Lists that benefit from artwork offer both, with the choice remembered in a cookie. Choosing an item opens its details in a drawer |
 | Saved table views | Filters and columns persist per user |
 | Inline edit | Capacity and price updates in the table |
@@ -135,7 +138,7 @@ Selection controls and inputs on a Card or Modal use the `secondary` variant, be
 
 Event times are entered as wall-clock time in the event's timezone and stored in UTC. Use HeroUI's Autocomplete for long pick-lists, not ComboBox, whose popover closed unpredictably inside the event form.
 
-HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses to a 56px icon rail with tooltips, using Cmd or Ctrl B or the navbar toggle, and remembers its state in a cookie. Sections with children open and close, and the event you're inside nests under Events. Phones use a left Drawer with the same navigation. The navbar holds the sidebar toggle, breadcrumbs, search, notifications and the account menu, and only the main column scrolls.
+HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses to a 56px icon rail with tooltips, using Cmd or Ctrl B or the navbar toggle, and remembers its state in a cookie. Sections with children open and close, and the event you're inside nests under Events. Phones use a right Drawer with the same navigation. The navbar holds the sidebar toggle, breadcrumbs, search, notifications and the account menu, and only the main column scrolls. The account menu's card is two rows, with the name and role above the email, and the theme control sits below it as a segmented control. HeroUI's Segment is a Pro component, so this is `ToggleButtonGroup`, which has the same radio behaviour.
 
 ### Dashboard home
 

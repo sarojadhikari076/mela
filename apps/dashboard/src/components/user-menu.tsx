@@ -4,6 +4,7 @@ import { ArrowRightFromSquare, Gear, Persons } from '@gravity-ui/icons';
 import {
   AvatarFallback,
   AvatarRoot,
+  Chip,
   DropdownItem,
   DropdownMenu,
   DropdownPopover,
@@ -17,6 +18,7 @@ import { useRouter } from 'next/navigation';
 
 import { authClient, runAuthCall } from '../lib/auth-client';
 import { ROLE_LABELS } from '../lib/roles';
+import { ThemeSegment } from './shell/theme-segment';
 import type { OrganizationRole } from '@ticketpulse/contracts';
 
 function initials(name: string): string {
@@ -30,13 +32,11 @@ function initials(name: string): string {
 export function UserMenu({
   name,
   email,
-  organizationName,
   role,
 }: {
   name: string;
   email: string;
   /** Missing during setup, before there's an organisation. */
-  organizationName?: string;
   role?: OrganizationRole;
 }) {
   const router = useRouter();
@@ -75,18 +75,20 @@ export function UserMenu({
           <AvatarRoot size="sm">
             <AvatarFallback>{initials(name)}</AvatarFallback>
           </AvatarRoot>
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-medium">{name}</span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <span className="truncate text-sm font-medium">{name}</span>
+              {role && <Chip size="sm">{ROLE_LABELS[role]}</Chip>}
+            </div>
             <span className="truncate text-xs text-muted">{email}</span>
-            {organizationName && role && (
-              <span className="truncate text-xs text-muted">
-                {ROLE_LABELS[role]} at {organizationName}
-              </span>
-            )}
           </div>
         </div>
+        <div className="flex items-center justify-between gap-3 border-b border-separator px-3 py-2">
+          <span className="text-sm">Theme</span>
+          <ThemeSegment />
+        </div>
         <DropdownMenu aria-label="Account" onAction={onAction}>
-          {organizationName ? (
+          {role ? (
             <DropdownSection>
               <DropdownItem id="team" textValue="Team">
                 <Persons aria-hidden />

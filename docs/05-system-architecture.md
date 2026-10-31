@@ -49,6 +49,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Web | Next.js + React | 16.4 / 19.3 | Partial prerendering suits event pages |
 | UI | HeroUI + Tailwind | 3.2 / 4.3 | Accessible React Aria base, CSS-variable theming |
 | Icons | @gravity-ui/icons | 2.23 | The set HeroUI's docs use |
+| Dashboard theme choice | next-themes | 0.4 | HeroUI's documented way to switch theme. No flash, and it follows the system by default |
 | Accessible primitives | react-aria-components | 1.22 | Already HeroUI's peer dependency. Used directly only where HeroUI doesn't export a part, such as `Autocomplete` |
 | Dates in forms | @internationalized/date | 3.12 | HeroUI's date components use it, and it converts wall-clock time safely across timezones |
 | Dashboard tables | TanStack Table | 9.3 | HeroUI's DataGrid is a paid Pro component |

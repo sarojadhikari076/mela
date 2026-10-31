@@ -31,6 +31,7 @@
     "@ticketpulse/ui": "workspace:*",
     "better-auth": "catalog:",
     "next": "catalog:",
+    "next-themes": "catalog:",
     "react": "catalog:",
     "react-aria-components": "catalog:",
     "react-dom": "catalog:",

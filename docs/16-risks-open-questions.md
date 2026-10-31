@@ -26,6 +26,8 @@
 | `multer` 2.4.0 has a high-severity denial-of-service advisory (GHSA-q7qp-rjg7-q26m). NestJS 11 pins it exactly, the fix needs 2.5.0, and Nest 12 is blocked by `nestjs-zod` | Low | Medium | Only multipart routes reach it, and the API has none. It's listed in `auditConfig` so CI stays strict for everything else. Remove the exception when Nest ships the fix. Don't add an upload route through Nest before then: uploads go directly to R2 |
 | ESLint 9 no longer gets support | Medium | Low | Lint runs locally and in CI only, so nothing ships to users. Move to 10 when the `eslint-config-next` plugins accept it |
 | `@hey-api/openapi-ts` is still 0.x, so upgrades can break generated code | Medium | Low | Pinned exactly. The generated output sits behind `packages/api-client`, so a change stays in one package |
+| The sign-in and sign-up forms can put a password in the URL. They have no `method`, so a submit before the page hydrates is a native GET to `/sign-in?email=...&password=...`, which reaches browser history and server logs | Medium | High | Stop it before the release gate, with a test: the form must never submit natively. Only seeded local accounts are affected today |
+| The Netflix preset's dark `--danger` is 2.62:1 as text on an overlay, and its light `--muted` is 4.42:1 on the background. Both miss WCAG AA (4.5:1). Dark "Sign out" is the clearest example | High | Medium | The preset is unchanged on purpose (decision 074). Decide whether to adjust these before buyer journeys, which doc 04 holds to AA |
 | A rule that no tool enforces decays | Medium | Medium | Rule 2 in doc 05, that repositories touch only their own tables, has no automated check yet. Add one when two modules have repositories |
 
 ## Assumptions to validate

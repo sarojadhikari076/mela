@@ -62,7 +62,9 @@ test('a new event starts from a set of categories, and shows the all-in price', 
   await createEvent(page, `E2E Pricing ${String(Date.now())}`);
   await page.getByRole('link', { name: 'Tickets', exact: true }).click();
 
-  await expect(page.getByText('How do you want to sell this event?')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'How do you want to sell this event?' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Festival' }).click();
 
   for (const column of ['General admission', 'VIP', 'Camping', 'Parking', 'Merchandise']) {
@@ -86,6 +88,32 @@ test('a new event starts from a set of categories, and shows the all-in price', 
   await expect(ticket).toContainText('You get £20.00');
   await expect(ticket).toContainText('500 left of 500');
   await expect(ticket).toContainText('Ready');
+});
+
+test('the board explains fees in a tooltip, and its tools stay at the end of each row', async ({
+  page,
+}) => {
+  await openEvent(page, 'Riverside Festival 2027');
+  await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+
+  const parking = card(page, 'Weekend Parking');
+
+  await expect(parking).toBeVisible();
+  await expect(page.getByText(/processing fee/)).toBeHidden();
+  await page.getByRole('button', { name: 'How fees work' }).focus();
+  await page.getByRole('button', { name: 'How fees work' }).press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('tooltip')).toContainText('processing fee');
+
+  await parking.hover();
+
+  const title = await parking.getByText('Weekend Parking').boundingBox();
+  const price = await parking.getByText('£15.58').boundingBox();
+  const handle = await page.getByRole('button', { name: 'Reorder Weekend Parking' }).boundingBox();
+
+  expect(handle?.x).toBeGreaterThan((title?.x ?? 0) + (title?.width ?? 0));
+  // The type icon starts the row, so the title sits one icon in and the handle never indents it.
+  expect((title?.x ?? 0) - (price?.x ?? 0)).toBeLessThanOrEqual(24);
 });
 
 test('a free ticket hides the price and costs nothing', async ({ page }) => {
