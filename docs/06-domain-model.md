@@ -57,6 +57,8 @@ CREATE TABLE inventory_pool (
 );
 ```
 
+`pool_not_oversold` is live, along with checks that nothing goes negative. Editing a pool's capacity relies on it, so capacity can't drop below what is sold or held. `ticket_type_pool`'s foreign keys include the event, so a ticket type can't draw from another event's pool.
+
 A ticket type draws from one or more pools. A "Weekend + Camping" ticket can consume both a site-capacity pool and a camping pool, and an early-bird and a standard ticket can share one pool.
 
 ### Order pricing snapshot

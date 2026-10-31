@@ -222,7 +222,7 @@ describe('events', () => {
     const { id } = await createEvent();
     const response = await update(owner, id, null).expect(428);
 
-    expect(problemSchema.parse(response.body).code).toBe('EVENT_VERSION_REQUIRED');
+    expect(problemSchema.parse(response.body).code).toBe('VERSION_REQUIRED');
   });
 
   it('treats a malformed event id as missing', async () => {

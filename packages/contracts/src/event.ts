@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { FEE_MODES } from './catalog.js';
 import type { OrganizationRole } from './organization.js';
 
 export const EVENT_STATUSES = ['DRAFT', 'PUBLISHED', 'CANCELLED', 'ARCHIVED'] as const;
@@ -61,6 +62,7 @@ export const eventSchema = z.object({
   venueAddress: z.string(),
   city: z.string(),
   timezone: z.string(),
+  feeMode: z.enum(FEE_MODES),
   startsAt: z.iso.datetime(),
   endsAt: z.iso.datetime(),
   version: z.number().int(),

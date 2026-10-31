@@ -5,7 +5,8 @@ import { toSlug } from '@ticketpulse/contracts';
 import type { EventInput, EventList, EventView, ListEventsQuery } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
-import { EventNotFoundError, EventVersionRequiredError } from '../domain/event-errors.js';
+import { parseVersion } from '../../../core/http/if-match.js';
+import { EventNotFoundError } from '../domain/event-errors.js';
 import { EventsRepository } from '../infrastructure/events.repository.js';
 
 const SLUG_MAX_LENGTH = 80;
@@ -14,16 +15,6 @@ const UNIQUE_VIOLATION = 'P2002';
 
 function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
-}
-
-function parseVersion(ifMatch: string | undefined): number {
-  const version = /^"?(\d+)"?$/.exec(ifMatch ?? '')?.[1];
-
-  if (!version) {
-    throw new EventVersionRequiredError();
-  }
-
-  return Number(version);
 }
 
 @Injectable()

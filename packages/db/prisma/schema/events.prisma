@@ -9,6 +9,13 @@ enum EventStatus {
   @@map("event_status")
 }
 
+enum FeeMode {
+  ABSORB
+  PASS_ON
+
+  @@map("fee_mode")
+}
+
 model Event {
   id             String      @id @default(uuid(7)) @db.Uuid
   organizationId String      @map("organization_id") @db.Uuid
@@ -21,6 +28,7 @@ model Event {
   venueAddress   String      @map("venue_address")
   city           String
   timezone       String
+  feeMode        FeeMode     @default(PASS_ON) @map("fee_mode")
   // Moves on with every edit, for If-Match. See docs/08-api-design.md.
   version        Int         @default(1)
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
@@ -28,6 +36,8 @@ model Event {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   occurrences  Occurrence[]
+  pools        InventoryPool[]
+  ticketTypes  TicketType[]
 
   // The target of Occurrence's composite foreign key.
   @@unique([id, organizationId])

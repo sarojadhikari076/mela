@@ -129,6 +129,8 @@ Settings
 
 HeroUI's Command, DataGrid and Filters components are paid Pro items, so build these with TanStack Table and our own filter bar on top of the free primitives. The command palette uses HeroUI's Modal, SearchField and ListBox with React Aria's `Autocomplete`.
 
+Selection controls and inputs on a Card or Modal use the `secondary` variant, because the default disappears into the surface.
+
 Event times are entered as wall-clock time in the event's timezone and stored in UTC. Use HeroUI's Autocomplete for long pick-lists, not ComboBox, whose popover closed unpredictably inside the event form.
 
 HeroUI v3 has no Navbar or Sidebar. The shell is a sticky sidebar on desktop and a left Drawer on phones, sharing `NavLinks`, with a top bar for search and the account menu. Add breadcrumbs when nested pages arrive.

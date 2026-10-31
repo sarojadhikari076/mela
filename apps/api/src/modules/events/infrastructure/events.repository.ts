@@ -22,7 +22,7 @@ function toView({ occurrences, ...row }: EventRow): EventView {
   }
 
   const { id, name, slug, status, description, venueName, venueAddress, city } = row;
-  const { timezone, version } = row;
+  const { timezone, feeMode, version } = row;
 
   return {
     id,
@@ -34,6 +34,7 @@ function toView({ occurrences, ...row }: EventRow): EventView {
     venueAddress,
     city,
     timezone,
+    feeMode,
     version,
     startsAt: occurrence.startsAt.toISOString(),
     endsAt: occurrence.endsAt.toISOString(),

@@ -15,6 +15,8 @@ type FormTextFieldProps<Values extends FieldValues> = {
   multiline?: boolean;
   isRequired?: boolean;
   isDisabled?: boolean;
+  /** `secondary` on a card or dialog, where the default would disappear into the surface. */
+  variant?: 'primary' | 'secondary';
 };
 
 /** A HeroUI text field wired to React Hook Form, showing the schema's message on error. */
@@ -29,6 +31,7 @@ export function FormTextField<Values extends FieldValues>({
   multiline = false,
   isRequired = true,
   isDisabled,
+  variant,
 }: FormTextFieldProps<Values>) {
   return (
     <Controller
@@ -52,9 +55,9 @@ export function FormTextField<Values extends FieldValues>({
         >
           <Label>{label}</Label>
           {multiline ? (
-            <TextArea ref={field.ref} rows={5} />
+            <TextArea ref={field.ref} rows={5} variant={variant} />
           ) : (
-            <Input ref={field.ref} autoComplete={autoComplete} />
+            <Input ref={field.ref} autoComplete={autoComplete} variant={variant} />
           )}
           {description && !fieldState.invalid && <Description>{description}</Description>}
           <FieldError>{fieldState.error?.message}</FieldError>

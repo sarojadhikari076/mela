@@ -8,20 +8,28 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
 - **Feature in progress:** None. The email and password auth slice is built and waiting for the owner's test. Everything stays on this machine until the release gate in doc 12.
-- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, and Playwright tests.
+- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, pricing, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
 1. The owner tests the auth slice and the local stack, using the steps below.
-2. Build the next slice from doc 12: ticket types and inventory pools, as API, backend and dashboard UI, starting with `packages/pricing` and its property tests. Writing tests first is mandatory here, because this touches money and inventory. Stripe Connect onboarding needs a Stripe test account from the owner.
+2. Build the next slice from doc 12: inventory holds with concurrency tests, then the sweeper job and outbox relay. This is backend only, and the 100-buyers-for-1-ticket test comes first. After that come the public event page and checkout, which need the storefront and a Stripe test account from the owner.
 
 ## Built and verified
 
 Nothing yet. Items move here once the owner has tested them.
 
 ## Built, waiting for the owner to test
+
+**Tickets.** Needs `pnpm dev` restarted, so the new migration and routes load.
+
+1. Open an event and choose the Tickets tab. It explains that a capacity pool comes first, and "Add ticket" is disabled.
+2. Add a pool, then a ticket at £20. Before saving, the dialog shows "Buyers pay £20.65. You receive £20.00".
+3. Add a free ticket. The price field disappears and the buyer pays £0.00.
+4. Try a price of 12.345 or 0.10, and a capacity of "abc". Each is explained.
+5. Edit a ticket's price. The all-in price recalculates.
 
 **Events.** Needs `pnpm dev` restarted, so the new migration and routes load.
 
@@ -77,6 +85,8 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Accounts made before Argon2id can't sign in.** Any local test account created with the old scrypt setup returns an error. Create a new one. No real accounts exist.
 - **New routes can 404 under a running `pnpm dev`.** Next's dev server missed folders created before their files. Restart `pnpm dev`, or move the folder out and back. Production builds aren't affected.
 - **E2E tests leave data behind.** Each `pnpm test:e2e` run adds one `e2e-*@example.com` user and two organisations to the local database. Harmless locally.
+- **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
+- **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
 - **Events are drafts only.** Publishing, images, deleting, multi-day scheduling and ticket types don't exist yet. Each event has exactly one occurrence.
 - **Event managers can edit every event in the organisation,** not only assigned ones (doc 03). Assignment comes with team invites in Phase 2.
 - **The command palette doesn't search events yet.** It only jumps to pages.
@@ -103,6 +113,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Ticket types: built `packages/pricing` test-first with property tests, added the inventory and catalog modules, the oversell constraint, and a Tickets tab with a live all-in price.
 - Events: added the events module, `TenantPrismaService`, composite tenant foreign keys, list, create and edit screens, timezone-safe times and `If-Match` edit protection. Replaced HeroUI's ComboBox with Autocomplete after repeat runs exposed an intermittent bug.
 - Organizations: added the organizations module, deny-by-default `PolicyGuard`, tenant context, Origin checks, a route-driven authorization harness, onboarding, the organisation switcher, and real Team and Settings pages.
 - Dashboard shell: added the sidebar, top bar, phone drawer, command palette and empty section pages, using HeroUI parts because v3 has no Navbar or Sidebar. Installed Playwright at the owner's request, with 11 tests across auth and the shell.

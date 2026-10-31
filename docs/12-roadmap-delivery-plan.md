@@ -84,8 +84,8 @@ flowchart LR
 **Selling structure**
 
 - [x] Events and occurrences (one occurrence per event, with images and publishing still to come)
-- [ ] Ticket types, inventory pools
-- [ ] `packages/pricing` with property tests
+- [x] Ticket types, inventory pools
+- [x] `packages/pricing` with property tests (discounts arrive with promo codes in Phase 2)
 - [ ] Inventory holds with concurrency tests
 - [ ] Sweeper job, outbox relay
 - [ ] Public event page with all-in prices

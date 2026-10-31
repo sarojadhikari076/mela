@@ -1,0 +1,50 @@
+// Owned by the catalog module.
+
+enum TicketKind {
+  PAID
+  FREE
+  DONATION
+
+  @@map("ticket_kind")
+}
+
+model TicketType {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  eventId        String     @map("event_id") @db.Uuid
+  name           String
+  description    String
+  kind           TicketKind
+  // The price, or the smallest amount accepted for a donation ticket.
+  priceMinor     Int        @map("price_minor")
+  currency       String     @db.Char(3)
+  version        Int        @default(1)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  event Event            @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  pools TicketTypePool[]
+
+  // The target of TicketTypePool's composite foreign key.
+  @@unique([id, eventId, organizationId])
+  @@index([eventId])
+  @@index([organizationId])
+  @@map("ticket_type")
+}
+
+// A ticket type can draw from several pools, and a pool can serve several ticket types.
+// Both foreign keys include the event, so a ticket can't draw from another event's pool.
+model TicketTypePool {
+  ticketTypeId   String @map("ticket_type_id") @db.Uuid
+  poolId         String @map("pool_id") @db.Uuid
+  eventId        String @map("event_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+
+  ticketType TicketType    @relation(fields: [ticketTypeId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Cascade)
+  pool       InventoryPool @relation(fields: [poolId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
+
+  @@id([ticketTypeId, poolId])
+  @@index([poolId])
+  @@index([organizationId])
+  @@map("ticket_type_pool")
+}

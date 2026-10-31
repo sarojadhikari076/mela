@@ -17,6 +17,8 @@ Calculation order:
 
 The storefront shows the **all-in price** per ticket from the first view. A breakdown can appear on request, but always alongside the total.
 
+The fee is charged per ticket, and free tickets pay none. An absorbed fee stops at the ticket price, because Stripe refuses an application fee above the charge. Prices include VAT, and the VAT figure is the portion inside the subtotal. Which rate applies, and how the platform fee is treated, are still open in doc 16.
+
 Property-based tests with fast-check prove invariants, such as: the total is never negative, and the parts always sum to the total.
 
 ## 2. Holding inventory

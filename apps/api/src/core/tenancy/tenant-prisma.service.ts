@@ -4,7 +4,13 @@ import { PrismaService } from '../database/prisma.service.js';
 import { TenantContext } from './tenant-context.js';
 
 /** Add a model here when it gains `organization_id`. Anything else is refused. */
-const TENANT_MODELS = new Set(['Event', 'Occurrence']);
+const TENANT_MODELS = new Set([
+  'Event',
+  'Occurrence',
+  'InventoryPool',
+  'TicketType',
+  'TicketTypePool',
+]);
 
 const FILTERED_OPERATIONS = new Set([
   'findUnique',

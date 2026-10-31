@@ -1,0 +1,237 @@
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+
+import {
+  calculatePrice,
+  platformFeePerTicket,
+  PRICING_VERSION,
+  quoteTicket,
+  STANDARD_FEE_SCHEDULE,
+  type FeeMode,
+  type FeeSchedule,
+} from './calculate.js';
+
+const schedule: FeeSchedule = STANDARD_FEE_SCHEDULE;
+
+const unitPrice = fc.integer({ min: 0, max: 1_000_000 });
+const quantity = fc.integer({ min: 1, max: 100 });
+const line = fc.record({ unitPriceMinor: unitPrice, quantity });
+const lines = fc.array(line, { minLength: 1, maxLength: 10 });
+const feeMode = fc.constantFrom<FeeMode>('ABSORB', 'PASS_ON');
+const vatRateBp = fc.constantFrom(0, 500, 2000);
+
+describe('platformFeePerTicket', () => {
+  it.each([
+    // The worked example in docs/01-product-vision.md.
+    [2000, 65],
+    [1000, 50],
+    [0, 0],
+    // 1.5% of £300 plus 35p is £4.85, under the cap.
+    [30000, 485],
+    // 1.5% of £400 plus 35p would be £6.35, so the cap applies.
+    [40000, 500],
+  ])('charges %i minor units a fee of %i', (priceMinor, feeMinor) => {
+    expect(platformFeePerTicket(priceMinor, schedule)).toBe(feeMinor);
+  });
+
+  it('rounds half up, to a whole minor unit', () => {
+    // 1.5% of 100 is exactly 1.5.
+    expect(platformFeePerTicket(100, { ...schedule, fixedMinor: 0 })).toBe(2);
+    // 1.5% of 99 is 1.485.
+    expect(platformFeePerTicket(99, { ...schedule, fixedMinor: 0 })).toBe(1);
+  });
+
+  it('is never negative, and never above the cap', () => {
+    fc.assert(
+      fc.property(unitPrice, (price) => {
+        const fee = platformFeePerTicket(price, schedule);
+
+        expect(Number.isSafeInteger(fee)).toBe(true);
+        expect(fee).toBeGreaterThanOrEqual(0);
+        expect(fee).toBeLessThanOrEqual(schedule.capMinor);
+      }),
+    );
+  });
+
+  it('never falls as the price rises', () => {
+    fc.assert(
+      fc.property(unitPrice, unitPrice, (a, b) => {
+        const [low, high] = a < b ? [a, b] : [b, a];
+
+        expect(platformFeePerTicket(low, schedule)).toBeLessThanOrEqual(
+          platformFeePerTicket(high, schedule),
+        );
+      }),
+    );
+  });
+
+  it('charges nothing on a free ticket', () => {
+    expect(platformFeePerTicket(0, schedule)).toBe(0);
+  });
+});
+
+describe('quoteTicket', () => {
+  it('adds the fee to the price when it is passed on', () => {
+    expect(quoteTicket(2000, 'PASS_ON', schedule)).toEqual({
+      buyerPaysMinor: 2065,
+      organiserReceivesMinor: 2000,
+    });
+  });
+
+  it('takes the fee from the organiser when it is absorbed', () => {
+    expect(quoteTicket(2000, 'ABSORB', schedule)).toEqual({
+      buyerPaysMinor: 2000,
+      organiserReceivesMinor: 1935,
+    });
+  });
+
+  it('never charges more in fees than an absorbed ticket costs', () => {
+    expect(quoteTicket(10, 'ABSORB', schedule)).toEqual({
+      buyerPaysMinor: 10,
+      organiserReceivesMinor: 0,
+    });
+  });
+
+  it('matches what a single ticket costs in a basket', () => {
+    fc.assert(
+      fc.property(unitPrice, feeMode, (price, mode) => {
+        const quote = quoteTicket(price, mode, schedule);
+        const basket = calculatePrice({
+          lines: [{ unitPriceMinor: price, quantity: 1 }],
+          currency: 'GBP',
+          feeMode: mode,
+          feeSchedule: schedule,
+          vatRateBp: 0,
+        });
+
+        expect(basket.totalMinor).toBe(quote.buyerPaysMinor);
+        expect(basket.totalMinor - basket.platformFeeMinor).toBe(quote.organiserReceivesMinor);
+      }),
+    );
+  });
+});
+
+describe('calculatePrice', () => {
+  const price = (input: {
+    lines: { unitPriceMinor: number; quantity: number }[];
+    feeMode: FeeMode;
+    vatRateBp?: number;
+  }) => calculatePrice({ currency: 'GBP', feeSchedule: schedule, vatRateBp: 0, ...input });
+
+  it('records what produced the result, so an order can explain itself for years', () => {
+    expect(
+      price({ lines: [{ unitPriceMinor: 2000, quantity: 2 }], feeMode: 'PASS_ON' }),
+    ).toMatchObject({
+      pricingVersion: PRICING_VERSION,
+      currency: 'GBP',
+      feeMode: 'PASS_ON',
+      subtotalMinor: 4000,
+      buyerFeeMinor: 130,
+      platformFeeMinor: 130,
+      totalMinor: 4130,
+    });
+  });
+
+  it('works out VAT as the portion already inside the price', () => {
+    // £24 including 20% VAT holds £4 of VAT.
+    expect(
+      price({ lines: [{ unitPriceMinor: 2400, quantity: 1 }], feeMode: 'ABSORB', vatRateBp: 2000 })
+        .vatMinor,
+    ).toBe(400);
+  });
+
+  it('refuses an impossible line', () => {
+    for (const bad of [
+      { unitPriceMinor: -1, quantity: 1 },
+      { unitPriceMinor: 1.5, quantity: 1 },
+      { unitPriceMinor: 100, quantity: 0 },
+      { unitPriceMinor: 100, quantity: 1.5 },
+    ]) {
+      expect(() => price({ lines: [bad], feeMode: 'PASS_ON' })).toThrow(RangeError);
+    }
+  });
+
+  it('refuses an empty basket', () => {
+    expect(() => price({ lines: [], feeMode: 'PASS_ON' })).toThrow(RangeError);
+  });
+
+  it('always has parts that sum to the total, and nothing negative', () => {
+    fc.assert(
+      fc.property(lines, feeMode, vatRateBp, (basket, mode, vat) => {
+        const result = price({ lines: basket, feeMode: mode, vatRateBp: vat });
+
+        expect(result.subtotalMinor + result.buyerFeeMinor).toBe(result.totalMinor);
+        expect(result.lines.reduce((sum, item) => sum + item.subtotalMinor, 0)).toBe(
+          result.subtotalMinor,
+        );
+        expect(result.lines.reduce((sum, item) => sum + item.platformFeeMinor, 0)).toBe(
+          result.platformFeeMinor,
+        );
+        expect(result.lines.reduce((sum, item) => sum + item.buyerFeeMinor, 0)).toBe(
+          result.buyerFeeMinor,
+        );
+
+        for (const amount of [
+          result.subtotalMinor,
+          result.buyerFeeMinor,
+          result.platformFeeMinor,
+          result.vatMinor,
+          result.totalMinor,
+        ]) {
+          expect(Number.isSafeInteger(amount)).toBe(true);
+          expect(amount).toBeGreaterThanOrEqual(0);
+        }
+      }),
+    );
+  });
+
+  it('never takes more than the buyer pays, which Stripe would refuse', () => {
+    fc.assert(
+      fc.property(lines, feeMode, (basket, mode) => {
+        const result = price({ lines: basket, feeMode: mode });
+
+        expect(result.platformFeeMinor).toBeLessThanOrEqual(result.totalMinor);
+      }),
+    );
+  });
+
+  it('gives a passing-on organiser their full price, and adds nothing when absorbing', () => {
+    fc.assert(
+      fc.property(lines, (basket) => {
+        const passed = price({ lines: basket, feeMode: 'PASS_ON' });
+        const absorbed = price({ lines: basket, feeMode: 'ABSORB' });
+
+        expect(passed.totalMinor - passed.platformFeeMinor).toBe(passed.subtotalMinor);
+        expect(absorbed.totalMinor).toBe(absorbed.subtotalMinor);
+      }),
+    );
+  });
+
+  it('charges each ticket the same fee, whatever else is in the basket', () => {
+    fc.assert(
+      fc.property(lines, feeMode, (basket, mode) => {
+        const result = price({ lines: basket, feeMode: mode });
+        const reordered = price({ lines: [...basket].reverse(), feeMode: mode });
+
+        expect(reordered.totalMinor).toBe(result.totalMinor);
+        expect(reordered.platformFeeMinor).toBe(result.platformFeeMinor);
+
+        const separate = basket
+          .map((item) => price({ lines: [item], feeMode: mode }).totalMinor)
+          .reduce((sum, total) => sum + total, 0);
+
+        expect(separate).toBe(result.totalMinor);
+      }),
+    );
+  });
+
+  it('never has VAT above the price it sits inside', () => {
+    fc.assert(
+      fc.property(lines, feeMode, vatRateBp, (basket, mode, vat) => {
+        const result = price({ lines: basket, feeMode: mode, vatRateBp: vat });
+
+        expect(result.vatMinor).toBeLessThanOrEqual(result.subtotalMinor);
+      }),
+    );
+  });
+});

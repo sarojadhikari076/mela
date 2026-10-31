@@ -7,5 +7,6 @@ import { EventsRepository } from './infrastructure/events.repository.js';
 @Module({
   controllers: [EventsController],
   providers: [EventsRepository, EventsService],
+  exports: [EventsService],
 })
 export class EventsModule {}

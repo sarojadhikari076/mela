@@ -59,6 +59,9 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 053 | Event routes sit under `/v1/organizations/:orgId/events` | Accepted | `/v1/events/:id`, as doc 08 first listed | The tenant is checked before any event is looked up, and the route-driven authorization tests cover them automatically |
 | 054 | Event web addresses come from the name and don't change on rename | Accepted | Asking the organiser, or following the name | Shared links keep working, and the form stays short. A clash adds a short suffix |
 | 055 | Finance and door staff can read events, and only owners, admins and event managers can change them | Accepted | Hiding events from them | Door staff need event details. Limiting event managers to assigned events comes with team invites in Phase 2 |
+| 056 | Fees are passed on to the buyer by default, stored per event | Accepted | Absorbed by default | The organiser setting is a Phase 2 item, and something had to be the default. Passing on means organisers receive the price they set, and buyers still see one all-in price. Change it in `Event.feeMode` |
+| 057 | An absorbed fee stops at the ticket price, and paid tickets start at 50p | Accepted | Letting the fee exceed the price | Stripe refuses an application fee above the charge. Below 50p a ticket would be mostly fees |
+| 058 | Pools and ticket types are separate things to set up | Accepted | Hiding pools behind a capacity box on each ticket | Shared capacity is a launch feature, and a ticket can draw from two pools. If first-time testers struggle, add a shortcut that creates a pool with the ticket |
 
 ## Notes on the ORM decision
 

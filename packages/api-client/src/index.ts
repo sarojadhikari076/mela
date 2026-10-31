@@ -6,6 +6,8 @@ import {
   meControllerMe,
   organizationsControllerList,
   organizationsControllerMembers,
+  poolsControllerList,
+  ticketTypesControllerList,
 } from './generated/sdk.gen.js';
 import type {
   CurrentUserDtoOutput,
@@ -13,7 +15,9 @@ import type {
   EventListDtoOutput,
   MemberListDtoOutput,
   MembershipListDtoOutput,
+  PoolListDtoOutput,
   ReadinessDtoOutput,
+  TicketTypeListDtoOutput,
 } from './generated/types.gen.js';
 
 export * from './generated/index.js';
@@ -172,4 +176,46 @@ export async function getEvent(
   }
 
   return data;
+}
+
+export async function listPools(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<PoolListDtoOutput['items']> {
+  const { data, response } = await poolsControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!data) {
+    throw new Error(`Could not load capacity pools: ${response?.status ?? 'no response'}`);
+  }
+
+  return data.items;
+}
+
+export async function listTicketTypes(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<TicketTypeListDtoOutput['items']> {
+  const { data, response } = await ticketTypesControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!data) {
+    throw new Error(`Could not load tickets: ${response?.status ?? 'no response'}`);
+  }
+
+  return data.items;
 }

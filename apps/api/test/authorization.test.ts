@@ -61,6 +61,10 @@ describe('authorization across every route', () => {
       method: 'patch',
       path: '/v1/organizations/{orgId}/events/{eventId}',
     });
+    expect(tenantRoutes).toContainEqual({
+      method: 'post',
+      path: '/v1/organizations/{orgId}/events/{eventId}/ticket-types',
+    });
   });
 
   it('gives every controller method a policy', () => {

@@ -4,6 +4,8 @@ import {
   listEvents,
   listMembers,
   listMemberships,
+  listPools,
+  listTicketTypes,
 } from '@ticketpulse/api-client';
 import { headers } from 'next/headers';
 import { cache } from 'react';
@@ -36,6 +38,15 @@ export async function getEvents(organizationId: string, cursor?: string) {
   return listEvents(getApiClient(), await getCookie(), organizationId, cursor);
 }
 
-export async function getEvent(organizationId: string, eventId: string) {
-  return fetchEvent(getApiClient(), await getCookie(), organizationId, eventId);
+/** Cached, because the layout and the page both need it. */
+export const getEvent = cache(async (organizationId: string, eventId: string) =>
+  fetchEvent(getApiClient(), await getCookie(), organizationId, eventId),
+);
+
+export async function getPools(organizationId: string, eventId: string) {
+  return listPools(getApiClient(), await getCookie(), organizationId, eventId);
+}
+
+export async function getTicketTypes(organizationId: string, eventId: string) {
+  return listTicketTypes(getApiClient(), await getCookie(), organizationId, eventId);
 }

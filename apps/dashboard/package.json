@@ -24,6 +24,7 @@
     "@ticketpulse/api-client": "workspace:*",
     "@ticketpulse/contracts": "workspace:*",
     "@ticketpulse/i18n": "workspace:*",
+    "@ticketpulse/pricing": "workspace:*",
     "@ticketpulse/ui": "workspace:*",
     "better-auth": "catalog:",
     "next": "catalog:",

@@ -1,24 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { STORAGE_STATE } from './support';
+import { fillDateTime, fillEvent, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
-
-/** Types into a segmented date field: day, month, year, hour, minute. */
-async function fillDateTime(page: Page, label: string, digits: string) {
-  await page.getByRole('group', { name: label }).getByRole('spinbutton').first().click();
-  await page.keyboard.type(digits);
-}
-
-async function fillEvent(page: Page, name: string) {
-  await page.getByLabel('Event name').fill(name);
-  await page.getByLabel('Description').fill('Three days by the river.');
-  await fillDateTime(page, 'Starts', '020720271900');
-  await fillDateTime(page, 'Ends', '040720272200');
-  await page.getByLabel('Venue').fill('Riverside Park');
-  await page.getByLabel('Address').fill('1 River Road');
-  await page.getByLabel('City').fill('Bristol');
-}
 
 test('an organiser creates a draft, and it appears in the list', async ({ page }) => {
   const name = `Festival ${String(Date.now())}`;
