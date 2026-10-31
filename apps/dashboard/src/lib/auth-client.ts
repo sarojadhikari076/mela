@@ -1,4 +1,5 @@
 import { AUTH_BASE_PATH } from '@ticketpulse/contracts';
+import { organizationClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 export const authClient = createAuthClient({
@@ -6,6 +7,7 @@ export const authClient = createAuthClient({
   basePath: AUTH_BASE_PATH,
   // The API is on another origin, and the session cookie has to travel with each call.
   fetchOptions: { credentials: 'include' },
+  plugins: [organizationClient()],
 });
 
 const UNREACHABLE = "We couldn't reach the server. Check your connection and try again.";

@@ -1,0 +1,193 @@
+import type { INestApplication } from '@nestjs/common';
+import {
+  memberListSchema,
+  membershipListSchema,
+  organizationSchema,
+  problemSchema,
+} from '@ticketpulse/contracts';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { PrismaService } from '../src/core/database/prisma.service.js';
+import {
+  addMember,
+  createAccount,
+  createOrganization,
+  DASHBOARD_ORIGIN,
+  type Account,
+} from './support/accounts.js';
+import { createHttpApp } from './support/create-http-app.js';
+
+describe('organizations', () => {
+  let app: INestApplication<App>;
+  let owner: Account;
+  let organization: { id: string; slug: string };
+
+  beforeAll(async () => {
+    app = await createHttpApp();
+    owner = await createAccount(app);
+    organization = await createOrganization(app, owner);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const post = (account: Account, body: object) =>
+    request(app.getHttpServer())
+      .post('/v1/organizations')
+      .set('Cookie', account.cookie)
+      .set('Origin', DASHBOARD_ORIGIN)
+      .send(body);
+
+  const get = (account: Account, path: string) =>
+    request(app.getHttpServer()).get(path).set('Cookie', account.cookie);
+
+  it('makes the creator its owner', async () => {
+    const response = await get(owner, '/v1/organizations').expect(200);
+
+    expect(membershipListSchema.parse(response.body).items).toEqual([
+      expect.objectContaining({ id: organization.id, role: 'owner' }),
+    ]);
+  });
+
+  it('lists only the organizations a user belongs to', async () => {
+    const outsider = await createAccount(app);
+    const response = await get(outsider, '/v1/organizations').expect(200);
+
+    expect(membershipListSchema.parse(response.body).items).toEqual([]);
+  });
+
+  it('rejects an invalid slug, listing the field', async () => {
+    const response = await post(owner, { name: 'Bad', slug: 'Not A Slug' }).expect(422);
+
+    expect(problemSchema.parse(response.body)).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      meta: { fields: [expect.objectContaining({ path: 'slug' })] },
+    });
+  });
+
+  it('refuses a slug that is already taken', async () => {
+    const response = await post(owner, { name: 'Copy', slug: organization.slug }).expect(409);
+
+    expect(problemSchema.parse(response.body).code).toBe('ORGANIZATION_SLUG_TAKEN');
+  });
+
+  it('lets exactly one of two parallel requests claim a slug', async () => {
+    const body = { name: 'Race', slug: `race-${organization.id}` };
+    const responses = await Promise.all([post(owner, body), post(owner, body)]);
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+  });
+
+  it('refuses a cookie-authenticated mutation from an unknown origin', async () => {
+    await request(app.getHttpServer())
+      .post('/v1/organizations')
+      .set('Cookie', owner.cookie)
+      .set('Origin', 'https://evil.example')
+      .send({ name: 'Evil', slug: 'evil-org' })
+      .expect(403);
+  });
+
+  it('refuses a cookie-authenticated mutation with no origin', async () => {
+    await request(app.getHttpServer())
+      .post('/v1/organizations')
+      .set('Cookie', owner.cookie)
+      .send({ name: 'Evil', slug: 'evil-org' })
+      .expect(403);
+  });
+
+  it('returns an organization to its members, and hides it from everyone else', async () => {
+    const outsider = await createAccount(app);
+    const response = await get(owner, `/v1/organizations/${organization.id}`).expect(200);
+
+    expect(organizationSchema.parse(response.body).slug).toBe(organization.slug);
+
+    const hidden = await get(outsider, `/v1/organizations/${organization.id}`).expect(404);
+
+    expect(problemSchema.parse(hidden.body).code).toBe('ORGANIZATION_NOT_FOUND');
+  });
+
+  it('treats a malformed id as a missing organization', async () => {
+    await get(owner, '/v1/organizations/not-a-uuid').expect(404);
+  });
+
+  it('shows members to owners and admins', async () => {
+    const admin = await createAccount(app);
+
+    await addMember(app, organization.id, admin, 'admin');
+
+    for (const account of [owner, admin]) {
+      const response = await get(account, `/v1/organizations/${organization.id}/members`).expect(
+        200,
+      );
+      const { items } = memberListSchema.parse(response.body);
+
+      expect(items.map(({ email }) => email)).toEqual(
+        expect.arrayContaining([owner.email, admin.email]),
+      );
+    }
+  });
+
+  it.each(['event_manager', 'finance', 'door_staff'] as const)(
+    'forbids %s from the member list',
+    async (role) => {
+      const member = await createAccount(app);
+
+      await addMember(app, organization.id, member, role);
+
+      const response = await get(member, `/v1/organizations/${organization.id}/members`).expect(
+        403,
+      );
+
+      expect(problemSchema.parse(response.body).code).toBe('FORBIDDEN');
+    },
+  );
+
+  it("never returns another organization's members", async () => {
+    const otherOwner = await createAccount(app);
+    const other = await createOrganization(app, otherOwner);
+    const response = await get(otherOwner, `/v1/organizations/${other.id}/members`).expect(200);
+
+    expect(memberListSchema.parse(response.body).items.map(({ email }) => email)).toEqual([
+      otherOwner.email,
+    ]);
+  });
+
+  it('closes the organization routes Better Auth would otherwise expose', async () => {
+    await request(app.getHttpServer())
+      .post('/v1/auth/organization/create')
+      .set('Cookie', owner.cookie)
+      .set('Origin', DASHBOARD_ORIGIN)
+      .send({ name: 'Bypass', slug: 'bypass-org' })
+      .expect(404);
+  });
+
+  it('sets an active organization only for its members', async () => {
+    const outsider = await createAccount(app);
+    const setActive = (account: Account) =>
+      request(app.getHttpServer())
+        .post('/v1/auth/organization/set-active')
+        .set('Cookie', account.cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send({ organizationId: organization.id });
+
+    await setActive(owner).expect(200);
+    await setActive(outsider).expect(403);
+
+    const me = await get(owner, '/v1/me').expect(200);
+
+    expect(me.body).toMatchObject({ activeOrganizationId: organization.id });
+  });
+
+  it('refuses an unknown role at the database', async () => {
+    const account = await createAccount(app);
+
+    await expect(
+      app.get(PrismaService).member.create({
+        data: { organizationId: organization.id, userId: account.id, role: 'superuser' },
+      }),
+    ).rejects.toThrow();
+  });
+});

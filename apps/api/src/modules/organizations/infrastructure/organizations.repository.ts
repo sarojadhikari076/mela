@@ -1,0 +1,83 @@
+import { Injectable } from '@nestjs/common';
+import {
+  organizationRoleSchema,
+  type CreateOrganizationInput,
+  type Membership,
+  type Organization,
+  type OrganizationRole,
+} from '@ticketpulse/contracts';
+
+import { PrismaService } from '../../../core/database/prisma.service.js';
+import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
+
+const UNIQUE_VIOLATION = 'P2002';
+
+export type MemberRecord = { id: string; userId: string; role: OrganizationRole; joinedAt: Date };
+
+function isUniqueViolation(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
+}
+
+@Injectable()
+export class OrganizationsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async createWithOwner(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
+    try {
+      const { id, name, slug } = await this.prisma.organization.create({
+        data: { ...input, members: { create: { userId: ownerId, role: 'owner' } } },
+      });
+
+      return { id, name, slug };
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new OrganizationSlugTakenError();
+      }
+
+      throw error;
+    }
+  }
+
+  async findRole(organizationId: string, userId: string): Promise<OrganizationRole | null> {
+    const member = await this.prisma.member.findUnique({
+      where: { organizationId_userId: { organizationId, userId } },
+      select: { role: true },
+    });
+
+    return member && organizationRoleSchema.parse(member.role);
+  }
+
+  async listMemberships(userId: string): Promise<Membership[]> {
+    const members = await this.prisma.member.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+      select: { role: true, organization: { select: { id: true, name: true, slug: true } } },
+    });
+
+    return members.map(({ role, organization }) => ({
+      ...organization,
+      role: organizationRoleSchema.parse(role),
+    }));
+  }
+
+  findById(organizationId: string): Promise<Organization | null> {
+    return this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true, name: true, slug: true },
+    });
+  }
+
+  async listMembers(organizationId: string): Promise<MemberRecord[]> {
+    const members = await this.prisma.member.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return members.map(({ id, userId, role, createdAt }) => ({
+      id,
+      userId,
+      role: organizationRoleSchema.parse(role),
+      joinedAt: createdAt,
+    }));
+  }
+}

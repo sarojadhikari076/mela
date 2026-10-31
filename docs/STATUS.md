@@ -8,21 +8,27 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
 - **Feature in progress:** None. The email and password auth slice is built and waiting for the owner's test. Everything stays on this machine until the release gate in doc 12.
-- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, and Playwright tests.
+- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
 1. The owner tests the auth slice and the local stack, using the steps below.
-2. Add the organization switcher to the sidebar as part of the next slice.
-3. Build that slice: organizations, members and roles, as API, backend and dashboard UI, starting with a create-organization step after sign-up. Then the deny-by-default guard, tenant context and test harness from doc 12.
+2. Build the next slice from doc 12: events and occurrences, as API, backend and dashboard UI, with the Prisma tenant extension (doc 14, decision 052). Stripe Connect onboarding needs a Stripe test account from the owner, so ask first if it should come before events.
 
 ## Built and verified
 
 Nothing yet. Items move here once the owner has tested them.
 
 ## Built, waiting for the owner to test
+
+**Organizations.** Needs `pnpm dev` restarted, so the new migration and routes load.
+
+1. Create a new account. You're taken to "Create your organisation" and can't reach the dashboard until you do. The web address fills in from the name.
+2. Open Team to see yourself as Owner, and Settings for the organisation's details. Settings is read-only for now.
+3. From the switcher at the top of the sidebar, choose "New organisation", then switch between the two. Your choice survives a reload.
+4. Try a web address that's already taken. The field explains the problem.
 
 **Dashboard shell.** Needs `pnpm dev` running, and a restart if it was already running.
 
@@ -59,11 +65,13 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **The API image is 990 MB.** It works, but about 295 MB of it is Next.js. `better-auth` lists `next` as an optional peer dependency, and pnpm links it from the web apps elsewhere in the workspace. `autoInstallPeers: false` and re-resolving the pruned workspace didn't remove it. Look at this again with the deployment work, without using overrides.
 - **ESLint is held at 9, which npm marks as unsupported.** See doc 05 and doc 16.
 - **One audit exception.** `multer` has a high-severity advisory that only an override could fix now. No API route reaches it. The exception is in `pnpm-workspace.yaml`, and doc 16 says when to remove it.
-- **Not wired up yet, on purpose:** Sentry (installed, needs a DSN, comes at the release gate), general API rate limiting (auth routes are limited, and `apps/api/src/core/redis` is ready for the rest), Origin checks on the API's own cookie-authenticated mutations (doc 09, due with the first such route), the parent-domain session cookie (`crossSubDomainCookies`, needed once the dashboard and API are on separate subdomains at the release gate), and a CSP on the Next.js apps (comes with Stripe in Phase 1, and the dashboard's inline theme script will need a hash).
+- **Not wired up yet, on purpose:** Sentry (installed, needs a DSN, comes at the release gate), general API rate limiting (auth routes are limited, and `apps/api/src/core/redis` is ready for the rest), the parent-domain session cookie (`crossSubDomainCookies`, needed once the dashboard and API are on separate subdomains at the release gate), and a CSP on the Next.js apps (comes with Stripe in Phase 1, and the dashboard's inline theme script will need a hash).
 - **Auth isn't finished.** Still to come: Google and passkey sign-up (doc 03, M1, and Google needs OAuth credentials), forgotten password and email verification (both need email delivery, so there's deliberately no "Forgot password?" link yet), a breached-password check (doc 09, not added because it calls an outside service on sign-up), and 2FA (M3).
 - **Accounts made before Argon2id can't sign in.** Any local test account created with the old scrypt setup returns an error. Create a new one. No real accounts exist.
 - **New routes can 404 under a running `pnpm dev`.** Next's dev server missed folders created before their files. Restart `pnpm dev`, or move the folder out and back. Production builds aren't affected.
-- **E2E tests leave accounts behind.** Each `pnpm test:e2e` run adds one `e2e-*@example.com` user to the local database. Harmless locally.
+- **E2E tests leave data behind.** Each `pnpm test:e2e` run adds one `e2e-*@example.com` user and two organisations to the local database. Harmless locally.
+- **Organisations can't be edited or deleted yet, and invites don't exist.** Only owners can exist through the product today, so the non-owner view of Team is covered by API tests but hasn't been seen in a browser.
+- **Better Auth still has unused invitation tables and a rule from its plugin.** Nothing can reach them while its organization routes are closed.
 - **Module boundary rule 2 has no automated check.** See doc 16.
 
 ## Waiting on the owner
@@ -85,6 +93,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Organizations: added the organizations module, deny-by-default `PolicyGuard`, tenant context, Origin checks, a route-driven authorization harness, onboarding, the organisation switcher, and real Team and Settings pages.
 - Dashboard shell: added the sidebar, top bar, phone drawer, command palette and empty section pages, using HeroUI parts because v3 has no Navbar or Sidebar. Installed Playwright at the owner's request, with 11 tests across auth and the shell.
 - Auth page design: at the owner's request, moved sign-in and sign-up to two columns, with an Unsplash concert photo on the left and a provisional logo above the form. Compared Eventbrite, Stripe and split-screen examples first.
 - Dashboard auth: built sign-up, sign-in and sign-out across the API, contracts and dashboard. Added Argon2id, Redis-backed auth rate limits, allow-listed CORS and a server-side session check. The browser test found nested buttons in the account menu and a silent failure when the network drops, both fixed. The owner set the build order: backend and dashboard first, in vertical slices, using HeroUI components.

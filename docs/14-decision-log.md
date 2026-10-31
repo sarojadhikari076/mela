@@ -52,6 +52,10 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 046 | Two-column auth pages, with an Unsplash concert photo and a provisional logo | Accepted | A centred card, or a generated image | Owner's choice. The photo is `apps/dashboard/src/app/(auth)/stage.jpg`, by [Teagan Methorst](https://unsplash.com/photos/people-standing-on-stage-with-lights-1444c7XkWCQ), under the Unsplash License, which needs no attribution. Its crowd is in silhouette. Swap it, and `packages/ui/src/logo.tsx`, when brand assets exist |
 | 047 | Build the command palette from HeroUI parts and React Aria's `Autocomplete` | Accepted | `cmdk`, as doc 04 first suggested | Decision 041: HeroUI first. No new library, and the keyboard behaviour comes from React Aria |
 | 048 | Add Playwright now, ahead of Phase 3 | Accepted | Manual browser checks | Owner's choice. It found a 404 in its first run that a manual pass could have missed |
+| 049 | The organizations module owns organizations and members, and Better Auth's organization routes are closed except `set-active` | Accepted | Calling Better Auth's organization API from the dashboard | Those routes would be a second way in that skips our schemas, roles and tenant guard. Better Auth still keeps the active organization on the session |
+| 050 | Someone outside an organization gets 404, and the wrong role gets 403 | Accepted | 403 for both | Doc 06: a wrong tenant behaves like a missing record, so nobody can probe which organizations exist |
+| 051 | The active organization is a session preference, and API routes always take `:orgId` | Accepted | Reading the tenant from the session | Authorization never depends on session state, and a stale or missing choice falls back to the first membership |
+| 052 | The Prisma tenant extension waits for the first tenant-owned table beyond `member` | Accepted | Building it now | It has nothing to scope yet. `TenantContext` is in place for it. Build it with events |
 
 ## Notes on the ORM decision
 

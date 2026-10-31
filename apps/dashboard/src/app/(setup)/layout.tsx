@@ -1,0 +1,29 @@
+import { ToastProvider } from '@heroui/react';
+import { Logo } from '@ticketpulse/ui';
+import { redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
+
+import { UserMenu } from '../../components/user-menu';
+import { getCurrentUser } from '../../lib/session';
+
+/** Steps a signed-in user completes outside the main shell. */
+export default async function SetupLayout({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect('/sign-in');
+  }
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="flex items-center justify-between gap-4 px-4 py-2">
+        <Logo />
+        <UserMenu name={user.name} email={user.email} />
+      </header>
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-12">
+        {children}
+      </main>
+      <ToastProvider />
+    </div>
+  );
+}

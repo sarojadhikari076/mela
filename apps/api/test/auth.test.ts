@@ -75,27 +75,6 @@ describe('Better Auth inside NestJS', () => {
     });
   });
 
-  it('creates an organization and makes it active on the session', async () => {
-    const created = await request(app.getHttpServer())
-      .post('/v1/auth/organization/create')
-      .set('Cookie', cookie)
-      .send({ name: 'Riverside Festival', slug: 'riverside-festival' })
-      .expect(200);
-
-    const { id: organizationId } = created.body as { id: string };
-
-    await request(app.getHttpServer())
-      .post('/v1/auth/organization/set-active')
-      .set('Cookie', cookie)
-      .send({ organizationId })
-      .expect(200);
-
-    const me = await request(app.getHttpServer()).get('/v1/me').set('Cookie', cookie).expect(200);
-
-    expect(organizationId).toMatch(UUID_V7);
-    expect(me.body).toMatchObject({ activeOrganizationId: organizationId });
-  });
-
   it('stores the password as Argon2id', async () => {
     const account = await app
       .get(PrismaService)

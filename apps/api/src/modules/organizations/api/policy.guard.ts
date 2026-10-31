@@ -1,0 +1,83 @@
+import {
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+  type CanActivate,
+  type ExecutionContext,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { z } from 'zod';
+
+import { POLICY_KEY, type Policy } from '../../../core/authorization/policy.js';
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { OrganizationNotFoundError } from '../domain/organization-errors.js';
+import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
+
+const organizationIdSchema = z.uuid();
+
+type AuthorizedRequest = { params: { orgId?: string }; user?: { id: string } | null };
+
+/**
+ * Deny by default: a route with no policy can't be reached. Better Auth's guard resolves the
+ * session first. See docs/08-api-design.md and the tenancy layers in doc 06.
+ */
+@Injectable()
+export class PolicyGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly organizations: OrganizationsRepository,
+    private readonly tenant: TenantContext,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const policy = this.reflector.getAllAndOverride<Policy | undefined>(POLICY_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (!policy) {
+      throw new ForbiddenException();
+    }
+
+    if (policy.kind === 'public') {
+      return true;
+    }
+
+    const request = context.switchToHttp().getRequest<AuthorizedRequest>();
+
+    if (!request.user) {
+      throw new UnauthorizedException();
+    }
+
+    if (policy.kind === 'authenticated') {
+      return true;
+    }
+
+    await this.authorizeMember(request.params.orgId, request.user.id, policy.roles);
+
+    return true;
+  }
+
+  private async authorizeMember(
+    organizationId: string | undefined,
+    userId: string,
+    roles: readonly string[],
+  ): Promise<void> {
+    if (!organizationIdSchema.safeParse(organizationId).success || !organizationId) {
+      throw new OrganizationNotFoundError();
+    }
+
+    const role = await this.organizations.findRole(organizationId, userId);
+
+    // An outsider learns nothing: to them, another tenant's organization doesn't exist.
+    if (!role) {
+      throw new OrganizationNotFoundError();
+    }
+
+    if (!roles.includes(role)) {
+      throw new ForbiddenException();
+    }
+
+    this.tenant.enter(organizationId);
+  }
+}

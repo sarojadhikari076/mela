@@ -1,0 +1,55 @@
+import { randomInt, randomUUID } from 'node:crypto';
+
+import type { INestApplication } from '@nestjs/common';
+import type { OrganizationRole } from '@ticketpulse/contracts';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+
+import { PrismaService } from '../../src/core/database/prisma.service.js';
+
+export const DASHBOARD_ORIGIN = 'http://localhost:3001';
+
+export type Account = { id: string; email: string; cookie: string[] };
+
+/** Each call looks like a different address, so sign-up's rate limit doesn't apply across tests. */
+export async function createAccount(app: INestApplication<App>): Promise<Account> {
+  const email = `${randomUUID()}@example.com`;
+  const response = await request(app.getHttpServer())
+    .post('/v1/auth/sign-up/email')
+    .set('X-Forwarded-For', `198.51.100.${String(randomInt(1, 255))}`)
+    .send({ name: 'Test Organiser', email, password: 'correct-horse-battery-staple' })
+    .expect(200);
+
+  return {
+    id: (response.body as { user: { id: string } }).user.id,
+    email,
+    cookie: response.headers['set-cookie'] as unknown as string[],
+  };
+}
+
+export async function createOrganization(
+  app: INestApplication<App>,
+  owner: Account,
+): Promise<{ id: string; slug: string }> {
+  const slug = `org-${randomUUID()}`;
+  const response = await request(app.getHttpServer())
+    .post('/v1/organizations')
+    .set('Cookie', owner.cookie)
+    .set('Origin', DASHBOARD_ORIGIN)
+    .send({ name: 'Riverside Festival', slug })
+    .expect(201);
+
+  return { id: (response.body as { id: string }).id, slug };
+}
+
+/** Invites don't exist yet, so tests add members directly. */
+export async function addMember(
+  app: INestApplication<App>,
+  organizationId: string,
+  account: Account,
+  role: OrganizationRole,
+): Promise<void> {
+  await app
+    .get(PrismaService)
+    .member.create({ data: { organizationId, userId: account.id, role } });
+}

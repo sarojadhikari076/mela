@@ -63,6 +63,17 @@ test.describe('on a phone', () => {
     await expect(drawer).toBeHidden();
   });
 
+  test('the organisation switcher works from inside the drawer', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await page
+      .getByRole('dialog', { name: 'Menu' })
+      .getByRole('button', { name: /Switch organisation/ })
+      .click();
+
+    await expect(page.getByRole('menuitem', { name: 'New organisation' })).toBeVisible();
+  });
+
   test('the page does not scroll sideways', async ({ page }) => {
     await page.goto('/');
 

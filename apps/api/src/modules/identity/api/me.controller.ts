@@ -5,6 +5,8 @@ import { currentUserSchema, problemSchema } from '@ticketpulse/contracts';
 import type { CurrentUser } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
+import { Authenticated } from '../../../core/authorization/policy.js';
+
 class CurrentUserDto extends createZodDto(currentUserSchema) {}
 class ProblemDto extends createZodDto(problemSchema) {}
 
@@ -17,6 +19,7 @@ type SessionWithOrganization = UserSession & {
 @Controller('me')
 export class MeController {
   @Get()
+  @Authenticated()
   @ZodResponse({ type: CurrentUserDto })
   @ApiUnauthorizedResponse({ type: ProblemDto.Output })
   me(@Session() { user, session }: SessionWithOrganization): CurrentUser {

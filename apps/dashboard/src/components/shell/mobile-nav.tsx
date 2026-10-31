@@ -12,12 +12,20 @@ import {
   DrawerHeading,
   DrawerRoot,
 } from '@heroui/react';
+import type { Membership } from '@ticketpulse/contracts';
 import { Logo } from '@ticketpulse/ui';
 import { useState } from 'react';
 
 import { NavLinks } from './nav-links';
+import { OrganizationSwitcher } from './organization-switcher';
 
-export function MobileNav() {
+export function MobileNav({
+  organizations,
+  activeId,
+}: {
+  organizations: Membership[];
+  activeId: string;
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -41,7 +49,8 @@ export function MobileNav() {
                 <Logo />
               </DrawerHeading>
             </DrawerHeader>
-            <DrawerBody>
+            <DrawerBody className="flex flex-col gap-4">
+              <OrganizationSwitcher organizations={organizations} activeId={activeId} />
               <NavLinks
                 onNavigate={() => {
                   setIsOpen(false);

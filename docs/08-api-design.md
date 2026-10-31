@@ -34,7 +34,7 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 | Rate limits | Standard `RateLimit-*` headers, returning 429 |
 | Validation | 422 `application/problem+json` with code `VALIDATION_FAILED`, listing each field in `meta.fields` |
 | Health | `/health/live` and `/health/ready` sit outside `/v1`. Readiness returns 503 with the same body when a dependency is down |
-| Sign-in | Better Auth owns `/v1/auth/*`, so those routes are not in the OpenAPI document |
+| Sign-in | Better Auth owns `/v1/auth/*`, so those routes are not in the OpenAPI document. Its organization routes are closed except `set-active`, because the organizations module owns those rules |
 
 ## Example error
 
@@ -52,9 +52,14 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 
 ## Authorization
 
-Every route must declare a policy. The global guard denies anything that does not. Today that guard is Better Auth's, with `@AllowAnonymous()` as the opt-out. The policy decorators below arrive with the Phase 1 authorization work.
+Every route must declare a policy. `PolicyGuard` denies anything that does not, and a test fails if a route has none. Available today: `@Public()`, `@Authenticated()` and `@RequireRole()`, in `apps/api/src/core/authorization/policy.ts`. `@RequireRole()` with no roles means any member. The others below arrive with the features that need them.
+
+A user outside the organization gets 404 `ORGANIZATION_NOT_FOUND`, while a member with the wrong role gets 403 `FORBIDDEN`. `apps/api/test/authorization.test.ts` builds its tenant checks from the OpenAPI route list, so a new `:orgId` route is covered automatically.
+
+Cookie-authenticated mutations must come from an allow-listed `Origin`, enforced by `OriginGuard`.
 
 ```ts
+@Authenticated()                             // any signed-in user
 @Public()                                    // buyer storefront
 @RequireRole('finance')                      // organisation scoped
 @RequirePermission('orders.refund')          // fine grained

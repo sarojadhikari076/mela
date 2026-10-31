@@ -11,6 +11,7 @@ type FormTextFieldProps<Values extends FieldValues> = {
   description?: string;
   type?: ComponentProps<typeof TextField>['type'];
   autoComplete?: string;
+  onValueChange?: (value: string) => void;
 };
 
 /** A HeroUI text field wired to React Hook Form, showing the schema's message on error. */
@@ -21,6 +22,7 @@ export function FormTextField<Values extends FieldValues>({
   description,
   type = 'text',
   autoComplete,
+  onValueChange,
 }: FormTextFieldProps<Values>) {
   return (
     <Controller
@@ -34,7 +36,10 @@ export function FormTextField<Values extends FieldValues>({
           type={type}
           name={field.name}
           value={field.value}
-          onChange={field.onChange}
+          onChange={(value) => {
+            field.onChange(value);
+            onValueChange?.(value);
+          }}
           onBlur={field.onBlur}
           isInvalid={fieldState.invalid}
         >

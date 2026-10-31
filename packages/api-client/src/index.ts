@@ -1,6 +1,16 @@
 import { createClient, createConfig, type Client } from './generated/client/index.js';
-import { healthControllerReady, meControllerMe } from './generated/sdk.gen.js';
-import type { CurrentUserDtoOutput, ReadinessDtoOutput } from './generated/types.gen.js';
+import {
+  healthControllerReady,
+  meControllerMe,
+  organizationsControllerList,
+  organizationsControllerMembers,
+} from './generated/sdk.gen.js';
+import type {
+  CurrentUserDtoOutput,
+  MemberListDtoOutput,
+  MembershipListDtoOutput,
+  ReadinessDtoOutput,
+} from './generated/types.gen.js';
 
 export * from './generated/index.js';
 
@@ -11,11 +21,16 @@ const REQUEST_TIMEOUT_MS = 3_000;
 export function createApiClient({
   baseUrl,
   fetch,
+  credentials,
 }: {
   baseUrl: string;
   fetch?: typeof globalThis.fetch;
+  /** The browser needs `include` to send the session cookie to the API's origin. */
+  credentials?: RequestCredentials;
 }): ApiClient {
-  return createClient(createConfig({ baseUrl, ...(fetch && { fetch }) }));
+  return createClient(
+    createConfig({ baseUrl, ...(fetch && { fetch }), ...(credentials && { credentials }) }),
+  );
 }
 
 /** Returns null only when the API can't be reached. A 503 still carries a useful report. */
@@ -62,4 +77,47 @@ export async function getCurrentUser(
   }
 
   return data;
+}
+
+export async function listMemberships(
+  client: ApiClient,
+  cookie: string,
+): Promise<MembershipListDtoOutput['items']> {
+  const { data, response } = await organizationsControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!data) {
+    throw new Error(`Could not load organizations: ${response?.status ?? 'no response'}`);
+  }
+
+  return data.items;
+}
+
+/** Returns null when this member's role can't see the list, which isn't a failure. */
+export async function listMembers(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<MemberListDtoOutput['items'] | null> {
+  const { data, response } = await organizationsControllerMembers({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 403) {
+    return null;
+  }
+
+  if (!data) {
+    throw new Error(`Could not load members: ${response?.status ?? 'no response'}`);
+  }
+
+  return data.items;
 }

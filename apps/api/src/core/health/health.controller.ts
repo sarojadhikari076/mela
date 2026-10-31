@@ -1,11 +1,11 @@
 import { Controller, Get, Res } from '@nestjs/common';
 import { ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
-import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 import { livenessSchema, readinessSchema } from '@ticketpulse/contracts';
 import type { Liveness, Readiness } from '@ticketpulse/contracts';
 import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
+import { Public } from '../authorization/policy.js';
 import { HealthService } from './health.service.js';
 
 class LivenessDto extends createZodDto(livenessSchema) {}
@@ -13,7 +13,7 @@ class ReadinessDto extends createZodDto(readinessSchema) {}
 
 /** Probes for the host and uptime checks. These stay outside the `/v1` prefix. */
 @ApiTags('Health')
-@AllowAnonymous()
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}

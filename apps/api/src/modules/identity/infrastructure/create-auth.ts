@@ -18,6 +18,7 @@ import { hashPassword, verifyPassword } from './password.js';
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 export const SIGN_IN_LIMIT = 10;
 export const SIGN_UP_LIMIT = 5;
+const SET_ACTIVE_PATH = '/organization/set-active';
 
 export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvService) {
   return betterAuth({
@@ -45,8 +46,13 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       },
     },
     hooks: {
-      // Better Auth doesn't know the shared schema, so its rules are applied here.
       before: createAuthMiddleware((context) => {
+        // The organizations module owns these rules, so only this session setting stays open.
+        if (context.path.startsWith('/organization/') && context.path !== SET_ACTIVE_PATH) {
+          throw new APIError('NOT_FOUND');
+        }
+
+        // Better Auth doesn't know the shared schema, so its rules are applied here.
         if (context.path === '/sign-up/email' && !signUpSchema.safeParse(context.body).success) {
           throw new APIError('UNPROCESSABLE_ENTITY', {
             code: 'VALIDATION_FAILED',

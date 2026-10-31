@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createApiClient, getCurrentUser } from './index.js';
+import { createApiClient, getCurrentUser, listMembers } from './index.js';
 
 const baseUrl = 'http://api.test';
 
@@ -56,5 +56,19 @@ describe('getCurrentUser', () => {
     const client = createApiClient({ baseUrl, fetch: () => Promise.reject(new TypeError('down')) });
 
     await expect(getCurrentUser(client, '')).rejects.toThrow();
+  });
+});
+
+describe('listMembers', () => {
+  it('returns null when the role may not see the list', async () => {
+    const client = createApiClient({ baseUrl, fetch: respondWith(403, { code: 'FORBIDDEN' }) });
+
+    await expect(listMembers(client, '', user.id)).resolves.toBeNull();
+  });
+
+  it('throws on any other failure', async () => {
+    const client = createApiClient({ baseUrl, fetch: respondWith(500, {}) });
+
+    await expect(listMembers(client, '', user.id)).rejects.toThrow('500');
   });
 });

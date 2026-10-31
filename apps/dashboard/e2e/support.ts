@@ -11,3 +11,8 @@ export function organiserEmail(): string {
 
   return email;
 }
+
+/** Unique per run, because the web address it produces is unique across the platform. */
+export function organizationName(): string {
+  return `Riverside ${organiserEmail().replace(/\D/g, '')}`;
+}

@@ -5,6 +5,7 @@ import { EnvService } from '../../core/config/env.service.js';
 import { PrismaService } from '../../core/database/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
 import { MeController } from './api/me.controller.js';
+import { UserDirectory } from './application/user-directory.js';
 import { createAuth } from './infrastructure/create-auth.js';
 
 /**
@@ -23,5 +24,7 @@ import { createAuth } from './infrastructure/create-auth.js';
     }),
   ],
   controllers: [MeController],
+  providers: [UserDirectory],
+  exports: [UserDirectory],
 })
 export class IdentityModule {}

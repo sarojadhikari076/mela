@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 
 import { PageHeader } from '../../components/shell/page-header';
 import { getApiClient } from '../../lib/api';
-import { getCurrentUser } from '../../lib/session';
+import { getActiveMembership, getCurrentUser } from '../../lib/session';
 
 async function LiveSystemStatus() {
   await connection();
@@ -14,13 +14,13 @@ async function LiveSystemStatus() {
 }
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser();
+  const [user, organization] = await Promise.all([getCurrentUser(), getActiveMembership()]);
 
   return (
     <div className="flex max-w-xl flex-col gap-8">
       <PageHeader
         title={`Welcome, ${user?.name.split(/\s+/)[0] ?? ''}`}
-        description="You're signed in. Setting up your organisation comes next."
+        description={`You're managing ${organization?.name ?? 'your organisation'}.`}
       />
 
       <Suspense fallback={<SystemStatusSkeleton />}>

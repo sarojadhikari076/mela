@@ -76,9 +76,9 @@ flowchart LR
 **Identity and tenancy**
 
 - [x] Better Auth: sign-up, sign-in, sessions, by email and password (Google and passkeys are still to come)
-- [ ] Organizations, members, roles
-- [ ] Deny-by-default authorization guard and tenant context
-- [ ] Automated tenant and authorization test harness
+- [x] Organizations, members, roles (invites come with Phase 2's team work)
+- [x] Deny-by-default authorization guard and tenant context
+- [x] Automated tenant and authorization test harness
 - [ ] Stripe Connect onboarding in test mode
 
 **Selling structure**
