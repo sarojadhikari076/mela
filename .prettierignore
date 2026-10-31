@@ -1,0 +1,16 @@
+# Written by hand and left as authored
+docs/
+CLAUDE.md
+
+# Generated
+pnpm-lock.yaml
+packages/api-client/openapi.json
+packages/api-client/src/generated/
+packages/db/src/generated/
+packages/db/prisma/migrations/
+
+# Build output
+dist/
+.next/
+.turbo/
+coverage/

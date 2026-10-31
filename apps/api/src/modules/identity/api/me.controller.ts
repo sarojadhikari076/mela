@@ -1,0 +1,30 @@
+import { Controller, Get } from '@nestjs/common';
+import { ApiCookieAuth, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
+import { currentUserSchema, problemSchema } from '@ticketpulse/contracts';
+import type { CurrentUser } from '@ticketpulse/contracts';
+import { createZodDto, ZodResponse } from 'nestjs-zod';
+
+class CurrentUserDto extends createZodDto(currentUserSchema) {}
+class ProblemDto extends createZodDto(problemSchema) {}
+
+type SessionWithOrganization = UserSession & {
+  session: UserSession['session'] & { activeOrganizationId?: string | null };
+};
+
+@ApiTags('Identity')
+@ApiCookieAuth()
+@Controller('me')
+export class MeController {
+  @Get()
+  @ZodResponse({ type: CurrentUserDto })
+  @ApiUnauthorizedResponse({ type: ProblemDto.Output })
+  me(@Session() { user, session }: SessionWithOrganization): CurrentUser {
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      activeOrganizationId: session.activeOrganizationId ?? null,
+    };
+  }
+}

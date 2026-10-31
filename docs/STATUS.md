@@ -7,13 +7,13 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 0, Foundations. In progress.
 - **Next milestone:** M1, Demo slice.
 - **Feature in progress:** Phase 0 foundations.
-- **Code:** None yet. The repository holds planning docs and agent setup, committed on `main`.
+- **Code:** Monorepo tooling, shared packages and the NestJS API (HTTP and worker processes). The web apps are next.
 
 ## Next step
 
 Continue Phase 0 in `docs/12-roadmap-delivery-plan.md`:
 
-1. Scaffold the pnpm and Turborepo monorepo.
+1. Scaffold `web`, `dashboard` and the remaining shared packages.
 2. Work through the rest of the Phase 0 checklist in order.
 
 ## Built and verified

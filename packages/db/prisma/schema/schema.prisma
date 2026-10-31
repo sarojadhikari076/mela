@@ -1,0 +1,10 @@
+// One file per backend module. See docs/06-domain-model.md for the schema rules.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

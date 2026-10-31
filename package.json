@@ -1,0 +1,40 @@
+{
+  "name": "ticketpulse",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Self-serve ticketing for festivals and independent events.",
+  "type": "module",
+  "packageManager": "pnpm@11.28.9",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "boundaries": "turbo run boundaries",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "check": "pnpm format:check && turbo run lint typecheck boundaries test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "services:up": "docker compose -f infra/compose.yaml up -d --wait",
+    "services:down": "docker compose -f infra/compose.yaml down",
+    "db:migrate": "pnpm --filter @ticketpulse/db migrate:dev",
+    "db:deploy": "pnpm --filter @ticketpulse/db migrate:deploy",
+    "db:studio": "pnpm --filter @ticketpulse/db studio",
+    "openapi": "turbo run openapi",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
+    "prettier": "catalog:",
+    "turbo": "catalog:"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
+  }
+}

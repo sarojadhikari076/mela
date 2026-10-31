@@ -1,0 +1,91 @@
+import {
+  Catch,
+  HttpException,
+  HttpStatus,
+  Logger,
+  type ArgumentsHost,
+  type ExceptionFilter,
+} from '@nestjs/common';
+import type { Problem } from '@ticketpulse/contracts';
+import type { Request, Response } from 'express';
+import { ZodValidationException } from 'nestjs-zod';
+import { ZodError } from 'zod';
+
+import { DomainError } from '../errors/domain-error.js';
+
+const PROBLEM_TYPE_BASE = 'https://ticketpulse.co.uk/errors';
+
+type ProblemBody = Omit<Problem, 'type' | 'requestId'>;
+
+/** The one place errors become RFC 9457 responses. See docs/08-api-design.md. */
+@Catch()
+export class ProblemDetailsFilter implements ExceptionFilter {
+  private readonly logger = new Logger(ProblemDetailsFilter.name);
+
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const http = host.switchToHttp();
+    const request = http.getRequest<Request & { id?: string }>();
+    const body = this.toProblem(exception);
+
+    if (body.status >= 500) {
+      this.logger.error(exception);
+    }
+
+    const problem: Problem = {
+      type: `${PROBLEM_TYPE_BASE}/${body.code.toLowerCase().replaceAll('_', '-')}`,
+      ...body,
+      ...(request.id && { requestId: request.id }),
+    };
+
+    http.getResponse<Response>().status(body.status).type('application/problem+json').json(problem);
+  }
+
+  private toProblem(exception: unknown): ProblemBody {
+    if (exception instanceof DomainError) {
+      return {
+        title: exception.title,
+        status: exception.status,
+        code: exception.code,
+        ...(exception.detail && { detail: exception.detail }),
+        ...(exception.meta && { meta: exception.meta }),
+      };
+    }
+
+    if (exception instanceof ZodValidationException) {
+      return validationProblem(exception.getZodError());
+    }
+
+    if (exception instanceof HttpException) {
+      const title = HttpStatus[exception.getStatus()] ?? 'ERROR';
+
+      return {
+        title: title
+          .toLowerCase()
+          .split('_')
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' '),
+        status: exception.getStatus(),
+        code: title,
+      };
+    }
+
+    return {
+      title: 'Something went wrong',
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+      code: 'INTERNAL_ERROR',
+    };
+  }
+}
+
+function validationProblem(error: unknown): ProblemBody {
+  const issues = error instanceof ZodError ? error.issues : [];
+
+  return {
+    title: 'The request is not valid',
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    code: 'VALIDATION_FAILED',
+    meta: {
+      fields: issues.map(({ path, message }) => ({ path: path.join('.'), message })),
+    },
+  };
+}

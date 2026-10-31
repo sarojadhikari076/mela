@@ -1,0 +1,31 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+
+  API_PORT: z.coerce.number().int().positive().default(4000),
+  API_URL: z.url(),
+  WEB_URL: z.url(),
+  DASHBOARD_URL: z.url(),
+
+  DATABASE_URL: z.url(),
+  REDIS_URL: z.url(),
+
+  BETTER_AUTH_SECRET: z.string().min(32),
+
+  RELEASE: z.string().default('dev'),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+/** Fails the boot with every problem listed, rather than failing later on first use. */
+export function parseEnv(config: Record<string, unknown>): Env {
+  const result = envSchema.safeParse(config);
+
+  if (!result.success) {
+    throw new Error(`Invalid environment:\n${z.prettifyError(result.error)}`);
+  }
+
+  return result.data;
+}
