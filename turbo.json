@@ -1,6 +1,7 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "stream",
+  "concurrency": "20",
   "globalDependencies": ["pnpm-workspace.yaml", "packages/config/**"],
   "tasks": {
     "build": {

@@ -14,7 +14,7 @@
 
 Because the API ships as a Docker image, moving to Fly.io, AWS ECS or another host later is a deployment change, not a rewrite.
 
-Connection pooling needs care. Neon's pooled endpoint runs PgBouncer, so verify that Prisma, transactions and any advisory locks behave correctly in Phase 0.
+Connection pooling needs care. Neon's pooled endpoint runs PgBouncer in transaction mode, so the local stack and the integration tests put PgBouncer in the same mode between the app and Postgres. Interactive transactions, repeated parallel queries and advisory locks all pass there. The app connects through `DATABASE_URL` using the `pg` adapter, and migrations use `DIRECT_DATABASE_URL`, because they can't run through that pooler. Repeat the same tests against Neon when staging exists.
 
 ## Estimated monthly cost
 
@@ -33,15 +33,15 @@ These are planning estimates. Confirm against each vendor's pricing during setup
 
 | Environment | Purpose | Data |
 |---|---|---|
-| Local | Docker Compose: Postgres, Redis, Mailpit, Stripe CLI | Seed data |
+| Local | Docker Compose: Postgres, PgBouncer, Redis, Mailpit, Stripe CLI | Seed data |
 | Staging | Mirrors production, Stripe test mode | Synthetic data |
 | Production | Live | Real data |
 
-Production data never leaves production. A single command, `pnpm dev`, must start everything locally.
+Production data never leaves production. A single command, `pnpm dev`, must start everything locally. Local settings live in one `.env` file at the repository root, created from `.env.example`.
 
 ## CI/CD
 
-There is one branch, `main`, and no pull requests or preview environments. Checks run locally on every commit, and GitHub Actions runs the full suite on every push, using Turborepo's remote cache.
+There is one branch, `main`, and no pull requests or preview environments. Checks run locally on every commit, and GitHub Actions runs the full suite on every push. CodeQL needs a public repository on the free plan, so it starts working when the repository goes public.
 
 Commits stay on the local machine until a whole feature flow is complete and the owner has tested it.
 
@@ -69,6 +69,7 @@ flowchart LR
 ## Containers
 
 - Multi-stage builds, with `turbo prune` for small images.
+- One image runs the HTTP process, the worker and the migrations, so the Prisma CLI is a production dependency.
 - Run as a non-root user.
 - Health endpoints: `/health/live` and `/health/ready`.
 - Graceful shutdown: stop new work, finish running requests and jobs.

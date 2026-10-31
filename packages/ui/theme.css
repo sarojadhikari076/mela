@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import '@heroui/styles';
+
+/* Tailwind only scans the importing app, so point it at this package's compiled components. */
+@source './dist';
+
+/*
+ * The starting palette from docs/04-ux-design-system.md. The final tokens, type and
+ * dark mode come from the visual direction chosen at the end of Phase 0.
+ */
+:root,
+.light,
+[data-theme='light'] {
+  --background: oklch(0.98 0.006 85);
+  --foreground: oklch(0.2 0.012 60);
+  --surface: oklch(1 0 0);
+  --accent: oklch(0.64 0.21 35);
+  --radius: 0.75rem;
+}

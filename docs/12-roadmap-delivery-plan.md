@@ -57,18 +57,18 @@ flowchart LR
 The CI and deployment pipeline counts as one feature flow, and pushing is part of building and testing it. Once Phase 0 is done, the normal rule applies: push only after the owner has tested a complete feature.
 
 - [x] Run `git init -b main`, add a `.gitignore`, and commit the docs and agent setup
-- [ ] Add `README.md`, and add the real commands to `CLAUDE.md`
-- [ ] Monorepo: pnpm, Turborepo, shared config
-- [ ] Install the tested version set from doc 05, with no overrides or forced installs
-- [ ] Prove at runtime: Prisma 7 with Neon pooling and transactions
-- [ ] Prove at runtime: Better Auth inside NestJS
-- [ ] Prove at runtime: BullMQ jobs with Redis
-- [ ] Update doc 05 if any tested version has to change
-- [ ] Scaffold `web`, `dashboard`, `api` with main and worker entry points
-- [ ] Docker Compose for local services, and one-command dev
-- [ ] Local commit hooks: lint, types, boundaries, secret scanning, affected tests
+- [x] Add `README.md`, and add the real commands to `CLAUDE.md`
+- [x] Monorepo: pnpm, Turborepo, shared config
+- [x] Install the tested version set from doc 05, with no overrides or forced installs
+- [ ] Prove at runtime: Prisma 7 with Neon pooling and transactions (passes behind local PgBouncer in transaction mode. Neon itself is still to do)
+- [x] Prove at runtime: Better Auth inside NestJS
+- [x] Prove at runtime: BullMQ jobs with Redis
+- [x] Update doc 05 if any tested version has to change
+- [x] Scaffold `web`, `dashboard`, `api` with main and worker entry points
+- [x] Docker Compose for local services, and one-command dev
+- [x] Local commit hooks: lint, types, boundaries, secret scanning, affected tests
 - [ ] Create the GitHub repository, private until the licence is decided
-- [ ] CI on push: full tests and security scans
+- [ ] CI on push: full tests and security scans (workflows written and linted, not yet run on GitHub)
 - [ ] Deploy all apps to staging, with Sentry and health checks
 - [ ] Three visual directions, then pick one and build tokens
 

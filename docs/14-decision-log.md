@@ -32,6 +32,14 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 026 | `docs/` in the repository is the single source of truth | Accepted | Notion | Versioned with the code, free, and readable by AI with no connector. One place for people and AI to check before any work |
 | 027 | Phases and exit tests, no dates | Accepted | Calendar timeline | AI build speed makes human-style estimates meaningless. Progress is measured by verified exit tests |
 | 028 | `CLAUDE.md`, `docs/STATUS.md` and a Stop hook carry context between sessions | Accepted | Briefing each session by hand, or machine-local memory | Context loads automatically, travels with the repo, and the hook catches missed updates |
+| 029 | Exact versions in one pnpm catalog, with strict peer dependencies | Accepted | Version ranges per package | Makes the version policy a tool failure instead of a habit. The whole set moves together, from one file |
+| 030 | ESM everywhere, with shared packages compiled to `dist/` | Accepted | Packages consumed as TypeScript source | NestJS can't import TypeScript at runtime. One compiled form works for both the API and Next.js |
+| 031 | Build the API with `tsc`, without `@nestjs/cli` | Accepted | Nest CLI | The CLI pins a webpack version its own dependencies have outgrown, so it fails a strict install. It adds nothing we use |
+| 032 | `@prisma/adapter-pg` for Neon, with PgBouncer in the local stack | Accepted | `@prisma/adapter-neon` | Our containers are long-running, so plain TCP fits. The same driver talks to Neon's pooled endpoint and local PgBouncer, so local behaviour matches production |
+| 033 | `@hey-api/openapi-ts` for the API client | Accepted | `openapi-typescript` + `openapi-fetch` | `openapi-typescript` only accepts TypeScript 5. Doc 05 asks for a generated client, not a specific tool |
+| 034 | Hold ESLint at 9 | Accepted | ESLint 10 | Compatible wins: `eslint-config-next`'s plugins don't accept 10. A cost, because npm marks 9 as unsupported. See doc 16 |
+| 035 | One `.env` at the repository root for local development | Accepted | One file per app | One place to look, and one command creates it. Hosts set real environment variables |
+| 036 | One API image for HTTP, worker and migrations | Accepted | A separate migration image | Build once and promote the same image. The Prisma CLI becomes a production dependency |
 
 ## Notes on the ORM decision
 

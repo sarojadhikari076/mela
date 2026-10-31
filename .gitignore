@@ -8,11 +8,13 @@ build/
 .next/
 out/
 *.tsbuildinfo
+next-env.d.ts
 
 # Turborepo
 .turbo/
 
 # Generated code
+packages/api-client/src/generated/
 packages/db/src/generated/
 
 # Test output

@@ -1,0 +1,3 @@
+pnpm exec lint-staged
+gitleaks git --staged --redact --no-banner
+pnpm exec turbo run lint typecheck boundaries test --affected

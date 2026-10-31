@@ -1,0 +1,9 @@
+{
+  "extends": "@ticketpulse/config/tsconfig/react-library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  },
+  "include": ["src"]
+}

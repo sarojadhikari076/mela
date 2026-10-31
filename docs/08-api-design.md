@@ -32,6 +32,9 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 | Concurrency | `If-Match` with a version on organiser edits, so edits don't silently overwrite |
 | Correlation | `X-Request-Id` accepted and returned, and included in all logs |
 | Rate limits | Standard `RateLimit-*` headers, returning 429 |
+| Validation | 422 `application/problem+json` with code `VALIDATION_FAILED`, listing each field in `meta.fields` |
+| Health | `/health/live` and `/health/ready` sit outside `/v1`. Readiness returns 503 with the same body when a dependency is down |
+| Sign-in | Better Auth owns `/v1/auth/*`, so those routes are not in the OpenAPI document |
 
 ## Example error
 
@@ -49,7 +52,7 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 
 ## Authorization
 
-Every route must declare a policy. The global guard denies anything that does not.
+Every route must declare a policy. The global guard denies anything that does not. Today that guard is Better Auth's, with `@AllowAnonymous()` as the opt-out. The policy decorators below arrive with the Phase 1 authorization work.
 
 ```ts
 @Public()                                    // buyer storefront

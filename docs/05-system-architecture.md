@@ -37,14 +37,14 @@ Use the newest **stable** versions that work together. When "latest" and "compat
 4. **Each major upgrade is its own task.** It needs a clean install, a build and the full test suite.
 5. **The lockfile is committed.** Everyone installs exactly the same versions.
 
-The table below is a tested set. It passed a strict dependency resolve with no conflicts, a strict TypeScript compile of a small NestJS app, and a Next.js production build with HeroUI and Tailwind. Running a database, sign-in and queues against it is proven in Phase 0.
+The table below is a tested set, and the exact pins live in the `catalog:` in `pnpm-workspace.yaml`. It passes a strict install with no conflicts and a production build of every app. Integration tests against real Postgres, PgBouncer and Redis prove Prisma transactions, Better Auth and BullMQ at runtime. Neon itself is proven once staging exists.
 
 ### Tested versions
 
 | Layer | Choice | Version | Why |
 |---|---|---|---|
 | Runtime | Node.js LTS | 24 | Current LTS line, satisfies all packages below |
-| Monorepo | pnpm + Turborepo | Turbo 2.11 | Fast, cached, simple |
+| Monorepo | pnpm + Turborepo | 11.28 / 2.11 | Fast, cached, simple |
 | Language | TypeScript strict | 6.0 | One language across the stack |
 | Web | Next.js + React | 16.4 / 19.3 | Partial prerendering suits event pages |
 | UI | HeroUI + Tailwind | 3.2 / 4.3 | Accessible React Aria base, CSS-variable theming |
@@ -54,21 +54,26 @@ The table below is a tested set. It passed a strict dependency resolve with no c
 | Charts | Recharts | 3.10 | Enough for dashboards |
 | API | NestJS | 11.2 | Structured modules, dependency injection |
 | Validation | Zod via nestjs-zod | 5.5 | One schema family, and it generates OpenAPI |
+| API client | @hey-api/openapi-ts | 0.99 | Generates the typed client from OpenAPI, and supports TypeScript 6 |
 | ORM | Prisma | 7.10 | Strong tooling, latest stable line |
-| Transactions | nestjs-cls transactional, Prisma adapter | 4 / 2 | Clean unit of work across services |
-| Database | PostgreSQL | 17 or 18 | Whichever the managed host offers stably |
-| Queue | BullMQ with @nestjs/bullmq | 6.5 / 11.0 | Delayed jobs and retries, official Nest module |
+| Transactions | nestjs-cls, transactional plugin, Prisma adapter | 7 / 4 / 2 | Clean unit of work across services |
+| Database | PostgreSQL | 18 locally | Staging must match. If Neon only offers 17 stably, change the Compose and test images to match |
+| Queue | BullMQ, @nestjs/bullmq, ioredis | 6.5 / 11.0 / 6.0 | Delayed jobs and retries, official Nest module. BullMQ 6 made ioredis an optional peer, so it's a direct dependency |
 | Cache and ephemeral state | Redis | 7+ | Queues, rate limits, waiting room |
 | Auth | Better Auth with @thallesp/nestjs-better-auth | 1.7 / 2.8 | Self-hosted, organisations, passkeys, 2FA |
 | Payments | Stripe, Accounts v2 | SDK 23.1 | See doc 07 |
-| Email | Resend + React Email | Pin in Phase 0 | Templates in code |
+| Email | Resend + React Email | 6.35 / 6.11 | Templates in code. React Email 6 ships as one package |
 | Files | Cloudflare R2 | n/a | Cheap, no egress fees |
 | Search | PostgreSQL full text + pg_trgm | n/a | Enough for launch, with no extra service |
 | AI | Claude API | Claude 5 family | See doc 13 |
 | Errors | Sentry | 11.10 | Errors plus release tracking |
+| Logs | Pino via nestjs-pino | 10 / 5.3 | Structured JSON with a request id |
 | Telemetry | OpenTelemetry + Grafana Cloud | n/a | Traces, metrics and logs |
 | Product analytics | PostHog | n/a | Funnels, with consent |
 | Mobile, later | Expo | Choose when that phase starts | Native scanner, sharing the contract package |
+| Lint | ESLint, typescript-eslint | 9.39 / 8.72 | Strict type-checked rules |
+| Tests | Vitest, Testcontainers, Supertest | 5.0 / 12.2 / 7.3 | Unit and integration, with real services |
+| Boundaries | dependency-cruiser | 18.7 | Enforces the module rules below |
 
 ### Why some versions are held back
 
@@ -77,12 +82,18 @@ The table below is a tested set. It passed a strict dependency resolve with no c
 | NestJS and its official packages | 11 | 12 | `nestjs-zod` supports NestJS up to 11, so 12 can't install cleanly |
 | TypeScript | 6 | 7 | `@thallesp/nestjs-better-auth` supports TypeScript up to 6 |
 | Prisma | 7.10 | 8 RC | Version 8 is a release candidate |
+| ESLint | 9 | 10 | The plugins inside `eslint-config-next` (`import`, `react`, `jsx-a11y`) don't accept 10 yet. npm marks 9 as no longer supported, so move up as soon as they do |
+| pnpm | 11 | 12 | Not yet tested with `turbo prune` |
 
 These are not permanent. Move up once the blocking package supports the new version and the whole set passes the same checks.
 
 **Install warning:** npm's `latest` tag for Prisma currently points to `8.0.0-rc.29`, so a plain `pnpm add prisma` installs a release candidate. Always install `prisma@7.10.x` and `@prisma/client@7.10.x` explicitly.
 
-**Matching NestJS packages:** with NestJS 11, use `@nestjs/swagger` 11, `@nestjs/bullmq` 11, `@nestjs/cli` 11, `@nestjs/config` 4 and `@nestjs/throttler` 6.
+**Matching NestJS packages:** with NestJS 11, use `@nestjs/swagger` 11, `@nestjs/bullmq` 11, `@nestjs/config` 4 and `@nestjs/throttler` 6.
+
+**No Nest CLI:** the API builds with plain `tsc`. `@nestjs/cli` pins a webpack version that its own dependencies have outgrown, so it can't pass a strict install, and we use neither its builder nor its generators.
+
+**Release age gate:** pnpm refuses versions published in the last 24 hours and quietly adds them to `minimumReleaseAgeExclude`. Don't keep those entries. Pin the newest version that passes the gate.
 
 ## Repository layout
 
@@ -103,12 +114,17 @@ ticketpulse/
 │   ├── i18n/             # Formatting for money, dates, timezones
 │   └── config/           # Shared TypeScript, lint and test config
 ├── infra/                # Docker Compose, Dockerfiles, deployment config
+├── scripts/              # Repository scripts, such as the one behind `pnpm dev`
 ├── load-tests/           # k6 scenarios
 ├── docs/                 # Plans, architecture, decisions, runbooks
 ├── .claude/              # Project hooks for AI sessions
 ├── CLAUDE.md             # Loaded by every AI session
 └── turbo.json
 ```
+
+### How packages are consumed
+
+Everything is ESM. Each shared package compiles to `dist/`, because NestJS runs compiled JavaScript and can't import TypeScript source at runtime. Next.js uses the same compiled output, so both sides see one build. `packages/ui` alone uses bundler module resolution, because HeroUI's types need it and only Next.js imports that package.
 
 ### Why two Next.js apps
 
@@ -120,7 +136,7 @@ A modular monolith has the clean boundaries of services without network failures
 
 ## Backend modules
 
-Each module lives in `apps/api/src/modules/<name>`.
+Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that isn't a business module, such as configuration, the database, queues, logging, health and the error filter, lives in `apps/api/src/core`. Modules may import `core`, and `core` may never import a module.
 
 | Module | Owns |
 |---|---|
@@ -164,7 +180,7 @@ modules/orders/
 3. `domain/` imports no NestJS, Prisma or HTTP code.
 4. No circular dependencies between modules.
 
-Enforce these with dependency-cruiser. A rule that CI does not check will decay.
+Enforce these with dependency-cruiser, in `apps/api/.dependency-cruiser.cjs`. A rule that CI does not check will decay. Rule 2 is about tables, not imports, so dependency-cruiser can't see it. It needs its own check once two modules have repositories. See doc 16.
 
 **Pragmatic exception:** a purchase confirmation spans inventory, orders and payments in one transaction. These modules expose transaction-aware methods, using the shared transaction context, rather than pretending they are remote services.
 

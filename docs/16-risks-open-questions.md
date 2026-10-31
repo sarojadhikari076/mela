@@ -18,6 +18,9 @@
 | Library churn | Medium | Medium | Tested version set, committed lockfile, deliberate upgrades, Context7 |
 | Stripe restricts the platform | Low | Critical | Review Stripe's restricted business rules early, and keep clean records |
 | AI costs or poor output | Low | Medium | Spending caps, evaluation set, human review |
+| ESLint 9 no longer gets support | Medium | Low | Lint runs locally and in CI only, so nothing ships to users. Move to 10 when the `eslint-config-next` plugins accept it |
+| `@hey-api/openapi-ts` is still 0.x, so upgrades can break generated code | Medium | Low | Pinned exactly. The generated output sits behind `packages/api-client`, so a change stays in one package |
+| A rule that no tool enforces decays | Medium | Medium | Rule 2 in doc 05, that repositories touch only their own tables, has no automated check yet. Add one when two modules have repositories |
 
 ## Assumptions to validate
 
@@ -35,7 +38,7 @@
 | Question | Owner | Needed by |
 |---|---|---|
 | Final licence for the public repo | Saroj | Phase 0 |
-| Do Prisma, Better Auth and BullMQ all work at runtime on the tested version set? | Claude + Saroj | Phase 0 |
+| Does Prisma behave on Neon's real pooled endpoint? It passes behind PgBouncer in transaction mode locally | Claude + Saroj | Phase 0, once staging exists |
 | Trading entity: limited company or sole trader | Saroj, with an accountant | Before M2 |
 | VAT registration and the treatment of platform fees | Accountant | Before M2 |
 | Is a Stripe Tax setup needed? | Saroj | Before M2 |

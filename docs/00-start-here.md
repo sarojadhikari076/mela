@@ -6,7 +6,7 @@ TicketPulse is a self-serve ticketing platform for festivals and independent eve
 
 Every doc is written so that a person or a Claude session can start from it with no other context.
 
-**Status:** Planning complete. The build follows the phase order in doc 12.
+**Status:** Building Phase 0. The build follows the phase order in doc 12.
 
 ## Read in this order
 

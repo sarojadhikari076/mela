@@ -58,4 +58,19 @@ Make sure `docs/STATUS.md` says exactly where the work stopped and the precise n
 
 ## Commands
 
-No application code exists yet. Add the install, dev, test, lint and build commands here during Phase 0.
+Run these from the repository root.
+
+| Command | What it does |
+|---|---|
+| `pnpm install` | Installs everything. A peer conflict fails the install on purpose |
+| `pnpm dev` | Starts services, applies migrations and runs every app in watch mode |
+| `pnpm check` | Formatting, lint, types, module boundaries and unit tests |
+| `pnpm test` | Unit tests |
+| `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker |
+| `pnpm build` | Builds every package and app |
+| `pnpm format` | Formats the repository |
+| `pnpm db:migrate` | Creates and applies a migration after a schema change |
+| `pnpm openapi` | Regenerates `packages/api-client/openapi.json` after an endpoint changes |
+| `pnpm --filter <package> <script>` | Runs one script in one package, such as `pnpm --filter @ticketpulse/api test` |
+
+Versions live in the `catalog:` in `pnpm-workspace.yaml`. Don't keep a `minimumReleaseAgeExclude` entry: if pnpm adds one, pin the newest version that passes the age gate instead.
