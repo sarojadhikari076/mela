@@ -34,7 +34,7 @@ Live project state: @docs/STATUS.md
 - Work only on `main`. No feature branches and no pull requests.
 - Build one vertical slice, make it pass, commit it locally, then start the next.
 - Everything stays on this machine for now. Don't create a GitHub repository, push or deploy until the owner opens the release gate in doc 12.
-- Nothing runs CI yet, so run `pnpm check`, `pnpm test:integration` and `pnpm build` before asking the owner to test a feature.
+- Nothing runs CI yet, so run `pnpm check`, `pnpm test:integration`, `pnpm test:e2e` and `pnpm build` before asking the owner to test a feature.
 - Follow the tested versions in doc 05. No overrides, forced installs or pre-release versions.
 - Plans use phases and exit tests. Never add dates or time estimates.
 - Check current library docs with Context7 before using a library API.
@@ -68,6 +68,7 @@ Run these from the repository root.
 | `pnpm check` | Formatting, lint, types, module boundaries and unit tests |
 | `pnpm test` | Unit tests |
 | `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker |
+| `pnpm test:e2e` | Playwright tests in a real browser. Needs `pnpm dev` running. First run on a machine: `pnpm --filter @ticketpulse/dashboard exec playwright install chromium` |
 | `pnpm build` | Builds every package and app |
 | `pnpm format` | Formats the repository |
 | `pnpm db:migrate` | Creates and applies a migration after a schema change |

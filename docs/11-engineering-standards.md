@@ -39,7 +39,7 @@ Coverage percentage is not a target. Confidence in the riskiest behaviour is.
 | Integration | Vitest, Testcontainers | Real Postgres and Redis: repositories, use cases, transactions |
 | API | Supertest | Auth, validation, tenancy, error shapes |
 | Contract | OpenAPI diff | No accidental breaking changes |
-| End-to-end | Playwright | Critical journeys, locally until the release gate and then on staging |
+| End-to-end | Playwright | Critical journeys, locally until the release gate and then on staging. Tests live in `apps/dashboard/e2e`, and `pnpm test:e2e` needs `pnpm dev` running. Every new dashboard screen gets one |
 | Accessibility | axe with Playwright | Buyer journeys |
 | Visual | Storybook, Playwright snapshots | Shared components |
 | Load | k6 | On-sale, checkout, scan bursts |

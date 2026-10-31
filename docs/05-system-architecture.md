@@ -48,6 +48,8 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Language | TypeScript strict | 6.0 | One language across the stack |
 | Web | Next.js + React | 16.4 / 19.3 | Partial prerendering suits event pages |
 | UI | HeroUI + Tailwind | 3.2 / 4.3 | Accessible React Aria base, CSS-variable theming |
+| Icons | @gravity-ui/icons | 2.23 | The set HeroUI's docs use |
+| Accessible primitives | react-aria-components | 1.22 | Already HeroUI's peer dependency. Used directly only where HeroUI doesn't export a part, such as `Autocomplete` |
 | Dashboard tables | TanStack Table | 9.3 | HeroUI's DataGrid is a paid Pro component |
 | Client state | TanStack Query | 5 | Server state with no global store |
 | Fonts | Space Grotesk and Archivo on the storefront, Inter on the dashboard | n/a | Free fonts, self-hosted through `next/font` |
@@ -75,6 +77,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Mobile, later | Expo | Choose when that phase starts | Native scanner, sharing the contract package |
 | Lint | ESLint, typescript-eslint | 9.39 / 8.72 | Strict type-checked rules |
 | Tests | Vitest, Testcontainers, Supertest | 5.0 / 12.2 / 7.3 | Unit and integration, with real services |
+| End-to-end | Playwright | 1.64 | Real browser against the running stack |
 | Boundaries | dependency-cruiser | 18.7 | Enforces the module rules below |
 
 ### Why some versions are held back

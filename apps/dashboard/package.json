@@ -10,9 +10,11 @@
     "build": "next build",
     "start": "next start --port 3001",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc"
+    "typecheck": "next typegen && tsc",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@gravity-ui/icons": "catalog:",
     "@heroui/react": "catalog:",
     "@hookform/resolvers": "catalog:",
     "@sentry/nextjs": "catalog:",
@@ -25,12 +27,14 @@
     "better-auth": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
+    "react-aria-components": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "catalog:",
     "recharts": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@ticketpulse/config": "workspace:*",
     "@types/node": "catalog:",

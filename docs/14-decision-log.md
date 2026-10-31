@@ -50,6 +50,8 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 044 | Rate limit auth through a custom Redis store | Accepted | Better Auth's `secondaryStorage` | `secondaryStorage` would also move sessions out of Postgres. The custom store only holds counters, atomically |
 | 045 | The dashboard checks the session with `GET /v1/me` on the server | Accepted | A Next.js proxy that only looks for the cookie | Revoked sessions stop working straight away, and an outage shows an error rather than a false sign-out. It costs one API call per page |
 | 046 | Two-column auth pages, with an Unsplash concert photo and a provisional logo | Accepted | A centred card, or a generated image | Owner's choice. The photo is `apps/dashboard/src/app/(auth)/stage.jpg`, by [Teagan Methorst](https://unsplash.com/photos/people-standing-on-stage-with-lights-1444c7XkWCQ), under the Unsplash License, which needs no attribution. Its crowd is in silhouette. Swap it, and `packages/ui/src/logo.tsx`, when brand assets exist |
+| 047 | Build the command palette from HeroUI parts and React Aria's `Autocomplete` | Accepted | `cmdk`, as doc 04 first suggested | Decision 041: HeroUI first. No new library, and the keyboard behaviour comes from React Aria |
+| 048 | Add Playwright now, ahead of Phase 3 | Accepted | Manual browser checks | Owner's choice. It found a 404 in its first run that a manual pass could have missed |
 
 ## Notes on the ORM decision
 

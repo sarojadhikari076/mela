@@ -127,7 +127,9 @@ Settings
 | Undo toast | For safe reversible actions |
 | Confirm by typing | Only for destructive bulk actions, such as cancelling an event |
 
-HeroUI's Command, DataGrid and Filters components are paid Pro items, so build these with `cmdk`, TanStack Table and our own filter bar on top of the free primitives.
+HeroUI's Command, DataGrid and Filters components are paid Pro items, so build these with TanStack Table and our own filter bar on top of the free primitives. The command palette uses HeroUI's Modal, SearchField and ListBox with React Aria's `Autocomplete`.
+
+HeroUI v3 has no Navbar or Sidebar. The shell is a sticky sidebar on desktop and a left Drawer on phones, sharing `NavLinks`, with a top bar for search and the account menu. Add breadcrumbs when nested pages arrive.
 
 ### Dashboard home
 

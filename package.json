@@ -17,6 +17,7 @@
     "boundaries": "turbo run boundaries",
     "test": "turbo run test",
     "test:integration": "turbo run test:integration",
+    "test:e2e": "pnpm --filter @ticketpulse/dashboard test:e2e",
     "check": "pnpm format:check && turbo run lint typecheck boundaries test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

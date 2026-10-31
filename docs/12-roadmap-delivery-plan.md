@@ -107,7 +107,7 @@ flowchart LR
 
 **Goal:** an organiser can run a real event alone.
 
-- [ ] Dashboard shell, navigation, command palette
+- [x] Dashboard shell, navigation, command palette (page jumps now, with search over events, orders and attendees as those arrive)
 - [ ] Event editor with live preview, publish flow, scheduled publish
 - [ ] Sales windows, releases, add-ons, per-order limits
 - [ ] Custom questions per order and per attendee

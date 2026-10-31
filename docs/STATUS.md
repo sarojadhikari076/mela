@@ -8,20 +8,28 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
 - **Feature in progress:** None. The email and password auth slice is built and waiting for the owner's test. Everything stays on this machine until the release gate in doc 12.
-- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth.
+- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
 1. The owner tests the auth slice and the local stack, using the steps below.
-2. Build the next slice: organizations, members and roles, as API, backend and dashboard UI, starting with a create-organization step after sign-up. Then the deny-by-default guard, tenant context and test harness from doc 12.
+2. Add the organization switcher to the sidebar as part of the next slice.
+3. Build that slice: organizations, members and roles, as API, backend and dashboard UI, starting with a create-organization step after sign-up. Then the deny-by-default guard, tenant context and test harness from doc 12.
 
 ## Built and verified
 
 Nothing yet. Items move here once the owner has tested them.
 
 ## Built, waiting for the owner to test
+
+**Dashboard shell.** Needs `pnpm dev` running, and a restart if it was already running.
+
+1. Sign in. The sidebar shows Home, Events, Audience, Finance, Team and Settings, and marks where you are.
+2. Press ⌘K (Ctrl K on Windows), type "fin" and press Enter. You land on Finance.
+3. Narrow the window. The sidebar becomes a menu button that opens a drawer, which closes when you pick a page.
+4. Check light and dark by changing the system setting. Sections show empty states, because there's no data yet.
 
 **Dashboard auth, by email and password.** Needs `pnpm dev` running.
 
@@ -32,7 +40,7 @@ Nothing yet. Items move here once the owner has tested them.
 5. Sign in with a wrong password, then the right one. Try a wrong password more than 10 times in a minute to see the limit message.
 6. Stop the API while signed in and reload. You get "We couldn't reach the server", not the sign-in page.
 
-These passed in this session in a browser, including at phone width and with the API unreachable.
+These passed in a browser, including at phone width and with the API unreachable, and `pnpm test:e2e` now covers them.
 
 **The whole local stack.** Needs Docker running.
 
@@ -47,14 +55,15 @@ These passed in this session, including in a browser, and from a clean clone. Th
 
 - **The code exists only on this machine,** until the release gate. See doc 16 for the backup advice.
 - **Neon is unproven until the release gate.** Prisma transactions, parallel queries and advisory locks pass behind local PgBouncer in transaction mode, which is the same mode as Neon's pooled endpoint, but Neon itself hasn't been tested.
-- **CI has never run,** and won't until the release gate. The workflows pass `actionlint`. Until then, run `pnpm check`, `pnpm test:integration` and `pnpm build` before each owner test.
+- **CI has never run,** and won't until the release gate. The workflows pass `actionlint`. Until then, run `pnpm check`, `pnpm test:integration`, `pnpm test:e2e` and `pnpm build` before each owner test.
 - **The API image is 990 MB.** It works, but about 295 MB of it is Next.js. `better-auth` lists `next` as an optional peer dependency, and pnpm links it from the web apps elsewhere in the workspace. `autoInstallPeers: false` and re-resolving the pruned workspace didn't remove it. Look at this again with the deployment work, without using overrides.
 - **ESLint is held at 9, which npm marks as unsupported.** See doc 05 and doc 16.
 - **One audit exception.** `multer` has a high-severity advisory that only an override could fix now. No API route reaches it. The exception is in `pnpm-workspace.yaml`, and doc 16 says when to remove it.
 - **Not wired up yet, on purpose:** Sentry (installed, needs a DSN, comes at the release gate), general API rate limiting (auth routes are limited, and `apps/api/src/core/redis` is ready for the rest), Origin checks on the API's own cookie-authenticated mutations (doc 09, due with the first such route), the parent-domain session cookie (`crossSubDomainCookies`, needed once the dashboard and API are on separate subdomains at the release gate), and a CSP on the Next.js apps (comes with Stripe in Phase 1, and the dashboard's inline theme script will need a hash).
 - **Auth isn't finished.** Still to come: Google and passkey sign-up (doc 03, M1, and Google needs OAuth credentials), forgotten password and email verification (both need email delivery, so there's deliberately no "Forgot password?" link yet), a breached-password check (doc 09, not added because it calls an outside service on sign-up), and 2FA (M3).
 - **Accounts made before Argon2id can't sign in.** Any local test account created with the old scrypt setup returns an error. Create a new one. No real accounts exist.
-- **The dashboard has no browser tests.** Playwright isn't installed yet, so the auth UI was tested by hand. `runAuthCall` in `apps/dashboard/src/lib/auth-client.ts` has no automated test, because the dashboard has no test runner.
+- **New routes can 404 under a running `pnpm dev`.** Next's dev server missed folders created before their files. Restart `pnpm dev`, or move the folder out and back. Production builds aren't affected.
+- **E2E tests leave accounts behind.** Each `pnpm test:e2e` run adds one `e2e-*@example.com` user to the local database. Harmless locally.
 - **Module boundary rule 2 has no automated check.** See doc 16.
 
 ## Waiting on the owner
@@ -76,6 +85,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Dashboard shell: added the sidebar, top bar, phone drawer, command palette and empty section pages, using HeroUI parts because v3 has no Navbar or Sidebar. Installed Playwright at the owner's request, with 11 tests across auth and the shell.
 - Auth page design: at the owner's request, moved sign-in and sign-up to two columns, with an Unsplash concert photo on the left and a provisional logo above the form. Compared Eventbrite, Stripe and split-screen examples first.
 - Dashboard auth: built sign-up, sign-in and sign-out across the API, contracts and dashboard. Added Argon2id, Redis-backed auth rate limits, allow-listed CORS and a server-side session check. The browser test found nested buttons in the account menu and a silent failure when the network drops, both fixed. The owner set the build order: backend and dashboard first, in vertical slices, using HeroUI components.
 - Design direction: the owner moved all pushing and deployment to a release gate after the MVP, and asked to stay close to HeroUI's defaults. After comparing real ticketing sites, the owner chose Shotgun's look, applied as the Stage theme on the storefront only.
