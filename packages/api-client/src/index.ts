@@ -1,6 +1,6 @@
 import { createClient, createConfig, type Client } from './generated/client/index.js';
-import { healthControllerReady } from './generated/sdk.gen.js';
-import type { ReadinessDtoOutput } from './generated/types.gen.js';
+import { healthControllerReady, meControllerMe } from './generated/sdk.gen.js';
+import type { CurrentUserDtoOutput, ReadinessDtoOutput } from './generated/types.gen.js';
 
 export * from './generated/index.js';
 
@@ -36,4 +36,30 @@ export async function getReadiness(client: ApiClient): Promise<ReadinessDtoOutpu
   } catch {
     return null;
   }
+}
+
+/**
+ * Returns null when there is no valid session. Any other failure throws, so an outage
+ * shows an error instead of sending a signed-in organiser back to the sign-in page.
+ */
+export async function getCurrentUser(
+  client: ApiClient,
+  cookie: string,
+): Promise<CurrentUserDtoOutput | null> {
+  const { data, response } = await meControllerMe({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 401) {
+    return null;
+  }
+
+  if (!data) {
+    throw new Error(`Could not load the current user: ${response?.status ?? 'no response'}`);
+  }
+
+  return data;
 }

@@ -13,6 +13,8 @@ if (existsSync(rootEnvFile)) {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The browser calls Better Auth directly. Server code reads API_URL at request time.
+  env: { NEXT_PUBLIC_API_URL: process.env.API_URL ?? '' },
   typedRoutes: true,
 };
 

@@ -3,6 +3,7 @@ import { AuthModule } from '@thallesp/nestjs-better-auth';
 
 import { EnvService } from '../../core/config/env.service.js';
 import { PrismaService } from '../../core/database/prisma.service.js';
+import { RedisService } from '../../core/redis/redis.service.js';
 import { MeController } from './api/me.controller.js';
 import { createAuth } from './infrastructure/create-auth.js';
 
@@ -13,9 +14,9 @@ import { createAuth } from './infrastructure/create-auth.js';
 @Module({
   imports: [
     AuthModule.forRootAsync({
-      inject: [PrismaService, EnvService],
-      useFactory: (prisma: PrismaService, env: EnvService) => ({
-        auth: createAuth(prisma, env),
+      inject: [PrismaService, RedisService, EnvService],
+      useFactory: (prisma: PrismaService, redis: RedisService, env: EnvService) => ({
+        auth: createAuth(prisma, redis, env),
         // Stripe webhook signatures are checked against the raw body.
         bodyParser: { rawBody: true },
       }),

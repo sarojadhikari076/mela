@@ -4,23 +4,35 @@ The live state of the build, loaded automatically into every AI session. Update 
 
 ## Now
 
-- **Phase:** 0, Foundations. In progress.
+- **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
-- **Feature in progress:** None. Phase 0's checklist is done and waiting for the owner's test. Everything stays on this machine until the release gate in doc 12.
-- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image and the CI workflows.
+- **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
+- **Feature in progress:** None. The email and password auth slice is built and waiting for the owner's test. Everything stays on this machine until the release gate in doc 12.
+- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth.
 
 ## Next step
 
-Finish Phase 0 in `docs/12-roadmap-delivery-plan.md`, then start Phase 1. Don't create a GitHub repository, push or deploy.
+Don't create a GitHub repository, push or deploy.
 
-1. The owner tests the local stack and the Stage theme, using the steps below.
-2. Start Phase 1, Identity and tenancy.
+1. The owner tests the auth slice and the local stack, using the steps below.
+2. Build the next slice: organizations, members and roles, as API, backend and dashboard UI, starting with a create-organization step after sign-up. Then the deny-by-default guard, tenant context and test harness from doc 12.
 
 ## Built and verified
 
 Nothing yet. Items move here once the owner has tested them.
 
 ## Built, waiting for the owner to test
+
+**Dashboard auth, by email and password.** Needs `pnpm dev` running.
+
+1. Open http://localhost:3001. You're sent to the sign-in page.
+2. Choose "Create an account" and submit it empty, then with a password under 12 characters. Each field shows what to fix.
+3. Create an account. You land on the dashboard, welcomed by first name, and a reload keeps you signed in.
+4. Open the avatar menu at the top right and choose "Sign out". You're back at sign-in, and http://localhost:3001 no longer lets you in.
+5. Sign in with a wrong password, then the right one. Try a wrong password more than 10 times in a minute to see the limit message.
+6. Stop the API while signed in and reload. You get "We couldn't reach the server", not the sign-in page.
+
+These passed in this session in a browser, including at phone width and with the API unreachable.
 
 **The whole local stack.** Needs Docker running.
 
@@ -39,7 +51,10 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **The API image is 990 MB.** It works, but about 295 MB of it is Next.js. `better-auth` lists `next` as an optional peer dependency, and pnpm links it from the web apps elsewhere in the workspace. `autoInstallPeers: false` and re-resolving the pruned workspace didn't remove it. Look at this again with the deployment work, without using overrides.
 - **ESLint is held at 9, which npm marks as unsupported.** See doc 05 and doc 16.
 - **One audit exception.** `multer` has a high-severity advisory that only an override could fix now. No API route reaches it. The exception is in `pnpm-workspace.yaml`, and doc 16 says when to remove it.
-- **Not wired up yet, on purpose:** Sentry (installed, needs a DSN, comes at the release gate), rate limiting (needs Redis storage), a CSP on the Next.js apps (comes with Stripe in Phase 1, and the dashboard's inline theme script will need a hash), and Argon2id passwords from doc 09 (Better Auth still uses its default scrypt, so change this with the Phase 1 sign-up work).
+- **Not wired up yet, on purpose:** Sentry (installed, needs a DSN, comes at the release gate), general API rate limiting (auth routes are limited, and `apps/api/src/core/redis` is ready for the rest), Origin checks on the API's own cookie-authenticated mutations (doc 09, due with the first such route), the parent-domain session cookie (`crossSubDomainCookies`, needed once the dashboard and API are on separate subdomains at the release gate), and a CSP on the Next.js apps (comes with Stripe in Phase 1, and the dashboard's inline theme script will need a hash).
+- **Auth isn't finished.** Still to come: Google and passkey sign-up (doc 03, M1, and Google needs OAuth credentials), forgotten password and email verification (both need email delivery, so there's deliberately no "Forgot password?" link yet), a breached-password check (doc 09, not added because it calls an outside service on sign-up), and 2FA (M3).
+- **Accounts made before Argon2id can't sign in.** Any local test account created with the old scrypt setup returns an error. Create a new one. No real accounts exist.
+- **The dashboard has no browser tests.** Playwright isn't installed yet, so the auth UI was tested by hand. `runAuthCall` in `apps/dashboard/src/lib/auth-client.ts` has no automated test, because the dashboard has no test runner.
 - **Module boundary rule 2 has no automated check.** See doc 16.
 
 ## Waiting on the owner
@@ -49,6 +64,7 @@ These don't block local development. Each one is needed at the point shown.
 | Needed | When |
 |---|---|
 | Stripe account in test mode | Phase 1 payments |
+| Google OAuth client id and secret | Google sign-in |
 | Open the release gate, and create the GitHub repository | When the MVP is built end to end |
 | Accounts: Vercel, Railway, Neon, Cloudflare, Sentry, Resend | Release gate |
 | Create the Neon project on PostgreSQL 18, or say if only 17 is offered | Release gate |
@@ -60,6 +76,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Dashboard auth: built sign-up, sign-in and sign-out across the API, contracts and dashboard. Added Argon2id, Redis-backed auth rate limits, allow-listed CORS and a server-side session check. The browser test found nested buttons in the account menu and a silent failure when the network drops, both fixed. The owner set the build order: backend and dashboard first, in vertical slices, using HeroUI components.
 - Design direction: the owner moved all pushing and deployment to a release gate after the MVP, and asked to stay close to HeroUI's defaults. After comparing real ticketing sites, the owner chose Shotgun's look, applied as the Stage theme on the storefront only.
 - Phase 0 scaffold: built the monorepo, API with worker, both web apps, all shared packages, local services with PgBouncer, hooks, API image and CI workflows. Proved Better Auth and BullMQ at runtime, and Prisma behind a transaction-mode pooler. Held ESLint at 9, dropped the Nest CLI, and moved to `@hey-api/openapi-ts`, because a strict install rejected the alternatives.
 - Planning: researched the market, wrote docs 00-16, tested the version set, and set up automatic context for AI sessions. A fresh session passed a no-briefing test.

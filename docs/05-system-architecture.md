@@ -62,6 +62,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Queue | BullMQ, @nestjs/bullmq, ioredis | 6.5 / 11.0 / 6.0 | Delayed jobs and retries, official Nest module. BullMQ 6 made ioredis an optional peer, so it's a direct dependency |
 | Cache and ephemeral state | Redis | 7+ | Queues, rate limits, waiting room |
 | Auth | Better Auth with @thallesp/nestjs-better-auth | 1.7 / 2.8 | Self-hosted, organisations, passkeys, 2FA |
+| Password hashing | @node-rs/argon2 | 2.2 | Argon2id, as doc 09 requires. Prebuilt binaries, so no install script |
 | Payments | Stripe, Accounts v2 | SDK 23.1 | See doc 07 |
 | Email | Resend + React Email | 6.35 / 6.11 | Templates in code. React Email 6 ships as one package |
 | Files | Cloudflare R2 | n/a | Cheap, no egress fees |
@@ -223,6 +224,8 @@ Publishing an event calls an internal revalidation endpoint, so edits appear wit
 
 - Server components call the API using the generated client.
 - Dashboard pages use TanStack Query with the same client.
+- Dashboard forms use HeroUI components, wired to React Hook Form and the shared Zod schemas. Plain HTML is only for layout elements HeroUI doesn't provide, such as `main` and `header`.
+- Sign-in calls go straight from the browser to Better Auth on the API, using `NEXT_PUBLIC_API_URL`, which `next.config.ts` derives from `API_URL`. Server components forward the session cookie to `GET /v1/me`, so the API decides who is signed in.
 - Next.js server actions are not used for business logic. All logic stays in the API, so the future mobile app and public API get identical behaviour.
 
 ### Tenant routing

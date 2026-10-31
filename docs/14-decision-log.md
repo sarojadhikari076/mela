@@ -44,6 +44,11 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 038 | Stay close to HeroUI's default look | Accepted | A heavily themed custom design system | Owner's choice: the defaults already look good. Direction comes from a few tokens and event imagery, which keeps upgrades cheap |
 | 039 | Stage: a dark public site modelled on Shotgun, as a named theme on HeroUI's dark theme | Accepted | Clean and light (Luma), photo-led (Humanitix) | Owner's choice. It suits festivals and music, and it stays a handful of tokens. The dashboard keeps default HeroUI |
 | 040 | Follow the system theme on the dashboard with a small inline script | Accepted | `next-themes`, as HeroUI's docs suggest | No user toggle is needed yet, so this avoids a dependency and a client wrapper around every page. Swap it if a toggle is added |
+| 041 | Use HeroUI components wherever one exists, with plain HTML only for layout | Accepted | Mixing HeroUI with hand-styled elements | Owner's choice: one look and accessible behaviour for free, and it follows decision 038 |
+| 042 | Build the backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI | Accepted | Following doc 12's Phase 1 list top to bottom | Owner's choice. Phase 1's buyer items wait until the organiser side is complete |
+| 043 | Argon2id at OWASP's minimum cost, through `@node-rs/argon2` | Accepted | Better Auth's default scrypt, or 64 MiB as in its docs | Doc 09 requires Argon2id. 19 MiB suits small containers and limits sign-in as a way to exhaust memory. Each hash records its cost, so it can rise later |
+| 044 | Rate limit auth through a custom Redis store | Accepted | Better Auth's `secondaryStorage` | `secondaryStorage` would also move sessions out of Postgres. The custom store only holds counters, atomically |
+| 045 | The dashboard checks the session with `GET /v1/me` on the server | Accepted | A Next.js proxy that only looks for the cookie | Revoked sessions stop working straight away, and an outage shows an error rather than a false sign-out. It costs one API call per page |
 
 ## Notes on the ORM decision
 

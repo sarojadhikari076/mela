@@ -86,6 +86,7 @@ catalog:
 
   # Auth, payments, email, errors
   better-auth: 1.7.14
+  '@node-rs/argon2': 2.2.2
   '@thallesp/nestjs-better-auth': 2.8.0
   stripe: 23.1.0
   resend: 6.35.0

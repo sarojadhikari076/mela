@@ -14,6 +14,8 @@
 | Legal misstep | Medium | High | Solicitor review before M3 |
 | Organisers don't switch | High | High | Talk to organisers early, and start with the design partner |
 | Discovery has no supply | High | Medium | Lead with organiser-branded pages |
+| Rate limits count everyone as one client if the API can't see the real IP behind the host's proxy | High at the release gate | High | Better Auth trusts a single-value IP header unless `advanced.ipAddress` is set. Set it for the real proxy chain at the release gate, and test it on staging, or one abusive client locks everyone out of sign-in |
+| Anyone can check whether an email has an account, because sign-up says it's taken | Medium | Low | Accepted until email verification exists, when sign-up can answer the same way in both cases. Rate limited in the meantime |
 | Solo operator unavailable on an event day | Medium | High | Runbooks, alerts, self-service, event-day cover plan |
 | Library churn | Medium | Medium | Tested version set, committed lockfile, deliberate upgrades, Context7 |
 | CI, hosting and Neon stay unproven until the release gate, so problems surface late | Medium | Medium | Local PgBouncer and clean-clone checks cover most of it. Allow for fixes at the gate, and run the full checks before every owner test |

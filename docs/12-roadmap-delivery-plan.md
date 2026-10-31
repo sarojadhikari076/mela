@@ -75,7 +75,7 @@ flowchart LR
 
 **Identity and tenancy**
 
-- [ ] Better Auth: sign-up, sign-in, sessions
+- [x] Better Auth: sign-up, sign-in, sessions, by email and password (Google and passkeys are still to come)
 - [ ] Organizations, members, roles
 - [ ] Deny-by-default authorization guard and tenant context
 - [ ] Automated tenant and authorization test harness
