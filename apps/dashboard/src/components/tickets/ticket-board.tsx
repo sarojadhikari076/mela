@@ -5,6 +5,7 @@ import {
   closestCorners,
   DndContext,
   DragOverlay,
+  MeasuringStrategy,
   MouseSensor,
   pointerWithin,
   rectIntersection,
@@ -80,6 +81,12 @@ type OpenPanel =
   | null;
 
 type Dragged = { type: 'card'; ticket: BoardTicket } | { type: 'column'; column: Column } | null;
+
+/** Quiet until wanted on a device that can hover. Touch and keyboard users always get them. */
+const REVEAL_ON_CARD =
+  'pointer-fine:opacity-0 pointer-fine:group-hover/card:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:group-focus-within/card:opacity-100 transition-opacity';
+const REVEAL_ON_COLUMN =
+  'pointer-fine:opacity-0 pointer-fine:group-hover/column:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:group-focus-within/column:opacity-100 transition-opacity';
 
 const UNSAVED = "We couldn't save that, so it's back where it was.";
 const SHOWN_BY_DEFAULT = 'ACTIVE_ONLY';
@@ -160,7 +167,7 @@ function SortableCard({
   return (
     <div
       ref={setNodeRef}
-      className={`${isDragging ? 'opacity-40' : ''} ${isDragDisabled ? '' : 'cursor-grab touch-pan-y'}`}
+      className={`group/card ${isDragging ? 'opacity-40' : ''} ${isDragDisabled ? '' : 'cursor-grab touch-pan-y'}`}
       data-testid={`ticket-${ticket.name}`}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       {...listeners}
@@ -173,7 +180,7 @@ function SortableCard({
             <button
               ref={setActivatorNodeRef}
               aria-label={`Reorder ${ticket.name}`}
-              className="-ml-1 shrink-0 cursor-grab rounded text-muted focus-visible:outline-2 focus-visible:outline-focus"
+              className={`-ml-1 shrink-0 cursor-grab rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_CARD}`}
               data-handle={ticket.id}
               type="button"
               {...attributes}
@@ -220,15 +227,15 @@ function SortableColumn({
     <section
       ref={setNodeRef}
       aria-label={category.name}
-      className={`flex w-80 shrink-0 snap-start flex-col gap-2 rounded-3xl bg-default/50 p-2 ${isDragging ? 'opacity-40' : ''}`}
+      className={`group/column flex h-full w-72 shrink-0 snap-start flex-col rounded-3xl bg-default/50 ${isDragging ? 'opacity-40' : ''}`}
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
-      <header className="flex items-center gap-2 px-2 py-1">
+      <header className="flex shrink-0 items-center gap-2 px-4 pt-3 pb-2">
         {!isDragDisabled && (
           <button
             ref={setActivatorNodeRef}
             aria-label={`Reorder ${category.name}`}
-            className="shrink-0 cursor-grab touch-none rounded text-muted focus-visible:outline-2 focus-visible:outline-focus"
+            className={`-ml-1 shrink-0 cursor-grab touch-none rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_COLUMN}`}
             data-handle={category.id}
             type="button"
             {...attributes}
@@ -242,7 +249,7 @@ function SortableColumn({
           {category.name}
         </Heading>
         <Chip size="sm">{tickets.length}</Chip>
-        {menu}
+        {menu && <div className={REVEAL_ON_COLUMN}>{menu}</div>}
       </header>
 
       <SortableContext
@@ -250,20 +257,25 @@ function SortableColumn({
         items={tickets.map(({ id }) => id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="flex min-h-24 flex-1 flex-col gap-2">{children}</div>
+        {/* Only this part scrolls, so the title and the add button are always in reach. */}
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-2 py-1">
+          {children}
+        </div>
       </SortableContext>
 
       {canEdit && (
-        <Button
-          fullWidth
-          aria-label={`Add ticket to ${category.name}`}
-          size="sm"
-          variant="ghost"
-          onPress={onAdd}
-        >
-          <Plus aria-hidden />
-          Add ticket
-        </Button>
+        <footer className="shrink-0 border-t border-separator p-2">
+          <Button
+            fullWidth
+            aria-label={`Add ticket to ${category.name}`}
+            size="sm"
+            variant="ghost"
+            onPress={onAdd}
+          >
+            <Plus aria-hidden />
+            Add ticket
+          </Button>
+        </footer>
       )}
     </section>
   );
@@ -683,7 +695,7 @@ export function TicketBoard({
     return (
       <EmptyStateRoot className="flex flex-col items-center gap-4 rounded-3xl border border-separator px-6 py-12 text-center">
         <div className="flex flex-col gap-1">
-          <Heading level={2} className="text-lg">
+          <Heading level={1} className="text-lg">
             {canEdit ? 'How do you want to sell this event?' : 'No tickets yet'}
           </Heading>
           {canEdit && (
@@ -723,9 +735,15 @@ export function TicketBoard({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-wrap items-end gap-2">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-col">
+          <Heading level={1} className="text-lg leading-tight">
+            Tickets
+          </Heading>
+          <BoardSummary tickets={allTickets} />
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <SearchField aria-label="Search tickets" value={query} onChange={setQuery}>
             <SearchField.Group>
               <SearchField.SearchIcon />
@@ -760,8 +778,18 @@ export function TicketBoard({
               </ListBox>
             </Select.Popover>
           </Select>
+          {canEdit && (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                setPanel({ kind: 'category' });
+              }}
+            >
+              <Plus aria-hidden />
+              Add category
+            </Button>
+          )}
         </div>
-        <BoardSummary tickets={allTickets} />
       </div>
 
       <div aria-live="polite" className="sr-only" data-testid="board-announcement">
@@ -783,6 +811,7 @@ export function TicketBoard({
         }}
         collisionDetection={detectCollisions}
         id="ticket-board"
+        measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
         sensors={sensors}
         onDragCancel={() => {
           setDragged(null);
@@ -792,7 +821,7 @@ export function TicketBoard({
         onDragOver={onDragOver}
         onDragStart={onDragStart}
       >
-        <div className="-mx-1 flex snap-x items-start gap-3 overflow-x-auto px-1 pb-4">
+        <div className="flex min-h-0 flex-1 snap-x gap-3 overflow-x-auto pb-1">
           <SortableContext
             items={columns.map(({ category }) => category.id)}
             strategy={horizontalListSortingStrategy}
@@ -859,64 +888,66 @@ export function TicketBoard({
                     }}
                     menu={
                       canEdit && (
-                        <DropdownRoot>
-                          <Button
-                            isIconOnly
-                            aria-label={`${ticket.name} actions`}
-                            size="sm"
-                            variant="ghost"
-                          >
-                            <Ellipsis aria-hidden />
-                          </Button>
-                          <DropdownPopover>
-                            <DropdownMenu
+                        <div className={REVEAL_ON_CARD}>
+                          <DropdownRoot>
+                            <Button
+                              isIconOnly
                               aria-label={`${ticket.name} actions`}
-                              onAction={(key) => {
-                                onCardAction(ticket, column.category, key);
-                              }}
+                              size="sm"
+                              variant="ghost"
                             >
-                              <DropdownSection>
-                                <DropdownItem id="edit" textValue="Edit">
-                                  <Label>Edit</Label>
-                                </DropdownItem>
-                                <DropdownItem id="duplicate" textValue="Duplicate">
-                                  <Label>Duplicate</Label>
-                                </DropdownItem>
-                                {ticket.status === 'ACTIVE' && (
-                                  <DropdownItem id="pause" textValue="Pause sales">
-                                    <Label>Pause sales</Label>
-                                  </DropdownItem>
-                                )}
-                                {ticket.status !== 'ACTIVE' && (
-                                  <DropdownItem id="activate" textValue="Make live">
-                                    <Label>Make live</Label>
-                                  </DropdownItem>
-                                )}
-                                {ticket.status !== 'ARCHIVED' && (
-                                  <DropdownItem id="archive" textValue="Archive" variant="danger">
-                                    <Label>Archive</Label>
-                                  </DropdownItem>
-                                )}
-                              </DropdownSection>
-                              {columns.length > 1 ? (
+                              <Ellipsis aria-hidden />
+                            </Button>
+                            <DropdownPopover>
+                              <DropdownMenu
+                                aria-label={`${ticket.name} actions`}
+                                onAction={(key) => {
+                                  onCardAction(ticket, column.category, key);
+                                }}
+                              >
                                 <DropdownSection>
-                                  <Header>Move to</Header>
-                                  {columns
-                                    .filter(({ category }) => category.id !== ticket.categoryId)
-                                    .map(({ category }) => (
-                                      <DropdownItem
-                                        key={category.id}
-                                        id={`move:${category.id}`}
-                                        textValue={category.name}
-                                      >
-                                        <Label>{category.name}</Label>
-                                      </DropdownItem>
-                                    ))}
+                                  <DropdownItem id="edit" textValue="Edit">
+                                    <Label>Edit</Label>
+                                  </DropdownItem>
+                                  <DropdownItem id="duplicate" textValue="Duplicate">
+                                    <Label>Duplicate</Label>
+                                  </DropdownItem>
+                                  {ticket.status === 'ACTIVE' && (
+                                    <DropdownItem id="pause" textValue="Pause sales">
+                                      <Label>Pause sales</Label>
+                                    </DropdownItem>
+                                  )}
+                                  {ticket.status !== 'ACTIVE' && (
+                                    <DropdownItem id="activate" textValue="Make live">
+                                      <Label>Make live</Label>
+                                    </DropdownItem>
+                                  )}
+                                  {ticket.status !== 'ARCHIVED' && (
+                                    <DropdownItem id="archive" textValue="Archive" variant="danger">
+                                      <Label>Archive</Label>
+                                    </DropdownItem>
+                                  )}
                                 </DropdownSection>
-                              ) : null}
-                            </DropdownMenu>
-                          </DropdownPopover>
-                        </DropdownRoot>
+                                {columns.length > 1 ? (
+                                  <DropdownSection>
+                                    <Header>Move to</Header>
+                                    {columns
+                                      .filter(({ category }) => category.id !== ticket.categoryId)
+                                      .map(({ category }) => (
+                                        <DropdownItem
+                                          key={category.id}
+                                          id={`move:${category.id}`}
+                                          textValue={category.name}
+                                        >
+                                          <Label>{category.name}</Label>
+                                        </DropdownItem>
+                                      ))}
+                                  </DropdownSection>
+                                ) : null}
+                              </DropdownMenu>
+                            </DropdownPopover>
+                          </DropdownRoot>
+                        </div>
                       )
                     }
                   />
@@ -924,19 +955,6 @@ export function TicketBoard({
               </SortableColumn>
             ))}
           </SortableContext>
-
-          {canEdit && (
-            <Button
-              className="w-48 shrink-0"
-              variant="ghost"
-              onPress={() => {
-                setPanel({ kind: 'category' });
-              }}
-            >
-              <Plus aria-hidden />
-              Add category
-            </Button>
-          )}
         </div>
 
         <DragOverlay>
@@ -952,7 +970,7 @@ export function TicketBoard({
         </DragOverlay>
       </DndContext>
 
-      <Paragraph size="sm" className="text-muted">
+      <Paragraph size="sm" className="shrink-0 text-muted">
         {FEE_NOTES[event.feeMode]} Stripe&apos;s processing fee is charged separately.
       </Paragraph>
 

@@ -121,7 +121,7 @@ Settings
 | Command palette | `⌘K` to search events, pages and actions, grouped, with the current event's pages first and keyboard hints in the footer. Orders and attendees join it as they arrive |
 | Setup checklist | Guides a new organiser through publishing |
 | Live page preview | Side-by-side editing of the event page |
-| Ticket board | Kanban columns by category, with cards dragged by mouse or touch, moved by arrow keys, or moved with a menu. Filtering turns dragging off, because positions in a filtered list mean nothing |
+| Ticket board | A full-height page of Kanban columns by category. Only columns scroll, inside a fixed title and an "Add ticket" footer. Cards move by mouse, touch, arrow keys or a menu, and grips and menus appear on hover where a device can hover. Filtering turns dragging off, because positions in a filtered list mean nothing |
 | Slide-over panels | Order details without losing the table position, plus event details and the event and ticket editors |
 | Card and table views | Lists that benefit from artwork offer both, with the choice remembered in a cookie. Choosing an item opens its details in a drawer |
 | Saved table views | Filters and columns persist per user |

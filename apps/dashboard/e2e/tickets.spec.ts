@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, test, createEvent, STORAGE_STATE } from './support';
+import { expect, test, createEvent, openEvent, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -328,6 +328,39 @@ test('a release waits for the ticket before it', async ({ page }) => {
 
   await expect(card(page, 'Standard')).toContainText('Waiting');
   await expect(card(page, 'Standard')).toContainText('After Early Bird ends');
+});
+
+test('the board fills the window, and only columns scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await openEvent(page, 'Riverside Festival 2027');
+  await page.getByRole('link', { name: 'Manage tickets' }).first().click();
+
+  const column = page.getByRole('region', { name: 'General admission' });
+  const add = page.getByRole('button', { name: 'Add ticket to General admission' });
+  const heading = column.getByRole('heading', { level: 2 });
+
+  await expect(add).toBeInViewport();
+  await expect(heading).toBeInViewport();
+
+  // The event's header belongs to the overview, so the board keeps that space.
+  await expect(page.getByRole('button', { name: 'Edit event' })).toBeHidden();
+
+  const scroll = await page.getByRole('main').evaluate((main) => ({
+    page: main.scrollHeight - main.clientHeight,
+  }));
+
+  expect(scroll.page).toBeLessThanOrEqual(0);
+
+  const list = column.locator('[data-testid^="ticket-"]').first().locator('..');
+
+  expect(await list.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+
+  await list.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect(page.getByTestId('ticket-Sunday Day Pass')).toBeInViewport();
+  await expect(add).toBeInViewport();
+  await expect(heading).toBeInViewport();
 });
 
 test('shared capacity is managed on its own page', async ({ page }) => {

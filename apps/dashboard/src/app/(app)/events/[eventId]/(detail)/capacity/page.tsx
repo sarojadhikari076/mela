@@ -2,8 +2,8 @@ import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { PoolsManager } from '../../../../../components/tickets/pools-manager';
-import { getActiveMembership, getEvent, getPools } from '../../../../../lib/session';
+import { PoolsManager } from '../../../../../../components/tickets/pools-manager';
+import { getActiveMembership, getEvent, getPools } from '../../../../../../lib/session';
 
 export const metadata: Metadata = { title: 'Capacity · TicketPulse' };
 

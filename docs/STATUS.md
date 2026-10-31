@@ -7,18 +7,14 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** The owner's five dashboard improvements. Only the separate ticket manager page is left. See "Next step". Catalog slice 1 of 4 is done: categories, ticket statuses, sales windows, releases, add-ons, own limits and the kanban board. Option groups, images and the event lifecycle follow the five improvements. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Catalog slice 2, option groups, is next. The owner's five dashboard improvements are built and waiting for their test. Catalog slice 1 of 4 is done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-**Working through the owner's dashboard list.** The app layout, command palette, events page and full-width pages are done. The owner asked for these one at a time, each committed before the next, using heroui.pro as the UI reference and building our own version on free HeroUI. Do them before the slices below:
-
-1. **Separate ticket manager page:** outside the event header layout, filling the viewport, with each column scrolling on its own and a sticky header and "Add ticket" footer.
-
-Then continue with the catalog slices:
+The owner's five dashboard improvements are done and waiting for their test. Continue with the catalog slices, using heroui.pro as the UI reference and building our own version on free HeroUI:
 
 1. **Slice 2, option groups.** One event-level concept, attached to many tickets, replaces separate variants, modifiers and doc 08's `/questions`. A group is single choice, multiple choice or text, asked per item or per order, required or optional. A choice has a price change (0 or at least 50p, never negative) and optional stock, which is a dedicated pool, so T-shirt sizes and wheelchair spaces can't oversell. A sensitive flag marks access needs as health data (doc 09: limit who sees it, and how long it's kept). Offer presets: T-shirt size, access requirements, dietary needs, vehicle registration. Add an Options tab and pick groups in the ticket drawer.
 2. **Slice 3, images.** Presigned PUT straight to object storage, never through Nest (doc 16, multer), then a completion call that checks the file with `sharp`, re-encodes it to WebP and strips metadata. Use a `media` module, `ObjectStorage` adapter and `STORAGE_*` settings, and add them to `.env` and `.env.example`. Event cover, event logo, ticket image. Locally use SeaweedFS `chrislusf/seaweedfs:4.50`: `server -s3 -s3.config=...`, with an anonymous read identity. The MinIO images are gone from Docker Hub and quay.io. A probe proved presigned PUT, public GET, CORS and refusal of a wrong type or size. The S3 client needs `requestChecksumCalculation: 'WHEN_REQUIRED'`, or uploads fail with BadDigest. `@aws-sdk/*` and `sharp` are already installed for this.
@@ -50,9 +46,9 @@ Nothing yet. Items move here once the owner has tested them.
 3. Open the bell to see what needs attention, then choose an item.
 4. Open the account menu at the top right.
 
-**Ticket board.** Needs `pnpm dev` restarted, so the new migration and routes load. Riverside Festival 2027 is seeded with six categories and 16 items.
+**Ticket board.** Needs `pnpm dev` restarted, so the new migration and routes load. Riverside Festival 2027 is seeded with six categories and 16 items. The ticket manager has its own full-height page, where only the columns scroll, each with a fixed title and "Add ticket" button.
 
-1. Open Riverside Festival 2027 and choose Tickets. Early Bird is sold out, Weekend Pass is on sale because it was released after it, and Final Release is waiting.
+1. Open Riverside Festival 2027 and choose Manage tickets. Early Bird is sold out, Weekend Pass is on sale because it was released after it, and Final Release is waiting.
 2. Drag a card within a column, drag one to another column, and drag a column by its grip. Reload: everything stays.
 3. Focus a grip and press the arrow keys. On a phone, use the card's "Move to" menu.
 4. Add a ticket from a column. Set a quantity, a sales window, "Release after" and "Only sold with another ticket". Before saving, the drawer shows "Buyers pay £20.65. You receive £20.00" for £20.
@@ -144,6 +140,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Ticket manager and full width: moved the board to its own full-height page, where columns scroll inside a fixed title and footer, and grips and menus appear on hover, following HeroUI Pro's Kanban. Removed the centred column from every dashboard page.
 - Events page: added a card and table toggle remembered in a cookie, search and status filters, details and edit drawers, and an overview page for each event, replacing the form that used to be there.
 - App layout: rebuilt the shell from HeroUI Pro's public Sidebar and App Layout docs, with a nested collapsible sidebar, navbar breadcrumbs, a live attention feed behind the bell, and a fuller account menu. A catch-all at a parallel slot's root turned every page into a 404, so slots now name their routes.
 - Ticket board: the owner asked for a real product. Researched pretix, Hi.Events, Eventbrite, Humanitix, Ticket Fairy and UK access practice, then added categories, statuses with derived sales states, sales and entry windows, releases, add-ons, order limits, own limits as dedicated pools, and a kanban board by mouse, touch, keyboard and menu. dnd-kit's keyboard sensor fought the scrolling board, so arrow keys move items directly. Moved tickets to a slide-over editor and pools to a Capacity tab.

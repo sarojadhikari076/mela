@@ -76,6 +76,7 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 070 | HeroUI Pro's public docs are the UI reference, and we build our own version on free HeroUI | Accepted | Buying Pro, or designing each screen from scratch | Owner's choice. Pro's patterns are studied, and none of its code or assets are copied |
 | 071 | Breadcrumbs and the nested event menu are parallel routes, with named routes in each slot | Accepted | A client effect that fills them in, or one catch-all in the slot | Both render on the server, so the event name is there on first paint. A catch-all at a slot's root claims every URL, including sign-in, and turns them into 404s. A slot with no match keeps its old content, so `@eventnav` has empty pages for the other sections |
 | 072 | The bell lists live conditions from `GET /organizations/:orgId/attention` | Accepted | An inbox with read state | An alert clears itself once it's dealt with, so there's nothing to store or dismiss. An inbox can come with real events to report |
+| 073 | The ticket manager is a full-height page outside the event header | Accepted | Keeping the board under the header and tabs | The board needs the height. Only columns scroll, so a title and "Add ticket" are always in reach. The event header, overview and capacity live in the `(detail)` route group |
 
 ## Notes on the ORM decision
 

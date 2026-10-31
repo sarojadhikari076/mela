@@ -4,11 +4,11 @@ import { formatDateTime } from '@ticketpulse/i18n';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { EventTabs } from '../../../../components/event-tabs';
-import { EventHeaderActions } from '../../../../components/events/event-header-actions';
-import { PageHeader } from '../../../../components/shell/page-header';
-import { EVENT_STATUS_COLORS, EVENT_STATUS_LABELS } from '../../../../lib/event-status';
-import { getActiveMembership, getEvent } from '../../../../lib/session';
+import { EventTabs } from '../../../../../components/event-tabs';
+import { EventHeaderActions } from '../../../../../components/events/event-header-actions';
+import { PageHeader } from '../../../../../components/shell/page-header';
+import { EVENT_STATUS_COLORS, EVENT_STATUS_LABELS } from '../../../../../lib/event-status';
+import { getActiveMembership, getEvent } from '../../../../../lib/session';
 
 export default async function EventLayout({
   params,

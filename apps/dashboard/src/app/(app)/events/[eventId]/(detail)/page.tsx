@@ -3,18 +3,18 @@ import type { TicketSalesState } from '@ticketpulse/contracts';
 import type { Metadata, Route } from 'next';
 import { notFound } from 'next/navigation';
 
-import { EventArtwork } from '../../../../components/events/event-artwork';
-import { TextLink } from '../../../../components/text-link';
+import { EventArtwork } from '../../../../../components/events/event-artwork';
+import { TextLink } from '../../../../../components/text-link';
 import {
   getActiveMembership,
   getCategories,
   getEvent,
   getTicketTypes,
-} from '../../../../lib/session';
+} from '../../../../../lib/session';
 import {
   TICKET_SALES_STATE_COLORS,
   TICKET_SALES_STATE_LABELS,
-} from '../../../../lib/ticket-labels';
+} from '../../../../../lib/ticket-labels';
 
 export const metadata: Metadata = { title: 'Event · TicketPulse' };
 

@@ -2,6 +2,7 @@ import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { EventTabs } from '../../../../../components/event-tabs';
 import { TicketBoard } from '../../../../../components/tickets/ticket-board';
 import {
   getActiveMembership,
@@ -34,13 +35,18 @@ export default async function EventTicketsPage({
   ]);
 
   return (
-    <TicketBoard
-      organizationId={organization.id}
-      event={event}
-      categories={categories}
-      pools={pools}
-      ticketTypes={toBoardTickets(ticketTypes, event)}
-      canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
-    />
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      <div className="lg:hidden">
+        <EventTabs eventId={event.id} />
+      </div>
+      <TicketBoard
+        organizationId={organization.id}
+        event={event}
+        categories={categories}
+        pools={pools}
+        ticketTypes={toBoardTickets(ticketTypes, event)}
+        canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
+      />
+    </div>
   );
 }
