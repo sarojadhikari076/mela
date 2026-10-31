@@ -8,14 +8,14 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
 - **Feature in progress:** None. The email and password auth slice is built and waiting for the owner's test. Everything stays on this machine until the release gate in doc 12.
-- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, pricing, and Playwright tests.
+- **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
 1. The owner tests the auth slice and the local stack, using the steps below.
-2. Build the next slice from doc 12: inventory holds with concurrency tests, then the sweeper job and outbox relay. This is backend only, and the 100-buyers-for-1-ticket test comes first. After that come the public event page and checkout, which need the storefront and a Stripe test account from the owner.
+2. Build Stripe Connect onboarding, the last Identity item in doc 12. It needs a Stripe test account from the owner. Without one, the remaining backend and dashboard work is Phase 2's organiser product. The checkout API, public event page and first k6 oversell test follow once the storefront work starts.
 
 ## Built and verified
 
@@ -88,6 +88,9 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **New routes can 404 under a running `pnpm dev`.** Next's dev server missed folders created before their files. Restart `pnpm dev`, or move the folder out and back. Production builds aren't affected.
 - **One unexplained E2E failure.** The finance test in `organizations.spec.ts` failed once, in a run straight after `pnpm build`, and its error wasn't captured. It then passed alone and in three full runs in a row. If it returns, read the error before retrying. The sign-in rate limit is one suspect, because local test runs share one address.
 - **E2E tests leave one thing behind.** Each `pnpm test:e2e` run adds one `e2e-*@example.com` user with two organisations, which never appear in the admin's account. Test events are removed at the end of each run. Passing `--no-deps` skips that clean-up.
+- **Holds have no route or screen yet.** `HoldsService` is ready for checkout to call. Extending a hold when payment starts, turning it into a sale, and limiting active holds per buyer all arrive with checkout. The "On hold" column only changes through seed data until then.
+- **Nothing consumes domain events yet.** `hold.expired` is published and then logged by `DomainEventsProcessor`.
+- **The concurrency tests run 100 parallel transactions, not an on-sale load.** The k6 run in doc 12 is still to come.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
 - **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
 - **Events are drafts only.** Publishing, images, deleting, multi-day scheduling and ticket types don't exist yet. Each event has exactly one occurrence.
@@ -116,6 +119,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Inventory holds: added `HoldsService`, the 15-minute expiry sweeper, the outbox and its relay, and an injectable `Clock`. 100 parallel buyers for 1 ticket gets exactly 1 hold. Three deliberately broken guards were each caught by the tests, and the real worker released an expired hold on the running stack.
 - Shared test data: added `pnpm db:seed` with the admin account the owner chose and one account per role, and moved browser tests onto it. Seeded data exposed a hydration failure on the events list that lost early clicks, now fixed, and every browser test now fails on an uncaught page error.
 - Ticket types: built `packages/pricing` test-first with property tests, added the inventory and catalog modules, the oversell constraint, and a Tickets tab with a live all-in price.
 - Events: added the events module, `TenantPrismaService`, composite tenant foreign keys, list, create and edit screens, timezone-safe times and `If-Match` edit protection. Replaced HeroUI's ComboBox with Autocomplete after repeat runs exposed an intermittent bug.

@@ -64,6 +64,7 @@
     "concurrently": "catalog:",
     "dependency-cruiser": "catalog:",
     "eslint": "catalog:",
+    "fast-check": "catalog:",
     "pino-pretty": "catalog:",
     "supertest": "catalog:",
     "testcontainers": "catalog:",

@@ -86,8 +86,8 @@ flowchart LR
 - [x] Events and occurrences (one occurrence per event, with images and publishing still to come)
 - [x] Ticket types, inventory pools
 - [x] `packages/pricing` with property tests (discounts arrive with promo codes in Phase 2)
-- [ ] Inventory holds with concurrency tests
-- [ ] Sweeper job, outbox relay
+- [x] Inventory holds with concurrency tests (extending and converting holds arrive with checkout)
+- [x] Sweeper job, outbox relay
 - [ ] Public event page with all-in prices
 
 **Paying and receiving**

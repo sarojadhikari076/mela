@@ -6,10 +6,19 @@ import { LoggingModule } from './logging/logging.module.js';
 import { QueueModule } from './queue/queue.module.js';
 import { RedisModule } from './redis/redis.module.js';
 import { TenancyModule } from './tenancy/tenancy.module.js';
+import { ClockModule } from './time/clock.js';
 
 /** The infrastructure both the HTTP and worker processes need. */
 @Module({
-  imports: [EnvModule, LoggingModule, DatabaseModule, QueueModule, RedisModule, TenancyModule],
+  imports: [
+    EnvModule,
+    LoggingModule,
+    DatabaseModule,
+    QueueModule,
+    RedisModule,
+    TenancyModule,
+    ClockModule,
+  ],
   exports: [DatabaseModule, RedisModule],
 })
 export class CoreModule {}

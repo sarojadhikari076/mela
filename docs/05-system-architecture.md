@@ -208,6 +208,8 @@ flowchart LR
   q --> hooks[Outbound webhooks]
 ```
 
+Modules call `writeOutboxEvent` in their own transaction. A worker publishes pending events every 5 seconds, using the event id as the job id, so a repeat publish adds no second job.
+
 Writing the event in the same transaction means a crash can never leave an order paid with no ticket email queued. Consumers must be idempotent, because delivery is at least once.
 
 ## Frontend architecture

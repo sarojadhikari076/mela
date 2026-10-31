@@ -63,6 +63,9 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 057 | An absorbed fee stops at the ticket price, and paid tickets start at 50p | Accepted | Letting the fee exceed the price | Stripe refuses an application fee above the charge. Below 50p a ticket would be mostly fees |
 | 058 | Pools and ticket types are separate things to set up | Accepted | Hiding pools behind a capacity box on each ticket | Shared capacity is a launch feature, and a ticket can draw from two pools. If first-time testers struggle, add a shortcut that creates a pool with the ticket |
 | 059 | One seeded local account, shared by the owner and AI sessions | Accepted | Throwaway accounts per session | Owner's choice: both see the same data. Its password is below the sign-up minimum, so the seed writes it directly and refuses anything but a local development database. Never reuse it anywhere real |
+| 060 | Holds are a service for checkout to call, with no public route of their own | Accepted | A holds endpoint | Doc 08 has none: buyers reach holds through `POST /v1/checkouts`. The tenant and buyer limits belong there |
+| 061 | Hold transactions wait up to 30 seconds for a connection | Accepted | Prisma's default of 2 seconds | Queueing is normal in an on-sale rush, and failing fast would turn a busy moment into errors. Review with the k6 results |
+| 062 | The outbox and `Clock` live in `core` | Accepted | An outbox module | Every module needs them, and `core` can't depend on modules |
 
 ## Notes on the ORM decision
 

@@ -1,0 +1,117 @@
+import { randomUUID } from 'node:crypto';
+
+import type { INestApplicationContext } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import type { Queue } from 'bullmq';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { CoreModule } from '../src/core/core.module.js';
+import { PrismaService } from '../src/core/database/prisma.service.js';
+import { DOMAIN_EVENTS_QUEUE } from '../src/core/outbox/outbox.constants.js';
+import { writeOutboxEvent } from '../src/core/outbox/outbox.js';
+import { OutboxRelay } from '../src/core/outbox/outbox-relay.service.js';
+import { OutboxWorkerModule } from '../src/core/outbox/outbox-worker.module.js';
+
+describe('transactional outbox', () => {
+  let app: INestApplicationContext;
+  let queue: Queue;
+
+  const db = () => app.get(PrismaService);
+  const relay = () => app.get(OutboxRelay);
+
+  const write = (key: string) =>
+    db().$transaction((transaction) => writeOutboxEvent(transaction, 'test.happened', { key }));
+
+  async function findRow(key: string) {
+    const rows = await db().outboxEvent.findMany({ where: { topic: 'test.happened' } });
+
+    return rows.find(({ payload }) => (payload as { key?: string }).key === key);
+  }
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [CoreModule, OutboxWorkerModule],
+    }).compile();
+
+    app = await moduleRef.init();
+    queue = app.get<Queue>(`BullQueue_${DOMAIN_EVENTS_QUEUE}`);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('writes nothing if the business transaction rolls back', async () => {
+    const key = randomUUID();
+
+    await expect(
+      db().$transaction(async (transaction) => {
+        await writeOutboxEvent(transaction, 'test.happened', { key });
+
+        throw new Error('the order failed');
+      }),
+    ).rejects.toThrow('the order failed');
+
+    await expect(findRow(key)).resolves.toBeUndefined();
+  });
+
+  it('publishes an event to the queue and marks it published', async () => {
+    const key = randomUUID();
+
+    await write(key);
+    await relay().publishPending();
+
+    const row = await findRow(key);
+    const job = await queue.getJob(row?.id ?? '');
+
+    expect(row?.publishedAt).toBeInstanceOf(Date);
+    expect(job?.data).toEqual({ topic: 'test.happened', payload: { key } });
+  });
+
+  it('publishes each event once, even with relays running side by side', async () => {
+    const key = randomUUID();
+    const add = vi.spyOn(queue, 'addBulk');
+
+    await write(key);
+    await Promise.all(Array.from({ length: 5 }, () => relay().publishPending()));
+
+    const row = await findRow(key);
+    const published = add.mock.calls
+      .flatMap(([jobs]) => jobs)
+      .filter(({ opts }) => opts?.jobId === row?.id);
+
+    expect(published).toHaveLength(1);
+    add.mockRestore();
+  });
+
+  it('keeps an event for the next run if the queue is down', async () => {
+    const key = randomUUID();
+    const add = vi.spyOn(queue, 'addBulk').mockRejectedValueOnce(new Error('Redis is down'));
+
+    await write(key);
+    await expect(relay().publishPending()).rejects.toThrow('Redis is down');
+
+    expect((await findRow(key))?.publishedAt).toBeNull();
+
+    add.mockRestore();
+    await relay().publishPending();
+
+    expect((await findRow(key))?.publishedAt).toBeInstanceOf(Date);
+  });
+
+  it('uses the event id as the job id, so a repeat publish adds no second job', async () => {
+    const key = randomUUID();
+
+    await write(key);
+    await relay().publishPending();
+
+    const row = await findRow(key);
+
+    await db().outboxEvent.update({ where: { id: row?.id ?? '' }, data: { publishedAt: null } });
+    await relay().publishPending();
+
+    const jobs = await queue.getJobs(['waiting', 'active', 'completed', 'delayed']);
+
+    expect(jobs.filter(({ id }) => id === row?.id).length).toBeLessThanOrEqual(1);
+  });
+});

@@ -41,7 +41,9 @@ This single conditional update is atomic, with no read-then-write gap. The CHECK
 - All pools in a basket succeed together in one transaction, or none do.
 - A hold lasts 15 minutes and is enforced by the server. The countdown in the browser is only a display.
 - A sweeper job releases expired holds every 30 seconds.
-- Limit the number of active holds per buyer, device and IP, to stop capacity being hoarded by bots.
+- Limit the number of active holds per buyer, device and IP, to stop capacity being hoarded by bots. This arrives with checkout, which knows who the buyer is.
+- A partial unique index allows one active hold per checkout and pool, so a repeated request can't hold capacity twice.
+- Overlapping sweepers claim holds with `FOR UPDATE SKIP LOCKED`, so capacity is only returned once. Each expiry writes `hold.expired` to the outbox in the same transaction.
 
 ## 3. Checkout
 

@@ -18,6 +18,12 @@ export class PoolCapacityTooLowError extends DomainError {
   readonly title = 'Capacity can’t go below what is already sold or held';
 }
 
+export class InsufficientCapacityError extends DomainError {
+  readonly code = 'INSUFFICIENT_CAPACITY';
+  readonly status = 409;
+  readonly title = 'Not enough tickets left';
+}
+
 export class PoolNotInEventError extends DomainError {
   readonly code = 'POOL_NOT_IN_EVENT';
   readonly status = 422;

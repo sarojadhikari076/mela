@@ -1,4 +1,12 @@
-// Owned by the inventory module. The constraint in doc 06 is added by hand in the migration.
+// Owned by the inventory module. The constraints in doc 06 are added by hand in the migrations.
+
+enum HoldStatus {
+  ACTIVE
+  RELEASED
+  EXPIRED
+
+  @@map("hold_status")
+}
 
 model InventoryPool {
   id             String   @id @default(uuid(7)) @db.Uuid
@@ -15,10 +23,33 @@ model InventoryPool {
 
   event       Event            @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   ticketTypes TicketTypePool[]
+  holds       Hold[]
 
   // The target of TicketTypePool's composite foreign key.
   @@unique([id, eventId, organizationId])
   @@index([eventId])
   @@index([organizationId])
   @@map("inventory_pool")
+}
+
+// Capacity reserved for one checkout from one pool. Checkouts arrive in a later slice, which
+// adds the foreign key on checkout_id.
+model Hold {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  eventId        String     @map("event_id") @db.Uuid
+  poolId         String     @map("pool_id") @db.Uuid
+  checkoutId     String     @map("checkout_id") @db.Uuid
+  quantity       Int
+  status         HoldStatus @default(ACTIVE)
+  expiresAt      DateTime   @map("expires_at") @db.Timestamptz
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  pool InventoryPool @relation(fields: [poolId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
+
+  @@index([checkoutId])
+  @@index([poolId])
+  @@index([organizationId])
+  @@map("hold")
 }

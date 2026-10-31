@@ -1,0 +1,55 @@
+import { InjectQueue } from '@nestjs/bullmq';
+import { Injectable } from '@nestjs/common';
+import { Queue } from 'bullmq';
+
+import { PrismaService } from '../database/prisma.service.js';
+import { Clock } from '../time/clock.js';
+import { DOMAIN_EVENTS_QUEUE, OUTBOX_BATCH_SIZE } from './outbox.constants.js';
+
+type PendingEvent = { id: string; topic: string; payload: unknown };
+
+/** Moves committed events onto the queue. A worker runs this on a schedule. */
+@Injectable()
+export class OutboxRelay {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: Clock,
+    @InjectQueue(DOMAIN_EVENTS_QUEUE) private readonly queue: Queue,
+  ) {}
+
+  /**
+   * `SKIP LOCKED` lets relays run side by side without taking the same rows. A crash after the
+   * queue write republishes the event, but the event id is the job id, so no second job appears.
+   */
+  async publishPending(): Promise<number> {
+    return this.prisma.$transaction(async (transaction) => {
+      const events = await transaction.$queryRaw<PendingEvent[]>`
+        SELECT id, topic, payload
+        FROM outbox_event
+        WHERE published_at IS NULL
+        ORDER BY created_at
+        LIMIT ${OUTBOX_BATCH_SIZE}
+        FOR UPDATE SKIP LOCKED
+      `;
+
+      if (events.length === 0) {
+        return 0;
+      }
+
+      await this.queue.addBulk(
+        events.map(({ id, topic, payload }) => ({
+          name: topic,
+          data: { topic, payload },
+          opts: { jobId: id },
+        })),
+      );
+
+      await transaction.outboxEvent.updateMany({
+        where: { id: { in: events.map(({ id }) => id) } },
+        data: { publishedAt: this.clock.now() },
+      });
+
+      return events.length;
+    });
+  }
+}
