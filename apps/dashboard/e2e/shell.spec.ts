@@ -109,10 +109,12 @@ test('the account menu shows who you are and how to leave', async ({ page }) => 
   await expect(page).toHaveURL('/team');
 });
 
+const SEARCH = 'Search events, pages and actions';
+
 test('the command palette opens from the keyboard and jumps to a page', async ({ page }) => {
   await page.goto('/');
 
-  const search = page.getByRole('searchbox', { name: 'Jump to a page' });
+  const search = page.getByRole('searchbox', { name: SEARCH });
 
   // The shortcut only works once the page has hydrated, so keep trying until it opens.
   await expect(async () => {
@@ -120,7 +122,7 @@ test('the command palette opens from the keyboard and jumps to a page', async ({
     await expect(search).toBeVisible({ timeout: 500 });
   }).toPass();
   await expect(search).toBeFocused();
-  await search.fill('fin');
+  await search.fill('finan');
   await expect(page.getByRole('option')).toHaveCount(1);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
@@ -129,12 +131,47 @@ test('the command palette opens from the keyboard and jumps to a page', async ({
   await expect(search).toBeHidden();
 });
 
+test('the command palette finds events by name or place', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search' }).click();
+
+  const search = page.getByRole('searchbox', { name: SEARCH });
+
+  await expect(page.getByRole('option', { name: /Riverside Festival/ })).toBeVisible();
+  await search.fill('bath');
+  await page.getByRole('option', { name: /Moonlight Jazz Night/ }).click();
+
+  await expect(page).toHaveURL(/\/events\/[\da-f-]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Moonlight Jazz Night' })).toBeVisible();
+});
+
+test('inside an event, the palette offers its pages first', async ({ page }) => {
+  await page.goto('/events');
+  await expect(async () => {
+    await page.getByRole('link', { name: 'Moonlight Jazz Night' }).first().click();
+    await expect(page).toHaveURL(/\/events\/[\da-f-]+$/, { timeout: 1_000 });
+  }).toPass();
+
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('option', { name: 'Capacity' }).click();
+
+  await expect(page).toHaveURL(/\/capacity$/);
+});
+
+test('the command palette can run actions', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('option', { name: /Collapse sidebar/ }).click();
+
+  await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+});
+
 test('the command palette says when nothing matches', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Search' }).click();
-  await page.getByRole('searchbox', { name: 'Jump to a page' }).fill('zzz');
+  await page.getByRole('searchbox', { name: SEARCH }).fill('zzz');
 
-  await expect(page.getByText('No matching pages.')).toBeVisible();
+  await expect(page.getByText('No results for “zzz”.')).toBeVisible();
 });
 
 test.describe('on a phone', () => {

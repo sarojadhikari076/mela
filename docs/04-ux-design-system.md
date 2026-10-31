@@ -118,7 +118,7 @@ Settings
 
 | Pattern | Use |
 |---|---|
-| Command palette | `⌘K` to jump to any order, attendee or event |
+| Command palette | `⌘K` to search events, pages and actions, grouped, with the current event's pages first and keyboard hints in the footer. Orders and attendees join it as they arrive |
 | Setup checklist | Guides a new organiser through publishing |
 | Live page preview | Side-by-side editing of the event page |
 | Ticket board | Kanban columns by category, with cards dragged by mouse or touch, moved by arrow keys, or moved with a menu. Filtering turns dragging off, because positions in a filtered list mean nothing |

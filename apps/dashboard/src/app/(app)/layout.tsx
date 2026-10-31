@@ -77,7 +77,7 @@ export default async function AppLayout({
             <SidebarToggle />
             <div className="hidden min-w-0 md:block">{crumbs}</div>
             <div className="ml-auto flex items-center gap-2">
-              <CommandPalette />
+              <CommandPalette organizationId={active.id} canEditEvents={canEditEvents} />
               <NotificationsMenu items={attention} />
               <UserMenu
                 name={user.name}

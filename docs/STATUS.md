@@ -7,19 +7,18 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** The owner's five dashboard improvements. The app layout is done, and the command palette is next. See "Next step". Catalog slice 1 of 4 is done: categories, ticket statuses, sales windows, releases, add-ons, own limits and the kanban board. Option groups, images and the event lifecycle follow the five improvements. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** The owner's five dashboard improvements. The app layout and command palette are done, and the events page is next. See "Next step". Catalog slice 1 of 4 is done: categories, ticket statuses, sales windows, releases, add-ons, own limits and the kanban board. Option groups, images and the event lifecycle follow the five improvements. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-**Working through the owner's dashboard list.** The app layout, the first of five, is done. The owner asked for these one at a time, each committed before the next, using heroui.pro as the UI reference and building our own version on free HeroUI. Do them before the slices below:
+**Working through the owner's dashboard list.** The app layout and command palette are done. The owner asked for these one at a time, each committed before the next, using heroui.pro as the UI reference and building our own version on free HeroUI. Do them before the slices below:
 
-1. **Command palette:** groups, events and actions, a keyboard hint footer and an empty state.
-2. **Events page:** a card and table toggle, plus details and edit drawers. `/events/[id]` becomes an overview, so `e2e/events.spec.ts` must change, because it expects the form there.
-3. **Full width:** remove `max-w-5xl` from `main` in `app/(app)/layout.tsx`.
-4. **Separate ticket manager page:** outside the event header layout, filling the viewport, with each column scrolling on its own and a sticky header and "Add ticket" footer.
+1. **Events page:** a card and table toggle, plus details and edit drawers. `/events/[id]` becomes an overview, so `e2e/events.spec.ts` must change, because it expects the form there.
+2. **Full width:** remove `max-w-5xl` from `main` in `app/(app)/layout.tsx`.
+3. **Separate ticket manager page:** outside the event header layout, filling the viewport, with each column scrolling on its own and a sticky header and "Add ticket" footer.
 
 Then continue with the catalog slices:
 
@@ -35,6 +34,8 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Command palette.** Press ⌘K (Ctrl K on Windows). Search events by name or city, jump to pages, or collapse the sidebar. Inside an event, its pages come first.
 
 **App layout.** Needs `pnpm dev` restarted, so the new routes load.
 
