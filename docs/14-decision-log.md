@@ -42,6 +42,8 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 036 | One API image for HTTP, worker and migrations | Accepted | A separate migration image | Build once and promote the same image. The Prisma CLI becomes a production dependency |
 | 037 | Stay local until the MVP is built end to end | Accepted | Deploy from Phase 0 | Owner's choice: get the product right before running infrastructure. No hosting cost or pipeline upkeep yet. The cost is no off-machine copy and late proof of CI and Neon. See doc 16 |
 | 038 | Stay close to HeroUI's default look | Accepted | A heavily themed custom design system | Owner's choice: the defaults already look good. Direction comes from a few tokens and event imagery, which keeps upgrades cheap |
+| 039 | Stage: a dark public site modelled on Shotgun, as a named theme on HeroUI's dark theme | Accepted | Clean and light (Luma), photo-led (Humanitix) | Owner's choice. It suits festivals and music, and it stays a handful of tokens. The dashboard keeps default HeroUI |
+| 040 | Follow the system theme on the dashboard with a small inline script | Accepted | `next-themes`, as HeroUI's docs suggest | No user toggle is needed yet, so this avoids a dependency and a client wrapper around every page. Swap it if a toggle is added |
 
 ## Notes on the ORM decision
 

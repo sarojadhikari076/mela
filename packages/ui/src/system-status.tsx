@@ -1,4 +1,4 @@
-import { Chip } from '@heroui/react';
+import { CardContent, CardHeader, CardRoot, CardTitle, Chip, Skeleton } from '@heroui/react';
 import type { Readiness } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 
@@ -31,37 +31,34 @@ export function SystemStatus({ readiness }: { readiness: Readiness | null }) {
   const { label, color } = summarise(readiness);
 
   return (
-    <section
-      aria-label="System status"
-      className="rounded-(--radius) border border-border bg-surface p-5 text-sm"
-    >
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="font-medium">System status</h2>
+    <CardRoot aria-label="System status">
+      <CardHeader className="flex-row items-center justify-between gap-4">
+        <CardTitle>System status</CardTitle>
         <Chip color={color}>{label}</Chip>
-      </div>
+      </CardHeader>
 
       {readiness && (
-        <dl className="mt-3 divide-y divide-separator">
-          <StatusRow label="Database" value={readiness.checks.database} />
-          <StatusRow label="Redis" value={readiness.checks.redis} />
-          <StatusRow label="Worker" value={readiness.worker.status} />
-          <StatusRow label="Release" value={readiness.version} />
-          <StatusRow
-            label="Checked"
-            value={formatDateTime(readiness.checkedAt, { timeZone: DISPLAY_TIME_ZONE })}
-          />
-        </dl>
+        <CardContent>
+          <dl className="divide-y divide-separator text-sm">
+            <StatusRow label="Database" value={readiness.checks.database} />
+            <StatusRow label="Redis" value={readiness.checks.redis} />
+            <StatusRow label="Worker" value={readiness.worker.status} />
+            <StatusRow label="Release" value={readiness.version} />
+            <StatusRow
+              label="Checked"
+              value={formatDateTime(readiness.checkedAt, { timeZone: DISPLAY_TIME_ZONE })}
+            />
+          </dl>
+        </CardContent>
       )}
-    </section>
+    </CardRoot>
   );
 }
 
 export function SystemStatusSkeleton() {
   return (
-    <section
-      aria-label="System status"
-      aria-busy="true"
-      className="h-24 animate-pulse rounded-(--radius) border border-border bg-surface"
-    />
+    <CardRoot aria-label="System status" aria-busy="true">
+      <Skeleton className="h-16 rounded-lg" />
+    </CardRoot>
   );
 }

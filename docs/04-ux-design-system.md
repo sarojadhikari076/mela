@@ -17,41 +17,39 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 
 ## Visual direction
 
-**Owner's constraint:** stay close to HeroUI's default look, which already looks good. Set the direction through a few tokens (accent, radius, fonts) and strong event imagery, not by restyling components. Where the table below asks for more than that, this constraint wins.
+**Owner's constraint:** stay close to HeroUI's default look, which already looks good. Set the direction through a few tokens and strong event imagery, not by restyling components.
+
+**The chosen direction is Stage,** modelled on [Shotgun's event pages](https://shotgun.live/en/cities/london): dark and confident, with the organiser's artwork bringing the colour. The values below were measured from Shotgun's live pages. We borrow the approach, not the brand, so no Shotgun assets or paid fonts.
 
 | Element | Direction |
 |---|---|
-| Personality | Warm, editorial, confident, festival-poster energy on public pages |
-| Signature motif | The ticket stub: perforated edge, notch, tear-off moment on confirmation |
-| Base palette | Warm off-white paper, deep ink, restrained warm greys |
-| Accent | One vivid "pulse" colour, used sparingly for primary actions |
-| Display type | An expressive variable grotesk, such as Bricolage Grotesque |
-| Body type | Inter or Geist for clarity in dense data |
+| Personality | Dark, confident, music-first. The artwork brings the colour |
+| Base palette | Neutral dark grey `#1c1c1c`, not black, with surfaces one step lighter |
+| Primary action | White button with dark text. There is no coloured accent |
+| Highlight | Coral `oklch(0.72 0.16 35)` for dates and urgency only. Passes AA on the background and on surfaces |
+| Display type | Archivo at full width and weight, uppercase, on `h1` and `h2`. It's the closest free match to Shotgun's paid Monument Extended |
+| Body type | Space Grotesk |
 | Numbers | Tabular figures in all prices and tables |
-| Corners | Soft but not bubbly, with a consistent radius scale |
-| Elevation | Thin borders first, with shadows reserved for overlays |
-| Imagery | Large organiser photography on event pages |
-| Dark mode | Full support in dashboard and scanner, following the system on storefront |
+| Corners | `--radius: 0.125rem`, which makes buttons and cards 6px |
+| Elevation | Surface steps and thin borders, with shadows reserved for overlays |
+| Imagery | Organiser artwork, beside the title on desktop and below it on phones |
+| Page glow | The artwork blurred by 64px, behind the top 480px of the page and fading into the background |
+| Signature motif | The ticket stub, on issued tickets only |
+| Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
+| Dark mode | Public pages are always dark. Doc 16 tracks the sunlight risk |
+| Dashboard | Default HeroUI with Inter, following the system's light or dark setting |
 
 **Avoid:** purple gradients, glassmorphism everywhere, generic hero illustrations, stock dashboard card grids, and icons in coloured circles.
 
+**Worth using on event pages:** a bar pinned to the bottom on phones with the all-in price and the buy button (DICE), and add to calendar with one clear host line (Humanitix).
+
 ## Theming
 
-HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.css`.
+HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.css`. Stage is a named theme on top of HeroUI's dark theme, which `apps/web` turns on with `class="dark" data-theme="stage"` on `<html>`. Anything without that attribute stays default HeroUI, which is how the dashboard stays unchanged.
 
-```css
-:root {
-  --background: oklch(0.98 0.006 85);
-  --foreground: oklch(0.20 0.012 60);
-  --surface: oklch(1 0 0);
-  --accent: oklch(0.64 0.21 35);
-  --radius: 0.75rem;
-}
-```
+Keep the list of tokens short. Before adding a token or a custom style, check whether a HeroUI variant already does the job.
 
-These values are a starting point, to be refined during Phase 0 design exploration.
-
-**Organiser branding:** each organiser picks a brand colour. The system derives a full accessible scale in OKLCH and adjusts it until text contrast passes AA, so no organiser can publish an unreadable page.
+**Organiser branding:** each organiser picks a brand colour. The system derives a full accessible scale in OKLCH and adjusts it until text contrast passes AA, so no organiser can publish an unreadable page. The colour fills the page glow when an event has no artwork, and can tint highlights. Primary buttons stay white.
 
 ## Motion
 
@@ -161,8 +159,8 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
 
 ## Design process
 
-1. **Phase 0:** a moodboard of real ticketing sites, and the owner picks a direction.
-2. Apply it as a small set of tokens on top of HeroUI's defaults.
+1. **Phase 0, done:** a moodboard of real ticketing sites, then the owner picked Stage, applied as a small set of tokens on top of HeroUI's defaults.
+2. Add new tokens only when a screen needs them.
 3. Build screens directly in code, using Storybook for shared components.
 4. Run each major flow through `/web-design-guidelines` and a real phone before marking it verified.
 5. Test checkout with five real people before M2.

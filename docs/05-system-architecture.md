@@ -50,6 +50,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | UI | HeroUI + Tailwind | 3.2 / 4.3 | Accessible React Aria base, CSS-variable theming |
 | Dashboard tables | TanStack Table | 9.3 | HeroUI's DataGrid is a paid Pro component |
 | Client state | TanStack Query | 5 | Server state with no global store |
+| Fonts | Space Grotesk and Archivo on the storefront, Inter on the dashboard | n/a | Free fonts, self-hosted through `next/font` |
 | Forms | React Hook Form + Zod | 7.91 / 4.6 | Same schema on client and server |
 | Charts | Recharts | 3.10 | Enough for dashboards |
 | API | NestJS | 11.2 | Structured modules, dependency injection |

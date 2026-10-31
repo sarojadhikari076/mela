@@ -65,7 +65,7 @@ flowchart LR
 - [x] Scaffold `web`, `dashboard`, `api` with main and worker entry points
 - [x] Docker Compose for local services, and one-command dev
 - [x] Local commit hooks: lint, types, boundaries, secret scanning, affected tests
-- [ ] Moodboard of real sites, then pick a direction and set the tokens
+- [x] Moodboard of real sites, then pick a direction and set the tokens
 
 **Exit test:** `pnpm dev` from a fresh clone shows an API health call on a local web page, and every check passes.
 

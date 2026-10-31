@@ -5,15 +5,33 @@
 @source './dist';
 
 /*
- * The starting palette from docs/04-ux-design-system.md. The final tokens, type and
- * dark mode come from the visual direction chosen at the end of Phase 0.
+ * "Stage": the public site's theme, which sits on top of HeroUI's dark theme. Use it with
+ * `class="dark" data-theme="stage"` on <html>. Anything without it stays default HeroUI.
+ * See docs/04-ux-design-system.md.
  */
-:root,
-.light,
-[data-theme='light'] {
-  --background: oklch(0.98 0.006 85);
-  --foreground: oklch(0.2 0.012 60);
-  --surface: oklch(1 0 0);
-  --accent: oklch(0.64 0.21 35);
-  --radius: 0.75rem;
+[data-theme='stage'] {
+  --radius: 0.125rem;
+
+  --background: oklch(0.2264 0 0);
+  --surface: oklch(0.2574 0 0);
+  --surface-secondary: oklch(0.29 0 0);
+  --surface-tertiary: oklch(0.32 0 0);
+  --overlay: oklch(0.2574 0 0);
+  --default: oklch(0.3 0 0);
+  --field-background: oklch(0.2574 0 0);
+  --border: oklch(0.33 0 0);
+  --separator: oklch(0.29 0 0);
+
+  --accent: var(--snow);
+  --accent-foreground: var(--background);
+}
+
+@layer base {
+  [data-theme='stage'] :is(h1, h2) {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 900;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
 }

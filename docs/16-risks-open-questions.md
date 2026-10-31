@@ -17,6 +17,7 @@
 | Solo operator unavailable on an event day | Medium | High | Runbooks, alerts, self-service, event-day cover plan |
 | Library churn | Medium | Medium | Tested version set, committed lockfile, deliberate upgrades, Context7 |
 | CI, hosting and Neon stay unproven until the release gate, so problems surface late | Medium | Medium | Local PgBouncer and clean-clone checks cover most of it. Allow for fixes at the gate, and run the full checks before every owner test |
+| Dark public pages are harder to read in sunlight, and the door scanner and festival buyers are outdoors | Medium | Medium | Test on a real phone outdoors in Phase 3. The scanner can use HeroUI's light theme if it needs to |
 | Stripe restricts the platform | Low | Critical | Review Stripe's restricted business rules early, and keep clean records |
 | AI costs or poor output | Low | Medium | Spending caps, evaluation set, human review |
 | `multer` 2.4.0 has a high-severity denial-of-service advisory (GHSA-q7qp-rjg7-q26m). NestJS 11 pins it exactly, the fix needs 2.5.0, and Nest 12 is blocked by `nestjs-zod` | Low | Medium | Only multipart routes reach it, and the API has none. It's listed in `auditConfig` so CI stays strict for everything else. Remove the exception when Nest ships the fix. Don't add an upload route through Nest before then: uploads go directly to R2 |
