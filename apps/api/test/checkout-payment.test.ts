@@ -421,6 +421,16 @@ describe('paying for a checkout', () => {
       expect(await orderOf(started)).toBeNull();
     });
 
+    it("ignores a payment that says it's for another checkout", async () => {
+      const started = await checkout(await addTicket());
+
+      await startPayment(started).expect(200);
+      stripe.pay(intentOf(started), { checkoutId: randomUUID() });
+      await confirm(started).expect(200);
+
+      expect(await orderOf(started)).toBeNull();
+    });
+
     it('takes the tickets again if a hold lapsed and they are still there', async () => {
       const ticket = await addTicket();
       const started = await paid(ticket);
