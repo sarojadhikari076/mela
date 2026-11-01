@@ -1197,6 +1197,477 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/events/{eventId}/readiness": {
+      "get": {
+        "operationId": "EventLifecycleController_readiness",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventReadinessDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/publish": {
+      "post": {
+        "operationId": "EventLifecycleController_publish",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version being acted on",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleEventDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/unpublish": {
+      "post": {
+        "operationId": "EventLifecycleController_unpublish",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version being acted on",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleEventDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/cancel": {
+      "post": {
+        "operationId": "EventLifecycleController_cancel",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version being acted on",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleEventDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Events"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/archive": {
+      "post": {
+        "operationId": "EventLifecycleController_archive",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version being acted on",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleEventDto_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Events"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/events/{eventId}/option-groups": {
       "get": {
         "operationId": "OptionGroupsController_list",
@@ -3128,6 +3599,22 @@
               "ARCHIVED"
             ]
           },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "FESTIVAL",
+              "GIG",
+              "CONFERENCE",
+              "CLUB_NIGHT",
+              "THEATRE",
+              "SPORT",
+              "COMMUNITY",
+              "OTHER"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
           "description": {
             "type": "string"
           },
@@ -3141,6 +3628,27 @@
             "type": "string"
           },
           "timezone": {
+            "type": "string"
+          },
+          "minimumAge": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "refundPolicy": {
+            "type": "string",
+            "enum": [
+              "NO_REFUNDS",
+              "UP_TO_7_DAYS",
+              "UP_TO_14_DAYS",
+              "UP_TO_30_DAYS",
+              "CUSTOM",
+              null
+            ],
+            "nullable": true
+          },
+          "refundPolicyDetails": {
             "type": "string"
           },
           "feeMode": {
@@ -3181,11 +3689,16 @@
           "name",
           "slug",
           "status",
+          "eventType",
+          "summary",
           "description",
           "venueName",
           "venueAddress",
           "city",
           "timezone",
+          "minimumAge",
+          "refundPolicy",
+          "refundPolicyDetails",
           "feeMode",
           "coverImageUrl",
           "logoImageUrl",
@@ -3260,6 +3773,22 @@
                     "ARCHIVED"
                   ]
                 },
+                "eventType": {
+                  "type": "string",
+                  "enum": [
+                    "FESTIVAL",
+                    "GIG",
+                    "CONFERENCE",
+                    "CLUB_NIGHT",
+                    "THEATRE",
+                    "SPORT",
+                    "COMMUNITY",
+                    "OTHER"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
                 "description": {
                   "type": "string"
                 },
@@ -3273,6 +3802,27 @@
                   "type": "string"
                 },
                 "timezone": {
+                  "type": "string"
+                },
+                "minimumAge": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
+                "refundPolicy": {
+                  "type": "string",
+                  "enum": [
+                    "NO_REFUNDS",
+                    "UP_TO_7_DAYS",
+                    "UP_TO_14_DAYS",
+                    "UP_TO_30_DAYS",
+                    "CUSTOM",
+                    null
+                  ],
+                  "nullable": true
+                },
+                "refundPolicyDetails": {
                   "type": "string"
                 },
                 "feeMode": {
@@ -3313,11 +3863,16 @@
                 "name",
                 "slug",
                 "status",
+                "eventType",
+                "summary",
                 "description",
                 "venueName",
                 "venueAddress",
                 "city",
                 "timezone",
+                "minimumAge",
+                "refundPolicy",
+                "refundPolicyDetails",
                 "feeMode",
                 "coverImageUrl",
                 "logoImageUrl",
@@ -3349,6 +3904,25 @@
             "minLength": 1,
             "maxLength": 150
           },
+          "eventType": {
+            "default": "OTHER",
+            "type": "string",
+            "enum": [
+              "FESTIVAL",
+              "GIG",
+              "CONFERENCE",
+              "CLUB_NIGHT",
+              "THEATRE",
+              "SPORT",
+              "COMMUNITY",
+              "OTHER"
+            ]
+          },
+          "summary": {
+            "default": "",
+            "type": "string",
+            "maxLength": 160
+          },
           "description": {
             "type": "string",
             "maxLength": 5000
@@ -3370,6 +3944,31 @@
           },
           "timezone": {
             "type": "string"
+          },
+          "minimumAge": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99,
+            "default": null,
+            "nullable": true
+          },
+          "refundPolicy": {
+            "type": "string",
+            "enum": [
+              "NO_REFUNDS",
+              "UP_TO_7_DAYS",
+              "UP_TO_14_DAYS",
+              "UP_TO_30_DAYS",
+              "CUSTOM",
+              null
+            ],
+            "default": null,
+            "nullable": true
+          },
+          "refundPolicyDetails": {
+            "default": "",
+            "type": "string",
+            "maxLength": 1000
           },
           "startsAt": {
             "type": "string",
@@ -3417,6 +4016,22 @@
               "ARCHIVED"
             ]
           },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "FESTIVAL",
+              "GIG",
+              "CONFERENCE",
+              "CLUB_NIGHT",
+              "THEATRE",
+              "SPORT",
+              "COMMUNITY",
+              "OTHER"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
           "description": {
             "type": "string"
           },
@@ -3430,6 +4045,27 @@
             "type": "string"
           },
           "timezone": {
+            "type": "string"
+          },
+          "minimumAge": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "refundPolicy": {
+            "type": "string",
+            "enum": [
+              "NO_REFUNDS",
+              "UP_TO_7_DAYS",
+              "UP_TO_14_DAYS",
+              "UP_TO_30_DAYS",
+              "CUSTOM",
+              null
+            ],
+            "nullable": true
+          },
+          "refundPolicyDetails": {
             "type": "string"
           },
           "feeMode": {
@@ -3470,11 +4106,16 @@
           "name",
           "slug",
           "status",
+          "eventType",
+          "summary",
           "description",
           "venueName",
           "venueAddress",
           "city",
           "timezone",
+          "minimumAge",
+          "refundPolicy",
+          "refundPolicyDetails",
           "feeMode",
           "coverImageUrl",
           "logoImageUrl",
@@ -3746,6 +4387,232 @@
         },
         "required": [
           "items"
+        ],
+        "additionalProperties": false
+      },
+      "LifecycleProblemDto_Output": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "EventReadinessDto_Output": {
+        "type": "object",
+        "properties": {
+          "isReady": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "check": {
+                  "type": "string",
+                  "enum": [
+                    "DESCRIPTION",
+                    "SELLABLE_TICKET",
+                    "REFUND_POLICY",
+                    "NOT_ENDED",
+                    "SUMMARY",
+                    "COVER_IMAGE"
+                  ]
+                },
+                "isRequired": {
+                  "type": "boolean"
+                },
+                "isDone": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "check",
+                "isRequired",
+                "isDone"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PUBLISH",
+                "UNPUBLISH",
+                "CANCEL",
+                "ARCHIVE"
+              ]
+            }
+          }
+        },
+        "required": [
+          "isReady",
+          "checks",
+          "actions"
+        ],
+        "additionalProperties": false
+      },
+      "LifecycleEventDto_Output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "CANCELLED",
+              "ARCHIVED"
+            ]
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "FESTIVAL",
+              "GIG",
+              "CONFERENCE",
+              "CLUB_NIGHT",
+              "THEATRE",
+              "SPORT",
+              "COMMUNITY",
+              "OTHER"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "venueName": {
+            "type": "string"
+          },
+          "venueAddress": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "minimumAge": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "refundPolicy": {
+            "type": "string",
+            "enum": [
+              "NO_REFUNDS",
+              "UP_TO_7_DAYS",
+              "UP_TO_14_DAYS",
+              "UP_TO_30_DAYS",
+              "CUSTOM",
+              null
+            ],
+            "nullable": true
+          },
+          "refundPolicyDetails": {
+            "type": "string"
+          },
+          "feeMode": {
+            "type": "string",
+            "enum": [
+              "ABSORB",
+              "PASS_ON"
+            ]
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "logoImageUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "status",
+          "eventType",
+          "summary",
+          "description",
+          "venueName",
+          "venueAddress",
+          "city",
+          "timezone",
+          "minimumAge",
+          "refundPolicy",
+          "refundPolicyDetails",
+          "feeMode",
+          "coverImageUrl",
+          "logoImageUrl",
+          "startsAt",
+          "endsAt",
+          "version"
         ],
         "additionalProperties": false
       },

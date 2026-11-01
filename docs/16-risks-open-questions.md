@@ -58,6 +58,7 @@
 | Brand identity and logo. The dashboard uses a provisional ticket wordmark and an Unsplash concert photo until then | Saroj | Phase 0 |
 | Do payment plans require a credit licence in our specific form? | Solicitor | Before Phase 5 goes live |
 | Does collecting health-related answers need more controls, and is 30 days after the event the right retention period? See decision 082 | Solicitor | Before M3 |
+| Are the refund policy options and the wording "You must refund everyone if you cancel" right for UK consumer law, including the "No refunds" option? | Solicitor | Before M3 |
 | Insurance | Broker | Before M3 |
 | Which docs stay out of the public repo, such as pricing and partner details? | Saroj | Before the repo goes public |
 

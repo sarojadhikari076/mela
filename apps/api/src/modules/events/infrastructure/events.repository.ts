@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  EventAction,
   EventArtworkInput,
   EventInput,
   EventList,
@@ -9,8 +10,15 @@ import type {
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+import { PrismaService } from '../../../core/database/prisma.service.js';
+import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { MediaService } from '../../media/index.js';
-import { EventEditConflictError, EventNotFoundError } from '../domain/event-errors.js';
+import {
+  EventEditConflictError,
+  EventNotEditableError,
+  EventNotFoundError,
+} from '../domain/event-errors.js';
+import { EDITABLE_STATUSES, nextStatus } from '../domain/event-lifecycle.js';
 
 const WITH_OCCURRENCES = {
   occurrences: { orderBy: { startsAt: 'asc' }, take: 1 },
@@ -30,19 +38,25 @@ function toView({ occurrences, ...row }: EventRow, media: MediaService): EventVi
     throw new Error(`Event ${row.id} has no occurrence`);
   }
 
-  const { id, name, slug, status, description, venueName, venueAddress, city } = row;
-  const { timezone, feeMode, version } = row;
+  const { id, name, slug, status, eventType, summary, description } = row;
+  const { venueName, venueAddress, city, timezone, feeMode, version } = row;
+  const { minimumAge, refundPolicy, refundPolicyDetails } = row;
 
   return {
     id,
     name,
     slug,
     status,
+    eventType,
+    summary,
     description,
     venueName,
     venueAddress,
     city,
     timezone,
+    minimumAge,
+    refundPolicy,
+    refundPolicyDetails,
     feeMode,
     version,
     coverImageUrl: media.publicUrl(row.coverImageId),
@@ -60,6 +74,7 @@ function detailsOf({ startsAt: _startsAt, endsAt: _endsAt, ...details }: EventIn
 export class EventsRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
+    private readonly database: PrismaService,
     private readonly tenant: TenantContext,
     private readonly media: MediaService,
   ) {}
@@ -119,14 +134,23 @@ export class EventsRepository {
   update(id: string, version: number, input: EventInput): Promise<EventView> {
     return this.prisma.client.$transaction(async (transaction) => {
       const { count } = await transaction.event.updateMany({
-        where: { id, version },
+        where: { id, version, status: { in: [...EDITABLE_STATUSES] } },
         data: { ...detailsOf(input), version: { increment: 1 } },
       });
 
       if (count === 0) {
-        const exists = await transaction.event.findUnique({ where: { id }, select: { id: true } });
+        const event = await transaction.event.findUnique({
+          where: { id },
+          select: { status: true },
+        });
 
-        throw exists ? new EventEditConflictError() : new EventNotFoundError();
+        if (!event) {
+          throw new EventNotFoundError();
+        }
+
+        throw EDITABLE_STATUSES.includes(event.status)
+          ? new EventEditConflictError()
+          : new EventNotEditableError();
       }
 
       // Events have one occurrence until multi-day scheduling arrives in Phase 2.
@@ -137,6 +161,39 @@ export class EventsRepository {
 
       return toView(
         await transaction.event.findUniqueOrThrow({ where: { id }, include: WITH_OCCURRENCES }),
+        this.media,
+      );
+    });
+  }
+
+  /**
+   * Also checks the version, so an action can't land on an event someone has just changed. The
+   * outbox isn't tenant-owned, so the tenant client refuses it, and this scopes every query itself.
+   */
+  transition(id: string, version: number, action: EventAction): Promise<EventView> {
+    const { organizationId } = this.tenant;
+
+    return this.database.$transaction(async (transaction) => {
+      const status = nextStatus(action);
+      const { count } = await transaction.event.updateMany({
+        where: { id, organizationId, version },
+        data: { status, version: { increment: 1 } },
+      });
+
+      if (count === 0) {
+        throw new EventEditConflictError();
+      }
+
+      await writeOutboxEvent(transaction, `event.${status.toLowerCase()}`, {
+        eventId: id,
+        organizationId,
+      });
+
+      return toView(
+        await transaction.event.findFirstOrThrow({
+          where: { id, organizationId },
+          include: WITH_OCCURRENCES,
+        }),
         this.media,
       );
     });

@@ -209,6 +209,24 @@ PostgreSQL row-level security is a planned hardening step. It is deferred becaus
 - Run migrations in CI as a separate deploy step, before new code rolls out.
 - Test each migration against a production-sized anonymised snapshot before launch.
 
+## Event lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> PUBLISHED: publish, if ready and not ended
+  PUBLISHED --> DRAFT: unpublish, while nothing is sold or held
+  PUBLISHED --> CANCELLED: cancel, until it ends
+  DRAFT --> ARCHIVED: archive
+  CANCELLED --> ARCHIVED: archive
+  PUBLISHED --> ARCHIVED: archive, after it ends
+  ARCHIVED --> [*]
+```
+
+`events/domain/event-lifecycle.ts` holds the transitions and is the only place that decides them. Cancelled and archived events refuse edits. Every change moves `version` on and writes `event.<status>` to the outbox in the same transaction. Nothing consumes `event.cancelled` yet: the bulk refund job in doc 07 must.
+
+`event_type`, `summary`, `minimum_age`, `refund_policy` and `refund_policy_details` sit on `event`. A null `refund_policy` means none has been chosen, and publishing refuses it.
+
 ## Prisma usage
 
 - Prisma 7 uses a driver adapter, `@prisma/adapter-pg`, and `prisma.config.ts`. Confirm exact setup in Phase 0.

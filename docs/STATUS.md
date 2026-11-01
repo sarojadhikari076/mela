@@ -7,17 +7,17 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Catalog slice 4, event lifecycle, is next. Images, option groups, the owner's five dashboard improvements, the UI polish pass and the new event overview are built and waiting for their test. Catalog slices 1 to 3 of 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Stripe Connect onboarding is next, and needs a Stripe test account from the owner. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview and the event lifecycle are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-Images, option groups, the owner's five dashboard improvements, the UI polish pass and the new event overview are done and waiting for their test. Continue with the catalog slices, using heroui.pro as the UI reference and building our own version on free HeroUI:
+Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview and the event lifecycle are done and waiting for their test.
 
-1. **Slice 4, event lifecycle.** Publish, cancel and archive as a tested state machine, with a readiness check in the catalog module, which can see tickets. Add event type, summary, minimum age and refund policy.
-2. Then Stripe Connect onboarding, which needs a Stripe test account from the owner.
+1. **Stripe Connect onboarding.** It needs a Stripe test account from the owner. Add connected payouts to the publish readiness checks as part of it (doc 14, decision 093).
+2. Then checkout, which brings orders, revenue and sales charts.
 
 ## Built and verified
 
@@ -26,6 +26,18 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Event lifecycle.** Needs `pnpm dev` restarted, so the new migration and routes load, and it fills in the seeded events' new fields.
+
+1. Open Community Picnic. It's a draft with "Get ready to publish" at the top, 3 of 4 required steps done, and Publish greyed out.
+2. Choose Edit beside "Choose a refund policy", pick one and save. The step ticks itself and Publish lights up. Try "My own policy" with nothing typed: it asks you to describe it.
+3. Choose Publish. The checklist goes, the chip says Published, and tickets read "On sale".
+4. From the "⋯" menu, choose Move back to draft. It asks first.
+5. Create a new event and archive it from the menu. It says it's archived, and leaves Events until you filter by Archived.
+6. Publish a new event, then choose Cancel event. The button stays off until you type the event's exact name. Afterwards there's a notice, no Edit event, and tickets read "Ended".
+7. Open Riverside Festival 2027 and its menu. It has sold tickets, so only Cancel event is there. Don't cancel it, unless you want to rebuild your seed data.
+8. Edit an event: type, summary, minimum age and refund policy are in the drawer, and show under Event details.
+9. Sign in as `finance@ticketpulse.com`. There's no checklist, no Publish and no menu.
 
 **Event overview.** Open Riverside Festival 2027.
 
@@ -146,7 +158,12 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Holds have no route or screen yet.** `HoldsService` is ready for checkout to call. Extending a hold when payment starts, turning it into a sale, and limiting active holds per buyer all arrive with checkout. The "On hold" column only changes through seed data until then.
 - **Nothing consumes domain events yet.** `hold.expired` is published and then logged by `DomainEventsProcessor`.
 - **The concurrency tests run 100 parallel transactions, not an on-sale load.** The k6 run in doc 12 is still to come.
-- **Slice 4 of the catalog work isn't built.** See "Next step". Publishing doesn't exist yet.
+- **Publishing doesn't check payouts yet.** Stripe Connect doesn't exist, so an event can go live with no way to be paid. Harmless until checkout exists, and must be added with Connect.
+- **Cancelling doesn't refund anyone yet.** It stops sales and writes `event.cancelled`, but nothing consumes it. The bulk refund job in doc 07 must exist before real sales, and the dialog's wording assumes it will.
+- **Tickets, options and pools can still be edited on a cancelled or archived event.** Only the event's own details are locked. Nothing can be sold, so it's harmless, but those screens still offer their controls.
+- **Archiving and cancelling can't be undone,** even by a mistake. Each asks first, and cancelling needs the event's name. See doc 14, decision 092.
+- **Scheduled publish and preview before publishing aren't built.** Both are in doc 03 for M2.
+- **Publishing can race a ticket change.** Readiness is checked just before the write, so pausing the last ticket at the same moment could publish an event with nothing on sale. Nothing breaks, and the organiser sees it on the overview.
 - **Images aren't cleaned up.** Removed and replaced images stay in storage, and they and unfinished uploads count towards an event's 200. See doc 16.
 - **Image storage is unproven on R2, and the API image hasn't been rebuilt with `sharp`.** Both wait for the release gate. See docs 10 and 16.
 - **Images only show in the dashboard,** until the storefront's event page exists. Organisation logos (doc 03) aren't built.
@@ -160,9 +177,8 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
 - **The dashboard home still has no sales summary.**
 - **The event overview has no revenue, per-ticket sold count or sales-over-time chart.** Orders don't exist, and a ticket's `stock.sold` is its tightest pool's, so these wait for checkout. See doc 14, decision 090. With several shared pools, its Sold figure shows the largest one only. Coming up leaves out releases, which have no date.
-- **The overview's setup checklist isn't built.** Doc 04 asks for one, and it belongs with publishing in slice 4.
 - **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
-- **Events can't be published from the product yet.** They stay drafts unless the seed publishes them. Publishing, deleting and multi-day scheduling don't exist yet, and each event has exactly one occurrence.
+- **Events can't be deleted, and multi-day scheduling doesn't exist.** Each event has exactly one occurrence.
 - **Event managers can edit every event in the organisation,** not only assigned ones (doc 03). Assignment comes with team invites in Phase 2.
 - **The command palette only searches the first 50 events.** Orders and attendees join it once they exist.
 - **Sessions can share this checkout.** Before committing, check `git status` and stage only your own files. Check `ListAgents` before restarting `pnpm dev`, because a restart affects every session. Building `apps/api` clears the `dist` a running `pnpm dev` uses, which stops the API until it's restarted.
@@ -193,6 +209,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Event lifecycle: added publish, back to draft, cancel and archive as a tested state machine, with readiness checks in `catalog`, a setup checklist, and event type, summary, minimum age and refund policy. Six deliberately broken guards were tried, and the write's tenant scope survived at first because an earlier check hid it, so it now has its own test. Going back to draft wasn't in the brief, but without it a mistaken publish could only be cancelled.
 - Event overview: researched Stripe, Shopify, Hi.Events, Eventcube and HeroUI Pro, then rebuilt the page around sales KPIs, an attention list, capacity and ticket line-up charts, Coming up and a grouped ticket table. Found that a ticket's sold count is really its pool's, so totals come from pools, and revenue and sales history wait for orders.
 - Images: added the `media` module, with browsers uploading straight to a private bucket and the API re-encoding files to WebP in a public one. Covers, logos and ticket images now appear across the dashboard, and SeaweedFS joined the local services and integration tests. A signed length is what makes storage refuse a wrong size. Seven deliberately broken guards were each caught, after one first attempt turned out not to remove the guard at all.
 - Option groups: added one event-level concept for sizes, access needs and questions, with choices that carry a price change and stock in a dedicated pool, presets, an Options tab and a picker in the ticket drawer. Two rules weren't in the brief: a required option needs a free choice, so the headline stays honest, and a ticket reads as sold out once a required option runs out. A browser check showed a refused save looked like nothing happening, so drawer errors moved beside the Save button. Five deliberately broken guards were each caught by the tests.
@@ -202,4 +219,3 @@ Newest first. Keep the last 10.
 - App layout: rebuilt the shell from HeroUI Pro's public Sidebar and App Layout docs, with a nested collapsible sidebar, navbar breadcrumbs, a live attention feed behind the bell, and a fuller account menu. A catch-all at a parallel slot's root turned every page into a 404, so slots now name their routes.
 - Ticket board: the owner asked for a real product. Researched pretix, Hi.Events, Eventbrite, Humanitix, Ticket Fairy and UK access practice, then added categories, statuses with derived sales states, sales and entry windows, releases, add-ons, order limits, own limits as dedicated pools, and a kanban board by mouse, touch, keyboard and menu. dnd-kit's keyboard sensor fought the scrolling board, so arrow keys move items directly. Moved tickets to a slide-over editor and pools to a Capacity tab.
 - Inventory holds: added `HoldsService`, the 15-minute expiry sweeper, the outbox and its relay, and an injectable `Clock`. 100 parallel buyers for 1 ticket gets exactly 1 hold. Three deliberately broken guards were each caught by the tests, and the real worker released an expired hold on the running stack.
-- Shared test data: added `pnpm db:seed` with the admin account the owner chose and one account per role, and moved browser tests onto it. Seeded data exposed a hydration failure on the events list that lost early clicks, now fixed, and every browser test now fails on an uncaught page error.

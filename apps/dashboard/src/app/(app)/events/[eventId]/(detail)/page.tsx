@@ -1,4 +1,4 @@
-import { Card, EmptyStateRoot, Heading, Meter, Paragraph } from '@heroui/react';
+import { Alert, Card, EmptyStateRoot, Heading, Meter, Paragraph } from '@heroui/react';
 import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata, Route } from 'next';
@@ -11,6 +11,7 @@ import { CapacityChart } from '../../../../../components/events/capacity-chart';
 import { EventImages } from '../../../../../components/events/event-images';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { SalesStateChart } from '../../../../../components/events/sales-state-chart';
+import { SetupChecklist } from '../../../../../components/events/setup-checklist';
 import { TextLink } from '../../../../../components/text-link';
 import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/attention-labels';
 import {
@@ -21,11 +22,13 @@ import {
   headlineCapacity,
   requestTime,
 } from '../../../../../lib/event-summary';
+import { EVENT_TYPE_LABELS, REFUND_POLICY_LABELS } from '../../../../../lib/event-status';
 import {
   getActiveMembership,
   getAttention,
   getCategories,
   getEvent,
+  getEventReadiness,
   getPools,
   getTicketTypes,
 } from '../../../../../lib/session';
@@ -97,11 +100,12 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
     notFound();
   }
 
-  const [categories, tickets, pools, attention] = await Promise.all([
+  const [categories, tickets, pools, attention, readiness] = await Promise.all([
     getCategories(organization.id, eventId),
     getTicketTypes(organization.id, eventId),
     getPools(organization.id, eventId),
     getAttention(organization.id),
+    getEventReadiness(organization.id, eventId),
   ]);
   const now = requestTime();
   const timeZone = event.timezone;
@@ -117,6 +121,32 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
 
   return (
     <div className="flex flex-col gap-6">
+      {event.status === 'CANCELLED' && (
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>This event is cancelled</Alert.Title>
+            <Alert.Description>
+              Sales have stopped, and everyone who bought a ticket is owed a refund.
+            </Alert.Description>
+          </Alert.Content>
+        </Alert>
+      )}
+      {event.status === 'ARCHIVED' && (
+        <Alert>
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>This event is archived</Alert.Title>
+            <Alert.Description>
+              It stays here for your records, and can’t be changed.
+            </Alert.Description>
+          </Alert.Content>
+        </Alert>
+      )}
+      {event.status === 'DRAFT' && canEdit && (
+        <SetupChecklist organizationId={organization.id} event={event} readiness={readiness} />
+      )}
+
       <Card className="p-0">
         <dl className="grid grid-cols-2 border-separator lg:grid-cols-4 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(odd)]:border-r lg:[&>*+*]:border-l [&>*]:border-separator">
           <Kpi
@@ -253,6 +283,7 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
             <dl className="flex flex-col gap-3">
               <Fact label="Starts">{formatDateTime(event.startsAt, { timeZone })}</Fact>
               <Fact label="Ends">{formatDateTime(event.endsAt, { timeZone })}</Fact>
+              <Fact label="Type">{EVENT_TYPE_LABELS[event.eventType]}</Fact>
               <Fact label="Venue">
                 {event.venueName}
                 <span className="block text-muted">
@@ -262,6 +293,17 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
               <Fact label="Web address">
                 <span className="break-all">/e/{event.slug}</span>
               </Fact>
+              <Fact label="Age">
+                {event.minimumAge === null ? 'All ages' : `${String(event.minimumAge)} and over`}
+              </Fact>
+              <Fact label="Refund policy">
+                {event.refundPolicy === null
+                  ? 'Not chosen yet'
+                  : event.refundPolicy === 'CUSTOM'
+                    ? event.refundPolicyDetails
+                    : REFUND_POLICY_LABELS[event.refundPolicy]}
+              </Fact>
+              {event.summary && <Fact label="Summary">{event.summary}</Fact>}
               {event.description && (
                 <Fact label="About">
                   <span className="line-clamp-6 whitespace-pre-line">{event.description}</span>
@@ -269,7 +311,11 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
               )}
             </dl>
           </Panel>
-          {canEdit && <EventImages organizationId={organization.id} event={event} />}
+          {canEdit && event.status !== 'ARCHIVED' && event.status !== 'CANCELLED' && (
+            <div id="event-images">
+              <EventImages organizationId={organization.id} event={event} />
+            </div>
+          )}
         </div>
       </div>
     </div>

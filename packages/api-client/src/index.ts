@@ -1,5 +1,6 @@
 import { createClient, createConfig, type Client } from './generated/client/index.js';
 import {
+  eventLifecycleControllerReadiness,
   attentionControllerList,
   eventsControllerFind,
   eventsControllerList,
@@ -16,6 +17,7 @@ import type {
   AttentionListDtoOutput,
   CurrentUserDtoOutput,
   EventDtoOutput,
+  EventReadinessDtoOutput,
   EventListDtoOutput,
   MemberListDtoOutput,
   MembershipListDtoOutput,
@@ -265,6 +267,27 @@ export async function listCategories(
   }
 
   return data.items;
+}
+
+export async function getEventReadiness(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<EventReadinessDtoOutput> {
+  const { data, response } = await eventLifecycleControllerReadiness({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!data) {
+    throw new Error(`Could not load readiness: ${response?.status ?? 'no response'}`);
+  }
+
+  return data;
 }
 
 export async function listTicketTypes(

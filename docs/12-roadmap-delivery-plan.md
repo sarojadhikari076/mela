@@ -108,14 +108,14 @@ flowchart LR
 **Goal:** an organiser can run a real event alone.
 
 - [x] Dashboard shell, navigation, command palette (page jumps now, with search over events, orders and attendees as those arrive)
-- [ ] Event editor with live preview, publish flow, scheduled publish (the edit drawer is done)
+- [ ] Event editor with live preview, publish flow, scheduled publish (the edit drawer and publish flow are done. Live preview and scheduled publish are still to come)
 - [x] Categories, ticket board, sales windows, releases, add-ons, per-order limits (checkout enforces them when it arrives)
 - [x] Custom questions per order and per attendee, as option groups (buyers answer them in checkout)
 - [ ] Promo codes with atomic limits
 - [ ] Fee modes and VAT settings
 - [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
 - [ ] Team invites and roles
-- [ ] Setup checklist
+- [x] Setup checklist (payouts join it with Stripe Connect)
 - [ ] Duplicate event
 - [ ] Audit log
 

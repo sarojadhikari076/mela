@@ -122,7 +122,7 @@ Settings
 | Pattern | Use |
 |---|---|
 | Command palette | `⌘K` to search events, pages and actions, grouped, with the current event's pages first and keyboard hints in the footer. Orders and attendees join it as they arrive |
-| Setup checklist | Guides a new organiser through publishing |
+| Setup checklist | Guides a new organiser through publishing, at the top of a draft's overview. It shows the API's readiness checks, so it can't disagree with what publishing accepts, and each open step links to where it's done |
 | Live page preview | Side-by-side editing of the event page |
 | Ticket board | A full-height page of Kanban columns by category. Only columns scroll, inside a fixed title and an "Add ticket" footer, and each column is a flat list with a line between tickets. Cards move by mouse, touch, arrow keys or a menu. Grips and menus sit at the end of the row and appear on hover where a device can hover, keeping their space while hidden so nothing shifts or looks indented. The category's count sits beside its name. Fee notes live in a tooltip beside the page title, which a tap also opens. Filtering turns dragging off, because positions in a filtered list mean nothing |
 | Option list | An event's options are one bordered list, each row showing how it's answered, its choices with price and stock left, and which tickets ask it. An empty list offers the presets. Tickets pick options as bordered cards in the ticket drawer, following HeroUI Pro's Checkbox Button Group |
@@ -147,6 +147,7 @@ HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses 
 
 It answers the same three questions for one event, in the order an organiser asks them, following the primary and secondary columns of Shopify's and Stripe's detail pages and the sections of ticketing overviews such as Hi.Events and Eventcube:
 
+0. On a draft, the setup checklist. On a cancelled or archived event, a notice saying so.
 1. Four KPIs in one divided card: Sold, Left to sell, On sale now, and the countdown. Two by two on a phone.
 2. Needs your attention, only when something does, using the bell's items for this event.
 3. Capacity, Ticket line-up and Coming up, side by side on a wide screen.

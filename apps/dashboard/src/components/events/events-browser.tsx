@@ -237,7 +237,8 @@ export function EventsBrowser({
 
     return events.filter(
       (event) =>
-        (status === ALL_STATUSES || event.status === status) &&
+        // Archived events stay out of the way until someone asks for them.
+        (status === ALL_STATUSES ? event.status !== 'ARCHIVED' : event.status === status) &&
         `${event.name} ${event.venueName} ${event.city}`.toLowerCase().includes(needle),
     );
   }, [events, query, status]);

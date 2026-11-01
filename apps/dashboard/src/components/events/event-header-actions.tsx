@@ -1,27 +1,87 @@
 'use client';
 
-import { Button, buttonVariants } from '@heroui/react';
-import type { EventView } from '@ticketpulse/contracts';
+import { Ellipsis } from '@gravity-ui/icons';
+import {
+  Button,
+  buttonVariants,
+  DropdownItem,
+  DropdownMenu,
+  DropdownPopover,
+  DropdownRoot,
+  Label,
+  toast,
+} from '@heroui/react';
+import type { EventAction, EventReadiness, EventView } from '@ticketpulse/contracts';
 import type { Route } from 'next';
 import NextLink from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { EventActionDialog } from './event-action-dialog';
 import { EventEditDrawer } from './event-edit-drawer';
+import { runEventAction } from './event-lifecycle';
+
+type MenuAction = Exclude<EventAction, 'PUBLISH'>;
+
+const MENU_LABELS: Record<MenuAction, string> = {
+  UNPUBLISH: 'Move back to draft',
+  ARCHIVE: 'Archive event',
+  CANCEL: 'Cancel event',
+};
+
+const DONE_MESSAGES: Record<EventAction, string> = {
+  PUBLISH: 'Your event is live',
+  UNPUBLISH: 'Moved back to draft',
+  ARCHIVE: 'Event archived',
+  CANCEL: 'Event cancelled',
+};
+
+const MENU_ORDER: readonly MenuAction[] = ['UNPUBLISH', 'ARCHIVE', 'CANCEL'];
 
 export function EventHeaderActions({
   organizationId,
   event,
   canEdit,
+  readiness,
 }: {
   organizationId: string;
   event: EventView;
   canEdit: boolean;
+  readiness: EventReadiness;
 }) {
+  const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [confirming, setConfirming] = useState<MenuAction | null>(null);
+  const { actions, isReady } = readiness;
+  const canPublish = canEdit && actions.includes('PUBLISH');
+  const menuActions = canEdit ? MENU_ORDER.filter((action) => actions.includes(action)) : [];
+  const isEditable = event.status === 'DRAFT' || event.status === 'PUBLISHED';
+
+  function finish(action: EventAction) {
+    setConfirming(null);
+    toast.success(DONE_MESSAGES[action]);
+    router.refresh();
+  }
+
+  async function publish() {
+    setIsPublishing(true);
+
+    const failure = await runEventAction(organizationId, event, 'PUBLISH');
+
+    setIsPublishing(false);
+
+    if (failure) {
+      toast.danger(failure);
+      return;
+    }
+
+    finish('PUBLISH');
+  }
 
   return (
-    <div className="flex items-center gap-2">
-      {canEdit && (
+    <div className="flex flex-wrap items-center gap-2">
+      {canEdit && isEditable && (
         <Button
           variant="secondary"
           onPress={() => {
@@ -32,17 +92,68 @@ export function EventHeaderActions({
         </Button>
       )}
       <NextLink
-        className={buttonVariants({ variant: 'primary' })}
+        // Tabs reach the tickets on a phone, so a draft's header keeps to one row there.
+        className={`${buttonVariants({ variant: canPublish ? 'secondary' : 'primary' })} ${canPublish ? 'max-sm:hidden' : ''}`}
         href={`/events/${event.id}/tickets` as Route}
       >
         Manage tickets
       </NextLink>
+      {canPublish && (
+        <Button
+          isDisabled={!isReady}
+          isPending={isPublishing}
+          onPress={() => {
+            void publish();
+          }}
+        >
+          Publish
+        </Button>
+      )}
+      {menuActions.length > 0 && (
+        <DropdownRoot>
+          <Button isIconOnly aria-label="More event actions" variant="secondary">
+            <Ellipsis aria-hidden />
+          </Button>
+          <DropdownPopover>
+            <DropdownMenu
+              aria-label="More event actions"
+              onAction={(key) => {
+                setConfirming(key as MenuAction);
+              }}
+            >
+              {menuActions.map((action) => (
+                <DropdownItem
+                  key={action}
+                  id={action}
+                  textValue={MENU_LABELS[action]}
+                  variant={action === 'CANCEL' ? 'danger' : 'default'}
+                >
+                  <Label>{MENU_LABELS[action]}</Label>
+                </DropdownItem>
+              ))}
+            </DropdownMenu>
+          </DropdownPopover>
+        </DropdownRoot>
+      )}
       {isEditing && (
         <EventEditDrawer
           event={event}
           organizationId={organizationId}
           onClose={() => {
             setIsEditing(false);
+          }}
+        />
+      )}
+      {confirming && (
+        <EventActionDialog
+          action={confirming}
+          event={event}
+          organizationId={organizationId}
+          onClose={() => {
+            setConfirming(null);
+          }}
+          onDone={() => {
+            finish(confirming);
           }}
         />
       )}

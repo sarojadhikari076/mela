@@ -24,6 +24,10 @@ const SMALL_UP = 'hidden sm:table-cell';
 const count = (value: number) => value.toLocaleString('en-GB');
 
 function priceOf({ kind, buyerPays }: TicketTypeView): string {
+  if (kind === 'DONATION') {
+    return 'Pay what you like';
+  }
+
   return kind === 'FREE' ? 'Free' : formatMoney(buyerPays);
 }
 
@@ -112,7 +116,7 @@ export function EventTicketsTable({
                   </TableCell>
                   <TableCell className="text-end tabular-nums">{priceOf(ticket)}</TableCell>
                   <TableCell className={`text-end tabular-nums text-muted ${WIDE_ONLY}`}>
-                    {ticket.kind === 'FREE' ? '–' : formatMoney(ticket.organiserReceives)}
+                    {ticket.kind === 'PAID' ? formatMoney(ticket.organiserReceives) : '–'}
                   </TableCell>
                   <TableCell className={SMALL_UP}>
                     <Stock ticket={ticket} />

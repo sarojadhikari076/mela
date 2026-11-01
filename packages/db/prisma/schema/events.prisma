@@ -16,6 +16,29 @@ enum FeeMode {
   @@map("fee_mode")
 }
 
+enum EventType {
+  FESTIVAL
+  GIG
+  CONFERENCE
+  CLUB_NIGHT
+  THEATRE
+  SPORT
+  COMMUNITY
+  OTHER
+
+  @@map("event_type")
+}
+
+enum RefundPolicy {
+  NO_REFUNDS
+  UP_TO_7_DAYS
+  UP_TO_14_DAYS
+  UP_TO_30_DAYS
+  CUSTOM
+
+  @@map("refund_policy")
+}
+
 model Event {
   id             String      @id @default(uuid(7)) @db.Uuid
   organizationId String      @map("organization_id") @db.Uuid
@@ -23,11 +46,16 @@ model Event {
   // Unique across the platform, because public pages live at /e/<slug>.
   slug           String      @unique
   status         EventStatus @default(DRAFT)
+  eventType      EventType   @default(OTHER) @map("event_type")
+  summary        String      @default("")
   description    String
   venueName      String      @map("venue_name")
   venueAddress   String      @map("venue_address")
   city           String
   timezone       String
+  minimumAge     Int?        @map("minimum_age")
+  refundPolicy   RefundPolicy? @map("refund_policy")
+  refundPolicyDetails String @default("") @map("refund_policy_details")
   feeMode        FeeMode     @default(PASS_ON) @map("fee_mode")
   coverImageId   String?     @map("cover_image_id") @db.Uuid
   logoImageId    String?     @map("logo_image_id") @db.Uuid

@@ -1,5 +1,6 @@
 import {
   getCurrentUser as fetchCurrentUser,
+  getEventReadiness as fetchEventReadiness,
   getEvent as fetchEvent,
   listAttention,
   listCategories,
@@ -44,6 +45,11 @@ export async function getEvents(organizationId: string, cursor?: string) {
 /** Cached, because the layout and the page both need it. */
 export const getEvent = cache(async (organizationId: string, eventId: string) =>
   fetchEvent(getApiClient(), await getCookie(), organizationId, eventId),
+);
+
+/** Cached, because the layout and the page both need it. */
+export const getEventReadiness = cache(async (organizationId: string, eventId: string) =>
+  fetchEventReadiness(getApiClient(), await getCookie(), organizationId, eventId),
 );
 
 export async function getPools(organizationId: string, eventId: string) {

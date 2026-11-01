@@ -116,7 +116,11 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/stripe/onboarding-link
 /v1/organizations/:orgId/events
 /v1/organizations/:orgId/events/:eventId
+/v1/organizations/:orgId/events/:eventId/readiness
 /v1/organizations/:orgId/events/:eventId/publish
+/v1/organizations/:orgId/events/:eventId/unpublish
+/v1/organizations/:orgId/events/:eventId/cancel
+/v1/organizations/:orgId/events/:eventId/archive
 /v1/organizations/:orgId/events/:eventId/duplicate
 /v1/organizations/:orgId/events/:eventId/images
 /v1/organizations/:orgId/events/:eventId/images/:imageId/complete

@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { toSlug } from '@ticketpulse/contracts';
 import type {
+  EventAction,
   EventArtworkInput,
   EventInput,
   EventList,
@@ -77,6 +78,11 @@ export class EventsService {
     }
 
     return this.events.update(id, parseVersion(ifMatch), input);
+  }
+
+  /** The lifecycle rules live in `catalog`, which can see tickets. See its EventLifecycleService. */
+  transition(id: string, ifMatch: string | undefined, action: EventAction): Promise<EventView> {
+    return this.events.transition(id, parseVersion(ifMatch), action);
   }
 
   async prepareImageUpload(id: string, input: ImageUploadInput): Promise<ImageUpload> {

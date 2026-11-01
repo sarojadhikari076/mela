@@ -1,4 +1,9 @@
-import type { EventView } from '@ticketpulse/contracts';
+import type {
+  EventReadinessCheck,
+  EventType,
+  EventView,
+  RefundPolicy,
+} from '@ticketpulse/contracts';
 
 export const EVENT_STATUS_LABELS: Record<EventView['status'], string> = {
   DRAFT: 'Draft',
@@ -15,4 +20,32 @@ export const EVENT_STATUS_COLORS: Record<
   PUBLISHED: 'success',
   CANCELLED: 'danger',
   ARCHIVED: 'default',
+};
+
+export const EVENT_TYPE_LABELS: Record<EventType, string> = {
+  FESTIVAL: 'Festival',
+  GIG: 'Gig or concert',
+  CONFERENCE: 'Conference',
+  CLUB_NIGHT: 'Club night',
+  THEATRE: 'Theatre or performance',
+  SPORT: 'Sport',
+  COMMUNITY: 'Community event',
+  OTHER: 'Something else',
+};
+
+export const REFUND_POLICY_LABELS: Record<RefundPolicy, string> = {
+  NO_REFUNDS: 'No refunds',
+  UP_TO_7_DAYS: 'Refunds up to 7 days before',
+  UP_TO_14_DAYS: 'Refunds up to 14 days before',
+  UP_TO_30_DAYS: 'Refunds up to 30 days before',
+  CUSTOM: 'My own policy',
+};
+
+export const READINESS_LABELS: Record<EventReadinessCheck, string> = {
+  DESCRIPTION: 'Describe your event',
+  SELLABLE_TICKET: 'Put a ticket on sale',
+  REFUND_POLICY: 'Choose a refund policy',
+  NOT_ENDED: 'Set a date in the future',
+  SUMMARY: 'Add a one-line summary',
+  COVER_IMAGE: 'Add a cover image',
 };

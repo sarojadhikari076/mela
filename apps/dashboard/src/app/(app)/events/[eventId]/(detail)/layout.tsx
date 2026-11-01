@@ -9,7 +9,7 @@ import { EventArtwork } from '../../../../../components/events/event-artwork';
 import { EventHeaderActions } from '../../../../../components/events/event-header-actions';
 import { PageHeader } from '../../../../../components/shell/page-header';
 import { EVENT_STATUS_COLORS, EVENT_STATUS_LABELS } from '../../../../../lib/event-status';
-import { getActiveMembership, getEvent } from '../../../../../lib/session';
+import { getActiveMembership, getEvent, getEventReadiness } from '../../../../../lib/session';
 
 export default async function EventLayout({
   params,
@@ -26,6 +26,7 @@ export default async function EventLayout({
     notFound();
   }
 
+  const readiness = await getEventReadiness(organization.id, event.id);
   const starts = formatDateTime(event.startsAt, { timeZone: event.timezone });
 
   return (
@@ -54,6 +55,7 @@ export default async function EventLayout({
           canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
           event={event}
           organizationId={organization.id}
+          readiness={readiness}
         />
       </div>
       <div className="lg:hidden">

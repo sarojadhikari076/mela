@@ -5,19 +5,24 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { eventsControllerCreate, eventsControllerUpdate } from '@ticketpulse/api-client';
 import {
   DEFAULT_TIMEZONE,
+  EVENT_SUMMARY_MAX_LENGTH,
+  EVENT_TYPES,
   eventDetailsSchema,
+  REFUND_POLICIES,
   type EventInput,
   type EventView,
 } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../lib/browser-api';
+import { EVENT_TYPE_LABELS, REFUND_POLICY_LABELS } from '../lib/event-status';
 import { instantToWallClock, wallClockToInstant } from '../lib/event-times';
 import { DateTimeField } from './date-time-field';
 import { FormError } from './form-error';
+import { FormSelectField, NO_SELECTION } from './form-select-field';
 import { FormTextField } from './form-text-field';
 import { TimezoneField } from './timezone-field';
 
@@ -29,7 +34,23 @@ const eventFormSchema = eventDetailsSchema
   .extend({
     startsAt: z.string().min(1, 'Choose when the event starts'),
     endsAt: z.string().min(1, 'Choose when the event ends'),
+    // Without their defaults, so the form's values and the schema's output are one type.
+    eventType: z.enum(EVENT_TYPES),
+    summary: z
+      .string()
+      .trim()
+      .max(EVENT_SUMMARY_MAX_LENGTH, `Use ${String(EVENT_SUMMARY_MAX_LENGTH)} characters or fewer`),
+    minimumAge: z
+      .string()
+      .regex(/^([1-9][0-9]?)?$/, 'Enter an age from 1 to 99, or leave it empty'),
+    refundPolicy: z.string(),
+    refundPolicyDetails: z.string().trim(),
   })
+  .refine(
+    ({ refundPolicy, refundPolicyDetails }) =>
+      refundPolicy !== 'CUSTOM' || refundPolicyDetails.length > 0,
+    { path: ['refundPolicyDetails'], message: 'Describe your refund policy' },
+  )
   .refine(({ startsAt, endsAt }) => !startsAt || !endsAt || endsAt > startsAt, {
     path: ['endsAt'],
     message: 'End the event after it starts',
@@ -38,35 +59,60 @@ const eventFormSchema = eventDetailsSchema
 type EventFormValues = z.infer<typeof eventFormSchema>;
 
 function toFormValues(event: EventView): EventFormValues {
-  const { name, description, venueName, venueAddress, city, timezone } = event;
+  const { name, eventType, summary, description, venueName, venueAddress, city, timezone } = event;
 
   return {
     name,
+    eventType,
+    summary,
     description,
     venueName,
     venueAddress,
     city,
     timezone,
+    minimumAge: event.minimumAge === null ? '' : String(event.minimumAge),
+    refundPolicy: event.refundPolicy ?? NO_SELECTION,
+    refundPolicyDetails: event.refundPolicyDetails,
     startsAt: instantToWallClock(event.startsAt, timezone),
     endsAt: instantToWallClock(event.endsAt, timezone),
   };
 }
 
 function toInput(values: EventFormValues): EventInput {
+  const refundPolicy = REFUND_POLICIES.find((policy) => policy === values.refundPolicy) ?? null;
+
   return {
     ...values,
+    minimumAge: values.minimumAge === '' ? null : Number(values.minimumAge),
+    refundPolicy,
+    refundPolicyDetails: refundPolicy === 'CUSTOM' ? values.refundPolicyDetails : '',
     startsAt: wallClockToInstant(values.startsAt, values.timezone),
     endsAt: wallClockToInstant(values.endsAt, values.timezone),
   };
 }
 
+const EVENT_TYPE_OPTIONS = EVENT_TYPES.map((value) => ({
+  value,
+  label: EVENT_TYPE_LABELS[value],
+}));
+
+const REFUND_OPTIONS = [
+  { value: NO_SELECTION, label: 'Choose a policy' },
+  ...REFUND_POLICIES.map((value) => ({ value, label: REFUND_POLICY_LABELS[value] })),
+];
+
 const EMPTY_VALUES: EventFormValues = {
   name: '',
+  eventType: 'OTHER',
+  summary: '',
   description: '',
   venueName: '',
   venueAddress: '',
   city: '',
   timezone: DEFAULT_TIMEZONE,
+  minimumAge: '',
+  refundPolicy: NO_SELECTION,
+  refundPolicyDetails: '',
   startsAt: '',
   endsAt: '',
 };
@@ -93,6 +139,7 @@ export function EventForm({
     mode: 'onTouched',
   });
   const isDisabled = !canEdit;
+  const refundPolicy = useWatch({ control, name: 'refundPolicy' });
 
   async function create(input: EventInput) {
     const { data } = await eventsControllerCreate({
@@ -161,6 +208,20 @@ export function EventForm({
 
       <div className="flex flex-col gap-4">
         <FormTextField control={control} name="name" label="Event name" isDisabled={isDisabled} />
+        <FormSelectField
+          control={control}
+          name="eventType"
+          label="Type of event"
+          options={EVENT_TYPE_OPTIONS}
+        />
+        <FormTextField
+          control={control}
+          name="summary"
+          label="Summary"
+          description="One line for listings and search results."
+          isDisabled={isDisabled}
+          isRequired={false}
+        />
         <FormTextField
           multiline
           control={control}
@@ -193,6 +254,30 @@ export function EventForm({
           autoComplete="address-level2"
           isDisabled={isDisabled}
         />
+        <FormTextField
+          control={control}
+          name="minimumAge"
+          label="Minimum age"
+          description="Leave empty for all ages."
+          isDisabled={isDisabled}
+          isRequired={false}
+        />
+        <FormSelectField
+          control={control}
+          name="refundPolicy"
+          label="Refund policy"
+          description="Buyers see this before they pay. You must refund everyone if you cancel."
+          options={REFUND_OPTIONS}
+        />
+        {refundPolicy === 'CUSTOM' && (
+          <FormTextField
+            multiline
+            control={control}
+            name="refundPolicyDetails"
+            label="Your refund policy"
+            isDisabled={isDisabled}
+          />
+        )}
       </div>
 
       {canEdit && (

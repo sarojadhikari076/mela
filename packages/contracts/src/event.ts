@@ -5,13 +5,46 @@ import type { OrganizationRole } from './organization.js';
 
 export const EVENT_STATUSES = ['DRAFT', 'PUBLISHED', 'CANCELLED', 'ARCHIVED'] as const;
 
+export const EVENT_TYPES = [
+  'FESTIVAL',
+  'GIG',
+  'CONFERENCE',
+  'CLUB_NIGHT',
+  'THEATRE',
+  'SPORT',
+  'COMMUNITY',
+  'OTHER',
+] as const;
+
+export const REFUND_POLICIES = [
+  'NO_REFUNDS',
+  'UP_TO_7_DAYS',
+  'UP_TO_14_DAYS',
+  'UP_TO_30_DAYS',
+  'CUSTOM',
+] as const;
+
+export const EVENT_ACTIONS = ['PUBLISH', 'UNPUBLISH', 'CANCEL', 'ARCHIVE'] as const;
+
+export const EVENT_READINESS_CHECKS = [
+  'DESCRIPTION',
+  'SELLABLE_TICKET',
+  'REFUND_POLICY',
+  'NOT_ENDED',
+  'SUMMARY',
+  'COVER_IMAGE',
+] as const;
+
 export const EVENT_EDITOR_ROLES: readonly OrganizationRole[] = ['owner', 'admin', 'event_manager'];
 
 export const DEFAULT_TIMEZONE = 'Europe/London';
 export const EVENT_NAME_MAX_LENGTH = 150;
 export const EVENT_DESCRIPTION_MAX_LENGTH = 5_000;
 export const EVENT_PAGE_SIZE = 50;
+export const EVENT_SUMMARY_MAX_LENGTH = 160;
+export const REFUND_DETAILS_MAX_LENGTH = 1_000;
 const VENUE_TEXT_MAX_LENGTH = 200;
+const MAX_MINIMUM_AGE = 99;
 
 function isTimeZone(value: string): boolean {
   try {
@@ -30,8 +63,27 @@ const requiredText = (message: string, maxLength: number) =>
     .min(1, message)
     .max(maxLength, `Use ${String(maxLength)} characters or fewer`);
 
+const CUSTOM_REFUND_NEEDS_DETAILS = {
+  path: ['refundPolicyDetails'],
+  message: 'Describe your refund policy',
+};
+
+const hasCustomDetails = ({
+  refundPolicy,
+  refundPolicyDetails,
+}: {
+  refundPolicy: (typeof REFUND_POLICIES)[number] | null;
+  refundPolicyDetails: string;
+}) => refundPolicy !== 'CUSTOM' || refundPolicyDetails.length > 0;
+
 export const eventDetailsSchema = z.strictObject({
   name: requiredText('Enter the event name', EVENT_NAME_MAX_LENGTH),
+  eventType: z.enum(EVENT_TYPES).default('OTHER'),
+  summary: z
+    .string()
+    .trim()
+    .max(EVENT_SUMMARY_MAX_LENGTH, `Use ${String(EVENT_SUMMARY_MAX_LENGTH)} characters or fewer`)
+    .default(''),
   description: z
     .string()
     .trim()
@@ -43,6 +95,11 @@ export const eventDetailsSchema = z.strictObject({
   venueAddress: requiredText('Enter the venue address', VENUE_TEXT_MAX_LENGTH),
   city: requiredText('Enter the city', VENUE_TEXT_MAX_LENGTH),
   timezone: z.string().refine(isTimeZone, 'Choose a timezone'),
+  /** Null means all ages. A ticket can still ask for more. */
+  minimumAge: z.number().int().min(1).max(MAX_MINIMUM_AGE).nullable().default(null),
+  /** Null until chosen. Publishing needs one, because buyers must see it before paying. */
+  refundPolicy: z.enum(REFUND_POLICIES).nullable().default(null),
+  refundPolicyDetails: z.string().trim().max(REFUND_DETAILS_MAX_LENGTH).default(''),
 });
 
 const END_AFTER_START = { path: ['endsAt'], message: 'End the event after it starts' };
@@ -50,24 +107,43 @@ const END_AFTER_START = { path: ['endsAt'], message: 'End the event after it sta
 /** Times are absolute. The event's timezone only affects how they're shown. */
 export const eventInputSchema = eventDetailsSchema
   .extend({ startsAt: z.iso.datetime({ offset: true }), endsAt: z.iso.datetime({ offset: true }) })
-  .refine(({ startsAt, endsAt }) => Date.parse(endsAt) > Date.parse(startsAt), END_AFTER_START);
+  .refine(({ startsAt, endsAt }) => Date.parse(endsAt) > Date.parse(startsAt), END_AFTER_START)
+  .refine(hasCustomDetails, CUSTOM_REFUND_NEEDS_DETAILS);
 
 export const eventSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   slug: z.string(),
   status: z.enum(EVENT_STATUSES),
+  eventType: z.enum(EVENT_TYPES),
+  summary: z.string(),
   description: z.string(),
   venueName: z.string(),
   venueAddress: z.string(),
   city: z.string(),
   timezone: z.string(),
+  minimumAge: z.number().int().nullable(),
+  refundPolicy: z.enum(REFUND_POLICIES).nullable(),
+  refundPolicyDetails: z.string(),
   feeMode: z.enum(FEE_MODES),
   coverImageUrl: z.url().nullable(),
   logoImageUrl: z.url().nullable(),
   startsAt: z.iso.datetime(),
   endsAt: z.iso.datetime(),
   version: z.number().int(),
+});
+
+export const eventReadinessCheckSchema = z.object({
+  check: z.enum(EVENT_READINESS_CHECKS),
+  isRequired: z.boolean(),
+  isDone: z.boolean(),
+});
+
+/** Decided by the API, so the dashboard offers exactly what a request would be allowed to do. */
+export const eventReadinessSchema = z.object({
+  isReady: z.boolean(),
+  checks: z.array(eventReadinessCheckSchema),
+  actions: z.array(z.enum(EVENT_ACTIONS)),
 });
 
 export const eventListSchema = z.object({
@@ -80,6 +156,11 @@ export const listEventsQuerySchema = z.object({
   cursor: z.uuid().optional(),
 });
 
+export type EventType = (typeof EVENT_TYPES)[number];
+export type RefundPolicy = (typeof REFUND_POLICIES)[number];
+export type EventAction = (typeof EVENT_ACTIONS)[number];
+export type EventReadinessCheck = (typeof EVENT_READINESS_CHECKS)[number];
+export type EventReadiness = z.infer<typeof eventReadinessSchema>;
 export type EventInput = z.infer<typeof eventInputSchema>;
 export type EventView = z.infer<typeof eventSchema>;
 export type EventList = z.infer<typeof eventListSchema>;

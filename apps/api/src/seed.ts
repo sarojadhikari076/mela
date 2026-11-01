@@ -1,4 +1,5 @@
 import { CreateBucketCommand, PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
+import type { EventType, RefundPolicy } from '@ticketpulse/contracts';
 import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
 import sharp from 'sharp';
 
@@ -83,6 +84,10 @@ type SeedEvent = {
   venueAddress: string;
   city: string;
   status?: 'DRAFT' | 'PUBLISHED';
+  eventType?: EventType;
+  summary?: string;
+  minimumAge?: number;
+  refundPolicy?: RefundPolicy;
   startsAt: string;
   endsAt: string;
   categories: string[];
@@ -102,6 +107,9 @@ const EVENTS: SeedEvent[] = [
     name: 'Riverside Festival 2027',
     slug: 'riverside-festival-2027',
     description: 'Three days of music, food and camping by the river.',
+    eventType: 'FESTIVAL',
+    summary: 'Three days of music, food and camping in Bristol.',
+    refundPolicy: 'UP_TO_14_DAYS',
     venueName: 'Riverside Park',
     venueAddress: '1 River Road',
     city: 'Bristol',
@@ -344,6 +352,10 @@ const EVENTS: SeedEvent[] = [
     name: 'Moonlight Jazz Night',
     slug: 'moonlight-jazz-night',
     description: 'An evening of live jazz in an intimate room.',
+    eventType: 'GIG',
+    summary: 'Live jazz in Bath.',
+    minimumAge: 18,
+    refundPolicy: 'UP_TO_7_DAYS',
     venueName: 'The Assembly Rooms',
     venueAddress: '12 Bennett Street',
     city: 'Bath',
@@ -378,6 +390,7 @@ const EVENTS: SeedEvent[] = [
     name: 'Community Picnic',
     slug: 'community-picnic',
     description: 'A free afternoon in the park. Donations welcome.',
+    eventType: 'COMMUNITY',
     venueName: 'Victoria Park',
     venueAddress: 'Park Lane',
     city: 'Bristol',
@@ -696,6 +709,8 @@ async function seedEvent(prisma: PrismaClient, organizationId: string, seed: See
   const existing = await prisma.event.findUnique({ where: { slug } });
   const [firstCategory] = seed.categories;
   const options = seed.options ?? [];
+  const { eventType, summary, minimumAge, refundPolicy } = seed;
+  const lifecycleFields = { eventType, summary, minimumAge, refundPolicy };
 
   if (
     existing &&
@@ -703,9 +718,14 @@ async function seedEvent(prisma: PrismaClient, organizationId: string, seed: See
       where: { eventId: existing.id, name: firstCategory },
     }))
   ) {
-    await prisma.$transaction((transaction) =>
-      seedOptions(transaction, { eventId: existing.id, organizationId }, options),
-    );
+    await prisma.$transaction(async (transaction) => {
+      // Fills in events seeded before these fields, and leaves anything the owner chose alone.
+      if (existing.refundPolicy === null) {
+        await transaction.event.update({ where: { id: existing.id }, data: lifecycleFields });
+      }
+
+      await seedOptions(transaction, { eventId: existing.id, organizationId }, options);
+    });
 
     return;
   }
@@ -723,6 +743,7 @@ async function seedEvent(prisma: PrismaClient, organizationId: string, seed: See
           venueAddress,
           city,
           status,
+          ...lifecycleFields,
           timezone: TIMEZONE,
           occurrences: {
             create: { startsAt: new Date(seed.startsAt), endsAt: new Date(seed.endsAt) },
