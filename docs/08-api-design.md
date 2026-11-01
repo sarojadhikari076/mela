@@ -149,7 +149,10 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/events/:eventId/option-groups
 /v1/organizations/:orgId/events/:eventId/option-groups/:groupId
 /v1/organizations/:orgId/events/:eventId/promo-codes
-/v1/organizations/:orgId/events/:eventId/orders
+/v1/organizations/:orgId/sales
+/v1/organizations/:orgId/events/:eventId/sales
+/v1/organizations/:orgId/events/:eventId/orders    # ?q= searches codes, names and emails
+/v1/organizations/:orgId/events/:eventId/orders/:orderId
 /v1/organizations/:orgId/events/:eventId/attendees
 /v1/organizations/:orgId/events/:eventId/guest-lists
 /v1/organizations/:orgId/events/:eventId/box-office/orders

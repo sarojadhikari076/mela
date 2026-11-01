@@ -152,6 +152,10 @@ Prisma's trade-offs should be managed deliberately:
 | 137 | Ticket keys are derived from one secret per event and key id, not stored | Accepted | Encrypted keys in the database | A backup alone can't forge tickets, and there's nothing to migrate. Losing the secret voids every ticket, so it must be backed up with care |
 | 138 | Guests open orders by a link with an HMAC token in its fragment | Accepted | Email codes first | Doc 03 puts code lookup in M2. A fragment never reaches a server log. Anyone with the link can see the tickets, and the email says so |
 | 139 | Tickets are issued by the worker from `order.paid`, before the email | Accepted | Issuing in the payment transaction | A failed mail server can't delay or undo a sale, and the email always leads to real tickets |
+| 140 | Revenue and sales totals come from orders, never from stock | Accepted | Multiplying sold by price | Follows decision 090 and doc 04's rule that only true totals are shown |
+| 141 | "You receive" is what buyers paid less our fee, labelled as before Stripe's fee | Accepted | Fetching Stripe's fee for each charge | Stripe's fee is only known per charge, after the balance transaction. Saying what's excluded keeps the figure true |
+| 142 | Door staff can't read orders | Accepted | Letting them search orders | Orders hold names, emails and money, and doc 03 gives the door attendee search, which comes with check-in |
+| 143 | Seeded events get generated orders that add up to their hand-set sold counts | Accepted | Leaving 1,240 sold with no orders | Revenue would otherwise contradict Sold on the screen the owner tests first |
 
 ## Notes on licensing
 

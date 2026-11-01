@@ -1,6 +1,6 @@
 import { Alert, Card, EmptyStateRoot, Heading, Meter, Paragraph } from '@heroui/react';
 import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
@@ -34,6 +34,7 @@ import {
   getCategories,
   getEvent,
   getEventReadiness,
+  getEventSales,
   getPools,
   getTicketTypes,
 } from '../../../../../lib/session';
@@ -105,12 +106,13 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
     notFound();
   }
 
-  const [categories, tickets, pools, attention, readiness] = await Promise.all([
+  const [categories, tickets, pools, attention, readiness, sales] = await Promise.all([
     getCategories(organization.id, eventId),
     getTicketTypes(organization.id, eventId),
     getPools(organization.id, eventId),
     getAttention(organization.id),
     getEventReadiness(organization.id, eventId),
+    getEventSales(organization.id, eventId),
   ]);
   const now = requestTime();
   const timeZone = event.timezone;
@@ -166,7 +168,7 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
       )}
 
       <Card className="p-0">
-        <dl className="grid grid-cols-2 border-separator lg:grid-cols-4 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(odd)]:border-r lg:[&>*+*]:border-l [&>*]:border-separator">
+        <dl className="grid grid-cols-2 border-separator lg:grid-cols-5 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(odd)]:border-r lg:[&>*+*]:border-l [&>*]:border-separator">
           <Kpi
             detail={
               headline
@@ -194,6 +196,13 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
             label="Left to sell"
             value={count(headline?.left ?? 0)}
           />
+          {sales && (
+            <Kpi
+              detail={`${count(sales.orderCount)} ${sales.orderCount === 1 ? 'order' : 'orders'}, you receive ${formatMoney(sales.organiserReceives)}`}
+              label="Revenue"
+              value={formatMoney(sales.gross)}
+            />
+          )}
           <Kpi
             detail={`of ${count(live.length)} ${live.length === 1 ? 'ticket' : 'tickets'}`}
             label="On sale now"

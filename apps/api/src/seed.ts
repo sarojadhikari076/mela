@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { CreateBucketCommand, PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import type { EventType, RefundPolicy } from '@ticketpulse/contracts';
 import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
+import { calculatePrice, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import sharp from 'sharp';
 
 import { imageKey } from './modules/media/domain/image-keys.js';
@@ -764,6 +765,125 @@ async function seedAddedTickets(
   }
 }
 
+const FIRST_NAMES = ['Ada', 'Grace', 'Alan', 'Mary', 'Tom', 'Priya', 'Noor', 'Liam', 'Zoe', 'Sam'];
+const LAST_NAMES = ['Byron', 'Hopper', 'Turing', 'Seacole', 'Khan', 'Patel', 'Evans', 'Okafor'];
+const SEEDED_ORDER_DAYS = 60;
+const DAY_MS = 86_400_000;
+const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function seededCode(index: number, length: number, salt: number): string {
+  let value = index * 7_919 + salt * 104_729 + 1_000_003;
+  let code = '';
+
+  for (let position = 0; position < length; position += 1) {
+    code += CODE_LETTERS.charAt(value % CODE_LETTERS.length);
+    value = Math.floor(value / CODE_LETTERS.length) + 97 * (position + 1);
+  }
+
+  return code;
+}
+
+/**
+ * Orders that add up to each event's hand-set sold count, so the overview and the order list agree.
+ * Only once, and a test run's free orders don't count as this having happened.
+ */
+async function seedOrders(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
+  const [firstPool] = seed.pools;
+  const event = await prisma.event.findUniqueOrThrow({ where: { slug: seed.slug } });
+  const hasOrders =
+    (await prisma.order.count({
+      where: { eventId: event.id, stripeAccountId: SEEDED_STRIPE_ACCOUNT },
+    })) > 0;
+
+  if (event.status !== 'PUBLISHED' || !firstPool?.sold || hasOrders) {
+    return;
+  }
+
+  const names = seed.tickets
+    .filter(({ pools = [], kind }) => pools.includes(firstPool.name) && kind === 'PAID')
+    .map(({ name }) => name);
+  const tickets = await prisma.ticketType.findMany({
+    where: { eventId: event.id, name: { in: names }, saleMode: 'STANDALONE' },
+  });
+  const now = Date.now();
+  let left = firstPool.sold;
+
+  for (let index = 0; left > 0 && tickets.length > 0; index += 1) {
+    const ticket = tickets[index % tickets.length];
+
+    if (!ticket) {
+      break;
+    }
+
+    const quantity = Math.min(left, (index % 4) + 1);
+    const orderId = randomUUID();
+    const itemId = randomUUID();
+    const price = calculatePrice({
+      lines: [{ unitPriceMinor: ticket.priceMinor, quantity }],
+      currency: 'GBP',
+      feeMode: event.feeMode,
+      feeSchedule: STANDARD_FEE_SCHEDULE,
+      vatRateBp: SEEDED_VAT.vatRateBp,
+    });
+    const firstName = FIRST_NAMES[index % FIRST_NAMES.length] ?? 'Ada';
+    const lastName = LAST_NAMES[index % LAST_NAMES.length] ?? 'Byron';
+    const paidAt = new Date(now - ((index * 37) % SEEDED_ORDER_DAYS) * DAY_MS - index * 60_000);
+    const salt = seed.slug.length;
+
+    left -= quantity;
+    await prisma.order.create({
+      data: {
+        id: orderId,
+        organizationId,
+        eventId: event.id,
+        checkoutId: randomUUID(),
+        code: `TP-${seededCode(index, 6, salt)}`,
+        firstName,
+        lastName,
+        email: `${firstName}.${lastName}.${String(index)}@example.com`.toLowerCase(),
+        subtotalMinor: price.subtotalMinor,
+        discountMinor: price.discountMinor,
+        buyerFeeMinor: price.buyerFeeMinor,
+        vatMinor: price.vatMinor,
+        totalMinor: price.totalMinor,
+        platformFeeMinor: price.platformFeeMinor,
+        currency: 'GBP',
+        feeMode: event.feeMode,
+        vatRateBp: SEEDED_VAT.vatRateBp,
+        pricingVersion: price.pricingVersion,
+        stripeAccountId: SEEDED_STRIPE_ACCOUNT,
+        paidAt,
+        emailSentAt: paidAt,
+        items: {
+          create: {
+            id: itemId,
+            ticketTypeId: ticket.id,
+            nameSnapshot: ticket.name,
+            itemType: ticket.itemType,
+            unitPriceMinor: ticket.priceMinor,
+            quantity,
+            discountMinor: 0,
+            buyerFeeMinor: price.buyerFeeMinor,
+            vatRateBp: SEEDED_VAT.vatRateBp,
+          },
+        },
+      },
+    });
+    await prisma.issuedTicket.createMany({
+      data: Array.from({ length: quantity }, (_, position) => ({
+        organizationId,
+        eventId: event.id,
+        orderId,
+        orderItemId: itemId,
+        position,
+        name: ticket.name,
+        manualCode: seededCode(index * 10 + position, 8, salt),
+        keyId: 'k1',
+      })),
+    });
+  }
+}
+
 async function seedEvent(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
   const { name, slug, description, venueName, venueAddress, city, status = 'DRAFT' } = seed;
   const existing = await prisma.event.findUnique({ where: { slug } });
@@ -1003,6 +1123,7 @@ async function seed(prisma: PrismaClient): Promise<void> {
   for (const event of EVENTS) {
     await seedEvent(prisma, organization.id, event);
     await seedArtwork(prisma, storage, organization.id, event);
+    await seedOrders(prisma, organization.id, event);
   }
 
   await seedAuditLog(prisma, organization.id, inviter);

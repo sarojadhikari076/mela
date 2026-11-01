@@ -26,6 +26,16 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
+**Orders in the dashboard.** Needs `pnpm dev` restarted, which adds seeded orders.
+
+1. Open Riverside Festival 2027. A new Revenue figure shows what buyers paid, with the order count and what you receive.
+2. Choose Orders. Each order shows its code, buyer, items, total, status and date, newest first. Older orders opens the next 50.
+3. Search for `grace`, a whole email, or an order code in lower case. Each search has its own address.
+4. Open an order. It shows the buyer, what they paid, TicketPulse's fee, what you receive, the items and each ticket's short code. It never shows a QR code.
+5. Buy a ticket on the storefront, then find it in Orders.
+6. Open Finance. It adds up every event in the organisation.
+7. Sign in as `finance@ticketpulse.com` and `manager@`: both can read orders. `door@` is told their role can't, and the overview has no Revenue figure.
+
 **Checkout and tickets.** Needs `pnpm dev` restarted, so the migrations load. No sign-in needed. Riverside's Stripe account is a stand-in, so paying there stops with "You haven't been charged". Real card payments need an organisation that reached Active: New festival has First Real Sale at http://localhost:3000/e/first-real-sale. Use card 4242 4242 4242 4242, any future date and any security code.
 
 1. Open http://localhost:3000/e/riverside-festival-2027. Tickets on sale have − and + beside them. Sold-out ones don't. Add two Weekend Passes and choose Continue.
@@ -294,7 +304,9 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Anyone with an order's link can see its tickets,** and a stolen link can't be revoked yet. Doc 03's email code lookup and account pages come later.
 - **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
 - **The QR code is plain, with no rotating anti-screenshot option,** PDF ticket or wallet pass yet. Nothing scans tickets until the check-in work.
-- **Nothing shows orders in the dashboard yet.**
+- **Orders can't be refunded, cancelled or exported, and buyer details can't be edited.** There's no order timeline, attendee list or org-wide order list. A cancelled event's orders still count in Revenue, because nothing changes their status.
+- **Order search is a plain match inside one event,** which will slow on very large events. Doc 06 plans a trigram index.
+- **Revenue and order lists aren't limited for event managers to their own events,** like everything else they see (doc 03).
 - **`STRIPE_WEBHOOK_SECRET` is one value,** which suits `stripe listen`. Real thin and snapshot destinations each have their own secret, so this must split at the release gate.
 - **Checkout doesn't offer add-ons, text questions, whole-order questions, health questions or promo codes yet,** and donation tickets charge their minimum. The API takes add-ons, but no page shows them. A required text or health question isn't enforced.
 - **Nothing limits holds per buyer or IP,** so a script could hold capacity for 15 minutes at a time. This must exist before release (doc 07).
@@ -311,8 +323,8 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Unlisted tickets have no link yet.** A code can be limited to an unlisted ticket, but nothing reveals that ticket to a buyer until the storefront exists.
 - **Promo codes can't be generated in bulk,** and a confirmed use isn't given back when an order is refunded. Refunds must decide that. See doc 07.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
-- **The dashboard home still has no sales summary.**
-- **The event overview has no revenue, per-ticket sold count or sales-over-time chart.** Orders don't exist, and a ticket's `stock.sold` is its tightest pool's, so these wait for checkout. See doc 14, decision 090. With several shared pools, its Sold figure shows the largest one only. Coming up leaves out releases, which have no date.
+- **The dashboard home still has no sales summary.** Finance has the totals.
+- **The event overview has no per-ticket sold count or sales-over-time chart.** `/sales` already returns sold and revenue by ticket, so the table can use it. See doc 14, decisions 090 and 140. With several shared pools, its Sold figure shows the largest one only. Coming up leaves out releases, which have no date.
 - **Nothing uses the VAT setting yet.** `packages/pricing` calculates VAT from a rate, and the setting is read at `OrganizationsService.vatSettings`, but orders don't exist. Checkout must pass that rate in and store it on each order. The rate the platform fee itself carries is still open in doc 16.
 - **VAT numbers are checked for format only,** and there's one rate per organisation, so a ticket and an add-on can't differ. Both are for the accountant (doc 16). The rates are hard-coded, so a change in the law needs a release.
 - **New events always start by passing the fee on.** There's no organisation-wide default, and it can only be chosen per event.
@@ -359,6 +371,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Orders in the dashboard: added tenant-scoped order, search and sales routes, an Orders tab with order pages, Revenue on the overview and real totals in Finance. The tenant client refused an unscoped aggregate, so it now scopes those rather than being bypassed. Seeded orders add up to each event's sold count. Seven guards were broken on purpose, and all were caught.
 - Tickets and email: added a `ticketing` module that issues Ed25519-signed tickets from `order.paid`, with per-event keys derived from one secret, a confirmation email, and a guest ticket page with QR codes reached by a signed link in the URL fragment. Eight guards were broken on purpose, and all were caught. A second real test card payment, TP-NF2T3T, went from Stripe through the worker to a QR code and an email.
 - First real payment: Stripe's test card bought a ticket on New festival's real connected account. Stripe shows £20.65 with a 65p application fee, and the database shows the order, 1 sold and 0 held. Watching it showed three things tests hadn't: the confirmation promised tickets that don't exist yet, the timer didn't show the hold's extension, and the event page logged a Next.js error.
 - Checkout slice 2: added `POST /v1/checkouts/:id/payment` on the connected account, the Payment Element, an `orders` module, and one transaction that turns holds into sales and writes the order. Stripe is always asked what happened, so the webhook and confirmation page can race safely. A payment after a lapsed hold takes the tickets again, or refunds once. Reading the event registry showed a second consumer replaced the first, which would have stopped expired promo codes being released, so topics now reach every consumer. Nineteen guards were broken on purpose. Fifteen were caught. A payment naming another checkout survived until it got its own test, and the other three are each repeated by a second check in the same path.
@@ -368,4 +381,3 @@ Newest first. Keep the last 10.
 - Preview and scheduled publish: added `publish_at` on drafts, a one-minute worker job that re-checks readiness, a failure alert in the bell, and a Preview tab beside the form, using a new `EventPage` in `packages/ui` for the storefront to reuse. A real worker published a scheduled event in a throwaway browser test, recorded as automatic. Twelve guards were broken on purpose. Three were hidden by a second check in the same path, so each now has its own test. The fourth survivor, a removed tenant scope, was still refused and rolled back by a scoped read in the same transaction.
 - Fee modes and VAT: added an event-level fee choice with a worked example, and a VAT number and rate on the organisation with a database check, a Settings card and audit entries. Edits that leave `feeMode` out keep it, so an older client can't silently change what buyers pay. Eleven guards were broken on purpose. Writing the audit entry outside the transaction survived, because the rollback tests failed before anything was written, so they now fail after the entry is written.
 - Promo codes: added per-ticket discounts to `packages/pricing`, a `promotions` module with a Promotions tab, and redemption with database-enforced limits, built ahead of checkout as holds were. 100 parallel buyers for one use gets exactly one. Eleven guards were broken on purpose, and five survived until each got its own test. A clean run then exposed a real race: a retry could release its own parallel retry's use. That's fixed, and stressed at 12 parallel retries over 30 rounds. A browser test also caught the drawer crashing on open.
-- Audit log: added a table that triggers keep append-only, entries written in each action's own transaction, a read route and a page of plain sentences. A browser test caught a timezone hydration mismatch in the table, and a broken guard showed the first rollback test never proved an entry rolls back, so it now has one that does.

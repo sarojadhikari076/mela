@@ -7,3 +7,4 @@ export {
   type OrderRecord,
 } from './infrastructure/orders.repository.js';
 export { OrdersModule } from './orders.module.js';
+export { OrdersWorkerModule } from './orders-worker.module.js';

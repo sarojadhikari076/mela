@@ -128,7 +128,7 @@ flowchart LR
 - [ ] Final checkout design: attendee details, questions, promo codes, accessibility
 - [ ] PDF tickets, polished emails, add to calendar
 - [ ] Find My Tickets by email code
-- [ ] Order search, order timeline, attendee editing
+- [ ] Order search, order timeline, attendee editing (order search is done)
 - [ ] Full and partial refunds, cancellations
 - [ ] Basic dashboard and CSV exports
 - [ ] Basic PWA scanner with manual search

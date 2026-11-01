@@ -13,12 +13,18 @@ import {
   listPools,
   listPromoCodes,
   listTicketTypes,
+  getEventSales as fetchEventSales,
+  getOrder as fetchOrder,
+  getOrganizationSales as fetchOrganizationSales,
   getPayoutAccount,
+  listOrders,
   getVatSettings,
 } from '@ticketpulse/api-client';
 import {
   attentionListSchema,
   auditListSchema,
+  orderDetailSchema,
+  orderListSchema,
   promoCodeListSchema,
   vatSettingsSchema,
   type AuditCategory,
@@ -58,6 +64,43 @@ export async function getAuditLog(
 
   // The generated client types a plain nullable string as unknown.
   return log && auditListSchema.parse(log);
+}
+
+export async function getOrders(
+  organizationId: string,
+  eventId: string,
+  query: { cursor?: string; q?: string },
+) {
+  const orders = await listOrders(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    eventId,
+    query,
+  );
+
+  // The generated client types a plain nullable string as unknown.
+  return orders && orderListSchema.parse(orders);
+}
+
+export async function getOrder(organizationId: string, eventId: string, orderId: string) {
+  const order = await fetchOrder(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    eventId,
+    orderId,
+  );
+
+  return order && orderDetailSchema.parse(order);
+}
+
+export async function getEventSales(organizationId: string, eventId: string) {
+  return fetchEventSales(getApiClient(), await getCookie(), organizationId, eventId);
+}
+
+export async function getOrganizationSales(organizationId: string) {
+  return fetchOrganizationSales(getApiClient(), await getCookie(), organizationId);
 }
 
 export async function getOrganizationPayouts(organizationId: string) {

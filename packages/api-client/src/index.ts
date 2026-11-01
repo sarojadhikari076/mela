@@ -14,6 +14,10 @@ import {
   publicEventsControllerFind,
   organizationsControllerList,
   organizationsControllerMembers,
+  ordersControllerEventSales,
+  ordersControllerFind,
+  ordersControllerList,
+  ordersControllerSales,
   organizationsControllerVatSettings,
   stripeControllerCurrent,
   poolsControllerList,
@@ -38,7 +42,10 @@ import type {
   CategoryListDtoOutput,
   ReadinessDtoOutput,
   TicketTypeListDtoOutput,
+  OrderDetailDtoOutput,
+  OrderListDtoOutput,
   PayoutAccountDtoOutput,
+  SalesSummaryDtoOutput,
   VatSettingsDtoOutput,
 } from './generated/types.gen.js';
 
@@ -219,6 +226,87 @@ export async function getPublicAvailability(
   } catch {
     return null;
   }
+}
+
+type OrdersQuery = { cursor?: string; q?: string };
+
+/** Each of these returns null when this member's role can't see orders, which isn't a failure. */
+export async function listOrders(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+  query: OrdersQuery,
+): Promise<OrderListDtoOutput | null> {
+  const { data, response } = await ordersControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId },
+    query,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 403) {
+    return null;
+  }
+
+  if (!data) {
+    throw new Error(`Could not load orders: ${response?.status ?? 'no response'}`);
+  }
+
+  return data;
+}
+
+export async function getOrder(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+  orderId: string,
+): Promise<OrderDetailDtoOutput | null> {
+  const { data } = await ordersControllerFind({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId, orderId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  return data ?? null;
+}
+
+export async function getEventSales(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<SalesSummaryDtoOutput | null> {
+  const { data } = await ordersControllerEventSales({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  return data ?? null;
+}
+
+export async function getOrganizationSales(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<SalesSummaryDtoOutput | null> {
+  const { data } = await ordersControllerSales({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  return data ?? null;
 }
 
 /** Returns null when this member's role can't see it, which isn't a failure. */

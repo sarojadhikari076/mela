@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { OutboxWorkerModule } from '../../core/outbox/outbox-worker.module.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
-import { OrdersModule } from '../orders/index.js';
+import { OrdersWorkerModule } from '../orders/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
 import { CheckoutCompletion } from './application/checkout-completion.service.js';
 import { ExpiredCheckoutsHandler } from './application/expired-checkouts.handler.js';
@@ -11,7 +11,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
 
 /** The worker's side of checkout. It has no controllers, so no HTTP code loads here. */
 @Module({
-  imports: [InventoryWorkerModule, OrdersModule, OutboxWorkerModule, PaymentsWorkerModule],
+  imports: [InventoryWorkerModule, OrdersWorkerModule, OutboxWorkerModule, PaymentsWorkerModule],
   providers: [
     CheckoutCompletion,
     CheckoutsRepository,

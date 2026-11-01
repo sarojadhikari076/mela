@@ -7,6 +7,7 @@ import {
   Layers,
   LayoutHeaderCellsLarge,
   Percent,
+  Receipt,
   Person,
   Persons,
   Sliders,
@@ -77,6 +78,7 @@ export function eventNavItems(eventId: string): NavItem[] {
     { href: `${base}/tickets` as Route, label: 'Tickets', icon: Ticket },
     { href: `${base}/options` as Route, label: 'Options', icon: Sliders },
     { href: `${base}/capacity` as Route, label: 'Capacity', icon: Layers },
+    { href: `${base}/orders` as Route, label: 'Orders', icon: Receipt },
     { href: `${base}/promotions` as Route, label: 'Promotions', icon: Percent },
     { href: `${base}/preview` as Route, label: 'Preview', icon: Eye },
   ];
