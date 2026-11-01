@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { CategoryView } from '@ticketpulse/contracts';
 
+import { AuditLog } from '../../../core/audit/audit-log.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
@@ -18,6 +19,7 @@ const COPY_TIMEOUT_MS = 30_000;
 
 export type EventCopyJob = {
   sourceId: string;
+  sourceName: string;
   name: string;
   slug: string;
   startsAt: Date;
@@ -47,6 +49,7 @@ export class EventCopyRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
     private readonly tenant: TenantContext,
+    private readonly audit: AuditLog,
     private readonly events: EventsService,
     private readonly pools: PoolsService,
     private readonly media: MediaService,
@@ -75,6 +78,13 @@ export class EventCopyRepository {
 
         await this.linkTickets(transaction, eventId, job.tickets, tickets, pools);
         await this.copyOptions(transaction, eventId, job.groups, tickets, pools);
+        await this.audit.record(transaction, {
+          organizationId: this.tenant.organizationId,
+          action: 'EVENT_DUPLICATED',
+          targetId: eventId,
+          targetLabel: job.name,
+          before: { copiedFrom: job.sourceName },
+        });
 
         return eventId;
       },

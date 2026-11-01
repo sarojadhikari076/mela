@@ -8,6 +8,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { z } from 'zod';
 
+import { AuditLog } from '../../../core/audit/audit-log.js';
 import { POLICY_KEY, type Policy } from '../../../core/authorization/policy.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { OrganizationNotFoundError } from '../domain/organization-errors.js';
@@ -15,7 +16,11 @@ import { OrganizationsRepository } from '../infrastructure/organizations.reposit
 
 const organizationIdSchema = z.uuid();
 
-type AuthorizedRequest = { params: { orgId?: string }; user?: { id: string } | null };
+type AuthorizedRequest = {
+  params: { orgId?: string };
+  ip?: string;
+  user?: { id: string; name: string; email: string } | null;
+};
 
 /**
  * Deny by default: a route with no policy can't be reached. Better Auth's guard resolves the
@@ -27,6 +32,7 @@ export class PolicyGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly organizations: OrganizationsRepository,
     private readonly tenant: TenantContext,
+    private readonly audit: AuditLog,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -48,6 +54,10 @@ export class PolicyGuard implements CanActivate {
     if (!request.user) {
       throw new UnauthorizedException();
     }
+
+    const { id, name, email } = request.user;
+
+    this.audit.enter({ id, name, email, ip: request.ip ?? null });
 
     if (policy.kind === 'authenticated') {
       return true;

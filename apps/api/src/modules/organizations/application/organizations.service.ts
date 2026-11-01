@@ -62,22 +62,27 @@ export class OrganizationsService {
       throw new RoleNotAllowedError();
     }
 
-    return actor;
+    const users = await this.users.findByIds([member.userId]);
+
+    return { actor, member, name: users.get(member.userId)?.name ?? 'A former team member' };
   }
 
   async changeRole(memberId: string, { role }: UpdateMemberRoleInput, actorId: string) {
-    const actor = await this.manageable(memberId, actorId);
+    const { actor, member, name } = await this.manageable(memberId, actorId);
 
     if (!canGrantRole(actor, role)) {
       throw new RoleNotAllowedError();
     }
 
-    await this.organizations.setMemberRole(this.tenant.organizationId, memberId, role);
+    if (member.role !== role) {
+      await this.organizations.setMemberRole(this.tenant.organizationId, member, role, name);
+    }
   }
 
   async removeMember(memberId: string, actorId: string): Promise<void> {
-    await this.manageable(memberId, actorId);
-    await this.organizations.removeMember(this.tenant.organizationId, memberId);
+    const { member, name } = await this.manageable(memberId, actorId);
+
+    await this.organizations.removeMember(this.tenant.organizationId, member, name);
   }
 
   async listMembers(): Promise<Member[]> {

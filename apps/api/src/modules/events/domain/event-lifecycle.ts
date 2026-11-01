@@ -1,4 +1,4 @@
-import type { EventAction, EventView } from '@ticketpulse/contracts';
+import type { AuditAction, EventAction, EventView } from '@ticketpulse/contracts';
 
 type EventStatus = EventView['status'];
 
@@ -9,6 +9,13 @@ const NEXT_STATUS: Record<EventAction, EventStatus> = {
   UNPUBLISH: 'DRAFT',
   CANCEL: 'CANCELLED',
   ARCHIVE: 'ARCHIVED',
+};
+
+export const AUDIT_ACTION_OF: Record<EventAction, AuditAction> = {
+  PUBLISH: 'EVENT_PUBLISHED',
+  UNPUBLISH: 'EVENT_UNPUBLISHED',
+  CANCEL: 'EVENT_CANCELLED',
+  ARCHIVE: 'EVENT_ARCHIVED',
 };
 
 /** Changes to cancelled or archived events would never reach the buyers they affect. */

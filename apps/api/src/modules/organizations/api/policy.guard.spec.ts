@@ -2,6 +2,7 @@ import { ForbiddenException, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { describe, expect, it } from 'vitest';
 
+import type { AuditLog } from '../../../core/audit/audit-log.js';
 import { Authenticated, Public } from '../../../core/authorization/policy.js';
 import type { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import type { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
@@ -31,7 +32,12 @@ function contextFor(handler: keyof Routes): ExecutionContext {
   } as unknown as ExecutionContext;
 }
 
-const guard = new PolicyGuard(new Reflector(), {} as OrganizationsRepository, {} as TenantContext);
+const guard = new PolicyGuard(
+  new Reflector(),
+  {} as OrganizationsRepository,
+  {} as TenantContext,
+  { enter: () => undefined } as unknown as AuditLog,
+);
 
 describe('PolicyGuard', () => {
   it('denies a route that declares no policy', async () => {

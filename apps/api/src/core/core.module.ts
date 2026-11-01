@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AuditLogModule } from './audit/audit-log.js';
 import { EnvModule } from './config/env.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { LoggingModule } from './logging/logging.module.js';
@@ -11,6 +12,7 @@ import { ClockModule } from './time/clock.js';
 /** The infrastructure both the HTTP and worker processes need. */
 @Module({
   imports: [
+    AuditLogModule,
     EnvModule,
     LoggingModule,
     DatabaseModule,

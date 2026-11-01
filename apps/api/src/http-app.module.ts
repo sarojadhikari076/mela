@@ -6,6 +6,7 @@ import { CoreModule } from './core/core.module.js';
 import { HealthModule } from './core/health/health.module.js';
 import { OriginGuard } from './core/http/origin.guard.js';
 import { ProblemDetailsFilter } from './core/http/problem-details.filter.js';
+import { AuditModule } from './modules/audit/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
 import { EventsModule } from './modules/events/index.js';
 import { IdentityModule } from './modules/identity/index.js';
@@ -21,6 +22,7 @@ import { OrganizationsModule } from './modules/organizations/index.js';
     EventsModule,
     InventoryModule,
     CatalogModule,
+    AuditModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: OriginGuard },

@@ -3,6 +3,7 @@ import {
   eventLifecycleControllerReadiness,
   invitationsControllerList,
   attentionControllerList,
+  auditControllerList,
   eventsControllerFind,
   eventsControllerList,
   healthControllerReady,
@@ -16,6 +17,7 @@ import {
 } from './generated/sdk.gen.js';
 import type {
   AttentionListDtoOutput,
+  AuditListDtoOutput,
   CurrentUserDtoOutput,
   EventDtoOutput,
   InvitationListDtoOutput,
@@ -113,6 +115,33 @@ export async function listMemberships(
   }
 
   return data.items;
+}
+
+/** Returns null when this member's role can't see the log, which isn't a failure. */
+export async function listAuditLog(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  query: { cursor?: string; category?: 'TEAM' | 'EVENTS' },
+): Promise<AuditListDtoOutput | null> {
+  const { data, response } = await auditControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId },
+    query,
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 403) {
+    return null;
+  }
+
+  if (!data) {
+    throw new Error(`Could not load the audit log: ${response?.status ?? 'no response'}`);
+  }
+
+  return data;
 }
 
 /** Returns null when this member's role can't see the list, which isn't a failure. */

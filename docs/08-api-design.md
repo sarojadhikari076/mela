@@ -119,6 +119,7 @@ POST /v1/me/orders/:code/plan/pay
 /v1/invitations/preview
 /v1/invitations/accept
 /v1/organizations/:orgId/attention
+/v1/organizations/:orgId/audit-log
 /v1/organizations/:orgId/stripe/onboarding-link
 /v1/organizations/:orgId/events
 /v1/organizations/:orgId/events/:eventId

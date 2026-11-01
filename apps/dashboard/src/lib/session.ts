@@ -1,5 +1,6 @@
 import {
   getCurrentUser as fetchCurrentUser,
+  listAuditLog,
   getEventReadiness as fetchEventReadiness,
   listInvitations,
   getEvent as fetchEvent,
@@ -12,6 +13,7 @@ import {
   listPools,
   listTicketTypes,
 } from '@ticketpulse/api-client';
+import { auditListSchema, type AuditCategory } from '@ticketpulse/contracts';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 
@@ -37,6 +39,16 @@ export const getActiveMembership = cache(async () => {
 
 export async function getMembers(organizationId: string) {
   return listMembers(getApiClient(), await getCookie(), organizationId);
+}
+
+export async function getAuditLog(
+  organizationId: string,
+  query: { cursor?: string; category?: AuditCategory },
+) {
+  const log = await listAuditLog(getApiClient(), await getCookie(), organizationId, query);
+
+  // The generated client types a plain nullable string as unknown.
+  return log && auditListSchema.parse(log);
 }
 
 export async function getInvitations(organizationId: string) {

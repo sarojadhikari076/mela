@@ -117,7 +117,7 @@ flowchart LR
 - [x] Team invites and roles (door staff limited to one event comes with the scanner, and event managers limited to assigned events is still to come)
 - [x] Setup checklist (payouts join it with Stripe Connect)
 - [x] Duplicate event
-- [ ] Audit log
+- [x] Audit log (team changes and event lifecycle. Refunds, exports, impersonation and payout changes join it as they're built)
 
 **Exit test:** a non-technical friend publishes an event unaided in under 15 minutes.
 

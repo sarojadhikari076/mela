@@ -7,6 +7,7 @@ import {
   type OrganizationRole,
 } from '@ticketpulse/contracts';
 
+import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
 
@@ -20,7 +21,10 @@ function isUniqueViolation(error: unknown): boolean {
 
 @Injectable()
 export class OrganizationsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditLog,
+  ) {}
 
   async createWithOwner(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
     try {
@@ -80,12 +84,50 @@ export class OrganizationsRepository {
     );
   }
 
-  async setMemberRole(organizationId: string, id: string, role: OrganizationRole): Promise<void> {
-    await this.prisma.member.updateMany({ where: { id, organizationId }, data: { role } });
+  /** Nothing is recorded if the role moved on first, because this change then didn't happen. */
+  setMemberRole(
+    organizationId: string,
+    { id, role: from }: MemberRecord,
+    role: OrganizationRole,
+    targetLabel: string,
+  ): Promise<void> {
+    return this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.member.updateMany({
+        where: { id, organizationId, role: from },
+        data: { role },
+      });
+
+      if (count > 0) {
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'MEMBER_ROLE_CHANGED',
+          targetId: id,
+          targetLabel,
+          before: { role: from },
+          after: { role },
+        });
+      }
+    });
   }
 
-  async removeMember(organizationId: string, id: string): Promise<void> {
-    await this.prisma.member.deleteMany({ where: { id, organizationId } });
+  removeMember(
+    organizationId: string,
+    { id, role }: MemberRecord,
+    targetLabel: string,
+  ): Promise<void> {
+    return this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.member.deleteMany({ where: { id, organizationId } });
+
+      if (count > 0) {
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'MEMBER_REMOVED',
+          targetId: id,
+          targetLabel,
+          before: { role },
+        });
+      }
+    });
   }
 
   async listMembers(organizationId: string): Promise<MemberRecord[]> {

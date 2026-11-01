@@ -1,0 +1,48 @@
+import {
+  organizationRoleSchema,
+  type AuditCategory,
+  type AuditEntry,
+} from '@ticketpulse/contracts';
+
+import { EVENT_STATUS_LABELS } from './event-status';
+import { ROLE_LABELS } from './roles';
+
+export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
+  TEAM: 'Team',
+  EVENTS: 'Events',
+};
+
+/** Old entries keep whatever was true then, so a role since retired still reads as written. */
+function roleName(role: string | undefined): string {
+  const known = organizationRoleSchema.safeParse(role);
+
+  return known.success ? ROLE_LABELS[known.data] : (role ?? 'unknown');
+}
+
+/** What a person would say happened. Text only, so a name can't inject anything. */
+export function describeAuditEntry({ action, targetLabel, before, after }: AuditEntry): string {
+  switch (action) {
+    case 'MEMBER_ROLE_CHANGED':
+      return `Changed ${targetLabel}'s role from ${roleName(before?.role)} to ${roleName(after?.role)}`;
+    case 'MEMBER_REMOVED':
+      return `Removed ${targetLabel} from the team (${roleName(before?.role)})`;
+    case 'INVITATION_SENT':
+      return `Invited ${targetLabel} as ${roleName(after?.role)}`;
+    case 'INVITATION_RESENT':
+      return `Sent a new invitation to ${targetLabel}`;
+    case 'INVITATION_WITHDRAWN':
+      return `Withdrew the invitation to ${targetLabel}`;
+    case 'INVITATION_ACCEPTED':
+      return `Joined as ${roleName(after?.role)}, using an invitation to ${targetLabel}`;
+    case 'EVENT_PUBLISHED':
+      return `Published ${targetLabel}`;
+    case 'EVENT_UNPUBLISHED':
+      return `Moved ${targetLabel} back to ${EVENT_STATUS_LABELS.DRAFT.toLowerCase()}`;
+    case 'EVENT_CANCELLED':
+      return `Cancelled ${targetLabel}`;
+    case 'EVENT_ARCHIVED':
+      return `Archived ${targetLabel}`;
+    case 'EVENT_DUPLICATED':
+      return `Duplicated ${before?.copiedFrom ?? 'an event'} as ${targetLabel}`;
+  }
+}

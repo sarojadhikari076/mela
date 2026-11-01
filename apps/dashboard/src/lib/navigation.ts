@@ -1,4 +1,5 @@
 import {
+  ClockArrowRotateLeft,
   CreditCard,
   Gear,
   House,
@@ -55,6 +56,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Organisation',
     items: [
       { href: '/team', label: 'Team', icon: Person },
+      { href: '/audit-log', label: 'Audit log', icon: ClockArrowRotateLeft },
       { href: '/settings', label: 'Settings', icon: Gear },
     ],
   },

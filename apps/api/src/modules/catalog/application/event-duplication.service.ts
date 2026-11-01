@@ -52,6 +52,7 @@ export class EventDuplicationService {
     const eventId = await this.events.withFreeSlug(input.name, (slug) =>
       this.copies.copy({
         sourceId,
+        sourceName: source.name,
         name: input.name,
         slug,
         startsAt,

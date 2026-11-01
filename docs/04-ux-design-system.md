@@ -157,6 +157,10 @@ It answers the same three questions for one event, in the order an organiser ask
 
 Charts use `--accent` for sold, `--muted` for on hold and `--default` for what's left. `--warning` beside `--accent` fails a colour-blind check in light mode, with a ΔE of 2.1. Every chart states its numbers in text. A stacked bar per pool beats a donut, because a pool is a ratio against a limit.
 
+### Audit log
+
+A table of plain sentences, newest first, such as "Changed Finn Finance's role from Finance to Admin", with who and when. Owners and admins only, with filters as links, so a filtered view can be shared. Times are formatted on the server, because browsers name timezones differently.
+
 ### Dashboard home
 
 It should answer in five seconds: How are sales? Do I need to do anything? When is my next event? Lead with a sentence, such as "142 tickets sold this week, up 18%", and then a chart.

@@ -13,6 +13,7 @@ import {
   TenantPrismaService,
   type TenantTransaction,
 } from '../../../core/tenancy/tenant-prisma.service.js';
+import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { MediaService } from '../../media/index.js';
@@ -21,7 +22,7 @@ import {
   EventNotEditableError,
   EventNotFoundError,
 } from '../domain/event-errors.js';
-import { EDITABLE_STATUSES, nextStatus } from '../domain/event-lifecycle.js';
+import { AUDIT_ACTION_OF, EDITABLE_STATUSES, nextStatus } from '../domain/event-lifecycle.js';
 
 const WITH_OCCURRENCES = {
   occurrences: { orderBy: { startsAt: 'asc' }, take: 1 },
@@ -80,6 +81,7 @@ export class EventsRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
     private readonly database: PrismaService,
+    private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
     private readonly media: MediaService,
   ) {}
@@ -180,18 +182,30 @@ export class EventsRepository {
 
     return this.database.$transaction(async (transaction) => {
       const status = nextStatus(action);
+      const before = await transaction.event.findFirst({
+        where: { id, organizationId },
+        select: { status: true, name: true },
+      });
       const { count } = await transaction.event.updateMany({
         where: { id, organizationId, version },
         data: { status, version: { increment: 1 } },
       });
 
-      if (count === 0) {
+      if (count === 0 || !before) {
         throw new EventEditConflictError();
       }
 
       await writeOutboxEvent(transaction, `event.${status.toLowerCase()}`, {
         eventId: id,
         organizationId,
+      });
+      await this.audit.record(transaction, {
+        organizationId,
+        action: AUDIT_ACTION_OF[action],
+        targetId: id,
+        targetLabel: before.name,
+        before: { status: before.status },
+        after: { status },
       });
 
       return toView(

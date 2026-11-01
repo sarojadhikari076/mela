@@ -123,10 +123,12 @@ Rates are stored in basis points. 20% VAT is `2000`.
 outbox_event     id, topic, payload, created_at, published_at
 webhook_event    provider, provider_event_id, payload, status   UNIQUE(provider, provider_event_id)
 idempotency_key  key, scope, request_hash, response, expires_at UNIQUE(key, scope)
-audit_log        organization_id, actor_id, action, target, before, after, ip, at
+audit_log        organization_id, actor_id, actor_name, actor_email, action, target_id, target_label, before, after, ip, created_at
 ```
 
-`audit_log` and financial tables are append-only. Application database roles are not granted UPDATE or DELETE on them.
+`audit_log` and financial tables are append-only. For `audit_log`, triggers refuse UPDATE, DELETE and TRUNCATE for every role, because locally there's only one database role. Application roles will also lose those grants when roles are separated at the release gate.
+
+`AuditLog.record` in `core/audit` writes an entry in the caller's transaction, so an action and its entry succeed or fail together. The actor is set by `PolicyGuard`, and recording with no actor throws. The actor's name and email are copied, and there are no foreign keys, because history must outlive what it describes. `before` and `after` hold short strings chosen by each caller, never whole rows, so tokens and option answers can't reach the log.
 
 ### Scanning
 

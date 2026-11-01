@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { invitableRoleSchema, type InvitableRole } from '@ticketpulse/contracts';
+import type { Prisma } from '@ticketpulse/db';
 
+import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { InvitationAlreadyPendingError } from '../domain/organization-errors.js';
@@ -58,7 +60,10 @@ function toRecord({
 
 @Injectable()
 export class InvitationsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditLog,
+  ) {}
 
   async create(invitation: NewInvitation): Promise<InvitationRecord> {
     try {
@@ -69,6 +74,13 @@ export class InvitationsRepository {
         });
 
         await writeOutboxEvent(transaction, INVITATION_SENT_TOPIC, { invitationId: row.id });
+        await this.audit.record(transaction, {
+          organizationId: row.organizationId,
+          action: 'INVITATION_SENT',
+          targetId: row.id,
+          targetLabel: row.email,
+          after: { role: invitation.role },
+        });
 
         return toRecord(row);
       });
@@ -114,21 +126,48 @@ export class InvitationsRepository {
         data: { tokenNonce, expiresAt, emailSentAt: null },
       });
 
-      if (count > 0) {
-        await writeOutboxEvent(transaction, INVITATION_SENT_TOPIC, { invitationId: id });
+      if (count === 0) {
+        return false;
       }
 
-      return count > 0;
+      await writeOutboxEvent(transaction, INVITATION_SENT_TOPIC, { invitationId: id });
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'INVITATION_RESENT',
+        targetId: id,
+        targetLabel: await this.emailOf(transaction, id),
+      });
+
+      return true;
     });
   }
 
-  async revoke(organizationId: string, id: string): Promise<boolean> {
-    const { count } = await this.prisma.invitation.updateMany({
-      where: { id, organizationId, status: PENDING },
-      data: { status: 'revoked' },
-    });
+  private async emailOf(transaction: Prisma.TransactionClient, id: string): Promise<string> {
+    const { email } = await transaction.invitation.findUniqueOrThrow({ where: { id } });
 
-    return count > 0;
+    return email;
+  }
+
+  revoke(organizationId: string, id: string): Promise<boolean> {
+    return this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.invitation.updateMany({
+        where: { id, organizationId, status: PENDING },
+        data: { status: 'revoked' },
+      });
+
+      if (count === 0) {
+        return false;
+      }
+
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'INVITATION_WITHDRAWN',
+        targetId: id,
+        targetLabel: await this.emailOf(transaction, id),
+      });
+
+      return true;
+    });
   }
 
   async markEmailed(id: string, tokenNonce: string, sentAt: Date): Promise<void> {
@@ -139,7 +178,9 @@ export class InvitationsRepository {
   }
 
   /** The status check and the write are one statement, so a link can only be spent once. */
-  async accept({ id, organizationId, role, tokenNonce }: InvitationRecord, userId: string) {
+  async accept(record: InvitationRecord, userId: string) {
+    const { id, organizationId, role, tokenNonce, email } = record;
+
     return this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.invitation.updateMany({
         where: { id, organizationId, tokenNonce, status: PENDING },
@@ -151,6 +192,13 @@ export class InvitationsRepository {
       }
 
       await transaction.member.create({ data: { organizationId, userId, role } });
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'INVITATION_ACCEPTED',
+        targetId: id,
+        targetLabel: email,
+        after: { role },
+      });
 
       return true;
     });

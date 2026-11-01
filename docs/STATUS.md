@@ -7,16 +7,16 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Duplicate event is done. Stripe Connect stays on hold until the owner picks it up. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites and duplicate event are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** The audit log is done. Stripe Connect stays on hold until the owner picks it up. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event and the audit log are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites and duplicate event are done and waiting for their test.
+Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event and the audit log are done and waiting for their test.
 
-1. **Ask the owner what's next.** Without Stripe, the organiser items left in doc 12's Phase 2 are the audit log, promo codes (which can't be redeemed until checkout), fee modes and VAT, and the live preview and scheduled publish. Decision 042 puts the storefront after those.
+1. **Ask the owner what's next.** Without Stripe, the organiser items left in doc 12's Phase 2 are promo codes (which can't be redeemed until checkout), fee modes and VAT, and the live preview and scheduled publish. Decision 042 puts the storefront after those.
 2. **Stripe Connect onboarding,** when the owner is ready. It needs a Stripe test account. Don't start it until they say so. Add connected payouts to the publish readiness checks as part of it (doc 14, decision 093).
 3. Then checkout, which brings orders, revenue and sales charts.
 
@@ -27,6 +27,13 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Audit log.** Needs `pnpm dev` restarted, so the migration and new page load.
+
+1. Open Audit log in the sidebar. It's seeded with three entries, as plain sentences with who and when.
+2. Change someone's role in Team, withdraw an invitation, and publish or duplicate an event. Each appears at the top.
+3. Filter by Team and Events. A filtered view has its own address.
+4. Sign in as `finance@ticketpulse.com`. It says only owners and admins can see it.
 
 **Duplicate event.** Needs `pnpm dev` restarted, so the new route loads.
 
@@ -215,7 +222,11 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Organisations can't be edited or deleted yet.**
 - **Email only reaches Mailpit.** `EmailSender` posts to its API, and Resend replaces that at the release gate (doc 14, decision 096). Delivery failures retry 5 times over about 2 minutes, then stop, and the organiser isn't told. Resend is their way out.
 - **Nothing limits how many invitations go out.** An owner or admin could send many to a stranger's address. General API rate limiting is still to come, and must cover this before release.
-- **There's no audit log, and no notice when someone's role changes or they're removed.** Doc 09 wants role changes in the audit log, which is still to come in Phase 2.
+- **Nobody is told when their role changes or they're removed.** It's only in the audit log.
+- **The audit log covers team changes and event lifecycle only.** Ticket price changes, fee settings and event edits aren't recorded. Refunds, exports, impersonation and payout changes join as they're built, and each must call `AuditLog.record` in its own transaction.
+- **Test runs stay in the local audit log.** It's append-only, so `pnpm test:e2e` leaves entries such as "Archived E2E Audited…" in Riverside Events for good. Only `prisma migrate reset` clears them. This is why nothing on a production database may ever run these tests.
+- **IP addresses are only right locally.** Behind a proxy, `trust proxy` must be set at the release gate or every entry records the proxy's address.
+- **The audit log keeps personal data with no retention rule yet.** See doc 16.
 - **Owners can't be changed, removed or transferred,** and nobody can leave an organisation by themselves (doc 14, decision 097).
 - **Accepted and expired invitations aren't cleaned up.** They stay in the table, and only pending ones are listed.
 - **The invite page doesn't fill in the email on sign-up,** so a new person types the invited address themselves. Using a different one reaches the "signed in as" message.
@@ -242,6 +253,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Audit log: added a table that triggers keep append-only, entries written in each action's own transaction, a read route and a page of plain sentences. A browser test caught a timezone hydration mismatch in the table, and a broken guard showed the first rollback test never proved an entry rolls back, so it now has one that does.
 - Duplicate event: added a copy that takes a name and a start date, moves every date by the same gap, resets sales, and copies image files, all in one transaction. Ten guards were broken on purpose. Two survived, including an option attached to an archived ticket, which would have crashed real copies had the guard been missing, so both now have tests.
 - Team invites: added invitations with signed single-use links, real email through the worker and Mailpit, a Team page with roles and removal, and an invite page that works for new and existing accounts. Stripe was held back by the owner, so this came first. Eleven guards were broken on purpose. Ten were caught, and the eleventh turned out to be unreachable, so it was removed.
 - Event lifecycle: added publish, back to draft, cancel and archive as a tested state machine, with readiness checks in `catalog`, a setup checklist, and event type, summary, minimum age and refund policy. Six deliberately broken guards were tried, and the write's tenant scope survived at first because an earlier check hid it, so it now has its own test. Going back to draft wasn't in the brief, but without it a mistaken publish could only be cancelled.
@@ -251,4 +263,3 @@ Newest first. Keep the last 10.
 - UI polish: applied HeroUI's Netflix preset to every app and added a System, Light and Dark control with `next-themes`. Found that a width on `DrawerContent` was pinning drawers to the left of wide windows, and fixed it with `SideDrawer`. Moved the board's grips and menus to the end of each row, added lines between tickets, and moved the fee note into a tooltip that also works on touch.
 - Ticket manager and full width: moved the board to its own full-height page, where columns scroll inside a fixed title and footer, and grips and menus appear on hover, following HeroUI Pro's Kanban. Removed the centred column from every dashboard page.
 - Events page: added a card and table toggle remembered in a cookie, search and status filters, details and edit drawers, and an overview page for each event, replacing the form that used to be there.
-- App layout: rebuilt the shell from HeroUI Pro's public Sidebar and App Layout docs, with a nested collapsible sidebar, navbar breadcrumbs, a live attention feed behind the bell, and a fuller account menu. A catch-all at a parallel slot's root turned every page into a 404, so slots now name their routes.

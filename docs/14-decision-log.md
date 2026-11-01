@@ -112,6 +112,9 @@ Prisma's trade-offs should be managed deliberately:
 | 097 | Owners can't be changed or removed yet | Accepted | A last-owner check | With no route that touches an owner, an organisation can't lose its last one, even in a race. Transferring ownership comes later as its own flow |
 | 098 | Duplicating an event lives in `catalog`, copies everything live in one transaction, and copies image files | Accepted | Sharing image rows, or copying tickets only | `catalog` already sits above `events`, `inventory` and `media`. An image belongs to one event and its address comes from its id, so sharing would need a schema change. Files are copied first so nothing can point at a missing one |
 | 099 | Any status can be duplicated, and a copy asks only for a name and a start | Accepted | Only published events, or asking for every date | Last year's archived event is the usual starting point. Moving every date by one gap keeps early-bird windows in step with the event |
+| 100 | The audit log is written in the action's own transaction, not through the outbox | Accepted | An outbox consumer | An action can't succeed unrecorded, and the log can't claim something that was rolled back. A log that could miss entries isn't evidence |
+| 101 | Triggers enforce append-only | Accepted | Only revoking grants, as doc 06 first said | Grants need a separate runtime role, which doesn't exist locally. A trigger holds for every role today, and both can apply after the release gate |
+| 102 | Entries copy the actor's name and email, and have no foreign keys | Accepted | Joining to the user | History must stay true after someone is renamed or leaves. It does mean personal data stays in the log, so doc 16 asks how long to keep it |
 
 ## Notes on licensing
 

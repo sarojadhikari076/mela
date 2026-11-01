@@ -5,6 +5,7 @@ import { TenantContext } from './tenant-context.js';
 
 /** Add a model here when it gains `organization_id`. Anything else is refused. */
 const TENANT_MODELS = new Set([
+  'AuditLog',
   'Event',
   'Occurrence',
   'InventoryPool',
