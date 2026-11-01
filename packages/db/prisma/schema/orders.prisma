@@ -35,9 +35,11 @@ model Order {
   paymentIntentId  String?     @unique @map("payment_intent_id")
   stripeAccountId  String?     @map("stripe_account_id")
   paidAt           DateTime    @map("paid_at") @db.Timestamptz
+  emailSentAt      DateTime?   @map("email_sent_at") @db.Timestamptz
   createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
 
   items OrderItem[]
+  tickets IssuedTicket[]
   event Event       @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([organizationId, createdAt])
@@ -50,6 +52,8 @@ model OrderItem {
   orderId        String   @map("order_id") @db.Uuid
   ticketTypeId   String   @map("ticket_type_id") @db.Uuid
   nameSnapshot   String   @map("name_snapshot")
+  // Only an entry ticket issues a QR code. See doc 06.
+  itemType       String   @default("ADMISSION") @map("item_type")
   choiceNames    String[] @map("choice_names")
   unitPriceMinor Int      @map("unit_price_minor")
   quantity       Int
@@ -57,8 +61,45 @@ model OrderItem {
   buyerFeeMinor  Int      @map("buyer_fee_minor")
   vatRateBp      Int      @map("vat_rate_bp")
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  tickets IssuedTicket[]
 
   @@index([orderId])
   @@map("order_item")
+}
+
+// Owned by the ticketing module. One row per admission, made after the order is paid.
+
+enum IssuedTicketStatus {
+  RESERVED
+  VALID
+  VOID
+
+  @@map("issued_ticket_status")
+}
+
+model IssuedTicket {
+  id             String             @id @default(uuid(7)) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  eventId        String             @map("event_id") @db.Uuid
+  orderId        String             @map("order_id") @db.Uuid
+  orderItemId    String             @map("order_item_id") @db.Uuid
+  // Which of the item's tickets this is, so issuing again finds it already there.
+  position       Int
+  name           String
+  // For a damaged screen or a printed list. Looked up online, unlike the QR code.
+  manualCode     String             @map("manual_code")
+  keyId          String             @map("key_id")
+  status         IssuedTicketStatus @default(VALID)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+
+  event Event     @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  order Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  item  OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([orderItemId, position])
+  @@unique([eventId, manualCode])
+  @@index([orderId])
+  @@index([organizationId])
+  @@map("ticket")
 }

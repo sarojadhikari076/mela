@@ -129,6 +129,15 @@ checkout_item  checkout_id, ticket_type_id, name, unit_price_minor, quantity, ch
 
 `status` is `OPEN`, `COMPLETED`, `EXPIRED`, `CANCELLED` or `REFUNDED`. An open checkout past `expires_at` reads as expired before the sweeper reaches it. Prices are worked out again from `checkout_item`, never stored as a total.
 
+### Tickets
+
+```
+ticket  organization_id, event_id, order_id, order_item_id, position, name, manual_code, key_id, status
+        UNIQUE(order_item_id, position), UNIQUE(event_id, manual_code)
+```
+
+Only `ADMISSION` items issue a ticket. The model is `IssuedTicket`, because the catalogue already has `TicketType` and `TicketStatus`. A ticket's credential isn't stored: it's signed again from `TICKET_SIGNING_SECRET`, the event and `key_id`, so a database backup can't forge one.
+
 ### Reliability tables
 
 ```

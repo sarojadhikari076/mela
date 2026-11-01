@@ -38,6 +38,7 @@
     "@ticketpulse/contracts": "workspace:*",
     "@ticketpulse/db": "workspace:*",
     "@ticketpulse/emails": "workspace:*",
+    "@ticketpulse/i18n": "workspace:*",
     "@ticketpulse/pricing": "workspace:*",
     "better-auth": "catalog:",
     "bullmq": "catalog:",

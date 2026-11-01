@@ -274,9 +274,15 @@ function Confirmed({ checkout }: { checkout: CheckoutView }) {
       <div className="flex flex-col gap-2 text-center">
         <h1 className="font-display text-3xl font-bold">You&apos;re going!</h1>
         <p>
-          Your order is <strong>{checkout.orderCode}</strong>. Keep this code, because it&apos;s
-          your proof of purchase.
+          Your order is <strong>{checkout.orderCode}</strong>. We&apos;re emailing your tickets to{' '}
+          {checkout.email}.
         </p>
+        <Link
+          className={buttonVariants({ className: 'self-center' })}
+          href={`/orders/${checkout.orderCode ?? ''}#${checkout.orderToken ?? ''}` as Route}
+        >
+          View your tickets
+        </Link>
       </div>
       <Summary checkout={checkout} />
     </div>

@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './support';
 
 const STOREFRONT = 'http://localhost:3000';
+const MAILPIT = 'http://localhost:8025';
 
 test('anyone can open a published event, with all-in prices', async ({ page }) => {
   await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
@@ -125,6 +126,56 @@ test.describe('checkout', () => {
 
     await page.reload();
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
+
+    await page.getByRole('link', { name: 'View your tickets' }).click();
+    await expect(page.getByRole('heading', { name: 'Moonlight Jazz Night' })).toBeVisible();
+    await expect(page.getByRole('img', { name: 'QR code for Free Pre-show Talk' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/Quote [A-Z2-9]{8}/)).toBeVisible();
+
+    await page.goto(page.url().split('#')[0] ?? '');
+    await expect(page.getByRole('heading', { name: "We can't open this order" })).toBeVisible();
+  });
+
+  test('the confirmation email links to the tickets', async ({ page, request }) => {
+    const email = `buyer-${String(Date.now())}@example.com`;
+
+    await page.goto(`${STOREFRONT}/e/moonlight-jazz-night`);
+
+    const tickets = page.getByRole('region', { name: 'Tickets' });
+
+    await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+    await tickets.getByRole('button', { name: 'Continue with 1 ticket' }).click();
+    await page.getByLabel('First name').fill('Ada');
+    await page.getByLabel('Last name').fill('Byron');
+    await page.getByLabel('Email').fill(email);
+    await page.getByRole('button', { name: 'Get tickets' }).click();
+    await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
+
+    const findLink = async () => {
+      const search = await request.get(`${MAILPIT}/api/v1/search?query=to:${email}`);
+      const { messages } = (await search.json()) as { messages: { ID: string }[] };
+      const id = messages[0]?.ID;
+
+      if (!id) {
+        return '';
+      }
+
+      const message = await request.get(`${MAILPIT}/api/v1/message/${id}`);
+      const { HTML } = (await message.json()) as { HTML: string };
+
+      return /href="([^"]+\/orders\/[^"]+)"/.exec(HTML)?.[1] ?? '';
+    };
+
+    await expect.poll(findLink, { timeout: 20_000 }).toContain('/orders/');
+
+    const link = await findLink();
+
+    await page.goto(link);
+    await expect(page.getByRole('img', { name: 'QR code for Free Pre-show Talk' })).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   test('a checkout opened somewhere else says so', async ({ page }) => {

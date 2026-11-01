@@ -63,6 +63,8 @@ export const checkoutSchema = z.object({
   total: moneySchema,
   /** Set once the order exists. The confirmation page waits for this. */
   orderCode: z.string().nullable(),
+  /** Opens the order's tickets. Null until the order exists. */
+  orderToken: z.string().nullable(),
 });
 
 export const createdCheckoutSchema = checkoutSchema.extend({
@@ -78,6 +80,41 @@ export const checkoutPaymentSchema = z.object({
   clientSecret: z.string().nullable(),
 });
 
+export const orderTicketsSchema = z.object({
+  code: z.string(),
+  status: z.string(),
+  firstName: z.string(),
+  email: z.string(),
+  eventName: z.string(),
+  eventSlug: z.string(),
+  startsAt: z.iso.datetime(),
+  timezone: z.string(),
+  venueName: z.string(),
+  city: z.string(),
+  total: moneySchema,
+  items: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      choices: z.array(z.string()),
+      quantity: z.number().int(),
+    }),
+  ),
+  /** False for the moment between paying and the worker issuing tickets. */
+  isReady: z.boolean(),
+  tickets: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      manualCode: z.string(),
+      status: z.string(),
+      /** What the QR code holds. Null once a ticket is void, so it can't be shown at the door. */
+      credential: z.string().nullable(),
+    }),
+  ),
+});
+
+export type OrderTickets = z.infer<typeof orderTicketsSchema>;
 export type CheckoutPayment = z.infer<typeof checkoutPaymentSchema>;
 export type CheckoutLineInput = z.infer<typeof checkoutLineInputSchema>;
 export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;

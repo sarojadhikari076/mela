@@ -24,12 +24,14 @@
     "@ticketpulse/i18n": "workspace:*",
     "@ticketpulse/ui": "workspace:*",
     "next": "catalog:",
+    "qrcode": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@types/qrcode": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@ticketpulse/config": "workspace:*",
     "@types/node": "catalog:",

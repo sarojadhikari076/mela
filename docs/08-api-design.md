@@ -99,6 +99,7 @@ Each checkout has a secret token, so only the buyer holding it can access it.
 ```
 POST /v1/ticket-lookup/request-code
 POST /v1/ticket-lookup/verify-code
+GET  /v1/orders/:code    # Guests, with a signed x-order-token
 GET  /v1/me/orders/:code
 GET  /v1/me/tickets/:id
 GET  /v1/me/tickets/:id/pdf

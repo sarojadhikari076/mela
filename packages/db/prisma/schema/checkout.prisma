@@ -45,6 +45,7 @@ model CheckoutItem {
   checkoutId     String   @map("checkout_id") @db.Uuid
   ticketTypeId   String   @map("ticket_type_id") @db.Uuid
   name           String
+  itemType       String   @default("ADMISSION") @map("item_type")
   // The ticket's price plus its choices, before any fee.
   unitPriceMinor Int      @map("unit_price_minor")
   quantity       Int

@@ -1,0 +1,299 @@
+import { randomUUID } from 'node:crypto';
+
+import type { INestApplication } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
+import {
+  createdCheckoutSchema,
+  orderTicketsSchema,
+  type CreatedCheckout,
+} from '@ticketpulse/contracts';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { EnvService } from '../src/core/config/env.service.js';
+import { PrismaService } from '../src/core/database/prisma.service.js';
+import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
+import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
+import { TenantContext } from '../src/core/tenancy/tenant-context.js';
+import { Clock } from '../src/core/time/clock.js';
+import { EventsService } from '../src/modules/events/index.js';
+import { OrdersRepository } from '../src/modules/orders/index.js';
+import { OrderPaidHandler } from '../src/modules/ticketing/application/order-paid.handler.js';
+import { publicKeyFor, verifyTicket } from '../src/modules/ticketing/domain/ticket-credential.js';
+import { TicketsRepository } from '../src/modules/ticketing/infrastructure/tickets.repository.js';
+import {
+  connectPayouts,
+  createAccount,
+  createOrganization,
+  DASHBOARD_ORIGIN,
+  type Account,
+} from './support/accounts.js';
+import { createHttpApp } from './support/create-http-app.js';
+
+const details = {
+  name: 'Riverside Festival',
+  description: 'Three days by the river.',
+  venueName: 'Riverside Park',
+  venueAddress: '1 River Road',
+  city: 'Bristol',
+  timezone: 'Europe/London',
+  refundPolicy: 'UP_TO_7_DAYS',
+  startsAt: '2030-07-02T15:00:00.000Z',
+  endsAt: '2030-07-04T22:00:00.000Z',
+};
+const buyer = {
+  firstName: 'Ada',
+  lastName: 'Byron',
+  email: 'ada@example.com',
+  ageConfirmed: false,
+};
+
+type Ticket = { id: string };
+
+describe('tickets', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let owner: Account;
+  let organizationId: string;
+  let categoryId: string;
+  let event: { id: string; slug: string };
+  let handler: OrderPaidHandler;
+  const send = vi.fn<(email: OutgoingEmail) => Promise<void>>();
+
+  const http = () => request(app.getHttpServer());
+  const as = (path: string) =>
+    http().post(path).set('Cookie', owner.cookie).set('Origin', DASHBOARD_ORIGIN);
+  const orgPath = () => `/v1/organizations/${organizationId}`;
+
+  async function addTicket(change: object = {}): Promise<Ticket> {
+    const body: unknown = (
+      await as(`${orgPath()}/events/${event.id}/ticket-types`)
+        .send({
+          categoryId,
+          name: 'Community Pass',
+          description: '',
+          itemType: 'ADMISSION',
+          saleMode: 'STANDALONE',
+          visibility: 'PUBLIC',
+          kind: 'FREE',
+          priceMinor: 0,
+          currency: 'GBP',
+          ownCapacity: 100,
+          poolIds: [],
+          salesStartsAt: null,
+          salesEndsAt: null,
+          validFrom: null,
+          validUntil: null,
+          releaseAfterId: null,
+          minPerOrder: 1,
+          maxPerOrder: 10,
+          maxPerParent: null,
+          minimumAge: null,
+          parentIds: [],
+          optionGroupIds: [],
+          imageId: null,
+          ...change,
+        })
+        .expect(201)
+    ).body;
+
+    return body as Ticket;
+  }
+
+  async function buy(lines: { ticket: Ticket; quantity: number }[]) {
+    const created = await http()
+      .post('/v1/checkouts')
+      .send({
+        eventSlug: event.slug,
+        clientKey: randomUUID(),
+        lines: lines.map(({ ticket, quantity }) => ({
+          ticketTypeId: ticket.id,
+          quantity,
+          choiceIds: [],
+        })),
+      })
+      .expect(201);
+    const checkout: CreatedCheckout = createdCheckoutSchema.parse(created.body);
+    const call = (method: 'patch' | 'post' | 'get', path = '') =>
+      http()[method](`/v1/checkouts/${checkout.id}${path}`).set('x-checkout-token', checkout.token);
+
+    await call('patch').send(buyer).expect(200);
+    await call('post', '/payment').expect(200);
+
+    const finished = createdCheckoutSchema
+      .omit({ token: true })
+      .parse((await call('get').expect(200)).body);
+    const order = await prisma.order.findUniqueOrThrow({ where: { checkoutId: checkout.id } });
+
+    return { order, token: finished.orderToken ?? '', code: finished.orderCode ?? '' };
+  }
+
+  const read = (code: string, token?: string) => {
+    const call = http().get(`/v1/orders/${code}`);
+
+    return token === undefined ? call : call.set('x-order-token', token);
+  };
+
+  beforeAll(async () => {
+    app = await createHttpApp();
+    prisma = app.get(PrismaService);
+    owner = await createAccount(app);
+    ({ id: organizationId } = await createOrganization(app, owner));
+    await connectPayouts(app, organizationId);
+
+    const created = await as(`${orgPath()}/events`).send(details).expect(201);
+
+    event = created.body as typeof event;
+
+    const category = await as(`${orgPath()}/events/${event.id}/ticket-categories`)
+      .send({ name: 'General', description: '' })
+      .expect(201);
+
+    categoryId = (category.body as { id: string }).id;
+    await addTicket();
+
+    const { version } = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+
+    await as(`${orgPath()}/events/${event.id}/publish`)
+      .set('If-Match', String(version))
+      .expect(200);
+
+    handler = new OrderPaidHandler(
+      { on: () => undefined } as unknown as DomainEventRegistry,
+      app.get(OrdersRepository, { strict: false }),
+      app.get(TicketsRepository, { strict: false }),
+      app.get(EventsService, { strict: false }),
+      { send } as unknown as EmailSender,
+      app.get(TenantContext, { strict: false }),
+      app.get(ClsService, { strict: false }),
+      app.get(EnvService, { strict: false }),
+      app.get(Clock, { strict: false }),
+    );
+  });
+
+  beforeEach(() => {
+    send.mockReset();
+    send.mockResolvedValue();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('issues one signed ticket per admission, which a scanner could check offline', async () => {
+    const { order, token, code } = await buy([{ ticket: await addTicket(), quantity: 3 }]);
+
+    await handler.handle({ orderId: order.id });
+
+    const view = orderTicketsSchema.parse((await read(code, token).expect(200)).body);
+    const secret = app.get(EnvService, { strict: false }).get('TICKET_SIGNING_SECRET');
+    const publicKey = publicKeyFor(secret, event.id, 'k1');
+
+    expect(view).toMatchObject({ code, eventName: 'Riverside Festival', isReady: true });
+    expect(view.tickets).toHaveLength(3);
+    expect(new Set(view.tickets.map(({ manualCode }) => manualCode)).size).toBe(3);
+
+    for (const { id, credential } of view.tickets) {
+      expect(verifyTicket(credential ?? '', publicKey)).toBe(id);
+    }
+  });
+
+  it('issues no QR for merchandise, but still lists it', async () => {
+    const shirt = await addTicket({ name: 'T-shirt', itemType: 'MERCHANDISE' });
+    const pass = await addTicket();
+    const { order, token, code } = await buy([
+      { ticket: pass, quantity: 1 },
+      { ticket: shirt, quantity: 2 },
+    ]);
+
+    await handler.handle({ orderId: order.id });
+
+    const view = orderTicketsSchema.parse((await read(code, token).expect(200)).body);
+
+    expect(view.tickets).toHaveLength(1);
+    expect(view.items).toHaveLength(2);
+  });
+
+  it('changes nothing when delivered again, and sends one email', async () => {
+    const { order } = await buy([{ ticket: await addTicket(), quantity: 2 }]);
+
+    await Promise.all([
+      handler.handle({ orderId: order.id }),
+      handler.handle({ orderId: order.id }),
+    ]);
+    await handler.handle({ orderId: order.id });
+
+    expect(await prisma.issuedTicket.count({ where: { orderId: order.id } })).toBe(2);
+    expect(send.mock.calls.length).toBeLessThanOrEqual(2);
+
+    send.mockClear();
+    await handler.handle({ orderId: order.id });
+
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('emails a link that opens the tickets, with the token out of the server logs', async () => {
+    const { order, token, code } = await buy([{ ticket: await addTicket(), quantity: 1 }]);
+
+    await handler.handle({ orderId: order.id });
+
+    expect(send).toHaveBeenCalledOnce();
+
+    const email = send.mock.calls[0]?.[0];
+
+    expect(email).toMatchObject({ to: 'ada@example.com' });
+    expect(email?.html).toContain(`/orders/${code}#${token}`);
+  });
+
+  it('keeps the tickets when the email fails, and tries the email again', async () => {
+    const { order } = await buy([{ ticket: await addTicket(), quantity: 1 }]);
+
+    send.mockRejectedValueOnce(new Error('Mail is down'));
+
+    await expect(handler.handle({ orderId: order.id })).rejects.toThrow('Mail is down');
+    expect(await prisma.issuedTicket.count({ where: { orderId: order.id } })).toBe(1);
+
+    await handler.handle({ orderId: order.id });
+
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(await prisma.issuedTicket.count({ where: { orderId: order.id } })).toBe(1);
+  });
+
+  it('says tickets are still coming until the worker has made them', async () => {
+    const { token, code } = await buy([{ ticket: await addTicket(), quantity: 1 }]);
+    const view = orderTicketsSchema.parse((await read(code, token).expect(200)).body);
+
+    expect(view).toMatchObject({ isReady: false, tickets: [] });
+  });
+
+  it('shows a void ticket with no code to scan', async () => {
+    const { order, token, code } = await buy([{ ticket: await addTicket(), quantity: 1 }]);
+
+    await handler.handle({ orderId: order.id });
+    await prisma.issuedTicket.updateMany({
+      where: { orderId: order.id },
+      data: { status: 'VOID' },
+    });
+
+    const view = orderTicketsSchema.parse((await read(code, token).expect(200)).body);
+
+    expect(view.tickets[0]).toMatchObject({ status: 'VOID', credential: null });
+  });
+
+  it('answers a wrong token or none as if there were no such order', async () => {
+    const { code } = await buy([{ ticket: await addTicket(), quantity: 1 }]);
+    const other = await buy([{ ticket: await addTicket(), quantity: 1 }]);
+
+    await read(code).expect(404);
+    await read(code, other.token).expect(404);
+    await read('TP-NOPE99', other.token).expect(404);
+  });
+
+  it('is never cached', async () => {
+    const { token, code } = await buy([{ ticket: await addTicket(), quantity: 1 }]);
+    const { headers } = await read(code, token).expect(200);
+
+    expect(headers['cache-control']).toBe('no-store');
+  });
+});

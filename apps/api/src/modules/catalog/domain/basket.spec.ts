@@ -12,6 +12,7 @@ const SIZE = '00000000-0000-7000-8000-000000000005';
 const pass: BasketTicket = {
   id: PASS,
   name: 'Weekend Pass',
+  itemType: 'ADMISSION',
   saleMode: 'STANDALONE',
   salesState: 'ON_SALE',
   visibility: 'PUBLIC',

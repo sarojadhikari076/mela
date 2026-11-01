@@ -91,6 +91,7 @@ export class CheckoutCompletion {
         items: items.map((item, index) => ({
           ticketTypeId: item.ticketTypeId,
           nameSnapshot: item.name,
+          itemType: item.itemType,
           choiceNames: item.choiceNames,
           unitPriceMinor: item.unitPriceMinor,
           quantity: item.quantity,

@@ -19,7 +19,7 @@ import { Clock } from '../../../core/time/clock.js';
 import { BasketService, TicketsUnavailableError } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { HOLD_DURATION_MS, HoldsService, PAYMENT_EXTENSION_MS } from '../../inventory/index.js';
-import { OrdersRepository } from '../../orders/index.js';
+import { OrdersRepository, signOrder } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import {
   PaymentAccountsRepository,
@@ -72,7 +72,7 @@ export class CheckoutsService {
     record: CheckoutRecord,
     eventSlug: string,
     eventName: string,
-    orderCode: string | null,
+    order: { id: string; code: string } | null,
   ): CheckoutView {
     const { id, firstName, lastName, email, ageConfirmed, minimumAge } = record;
     const currency = z.enum(SUPPORTED_CURRENCIES).parse(record.currency);
@@ -107,14 +107,15 @@ export class CheckoutsService {
       }),
       bookingFee: money(price.buyerFeeMinor),
       total: money(price.totalMinor),
-      orderCode,
+      orderCode: order?.code ?? null,
+      orderToken: order ? signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET')) : null,
     };
   }
 
   private async viewInTenant(record: CheckoutRecord): Promise<CheckoutView> {
     const { slug, name } = await this.events.find(record.eventId);
 
-    return this.view(record, slug, name, await this.orders.findCode(record.id));
+    return this.view(record, slug, name, await this.orders.findByCheckout(record.id));
   }
 
   /** Nothing here runs until the token matches, so an id alone reaches nothing. */
@@ -256,7 +257,7 @@ export class CheckoutsService {
         await this.completion.complete(record, null);
 
         return {
-          orderCode: await this.orders.findCode(id),
+          orderCode: (await this.orders.findByCheckout(id))?.code ?? null,
           publishableKey: null,
           stripeAccountId: null,
           clientSecret: null,

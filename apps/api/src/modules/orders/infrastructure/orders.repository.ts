@@ -6,6 +6,10 @@ import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 
 export const ORDER_PAID_TOPIC = 'order.paid';
 
+const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
+
+export type OrderRecord = Prisma.OrderGetPayload<{ include: typeof WITH_ITEMS }>;
+
 export type NewOrder = Prisma.OrderUncheckedCreateInput & {
   items: Omit<Prisma.OrderItemCreateManyInput, 'orderId'>[];
 };
@@ -27,12 +31,22 @@ export class OrdersRepository {
     await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId: id });
   }
 
-  async findCode(checkoutId: string): Promise<string | null> {
-    const order = await this.prisma.order.findUnique({
+  findByCheckout(checkoutId: string): Promise<{ id: string; code: string } | null> {
+    return this.prisma.order.findUnique({
       where: { checkoutId },
-      select: { code: true },
+      select: { id: true, code: true },
     });
+  }
 
-    return order?.code ?? null;
+  find(id: string) {
+    return this.prisma.order.findUnique({ where: { id }, include: WITH_ITEMS });
+  }
+
+  findByCode(code: string) {
+    return this.prisma.order.findUnique({ where: { code }, include: WITH_ITEMS });
+  }
+
+  async markEmailed(id: string, now: Date): Promise<void> {
+    await this.prisma.order.updateMany({ where: { id }, data: { emailSentAt: now } });
   }
 }

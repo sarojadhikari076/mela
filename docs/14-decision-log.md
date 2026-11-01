@@ -149,6 +149,9 @@ Prisma's trade-offs should be managed deliberately:
 | 134 | A paid checkout finishes even after it expired or was cancelled. It takes the tickets again, or refunds with our fee returned | Accepted | Always refunding | The money has moved, and most late payers can still have their tickets. The conditional update means this can't oversell |
 | 135 | A domain event reaches every consumer, and a failing one fails the job for a retry | Accepted | One handler per topic | `hold.expired` has two consumers. Handlers already cope with repeats |
 | 136 | Our receipts replace Stripe's, and a payment's parameters never include buyer details | Accepted | Sending `receipt_email` | A changed email would break the idempotent replay of the same payment |
+| 137 | Ticket keys are derived from one secret per event and key id, not stored | Accepted | Encrypted keys in the database | A backup alone can't forge tickets, and there's nothing to migrate. Losing the secret voids every ticket, so it must be backed up with care |
+| 138 | Guests open orders by a link with an HMAC token in its fragment | Accepted | Email codes first | Doc 03 puts code lookup in M2. A fragment never reaches a server log. Anyone with the link can see the tickets, and the email says so |
+| 139 | Tickets are issued by the worker from `order.paid`, before the email | Accepted | Issuing in the payment transaction | A failed mail server can't delay or undo a sale, and the email always leads to real tickets |
 
 ## Notes on licensing
 

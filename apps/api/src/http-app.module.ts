@@ -15,6 +15,7 @@ import { InventoryModule } from './modules/inventory/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
+import { TicketingModule } from './modules/ticketing/index.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { PromotionsModule } from './modules/promotions/index.js';
     PromotionsModule,
     CatalogModule,
     CheckoutModule,
+    TicketingModule,
     AuditModule,
   ],
   providers: [

@@ -154,7 +154,7 @@ Payment confirmation writes `order.paid` to the outbox. A worker then:
 tp1.<ticket_id>.<key_id>.<ed25519_signature>
 ```
 
-Signing lets the scanner verify a ticket offline. Key ids allow rotation per event. The signature is high-entropy, so ticket codes cannot be guessed.
+Signing lets the scanner verify a ticket offline. Each event's key is derived with HKDF from `TICKET_SIGNING_SECRET`, the event id and the key id, so no private key is stored. Key ids allow rotation per event. The signature is high-entropy, so ticket codes cannot be guessed.
 
 Short manual codes are stored separately and looked up online, for damaged screens or printed lists.
 

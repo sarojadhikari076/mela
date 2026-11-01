@@ -95,8 +95,8 @@ flowchart LR
 - [x] Checkout API and page
 - [ ] Payment Element with Apple Pay and Google Pay (cards work on real Stripe in test mode. Wallets are still to try)
 - [ ] Webhook intake, idempotent processing (built and tested with signed test events. Real ones are still to try)
-- [ ] Order creation, signed QR tickets
-- [ ] Confirmation email and web ticket
+- [x] Order creation, signed QR tickets
+- [x] Confirmation email and web ticket
 - [ ] First k6 oversell test
 - [ ] Stripe test-clock proof that direct charges support payment plans
 - [ ] Record a 2-minute demo

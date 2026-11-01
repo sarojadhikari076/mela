@@ -13,6 +13,7 @@ Object.assign(process.env, {
   DATABASE_URL: inject('databaseUrl'),
   REDIS_URL: inject('redisUrl'),
   BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
+  TICKET_SIGNING_SECRET: randomBytes(32).toString('hex'),
   STRIPE_SECRET_KEY: 'sk_test_not_a_real_key',
   STRIPE_WEBHOOK_SECRET: 'whsec_integration_test',
   STRIPE_PUBLISHABLE_KEY: 'pk_test_integration',

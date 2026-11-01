@@ -16,6 +16,7 @@ const envSchema = z
     REDIS_URL: z.url(),
 
     BETTER_AUTH_SECRET: z.string().min(32),
+    TICKET_SIGNING_SECRET: z.string().min(32),
 
     STORAGE_ENDPOINT: z.url(),
     STORAGE_REGION: z.string().min(1),

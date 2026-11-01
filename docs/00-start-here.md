@@ -85,7 +85,7 @@ Every doc is written so that a person or a Claude session can start from it with
 | Hold | A short-lived reservation of capacity during checkout |
 | Checkout | A buyer's in-progress purchase, before it becomes an order |
 | Order | A completed purchase by one buyer |
-| Ticket | One issued admission for one attendee, with a signed QR code |
+| Ticket | One issued admission for one attendee, with a signed QR code. `IssuedTicket` in code |
 | Payment plan | An order paid through a deposit and scheduled instalments |
 | Scan | One attempt to admit a ticket at the door |
 | Platform fee | TicketPulse's revenue on each sale |

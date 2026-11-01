@@ -6,6 +6,7 @@ export type BasketTicket = Pick<
   TicketTypeView,
   | 'id'
   | 'name'
+  | 'itemType'
   | 'saleMode'
   | 'salesState'
   | 'visibility'
@@ -30,6 +31,7 @@ export type BasketGroup = {
 export type BasketLine = {
   ticketTypeId: string;
   name: string;
+  itemType: string;
   quantity: number;
   unitPriceMinor: number;
   choiceIds: string[];
@@ -140,6 +142,7 @@ export function resolveBasket(
     lines.push({
       ticketTypeId,
       name: ticket.name,
+      itemType: ticket.itemType,
       quantity,
       unitPriceMinor: choices.reduce(
         (total, { priceChangeMinor }) => total + priceChangeMinor,
