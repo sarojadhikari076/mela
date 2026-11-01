@@ -1,5 +1,12 @@
+import { CreateBucketCommand, PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
+import sharp from 'sharp';
 
+import { imageKey } from './modules/media/domain/image-keys.js';
+import {
+  CACHE_FOREVER,
+  createStorageClient,
+} from './modules/media/infrastructure/object-storage.js';
 import { hashPassword } from './modules/identity/infrastructure/password.js';
 
 /**
@@ -21,6 +28,9 @@ const USERS = [
 
 /** Browser tests name their events with this, so each run can remove what it made. */
 const TEST_SLUG_PREFIX = 'e2e-';
+
+const UPLOADS_BUCKET = process.env.STORAGE_UPLOADS_BUCKET ?? '';
+const PUBLIC_BUCKET = process.env.STORAGE_PUBLIC_BUCKET ?? '';
 
 const ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
 
@@ -59,7 +69,13 @@ type SeedOption = {
   choices?: { name: string; priceChangeMinor?: number; capacity?: number; sold?: number }[];
 };
 
+/** Two colours for generated artwork, so screens show real images without any stored files. */
+type SeedArt = [from: string, to: string];
+
 type SeedEvent = {
+  cover?: SeedArt;
+  logo?: SeedArt;
+  ticketImages?: Record<string, SeedArt>;
   name: string;
   slug: string;
   description: string;
@@ -77,6 +93,12 @@ type SeedEvent = {
 
 const EVENTS: SeedEvent[] = [
   {
+    cover: ['#d9480f', '#5f3dc4'],
+    logo: ['#e03131', '#f59f00'],
+    ticketImages: {
+      'Festival T-Shirt': ['#1864ab', '#0b7285'],
+      'Festival Hoodie': ['#2b8a3e', '#364fc7'],
+    },
     name: 'Riverside Festival 2027',
     slug: 'riverside-festival-2027',
     description: 'Three days of music, food and camping by the river.',
@@ -318,6 +340,7 @@ const EVENTS: SeedEvent[] = [
     ],
   },
   {
+    cover: ['#1c2541', '#6741d9'],
     name: 'Moonlight Jazz Night',
     slug: 'moonlight-jazz-night',
     description: 'An evening of live jazz in an intimate room.',
@@ -388,6 +411,10 @@ function assertLocalDevelopment(databaseUrl: string | undefined): string {
 
   if (!databaseUrl || !LOCAL_HOSTS.has(new URL(databaseUrl).hostname)) {
     throw new Error('The seed only runs against a local database');
+  }
+
+  if (!LOCAL_HOSTS.has(new URL(process.env.STORAGE_ENDPOINT ?? 'http://missing').hostname)) {
+    throw new Error('The seed only runs against local storage');
   }
 
   return databaseUrl;
@@ -583,6 +610,87 @@ async function seedOptions(
   }
 }
 
+function artwork([from, to]: SeedArt, width: number, height: number): Promise<Buffer> {
+  const radius = Math.round(height / 3);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}">
+    <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>
+    <rect width="100%" height="100%" fill="url(#g)"/>
+    <circle cx="72%" cy="38%" r="${String(radius)}" fill="#fff" fill-opacity="0.14"/>
+    <circle cx="30%" cy="72%" r="${String(radius * 2)}" fill="#000" fill-opacity="0.14"/>
+  </svg>`;
+
+  return sharp(Buffer.from(svg)).webp().toBuffer();
+}
+
+/** Local storage only, so the bucket rules for real hosts live in doc 10. */
+async function createBuckets(storage: S3Client): Promise<void> {
+  for (const Bucket of [UPLOADS_BUCKET, PUBLIC_BUCKET]) {
+    await storage.send(new CreateBucketCommand({ Bucket })).catch((error: unknown) => {
+      if ((error as Error).name !== 'BucketAlreadyOwnedByYou') {
+        throw error;
+      }
+    });
+  }
+}
+
+async function seedImage(
+  context: { prisma: PrismaClient; storage: S3Client; organizationId: string; eventId: string },
+  kind: 'EVENT_COVER' | 'EVENT_LOGO' | 'TICKET_IMAGE',
+  art: SeedArt,
+  [width, height]: [number, number],
+): Promise<string> {
+  const { prisma, storage, organizationId, eventId } = context;
+  const { id } = await prisma.media.create({
+    data: { organizationId, eventId, kind, status: 'READY', width, height },
+  });
+
+  await storage.send(
+    new PutObjectCommand({
+      Bucket: PUBLIC_BUCKET,
+      Key: imageKey(organizationId, id),
+      Body: await artwork(art, width, height),
+      ContentType: 'image/webp',
+      CacheControl: CACHE_FOREVER,
+    }),
+  );
+
+  return id;
+}
+
+/** Runs once for each event, and leaves alone anything an organiser has chosen since. */
+async function seedArtwork(
+  prisma: PrismaClient,
+  storage: S3Client,
+  organizationId: string,
+  seed: SeedEvent,
+) {
+  const event = await prisma.event.findUnique({ where: { slug: seed.slug } });
+
+  if (!event || (await prisma.media.findFirst({ where: { eventId: event.id } }))) {
+    return;
+  }
+
+  const context = { prisma, storage, organizationId, eventId: event.id };
+
+  if (seed.cover) {
+    const coverImageId = await seedImage(context, 'EVENT_COVER', seed.cover, [1600, 900]);
+
+    await prisma.event.update({ where: { id: event.id }, data: { coverImageId } });
+  }
+
+  if (seed.logo) {
+    const logoImageId = await seedImage(context, 'EVENT_LOGO', seed.logo, [512, 512]);
+
+    await prisma.event.update({ where: { id: event.id }, data: { logoImageId } });
+  }
+
+  for (const [name, art] of Object.entries(seed.ticketImages ?? {})) {
+    const imageId = await seedImage(context, 'TICKET_IMAGE', art, [800, 800]);
+
+    await prisma.ticketType.updateMany({ where: { eventId: event.id, name }, data: { imageId } });
+  }
+}
+
 async function seedEvent(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
   const { name, slug, description, venueName, venueAddress, city, status = 'DRAFT' } = seed;
   const existing = await prisma.event.findUnique({ where: { slug } });
@@ -635,6 +743,11 @@ async function removeTestData(prisma: PrismaClient): Promise<number> {
     await transaction.optionGroup.deleteMany({ where: { event } });
     await transaction.ticketType.deleteMany({ where: { event } });
     await transaction.ticketCategory.deleteMany({ where: { event } });
+    await transaction.event.updateMany({
+      where: event,
+      data: { coverImageId: null, logoImageId: null },
+    });
+    await transaction.media.deleteMany({ where: { event } });
     await transaction.inventoryPool.deleteMany({ where: { event } });
 
     return (await transaction.event.deleteMany({ where: event })).count;
@@ -643,6 +756,14 @@ async function removeTestData(prisma: PrismaClient): Promise<number> {
 
 async function seed(prisma: PrismaClient): Promise<void> {
   const password = await hashPassword(PASSWORD);
+  const storage = createStorageClient({
+    endpoint: process.env.STORAGE_ENDPOINT ?? '',
+    region: process.env.STORAGE_REGION ?? '',
+    accessKeyId: process.env.STORAGE_ACCESS_KEY_ID ?? '',
+    secretAccessKey: process.env.STORAGE_SECRET_ACCESS_KEY ?? '',
+  });
+
+  await createBuckets(storage);
 
   const organization = await prisma.organization.upsert({
     where: { slug: ORGANIZATION.slug },
@@ -662,6 +783,7 @@ async function seed(prisma: PrismaClient): Promise<void> {
 
   for (const event of EVENTS) {
     await seedEvent(prisma, organization.id, event);
+    await seedArtwork(prisma, storage, organization.id, event);
   }
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);

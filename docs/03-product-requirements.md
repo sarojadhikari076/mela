@@ -33,7 +33,7 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **M3*
 
 | Feature | Pri | Milestone |
 |---|---|---|
-| Create event: details, dates, venue, timezone, images | M | M1 |
+| Create event: details, dates, venue, timezone, cover and logo images | M | M1 |
 | Rich description and FAQs | M | M2 |
 | Multi-day events and multiple occurrences | M | M2 |
 | Draft, scheduled publish, published, cancelled, archived | M | M2 |

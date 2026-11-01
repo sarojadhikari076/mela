@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 const HUE_RANGE = 220;
 
 /**
@@ -17,12 +19,23 @@ function hueOf(id: string): number {
 export function EventArtwork({
   id,
   name,
+  imageUrl,
   className,
 }: {
   id: string;
   name: string;
+  imageUrl: string | null;
   className?: string;
 }) {
+  // Already re-encoded and sized by the API, so Next has nothing to add.
+  if (imageUrl) {
+    return (
+      <div aria-hidden className={`relative overflow-hidden ${className ?? ''}`}>
+        <Image fill unoptimized alt="" className="object-cover" src={imageUrl} />
+      </div>
+    );
+  }
+
   const hue = hueOf(id);
 
   return (

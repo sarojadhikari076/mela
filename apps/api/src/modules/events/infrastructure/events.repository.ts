@@ -1,19 +1,28 @@
 import { Injectable } from '@nestjs/common';
-import type { EventInput, EventList, EventView, ListEventsQuery } from '@ticketpulse/contracts';
+import type {
+  EventArtworkInput,
+  EventInput,
+  EventList,
+  EventView,
+  ListEventsQuery,
+} from '@ticketpulse/contracts';
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+import { MediaService } from '../../media/index.js';
 import { EventEditConflictError, EventNotFoundError } from '../domain/event-errors.js';
 
 const WITH_OCCURRENCES = {
   occurrences: { orderBy: { startsAt: 'asc' }, take: 1 },
 } as const;
 
-type EventRow = Omit<EventView, 'startsAt' | 'endsAt'> & {
+type EventRow = Omit<EventView, 'startsAt' | 'endsAt' | 'coverImageUrl' | 'logoImageUrl'> & {
+  coverImageId: string | null;
+  logoImageId: string | null;
   occurrences: { startsAt: Date; endsAt: Date }[];
 };
 
-function toView({ occurrences, ...row }: EventRow): EventView {
+function toView({ occurrences, ...row }: EventRow, media: MediaService): EventView {
   const [occurrence] = occurrences;
 
   // Every event is created with an occurrence, so this means the data is broken.
@@ -36,6 +45,8 @@ function toView({ occurrences, ...row }: EventRow): EventView {
     timezone,
     feeMode,
     version,
+    coverImageUrl: media.publicUrl(row.coverImageId),
+    logoImageUrl: media.publicUrl(row.logoImageId),
     startsAt: occurrence.startsAt.toISOString(),
     endsAt: occurrence.endsAt.toISOString(),
   };
@@ -50,6 +61,7 @@ export class EventsRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
     private readonly tenant: TenantContext,
+    private readonly media: MediaService,
   ) {}
 
   async create(input: EventInput, slug: string): Promise<EventView> {
@@ -65,7 +77,7 @@ export class EventsRepository {
       include: WITH_OCCURRENCES,
     });
 
-    return toView(row);
+    return toView(row, this.media);
   }
 
   async list({ limit, cursor }: ListEventsQuery): Promise<EventList> {
@@ -78,7 +90,7 @@ export class EventsRepository {
     const page = rows.slice(0, limit);
 
     return {
-      items: page.map(toView),
+      items: page.map((row) => toView(row, this.media)),
       nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
     };
   }
@@ -91,7 +103,7 @@ export class EventsRepository {
       include: WITH_OCCURRENCES,
     });
 
-    return rows.map(toView);
+    return rows.map((row) => toView(row, this.media));
   }
 
   async find(id: string): Promise<EventView | null> {
@@ -100,7 +112,7 @@ export class EventsRepository {
       include: WITH_OCCURRENCES,
     });
 
-    return row && toView(row);
+    return row && toView(row, this.media);
   }
 
   /** The version check and the write are one statement, so parallel edits can't both win. */
@@ -125,7 +137,19 @@ export class EventsRepository {
 
       return toView(
         await transaction.event.findUniqueOrThrow({ where: { id }, include: WITH_OCCURRENCES }),
+        this.media,
       );
     });
+  }
+
+  async setArtwork(id: string, { kind, imageId }: EventArtworkInput): Promise<EventView> {
+    const column = kind === 'EVENT_COVER' ? 'coverImageId' : 'logoImageId';
+    const row = await this.prisma.client.event.update({
+      where: { id },
+      data: { [column]: imageId },
+      include: WITH_OCCURRENCES,
+    });
+
+    return toView(row, this.media);
   }
 }

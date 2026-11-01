@@ -69,7 +69,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Password hashing | @node-rs/argon2 | 2.2 | Argon2id, as doc 09 requires. Prebuilt binaries, so no install script |
 | Payments | Stripe, Accounts v2 | SDK 23.1 | See doc 07 |
 | Email | Resend + React Email | 6.35 / 6.11 | Templates in code. React Email 6 ships as one package |
-| Files | Cloudflare R2 | n/a | Cheap, no egress fees |
+| Files | Cloudflare R2 | n/a | Cheap, no egress fees. SeaweedFS `chrislusf/seaweedfs:4.50` locally, because the MinIO images are gone from Docker Hub and quay.io |
 | Search | PostgreSQL full text + pg_trgm | n/a | Enough for launch, with no extra service |
 | AI | Claude API | Claude 5 family | See doc 13 |
 | Errors | Sentry | 11.10 | Errors plus release tracking |
@@ -149,7 +149,8 @@ Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that i
 |---|---|
 | `identity` | Users, sessions, API keys |
 | `organizations` | Tenants, members, roles, Stripe account link |
-| `events` | Events, occurrences, venues, content |
+| `events` | Events, occurrences, venues, content, and the routes for event images |
+| `media` | Images: upload addresses, checking, re-encoding, storage. Has no routes, and sits below `events` and `catalog` |
 | `catalog` | Ticket types, add-ons, questions, sales windows |
 | `inventory` | Pools, holds, capacity guarantees |
 | `seating` | Plans, sections, seats, seat assignment |

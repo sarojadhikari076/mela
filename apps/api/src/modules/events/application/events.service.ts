@@ -2,10 +2,20 @@ import { randomBytes } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 import { toSlug } from '@ticketpulse/contracts';
-import type { EventInput, EventList, EventView, ListEventsQuery } from '@ticketpulse/contracts';
+import type {
+  EventArtworkInput,
+  EventInput,
+  EventList,
+  EventView,
+  ImageUpload,
+  ImageUploadInput,
+  ImageView,
+  ListEventsQuery,
+} from '@ticketpulse/contracts';
 import { z } from 'zod';
 
 import { parseVersion } from '../../../core/http/if-match.js';
+import { MediaService } from '../../media/index.js';
 import { EventNotFoundError } from '../domain/event-errors.js';
 import { EventsRepository } from '../infrastructure/events.repository.js';
 
@@ -19,7 +29,10 @@ function isUniqueViolation(error: unknown): boolean {
 
 @Injectable()
 export class EventsService {
-  constructor(private readonly events: EventsRepository) {}
+  constructor(
+    private readonly events: EventsRepository,
+    private readonly media: MediaService,
+  ) {}
 
   /** Tries the plain name first, then adds a short suffix if another event already has it. */
   async create(input: EventInput): Promise<EventView> {
@@ -64,5 +77,28 @@ export class EventsService {
     }
 
     return this.events.update(id, parseVersion(ifMatch), input);
+  }
+
+  async prepareImageUpload(id: string, input: ImageUploadInput): Promise<ImageUpload> {
+    await this.find(id);
+
+    return this.media.prepareUpload(id, input);
+  }
+
+  async completeImage(id: string, imageId: string): Promise<ImageView> {
+    await this.find(id);
+
+    return this.media.complete(id, imageId);
+  }
+
+  /** Doesn't change `version`, so choosing artwork can't conflict with an open editor. */
+  async setArtwork(id: string, input: EventArtworkInput): Promise<EventView> {
+    await this.find(id);
+
+    if (input.imageId !== null) {
+      await this.media.assertUsable(id, input.imageId, input.kind);
+    }
+
+    return this.events.setArtwork(id, input);
   }
 }

@@ -17,6 +17,7 @@ import { parseVersion } from '../../../core/http/if-match.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { PoolsService, type PoolStock } from '../../inventory/index.js';
+import { MediaService } from '../../media/index.js';
 import { OptionGroupNotInEventError } from '../domain/option-group-errors.js';
 import { requiredOptionLimit } from '../domain/option-stock.js';
 import { createsReleaseCycle, resolveSalesStates } from '../domain/sales-state.js';
@@ -74,10 +75,12 @@ function toView(
   stock: ReadonlyMap<string, PoolStock>,
   optionGroups: readonly OptionGroupRecord[],
   salesState: TicketSalesState,
+  imageUrl: string | null,
 ): TicketTypeView {
   const { id, categoryId, name, description, itemType, saleMode, status, visibility } = record;
   const { kind, priceMinor, currency, poolIds, parentIds, releaseAfterId } = record;
-  const { minPerOrder, maxPerOrder, maxPerParent, minimumAge, optionGroupIds, version } = record;
+  const { minPerOrder, maxPerOrder, maxPerParent, minimumAge, optionGroupIds, imageId } = record;
+  const { version } = record;
   const quote = quoteTicket(priceMinor, feeMode, STANDARD_FEE_SCHEDULE);
   const ownPool = poolIds.map((poolId) => stock.get(poolId)).find((pool) => pool?.isDedicated);
 
@@ -99,6 +102,8 @@ function toView(
     maxPerParent,
     minimumAge,
     optionGroupIds,
+    imageId,
+    imageUrl,
     version,
     ownCapacity: ownPool?.capacity ?? null,
     poolIds: poolIds.filter((poolId) => !stock.get(poolId)?.isDedicated),
@@ -126,6 +131,7 @@ export class TicketTypesService {
     private readonly optionGroups: OptionGroupsRepository,
     private readonly events: EventsService,
     private readonly pools: PoolsService,
+    private readonly media: MediaService,
     private readonly clock: Clock,
   ) {}
 
@@ -147,7 +153,14 @@ export class TicketTypesService {
     );
 
     return records.map((record) =>
-      toView(record, event, stock, optionGroups, states.get(record.id) ?? 'DRAFT'),
+      toView(
+        record,
+        event,
+        stock,
+        optionGroups,
+        states.get(record.id) ?? 'DRAFT',
+        this.media.publicUrl(record.imageId),
+      ),
     );
   }
 
@@ -172,6 +185,10 @@ export class TicketTypesService {
 
     if ((await this.optionGroups.countInEvent(eventId, optionGroupIds)) !== optionGroupIds.length) {
       throw new OptionGroupNotInEventError();
+    }
+
+    if (input.imageId !== null) {
+      await this.media.assertUsable(eventId, input.imageId, 'TICKET_IMAGE');
     }
 
     const records = await this.ticketTypes.list(eventId);
@@ -293,6 +310,7 @@ export class TicketTypesService {
         minimumAge: view.minimumAge,
         parentIds: view.parentIds,
         optionGroupIds: view.optionGroupIds,
+        imageId: view.imageId,
       },
       'DRAFT',
     );

@@ -65,11 +65,13 @@ import {
   TICKET_VISIBILITY_LABELS,
 } from '../../lib/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
+import { uploadImage } from '../../lib/upload-image';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
 import { FormSelectField, NO_SELECTION } from '../form-select-field';
 import { FormSwitch } from '../form-switch';
 import { FormTextField } from '../form-text-field';
+import { ImagePicker } from '../image-picker';
 import { SideDrawer } from '../side-drawer';
 
 const CURRENCY = 'GBP';
@@ -105,6 +107,7 @@ const ticketFormSchema = z
     minimumAge: z.string(),
     parentIds: z.array(z.string()),
     optionGroupIds: z.array(z.string()),
+    imageId: z.string().nullable(),
   })
   .superRefine((values, context) => {
     const problem = (path: string, message: string) => {
@@ -201,6 +204,7 @@ function toInput(values: TicketFormValues, timezone: string): TicketTypeInput {
     minimumAge: optionalNumber(values.minimumAge),
     parentIds: values.isAddOn ? values.parentIds : [],
     optionGroupIds: values.optionGroupIds,
+    imageId: values.imageId,
   };
 }
 
@@ -234,6 +238,7 @@ function toFormValues(
     minimumAge: String(ticket?.minimumAge ?? ''),
     parentIds: ticket?.parentIds ?? [],
     optionGroupIds: ticket?.optionGroupIds ?? [],
+    imageId: ticket?.imageId ?? null,
   };
 }
 
@@ -315,7 +320,8 @@ export function TicketDrawer({
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const { control, handleSubmit, formState, setError } = useForm<TicketFormValues>({
+  const [imageUrl, setImageUrl] = useState(ticket?.imageUrl ?? null);
+  const { control, handleSubmit, formState, setError, setValue } = useForm<TicketFormValues>({
     resolver: zodResolver(ticketFormSchema),
     defaultValues: toFormValues(ticket, category.id, event.timezone),
     mode: 'onTouched',
@@ -406,6 +412,27 @@ export function TicketDrawer({
               label="Description"
               variant="secondary"
               isRequired={false}
+            />
+            <ImagePicker
+              label="Image"
+              description="Shown beside the ticket on your event page, and saved with the ticket."
+              imageUrl={imageUrl}
+              onFile={async (file) => {
+                const image = await uploadImage(
+                  { orgId: organizationId, eventId: event.id },
+                  'TICKET_IMAGE',
+                  file,
+                );
+
+                setValue('imageId', image.id);
+                setImageUrl(image.url);
+              }}
+              onRemove={() => {
+                setValue('imageId', null);
+                setImageUrl(null);
+
+                return Promise.resolve();
+              }}
             />
           </FormSection>
 

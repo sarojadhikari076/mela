@@ -14,6 +14,14 @@ const envSchema = z.object({
 
   BETTER_AUTH_SECRET: z.string().min(32),
 
+  STORAGE_ENDPOINT: z.url(),
+  STORAGE_REGION: z.string().min(1),
+  STORAGE_ACCESS_KEY_ID: z.string().min(1),
+  STORAGE_SECRET_ACCESS_KEY: z.string().min(1),
+  STORAGE_UPLOADS_BUCKET: z.string().min(1),
+  STORAGE_PUBLIC_BUCKET: z.string().min(1),
+  STORAGE_PUBLIC_URL: z.url(),
+
   RELEASE: z.string().default('dev'),
 });
 

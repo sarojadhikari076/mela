@@ -59,7 +59,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 
 **Files**
 
-- Uploads through signed URLs, type and size limits, images re-encoded.
+- Uploads through signed URLs, type and size limits, images re-encoded. Originals stay in a private bucket until they're processed, then are deleted, so location data in a photo never becomes public. Only the public bucket can be read anonymously.
 - Sanitise rich text server-side.
 
 **Payments**

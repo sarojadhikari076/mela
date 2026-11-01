@@ -121,6 +121,7 @@ model TicketType {
   maxPerParent   Int?             @map("max_per_parent")
   // Buyers declare they meet this at checkout, and the door checks.
   minimumAge     Int?             @map("minimum_age")
+  imageId        String?          @map("image_id") @db.Uuid
   version        Int              @default(1)
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
@@ -129,6 +130,7 @@ model TicketType {
   category     TicketCategory          @relation(fields: [categoryId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
   releaseAfter TicketType?             @relation("ReleaseChain", fields: [releaseAfterId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
   releases     TicketType[]            @relation("ReleaseChain")
+  image        Media?                  @relation(fields: [imageId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
   pools        TicketTypePool[]
   parents      TicketAddOn[]           @relation("AddOn")
   addOns       TicketAddOn[]           @relation("Parent")

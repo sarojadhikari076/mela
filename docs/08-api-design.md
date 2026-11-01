@@ -118,6 +118,9 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/events/:eventId
 /v1/organizations/:orgId/events/:eventId/publish
 /v1/organizations/:orgId/events/:eventId/duplicate
+/v1/organizations/:orgId/events/:eventId/images
+/v1/organizations/:orgId/events/:eventId/images/:imageId/complete
+/v1/organizations/:orgId/events/:eventId/artwork
 /v1/organizations/:orgId/events/:eventId/ticket-categories
 /v1/organizations/:orgId/events/:eventId/ticket-categories/starter
 /v1/organizations/:orgId/events/:eventId/ticket-categories/order

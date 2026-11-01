@@ -1,9 +1,10 @@
 import { Card, Chip, Heading, Paragraph } from '@heroui/react';
-import type { TicketSalesState } from '@ticketpulse/contracts';
+import { EVENT_EDITOR_ROLES, type TicketSalesState } from '@ticketpulse/contracts';
 import type { Metadata, Route } from 'next';
 import { notFound } from 'next/navigation';
 
 import { EventArtwork } from '../../../../../components/events/event-artwork';
+import { EventImages } from '../../../../../components/events/event-images';
 import { TextLink } from '../../../../../components/text-link';
 import {
   getActiveMembership,
@@ -100,26 +101,36 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
         </section>
       </div>
 
-      <Card className="gap-0 overflow-hidden p-0">
-        <EventArtwork className="h-40" id={event.id} name={event.name} />
-        <div className="flex flex-col gap-3 p-4">
-          <div className="flex flex-col text-sm">
-            <span className="font-medium">{event.venueName}</span>
-            <span className="text-muted">
-              {event.venueAddress}, {event.city}
-            </span>
+      <div className="flex flex-col gap-4">
+        <Card className="gap-0 overflow-hidden p-0">
+          <EventArtwork
+            className="h-40"
+            id={event.id}
+            imageUrl={event.coverImageUrl}
+            name={event.name}
+          />
+          <div className="flex flex-col gap-3 p-4">
+            <div className="flex flex-col text-sm">
+              <span className="font-medium">{event.venueName}</span>
+              <span className="text-muted">
+                {event.venueAddress}, {event.city}
+              </span>
+            </div>
+            <div className="flex flex-col text-sm">
+              <span className="font-medium">Web address</span>
+              <span className="truncate text-muted">/e/{event.slug}</span>
+            </div>
+            {event.description && (
+              <Paragraph size="sm" className="whitespace-pre-line text-muted">
+                {event.description}
+              </Paragraph>
+            )}
           </div>
-          <div className="flex flex-col text-sm">
-            <span className="font-medium">Web address</span>
-            <span className="truncate text-muted">/e/{event.slug}</span>
-          </div>
-          {event.description && (
-            <Paragraph size="sm" className="whitespace-pre-line text-muted">
-              {event.description}
-            </Paragraph>
-          )}
-        </div>
-      </Card>
+        </Card>
+        {EVENT_EDITOR_ROLES.includes(organization.role) && (
+          <EventImages organizationId={organization.id} event={event} />
+        )}
+      </div>
     </div>
   );
 }

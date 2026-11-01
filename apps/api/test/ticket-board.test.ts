@@ -82,6 +82,7 @@ describe('the ticket board', () => {
     minimumAge: null,
     parentIds: [],
     optionGroupIds: [],
+    imageId: null,
     ...change,
   });
 

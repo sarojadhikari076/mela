@@ -29,11 +29,15 @@ These are planning estimates. Confirm against each vendor's pricing during setup
 | **Total** | **About £45-60** |
 | Claude API | Usage based, with a per-organization budget |
 
+## Object storage
+
+Two buckets, with `STORAGE_*` settings pointing at them. `STORAGE_UPLOADS_BUCKET` is private, needs CORS allowing `PUT` from the dashboard's origin, and should have a one-day expiry rule to clear uploads nobody finished. `STORAGE_PUBLIC_BUCKET` is served from `STORAGE_PUBLIC_URL`. Local buckets are created by `pnpm db:seed`, and access rules are in `infra/seaweedfs/s3.json`.
+
 ## Environments
 
 | Environment | Purpose | Data |
 |---|---|---|
-| Local | Docker Compose: Postgres, PgBouncer, Redis, Mailpit, Stripe CLI | Seed data |
+| Local | Docker Compose: Postgres, PgBouncer, Redis, Mailpit, SeaweedFS, Stripe CLI | Seed data |
 | Staging | Mirrors production, Stripe test mode | Synthetic data |
 | Production | Live | Real data |
 

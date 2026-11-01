@@ -113,7 +113,7 @@ flowchart LR
 - [x] Custom questions per order and per attendee, as option groups (buyers answer them in checkout)
 - [ ] Promo codes with atomic limits
 - [ ] Fee modes and VAT settings
-- [ ] Image upload and event theming
+- [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
 - [ ] Team invites and roles
 - [ ] Setup checklist
 - [ ] Duplicate event
@@ -146,6 +146,7 @@ Everything stays local until the MVP is built end to end. The MVP is the feature
 - [ ] Deploy all apps to staging, with Sentry and health checks
 - [ ] Prove Prisma on Neon's pooled endpoint, by repeating `apps/api/test/transactions.test.ts` against it
 - [ ] Repeat the M1 oversell test on staging
+- [ ] Prove image upload on R2: a wrong size or type is refused, uploads stay private, and the API image can run `sharp`
 
 **Exit test:** a push to `main` deploys automatically, and a stranger can buy a test ticket on a live URL.
 

@@ -1,0 +1,13 @@
+{
+  "identities": [
+    {
+      "name": "ticketpulse",
+      "credentials": [{ "accessKey": "ticketpulse", "secretKey": "ticketpulse-local-only" }],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    },
+    {
+      "name": "anonymous",
+      "actions": ["Read:ticketpulse-public"]
+    }
+  ]
+}

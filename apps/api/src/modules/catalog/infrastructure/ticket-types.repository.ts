@@ -58,6 +58,7 @@ export type TicketTypeRecord = {
   maxPerOrder: number;
   maxPerParent: number | null;
   minimumAge: number | null;
+  imageId: string | null;
   version: number;
 };
 
@@ -75,7 +76,7 @@ function toRecord(row: TicketTypeRow): TicketTypeRecord {
   const { id, eventId, categoryId, position, name, description, itemType, saleMode } = row;
   const { status, visibility, kind, priceMinor, salesStartsAt, salesEndsAt } = row;
   const { validFrom, validUntil, releaseAfterId, minPerOrder, maxPerOrder } = row;
-  const { maxPerParent, minimumAge, version } = row;
+  const { maxPerParent, minimumAge, imageId, version } = row;
 
   return {
     id,
@@ -99,6 +100,7 @@ function toRecord(row: TicketTypeRow): TicketTypeRecord {
     maxPerOrder,
     maxPerParent,
     minimumAge,
+    imageId,
     version,
     currency: currencySchema.parse(row.currency),
     poolIds: row.pools.map(({ poolId }) => poolId),
@@ -111,7 +113,7 @@ const toDate = (value: string | null) => (value === null ? null : new Date(value
 
 function columnsOf(input: TicketTypeInput) {
   const { name, description, itemType, saleMode, visibility, kind, priceMinor, currency } = input;
-  const { releaseAfterId, minPerOrder, maxPerOrder, maxPerParent, minimumAge } = input;
+  const { releaseAfterId, minPerOrder, maxPerOrder, maxPerParent, minimumAge, imageId } = input;
 
   return {
     name,
@@ -127,6 +129,7 @@ function columnsOf(input: TicketTypeInput) {
     maxPerOrder,
     maxPerParent,
     minimumAge,
+    imageId,
     salesStartsAt: toDate(input.salesStartsAt),
     salesEndsAt: toDate(input.salesEndsAt),
     validFrom: toDate(input.validFrom),

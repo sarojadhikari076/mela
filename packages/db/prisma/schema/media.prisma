@@ -1,0 +1,44 @@
+// Owned by the media module.
+
+enum MediaKind {
+  EVENT_COVER
+  EVENT_LOGO
+  TICKET_IMAGE
+
+  @@map("media_kind")
+}
+
+enum MediaStatus {
+  // A browser has been given somewhere to upload. Nothing has been checked.
+  PENDING
+  // Checked and re-encoded, so it's public.
+  READY
+
+  @@map("media_status")
+}
+
+// One image, from the upload request onwards. Its public address comes from its id, so showing
+// an image needs no query here.
+model Media {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @map("organization_id") @db.Uuid
+  eventId        String      @map("event_id") @db.Uuid
+  kind           MediaKind
+  status         MediaStatus @default(PENDING)
+  width          Int?
+  height         Int?
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  event       Event        @relation("EventMedia", fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  covers      Event[]      @relation("EventCover")
+  logos       Event[]      @relation("EventLogo")
+  ticketTypes TicketType[]
+
+  // The target of the composite foreign keys on event and ticket_type, so an image can't be used
+  // by another event.
+  @@unique([id, eventId, organizationId])
+  @@index([eventId])
+  @@index([organizationId])
+  @@map("media")
+}

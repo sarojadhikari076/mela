@@ -2,6 +2,7 @@
 
 import { Card, Chip, Meter, Paragraph } from '@heroui/react';
 import { formatMoney } from '@ticketpulse/i18n';
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import {
@@ -82,7 +83,18 @@ export function TicketCard({
       className={`gap-1.5 px-3 py-2.5 ${isOverlay ? 'rotate-1 cursor-grabbing shadow-xl' : 'rounded-none bg-transparent shadow-none'}`}
     >
       <div className="flex items-start gap-2">
-        <Icon aria-hidden className="mt-0.5 shrink-0 text-muted" />
+        {ticket.imageUrl ? (
+          <Image
+            unoptimized
+            alt=""
+            className="mt-0.5 size-5 shrink-0 rounded object-cover"
+            height={20}
+            src={ticket.imageUrl}
+            width={20}
+          />
+        ) : (
+          <Icon aria-hidden className="mt-0.5 shrink-0 text-muted" />
+        )}
         <Card.Title className="min-w-0 flex-1 text-sm leading-5 break-words">{name}</Card.Title>
         {controls}
       </div>

@@ -29,6 +29,8 @@ model Event {
   city           String
   timezone       String
   feeMode        FeeMode     @default(PASS_ON) @map("fee_mode")
+  coverImageId   String?     @map("cover_image_id") @db.Uuid
+  logoImageId    String?     @map("logo_image_id") @db.Uuid
   // Moves on with every edit, for If-Match. See docs/08-api-design.md.
   version        Int         @default(1)
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
@@ -40,6 +42,9 @@ model Event {
   categories   TicketCategory[]
   ticketTypes  TicketType[]
   optionGroups OptionGroup[]
+  media        Media[]          @relation("EventMedia")
+  coverImage   Media?           @relation("EventCover", fields: [coverImageId, id, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
+  logoImage    Media?           @relation("EventLogo", fields: [logoImageId, id, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
 
   // The target of Occurrence's composite foreign key.
   @@unique([id, organizationId])

@@ -145,6 +145,7 @@ describe('option groups', () => {
     minimumAge: null,
     parentIds: [],
     optionGroupIds: [],
+    imageId: null,
     ...change,
   });
 

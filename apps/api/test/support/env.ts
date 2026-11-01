@@ -13,4 +13,11 @@ Object.assign(process.env, {
   DATABASE_URL: inject('databaseUrl'),
   REDIS_URL: inject('redisUrl'),
   BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
+  STORAGE_ENDPOINT: inject('storageEndpoint'),
+  STORAGE_REGION: 'auto',
+  STORAGE_ACCESS_KEY_ID: 'ticketpulse',
+  STORAGE_SECRET_ACCESS_KEY: 'ticketpulse-local-only',
+  STORAGE_UPLOADS_BUCKET: 'ticketpulse-uploads',
+  STORAGE_PUBLIC_BUCKET: 'ticketpulse-public',
+  STORAGE_PUBLIC_URL: `${inject('storageEndpoint')}/ticketpulse-public`,
 });

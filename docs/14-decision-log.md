@@ -87,6 +87,12 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 081 | A ticket counts as sold out when a required option has run out | Accepted | Leaving it on sale and failing at checkout | Doc 04 says availability cues are only ever true. It's derived, and only counts when every choice in the group has stock |
 | 082 | Sensitive answers go to owners, admins and event managers, and are deleted 30 days after the event | Provisional | Keeping them with the order | Data minimisation. Organisers need them to run the event and rarely after. The period needs the solicitor's view (doc 16) before answers exist |
 | 083 | Presets fill the editor, and there's no preset route | Accepted | A route like the category starters | Options need adjusting, such as adding stock, so an organiser should see one before it's saved. Unlike categories, an unchanged preset is rarely what they want |
+| 084 | Two buckets: private uploads and public images | Accepted | One public bucket | A raw photo would be readable, with its location data, until it was processed, and for good if never completed |
+| 085 | Sign the length into the upload address | Accepted | Presigned POST with a size policy | A presigned PUT doesn't limit size by default, and this keeps one simple request. The API checks the size again before reading. R2 must be proved at the release gate |
+| 086 | `media` sits below `events` and `catalog`, and has no routes | Accepted | A media controller | It would need `events` to check the event, while `events` needs `media` for addresses, which is a cycle |
+| 087 | Image addresses come from ids, and files never change | Accepted | Storing a URL, or joining `media` | Lists stay one query, files can be cached forever, and a new host only changes one setting |
+| 088 | Artwork saves straight away and doesn't change `version` | Accepted | Putting it in the event form | Decision 067's reasoning: it can't conflict with an open editor. An upload needs an event, so it can't be part of creating one. A ticket's image does save with the ticket, because a new ticket can use the event it's in |
+| 089 | Use SeaweedFS locally | Accepted | MinIO | The MinIO images are gone from Docker Hub and quay.io. It's local only, and R2 stays the deployed choice |
 
 ## Notes on the ORM decision
 

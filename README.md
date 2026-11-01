@@ -32,6 +32,7 @@ pnpm dev
 | Postgres, direct         | `localhost:5544`           |
 | Postgres, through pooler | `localhost:6544`           |
 | Redis                    | `localhost:6380`           |
+| Object storage (S3 API)  | http://localhost:8334      |
 
 The ports are specific to this project, so they don't collide with a Postgres or Redis already running on the machine.
 

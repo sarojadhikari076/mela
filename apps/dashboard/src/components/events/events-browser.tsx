@@ -116,11 +116,12 @@ function EventCard({
   onOpen: (panel: OpenPanel) => void;
 }) {
   const { id, name, status, venueName, city, dayLabel, monthLabel, startsLabel } = event;
+  const { coverImageUrl } = event;
 
   return (
     <Card className="group relative gap-0 overflow-hidden p-0 transition-shadow hover:shadow-lg">
       <div className="relative">
-        <EventArtwork className="h-36" id={id} name={name} />
+        <EventArtwork className="h-36" id={id} imageUrl={coverImageUrl} name={name} />
         <div className="absolute top-3 left-3 flex w-11 flex-col items-center rounded-xl bg-background py-1 leading-tight">
           <span className="text-[0.65rem] font-medium text-muted uppercase">{monthLabel}</span>
           <span className="text-base font-semibold tabular-nums">{dayLabel}</span>
@@ -190,6 +191,7 @@ function EventsTable({
                     <EventArtwork
                       className="size-9 shrink-0 rounded-lg !p-0 [&>span]:hidden"
                       id={event.id}
+                      imageUrl={event.coverImageUrl}
                       name={event.name}
                     />
                     {event.name}

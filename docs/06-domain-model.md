@@ -98,6 +98,12 @@ Removing a choice or an option is refused while its stock is sold or held. The p
 
 `position` orders categories and cards. A move rewrites the target category's positions while holding a row lock on it, and doesn't change `version`.
 
+### Media
+
+`media` holds one row per image, from the upload request onwards. `PENDING` means a browser was given somewhere to upload, and `READY` means the API has checked and re-encoded the file. `kind` is `EVENT_COVER`, `EVENT_LOGO` or `TICKET_IMAGE`.
+
+`event.cover_image_id`, `event.logo_image_id` and `ticket_type.image_id` point at it. Their composite foreign keys include the event, so an image can't be used by another event. A public address is worked out from the organization and image ids, so showing an image needs no query, and replacing one means a new id rather than a changed file.
+
 ### Order pricing snapshot
 
 An order stores everything needed to explain it for years, independent of later catalogue changes.

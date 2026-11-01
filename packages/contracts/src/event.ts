@@ -63,6 +63,8 @@ export const eventSchema = z.object({
   city: z.string(),
   timezone: z.string(),
   feeMode: z.enum(FEE_MODES),
+  coverImageUrl: z.url().nullable(),
+  logoImageUrl: z.url().nullable(),
   startsAt: z.iso.datetime(),
   endsAt: z.iso.datetime(),
   version: z.number().int(),

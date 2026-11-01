@@ -42,11 +42,12 @@ export function EventDetailsDrawer({
   onClose: () => void;
 }) {
   const { id, name, status, description, venueName, venueAddress, city, slug } = event;
+  const { coverImageUrl } = event;
 
   return (
     <SideDrawer className="p-0" label={name} width="sm" onClose={onClose}>
       <DrawerCloseTrigger />
-      <EventArtwork className="h-40 shrink-0" id={id} name={name} />
+      <EventArtwork className="h-40 shrink-0" id={id} imageUrl={coverImageUrl} name={name} />
       {/* m-0 undoes the room HeroUI leaves for focus rings, which would poke past a p-0 panel. */}
       <DrawerBody className="m-0 flex flex-col gap-5 p-5">
         <div className="flex flex-col gap-2">

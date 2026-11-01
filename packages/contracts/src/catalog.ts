@@ -169,6 +169,7 @@ export const ticketTypeInputSchema = z
       .array(z.uuid())
       .max(MAX_OPTION_GROUPS_PER_EVENT)
       .refine((ids) => new Set(ids).size === ids.length, 'Choose each option once'),
+    imageId: z.uuid().nullable(),
   })
   .refine(({ kind, priceMinor }) => kind !== 'FREE' || priceMinor === 0, {
     path: ['priceMinor'],
@@ -239,6 +240,8 @@ export const ticketTypeSchema = z.object({
   minimumAge: z.number().int().nullable(),
   parentIds: z.array(z.uuid()),
   optionGroupIds: z.array(z.uuid()),
+  imageId: z.uuid().nullable(),
+  imageUrl: z.url().nullable(),
   /** Calculated by the API. The all-in price is what a buyer sees first. */
   buyerPays: moneySchema,
   organiserReceives: moneySchema,

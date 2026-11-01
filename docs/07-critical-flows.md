@@ -48,6 +48,16 @@ This single conditional update is atomic, with no read-then-write gap. The CHECK
 - A partial unique index allows one active hold per checkout and pool, so a repeated request can't hold capacity twice.
 - Overlapping sweepers claim holds with `FOR UPDATE SKIP LOCKED`, so capacity is only returned once. Each expiry writes `hold.expired` to the outbox in the same transaction.
 
+## Image upload
+
+1. The dashboard asks `POST .../images` for an upload address, stating the kind, type and size.
+2. The browser sends the file straight to the private uploads bucket. The API never handles the upload itself, so no multipart route exists (doc 16). The address signs the type and length, and lasts 5 minutes.
+3. `POST .../images/:id/complete` reads the file, checks what it really is, re-encodes it to WebP at the size for its kind, writes it to the public bucket and deletes the original. Metadata, including location, doesn't survive. Repeating the call is safe.
+4. A file that fails is deleted with its row.
+5. Artwork is set with `PUT .../artwork`, and a ticket names its image in its normal save.
+
+Only JPEG, PNG and WebP are accepted, up to 10 MB and 50 megapixels. SVG can carry scripts, and GIF would lose its animation.
+
 ## 3. Checkout
 
 ```mermaid
