@@ -1,14 +1,25 @@
-import { CardContent, CardRoot, Input, Label, TextField } from '@heroui/react';
+import {
+  CardContent,
+  CardHeader,
+  CardRoot,
+  CardTitle,
+  Input,
+  Label,
+  TextField,
+} from '@heroui/react';
+import { VAT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '../../../components/shell/page-header';
+import { VatSettingsForm } from '../../../components/vat-settings-form';
 import { ROLE_LABELS } from '../../../lib/roles';
-import { getActiveMembership } from '../../../lib/session';
+import { getActiveMembership, getOrganizationVat } from '../../../lib/session';
 
 export const metadata: Metadata = { title: 'Settings · TicketPulse' };
 
 export default async function SettingsPage() {
   const organization = await getActiveMembership();
+  const vat = organization && (await getOrganizationVat(organization.id));
 
   const fields = [
     { label: 'Organisation name', value: organization?.name },
@@ -29,6 +40,20 @@ export default async function SettingsPage() {
           ))}
         </CardContent>
       </CardRoot>
+      {organization && vat && (
+        <CardRoot>
+          <CardHeader>
+            <CardTitle>VAT</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <VatSettingsForm
+              organizationId={organization.id}
+              settings={vat}
+              canEdit={VAT_EDITOR_ROLES.some((role) => role === organization.role)}
+            />
+          </CardContent>
+        </CardRoot>
+      )}
     </div>
   );
 }

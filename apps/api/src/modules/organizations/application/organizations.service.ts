@@ -6,6 +6,7 @@ import type {
   Membership,
   Organization,
   UpdateMemberRoleInput,
+  VatSettings,
 } from '@ticketpulse/contracts';
 
 import { z } from 'zod';
@@ -43,6 +44,16 @@ export class OrganizationsService {
     }
 
     return organization;
+  }
+
+  vatSettings(): Promise<VatSettings> {
+    return this.organizations.findVatSettings(this.tenant.organizationId);
+  }
+
+  async setVatSettings(settings: VatSettings): Promise<VatSettings> {
+    await this.organizations.setVatSettings(this.tenant.organizationId, settings);
+
+    return settings;
   }
 
   /** Nobody can reach themselves through this: owners aren't managed, and admins can't manage admins. */

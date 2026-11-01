@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCookieAuth,
@@ -16,8 +16,11 @@ import {
   organizationSchema,
   problemSchema,
   updateMemberRoleSchema,
+  VAT_EDITOR_ROLES,
+  VAT_READER_ROLES,
+  vatSettingsSchema,
 } from '@ticketpulse/contracts';
-import type { MemberList, MembershipList, Organization } from '@ticketpulse/contracts';
+import type { MemberList, MembershipList, Organization, VatSettings } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Authenticated, RequireRole } from '../../../core/authorization/policy.js';
@@ -28,6 +31,7 @@ class OrganizationDto extends createZodDto(organizationSchema) {}
 class MembershipListDto extends createZodDto(membershipListSchema) {}
 class MemberListDto extends createZodDto(memberListSchema) {}
 class UpdateMemberRoleDto extends createZodDto(updateMemberRoleSchema) {}
+class VatSettingsDto extends createZodDto(vatSettingsSchema) {}
 class OrganizationProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Organizations')
@@ -62,6 +66,26 @@ export class OrganizationsController {
   @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
   current(): Promise<Organization> {
     return this.organizations.current();
+  }
+
+  @Get(':orgId/vat')
+  @RequireRole(...VAT_READER_ROLES)
+  @ApiParam({ name: 'orgId', type: String })
+  @ZodResponse({ type: VatSettingsDto })
+  @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
+  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  vatSettings(): Promise<VatSettings> {
+    return this.organizations.vatSettings();
+  }
+
+  @Put(':orgId/vat')
+  @RequireRole(...VAT_EDITOR_ROLES)
+  @ApiParam({ name: 'orgId', type: String })
+  @ZodResponse({ type: VatSettingsDto })
+  @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
+  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  setVatSettings(@Body() body: VatSettingsDto): Promise<VatSettings> {
+    return this.organizations.setVatSettings(body);
   }
 
   @Get(':orgId/members')

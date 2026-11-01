@@ -100,6 +100,8 @@ export const eventDetailsSchema = z.strictObject({
   /** Null until chosen. Publishing needs one, because buyers must see it before paying. */
   refundPolicy: z.enum(REFUND_POLICIES).nullable().default(null),
   refundPolicyDetails: z.string().trim().max(REFUND_DETAILS_MAX_LENGTH).default(''),
+  /** Left out, an edit keeps what's set and a new event passes the fee on (doc 14, decision 056). */
+  feeMode: z.enum(FEE_MODES).optional(),
 });
 
 const END_AFTER_START = { path: ['endsAt'], message: 'End the event after it starts' };

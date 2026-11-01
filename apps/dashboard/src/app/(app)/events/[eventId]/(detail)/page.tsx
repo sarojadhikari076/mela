@@ -22,7 +22,11 @@ import {
   headlineCapacity,
   requestTime,
 } from '../../../../../lib/event-summary';
-import { EVENT_TYPE_LABELS, REFUND_POLICY_LABELS } from '../../../../../lib/event-status';
+import {
+  EVENT_TYPE_LABELS,
+  FEE_MODE_LABELS,
+  REFUND_POLICY_LABELS,
+} from '../../../../../lib/event-status';
 import {
   getActiveMembership,
   getAttention,
@@ -303,6 +307,7 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
                     ? event.refundPolicyDetails
                     : REFUND_POLICY_LABELS[event.refundPolicy]}
               </Fact>
+              <Fact label="TicketPulse fee">{FEE_MODE_LABELS[event.feeMode]}</Fact>
               {event.summary && <Fact label="Summary">{event.summary}</Fact>}
               {event.description && (
                 <Fact label="About">

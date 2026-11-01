@@ -119,6 +119,10 @@ Prisma's trade-offs should be managed deliberately:
 | 104 | One use is one order, and uses are reserved like holds | Accepted | Counting tickets, or counting only at payment | Counting at payment would let a limit of one be promised to many buyers at once |
 | 105 | A used code's name and discount are locked, and it can only be paused | Accepted | Free editing | Reports must be able to say what a code gave away |
 | 106 | Door staff can't read promo codes | Accepted | Decision 055's read access for all members | A code is worth money, and the door has no use for one |
+| 107 | Fee mode can change at any time on an editable event, and only affects future sales | Accepted | Locking it after the first sale | It's the same kind of change as editing a price. Orders keep what they were charged, and the change is audited |
+| 108 | VAT is one organisation-level number and rate, with no number meaning not registered | Accepted | A rate per event or per ticket | Doc 03 asks for one setting per organisation. A database check stops a rate existing without a number. Per-ticket rates can follow if the accountant says mixed rates are needed |
+| 109 | VAT rates are a fixed list of 20%, 5% and 0%, and VAT numbers are checked for format only | Accepted | A typed rate, or asking HMRC | A typo in a typed rate would misreport tax. HMRC's checker is an outside service, so it waits until this is reviewed by an accountant |
+| 110 | Owners and admins change VAT, finance can only read it, and other roles can't see it | Accepted | Letting finance change it | Doc 03 gives finance orders, refunds and reports. A wrong rate changes what's reported as owed, so it stays with the people who run the organisation |
 
 ## Notes on licensing
 

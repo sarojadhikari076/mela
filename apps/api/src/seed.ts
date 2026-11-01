@@ -36,6 +36,7 @@ const UPLOADS_BUCKET = process.env.STORAGE_UPLOADS_BUCKET ?? '';
 const PUBLIC_BUCKET = process.env.STORAGE_PUBLIC_BUCKET ?? '';
 
 const ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
+const SEEDED_VAT = { vatNumber: 'GB123456789', vatRateBp: 2000 };
 
 type SeedTicket = {
   name: string;
@@ -903,6 +904,15 @@ async function seed(prisma: PrismaClient): Promise<void> {
     update: {},
     create: ORGANIZATION,
   });
+
+  // Once the owner has changed this, even to "not registered", their choice stays.
+  const vatChanged = await prisma.auditLog.findFirst({
+    where: { organizationId: organization.id, action: 'VAT_SETTINGS_CHANGED' },
+  });
+
+  if (!vatChanged) {
+    await prisma.organization.update({ where: { id: organization.id }, data: SEEDED_VAT });
+  }
 
   for (const user of USERS) {
     const userId = await seedUser(prisma, user, password);

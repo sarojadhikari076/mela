@@ -112,7 +112,7 @@ flowchart LR
 - [x] Categories, ticket board, sales windows, releases, add-ons, per-order limits (checkout enforces them when it arrives)
 - [x] Custom questions per order and per attendee, as option groups (buyers answer them in checkout)
 - [x] Promo codes with atomic limits (organiser side and redemption. Buyers enter codes when checkout arrives, and bulk generation is M3)
-- [ ] Fee modes and VAT settings
+- [x] Fee modes and VAT settings (checkout stores the rate on each order when it arrives)
 - [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
 - [x] Team invites and roles (door staff limited to one event comes with the scanner, and event managers limited to assigned events is still to come)
 - [x] Setup checklist (payouts join it with Stripe Connect)

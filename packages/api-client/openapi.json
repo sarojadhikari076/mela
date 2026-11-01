@@ -630,6 +630,144 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/vat": {
+      "get": {
+        "operationId": "OrganizationsController_vatSettings",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationProblemDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VatSettingsDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ]
+      },
+      "put": {
+        "operationId": "OrganizationsController_setVatSettings",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VatSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationProblemDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VatSettingsDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Organizations"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/members": {
       "get": {
         "operationId": "OrganizationsController_members",
@@ -4063,7 +4201,8 @@
               "enum": [
                 "TEAM",
                 "EVENTS",
-                "PROMOTIONS"
+                "PROMOTIONS",
+                "SETTINGS"
               ]
             }
           },
@@ -4685,6 +4824,80 @@
           "id",
           "name",
           "slug"
+        ],
+        "additionalProperties": false
+      },
+      "VatSettingsDto_Output": {
+        "type": "object",
+        "properties": {
+          "vatNumber": {
+            "type": "string",
+            "pattern": "^(GB|XI)[0-9]{9}([0-9]{3})?$",
+            "nullable": true
+          },
+          "vatRateBp": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  2000
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  500
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "vatNumber",
+          "vatRateBp"
+        ],
+        "additionalProperties": false
+      },
+      "VatSettingsDto": {
+        "type": "object",
+        "properties": {
+          "vatNumber": {
+            "type": "string",
+            "pattern": "^(GB|XI)[0-9]{9}([0-9]{3})?$",
+            "nullable": true
+          },
+          "vatRateBp": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  2000
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  500
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "vatNumber",
+          "vatRateBp"
         ],
         "additionalProperties": false
       },
@@ -5322,6 +5535,13 @@
             "default": "",
             "type": "string",
             "maxLength": 1000
+          },
+          "feeMode": {
+            "type": "string",
+            "enum": [
+              "ABSORB",
+              "PASS_ON"
+            ]
           },
           "startsAt": {
             "type": "string",
@@ -7882,9 +8102,11 @@
                     "EVENT_CANCELLED",
                     "EVENT_ARCHIVED",
                     "EVENT_DUPLICATED",
+                    "EVENT_FEE_MODE_CHANGED",
                     "PROMO_CODE_CREATED",
                     "PROMO_CODE_CHANGED",
-                    "PROMO_CODE_DELETED"
+                    "PROMO_CODE_DELETED",
+                    "VAT_SETTINGS_CHANGED"
                   ]
                 },
                 "actorName": {

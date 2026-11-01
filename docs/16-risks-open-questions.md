@@ -53,7 +53,7 @@
 | Final licence for the public repo | Saroj | Phase 0 |
 | Does Prisma behave on Neon's real pooled endpoint? It passes behind PgBouncer in transaction mode locally | Claude + Saroj | Release gate |
 | Trading entity: limited company or sole trader | Saroj, with an accountant | Before M2 |
-| VAT registration and the treatment of platform fees | Accountant | Before M2 |
+| VAT registration and the treatment of platform fees. Also: is one rate per organisation enough when a ticket and its add-ons may be rated differently, and should VAT numbers be checked with HMRC? See decisions 108 and 109 | Accountant | Before M2 |
 | Is a Stripe Tax setup needed? | Saroj | Before M2 |
 | Which real event is the alpha? | Saroj | Phase 2 |
 | When does the design partner's 2028 on-sale begin? | Saroj, with the organiser | Before M3 |

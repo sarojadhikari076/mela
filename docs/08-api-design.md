@@ -111,6 +111,7 @@ POST /v1/me/orders/:code/plan/pay
 
 ```
 /v1/organizations/:orgId
+/v1/organizations/:orgId/vat
 /v1/organizations/:orgId/members
 /v1/organizations/:orgId/members/:memberId
 /v1/organizations/:orgId/invitations

@@ -140,6 +140,10 @@ export class EventsRepository {
   /** The version check and the write are one statement, so parallel edits can't both win. */
   update(id: string, version: number, input: EventInput): Promise<EventView> {
     return this.prisma.client.$transaction(async (transaction) => {
+      const before = await transaction.event.findUnique({
+        where: { id },
+        select: { feeMode: true },
+      });
       const { count } = await transaction.event.updateMany({
         where: { id, version, status: { in: [...EDITABLE_STATUSES] } },
         data: { ...detailsOf(input), version: { increment: 1 } },
@@ -158,6 +162,17 @@ export class EventsRepository {
         throw EDITABLE_STATUSES.includes(event.status)
           ? new EventEditConflictError()
           : new EventNotEditableError();
+      }
+
+      if (before && input.feeMode && input.feeMode !== before.feeMode) {
+        await this.audit.record(transaction, {
+          organizationId: this.tenant.organizationId,
+          action: 'EVENT_FEE_MODE_CHANGED',
+          targetId: id,
+          targetLabel: input.name,
+          before: { feeMode: before.feeMode },
+          after: { feeMode: input.feeMode },
+        });
       }
 
       // Events have one occurrence until multi-day scheduling arrives in Phase 2.

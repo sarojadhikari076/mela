@@ -7,6 +7,9 @@ model Organization {
   slug      String   @unique
   logo      String?
   metadata  String?
+  // Null means not registered. Rates are basis points, and each order keeps the rate it used.
+  vatNumber String?  @map("vat_number")
+  vatRateBp Int      @default(0) @map("vat_rate_bp")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   members     Member[]

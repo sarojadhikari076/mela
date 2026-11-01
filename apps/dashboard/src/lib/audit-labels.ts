@@ -1,16 +1,18 @@
 import {
+  FEE_MODES,
   organizationRoleSchema,
   type AuditCategory,
   type AuditEntry,
 } from '@ticketpulse/contracts';
 
-import { EVENT_STATUS_LABELS } from './event-status';
+import { EVENT_STATUS_LABELS, FEE_MODE_LABELS } from './event-status';
 import { ROLE_LABELS } from './roles';
 
 export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
   TEAM: 'Team',
   EVENTS: 'Events',
   PROMOTIONS: 'Promotions',
+  SETTINGS: 'Settings',
 };
 
 /** Old entries keep whatever was true then, so a role since retired still reads as written. */
@@ -18,6 +20,20 @@ function roleName(role: string | undefined): string {
   const known = organizationRoleSchema.safeParse(role);
 
   return known.success ? ROLE_LABELS[known.data] : (role ?? 'unknown');
+}
+
+function vatName(values: AuditEntry['before']): string {
+  const rate = Number(values?.vatRateBp ?? 0) / 100;
+
+  return values?.vatNumber === 'Not registered'
+    ? 'not registered'
+    : `${values?.vatNumber ?? 'unknown'} at ${String(rate)}%`;
+}
+
+function feeModeName(mode: string | undefined): string {
+  const known = FEE_MODES.find((feeMode) => feeMode === mode);
+
+  return known ? FEE_MODE_LABELS[known].toLowerCase() : (mode ?? 'unknown');
 }
 
 /** What a person would say happened. Text only, so a name can't inject anything. */
@@ -51,5 +67,9 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Deleted promo code ${targetLabel}`;
     case 'EVENT_DUPLICATED':
       return `Duplicated ${before?.copiedFrom ?? 'an event'} as ${targetLabel}`;
+    case 'EVENT_FEE_MODE_CHANGED':
+      return `Changed the fee on ${targetLabel} from ${feeModeName(before?.feeMode)} to ${feeModeName(after?.feeMode)}`;
+    case 'VAT_SETTINGS_CHANGED':
+      return `Changed the VAT settings from ${vatName(before)} to ${vatName(after)}`;
   }
 }

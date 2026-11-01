@@ -33,6 +33,11 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   OTHER: 'Something else',
 };
 
+export const FEE_MODE_LABELS: Record<EventView['feeMode'], string> = {
+  PASS_ON: 'Added to the buyer’s price',
+  ABSORB: 'Taken from your price',
+};
+
 export const REFUND_POLICY_LABELS: Record<RefundPolicy, string> = {
   NO_REFUNDS: 'No refunds',
   UP_TO_7_DAYS: 'Refunds up to 7 days before',

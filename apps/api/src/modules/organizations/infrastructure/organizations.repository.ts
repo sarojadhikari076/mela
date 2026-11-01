@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import {
   organizationRoleSchema,
+  vatSettingsSchema,
   type CreateOrganizationInput,
   type Membership,
   type Organization,
   type OrganizationRole,
+  type VatSettings,
 } from '@ticketpulse/contracts';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
@@ -17,6 +19,10 @@ export type MemberRecord = { id: string; userId: string; role: OrganizationRole;
 
 function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
+}
+
+function auditedVat({ vatNumber, vatRateBp }: { vatNumber: string | null; vatRateBp: number }) {
+  return { vatNumber: vatNumber ?? 'Not registered', vatRateBp: String(vatRateBp) };
 }
 
 @Injectable()
@@ -68,6 +74,42 @@ export class OrganizationsRepository {
     return this.prisma.organization.findUnique({
       where: { id: organizationId },
       select: { id: true, name: true, slug: true },
+    });
+  }
+
+  async findVatSettings(organizationId: string): Promise<VatSettings> {
+    const { vatNumber, vatRateBp } = await this.prisma.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { vatNumber: true, vatRateBp: true },
+    });
+
+    return vatSettingsSchema.parse({ vatNumber, vatRateBp });
+  }
+
+  /** Locks the row, so parallel saves can't each record the same "before". */
+  setVatSettings(organizationId: string, settings: VatSettings): Promise<void> {
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.$executeRaw`
+        SELECT 1 FROM organization WHERE id = ${organizationId}::uuid FOR UPDATE`;
+
+      const { name, vatNumber, vatRateBp } = await transaction.organization.findUniqueOrThrow({
+        where: { id: organizationId },
+        select: { name: true, vatNumber: true, vatRateBp: true },
+      });
+
+      if (vatNumber === settings.vatNumber && vatRateBp === settings.vatRateBp) {
+        return;
+      }
+
+      await transaction.organization.update({ where: { id: organizationId }, data: settings });
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'VAT_SETTINGS_CHANGED',
+        targetId: organizationId,
+        targetLabel: name,
+        before: auditedVat({ vatNumber, vatRateBp }),
+        after: auditedVat(settings),
+      });
     });
   }
 

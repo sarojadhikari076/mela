@@ -13,8 +13,14 @@ import {
   listPools,
   listPromoCodes,
   listTicketTypes,
+  getVatSettings,
 } from '@ticketpulse/api-client';
-import { auditListSchema, promoCodeListSchema, type AuditCategory } from '@ticketpulse/contracts';
+import {
+  auditListSchema,
+  promoCodeListSchema,
+  vatSettingsSchema,
+  type AuditCategory,
+} from '@ticketpulse/contracts';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 
@@ -50,6 +56,13 @@ export async function getAuditLog(
 
   // The generated client types a plain nullable string as unknown.
   return log && auditListSchema.parse(log);
+}
+
+export async function getOrganizationVat(organizationId: string) {
+  const settings = await getVatSettings(getApiClient(), await getCookie(), organizationId);
+
+  // The generated client types a plain nullable string as unknown.
+  return settings && vatSettingsSchema.parse(settings);
 }
 
 export async function getInvitations(organizationId: string) {

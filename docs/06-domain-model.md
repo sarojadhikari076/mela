@@ -117,6 +117,8 @@ order_item: ticket_type_id, name_snapshot, unit_price_minor, quantity,
 
 Rates are stored in basis points. 20% VAT is `2000`.
 
+`organization.vat_number` and `organization.vat_rate_bp` hold the VAT setting. No number means not registered, and `organization_vat_rate_valid` then insists on a rate of 0. An order copies the rate into `vat_rate_bp`, so changing the setting never changes past orders.
+
 ### Reliability tables
 
 ```

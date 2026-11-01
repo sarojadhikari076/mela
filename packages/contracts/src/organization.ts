@@ -86,6 +86,39 @@ export const invitationPreviewSchema = z.object({
   state: z.enum(INVITATION_STATES),
 });
 
+/** Finance reads these for reports. Changing them changes what's owed, so it stays with the top. */
+export const VAT_READER_ROLES = ['owner', 'admin', 'finance'] as const;
+export const VAT_EDITOR_ROLES = ['owner', 'admin'] as const;
+
+/** Standard, reduced and zero. Admission and most merchandise are standard rated in the UK. */
+export const VAT_RATES_BP = [2000, 500, 0] as const;
+
+const VAT_NUMBER_PATTERN = /^(GB|XI)[0-9]{9}([0-9]{3})?$/;
+
+/** People paste these with spaces and often without the country, so both become one form. */
+function normaliseVatNumber(value: string): string {
+  const compact = value.toUpperCase().replace(/[\s.-]/g, '');
+
+  return /^[0-9]/.test(compact) ? `GB${compact}` : compact;
+}
+
+/** The format only. Nothing asks HMRC whether the number is really registered yet (doc 16). */
+export const vatNumberSchema = z
+  .string()
+  .overwrite(normaliseVatNumber)
+  .regex(VAT_NUMBER_PATTERN, 'Enter a VAT number like GB123456789');
+
+/** No number means not registered, and then nothing charged can include VAT. */
+export const vatSettingsSchema = z
+  .strictObject({
+    vatNumber: vatNumberSchema.nullable(),
+    vatRateBp: z.literal(VAT_RATES_BP),
+  })
+  .refine(({ vatNumber, vatRateBp }) => vatNumber !== null || vatRateBp === 0, {
+    path: ['vatRateBp'],
+    message: 'Only a VAT-registered organisation can charge VAT',
+  });
+
 /** Nobody can hand out a role as powerful as their own, except an owner. */
 export function canGrantRole(actor: OrganizationRole, role: InvitableRole): boolean {
   return actor === 'owner' || (actor === 'admin' && role !== 'admin');
@@ -115,3 +148,4 @@ export type InvitationView = z.infer<typeof invitationSchema>;
 export type InvitationList = z.infer<typeof invitationListSchema>;
 export type InvitationTokenInput = z.infer<typeof invitationTokenSchema>;
 export type InvitationPreview = z.infer<typeof invitationPreviewSchema>;
+export type VatSettings = z.infer<typeof vatSettingsSchema>;

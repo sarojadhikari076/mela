@@ -17,7 +17,7 @@ Calculation order:
 
 The storefront shows the **all-in price** per ticket from the first view. A breakdown can appear on request, but always alongside the total.
 
-The fee is charged per ticket, and free tickets pay none. An absorbed fee stops at the ticket price, because Stripe refuses an application fee above the charge. Prices include VAT, and the VAT figure is the portion inside the subtotal. Which rate applies, and how the platform fee is treated, are still open in doc 16.
+The fee is charged per ticket, and free tickets pay none. An absorbed fee stops at the ticket price, because Stripe refuses an application fee above the charge. Prices include VAT, and the VAT figure is the portion inside the subtotal. The rate is the organisation's VAT setting, which is 0 until a VAT number is saved, and each order keeps the rate it was sold at. Whether one rate suits every item, and how the platform fee is treated, are still open in doc 16.
 
 A choice's price change is added to the item's unit price before step 1, so fees are worked out on the total. Only per-item options can have one. A free ticket with a paid choice therefore pays a fee, because it's no longer free.
 

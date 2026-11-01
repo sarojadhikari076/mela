@@ -7,16 +7,16 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Promo codes are done. Stripe Connect stays on hold until the owner picks it up. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log and promo codes are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Fee modes and VAT settings are done. Stripe Connect stays on hold until the owner picks it up. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, and fee modes and VAT are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log and promo codes are done and waiting for their test.
+Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, and fee modes and VAT are done and waiting for their test.
 
-1. **Ask the owner what's next.** Without Stripe, the organiser items left in doc 12's Phase 2 are fee modes and VAT, and the live preview and scheduled publish. Decision 042 puts the storefront after those.
+1. **Build the live preview and scheduled publish,** unless the owner says otherwise. They're the organiser items left in doc 12's Phase 2 that don't need Stripe, along with event theming. Decision 042 puts the storefront after those.
 2. **Stripe Connect onboarding,** when the owner is ready. It needs a Stripe test account. Don't start it until they say so. Add connected payouts to the publish readiness checks as part of it (doc 14, decision 093).
 3. Then checkout, which brings orders, revenue and sales charts.
 
@@ -27,6 +27,18 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Fee modes and VAT.** Needs `pnpm dev` restarted, so the migration and new routes load. Buyers can't pay yet, so these change what's quoted, not real orders.
+
+1. Open Settings. Riverside Events is VAT registered as GB123456789 at 20%, and the note says a £24.00 ticket contains £4.00 of VAT.
+2. Change the number to `12345` and save: it asks for a number like GB123456789. Type `gb 123 4567 89` and save: it's stored as GB123456789.
+3. Choose Reduced, 5%, and watch the example change to £1.14. Save it.
+4. Turn off "We're VAT registered" and save, then turn it back on with 20%. Open Audit log and filter by Settings. Each change reads as a sentence, and saving without a change adds nothing.
+5. Open Riverside Festival 2027 and choose Edit event. "TicketPulse fee" says buyers pay £20.65 and you receive £20.00. Choose "Taken from your price": it changes to £20.00 and £19.35.
+6. Save. Event details shows the choice, and Manage tickets shows every ticket's new "buyers pay" and "you receive". The ticket's own price hasn't moved.
+7. Audit log, filtered by Events, shows the change. Put it back to "Added to the buyer's price".
+8. Duplicate an event set to "Taken from your price". The copy keeps it.
+9. Sign in as `finance@ticketpulse.com`. Settings says what's set, and only owners and admins can change it. `manager@` and `door@` have no VAT card.
 
 **Promo codes.** Needs `pnpm dev` restarted, so the migration and new tab load. Buyers can't enter codes until checkout exists.
 
@@ -224,7 +236,10 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
 - **The dashboard home still has no sales summary.**
 - **The event overview has no revenue, per-ticket sold count or sales-over-time chart.** Orders don't exist, and a ticket's `stock.sold` is its tightest pool's, so these wait for checkout. See doc 14, decision 090. With several shared pools, its Sold figure shows the largest one only. Coming up leaves out releases, which have no date.
-- **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
+- **Nothing uses the VAT setting yet.** `packages/pricing` calculates VAT from a rate, and the setting is read at `OrganizationsService.vatSettings`, but orders don't exist. Checkout must pass that rate in and store it on each order. The rate the platform fee itself carries is still open in doc 16.
+- **VAT numbers are checked for format only,** and there's one rate per organisation, so a ticket and an add-on can't differ. Both are for the accountant (doc 16). The rates are hard-coded, so a change in the law needs a release.
+- **New events always start by passing the fee on.** There's no organisation-wide default, and it can only be chosen per event.
+- **Seeded VAT only applies until the VAT settings are first changed.** `pnpm db:seed` sees the audit entry and leaves the owner's choice alone.
 - **Events can't be deleted, and multi-day scheduling doesn't exist.** Each event has exactly one occurrence.
 - **Event managers can edit every event in the organisation,** not only assigned ones, and door staff aren't limited to one event (doc 03). Team invites didn't change this. It needs an assignment table of its own.
 - **The command palette only searches the first 50 events.** Orders and attendees join it once they exist.
@@ -237,7 +252,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Email only reaches Mailpit.** `EmailSender` posts to its API, and Resend replaces that at the release gate (doc 14, decision 096). Delivery failures retry 5 times over about 2 minutes, then stop, and the organiser isn't told. Resend is their way out.
 - **Nothing limits how many invitations go out.** An owner or admin could send many to a stranger's address. General API rate limiting is still to come, and must cover this before release.
 - **Nobody is told when their role changes or they're removed.** It's only in the audit log.
-- **The audit log covers team changes and event lifecycle only.** Ticket price changes, fee settings and event edits aren't recorded. Refunds, exports, impersonation and payout changes join as they're built, and each must call `AuditLog.record` in its own transaction.
+- **The audit log covers team changes, event lifecycle, promo codes, fee mode and VAT only.** Ticket price changes and other event edits aren't recorded. Refunds, exports, impersonation and payout changes join as they're built, and each must call `AuditLog.record` in its own transaction.
 - **Test runs stay in the local audit log.** It's append-only, so `pnpm test:e2e` leaves entries such as "Archived E2E Audited…" in Riverside Events for good. Only `prisma migrate reset` clears them. This is why nothing on a production database may ever run these tests.
 - **IP addresses are only right locally.** Behind a proxy, `trust proxy` must be set at the release gate or every entry records the proxy's address.
 - **The audit log keeps personal data with no retention rule yet.** See doc 16.
@@ -267,6 +282,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Fee modes and VAT: added an event-level fee choice with a worked example, and a VAT number and rate on the organisation with a database check, a Settings card and audit entries. Edits that leave `feeMode` out keep it, so an older client can't silently change what buyers pay. Eleven guards were broken on purpose. Writing the audit entry outside the transaction survived, because the rollback tests failed before anything was written, so they now fail after the entry is written.
 - Promo codes: added per-ticket discounts to `packages/pricing`, a `promotions` module with a Promotions tab, and redemption with database-enforced limits, built ahead of checkout as holds were. 100 parallel buyers for one use gets exactly one. Eleven guards were broken on purpose, and five survived until each got its own test. A clean run then exposed a real race: a retry could release its own parallel retry's use. That's fixed, and stressed at 12 parallel retries over 30 rounds. A browser test also caught the drawer crashing on open.
 - Audit log: added a table that triggers keep append-only, entries written in each action's own transaction, a read route and a page of plain sentences. A browser test caught a timezone hydration mismatch in the table, and a broken guard showed the first rollback test never proved an entry rolls back, so it now has one that does.
 - Duplicate event: added a copy that takes a name and a start date, moves every date by the same gap, resets sales, and copies image files, all in one transaction. Ten guards were broken on purpose. Two survived, including an option attached to an archived ticket, which would have crashed real copies had the guard been missing, so both now have tests.
@@ -276,4 +292,3 @@ Newest first. Keep the last 10.
 - Images: added the `media` module, with browsers uploading straight to a private bucket and the API re-encoding files to WebP in a public one. Covers, logos and ticket images now appear across the dashboard, and SeaweedFS joined the local services and integration tests. A signed length is what makes storage refuse a wrong size. Seven deliberately broken guards were each caught, after one first attempt turned out not to remove the guard at all.
 - Option groups: added one event-level concept for sizes, access needs and questions, with choices that carry a price change and stock in a dedicated pool, presets, an Options tab and a picker in the ticket drawer. Two rules weren't in the brief: a required option needs a free choice, so the headline stays honest, and a ticket reads as sold out once a required option runs out. A browser check showed a refused save looked like nothing happening, so drawer errors moved beside the Save button. Five deliberately broken guards were each caught by the tests.
 - UI polish: applied HeroUI's Netflix preset to every app and added a System, Light and Dark control with `next-themes`. Found that a width on `DrawerContent` was pinning drawers to the left of wide windows, and fixed it with `SideDrawer`. Moved the board's grips and menus to the end of each row, added lines between tickets, and moved the fee note into a tooltip that also works on touch.
-- Ticket manager and full width: moved the board to its own full-height page, where columns scroll inside a fixed title and footer, and grips and menus appear on hover, following HeroUI Pro's Kanban. Removed the centred column from every dashboard page.

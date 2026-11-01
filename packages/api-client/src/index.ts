@@ -12,6 +12,7 @@ import {
   promoCodesControllerList,
   organizationsControllerList,
   organizationsControllerMembers,
+  organizationsControllerVatSettings,
   poolsControllerList,
   ticketCategoriesControllerList,
   ticketTypesControllerList,
@@ -32,6 +33,7 @@ import type {
   CategoryListDtoOutput,
   ReadinessDtoOutput,
   TicketTypeListDtoOutput,
+  VatSettingsDtoOutput,
 } from './generated/types.gen.js';
 
 export * from './generated/index.js';
@@ -150,7 +152,7 @@ export async function listAuditLog(
   client: ApiClient,
   cookie: string,
   orgId: string,
-  query: { cursor?: string; category?: 'TEAM' | 'EVENTS' | 'PROMOTIONS' },
+  query: { cursor?: string; category?: 'TEAM' | 'EVENTS' | 'PROMOTIONS' | 'SETTINGS' },
 ): Promise<AuditListDtoOutput | null> {
   const { data, response } = await auditControllerList({
     client,
@@ -167,6 +169,31 @@ export async function listAuditLog(
 
   if (!data) {
     throw new Error(`Could not load the audit log: ${response?.status ?? 'no response'}`);
+  }
+
+  return data;
+}
+
+/** Returns null when this member's role can't see these, which isn't a failure. */
+export async function getVatSettings(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<VatSettingsDtoOutput | null> {
+  const { data, response } = await organizationsControllerVatSettings({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 403) {
+    return null;
+  }
+
+  if (!data) {
+    throw new Error(`Could not load VAT settings: ${response?.status ?? 'no response'}`);
   }
 
   return data;

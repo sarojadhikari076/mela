@@ -8,17 +8,20 @@ import {
   EVENT_SUMMARY_MAX_LENGTH,
   EVENT_TYPES,
   eventDetailsSchema,
+  FEE_MODES,
   REFUND_POLICIES,
   type EventInput,
   type EventView,
 } from '@ticketpulse/contracts';
+import { formatMoney } from '@ticketpulse/i18n';
+import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../lib/browser-api';
-import { EVENT_TYPE_LABELS, REFUND_POLICY_LABELS } from '../lib/event-status';
+import { EVENT_TYPE_LABELS, FEE_MODE_LABELS, REFUND_POLICY_LABELS } from '../lib/event-status';
 import { instantToWallClock, wallClockToInstant } from '../lib/event-times';
 import { DateTimeField } from './date-time-field';
 import { FormError } from './form-error';
@@ -45,6 +48,7 @@ const eventFormSchema = eventDetailsSchema
       .regex(/^([1-9][0-9]?)?$/, 'Enter an age from 1 to 99, or leave it empty'),
     refundPolicy: z.string(),
     refundPolicyDetails: z.string().trim(),
+    feeMode: z.enum(FEE_MODES),
   })
   .refine(
     ({ refundPolicy, refundPolicyDetails }) =>
@@ -73,6 +77,7 @@ function toFormValues(event: EventView): EventFormValues {
     minimumAge: event.minimumAge === null ? '' : String(event.minimumAge),
     refundPolicy: event.refundPolicy ?? NO_SELECTION,
     refundPolicyDetails: event.refundPolicyDetails,
+    feeMode: event.feeMode,
     startsAt: instantToWallClock(event.startsAt, timezone),
     endsAt: instantToWallClock(event.endsAt, timezone),
   };
@@ -101,6 +106,23 @@ const REFUND_OPTIONS = [
   ...REFUND_POLICIES.map((value) => ({ value, label: REFUND_POLICY_LABELS[value] })),
 ];
 
+const FEE_OPTIONS = FEE_MODES.map((value) => ({ value, label: FEE_MODE_LABELS[value] }));
+
+const EXAMPLE_PRICE_MINOR = 2000;
+const CURRENCY = 'GBP';
+
+/** Worked out by the same code as the real prices, so the example can't drift from them. */
+function feeExample(feeMode: EventFormValues['feeMode']): string {
+  const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
+  const { buyerPaysMinor, organiserReceivesMinor } = quoteTicket(
+    EXAMPLE_PRICE_MINOR,
+    feeMode,
+    STANDARD_FEE_SCHEDULE,
+  );
+
+  return `On a ${display(EXAMPLE_PRICE_MINOR)} ticket, buyers pay ${display(buyerPaysMinor)} and you receive ${display(organiserReceivesMinor)}, before Stripe's processing fee. A change only affects future sales.`;
+}
+
 const EMPTY_VALUES: EventFormValues = {
   name: '',
   eventType: 'OTHER',
@@ -113,6 +135,7 @@ const EMPTY_VALUES: EventFormValues = {
   minimumAge: '',
   refundPolicy: NO_SELECTION,
   refundPolicyDetails: '',
+  feeMode: 'PASS_ON',
   startsAt: '',
   endsAt: '',
 };
@@ -140,6 +163,7 @@ export function EventForm({
   });
   const isDisabled = !canEdit;
   const refundPolicy = useWatch({ control, name: 'refundPolicy' });
+  const feeMode = useWatch({ control, name: 'feeMode' });
 
   async function create(input: EventInput) {
     const { data } = await eventsControllerCreate({
@@ -278,6 +302,13 @@ export function EventForm({
             isDisabled={isDisabled}
           />
         )}
+        <FormSelectField
+          control={control}
+          name="feeMode"
+          label="TicketPulse fee"
+          description={feeExample(feeMode)}
+          options={FEE_OPTIONS}
+        />
       </div>
 
       {canEdit && (
