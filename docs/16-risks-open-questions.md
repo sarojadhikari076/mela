@@ -41,7 +41,7 @@
 | Assumption | How to test | By |
 |---|---|---|
 | Festivals will pay for native payment plans | Interview 10 organisers | M1 |
-| Direct charges fit payment plans on connected accounts | Stripe test-clock proof of concept | Phase 1 |
+| Direct charges fit payment plans on connected accounts | Proven in Phase 1 with `pnpm prove:payment-plan`: a saved card on the connected account was charged off-session, with our fee, through failure, recovery and a bank's challenge | Done |
 | The proposed fee is acceptable | Pricing conversations | M2 |
 | Reserved seating is worth including at launch | Ask each organiser interviewed | M2, with an option to defer |
 | A web scanner is good enough outdoors | Test at the first real event | M2 |

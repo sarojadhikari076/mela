@@ -93,13 +93,13 @@ flowchart LR
 **Paying and receiving**
 
 - [x] Checkout API and page
-- [ ] Payment Element with Apple Pay and Google Pay (cards work on real Stripe in test mode. Wallets are still to try)
+- [ ] Payment Element with Apple Pay and Google Pay (cards work on real Stripe, and wallet buttons are built. Proving them needs HTTPS and a registered domain, so this waits for staging)
 - [x] Webhook intake, idempotent processing
 - [x] Order creation, signed QR tickets
 - [x] Confirmation email and web ticket
 - [x] First k6 oversell test (100 buyers, 1 ticket, 1 sale. `pnpm load:oversell`)
-- [ ] Stripe test-clock proof that direct charges support payment plans
-- [ ] Record a 2-minute demo
+- [x] Stripe test-clock proof that direct charges support payment plans (`pnpm prove:payment-plan <acct_id>`)
+- [x] Record a 2-minute demo (a silent, captioned recording from `pnpm demo:record`. A narrated one is still the owner's to make)
 
 **M1 exit test:** the owner buys a test ticket end to end on the local stack, in Stripe test mode. 100 concurrent buyers for 1 ticket yields exactly 1 sale.
 

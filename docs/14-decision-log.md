@@ -159,6 +159,8 @@ Prisma's trade-offs should be managed deliberately:
 | 144 | Local Stripe and k6 tools run from their official Docker images | Accepted | Installing them on each machine, or `stripe login` | The key in `.env` is enough, the versions stay current, and nothing is installed on the host |
 | 145 | Snapshot and thin webhooks have separate routes and secrets | Accepted | One route for both | Stripe refuses to forward both to one destination, which a real run found |
 | 146 | The first k6 test ends by reading sold and orders from the API | Accepted | Trusting the script's counters | A counter proves what the script saw, and the exit test is about what was sold |
+| 147 | Apple Pay and Google Pay sit above the card form, and other express methods stay off | Accepted | Letting Stripe show everything | Doc 04 puts express pay first, and doc 03 only plans these two for M1 |
+| 148 | The demo recording is scripted and silent, with captions | Accepted | Recording by hand | Anyone can remake it after a change. Doc 15's narrated version stays with the owner |
 
 ## Notes on licensing
 

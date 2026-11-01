@@ -76,6 +76,8 @@ Run these from the repository root.
 | `pnpm db:migrate` | Creates and applies a migration after a schema change |
 | `pnpm stripe:listen` | Forwards real test mode webhooks to the local API, in Docker, using `.env`. Needs `pnpm dev` running |
 | `pnpm load:oversell` | k6 runs 100 buyers at one ticket and checks the database. Set `BUYERS` and `CAPACITY` to vary it. Needs `pnpm dev` running |
+| `pnpm prove:payment-plan <acct_id>` | Runs a whole payment plan on a connected account in Stripe test mode, with a test clock |
+| `pnpm demo:record` | Records the captioned walkthrough to `apps/dashboard/demo/output`. Needs `pnpm dev` and `pnpm stripe:listen` |
 | `pnpm openapi` | Regenerates `packages/api-client/openapi.json` after an endpoint changes |
 | `pnpm --filter <package> <script>` | Runs one script in one package, such as `pnpm --filter @ticketpulse/api test` |
 

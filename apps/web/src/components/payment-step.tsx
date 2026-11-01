@@ -8,10 +8,26 @@ import {
   Button,
   Spinner,
 } from '@heroui/react';
-import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import {
+  Elements,
+  ExpressCheckoutElement,
+  PaymentElement,
+  useElements,
+  useStripe,
+} from '@stripe/react-stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import type { CheckoutPayment } from '@ticketpulse/contracts';
 import { useState } from 'react';
+
+/** Shows nothing on a device without them, or until the domain is registered with Stripe. */
+const EXPRESS_METHODS = {
+  applePay: 'auto',
+  googlePay: 'auto',
+  amazonPay: 'never',
+  klarna: 'never',
+  link: 'never',
+  paypal: 'never',
+} as const;
 
 const FAILED = "Your payment didn't go through. Try again, or use another card.";
 
@@ -46,9 +62,7 @@ function PaymentForm({
   const [error, setError] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
 
-  async function pay(event: { preventDefault: () => void }) {
-    event.preventDefault();
-
+  async function confirm() {
     if (!stripe || !elements) {
       return;
     }
@@ -72,8 +86,24 @@ function PaymentForm({
     onPaid();
   }
 
+  async function payWithWallet() {
+    const submitted = await elements?.submit();
+
+    if (submitted?.error) {
+      setError(submitted.error.message ?? FAILED);
+      return;
+    }
+
+    await confirm();
+  }
+
+  function pay(event: { preventDefault: () => void }) {
+    event.preventDefault();
+    void confirm();
+  }
+
   return (
-    <form className="flex flex-col gap-4" onSubmit={(event) => void pay(event)}>
+    <form className="flex flex-col gap-4" onSubmit={pay}>
       {error && (
         <AlertRoot status="danger">
           <AlertIndicator />
@@ -82,6 +112,10 @@ function PaymentForm({
           </AlertContent>
         </AlertRoot>
       )}
+      <ExpressCheckoutElement
+        options={{ paymentMethods: EXPRESS_METHODS }}
+        onConfirm={() => void payWithWallet()}
+      />
       <PaymentElement />
       <Button isDisabled={!stripe} isPending={isPaying} type="submit">
         {({ isPending }) => (

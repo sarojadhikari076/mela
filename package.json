@@ -23,6 +23,8 @@
     "format:check": "prettier --check .",
     "services:up": "docker compose -f infra/compose.yaml up -d --wait",
     "services:down": "docker compose -f infra/compose.yaml down",
+    "prove:payment-plan": "node --env-file=.env scripts/prove-payment-plan.mjs",
+    "demo:record": "pnpm --filter @ticketpulse/dashboard exec node demo/record.mjs",
     "load:oversell": "bash scripts/load-oversell.sh",
     "stripe:listen": "bash scripts/stripe-listen.sh",
     "db:migrate": "pnpm --filter @ticketpulse/db migrate:dev",
