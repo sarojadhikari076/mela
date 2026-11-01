@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { CreateBucketCommand, PutObjectCommand, type S3Client } from '@aws-sdk/client-s3';
 import type { EventType, RefundPolicy } from '@ticketpulse/contracts';
 import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
@@ -757,6 +759,29 @@ async function seedEvent(prisma: PrismaClient, organizationId: string, seed: See
   });
 }
 
+const INVITATION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1_000;
+
+/** Shows the Team page's pending list. Nobody can use it, because its link was never sent. */
+async function seedInvitation(prisma: PrismaClient, organizationId: string, inviterId: string) {
+  const email = 'new.steward@example.com';
+
+  if (await prisma.invitation.findFirst({ where: { organizationId, email } })) {
+    return;
+  }
+
+  await prisma.invitation.create({
+    data: {
+      organizationId,
+      inviterId,
+      email,
+      role: 'door_staff',
+      tokenNonce: randomUUID(),
+      emailSentAt: new Date(),
+      expiresAt: new Date(Date.now() + INVITATION_LIFETIME_MS),
+    },
+  });
+}
+
 async function removeTestData(prisma: PrismaClient): Promise<number> {
   const event = { slug: { startsWith: TEST_SLUG_PREFIX } };
 
@@ -801,6 +826,10 @@ async function seed(prisma: PrismaClient): Promise<void> {
       create: { organizationId: organization.id, userId, role: user.role },
     });
   }
+
+  const inviter = await prisma.user.findUniqueOrThrow({ where: { email: USERS[0].email } });
+
+  await seedInvitation(prisma, organization.id, inviter.id);
 
   for (const event of EVENTS) {
     await seedEvent(prisma, organization.id, event);

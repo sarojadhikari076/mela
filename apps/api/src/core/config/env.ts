@@ -22,6 +22,10 @@ const envSchema = z.object({
   STORAGE_PUBLIC_BUCKET: z.string().min(1),
   STORAGE_PUBLIC_URL: z.url(),
 
+  // Mailpit's send API locally. Resend replaces it at the release gate.
+  MAILPIT_URL: z.url().default('http://localhost:8025'),
+  EMAIL_FROM: z.string().min(1).default('hello@ticketpulse.local'),
+
   RELEASE: z.string().default('dev'),
 });
 

@@ -9,6 +9,13 @@ export function formatMoney(value: Money, locale: string = DEFAULT_LOCALE): stri
   return formatter.format(value.amountMinor / 10 ** maximumFractionDigits);
 }
 
+/** For dates with no event to take a timezone from, in the UK's time. */
+export function formatDate(value: Date | string, locale: string = DEFAULT_LOCALE): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'Europe/London' }).format(
+    new Date(value),
+  );
+}
+
 export function formatDateTime(
   value: Date | string,
   { timeZone, locale = DEFAULT_LOCALE }: { timeZone: string; locale?: string },

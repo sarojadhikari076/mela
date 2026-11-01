@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCookieAuth,
@@ -15,6 +15,7 @@ import {
   membershipListSchema,
   organizationSchema,
   problemSchema,
+  updateMemberRoleSchema,
 } from '@ticketpulse/contracts';
 import type { MemberList, MembershipList, Organization } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
@@ -26,6 +27,7 @@ class CreateOrganizationDto extends createZodDto(createOrganizationSchema) {}
 class OrganizationDto extends createZodDto(organizationSchema) {}
 class MembershipListDto extends createZodDto(membershipListSchema) {}
 class MemberListDto extends createZodDto(memberListSchema) {}
+class UpdateMemberRoleDto extends createZodDto(updateMemberRoleSchema) {}
 class OrganizationProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Organizations')
@@ -70,5 +72,32 @@ export class OrganizationsController {
   @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
   async members(): Promise<MemberList> {
     return { items: await this.organizations.listMembers() };
+  }
+
+  @Patch(':orgId/members/:memberId')
+  @RequireRole('owner', 'admin')
+  @HttpCode(204)
+  @ApiParam({ name: 'orgId', type: String })
+  @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
+  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  changeRole(
+    @Param('memberId') memberId: string,
+    @Body() body: UpdateMemberRoleDto,
+    @Session() { user }: UserSession,
+  ): Promise<void> {
+    return this.organizations.changeRole(memberId, body, user.id);
+  }
+
+  @Delete(':orgId/members/:memberId')
+  @RequireRole('owner', 'admin')
+  @HttpCode(204)
+  @ApiParam({ name: 'orgId', type: String })
+  @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
+  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  removeMember(
+    @Param('memberId') memberId: string,
+    @Session() { user }: UserSession,
+  ): Promise<void> {
+    return this.organizations.removeMember(memberId, user.id);
   }
 }

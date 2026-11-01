@@ -37,6 +37,7 @@
     "@thallesp/nestjs-better-auth": "catalog:",
     "@ticketpulse/contracts": "workspace:*",
     "@ticketpulse/db": "workspace:*",
+    "@ticketpulse/emails": "workspace:*",
     "@ticketpulse/pricing": "workspace:*",
     "better-auth": "catalog:",
     "bullmq": "catalog:",

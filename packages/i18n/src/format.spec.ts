@@ -1,7 +1,13 @@
 import { money } from '@ticketpulse/pricing';
 import { describe, expect, it } from 'vitest';
 
-import { formatDateTime, formatMoney } from './format.js';
+import { formatDate, formatDateTime, formatMoney } from './format.js';
+
+describe('formatDate', () => {
+  it('uses the UK’s date, even near midnight UTC', () => {
+    expect(formatDate('2027-07-02T23:30:00.000Z')).toBe('3 Jul 2027');
+  });
+});
 
 describe('formatMoney', () => {
   it('converts minor units using the currency exponent', () => {

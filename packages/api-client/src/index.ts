@@ -1,6 +1,7 @@
 import { createClient, createConfig, type Client } from './generated/client/index.js';
 import {
   eventLifecycleControllerReadiness,
+  invitationsControllerList,
   attentionControllerList,
   eventsControllerFind,
   eventsControllerList,
@@ -17,6 +18,7 @@ import type {
   AttentionListDtoOutput,
   CurrentUserDtoOutput,
   EventDtoOutput,
+  InvitationListDtoOutput,
   EventReadinessDtoOutput,
   EventListDtoOutput,
   MemberListDtoOutput,
@@ -108,6 +110,31 @@ export async function listMemberships(
 
   if (!data) {
     throw new Error(`Could not load organizations: ${response?.status ?? 'no response'}`);
+  }
+
+  return data.items;
+}
+
+/** Returns null when this member's role can't see the list, which isn't a failure. */
+export async function listInvitations(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<InvitationListDtoOutput['items'] | null> {
+  const { data, response } = await invitationsControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 403) {
+    return null;
+  }
+
+  if (!data) {
+    throw new Error(`Could not load invitations: ${response?.status ?? 'no response'}`);
   }
 
   return data.items;

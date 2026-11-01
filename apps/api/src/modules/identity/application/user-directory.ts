@@ -17,4 +17,11 @@ export class UserDirectory {
 
     return new Map(users.map((user) => [user.id, user]));
   }
+
+  findByEmail(email: string): Promise<UserSummary | null> {
+    return this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true, name: true, email: true },
+    });
+  }
 }

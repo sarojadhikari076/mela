@@ -12,8 +12,10 @@ export const DASHBOARD_ORIGIN = 'http://localhost:3001';
 export type Account = { id: string; email: string; cookie: string[] };
 
 /** Each call looks like a different address, so sign-up's rate limit doesn't apply across tests. */
-export async function createAccount(app: INestApplication<App>): Promise<Account> {
-  const email = `${randomUUID()}@example.com`;
+export async function createAccount(
+  app: INestApplication<App>,
+  email = `${randomUUID()}@example.com`,
+): Promise<Account> {
   const response = await request(app.getHttpServer())
     .post('/v1/auth/sign-up/email')
     .set('X-Forwarded-For', `198.51.100.${String(randomInt(1, 255))}`)

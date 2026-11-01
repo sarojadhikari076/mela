@@ -1,14 +1,22 @@
 import { Injectable } from '@nestjs/common';
+import { canGrantRole, canManageMember } from '@ticketpulse/contracts';
 import type {
   CreateOrganizationInput,
   Member,
   Membership,
   Organization,
+  UpdateMemberRoleInput,
 } from '@ticketpulse/contracts';
+
+import { z } from 'zod';
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { UserDirectory } from '../../identity/index.js';
-import { OrganizationNotFoundError } from '../domain/organization-errors.js';
+import {
+  MemberNotFoundError,
+  OrganizationNotFoundError,
+  RoleNotAllowedError,
+} from '../domain/organization-errors.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 
 @Injectable()
@@ -35,6 +43,41 @@ export class OrganizationsService {
     }
 
     return organization;
+  }
+
+  /** Nobody can reach themselves through this: owners aren't managed, and admins can't manage admins. */
+  private async manageable(memberId: string, actorId: string) {
+    const { organizationId } = this.tenant;
+    const member = z.uuid().safeParse(memberId).success
+      ? await this.organizations.findMember(organizationId, memberId)
+      : null;
+
+    if (!member) {
+      throw new MemberNotFoundError();
+    }
+
+    const actor = await this.organizations.findRole(organizationId, actorId);
+
+    if (!actor || !canManageMember(actor, member.role)) {
+      throw new RoleNotAllowedError();
+    }
+
+    return actor;
+  }
+
+  async changeRole(memberId: string, { role }: UpdateMemberRoleInput, actorId: string) {
+    const actor = await this.manageable(memberId, actorId);
+
+    if (!canGrantRole(actor, role)) {
+      throw new RoleNotAllowedError();
+    }
+
+    await this.organizations.setMemberRole(this.tenant.organizationId, memberId, role);
+  }
+
+  async removeMember(memberId: string, actorId: string): Promise<void> {
+    await this.manageable(memberId, actorId);
+    await this.organizations.removeMember(this.tenant.organizationId, memberId);
   }
 
   async listMembers(): Promise<Member[]> {

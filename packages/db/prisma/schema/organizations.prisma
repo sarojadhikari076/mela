@@ -38,6 +38,9 @@ model Invitation {
   email          String
   role           String?
   status         String   @default("pending")
+  // Signs the link, and replacing it kills every earlier link. See invitation-token.ts.
+  tokenNonce     String   @default("") @map("token_nonce")
+  emailSentAt    DateTime? @map("email_sent_at") @db.Timestamptz
   expiresAt      DateTime @map("expires_at") @db.Timestamptz
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
 

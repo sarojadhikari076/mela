@@ -67,6 +67,27 @@ export class OrganizationsRepository {
     });
   }
 
+  async findMember(organizationId: string, id: string): Promise<MemberRecord | null> {
+    const member = await this.prisma.member.findFirst({ where: { id, organizationId } });
+
+    return (
+      member && {
+        id: member.id,
+        userId: member.userId,
+        role: organizationRoleSchema.parse(member.role),
+        joinedAt: member.createdAt,
+      }
+    );
+  }
+
+  async setMemberRole(organizationId: string, id: string, role: OrganizationRole): Promise<void> {
+    await this.prisma.member.updateMany({ where: { id, organizationId }, data: { role } });
+  }
+
+  async removeMember(organizationId: string, id: string): Promise<void> {
+    await this.prisma.member.deleteMany({ where: { id, organizationId } });
+  }
+
   async listMembers(organizationId: string): Promise<MemberRecord[]> {
     const members = await this.prisma.member.findMany({
       where: { organizationId },

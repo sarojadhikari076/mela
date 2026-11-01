@@ -3,6 +3,7 @@
 import { Button, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpInput } from '@ticketpulse/contracts';
+import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -11,7 +12,7 @@ import { authClient, runAuthCall } from '../lib/auth-client';
 import { FormError } from './form-error';
 import { FormTextField } from './form-text-field';
 
-export function SignUpForm() {
+export function SignUpForm({ next = '/' }: { next?: Route }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<SignUpInput>({
@@ -30,7 +31,7 @@ export function SignUpForm() {
       return;
     }
 
-    router.replace('/');
+    router.replace(next);
     router.refresh();
   }
 

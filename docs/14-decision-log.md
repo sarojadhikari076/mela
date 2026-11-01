@@ -106,6 +106,10 @@ Prisma's trade-offs should be managed deliberately:
 - Use raw conditional SQL for inventory and seats, instead of read-then-update through the ORM.
 - Hand-edit migrations for constraints Prisma can't express.
 - Keep Prisma inside `infrastructure/`, so domain code is not coupled to it.
+| 094 | Build team invites before duplicate event, promo codes or the storefront | Accepted | Those three | Decision 042 keeps the organiser side first. Only owners could exist through the product, promo codes can't be redeemed until checkout, and this brings email, which forgotten password and verification wait on |
+| 095 | Invitation links are an HMAC of the id and a stored nonce, in the URL's fragment | Accepted | A random token stored hashed, in the path | Nothing in the database, Redis or the outbox can rebuild a link, the worker needs only an id, and a fragment never reaches a server log |
+| 096 | Local email uses Mailpit's HTTP send API through `EmailSender` | Accepted | Adding nodemailer, or Resend now | No new dependency. Resend replaces it at the release gate, behind the same class |
+| 097 | Owners can't be changed or removed yet | Accepted | A last-owner check | With no route that touches an owner, an organisation can't lose its last one, even in a race. Transferring ownership comes later as its own flow |
 
 ## Notes on licensing
 

@@ -323,6 +323,9 @@ importers:
       '@ticketpulse/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@ticketpulse/emails':
+        specifier: workspace:*
+        version: link:../../packages/emails
       '@ticketpulse/pricing':
         specifier: workspace:*
         version: link:../../packages/pricing

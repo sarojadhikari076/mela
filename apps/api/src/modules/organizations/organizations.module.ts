@@ -2,15 +2,20 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 
 import { IdentityModule } from '../identity/index.js';
+import { InvitationsController } from './api/invitations.controller.js';
 import { OrganizationsController } from './api/organizations.controller.js';
 import { PolicyGuard } from './api/policy.guard.js';
+import { InvitationsService } from './application/invitations.service.js';
 import { OrganizationsService } from './application/organizations.service.js';
+import { InvitationsRepository } from './infrastructure/invitations.repository.js';
 import { OrganizationsRepository } from './infrastructure/organizations.repository.js';
 
 @Module({
   imports: [IdentityModule],
-  controllers: [OrganizationsController],
+  controllers: [InvitationsController, OrganizationsController],
   providers: [
+    InvitationsRepository,
+    InvitationsService,
     OrganizationsRepository,
     OrganizationsService,
     { provide: APP_GUARD, useClass: PolicyGuard },

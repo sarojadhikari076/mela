@@ -209,6 +209,12 @@ PostgreSQL row-level security is a planned hardening step. It is deferred becaus
 - Run migrations in CI as a separate deploy step, before new code rolls out.
 - Test each migration against a production-sized anonymised snapshot before launch.
 
+## Invitations
+
+`invitation` belongs to the `organizations` module, and only Better Auth's table shape is reused. `status` is `pending`, `accepted` or `revoked`, and expiry is worked out from `expires_at`. A partial unique index allows one pending invitation per address in an organisation.
+
+`token_nonce` signs the link, as an HMAC of the invitation's id and nonce under `BETTER_AUTH_SECRET`. No token is stored, so a database backup can't produce a working link. A new nonce kills every earlier link. `email_sent_at` makes the email job safe to repeat, and clearing it lets a resend go out.
+
 ## Event lifecycle
 
 ```mermaid

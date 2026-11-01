@@ -6,6 +6,9 @@ import { PrismaService } from '../database/prisma.service.js';
 import { Clock } from '../time/clock.js';
 import { DOMAIN_EVENTS_QUEUE, OUTBOX_BATCH_SIZE } from './outbox.constants.js';
 
+const RETRY_ATTEMPTS = 5;
+const RETRY_DELAY_MS = 5_000;
+
 type PendingEvent = { id: string; topic: string; payload: unknown };
 
 /** Moves committed events onto the queue. A worker runs this on a schedule. */
@@ -40,7 +43,11 @@ export class OutboxRelay {
         events.map(({ id, topic, payload }) => ({
           name: topic,
           data: { topic, payload },
-          opts: { jobId: id },
+          opts: {
+            jobId: id,
+            attempts: RETRY_ATTEMPTS,
+            backoff: { type: 'exponential', delay: RETRY_DELAY_MS },
+          },
         })),
       );
 

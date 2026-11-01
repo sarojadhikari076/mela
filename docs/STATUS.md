@@ -7,17 +7,18 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Stripe Connect onboarding is next, and needs a Stripe test account from the owner. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview and the event lifecycle are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Team invites are done. The owner chose to hold Stripe Connect back, so duplicate event is next. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle and team invites are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview and the event lifecycle are done and waiting for their test.
+Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle and team invites are done and waiting for their test.
 
-1. **Stripe Connect onboarding.** It needs a Stripe test account from the owner. Add connected payouts to the publish readiness checks as part of it (doc 14, decision 093).
-2. Then checkout, which brings orders, revenue and sales charts.
+1. **Duplicate event,** the smallest organiser item left in doc 12's Phase 2. The owner has said Stripe isn't next, so don't start it until they say so.
+2. **Stripe Connect onboarding,** when the owner is ready. It needs a Stripe test account. Add connected payouts to the publish readiness checks as part of it (doc 14, decision 093).
+3. Then checkout, which brings orders, revenue and sales charts.
 
 ## Built and verified
 
@@ -26,6 +27,17 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Team invites.** Needs `pnpm dev` restarted, so the migration and worker load. Emails land in Mailpit at http://localhost:8025, and take up to about 5 seconds.
+
+1. Open Team as admin. It lists everyone, with new.steward@example.com under Pending invitations.
+2. Choose Invite someone, enter any address, and pick a role. Try the same address again: it says they've been invited. Try `finance@ticketpulse.com`: it says they're already on the team.
+3. Open Mailpit, then the email, then Accept invitation, in a private window. The address bar loses the long code.
+4. Choose Create an account, with the invited address. Join the organisation, and you land in its dashboard with that role's access.
+5. Back in Team, the person is listed. From their "⋯" menu, change their role, then remove them. In the private window, access goes on the next page load.
+6. Invite another address, then choose Resend. The first email's link now says it can't be found. Choose Withdraw, and the newest link says the invitation has closed.
+7. Open an invitation while signed in as someone else. It says who you are, and offers Sign out, not Join.
+8. Sign in as `manager@ticketpulse.com`: Team is closed, as before. There's no admin to test as in the seed, but an owner can make Eve an admin, and she then can't invite admins or manage them.
 
 **Event lifecycle.** Needs `pnpm dev` restarted, so the new migration and routes load, and it fills in the seeded events' new fields.
 
@@ -179,15 +191,22 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **The event overview has no revenue, per-ticket sold count or sales-over-time chart.** Orders don't exist, and a ticket's `stock.sold` is its tightest pool's, so these wait for checkout. See doc 14, decision 090. With several shared pools, its Sold figure shows the largest one only. Coming up leaves out releases, which have no date.
 - **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
 - **Events can't be deleted, and multi-day scheduling doesn't exist.** Each event has exactly one occurrence.
-- **Event managers can edit every event in the organisation,** not only assigned ones (doc 03). Assignment comes with team invites in Phase 2.
+- **Event managers can edit every event in the organisation,** not only assigned ones, and door staff aren't limited to one event (doc 03). Team invites didn't change this. It needs an assignment table of its own.
 - **The command palette only searches the first 50 events.** Orders and attendees join it once they exist.
 - **Sessions can share this checkout.** Before committing, check `git status` and stage only your own files. Check `ListAgents` before restarting `pnpm dev`, because a restart affects every session. Building `apps/api` clears the `dist` a running `pnpm dev` uses, which stops the API until it's restarted.
 - **Passwords can reach the URL on sign-in and sign-up.** Submitting before the page hydrates does a native GET, with the password in the query string, because the forms have no `method`. Seen in a scripted browser on a slow load. It isn't new, and only local accounts exist. See doc 16.
 - **The Netflix theme misses AA in two places.** Dark `--danger` as text is 2.62:1, which makes "Sign out" hard to read, and light `--muted` is 4.42:1. The preset is unchanged on purpose. See doc 16.
 - **A stale Turbopack cache can reload pages forever.** Installing a package while `pnpm dev` runs left it sending `HMR hash mismatch` about five times a second, and forms never hydrated. Stop `pnpm dev`, delete `apps/dashboard/.next`, and start it again.
 - **Two seeded tickets may show as on sale, not paused.** Weekend + Camping and Tote Bag were set to `ACTIVE` at 22:05 on 31 October, during a test run. No browser test touches them by name, and the cause wasn't found. It may have been a manual change. `pnpm db:seed` doesn't reset existing tickets.
-- **Organisations can't be edited or deleted yet, and invites don't exist.** Only owners can exist through the product today, so non-owners only come from the seed.
-- **Better Auth still has unused invitation tables and a rule from its plugin.** Nothing can reach them while its organization routes are closed.
+- **Organisations can't be edited or deleted yet.**
+- **Email only reaches Mailpit.** `EmailSender` posts to its API, and Resend replaces that at the release gate (doc 14, decision 096). Delivery failures retry 5 times over about 2 minutes, then stop, and the organiser isn't told. Resend is their way out.
+- **Nothing limits how many invitations go out.** An owner or admin could send many to a stranger's address. General API rate limiting is still to come, and must cover this before release.
+- **There's no audit log, and no notice when someone's role changes or they're removed.** Doc 09 wants role changes in the audit log, which is still to come in Phase 2.
+- **Owners can't be changed, removed or transferred,** and nobody can leave an organisation by themselves (doc 14, decision 097).
+- **Accepted and expired invitations aren't cleaned up.** They stay in the table, and only pending ones are listed.
+- **The invite page doesn't fill in the email on sign-up,** so a new person types the invited address themselves. Using a different one reaches the "signed in as" message.
+- **Each `pnpm test:e2e` run adds a few `invited-*@example.com` users,** like its `e2e-*` user. Their memberships and invitations are removed.
+- **Better Auth's organization routes stay closed,** apart from `set-active`. Invitations use its table shape, but none of its code.
 - **Module boundary rule 2 has no automated check.** See doc 16.
 
 ## Waiting on the owner
@@ -196,7 +215,7 @@ These don't block local development. Each one is needed at the point shown.
 
 | Needed | When |
 |---|---|
-| Stripe account in test mode | Phase 1 payments |
+| Stripe account in test mode | When the owner picks Stripe Connect up again |
 | Google OAuth client id and secret | Google sign-in |
 | Open the release gate, and create the GitHub repository | When the MVP is built end to end |
 | Accounts: Vercel, Railway, Neon, Cloudflare, Sentry, Resend | Release gate |
@@ -209,6 +228,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Team invites: added invitations with signed single-use links, real email through the worker and Mailpit, a Team page with roles and removal, and an invite page that works for new and existing accounts. Stripe was held back by the owner, so this came first. Eleven guards were broken on purpose. Ten were caught, and the eleventh turned out to be unreachable, so it was removed.
 - Event lifecycle: added publish, back to draft, cancel and archive as a tested state machine, with readiness checks in `catalog`, a setup checklist, and event type, summary, minimum age and refund policy. Six deliberately broken guards were tried, and the write's tenant scope survived at first because an earlier check hid it, so it now has its own test. Going back to draft wasn't in the brief, but without it a mistaken publish could only be cancelled.
 - Event overview: researched Stripe, Shopify, Hi.Events, Eventcube and HeroUI Pro, then rebuilt the page around sales KPIs, an attention list, capacity and ticket line-up charts, Coming up and a grouped ticket table. Found that a ticket's sold count is really its pool's, so totals come from pools, and revenue and sales history wait for orders.
 - Images: added the `media` module, with browsers uploading straight to a private bucket and the API re-encoding files to WebP in a public one. Covers, logos and ticket images now appear across the dashboard, and SeaweedFS joined the local services and integration tests. A signed length is what makes storage refuse a wrong size. Seven deliberately broken guards were each caught, after one first attempt turned out not to remove the guard at all.
@@ -218,4 +238,3 @@ Newest first. Keep the last 10.
 - Events page: added a card and table toggle remembered in a cookie, search and status filters, details and edit drawers, and an overview page for each event, replacing the form that used to be there.
 - App layout: rebuilt the shell from HeroUI Pro's public Sidebar and App Layout docs, with a nested collapsible sidebar, navbar breadcrumbs, a live attention feed behind the bell, and a fuller account menu. A catch-all at a parallel slot's root turned every page into a 404, so slots now name their routes.
 - Ticket board: the owner asked for a real product. Researched pretix, Hi.Events, Eventbrite, Humanitix, Ticket Fairy and UK access practice, then added categories, statuses with derived sales states, sales and entry windows, releases, add-ons, order limits, own limits as dedicated pools, and a kanban board by mouse, touch, keyboard and menu. dnd-kit's keyboard sensor fought the scrolling board, so arrow keys move items directly. Moved tickets to a slide-over editor and pools to a Capacity tab.
-- Inventory holds: added `HoldsService`, the 15-minute expiry sweeper, the outbox and its relay, and an injectable `Clock`. 100 parallel buyers for 1 ticket gets exactly 1 hold. Three deliberately broken guards were each caught by the tests, and the real worker released an expired hold on the running stack.

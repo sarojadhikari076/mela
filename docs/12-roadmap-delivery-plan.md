@@ -114,7 +114,7 @@ flowchart LR
 - [ ] Promo codes with atomic limits
 - [ ] Fee modes and VAT settings
 - [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
-- [ ] Team invites and roles
+- [x] Team invites and roles (door staff limited to one event comes with the scanner, and event managers limited to assigned events is still to come)
 - [x] Setup checklist (payouts join it with Stripe Connect)
 - [ ] Duplicate event
 - [ ] Audit log

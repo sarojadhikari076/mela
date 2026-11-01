@@ -1,6 +1,7 @@
 import {
   getCurrentUser as fetchCurrentUser,
   getEventReadiness as fetchEventReadiness,
+  listInvitations,
   getEvent as fetchEvent,
   listAttention,
   listCategories,
@@ -36,6 +37,10 @@ export const getActiveMembership = cache(async () => {
 
 export async function getMembers(organizationId: string) {
   return listMembers(getApiClient(), await getCookie(), organizationId);
+}
+
+export async function getInvitations(organizationId: string) {
+  return listInvitations(getApiClient(), await getCookie(), organizationId);
 }
 
 export async function getEvents(organizationId: string, cursor?: string) {

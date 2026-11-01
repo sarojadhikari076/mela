@@ -36,6 +36,8 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 - Sessions in `HttpOnly`, `Secure`, `SameSite=Lax` cookies on the parent domain.
 - Passwords hashed with Argon2id at 19 MiB, 2 passes and 1 lane, OWASP's minimum, and at least 12 characters long. Passkeys and email links are encouraged.
 - Sign-in is limited to 10 attempts a minute per address and sign-up to 5, counted in Redis. If Redis is down, sign-in fails rather than running without a limit.
+- Invitation links are signed, single use, last 7 days, and are never stored, queued or sent to a server in a URL: the token sits in the fragment, then in `sessionStorage`, and travels in a request body. Accepting needs a signed-in account with the invited address.
+- Nobody can be invited as an owner, or made one. Only owners can grant admin, owners can't be changed or removed, and admins can't manage admins. `canGrantRole` and `canManageMember` live in `packages/contracts`, so the dashboard and API can't disagree.
 - 2FA required for Owner, Admin and Finance roles at launch.
 - Short door-staff sessions, revocable per device.
 - No long-lived JWT access tokens.
