@@ -10,6 +10,7 @@ import {
 import { EventsService } from '../../events/index.js';
 import { PoolsService, type PoolStock } from '../../inventory/index.js';
 import { MediaService, type ImageCopy } from '../../media/index.js';
+import { PromoCodesService, type PromoCodeRecord } from '../../promotions/index.js';
 import { shiftDate } from '../domain/event-copy.js';
 import type { OptionGroupRecord } from './option-groups.repository.js';
 import type { TicketTypeRecord } from './ticket-types.repository.js';
@@ -31,6 +32,7 @@ export type EventCopyJob = {
   categories: CategoryView[];
   tickets: TicketTypeRecord[];
   groups: OptionGroupRecord[];
+  promoCodes: PromoCodeRecord[];
 };
 
 /** Every id is replaced as it's copied, so nothing in the copy can point back at the original. */
@@ -53,6 +55,7 @@ export class EventCopyRepository {
     private readonly events: EventsService,
     private readonly pools: PoolsService,
     private readonly media: MediaService,
+    private readonly promotions: PromoCodesService,
   ) {}
 
   /** All or nothing, so a failure can't leave a half-copied event in the organiser's list. */
@@ -78,6 +81,7 @@ export class EventCopyRepository {
 
         await this.linkTickets(transaction, eventId, job.tickets, tickets, pools);
         await this.copyOptions(transaction, eventId, job.groups, tickets, pools);
+        await this.promotions.copyInto(transaction, eventId, job.promoCodes, tickets, job.shiftMs);
         await this.audit.record(transaction, {
           organizationId: this.tenant.organizationId,
           action: 'EVENT_DUPLICATED',

@@ -13,9 +13,12 @@ export const AUDIT_ACTIONS = [
   'EVENT_CANCELLED',
   'EVENT_ARCHIVED',
   'EVENT_DUPLICATED',
+  'PROMO_CODE_CREATED',
+  'PROMO_CODE_CHANGED',
+  'PROMO_CODE_DELETED',
 ] as const;
 
-export const AUDIT_CATEGORIES = ['TEAM', 'EVENTS'] as const;
+export const AUDIT_CATEGORIES = ['TEAM', 'EVENTS', 'PROMOTIONS'] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
@@ -36,6 +39,7 @@ export const AUDIT_CATEGORY_ACTIONS: Record<AuditCategory, readonly AuditAction[
     'EVENT_ARCHIVED',
     'EVENT_DUPLICATED',
   ],
+  PROMOTIONS: ['PROMO_CODE_CREATED', 'PROMO_CODE_CHANGED', 'PROMO_CODE_DELETED'],
 };
 
 export const AUDIT_PAGE_SIZE = 50;

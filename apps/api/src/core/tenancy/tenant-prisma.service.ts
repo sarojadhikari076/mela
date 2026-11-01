@@ -12,6 +12,8 @@ const TENANT_MODELS = new Set([
   'Media',
   'OptionChoice',
   'OptionGroup',
+  'PromoCode',
+  'PromoCodeTicket',
   'TicketAddOn',
   'TicketCategory',
   'TicketType',

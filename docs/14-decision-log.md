@@ -115,6 +115,10 @@ Prisma's trade-offs should be managed deliberately:
 | 100 | The audit log is written in the action's own transaction, not through the outbox | Accepted | An outbox consumer | An action can't succeed unrecorded, and the log can't claim something that was rolled back. A log that could miss entries isn't evidence |
 | 101 | Triggers enforce append-only | Accepted | Only revoking grants, as doc 06 first said | Grants need a separate runtime role, which doesn't exist locally. A trigger holds for every role today, and both can apply after the release gate |
 | 102 | Entries copy the actor's name and email, and have no foreign keys | Accepted | Joining to the user | History must stay true after someone is renamed or leaves. It does mean personal data stays in the log, so doc 16 asks how long to keep it |
+| 103 | Discounts apply per ticket, and a fixed amount comes off each ticket | Accepted | A fixed amount off the order, spread across lines | Fees are per ticket, so each ticket stays a whole amount, with no shares of pennies to allocate or refund |
+| 104 | One use is one order, and uses are reserved like holds | Accepted | Counting tickets, or counting only at payment | Counting at payment would let a limit of one be promised to many buyers at once |
+| 105 | A used code's name and discount are locked, and it can only be paused | Accepted | Free editing | Reports must be able to say what a code gave away |
+| 106 | Door staff can't read promo codes | Accepted | Decision 055's read access for all members | A code is worth money, and the door has no use for one |
 
 ## Notes on licensing
 

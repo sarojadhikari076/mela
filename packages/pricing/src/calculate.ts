@@ -2,7 +2,7 @@
  * The calculation in docs/07-critical-flows.md. Raise this when a change would produce a
  * different result, because each order stores the version that priced it.
  */
-export const PRICING_VERSION = 1;
+export const PRICING_VERSION = 2;
 
 const BASIS_POINTS = 10_000;
 
@@ -19,9 +19,15 @@ export interface FeeSchedule {
 /** The Standard plan from docs/01-product-vision.md: 1.5% + 35p per paid ticket, capped at £5. */
 export const STANDARD_FEE_SCHEDULE: FeeSchedule = { percentBp: 150, fixedMinor: 35, capMinor: 500 };
 
+/** Comes off each ticket, so every ticket stays a whole amount, with its own fee and refund. */
+export type Discount =
+  | { readonly type: 'PERCENT'; readonly percentBp: number }
+  | { readonly type: 'FIXED'; readonly amountMinor: number };
+
 export interface PriceLine {
   readonly unitPriceMinor: number;
   readonly quantity: number;
+  readonly discount?: Discount;
 }
 
 export interface PriceInput {
@@ -34,6 +40,7 @@ export interface PriceInput {
 
 export interface PricedLine extends PriceLine {
   readonly subtotalMinor: number;
+  readonly discountMinor: number;
   readonly buyerFeeMinor: number;
   readonly platformFeeMinor: number;
 }
@@ -44,6 +51,7 @@ export interface PriceResult {
   readonly feeMode: FeeMode;
   readonly lines: readonly PricedLine[];
   readonly subtotalMinor: number;
+  readonly discountMinor: number;
   readonly buyerFeeMinor: number;
   readonly platformFeeMinor: number;
   readonly vatMinor: number;
@@ -58,6 +66,16 @@ export interface TicketQuote {
 /** Integer division, rounding half up, so no step ever touches a fraction of a minor unit. */
 function divideRounded(numerator: number, denominator: number): number {
   return Math.floor((2 * numerator + denominator) / (2 * denominator));
+}
+
+/** Rounded half up, and never more than the ticket costs. */
+export function discountPerTicket(priceMinor: number, discount: Discount): number {
+  const amount =
+    discount.type === 'PERCENT'
+      ? divideRounded(priceMinor * discount.percentBp, BASIS_POINTS)
+      : discount.amountMinor;
+
+  return Math.min(amount, priceMinor);
 }
 
 /** The fee on one ticket. Free tickets pay nothing, as the plan promises. */
@@ -110,13 +128,17 @@ export function calculatePrice({
   const priced = lines.map((line): PricedLine => {
     assertLine(line);
 
-    const { unitPriceMinor, quantity } = line;
-    const fee = feeForMode(unitPriceMinor, feeMode, feeSchedule);
+    const { unitPriceMinor, quantity, discount } = line;
+    const discountPerUnit = discount ? discountPerTicket(unitPriceMinor, discount) : 0;
+    // Doc 07: the fee comes after the discount, so a ticket made free pays none.
+    const fee = feeForMode(unitPriceMinor - discountPerUnit, feeMode, feeSchedule);
 
     return {
       unitPriceMinor,
       quantity,
+      ...(discount && { discount }),
       subtotalMinor: unitPriceMinor * quantity,
+      discountMinor: discountPerUnit * quantity,
       platformFeeMinor: fee * quantity,
       buyerFeeMinor: feeMode === 'PASS_ON' ? fee * quantity : 0,
     };
@@ -126,7 +148,9 @@ export function calculatePrice({
     priced.reduce((total, line) => total + pick(line), 0);
 
   const subtotalMinor = sum((line) => line.subtotalMinor);
+  const discountMinor = sum((line) => line.discountMinor);
   const buyerFeeMinor = sum((line) => line.buyerFeeMinor);
+  const chargedMinor = subtotalMinor - discountMinor;
 
   return {
     pricingVersion: PRICING_VERSION,
@@ -134,10 +158,11 @@ export function calculatePrice({
     feeMode,
     lines: priced,
     subtotalMinor,
+    discountMinor,
     buyerFeeMinor,
     platformFeeMinor: sum((line) => line.platformFeeMinor),
     // Prices include VAT, so this is the portion inside them, for reporting.
-    vatMinor: divideRounded(subtotalMinor * vatRateBp, BASIS_POINTS + vatRateBp),
-    totalMinor: subtotalMinor + buyerFeeMinor,
+    vatMinor: divideRounded(chargedMinor * vatRateBp, BASIS_POINTS + vatRateBp),
+    totalMinor: chargedMinor + buyerFeeMinor,
   };
 }

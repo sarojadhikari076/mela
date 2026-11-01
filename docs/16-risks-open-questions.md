@@ -33,6 +33,7 @@
 | Removed and replaced images, and uploads nobody finished, are never cleaned up, and they count towards an event's 200 images | Medium | Low | Add a clean-up job before real organisers arrive. An expiry rule on the uploads bucket clears unfinished files |
 | A rule that no tool enforces decays | Medium | Medium | Rule 2 in doc 05, that repositories touch only their own tables, has no automated check yet. Add one when two modules have repositories |
 | Duplicating an event moves ticket dates by an exact number of milliseconds, so a sales date on the other side of a clock change from the event lands an hour out | Low | Low | Accepted. It's only an hour, on a date organisers review after copying. Fix by moving wall-clock time in the event's timezone if anyone notices |
+| Per-customer promo limits count email addresses, so one person with two addresses gets two uses | High | Low | Accepted. Doc 03 asks for a customer limit, not identity checks, and total uses cap the loss |
 
 ## Assumptions to validate
 

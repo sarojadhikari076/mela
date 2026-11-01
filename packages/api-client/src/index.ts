@@ -9,6 +9,7 @@ import {
   healthControllerReady,
   meControllerMe,
   optionGroupsControllerList,
+  promoCodesControllerList,
   organizationsControllerList,
   organizationsControllerMembers,
   poolsControllerList,
@@ -27,6 +28,7 @@ import type {
   MembershipListDtoOutput,
   OptionGroupListDtoOutput,
   PoolListDtoOutput,
+  PromoCodeListDtoOutput,
   CategoryListDtoOutput,
   ReadinessDtoOutput,
   TicketTypeListDtoOutput,
@@ -117,12 +119,38 @@ export async function listMemberships(
   return data.items;
 }
 
+/** Returns null when this member's role can't see codes, which isn't a failure. */
+export async function listPromoCodes(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<PromoCodeListDtoOutput['items'] | null> {
+  const { data, response } = await promoCodesControllerList({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId, eventId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 403) {
+    return null;
+  }
+
+  if (!data) {
+    throw new Error(`Could not load promo codes: ${response?.status ?? 'no response'}`);
+  }
+
+  return data.items;
+}
+
 /** Returns null when this member's role can't see the log, which isn't a failure. */
 export async function listAuditLog(
   client: ApiClient,
   cookie: string,
   orgId: string,
-  query: { cursor?: string; category?: 'TEAM' | 'EVENTS' },
+  query: { cursor?: string; category?: 'TEAM' | 'EVENTS' | 'PROMOTIONS' },
 ): Promise<AuditListDtoOutput | null> {
   const { data, response } = await auditControllerList({
     client,

@@ -70,6 +70,7 @@ model Event {
   categories   TicketCategory[]
   ticketTypes  TicketType[]
   optionGroups OptionGroup[]
+  promoCodes   PromoCode[]
   media        Media[]          @relation("EventMedia")
   coverImage   Media?           @relation("EventCover", fields: [coverImageId, id, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
   logoImage    Media?           @relation("EventLogo", fields: [logoImageId, id, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)

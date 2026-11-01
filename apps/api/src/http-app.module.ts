@@ -12,6 +12,7 @@ import { EventsModule } from './modules/events/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { InventoryModule } from './modules/inventory/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
+import { PromotionsModule } from './modules/promotions/index.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { OrganizationsModule } from './modules/organizations/index.js';
     OrganizationsModule,
     EventsModule,
     InventoryModule,
+    PromotionsModule,
     CatalogModule,
     AuditModule,
   ],

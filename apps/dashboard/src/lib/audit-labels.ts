@@ -10,6 +10,7 @@ import { ROLE_LABELS } from './roles';
 export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
   TEAM: 'Team',
   EVENTS: 'Events',
+  PROMOTIONS: 'Promotions',
 };
 
 /** Old entries keep whatever was true then, so a role since retired still reads as written. */
@@ -42,6 +43,12 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Cancelled ${targetLabel}`;
     case 'EVENT_ARCHIVED':
       return `Archived ${targetLabel}`;
+    case 'PROMO_CODE_CREATED':
+      return `Created promo code ${targetLabel}`;
+    case 'PROMO_CODE_CHANGED':
+      return `Changed promo code ${targetLabel}`;
+    case 'PROMO_CODE_DELETED':
+      return `Deleted promo code ${targetLabel}`;
     case 'EVENT_DUPLICATED':
       return `Duplicated ${before?.copiedFrom ?? 'an event'} as ${targetLabel}`;
   }

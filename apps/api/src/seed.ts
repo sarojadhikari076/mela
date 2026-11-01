@@ -835,10 +835,44 @@ async function seedAuditLog(
   });
 }
 
+/** One code with history, and one for every ticket. `used` is set directly, as pools' `sold` is. */
+async function seedPromoCodes(prisma: PrismaClient, organizationId: string) {
+  const { id: eventId } = await prisma.event.findUniqueOrThrow({
+    where: { slug: 'riverside-festival-2027' },
+  });
+  const codes = [
+    {
+      code: 'FRIENDS10',
+      discountType: 'PERCENT',
+      value: 1000,
+      maxUses: 200,
+      maxPerCustomer: 1,
+      used: 14,
+    },
+    {
+      code: 'LOCALS5',
+      discountType: 'FIXED',
+      value: 500,
+      maxUses: null,
+      maxPerCustomer: 2,
+      used: 0,
+    },
+  ] as const;
+
+  for (const code of codes) {
+    await prisma.promoCode.upsert({
+      where: { eventId_code: { eventId, code: code.code } },
+      update: {},
+      create: { ...code, currency: 'GBP', eventId, organizationId },
+    });
+  }
+}
+
 async function removeTestData(prisma: PrismaClient): Promise<number> {
   const event = { slug: { startsWith: TEST_SLUG_PREFIX } };
 
   return prisma.$transaction(async (transaction) => {
+    await transaction.promoCode.deleteMany({ where: { event } });
     await transaction.optionGroup.deleteMany({ where: { event } });
     await transaction.ticketType.deleteMany({ where: { event } });
     await transaction.ticketCategory.deleteMany({ where: { event } });
@@ -890,6 +924,7 @@ async function seed(prisma: PrismaClient): Promise<void> {
   }
 
   await seedAuditLog(prisma, organization.id, inviter);
+  await seedPromoCodes(prisma, organization.id);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

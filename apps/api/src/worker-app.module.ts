@@ -5,6 +5,7 @@ import { HeartbeatWorkerModule } from './core/heartbeat/heartbeat-worker.module.
 import { OutboxWorkerModule } from './core/outbox/outbox-worker.module.js';
 import { InventoryWorkerModule } from './modules/inventory/index.js';
 import { OrganizationsWorkerModule } from './modules/organizations/index.js';
+import { PromotionsWorkerModule } from './modules/promotions/index.js';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { OrganizationsWorkerModule } from './modules/organizations/index.js';
     OutboxWorkerModule,
     InventoryWorkerModule,
     OrganizationsWorkerModule,
+    PromotionsWorkerModule,
   ],
 })
 export class WorkerAppModule {}

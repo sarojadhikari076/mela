@@ -1,0 +1,86 @@
+// Owned by the promotions module. The limits in the migration are the final guard, as with pools.
+
+enum PromoDiscountType {
+  PERCENT
+  FIXED
+
+  @@map("promo_discount_type")
+}
+
+enum PromoRedemptionStatus {
+  // Reserved by a checkout. Counts towards the limits until it's confirmed or released.
+  HELD
+  CONFIRMED
+  RELEASED
+
+  @@map("promo_redemption_status")
+}
+
+model PromoCode {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  eventId        String            @map("event_id") @db.Uuid
+  code           String
+  discountType   PromoDiscountType @map("discount_type")
+  // Basis points for a percentage, or minor units for a fixed amount off each ticket.
+  value          Int
+  currency       String            @db.Char(3)
+  startsAt       DateTime?         @map("starts_at") @db.Timestamptz
+  endsAt         DateTime?         @map("ends_at") @db.Timestamptz
+  maxUses        Int?              @map("max_uses")
+  maxPerCustomer Int?              @map("max_per_customer")
+  isActive       Boolean           @default(true) @map("is_active")
+  // Held and confirmed orders. Only redemptions move it, so they never touch `version`.
+  used           Int               @default(0)
+  version        Int               @default(1)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  event       Event             @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  tickets     PromoCodeTicket[]
+  redemptions PromoRedemption[]
+
+  @@unique([eventId, code])
+  // The target of the composite foreign keys below.
+  @@unique([id, eventId, organizationId])
+  @@index([organizationId])
+  @@map("promo_code")
+}
+
+// Which tickets a code applies to. No rows means every ticket. The foreign keys include the event,
+// so a code can't reach another event's ticket.
+model PromoCodeTicket {
+  promoCodeId    String @map("promo_code_id") @db.Uuid
+  ticketTypeId   String @map("ticket_type_id") @db.Uuid
+  eventId        String @map("event_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+
+  promoCode  PromoCode  @relation(fields: [promoCodeId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Cascade)
+  ticketType TicketType @relation(fields: [ticketTypeId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Cascade)
+
+  @@id([promoCodeId, ticketTypeId])
+  @@index([ticketTypeId])
+  @@index([organizationId])
+  @@map("promo_code_ticket")
+}
+
+// One order's use of a code. Checkouts arrive in a later slice, which adds the foreign key.
+model PromoRedemption {
+  id             String                @id @default(uuid(7)) @db.Uuid
+  organizationId String                @map("organization_id") @db.Uuid
+  eventId        String                @map("event_id") @db.Uuid
+  promoCodeId    String                @map("promo_code_id") @db.Uuid
+  checkoutId     String                @map("checkout_id") @db.Uuid
+  // A hash of the buyer's email, so per-customer limits work without keeping an address here.
+  customerHash   String                @map("customer_hash")
+  status         PromoRedemptionStatus @default(HELD)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime              @updatedAt @map("updated_at") @db.Timestamptz
+
+  promoCode PromoCode @relation(fields: [promoCodeId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Cascade)
+
+  @@index([promoCodeId, customerHash])
+  @@index([checkoutId])
+  @@index([organizationId])
+  @@map("promo_redemption")
+}

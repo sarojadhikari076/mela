@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   calculatePrice,
+  discountPerTicket,
   platformFeePerTicket,
   PRICING_VERSION,
   quoteTicket,
@@ -232,6 +233,151 @@ describe('calculatePrice', () => {
 
         expect(result.vatMinor).toBeLessThanOrEqual(result.subtotalMinor);
       }),
+    );
+  });
+});
+
+describe('discountPerTicket', () => {
+  it.each([
+    [2000, { type: 'PERCENT', percentBp: 1000 } as const, 200],
+    // 12.5% of £1.01 is 12.625p.
+    [101, { type: 'PERCENT', percentBp: 1250 } as const, 13],
+    [2000, { type: 'PERCENT', percentBp: 10_000 } as const, 2000],
+    [2000, { type: 'FIXED', amountMinor: 500 } as const, 500],
+  ])('takes the right amount off %i', (price, discount, expected) => {
+    expect(discountPerTicket(price, discount)).toBe(expected);
+  });
+
+  it('never takes off more than the ticket costs', () => {
+    expect(discountPerTicket(300, { type: 'FIXED', amountMinor: 500 })).toBe(300);
+  });
+
+  it('stays a whole amount between nothing and the price', () => {
+    fc.assert(
+      fc.property(
+        unitPrice,
+        fc.oneof(
+          fc.record({
+            type: fc.constant('PERCENT' as const),
+            percentBp: fc.integer({ min: 1, max: 10_000 }),
+          }),
+          fc.record({
+            type: fc.constant('FIXED' as const),
+            amountMinor: fc.integer({ min: 1, max: 2_000_000 }),
+          }),
+        ),
+        (price, discount) => {
+          const taken = discountPerTicket(price, discount);
+
+          expect(Number.isSafeInteger(taken)).toBe(true);
+          expect(taken).toBeGreaterThanOrEqual(0);
+          expect(taken).toBeLessThanOrEqual(price);
+        },
+      ),
+    );
+  });
+});
+
+describe('calculatePrice with a discount', () => {
+  const base = { currency: 'GBP', feeSchedule: schedule, vatRateBp: 0 };
+  const tenPercent = { type: 'PERCENT', percentBp: 1000 } as const;
+
+  it('charges the fee on the discounted price, as doc 07 orders it', () => {
+    const result = calculatePrice({
+      ...base,
+      feeMode: 'PASS_ON',
+      lines: [{ unitPriceMinor: 2000, quantity: 2, discount: tenPercent }],
+    });
+
+    // £18 per ticket pays 1.5% + 35p = 62p.
+    expect(result).toMatchObject({
+      subtotalMinor: 4000,
+      discountMinor: 400,
+      buyerFeeMinor: 124,
+      totalMinor: 3724,
+    });
+  });
+
+  it('only discounts the lines it applies to', () => {
+    const result = calculatePrice({
+      ...base,
+      feeMode: 'PASS_ON',
+      lines: [
+        { unitPriceMinor: 2000, quantity: 1, discount: tenPercent },
+        { unitPriceMinor: 1000, quantity: 1 },
+      ],
+    });
+
+    expect(result.discountMinor).toBe(200);
+    expect(result.lines[1]?.discountMinor).toBe(0);
+  });
+
+  it('charges no fee on a ticket made free', () => {
+    const result = calculatePrice({
+      ...base,
+      feeMode: 'PASS_ON',
+      lines: [
+        { unitPriceMinor: 2000, quantity: 3, discount: { type: 'PERCENT', percentBp: 10_000 } },
+      ],
+    });
+
+    expect(result).toMatchObject({ platformFeeMinor: 0, totalMinor: 0, discountMinor: 6000 });
+  });
+
+  it('works out VAT on what the buyer actually pays', () => {
+    const result = calculatePrice({
+      ...base,
+      vatRateBp: 2000,
+      feeMode: 'ABSORB',
+      lines: [{ unitPriceMinor: 1200, quantity: 1, discount: { type: 'FIXED', amountMinor: 600 } }],
+    });
+
+    expect(result.vatMinor).toBe(100);
+  });
+
+  it('matches the same price with no discount, and an undiscounted order is unchanged', () => {
+    const plain = calculatePrice({
+      ...base,
+      feeMode: 'PASS_ON',
+      lines: [{ unitPriceMinor: 1800, quantity: 2 }],
+    });
+    const discounted = calculatePrice({
+      ...base,
+      feeMode: 'PASS_ON',
+      lines: [{ unitPriceMinor: 2000, quantity: 2, discount: tenPercent }],
+    });
+
+    expect(plain.discountMinor).toBe(0);
+    expect(discounted.totalMinor).toBe(plain.totalMinor);
+    expect(discounted.platformFeeMinor).toBe(plain.platformFeeMinor);
+  });
+
+  it('always adds up, and is never negative', () => {
+    fc.assert(
+      fc.property(
+        lines,
+        fc.integer({ min: 1, max: 10_000 }),
+        feeMode,
+        vatRateBp,
+        (items, percentBp, mode, vat) => {
+          const result = calculatePrice({
+            ...base,
+            vatRateBp: vat,
+            feeMode: mode,
+            lines: items.map((item) => ({ ...item, discount: { type: 'PERCENT', percentBp } })),
+          });
+
+          expect(result.totalMinor).toBe(
+            result.subtotalMinor - result.discountMinor + result.buyerFeeMinor,
+          );
+          expect(result.totalMinor).toBeGreaterThanOrEqual(0);
+          expect(result.discountMinor).toBeLessThanOrEqual(result.subtotalMinor);
+          // An absorbed fee can't be above what's actually charged.
+          expect(result.platformFeeMinor).toBeLessThanOrEqual(
+            mode === 'ABSORB' ? result.totalMinor : Number.MAX_SAFE_INTEGER,
+          );
+        },
+      ),
     );
   });
 });

@@ -11,9 +11,10 @@ import {
   listMemberships,
   listOptionGroups,
   listPools,
+  listPromoCodes,
   listTicketTypes,
 } from '@ticketpulse/api-client';
-import { auditListSchema, type AuditCategory } from '@ticketpulse/contracts';
+import { auditListSchema, promoCodeListSchema, type AuditCategory } from '@ticketpulse/contracts';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 
@@ -68,6 +69,13 @@ export const getEvent = cache(async (organizationId: string, eventId: string) =>
 export const getEventReadiness = cache(async (organizationId: string, eventId: string) =>
   fetchEventReadiness(getApiClient(), await getCookie(), organizationId, eventId),
 );
+
+export async function getPromoCodes(organizationId: string, eventId: string) {
+  const codes = await listPromoCodes(getApiClient(), await getCookie(), organizationId, eventId);
+
+  // The generated client types a plain nullable value as unknown.
+  return codes && promoCodeListSchema.parse({ items: codes }).items;
+}
 
 export async function getPools(organizationId: string, eventId: string) {
   return listPools(getApiClient(), await getCookie(), organizationId, eventId);

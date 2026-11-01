@@ -1,10 +1,12 @@
 export { addMoney, money, type Money } from './money.js';
 export {
   calculatePrice,
+  discountPerTicket,
   platformFeePerTicket,
   PRICING_VERSION,
   quoteTicket,
   STANDARD_FEE_SCHEDULE,
+  type Discount,
   type FeeMode,
   type FeeSchedule,
   type PriceInput,

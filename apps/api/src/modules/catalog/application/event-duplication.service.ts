@@ -5,6 +5,7 @@ import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { PoolsService } from '../../inventory/index.js';
 import { MediaService } from '../../media/index.js';
+import { PromoCodesService } from '../../promotions/index.js';
 import { planCopy } from '../domain/event-copy.js';
 import { EventStartInPastError } from '../domain/event-lifecycle-errors.js';
 import { EventCopyRepository } from '../infrastructure/event-copy.repository.js';
@@ -20,6 +21,7 @@ export class EventDuplicationService {
     private readonly copies: EventCopyRepository,
     private readonly pools: PoolsService,
     private readonly media: MediaService,
+    private readonly promotions: PromoCodesService,
     private readonly categories: TicketCategoriesRepository,
     private readonly tickets: TicketTypesRepository,
     private readonly optionGroups: OptionGroupsRepository,
@@ -36,12 +38,13 @@ export class EventDuplicationService {
     }
 
     const shiftMs = startsAt.getTime() - Date.parse(source.startsAt);
-    const [artwork, categories, records, poolStock, groups] = await Promise.all([
+    const [artwork, categories, records, poolStock, groups, promoCodes] = await Promise.all([
       this.events.artworkIds(sourceId),
       this.categories.list(sourceId),
       this.tickets.list(sourceId),
       this.pools.stock(sourceId),
       this.optionGroups.list(sourceId),
+      this.promotions.listRecords(sourceId),
     ]);
     const plan = planCopy(records, poolStock, groups);
     const { coverImageId, logoImageId } = artwork;
@@ -64,6 +67,7 @@ export class EventDuplicationService {
         categories,
         tickets: plan.tickets,
         groups,
+        promoCodes,
       }),
     );
 

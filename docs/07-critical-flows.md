@@ -21,7 +21,21 @@ The fee is charged per ticket, and free tickets pay none. An absorbed fee stops 
 
 A choice's price change is added to the item's unit price before step 1, so fees are worked out on the total. Only per-item options can have one. A free ticket with a paid choice therefore pays a fee, because it's no longer free.
 
+A discount comes off each ticket, not the order, and stops at the ticket's price. Every ticket then stays a whole amount, with its own fee and an exact amount to refund. A ticket made free pays no fee. `subtotal_minor` stays the amount before discounts.
+
 Property-based tests with fast-check prove invariants, such as: the total is never negative, and the parts always sum to the total.
+
+### Redeeming a promo code
+
+A use is reserved like a hold, and one use is one order:
+
+```sql
+UPDATE promo_code SET used = used + 1
+WHERE id = $id AND is_active AND (max_uses IS NULL OR used < max_uses);
+-- 0 rows affected means it's not valid
+```
+
+That update locks the code's row, so the per-customer count that follows in the same transaction runs one at a time. `promo_code_uses_within_limit` is the final guard. A use is `HELD` until `PromoRedemptionsService.confirm`, or given back by `release`, or by `hold.expired` when a checkout is abandoned. Buyers get one answer for every refusal, so guessing teaches them nothing. Checkout must rate-limit this route (doc 09), and must apply `discount` only to the `ticketTypeIds` it's given back.
 
 ## 2. Holding inventory
 

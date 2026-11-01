@@ -135,6 +135,7 @@ model TicketType {
   parents      TicketAddOn[]           @relation("AddOn")
   addOns       TicketAddOn[]           @relation("Parent")
   optionGroups TicketTypeOptionGroup[]
+  promoCodes   PromoCodeTicket[]
 
   // The target of TicketTypePool's composite foreign key.
   @@unique([id, eventId, organizationId])

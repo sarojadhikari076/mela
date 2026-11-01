@@ -85,7 +85,7 @@ flowchart LR
 
 - [x] Events and occurrences (one occurrence per event, with images and publishing still to come)
 - [x] Ticket types, inventory pools
-- [x] `packages/pricing` with property tests (discounts arrive with promo codes in Phase 2)
+- [x] `packages/pricing` with property tests, including discounts
 - [x] Inventory holds with concurrency tests (extending and converting holds arrive with checkout)
 - [x] Sweeper job, outbox relay
 - [ ] Public event page with all-in prices
@@ -111,7 +111,7 @@ flowchart LR
 - [ ] Event editor with live preview, publish flow, scheduled publish (the edit drawer and publish flow are done. Live preview and scheduled publish are still to come)
 - [x] Categories, ticket board, sales windows, releases, add-ons, per-order limits (checkout enforces them when it arrives)
 - [x] Custom questions per order and per attendee, as option groups (buyers answer them in checkout)
-- [ ] Promo codes with atomic limits
+- [x] Promo codes with atomic limits (organiser side and redemption. Buyers enter codes when checkout arrives, and bulk generation is M3)
 - [ ] Fee modes and VAT settings
 - [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
 - [x] Team invites and roles (door staff limited to one event comes with the scanner, and event managers limited to assigned events is still to come)
