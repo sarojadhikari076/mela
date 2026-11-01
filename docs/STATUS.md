@@ -26,7 +26,7 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
-**Checkout.** Needs `pnpm dev` restarted, so the migrations load. No sign-in needed. Riverside's Stripe account is a stand-in, so paying there stops with "You haven't been charged". Real card payments need an organisation that reached Active: New festival has First Real Sale at http://localhost:3000/e/first-real-sale. Use card 4242 4242 4242 4242, any future date and any security code.
+**Checkout and tickets.** Needs `pnpm dev` restarted, so the migrations load. No sign-in needed. Riverside's Stripe account is a stand-in, so paying there stops with "You haven't been charged". Real card payments need an organisation that reached Active: New festival has First Real Sale at http://localhost:3000/e/first-real-sale. Use card 4242 4242 4242 4242, any future date and any security code.
 
 1. Open http://localhost:3000/e/riverside-festival-2027. Tickets on sale have − and + beside them. Sold-out ones don't. Add two Weekend Passes and choose Continue.
 2. The total is £244.30, with a booking fee line, and a timer shows 15 minutes.
@@ -289,6 +289,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Local data needs a matching volume.** Deleting the `storage-data` Docker volume alone leaves seeded events pointing at missing images.
 - **Only a plain card payment has run on real Stripe.** Order TP-9KTU5U paid £20.65 with Stripe's test card, with a 65p application fee on New festival's account. 3D Secure, declined cards, Apple Pay and Google Pay are unproven, and the wallets need the domain registered with Stripe.
 - **Stripe's form also offers Pay by Bank, Klarna, Revolut Pay and Amazon Pay,** because `automatic_payment_methods` follows the organiser's account. Doc 03 only plans cards and wallets for M1. Decide which to allow.
+- **Orders paid before ticketing existed have no tickets or email.** Their `order.paid` was published with nobody listening. This only affects local test orders such as TP-9KTU5U.
 - **A buyer refunded for paying too late isn't emailed.** They only see it on the page.
 - **Anyone with an order's link can see its tickets,** and a stolen link can't be revoked yet. Doc 03's email code lookup and account pages come later.
 - **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
@@ -358,7 +359,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
-- Tickets and email: added a `ticketing` module that issues Ed25519-signed tickets from `order.paid`, with per-event keys derived from one secret, a confirmation email, and a guest ticket page with QR codes reached by a signed link in the URL fragment.
+- Tickets and email: added a `ticketing` module that issues Ed25519-signed tickets from `order.paid`, with per-event keys derived from one secret, a confirmation email, and a guest ticket page with QR codes reached by a signed link in the URL fragment. Eight guards were broken on purpose, and all were caught. A second real test card payment, TP-NF2T3T, went from Stripe through the worker to a QR code and an email.
 - First real payment: Stripe's test card bought a ticket on New festival's real connected account. Stripe shows £20.65 with a 65p application fee, and the database shows the order, 1 sold and 0 held. Watching it showed three things tests hadn't: the confirmation promised tickets that don't exist yet, the timer didn't show the hold's extension, and the event page logged a Next.js error.
 - Checkout slice 2: added `POST /v1/checkouts/:id/payment` on the connected account, the Payment Element, an `orders` module, and one transaction that turns holds into sales and writes the order. Stripe is always asked what happened, so the webhook and confirmation page can race safely. A payment after a lapsed hold takes the tickets again, or refunds once. Reading the event registry showed a second consumer replaced the first, which would have stopped expired promo codes being released, so topics now reach every consumer. Nineteen guards were broken on purpose. Fifteen were caught. A payment naming another checkout survived until it got its own test, and the other three are each repeated by a second check in the same path.
 - Checkout slice 1: added a `checkout` module with signed tokens, every sales rule in a pure `resolveBasket`, a server quote, all-or-nothing holds, details and cancelling, plus a ticket picker and checkout page. 100 parallel buyers of one ticket gets exactly one hold. Buyers never see stock, because the inventory error is replaced on the way out.
