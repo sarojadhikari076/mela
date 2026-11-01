@@ -309,7 +309,18 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
                 </span>
               </Fact>
               <Fact label="Web address">
-                <span className="break-all">/e/{event.slug}</span>
+                {event.status === 'PUBLISHED' || event.status === 'CANCELLED' ? (
+                  <a
+                    className="break-all underline"
+                    href={`${process.env.WEB_URL ?? ''}/e/${event.slug}`}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    /e/{event.slug}
+                  </a>
+                ) : (
+                  <span className="break-all">/e/{event.slug}</span>
+                )}
               </Fact>
               <Fact label="Age">
                 {event.minimumAge === null ? 'All ages' : `${String(event.minimumAge)} and over`}

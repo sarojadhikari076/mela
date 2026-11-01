@@ -10,6 +10,8 @@ import {
   meControllerMe,
   optionGroupsControllerList,
   promoCodesControllerList,
+  publicEventsControllerAvailability,
+  publicEventsControllerFind,
   organizationsControllerList,
   organizationsControllerMembers,
   organizationsControllerVatSettings,
@@ -30,6 +32,8 @@ import type {
   OptionGroupListDtoOutput,
   PoolListDtoOutput,
   PromoCodeListDtoOutput,
+  PublicAvailabilityDtoOutput,
+  PublicEventDtoOutput,
   CategoryListDtoOutput,
   ReadinessDtoOutput,
   TicketTypeListDtoOutput,
@@ -172,6 +176,47 @@ export async function listAuditLog(
   }
 
   return data;
+}
+
+/** Returns null when buyers can't see the event, which isn't a failure. */
+export async function getPublicEvent(
+  client: ApiClient,
+  slug: string,
+): Promise<PublicEventDtoOutput | null> {
+  const { data, response } = await publicEventsControllerFind({
+    client,
+    path: { slug },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 404) {
+    return null;
+  }
+
+  if (!data) {
+    throw new Error(`Could not load the event: ${response?.status ?? 'no response'}`);
+  }
+
+  return data;
+}
+
+/** Returns null when there's nothing to show, which the page explains rather than failing. */
+export async function getPublicAvailability(
+  client: ApiClient,
+  slug: string,
+): Promise<PublicAvailabilityDtoOutput | null> {
+  try {
+    const { data } = await publicEventsControllerAvailability({
+      client,
+      cache: 'no-store',
+      path: { slug },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+
+    return data ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Returns null when this member's role can't see these, which isn't a failure. */

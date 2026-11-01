@@ -7,12 +7,14 @@ import { PromotionsModule } from '../promotions/index.js';
 import { AttentionController } from './api/attention.controller.js';
 import { EventLifecycleController } from './api/event-lifecycle.controller.js';
 import { OptionGroupsController } from './api/option-groups.controller.js';
+import { PublicEventsController } from './api/public-events.controller.js';
 import { TicketCategoriesController } from './api/ticket-categories.controller.js';
 import { TicketTypesController } from './api/ticket-types.controller.js';
 import { AttentionService } from './application/attention.service.js';
 import { EventDuplicationService } from './application/event-duplication.service.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
 import { OptionGroupsService } from './application/option-groups.service.js';
+import { PublicEventsService } from './application/public-events.service.js';
 import { ScheduledPublisher } from './application/scheduled-publisher.js';
 import { TicketCategoriesService } from './application/ticket-categories.service.js';
 import { TicketTypesService } from './application/ticket-types.service.js';
@@ -27,6 +29,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     AttentionController,
     EventLifecycleController,
     OptionGroupsController,
+    PublicEventsController,
     TicketCategoriesController,
     TicketTypesController,
   ],
@@ -37,6 +40,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     EventLifecycleService,
     OptionGroupsRepository,
     OptionGroupsService,
+    PublicEventsService,
     ScheduledPublisher,
     TicketCategoriesRepository,
     TicketCategoriesService,

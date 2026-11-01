@@ -88,7 +88,7 @@ flowchart LR
 - [x] `packages/pricing` with property tests, including discounts
 - [x] Inventory holds with concurrency tests (extending and converting holds arrive with checkout)
 - [x] Sweeper job, outbox relay
-- [ ] Public event page with all-in prices
+- [x] Public event page with all-in prices (Get tickets leads to the ticket list until checkout exists)
 
 **Paying and receiving**
 

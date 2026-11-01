@@ -19,7 +19,7 @@ import { EventsService } from '../../events/index.js';
 import { PoolsService, type PoolStock } from '../../inventory/index.js';
 import { MediaService } from '../../media/index.js';
 import { OptionGroupNotInEventError } from '../domain/option-group-errors.js';
-import { requiredOptionLimit } from '../domain/option-stock.js';
+import { cheapestRequiredChange, requiredOptionLimit } from '../domain/option-stock.js';
 import { createsReleaseCycle, resolveSalesStates } from '../domain/sales-state.js';
 import {
   CategoryNotInEventError,
@@ -220,6 +220,26 @@ export class TicketTypesService {
 
   async list(eventId: string): Promise<TicketTypeList> {
     return { items: await this.views(await this.events.find(eventId)) };
+  }
+
+  /** What a buyer pays first: each ticket's all-in price with its cheapest required options. */
+  async allInPrices(event: EventView): Promise<Map<string, number>> {
+    const [records, poolStock, optionGroups] = await Promise.all([
+      this.ticketTypes.list(event.id),
+      this.pools.stock(event.id),
+      this.optionGroups.list(event.id),
+    ]);
+    const stock = new Map(poolStock.map((pool) => [pool.id, pool]));
+    const available = (poolId: string) => stock.get(poolId)?.available ?? 0;
+
+    return new Map(
+      records.map(({ id, priceMinor, optionGroupIds }) => {
+        const required = optionGroups.filter((group) => optionGroupIds.includes(group.id));
+        const unitPrice = priceMinor + cheapestRequiredChange(required, available);
+
+        return [id, quoteTicket(unitPrice, event.feeMode, STANDARD_FEE_SCHEDULE).buyerPaysMinor];
+      }),
+    );
   }
 
   async create(eventId: string, input: TicketTypeInput): Promise<TicketTypeView> {

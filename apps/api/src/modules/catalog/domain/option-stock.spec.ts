@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { requiredOptionLimit } from './option-stock.js';
+import { cheapestRequiredChange, requiredOptionLimit } from './option-stock.js';
 
 const available = new Map([
   ['small', 2],
@@ -41,5 +41,58 @@ describe('requiredOptionLimit', () => {
 
   it('uses the tightest of several groups', () => {
     expect(requiredOptionLimit([group(['small', 'medium']), group(['small'])], lookup)).toBe(2);
+  });
+});
+
+describe('cheapestRequiredChange', () => {
+  const stock: Record<string, number> = { free: 0, paid: 5 };
+  const available = (poolId: string) => stock[poolId] ?? 0;
+  const group = (choices: { poolId: string | null; priceChangeMinor: number }[]) => ({
+    isRequired: true,
+    scope: 'PER_ITEM' as const,
+    choices,
+  });
+
+  it('moves up when the free choice sells out', () => {
+    const groups = [
+      group([
+        { poolId: 'free', priceChangeMinor: 0 },
+        { poolId: 'paid', priceChangeMinor: 300 },
+      ]),
+    ];
+
+    expect(cheapestRequiredChange(groups, available)).toBe(300);
+  });
+
+  it('adds nothing while a free choice is left', () => {
+    const groups = [
+      group([
+        { poolId: null, priceChangeMinor: 0 },
+        { poolId: 'paid', priceChangeMinor: 300 },
+      ]),
+    ];
+
+    expect(cheapestRequiredChange(groups, available)).toBe(0);
+  });
+
+  it('adds up across required groups', () => {
+    const paid = group([{ poolId: 'paid', priceChangeMinor: 200 }]);
+
+    expect(cheapestRequiredChange([paid, paid], available)).toBe(400);
+  });
+
+  it('ignores optional groups, per-order groups and groups with nothing left', () => {
+    const paid = [{ poolId: 'paid', priceChangeMinor: 200 }];
+
+    expect(
+      cheapestRequiredChange(
+        [
+          { isRequired: false, scope: 'PER_ITEM', choices: paid },
+          { isRequired: true, scope: 'PER_ORDER', choices: paid },
+          group([{ poolId: 'free', priceChangeMinor: 900 }]),
+        ],
+        available,
+      ),
+    ).toBe(0);
   });
 });

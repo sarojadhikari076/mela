@@ -1,9 +1,4 @@
-import type {
-  EventReadinessCheck,
-  EventType,
-  EventView,
-  RefundPolicy,
-} from '@ticketpulse/contracts';
+import type { EventReadinessCheck, EventType, EventView } from '@ticketpulse/contracts';
 
 export const EVENT_STATUS_LABELS: Record<EventView['status'], string> = {
   DRAFT: 'Draft',
@@ -45,13 +40,7 @@ export const FEE_MODE_LABELS: Record<EventView['feeMode'], string> = {
   ABSORB: 'Taken from your price',
 };
 
-export const REFUND_POLICY_LABELS: Record<RefundPolicy, string> = {
-  NO_REFUNDS: 'No refunds',
-  UP_TO_7_DAYS: 'Refunds up to 7 days before',
-  UP_TO_14_DAYS: 'Refunds up to 14 days before',
-  UP_TO_30_DAYS: 'Refunds up to 30 days before',
-  CUSTOM: 'My own policy',
-};
+export { REFUND_POLICY_LABELS } from '@ticketpulse/ui';
 
 export const READINESS_LABELS: Record<EventReadinessCheck, string> = {
   DESCRIPTION: 'Describe your event',

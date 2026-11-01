@@ -80,6 +80,17 @@ export class EventsService {
     return event;
   }
 
+  /** Drafts and archived events answer like events that don't exist. */
+  async findPublicBySlug(slug: string) {
+    const event = await this.events.findPublicBySlug(slug);
+
+    if (!event) {
+      throw new EventNotFoundError();
+    }
+
+    return event;
+  }
+
   update(id: string, ifMatch: string | undefined, input: EventInput): Promise<EventView> {
     if (!z.uuid().safeParse(id).success) {
       throw new EventNotFoundError();

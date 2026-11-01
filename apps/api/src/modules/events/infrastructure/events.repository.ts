@@ -135,6 +135,14 @@ export class EventsRepository {
     return rows.map((row) => toView(row, this.media));
   }
 
+  /** Slugs are unique across the platform, so this is how a buyer's request finds its tenant. */
+  findPublicBySlug(slug: string) {
+    return this.database.event.findFirst({
+      where: { slug, status: { in: ['PUBLISHED', 'CANCELLED'] } },
+      select: { id: true, organizationId: true, organization: { select: { name: true } } },
+    });
+  }
+
   async find(id: string): Promise<EventView | null> {
     const row = await this.prisma.client.event.findUnique({
       where: { id },

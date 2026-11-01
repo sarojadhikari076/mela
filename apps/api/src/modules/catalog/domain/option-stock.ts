@@ -22,3 +22,29 @@ export function requiredOptionLimit(
 
   return limits.length === 0 ? null : Math.min(...limits);
 }
+
+type PricedGroup = {
+  isRequired: boolean;
+  scope: 'PER_ITEM' | 'PER_ORDER';
+  choices: { poolId: string | null; priceChangeMinor: number }[];
+};
+
+/**
+ * The least a buyer must add to a ticket for its required options, among choices still in stock.
+ * Headlines include it, so they stay true once a free choice sells out (doc 16). A group with
+ * nothing left adds nothing, because `requiredOptionLimit` has already made the ticket sold out.
+ */
+export function cheapestRequiredChange(
+  groups: readonly PricedGroup[],
+  available: (poolId: string) => number,
+): number {
+  return groups.reduce((total, { isRequired, scope, choices }) => {
+    const changes = choices
+      .filter(({ poolId }) => poolId === null || available(poolId) > 0)
+      .map(({ priceChangeMinor }) => priceChangeMinor);
+
+    return isRequired && scope === 'PER_ITEM' && changes.length > 0
+      ? total + Math.min(...changes)
+      : total;
+  }, 0);
+}

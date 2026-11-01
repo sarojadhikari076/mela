@@ -222,11 +222,11 @@ Event pages use Next.js Cache Components with partial prerendering.
 
 | Part of the page | Strategy |
 |---|---|
-| Hero, description, lineup, FAQs | Cached, tagged `event:<id>`, invalidated on edit |
+| Hero, description, lineup, FAQs | Cached for a minute, tagged `event:<slug>` (decision 118) |
 | Live availability and prices | Dynamic, streamed inside Suspense |
 | Checkout | Fully dynamic, client-driven |
 
-Publishing an event calls an internal revalidation endpoint, so edits appear within seconds without sacrificing CDN speed.
+Edits appear within a minute. An internal revalidation endpoint can make that seconds, if it's needed. A build runs without the API, so `/e/[slug]` is checked against a placeholder, and real events render on their first visit.
 
 ### Data access
 

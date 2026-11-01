@@ -7,16 +7,16 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Live preview and scheduled publish are done. Stripe Connect stays on hold until the owner picks it up. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, and preview and scheduled publish are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** The public event page is done. Stripe Connect stays on hold until the owner picks it up. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, and preview and scheduled publish are done and waiting for their test.
+Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are done and waiting for their test.
 
-1. **Ask the owner what's next.** Event theming is the only organiser item left in doc 12's Phase 2 that doesn't need Stripe. Otherwise, the storefront's public event page comes next under decision 042, and can render `EventPage` from `packages/ui`.
+1. **Ask the owner what's next.** Everything left before a real purchase needs Stripe. Event theming, and the event page's location, lineup and FAQ sections, are what's left without it.
 2. **Stripe Connect onboarding,** when the owner is ready. It needs a Stripe test account. Don't start it until they say so. Add connected payouts to the publish readiness checks as part of it (doc 14, decision 093).
 3. Then checkout, which brings orders, revenue and sales charts.
 
@@ -27,6 +27,17 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Public event page.** Needs `pnpm dev` running. No sign-in needed, so use a private window.
+
+1. Open http://localhost:3000/e/riverside-festival-2027. Below the artwork, the name, date, place and "By Riverside Events", with "From £122.15, all fees included". Tickets sit in a panel that stays in view on a wide window.
+2. Early Bird says Sold out, and Final Release says Next release. Add-ons and parking aren't listed. Nothing says how many are left.
+3. In the dashboard, open the event's Web address link: it opens this page. Moonlight Jazz Night's address works once it's published.
+4. Open http://localhost:3000/e/community-picnic. It's a draft, so it says the page can't be found.
+5. Change a published event's fee to "Taken from your price". Prices change on the next reload. Change its summary: that takes up to a minute to show.
+6. Publish a new event, then cancel it. Its page stays, says it's cancelled, and shows no tickets.
+7. At phone width, a bar at the bottom shows the price, and Get tickets jumps to the list. It can't buy anything yet: the panel says checkout opens soon.
+8. Paste the address into a link preview tool, or view the page source. It has a title, description and the cover image.
 
 **Live preview.** Needs `pnpm dev` restarted, so the new route loads.
 
@@ -240,7 +251,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **A failed scheduled publish only shows in the dashboard.** Nobody is emailed, so an organiser who isn't signed in won't know their on-sale didn't happen. Add this with the email work.
 - **Scheduled publishes can be up to a minute late,** and only run while a worker is up. After downtime, overdue events publish on the next run, or fail if the event has ended. Job failures are logged, and there's no dead-letter alert yet (doc 07).
 - **A scheduled time has no warning in the event's checklist or the ticket pages.** Pausing the last ticket shows on the notice, not at the moment of pausing.
-- **The preview uses the dashboard's type,** not the storefront's, and shows no options, add-ons or checkout. Unsaved images aren't in it, because images save as they're chosen. There's no phone-sized frame on a wide screen, and no link to share. See doc 14, decision 115.
+- **The preview uses the dashboard's type,** not the storefront's, and doesn't count required options in its prices, so a ticket with a paid required choice reads higher on the live page. It shows no options, add-ons or checkout. Unsaved images aren't in it, because images save as they're chosen. There's no phone-sized frame on a wide screen, and no link to share. See doc 14, decision 115.
 - **The preview's prices are an estimate from the browser,** because the fee choice may not be saved. `packages/pricing` is the same code the API uses.
 - **Publishing can race a ticket change.** Readiness is checked just before the write, so pausing the last ticket at the same moment could publish an event with nothing on sale. Nothing breaks, and the organiser sees it on the overview.
 - **Copying an event can leave image files behind.** If the database step fails after files were copied, they go unused. A source image missing from storage makes the copy fail, which only happens locally after deleting the `storage-data` volume.
@@ -248,8 +259,13 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Prices copy as they are.** Nothing suggests next year's prices.
 - **Images aren't cleaned up.** Removed and replaced images stay in storage, and they and unfinished uploads count towards an event's 200. See doc 16.
 - **Image storage is unproven on R2, and the API image hasn't been rebuilt with `sharp`.** Both wait for the release gate. See docs 10 and 16.
-- **Images only show in the dashboard,** until the storefront's event page exists. Organisation logos (doc 03) aren't built.
+- **Organisation logos (doc 03) aren't built.** The event page shows the event's own logo.
 - **Local data needs a matching volume.** Deleting the `storage-data` Docker volume alone leaves seeded events pointing at missing images.
+- **The public event page can't sell.** Get tickets only jumps to the list, because checkout needs Stripe.
+- **Event edits take up to a minute to reach the public page,** and a page that's just been published can stay missing for about 10 seconds. Prices and ticket states are always live. See doc 14, decision 118.
+- **The event page has no location map, lineup, FAQs, add to calendar, organiser page or event theming,** and no structured data (M3). Its LCP and JS budgets in docs 03 and 11 haven't been measured, and the cover isn't resized for phones.
+- **Public routes have no rate limit,** and `Cache-Control` on availability does nothing until a CDN sits in front. General API rate limiting must cover them before release.
+- **The first visit to an event renders on request.** Only a placeholder path is built ahead, so nothing is prerendered per event, and this hasn't been load tested.
 - **Sales rules aren't enforced yet,** because checkout doesn't exist. It must use `resolveSalesStates`, order limits, add-on parents and age rules.
 - **Options have no buyer side yet.** Nobody is asked anything and no answers are stored, because checkout doesn't exist. Checkout must add price changes to the unit price, hold each choice's pool with the ticket, and insist on required options (doc 07). The storefront's "from" price must allow for a free choice selling out (doc 16). The access limits and 30-day deletion for health data (doc 09, decision 082) arrive with answers, and the 30 days is waiting on the solicitor.
 - **Options are asked oldest first,** and can't be reordered yet. Attaching one to many tickets means editing each ticket, because there's no way to do it from the option.
@@ -307,6 +323,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Public event page: added `/v1/public/events/:slug` and its availability route, with explicit schemas that never expose stock, and `/e/[slug]` on the storefront, with cached details, streamed live tickets, a phone bar and share metadata. The from price now counts the cheapest required option still in stock, which closes the risk in doc 16. Seeing the real page showed the preview quoting a ticket that wasn't on sale, so both now use one rule. Thirteen guards were broken on purpose. Twelve were caught, and the thirteenth turned out not to change any response, so it proved nothing.
 - Preview and scheduled publish: added `publish_at` on drafts, a one-minute worker job that re-checks readiness, a failure alert in the bell, and a Preview tab beside the form, using a new `EventPage` in `packages/ui` for the storefront to reuse. A real worker published a scheduled event in a throwaway browser test, recorded as automatic. Twelve guards were broken on purpose. Three were hidden by a second check in the same path, so each now has its own test. The fourth survivor, a removed tenant scope, was still refused and rolled back by a scoped read in the same transaction.
 - Fee modes and VAT: added an event-level fee choice with a worked example, and a VAT number and rate on the organisation with a database check, a Settings card and audit entries. Edits that leave `feeMode` out keep it, so an older client can't silently change what buyers pay. Eleven guards were broken on purpose. Writing the audit entry outside the transaction survived, because the rollback tests failed before anything was written, so they now fail after the entry is written.
 - Promo codes: added per-ticket discounts to `packages/pricing`, a `promotions` module with a Promotions tab, and redemption with database-enforced limits, built ahead of checkout as holds were. 100 parallel buyers for one use gets exactly one. Eleven guards were broken on purpose, and five survived until each got its own test. A clean run then exposed a real race: a retry could release its own parallel retry's use. That's fixed, and stressed at 12 parallel retries over 30 rounds. A browser test also caught the drawer crashing on open.
@@ -316,4 +333,3 @@ Newest first. Keep the last 10.
 - Event lifecycle: added publish, back to draft, cancel and archive as a tested state machine, with readiness checks in `catalog`, a setup checklist, and event type, summary, minimum age and refund policy. Six deliberately broken guards were tried, and the write's tenant scope survived at first because an earlier check hid it, so it now has its own test. Going back to draft wasn't in the brief, but without it a mistaken publish could only be cancelled.
 - Event overview: researched Stripe, Shopify, Hi.Events, Eventcube and HeroUI Pro, then rebuilt the page around sales KPIs, an attention list, capacity and ticket line-up charts, Coming up and a grouped ticket table. Found that a ticket's sold count is really its pool's, so totals come from pools, and revenue and sales history wait for orders.
 - Images: added the `media` module, with browsers uploading straight to a private bucket and the API re-encoding files to WebP in a public one. Covers, logos and ticket images now appear across the dashboard, and SeaweedFS joined the local services and integration tests. A signed length is what makes storage refuse a wrong size. Seven deliberately broken guards were each caught, after one first attempt turned out not to remove the guard at all.
-- Option groups: added one event-level concept for sizes, access needs and questions, with choices that carry a price change and stock in a dedicated pool, presets, an Options tab and a picker in the ticket drawer. Two rules weren't in the brief: a required option needs a free choice, so the headline stays honest, and a ticket reads as sold out once a required option runs out. A browser check showed a refused save looked like nothing happening, so drawer errors moved beside the Save button. Five deliberately broken guards were each caught by the tests.

@@ -17,7 +17,7 @@ test.describe('as the owner', () => {
     const preview = page.getByRole('region', { name: 'Preview of your event page' });
 
     await expect(preview.getByRole('heading', { name: 'Riverside Festival 2027' })).toBeVisible();
-    await expect(preview.getByText('all fees included')).toBeVisible();
+    await expect(preview.getByText('From £122.15, all fees included')).toBeVisible();
     await expect(preview.getByText("Tickets can't be bought", { exact: false })).toBeVisible();
 
     await page.getByLabel('Event name').fill('A Name Nobody Saved');

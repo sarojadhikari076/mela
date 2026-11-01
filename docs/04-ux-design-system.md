@@ -72,7 +72,8 @@ Moments worth investing in:
 
 - Mobile: full-bleed image, title, date, place, all-in "from" price, sticky "Get tickets" bar.
 - Desktop: two columns, with a sticky ticket panel.
-- Sections: tickets, about, lineup or timetable, location, FAQs, organiser, refund policy.
+- Sections: tickets, about, lineup or timetable, location, FAQs, organiser, refund policy. Built so far: tickets, about, organiser, age and refund policy, in `EventPage` from `packages/ui`.
+- Its columns follow its own width, not the window's, so the dashboard's preview matches.
 
 ### Checkout
 

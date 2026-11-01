@@ -1,0 +1,101 @@
+import { Injectable } from '@nestjs/common';
+import { isPubliclyListed } from '@ticketpulse/contracts';
+import type {
+  PublicAvailability,
+  PublicEvent,
+  PublicTicket,
+  TicketTypeView,
+} from '@ticketpulse/contracts';
+import { ClsService } from 'nestjs-cls';
+
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { Clock } from '../../../core/time/clock.js';
+import { EventsService } from '../../events/index.js';
+import { TicketCategoriesService } from './ticket-categories.service.js';
+import { TicketTypesService } from './ticket-types.service.js';
+
+const PUBLIC_STATES: Partial<Record<TicketTypeView['salesState'], PublicTicket['state']>> = {
+  ON_SALE: 'ON_SALE',
+  SCHEDULED: 'NOT_YET',
+  WAITING_FOR_RELEASE: 'NEXT_RELEASE',
+  PAUSED: 'PAUSED',
+  SOLD_OUT: 'SOLD_OUT',
+};
+
+/** Buyers have no organisation, so the event's own slug decides which tenant this runs as. */
+@Injectable()
+export class PublicEventsService {
+  constructor(
+    private readonly cls: ClsService,
+    private readonly tenant: TenantContext,
+    private readonly events: EventsService,
+    private readonly tickets: TicketTypesService,
+    private readonly categories: TicketCategoriesService,
+    private readonly clock: Clock,
+  ) {}
+
+  private async asEventTenant<Result>(
+    slug: string,
+    work: (id: string, organiserName: string) => Promise<Result>,
+  ): Promise<Result> {
+    const { id, organizationId, organization } = await this.events.findPublicBySlug(slug);
+
+    return this.cls.run(() => {
+      this.tenant.enter(organizationId);
+
+      return work(id, organization.name);
+    });
+  }
+
+  find(slug: string): Promise<PublicEvent> {
+    return this.asEventTenant(slug, async (id, organiserName) => ({
+      ...(await this.events.find(id)),
+      organiserName,
+    }));
+  }
+
+  availability(slug: string): Promise<PublicAvailability> {
+    return this.asEventTenant(slug, async (id) => {
+      const event = await this.events.find(id);
+
+      if (event.status === 'CANCELLED') {
+        return { saleStatus: 'CANCELLED', fromPrice: null, categories: [] };
+      }
+
+      const [{ items }, { items: categories }, prices] = await Promise.all([
+        this.tickets.list(id),
+        this.categories.list(id),
+        this.tickets.allInPrices(event),
+      ]);
+      const listed = items.filter(isPubliclyListed).map((ticket): PublicTicket => {
+        const { amountMinor, currency } = ticket.buyerPays;
+
+        return {
+          id: ticket.id,
+          name: ticket.name,
+          description: ticket.description,
+          imageUrl: ticket.imageUrl,
+          state: PUBLIC_STATES[ticket.salesState] ?? 'ENDED',
+          price: { amountMinor: prices.get(ticket.id) ?? amountMinor, currency },
+          isMinimum: ticket.kind === 'DONATION',
+          salesStartsAt: ticket.salesStartsAt,
+          minimumAge: ticket.minimumAge,
+        };
+      });
+      const [cheapest] = listed
+        .filter(({ state }) => state === 'ON_SALE')
+        .toSorted((a, b) => a.price.amountMinor - b.price.amountMinor);
+
+      return {
+        saleStatus: this.clock.now() >= new Date(event.endsAt) ? 'ENDED' : 'OPEN',
+        fromPrice: cheapest?.price ?? null,
+        categories: categories.flatMap(({ id: categoryId, name }) => {
+          const inCategory = items.filter((ticket) => ticket.categoryId === categoryId);
+          const shown = listed.filter((ticket) => inCategory.some(({ id }) => id === ticket.id));
+
+          return shown.length === 0 ? [] : [{ id: categoryId, name, tickets: shown }];
+        }),
+      };
+    });
+  }
+}

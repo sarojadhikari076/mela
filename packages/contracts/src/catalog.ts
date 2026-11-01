@@ -393,6 +393,22 @@ export const OPTION_GROUP_PRESETS = [
 ] as const satisfies readonly OptionGroupPreset[];
 
 /** Live conditions an organiser may want to act on, so they clear themselves when resolved. */
+/** What buyers can browse. Add-ons appear in checkout, and unlisted tickets need a link. */
+export function isPubliclyListed({
+  status,
+  saleMode,
+  visibility,
+  salesState,
+}: Pick<TicketTypeView, 'status' | 'saleMode' | 'visibility' | 'salesState'>): boolean {
+  if (status === 'ARCHIVED' || status === 'DRAFT' || saleMode !== 'STANDALONE') {
+    return false;
+  }
+
+  return visibility === 'HIDDEN_WHEN_UNAVAILABLE'
+    ? salesState !== 'SOLD_OUT' && salesState !== 'ENDED'
+    : visibility === 'PUBLIC';
+}
+
 export const ATTENTION_KINDS = [
   'PUBLISH_FAILED',
   'SOLD_OUT',

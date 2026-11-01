@@ -129,6 +129,11 @@ Prisma's trade-offs should be managed deliberately:
 | 114 | Scheduled work is audited as a system actor, `TicketPulse` with `Automatic` in place of an email | Accepted | Crediting whoever scheduled it | They didn't do it at that moment, and they may have left. Their scheduling has its own entry |
 | 115 | Preview lives in the dashboard behind sign-in, with no shareable link | Accepted | A signed public preview link | Nothing needs one yet, and a public link to an unpublished event is a new thing to secure. It can follow if organisers ask |
 | 116 | The buyer's page is `EventPage` in `packages/ui`, fed text that's already worked out | Accepted | Building it twice | The storefront will render the same component, so a preview can't drift from the real page |
+| 117 | Public event routes live in `catalog`, and run as the tenant the slug belongs to | Accepted | Starting the `discovery` module now | They need tickets, options and prices, which `catalog` owns. `discovery` arrives with listing and search |
+| 118 | Event details are cached for a minute, with no revalidation endpoint yet | Accepted | Doc 05's internal revalidation call on every edit | That needs a shared secret and an event for every edit. Live availability is never cached, so sales state is always current. Add it if a minute proves too slow |
+| 119 | Buyers see an all-in price that includes the cheapest required option still in stock | Accepted | The ticket's own price | Settles the risk in doc 16: a headline must be a price someone can really pay |
+| 120 | Public responses never say how many tickets are left | Accepted | Showing stock, or "only 5 left" | Organisers' sales figures aren't public. Any scarcity message should be the organiser's choice |
+| 121 | Cancelled events keep their public page, and drafts and archived events answer as missing | Accepted | Removing cancelled pages | Ticket holders follow the link to find out what happened |
 
 ## Notes on licensing
 

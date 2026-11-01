@@ -2,7 +2,7 @@
 
 import { Button, Card, Paragraph } from '@heroui/react';
 import type { CategoryView, EventView, TicketTypeView } from '@ticketpulse/contracts';
-import { EventPage } from '@ticketpulse/ui';
+import { EventPage, EventTicketList } from '@ticketpulse/ui';
 import { useState } from 'react';
 
 import { buildEventPage } from '../../lib/event-preview';
@@ -17,12 +17,14 @@ export function EventPreviewWorkspace({
   tickets,
   canEdit,
   savedWhen,
+  organiser,
 }: {
   organizationId: string;
   event: EventView;
   categories: CategoryView[];
   tickets: TicketTypeView[];
   canEdit: boolean;
+  organiser: string;
   /** Formatted on the server, because browsers name timezones differently. */
   savedWhen: string;
 }) {
@@ -33,6 +35,7 @@ export function EventPreviewWorkspace({
   const content = buildEventPage(
     { ...values, feeMode: values.feeMode },
     event,
+    organiser,
     categories,
     tickets,
     isDateUnchanged ? savedWhen : undefined,
@@ -83,14 +86,16 @@ export function EventPreviewWorkspace({
             saved.
           </Paragraph>
           {/* The storefront is always dark, whatever the dashboard's theme. */}
-          <div className="dark overflow-hidden rounded-lg border border-border" data-theme="dark">
+          <div className="dark overflow-hidden rounded-lg border border-border" data-theme="stage">
             <EventPage
-              action={
-                <p className="text-center text-sm text-muted">
-                  Tickets can&apos;t be bought from this preview.
-                </p>
-              }
               content={content}
+              fromPrice={content.fromPrice}
+              tickets={
+                <EventTicketList
+                  footer="Tickets can't be bought from this preview."
+                  sections={content.sections}
+                />
+              }
             />
           </div>
         </section>

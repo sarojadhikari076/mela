@@ -1,7 +1,12 @@
-import type { CategoryView, EventView, TicketTypeView } from '@ticketpulse/contracts';
+import {
+  isPubliclyListed,
+  type CategoryView,
+  type EventView,
+  type TicketTypeView,
+} from '@ticketpulse/contracts';
 import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import type { EventPageContent } from '@ticketpulse/ui';
+import type { EventPageContent, EventPageSection } from '@ticketpulse/ui';
 
 import { REFUND_POLICY_LABELS } from './event-status';
 import { wallClockToInstant } from './event-times';
@@ -24,17 +29,6 @@ const STATE_NOTES: Partial<Record<TicketTypeView['salesState'], string>> = {
   SCHEDULED: 'Not on sale yet',
   WAITING_FOR_RELEASE: 'On sale when the ticket before it sells out',
 };
-
-/** What buyers can browse. Add-ons appear in checkout, and unlisted tickets need a link. */
-function isListed({ status, saleMode, visibility, salesState }: TicketTypeView): boolean {
-  if (status === 'ARCHIVED' || status === 'DRAFT' || saleMode !== 'STANDALONE') {
-    return false;
-  }
-
-  return visibility === 'HIDDEN_WHEN_UNAVAILABLE'
-    ? salesState !== 'SOLD_OUT' && salesState !== 'ENDED'
-    : visibility === 'PUBLIC';
-}
 
 function describeWhen(wallClock: string, timezone: string): string {
   try {
@@ -61,12 +55,13 @@ function describeRefunds({ refundPolicy, refundPolicyDetails }: PreviewValues): 
  */
 export function buildEventPage(
   values: PreviewValues,
-  event: Pick<EventView, 'coverImageUrl'>,
+  event: Pick<EventView, 'coverImageUrl' | 'logoImageUrl'>,
+  organiser: string,
   categories: readonly CategoryView[],
   tickets: readonly TicketTypeView[],
   savedWhen?: string,
-): EventPageContent {
-  const listed = tickets.filter(isListed);
+): EventPageContent & { fromPrice: string | null; sections: EventPageSection[] } {
+  const listed = tickets.filter(isPubliclyListed);
   const allIn = ({ price: { amountMinor } }: TicketTypeView) =>
     quoteTicket(amountMinor, values.feeMode, STANDARD_FEE_SCHEDULE).buyerPaysMinor;
   const display = (ticket: TicketTypeView, amountMinor: number) =>
@@ -79,7 +74,8 @@ export function buildEventPage(
     return `${ticket.kind === 'DONATION' ? 'From ' : ''}${display(ticket, allIn(ticket))}`;
   };
   const cheapest = listed
-    .filter(({ salesState }) => salesState !== 'SOLD_OUT' && salesState !== 'ENDED')
+    // READY is a draft's on-sale ticket, so the preview says what going live would show.
+    .filter(({ salesState }) => salesState === 'ON_SALE' || salesState === 'READY')
     .toSorted((a, b) => allIn(a) - allIn(b))[0];
 
   return {
@@ -87,6 +83,8 @@ export function buildEventPage(
     summary: values.summary,
     description: values.description,
     coverImageUrl: event.coverImageUrl,
+    logoImageUrl: event.logoImageUrl,
+    organiser,
     when: savedWhen ?? describeWhen(values.startsAt, values.timezone),
     venue: values.venueName,
     address: [values.venueAddress, values.city].filter((part) => part !== '').join(', '),

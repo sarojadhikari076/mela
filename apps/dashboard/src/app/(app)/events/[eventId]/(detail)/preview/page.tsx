@@ -43,6 +43,7 @@ export default async function EventPreviewPage({
       categories={categories}
       event={event}
       organizationId={organization.id}
+      organiser={organization.name}
       savedWhen={formatDateTime(event.startsAt, { timeZone: event.timezone })}
       tickets={tickets}
     />

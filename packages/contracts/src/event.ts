@@ -170,6 +170,62 @@ export const listEventsQuerySchema = z.object({
   cursor: z.uuid().optional(),
 });
 
+/** Named field by field, so nothing about sales, stock or versions can reach a buyer by accident. */
+export const publicEventSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  slug: z.string(),
+  summary: z.string(),
+  description: z.string(),
+  venueName: z.string(),
+  venueAddress: z.string(),
+  city: z.string(),
+  timezone: z.string(),
+  minimumAge: z.number().int().nullable(),
+  refundPolicy: z.enum(REFUND_POLICIES).nullable(),
+  refundPolicyDetails: z.string(),
+  coverImageUrl: z.url().nullable(),
+  logoImageUrl: z.url().nullable(),
+  organiserName: z.string(),
+  startsAt: z.iso.datetime(),
+  endsAt: z.iso.datetime(),
+});
+
+export const PUBLIC_SALE_STATUSES = ['OPEN', 'ENDED', 'CANCELLED'] as const;
+export const PUBLIC_TICKET_STATES = [
+  'ON_SALE',
+  'NOT_YET',
+  'NEXT_RELEASE',
+  'PAUSED',
+  'SOLD_OUT',
+  'ENDED',
+] as const;
+
+const publicMoneySchema = z.object({ amountMinor: z.number().int(), currency: z.string() });
+
+export const publicTicketSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string(),
+  imageUrl: z.url().nullable(),
+  state: z.enum(PUBLIC_TICKET_STATES),
+  /** All-in, with the cheapest required options still in stock. */
+  price: publicMoneySchema,
+  /** A donation ticket, where this is the least a buyer can pay. */
+  isMinimum: z.boolean(),
+  salesStartsAt: z.iso.datetime().nullable(),
+  minimumAge: z.number().int().nullable(),
+});
+
+/** Advisory, because the hold decides the truth. Never includes how many are left. */
+export const publicAvailabilitySchema = z.object({
+  saleStatus: z.enum(PUBLIC_SALE_STATUSES),
+  fromPrice: publicMoneySchema.nullable(),
+  categories: z.array(
+    z.object({ id: z.uuid(), name: z.string(), tickets: z.array(publicTicketSchema) }),
+  ),
+});
+
 export type EventType = (typeof EVENT_TYPES)[number];
 export type RefundPolicy = (typeof REFUND_POLICIES)[number];
 export type EventAction = (typeof EVENT_ACTIONS)[number];
@@ -180,4 +236,7 @@ export type EventDuplicateInput = z.infer<typeof eventDuplicateSchema>;
 export type EventInput = z.infer<typeof eventInputSchema>;
 export type EventView = z.infer<typeof eventSchema>;
 export type EventList = z.infer<typeof eventListSchema>;
+export type PublicEvent = z.infer<typeof publicEventSchema>;
+export type PublicTicket = z.infer<typeof publicTicketSchema>;
+export type PublicAvailability = z.infer<typeof publicAvailabilitySchema>;
 export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;
