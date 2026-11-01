@@ -277,4 +277,6 @@ Disabled by default, and enabled for each high-demand on-sale.
 | Refresh reporting read models | Event-driven, with a nightly rebuild |
 | Daily financial reconciliation | Nightly |
 
+A scheduled event is a draft with `publish_at` set. The job finds due events across every organisation, then handles each in that organisation's own context, using the version it read so a change made since then wins. If the event is still ready it publishes as usual, through the same transition as the button. If not, it stays a draft, loses its time, gets `publish_failed_at` and appears in the attention list until someone deals with it.
+
 Every job must be idempotent, have a retry policy, and send exhausted failures to a visible dead-letter queue with an alert.

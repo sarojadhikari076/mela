@@ -22,6 +22,13 @@ export const EVENT_STATUS_COLORS: Record<
   ARCHIVED: 'default',
 };
 
+/** A scheduled event is still a draft, but organisers should see it's going to go live. */
+export function eventStatusChip({ status, publishAt }: Pick<EventView, 'status' | 'publishAt'>) {
+  return status === 'DRAFT' && publishAt !== null
+    ? { label: 'Scheduled', color: 'accent' as const }
+    : { label: EVENT_STATUS_LABELS[status], color: EVENT_STATUS_COLORS[status] };
+}
+
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   FESTIVAL: 'Festival',
   GIG: 'Gig or concert',

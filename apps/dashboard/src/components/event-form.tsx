@@ -16,7 +16,7 @@ import {
 import { formatMoney } from '@ticketpulse/i18n';
 import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -60,9 +60,9 @@ const eventFormSchema = eventDetailsSchema
     message: 'End the event after it starts',
   });
 
-type EventFormValues = z.infer<typeof eventFormSchema>;
+export type EventFormValues = z.infer<typeof eventFormSchema>;
 
-function toFormValues(event: EventView): EventFormValues {
+export function toFormValues(event: EventView): EventFormValues {
   const { name, eventType, summary, description, venueName, venueAddress, city, timezone } = event;
 
   return {
@@ -146,17 +146,20 @@ export function EventForm({
   canEdit = true,
   isInDrawer = false,
   onSaved,
+  onValuesChange,
 }: {
   organizationId: string;
   event?: EventView;
   canEdit?: boolean;
   isInDrawer?: boolean;
   onSaved?: () => void;
+  /** Called as they type, for anything showing the event before it's saved. */
+  onValuesChange?: (values: EventFormValues) => void;
 }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [version, setVersion] = useState(event?.version);
-  const { control, handleSubmit, formState, reset } = useForm<EventFormValues>({
+  const { control, handleSubmit, formState, reset, subscribe } = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
     defaultValues: event ? toFormValues(event) : EMPTY_VALUES,
     mode: 'onTouched',
@@ -164,6 +167,15 @@ export function EventForm({
   const isDisabled = !canEdit;
   const refundPolicy = useWatch({ control, name: 'refundPolicy' });
   const feeMode = useWatch({ control, name: 'feeMode' });
+
+  useEffect(
+    () =>
+      subscribe({
+        formState: { values: true },
+        callback: ({ values }) => onValuesChange?.(values),
+      }),
+    [onValuesChange, subscribe],
+  );
 
   async function create(input: EventInput) {
     const { data } = await eventsControllerCreate({

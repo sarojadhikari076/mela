@@ -12,7 +12,7 @@ export function EventTabs({ eventId }: { eventId: string }) {
   const tabs = eventNavItems(eventId);
 
   return (
-    <nav aria-label="Event" className="flex gap-1">
+    <nav aria-label="Event" className="flex gap-1 overflow-x-auto">
       {tabs.map(({ label, href }) => {
         const active = pathname === href;
 

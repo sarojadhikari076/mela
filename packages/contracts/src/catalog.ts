@@ -393,14 +393,21 @@ export const OPTION_GROUP_PRESETS = [
 ] as const satisfies readonly OptionGroupPreset[];
 
 /** Live conditions an organiser may want to act on, so they clear themselves when resolved. */
-export const ATTENTION_KINDS = ['SOLD_OUT', 'LOW_STOCK', 'SALES_ENDING', 'PAUSED'] as const;
+export const ATTENTION_KINDS = [
+  'PUBLISH_FAILED',
+  'SOLD_OUT',
+  'LOW_STOCK',
+  'SALES_ENDING',
+  'PAUSED',
+] as const;
 
 export const attentionItemSchema = z.object({
   kind: z.enum(ATTENTION_KINDS),
   eventId: z.uuid(),
   eventName: z.string(),
-  ticketTypeId: z.uuid(),
-  ticketName: z.string(),
+  /** Null when it's about the whole event. */
+  ticketTypeId: z.uuid().nullable(),
+  ticketName: z.string().nullable(),
   available: z.number().int(),
   salesEndsAt: z.iso.datetime().nullable(),
 });

@@ -118,11 +118,17 @@ export const eventDuplicateSchema = z.strictObject({
   startsAt: z.iso.datetime({ offset: true }),
 });
 
+export const eventScheduleSchema = z.strictObject({ publishAt: z.iso.datetime({ offset: true }) });
+
 export const eventSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   slug: z.string(),
   status: z.enum(EVENT_STATUSES),
+  /** Set on a draft that will publish itself. */
+  publishAt: z.iso.datetime().nullable(),
+  /** When a scheduled publish last found the event wasn't ready, until someone deals with it. */
+  publishFailedAt: z.iso.datetime().nullable(),
   eventType: z.enum(EVENT_TYPES),
   summary: z.string(),
   description: z.string(),
@@ -169,6 +175,7 @@ export type RefundPolicy = (typeof REFUND_POLICIES)[number];
 export type EventAction = (typeof EVENT_ACTIONS)[number];
 export type EventReadinessCheck = (typeof EVENT_READINESS_CHECKS)[number];
 export type EventReadiness = z.infer<typeof eventReadinessSchema>;
+export type EventScheduleInput = z.infer<typeof eventScheduleSchema>;
 export type EventDuplicateInput = z.infer<typeof eventDuplicateSchema>;
 export type EventInput = z.infer<typeof eventInputSchema>;
 export type EventView = z.infer<typeof eventSchema>;

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCookieAuth,
@@ -14,6 +14,7 @@ import {
   EVENT_EDITOR_ROLES,
   eventDuplicateSchema,
   eventReadinessSchema,
+  eventScheduleSchema,
   eventSchema,
   problemSchema,
 } from '@ticketpulse/contracts';
@@ -27,6 +28,7 @@ import { EventLifecycleService } from '../application/event-lifecycle.service.js
 class EventDuplicateDto extends createZodDto(eventDuplicateSchema) {}
 class EventReadinessDto extends createZodDto(eventReadinessSchema) {}
 class LifecycleEventDto extends createZodDto(eventSchema) {}
+class EventScheduleDto extends createZodDto(eventScheduleSchema) {}
 class LifecycleProblemDto extends createZodDto(problemSchema) {}
 
 const OK = 200;
@@ -74,6 +76,37 @@ export class EventLifecycleController {
     @Headers('if-match') ifMatch: string | undefined,
   ): Promise<EventView> {
     return this.lifecycle.apply(eventId, 'PUBLISH', ifMatch);
+  }
+
+  @Post('publish-schedule')
+  @HttpCode(OK)
+  @RequireRole(...EVENT_EDITOR_ROLES)
+  @ApiHeader({ name: 'If-Match', required: true, description: 'The version being acted on' })
+  @ZodResponse({ status: OK, type: LifecycleEventDto })
+  @ApiForbiddenResponse({ type: LifecycleProblemDto.Output })
+  @ApiConflictResponse({ type: LifecycleProblemDto.Output })
+  @ApiResponse({ status: 422, type: LifecycleProblemDto.Output })
+  @ApiResponse({ status: 428, type: LifecycleProblemDto.Output })
+  schedule(
+    @Param('eventId') eventId: string,
+    @Headers('if-match') ifMatch: string | undefined,
+    @Body() body: EventScheduleDto,
+  ): Promise<EventView> {
+    return this.lifecycle.schedule(eventId, body, ifMatch);
+  }
+
+  @Delete('publish-schedule')
+  @RequireRole(...EVENT_EDITOR_ROLES)
+  @ApiHeader({ name: 'If-Match', required: true, description: 'The version being acted on' })
+  @ZodResponse({ status: OK, type: LifecycleEventDto })
+  @ApiForbiddenResponse({ type: LifecycleProblemDto.Output })
+  @ApiConflictResponse({ type: LifecycleProblemDto.Output })
+  @ApiResponse({ status: 428, type: LifecycleProblemDto.Output })
+  clearSchedule(
+    @Param('eventId') eventId: string,
+    @Headers('if-match') ifMatch: string | undefined,
+  ): Promise<EventView> {
+    return this.lifecycle.clearSchedule(eventId, ifMatch);
   }
 
   @Post('unpublish')

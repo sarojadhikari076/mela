@@ -33,7 +33,7 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 
-import { EVENT_STATUS_COLORS, EVENT_STATUS_LABELS } from '../../lib/event-status';
+import { EVENT_STATUS_LABELS, eventStatusChip } from '../../lib/event-status';
 import { EVENTS_VIEW_COOKIE, type EventsView } from '../../lib/event-view';
 import { EventArtwork } from './event-artwork';
 import { EventDetailsDrawer } from './event-details-drawer';
@@ -52,10 +52,12 @@ export type EventRow = EventView & {
 
 type OpenPanel = { kind: 'details' | 'edit'; event: EventRow } | { kind: 'create' } | null;
 
-function StatusChip({ status }: { status: EventView['status'] }) {
+function StatusChip({ event }: { event: EventView }) {
+  const { label, color } = eventStatusChip(event);
+
   return (
-    <Chip color={EVENT_STATUS_COLORS[status]} size="sm" variant="soft">
-      {EVENT_STATUS_LABELS[status]}
+    <Chip color={color} size="sm" variant="soft">
+      {label}
     </Chip>
   );
 }
@@ -115,7 +117,7 @@ function EventCard({
   canEdit: boolean;
   onOpen: (panel: OpenPanel) => void;
 }) {
-  const { id, name, status, venueName, city, dayLabel, monthLabel, startsLabel } = event;
+  const { id, name, venueName, city, dayLabel, monthLabel, startsLabel } = event;
   const { coverImageUrl } = event;
 
   return (
@@ -145,7 +147,7 @@ function EventCard({
             {venueName}, {city}
           </Paragraph>
           <div className="pt-1">
-            <StatusChip status={status} />
+            <StatusChip event={event} />
           </div>
         </div>
         <div className="relative z-10">
@@ -202,7 +204,7 @@ function EventsTable({
                   {event.venueName}, {event.city}
                 </TableCell>
                 <TableCell>
-                  <StatusChip status={event.status} />
+                  <StatusChip event={event} />
                 </TableCell>
                 <TableCell>
                   <EventMenu canEdit={canEdit} event={event} onOpen={onOpen} />

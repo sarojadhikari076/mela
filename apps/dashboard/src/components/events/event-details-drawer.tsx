@@ -15,7 +15,7 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 
-import { EVENT_STATUS_LABELS, EVENT_STATUS_COLORS } from '../../lib/event-status';
+import { eventStatusChip } from '../../lib/event-status';
 import { SideDrawer } from '../side-drawer';
 import type { EventRow } from './events-browser';
 import { EventArtwork } from './event-artwork';
@@ -41,7 +41,8 @@ export function EventDetailsDrawer({
   onEdit: () => void;
   onClose: () => void;
 }) {
-  const { id, name, status, description, venueName, venueAddress, city, slug } = event;
+  const chip = eventStatusChip(event);
+  const { id, name, description, venueName, venueAddress, city, slug } = event;
   const { coverImageUrl } = event;
 
   return (
@@ -51,8 +52,8 @@ export function EventDetailsDrawer({
       {/* m-0 undoes the room HeroUI leaves for focus rings, which would poke past a p-0 panel. */}
       <DrawerBody className="m-0 flex flex-col gap-5 p-5">
         <div className="flex flex-col gap-2">
-          <Chip className="self-start" color={EVENT_STATUS_COLORS[status]} size="sm" variant="soft">
-            {EVENT_STATUS_LABELS[status]}
+          <Chip className="self-start" color={chip.color} size="sm" variant="soft">
+            {chip.label}
           </Chip>
           <DrawerHeading className="text-xl">{name}</DrawerHeading>
         </div>

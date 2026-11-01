@@ -126,6 +126,7 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/events/:eventId
 /v1/organizations/:orgId/events/:eventId/readiness
 /v1/organizations/:orgId/events/:eventId/publish
+/v1/organizations/:orgId/events/:eventId/publish-schedule
 /v1/organizations/:orgId/events/:eventId/unpublish
 /v1/organizations/:orgId/events/:eventId/cancel
 /v1/organizations/:orgId/events/:eventId/archive

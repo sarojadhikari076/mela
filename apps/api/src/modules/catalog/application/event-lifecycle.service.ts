@@ -1,13 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import type { EventAction, EventReadiness, EventView } from '@ticketpulse/contracts';
+import type {
+  EventAction,
+  EventReadiness,
+  EventScheduleInput,
+  EventView,
+} from '@ticketpulse/contracts';
 
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService, availableActions } from '../../events/index.js';
 import {
   EventActionNotAllowedError,
   EventNotReadyError,
+  EventPublishTimeInvalidError,
 } from '../domain/event-lifecycle-errors.js';
 import { checkReadiness } from '../domain/publish-readiness.js';
+import { isValidPublishTime } from '../domain/publish-schedule.js';
 import { TicketTypesService } from './ticket-types.service.js';
 
 /** Here rather than in `events`, because the rules need tickets and `events` can't see them. */
@@ -51,5 +58,42 @@ export class EventLifecycleService {
     }
 
     return this.events.transition(eventId, ifMatch, action);
+  }
+
+  /** Held to publishing's own rules now, so a schedule isn't a promise that can't be kept. */
+  async schedule(
+    eventId: string,
+    input: EventScheduleInput,
+    ifMatch: string | undefined,
+  ): Promise<EventView> {
+    const [{ isReady, actions }, event] = await Promise.all([
+      this.readiness(eventId),
+      this.events.find(eventId),
+    ]);
+    const publishAt = new Date(input.publishAt);
+
+    if (!actions.includes('PUBLISH')) {
+      throw new EventActionNotAllowedError();
+    }
+
+    if (!isReady) {
+      throw new EventNotReadyError();
+    }
+
+    if (!isValidPublishTime(publishAt, new Date(event.endsAt), this.clock.now())) {
+      throw new EventPublishTimeInvalidError();
+    }
+
+    return this.events.setPublishSchedule(eventId, ifMatch, publishAt);
+  }
+
+  async clearSchedule(eventId: string, ifMatch: string | undefined): Promise<EventView> {
+    const { status } = await this.events.find(eventId);
+
+    if (status !== 'DRAFT') {
+      throw new EventActionNotAllowedError();
+    }
+
+    return this.events.setPublishSchedule(eventId, ifMatch, null);
   }
 }

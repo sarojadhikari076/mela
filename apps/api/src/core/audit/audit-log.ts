@@ -6,6 +6,14 @@ const ACTOR = 'auditActor';
 
 export type AuditActor = { id: string; name: string; email: string; ip: string | null };
 
+/** For scheduled work, which nobody is doing at that moment. Scheduling it has its own entry. */
+export const SYSTEM_ACTOR: AuditActor = {
+  id: '00000000-0000-0000-0000-000000000000',
+  name: 'TicketPulse',
+  email: 'Automatic',
+  ip: null,
+};
+
 export type AuditRecord = {
   organizationId: string;
   action: AuditAction;

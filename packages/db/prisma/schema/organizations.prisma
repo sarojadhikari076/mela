@@ -35,17 +35,17 @@ model Member {
 }
 
 model Invitation {
-  id             String   @id @default(uuid(7)) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  inviterId      String   @map("inviter_id") @db.Uuid
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  inviterId      String    @map("inviter_id") @db.Uuid
   email          String
   role           String?
-  status         String   @default("pending")
+  status         String    @default("pending")
   // Signs the link, and replacing it kills every earlier link. See invitation-token.ts.
-  tokenNonce     String   @default("") @map("token_nonce")
+  tokenNonce     String    @default("") @map("token_nonce")
   emailSentAt    DateTime? @map("email_sent_at") @db.Timestamptz
-  expiresAt      DateTime @map("expires_at") @db.Timestamptz
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   inviter      User         @relation(fields: [inviterId], references: [id], onDelete: Cascade)

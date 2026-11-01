@@ -21,6 +21,7 @@ import { DuplicateEventDialog } from './duplicate-event-dialog';
 import { EventActionDialog } from './event-action-dialog';
 import { EventEditDrawer } from './event-edit-drawer';
 import { runEventAction } from './event-lifecycle';
+import { SchedulePublishDialog } from './schedule-publish-dialog';
 
 type MenuAction = Exclude<EventAction, 'PUBLISH'>;
 
@@ -38,6 +39,7 @@ const DONE_MESSAGES: Record<EventAction, string> = {
 };
 
 const DUPLICATE = 'DUPLICATE';
+const SCHEDULE = 'SCHEDULE';
 
 const MENU_ORDER: readonly MenuAction[] = ['UNPUBLISH', 'ARCHIVE', 'CANCEL'];
 
@@ -57,10 +59,12 @@ export function EventHeaderActions({
   const [isPublishing, setIsPublishing] = useState(false);
   const [confirming, setConfirming] = useState<MenuAction | null>(null);
   const [isDuplicating, setIsDuplicating] = useState(false);
+  const [isScheduling, setIsScheduling] = useState(false);
   const { actions, isReady } = readiness;
   const canPublish = canEdit && actions.includes('PUBLISH');
   const menuActions = canEdit ? MENU_ORDER.filter((action) => actions.includes(action)) : [];
   const isEditable = event.status === 'DRAFT' || event.status === 'PUBLISHED';
+  const scheduleLabel = event.publishAt ? 'Change publish time' : 'Schedule publish';
 
   function finish(action: EventAction) {
     setConfirming(null);
@@ -110,7 +114,7 @@ export function EventHeaderActions({
             void publish();
           }}
         >
-          Publish
+          {event.publishAt ? 'Publish now' : 'Publish'}
         </Button>
       )}
       {canEdit && (
@@ -124,11 +128,20 @@ export function EventHeaderActions({
               onAction={(key) => {
                 if (key === DUPLICATE) {
                   setIsDuplicating(true);
+                } else if (key === SCHEDULE) {
+                  setIsScheduling(true);
                 } else {
                   setConfirming(key as MenuAction);
                 }
               }}
             >
+              <>
+                {canPublish && isReady && (
+                  <DropdownItem id={SCHEDULE} textValue={scheduleLabel}>
+                    <Label>{scheduleLabel}</Label>
+                  </DropdownItem>
+                )}
+              </>
               <DropdownItem id={DUPLICATE} textValue="Duplicate event">
                 <Label>Duplicate event</Label>
               </DropdownItem>
@@ -154,6 +167,15 @@ export function EventHeaderActions({
           organizationId={organizationId}
           onClose={() => {
             setIsEditing(false);
+          }}
+        />
+      )}
+      {isScheduling && (
+        <SchedulePublishDialog
+          event={event}
+          organizationId={organizationId}
+          onClose={() => {
+            setIsScheduling(false);
           }}
         />
       )}

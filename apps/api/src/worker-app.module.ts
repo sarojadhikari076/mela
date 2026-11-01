@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { CoreModule } from './core/core.module.js';
 import { HeartbeatWorkerModule } from './core/heartbeat/heartbeat-worker.module.js';
 import { OutboxWorkerModule } from './core/outbox/outbox-worker.module.js';
+import { CatalogWorkerModule } from './modules/catalog/index.js';
 import { InventoryWorkerModule } from './modules/inventory/index.js';
 import { OrganizationsWorkerModule } from './modules/organizations/index.js';
 import { PromotionsWorkerModule } from './modules/promotions/index.js';
@@ -12,6 +13,7 @@ import { PromotionsWorkerModule } from './modules/promotions/index.js';
     CoreModule,
     HeartbeatWorkerModule,
     OutboxWorkerModule,
+    CatalogWorkerModule,
     InventoryWorkerModule,
     OrganizationsWorkerModule,
     PromotionsWorkerModule,

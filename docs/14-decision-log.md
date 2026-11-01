@@ -123,6 +123,12 @@ Prisma's trade-offs should be managed deliberately:
 | 108 | VAT is one organisation-level number and rate, with no number meaning not registered | Accepted | A rate per event or per ticket | Doc 03 asks for one setting per organisation. A database check stops a rate existing without a number. Per-ticket rates can follow if the accountant says mixed rates are needed |
 | 109 | VAT rates are a fixed list of 20%, 5% and 0%, and VAT numbers are checked for format only | Accepted | A typed rate, or asking HMRC | A typo in a typed rate would misreport tax. HMRC's checker is an outside service, so it waits until this is reviewed by an accountant |
 | 110 | Owners and admins change VAT, finance can only read it, and other roles can't see it | Accepted | Letting finance change it | Doc 03 gives finance orders, refunds and reports. A wrong rate changes what's reported as owed, so it stays with the people who run the organisation |
+| 111 | A scheduled event stays a draft with `publish_at` set, and "Scheduled" is derived | Accepted | A new `SCHEDULED` status | Same reasoning as decision 065. Nothing else about a draft changes, so the state machine doesn't grow |
+| 112 | Scheduling must pass the same checks as publishing now, and they're checked again at the time | Accepted | Checking only at the time | An organiser finds out straight away. The second check stops an event going live after something has come undone |
+| 113 | A scheduled publish that isn't ready stays a draft, drops its time and alerts the organiser | Accepted | Retrying every minute until ready | An on-sale at a surprising moment is worse than a late one. The organiser picks the new time |
+| 114 | Scheduled work is audited as a system actor, `TicketPulse` with `Automatic` in place of an email | Accepted | Crediting whoever scheduled it | They didn't do it at that moment, and they may have left. Their scheduling has its own entry |
+| 115 | Preview lives in the dashboard behind sign-in, with no shareable link | Accepted | A signed public preview link | Nothing needs one yet, and a public link to an unpublished event is a new thing to secure. It can follow if organisers ask |
+| 116 | The buyer's page is `EventPage` in `packages/ui`, fed text that's already worked out | Accepted | Building it twice | The storefront will render the same component, so a preview can't drift from the real page |
 
 ## Notes on licensing
 

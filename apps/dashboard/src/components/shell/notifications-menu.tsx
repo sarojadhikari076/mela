@@ -60,16 +60,18 @@ export function NotificationsMenu({ items }: { items: AttentionItem[] }) {
 
                 return (
                   <NextLink
-                    key={`${item.kind}-${item.ticketTypeId}`}
+                    key={`${item.kind}-${item.ticketTypeId ?? item.eventId}`}
                     className="flex items-start gap-3 rounded-xl px-2 py-2.5 outline-none transition-colors hover:bg-default focus-visible:ring-2 focus-visible:ring-focus"
-                    href={`/events/${item.eventId}/tickets` as Route}
+                    href={`/events/${item.eventId}${item.ticketTypeId ? '/tickets' : ''}` as Route}
                     onClick={() => {
                       setIsOpen(false);
                     }}
                   >
                     <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">{item.ticketName}</span>
+                      <span className="truncate text-sm font-medium">
+                        {item.ticketName ?? item.eventName}
+                      </span>
                       <span className="truncate text-xs text-muted">
                         {describeAttention(item)} · {item.eventName}
                       </span>

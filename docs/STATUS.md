@@ -7,16 +7,16 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Fee modes and VAT settings are done. Stripe Connect stays on hold until the owner picks it up. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, and fee modes and VAT are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Live preview and scheduled publish are done. Stripe Connect stays on hold until the owner picks it up. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, and preview and scheduled publish are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, and fee modes and VAT are done and waiting for their test.
+Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, and preview and scheduled publish are done and waiting for their test.
 
-1. **Build the live preview and scheduled publish,** unless the owner says otherwise. They're the organiser items left in doc 12's Phase 2 that don't need Stripe, along with event theming. Decision 042 puts the storefront after those.
+1. **Ask the owner what's next.** Event theming is the only organiser item left in doc 12's Phase 2 that doesn't need Stripe. Otherwise, the storefront's public event page comes next under decision 042, and can render `EventPage` from `packages/ui`.
 2. **Stripe Connect onboarding,** when the owner is ready. It needs a Stripe test account. Don't start it until they say so. Add connected payouts to the publish readiness checks as part of it (doc 14, decision 093).
 3. Then checkout, which brings orders, revenue and sales charts.
 
@@ -27,6 +27,27 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Live preview.** Needs `pnpm dev` restarted, so the new route loads.
+
+1. Open Riverside Festival 2027 and choose Preview. The form is on the left, and buyers' page on the right, dark as the storefront is.
+2. Change the name, summary, start date and refund policy. The page follows as you type. Reload without saving: nothing was kept.
+3. Change "TicketPulse fee". Every price on the page changes, and "From" still says all fees are included.
+4. Save, and check the overview shows the change.
+5. Tickets with no public listing don't appear: add-ons, unlisted tickets and archived ones. Sold-out ones say so.
+6. At phone width, switch between Edit and Preview. What you typed stays.
+7. Sign in as `finance@ticketpulse.com`. The page shows alone, with no form.
+
+**Scheduled publish.** Needs `pnpm dev` restarted, so the worker picks up the new job and the migration applies.
+
+1. Open Community Picnic, which is a draft. If its checklist isn't finished, the "⋯" menu has no Schedule publish. Finish it.
+2. From "⋯", choose Schedule publish. Try a date in the past: it refuses, and so does a time after the event ends.
+3. Choose a time two minutes from now. The chip says Scheduled, a notice says when, and the button reads Publish now. Events shows Scheduled too.
+4. Choose Change time, then Cancel schedule. It goes back to a plain draft.
+5. Schedule it again and wait. Within a minute of the time it goes live, on reload. Audit log shows you scheduled it, and TicketPulse published it, marked Automatic.
+6. On a new event, schedule a publish, then pause its only ticket. When the time comes, it stays a draft. The bell and the overview say it didn't publish. Dismiss clears it.
+7. Duplicate a scheduled event. The copy isn't scheduled.
+8. Sign in as `finance@ticketpulse.com`. There's no schedule to change.
 
 **Fee modes and VAT.** Needs `pnpm dev` restarted, so the migration and new routes load. Buyers can't pay yet, so these change what's quoted, not real orders.
 
@@ -216,7 +237,11 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Cancelling doesn't refund anyone yet.** It stops sales and writes `event.cancelled`, but nothing consumes it. The bulk refund job in doc 07 must exist before real sales, and the dialog's wording assumes it will.
 - **Tickets, options and pools can still be edited on a cancelled or archived event.** Only the event's own details are locked. Nothing can be sold, so it's harmless, but those screens still offer their controls.
 - **Archiving and cancelling can't be undone,** even by a mistake. Each asks first, and cancelling needs the event's name. See doc 14, decision 092.
-- **Scheduled publish and preview before publishing aren't built.** Both are in doc 03 for M2.
+- **A failed scheduled publish only shows in the dashboard.** Nobody is emailed, so an organiser who isn't signed in won't know their on-sale didn't happen. Add this with the email work.
+- **Scheduled publishes can be up to a minute late,** and only run while a worker is up. After downtime, overdue events publish on the next run, or fail if the event has ended. Job failures are logged, and there's no dead-letter alert yet (doc 07).
+- **A scheduled time has no warning in the event's checklist or the ticket pages.** Pausing the last ticket shows on the notice, not at the moment of pausing.
+- **The preview uses the dashboard's type,** not the storefront's, and shows no options, add-ons or checkout. Unsaved images aren't in it, because images save as they're chosen. There's no phone-sized frame on a wide screen, and no link to share. See doc 14, decision 115.
+- **The preview's prices are an estimate from the browser,** because the fee choice may not be saved. `packages/pricing` is the same code the API uses.
 - **Publishing can race a ticket change.** Readiness is checked just before the write, so pausing the last ticket at the same moment could publish an event with nothing on sale. Nothing breaks, and the organiser sees it on the overview.
 - **Copying an event can leave image files behind.** If the database step fails after files were copied, they go unused. A source image missing from storage makes the copy fail, which only happens locally after deleting the `storage-data` volume.
 - **Ticket dates move by an exact gap, not by wall-clock time.** A date on the other side of a clock change from the event moves by an hour. Check dates after copying across a large gap. See doc 16.
@@ -252,7 +277,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Email only reaches Mailpit.** `EmailSender` posts to its API, and Resend replaces that at the release gate (doc 14, decision 096). Delivery failures retry 5 times over about 2 minutes, then stop, and the organiser isn't told. Resend is their way out.
 - **Nothing limits how many invitations go out.** An owner or admin could send many to a stranger's address. General API rate limiting is still to come, and must cover this before release.
 - **Nobody is told when their role changes or they're removed.** It's only in the audit log.
-- **The audit log covers team changes, event lifecycle, promo codes, fee mode and VAT only.** Ticket price changes and other event edits aren't recorded. Refunds, exports, impersonation and payout changes join as they're built, and each must call `AuditLog.record` in its own transaction.
+- **The audit log covers team changes, event lifecycle and scheduling, promo codes, fee mode and VAT only.** Ticket price changes and other event edits aren't recorded. Refunds, exports, impersonation and payout changes join as they're built, and each must call `AuditLog.record` in its own transaction.
 - **Test runs stay in the local audit log.** It's append-only, so `pnpm test:e2e` leaves entries such as "Archived E2E Audited…" in Riverside Events for good. Only `prisma migrate reset` clears them. This is why nothing on a production database may ever run these tests.
 - **IP addresses are only right locally.** Behind a proxy, `trust proxy` must be set at the release gate or every entry records the proxy's address.
 - **The audit log keeps personal data with no retention rule yet.** See doc 16.
@@ -282,6 +307,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Preview and scheduled publish: added `publish_at` on drafts, a one-minute worker job that re-checks readiness, a failure alert in the bell, and a Preview tab beside the form, using a new `EventPage` in `packages/ui` for the storefront to reuse. A real worker published a scheduled event in a throwaway browser test, recorded as automatic. Twelve guards were broken on purpose. Three were hidden by a second check in the same path, so each now has its own test. The fourth survivor, a removed tenant scope, was still refused and rolled back by a scoped read in the same transaction.
 - Fee modes and VAT: added an event-level fee choice with a worked example, and a VAT number and rate on the organisation with a database check, a Settings card and audit entries. Edits that leave `feeMode` out keep it, so an older client can't silently change what buyers pay. Eleven guards were broken on purpose. Writing the audit entry outside the transaction survived, because the rollback tests failed before anything was written, so they now fail after the entry is written.
 - Promo codes: added per-ticket discounts to `packages/pricing`, a `promotions` module with a Promotions tab, and redemption with database-enforced limits, built ahead of checkout as holds were. 100 parallel buyers for one use gets exactly one. Eleven guards were broken on purpose, and five survived until each got its own test. A clean run then exposed a real race: a retry could release its own parallel retry's use. That's fixed, and stressed at 12 parallel retries over 30 rounds. A browser test also caught the drawer crashing on open.
 - Audit log: added a table that triggers keep append-only, entries written in each action's own transaction, a read route and a page of plain sentences. A browser test caught a timezone hydration mismatch in the table, and a broken guard showed the first rollback test never proved an entry rolls back, so it now has one that does.
@@ -291,4 +317,3 @@ Newest first. Keep the last 10.
 - Event overview: researched Stripe, Shopify, Hi.Events, Eventcube and HeroUI Pro, then rebuilt the page around sales KPIs, an attention list, capacity and ticket line-up charts, Coming up and a grouped ticket table. Found that a ticket's sold count is really its pool's, so totals come from pools, and revenue and sales history wait for orders.
 - Images: added the `media` module, with browsers uploading straight to a private bucket and the API re-encoding files to WebP in a public one. Covers, logos and ticket images now appear across the dashboard, and SeaweedFS joined the local services and integration tests. A signed length is what makes storage refuse a wrong size. Seven deliberately broken guards were each caught, after one first attempt turned out not to remove the guard at all.
 - Option groups: added one event-level concept for sizes, access needs and questions, with choices that carry a price change and stock in a dedicated pool, presets, an Options tab and a picker in the ticket drawer. Two rules weren't in the brief: a required option needs a free choice, so the headline stays honest, and a ticket reads as sold out once a required option runs out. A browser check showed a refused save looked like nothing happening, so drawer errors moved beside the Save button. Five deliberately broken guards were each caught by the tests.
-- UI polish: applied HeroUI's Netflix preset to every app and added a System, Light and Dark control with `next-themes`. Found that a width on `DrawerContent` was pinning drawers to the left of wide windows, and fixed it with `SideDrawer`. Moved the board's grips and menus to the end of each row, added lines between tickets, and moved the fee note into a tooltip that also works on touch.

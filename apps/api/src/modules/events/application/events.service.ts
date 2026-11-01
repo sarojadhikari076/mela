@@ -109,6 +109,29 @@ export class EventsService {
     return this.events.transition(id, parseVersion(ifMatch), action);
   }
 
+  setPublishSchedule(
+    id: string,
+    ifMatch: string | undefined,
+    publishAt: Date | null,
+  ): Promise<EventView> {
+    return this.events.setPublishSchedule(id, parseVersion(ifMatch), publishAt);
+  }
+
+  listDuePublishes(
+    now: Date,
+    limit: number,
+  ): Promise<{ id: string; organizationId: string; version: number }[]> {
+    return this.events.listDuePublishes(now, limit);
+  }
+
+  markPublishFailed(id: string, version: number, now: Date, missing: string): Promise<void> {
+    return this.events.markPublishFailed(id, version, now, missing);
+  }
+
+  listPublishFailed(limit: number): Promise<EventView[]> {
+    return this.events.listPublishFailed(limit);
+  }
+
   async prepareImageUpload(id: string, input: ImageUploadInput): Promise<ImageUpload> {
     await this.find(id);
 

@@ -108,7 +108,7 @@ flowchart LR
 **Goal:** an organiser can run a real event alone.
 
 - [x] Dashboard shell, navigation, command palette (page jumps now, with search over events, orders and attendees as those arrive)
-- [ ] Event editor with live preview, publish flow, scheduled publish (the edit drawer and publish flow are done. Live preview and scheduled publish are still to come)
+- [x] Event editor with live preview, publish flow, scheduled publish
 - [x] Categories, ticket board, sales windows, releases, add-ons, per-order limits (checkout enforces them when it arrives)
 - [x] Custom questions per order and per attendee, as option groups (buyers answer them in checkout)
 - [x] Promo codes with atomic limits (organiser side and redemption. Buyers enter codes when checkout arrives, and bulk generation is M3)

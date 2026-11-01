@@ -8,7 +8,7 @@ import { EventTabs } from '../../../../../components/event-tabs';
 import { EventArtwork } from '../../../../../components/events/event-artwork';
 import { EventHeaderActions } from '../../../../../components/events/event-header-actions';
 import { PageHeader } from '../../../../../components/shell/page-header';
-import { EVENT_STATUS_COLORS, EVENT_STATUS_LABELS } from '../../../../../lib/event-status';
+import { eventStatusChip } from '../../../../../lib/event-status';
 import { getActiveMembership, getEvent, getEventReadiness } from '../../../../../lib/session';
 
 export default async function EventLayout({
@@ -28,6 +28,7 @@ export default async function EventLayout({
 
   const readiness = await getEventReadiness(organization.id, event.id);
   const starts = formatDateTime(event.startsAt, { timeZone: event.timezone });
+  const chip = eventStatusChip(event);
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,8 +43,8 @@ export default async function EventLayout({
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-3">
               <PageHeader title={event.name} />
-              <Chip color={EVENT_STATUS_COLORS[event.status]} size="sm" variant="soft">
-                {EVENT_STATUS_LABELS[event.status]}
+              <Chip color={chip.color} size="sm" variant="soft">
+                {chip.label}
               </Chip>
             </div>
             <Paragraph className="text-muted">

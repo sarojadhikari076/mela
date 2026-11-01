@@ -1,6 +1,7 @@
 import {
   ClockArrowRotateLeft,
   CreditCard,
+  Eye,
   Gear,
   House,
   Layers,
@@ -77,6 +78,7 @@ export function eventNavItems(eventId: string): NavItem[] {
     { href: `${base}/options` as Route, label: 'Options', icon: Sliders },
     { href: `${base}/capacity` as Route, label: 'Capacity', icon: Layers },
     { href: `${base}/promotions` as Route, label: 'Promotions', icon: Percent },
+    { href: `${base}/preview` as Route, label: 'Preview', icon: Eye },
   ];
 }
 

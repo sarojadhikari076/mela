@@ -14,10 +14,11 @@ const EVENTS_CHECKED = 50;
 const MOST_ITEMS = 50;
 
 const URGENCY: Record<AttentionKind, number> = {
-  LOW_STOCK: 0,
-  SALES_ENDING: 1,
-  SOLD_OUT: 2,
-  PAUSED: 3,
+  PUBLISH_FAILED: 0,
+  LOW_STOCK: 1,
+  SALES_ENDING: 2,
+  SOLD_OUT: 3,
+  PAUSED: 4,
 };
 
 @Injectable()
@@ -31,7 +32,10 @@ export class AttentionService {
   ) {}
 
   async list(): Promise<AttentionList> {
-    const events = await this.events.listPublished(EVENTS_CHECKED);
+    const [events, failed] = await Promise.all([
+      this.events.listPublished(EVENTS_CHECKED),
+      this.events.listPublishFailed(EVENTS_CHECKED),
+    ]);
     const eventIds = events.map(({ id }) => id);
     const [records, poolStock, optionGroups] = await Promise.all([
       this.ticketTypes.listForEvents(eventIds),
@@ -71,8 +75,20 @@ export class AttentionService {
       });
     });
 
+    const failures = failed.map((event): AttentionItem => ({
+      kind: 'PUBLISH_FAILED',
+      eventId: event.id,
+      eventName: event.name,
+      ticketTypeId: null,
+      ticketName: null,
+      available: 0,
+      salesEndsAt: null,
+    }));
+
     return {
-      items: items.toSorted((a, b) => URGENCY[a.kind] - URGENCY[b.kind]).slice(0, MOST_ITEMS),
+      items: [...failures, ...items]
+        .toSorted((a, b) => URGENCY[a.kind] - URGENCY[b.kind])
+        .slice(0, MOST_ITEMS),
     };
   }
 }

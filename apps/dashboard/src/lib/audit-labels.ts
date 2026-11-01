@@ -69,6 +69,14 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Duplicated ${before?.copiedFrom ?? 'an event'} as ${targetLabel}`;
     case 'EVENT_FEE_MODE_CHANGED':
       return `Changed the fee on ${targetLabel} from ${feeModeName(before?.feeMode)} to ${feeModeName(after?.feeMode)}`;
+    case 'EVENT_PUBLISH_SCHEDULED':
+      return before?.publishAt
+        ? `Changed when ${targetLabel} publishes`
+        : `Scheduled ${targetLabel} to publish`;
+    case 'EVENT_PUBLISH_UNSCHEDULED':
+      return `Cancelled the scheduled publish of ${targetLabel}`;
+    case 'EVENT_PUBLISH_FAILED':
+      return `Couldn't publish ${targetLabel} as scheduled, because it wasn't ready`;
     case 'VAT_SETTINGS_CHANGED':
       return `Changed the VAT settings from ${vatName(before)} to ${vatName(after)}`;
   }

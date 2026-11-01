@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test, createEvent, openEvent, STORAGE_STATE } from './support';
+import { expect, test, createEvent, fillDateTime, openEvent, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -53,6 +53,39 @@ async function readyEvent(page: Page, name: string) {
   await expect(checklist(page)).toContainText('Everything needed is done');
   await expect(publishButton(page)).toBeEnabled();
 }
+
+test('an event is scheduled, moved and cancelled', async ({ page }) => {
+  const name = `E2E Schedule ${String(Date.now())}`;
+
+  await readyEvent(page, name);
+  await chooseFromMenu(page, 'Schedule publish');
+
+  const dialog = page.getByRole('dialog', { name: 'Schedule publish' });
+
+  await fillDateTime(page, 'Publish at', '010120200900');
+  await dialog.getByRole('button', { name: 'Schedule publish' }).click();
+  await expect(dialog.getByText('Choose a time in the future')).toBeVisible();
+
+  await fillDateTime(page, 'Publish at', '010620270900');
+  await dialog.getByRole('button', { name: 'Schedule publish' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Scheduled', { exact: true })).toBeVisible();
+  await expect(page.getByText('This event is scheduled')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Publish now' })).toBeEnabled();
+
+  await page.getByRole('button', { name: 'Change time' }).click();
+  await fillDateTime(page, 'Publish at', '020620270900');
+  await dialog.getByRole('button', { name: 'Schedule publish' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('2 Jun 2027', { exact: false })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Cancel schedule' }).click();
+  await expect(page.getByText('This event is scheduled')).toBeHidden();
+  await expect(publishButton(page)).toBeEnabled();
+
+  await page.goto('/audit-log?category=EVENTS');
+  await expect(page.getByText(`Cancelled the scheduled publish of ${name}`)).toBeVisible();
+});
 
 test('an organiser follows the checklist, publishes, and can go back', async ({ page }) => {
   await readyEvent(page, `E2E Publish ${String(Date.now())}`);

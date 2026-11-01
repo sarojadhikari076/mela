@@ -13,6 +13,7 @@ import { EventTicketsTable } from '../../../../../components/events/event-ticket
 import { SalesStateChart } from '../../../../../components/events/sales-state-chart';
 import { SetupChecklist } from '../../../../../components/events/setup-checklist';
 import { TextLink } from '../../../../../components/text-link';
+import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
 import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/attention-labels';
 import {
   capacityRows,
@@ -120,7 +121,10 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
   const onSale = live.filter(({ salesState }) => salesState === 'ON_SALE').length;
   const countdown = describeCountdown(event, now);
   const milestones = comingUp(event, live, now);
-  const alerts = attention.filter((item) => item.eventId === event.id);
+  // A failed publish has its own notice above, with what to do about it.
+  const alerts = attention.filter(
+    ({ eventId: id, ticketTypeId }) => id === event.id && ticketTypeId !== null,
+  );
   const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
 
   return (
@@ -146,6 +150,16 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
             </Alert.Description>
           </Alert.Content>
         </Alert>
+      )}
+      {event.status === 'DRAFT' && canEdit && (
+        <PublishScheduleNotice
+          event={event}
+          isReady={readiness.isReady}
+          organizationId={organization.id}
+          publishesAt={
+            event.publishAt && formatDateTime(event.publishAt, { timeZone: event.timezone })
+          }
+        />
       )}
       {event.status === 'DRAFT' && canEdit && (
         <SetupChecklist organizationId={organization.id} event={event} readiness={readiness} />

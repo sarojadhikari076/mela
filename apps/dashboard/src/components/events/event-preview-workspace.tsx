@@ -1,0 +1,100 @@
+'use client';
+
+import { Button, Card, Paragraph } from '@heroui/react';
+import type { CategoryView, EventView, TicketTypeView } from '@ticketpulse/contracts';
+import { EventPage } from '@ticketpulse/ui';
+import { useState } from 'react';
+
+import { buildEventPage } from '../../lib/event-preview';
+import { EventForm, toFormValues, type EventFormValues } from '../event-form';
+
+type Pane = 'edit' | 'preview';
+
+export function EventPreviewWorkspace({
+  organizationId,
+  event,
+  categories,
+  tickets,
+  canEdit,
+  savedWhen,
+}: {
+  organizationId: string;
+  event: EventView;
+  categories: CategoryView[];
+  tickets: TicketTypeView[];
+  canEdit: boolean;
+  /** Formatted on the server, because browsers name timezones differently. */
+  savedWhen: string;
+}) {
+  const saved = toFormValues(event);
+  const [values, setValues] = useState<EventFormValues>(saved);
+  const [pane, setPane] = useState<Pane>('preview');
+  const isDateUnchanged = values.startsAt === saved.startsAt && values.timezone === saved.timezone;
+  const content = buildEventPage(
+    { ...values, feeMode: values.feeMode },
+    event,
+    categories,
+    tickets,
+    isDateUnchanged ? savedWhen : undefined,
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {canEdit && (
+        <div className="flex gap-1 lg:hidden">
+          {(['edit', 'preview'] as const).map((option) => (
+            <Button
+              key={option}
+              size="sm"
+              variant={pane === option ? 'secondary' : 'ghost'}
+              onPress={() => {
+                setPane(option);
+              }}
+            >
+              {option === 'edit' ? 'Edit' : 'Preview'}
+            </Button>
+          ))}
+        </div>
+      )}
+      <div
+        className={
+          canEdit
+            ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]'
+            : 'mx-auto w-full max-w-3xl'
+        }
+      >
+        {canEdit && (
+          // Hidden rather than removed, so switching panes on a phone keeps what's been typed.
+          <Card className={`p-4 ${pane === 'edit' ? '' : 'max-lg:hidden'}`}>
+            <EventForm
+              isInDrawer
+              event={event}
+              organizationId={organizationId}
+              onValuesChange={setValues}
+            />
+          </Card>
+        )}
+        <section
+          aria-label="Preview of your event page"
+          className={`flex min-w-0 flex-col gap-2 ${pane === 'preview' ? '' : 'max-lg:hidden'}`}
+        >
+          <Paragraph size="sm" className="text-muted">
+            What buyers will see. Changes show here as you type, and only go live once they&apos;re
+            saved.
+          </Paragraph>
+          {/* The storefront is always dark, whatever the dashboard's theme. */}
+          <div className="dark overflow-hidden rounded-lg border border-border" data-theme="dark">
+            <EventPage
+              action={
+                <p className="text-center text-sm text-muted">
+                  Tickets can&apos;t be bought from this preview.
+                </p>
+              }
+              content={content}
+            />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

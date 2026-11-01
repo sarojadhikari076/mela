@@ -28,7 +28,12 @@ const WITH_OCCURRENCES = {
   occurrences: { orderBy: { startsAt: 'asc' }, take: 1 },
 } as const;
 
-type EventRow = Omit<EventView, 'startsAt' | 'endsAt' | 'coverImageUrl' | 'logoImageUrl'> & {
+type EventRow = Omit<
+  EventView,
+  'startsAt' | 'endsAt' | 'coverImageUrl' | 'logoImageUrl' | 'publishAt' | 'publishFailedAt'
+> & {
+  publishAt: Date | null;
+  publishFailedAt: Date | null;
   coverImageId: string | null;
   logoImageId: string | null;
   occurrences: { startsAt: Date; endsAt: Date }[];
@@ -63,6 +68,8 @@ function toView({ occurrences, ...row }: EventRow, media: MediaService): EventVi
     refundPolicyDetails,
     feeMode,
     version,
+    publishAt: row.publishAt?.toISOString() ?? null,
+    publishFailedAt: row.publishFailedAt?.toISOString() ?? null,
     coverImageUrl: media.publicUrl(row.coverImageId),
     logoImageUrl: media.publicUrl(row.logoImageId),
     startsAt: occurrence.startsAt.toISOString(),
@@ -203,7 +210,8 @@ export class EventsRepository {
       });
       const { count } = await transaction.event.updateMany({
         where: { id, organizationId, version },
-        data: { status, version: { increment: 1 } },
+        // Any action settles a pending schedule, so nothing can publish after it.
+        data: { status, publishAt: null, publishFailedAt: null, version: { increment: 1 } },
       });
 
       if (count === 0 || !before) {
@@ -231,6 +239,93 @@ export class EventsRepository {
         this.media,
       );
     });
+  }
+
+  /** Null clears it. Dealing with a failed attempt happens here too, so the alert goes away. */
+  setPublishSchedule(id: string, version: number, publishAt: Date | null): Promise<EventView> {
+    const { organizationId } = this.tenant;
+
+    return this.database.$transaction(async (transaction) => {
+      const before = await transaction.event.findFirst({
+        where: { id, organizationId },
+        select: { name: true, publishAt: true },
+      });
+      const { count } = await transaction.event.updateMany({
+        where: { id, organizationId, version, status: 'DRAFT' },
+        data: { publishAt, publishFailedAt: null, version: { increment: 1 } },
+      });
+
+      if (count === 0 || !before) {
+        throw new EventEditConflictError();
+      }
+
+      if (publishAt || before.publishAt) {
+        await this.audit.record(transaction, {
+          organizationId,
+          action: publishAt ? 'EVENT_PUBLISH_SCHEDULED' : 'EVENT_PUBLISH_UNSCHEDULED',
+          targetId: id,
+          targetLabel: before.name,
+          ...(before.publishAt && { before: { publishAt: before.publishAt.toISOString() } }),
+          ...(publishAt && { after: { publishAt: publishAt.toISOString() } }),
+        });
+      }
+
+      return toView(
+        await transaction.event.findFirstOrThrow({
+          where: { id, organizationId },
+          include: WITH_OCCURRENCES,
+        }),
+        this.media,
+      );
+    });
+  }
+
+  /** Every organisation's, for the job, so this is the one read not scoped to a tenant. */
+  listDuePublishes(now: Date, limit: number) {
+    return this.database.event.findMany({
+      where: { status: 'DRAFT', publishAt: { lte: now } },
+      orderBy: { publishAt: 'asc' },
+      take: limit,
+      select: { id: true, organizationId: true, version: true },
+    });
+  }
+
+  /** Clears the time, so the job stops trying and the organiser decides what happens next. */
+  markPublishFailed(id: string, version: number, now: Date, missing: string): Promise<void> {
+    const { organizationId } = this.tenant;
+
+    return this.database.$transaction(async (transaction) => {
+      const before = await transaction.event.findFirst({
+        where: { id, organizationId },
+        select: { name: true, publishAt: true },
+      });
+      const { count } = await transaction.event.updateMany({
+        where: { id, organizationId, version, status: 'DRAFT', publishAt: { not: null } },
+        data: { publishAt: null, publishFailedAt: now, version: { increment: 1 } },
+      });
+
+      if (count > 0 && before) {
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'EVENT_PUBLISH_FAILED',
+          targetId: id,
+          targetLabel: before.name,
+          ...(before.publishAt && { before: { publishAt: before.publishAt.toISOString() } }),
+          after: { missing },
+        });
+      }
+    });
+  }
+
+  async listPublishFailed(limit: number): Promise<EventView[]> {
+    const rows = await this.prisma.client.event.findMany({
+      where: { status: 'DRAFT', publishFailedAt: { not: null } },
+      orderBy: { publishFailedAt: 'desc' },
+      take: limit,
+      include: WITH_OCCURRENCES,
+    });
+
+    return rows.map((row) => toView(row, this.media));
   }
 
   async artworkIds(id: string) {

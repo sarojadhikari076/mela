@@ -13,6 +13,7 @@ import { AttentionService } from './application/attention.service.js';
 import { EventDuplicationService } from './application/event-duplication.service.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
 import { OptionGroupsService } from './application/option-groups.service.js';
+import { ScheduledPublisher } from './application/scheduled-publisher.js';
 import { TicketCategoriesService } from './application/ticket-categories.service.js';
 import { TicketTypesService } from './application/ticket-types.service.js';
 import { EventCopyRepository } from './infrastructure/event-copy.repository.js';
@@ -36,6 +37,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     EventLifecycleService,
     OptionGroupsRepository,
     OptionGroupsService,
+    ScheduledPublisher,
     TicketCategoriesRepository,
     TicketCategoriesService,
     TicketTypesRepository,

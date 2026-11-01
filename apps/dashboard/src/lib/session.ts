@@ -16,6 +16,7 @@ import {
   getVatSettings,
 } from '@ticketpulse/api-client';
 import {
+  attentionListSchema,
   auditListSchema,
   promoCodeListSchema,
   vatSettingsSchema,
@@ -99,7 +100,10 @@ export async function getOptionGroups(organizationId: string, eventId: string) {
 }
 
 export async function getAttention(organizationId: string) {
-  return listAttention(getApiClient(), await getCookie(), organizationId);
+  const items = await listAttention(getApiClient(), await getCookie(), organizationId);
+
+  // The generated client types a plain nullable string as unknown.
+  return attentionListSchema.parse({ items }).items;
 }
 
 export async function getCategories(organizationId: string, eventId: string) {

@@ -17,3 +17,9 @@ export class EventNotReadyError extends DomainError {
   readonly status = 409;
   readonly title = 'Finish the checklist before publishing';
 }
+
+export class EventPublishTimeInvalidError extends DomainError {
+  readonly code = 'EVENT_PUBLISH_TIME_INVALID';
+  readonly status = 422;
+  readonly title = 'Choose a time in the future, before the event ends';
+}
