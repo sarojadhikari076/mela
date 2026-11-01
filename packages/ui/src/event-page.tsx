@@ -16,6 +16,10 @@ export type EventPageTicket = {
   /** The all-in price, already formatted. */
   price: string;
   note: string | null;
+  /** How a buyer chooses how many, when they can. */
+  quantity?: ReactNode;
+  /** What's asked once a buyer has chosen some. */
+  options?: ReactNode;
 };
 
 export type EventPageSection = { title: string; tickets: EventPageTicket[] };
@@ -48,15 +52,19 @@ export function EventTicketList({
           <h3 className="text-sm font-semibold text-muted">{title}</h3>
           <ul className="flex flex-col divide-y divide-separator rounded-lg bg-surface">
             {tickets.map((ticket) => (
-              <li key={ticket.id} className="flex items-start justify-between gap-4 p-4">
-                <div className="flex min-w-0 flex-col gap-0.5">
+              <li key={ticket.id} className="flex flex-wrap items-start justify-between gap-4 p-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="font-medium break-words">{ticket.name}</span>
                   {ticket.description && (
                     <span className="text-sm text-muted">{ticket.description}</span>
                   )}
                   {ticket.note && <span className="text-sm text-muted">{ticket.note}</span>}
                 </div>
-                <span className="shrink-0 font-semibold">{ticket.price}</span>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <span className="font-semibold">{ticket.price}</span>
+                  {ticket.quantity}
+                </div>
+                {ticket.options && <div className="basis-full">{ticket.options}</div>}
               </li>
             ))}
           </ul>

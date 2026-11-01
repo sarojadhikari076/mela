@@ -92,7 +92,7 @@ flowchart LR
 
 **Paying and receiving**
 
-- [ ] Checkout API and page
+- [ ] Checkout API and page (tickets, holds, quote, details and countdown are done. Payment is next)
 - [ ] Payment Element with Apple Pay and Google Pay
 - [ ] Webhook intake, idempotent processing
 - [ ] Order creation, signed QR tickets

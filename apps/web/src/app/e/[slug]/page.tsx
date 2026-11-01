@@ -1,9 +1,10 @@
 import { buttonVariants, Skeleton } from '@heroui/react';
-import { EventPage, EventTicketList } from '@ticketpulse/ui';
+import { EventPage } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { TicketPicker } from '../../../components/ticket-picker';
 import {
   displayPrice,
   getAvailability,
@@ -70,9 +71,10 @@ async function LiveTickets({ slug, timeZone }: { slug: string; timeZone: string 
   return (
     <>
       {availability.saleStatus === 'ENDED' && <p>This event has ended.</p>}
-      <EventTicketList
-        footer={availability.fromPrice && 'Checkout opens soon.'}
+      <TicketPicker
+        eventSlug={slug}
         sections={toSections(availability, timeZone)}
+        tickets={availability.categories.flatMap(({ tickets }) => tickets)}
       />
     </>
   );

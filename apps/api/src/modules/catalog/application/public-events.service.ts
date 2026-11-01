@@ -11,6 +11,8 @@ import { ClsService } from 'nestjs-cls';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
+import { isAskedAtCheckout } from '../domain/basket.js';
+import { OptionGroupsService } from './option-groups.service.js';
 import { TicketCategoriesService } from './ticket-categories.service.js';
 import { TicketTypesService } from './ticket-types.service.js';
 
@@ -31,6 +33,7 @@ export class PublicEventsService {
     private readonly events: EventsService,
     private readonly tickets: TicketTypesService,
     private readonly categories: TicketCategoriesService,
+    private readonly optionGroups: OptionGroupsService,
     private readonly clock: Clock,
   ) {}
 
@@ -62,10 +65,11 @@ export class PublicEventsService {
         return { saleStatus: 'CANCELLED', fromPrice: null, categories: [] };
       }
 
-      const [{ items }, { items: categories }, prices] = await Promise.all([
+      const [{ items }, { items: categories }, prices, { items: groups }] = await Promise.all([
         this.tickets.list(id),
         this.categories.list(id),
         this.tickets.allInPrices(event),
+        this.optionGroups.list(id),
       ]);
       const listed = items.filter(isPubliclyListed).map((ticket): PublicTicket => {
         const { amountMinor, currency } = ticket.buyerPays;
@@ -80,6 +84,29 @@ export class PublicEventsService {
           isMinimum: ticket.kind === 'DONATION',
           salesStartsAt: ticket.salesStartsAt,
           minimumAge: ticket.minimumAge,
+          minPerOrder: ticket.minPerOrder,
+          maxPerOrder: ticket.maxPerOrder,
+          options: groups
+            .filter((group) => ticket.optionGroupIds.includes(group.id))
+            .filter((group) =>
+              isAskedAtCheckout({
+                ...group,
+                choices: [],
+              }),
+            )
+            .map((group) => ({
+              id: group.id,
+              name: group.name,
+              description: group.description,
+              isRequired: group.isRequired,
+              isMultiple: group.type === 'MULTIPLE_CHOICE',
+              choices: group.choices.map((choice) => ({
+                id: choice.id,
+                name: choice.name,
+                priceChange: choice.priceChange,
+                isAvailable: choice.stock === null || choice.stock.available > 0,
+              })),
+            })),
         };
       });
       const [cheapest] = listed

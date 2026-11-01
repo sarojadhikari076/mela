@@ -1,0 +1,230 @@
+import { randomUUID } from 'node:crypto';
+
+import { Injectable } from '@nestjs/common';
+import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import type {
+  CheckoutDetails,
+  CheckoutView,
+  CreateCheckoutInput,
+  CreatedCheckout,
+} from '@ticketpulse/contracts';
+import {
+  calculatePrice,
+  STANDARD_FEE_SCHEDULE,
+  type FeeMode,
+  type PriceResult,
+} from '@ticketpulse/pricing';
+import { ClsService } from 'nestjs-cls';
+import { z } from 'zod';
+
+import { EnvService } from '../../../core/config/env.service.js';
+import { DomainError } from '../../../core/errors/domain-error.js';
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { Clock } from '../../../core/time/clock.js';
+import { BasketService, TicketsUnavailableError } from '../../catalog/index.js';
+import { EventsService } from '../../events/index.js';
+import { HOLD_DURATION_MS, HoldsService } from '../../inventory/index.js';
+import { OrganizationsService } from '../../organizations/index.js';
+import {
+  AgeNotConfirmedError,
+  CheckoutClosedError,
+  CheckoutNotFoundError,
+} from '../domain/checkout-errors.js';
+import { signCheckout, verifyCheckout } from '../domain/checkout-token.js';
+import {
+  CheckoutsRepository,
+  type CheckoutRecord,
+} from '../infrastructure/checkouts.repository.js';
+
+function priceOf({ items, currency, feeMode, vatRateBp }: CheckoutRecord): PriceResult {
+  return calculatePrice({
+    lines: items.map(({ unitPriceMinor, quantity }) => ({ unitPriceMinor, quantity })),
+    currency,
+    feeMode: feeMode as FeeMode,
+    feeSchedule: STANDARD_FEE_SCHEDULE,
+    vatRateBp,
+  });
+}
+
+@Injectable()
+export class CheckoutsService {
+  constructor(
+    private readonly checkouts: CheckoutsRepository,
+    private readonly events: EventsService,
+    private readonly baskets: BasketService,
+    private readonly holds: HoldsService,
+    private readonly organizations: OrganizationsService,
+    private readonly tenant: TenantContext,
+    private readonly cls: ClsService,
+    private readonly env: EnvService,
+    private readonly clock: Clock,
+  ) {}
+
+  private get secret(): string {
+    return this.env.get('BETTER_AUTH_SECRET');
+  }
+
+  private view(record: CheckoutRecord, eventSlug: string, eventName: string): CheckoutView {
+    const { id, firstName, lastName, email, ageConfirmed, minimumAge } = record;
+    const currency = z.enum(SUPPORTED_CURRENCIES).parse(record.currency);
+    const price = priceOf(record);
+    const money = (amountMinor: number) => ({ amountMinor, currency });
+    const hasLapsed = record.status === 'OPEN' && record.expiresAt <= this.clock.now();
+
+    return {
+      id,
+      status: hasLapsed ? 'EXPIRED' : record.status,
+      eventSlug,
+      eventName,
+      expiresAt: record.expiresAt.toISOString(),
+      firstName,
+      lastName,
+      email,
+      ageConfirmed,
+      minimumAge,
+      lines: record.items.map((item, index) => {
+        const line = price.lines[index];
+        const charged = (line?.subtotalMinor ?? 0) - (line?.discountMinor ?? 0);
+
+        return {
+          id: item.id,
+          ticketTypeId: item.ticketTypeId,
+          name: item.name,
+          choices: item.choiceNames,
+          quantity: item.quantity,
+          unitPrice: money(item.unitPriceMinor),
+          total: money(charged),
+        };
+      }),
+      bookingFee: money(price.buyerFeeMinor),
+      total: money(price.totalMinor),
+    };
+  }
+
+  private async viewInTenant(record: CheckoutRecord): Promise<CheckoutView> {
+    const { slug, name } = await this.events.find(record.eventId);
+
+    return this.view(record, slug, name);
+  }
+
+  /** Nothing here runs until the token matches, so an id alone reaches nothing. */
+  private async open<Result>(
+    id: string,
+    token: string | undefined,
+    work: (record: CheckoutRecord) => Promise<Result>,
+  ): Promise<Result> {
+    const record = z.uuid().safeParse(id).success ? await this.checkouts.find(id) : null;
+
+    if (!record || !token || !verifyCheckout(id, token, this.secret)) {
+      throw new CheckoutNotFoundError();
+    }
+
+    return this.cls.run(() => {
+      this.tenant.enter(record.organizationId);
+
+      return work(record);
+    });
+  }
+
+  async create({ eventSlug, clientKey, lines }: CreateCheckoutInput): Promise<CreatedCheckout> {
+    const { id: eventId, organizationId } = await this.events.findPublicBySlug(eventSlug);
+
+    return this.cls.run(async () => {
+      this.tenant.enter(organizationId);
+
+      const repeat = await this.checkouts.findByClientKey(eventId, clientKey);
+
+      if (repeat) {
+        return this.created(repeat);
+      }
+
+      const event = await this.events.find(eventId);
+
+      if (event.status !== 'PUBLISHED') {
+        throw new TicketsUnavailableError();
+      }
+
+      const basket = await this.baskets.resolve(eventId, lines);
+      const { vatRateBp } = await this.organizations.vatSettings();
+      const id = randomUUID();
+      const isNew = await this.checkouts.create({
+        id,
+        organizationId,
+        eventId,
+        clientKey,
+        minimumAge: basket.minimumAge,
+        currency: basket.currency,
+        feeMode: event.feeMode,
+        vatRateBp,
+        expiresAt: new Date(this.clock.now().getTime() + HOLD_DURATION_MS),
+        items: basket.lines,
+      });
+
+      if (isNew) {
+        try {
+          await this.holds.place({ eventId, checkoutId: id, items: basket.holdItems });
+        } catch (error) {
+          await this.checkouts.remove(organizationId, id);
+          throw this.withoutStock(error);
+        }
+      }
+
+      const record = await this.checkouts.findByClientKey(eventId, clientKey);
+
+      if (!record) {
+        throw new TicketsUnavailableError();
+      }
+
+      return this.created(record);
+    });
+  }
+
+  /** The inventory error carries how many are left, which buyers don't see (decision 120). */
+  private withoutStock(error: unknown): unknown {
+    return error instanceof DomainError && error.code === 'INSUFFICIENT_CAPACITY'
+      ? new TicketsUnavailableError()
+      : error;
+  }
+
+  private async created(record: CheckoutRecord): Promise<CreatedCheckout> {
+    return {
+      ...(await this.viewInTenant(record)),
+      token: signCheckout(record.id, this.secret),
+    };
+  }
+
+  find(id: string, token: string | undefined): Promise<CheckoutView> {
+    return this.open(id, token, (record) => this.viewInTenant(record));
+  }
+
+  saveDetails(
+    id: string,
+    token: string | undefined,
+    details: CheckoutDetails,
+  ): Promise<CheckoutView> {
+    return this.open(id, token, async (record) => {
+      if (record.minimumAge !== null && !details.ageConfirmed) {
+        throw new AgeNotConfirmedError(
+          `This order needs everyone to be ${String(record.minimumAge)} or over.`,
+        );
+      }
+
+      const { organizationId } = record;
+
+      if (!(await this.checkouts.saveDetails(organizationId, id, details, this.clock.now()))) {
+        throw new CheckoutClosedError();
+      }
+
+      return this.viewInTenant({ ...record, ...details });
+    });
+  }
+
+  /** Repeating this is harmless, because only an open checkout has holds to give back. */
+  async cancel(id: string, token: string | undefined): Promise<void> {
+    await this.open(id, token, async ({ organizationId }) => {
+      if (await this.checkouts.cancel(organizationId, id)) {
+        await this.holds.release(id);
+      }
+    });
+  }
+}

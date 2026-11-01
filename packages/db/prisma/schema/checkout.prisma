@@ -1,0 +1,53 @@
+// Owned by the checkout module. A buyer's purchase in progress, with the server's quote. Holds
+// keep the capacity. An order copies what it needs from here, so these rows can be cleared.
+
+enum CheckoutStatus {
+  OPEN
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+model Checkout {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  eventId        String         @map("event_id") @db.Uuid
+  // Set by the browser, so a double click can't hold capacity twice.
+  clientKey      String         @map("client_key") @db.Uuid
+  status         CheckoutStatus @default(OPEN)
+  firstName      String         @default("") @map("first_name")
+  lastName       String         @default("") @map("last_name")
+  email          String         @default("")
+  ageConfirmed   Boolean        @default(false) @map("age_confirmed")
+  minimumAge     Int?           @map("minimum_age")
+  currency       String         @db.Char(3)
+  feeMode        String         @map("fee_mode")
+  vatRateBp      Int            @map("vat_rate_bp")
+  expiresAt      DateTime       @map("expires_at") @db.Timestamptz
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  items CheckoutItem[]
+  event Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([eventId, clientKey])
+  @@index([organizationId])
+  @@map("checkout")
+}
+
+model CheckoutItem {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  checkoutId     String   @map("checkout_id") @db.Uuid
+  ticketTypeId   String   @map("ticket_type_id") @db.Uuid
+  name           String
+  // The ticket's price plus its choices, before any fee.
+  unitPriceMinor Int      @map("unit_price_minor")
+  quantity       Int
+  choiceIds      String[] @map("choice_ids") @db.Uuid
+  choiceNames    String[] @map("choice_names")
+
+  checkout Checkout @relation(fields: [checkoutId], references: [id], onDelete: Cascade)
+
+  @@index([checkoutId])
+  @@map("checkout_item")
+}

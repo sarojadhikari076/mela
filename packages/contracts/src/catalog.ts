@@ -60,7 +60,7 @@ const nameSchema = z
   .min(1, 'Enter a name')
   .max(NAME_MAX_LENGTH, `Use ${String(NAME_MAX_LENGTH)} characters or fewer`);
 
-const moneySchema = z.object({
+export const moneySchema = z.object({
   amountMinor: z.number().int(),
   currency: z.enum(SUPPORTED_CURRENCIES),
 });

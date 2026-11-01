@@ -140,6 +140,10 @@ Prisma's trade-offs should be managed deliberately:
 | 125 | Webhooks are stored with an outbox entry in one transaction, and the worker fetches the account each time | Accepted | A direct BullMQ job. Trusting the event | A Redis failure after storing would otherwise lose the event, because the retry looks like a replay. Thin events carry no state anyway |
 | 126 | Until an account is active, an owner's return or visit to Settings asks the API to refresh, as well as webhooks | Accepted | Webhooks alone | The return can beat the webhook, Stripe can finish its review after the return, and a missed webhook mustn't leave an account stuck |
 | 127 | A secret key must be a test key outside production, and missing keys leave the app running | Accepted | Requiring keys at boot | Staging can't charge real cards by mistake, and everyone can run the app without a Stripe account |
+| 128 | Checkout's token is an HMAC of its id, sent in a header and kept in `sessionStorage`. A wrong token answers 404 | Accepted | A stored random token. A cookie | A double click can be given the same token without storing a secret, and a closed tab ends access |
+| 129 | Each line's choices apply to all its tickets, so two sizes are two lines | Accepted | One answer per ticket | Keeps quantities simple until attendee details arrive in M2 |
+| 130 | Checkout asks only per-ticket choice options for now. Text, whole-order and health questions wait for attendee details | Accepted | Storing answers now | Doc 03 puts these in M2, and health data needs doc 09's access limits first |
+| 131 | A checkout row is written before its holds, and removed if they fail | Accepted | Holds first | `client_key` is unique, so a parallel repeat can't hold capacity twice |
 
 ## Notes on licensing
 

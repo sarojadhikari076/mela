@@ -1,0 +1,20 @@
+import { DomainError } from '../../../core/errors/domain-error.js';
+
+/** Also the answer to a wrong token, so a stranger can't learn that a checkout exists. */
+export class CheckoutNotFoundError extends DomainError {
+  readonly code = 'CHECKOUT_NOT_FOUND';
+  readonly status = 404;
+  readonly title = 'Checkout not found';
+}
+
+export class CheckoutClosedError extends DomainError {
+  readonly code = 'CHECKOUT_CLOSED';
+  readonly status = 409;
+  readonly title = 'This checkout has ended';
+}
+
+export class AgeNotConfirmedError extends DomainError {
+  readonly code = 'AGE_NOT_CONFIRMED';
+  readonly status = 422;
+  readonly title = 'Confirm you meet the age limit';
+}

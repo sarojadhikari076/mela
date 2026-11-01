@@ -1,0 +1,86 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import {
+  ApiConflictResponse,
+  ApiHeader,
+  ApiNotFoundResponse,
+  ApiTags,
+  ApiUnprocessableEntityResponse,
+} from '@nestjs/swagger';
+import {
+  checkoutDetailsSchema,
+  checkoutSchema,
+  createCheckoutSchema,
+  createdCheckoutSchema,
+  problemSchema,
+} from '@ticketpulse/contracts';
+import type { CheckoutView, CreatedCheckout } from '@ticketpulse/contracts';
+import { createZodDto, ZodResponse } from 'nestjs-zod';
+
+import { Public } from '../../../core/authorization/policy.js';
+import { CheckoutsService } from '../application/checkouts.service.js';
+
+const TOKEN_HEADER = 'x-checkout-token';
+
+class CreateCheckoutDto extends createZodDto(createCheckoutSchema) {}
+class CreatedCheckoutDto extends createZodDto(createdCheckoutSchema) {}
+class CheckoutDto extends createZodDto(checkoutSchema) {}
+class CheckoutDetailsDto extends createZodDto(checkoutDetailsSchema) {}
+class CheckoutProblemDto extends createZodDto(problemSchema) {}
+
+/** Public, because buyers have no accounts. Every route but `create` needs the signed token. */
+@ApiTags('Checkout')
+@ApiConflictResponse({ type: CheckoutProblemDto.Output })
+@ApiNotFoundResponse({ type: CheckoutProblemDto.Output })
+@ApiUnprocessableEntityResponse({ type: CheckoutProblemDto.Output })
+@Controller('checkouts')
+export class CheckoutsController {
+  constructor(private readonly checkouts: CheckoutsService) {}
+
+  @Post()
+  @Public()
+  @ZodResponse({ status: 201, type: CreatedCheckoutDto })
+  create(@Body() body: CreateCheckoutDto): Promise<CreatedCheckout> {
+    return this.checkouts.create(body);
+  }
+
+  @Get(':id')
+  @Public()
+  @ApiHeader({ name: TOKEN_HEADER, required: true })
+  @ZodResponse({ type: CheckoutDto })
+  find(
+    @Param('id') id: string,
+    @Headers(TOKEN_HEADER) token: string | undefined,
+  ): Promise<CheckoutView> {
+    return this.checkouts.find(id, token);
+  }
+
+  @Patch(':id')
+  @Public()
+  @ApiHeader({ name: TOKEN_HEADER, required: true })
+  @ZodResponse({ type: CheckoutDto })
+  saveDetails(
+    @Param('id') id: string,
+    @Headers(TOKEN_HEADER) token: string | undefined,
+    @Body() body: CheckoutDetailsDto,
+  ): Promise<CheckoutView> {
+    return this.checkouts.saveDetails(id, token, body);
+  }
+
+  @Delete(':id')
+  @Public()
+  @HttpCode(204)
+  @ApiHeader({ name: TOKEN_HEADER, required: true })
+  cancel(@Param('id') id: string, @Headers(TOKEN_HEADER) token: string | undefined): Promise<void> {
+    return this.checkouts.cancel(id, token);
+  }
+}

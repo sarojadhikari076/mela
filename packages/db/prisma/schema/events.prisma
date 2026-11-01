@@ -83,6 +83,7 @@ model Event {
   @@index([organizationId, id(sort: Desc)])
   @@index([publishAt])
   @@map("event")
+  checkouts Checkout[]
 }
 
 model Occurrence {

@@ -4,6 +4,7 @@ import { CoreModule } from './core/core.module.js';
 import { HeartbeatWorkerModule } from './core/heartbeat/heartbeat-worker.module.js';
 import { OutboxWorkerModule } from './core/outbox/outbox-worker.module.js';
 import { CatalogWorkerModule } from './modules/catalog/index.js';
+import { CheckoutWorkerModule } from './modules/checkout/index.js';
 import { InventoryWorkerModule } from './modules/inventory/index.js';
 import { OrganizationsWorkerModule } from './modules/organizations/index.js';
 import { PaymentsWorkerModule } from './modules/payments/index.js';
@@ -15,6 +16,7 @@ import { PromotionsWorkerModule } from './modules/promotions/index.js';
     HeartbeatWorkerModule,
     OutboxWorkerModule,
     CatalogWorkerModule,
+    CheckoutWorkerModule,
     InventoryWorkerModule,
     OrganizationsWorkerModule,
     PaymentsWorkerModule,

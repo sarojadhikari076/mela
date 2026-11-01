@@ -119,6 +119,16 @@ Rates are stored in basis points. 20% VAT is `2000`.
 
 `organization.vat_number` and `organization.vat_rate_bp` hold the VAT setting. No number means not registered, and `organization_vat_rate_valid` then insists on a rate of 0. An order copies the rate into `vat_rate_bp`, so changing the setting never changes past orders.
 
+### Checkout
+
+```
+checkout       organization_id, event_id, client_key, status, first_name, last_name, email, age_confirmed,
+               minimum_age, currency, fee_mode, vat_rate_bp, expires_at   UNIQUE(event_id, client_key)
+checkout_item  checkout_id, ticket_type_id, name, unit_price_minor, quantity, choice_ids, choice_names
+```
+
+`status` is `OPEN`, `COMPLETED`, `EXPIRED` or `CANCELLED`. An open checkout past `expires_at` reads as expired before the sweeper reaches it. Prices are worked out again from `checkout_item`, never stored as a total.
+
 ### Reliability tables
 
 ```

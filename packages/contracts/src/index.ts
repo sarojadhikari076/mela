@@ -1,6 +1,7 @@
 export * from './audit.js';
 export * from './auth.js';
 export * from './catalog.js';
+export * from './checkout.js';
 export * from './event.js';
 export * from './health.js';
 export * from './media.js';

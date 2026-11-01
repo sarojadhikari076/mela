@@ -11,6 +11,7 @@ import { OptionGroupsController } from './api/option-groups.controller.js';
 import { PublicEventsController } from './api/public-events.controller.js';
 import { TicketCategoriesController } from './api/ticket-categories.controller.js';
 import { TicketTypesController } from './api/ticket-types.controller.js';
+import { BasketService } from './application/basket.service.js';
 import { AttentionService } from './application/attention.service.js';
 import { EventDuplicationService } from './application/event-duplication.service.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
@@ -34,8 +35,10 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     TicketCategoriesController,
     TicketTypesController,
   ],
+  exports: [BasketService],
   providers: [
     AttentionService,
+    BasketService,
     EventCopyRepository,
     EventDuplicationService,
     EventLifecycleService,

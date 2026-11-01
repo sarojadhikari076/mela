@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import { expect, test } from './support';
 
 const STOREFRONT = 'http://localhost:3000';
@@ -53,5 +55,64 @@ test.describe('on a phone', () => {
     );
 
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe('checkout', () => {
+  const start = async (page: Page) => {
+    await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
+
+    const tickets = page.getByRole('region', { name: 'Tickets' });
+
+    await tickets.getByRole('button', { name: 'One more Weekend Pass', exact: true }).click();
+    await tickets.getByRole('button', { name: 'One more Weekend Pass', exact: true }).click();
+    await tickets.getByRole('button', { name: 'Continue with 2 tickets' }).click();
+    await expect(page).toHaveURL(/\/checkout\//);
+    await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible();
+  };
+
+  test('a buyer holds tickets, and sees a server price and a timer', async ({ page }) => {
+    await start(page);
+
+    const summary = page.getByRole('region', { name: 'Order summary' });
+
+    await expect(summary).toContainText('2 × Weekend Pass');
+    await expect(summary).toContainText('£244.30');
+    await expect(page.getByRole('timer')).toContainText(/Tickets held for 1[45]:/);
+  });
+
+  test('the form explains itself, and keeps the hold through a reload', async ({ page }) => {
+    await start(page);
+    await page.getByRole('button', { name: 'Continue to payment' }).click();
+    await expect(page.getByText('Enter your first name')).toBeVisible();
+
+    await page.getByLabel('First name').fill('Ada');
+    await page.getByLabel('Last name').fill('Byron');
+    await page.getByLabel('Email').fill('not an email');
+    await page.getByRole('button', { name: 'Continue to payment' }).click();
+    await expect(page.getByText('Enter an email address')).toBeVisible();
+
+    await page.getByLabel('Email').fill('ada@example.com');
+    await page.getByRole('button', { name: 'Continue to payment' }).click();
+    await expect(page.getByText('Thanks, Ada.')).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByLabel('Email')).toHaveValue('ada@example.com');
+  });
+
+  test('changing tickets gives the hold back', async ({ page }) => {
+    await start(page);
+    await page.getByRole('button', { name: 'Change tickets' }).click();
+    await expect(page).toHaveURL(/riverside-festival-2027$/);
+  });
+
+  test('a checkout opened somewhere else says so', async ({ page }) => {
+    await page.goto(
+      `${STOREFRONT}/e/riverside-festival-2027/checkout/01970000-0000-7000-8000-000000000001`,
+    );
+
+    await expect(
+      page.getByRole('heading', { name: "This checkout can't be opened here" }),
+    ).toBeVisible();
   });
 });

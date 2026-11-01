@@ -8,6 +8,7 @@ import { OriginGuard } from './core/http/origin.guard.js';
 import { ProblemDetailsFilter } from './core/http/problem-details.filter.js';
 import { AuditModule } from './modules/audit/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
+import { CheckoutModule } from './modules/checkout/index.js';
 import { EventsModule } from './modules/events/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { InventoryModule } from './modules/inventory/index.js';
@@ -26,6 +27,7 @@ import { PromotionsModule } from './modules/promotions/index.js';
     InventoryModule,
     PromotionsModule,
     CatalogModule,
+    CheckoutModule,
     AuditModule,
   ],
   providers: [

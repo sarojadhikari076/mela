@@ -1,0 +1,75 @@
+import { z } from 'zod';
+
+import { moneySchema } from './catalog.js';
+
+const MAX_LINES = 20;
+const MAX_LINE_QUANTITY = 50;
+const MAX_CHOICES_PER_LINE = 20;
+const NAME_MAX_LENGTH = 100;
+
+export const CHECKOUT_STATUSES = ['OPEN', 'COMPLETED', 'EXPIRED', 'CANCELLED'] as const;
+
+/** Each ticket on a line gets the same choices, so two sizes are two lines. */
+export const checkoutLineInputSchema = z.strictObject({
+  ticketTypeId: z.uuid(),
+  quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY),
+  choiceIds: z.array(z.uuid()).max(MAX_CHOICES_PER_LINE),
+});
+
+export const createCheckoutSchema = z.strictObject({
+  eventSlug: z.string().min(1).max(200),
+  /** Made by the browser once per attempt, so a double click returns the same checkout. */
+  clientKey: z.uuid(),
+  lines: z.array(checkoutLineInputSchema).min(1).max(MAX_LINES),
+});
+
+export const checkoutDetailsSchema = z.strictObject({
+  firstName: z.string().trim().min(1, 'Enter your first name').max(NAME_MAX_LENGTH),
+  lastName: z.string().trim().min(1, 'Enter your last name').max(NAME_MAX_LENGTH),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email('Enter an email address like you@example.com')),
+  ageConfirmed: z.boolean(),
+});
+
+export const checkoutLineSchema = z.object({
+  id: z.uuid(),
+  ticketTypeId: z.uuid(),
+  name: z.string(),
+  choices: z.array(z.string()),
+  quantity: z.number().int(),
+  /** All in, for one ticket. */
+  unitPrice: moneySchema,
+  total: moneySchema,
+});
+
+/** The server's figures. A browser only shows them. See rule 2 in doc 00. */
+export const checkoutSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(CHECKOUT_STATUSES),
+  eventSlug: z.string(),
+  eventName: z.string(),
+  expiresAt: z.iso.datetime(),
+  firstName: z.string(),
+  lastName: z.string(),
+  email: z.string(),
+  ageConfirmed: z.boolean(),
+  /** Buyers must declare they meet this. Null when nothing in the basket has an age limit. */
+  minimumAge: z.number().int().nullable(),
+  lines: z.array(checkoutLineSchema),
+  bookingFee: moneySchema,
+  total: moneySchema,
+});
+
+export const createdCheckoutSchema = checkoutSchema.extend({
+  /** Proves this browser made the checkout. There's no account to check instead. */
+  token: z.string(),
+});
+
+export type CheckoutLineInput = z.infer<typeof checkoutLineInputSchema>;
+export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;
+export type CheckoutDetails = z.infer<typeof checkoutDetailsSchema>;
+export type CheckoutView = z.infer<typeof checkoutSchema>;
+export type CreatedCheckout = z.infer<typeof createdCheckoutSchema>;

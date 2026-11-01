@@ -1,0 +1,364 @@
+import { randomUUID } from 'node:crypto';
+
+import type { INestApplication } from '@nestjs/common';
+import { createdCheckoutSchema, type CreatedCheckout } from '@ticketpulse/contracts';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { PrismaService } from '../src/core/database/prisma.service.js';
+import { HoldsService } from '../src/modules/inventory/index.js';
+import {
+  connectPayouts,
+  createAccount,
+  createOrganization,
+  DASHBOARD_ORIGIN,
+  type Account,
+} from './support/accounts.js';
+import { createHttpApp } from './support/create-http-app.js';
+
+const details = {
+  name: 'Riverside Festival',
+  description: 'Three days by the river.',
+  venueName: 'Riverside Park',
+  venueAddress: '1 River Road',
+  city: 'Bristol',
+  timezone: 'Europe/London',
+  refundPolicy: 'UP_TO_7_DAYS',
+  startsAt: '2030-07-02T15:00:00.000Z',
+  endsAt: '2030-07-04T22:00:00.000Z',
+};
+
+const buyer = {
+  firstName: 'Ada',
+  lastName: 'Byron',
+  email: ' Ada@Example.com ',
+  ageConfirmed: false,
+};
+
+type Event = { id: string; slug: string; version: number };
+type Ticket = { id: string };
+
+describe('checkout', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let owner: Account;
+  let organizationId: string;
+  let categoryId: string;
+  let event: Event;
+
+  const http = () => request(app.getHttpServer());
+  const as = (method: 'post' | 'patch' | 'put', path: string) =>
+    http()[method](path).set('Cookie', owner.cookie).set('Origin', DASHBOARD_ORIGIN);
+  const orgPath = () => `/v1/organizations/${organizationId}`;
+
+  async function addTicket(change: object = {}, eventId = event.id, category = categoryId) {
+    const body: unknown = (
+      await as('post', `${orgPath()}/events/${eventId}/ticket-types`)
+        .send({
+          categoryId: category,
+          name: 'Weekend Pass',
+          description: '',
+          itemType: 'ADMISSION',
+          saleMode: 'STANDALONE',
+          visibility: 'PUBLIC',
+          kind: 'PAID',
+          priceMinor: 2000,
+          currency: 'GBP',
+          ownCapacity: 100,
+          poolIds: [],
+          salesStartsAt: null,
+          salesEndsAt: null,
+          validFrom: null,
+          validUntil: null,
+          releaseAfterId: null,
+          minPerOrder: 1,
+          maxPerOrder: 10,
+          maxPerParent: null,
+          minimumAge: null,
+          parentIds: [],
+          optionGroupIds: [],
+          imageId: null,
+          ...change,
+        })
+        .expect(201)
+    ).body;
+
+    return body as Ticket;
+  }
+
+  async function publishedEvent(): Promise<{ event: Event; categoryId: string }> {
+    const created = await as('post', `${orgPath()}/events`).send(details).expect(201);
+    const draft = created.body as Event;
+    const category = await as('post', `${orgPath()}/events/${draft.id}/ticket-categories`)
+      .send({ name: 'General admission', description: '' })
+      .expect(201);
+    const newCategoryId = (category.body as { id: string }).id;
+
+    await addTicket({}, draft.id, newCategoryId);
+
+    const { version } = await prisma.event.findUniqueOrThrow({ where: { id: draft.id } });
+    const published = await as('post', `${orgPath()}/events/${draft.id}/publish`)
+      .set('If-Match', String(version))
+      .expect(200);
+
+    return { event: published.body as Event, categoryId: newCategoryId };
+  }
+
+  const start = (lines: object[], clientKey: string = randomUUID(), slug = event.slug) =>
+    http().post('/v1/checkouts').send({ eventSlug: slug, clientKey, lines });
+
+  const buy = (ticket: Ticket, quantity = 1, choiceIds: string[] = []) =>
+    start([{ ticketTypeId: ticket.id, quantity, choiceIds }]);
+
+  async function started(ticket: Ticket, quantity = 1): Promise<CreatedCheckout> {
+    const body: unknown = (await buy(ticket, quantity).expect(201)).body;
+
+    return createdCheckoutSchema.parse(body);
+  }
+
+  const withToken = (call: request.Test, token: string) => call.set('x-checkout-token', token);
+
+  const stock = (ticket: Ticket) =>
+    prisma.inventoryPool.findFirstOrThrow({
+      where: { ticketTypes: { some: { ticketTypeId: ticket.id } } },
+    });
+
+  beforeAll(async () => {
+    app = await createHttpApp();
+    prisma = app.get(PrismaService);
+    owner = await createAccount(app);
+    ({ id: organizationId } = await createOrganization(app, owner));
+    await connectPayouts(app, organizationId);
+    ({ event, categoryId } = await publishedEvent());
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('holds capacity, and quotes from the server', async () => {
+    const ticket = await addTicket();
+    const checkout = await started(ticket, 2);
+
+    expect(checkout).toMatchObject({
+      status: 'OPEN',
+      eventSlug: event.slug,
+      lines: [{ quantity: 2, name: 'Weekend Pass', unitPrice: { amountMinor: 2000 } }],
+      bookingFee: { amountMinor: 130 },
+      total: { amountMinor: 4130, currency: 'GBP' },
+    });
+    expect((await stock(ticket)).held).toBe(2);
+  });
+
+  it('ignores any price a browser sends', async () => {
+    const ticket = await addTicket();
+
+    await start([{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [], priceMinor: 1 }]).expect(
+      422,
+    );
+  });
+
+  it('returns the same checkout for a repeated request, holding once', async () => {
+    const ticket = await addTicket();
+    const key = randomUUID();
+    const lines = [{ ticketTypeId: ticket.id, quantity: 2, choiceIds: [] }];
+    const [first, second] = await Promise.all([start(lines, key), start(lines, key)]);
+    const third = await start(lines, key).expect(201);
+
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect((third.body as { id: string }).id).toBe((first.body as { id: string }).id);
+    expect((third.body as { token: string }).token).toBe((first.body as { token: string }).token);
+    expect((await stock(ticket)).held).toBe(2);
+  });
+
+  it('gives 100 parallel buyers of one ticket exactly one hold', async () => {
+    const ticket = await addTicket({ ownCapacity: 1 });
+    const responses = await Promise.all(Array.from({ length: 100 }, () => buy(ticket)));
+
+    expect(responses.filter(({ status }) => status === 201)).toHaveLength(1);
+    expect(responses.filter(({ status }) => status === 409)).toHaveLength(99);
+    expect((await stock(ticket)).held).toBe(1);
+    expect(
+      await prisma.checkout.count({ where: { items: { some: { ticketTypeId: ticket.id } } } }),
+    ).toBe(1);
+  }, 60_000);
+
+  it('never tells a buyer how many are left', async () => {
+    const ticket = await addTicket({ ownCapacity: 2 });
+    const body: unknown = (await buy(ticket, 3).expect(409)).body;
+
+    expect(body).toMatchObject({ code: 'TICKETS_UNAVAILABLE' });
+    expect(JSON.stringify(body)).not.toMatch(/"available"|capacity|poolId/);
+  });
+
+  it('holds all of a basket or none of it', async () => {
+    const plenty = await addTicket();
+    const scarce = await addTicket({ ownCapacity: 1 });
+
+    await start([
+      { ticketTypeId: plenty.id, quantity: 2, choiceIds: [] },
+      { ticketTypeId: scarce.id, quantity: 2, choiceIds: [] },
+    ]).expect(409);
+
+    expect((await stock(plenty)).held).toBe(0);
+  });
+
+  it.each([
+    ['a paused ticket', async () => addTicket({ salesStartsAt: '2029-01-01T00:00:00.000Z' }), 409],
+    ['too many', async () => addTicket({ maxPerOrder: 0 + 1 }), 422],
+  ])('refuses %s', async (_name, make, status) => {
+    await buy(await make(), 2).expect(status);
+  });
+
+  it("refuses another event's ticket, a draft and a cancelled event", async () => {
+    const other = await publishedEvent();
+    const foreign = await addTicket({}, other.event.id, other.categoryId);
+
+    await buy(foreign).expect(409);
+
+    const draft = (await as('post', `${orgPath()}/events`).send(details).expect(201)).body as Event;
+
+    await start([], randomUUID(), draft.slug).expect(422);
+    await start(
+      [{ ticketTypeId: foreign.id, quantity: 1, choiceIds: [] }],
+      randomUUID(),
+      draft.slug,
+    ).expect(404);
+
+    const { version } = await prisma.event.findUniqueOrThrow({ where: { id: other.event.id } });
+
+    await as('post', `${orgPath()}/events/${other.event.id}/cancel`)
+      .set('If-Match', String(version))
+      .expect(200);
+    await start(
+      [{ ticketTypeId: foreign.id, quantity: 1, choiceIds: [] }],
+      randomUUID(),
+      other.event.slug,
+    ).expect(409);
+  });
+
+  describe('with a token', () => {
+    it('reads and updates it, trimming the email', async () => {
+      const { id, token } = await started(await addTicket());
+      const saved = await withToken(http().patch(`/v1/checkouts/${id}`), token)
+        .send(buyer)
+        .expect(200);
+
+      expect(saved.body).toMatchObject({ firstName: 'Ada', email: 'ada@example.com' });
+
+      const read = await withToken(http().get(`/v1/checkouts/${id}`), token).expect(200);
+
+      expect(read.body).toMatchObject({ email: 'ada@example.com' });
+      expect(read.body).not.toHaveProperty('token');
+    });
+
+    it('answers a wrong or missing token as if it had no such checkout', async () => {
+      const { id } = await started(await addTicket());
+      const other = await started(await addTicket());
+
+      await http().get(`/v1/checkouts/${id}`).expect(404);
+      await withToken(http().get(`/v1/checkouts/${id}`), other.token).expect(404);
+      await withToken(http().patch(`/v1/checkouts/${id}`), other.token)
+        .send(buyer)
+        .expect(404);
+      await withToken(http().delete(`/v1/checkouts/${id}`), other.token).expect(404);
+      await withToken(http().get('/v1/checkouts/not-a-uuid'), other.token).expect(404);
+    });
+
+    it('needs the age declared when a ticket has a limit', async () => {
+      const { id, token, minimumAge } = await started(await addTicket({ minimumAge: 18 }));
+      const call = () => withToken(http().patch(`/v1/checkouts/${id}`), token);
+
+      expect(minimumAge).toBe(18);
+      await call().send(buyer).expect(422);
+      await call()
+        .send({ ...buyer, ageConfirmed: true })
+        .expect(200);
+    });
+
+    it('gives capacity back on cancelling, once', async () => {
+      const ticket = await addTicket();
+      const { id, token } = await started(ticket, 3);
+
+      await withToken(http().delete(`/v1/checkouts/${id}`), token).expect(204);
+      await withToken(http().delete(`/v1/checkouts/${id}`), token).expect(204);
+
+      expect((await stock(ticket)).held).toBe(0);
+
+      const read = await withToken(http().get(`/v1/checkouts/${id}`), token).expect(200);
+
+      expect(read.body).toMatchObject({ status: 'CANCELLED' });
+      await withToken(http().patch(`/v1/checkouts/${id}`), token)
+        .send(buyer)
+        .expect(409);
+    });
+
+    it('reads as expired once its time is up, and stops taking changes', async () => {
+      const ticket = await addTicket();
+      const { id, token } = await started(ticket);
+
+      await prisma.checkout.update({
+        where: { id },
+        data: { expiresAt: new Date(Date.now() - 1) },
+      });
+      await prisma.hold.updateMany({
+        where: { checkoutId: id },
+        data: { expiresAt: new Date(Date.now() - 1) },
+      });
+
+      const read = await withToken(http().get(`/v1/checkouts/${id}`), token).expect(200);
+
+      expect(read.body).toMatchObject({ status: 'EXPIRED' });
+      await withToken(http().patch(`/v1/checkouts/${id}`), token)
+        .send(buyer)
+        .expect(409);
+
+      await app.get(HoldsService, { strict: false }).expireDue();
+
+      expect((await stock(ticket)).held).toBe(0);
+    });
+  });
+
+  describe('options', () => {
+    async function withSizes() {
+      const body: unknown = (
+        await as('post', `${orgPath()}/events/${event.id}/option-groups`)
+          .send({
+            name: 'T-shirt size',
+            description: '',
+            type: 'SINGLE_CHOICE',
+            scope: 'PER_ITEM',
+            isRequired: true,
+            isSensitive: false,
+            choices: [
+              { id: null, name: 'Small', priceChangeMinor: 0, currency: 'GBP', capacity: 1 },
+              { id: null, name: 'Large', priceChangeMinor: 300, currency: 'GBP', capacity: null },
+            ],
+          })
+          .expect(201)
+      ).body;
+      const group = body as { id: string; choices: { id: string; name: string }[] };
+
+      return {
+        ticket: await addTicket({ optionGroupIds: [group.id] }),
+        small: group.choices.find(({ name }) => name === 'Small')?.id ?? '',
+        large: group.choices.find(({ name }) => name === 'Large')?.id ?? '',
+      };
+    }
+
+    it('charges a choice, and holds its stock with the ticket', async () => {
+      const { ticket, small, large } = await withSizes();
+      const body: unknown = (await buy(ticket, 1, [large]).expect(201)).body;
+
+      expect(body).toMatchObject({
+        lines: [{ choices: ['Large'], unitPrice: { amountMinor: 2300 } }],
+      });
+
+      await buy(ticket, 1, [small]).expect(201);
+      await buy(ticket, 1, [small]).expect(409);
+      await buy(ticket, 1).expect(422);
+    });
+  });
+});

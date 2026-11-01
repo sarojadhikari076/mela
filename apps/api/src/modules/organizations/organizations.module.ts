@@ -20,5 +20,6 @@ import { OrganizationsRepository } from './infrastructure/organizations.reposito
     OrganizationsService,
     { provide: APP_GUARD, useClass: PolicyGuard },
   ],
+  exports: [OrganizationsService],
 })
 export class OrganizationsModule {}

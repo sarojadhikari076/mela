@@ -13,6 +13,7 @@ if (existsSync(rootEnvFile)) {
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  env: { NEXT_PUBLIC_API_URL: process.env.API_URL ?? '' },
   partialPrefetching: true,
   poweredByHeader: false,
   typedRoutes: true,

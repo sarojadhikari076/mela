@@ -216,6 +216,26 @@ export const publicTicketSchema = z.object({
   isMinimum: z.boolean(),
   salesStartsAt: z.iso.datetime().nullable(),
   minimumAge: z.number().int().nullable(),
+  minPerOrder: z.number().int(),
+  maxPerOrder: z.number().int(),
+  /** What's asked when this is bought. A choice says whether it's left, not how many. */
+  options: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      description: z.string(),
+      isRequired: z.boolean(),
+      isMultiple: z.boolean(),
+      choices: z.array(
+        z.object({
+          id: z.uuid(),
+          name: z.string(),
+          priceChange: publicMoneySchema,
+          isAvailable: z.boolean(),
+        }),
+      ),
+    }),
+  ),
 });
 
 /** Advisory, because the hold decides the truth. Never includes how many are left. */
