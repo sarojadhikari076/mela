@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   promoCodeInputSchema,
+  type ListPromoCodesQuery,
   type PromoCodeInput,
   type PromoCodeList,
   type PromoCodeView,
@@ -8,6 +9,7 @@ import {
 import { z } from 'zod';
 
 import { parseVersion } from '../../../core/http/if-match.js';
+import { pageWindow, toPage } from '../../../core/http/pagination.js';
 import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
@@ -39,10 +41,20 @@ export class PromoCodesService {
     };
   }
 
-  async list(eventId: string): Promise<PromoCodeList> {
+  /** Filtered here, because a code's state depends on the clock. An event has few codes. */
+  async list(eventId: string, query: ListPromoCodesQuery): Promise<PromoCodeList> {
     await this.events.find(eventId);
 
-    return { items: (await this.codes.list(eventId)).map((record) => this.toView(record)) };
+    const { q, state } = query;
+    const needle = q?.toUpperCase() ?? '';
+    const matching = (await this.codes.list(eventId))
+      .map((record) => this.toView(record))
+      .filter(({ code, state: current }) => {
+        return code.includes(needle) && (state === undefined || current === state);
+      });
+    const { skip, take } = pageWindow(query);
+
+    return toPage(matching.slice(skip, skip + take), matching.length, query);
   }
 
   async create(eventId: string, input: PromoCodeInput): Promise<PromoCodeView> {

@@ -5,7 +5,11 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 const bodyFont = Space_Grotesk({ subsets: ['latin'], variable: '--font-sans' });
-const displayFont = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-display' });
+const displayFont = Archivo({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  variable: '--font-display-face',
+});
 
 export const metadata: Metadata = {
   title: 'TicketPulse',

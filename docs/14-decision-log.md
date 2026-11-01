@@ -19,7 +19,7 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 013 | BullMQ | Accepted | pg-boss | Mature delayed jobs and Nest integration, with Redis needed anyway |
 | 014 | Web scanner first, native later | Accepted | Native at launch | Ships a complete product sooner. Offline work carries over |
 | 015 | Signed QR credentials | Accepted | Random lookup codes | Offline verification |
-| 016 | HeroUI + TanStack Table | Accepted | shadcn/ui | Owner's preference. Free core is enough, with custom data grids on TanStack |
+| 016 | HeroUI + TanStack Table (TanStack replaced by decision 151) | Replaced | shadcn/ui | Owner's preference. Free core is enough, with custom data grids on TanStack |
 | 017 | PostgreSQL search at launch | Accepted | Typesense, Algolia | One less service until scale demands one |
 | 018 | Managed containers + Vercel | Accepted | AWS with Terraform, single VPS | Lowest operational load for one person at this budget, and containers stay portable |
 | 019 | Stripe-only at launch | Accepted | Several payment providers | Covers cards, wallets and pay by bank. Keep a small provider interface for future additions |
@@ -161,6 +161,16 @@ Prisma's trade-offs should be managed deliberately:
 | 146 | The first k6 test ends by reading sold and orders from the API | Accepted | Trusting the script's counters | A counter proves what the script saw, and the exit test is about what was sold |
 | 147 | Apple Pay and Google Pay sit above the card form, and other express methods stay off | Accepted | Letting Stripe show everything | Doc 04 puts express pay first, and doc 03 only plans these two for M1 |
 | 148 | The demo recording is scripted and silent, with captions | Accepted | Recording by hand | Anyone can remake it after a change. Doc 15's narrated version stays with the owner |
+| 149 | Field and text contrast is fixed in tokens, on top of the preset | Accepted | `variant="secondary"` screen by screen | The preset's field has no border and a card's fill, so it vanished on a card. Measured values give text 4.5:1 and a field's edge 3:1 on every surface. This replaces the "preset unchanged" rule for these values only |
+| 150 | Organiser tables page by number, with a total | Accepted | Cursors everywhere, as doc 08 first said | People jump to a page and read a total, and a tenant's lists are small enough for an indexed `OFFSET`. Buyer-facing feeds keep cursors |
+| 151 | One `DataGrid` on HeroUI's Table, shaped after Pro's, and TanStack Table and Query are gone | Accepted | TanStack Table, as decision 016 said | The server sorts and pages, so a table library would have nothing to do. Neither package was imported anywhere |
+| 152 | A list's search, filters, sort and page live in its address, and the server applies them | Accepted | Filtering in the browser | The old events list filtered only the page it had loaded, so an event on page 2 looked like it didn't exist |
+| 153 | Event cards open the overview, and the details drawer is gone | Accepted | Keeping the drawer | Owner's request. It repeated what the overview already shows |
+| 154 | Every sales total leaves out refunded and cancelled orders | Accepted | Counting all orders | They aren't sales. Worked out in SQL, so totals no longer load every order into memory |
+| 155 | A sales chart's day is the event's calendar day, and quiet days are zero | Accepted | UTC days, or leaving gaps | A sale at 11pm in Bristol belongs to that evening, and no sales on a day is a true zero, unlike a missing reading |
+| 156 | Recharts only where a pointer helps, with plain HTML and SVG elsewhere | Accepted | Recharts for every chart | It measures itself in the browser, so every chart painted a beat late. Capacity and sparklines now arrive with the page |
+| 157 | Orders and Audience are organisation-wide pages, and a buyer is an email address | Accepted | Waiting for buyer accounts | Guests have no account to group by. The latest name on an address is shown |
+| 158 | System status moved from the dashboard home to Settings | Accepted | Leaving it on Home | It's for checking the local stack, and Home should answer doc 04's three questions |
 
 ## Notes on licensing
 

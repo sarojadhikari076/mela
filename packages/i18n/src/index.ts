@@ -1,1 +1,12 @@
-export { formatDate, formatDateTime, formatMoney } from './format.js';
+export {
+  formatCount,
+  formatDate,
+  formatDateTime,
+  formatDayMonth,
+  formatLongDate,
+  formatMoney,
+  formatMoneyCompact,
+  formatPercent,
+  formatPlural,
+  formatTime,
+} from './format.js';

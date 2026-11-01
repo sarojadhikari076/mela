@@ -6,26 +6,36 @@ import {
   type ListAuditQuery,
 } from '@ticketpulse/contracts';
 
+import { everyWord, pageWindow, toPage } from '../../../core/http/pagination.js';
 import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+
+const SEARCHED_FIELDS = ['actorName', 'actorEmail', 'targetLabel'] as const;
 
 @Injectable()
 export class AuditRepository {
   constructor(private readonly prisma: TenantPrismaService) {}
 
-  async list({ limit, cursor, category }: ListAuditQuery): Promise<AuditList> {
-    const rows = await this.prisma.client.auditLog.findMany({
-      ...(category && { where: { action: { in: [...AUDIT_CATEGORY_ACTIONS[category]] } } }),
-      orderBy: { id: 'desc' },
-      take: limit + 1,
-      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
-    });
-    const page = rows.slice(0, limit);
+  async list(query: ListAuditQuery): Promise<AuditList> {
+    const { category, q } = query;
+    const where = {
+      ...(category && { action: { in: [...AUDIT_CATEGORY_ACTIONS[category]] } }),
+      AND: everyWord(q, SEARCHED_FIELDS),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.client.auditLog.findMany({
+        where,
+        orderBy: { id: 'desc' },
+        ...pageWindow(query),
+      }),
+      this.prisma.client.auditLog.count({ where }),
+    ]);
 
-    return {
-      items: page.map(({ createdAt, ...row }) =>
+    return toPage(
+      rows.map(({ createdAt, ...row }) =>
         auditEntrySchema.parse({ ...row, at: createdAt.toISOString() }),
       ),
-      nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
-    };
+      total,
+      query,
+    );
   }
 }

@@ -103,14 +103,12 @@ export function PoolDialog({
           control={control}
           name="name"
           label="Name"
-          variant="secondary"
           description="For example, General admission or Camping."
         />
         <FormTextField
           control={control}
           name="capacity"
           label="Capacity"
-          variant="secondary"
           description="The most tickets that can be sold from this pool."
         />
         <Button fullWidth type="submit" isPending={formState.isSubmitting}>

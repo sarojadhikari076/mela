@@ -2,7 +2,6 @@
 
 import {
   Chip,
-  Meter,
   TableBody,
   TableCell,
   TableColumn,
@@ -13,15 +12,12 @@ import {
   TableScrollContainer,
 } from '@heroui/react';
 import type { CategoryView, TicketTypeView } from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
+import { formatCount, formatMoney } from '@ticketpulse/i18n';
 
 import { TICKET_SALES_STATE_COLORS, TICKET_SALES_STATE_LABELS } from '../../lib/ticket-labels';
 
-const COLUMN_COUNT = 5;
 const WIDE_ONLY = 'hidden lg:table-cell';
 const SMALL_UP = 'hidden sm:table-cell';
-
-const count = (value: number) => value.toLocaleString('en-GB');
 
 function priceOf({ kind, buyerPays }: TicketTypeView): string {
   if (kind === 'DONATION') {
@@ -31,21 +27,31 @@ function priceOf({ kind, buyerPays }: TicketTypeView): string {
   return kind === 'FREE' ? 'Free' : formatMoney(buyerPays);
 }
 
+function StateChip({ ticket }: { ticket: TicketTypeView }) {
+  return (
+    <Chip color={TICKET_SALES_STATE_COLORS[ticket.salesState]} size="sm" variant="soft">
+      {TICKET_SALES_STATE_LABELS[ticket.salesState]}
+    </Chip>
+  );
+}
+
 /** `available` is the only stock figure that's true of one ticket when pools are shared. */
-function Stock({ ticket }: { ticket: TicketTypeView }) {
-  const { capacity, available } = ticket.stock;
+function Stock({ ticket: { stock, name } }: { ticket: TicketTypeView }) {
+  const { capacity, available } = stock;
   const used = capacity > 0 ? ((capacity - available) / capacity) * 100 : 0;
 
   return (
-    <div className="flex min-w-32 flex-col gap-1">
+    <div
+      aria-label={`${name}: ${formatCount(available)} of ${formatCount(capacity)} left`}
+      className="flex min-w-32 flex-col gap-1"
+      role="img"
+    >
       <span className="text-sm tabular-nums">
-        {count(available)} <span className="text-muted">of {count(capacity)}</span>
+        {formatCount(available)} <span className="text-muted">of {formatCount(capacity)}</span>
       </span>
-      <Meter aria-label={`${ticket.name} stock used`} size="sm" value={used}>
-        <Meter.Track>
-          <Meter.Fill />
-        </Meter.Track>
-      </Meter>
+      <div aria-hidden className="h-1.5 overflow-hidden rounded-sm bg-default">
+        <div className="h-full bg-accent" style={{ width: `${String(used)}%` }} />
+      </div>
     </div>
   );
 }
@@ -53,9 +59,12 @@ function Stock({ ticket }: { ticket: TicketTypeView }) {
 export function EventTicketsTable({
   categories,
   tickets,
+  soldByTicket,
 }: {
   categories: CategoryView[];
   tickets: TicketTypeView[];
+  /** Missing for a role that can't see orders, which hides the column. */
+  soldByTicket: ReadonlyMap<string, number> | null;
 }) {
   // A heading with nothing under it is only noise on an overview.
   const groups = categories
@@ -64,9 +73,10 @@ export function EventTicketsTable({
       items: tickets.filter(({ categoryId }) => categoryId === category.id),
     }))
     .filter(({ items }) => items.length > 0);
+  const columnCount = soldByTicket ? 6 : 5;
 
   return (
-    <TableRoot variant="secondary">
+    <TableRoot>
       <TableScrollContainer>
         <TableContent aria-label="Tickets by category">
           <TableHeader>
@@ -74,6 +84,7 @@ export function EventTicketsTable({
             <TableColumn className={SMALL_UP}>Status</TableColumn>
             <TableColumn className="text-end">Buyers pay</TableColumn>
             <TableColumn className={`text-end ${WIDE_ONLY}`}>You receive</TableColumn>
+            {soldByTicket && <TableColumn className={`text-end ${SMALL_UP}`}>Sold</TableColumn>}
             <TableColumn className={SMALL_UP}>Left to sell</TableColumn>
           </TableHeader>
           <TableBody>
@@ -81,7 +92,7 @@ export function EventTicketsTable({
               <TableRow key={category.id}>
                 <TableCell
                   className="bg-default/40 py-2 text-xs font-medium text-muted"
-                  colSpan={COLUMN_COUNT}
+                  colSpan={columnCount}
                 >
                   {category.name} · {items.length}
                 </TableCell>
@@ -92,32 +103,25 @@ export function EventTicketsTable({
                     <div className="flex min-w-0 flex-col items-start gap-1">
                       <span className="font-medium">{ticket.name}</span>
                       <span className="flex flex-wrap items-center gap-2 sm:hidden">
-                        <Chip
-                          color={TICKET_SALES_STATE_COLORS[ticket.salesState]}
-                          size="sm"
-                          variant="soft"
-                        >
-                          {TICKET_SALES_STATE_LABELS[ticket.salesState]}
-                        </Chip>
+                        <StateChip ticket={ticket} />
                         <span className="text-xs text-muted tabular-nums">
-                          {count(ticket.stock.available)} left
+                          {formatCount(ticket.stock.available)} left
                         </span>
                       </span>
                     </div>
                   </TableCell>
                   <TableCell className={SMALL_UP}>
-                    <Chip
-                      color={TICKET_SALES_STATE_COLORS[ticket.salesState]}
-                      size="sm"
-                      variant="soft"
-                    >
-                      {TICKET_SALES_STATE_LABELS[ticket.salesState]}
-                    </Chip>
+                    <StateChip ticket={ticket} />
                   </TableCell>
                   <TableCell className="text-end tabular-nums">{priceOf(ticket)}</TableCell>
                   <TableCell className={`text-end tabular-nums text-muted ${WIDE_ONLY}`}>
                     {ticket.kind === 'PAID' ? formatMoney(ticket.organiserReceives) : '–'}
                   </TableCell>
+                  {soldByTicket && (
+                    <TableCell className={`text-end tabular-nums ${SMALL_UP}`}>
+                      {formatCount(soldByTicket.get(ticket.id) ?? 0)}
+                    </TableCell>
+                  )}
                   <TableCell className={SMALL_UP}>
                     <Stock ticket={ticket} />
                   </TableCell>

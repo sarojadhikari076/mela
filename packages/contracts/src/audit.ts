@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
+
 /** Add to this as sensitive features arrive: refunds, exports and payout changes (doc 09). */
 export const AUDIT_ACTIONS = [
   'MEMBER_ROLE_CHANGED',
@@ -54,8 +56,6 @@ export const AUDIT_CATEGORY_ACTIONS: Record<AuditCategory, readonly AuditAction[
   SETTINGS: ['VAT_SETTINGS_CHANGED', 'PAYOUTS_CONNECTED', 'PAYOUTS_STATUS_CHANGED'],
 };
 
-export const AUDIT_PAGE_SIZE = 50;
-
 /** Short strings only, so a whole record, a token or an answer can never end up in the log. */
 export const auditValuesSchema = z.record(z.string(), z.string()).nullable();
 
@@ -73,14 +73,11 @@ export const auditEntrySchema = z.object({
   at: z.iso.datetime(),
 });
 
-export const auditListSchema = z.object({
-  items: z.array(auditEntrySchema),
-  nextCursor: z.uuid().nullable(),
-});
+export const auditListSchema = pageSchema(auditEntrySchema);
 
-export const listAuditQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(100).default(AUDIT_PAGE_SIZE),
-  cursor: z.uuid().optional(),
+export const listAuditQuerySchema = pageQuerySchema.extend({
+  /** Matches who did it, or what it was done to. */
+  q: searchTextSchema,
   category: z.enum(AUDIT_CATEGORIES).optional(),
 });
 

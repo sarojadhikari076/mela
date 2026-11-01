@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiConflictResponse,
@@ -22,6 +23,7 @@ import {
 } from '@nestjs/swagger';
 import {
   EVENT_EDITOR_ROLES,
+  listPromoCodesQuerySchema,
   ORGANIZATION_ROLES,
   problemSchema,
   promoCodeInputSchema,
@@ -37,6 +39,7 @@ import { PromoCodesService } from '../application/promo-codes.service.js';
 class PromoCodeInputDto extends createZodDto(promoCodeInputSchema) {}
 class PromoCodeDto extends createZodDto(promoCodeSchema) {}
 class PromoCodeListDto extends createZodDto(promoCodeListSchema) {}
+class ListPromoCodesQueryDto extends createZodDto(listPromoCodesQuerySchema) {}
 class PromoProblemDto extends createZodDto(problemSchema) {}
 
 /** A code is worth money to anyone who reads it, and the door has no use for them. */
@@ -55,8 +58,11 @@ export class PromoCodesController {
   @Get()
   @RequireRole(...CAN_READ_CODES)
   @ZodResponse({ type: PromoCodeListDto })
-  list(@Param('eventId') eventId: string): Promise<PromoCodeList> {
-    return this.codes.list(eventId);
+  list(
+    @Param('eventId') eventId: string,
+    @Query() query: ListPromoCodesQueryDto,
+  ): Promise<PromoCodeList> {
+    return this.codes.list(eventId, query);
   }
 
   @Post()

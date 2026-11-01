@@ -32,7 +32,6 @@ export function FormSelectField<Values extends FieldValues>({
           name={field.name}
           validationBehavior="aria"
           value={field.value}
-          variant="secondary"
           onChange={field.onChange}
         >
           <Label>{label}</Label>

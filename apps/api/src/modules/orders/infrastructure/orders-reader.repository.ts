@@ -1,74 +1,201 @@
 import { Injectable } from '@nestjs/common';
-import type { ListOrdersQuery } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+import type {
+  AudienceMember,
+  ListAudienceQuery,
+  ListOrdersQuery,
+  ListOrganizationOrdersQuery,
+  OrderStatus,
+} from '@ticketpulse/contracts';
+import { Prisma } from '@ticketpulse/db';
 
+import { PrismaService } from '../../../core/database/prisma.service.js';
+import { everyWord, pageWindow } from '../../../core/http/pagination.js';
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
 
-const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
-const WITH_DETAIL = {
+const WITH_ITEMS = {
   items: { orderBy: { id: 'asc' } },
+  event: { select: { name: true } },
+} satisfies Prisma.OrderInclude;
+const WITH_DETAIL = {
+  ...WITH_ITEMS,
   tickets: { orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }] },
 } satisfies Prisma.OrderInclude;
 type OrderDetailRecord = Prisma.OrderGetPayload<{ include: typeof WITH_DETAIL }>;
 
 const SEARCHED_FIELDS = ['code', 'email', 'firstName', 'lastName'] as const;
 
-function searchFor(q: string | undefined): Prisma.OrderWhereInput {
-  const words = q?.split(/\s+/).filter(Boolean) ?? [];
+/** A refunded or cancelled order isn't a sale, so every total leaves it out. */
+const COUNTED_STATUSES = ['PAID', 'PARTIALLY_REFUNDED'] satisfies OrderStatus[];
 
-  return {
-    AND: words.map((word) => ({
-      OR: SEARCHED_FIELDS.map((field) => ({
-        [field]: { contains: word, mode: 'insensitive' as const },
-      })),
-    })),
+function orderBy({ sort, dir }: ListOrdersQuery): Prisma.OrderOrderByWithRelationInput[] {
+  const columns: Record<ListOrdersQuery['sort'], Prisma.OrderOrderByWithRelationInput[]> = {
+    paidAt: [{ paidAt: dir }],
+    total: [{ totalMinor: dir }],
+    code: [{ code: dir }],
+    buyer: [{ lastName: dir }, { firstName: dir }],
   };
+
+  // Ties need a stable order, or a row can appear on two pages.
+  return [...columns[sort], { id: dir }];
 }
 
-/** Everything an organiser reads, always through the tenant client. */
+const AUDIENCE_ORDER: Record<ListAudienceQuery['sort'], Prisma.Sql> = {
+  lastOrderAt: Prisma.sql`max(o.paid_at)`,
+  spent: Prisma.sql`sum(o.total_minor)`,
+  orders: Prisma.sql`count(*)`,
+  name: Prisma.sql`min(o.last_name)`,
+};
+
+const escapeLike = (word: string) => word.replace(/[\\%_]/g, '\\$&');
+
+type DayRow = { day: string; orders: number; items: number; gross: bigint; net: bigint };
+type EventRow = { eventId: string; orders: number; items: number; gross: bigint; net: bigint };
+type TicketRow = { ticketTypeId: string; name: string; sold: number; revenue: bigint };
+type AudienceRow = Pick<AudienceMember, 'email' | 'name' | 'orders' | 'items'> & {
+  spent: bigint;
+  lastOrderAt: Date;
+};
+
+/**
+ * Everything an organiser reads. Filtered reads go through the tenant client. Totals are worked out
+ * by the database, so they stay fast with a lot of orders, and raw SQL has no tenant client to
+ * scope it, so each query starts from `counted`.
+ */
 @Injectable()
 export class OrdersReaderRepository {
-  constructor(private readonly prisma: TenantPrismaService) {}
+  constructor(
+    private readonly prisma: TenantPrismaService,
+    private readonly database: PrismaService,
+    private readonly tenant: TenantContext,
+  ) {}
 
-  list(eventId: string, { limit, cursor, q }: ListOrdersQuery) {
-    return this.prisma.client.order.findMany({
-      where: { eventId, ...searchFor(q) },
-      include: WITH_ITEMS,
-      orderBy: [{ paidAt: 'desc' }, { id: 'desc' }],
-      take: limit + 1,
-      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
-    });
+  async list(query: ListOrganizationOrdersQuery) {
+    const where: Prisma.OrderWhereInput = {
+      ...(query.eventId && { eventId: query.eventId }),
+      ...(query.status && { status: query.status }),
+      AND: everyWord(query.q, SEARCHED_FIELDS),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.client.order.findMany({
+        where,
+        include: WITH_ITEMS,
+        orderBy: orderBy(query),
+        ...pageWindow(query),
+      }),
+      this.prisma.client.order.count({ where }),
+    ]);
+
+    return { rows, total };
   }
 
   find(eventId: string, id: string): Promise<OrderDetailRecord | null> {
     return this.prisma.client.order.findFirst({ where: { id, eventId }, include: WITH_DETAIL });
   }
 
-  /** Reached through the order, so an item is only ever counted for its own organisation. */
+  private counted(eventId: string | null): Prisma.Sql {
+    const statuses = Prisma.join(COUNTED_STATUSES.map((status) => Prisma.sql`${status}`));
+    const event = eventId === null ? Prisma.empty : Prisma.sql`AND o.event_id = ${eventId}::uuid`;
+
+    return Prisma.sql`o.organization_id = ${this.tenant.organizationId}::uuid
+      AND o.status::text IN (${statuses}) ${event}`;
+  }
+
   async sales(eventId: string | null) {
-    const scope = eventId === null ? {} : { eventId };
-    const [totals, orders] = await Promise.all([
+    const [totals, tickets] = await Promise.all([
       this.prisma.client.order.aggregate({
-        where: scope,
+        where: {
+          ...(eventId !== null && { eventId }),
+          status: { in: COUNTED_STATUSES },
+        },
         _count: { _all: true },
         _sum: { totalMinor: true, platformFeeMinor: true },
       }),
-      this.prisma.client.order.findMany({
-        where: scope,
-        select: {
-          items: {
-            select: {
-              ticketTypeId: true,
-              nameSnapshot: true,
-              quantity: true,
-              unitPriceMinor: true,
-              discountMinor: true,
-            },
-          },
-        },
-      }),
+      this.database.$queryRaw<TicketRow[]>`
+        SELECT i.ticket_type_id AS "ticketTypeId",
+               min(i.name_snapshot) AS name,
+               sum(i.quantity)::int AS sold,
+               sum(i.unit_price_minor * i.quantity - i.discount_minor)::bigint AS revenue
+        FROM order_item i
+        JOIN "order" o ON o.id = i.order_id
+        WHERE ${this.counted(eventId)}
+        GROUP BY i.ticket_type_id
+        ORDER BY revenue DESC`,
     ]);
 
-    return { totals, items: orders.flatMap(({ items }) => items) };
+    return { totals, tickets };
+  }
+
+  /** Days with no sales aren't here, so the caller fills them in. */
+  days(eventId: string | null, timeZone: string, from: string | null, to: string | null) {
+    const day = Prisma.sql`(o.paid_at AT TIME ZONE ${timeZone})::date`;
+    const since = from === null ? Prisma.empty : Prisma.sql`AND ${day} >= ${from}::date`;
+    const until = to === null ? Prisma.empty : Prisma.sql`AND ${day} <= ${to}::date`;
+
+    return this.database.$queryRaw<DayRow[]>`
+      SELECT to_char(${day}, 'YYYY-MM-DD') AS day,
+             count(*)::int AS orders,
+             coalesce(sum(lines.quantity), 0)::int AS items,
+             coalesce(sum(o.total_minor), 0)::bigint AS gross,
+             coalesce(sum(o.total_minor - o.platform_fee_minor), 0)::bigint AS net
+      FROM "order" o
+      CROSS JOIN LATERAL (
+        SELECT coalesce(sum(quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
+      ) lines
+      WHERE ${this.counted(eventId)} ${since} ${until}
+      GROUP BY 1
+      ORDER BY 1`;
+  }
+
+  byEvent() {
+    return this.database.$queryRaw<EventRow[]>`
+      SELECT o.event_id AS "eventId",
+             count(*)::int AS orders,
+             coalesce(sum(lines.quantity), 0)::int AS items,
+             coalesce(sum(o.total_minor), 0)::bigint AS gross,
+             coalesce(sum(o.total_minor - o.platform_fee_minor), 0)::bigint AS net
+      FROM "order" o
+      CROSS JOIN LATERAL (
+        SELECT coalesce(sum(quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
+      ) lines
+      WHERE ${this.counted(null)}
+      GROUP BY o.event_id`;
+  }
+
+  /** One row per email address, because guests have no account to group by. */
+  async audience({ q, sort, dir, ...page }: ListAudienceQuery) {
+    const words = q?.split(/\s+/).filter(Boolean) ?? [];
+    const matches = words.map((word) => {
+      const pattern = `%${escapeLike(word)}%`;
+
+      return Prisma.sql`(o.email ILIKE ${pattern} OR o.first_name ILIKE ${pattern} OR o.last_name ILIKE ${pattern})`;
+    });
+    const search =
+      matches.length === 0 ? Prisma.empty : Prisma.sql`AND ${Prisma.join(matches, ' AND ')}`;
+    const direction = Prisma.raw(dir === 'asc' ? 'ASC' : 'DESC');
+    const { skip, take } = pageWindow(page);
+    const [rows, [count]] = await Promise.all([
+      this.database.$queryRaw<AudienceRow[]>`
+        SELECT o.email,
+               (array_agg(o.first_name || ' ' || o.last_name ORDER BY o.paid_at DESC))[1] AS name,
+               count(*)::int AS orders,
+               coalesce(sum(lines.quantity), 0)::int AS items,
+               coalesce(sum(o.total_minor), 0)::bigint AS spent,
+               max(o.paid_at) AS "lastOrderAt"
+        FROM "order" o
+        CROSS JOIN LATERAL (
+          SELECT coalesce(sum(quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
+        ) lines
+        WHERE ${this.counted(null)} ${search}
+        GROUP BY o.email
+        ORDER BY ${AUDIENCE_ORDER[sort]} ${direction}, o.email ASC
+        LIMIT ${take} OFFSET ${skip}`,
+      this.database.$queryRaw<[{ total: number }]>`
+        SELECT count(DISTINCT o.email)::int AS total
+        FROM "order" o
+        WHERE ${this.counted(null)} ${search}`,
+    ]);
+
+    return { rows, total: count.total };
   }
 }

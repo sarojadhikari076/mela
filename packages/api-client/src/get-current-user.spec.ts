@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createApiClient, getCurrentUser, listMembers } from './index.js';
+import { attempt, createApiClient, getCurrentUser, listMembers } from './index.js';
 
 const baseUrl = 'http://api.test';
 
@@ -59,16 +59,50 @@ describe('getCurrentUser', () => {
   });
 });
 
+const FIRST_PAGE = { page: 1, pageSize: 25 };
+
 describe('listMembers', () => {
   it('returns null when the role may not see the list', async () => {
     const client = createApiClient({ baseUrl, fetch: respondWith(403, { code: 'FORBIDDEN' }) });
 
-    await expect(listMembers(client, '', user.id)).resolves.toBeNull();
+    await expect(listMembers(client, '', user.id, FIRST_PAGE)).resolves.toBeNull();
   });
 
   it('throws on any other failure', async () => {
     const client = createApiClient({ baseUrl, fetch: respondWith(500, {}) });
 
-    await expect(listMembers(client, '', user.id)).rejects.toThrow('500');
+    await expect(listMembers(client, '', user.id, FIRST_PAGE)).rejects.toThrow('500');
+  });
+});
+
+describe('attempt', () => {
+  const request = (status: number, body: unknown) => {
+    const client = createApiClient({ baseUrl, fetch: respondWith(status, body) });
+
+    return () => client.get({ url: '/anything' });
+  };
+
+  it('hands back what the API sent', async () => {
+    await expect(attempt(request(200, { id: 1 }))).resolves.toEqual({
+      ok: true,
+      data: { id: 1 },
+    });
+  });
+
+  it('carries the API’s own words and code for a refusal', async () => {
+    const refusal = { title: 'Too late', detail: 'That ticket has gone.', code: 'SOLD_OUT' };
+
+    await expect(attempt(request(409, refusal))).resolves.toEqual({
+      ok: false,
+      message: 'That ticket has gone.',
+      code: 'SOLD_OUT',
+      status: 409,
+    });
+  });
+
+  it('says nothing changed when the server can’t be reached', async () => {
+    await expect(
+      attempt(() => Promise.reject(new TypeError('down')), 'Try again'),
+    ).resolves.toEqual({ ok: false, message: 'Try again', code: null, status: null });
   });
 });

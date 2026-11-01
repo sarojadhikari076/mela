@@ -289,7 +289,6 @@ export function OptionGroupDrawer({
               control={control}
               name="name"
               label="Name"
-              variant="secondary"
               description="Buyers see this as the question, like T-shirt size."
             />
             <FormTextField
@@ -297,7 +296,6 @@ export function OptionGroupDrawer({
               multiline
               name="description"
               label="Description"
-              variant="secondary"
               isRequired={false}
             />
           </FormSection>
@@ -307,12 +305,7 @@ export function OptionGroupDrawer({
               control={control}
               name="type"
               render={({ field }) => (
-                <RadioGroup
-                  name={field.name}
-                  variant="secondary"
-                  value={field.value}
-                  onChange={field.onChange}
-                >
+                <RadioGroup name={field.name} value={field.value} onChange={field.onChange}>
                   <Label>Answer</Label>
                   {OPTION_GROUP_TYPES.map((value) => (
                     <Radio key={value} value={value}>
@@ -335,7 +328,6 @@ export function OptionGroupDrawer({
                   isInvalid={fieldState.invalid}
                   name={field.name}
                   validationBehavior="aria"
-                  variant="secondary"
                   value={field.value}
                   onChange={field.onChange}
                 >
@@ -392,7 +384,6 @@ export function OptionGroupDrawer({
                           control={control}
                           name={`choices.${index}.name`}
                           label="Choice"
-                          variant="secondary"
                         />
                       </div>
                       <Button
@@ -427,14 +418,12 @@ export function OptionGroupDrawer({
                           control={control}
                           name={`choices.${index}.price`}
                           label="Extra cost (£)"
-                          variant="secondary"
                           isRequired={false}
                         />
                         <FormTextField
                           control={control}
                           name={`choices.${index}.capacity`}
                           label="Stock"
-                          variant="secondary"
                           isRequired={false}
                           description={
                             inUse > 0 ? `${String(inUse)} sold or held` : 'Blank means no limit'

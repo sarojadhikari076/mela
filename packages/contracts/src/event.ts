@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { FEE_MODES } from './catalog.js';
 import type { OrganizationRole } from './organization.js';
+import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 export const EVENT_STATUSES = ['DRAFT', 'PUBLISHED', 'CANCELLED', 'ARCHIVED'] as const;
 
@@ -41,7 +42,7 @@ export const EVENT_EDITOR_ROLES: readonly OrganizationRole[] = ['owner', 'admin'
 export const DEFAULT_TIMEZONE = 'Europe/London';
 export const EVENT_NAME_MAX_LENGTH = 150;
 export const EVENT_DESCRIPTION_MAX_LENGTH = 5_000;
-export const EVENT_PAGE_SIZE = 50;
+export const EVENT_SORTS = ['startsAt', 'name', 'status'] as const;
 export const EVENT_SUMMARY_MAX_LENGTH = 160;
 export const REFUND_DETAILS_MAX_LENGTH = 1_000;
 const VENUE_TEXT_MAX_LENGTH = 200;
@@ -161,14 +162,13 @@ export const eventReadinessSchema = z.object({
   actions: z.array(z.enum(EVENT_ACTIONS)),
 });
 
-export const eventListSchema = z.object({
-  items: z.array(eventSchema),
-  nextCursor: z.uuid().nullable(),
-});
+export const eventListSchema = pageSchema(eventSchema);
 
-export const listEventsQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(100).default(EVENT_PAGE_SIZE),
-  cursor: z.uuid().optional(),
+export const listEventsQuerySchema = pageQuerySchema.extend({
+  q: searchTextSchema,
+  /** Left out, archived events stay out of the way until someone asks for them. */
+  status: z.enum(EVENT_STATUSES).optional(),
+  ...sortQuery(EVENT_SORTS, 'startsAt', 'asc'),
 });
 
 /** Named field by field, so nothing about sales, stock or versions can reach a buyer by accident. */

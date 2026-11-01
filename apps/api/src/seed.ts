@@ -767,7 +767,8 @@ async function seedAddedTickets(
 
 const FIRST_NAMES = ['Ada', 'Grace', 'Alan', 'Mary', 'Tom', 'Priya', 'Noor', 'Liam', 'Zoe', 'Sam'];
 const LAST_NAMES = ['Byron', 'Hopper', 'Turing', 'Seacole', 'Khan', 'Patel', 'Evans', 'Okafor'];
-const SEEDED_ORDER_DAYS = 60;
+const SEEDED_ORDER_DAYS = 84;
+const GOLDEN_RATIO = 0.618_034;
 const DAY_MS = 86_400_000;
 const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
@@ -784,6 +785,39 @@ function seededCode(index: number, length: number, salt: number): string {
 }
 
 /**
+ * How a real on-sale looks: a burst at launch, a steady middle, then a run-up to now. Worked out
+ * from the order's position, with the golden ratio scattering orders through the curve.
+ */
+function seededPaidAt(index: number, now: number): Date {
+  const share = (index * GOLDEN_RATIO) % 1;
+  const lastSpell = (share - 0.75) / 0.25;
+  const daysAgo =
+    share < 0.3
+      ? SEEDED_ORDER_DAYS - 5 * (share / 0.3) ** 2
+      : share < 0.75
+        ? SEEDED_ORDER_DAYS - 5 - ((share - 0.3) / 0.45) * (SEEDED_ORDER_DAYS - 19)
+        : 14 * (1 - lastSpell) ** 1.5;
+
+  return new Date(now - daysAgo * DAY_MS - ((index * 37) % 720) * 60_000);
+}
+
+/** Keeps the seeded charts about now, however old the local database is. */
+async function refreshSeededOrderDates(prisma: PrismaClient, eventId: string, now: number) {
+  const orders = await prisma.order.findMany({
+    where: { eventId, stripeAccountId: SEEDED_STRIPE_ACCOUNT },
+    orderBy: { code: 'asc' },
+    select: { id: true },
+  });
+  const dates = orders.map((_, index) => seededPaidAt(index, now).toISOString());
+
+  await prisma.$executeRaw`
+    UPDATE "order" AS o
+    SET paid_at = moved.paid_at::timestamptz, email_sent_at = moved.paid_at::timestamptz
+    FROM unnest(${orders.map(({ id }) => id)}::uuid[], ${dates}::text[]) AS moved(id, paid_at)
+    WHERE o.id = moved.id`;
+}
+
+/**
  * Orders that add up to each event's hand-set sold count, so the overview and the order list agree.
  * Only once, and a test run's free orders don't count as this having happened.
  */
@@ -795,7 +829,12 @@ async function seedOrders(prisma: PrismaClient, organizationId: string, seed: Se
       where: { eventId: event.id, stripeAccountId: SEEDED_STRIPE_ACCOUNT },
     })) > 0;
 
-  if (event.status !== 'PUBLISHED' || !firstPool?.sold || hasOrders) {
+  if (hasOrders) {
+    await refreshSeededOrderDates(prisma, event.id, Date.now());
+    return;
+  }
+
+  if (event.status !== 'PUBLISHED' || !firstPool?.sold) {
     return;
   }
 
@@ -827,7 +866,7 @@ async function seedOrders(prisma: PrismaClient, organizationId: string, seed: Se
     });
     const firstName = FIRST_NAMES[index % FIRST_NAMES.length] ?? 'Ada';
     const lastName = LAST_NAMES[index % LAST_NAMES.length] ?? 'Byron';
-    const paidAt = new Date(now - ((index * 37) % SEEDED_ORDER_DAYS) * DAY_MS - index * 60_000);
+    const paidAt = seededPaidAt(index, now);
     const salt = seed.slug.length;
 
     left -= quantity;

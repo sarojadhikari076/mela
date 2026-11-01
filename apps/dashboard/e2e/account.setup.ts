@@ -13,7 +13,7 @@ import {
 
 setup('sign in as the seeded admin', async ({ page }) => {
   await signIn(page, ADMIN);
-  await expect(page.getByRole('heading', { name: 'Welcome, Admin' })).toBeVisible();
+  await expect(page.getByText('Welcome back, Admin.')).toBeVisible();
   await page.context().storageState({ path: STORAGE_STATE });
 });
 
@@ -35,7 +35,7 @@ setup('a new organiser has to create an organisation first', async ({ page }) =>
   }).toPass();
   await page.getByRole('button', { name: 'Create organisation' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Welcome, Playwright' })).toBeVisible();
+  await expect(page.getByText('Welcome back, Playwright.')).toBeVisible();
   await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
   await page.context().storageState({ path: NEW_ORGANISER_STATE });
 });

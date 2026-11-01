@@ -316,7 +316,7 @@ describe('promo codes', () => {
 
       const response = await read(
         owner,
-        `${orgPath()}/audit-log?category=PROMOTIONS&limit=100`,
+        `${orgPath()}/audit-log?category=PROMOTIONS&pageSize=100`,
       ).expect(200);
       const actions = auditListSchema
         .parse(response.body)

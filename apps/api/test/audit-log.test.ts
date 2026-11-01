@@ -82,7 +82,7 @@ describe('audit log', () => {
 
   /** The newest entry about this target, which proves the action reached the log. */
   async function entryFor(action: AuditAction, targetId: string): Promise<AuditEntry> {
-    const items = await entries('?limit=100');
+    const items = await entries('?pageSize=100');
     const entry = items.find((item) => item.action === action && item.targetId === targetId);
 
     if (!entry) {
@@ -386,13 +386,13 @@ describe('audit log', () => {
         await invite();
       }
 
-      const first = auditListSchema.parse((await read(owner, '?limit=2').expect(200)).body);
+      const first = auditListSchema.parse((await read(owner, '?pageSize=2').expect(200)).body);
 
       expect(first.items).toHaveLength(2);
-      expect(first.nextCursor).not.toBeNull();
+      expect(first.total).toBeGreaterThan(2);
 
       const second = auditListSchema.parse(
-        (await read(owner, `?limit=2&cursor=${first.nextCursor ?? ''}`).expect(200)).body,
+        (await read(owner, '?pageSize=2&page=2').expect(200)).body,
       );
       const ids = [...first.items, ...second.items].map(({ id }) => id);
 
@@ -407,13 +407,21 @@ describe('audit log', () => {
 
       await act(path, 'publish', event.version).expect(200);
 
-      const team = await entries('?category=TEAM&limit=100');
-      const events = await entries('?category=EVENTS&limit=100');
+      const team = await entries('?category=TEAM&pageSize=100');
+      const events = await entries('?category=EVENTS&pageSize=100');
 
       expect(team.length).toBeGreaterThan(0);
       expect(team.every(({ action }) => !action.startsWith('EVENT_'))).toBe(true);
       expect(events.length).toBeGreaterThan(0);
       expect(events.every(({ action }) => action.startsWith('EVENT_'))).toBe(true);
+    });
+
+    it('searches who did it and what it was done to', async () => {
+      const matching = await entries(`?q=${encodeURIComponent(owner.email)}&pageSize=100`);
+
+      expect(matching.length).toBeGreaterThan(0);
+      expect(matching.every(({ actorEmail }) => actorEmail === owner.email)).toBe(true);
+      await expect(entries('?q=nobody-at-all')).resolves.toEqual([]);
     });
 
     it('is only for owners and admins', async () => {
@@ -430,8 +438,8 @@ describe('audit log', () => {
       await read(otherOwner).expect(404);
     });
 
-    it('refuses a bad cursor or category', async () => {
-      await read(owner, '?cursor=nonsense').expect(422);
+    it('refuses a bad page or category', async () => {
+      await read(owner, '?page=nonsense').expect(422);
       await read(owner, '?category=NOPE').expect(422);
     });
   });

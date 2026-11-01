@@ -1,16 +1,25 @@
 import { Injectable } from '@nestjs/common';
-import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import { DEFAULT_TIMEZONE, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import type {
+  AudienceList,
+  EventSalesList,
+  ListAudienceQuery,
   ListOrdersQuery,
+  ListOrganizationOrdersQuery,
   OrderDetail,
   OrderList,
   OrderSummary,
   SalesSummary,
+  SalesTrend,
+  SalesTrendQuery,
 } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
+import { toPage } from '../../../core/http/pagination.js';
+import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrderNotFoundError } from '../domain/order-errors.js';
+import { addDays, eachDay, localDate } from '../domain/sales-calendar.js';
 import { OrdersReaderRepository } from '../infrastructure/orders-reader.repository.js';
 
 type SummaryRow = {
@@ -23,11 +32,19 @@ type SummaryRow = {
   totalMinor: number;
   currency: string;
   paidAt: Date;
+  eventId: string;
+  event: { name: string };
   items: { quantity: number }[];
 };
 
 const CURRENCY = SUPPORTED_CURRENCIES[0];
 const currencySchema = z.enum(SUPPORTED_CURRENCIES);
+
+/** One currency for now, so summing across orders is safe. See doc 16 before adding another. */
+const money = (amountMinor: number | bigint) => ({
+  amountMinor: Number(amountMinor),
+  currency: CURRENCY,
+});
 
 function toSummary(row: SummaryRow): OrderSummary {
   const { id, code, status, firstName, lastName, email, totalMinor, paidAt, items } = row;
@@ -41,6 +58,18 @@ function toSummary(row: SummaryRow): OrderSummary {
     itemCount: items.reduce((total, { quantity }) => total + quantity, 0),
     total: { amountMinor: totalMinor, currency: currencySchema.parse(row.currency) },
     paidAt: paidAt.toISOString(),
+    eventId: row.eventId,
+    eventName: row.event.name,
+  };
+}
+
+type DayFigures = { orders: number; items: number; gross: bigint; net: bigint };
+
+function totalOf(days: readonly DayFigures[]) {
+  return {
+    orders: days.reduce((total, { orders }) => total + orders, 0),
+    items: days.reduce((total, { items }) => total + items, 0),
+    gross: money(days.reduce((total, { gross }) => total + gross, 0n)),
   };
 }
 
@@ -49,18 +78,19 @@ export class OrdersService {
   constructor(
     private readonly orders: OrdersReaderRepository,
     private readonly events: EventsService,
+    private readonly clock: Clock,
   ) {}
 
   async list(eventId: string, query: ListOrdersQuery): Promise<OrderList> {
     await this.events.find(eventId);
 
-    const rows = await this.orders.list(eventId, query);
-    const page = rows.slice(0, query.limit);
+    return this.listAcrossEvents({ ...query, eventId });
+  }
 
-    return {
-      items: page.map(toSummary),
-      nextCursor: rows.length > query.limit ? (page.at(-1)?.id ?? null) : null,
-    };
+  async listAcrossEvents(query: ListOrganizationOrdersQuery): Promise<OrderList> {
+    const { rows, total } = await this.orders.list(query);
+
+    return toPage(rows.map(toSummary), total, query);
   }
 
   async find(eventId: string, id: string): Promise<OrderDetail> {
@@ -71,9 +101,6 @@ export class OrdersService {
     if (!order) {
       throw new OrderNotFoundError();
     }
-
-    const currency = currencySchema.parse(order.currency);
-    const money = (amountMinor: number) => ({ amountMinor, currency });
 
     return {
       ...toSummary(order),
@@ -109,30 +136,92 @@ export class OrdersService {
 
   /** Doc 04: only totals that are true, so this reads orders and never stock. */
   async sales(eventId: string | null): Promise<SalesSummary> {
-    const { totals, items } = await this.orders.sales(eventId);
-    const money = (amountMinor: number) => ({ amountMinor, currency: CURRENCY });
-    const byTicket = new Map<string, SalesSummary['byTicket'][number]>();
-
-    for (const { ticketTypeId, nameSnapshot, quantity, unitPriceMinor, discountMinor } of items) {
-      const known = byTicket.get(ticketTypeId);
-      const revenue = unitPriceMinor * quantity - discountMinor;
-
-      byTicket.set(ticketTypeId, {
-        ticketTypeId,
-        name: nameSnapshot,
-        sold: (known?.sold ?? 0) + quantity,
-        revenue: money((known?.revenue.amountMinor ?? 0) + revenue),
-      });
-    }
-
+    const { totals, tickets } = await this.orders.sales(eventId);
     const gross = totals._sum.totalMinor ?? 0;
 
     return {
       orderCount: totals._count._all,
-      itemCount: items.reduce((total, { quantity }) => total + quantity, 0),
+      itemCount: tickets.reduce((total, { sold }) => total + sold, 0),
       gross: money(gross),
       organiserReceives: money(gross - (totals._sum.platformFeeMinor ?? 0)),
-      byTicket: [...byTicket.values()],
+      byTicket: tickets.map(({ ticketTypeId, name, sold, revenue }) => ({
+        ticketTypeId,
+        name,
+        sold,
+        revenue: money(revenue),
+      })),
     };
+  }
+
+  async eventTrend(eventId: string, query: SalesTrendQuery): Promise<SalesTrend> {
+    const { timezone } = await this.events.find(eventId);
+
+    return this.trend(eventId, timezone, query);
+  }
+
+  /** A day means the event's own calendar day, or the UK's across an organisation. */
+  async trend(
+    eventId: string | null,
+    timeZone: string = DEFAULT_TIMEZONE,
+    { days }: SalesTrendQuery = {},
+  ): Promise<SalesTrend> {
+    const today = localDate(this.clock.now(), timeZone);
+    const from = days === undefined ? null : addDays(today, 1 - days);
+    const rows = await this.orders.days(eventId, timeZone, from, null);
+    const previous =
+      days === undefined || from === null
+        ? null
+        : totalOf(
+            await this.orders.days(eventId, timeZone, addDays(from, -days), addDays(from, -1)),
+          );
+    const byDay = new Map(rows.map((row) => [row.day, row]));
+    const first = from ?? rows[0]?.day ?? today;
+
+    return {
+      points: eachDay(first, today).map((date) => {
+        const { orders = 0, items = 0, gross = 0n, net = 0n } = byDay.get(date) ?? {};
+
+        return {
+          date,
+          orders,
+          items,
+          gross: money(gross),
+          organiserReceives: money(net),
+        };
+      }),
+      totals: totalOf(rows),
+      previous,
+    };
+  }
+
+  async salesByEvent(): Promise<EventSalesList> {
+    const rows = await this.orders.byEvent();
+
+    return {
+      items: rows.map(({ eventId, orders, items, gross, net }) => ({
+        eventId,
+        orders,
+        items,
+        gross: money(gross),
+        organiserReceives: money(net),
+      })),
+    };
+  }
+
+  async audience(query: ListAudienceQuery): Promise<AudienceList> {
+    const { rows, total } = await this.orders.audience(query);
+
+    return toPage(
+      rows.map(({ email, name, orders, items, spent, lastOrderAt }) => ({
+        email,
+        name,
+        orders,
+        items,
+        spent: money(spent),
+        lastOrderAt: lastOrderAt.toISOString(),
+      })),
+      total,
+      query,
+    );
   }
 }

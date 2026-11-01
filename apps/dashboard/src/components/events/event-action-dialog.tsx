@@ -101,7 +101,7 @@ export function EventActionDialog({
           <AlertDialogBody className="flex flex-col gap-3">
             <Paragraph size="sm">{body}</Paragraph>
             {needsName && (
-              <TextField fullWidth value={typedName} variant="secondary" onChange={setTypedName}>
+              <TextField fullWidth value={typedName} onChange={setTypedName}>
                 <Label>Type {event.name} to confirm</Label>
                 <Input />
               </TextField>

@@ -155,7 +155,7 @@ function Field({
           onChange={field.onChange}
         >
           <Label>{label}</Label>
-          <Input ref={field.ref} autoComplete={autoComplete} variant="secondary" />
+          <Input ref={field.ref} autoComplete={autoComplete} />
           {description && !fieldState.invalid && <Description>{description}</Description>}
           <FieldError>{fieldState.error?.message}</FieldError>
         </TextField>

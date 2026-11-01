@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Archivo, Inter } from 'next/font/google';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 
 import './globals.css';
 
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const displayFont = Archivo({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  variable: '--font-display-face',
+});
 
 export const metadata: Metadata = {
   title: 'TicketPulse Dashboard',
@@ -15,7 +20,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB" className={bodyFont.variable} suppressHydrationWarning>
+    <html
+      lang="en-GB"
+      className={`${bodyFont.variable} ${displayFont.variable}`}
+      suppressHydrationWarning
+    >
       <body className="bg-background text-foreground">
         <ThemeProvider disableTransitionOnChange attribute="class">
           {children}

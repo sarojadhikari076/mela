@@ -1,4 +1,12 @@
-import { expect, test, createEvent, fillDateTime, fillEvent, STORAGE_STATE } from './support';
+import {
+  expect,
+  test,
+  createEvent,
+  fillDateTime,
+  fillEvent,
+  openEvent,
+  STORAGE_STATE,
+} from './support';
 import type { Locator, Page } from '@playwright/test';
 
 test.use({ storageState: STORAGE_STATE });
@@ -56,11 +64,10 @@ test('the list remembers its view and can be searched and filtered', async ({ pa
   await expect(table).toBeHidden();
 
   await page.getByRole('searchbox', { name: 'Search events' }).fill('bath');
+  await expect(page).toHaveURL(/q=bath/);
+  await expect(page.getByRole('link', { name: 'Moonlight Jazz Night', exact: true })).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Moonlight Jazz Night', exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Riverside Festival 2027', exact: true }),
+    page.getByRole('link', { name: 'Riverside Festival 2027', exact: true }),
   ).toBeHidden();
 
   await page.getByRole('searchbox', { name: 'Search events' }).fill('nothing like this');
@@ -77,27 +84,23 @@ async function expectAgainstRightEdge(drawer: Locator) {
   }).toPass();
 }
 
-test('details open in a drawer, which leads to the editor and back', async ({ page }) => {
+test('a card opens the event, and its menu edits in place', async ({ page }) => {
   await page.goto('/events');
-
-  const details = page.getByRole('dialog', { name: 'Community Picnic' });
-
-  await expect(async () => {
-    await page.getByRole('button', { name: 'Community Picnic', exact: true }).click();
-    await expect(details).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-  await expect(details).toContainText('Victoria Park');
-  await expect(details).toContainText('/e/community-picnic');
-  await expectAgainstRightEdge(details);
-
-  await details.getByRole('button', { name: 'Edit' }).click();
 
   const editor = page.getByRole('dialog', { name: 'Edit event' });
 
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Community Picnic actions' }).click();
+    await page.getByRole('menuitem', { name: 'Edit details' }).click({ timeout: 1_000 });
+  }).toPass();
   await expect(editor.getByLabel('Event name')).toHaveValue('Community Picnic');
   await expectAgainstRightEdge(editor);
   await page.keyboard.press('Escape');
-  await expect(details).toBeVisible();
+  await expect(editor).toBeHidden();
+
+  await page.getByRole('link', { name: 'Community Picnic', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Community Picnic' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
 });
 
 test('the form explains what is missing or wrong', async ({ page }) => {
@@ -179,12 +182,7 @@ test('a second tab that saves late is told, and nothing is overwritten', async (
 });
 
 test('an event overview summarises its tickets', async ({ page }) => {
-  await page.goto('/events');
-  await expect(async () => {
-    await page.getByRole('button', { name: 'Riverside Festival 2027', exact: true }).click();
-    await expect(page.getByRole('link', { name: 'Open event' })).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-  await page.getByRole('link', { name: 'Open event' }).click();
+  await openEvent(page, 'Riverside Festival 2027');
 
   const tickets = page.getByRole('region', { name: 'Tickets by category' });
 
@@ -200,14 +198,13 @@ test('an event overview summarises its tickets', async ({ page }) => {
   await expect(capacity).toContainText('1,240 of 5,000');
   await expect(capacity).toContainText('310 of 800');
 
-  // The hidden list holds the same words, so check the bars were drawn, in their colours.
+  // The bars are real HTML with their numbers in words, and the chart draws in the browser.
+  await expect(capacity.getByRole('img', { name: /Site capacity: 1,240 sold/ })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Ticket line-up' })).toContainText('Sold out');
+  await expect(page.getByRole('region', { name: 'Top sellers' })).toContainText('VIP Weekend');
   await expect(
-    page
-      .getByRole('region', { name: 'Ticket line-up' })
-      .locator('.recharts-rectangle[fill="var(--success)"]'),
-  ).toHaveCount(1);
-  await expect(capacity.locator('.recharts-rectangle[fill="var(--accent)"]')).toHaveCount(2);
+    page.getByRole('region', { name: 'Sales over time' }).locator('.recharts-area-curve'),
+  ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Coming up' })).toContainText('Event starts');
   await expect(page.getByText('Needs your attention')).toBeVisible();
 });

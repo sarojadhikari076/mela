@@ -208,7 +208,7 @@ Admission is derived from `scan` rows rather than stored on the ticket, so a sca
 | Sweep expired holds | Partial on `hold(expires_at) WHERE status = 'ACTIVE'` |
 | Due instalments | Partial on `instalment(due_at) WHERE status = 'SCHEDULED'` |
 | Outbox relay | Partial on `outbox_event(created_at) WHERE published_at IS NULL` |
-| Order search | Planned as a GIN trigram on buyer name, email and order code. Today it's a case-insensitive match within one event |
+| Order search | A case-insensitive match on buyer name, email and order code, served by a GIN trigram index on each column, in `pg_trgm` |
 | Discovery | GIN on event search vector, B-tree on `(status, starts_at)` |
 
 Partial indexes stay small because finished rows drop out.

@@ -1,7 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
-import { orderDetailSchema, orderListSchema, salesSummarySchema } from '@ticketpulse/contracts';
+import {
+  audienceListSchema,
+  eventSalesListSchema,
+  orderDetailSchema,
+  orderListSchema,
+  salesSummarySchema,
+  salesTrendSchema,
+  type OrderStatus,
+} from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -56,7 +64,15 @@ describe('orders in the dashboard', () => {
   };
 
   async function addOrder(
-    change: { eventId?: string; organizationId?: string; firstName?: string; email?: string } = {},
+    change: {
+      eventId?: string;
+      organizationId?: string;
+      firstName?: string;
+      email?: string;
+      totalMinor?: number;
+      status?: OrderStatus;
+      paidAt?: Date;
+    } = {},
   ) {
     const code = `TP-${randomUUID().slice(0, 6).toUpperCase()}`;
     const checkoutId = randomUUID();
@@ -143,7 +159,7 @@ describe('orders in the dashboard', () => {
     expect(body.items).toHaveLength(2);
   });
 
-  it('pages through orders', async () => {
+  it('pages through orders, with a total', async () => {
     const event = await newEvent(owner, organizationId);
 
     await addOrder({ eventId: event });
@@ -151,16 +167,50 @@ describe('orders in the dashboard', () => {
     await addOrder({ eventId: event });
 
     const page = orderListSchema.parse(
-      (await get(`/events/${event}/orders?limit=2`).expect(200)).body,
+      (await get(`/events/${event}/orders?pageSize=2`).expect(200)).body,
     );
     const next = orderListSchema.parse(
-      (await get(`/events/${event}/orders?limit=2&cursor=${page.nextCursor ?? ''}`).expect(200))
-        .body,
+      (await get(`/events/${event}/orders?pageSize=2&page=2`).expect(200)).body,
     );
 
+    expect(page).toMatchObject({ page: 1, pageSize: 2, total: 3 });
     expect(page.items).toHaveLength(2);
     expect(next.items).toHaveLength(1);
-    expect(next.nextCursor).toBeNull();
+  });
+
+  it('filters by status and sorts by total', async () => {
+    const event = await newEvent(owner, organizationId);
+
+    await addOrder({ eventId: event, totalMinor: 100 });
+    await addOrder({ eventId: event, totalMinor: 900 });
+    await addOrder({ eventId: event, totalMinor: 500, status: 'REFUNDED' });
+
+    const paid = orderListSchema.parse(
+      (await get(`/events/${event}/orders?status=PAID&sort=total&dir=desc`).expect(200)).body,
+    );
+
+    expect(paid.items.map(({ total }) => total.amountMinor)).toEqual([900, 100]);
+    expect(paid.total).toBe(2);
+  });
+
+  it('lists orders across events, naming each, and can narrow to one', async () => {
+    const organization = await createOrganization(app, stranger);
+    const first = await newEvent(stranger, organization.id);
+    const second = await newEvent(stranger, organization.id);
+
+    await addOrder({ organizationId: organization.id, eventId: first });
+    await addOrder({ organizationId: organization.id, eventId: second });
+
+    const all = orderListSchema.parse(
+      (await get('/orders', stranger, organization.id).expect(200)).body,
+    );
+    const one = orderListSchema.parse(
+      (await get(`/orders?eventId=${first}`, stranger, organization.id).expect(200)).body,
+    );
+
+    expect(all.total).toBe(2);
+    expect(all.items[0]?.eventName).toBe('Riverside Festival');
+    expect(one.items.map(({ eventId: id }) => id)).toEqual([first]);
   });
 
   it.each([
@@ -254,6 +304,137 @@ describe('orders in the dashboard', () => {
         expect.objectContaining({ ticketTypeId: shirtId, sold: 2 }),
       ]),
     );
+  });
+
+  it('leaves refunded and cancelled orders out of every total', async () => {
+    const event = await newEvent(owner, organizationId);
+
+    await addOrder({ eventId: event });
+    await addOrder({ eventId: event, status: 'REFUNDED' });
+    await addOrder({ eventId: event, status: 'CANCELLED' });
+
+    const body = salesSummarySchema.parse((await get(`/events/${event}/sales`).expect(200)).body);
+
+    expect(body).toMatchObject({ orderCount: 1, itemCount: 3, gross: { amountMinor: 4130 } });
+  });
+
+  describe('the sales trend', () => {
+    const DAY_MS = 24 * 60 * 60 * 1_000;
+    const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS);
+
+    it('fills quiet days with zero, and compares with the period before', async () => {
+      const event = await newEvent(owner, organizationId);
+
+      await addOrder({ eventId: event, paidAt: daysAgo(1) });
+      await addOrder({ eventId: event, paidAt: daysAgo(1) });
+      await addOrder({ eventId: event, paidAt: daysAgo(10) });
+
+      const body = salesTrendSchema.parse(
+        (await get(`/events/${event}/sales/trend?days=7`).expect(200)).body,
+      );
+
+      expect(body.points).toHaveLength(7);
+      expect(body.points.filter(({ orders }) => orders === 0)).toHaveLength(6);
+      expect(body.totals).toMatchObject({ orders: 2, items: 6, gross: { amountMinor: 8260 } });
+      expect(body.previous).toMatchObject({ orders: 1, gross: { amountMinor: 4130 } });
+    });
+
+    it('covers everything from the first sale when no range is asked for', async () => {
+      const event = await newEvent(owner, organizationId);
+
+      await addOrder({ eventId: event, paidAt: daysAgo(3) });
+
+      const body = salesTrendSchema.parse(
+        (await get(`/events/${event}/sales/trend`).expect(200)).body,
+      );
+
+      expect(body.points).toHaveLength(4);
+      expect(body.previous).toBeNull();
+    });
+
+    it('refuses a range it does not offer', async () => {
+      await get(`/events/${eventId}/sales/trend?days=11`).expect(422);
+    });
+
+    it("never counts another organisation's orders", async () => {
+      const body = salesTrendSchema.parse(
+        (await get('/sales/trend', stranger, strangerOrganizationId).expect(200)).body,
+      );
+
+      expect(body.totals.orders).toBe(0);
+    });
+  });
+
+  it('adds up each event, for this organisation only', async () => {
+    const event = await newEvent(owner, organizationId);
+
+    await addOrder({ eventId: event });
+    await addOrder({ eventId: event });
+
+    const own = eventSalesListSchema.parse((await get('/sales/events').expect(200)).body);
+    const theirs = eventSalesListSchema.parse(
+      (await get('/sales/events', stranger, strangerOrganizationId).expect(200)).body,
+    );
+
+    expect(own.items.find(({ eventId: id }) => id === event)).toMatchObject({
+      orders: 2,
+      items: 6,
+      gross: { amountMinor: 8260 },
+    });
+    expect(theirs.items.some(({ eventId: id }) => id === event)).toBe(false);
+  });
+
+  describe('the audience', () => {
+    let organization: string;
+    let event: string;
+    const read = async (query = '') =>
+      audienceListSchema.parse(
+        (await get(`/audience${query}`, stranger, organization).expect(200)).body,
+      );
+
+    beforeAll(async () => {
+      ({ id: organization } = await createOrganization(app, stranger));
+      event = await newEvent(stranger, organization);
+
+      const buyer = { organizationId: organization, eventId: event };
+
+      await addOrder({ ...buyer, email: 'repeat@example.com', firstName: 'Old' });
+      await addOrder({
+        ...buyer,
+        email: 'repeat@example.com',
+        firstName: 'Rita',
+        paidAt: new Date('2030-06-01T10:00:00.000Z'),
+      });
+      await addOrder({ ...buyer, email: 'once@example.com', firstName: 'Omar' });
+    });
+
+    it('groups a buyer’s orders by email, with their latest name', async () => {
+      const { items, total } = await read('?sort=spent');
+
+      expect(total).toBe(2);
+      expect(items[0]).toMatchObject({
+        email: 'repeat@example.com',
+        name: 'Rita Byron',
+        orders: 2,
+        items: 6,
+        spent: { amountMinor: 8260 },
+      });
+    });
+
+    it('searches names and emails, treating wildcards as plain text', async () => {
+      await expect(read('?q=omar')).resolves.toMatchObject({ total: 1 });
+      await expect(read('?q=%25')).resolves.toMatchObject({ total: 0 });
+    });
+
+    it('pages', async () => {
+      const { items } = await read('?pageSize=1&page=2');
+
+      expect(items).toHaveLength(1);
+    });
+
+    it("can't be read from another organisation", async () => {
+      await get('/audience', owner, organization).expect(404);
+    });
   });
 
   it('starts at zero, not an error', async () => {

@@ -1,27 +1,52 @@
-import { CardContent, CardRoot, Paragraph } from '@heroui/react';
-import { formatMoney } from '@ticketpulse/i18n';
+import { CreditCard } from '@gravity-ui/icons';
+import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { EmptySection } from '../../../components/shell/empty-section';
+import { Kpi, KpiGroup } from '../../../components/charts/kpi';
+import { RangeTabs } from '../../../components/charts/range-tabs';
+import { SalesChart } from '../../../components/charts/sales-chart';
+import { TrendChip } from '../../../components/charts/trend-chip';
+import { ListScope } from '../../../components/data/list-scope';
+import { EventRevenueTable } from '../../../components/orders/event-revenue-table';
+import { Panel } from '../../../components/panel';
+import { EmptySection, ForbiddenSection } from '../../../components/shell/empty-section';
 import { PageHeader } from '../../../components/shell/page-header';
-import { getActiveMembership, getOrganizationSales } from '../../../lib/session';
+import { describeRange, readSalesRange } from '../../../lib/sales-range';
+import {
+  getActiveMembership,
+  getEvents,
+  getOrganizationSales,
+  getOrganizationTrend,
+  getSalesByEvent,
+} from '../../../lib/session';
 
 export const metadata: Metadata = { title: 'Finance · TicketPulse' };
 
 const TITLE = 'Finance';
-const DESCRIPTION = 'Track sales, refunds and payouts.';
+const DESCRIPTION = 'Track sales, fees and what reaches your bank.';
+const EVENT_LOOKUP_LIMIT = 100;
 
-export default async function FinancePage() {
+export default async function FinancePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ days?: string | string[] }>;
+}) {
   const organization = await getActiveMembership();
-  const sales = organization && (await getOrganizationSales(organization.id));
+  const days = readSalesRange((await searchParams).days);
+  const [sales, trend, byEvent] = organization
+    ? await Promise.all([
+        getOrganizationSales(organization.id),
+        getOrganizationTrend(organization.id, days),
+        getSalesByEvent(organization.id),
+      ])
+    : [null, null, null];
 
-  if (!sales) {
+  if (!organization || !sales || !trend || !byEvent) {
     return (
-      <EmptySection
-        title={TITLE}
+      <ForbiddenSection
         description={DESCRIPTION}
         emptyTitle="Your role can't see sales"
-        emptyHint="Ask your organisation's owner if you need access."
+        title={TITLE}
       />
     );
   }
@@ -29,37 +54,75 @@ export default async function FinancePage() {
   if (sales.orderCount === 0) {
     return (
       <EmptySection
-        title={TITLE}
         description={DESCRIPTION}
-        emptyTitle="No sales yet"
         emptyHint="Sales and payouts will appear here after your first order."
+        emptyTitle="No sales yet"
+        icon={CreditCard}
+        title={TITLE}
       />
     );
   }
 
-  const figures = [
-    { label: 'Buyers paid', value: formatMoney(sales.gross) },
-    { label: 'You receive', value: formatMoney(sales.organiserReceives) },
-    { label: 'Orders', value: sales.orderCount.toLocaleString('en-GB') },
-    { label: 'Items sold', value: sales.itemCount.toLocaleString('en-GB') },
-  ];
+  const { items: events } = await getEvents(organization.id, {
+    page: 1,
+    pageSize: EVENT_LOOKUP_LIMIT,
+    sort: 'startsAt',
+    dir: 'desc',
+  });
+  const names = new Map(events.map(({ id, name }) => [id, name]));
+  const rows = byEvent.items
+    .map((row) => ({ ...row, name: names.get(row.eventId) ?? 'Archived event' }))
+    .sort((first, second) => second.gross.amountMinor - first.gross.amountMinor);
+  const period = describeRange(days);
+  const platformFee = {
+    ...sales.gross,
+    amountMinor: sales.gross.amountMinor - sales.organiserReceives.amountMinor,
+  };
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={TITLE} description={DESCRIPTION} />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {figures.map(({ label, value }) => (
-          <CardRoot key={label}>
-            <CardContent className="flex flex-col gap-1">
-              <span className="text-sm text-muted">{label}</span>
-              <span className="text-2xl font-semibold">{value}</span>
-            </CardContent>
-          </CardRoot>
-        ))}
-      </div>
-      <Paragraph size="sm">
-        You receive this before Stripe’s processing fee. Stripe pays it out to your bank.
-      </Paragraph>
+
+      <KpiGroup columns={4}>
+        <Kpi label="Buyers paid" value={formatMoney(sales.gross)} detail="All time" />
+        <Kpi
+          detail="Stripe's processing fee comes off this"
+          label="You receive"
+          value={formatMoney(sales.organiserReceives)}
+        />
+        <Kpi detail="All time" label="TicketPulse fees" value={formatMoney(platformFee)} />
+        <Kpi
+          detail={`${formatCount(sales.itemCount)} tickets and items`}
+          label="Orders"
+          value={formatCount(sales.orderCount)}
+        />
+      </KpiGroup>
+
+      <ListScope>
+        <Panel
+          action={<RangeTabs />}
+          description={
+            <>
+              {formatMoney(trend.totals.gross)} over {period}{' '}
+              {trend.previous && (
+                <TrendChip
+                  current={trend.totals.gross.amountMinor}
+                  period="the period before"
+                  previous={trend.previous.gross.amountMinor}
+                />
+              )}
+            </>
+          }
+          title="Sales"
+        >
+          <SalesChart points={trend.points} />
+        </Panel>
+      </ListScope>
+
+      <section aria-label="Revenue by event" className="flex flex-col gap-3">
+        <h2 className="text-base font-semibold">By event</h2>
+        <EventRevenueTable rows={rows} />
+      </section>
     </div>
   );
 }

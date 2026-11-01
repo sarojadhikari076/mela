@@ -1,39 +1,42 @@
 'use client';
 
-import {
-  AlertContent,
-  AlertDescription,
-  AlertIndicator,
-  AlertRoot,
-  AlertTitle,
-  Button,
-} from '@heroui/react';
+import { Button } from '@heroui/react';
+import { StatusScreen } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
-import { startTransition } from 'react';
+import { startTransition, useEffect } from 'react';
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
+/** Outside the shell, so this catches a failure in the sign-in pages or the shell itself. */
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   const router = useRouter();
 
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 px-4 py-16">
-      <AlertRoot status="danger">
-        <AlertIndicator />
-        <AlertContent>
-          <AlertTitle>We couldn&apos;t reach the server</AlertTitle>
-          <AlertDescription>Your account is safe. Try again in a moment.</AlertDescription>
-        </AlertContent>
-      </AlertRoot>
-      <Button
-        fullWidth
-        onPress={() => {
-          startTransition(() => {
-            router.refresh();
-            reset();
-          });
-        }}
-      >
-        Try again
-      </Button>
-    </main>
+    <StatusScreen
+      actions={
+        <Button
+          onPress={() => {
+            startTransition(() => {
+              router.refresh();
+              reset();
+            });
+          }}
+        >
+          Try again
+        </Button>
+      }
+      code="500"
+      title="We couldn't reach the server"
+    >
+      Your account is safe. Try again in a moment.
+    </StatusScreen>
   );
 }

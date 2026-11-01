@@ -1,27 +1,52 @@
-import { EmptyStateRoot, Heading, Paragraph } from '@heroui/react';
+import { Lock } from '@gravity-ui/icons';
+import { EmptyState } from '@ticketpulse/ui';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { PageHeader } from './page-header';
 
-type EmptySectionProps = {
+/** A section of the dashboard with nothing in it yet. */
+export function EmptySection({
+  title,
+  description,
+  emptyTitle,
+  emptyHint,
+  icon,
+  action,
+}: {
   title: string;
   description: string;
   emptyTitle: string;
   emptyHint: string;
-};
-
-/** A section of the dashboard with nothing in it yet. */
-export function EmptySection({ title, description, emptyTitle, emptyHint }: EmptySectionProps) {
+  icon?: ComponentProps<typeof EmptyState>['icon'];
+  action?: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={title} description={description} />
-      <EmptyStateRoot className="flex flex-col items-center gap-1 rounded-3xl border border-separator px-6 py-16 text-center">
-        <Heading level={2} className="text-lg">
-          {emptyTitle}
-        </Heading>
-        <Paragraph size="sm" className="text-muted">
-          {emptyHint}
-        </Paragraph>
-      </EmptyStateRoot>
+      <EmptyState action={action} icon={icon} size="lg" title={emptyTitle}>
+        {emptyHint}
+      </EmptyState>
     </div>
+  );
+}
+
+/** A section this member's role can't open. The API refuses it whatever this page shows. */
+export function ForbiddenSection({
+  title,
+  description,
+  emptyTitle,
+}: {
+  title: string;
+  description: string;
+  emptyTitle: string;
+}) {
+  return (
+    <EmptySection
+      description={description}
+      emptyHint="Ask your organisation's owner if you need access."
+      emptyTitle={emptyTitle}
+      icon={Lock}
+      title={title}
+    />
   );
 }

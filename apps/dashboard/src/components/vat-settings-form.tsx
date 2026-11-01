@@ -152,12 +152,7 @@ export function VatSettingsForm({
       />
       {isRegistered && (
         <>
-          <FormTextField
-            control={control}
-            name="vatNumber"
-            label="VAT number"
-            variant="secondary"
-          />
+          <FormTextField control={control} name="vatNumber" label="VAT number" />
           <FormSelectField
             control={control}
             name="vatRateBp"

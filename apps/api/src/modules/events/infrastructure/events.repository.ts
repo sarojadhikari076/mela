@@ -8,6 +8,7 @@ import type {
   ListEventsQuery,
 } from '@ticketpulse/contracts';
 
+import { everyWord, pageWindow, toPage } from '../../../core/http/pagination.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
@@ -27,6 +28,8 @@ import { AUDIT_ACTION_OF, EDITABLE_STATUSES, nextStatus } from '../domain/event-
 const WITH_OCCURRENCES = {
   occurrences: { orderBy: { startsAt: 'asc' }, take: 1 },
 } as const;
+
+const SEARCHED_FIELDS = ['name', 'venueName', 'city'] as const;
 
 type EventRow = Omit<
   EventView,
@@ -109,19 +112,33 @@ export class EventsRepository {
     return toView(row, this.media);
   }
 
-  async list({ limit, cursor }: ListEventsQuery): Promise<EventList> {
-    const rows = await this.prisma.client.event.findMany({
-      orderBy: { id: 'desc' },
-      take: limit + 1,
-      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
-      include: WITH_OCCURRENCES,
-    });
-    const page = rows.slice(0, limit);
-
-    return {
-      items: page.map((row) => toView(row, this.media)),
-      nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
+  /** Reads through occurrences, because that's where the start date a list sorts by lives. */
+  async list(query: ListEventsQuery): Promise<EventList> {
+    const { q, status, sort, dir } = query;
+    const event = {
+      status: status ?? { not: 'ARCHIVED' as const },
+      AND: everyWord(q, SEARCHED_FIELDS),
     };
+    const [rows, total] = await Promise.all([
+      this.prisma.client.occurrence.findMany({
+        where: { event },
+        orderBy: [
+          sort === 'startsAt' ? { startsAt: dir } : { event: { [sort]: dir } },
+          { id: dir },
+        ],
+        include: { event: true },
+        ...pageWindow(query),
+      }),
+      this.prisma.client.occurrence.count({ where: { event } }),
+    ]);
+
+    return toPage(
+      rows.map(({ event: row, ...occurrence }) =>
+        toView({ ...row, occurrences: [occurrence] }, this.media),
+      ),
+      total,
+      query,
+    );
   }
 
   async listPublished(limit: number): Promise<EventView[]> {

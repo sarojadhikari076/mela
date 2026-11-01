@@ -51,6 +51,7 @@ export const NAV_GROUPS: NavGroup[] = [
           { href: '/events/new', label: 'Create event', icon: Ticket, needsEventEditor: true },
         ],
       },
+      { href: '/orders', label: 'Orders', icon: Receipt },
       { href: '/audience', label: 'Audience', icon: Persons },
       { href: '/finance', label: 'Finance', icon: CreditCard },
     ],

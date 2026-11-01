@@ -1,19 +1,28 @@
-import { Alert, Card, EmptyStateRoot, Heading, Meter, Paragraph } from '@heroui/react';
+import { ChartAreaStacked, Ticket } from '@gravity-ui/icons';
+import { Alert } from '@heroui/react';
 import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
-import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
+import { formatCount, formatDateTime, formatMoney, formatPercent } from '@ticketpulse/i18n';
+import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata, Route } from 'next';
-import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { ButtonLink } from '../../../../../components/button-link';
-import { CapacityChart } from '../../../../../components/events/capacity-chart';
+import { CapacityBars } from '../../../../../components/charts/capacity-bars';
+import { Kpi, KpiGroup } from '../../../../../components/charts/kpi';
+import { RangeTabs } from '../../../../../components/charts/range-tabs';
+import { SalesChart } from '../../../../../components/charts/sales-chart';
+import { SalesStateSummary } from '../../../../../components/charts/sales-state-summary';
+import { Sparkline } from '../../../../../components/charts/sparkline';
+import { TicketSalesBars } from '../../../../../components/charts/ticket-sales-bars';
+import { TrendChip } from '../../../../../components/charts/trend-chip';
+import { ListScope } from '../../../../../components/data/list-scope';
 import { EventImages } from '../../../../../components/events/event-images';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
-import { SalesStateChart } from '../../../../../components/events/sales-state-chart';
-import { SetupChecklist } from '../../../../../components/events/setup-checklist';
-import { TextLink } from '../../../../../components/text-link';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
+import { SetupChecklist } from '../../../../../components/events/setup-checklist';
+import { Panel } from '../../../../../components/panel';
+import { TextLink } from '../../../../../components/text-link';
 import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/attention-labels';
 import {
   capacityRows,
@@ -28,6 +37,7 @@ import {
   FEE_MODE_LABELS,
   REFUND_POLICY_LABELS,
 } from '../../../../../lib/event-status';
+import { describeRange, readSalesRange } from '../../../../../lib/sales-range';
 import {
   getActiveMembership,
   getAttention,
@@ -35,58 +45,12 @@ import {
   getEvent,
   getEventReadiness,
   getEventSales,
+  getEventTrend,
   getPools,
   getTicketTypes,
 } from '../../../../../lib/session';
 
 export const metadata: Metadata = { title: 'Event · TicketPulse' };
-
-const count = (value: number) => value.toLocaleString('en-GB');
-
-function Kpi({
-  label,
-  value,
-  detail,
-  children,
-}: {
-  label: string;
-  value: string;
-  detail: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1 p-4">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="flex flex-col gap-1">
-        <span className="text-2xl font-semibold">{value}</span>
-        <span className="text-sm text-muted">{detail}</span>
-        {children}
-      </dd>
-    </div>
-  );
-}
-
-function Panel({
-  title,
-  action,
-  children,
-}: {
-  title: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Card className="gap-4 p-4">
-      <div className="flex items-center justify-between gap-4">
-        <Heading level={2} className="text-base font-semibold">
-          {title}
-        </Heading>
-        {action}
-      </div>
-      {children}
-    </Card>
-  );
-}
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -97,8 +61,15 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export default async function EventPage({ params }: { params: Promise<{ eventId: string }> }) {
+export default async function EventPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ eventId: string }>;
+  searchParams: Promise<{ days?: string | string[] }>;
+}) {
   const { eventId } = await params;
+  const days = readSalesRange((await searchParams).days);
   const organization = await getActiveMembership();
   const event = organization && (await getEvent(organization.id, eventId));
 
@@ -106,13 +77,14 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
     notFound();
   }
 
-  const [categories, tickets, pools, attention, readiness, sales] = await Promise.all([
+  const [categories, tickets, pools, attention, readiness, sales, trend] = await Promise.all([
     getCategories(organization.id, eventId),
     getTicketTypes(organization.id, eventId),
     getPools(organization.id, eventId),
     getAttention(organization.id),
     getEventReadiness(organization.id, eventId),
     getEventSales(organization.id, eventId),
+    getEventTrend(organization.id, eventId, days),
   ]);
   const now = requestTime();
   const timeZone = event.timezone;
@@ -128,6 +100,10 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
     ({ eventId: id, ticketTypeId }) => id === event.id && ticketTypeId !== null,
   );
   const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
+  const soldByTicket = sales
+    ? new Map(sales.byTicket.map(({ ticketTypeId, sold }) => [ticketTypeId, sold]))
+    : null;
+  const period = describeRange(days);
 
   return (
     <div className="flex flex-col gap-6">
@@ -167,54 +143,52 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
         <SetupChecklist organizationId={organization.id} event={event} readiness={readiness} />
       )}
 
-      <Card className="p-0">
-        <dl className="grid grid-cols-2 border-separator lg:grid-cols-5 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(odd)]:border-r lg:[&>*+*]:border-l [&>*]:border-separator">
+      <KpiGroup columns={sales ? 4 : 3}>
+        {sales && (
           <Kpi
-            detail={
-              headline
-                ? `of ${count(headline.capacity)} · ${headline.name}`
-                : 'Add tickets to set a limit'
-            }
-            label="Sold"
-            value={count(headline?.sold ?? 0)}
+            detail={`${formatCount(sales.orderCount)} ${sales.orderCount === 1 ? 'order' : 'orders'}, you receive ${formatMoney(sales.organiserReceives)}`}
+            label="Revenue"
+            value={formatMoney(sales.gross)}
           >
-            {headline && (
-              <Meter
-                aria-label={`${headline.name} sold`}
-                className="pt-1"
-                size="sm"
-                value={(headline.sold / headline.capacity) * 100}
-              >
-                <Meter.Track>
-                  <Meter.Fill />
-                </Meter.Track>
-              </Meter>
-            )}
+            {trend && <Sparkline values={trend.points.map(({ gross }) => gross.amountMinor)} />}
           </Kpi>
-          <Kpi
-            detail={`${count(headline?.held ?? 0)} on hold in checkouts`}
-            label="Left to sell"
-            value={count(headline?.left ?? 0)}
-          />
-          {sales && (
-            <Kpi
-              detail={`${count(sales.orderCount)} ${sales.orderCount === 1 ? 'order' : 'orders'}, you receive ${formatMoney(sales.organiserReceives)}`}
-              label="Revenue"
-              value={formatMoney(sales.gross)}
-            />
+        )}
+        <Kpi
+          detail={
+            headline
+              ? `of ${formatCount(headline.capacity)} · ${headline.name}`
+              : 'Add tickets to set a limit'
+          }
+          label="Sold"
+          trend={
+            headline && (
+              <span className="text-sm text-muted tabular-nums">
+                {formatPercent(headline.sold / headline.capacity)}
+              </span>
+            )
+          }
+          value={formatCount(headline?.sold ?? 0)}
+        >
+          {headline && (
+            <span aria-hidden className="block h-1.5 overflow-hidden rounded-sm bg-default">
+              <span
+                className="block h-full bg-accent"
+                style={{ width: `${String((headline.sold / headline.capacity) * 100)}%` }}
+              />
+            </span>
           )}
-          <Kpi
-            detail={`of ${count(live.length)} ${live.length === 1 ? 'ticket' : 'tickets'}`}
-            label="On sale now"
-            value={count(onSale)}
-          />
-          <Kpi
-            detail={formatDateTime(event.startsAt, { timeZone })}
-            label={countdown.label}
-            value={countdown.value}
-          />
-        </dl>
-      </Card>
+        </Kpi>
+        <Kpi
+          detail={`${formatCount(headline?.held ?? 0)} on hold · ${formatCount(onSale)} of ${formatCount(live.length)} tickets on sale`}
+          label="Left to sell"
+          value={formatCount(headline?.left ?? 0)}
+        />
+        <Kpi
+          detail={formatDateTime(event.startsAt, { timeZone })}
+          label={countdown.label}
+          value={countdown.value}
+        />
+      </KpiGroup>
 
       {alerts.length > 0 && (
         <Panel
@@ -240,67 +214,97 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
       )}
 
       {live.length === 0 ? (
-        <Card className="p-4">
-          <EmptyStateRoot className="flex flex-col items-center gap-3 py-10 text-center">
-            <Heading level={2} className="text-base font-semibold">
-              No tickets yet
-            </Heading>
-            <Paragraph size="sm" className="text-muted">
-              Add your first ticket to see stock and prices here.
-            </Paragraph>
-            <ButtonLink href={`${base}/tickets` as Route}>Add tickets</ButtonLink>
-          </EmptyStateRoot>
-        </Card>
+        <EmptyState
+          action={<ButtonLink href={`${base}/tickets` as Route}>Add tickets</ButtonLink>}
+          icon={Ticket}
+          size="lg"
+          title="No tickets yet"
+        >
+          Add your first ticket to see stock and prices here.
+        </EmptyState>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3 [&>section>div]:h-full">
-          <section aria-label="Capacity">
-            <Panel
-              action={<TextLink href={`${base}/capacity` as Route}>Manage</TextLink>}
-              title="Capacity"
+        <>
+          <div className="grid gap-6 xl:grid-cols-3">
+            {trend && sales && (
+              <section aria-label="Sales over time" className="min-w-0 xl:col-span-2">
+                <ListScope>
+                  <Panel
+                    action={<RangeTabs />}
+                    className="h-full"
+                    description={`${formatMoney(trend.totals.gross)} over ${period}`}
+                    title="Sales"
+                  >
+                    {trend.totals.orders === 0 ? (
+                      <EmptyState isPlain icon={ChartAreaStacked} title={`No sales in ${period}`}>
+                        Sales will chart here as they come in.
+                      </EmptyState>
+                    ) : (
+                      <SalesChart points={trend.points} />
+                    )}
+                  </Panel>
+                </ListScope>
+              </section>
+            )}
+            <section
+              aria-label="Coming up"
+              className={trend && sales ? 'min-w-0' : 'min-w-0 xl:col-span-3'}
             >
-              <CapacityChart rows={rows} />
-            </Panel>
-          </section>
-          <section aria-label="Ticket line-up">
-            <Panel title="Ticket line-up">
-              <SalesStateChart counts={countSalesStates(live)} />
-            </Panel>
-          </section>
-          <section aria-label="Coming up" className="lg:col-span-2 xl:col-span-1">
-            <Panel title="Coming up">
-              <ol className="flex flex-col gap-3">
-                {milestones.map(({ id, at, title, detail }) => (
-                  <li key={id} className="flex items-baseline justify-between gap-4">
-                    <span className="flex min-w-0 flex-col">
+              <Panel className="h-full" title="Coming up">
+                <ol className="flex flex-col gap-3">
+                  {milestones.map(({ id, at, title, detail }) => (
+                    <li key={id} className="flex flex-col">
                       <span className="truncate text-sm font-medium">{title}</span>
-                      <span className="text-xs text-muted">{detail}</span>
-                    </span>
-                    <span className="shrink-0 text-xs text-muted">{at}</span>
-                  </li>
-                ))}
-              </ol>
-            </Panel>
-          </section>
-        </div>
+                      <span className="text-xs text-muted">
+                        {detail} · {at}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </Panel>
+            </section>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+            <section aria-label="Capacity" className="min-w-0">
+              <Panel
+                action={<TextLink href={`${base}/capacity` as Route}>Manage</TextLink>}
+                className="h-full"
+                title="Capacity"
+              >
+                <CapacityBars rows={rows} />
+              </Panel>
+            </section>
+            {sales && sales.byTicket.length > 0 && (
+              <section aria-label="Top sellers" className="min-w-0">
+                <Panel className="h-full" description="By revenue" title="Top sellers">
+                  <TicketSalesBars tickets={sales.byTicket} />
+                </Panel>
+              </section>
+            )}
+            <section aria-label="Ticket line-up" className="min-w-0">
+              <Panel className="h-full" title="Ticket line-up">
+                <SalesStateSummary counts={countSalesStates(live)} />
+              </Panel>
+            </section>
+          </div>
+        </>
       )}
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
           {live.length > 0 && (
             <section aria-label="Tickets by category" className="flex flex-col gap-3">
-              <div className="flex flex-col gap-0.5">
-                <Heading level={2} className="text-base font-semibold">
-                  Tickets
-                </Heading>
-                <Paragraph size="sm" className="text-muted">
-                  Left to sell follows each ticket&apos;s tightest limit, so tickets on a{' '}
-                  <NextLink className="underline" href={`${base}/capacity` as Route}>
-                    shared pool
-                  </NextLink>{' '}
-                  go down together.
-                </Paragraph>
-              </div>
-              <EventTicketsTable categories={categories} tickets={live} />
+              <h2 className="text-base font-semibold">Tickets</h2>
+              <EventTicketsTable
+                categories={categories}
+                soldByTicket={soldByTicket}
+                tickets={live}
+              />
+              <p className="text-sm text-muted">
+                Left to sell follows each ticket&apos;s tightest limit, so tickets on a{' '}
+                <TextLink href={`${base}/capacity` as Route}>shared pool</TextLink> go down
+                together.
+              </p>
             </section>
           )}
         </div>

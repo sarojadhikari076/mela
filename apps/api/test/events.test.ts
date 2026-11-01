@@ -153,32 +153,71 @@ describe('events', () => {
     await create(manager).expect(201);
   });
 
-  it('pages through events, newest first, without repeats', async () => {
-    const organization = await createOrganization(app, otherOwner);
-    const created = [];
+  describe('the list', () => {
+    let organizationId: string;
+    const list = async (query: string) =>
+      eventListSchema.parse(
+        (await get(otherOwner, `${eventsPath(organizationId)}?${query}`).expect(200)).body,
+      );
+    const names = async (query: string) => (await list(query)).items.map(({ name }) => name);
 
-    for (const name of ['One', 'Two', 'Three']) {
-      const response = await create(otherOwner, { ...details, name }, organization.id).expect(201);
+    beforeAll(async () => {
+      ({ id: organizationId } = await createOrganization(app, otherOwner));
 
-      created.push(eventSchema.parse(response.body).id);
-    }
-
-    const firstPage = eventListSchema.parse(
-      (await get(otherOwner, `${eventsPath(organization.id)}?limit=2`).expect(200)).body,
-    );
-    const secondPage = eventListSchema.parse(
-      (
-        await get(
+      for (const [name, city, startsAt, endsAt] of [
+        ['Bravo Night', 'Bath', '2030-03-01T19:00:00.000Z', '2030-03-01T22:00:00.000Z'],
+        ['Alpha Fest', 'Bristol', '2030-01-01T19:00:00.000Z', '2030-01-01T22:00:00.000Z'],
+        ['Charlie Live', 'Bristol', '2030-02-01T19:00:00.000Z', '2030-02-01T22:00:00.000Z'],
+      ] as const) {
+        await create(
           otherOwner,
-          `${eventsPath(organization.id)}?limit=2&cursor=${firstPage.nextCursor ?? ''}`,
-        ).expect(200)
-      ).body,
-    );
+          { ...details, name, city, startsAt, endsAt },
+          organizationId,
+        ).expect(201);
+      }
+    });
 
-    expect([...firstPage.items, ...secondPage.items].map(({ id }) => id)).toEqual(
-      created.reverse(),
-    );
-    expect(secondPage.nextCursor).toBeNull();
+    it('puts the soonest first, and pages without repeats', async () => {
+      const first = await list('pageSize=2');
+      const second = await list('pageSize=2&page=2');
+
+      expect([...first.items, ...second.items].map(({ name }) => name)).toEqual([
+        'Alpha Fest',
+        'Charlie Live',
+        'Bravo Night',
+      ]);
+      expect(first).toMatchObject({ page: 1, pageSize: 2, total: 3 });
+    });
+
+    it('searches the name and the place, and every word must match', async () => {
+      await expect(names('q=bristol')).resolves.toEqual(['Alpha Fest', 'Charlie Live']);
+      await expect(names('q=bristol%20char')).resolves.toEqual(['Charlie Live']);
+      await expect(names('q=nowhere')).resolves.toEqual([]);
+    });
+
+    it('sorts by a chosen column', async () => {
+      await expect(names('sort=name&dir=desc')).resolves.toEqual([
+        'Charlie Live',
+        'Bravo Night',
+        'Alpha Fest',
+      ]);
+    });
+
+    it('filters by status, and hides archived events until asked', async () => {
+      const [event] = (await list('q=bravo')).items;
+
+      await app.get(PrismaService).event.update({
+        where: { id: event?.id ?? '' },
+        data: { status: 'ARCHIVED' },
+      });
+
+      await expect(names('')).resolves.toEqual(['Alpha Fest', 'Charlie Live']);
+      await expect(names('status=ARCHIVED')).resolves.toEqual(['Bravo Night']);
+    });
+
+    it('refuses a column it does not sort by', async () => {
+      await get(otherOwner, `${eventsPath(organizationId)}?sort=secret`).expect(422);
+    });
   });
 
   it('updates an event and its dates, and moves the version on', async () => {

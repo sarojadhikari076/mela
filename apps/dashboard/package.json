@@ -22,8 +22,6 @@
     "@hookform/resolvers": "catalog:",
     "@internationalized/date": "catalog:",
     "@sentry/nextjs": "catalog:",
-    "@tanstack/react-query": "catalog:",
-    "@tanstack/react-table": "catalog:",
     "@ticketpulse/api-client": "workspace:*",
     "@ticketpulse/contracts": "workspace:*",
     "@ticketpulse/i18n": "workspace:*",

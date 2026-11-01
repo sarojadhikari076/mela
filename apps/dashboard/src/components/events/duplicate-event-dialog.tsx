@@ -80,7 +80,7 @@ export function DuplicateEventDialog({
           Your details, tickets, options, capacity and images come across as a new draft. Archived
           tickets stay behind, and sales start from zero.
         </Paragraph>
-        <FormTextField control={control} name="name" label="Event name" variant="secondary" />
+        <FormTextField control={control} name="name" label="Event name" />
         <DateTimeField
           control={control}
           name="startsAt"

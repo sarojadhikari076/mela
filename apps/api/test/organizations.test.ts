@@ -130,6 +130,22 @@ describe('organizations', () => {
     }
   });
 
+  it('searches and filters the member list, and pages it', async () => {
+    const path = `/v1/organizations/${organization.id}/members`;
+    const finance = await createAccount(app);
+
+    await addMember(app, organization.id, finance, 'finance');
+
+    const list = async (query: string) =>
+      memberListSchema.parse((await get(owner, `${path}?${query}`).expect(200)).body);
+
+    await expect(list(`q=${finance.email}`)).resolves.toMatchObject({ total: 1 });
+    await expect(list('role=finance')).resolves.toMatchObject({ page: 1 });
+    expect((await list('role=finance')).items.every(({ role }) => role === 'finance')).toBe(true);
+    expect((await list('pageSize=1')).items).toHaveLength(1);
+    expect((await list('pageSize=1')).total).toBeGreaterThan(1);
+  });
+
   it.each(['event_manager', 'finance', 'door_staff'] as const)(
     'forbids %s from the member list',
     async (role) => {

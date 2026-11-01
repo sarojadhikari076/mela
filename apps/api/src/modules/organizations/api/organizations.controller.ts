@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCookieAuth,
@@ -11,6 +22,7 @@ import {
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import {
   createOrganizationSchema,
+  listMembersQuerySchema,
   memberListSchema,
   membershipListSchema,
   organizationSchema,
@@ -30,6 +42,7 @@ class CreateOrganizationDto extends createZodDto(createOrganizationSchema) {}
 class OrganizationDto extends createZodDto(organizationSchema) {}
 class MembershipListDto extends createZodDto(membershipListSchema) {}
 class MemberListDto extends createZodDto(memberListSchema) {}
+class ListMembersQueryDto extends createZodDto(listMembersQuerySchema) {}
 class UpdateMemberRoleDto extends createZodDto(updateMemberRoleSchema) {}
 class VatSettingsDto extends createZodDto(vatSettingsSchema) {}
 class OrganizationProblemDto extends createZodDto(problemSchema) {}
@@ -94,8 +107,8 @@ export class OrganizationsController {
   @ZodResponse({ type: MemberListDto })
   @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
   @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
-  async members(): Promise<MemberList> {
-    return { items: await this.organizations.listMembers() };
+  members(@Query() query: ListMembersQueryDto): Promise<MemberList> {
+    return this.organizations.listMembers(query);
   }
 
   @Patch(':orgId/members/:memberId')

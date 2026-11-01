@@ -1,6 +1,6 @@
 'use client';
 
-import { Ellipsis } from '@gravity-ui/icons';
+import { Ellipsis, Percent, Plus } from '@gravity-ui/icons';
 import {
   Button,
   Chip,
@@ -8,31 +8,31 @@ import {
   DropdownMenu,
   DropdownPopover,
   DropdownRoot,
-  EmptyStateRoot,
-  Heading,
   Label,
-  Paragraph,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableContent,
-  TableHeader,
-  TableRoot,
-  TableRow,
-  TableScrollContainer,
   toast,
 } from '@heroui/react';
-import { promoCodesControllerRemove } from '@ticketpulse/api-client';
-import type { PromoCodeView, TicketTypeView } from '@ticketpulse/contracts';
+import { attempt, promoCodesControllerRemove } from '@ticketpulse/api-client';
+import { PROMO_STATES } from '@ticketpulse/contracts';
+import type { Page, PromoCodeView, TicketTypeView } from '@ticketpulse/contracts';
+import { formatCount } from '@ticketpulse/i18n';
+import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
 import { describeDiscount, PROMO_STATE_COLORS, PROMO_STATE_LABELS } from '../../lib/promo-labels';
+import { DataGrid, type DataColumn } from '../data/data-grid';
+import { ListScope } from '../data/list-scope';
+import { ListToolbar } from '../data/list-toolbar';
 import { ConfirmDialog } from '../team/confirm-dialog';
 import { PromoCodeDrawer } from './promo-code-drawer';
 
-const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
+const STATE_FILTER = {
+  param: 'state',
+  label: 'Filter by status',
+  allLabel: 'All statuses',
+  options: PROMO_STATES.map((value) => ({ value, label: PROMO_STATE_LABELS[value] })),
+};
 
 function appliesTo(code: PromoCodeView, tickets: TicketTypeView[]): string {
   const names = tickets.filter(({ id }) => code.ticketTypeIds.includes(id)).map(({ name }) => name);
@@ -44,151 +44,149 @@ export function PromoCodesManager({
   organizationId,
   eventId,
   timezone,
-  codes,
+  page,
   tickets,
   canEdit,
+  isFiltered,
 }: {
   organizationId: string;
   eventId: string;
   timezone: string;
-  codes: PromoCodeView[];
+  page: Page<PromoCodeView>;
   tickets: TicketTypeView[];
   canEdit: boolean;
+  isFiltered: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<{ promoCode?: PromoCodeView } | null>(null);
   const [removing, setRemoving] = useState<PromoCodeView | null>(null);
 
   async function remove({ id, code }: PromoCodeView): Promise<string | null> {
-    try {
-      const { response, error } = await promoCodesControllerRemove({
+    const result = await attempt(() =>
+      promoCodesControllerRemove({
         client: browserApi,
         path: { orgId: organizationId, eventId, promoCodeId: id },
-      });
+      }),
+    );
 
-      if (!response?.ok) {
-        return (error as { title?: string } | undefined)?.title ?? UNREACHABLE;
-      }
-
-      toast.success(`${code} deleted`);
-      router.refresh();
-
-      return null;
-    } catch {
-      return UNREACHABLE;
+    if (!result.ok) {
+      return result.message;
     }
+
+    toast.success(`${code} deleted`);
+    router.refresh();
+
+    return null;
   }
+
+  const addCode = canEdit && (
+    <Button
+      variant="secondary"
+      onPress={() => {
+        setEditing({});
+      }}
+    >
+      <Plus aria-hidden />
+      Add promo code
+    </Button>
+  );
+
+  const columns: DataColumn<PromoCodeView>[] = [
+    {
+      id: 'code',
+      header: 'Code',
+      isRowHeader: true,
+      cell: (code) => (
+        <>
+          <span className="font-medium">{code.code}</span>
+          <span className="block text-xs text-muted">{describeDiscount(code)}</span>
+        </>
+      ),
+    },
+    {
+      id: 'tickets',
+      header: 'Applies to',
+      from: 'md',
+      cell: (code) => <span className="whitespace-normal">{appliesTo(code, tickets)}</span>,
+    },
+    {
+      id: 'used',
+      header: 'Used',
+      cell: ({ used, maxUses }) => (
+        <span className="tabular-nums">
+          {formatCount(used)}
+          {maxUses !== null && <span className="text-muted"> of {formatCount(maxUses)}</span>}
+        </span>
+      ),
+    },
+    {
+      id: 'state',
+      header: 'Status',
+      cell: ({ state }) => (
+        <Chip color={PROMO_STATE_COLORS[state]} size="sm" variant="soft">
+          {PROMO_STATE_LABELS[state]}
+        </Chip>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      isHeaderHidden: true,
+      align: 'end',
+      cell: (code) =>
+        canEdit && (
+          <DropdownRoot>
+            <Button isIconOnly aria-label={`Actions for ${code.code}`} size="sm" variant="ghost">
+              <Ellipsis aria-hidden />
+            </Button>
+            <DropdownPopover>
+              <DropdownMenu
+                aria-label={`Actions for ${code.code}`}
+                disabledKeys={code.used > 0 ? ['delete'] : []}
+                onAction={(key) => {
+                  if (key === 'edit') {
+                    setEditing({ promoCode: code });
+                  } else {
+                    setRemoving(code);
+                  }
+                }}
+              >
+                <DropdownItem id="edit" textValue="Edit">
+                  <Label>Edit</Label>
+                </DropdownItem>
+                <DropdownItem id="delete" textValue="Delete" variant="danger">
+                  <Label>Delete</Label>
+                </DropdownItem>
+              </DropdownMenu>
+            </DropdownPopover>
+          </DropdownRoot>
+        ),
+    },
+  ];
 
   return (
     <section aria-label="Promo codes" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <Heading level={2} className="text-lg">
-            Promo codes
-          </Heading>
-          <Paragraph size="sm" className="text-muted">
-            Discounts come off each ticket, before the booking fee. Buyers can use them once
-            checkout is live.
-          </Paragraph>
-        </div>
-        {canEdit && (
-          <Button
-            variant="secondary"
-            onPress={() => {
-              setEditing({});
-            }}
-          >
-            Add promo code
-          </Button>
-        )}
-      </div>
-
-      {codes.length === 0 ? (
-        <EmptyStateRoot className="flex flex-col items-center gap-1 rounded-3xl border border-separator px-6 py-10 text-center">
-          <Heading level={3} className="text-base">
-            No promo codes yet
-          </Heading>
-          <Paragraph size="sm" className="text-muted">
-            Reward early supporters, or thank a partner with a discount.
-          </Paragraph>
-        </EmptyStateRoot>
+      {page.total === 0 && !isFiltered ? (
+        <EmptyState action={addCode} icon={Percent} size="lg" title="No promo codes yet">
+          Reward early supporters, or thank a partner with a discount.
+        </EmptyState>
       ) : (
-        <TableRoot>
-          <TableScrollContainer>
-            <TableContent aria-label="Promo codes">
-              <TableHeader>
-                <TableColumn isRowHeader>Code</TableColumn>
-                <TableColumn className="hidden md:table-cell">Applies to</TableColumn>
-                <TableColumn>Used</TableColumn>
-                <TableColumn>Status</TableColumn>
-                <TableColumn>
-                  <span className="sr-only">Actions</span>
-                </TableColumn>
-              </TableHeader>
-              <TableBody>
-                {codes.map((code) => (
-                  <TableRow key={code.id} id={code.id}>
-                    <TableCell>
-                      <span className="font-medium">{code.code}</span>
-                      <span className="block text-xs text-muted">{describeDiscount(code)}</span>
-                    </TableCell>
-                    <TableCell className="hidden whitespace-normal md:table-cell">
-                      {appliesTo(code, tickets)}
-                    </TableCell>
-                    <TableCell className="tabular-nums">
-                      {code.used.toLocaleString('en-GB')}
-                      {code.maxUses !== null && (
-                        <span className="text-muted">
-                          {' '}
-                          of {code.maxUses.toLocaleString('en-GB')}
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Chip color={PROMO_STATE_COLORS[code.state]} size="sm" variant="soft">
-                        {PROMO_STATE_LABELS[code.state]}
-                      </Chip>
-                    </TableCell>
-                    <TableCell className="text-end">
-                      {canEdit && (
-                        <DropdownRoot>
-                          <Button
-                            isIconOnly
-                            aria-label={`Actions for ${code.code}`}
-                            size="sm"
-                            variant="ghost"
-                          >
-                            <Ellipsis aria-hidden />
-                          </Button>
-                          <DropdownPopover>
-                            <DropdownMenu
-                              aria-label={`Actions for ${code.code}`}
-                              disabledKeys={code.used > 0 ? ['delete'] : []}
-                              onAction={(key) => {
-                                if (key === 'edit') {
-                                  setEditing({ promoCode: code });
-                                } else {
-                                  setRemoving(code);
-                                }
-                              }}
-                            >
-                              <DropdownItem id="edit" textValue="Edit">
-                                <Label>Edit</Label>
-                              </DropdownItem>
-                              <DropdownItem id="delete" textValue="Delete" variant="danger">
-                                <Label>Delete</Label>
-                              </DropdownItem>
-                            </DropdownMenu>
-                          </DropdownPopover>
-                        </DropdownRoot>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </TableContent>
-          </TableScrollContainer>
-        </TableRoot>
+        <ListScope>
+          <ListToolbar filters={[STATE_FILTER]} searchLabel="Search codes">
+            {addCode}
+          </ListToolbar>
+          <DataGrid
+            columns={columns}
+            empty={
+              <EmptyState isPlain icon={Percent} size="sm" title="No codes match">
+                Try another search or status.
+              </EmptyState>
+            }
+            getRowId={({ id }) => id}
+            label="Promo codes"
+            page={page}
+          />
+        </ListScope>
       )}
 
       {editing && (

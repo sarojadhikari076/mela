@@ -1,6 +1,6 @@
 'use client';
 
-import { Ellipsis } from '@gravity-ui/icons';
+import { Ellipsis, Persons } from '@gravity-ui/icons';
 import {
   Button,
   Chip,
@@ -9,35 +9,32 @@ import {
   DropdownPopover,
   DropdownRoot,
   Label,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableContent,
-  TableHeader,
-  TableRoot,
-  TableRow,
-  TableScrollContainer,
   toast,
 } from '@heroui/react';
-import { organizationsControllerRemoveMember } from '@ticketpulse/api-client';
-import { canManageMember, type Member, type OrganizationRole } from '@ticketpulse/contracts';
+import { attempt, organizationsControllerRemoveMember } from '@ticketpulse/api-client';
+import {
+  canManageMember,
+  type Member,
+  type OrganizationRole,
+  type Page,
+} from '@ticketpulse/contracts';
+import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
 import { ROLE_LABELS } from '../../lib/roles';
+import { DataGrid, type DataColumn } from '../data/data-grid';
 import { ChangeRoleDialog } from './change-role-dialog';
 import { ConfirmDialog } from './confirm-dialog';
 
-const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
-
 export function MembersTable({
   organizationId,
-  members,
+  page,
   actorRole,
 }: {
   organizationId: string;
-  members: Member[];
+  page: Page<Member>;
   actorRole: OrganizationRole;
 }) {
   const router = useRouter();
@@ -45,88 +42,89 @@ export function MembersTable({
   const [removing, setRemoving] = useState<Member | null>(null);
 
   async function remove({ id, name }: Member): Promise<string | null> {
-    try {
-      const { response, error } = await organizationsControllerRemoveMember({
+    const result = await attempt(() =>
+      organizationsControllerRemoveMember({
         client: browserApi,
         path: { orgId: organizationId, memberId: id },
-      });
+      }),
+    );
 
-      if (!response?.ok) {
-        return (error as { title?: string } | undefined)?.title ?? UNREACHABLE;
-      }
-
-      toast.success(`${name} was removed from the team`);
-      router.refresh();
-
-      return null;
-    } catch {
-      return UNREACHABLE;
+    if (!result.ok) {
+      return result.message;
     }
+
+    toast.success(`${name} was removed from the team`);
+    router.refresh();
+
+    return null;
   }
+
+  const columns: DataColumn<Member>[] = [
+    {
+      id: 'name',
+      header: 'Name',
+      isRowHeader: true,
+      cell: ({ name, email }) => (
+        <>
+          {name}
+          <span className="block text-xs break-all text-muted sm:hidden">{email}</span>
+        </>
+      ),
+    },
+    { id: 'email', header: 'Email', from: 'sm', cell: ({ email }) => email },
+    {
+      id: 'role',
+      header: 'Role',
+      cell: ({ role }) => (
+        <Chip className="whitespace-nowrap" size="sm">
+          {ROLE_LABELS[role]}
+        </Chip>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      isHeaderHidden: true,
+      align: 'end',
+      cell: (member) =>
+        canManageMember(actorRole, member.role) && (
+          <DropdownRoot>
+            <Button isIconOnly aria-label={`Actions for ${member.name}`} size="sm" variant="ghost">
+              <Ellipsis aria-hidden />
+            </Button>
+            <DropdownPopover>
+              <DropdownMenu
+                aria-label={`Actions for ${member.name}`}
+                onAction={(key) => {
+                  (key === 'role' ? setChanging : setRemoving)(member);
+                }}
+              >
+                <DropdownItem id="role" textValue="Change role">
+                  <Label>Change role</Label>
+                </DropdownItem>
+                <DropdownItem id="remove" textValue="Remove from team" variant="danger">
+                  <Label>Remove from team</Label>
+                </DropdownItem>
+              </DropdownMenu>
+            </DropdownPopover>
+          </DropdownRoot>
+        ),
+    },
+  ];
 
   return (
     <>
-      <TableRoot>
-        <TableScrollContainer>
-          <TableContent aria-label="Team members">
-            <TableHeader>
-              <TableColumn isRowHeader>Name</TableColumn>
-              <TableColumn className="hidden sm:table-cell">Email</TableColumn>
-              <TableColumn>Role</TableColumn>
-              <TableColumn>
-                <span className="sr-only">Actions</span>
-              </TableColumn>
-            </TableHeader>
-            <TableBody>
-              {members.map((member) => (
-                <TableRow key={member.id} id={member.id}>
-                  <TableCell>
-                    {member.name}
-                    <span className="block text-xs break-all text-muted sm:hidden">
-                      {member.email}
-                    </span>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">{member.email}</TableCell>
-                  <TableCell>
-                    <Chip className="whitespace-nowrap" size="sm">
-                      {ROLE_LABELS[member.role]}
-                    </Chip>
-                  </TableCell>
-                  <TableCell className="text-end">
-                    {canManageMember(actorRole, member.role) && (
-                      <DropdownRoot>
-                        <Button
-                          isIconOnly
-                          aria-label={`Actions for ${member.name}`}
-                          size="sm"
-                          variant="ghost"
-                        >
-                          <Ellipsis aria-hidden />
-                        </Button>
-                        <DropdownPopover>
-                          <DropdownMenu
-                            aria-label={`Actions for ${member.name}`}
-                            onAction={(key) => {
-                              (key === 'role' ? setChanging : setRemoving)(member);
-                            }}
-                          >
-                            <DropdownItem id="role" textValue="Change role">
-                              <Label>Change role</Label>
-                            </DropdownItem>
-                            <DropdownItem id="remove" textValue="Remove from team" variant="danger">
-                              <Label>Remove from team</Label>
-                            </DropdownItem>
-                          </DropdownMenu>
-                        </DropdownPopover>
-                      </DropdownRoot>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </TableContent>
-        </TableScrollContainer>
-      </TableRoot>
+      <DataGrid
+        columns={columns}
+        empty={
+          <EmptyState isPlain icon={Persons} size="sm" title="Nobody matches that search">
+            Try another name or role.
+          </EmptyState>
+        }
+        getRowId={({ id }) => id}
+        label="Team members"
+        page={page}
+      />
 
       {changing && (
         <ChangeRoleDialog

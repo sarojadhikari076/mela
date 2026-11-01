@@ -80,7 +80,6 @@ function OptionField({
       aria-label={`${option.name} for ${ticketName}`}
       disabledKeys={option.choices.filter((choice) => !choice.isAvailable).map(({ id }) => id)}
       value={chosen[0] ?? null}
-      variant="secondary"
       onChange={(value) => {
         onChange(value === null ? [] : [String(value)]);
       }}

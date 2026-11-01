@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
+
 /** The organization roles from docs/03-product-requirements.md. */
 export const ORGANIZATION_ROLES = [
   'owner',
@@ -48,7 +50,13 @@ export const memberSchema = z.object({
   joinedAt: z.iso.datetime(),
 });
 
-export const memberListSchema = z.object({ items: z.array(memberSchema) });
+export const memberListSchema = pageSchema(memberSchema);
+
+export const listMembersQuerySchema = pageQuerySchema.extend({
+  /** Matches a name or an email. */
+  q: searchTextSchema,
+  role: organizationRoleSchema.optional(),
+});
 
 /** Ownership can't be given by invitation. Moving it is a separate, deliberate act. */
 export const INVITABLE_ROLES = ['admin', 'event_manager', 'finance', 'door_staff'] as const;
@@ -140,6 +148,7 @@ export type Membership = z.infer<typeof membershipSchema>;
 export type MembershipList = z.infer<typeof membershipListSchema>;
 export type Member = z.infer<typeof memberSchema>;
 export type MemberList = z.infer<typeof memberListSchema>;
+export type ListMembersQuery = z.infer<typeof listMembersQuerySchema>;
 export type InvitableRole = z.infer<typeof invitableRoleSchema>;
 export type InvitationState = (typeof INVITATION_STATES)[number];
 export type InviteMemberInput = z.infer<typeof inviteMemberSchema>;

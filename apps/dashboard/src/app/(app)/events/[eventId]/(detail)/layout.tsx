@@ -1,8 +1,9 @@
 import { Chip, Paragraph } from '@heroui/react';
 import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { z } from 'zod';
 
 import { EventTabs } from '../../../../../components/event-tabs';
 import { EventArtwork } from '../../../../../components/events/event-artwork';
@@ -19,6 +20,11 @@ export default async function EventLayout({
   children: ReactNode;
 }) {
   const { eventId } = await params;
+
+  if (!z.uuid().safeParse(eventId).success) {
+    redirect('/bad-request');
+  }
+
   const organization = await getActiveMembership();
   const event = organization && (await getEvent(organization.id, eventId));
 

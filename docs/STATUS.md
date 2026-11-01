@@ -7,7 +7,7 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1's exit test has passed, and only wallets remain on its list. M2, Private alpha, is next.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Checkout, in slices. Tickets, holds, the quote, buyer details, payment and orders work, and a real test card payment reached an order. Signed QR tickets, the confirmation email and the web ticket are built. Real webhooks work, and the first k6 test passes. Stripe Connect onboarding is done, and reached Active on real Stripe in test mode. The public event page is done. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** None. M1 is finished apart from Apple Pay and Google Pay, which wait for staging. Checkout, orders, signed tickets, the confirmation email, real webhooks and the first k6 test all work on the local stack in Stripe test mode. The owner hasn't yet said what's next, and refunds are the recommendation. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
@@ -16,9 +16,10 @@ Don't create a GitHub repository, push or deploy.
 
 Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are done and waiting for their test.
 
-1. **M1's list is done, apart from Apple Pay and Google Pay,** which need HTTPS and a registered domain, so they wait for staging. The exit test passed: the owner bought a test ticket, and 100 buyers for 1 ticket gave 1 sale.
-2. **Refunds and cancelling,** which must exist before real sales.
-3. **Then Phase 2's list,** with the owner choosing the order.
+1. **Check the working tree first.** Another session may have uncommitted work here (see Sessions can share this checkout).
+2. **M1's list is done, apart from Apple Pay and Google Pay,** which need HTTPS and a registered domain, so they wait for staging. The exit test passed: the owner bought a test ticket, and 100 buyers for 1 ticket gave 1 sale.
+3. **Refunds and cancelling,** which must exist before real sales.
+4. **Then Phase 2's list,** with the owner choosing the order.
 
 ## Built and verified
 
@@ -28,10 +29,24 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
+**Lists, charts and pages for when things go wrong.** Needs `pnpm dev` restarted, which applies the migration and moves seeded orders to about now.
+
+1. Open Home. It leads with a sentence about this week's sales, then three figures with sparklines, a sales chart, what's coming up, what needs attention and the latest orders. Door staff see no sales.
+2. On the chart, switch between 7, 30 and 90 days and All time, and between Revenue, Orders and Sold. Hover for a day's figure. Reload: the range stays, because it's in the address.
+3. Open Events. Choosing a card opens the event, with no drawer. Its "⋯" menu has Edit details, Manage tickets and View orders.
+4. Search events, filter by status, then switch to the table and sort by a column. Each view has its own address. Search for something missing, and it says so with a way back.
+5. Open Orders in the sidebar. It covers every event. Change page, rows per page and sort, filter by event and status, and use Clear filters. Copy the address into a new tab: it opens the same view.
+6. Open Audience. Each email address is one row, with its orders and what they've spent.
+7. Open Finance. It has what buyers paid, what you receive and our fees, a chart, and a table by event.
+8. Open an event. The overview adds Revenue, Sales, Top sellers and a Sold column in Tickets. Capacity bars appear with the page, not a moment later.
+9. Team, Audit log and an event's Promotions have the same search, filters and paging.
+10. Type in forms on a page, on a card and in a drawer, in dark and light. Every field looks the same and has a visible edge.
+11. Go to `/events/nonsense` for the 400 page, and `/nonsense` for the 404. Stop the API and reload for the 500 page, inside the shell. Each load shows a skeleton shaped like its page.
+
 **Orders in the dashboard.** Needs `pnpm dev` restarted, which adds seeded orders.
 
 1. Open Riverside Festival 2027. A new Revenue figure shows what buyers paid, with the order count and what you receive.
-2. Choose Orders. Each order shows its code, buyer, items, total, status and date, newest first. Older orders opens the next 50.
+2. Choose Orders. Each order shows its code, buyer, items, total, status and date, newest first, 25 to a page.
 3. Search for `grace`, a whole email, or an order code in lower case. Each search has its own address.
 4. Open an order. It shows the buyer, what they paid, TicketPulse's fee, what you receive, the items and each ticket's short code. It never shows a QR code.
 5. Buy a ticket on the storefront, then find it in Orders.
@@ -158,9 +173,9 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Event overview.** Open Riverside Festival 2027.
 
-1. The header shows the cover beside the name. Below it, four figures: Sold 1,240 of 5,000 with a bar, Left to sell 3,742 with 18 on hold, On sale now 11 of 16, and the days until it starts.
+1. The header shows the cover beside the name. Below it, four figures: Revenue, Sold 1,240 of 5,000 with a bar, Left to sell 3,742, and the days until it starts.
 2. Needs your attention lists this event's two sold-out tickets. Review opens the board. Moonlight Jazz Night shows it only if something needs attention.
-3. Capacity shows Site capacity and Camping as separate bars. Hover a bar for sold, on hold and left. Ticket line-up counts tickets by status, and Coming up lists dated sales changes and the event's start.
+3. Capacity shows Site capacity and Camping as separate bars, with sold, on hold and left. Ticket line-up counts tickets by status, and Coming up lists dated sales changes and the event's start.
 4. Tickets is one table by category, with what buyers pay, what you receive, and what's left. Parking is empty, so it's not shown.
 5. Create a new event. It offers "Add tickets" in place of the charts.
 6. At phone width, the figures sit two by two, and each ticket shows its status and what's left under its name.
@@ -199,11 +214,10 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Events page.** Open Events.
 
-1. Switch between cards and table, then reload. Your choice stays. Search by name or city, and filter by status.
-2. Choose an event for its details drawer, then Edit to change it without leaving the list.
-3. Create an event from the drawer. You land on its new overview page.
-4. On an event's overview, see its ticket summary, and use Edit event at the top right.
-5. In two tabs, edit the same event and save both. The second says someone else changed it, and nothing is overwritten.
+1. Switch between cards and table, then reload. Your choice stays.
+2. Create an event from the drawer. You land on its new overview page.
+3. On an event's overview, see its ticket summary, and use Edit event at the top right.
+4. In two tabs, edit the same event and save both. The second says someone else changed it, and nothing is overwritten.
 
 **Command palette.** Press ⌘K (Ctrl K on Windows). Search events by name or city, jump to pages, or collapse the sidebar. Inside an event, its pages come first.
 
@@ -233,7 +247,7 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Dashboard shell.** Needs `pnpm dev` running, and a restart if it was already running.
 
-1. Sign in. The sidebar shows Home, Events, Audience, Finance, Team and Settings, and marks where you are.
+1. Sign in. The sidebar shows Home, Events, Orders, Audience, Finance, Team, Audit log and Settings, and marks where you are.
 2. Press ⌘K (Ctrl K on Windows), type "fin" and press Enter. You land on Finance.
 3. Narrow the window. The sidebar becomes a menu button that opens a drawer, which closes when you pick a page.
 4. Check light and dark by changing the system setting. Sections show empty states, because there's no data yet.
@@ -309,7 +323,6 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
 - **The QR code is plain, with no rotating anti-screenshot option,** PDF ticket or wallet pass yet. Nothing scans tickets until the check-in work.
 - **Orders can't be refunded, cancelled or exported, and buyer details can't be edited.** There's no order timeline, attendee list or org-wide order list. A cancelled event's orders still count in Revenue, because nothing changes their status.
-- **Order search is a plain match inside one event,** which will slow on very large events. Doc 06 plans a trigram index.
 - **Revenue and order lists aren't limited for event managers to their own events,** like everything else they see (doc 03).
 - **Checkout doesn't offer add-ons, text questions, whole-order questions, health questions or promo codes yet,** and donation tickets charge their minimum. The API takes add-ons, but no page shows them. A required text or health question isn't enforced.
 - **Nothing limits holds per buyer or IP,** so a script could hold capacity for 15 minutes at a time. This must exist before release (doc 07).
@@ -326,18 +339,16 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Unlisted tickets have no link yet.** A code can be limited to an unlisted ticket, but nothing reveals that ticket to a buyer until the storefront exists.
 - **Promo codes can't be generated in bulk,** and a confirmed use isn't given back when an order is refunded. Refunds must decide that. See doc 07.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
-- **The dashboard home still has no sales summary.** Finance has the totals.
-- **The event overview has no per-ticket sold count or sales-over-time chart.** `/sales` already returns sold and revenue by ticket, so the table can use it. See doc 14, decisions 090 and 140. With several shared pools, its Sold figure shows the largest one only. Coming up leaves out releases, which have no date.
+- **With several shared pools, the overview's Sold figure shows the largest one only.** Coming up leaves out releases, which have no date.
 - **Nothing uses the VAT setting yet.** `packages/pricing` calculates VAT from a rate, and the setting is read at `OrganizationsService.vatSettings`, but orders don't exist. Checkout must pass that rate in and store it on each order. The rate the platform fee itself carries is still open in doc 16.
 - **VAT numbers are checked for format only,** and there's one rate per organisation, so a ticket and an add-on can't differ. Both are for the accountant (doc 16). The rates are hard-coded, so a change in the law needs a release.
 - **New events always start by passing the fee on.** There's no organisation-wide default, and it can only be chosen per event.
 - **Seeded VAT only applies until the VAT settings are first changed.** `pnpm db:seed` sees the audit entry and leaves the owner's choice alone.
 - **Events can't be deleted, and multi-day scheduling doesn't exist.** Each event has exactly one occurrence.
 - **Event managers can edit every event in the organisation,** not only assigned ones, and door staff aren't limited to one event (doc 03). Team invites didn't change this. It needs an assignment table of its own.
-- **The command palette only searches the first 50 events.** Orders and attendees join it once they exist.
+- **The command palette only searches the first 25 events.** Orders and attendees aren't in it yet.
 - **Sessions can share this checkout.** Before committing, check `git status` and stage only your own files. Check `ListAgents` before restarting `pnpm dev`, because a restart affects every session. Building `apps/api` clears the `dist` a running `pnpm dev` uses, which stops the API until it's restarted.
 - **Passwords can reach the URL on sign-in and sign-up.** Submitting before the page hydrates does a native GET, with the password in the query string, because the forms have no `method`. Seen in a scripted browser on a slow load. It isn't new, and only local accounts exist. See doc 16.
-- **The Netflix theme misses AA in two places.** Dark `--danger` as text is 2.62:1, which makes "Sign out" hard to read, and light `--muted` is 4.42:1. The preset is unchanged on purpose. See doc 16.
 - **A stale Turbopack cache can reload pages forever.** Installing a package while `pnpm dev` runs left it sending `HMR hash mismatch` about five times a second, and forms never hydrated. Stop `pnpm dev`, delete `apps/dashboard/.next`, and start it again.
 - **Two seeded tickets may show as on sale, not paused.** Weekend + Camping and Tote Bag were set to `ACTIVE` at 22:05 on 31 October, during a test run. No browser test touches them by name, and the cause wasn't found. It may have been a manual change. `pnpm db:seed` doesn't reset existing tickets.
 - **Organisations can't be edited or deleted yet.**
@@ -361,7 +372,8 @@ These don't block local development. Each one is needed at the point shown.
 
 | Needed | When |
 |---|---|
-| `stripe login` for the Ticket account, because the CLI here is on sliceup.pizza with an expired key | To try real webhooks |
+| Choose whether buyers may use Klarna, Revolut Pay, Amazon Pay and Pay by Bank, which Stripe's card form offers | Before release |
+| Say whether Riverside's mixed-up board was your own test: Weekend Parking is under Camping, and Sunday Day Pass is under Parking. It's left as it is | Next time you're testing |
 | Google OAuth client id and secret | Google sign-in |
 | Open the release gate, and create the GitHub repository | When the MVP is built end to end |
 | Accounts: Vercel, Railway, Neon, Cloudflare, Sentry, Resend | Release gate |
@@ -374,6 +386,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Improvement pass, part 1: owner's list before new features. Added one paged, searchable, sortable list contract and a `DataGrid` for every organiser table, organisation-wide Orders and Audience, daily sales in SQL with charts on Home, Finance and the overview, skeletons and 400, 404 and 500 pages. Fixed input contrast at its root: the preset's field had no border and a card's fill. Removed the event drawer, and TanStack Table and Query, which nothing imported. The old events filter only saw the page it had loaded.
 - M1's list: ran a whole payment plan on the connected account with a Stripe test clock, covering deposit, off-session instalments with our fee, failure, recovery, a bank's challenge and default. The first run failed on a null fee, because Stripe attaches it just after the charge. Added Apple Pay and Google Pay buttons, which can't be proven without HTTPS, and a scripted, captioned demo recording with a real test card payment.
 - Webhooks and k6: ran Stripe's listener and k6 from Docker, with no login. A real payment with no browser open reached an order, tickets and email through the webhook alone. Stripe refused one address for both event kinds, so account events got their own route and secret. k6 gave 100 buyers, 1 ticket, 1 sale, confirmed from the database. A 500-buyer run looked like an API failure, and turned out to be Docker's bridge: the API never restarted, and a direct run was exact. Test event cleanup now removes orders too.
 - Orders in the dashboard: added tenant-scoped order, search and sales routes, an Orders tab with order pages, Revenue on the overview and real totals in Finance. The tenant client refused an unscoped aggregate, so it now scopes those rather than being bypassed. Seeded orders add up to each event's sold count. Seven guards were broken on purpose, and all were caught.
@@ -383,4 +396,3 @@ Newest first. Keep the last 10.
 - Checkout slice 1: added a `checkout` module with signed tokens, every sales rule in a pure `resolveBasket`, a server quote, all-or-nothing holds, details and cancelling, plus a ticket picker and checkout page. 100 parallel buyers of one ticket gets exactly one hold. Buyers never see stock, because the inventory error is replaced on the way out.
 - Stripe Connect onboarding: added a `payments` module with Accounts v2 connection, onboarding links, a signed webhook stored and worked on through the outbox, a Payouts card in Settings, and payouts as a publish requirement for anything paid. Stripe's SDK types corrected two things from its docs: account links take no `configurations`, and an event's context is an object. Seventeen guards were broken on purpose. Two survived until their tests got stricter, and the third, a missing signature header, is already refused by the SDK. A real test onboarding then reached Active, and showed In review could never change without a webhook, so Settings now asks Stripe on each visit until an account is active.
 - Public event page: added `/v1/public/events/:slug` and its availability route, with explicit schemas that never expose stock, and `/e/[slug]` on the storefront, with cached details, streamed live tickets, a phone bar and share metadata. The from price now counts the cheapest required option still in stock, which closes the risk in doc 16. Seeing the real page showed the preview quoting a ticket that wasn't on sale, so both now use one rule. Thirteen guards were broken on purpose. Twelve were caught, and the thirteenth turned out not to change any response, so it proved nothing.
-- Preview and scheduled publish: added `publish_at` on drafts, a one-minute worker job that re-checks readiness, a failure alert in the bell, and a Preview tab beside the form, using a new `EventPage` in `packages/ui` for the storefront to reuse. A real worker published a scheduled event in a throwaway browser test, recorded as automatic. Twelve guards were broken on purpose. Three were hidden by a second check in the same path, so each now has its own test. The fourth survivor, a removed tenant scope, was still refused and rolled back by a scoped read in the same transaction.

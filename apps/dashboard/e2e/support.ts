@@ -71,18 +71,23 @@ export async function createEvent(page: Page, name: string) {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-/** Opens a seeded event through its details drawer, as an organiser would. */
+/** Picks an option from a filter above a list, which waits for the page to hydrate first. */
+export async function chooseFilter(page: Page, label: string, option: string) {
+  const filter = page.getByRole('button', { name: new RegExp(label) });
+
+  await expect(async () => {
+    await filter.click();
+    await expect(page.getByRole('option', { name: option, exact: true })).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass();
+  await page.getByRole('option', { name: option, exact: true }).click();
+}
+
+/** Opens a seeded event from its card, as an organiser would. */
 export async function openEvent(page: Page, name: string) {
   await page.goto('/events');
-
-  const open = page.getByRole('dialog', { name }).getByRole('link', { name: 'Open event' });
-
-  // The dev server can still be hydrating, and a click before that is lost.
-  await expect(async () => {
-    await page.getByRole('button', { name, exact: true }).click();
-    await expect(open).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-  await open.click();
+  await page.getByRole('link', { name, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 

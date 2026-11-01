@@ -1,0 +1,129 @@
+'use client';
+
+import { Button, ListBox, SearchField, Select } from '@heroui/react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+
+import { useList } from './list-scope';
+
+const SEARCH_DELAY_MS = 300;
+const EVERYTHING = 'all';
+
+export type ListFilter = {
+  /** The address parameter, which is also the API's. */
+  param: string;
+  label: string;
+  /** What "no filter" is called, such as "All statuses". */
+  allLabel: string;
+  options: readonly { value: string; label: string }[];
+};
+
+function FilterSelect({ param, label, allLabel, options }: ListFilter) {
+  const { params, change } = useList();
+  const current = params.get(param);
+
+  return (
+    <Select
+      aria-label={label}
+      className="w-auto min-w-40"
+      // A value that isn't offered, from an old link, reads as no filter.
+      value={options.some(({ value }) => value === current) ? current : EVERYTHING}
+      onChange={(value) => {
+        change({ [param]: value === EVERYTHING ? null : String(value) });
+      }}
+    >
+      <Select.Trigger>
+        <Select.Value />
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover>
+        <ListBox>
+          {[{ value: EVERYTHING, label: allLabel }, ...options].map((option) => (
+            <ListBox.Item key={option.value} id={option.value} textValue={option.label}>
+              {option.label}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
+  );
+}
+
+/** Typing waits for a pause, so a word isn't one server render per letter. */
+function ListSearch({ label }: { label: string }) {
+  const { params, change } = useList();
+  const current = params.get('q') ?? '';
+  const [text, setText] = useState(current);
+  const [seen, setSeen] = useState(current);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // The address can change without typing, through Clear filters or the back button.
+  if (current !== seen) {
+    setSeen(current);
+    setText(current);
+  }
+
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  function type(value: string) {
+    setText(value);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      change({ q: value.trim() === '' ? null : value.trim() });
+    }, SEARCH_DELAY_MS);
+  }
+
+  return (
+    <SearchField aria-label={label} className="w-full sm:w-72" value={text} onChange={type}>
+      <SearchField.Group>
+        <SearchField.SearchIcon />
+        <SearchField.Input placeholder={label} />
+        <SearchField.ClearButton />
+      </SearchField.Group>
+    </SearchField>
+  );
+}
+
+/** One row above the list, with filters on the left and the page's own actions on the right. */
+export function ListToolbar({
+  searchLabel,
+  filters = [],
+  children,
+}: {
+  searchLabel?: string;
+  filters?: readonly ListFilter[];
+  children?: ReactNode;
+}) {
+  const { params, change } = useList();
+  const isFiltered = filters.some(({ param }) => params.has(param)) || params.has('q');
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {searchLabel && <ListSearch label={searchLabel} />}
+      {filters.map((filter) => (
+        <FilterSelect key={filter.param} {...filter} />
+      ))}
+      {isFiltered && (
+        <Button
+          size="sm"
+          variant="ghost"
+          onPress={() => {
+            change(
+              Object.fromEntries(
+                ['q', ...filters.map(({ param }) => param)].map((key) => [key, null]),
+              ),
+            );
+          }}
+        >
+          Clear filters
+        </Button>
+      )}
+      {children && <div className="ml-auto flex items-center gap-2">{children}</div>}
+    </div>
+  );
+}

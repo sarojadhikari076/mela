@@ -404,13 +404,12 @@ export function TicketDrawer({
                 label: TICKET_ITEM_TYPE_LABELS[value],
               }))}
             />
-            <FormTextField control={control} name="name" label="Name" variant="secondary" />
+            <FormTextField control={control} name="name" label="Name" />
             <FormTextField
               control={control}
               multiline
               name="description"
               label="Description"
-              variant="secondary"
               isRequired={false}
             />
             <ImagePicker
@@ -444,7 +443,6 @@ export function TicketDrawer({
                 <RadioGroup
                   name={field.name}
                   orientation="horizontal"
-                  variant="secondary"
                   value={field.value}
                   onChange={field.onChange}
                 >
@@ -467,7 +465,6 @@ export function TicketDrawer({
                 control={control}
                 name="price"
                 label={kind === 'DONATION' ? 'Minimum amount (£)' : 'Price (£)'}
-                variant="secondary"
               />
             )}
             <QuotePreview kind={kind} price={price} feeMode={event.feeMode} />
@@ -478,7 +475,6 @@ export function TicketDrawer({
               control={control}
               name="ownCapacity"
               label="Quantity"
-              variant="secondary"
               isRequired={false}
               description="The most you'll sell of this. Leave blank if shared capacity is the only limit."
             />
@@ -492,7 +488,6 @@ export function TicketDrawer({
                     name={field.name}
                     validationBehavior="aria"
                     value={field.value}
-                    variant="secondary"
                     onChange={field.onChange}
                   >
                     <Label>Also counts towards</Label>
@@ -563,12 +558,7 @@ export function TicketDrawer({
                   control={control}
                   name="parentIds"
                   render={({ field }) => (
-                    <CheckboxGroup
-                      name={field.name}
-                      value={field.value}
-                      variant="secondary"
-                      onChange={field.onChange}
-                    >
+                    <CheckboxGroup name={field.name} value={field.value} onChange={field.onChange}>
                       <Label>Offered with</Label>
                       <Description>Tick none to offer it with every entry ticket.</Description>
                       {parents.map(({ id, name }) => (
@@ -588,7 +578,6 @@ export function TicketDrawer({
                   control={control}
                   name="maxPerParent"
                   label="Limit per ticket"
-                  variant="secondary"
                   isRequired={false}
                   description="For example, 1 for a free companion ticket. Leave blank for no limit."
                 />
@@ -614,7 +603,6 @@ export function TicketDrawer({
                     aria-label="What buyers are asked"
                     name={field.name}
                     value={field.value}
-                    variant="secondary"
                     onChange={field.onChange}
                   >
                     {optionGroups.map((group) => (
@@ -650,24 +638,13 @@ export function TicketDrawer({
             <Disclosure.Content>
               <Disclosure.Body className="flex flex-col gap-4 pt-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <FormTextField
-                    control={control}
-                    name="minPerOrder"
-                    label="Minimum per order"
-                    variant="secondary"
-                  />
-                  <FormTextField
-                    control={control}
-                    name="maxPerOrder"
-                    label="Maximum per order"
-                    variant="secondary"
-                  />
+                  <FormTextField control={control} name="minPerOrder" label="Minimum per order" />
+                  <FormTextField control={control} name="maxPerOrder" label="Maximum per order" />
                 </div>
                 <FormTextField
                   control={control}
                   name="minimumAge"
                   label="Minimum age"
-                  variant="secondary"
                   isRequired={false}
                   description="Buyers confirm this at checkout, and the door can check it."
                 />

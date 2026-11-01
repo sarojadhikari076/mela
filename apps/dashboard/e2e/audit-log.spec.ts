@@ -1,4 +1,4 @@
-import { expect, test, createEvent, FINANCE, signIn, STORAGE_STATE } from './support';
+import { chooseFilter, expect, test, createEvent, FINANCE, signIn, STORAGE_STATE } from './support';
 
 test.describe('as the owner', () => {
   test.use({ storageState: STORAGE_STATE });
@@ -18,18 +18,16 @@ test.describe('as the owner', () => {
 
     await expect(row).toContainText('admin@ticketpulse.com');
 
-    const filters = page.getByRole('navigation', { name: 'Filter the audit log' });
-
-    await filters.getByRole('link', { name: 'Team' }).click();
+    await chooseFilter(page, 'Filter by category', 'Team');
     await expect(page).toHaveURL(/category=TEAM/);
     await expect(row).toBeHidden();
 
-    await filters.getByRole('link', { name: 'Everything' }).click();
+    await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(row).toBeVisible();
   });
 
   test('a hand-edited address still shows the log', async ({ page }) => {
-    await page.goto('/audit-log?category=NOPE&cursor=nonsense');
+    await page.goto('/audit-log?category=NOPE&page=nonsense');
 
     await expect(page.getByRole('grid', { name: 'Audit log' })).toBeVisible();
   });

@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { canGrantRole, canManageMember } from '@ticketpulse/contracts';
 import type {
   CreateOrganizationInput,
-  Member,
+  ListMembersQuery,
+  MemberList,
   Membership,
   Organization,
   UpdateMemberRoleInput,
@@ -11,6 +12,7 @@ import type {
 
 import { z } from 'zod';
 
+import { pageWindow, toPage } from '../../../core/http/pagination.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { UserDirectory } from '../../identity/index.js';
 import {
@@ -96,14 +98,19 @@ export class OrganizationsService {
     await this.organizations.removeMember(this.tenant.organizationId, member, name);
   }
 
-  async listMembers(): Promise<Member[]> {
+  /** Filtered here, because names live with identity and a team is only ever a few rows. */
+  async listMembers(query: ListMembersQuery): Promise<MemberList> {
+    const { q, role: wanted } = query;
     const members = await this.organizations.listMembers(this.tenant.organizationId);
     const users = await this.users.findByIds(members.map(({ userId }) => userId));
-
-    return members.flatMap(({ id, userId, role, joinedAt }) => {
+    const words = q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
+    const matching = members.flatMap(({ id, userId, role, joinedAt }) => {
       const user = users.get(userId);
+      const searched = `${user?.name ?? ''} ${user?.email ?? ''}`.toLowerCase();
 
-      return user
+      return user &&
+        (wanted === undefined || role === wanted) &&
+        words.every((word) => searched.includes(word))
         ? [
             {
               id,
@@ -116,5 +123,8 @@ export class OrganizationsService {
           ]
         : [];
     });
+    const { skip, take } = pageWindow(query);
+
+    return toPage(matching.slice(skip, skip + take), matching.length, query);
   }
 }

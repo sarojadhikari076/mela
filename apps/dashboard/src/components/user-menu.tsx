@@ -18,7 +18,7 @@ import { useRouter } from 'next/navigation';
 
 import { authClient, runAuthCall } from '../lib/auth-client';
 import { ROLE_LABELS } from '../lib/roles';
-import { ThemeSegment } from './shell/theme-segment';
+import { ThemeSegment } from '@ticketpulse/ui';
 import type { OrganizationRole } from '@ticketpulse/contracts';
 
 function initials(name: string): string {

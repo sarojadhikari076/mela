@@ -83,7 +83,6 @@ export function CategoryDialog({
           control={control}
           name="name"
           label="Name"
-          variant="secondary"
           description="Buyers see this as a heading, such as VIP, Camping or Merchandise."
         />
         <FormTextField
@@ -91,7 +90,6 @@ export function CategoryDialog({
           multiline
           name="description"
           label="Description"
-          variant="secondary"
           isRequired={false}
         />
         <Button fullWidth type="submit" isPending={formState.isSubmitting}>

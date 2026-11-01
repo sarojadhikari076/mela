@@ -7,12 +7,17 @@ import {
   Label,
   TextField,
 } from '@heroui/react';
+import { getReadiness } from '@ticketpulse/api-client';
 import { PAYOUT_EDITOR_ROLES, VAT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { SystemStatus, SystemStatusSkeleton } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
 
 import { PayoutsCard } from '../../../components/payouts-card';
 import { PageHeader } from '../../../components/shell/page-header';
 import { VatSettingsForm } from '../../../components/vat-settings-form';
+import { getApiClient } from '../../../lib/api';
 import { ROLE_LABELS } from '../../../lib/roles';
 import {
   getActiveMembership,
@@ -21,6 +26,12 @@ import {
 } from '../../../lib/session';
 
 export const metadata: Metadata = { title: 'Settings · TicketPulse' };
+
+async function LiveSystemStatus() {
+  await connection();
+
+  return <SystemStatus readiness={await getReadiness(getApiClient())} />;
+}
 
 export default async function SettingsPage({
   searchParams,
@@ -46,7 +57,7 @@ export default async function SettingsPage({
           {fields.map(({ label, value }) => (
             <TextField key={label} fullWidth isReadOnly value={value ?? ''}>
               <Label>{label}</Label>
-              <Input variant="secondary" />
+              <Input />
             </TextField>
           ))}
         </CardContent>
@@ -74,6 +85,9 @@ export default async function SettingsPage({
           </CardContent>
         </CardRoot>
       )}
+      <Suspense fallback={<SystemStatusSkeleton />}>
+        <LiveSystemStatus />
+      </Suspense>
     </div>
   );
 }

@@ -1,0 +1,35 @@
+import type { ReactNode } from 'react';
+
+/**
+ * A whole page that says something went wrong, used for 400, 403, 404 and 500. The code is there
+ * for support and search, so the sentence carries the meaning and the code stays quiet.
+ */
+export function StatusScreen({
+  code,
+  title,
+  children,
+  actions,
+  isFullPage = true,
+}: {
+  code: string;
+  title: string;
+  children: ReactNode;
+  actions: ReactNode;
+  /** False inside the dashboard's shell, where the sidebar stays. */
+  isFullPage?: boolean;
+}) {
+  return (
+    <main
+      className={`mx-auto flex w-full max-w-lg flex-col justify-center gap-6 px-4 ${
+        isFullPage ? 'min-h-dvh py-16' : 'min-h-[60dvh] py-8'
+      }`}
+    >
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-medium text-muted tabular-nums">Error {code}</p>
+        <h1 className="font-display text-3xl font-bold text-balance sm:text-4xl">{title}</h1>
+        <div className="text-pretty text-muted">{children}</div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">{actions}</div>
+    </main>
+  );
+}

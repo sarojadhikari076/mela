@@ -14,10 +14,15 @@ import {
   publicEventsControllerFind,
   organizationsControllerList,
   organizationsControllerMembers,
+  ordersControllerAudience,
   ordersControllerEventSales,
+  ordersControllerEventTrend,
   ordersControllerFind,
   ordersControllerList,
+  ordersControllerListAll,
   ordersControllerSales,
+  ordersControllerSalesByEvent,
+  ordersControllerTrend,
   organizationsControllerVatSettings,
   stripeControllerCurrent,
   poolsControllerList,
@@ -26,13 +31,22 @@ import {
 } from './generated/sdk.gen.js';
 import type {
   AttentionListDtoOutput,
+  AudienceListDtoOutput,
+  AuditControllerListData,
   AuditListDtoOutput,
   CurrentUserDtoOutput,
   EventDtoOutput,
   InvitationListDtoOutput,
   EventReadinessDtoOutput,
   EventListDtoOutput,
+  EventSalesListDtoOutput,
+  EventsControllerListData,
   MemberListDtoOutput,
+  OrdersControllerAudienceData,
+  OrdersControllerListAllData,
+  OrdersControllerListData,
+  OrganizationsControllerMembersData,
+  PromoCodesControllerListData,
   MembershipListDtoOutput,
   OptionGroupListDtoOutput,
   PoolListDtoOutput,
@@ -46,6 +60,7 @@ import type {
   OrderListDtoOutput,
   PayoutAccountDtoOutput,
   SalesSummaryDtoOutput,
+  SalesTrendDtoOutput,
   VatSettingsDtoOutput,
 } from './generated/types.gen.js';
 
@@ -54,6 +69,7 @@ export * from './generated/index.js';
 export type ApiClient = Client;
 
 const REQUEST_TIMEOUT_MS = 3_000;
+const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
 
 export function createApiClient({
   baseUrl,
@@ -69,6 +85,32 @@ export function createApiClient({
     createConfig({ baseUrl, ...(fetch && { fetch }), ...(credentials && { credentials }) }),
   );
 }
+
+type Reply<Data> = { data?: Data; response?: Response };
+
+/** What every signed-in read sends. Never cached, because it's one person's view of the data. */
+const signedIn = (client: ApiClient, cookie: string) => ({
+  client,
+  cache: 'no-store' as const,
+  headers: { cookie },
+  signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+});
+
+/** A failure throws, so the page's error boundary shows it. */
+function required<Data>(what: string, { data, response }: Reply<Data>): Data {
+  if (!data) {
+    throw new Error(`Could not load ${what}: ${response?.status ?? 'no response'}`);
+  }
+
+  return data;
+}
+
+/** Null when this member's role can't see it, which isn't a failure. */
+const unlessForbidden = <Data>(what: string, reply: Reply<Data>): Data | null =>
+  reply.response?.status === 403 ? null : required(what, reply);
+
+const unlessMissing = <Data>(what: string, reply: Reply<Data>): Data | null =>
+  reply.response?.status === 404 ? null : required(what, reply);
 
 /** Returns null only when the API can't be reached. A 503 still carries a useful report. */
 export async function getReadiness(client: ApiClient): Promise<ReadinessDtoOutput | null> {
@@ -98,93 +140,47 @@ export async function getCurrentUser(
   client: ApiClient,
   cookie: string,
 ): Promise<CurrentUserDtoOutput | null> {
-  const { data, response } = await meControllerMe({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+  const reply = await meControllerMe(signedIn(client, cookie));
 
-  if (response?.status === 401) {
-    return null;
-  }
-
-  if (!data) {
-    throw new Error(`Could not load the current user: ${response?.status ?? 'no response'}`);
-  }
-
-  return data;
+  return reply.response?.status === 401 ? null : required('the current user', reply);
 }
 
 export async function listMemberships(
   client: ApiClient,
   cookie: string,
 ): Promise<MembershipListDtoOutput['items']> {
-  const { data, response } = await organizationsControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+  const reply = await organizationsControllerList(signedIn(client, cookie));
 
-  if (!data) {
-    throw new Error(`Could not load organizations: ${response?.status ?? 'no response'}`);
-  }
-
-  return data.items;
+  return required('organizations', reply).items;
 }
 
-/** Returns null when this member's role can't see codes, which isn't a failure. */
 export async function listPromoCodes(
   client: ApiClient,
   cookie: string,
   orgId: string,
   eventId: string,
-): Promise<PromoCodeListDtoOutput['items'] | null> {
-  const { data, response } = await promoCodesControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId, eventId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  if (response?.status === 403) {
-    return null;
-  }
-
-  if (!data) {
-    throw new Error(`Could not load promo codes: ${response?.status ?? 'no response'}`);
-  }
-
-  return data.items;
+  query: PromoCodesControllerListData['query'],
+): Promise<PromoCodeListDtoOutput | null> {
+  return unlessForbidden(
+    'promo codes',
+    await promoCodesControllerList({
+      ...signedIn(client, cookie),
+      path: { orgId, eventId },
+      query,
+    }),
+  );
 }
 
-/** Returns null when this member's role can't see the log, which isn't a failure. */
 export async function listAuditLog(
   client: ApiClient,
   cookie: string,
   orgId: string,
-  query: { cursor?: string; category?: 'TEAM' | 'EVENTS' | 'PROMOTIONS' | 'SETTINGS' },
+  query: AuditControllerListData['query'],
 ): Promise<AuditListDtoOutput | null> {
-  const { data, response } = await auditControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId },
-    query,
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  if (response?.status === 403) {
-    return null;
-  }
-
-  if (!data) {
-    throw new Error(`Could not load the audit log: ${response?.status ?? 'no response'}`);
-  }
-
-  return data;
+  return unlessForbidden(
+    'the audit log',
+    await auditControllerList({ ...signedIn(client, cookie), path: { orgId }, query }),
+  );
 }
 
 /** Returns null when buyers can't see the event, which isn't a failure. */
@@ -192,21 +188,14 @@ export async function getPublicEvent(
   client: ApiClient,
   slug: string,
 ): Promise<PublicEventDtoOutput | null> {
-  const { data, response } = await publicEventsControllerFind({
-    client,
-    path: { slug },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  if (response?.status === 404) {
-    return null;
-  }
-
-  if (!data) {
-    throw new Error(`Could not load the event: ${response?.status ?? 'no response'}`);
-  }
-
-  return data;
+  return unlessMissing(
+    'the event',
+    await publicEventsControllerFind({
+      client,
+      path: { slug },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    }),
+  );
 }
 
 /** Returns null when there's nothing to show, which the page explains rather than failing. */
@@ -228,34 +217,41 @@ export async function getPublicAvailability(
   }
 }
 
-type OrdersQuery = { cursor?: string; q?: string };
-
-/** Each of these returns null when this member's role can't see orders, which isn't a failure. */
 export async function listOrders(
   client: ApiClient,
   cookie: string,
   orgId: string,
   eventId: string,
-  query: OrdersQuery,
+  query: OrdersControllerListData['query'],
 ): Promise<OrderListDtoOutput | null> {
-  const { data, response } = await ordersControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId, eventId },
-    query,
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+  return unlessForbidden(
+    'orders',
+    await ordersControllerList({ ...signedIn(client, cookie), path: { orgId, eventId }, query }),
+  );
+}
 
-  if (response?.status === 403) {
-    return null;
-  }
+export async function listOrganizationOrders(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  query: OrdersControllerListAllData['query'],
+): Promise<OrderListDtoOutput | null> {
+  return unlessForbidden(
+    'orders',
+    await ordersControllerListAll({ ...signedIn(client, cookie), path: { orgId }, query }),
+  );
+}
 
-  if (!data) {
-    throw new Error(`Could not load orders: ${response?.status ?? 'no response'}`);
-  }
-
-  return data;
+export async function listAudience(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  query: OrdersControllerAudienceData['query'],
+): Promise<AudienceListDtoOutput | null> {
+  return unlessForbidden(
+    'your audience',
+    await ordersControllerAudience({ ...signedIn(client, cookie), path: { orgId }, query }),
+  );
 }
 
 export async function getOrder(
@@ -266,11 +262,8 @@ export async function getOrder(
   orderId: string,
 ): Promise<OrderDetailDtoOutput | null> {
   const { data } = await ordersControllerFind({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
+    ...signedIn(client, cookie),
     path: { orgId, eventId, orderId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   return data ?? null;
@@ -283,11 +276,8 @@ export async function getEventSales(
   eventId: string,
 ): Promise<SalesSummaryDtoOutput | null> {
   const { data } = await ordersControllerEventSales({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
+    ...signedIn(client, cookie),
     path: { orgId, eventId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   return data ?? null;
@@ -298,133 +288,108 @@ export async function getOrganizationSales(
   cookie: string,
   orgId: string,
 ): Promise<SalesSummaryDtoOutput | null> {
-  const { data } = await ordersControllerSales({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  const { data } = await ordersControllerSales({ ...signedIn(client, cookie), path: { orgId } });
+
+  return data ?? null;
+}
+
+export async function getEventTrend(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+  days?: number,
+): Promise<SalesTrendDtoOutput | null> {
+  const { data } = await ordersControllerEventTrend({
+    ...signedIn(client, cookie),
+    path: { orgId, eventId },
+    ...(days !== undefined && { query: { days } }),
   });
 
   return data ?? null;
 }
 
-/** Returns null when this member's role can't see it, which isn't a failure. */
+export async function getOrganizationTrend(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  days?: number,
+): Promise<SalesTrendDtoOutput | null> {
+  const { data } = await ordersControllerTrend({
+    ...signedIn(client, cookie),
+    path: { orgId },
+    ...(days !== undefined && { query: { days } }),
+  });
+
+  return data ?? null;
+}
+
+export async function getSalesByEvent(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<EventSalesListDtoOutput | null> {
+  const { data } = await ordersControllerSalesByEvent({
+    ...signedIn(client, cookie),
+    path: { orgId },
+  });
+
+  return data ?? null;
+}
+
 export async function getPayoutAccount(
   client: ApiClient,
   cookie: string,
   orgId: string,
 ): Promise<PayoutAccountDtoOutput | null> {
-  const { data, response } = await stripeControllerCurrent({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  if (response?.status === 403) {
-    return null;
-  }
+  const { data } = await stripeControllerCurrent({ ...signedIn(client, cookie), path: { orgId } });
 
   return data ?? null;
 }
 
-/** Returns null when this member's role can't see these, which isn't a failure. */
 export async function getVatSettings(
   client: ApiClient,
   cookie: string,
   orgId: string,
 ): Promise<VatSettingsDtoOutput | null> {
-  const { data, response } = await organizationsControllerVatSettings({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  if (response?.status === 403) {
-    return null;
-  }
-
-  if (!data) {
-    throw new Error(`Could not load VAT settings: ${response?.status ?? 'no response'}`);
-  }
-
-  return data;
+  return unlessForbidden(
+    'VAT settings',
+    await organizationsControllerVatSettings({ ...signedIn(client, cookie), path: { orgId } }),
+  );
 }
 
-/** Returns null when this member's role can't see the list, which isn't a failure. */
 export async function listInvitations(
   client: ApiClient,
   cookie: string,
   orgId: string,
 ): Promise<InvitationListDtoOutput['items'] | null> {
-  const { data, response } = await invitationsControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+  const reply = await invitationsControllerList({ ...signedIn(client, cookie), path: { orgId } });
 
-  if (response?.status === 403) {
-    return null;
-  }
-
-  if (!data) {
-    throw new Error(`Could not load invitations: ${response?.status ?? 'no response'}`);
-  }
-
-  return data.items;
+  return unlessForbidden('invitations', reply)?.items ?? null;
 }
 
-/** Returns null when this member's role can't see the list, which isn't a failure. */
 export async function listMembers(
   client: ApiClient,
   cookie: string,
   orgId: string,
-): Promise<MemberListDtoOutput['items'] | null> {
-  const { data, response } = await organizationsControllerMembers({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  if (response?.status === 403) {
-    return null;
-  }
-
-  if (!data) {
-    throw new Error(`Could not load members: ${response?.status ?? 'no response'}`);
-  }
-
-  return data.items;
+  query: OrganizationsControllerMembersData['query'],
+): Promise<MemberListDtoOutput | null> {
+  return unlessForbidden(
+    'members',
+    await organizationsControllerMembers({ ...signedIn(client, cookie), path: { orgId }, query }),
+  );
 }
 
 export async function listEvents(
   client: ApiClient,
   cookie: string,
   orgId: string,
-  cursor?: string,
+  query: EventsControllerListData['query'],
 ): Promise<EventListDtoOutput> {
-  const { data, response } = await eventsControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId },
-    ...(cursor && { query: { cursor } }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  if (!data) {
-    throw new Error(`Could not load events: ${response?.status ?? 'no response'}`);
-  }
-
-  return data;
+  return required(
+    'events',
+    await eventsControllerList({ ...signedIn(client, cookie), path: { orgId }, query }),
+  );
 }
 
 /** Returns null when the event doesn't exist in this organization. */
@@ -434,23 +399,10 @@ export async function getEvent(
   orgId: string,
   eventId: string,
 ): Promise<EventDtoOutput | null> {
-  const { data, response } = await eventsControllerFind({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId, eventId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  if (response?.status === 404) {
-    return null;
-  }
-
-  if (!data) {
-    throw new Error(`Could not load the event: ${response?.status ?? 'no response'}`);
-  }
-
-  return data;
+  return unlessMissing(
+    'the event',
+    await eventsControllerFind({ ...signedIn(client, cookie), path: { orgId, eventId } }),
+  );
 }
 
 export async function listOptionGroups(
@@ -459,19 +411,12 @@ export async function listOptionGroups(
   orgId: string,
   eventId: string,
 ): Promise<OptionGroupListDtoOutput['items']> {
-  const { data, response } = await optionGroupsControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
+  const reply = await optionGroupsControllerList({
+    ...signedIn(client, cookie),
     path: { orgId, eventId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
-  if (!data) {
-    throw new Error(`Could not load options: ${response?.status ?? 'no response'}`);
-  }
-
-  return data.items;
+  return required('options', reply).items;
 }
 
 export async function listPools(
@@ -480,19 +425,12 @@ export async function listPools(
   orgId: string,
   eventId: string,
 ): Promise<PoolListDtoOutput['items']> {
-  const { data, response } = await poolsControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
+  const reply = await poolsControllerList({
+    ...signedIn(client, cookie),
     path: { orgId, eventId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
-  if (!data) {
-    throw new Error(`Could not load capacity pools: ${response?.status ?? 'no response'}`);
-  }
-
-  return data.items;
+  return required('capacity pools', reply).items;
 }
 
 export async function listAttention(
@@ -500,19 +438,9 @@ export async function listAttention(
   cookie: string,
   orgId: string,
 ): Promise<AttentionListDtoOutput['items']> {
-  const { data, response } = await attentionControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+  const reply = await attentionControllerList({ ...signedIn(client, cookie), path: { orgId } });
 
-  if (!data) {
-    throw new Error(`Could not load alerts: ${response?.status ?? 'no response'}`);
-  }
-
-  return data.items;
+  return required('alerts', reply).items;
 }
 
 export async function listCategories(
@@ -521,19 +449,12 @@ export async function listCategories(
   orgId: string,
   eventId: string,
 ): Promise<CategoryListDtoOutput['items']> {
-  const { data, response } = await ticketCategoriesControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
+  const reply = await ticketCategoriesControllerList({
+    ...signedIn(client, cookie),
     path: { orgId, eventId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
-  if (!data) {
-    throw new Error(`Could not load categories: ${response?.status ?? 'no response'}`);
-  }
-
-  return data.items;
+  return required('categories', reply).items;
 }
 
 export async function getEventReadiness(
@@ -542,19 +463,13 @@ export async function getEventReadiness(
   orgId: string,
   eventId: string,
 ): Promise<EventReadinessDtoOutput> {
-  const { data, response } = await eventLifecycleControllerReadiness({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
-    path: { orgId, eventId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-
-  if (!data) {
-    throw new Error(`Could not load readiness: ${response?.status ?? 'no response'}`);
-  }
-
-  return data;
+  return required(
+    'readiness',
+    await eventLifecycleControllerReadiness({
+      ...signedIn(client, cookie),
+      path: { orgId, eventId },
+    }),
+  );
 }
 
 export async function listTicketTypes(
@@ -563,17 +478,49 @@ export async function listTicketTypes(
   orgId: string,
   eventId: string,
 ): Promise<TicketTypeListDtoOutput['items']> {
-  const { data, response } = await ticketTypesControllerList({
-    client,
-    cache: 'no-store',
-    headers: { cookie },
+  const reply = await ticketTypesControllerList({
+    ...signedIn(client, cookie),
     path: { orgId, eventId },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
-  if (!data) {
-    throw new Error(`Could not load tickets: ${response?.status ?? 'no response'}`);
-  }
+  return required('tickets', reply).items;
+}
 
-  return data.items;
+export type Attempt<Data> =
+  | { ok: true; data: Data | undefined }
+  | { ok: false; message: string; code: string | null; status: number | null };
+
+/** The API's own words for a refused request, or the fallback when it gave none. */
+export function problemMessage(problem: unknown, fallback: string = UNREACHABLE): string {
+  const { detail, title } = (problem ?? {}) as { detail?: string; title?: string };
+
+  return detail ?? title ?? fallback;
+}
+
+/**
+ * Runs one browser request and says how it went, so a form only handles the two outcomes. A
+ * refusal carries the API's words and code. Anything else becomes `unreachable`.
+ */
+export async function attempt<Data>(
+  request: () => Promise<Reply<Data> & { error?: unknown }>,
+  unreachable: string = UNREACHABLE,
+): Promise<Attempt<Data>> {
+  try {
+    const { data, error, response } = await request();
+
+    if (response?.ok) {
+      return { ok: true, data };
+    }
+
+    const { code } = (error ?? {}) as { code?: string };
+
+    return {
+      ok: false,
+      message: problemMessage(error, unreachable),
+      code: code ?? null,
+      status: response?.status ?? null,
+    };
+  } catch {
+    return { ok: false, message: unreachable, code: null, status: null };
+  }
 }

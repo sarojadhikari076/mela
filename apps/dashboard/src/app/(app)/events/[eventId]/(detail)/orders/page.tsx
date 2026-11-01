@@ -1,13 +1,16 @@
-import { buttonVariants, Paragraph } from '@heroui/react';
+import { Receipt } from '@gravity-ui/icons';
 import { listOrdersQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
-import type { Metadata, Route } from 'next';
-import NextLink from 'next/link';
+import { EmptyState } from '@ticketpulse/ui';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { OrderSearch } from '../../../../../../components/orders/order-search';
+import { ListScope } from '../../../../../../components/data/list-scope';
+import { ListToolbar } from '../../../../../../components/data/list-toolbar';
+import { ORDER_STATUS_FILTER } from '../../../../../../components/orders/order-labels';
 import { OrdersTable } from '../../../../../../components/orders/orders-table';
-import { EmptySection } from '../../../../../../components/shell/empty-section';
+import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
+import { readListParams } from '../../../../../../lib/list-params';
 import { getActiveMembership, getEvent, getOrders } from '../../../../../../lib/session';
 
 export const metadata: Metadata = { title: 'Orders · TicketPulse' };
@@ -20,7 +23,7 @@ export default async function EventOrdersPage({
   searchParams,
 }: {
   params: Promise<{ eventId: string }>;
-  searchParams: Promise<{ q?: string; cursor?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { eventId } = await params;
   const organization = await getActiveMembership();
@@ -30,64 +33,42 @@ export default async function EventOrdersPage({
     notFound();
   }
 
-  // A hand-edited address falls back to the newest orders, not an error page.
-  const parsed = listOrdersQuerySchema.safeParse(await searchParams);
-  const { q, cursor } = parsed.success ? parsed.data : {};
-  const orders = await getOrders(organization.id, eventId, {
-    ...(q && { q }),
-    ...(cursor && { cursor }),
-  });
+  const query = readListParams(listOrdersQuerySchema, await searchParams);
+  const orders = await getOrders(organization.id, eventId, query);
 
   if (!orders) {
     return (
-      <EmptySection
-        title={TITLE}
+      <ForbiddenSection
         description={DESCRIPTION}
         emptyTitle="Your role can't see orders"
-        emptyHint="Ask your organisation's owner if you need access."
-      />
-    );
-  }
-
-  if (orders.items.length === 0 && !q && !cursor) {
-    return (
-      <EmptySection
         title={TITLE}
-        description={DESCRIPTION}
-        emptyTitle="No orders yet"
-        emptyHint="Share your event link to start selling."
       />
     );
   }
 
-  const base = `/events/${eventId}/orders`;
-  const older = new URLSearchParams({
-    ...(q && { q }),
-    ...(orders.nextCursor && { cursor: orders.nextCursor }),
-  });
+  const isFiltered = Boolean(query.q ?? query.status);
+
+  if (orders.total === 0 && !isFiltered) {
+    return (
+      <EmptyState icon={Receipt} size="lg" title="No orders yet">
+        Share your event link to start selling.
+      </EmptyState>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-4">
-      <OrderSearch action={base} defaultValue={q ?? ''} />
-      {orders.items.length === 0 ? (
-        <Paragraph>No orders match that search.</Paragraph>
-      ) : (
-        <OrdersTable
-          eventId={eventId}
-          orders={orders.items.map((order) => ({
+    <ListScope>
+      <ListToolbar filters={[ORDER_STATUS_FILTER]} searchLabel="Search name, email or order code" />
+      <OrdersTable
+        isFiltered={isFiltered}
+        page={{
+          ...orders,
+          items: orders.items.map((order) => ({
             ...order,
             when: formatDateTime(order.paidAt, { timeZone: event.timezone }),
-          }))}
-        />
-      )}
-      {orders.nextCursor && (
-        <NextLink
-          className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
-          href={`${base}?${older.toString()}` as Route}
-        >
-          Older orders
-        </NextLink>
-      )}
-    </div>
+          })),
+        }}
+      />
+    </ListScope>
   );
 }

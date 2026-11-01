@@ -25,7 +25,7 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 | IDs | UUIDv7 strings |
 | Money | `{ "amountMinor": 2500, "currency": "GBP" }` |
 | Dates | ISO 8601 UTC, and the event carries its timezone |
-| Pagination | Cursor based: `?limit=50&cursor=...` |
+| Pagination | Organiser lists page by number: `?page=2&pageSize=25&q=&sort=&dir=`, returning `items`, `page`, `pageSize` and `total`, from `pageSchema` in contracts. Buyer-facing feeds stay cursor based: `?limit=50&cursor=...` |
 | Filtering | Explicit query parameters |
 | Errors | RFC 9457 `application/problem+json` with a stable `code` |
 | Idempotency | `Idempotency-Key` header is required on money-related POST requests |
@@ -121,6 +121,12 @@ POST /v1/me/orders/:code/plan/pay
 /v1/invitations/preview
 /v1/invitations/accept
 /v1/organizations/:orgId/attention
+/v1/organizations/:orgId/orders
+/v1/organizations/:orgId/audience
+/v1/organizations/:orgId/sales
+/v1/organizations/:orgId/sales/trend?days=
+/v1/organizations/:orgId/sales/events
+/v1/organizations/:orgId/events/:eventId/sales/trend?days=
 /v1/organizations/:orgId/audit-log
 /v1/organizations/:orgId/stripe
 /v1/organizations/:orgId/stripe/onboarding-link

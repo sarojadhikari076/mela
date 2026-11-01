@@ -1,4 +1,6 @@
-import { expect, FINANCE, openEvent, signIn, STORAGE_STATE, test } from './support';
+import { chooseFilter, expect, FINANCE, openEvent, signIn, STORAGE_STATE, test } from './support';
+
+const SEARCH = 'Search name, email or order code';
 
 test.describe('as the owner', () => {
   test.use({ storageState: STORAGE_STATE });
@@ -6,15 +8,15 @@ test.describe('as the owner', () => {
   test('orders can be searched and opened, and the figures agree', async ({ page }) => {
     await openEvent(page, 'Riverside Festival 2027');
 
-    await expect(page.getByText('Revenue', { exact: true })).toBeVisible();
+    await expect(page.getByRole('term').filter({ hasText: 'Revenue' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Orders', exact: true }).first().click();
     await expect(page.getByRole('grid', { name: 'Orders' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /^TP-/ })).toHaveCount(50);
+    await expect(page.getByRole('link', { name: /^TP-/ })).toHaveCount(25);
 
-    await page.getByRole('searchbox', { name: 'Search orders' }).fill('grace hopper');
-    await page.getByRole('searchbox', { name: 'Search orders' }).press('Enter');
+    await page.getByRole('searchbox', { name: SEARCH }).fill('grace hopper');
     await expect(page).toHaveURL(/q=grace/);
+    await expect(page.getByRole('link', { name: /^TP-/ }).first()).toBeVisible();
 
     const first = page.getByRole('link', { name: /^TP-/ }).first();
     const code = (await first.textContent()) ?? '';
@@ -30,14 +32,49 @@ test.describe('as the owner', () => {
     await openEvent(page, 'Riverside Festival 2027');
     await page.goto(`${page.url()}/orders?q=nobody-at-all`);
 
-    await expect(page.getByText('No orders match that search.')).toBeVisible();
+    await expect(page.getByText('No orders found')).toBeVisible();
+  });
+
+  test('orders page, sort and filter, and each view has its own address', async ({ page }) => {
+    await page.goto('/orders');
+
+    const rows = page.getByRole('link', { name: /^TP-/ });
+
+    await expect(rows).toHaveCount(25);
+    await page.getByRole('button', { name: 'Page 2', exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
+
+    const secondPage = await rows.first().textContent();
+
+    await page.getByRole('button', { name: 'Previous page' }).click();
+    await expect(page).not.toHaveURL(/page=2/);
+    await expect(rows.first()).not.toHaveText(secondPage ?? '');
+
+    await page.getByRole('columnheader', { name: 'Total' }).click();
+    await expect(page).toHaveURL(/sort=total/);
+
+    await chooseFilter(page, 'Filter by status', 'Refunded');
+    await expect(page).toHaveURL(/status=REFUNDED/);
+    await expect(page.getByText('No orders found')).toBeVisible();
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(page).not.toHaveURL(/status=/);
+  });
+
+  test('the audience groups buyers across events', async ({ page }) => {
+    await page.goto('/audience');
+
+    await expect(page.getByRole('grid', { name: 'Audience' })).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Search names and emails' }).fill('grace');
+    await expect(page).toHaveURL(/q=grace/);
+    await expect(page.getByRole('rowheader').first()).toContainText('Grace');
   });
 
   test('Finance adds up every event', async ({ page }) => {
     await page.goto('/finance');
 
-    await expect(page.getByText('Buyers paid')).toBeVisible();
-    await expect(page.getByText('You receive', { exact: true })).toBeVisible();
+    await expect(page.getByRole('term').filter({ hasText: 'Buyers paid' })).toBeVisible();
+    await expect(page.getByRole('term').filter({ hasText: 'You receive' })).toBeVisible();
+    await expect(page.getByRole('grid', { name: 'Revenue by event' })).toContainText('Riverside');
   });
 });
 
@@ -46,6 +83,6 @@ test.describe('as finance', () => {
     await signIn(page, FINANCE);
     await page.goto('/finance');
 
-    await expect(page.getByText('Buyers paid')).toBeVisible();
+    await expect(page.getByRole('term').filter({ hasText: 'Buyers paid' })).toBeVisible();
   });
 });

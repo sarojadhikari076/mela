@@ -15,19 +15,35 @@ import {
   listTicketTypes,
   getEventSales as fetchEventSales,
   getOrder as fetchOrder,
+  getEventTrend as fetchEventTrend,
   getOrganizationSales as fetchOrganizationSales,
+  getOrganizationTrend as fetchOrganizationTrend,
   getPayoutAccount,
+  getSalesByEvent as fetchSalesByEvent,
+  listAudience,
   listOrders,
+  listOrganizationOrders,
   getVatSettings,
 } from '@ticketpulse/api-client';
 import {
   attentionListSchema,
+  audienceListSchema,
   auditListSchema,
+  eventListSchema,
   orderDetailSchema,
   orderListSchema,
   promoCodeListSchema,
+  salesTrendSchema,
   vatSettingsSchema,
-  type AuditCategory,
+} from '@ticketpulse/contracts';
+import type {
+  ListAudienceQuery,
+  ListAuditQuery,
+  ListEventsQuery,
+  ListMembersQuery,
+  ListOrdersQuery,
+  ListOrganizationOrdersQuery,
+  ListPromoCodesQuery,
 } from '@ticketpulse/contracts';
 import { headers } from 'next/headers';
 import { cache } from 'react';
@@ -52,25 +68,18 @@ export const getActiveMembership = cache(async () => {
   return memberships.find(({ id }) => id === user?.activeOrganizationId) ?? memberships[0] ?? null;
 });
 
-export async function getMembers(organizationId: string) {
-  return listMembers(getApiClient(), await getCookie(), organizationId);
+export async function getMembers(organizationId: string, query: ListMembersQuery) {
+  return listMembers(getApiClient(), await getCookie(), organizationId, query);
 }
 
-export async function getAuditLog(
-  organizationId: string,
-  query: { cursor?: string; category?: AuditCategory },
-) {
+export async function getAuditLog(organizationId: string, query: ListAuditQuery) {
   const log = await listAuditLog(getApiClient(), await getCookie(), organizationId, query);
 
   // The generated client types a plain nullable string as unknown.
   return log && auditListSchema.parse(log);
 }
 
-export async function getOrders(
-  organizationId: string,
-  eventId: string,
-  query: { cursor?: string; q?: string },
-) {
+export async function getOrders(organizationId: string, eventId: string, query: ListOrdersQuery) {
   const orders = await listOrders(
     getApiClient(),
     await getCookie(),
@@ -81,6 +90,26 @@ export async function getOrders(
 
   // The generated client types a plain nullable string as unknown.
   return orders && orderListSchema.parse(orders);
+}
+
+export async function getOrganizationOrders(
+  organizationId: string,
+  query: ListOrganizationOrdersQuery,
+) {
+  const orders = await listOrganizationOrders(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    query,
+  );
+
+  return orders && orderListSchema.parse(orders);
+}
+
+export async function getAudience(organizationId: string, query: ListAudienceQuery) {
+  const audience = await listAudience(getApiClient(), await getCookie(), organizationId, query);
+
+  return audience && audienceListSchema.parse(audience);
 }
 
 export async function getOrder(organizationId: string, eventId: string, orderId: string) {
@@ -103,6 +132,33 @@ export async function getOrganizationSales(organizationId: string) {
   return fetchOrganizationSales(getApiClient(), await getCookie(), organizationId);
 }
 
+export async function getEventTrend(organizationId: string, eventId: string, days?: number) {
+  const trend = await fetchEventTrend(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    eventId,
+    days,
+  );
+
+  return trend && salesTrendSchema.parse(trend);
+}
+
+export async function getOrganizationTrend(organizationId: string, days?: number) {
+  const trend = await fetchOrganizationTrend(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    days,
+  );
+
+  return trend && salesTrendSchema.parse(trend);
+}
+
+export async function getSalesByEvent(organizationId: string) {
+  return fetchSalesByEvent(getApiClient(), await getCookie(), organizationId);
+}
+
 export async function getOrganizationPayouts(organizationId: string) {
   return getPayoutAccount(getApiClient(), await getCookie(), organizationId);
 }
@@ -118,8 +174,10 @@ export async function getInvitations(organizationId: string) {
   return listInvitations(getApiClient(), await getCookie(), organizationId);
 }
 
-export async function getEvents(organizationId: string, cursor?: string) {
-  return listEvents(getApiClient(), await getCookie(), organizationId, cursor);
+export async function getEvents(organizationId: string, query: ListEventsQuery) {
+  const events = await listEvents(getApiClient(), await getCookie(), organizationId, query);
+
+  return eventListSchema.parse(events);
 }
 
 /** Cached, because the layout and the page both need it. */
@@ -132,11 +190,21 @@ export const getEventReadiness = cache(async (organizationId: string, eventId: s
   fetchEventReadiness(getApiClient(), await getCookie(), organizationId, eventId),
 );
 
-export async function getPromoCodes(organizationId: string, eventId: string) {
-  const codes = await listPromoCodes(getApiClient(), await getCookie(), organizationId, eventId);
+export async function getPromoCodes(
+  organizationId: string,
+  eventId: string,
+  query: ListPromoCodesQuery,
+) {
+  const codes = await listPromoCodes(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    eventId,
+    query,
+  );
 
   // The generated client types a plain nullable value as unknown.
-  return codes && promoCodeListSchema.parse({ items: codes }).items;
+  return codes && promoCodeListSchema.parse(codes);
 }
 
 export async function getPools(organizationId: string, eventId: string) {

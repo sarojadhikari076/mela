@@ -1,14 +1,16 @@
 import { z } from 'zod';
 
 import { moneySchema } from './catalog.js';
-
-export const ORDER_PAGE_SIZE = 50;
-const ORDER_SEARCH_MAX_LENGTH = 100;
+import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 /** Orders hold names and emails, and the door only needs to find a ticket (doc 03). */
 export const ORDER_READER_ROLES = ['owner', 'admin', 'event_manager', 'finance'] as const;
 
 export const ORDER_STATUSES = ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'CANCELLED'] as const;
+export const ORDER_SORTS = ['paidAt', 'total', 'code', 'buyer'] as const;
+export const AUDIENCE_SORTS = ['lastOrderAt', 'spent', 'orders', 'name'] as const;
+/** How far back a sales chart can look. Left out, it covers everything. */
+export const SALES_RANGES = [7, 30, 90] as const;
 
 export const orderSummarySchema = z.object({
   id: z.uuid(),
@@ -19,18 +21,22 @@ export const orderSummarySchema = z.object({
   itemCount: z.number().int(),
   total: moneySchema,
   paidAt: z.iso.datetime(),
+  eventId: z.uuid(),
+  eventName: z.string(),
 });
 
-export const orderListSchema = z.object({
-  items: z.array(orderSummarySchema),
-  nextCursor: z.uuid().nullable(),
+export const orderListSchema = pageSchema(orderSummarySchema);
+
+export const listOrdersQuerySchema = pageQuerySchema.extend({
+  /** Matches a code, a name or an email. */
+  q: searchTextSchema,
+  status: z.enum(ORDER_STATUSES).optional(),
+  ...sortQuery(ORDER_SORTS, 'paidAt', 'desc'),
 });
 
-export const listOrdersQuerySchema = z.object({
-  limit: z.coerce.number().int().min(1).max(100).default(ORDER_PAGE_SIZE),
-  cursor: z.uuid().optional(),
-  /** Matches a code, a name or an email. Every word must match. */
-  q: z.string().trim().max(ORDER_SEARCH_MAX_LENGTH).optional(),
+/** The same list across a whole organisation, which can narrow to one event. */
+export const listOrganizationOrdersQuerySchema = listOrdersQuerySchema.extend({
+  eventId: z.uuid().optional(),
 });
 
 export const orderDetailSchema = orderSummarySchema.extend({
@@ -75,8 +81,74 @@ export const salesSummarySchema = z.object({
   ),
 });
 
+/** Amounts and counts for one calendar day, in the event's timezone. Quiet days are zero. */
+export const salesPointSchema = z.object({
+  date: z.iso.date(),
+  orders: z.number().int(),
+  items: z.number().int(),
+  gross: moneySchema,
+  organiserReceives: moneySchema,
+});
+
+const salesTotalsSchema = z.object({
+  orders: z.number().int(),
+  items: z.number().int(),
+  gross: moneySchema,
+});
+
+export const salesTrendSchema = z.object({
+  points: z.array(salesPointSchema),
+  totals: salesTotalsSchema,
+  /** The same number of days before these. Null when no range was asked for. */
+  previous: salesTotalsSchema.nullable(),
+});
+
+export const salesTrendQuerySchema = z.object({
+  days: z.coerce
+    .number()
+    .int()
+    .refine((days) => (SALES_RANGES as readonly number[]).includes(days), 'Choose a listed range')
+    .optional(),
+});
+
+export const eventSalesSchema = z.object({
+  eventId: z.uuid(),
+  orders: z.number().int(),
+  items: z.number().int(),
+  gross: moneySchema,
+  organiserReceives: moneySchema,
+});
+
+export const eventSalesListSchema = z.object({ items: z.array(eventSalesSchema) });
+
+export const audienceMemberSchema = z.object({
+  email: z.string(),
+  name: z.string(),
+  orders: z.number().int(),
+  items: z.number().int(),
+  spent: moneySchema,
+  lastOrderAt: z.iso.datetime(),
+});
+
+export const audienceListSchema = pageSchema(audienceMemberSchema);
+
+export const listAudienceQuerySchema = pageQuerySchema.extend({
+  q: searchTextSchema,
+  ...sortQuery(AUDIENCE_SORTS, 'lastOrderAt', 'desc'),
+});
+
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 export type OrderList = z.infer<typeof orderListSchema>;
 export type OrderDetail = z.infer<typeof orderDetailSchema>;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
+export type ListOrganizationOrdersQuery = z.infer<typeof listOrganizationOrdersQuerySchema>;
+export type SalesTrend = z.infer<typeof salesTrendSchema>;
+export type SalesPoint = z.infer<typeof salesPointSchema>;
+export type SalesTrendQuery = z.infer<typeof salesTrendQuerySchema>;
+export type EventSales = z.infer<typeof eventSalesSchema>;
+export type EventSalesList = z.infer<typeof eventSalesListSchema>;
+export type AudienceMember = z.infer<typeof audienceMemberSchema>;
+export type AudienceList = z.infer<typeof audienceListSchema>;
+export type ListAudienceQuery = z.infer<typeof listAudienceQuerySchema>;
 export type SalesSummary = z.infer<typeof salesSummarySchema>;

@@ -19,10 +19,12 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@gravity-ui/icons": "catalog:",
     "@heroui/react": "catalog:",
     "@heroui/styles": "catalog:",
     "@ticketpulse/contracts": "workspace:*",
     "@ticketpulse/i18n": "workspace:*",
+    "next-themes": "catalog:",
     "tailwindcss": "catalog:"
   },
   "peerDependencies": {

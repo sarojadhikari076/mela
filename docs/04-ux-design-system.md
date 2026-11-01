@@ -34,6 +34,7 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 | Corners | `--radius` and `--field-radius` of `0.125rem`, which makes buttons and cards 6px |
 | Elevation | Surface steps and thin borders, with shadows reserved for overlays |
 | Imagery | Organiser artwork, beside the title on desktop and below it on phones |
+| Fields | One style everywhere: a 1px edge and their own fill, set in tokens. Text reaches 4.5:1 and a field's edge 3:1 on a page, a card and a dialog, in both themes |
 | Page glow | The artwork blurred by 64px, behind the top 480px of the page and fading into the background |
 | Signature motif | The ticket stub, on issued tickets only |
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
@@ -51,7 +52,7 @@ HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.c
 
 `next-themes` applies the `dark` class on the dashboard and remembers the choice in the browser. The storefront stays dark.
 
-Don't add tokens to the preset. Before adding a custom style, check whether a HeroUI variant already does the job.
+Our only changes to the preset are the contrast fixes in the second block of `theme.css`, with each value measured (doc 14, decision 149). Don't add others. Before adding a custom style, check whether a HeroUI variant already does the job. Fields take no `variant`, so they can't drift apart.
 
 **Organiser branding:** each organiser picks a brand colour. The system derives a full accessible scale in OKLCH and adjusts it until text contrast passes AA, so no organiser can publish an unreadable page. The colour fills the page glow when an event has no artwork, and can tint highlights. Primary buttons stay red.
 
@@ -127,18 +128,17 @@ Settings
 | Live page preview | Side-by-side editing of the event page, as the Preview tab. Prices are all-in and follow an unsaved fee choice. Phones switch between Edit and Preview. It's always dark, like the storefront, but uses the dashboard's type until the storefront's event page exists |
 | Ticket board | A full-height page of Kanban columns by category. Only columns scroll, inside a fixed title and an "Add ticket" footer, and each column is a flat list with a line between tickets. Cards move by mouse, touch, arrow keys or a menu. Grips and menus sit at the end of the row and appear on hover where a device can hover, keeping their space while hidden so nothing shifts or looks indented. The category's count sits beside its name. Fee notes live in a tooltip beside the page title, which a tap also opens. Filtering turns dragging off, because positions in a filtered list mean nothing |
 | Option list | An event's options are one bordered list, each row showing how it's answered, its choices with price and stock left, and which tickets ask it. An empty list offers the presets. Tickets pick options as bordered cards in the ticket drawer, following HeroUI Pro's Checkbox Button Group |
-| Slide-over panels | Every drawer opens from the right, including phone navigation. Use `SideDrawer`, which sizes the panel: on `DrawerContent`, a width moves the whole drawer to the left of the page. Used for order details without losing the table position, plus event details and the event and ticket editors |
-| Card and table views | Lists that benefit from artwork offer both, with the choice remembered in a cookie. Choosing an item opens its details in a drawer |
+| Slide-over panels | Every drawer opens from the right, including phone navigation. Use `SideDrawer`, which sizes the panel: on `DrawerContent`, a width moves the whole drawer to the left of the page. Drawers are for editing without losing your place, not for reading something that has its own page |
+| Card and table views | Lists that benefit from artwork offer both, with the choice remembered in a cookie. Choosing an event opens its overview. Its "⋯" menu can edit it in a drawer |
+| Lists | Every table is one `DataGrid`, inside a `ListScope`, with `ListToolbar` above it. Search, filters, sort and page live in the address, so a view can be shared and the back button works, and the server does the work. A change keeps the old rows on screen, dimmed, until the new ones arrive. A filter that returns nothing says what to try, and only a list with no data at all offers the main action |
 | Saved table views | Filters and columns persist per user |
 | Inline edit | Capacity and price updates in the table |
 | Undo toast | For safe reversible actions |
 | Confirm by typing | Only for destructive bulk actions, such as cancelling an event |
 
-HeroUI's Command, DataGrid and Filters components are paid Pro items, so build these with TanStack Table and our own filter bar on top of the free primitives. The command palette uses HeroUI's Modal, SearchField and ListBox with React Aria's `Autocomplete`.
+HeroUI's Command, DataGrid and Filters components are paid Pro items, so we build our own on the free parts, following Pro's shapes. `DataGrid` takes columns, rows and a page. The command palette uses HeroUI's Modal, SearchField and ListBox with React Aria's `Autocomplete`.
 
 A drawer's whole-form errors sit in its footer above the save button, because a long form can scroll its top out of view. In a long editor, a failed save also says there to check the fields marked in red, because a field's own message can land just out of view.
-
-Selection controls and inputs on a Card or Modal use the `secondary` variant, because the default disappears into the surface.
 
 Event times are entered as wall-clock time in the event's timezone and stored in UTC. Use HeroUI's Autocomplete for long pick-lists, not ComboBox, whose popover closed unpredictably inside the event form.
 
@@ -149,14 +149,17 @@ HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses 
 It answers the same three questions for one event, in the order an organiser asks them, following the primary and secondary columns of Shopify's and Stripe's detail pages and the sections of ticketing overviews such as Hi.Events and Eventcube:
 
 0. On a draft, the setup checklist. On a cancelled or archived event, a notice saying so.
-1. Four KPIs in one divided card: Sold, Left to sell, On sale now, and the countdown. Two by two on a phone.
+1. Four KPIs in one divided card: Revenue, Sold, Left to sell, and the countdown. Two by two on a phone. A role that can't see sales gets three.
 2. Needs your attention, only when something does, using the bell's items for this event.
-3. Capacity, Ticket line-up and Coming up, side by side on a wide screen.
-4. A table of tickets grouped by category, beside the event's details and images.
+3. Sales over time with a range control, beside Coming up.
+4. Capacity, Top sellers and Ticket line-up, side by side on a wide screen.
+5. A table of tickets grouped by category, beside the event's details and images.
 
-**Only show totals that are true.** A ticket's `stock` is its tightest pool, so tickets on a shared pool report the same numbers, and pools can overlap. Never add `stock.sold` up across tickets, and never multiply it by a price. Totals come from one pool, and each ticket shows only what's left of it. Sold per ticket, revenue and sales over time arrive with orders, and don't get a placeholder until then. Empty categories are left out.
+**Only show totals that are true.** A ticket's `stock` is its tightest pool, so tickets on a shared pool report the same numbers, and pools can overlap. Never add `stock.sold` up across tickets, and never multiply it by a price. Stock totals come from one pool, and each ticket shows only what's left of it. Sold per ticket, revenue and sales over time come from orders, never from stock, and a refunded or cancelled order counts in none of them. Empty categories are left out.
 
 Charts use `--accent` for sold, `--muted` for on hold and `--default` for what's left. `--warning` beside `--accent` fails a colour-blind check in light mode, with a ΔE of 2.1. Every chart states its numbers in text. A stacked bar per pool beats a donut, because a pool is a ratio against a limit.
+
+Recharts draws only what needs a pointer: sales over time, with one axis, a 2px line, a hairline grid and a tooltip that leads with the value. Anything that can be read at rest, such as capacity, top sellers and sparklines, is plain HTML or SVG drawn on the server, so it's there on first paint with nothing to hydrate.
 
 ### Promotions
 
@@ -168,7 +171,7 @@ A table of plain sentences, newest first, such as "Changed Finn Finance's role f
 
 ### Dashboard home
 
-It should answer in five seconds: How are sales? Do I need to do anything? When is my next event? Lead with a sentence, such as "142 tickets sold this week, up 18%", and then a chart.
+It answers in five seconds: How are sales? Do I need to do anything? When is my next event? It leads with a sentence, such as "142 tickets sold this week, up 18%", then three KPIs with sparklines, a chart, what's coming up, what needs attention and the latest orders. System status moved to Settings.
 
 ## Scanner experience
 

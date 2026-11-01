@@ -52,11 +52,10 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Dashboard theme choice | next-themes | 0.4 | HeroUI's documented way to switch theme. No flash, and it follows the system by default |
 | Accessible primitives | react-aria-components | 1.22 | Already HeroUI's peer dependency. Used directly only where HeroUI doesn't export a part, such as `Autocomplete` |
 | Dates in forms | @internationalized/date | 3.12 | HeroUI's date components use it, and it converts wall-clock time safely across timezones |
-| Dashboard tables | TanStack Table | 9.3 | HeroUI's DataGrid is a paid Pro component |
-| Client state | TanStack Query | 5 | Server state with no global store |
+| Dashboard tables | Our `DataGrid` on HeroUI's Table | - | HeroUI's DataGrid is a paid Pro component. The server sorts and pages, so no table library is needed |
 | Fonts | Space Grotesk and Archivo on the storefront, Inter on the dashboard | n/a | Free fonts, self-hosted through `next/font` |
 | Forms | React Hook Form + Zod | 7.91 / 4.6 | Same schema on client and server |
-| Charts | Recharts | 3.10 | Enough for dashboards |
+| Charts | Recharts | 3.10 | For interactive time series. Static bars are plain HTML |
 | API | NestJS | 11.2 | Structured modules, dependency injection |
 | Validation | Zod via nestjs-zod | 5.5 | One schema family, and it generates OpenAPI |
 | API client | @hey-api/openapi-ts | 0.99 | Generates the typed client from OpenAPI, and supports TypeScript 6 |
@@ -231,7 +230,7 @@ Edits appear within a minute. An internal revalidation endpoint can make that se
 ### Data access
 
 - Server components call the API using the generated client.
-- Dashboard pages use TanStack Query with the same client.
+- Dashboard pages are server components that read through `apps/dashboard/src/lib/session.ts`. Client components call the same generated client through `attempt`, which turns a reply into success or the API's own words.
 - Dashboard forms use HeroUI components, wired to React Hook Form and the shared Zod schemas. Plain HTML is only for layout elements HeroUI doesn't provide, such as `main` and `header`.
 - Sign-in calls go straight from the browser to Better Auth on the API, using `NEXT_PUBLIC_API_URL`, which `next.config.ts` derives from `API_URL`. Server components forward the session cookie to `GET /v1/me`, so the API decides who is signed in.
 - Next.js server actions are not used for business logic. All logic stays in the API, so the future mobile app and public API get identical behaviour.

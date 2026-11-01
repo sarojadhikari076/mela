@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { MAX_PRICE_MINOR, SUPPORTED_CURRENCIES } from './catalog.js';
+import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 
 export const PROMO_DISCOUNT_TYPES = ['PERCENT', 'FIXED'] as const;
 
@@ -73,10 +74,16 @@ export const promoCodeSchema = z.object({
   version: z.number().int(),
 });
 
-export const promoCodeListSchema = z.object({ items: z.array(promoCodeSchema) });
+export const promoCodeListSchema = pageSchema(promoCodeSchema);
+
+export const listPromoCodesQuerySchema = pageQuerySchema.extend({
+  q: searchTextSchema,
+  state: z.enum(PROMO_STATES).optional(),
+});
 
 export type PromoDiscountType = (typeof PROMO_DISCOUNT_TYPES)[number];
 export type PromoState = (typeof PROMO_STATES)[number];
 export type PromoCodeInput = z.infer<typeof promoCodeInputSchema>;
 export type PromoCodeView = z.infer<typeof promoCodeSchema>;
 export type PromoCodeList = z.infer<typeof promoCodeListSchema>;
+export type ListPromoCodesQuery = z.infer<typeof listPromoCodesQuerySchema>;

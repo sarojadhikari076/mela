@@ -76,7 +76,7 @@ describe('scheduled publish', () => {
 
   const audited = async (id: string) => {
     const response = await request(app.getHttpServer())
-      .get(`${orgPath()}/audit-log?category=EVENTS&limit=100`)
+      .get(`${orgPath()}/audit-log?category=EVENTS&pageSize=100`)
       .set('Cookie', owner.cookie)
       .expect(200);
 

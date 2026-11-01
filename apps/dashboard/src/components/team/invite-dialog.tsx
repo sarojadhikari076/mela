@@ -74,7 +74,6 @@ export function InviteDialog({
           label="Email"
           type="email"
           autoComplete="off"
-          variant="secondary"
         />
         <FormSelectField
           control={control}

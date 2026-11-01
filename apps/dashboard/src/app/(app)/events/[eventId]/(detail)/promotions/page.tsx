@@ -1,9 +1,10 @@
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { EVENT_EDITOR_ROLES, listPromoCodesQuerySchema } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { PromoCodesManager } from '../../../../../../components/promotions/promo-codes-manager';
-import { EmptySection } from '../../../../../../components/shell/empty-section';
+import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
+import { readListParams } from '../../../../../../lib/list-params';
 import {
   getActiveMembership,
   getEvent,
@@ -15,8 +16,10 @@ export const metadata: Metadata = { title: 'Promotions · TicketPulse' };
 
 export default async function EventPromotionsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ eventId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { eventId } = await params;
   const organization = await getActiveMembership();
@@ -26,18 +29,18 @@ export default async function EventPromotionsPage({
     notFound();
   }
 
+  const query = readListParams(listPromoCodesQuerySchema, await searchParams);
   const [codes, tickets] = await Promise.all([
-    getPromoCodes(organization.id, eventId),
+    getPromoCodes(organization.id, eventId, query),
     getTicketTypes(organization.id, eventId),
   ]);
 
   if (!codes) {
     return (
-      <EmptySection
-        title="Promotions"
+      <ForbiddenSection
         description="Discount codes for this event."
         emptyTitle="Your role can't see promo codes"
-        emptyHint="Ask your organisation's owner if you need access."
+        title="Promotions"
       />
     );
   }
@@ -45,9 +48,10 @@ export default async function EventPromotionsPage({
   return (
     <PromoCodesManager
       canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
-      codes={codes}
       eventId={event.id}
+      isFiltered={Boolean(query.q ?? query.state)}
       organizationId={organization.id}
+      page={codes}
       tickets={tickets.filter(({ status }) => status !== 'ARCHIVED')}
       timezone={event.timezone}
     />
