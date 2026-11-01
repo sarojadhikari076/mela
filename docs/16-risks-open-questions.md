@@ -34,6 +34,7 @@
 | Duplicating an event moves ticket dates by an exact number of milliseconds, so a sales date on the other side of a clock change from the event lands an hour out | Low | Low | Accepted. It's only an hour, on a date organisers review after copying. Fix by moving wall-clock time in the event's timezone if anyone notices |
 | Per-customer promo limits count email addresses, so one person with two addresses gets two uses | High | Low | Accepted. Doc 03 asks for a customer limit, not identity checks, and total uses cap the loss |
 | An account can lose its capabilities after publishing, so a live event could take money it can't pay out | Medium | High | Publishing checks once. Checkout must check before each payment, including options that add a price to a free ticket |
+| The on-sale target is unproven beyond a laptop's dev build, where buyers waited 3 to 5 seconds at about 195 holds a second | Medium | High | Run k6 on the host against a production build, then against staging, before the first on-sale |
 
 ## Assumptions to validate
 

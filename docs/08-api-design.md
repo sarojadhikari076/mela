@@ -179,8 +179,11 @@ GET  /v1/events/:id/checkin/stats
 ### Inbound webhooks
 
 ```
-POST /v1/webhooks/stripe
+POST /v1/webhooks/stripe            # Snapshot events from connected accounts, such as payments
+POST /v1/webhooks/stripe/accounts   # Thin v2 account events
 ```
+
+Stripe refuses to send both kinds to one destination. Each deployed destination has its own secret: `STRIPE_WEBHOOK_SECRET` and `STRIPE_ACCOUNT_WEBHOOK_SECRET`.
 
 The handler verifies the signature against the raw body, stores the event and an outbox entry in one transaction, acknowledges with 204, then processes it on a queue. Stripe retries slow or failing endpoints, so heavy work must not happen in the request.
 

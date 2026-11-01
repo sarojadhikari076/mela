@@ -34,6 +34,8 @@ const envSchema = z
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
     STRIPE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+    // Each deployed event destination has its own secret. `stripe listen` uses one for both.
+    STRIPE_ACCOUNT_WEBHOOK_SECRET: z.string().min(1).optional(),
 
     RELEASE: z.string().default('dev'),
   })

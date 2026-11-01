@@ -74,6 +74,8 @@ Run these from the repository root.
 | `pnpm format` | Formats the repository |
 | `pnpm db:seed` | Adds the shared local test accounts and data. Safe to repeat, and `pnpm dev` runs it. Refuses anything but a local development database |
 | `pnpm db:migrate` | Creates and applies a migration after a schema change |
+| `pnpm stripe:listen` | Forwards real test mode webhooks to the local API, in Docker, using `.env`. Needs `pnpm dev` running |
+| `pnpm load:oversell` | k6 runs 100 buyers at one ticket and checks the database. Set `BUYERS` and `CAPACITY` to vary it. Needs `pnpm dev` running |
 | `pnpm openapi` | Regenerates `packages/api-client/openapi.json` after an endpoint changes |
 | `pnpm --filter <package> <script>` | Runs one script in one package, such as `pnpm --filter @ticketpulse/api test` |
 

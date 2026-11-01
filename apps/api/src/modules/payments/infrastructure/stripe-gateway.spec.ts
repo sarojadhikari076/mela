@@ -75,6 +75,21 @@ describe('StripeGateway', () => {
     );
   });
 
+  it('checks each kind of event against its own secret', () => {
+    const split = gateway({
+      STRIPE_SECRET_KEY: 'sk_test_unit',
+      STRIPE_WEBHOOK_SECRET: SECRET,
+      STRIPE_ACCOUNT_WEBHOOK_SECRET: 'whsec_accounts',
+    });
+
+    expect(split.verifyWebhook(Buffer.from(body), sign(body, 'whsec_accounts')).id).toBe(
+      'evt_test_1',
+    );
+    expect(() => split.verifyWebhook(Buffer.from(body), sign(body))).toThrow(
+      WebhookSignatureInvalidError,
+    );
+  });
+
   it('says so when it has no keys', async () => {
     const empty = gateway({});
 

@@ -156,6 +156,9 @@ Prisma's trade-offs should be managed deliberately:
 | 141 | "You receive" is what buyers paid less our fee, labelled as before Stripe's fee | Accepted | Fetching Stripe's fee for each charge | Stripe's fee is only known per charge, after the balance transaction. Saying what's excluded keeps the figure true |
 | 142 | Door staff can't read orders | Accepted | Letting them search orders | Orders hold names, emails and money, and doc 03 gives the door attendee search, which comes with check-in |
 | 143 | Seeded events get generated orders that add up to their hand-set sold counts | Accepted | Leaving 1,240 sold with no orders | Revenue would otherwise contradict Sold on the screen the owner tests first |
+| 144 | Local Stripe and k6 tools run from their official Docker images | Accepted | Installing them on each machine, or `stripe login` | The key in `.env` is enough, the versions stay current, and nothing is installed on the host |
+| 145 | Snapshot and thin webhooks have separate routes and secrets | Accepted | One route for both | Stripe refuses to forward both to one destination, which a real run found |
+| 146 | The first k6 test ends by reading sold and orders from the API | Accepted | Trusting the script's counters | A counter proves what the script saw, and the exit test is about what was sold |
 
 ## Notes on licensing
 

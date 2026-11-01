@@ -4,8 +4,20 @@ import type { Request } from 'express';
 
 import { Public } from '../../../core/authorization/policy.js';
 import { WebhookSignatureInvalidError } from '../domain/payment-errors.js';
-import { PaymentGateway } from '../infrastructure/payment-gateway.js';
+import { PaymentGateway, type VerifiedWebhook } from '../infrastructure/payment-gateway.js';
 import { WebhookEventsRepository } from '../infrastructure/webhook-events.repository.js';
+
+function verified(
+  gateway: PaymentGateway,
+  rawBody: Buffer | undefined,
+  signature: string | undefined,
+): VerifiedWebhook {
+  if (!rawBody || !signature) {
+    throw new WebhookSignatureInvalidError();
+  }
+
+  return gateway.verifyWebhook(rawBody, signature);
+}
 
 /** Stores and acknowledges, and the worker does the rest, so Stripe never waits on our work. */
 @ApiExcludeController()
@@ -16,6 +28,7 @@ export class StripeWebhooksController {
     private readonly webhooks: WebhookEventsRepository,
   ) {}
 
+  /** Stripe refuses to send snapshot and thin events to one address, so each has a route. */
   @Post()
   @Public()
   @HttpCode(204)
@@ -23,10 +36,16 @@ export class StripeWebhooksController {
     @Req() { rawBody }: RawBodyRequest<Request>,
     @Headers('stripe-signature') signature: string | undefined,
   ): Promise<void> {
-    if (!rawBody || !signature) {
-      throw new WebhookSignatureInvalidError();
-    }
+    await this.webhooks.store(verified(this.gateway, rawBody, signature));
+  }
 
-    await this.webhooks.store(this.gateway.verifyWebhook(rawBody, signature));
+  @Post('accounts')
+  @Public()
+  @HttpCode(204)
+  async receiveAccounts(
+    @Req() { rawBody }: RawBodyRequest<Request>,
+    @Headers('stripe-signature') signature: string | undefined,
+  ): Promise<void> {
+    await this.webhooks.store(verified(this.gateway, rawBody, signature));
   }
 }

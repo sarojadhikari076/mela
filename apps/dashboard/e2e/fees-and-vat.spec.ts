@@ -11,7 +11,7 @@ test.describe('as the owner', () => {
 
     await page.getByRole('button', { name: 'Edit event' }).click();
 
-    const drawer = page.getByRole('dialog');
+    const drawer = page.getByRole('dialog', { name: 'Edit event' });
 
     await expect(drawer.getByText('buyers pay £20.65 and you receive £20.00')).toBeVisible();
     await drawer.getByRole('button', { name: /TicketPulse fee/ }).click();

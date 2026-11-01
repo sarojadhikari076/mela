@@ -79,7 +79,7 @@ flowchart LR
 - [x] Organizations, members, roles (invites come with Phase 2's team work)
 - [x] Deny-by-default authorization guard and tenant context
 - [x] Automated tenant and authorization test harness
-- [x] Stripe Connect onboarding in test mode (real webhooks are still to try)
+- [x] Stripe Connect onboarding in test mode
 
 **Selling structure**
 
@@ -94,10 +94,10 @@ flowchart LR
 
 - [x] Checkout API and page
 - [ ] Payment Element with Apple Pay and Google Pay (cards work on real Stripe in test mode. Wallets are still to try)
-- [ ] Webhook intake, idempotent processing (built and tested with signed test events. Real ones are still to try)
+- [x] Webhook intake, idempotent processing
 - [x] Order creation, signed QR tickets
 - [x] Confirmation email and web ticket
-- [ ] First k6 oversell test
+- [x] First k6 oversell test (100 buyers, 1 ticket, 1 sale. `pnpm load:oversell`)
 - [ ] Stripe test-clock proof that direct charges support payment plans
 - [ ] Record a 2-minute demo
 

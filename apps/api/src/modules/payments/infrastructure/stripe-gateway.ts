@@ -54,6 +54,7 @@ export class StripeGateway extends PaymentGateway {
   private readonly secretKey: string | undefined;
   private readonly webhookSecret: string | undefined;
   private readonly publishable: string | undefined;
+  private readonly accountWebhookSecret: string | undefined;
   private readonly client: Stripe | null;
 
   constructor(env: EnvService) {
@@ -62,6 +63,7 @@ export class StripeGateway extends PaymentGateway {
     this.webhookSecret = env.get('STRIPE_WEBHOOK_SECRET');
     this.client = this.secretKey ? new Stripe(this.secretKey) : null;
     this.publishable = env.get('STRIPE_PUBLISHABLE_KEY');
+    this.accountWebhookSecret = env.get('STRIPE_ACCOUNT_WEBHOOK_SECRET');
   }
 
   get publishableKey(): string {
@@ -189,7 +191,7 @@ export class StripeGateway extends PaymentGateway {
       const { id, type, context } = this.stripe.parseEventNotification(
         rawBody,
         signature,
-        this.webhookSecret,
+        this.accountWebhookSecret ?? this.webhookSecret,
       );
 
       // Account events arrive on the platform's endpoint, with the account as their context.

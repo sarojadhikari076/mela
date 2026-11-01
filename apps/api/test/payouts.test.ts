@@ -219,6 +219,25 @@ describe('Stripe payouts', () => {
       await asOwner('post', '/onboarding-link').expect(200);
     });
 
+    it('takes account events on their own route, as Stripe needs', async () => {
+      const event = signedEvent(REQUIREMENTS_UPDATED, stripeAccountId());
+
+      await http()
+        .post('/v1/webhooks/stripe/accounts')
+        .set('stripe-signature', event.signature)
+        .set('content-type', 'application/json')
+        .send(event.payload)
+        .expect(204);
+      await http()
+        .post('/v1/webhooks/stripe/accounts')
+        .set('stripe-signature', 't=1,v1=nonsense')
+        .set('content-type', 'application/json')
+        .send(event.payload)
+        .expect(400);
+
+      expect(await prisma.webhookEvent.count({ where: { providerEventId: event.id } })).toBe(1);
+    });
+
     it('refuses a bad signature and stores nothing', async () => {
       const event = signedEvent(REQUIREMENTS_UPDATED, stripeAccountId());
 
