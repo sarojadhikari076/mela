@@ -143,6 +143,19 @@ Event times are entered as wall-clock time in the event's timezone and stored in
 
 HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses to a 56px icon rail with tooltips, using Cmd or Ctrl B or the navbar toggle, and remembers its state in a cookie. Sections with children open and close, and the event you're inside nests under Events. Phones use a right Drawer with the same navigation. The navbar holds the sidebar toggle, breadcrumbs, search, notifications and the account menu, and only the main column scrolls. The account menu's card is two rows, with the name and role above the email, and the theme control sits below it as a segmented control. HeroUI's Segment is a Pro component, so this is `ToggleButtonGroup`, which has the same radio behaviour.
 
+### Event overview
+
+It answers the same three questions for one event, in the order an organiser asks them, following the primary and secondary columns of Shopify's and Stripe's detail pages and the sections of ticketing overviews such as Hi.Events and Eventcube:
+
+1. Four KPIs in one divided card: Sold, Left to sell, On sale now, and the countdown. Two by two on a phone.
+2. Needs your attention, only when something does, using the bell's items for this event.
+3. Capacity, Ticket line-up and Coming up, side by side on a wide screen.
+4. A table of tickets grouped by category, beside the event's details and images.
+
+**Only show totals that are true.** A ticket's `stock` is its tightest pool, so tickets on a shared pool report the same numbers, and pools can overlap. Never add `stock.sold` up across tickets, and never multiply it by a price. Totals come from one pool, and each ticket shows only what's left of it. Sold per ticket, revenue and sales over time arrive with orders, and don't get a placeholder until then. Empty categories are left out.
+
+Charts use `--accent` for sold, `--muted` for on hold and `--default` for what's left. `--warning` beside `--accent` fails a colour-blind check in light mode, with a ΔE of 2.1. Every chart states its numbers in text. A stacked bar per pool beats a donut, because a pool is a ratio against a limit.
+
 ### Dashboard home
 
 It should answer in five seconds: How are sales? Do I need to do anything? When is my next event? Lead with a sentence, such as "142 tickets sold this week, up 18%", and then a chart.

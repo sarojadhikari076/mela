@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, CircleExclamation, Clock, Pause, Ticket } from '@gravity-ui/icons';
+import { Bell } from '@gravity-ui/icons';
 import {
   BadgeAnchor,
   BadgeLabel,
@@ -14,32 +14,12 @@ import {
   PopoverRoot,
   ScrollShadow,
 } from '@heroui/react';
-import type { AttentionItem, AttentionKind } from '@ticketpulse/contracts';
+import type { AttentionItem } from '@ticketpulse/contracts';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { useState } from 'react';
 
-import type { NavIcon } from '../../lib/navigation';
-
-const ICONS: Record<AttentionKind, NavIcon> = {
-  LOW_STOCK: CircleExclamation,
-  SALES_ENDING: Clock,
-  SOLD_OUT: Ticket,
-  PAUSED: Pause,
-};
-
-function describe({ kind, available }: AttentionItem): string {
-  switch (kind) {
-    case 'LOW_STOCK':
-      return `Only ${available.toLocaleString('en-GB')} left`;
-    case 'SALES_ENDING':
-      return 'Sales end within a week';
-    case 'SOLD_OUT':
-      return 'Sold out';
-    case 'PAUSED':
-      return 'Sales are paused';
-  }
-}
+import { ATTENTION_ICONS, describeAttention } from '../../lib/attention-labels';
 
 /**
  * Live conditions rather than an inbox, so an alert goes away once it's dealt with. There's no
@@ -76,7 +56,7 @@ export function NotificationsMenu({ items }: { items: AttentionItem[] }) {
           ) : (
             <ScrollShadow hideScrollBar className="flex max-h-96 flex-col gap-1">
               {items.map((item) => {
-                const Icon = ICONS[item.kind];
+                const Icon = ATTENTION_ICONS[item.kind];
 
                 return (
                   <NextLink
@@ -91,7 +71,7 @@ export function NotificationsMenu({ items }: { items: AttentionItem[] }) {
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm font-medium">{item.ticketName}</span>
                       <span className="truncate text-xs text-muted">
-                        {describe(item)} · {item.eventName}
+                        {describeAttention(item)} · {item.eventName}
                       </span>
                     </span>
                   </NextLink>

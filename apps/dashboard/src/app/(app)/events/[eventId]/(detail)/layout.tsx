@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { EventTabs } from '../../../../../components/event-tabs';
+import { EventArtwork } from '../../../../../components/events/event-artwork';
 import { EventHeaderActions } from '../../../../../components/events/event-header-actions';
 import { PageHeader } from '../../../../../components/shell/page-header';
 import { EVENT_STATUS_COLORS, EVENT_STATUS_LABELS } from '../../../../../lib/event-status';
@@ -30,16 +31,24 @@ export default async function EventLayout({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <PageHeader title={event.name} />
-            <Chip color={EVENT_STATUS_COLORS[event.status]} size="sm" variant="soft">
-              {EVENT_STATUS_LABELS[event.status]}
-            </Chip>
+        <div className="flex min-w-0 items-center gap-4">
+          <EventArtwork
+            className="hidden h-16 w-24 shrink-0 rounded-xl sm:block"
+            id={event.id}
+            imageUrl={event.coverImageUrl}
+            name={event.name}
+          />
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <PageHeader title={event.name} />
+              <Chip color={EVENT_STATUS_COLORS[event.status]} size="sm" variant="soft">
+                {EVENT_STATUS_LABELS[event.status]}
+              </Chip>
+            </div>
+            <Paragraph className="text-muted">
+              {starts} · {event.venueName}, {event.city}
+            </Paragraph>
           </div>
-          <Paragraph className="text-muted">
-            {starts} · {event.venueName}, {event.city}
-          </Paragraph>
         </div>
         <EventHeaderActions
           canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}

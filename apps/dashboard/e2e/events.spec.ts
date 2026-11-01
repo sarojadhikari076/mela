@@ -190,6 +190,33 @@ test('an event overview summarises its tickets', async ({ page }) => {
 
   await expect(tickets).toContainText('Merchandise');
   await expect(tickets).toContainText('Early Bird Weekend');
+
+  // Tickets share pools and Camping overlaps Site capacity, so these must never be added together.
+  await expect(page.getByText('Sold', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('of 5,000 · Site capacity')).toBeVisible();
+
+  const capacity = page.getByRole('region', { name: 'Capacity' });
+
+  await expect(capacity).toContainText('1,240 of 5,000');
+  await expect(capacity).toContainText('310 of 800');
+
+  // The hidden list holds the same words, so check the bars were drawn, in their colours.
+  await expect(page.getByRole('region', { name: 'Ticket line-up' })).toContainText('Sold out');
+  await expect(
+    page
+      .getByRole('region', { name: 'Ticket line-up' })
+      .locator('.recharts-rectangle[fill="var(--success)"]'),
+  ).toHaveCount(1);
+  await expect(capacity.locator('.recharts-rectangle[fill="var(--accent)"]')).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Coming up' })).toContainText('Event starts');
+  await expect(page.getByText('Needs your attention')).toBeVisible();
+});
+
+test('a new event’s overview starts with its first ticket', async ({ page }) => {
+  await createEvent(page, `E2E Empty Overview ${String(Date.now())}`);
+
+  await expect(page.getByRole('heading', { name: 'No tickets yet' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add tickets' })).toBeVisible();
 });
 
 test('an unknown event shows a helpful page inside the dashboard', async ({ page }) => {

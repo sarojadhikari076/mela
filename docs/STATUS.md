@@ -7,14 +7,14 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Catalog slice 4, event lifecycle, is next. Images, option groups, the owner's five dashboard improvements and the UI polish pass are built and waiting for their test. Catalog slices 1 to 3 of 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Catalog slice 4, event lifecycle, is next. Images, option groups, the owner's five dashboard improvements, the UI polish pass and the new event overview are built and waiting for their test. Catalog slices 1 to 3 of 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-Images, option groups, the owner's five dashboard improvements and the UI polish pass are done and waiting for their test. Continue with the catalog slices, using heroui.pro as the UI reference and building our own version on free HeroUI:
+Images, option groups, the owner's five dashboard improvements, the UI polish pass and the new event overview are done and waiting for their test. Continue with the catalog slices, using heroui.pro as the UI reference and building our own version on free HeroUI:
 
 1. **Slice 4, event lifecycle.** Publish, cancel and archive as a tested state machine, with a readiness check in the catalog module, which can see tickets. Add event type, summary, minimum age and refund policy.
 2. Then Stripe Connect onboarding, which needs a Stripe test account from the owner.
@@ -26,6 +26,16 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Event overview.** Open Riverside Festival 2027.
+
+1. The header shows the cover beside the name. Below it, four figures: Sold 1,240 of 5,000 with a bar, Left to sell 3,742 with 18 on hold, On sale now 11 of 16, and the days until it starts.
+2. Needs your attention lists this event's two sold-out tickets. Review opens the board. Moonlight Jazz Night shows it only if something needs attention.
+3. Capacity shows Site capacity and Camping as separate bars. Hover a bar for sold, on hold and left. Ticket line-up counts tickets by status, and Coming up lists dated sales changes and the event's start.
+4. Tickets is one table by category, with what buyers pay, what you receive, and what's left. Parking is empty, so it's not shown.
+5. Create a new event. It offers "Add tickets" in place of the charts.
+6. At phone width, the figures sit two by two, and each ticket shows its status and what's left under its name.
+7. Sign in as `finance@ticketpulse.com`. The overview works, with no Edit event or Images.
 
 **Images.** Needs Docker running and `pnpm dev` restarted, which starts the new storage service. Riverside Festival 2027 has generated artwork, Moonlight Jazz Night has a cover, and Community Picnic has none.
 
@@ -149,6 +159,8 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Unlisted tickets have no code or link yet.** That arrives with promo codes.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
 - **The dashboard home still has no sales summary.**
+- **The event overview has no revenue, per-ticket sold count or sales-over-time chart.** Orders don't exist, and a ticket's `stock.sold` is its tightest pool's, so these wait for checkout. See doc 14, decision 090. With several shared pools, its Sold figure shows the largest one only. Coming up leaves out releases, which have no date.
+- **The overview's setup checklist isn't built.** Doc 04 asks for one, and it belongs with publishing in slice 4.
 - **Fee mode has no setting yet.** Every event passes the fee on to the buyer (doc 14, decision 056). The organiser's choice arrives in Phase 2, with VAT settings. VAT is calculated by `packages/pricing`, but nothing sets a rate yet.
 - **Events can't be published from the product yet.** They stay drafts unless the seed publishes them. Publishing, deleting and multi-day scheduling don't exist yet, and each event has exactly one occurrence.
 - **Event managers can edit every event in the organisation,** not only assigned ones (doc 03). Assignment comes with team invites in Phase 2.
@@ -181,6 +193,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Event overview: researched Stripe, Shopify, Hi.Events, Eventcube and HeroUI Pro, then rebuilt the page around sales KPIs, an attention list, capacity and ticket line-up charts, Coming up and a grouped ticket table. Found that a ticket's sold count is really its pool's, so totals come from pools, and revenue and sales history wait for orders.
 - Images: added the `media` module, with browsers uploading straight to a private bucket and the API re-encoding files to WebP in a public one. Covers, logos and ticket images now appear across the dashboard, and SeaweedFS joined the local services and integration tests. A signed length is what makes storage refuse a wrong size. Seven deliberately broken guards were each caught, after one first attempt turned out not to remove the guard at all.
 - Option groups: added one event-level concept for sizes, access needs and questions, with choices that carry a price change and stock in a dedicated pool, presets, an Options tab and a picker in the ticket drawer. Two rules weren't in the brief: a required option needs a free choice, so the headline stays honest, and a ticket reads as sold out once a required option runs out. A browser check showed a refused save looked like nothing happening, so drawer errors moved beside the Save button. Five deliberately broken guards were each caught by the tests.
 - UI polish: applied HeroUI's Netflix preset to every app and added a System, Light and Dark control with `next-themes`. Found that a width on `DrawerContent` was pinning drawers to the left of wide windows, and fixed it with `SideDrawer`. Moved the board's grips and menus to the end of each row, added lines between tickets, and moved the fee note into a tooltip that also works on touch.
@@ -190,4 +203,3 @@ Newest first. Keep the last 10.
 - Ticket board: the owner asked for a real product. Researched pretix, Hi.Events, Eventbrite, Humanitix, Ticket Fairy and UK access practice, then added categories, statuses with derived sales states, sales and entry windows, releases, add-ons, order limits, own limits as dedicated pools, and a kanban board by mouse, touch, keyboard and menu. dnd-kit's keyboard sensor fought the scrolling board, so arrow keys move items directly. Moved tickets to a slide-over editor and pools to a Capacity tab.
 - Inventory holds: added `HoldsService`, the 15-minute expiry sweeper, the outbox and its relay, and an injectable `Clock`. 100 parallel buyers for 1 ticket gets exactly 1 hold. Three deliberately broken guards were each caught by the tests, and the real worker released an expired hold on the running stack.
 - Shared test data: added `pnpm db:seed` with the admin account the owner chose and one account per role, and moved browser tests onto it. Seeded data exposed a hydration failure on the events list that lost early clicks, now fixed, and every browser test now fails on an uncaught page error.
-- Ticket types: built `packages/pricing` test-first with property tests, added the inventory and catalog modules, the oversell constraint, and a Tickets tab with a live all-in price.

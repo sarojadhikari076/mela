@@ -1,32 +1,90 @@
-import { Card, Chip, Heading, Paragraph } from '@heroui/react';
-import { EVENT_EDITOR_ROLES, type TicketSalesState } from '@ticketpulse/contracts';
+import { Card, EmptyStateRoot, Heading, Meter, Paragraph } from '@heroui/react';
+import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata, Route } from 'next';
+import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
 
-import { EventArtwork } from '../../../../../components/events/event-artwork';
+import { ButtonLink } from '../../../../../components/button-link';
+import { CapacityChart } from '../../../../../components/events/capacity-chart';
 import { EventImages } from '../../../../../components/events/event-images';
+import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
+import { SalesStateChart } from '../../../../../components/events/sales-state-chart';
 import { TextLink } from '../../../../../components/text-link';
+import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/attention-labels';
+import {
+  capacityRows,
+  comingUp,
+  countSalesStates,
+  describeCountdown,
+  headlineCapacity,
+  requestTime,
+} from '../../../../../lib/event-summary';
 import {
   getActiveMembership,
+  getAttention,
   getCategories,
   getEvent,
+  getPools,
   getTicketTypes,
 } from '../../../../../lib/session';
-import {
-  TICKET_SALES_STATE_COLORS,
-  TICKET_SALES_STATE_LABELS,
-} from '../../../../../lib/ticket-labels';
 
 export const metadata: Metadata = { title: 'Event · TicketPulse' };
 
-function Stat({ label, value }: { label: string; value: number }) {
+const count = (value: number) => value.toLocaleString('en-GB');
+
+function Kpi({
+  label,
+  value,
+  detail,
+  children,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  children?: ReactNode;
+}) {
   return (
-    <Card className="gap-1 p-4">
-      <Paragraph size="sm" className="text-muted">
-        {label}
-      </Paragraph>
-      <span className="text-2xl font-semibold tabular-nums">{value}</span>
+    <div className="flex min-w-0 flex-col gap-1 p-4">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="flex flex-col gap-1">
+        <span className="text-2xl font-semibold">{value}</span>
+        <span className="text-sm text-muted">{detail}</span>
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+function Panel({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Card className="gap-4 p-4">
+      <div className="flex items-center justify-between gap-4">
+        <Heading level={2} className="text-base font-semibold">
+          {title}
+        </Heading>
+        {action}
+      </div>
+      {children}
     </Card>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="text-sm">{children}</dd>
+    </div>
   );
 }
 
@@ -39,97 +97,180 @@ export default async function EventPage({ params }: { params: Promise<{ eventId:
     notFound();
   }
 
-  const [categories, tickets] = await Promise.all([
+  const [categories, tickets, pools, attention] = await Promise.all([
     getCategories(organization.id, eventId),
     getTicketTypes(organization.id, eventId),
+    getPools(organization.id, eventId),
+    getAttention(organization.id),
   ]);
+  const now = requestTime();
+  const timeZone = event.timezone;
+  const base = `/events/${event.id}`;
   const live = tickets.filter(({ status }) => status !== 'ARCHIVED');
-  const inState = (state: TicketSalesState) =>
-    live.filter(({ salesState }) => salesState === state).length;
+  const rows = capacityRows(pools, live);
+  const headline = headlineCapacity(rows, pools.length > 0);
+  const onSale = live.filter(({ salesState }) => salesState === 'ON_SALE').length;
+  const countdown = describeCountdown(event, now);
+  const milestones = comingUp(event, live, now);
+  const alerts = attention.filter((item) => item.eventId === event.id);
+  const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="flex min-w-0 flex-col gap-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Items" value={live.length} />
-          <Stat label="On sale" value={inState('ON_SALE')} />
-          <Stat label="Sold out" value={inState('SOLD_OUT')} />
-          <Stat label="Paused" value={inState('PAUSED')} />
+    <div className="flex flex-col gap-6">
+      <Card className="p-0">
+        <dl className="grid grid-cols-2 border-separator lg:grid-cols-4 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(odd)]:border-r lg:[&>*+*]:border-l [&>*]:border-separator">
+          <Kpi
+            detail={
+              headline
+                ? `of ${count(headline.capacity)} · ${headline.name}`
+                : 'Add tickets to set a limit'
+            }
+            label="Sold"
+            value={count(headline?.sold ?? 0)}
+          >
+            {headline && (
+              <Meter
+                aria-label={`${headline.name} sold`}
+                className="pt-1"
+                size="sm"
+                value={(headline.sold / headline.capacity) * 100}
+              >
+                <Meter.Track>
+                  <Meter.Fill />
+                </Meter.Track>
+              </Meter>
+            )}
+          </Kpi>
+          <Kpi
+            detail={`${count(headline?.held ?? 0)} on hold in checkouts`}
+            label="Left to sell"
+            value={count(headline?.left ?? 0)}
+          />
+          <Kpi
+            detail={`of ${count(live.length)} ${live.length === 1 ? 'ticket' : 'tickets'}`}
+            label="On sale now"
+            value={count(onSale)}
+          />
+          <Kpi
+            detail={formatDateTime(event.startsAt, { timeZone })}
+            label={countdown.label}
+            value={countdown.value}
+          />
+        </dl>
+      </Card>
+
+      {alerts.length > 0 && (
+        <Panel
+          action={<TextLink href={`${base}/tickets` as Route}>Review</TextLink>}
+          title="Needs your attention"
+        >
+          <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+            {alerts.map((item) => {
+              const Icon = ATTENTION_ICONS[item.kind];
+
+              return (
+                <li key={`${item.kind}-${item.ticketTypeId}`} className="flex items-start gap-3">
+                  <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-medium">{item.ticketName}</span>
+                    <span className="text-xs text-muted">{describeAttention(item)}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
+
+      {live.length === 0 ? (
+        <Card className="p-4">
+          <EmptyStateRoot className="flex flex-col items-center gap-3 py-10 text-center">
+            <Heading level={2} className="text-base font-semibold">
+              No tickets yet
+            </Heading>
+            <Paragraph size="sm" className="text-muted">
+              Add your first ticket to see stock and prices here.
+            </Paragraph>
+            <ButtonLink href={`${base}/tickets` as Route}>Add tickets</ButtonLink>
+          </EmptyStateRoot>
+        </Card>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3 [&>section>div]:h-full">
+          <section aria-label="Capacity">
+            <Panel
+              action={<TextLink href={`${base}/capacity` as Route}>Manage</TextLink>}
+              title="Capacity"
+            >
+              <CapacityChart rows={rows} />
+            </Panel>
+          </section>
+          <section aria-label="Ticket line-up">
+            <Panel title="Ticket line-up">
+              <SalesStateChart counts={countSalesStates(live)} />
+            </Panel>
+          </section>
+          <section aria-label="Coming up" className="lg:col-span-2 xl:col-span-1">
+            <Panel title="Coming up">
+              <ol className="flex flex-col gap-3">
+                {milestones.map(({ id, at, title, detail }) => (
+                  <li key={id} className="flex items-baseline justify-between gap-4">
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate text-sm font-medium">{title}</span>
+                      <span className="text-xs text-muted">{detail}</span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted">{at}</span>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+          </section>
+        </div>
+      )}
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">
+          {live.length > 0 && (
+            <section aria-label="Tickets by category" className="flex flex-col gap-3">
+              <div className="flex flex-col gap-0.5">
+                <Heading level={2} className="text-base font-semibold">
+                  Tickets
+                </Heading>
+                <Paragraph size="sm" className="text-muted">
+                  Left to sell follows each ticket&apos;s tightest limit, so tickets on a{' '}
+                  <NextLink className="underline" href={`${base}/capacity` as Route}>
+                    shared pool
+                  </NextLink>{' '}
+                  go down together.
+                </Paragraph>
+              </div>
+              <EventTicketsTable categories={categories} tickets={live} />
+            </section>
+          )}
         </div>
 
-        <section aria-label="Tickets by category" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-4">
-            <Heading level={2} className="text-lg">
-              Tickets
-            </Heading>
-            <TextLink href={`/events/${event.id}/tickets` as Route}>Manage tickets</TextLink>
-          </div>
-          {categories.length === 0 ? (
-            <Paragraph size="sm" className="text-muted">
-              No tickets yet. Set them up in the ticket manager.
-            </Paragraph>
-          ) : (
-            <div className="grid gap-3 md:grid-cols-2">
-              {categories.map(({ id, name }) => {
-                const items = live.filter(({ categoryId }) => categoryId === id);
-
-                return (
-                  <Card key={id} className="gap-2 p-4">
-                    <Card.Title className="text-sm">{name}</Card.Title>
-                    {items.length === 0 && (
-                      <Paragraph size="sm" className="text-muted">
-                        Nothing here yet.
-                      </Paragraph>
-                    )}
-                    {items.map((ticket) => (
-                      <div key={ticket.id} className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate text-sm">{ticket.name}</span>
-                        <Chip
-                          color={TICKET_SALES_STATE_COLORS[ticket.salesState]}
-                          size="sm"
-                          variant="soft"
-                        >
-                          {TICKET_SALES_STATE_LABELS[ticket.salesState]}
-                        </Chip>
-                      </div>
-                    ))}
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <Card className="gap-0 overflow-hidden p-0">
-          <EventArtwork
-            className="h-40"
-            id={event.id}
-            imageUrl={event.coverImageUrl}
-            name={event.name}
-          />
-          <div className="flex flex-col gap-3 p-4">
-            <div className="flex flex-col text-sm">
-              <span className="font-medium">{event.venueName}</span>
-              <span className="text-muted">
-                {event.venueAddress}, {event.city}
-              </span>
-            </div>
-            <div className="flex flex-col text-sm">
-              <span className="font-medium">Web address</span>
-              <span className="truncate text-muted">/e/{event.slug}</span>
-            </div>
-            {event.description && (
-              <Paragraph size="sm" className="whitespace-pre-line text-muted">
-                {event.description}
-              </Paragraph>
-            )}
-          </div>
-        </Card>
-        {EVENT_EDITOR_ROLES.includes(organization.role) && (
-          <EventImages organizationId={organization.id} event={event} />
-        )}
+        <div className="flex flex-col gap-6">
+          <Panel title="Event details">
+            <dl className="flex flex-col gap-3">
+              <Fact label="Starts">{formatDateTime(event.startsAt, { timeZone })}</Fact>
+              <Fact label="Ends">{formatDateTime(event.endsAt, { timeZone })}</Fact>
+              <Fact label="Venue">
+                {event.venueName}
+                <span className="block text-muted">
+                  {event.venueAddress}, {event.city}
+                </span>
+              </Fact>
+              <Fact label="Web address">
+                <span className="break-all">/e/{event.slug}</span>
+              </Fact>
+              {event.description && (
+                <Fact label="About">
+                  <span className="line-clamp-6 whitespace-pre-line">{event.description}</span>
+                </Fact>
+              )}
+            </dl>
+          </Panel>
+          {canEdit && <EventImages organizationId={organization.id} event={event} />}
+        </div>
       </div>
     </div>
   );

@@ -93,6 +93,7 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 087 | Image addresses come from ids, and files never change | Accepted | Storing a URL, or joining `media` | Lists stay one query, files can be cached forever, and a new host only changes one setting |
 | 088 | Artwork saves straight away and doesn't change `version` | Accepted | Putting it in the event form | Decision 067's reasoning: it can't conflict with an open editor. An upload needs an event, so it can't be part of creating one. A ticket's image does save with the ticket, because a new ticket can use the event it's in |
 | 089 | Use SeaweedFS locally | Accepted | MinIO | The MinIO images are gone from Docker Hub and quay.io. It's local only, and R2 stays the deployed choice |
+| 090 | The event overview shows no revenue or sales-over-time chart until orders exist | Accepted | Multiplying sold by price, seeded history, or an empty chart | `stock.sold` belongs to a pool, not a ticket, so any such figure would be false. Real charts from pools, sales states and sales windows fill the space instead |
 
 ## Notes on the ORM decision
 
