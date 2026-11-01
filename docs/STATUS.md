@@ -7,7 +7,7 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Checkout, in slices. Tickets, holds, the quote, buyer details, payment and orders are built, and payment hasn't reached real Stripe yet. Signed tickets and email are next. Stripe Connect onboarding is done, and reached Active on real Stripe in test mode. The public event page is done. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Checkout, in slices. Tickets, holds, the quote, buyer details, payment and orders work, and a real test card payment reached an order. Signed tickets and email are next. Stripe Connect onboarding is done, and reached Active on real Stripe in test mode. The public event page is done. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
@@ -16,9 +16,8 @@ Don't create a GitHub repository, push or deploy.
 
 Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are done and waiting for their test.
 
-1. **Prove payment on real Stripe.** The owner adds `STRIPE_PUBLISHABLE_KEY` to `.env`. Buy a ticket on the event in the organisation that reached Active, with test card 4242 4242 4242 4242. Fix what live Stripe disagrees with.
-2. **Slice 3:** signed QR tickets, confirmation email and web ticket, from `order.paid`.
-3. **Then M1's exit test,** with real webhooks through `stripe listen` (`stripe login` for the Ticket account first), and k6.
+1. **Slice 3:** signed QR tickets, confirmation email and web ticket, from `order.paid`.
+2. **Then M1's exit test,** with real webhooks through `stripe listen` (`stripe login` for the Ticket account first), and k6.
 
 ## Built and verified
 
@@ -28,7 +27,7 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
-**Checkout.** Needs `pnpm dev` restarted, so the migrations load. No sign-in needed. Riverside's Stripe account is a stand-in, so paying there stops with "You haven't been charged". Real card payments need an organisation that reached Active on Stripe.
+**Checkout.** Needs `pnpm dev` restarted, so the migrations load. No sign-in needed. Riverside's Stripe account is a stand-in, so paying there stops with "You haven't been charged". Real card payments need an organisation that reached Active: New festival has First Real Sale at http://localhost:3000/e/first-real-sale. Use card 4242 4242 4242 4242, any future date and any security code.
 
 1. Open http://localhost:3000/e/riverside-festival-2027. Tickets on sale have − and + beside them. Sold-out ones don't. Add two Weekend Passes and choose Continue.
 2. The total is £244.30, with a booking fee line, and a timer shows 15 minutes.
@@ -260,7 +259,8 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Accounts made before Argon2id can't sign in.** Any local test account created with the old scrypt setup returns an error. Create a new one. No real accounts exist.
 - **New routes can 404 under a running `pnpm dev`.** Next's dev server missed folders created before their files. Restart `pnpm dev`, or move the folder out and back. Production builds aren't affected.
 - **One unexplained E2E failure.** The finance test in `organizations.spec.ts` failed once, in a run straight after `pnpm build`, and its error wasn't captured. It then passed alone and in three full runs in a row. If it returns, read the error before retrying. The sign-in rate limit is one suspect, because local test runs share one address.
-- **One flaky team test.** In `team.spec.ts`, a member's "⋯" menu didn't open once in a full run, so "Change role" timed out. All 4 team tests then passed alone. The likely cause is a click before the page hydrates, not proven.
+- **Browser test set-up can time out under load.** `createEvent` in `e2e/support.ts` waits 5 seconds for the new event's page, and once missed that in a full run. The drag test it was setting up then passed 3 of 3 alone.
+- **Team browser tests flake in full runs.** Three times, in `team.spec.ts`, a "⋯" menu didn't open or a page's button never appeared, so the test timed out. The API didn't stall, and the failures came before any email step. All 4 tests then passed 8 of 8 runs alone. The likely cause is clicking before hydration on a busy machine, not proven. Fix this before CI exists.
 - **Browser tests can fail straight after restarting `pnpm dev`.** Sign-in in `account.setup.ts` failed once, moments after a restart and a build, and its error wasn't captured. The full run then passed 91 of 91 with no change. A cold compile is the likely cause, but that isn't proven. If it returns, read the error before retrying.
 - **E2E tests leave one thing behind.** Each `pnpm test:e2e` run adds one `e2e-*@example.com` user with two organisations, which never appear in the admin's account. Test events are removed at the end of each run. Passing `--no-deps` skips that clean-up.
 - **The concurrency tests run 100 parallel transactions, not an on-sale load.** The k6 run in doc 12 is still to come.
@@ -287,7 +287,8 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Image storage is unproven on R2, and the API image hasn't been rebuilt with `sharp`.** Both wait for the release gate. See docs 10 and 16.
 - **Organisation logos (doc 03) aren't built.** The event page shows the event's own logo.
 - **Local data needs a matching volume.** Deleting the `storage-data` Docker volume alone leaves seeded events pointing at missing images.
-- **Card payment hasn't run on real Stripe.** It's tested against a stand-in, and needs `STRIPE_PUBLISHABLE_KEY` in `.env`. Apple Pay and Google Pay are also unproven, and need the domain registered with Stripe.
+- **Only a plain card payment has run on real Stripe.** Order TP-9KTU5U paid £20.65 with Stripe's test card, with a 65p application fee on New festival's account. 3D Secure, declined cards, Apple Pay and Google Pay are unproven, and the wallets need the domain registered with Stripe.
+- **Stripe's form also offers Pay by Bank, Klarna, Revolut Pay and Amazon Pay,** because `automatic_payment_methods` follows the organiser's account. Doc 03 only plans cards and wallets for M1. Decide which to allow.
 - **Buyers get no email or ticket yet.** An order is created and `order.paid` is written, but nothing consumes it. A buyer refunded for paying too late only sees it on the page.
 - **Nothing shows orders in the dashboard yet.**
 - **`STRIPE_WEBHOOK_SECRET` is one value,** which suits `stripe listen`. Real thin and snapshot destinations each have their own secret, so this must split at the release gate.
@@ -354,6 +355,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- First real payment: Stripe's test card bought a ticket on New festival's real connected account. Stripe shows £20.65 with a 65p application fee, and the database shows the order, 1 sold and 0 held. Watching it showed three things tests hadn't: the confirmation promised tickets that don't exist yet, the timer didn't show the hold's extension, and the event page logged a Next.js error.
 - Checkout slice 2: added `POST /v1/checkouts/:id/payment` on the connected account, the Payment Element, an `orders` module, and one transaction that turns holds into sales and writes the order. Stripe is always asked what happened, so the webhook and confirmation page can race safely. A payment after a lapsed hold takes the tickets again, or refunds once. Reading the event registry showed a second consumer replaced the first, which would have stopped expired promo codes being released, so topics now reach every consumer. Nineteen guards were broken on purpose. Fifteen were caught. A payment naming another checkout survived until it got its own test, and the other three are each repeated by a second check in the same path.
 - Checkout slice 1: added a `checkout` module with signed tokens, every sales rule in a pure `resolveBasket`, a server quote, all-or-nothing holds, details and cancelling, plus a ticket picker and checkout page. 100 parallel buyers of one ticket gets exactly one hold. Buyers never see stock, because the inventory error is replaced on the way out.
 - Stripe Connect onboarding: added a `payments` module with Accounts v2 connection, onboarding links, a signed webhook stored and worked on through the outbox, a Payouts card in Settings, and payouts as a publish requirement for anything paid. Stripe's SDK types corrected two things from its docs: account links take no `configurations`, and an event's context is an object. Seventeen guards were broken on purpose. Two survived until their tests got stricter, and the third, a missing signature header, is already refused by the SDK. A real test onboarding then reached Active, and showed In review could never change without a webhook, so Settings now asks Stripe on each visit until an account is active.
@@ -363,4 +365,3 @@ Newest first. Keep the last 10.
 - Promo codes: added per-ticket discounts to `packages/pricing`, a `promotions` module with a Promotions tab, and redemption with database-enforced limits, built ahead of checkout as holds were. 100 parallel buyers for one use gets exactly one. Eleven guards were broken on purpose, and five survived until each got its own test. A clean run then exposed a real race: a retry could release its own parallel retry's use. That's fixed, and stressed at 12 parallel retries over 30 rounds. A browser test also caught the drawer crashing on open.
 - Audit log: added a table that triggers keep append-only, entries written in each action's own transaction, a read route and a page of plain sentences. A browser test caught a timezone hydration mismatch in the table, and a broken guard showed the first rollback test never proved an entry rolls back, so it now has one that does.
 - Duplicate event: added a copy that takes a name and a start date, moves every date by the same gap, resets sales, and copies image files, all in one transaction. Ten guards were broken on purpose. Two survived, including an option attached to an archived ticket, which would have crashed real copies had the guard been missing, so both now have tests.
-- Team invites: added invitations with signed single-use links, real email through the worker and Mailpit, a Team page with roles and removal, and an invite page that works for new and existing accounts. Stripe was held back by the owner, so this came first. Eleven guards were broken on purpose. Ten were caught, and the eleventh turned out to be unreachable, so it was removed.

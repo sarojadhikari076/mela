@@ -92,8 +92,8 @@ flowchart LR
 
 **Paying and receiving**
 
-- [ ] Checkout API and page (built, and payment is still to run on real Stripe)
-- [ ] Payment Element with Apple Pay and Google Pay
+- [x] Checkout API and page
+- [ ] Payment Element with Apple Pay and Google Pay (cards work on real Stripe in test mode. Wallets are still to try)
 - [ ] Webhook intake, idempotent processing (built and tested with signed test events. Real ones are still to try)
 - [ ] Order creation, signed QR tickets
 - [ ] Confirmation email and web ticket

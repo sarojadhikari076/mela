@@ -21,6 +21,9 @@ const BUILD_CHECK_SLUG = '__build-check__';
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** The event is cached and every buyer's tickets stream in, so a blocking shell costs little. */
+export const instant = false;
+
 export function generateStaticParams() {
   return [{ slug: BUILD_CHECK_SLUG }];
 }

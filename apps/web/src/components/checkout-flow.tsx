@@ -274,8 +274,8 @@ function Confirmed({ checkout }: { checkout: CheckoutView }) {
       <div className="flex flex-col gap-2 text-center">
         <h1 className="font-display text-3xl font-bold">You&apos;re going!</h1>
         <p>
-          Your order is <strong>{checkout.orderCode}</strong>. Your tickets are on their way to{' '}
-          {checkout.email}.
+          Your order is <strong>{checkout.orderCode}</strong>. Keep this code, because it&apos;s
+          your proof of purchase.
         </p>
       </div>
       <Summary checkout={checkout} />
@@ -435,9 +435,9 @@ export function CheckoutFlow() {
 
       if (started.orderCode === null) {
         setPayment(started);
-        return;
       }
 
+      // Starting payment extends the hold, and a free order has just finished.
       const { data: finished } = await checkoutsControllerFind({
         client: browserApi,
         path: { id },
