@@ -79,7 +79,7 @@ flowchart LR
 - [x] Organizations, members, roles (invites come with Phase 2's team work)
 - [x] Deny-by-default authorization guard and tenant context
 - [x] Automated tenant and authorization test harness
-- [ ] Stripe Connect onboarding in test mode (built and tested against a stand-in. Waiting on test keys to run against real Stripe)
+- [x] Stripe Connect onboarding in test mode (real webhooks are still to try)
 
 **Selling structure**
 

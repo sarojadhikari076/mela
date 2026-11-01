@@ -138,7 +138,7 @@ Prisma's trade-offs should be managed deliberately:
 | 123 | Publishing needs active payouts only if a non-archived ticket can take money. Both card payments and payouts must be active | Accepted | Requiring Stripe for every event | A free community event has nothing to pay out. A paused paid ticket counts, because resuming it has no second check |
 | 124 | `payments` owns a `payment_account` table of Stripe's last reported state, and publishing reads that, not Stripe | Accepted | Columns on `organization`. Calling Stripe at publish time | Keeps payments data in its module, and a Stripe outage can't stop an organiser publishing |
 | 125 | Webhooks are stored with an outbox entry in one transaction, and the worker fetches the account each time | Accepted | A direct BullMQ job. Trusting the event | A Redis failure after storing would otherwise lose the event, because the retry looks like a replay. Thin events carry no state anyway |
-| 126 | Returning from Stripe asks the API to refresh, as well as webhooks | Accepted | Webhooks alone | The return can beat the webhook, and local work runs without `stripe listen` |
+| 126 | Until an account is active, an owner's return or visit to Settings asks the API to refresh, as well as webhooks | Accepted | Webhooks alone | The return can beat the webhook, Stripe can finish its review after the return, and a missed webhook mustn't leave an account stuck |
 | 127 | A secret key must be a test key outside production, and missing keys leave the app running | Accepted | Requiring keys at boot | Staging can't charge real cards by mistake, and everyone can run the app without a Stripe account |
 
 ## Notes on licensing

@@ -7,7 +7,7 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Stripe Connect onboarding works against real Stripe up to the hosted form. The owner still has to finish that form once, in test mode. The public event page is done. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Stripe Connect onboarding is done, and reached Active on real Stripe in test mode. Real webhooks are still to try. The public event page is done. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
@@ -16,7 +16,7 @@ Don't create a GitHub repository, push or deploy.
 
 Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are done and waiting for their test.
 
-1. **Finish proving Connect.** Test keys for the Ticket account are in `.env`, and Connect is on. The owner completes Stripe's test onboarding from a new organisation's Settings. Check it reads Active, fix anything live Stripe disagrees with, then tick "Stripe Connect onboarding" in doc 12. Don't tick it before this. Then test webhooks with `stripe listen`.
+1. **Try real webhooks.** Log the Stripe CLI in to the Ticket account, run `stripe listen`, put its secret in `STRIPE_WEBHOOK_SECRET`, and change an account's status. A new organisation is needed to see it, because Riverside's account is a stand-in.
 2. **Then checkout,** which brings orders, revenue and sales charts.
 
 ## Built and verified
@@ -31,9 +31,9 @@ Nothing yet. Items move here once the owner has tested them.
 
 1. Open Settings as admin. Payouts reads Active, with nothing to do.
 2. Sign in as `finance@ticketpulse.com`. It reads Active, and says only the owner can change it. `manager@` and `door@` have no Payouts card.
-3. Back as admin, choose New organisation, and open Settings. Payouts reads Not connected. Without test keys it says Stripe isn't set up on this server.
+3. Back as admin, choose New organisation, and open Settings. Payouts reads Not connected.
 4. In that organisation, create an event with a paid ticket. The checklist requires "Connect Stripe to get paid", and it links to Settings. With only a free ticket, publishing isn't held back.
-5. With test keys in `.env` and `pnpm dev` restarted, choose Connect Stripe in step 3. Stripe's onboarding opens. Finish it with test data, and you return to Settings with the new status.
+5. Choose Connect Stripe in step 3. Stripe's onboarding opens. Finish it with test data, and you return to Settings. If it says In review, open Settings again a little later: each visit asks Stripe.
 6. Audit log, filtered by Settings, shows the connection and each status change.
 
 **Public event page.** Needs `pnpm dev` running. No sign-in needed, so use a private window.
@@ -248,12 +248,15 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Accounts made before Argon2id can't sign in.** Any local test account created with the old scrypt setup returns an error. Create a new one. No real accounts exist.
 - **New routes can 404 under a running `pnpm dev`.** Next's dev server missed folders created before their files. Restart `pnpm dev`, or move the folder out and back. Production builds aren't affected.
 - **One unexplained E2E failure.** The finance test in `organizations.spec.ts` failed once, in a run straight after `pnpm build`, and its error wasn't captured. It then passed alone and in three full runs in a row. If it returns, read the error before retrying. The sign-in rate limit is one suspect, because local test runs share one address.
+- **One flaky team test.** In `team.spec.ts`, a member's "⋯" menu didn't open once in a full run, so "Change role" timed out. All 4 team tests then passed alone. The likely cause is a click before the page hydrates, not proven.
 - **Browser tests can fail straight after restarting `pnpm dev`.** Sign-in in `account.setup.ts` failed once, moments after a restart and a build, and its error wasn't captured. The full run then passed 91 of 91 with no change. A cold compile is the likely cause, but that isn't proven. If it returns, read the error before retrying.
 - **E2E tests leave one thing behind.** Each `pnpm test:e2e` run adds one `e2e-*@example.com` user with two organisations, which never appear in the admin's account. Test events are removed at the end of each run. Passing `--no-deps` skips that clean-up.
 - **Holds have no route or screen yet.** `HoldsService` is ready for checkout to call. Extending a hold when payment starts, turning it into a sale, and limiting active holds per buyer all arrive with checkout. The "On hold" column only changes through seed data until then.
 - **Nothing consumes domain events yet.** `hold.expired` is published and then logged by `DomainEventsProcessor`.
 - **The concurrency tests run 100 parallel transactions, not an on-sale load.** The k6 run in doc 12 is still to come.
-- **Connect is only partly proven on real Stripe.** On the Ticket test account, the app created a real account and onboarding link, and read back `restricted` capabilities and `past_due` requirements as Needs your details. Finishing onboarding, reading an active account, and real webhooks are still unproven.
+- **Real Stripe webhooks are unproven.** Onboarding reached Active on the Ticket test account, but the signed path has only run with test events. Until `stripe listen` is tried, the status updates when an owner opens Settings.
+- **Finance and admins see a stale payout status** until an owner opens Settings, if no webhook arrives, because only owners can refresh.
+- **The organisation switcher's menu is see-through inside the phone drawer,** so its items overlap the navigation behind them. Seen once at phone width, and it still works.
 - **Only publishing checks payouts.** An account Stripe restricts later leaves its live events on sale, and an option with a price on a free ticket takes money with no check. Checkout must check before taking payment. See doc 16.
 - **An organiser leaving Stripe isn't noticed.** `account.application.deauthorized` and `v2.core.account.closed` aren't handled. Add both with checkout.
 - **A missed webhook isn't caught.** No job reconciles accounts yet. Returning from Stripe refreshes the status, so local work doesn't need `stripe listen`.
@@ -323,7 +326,7 @@ These don't block local development. Each one is needed at the point shown.
 
 | Needed | When |
 |---|---|
-| Finish one Stripe test onboarding. For webhooks, run `stripe login` for the Ticket account, because the CLI here is logged in to sliceup.pizza with an expired key | Next, to finish Stripe Connect |
+| `stripe login` for the Ticket account, because the CLI here is on sliceup.pizza with an expired key | To try real webhooks |
 | Google OAuth client id and secret | Google sign-in |
 | Open the release gate, and create the GitHub repository | When the MVP is built end to end |
 | Accounts: Vercel, Railway, Neon, Cloudflare, Sentry, Resend | Release gate |
@@ -336,7 +339,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
-- Stripe Connect onboarding: added a `payments` module with Accounts v2 connection, onboarding links, a signed webhook stored and worked on through the outbox, a Payouts card in Settings, and payouts as a publish requirement for anything paid. Stripe's SDK types corrected two things from its docs: account links take no `configurations`, and an event's context is an object. Seventeen guards were broken on purpose. Two survived until their tests got stricter, and the third, a missing signature header, is already refused by the SDK. Real Stripe is still untested, because there are no keys here.
+- Stripe Connect onboarding: added a `payments` module with Accounts v2 connection, onboarding links, a signed webhook stored and worked on through the outbox, a Payouts card in Settings, and payouts as a publish requirement for anything paid. Stripe's SDK types corrected two things from its docs: account links take no `configurations`, and an event's context is an object. Seventeen guards were broken on purpose. Two survived until their tests got stricter, and the third, a missing signature header, is already refused by the SDK. A real test onboarding then reached Active, and showed In review could never change without a webhook, so Settings now asks Stripe on each visit until an account is active.
 - Public event page: added `/v1/public/events/:slug` and its availability route, with explicit schemas that never expose stock, and `/e/[slug]` on the storefront, with cached details, streamed live tickets, a phone bar and share metadata. The from price now counts the cheapest required option still in stock, which closes the risk in doc 16. Seeing the real page showed the preview quoting a ticket that wasn't on sale, so both now use one rule. Thirteen guards were broken on purpose. Twelve were caught, and the thirteenth turned out not to change any response, so it proved nothing.
 - Preview and scheduled publish: added `publish_at` on drafts, a one-minute worker job that re-checks readiness, a failure alert in the bell, and a Preview tab beside the form, using a new `EventPage` in `packages/ui` for the storefront to reuse. A real worker published a scheduled event in a throwaway browser test, recorded as automatic. Twelve guards were broken on purpose. Three were hidden by a second check in the same path, so each now has its own test. The fourth survivor, a removed tenant scope, was still refused and rolled back by a scoped read in the same transaction.
 - Fee modes and VAT: added an event-level fee choice with a worked example, and a VAT number and rate on the organisation with a database check, a Settings card and audit entries. Edits that leave `feeMode` out keep it, so an older client can't silently change what buyers pay. Eleven guards were broken on purpose. Writing the audit entry outside the transaction survived, because the rollback tests failed before anything was written, so they now fail after the entry is written.

@@ -39,7 +39,7 @@ const STATUS: Record<
   IN_REVIEW: {
     label: 'In review',
     color: 'warning',
-    description: "Stripe is checking your details. This page updates when they're done.",
+    description: 'Stripe is checking your details. Come back to this page to see the result.',
   },
   ACTIVE: {
     label: 'Active',
@@ -73,9 +73,12 @@ export function PayoutsCard({
   const { label, color, description } = STATUS[status];
   const action = ACTION_LABELS[status] ?? (detailsDue ? 'Update your details' : undefined);
 
-  // Coming back from Stripe proves nothing, so the API asks Stripe where things really stand.
+  const isConnecting = status === 'ACTION_NEEDED' || status === 'IN_REVIEW';
+
+  // Coming back from Stripe proves nothing, and a webhook can be missed, so until the account is
+  // active each visit asks the API where things really stand.
   useEffect(() => {
-    if (!hasReturned || !canEdit || hasRefreshed.current) {
+    if (!canEdit || !(hasReturned || isConnecting) || hasRefreshed.current) {
       return;
     }
 
@@ -83,10 +86,13 @@ export function PayoutsCard({
     void stripeControllerRefresh({ client: browserApi, path: { orgId: organizationId } })
       .catch(() => undefined)
       .finally(() => {
-        router.replace('/settings');
+        if (hasReturned) {
+          router.replace('/settings');
+        }
+
         router.refresh();
       });
-  }, [canEdit, hasReturned, organizationId, router]);
+  }, [canEdit, hasReturned, isConnecting, organizationId, router]);
 
   async function open() {
     setError(null);
