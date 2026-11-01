@@ -3,7 +3,10 @@ import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 import type { Metadata, Route } from 'next';
 import { notFound } from 'next/navigation';
 
-import { ORDER_STATUS_LABELS } from '../../../../../../../components/orders/order-labels';
+import {
+  ORDER_STATUS_COLORS,
+  ORDER_STATUS_LABELS,
+} from '../../../../../../../components/orders/order-labels';
 import { PageHeader } from '../../../../../../../components/shell/page-header';
 import { TextLink } from '../../../../../../../components/text-link';
 import { getActiveMembership, getEvent, getOrder } from '../../../../../../../lib/session';
@@ -44,13 +47,23 @@ export default async function OrderPage({
         <CardRoot>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
             <CardTitle>Buyer</CardTitle>
-            <Chip size="sm" variant="soft">
+            <Chip color={ORDER_STATUS_COLORS[order.status]} size="sm" variant="soft">
               {ORDER_STATUS_LABELS[order.status]}
             </Chip>
           </CardHeader>
           <CardContent className="flex flex-col gap-1">
             <Paragraph>{order.buyerName}</Paragraph>
             <Paragraph className="break-all">{order.email}</Paragraph>
+            {order.phone && <Paragraph>{order.phone}</Paragraph>}
+            {order.address.length > 0 && (
+              <address className="text-sm text-muted not-italic">
+                {order.address.map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))}
+              </address>
+            )}
             <Paragraph size="sm">
               {order.isEmailed ? 'Confirmation email sent' : 'Confirmation email not sent yet'}
             </Paragraph>

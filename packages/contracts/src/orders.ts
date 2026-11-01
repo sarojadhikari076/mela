@@ -47,6 +47,9 @@ export const orderDetailSchema = orderSummarySchema.extend({
   /** What reaches the organiser's Stripe balance, before Stripe's own processing fee. */
   organiserReceives: moneySchema,
   feeMode: z.string(),
+  phone: z.string(),
+  /** Each line of the buyer's address, leaving out empty ones. Orders before phone and address have none. */
+  address: z.array(z.string()),
   isEmailed: z.boolean(),
   /** Null for a free order, which never reached Stripe. */
   paymentIntentId: z.string().nullable(),

@@ -3,6 +3,7 @@ import { isPubliclyListed } from '@ticketpulse/contracts';
 import type {
   PublicAvailability,
   PublicEvent,
+  PublicEventList,
   PublicTicket,
   TicketTypeView,
 } from '@ticketpulse/contracts';
@@ -23,6 +24,8 @@ const PUBLIC_STATES: Partial<Record<TicketTypeView['salesState'], PublicTicket['
   PAUSED: 'PAUSED',
   SOLD_OUT: 'SOLD_OUT',
 };
+
+const UPCOMING_LIMIT = 24;
 
 /** Buyers have no organisation, so the event's own slug decides which tenant this runs as. */
 @Injectable()
@@ -48,6 +51,11 @@ export class PublicEventsService {
 
       return work(id, organization.name);
     });
+  }
+
+  /** Only what a card needs, soonest first, across every organiser. */
+  async listUpcoming(): Promise<PublicEventList> {
+    return { items: await this.events.listUpcomingPublic(this.clock.now(), UPCOMING_LIMIT) };
   }
 
   find(slug: string): Promise<PublicEvent> {

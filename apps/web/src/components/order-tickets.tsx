@@ -1,9 +1,12 @@
 'use client';
 
-import { buttonVariants, Skeleton, Spinner } from '@heroui/react';
+import { ArrowDownToLine, Calendar, CircleExclamation, MapPin, Printer } from '@gravity-ui/icons';
+import { Button, buttonVariants, Skeleton, Spinner } from '@heroui/react';
 import { orderTicketsControllerFind } from '@ticketpulse/api-client';
-import { orderTicketsSchema, type OrderTickets } from '@ticketpulse/contracts';
-import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
+import { googleCalendarUrl, orderTicketsSchema, toIcs } from '@ticketpulse/contracts';
+import type { CalendarEvent, OrderTickets } from '@ticketpulse/contracts';
+import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
+import { EmptyState } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -31,7 +34,7 @@ function TicketCode({ credential, name }: { credential: string; name: string }) 
   return svg ? (
     <div
       aria-label={`QR code for ${name}`}
-      className="mx-auto w-full max-w-64 overflow-hidden rounded-lg"
+      className="mx-auto w-full max-w-64 overflow-hidden rounded-lg bg-white"
       dangerouslySetInnerHTML={{ __html: svg }}
       role="img"
     />
@@ -40,32 +43,109 @@ function TicketCode({ credential, name }: { credential: string; name: string }) 
   );
 }
 
-function TicketCard({
+/** The signature motif from doc 04: a stub with notches, on issued tickets only. */
+function TicketStub({
+  order: { eventName, startsAt, timezone: timeZone, venueName, city },
   ticket: { name, manualCode, credential },
   position,
   total,
 }: {
+  order: OrderTickets;
   ticket: OrderTickets['tickets'][number];
   position: number;
   total: number;
 }) {
   return (
-    <li className="flex flex-col gap-3 rounded-lg bg-surface p-4">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-semibold">{name}</h2>
-        <span className="text-sm text-muted">
-          {position} of {total}
-        </span>
-      </div>
-      {credential ? (
-        <TicketCode credential={credential} name={name} />
-      ) : (
-        <p className="text-danger">This ticket is no longer valid.</p>
-      )}
-      <p className="text-center text-sm text-muted">
-        Can&apos;t scan? Quote <span className="font-mono text-foreground">{manualCode}</span>
-      </p>
+    <li className="rise-in break-inside-avoid">
+      <article
+        aria-label={`Ticket ${String(position)} of ${String(total)}: ${name}`}
+        className="ticket-stub flex flex-col rounded-xl border border-border bg-surface [--stub-at:9.5rem]"
+      >
+        <div className="flex h-[9.5rem] flex-col justify-between gap-2 p-5">
+          <div className="flex items-start justify-between gap-4">
+            <p className="text-xs font-medium text-muted">
+              Ticket {position} of {total}
+            </p>
+            <p className="font-mono text-xs text-muted">{manualCode}</p>
+          </div>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h2 className="truncate text-lg font-bold normal-case [font-family:inherit] [font-stretch:100%]">
+              {eventName}
+            </h2>
+            <p className="truncate font-medium">{name}</p>
+            <p className="truncate text-sm text-muted">
+              {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })} ·{' '}
+              {venueName}, {city}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3 border-t border-dashed border-border p-5">
+          {credential ? (
+            <TicketCode credential={credential} name={name} />
+          ) : (
+            <p className="flex items-center justify-center gap-2 py-8 font-medium text-danger">
+              <CircleExclamation aria-hidden />
+              This ticket is no longer valid.
+            </p>
+          )}
+          <p className="text-center text-sm text-muted">
+            Can&apos;t scan? Quote{' '}
+            <span className="font-mono font-medium text-foreground">{manualCode}</span>
+          </p>
+        </div>
+      </article>
     </li>
+  );
+}
+
+function calendarEventOf(order: OrderTickets, url: string): CalendarEvent {
+  return {
+    id: order.code,
+    title: order.eventName,
+    startsAt: order.startsAt,
+    endsAt: order.endsAt,
+    location: [order.venueName, order.venueAddress, order.city].join(', '),
+    description: `Your tickets, order ${order.code}: ${url}`,
+    url,
+  };
+}
+
+function OrderActions({ order }: { order: OrderTickets }) {
+  const calendar = calendarEventOf(order, window.location.href);
+  const place = [order.venueName, order.venueAddress, order.city].join(', ');
+  const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(toIcs(calendar))}`;
+  const secondary = buttonVariants({ size: 'sm', variant: 'secondary' });
+
+  return (
+    <div className="flex flex-wrap gap-2 print:hidden">
+      <a className={secondary} href={googleCalendarUrl(calendar)} rel="noreferrer" target="_blank">
+        <Calendar aria-hidden />
+        Google Calendar
+      </a>
+      <a className={secondary} download={`${order.code}.ics`} href={ics}>
+        <ArrowDownToLine aria-hidden />
+        Apple or Outlook
+      </a>
+      <a
+        className={secondary}
+        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
+        rel="noreferrer"
+        target="_blank"
+      >
+        <MapPin aria-hidden />
+        Directions
+      </a>
+      <Button
+        size="sm"
+        variant="secondary"
+        onPress={() => {
+          window.print();
+        }}
+      >
+        <Printer aria-hidden />
+        Print
+      </Button>
+    </div>
   );
 }
 
@@ -110,36 +190,52 @@ export function OrderTicketsView() {
 
   if (isMissing) {
     return (
-      <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <h1 className="font-display text-2xl font-bold">We can&apos;t open this order</h1>
-        <p className="text-muted">Use the link in your confirmation email.</p>
-        <Link className={buttonVariants()} href="/">
-          Back to TicketPulse
-        </Link>
-      </div>
+      <EmptyState
+        action={
+          <Link className={buttonVariants()} href="/">
+            Back to TicketPulse
+          </Link>
+        }
+        icon={CircleExclamation}
+        size="lg"
+        title="We can't open this order"
+      >
+        Use the link in your confirmation email. It only works in full, so copy all of it.
+      </EmptyState>
     );
   }
 
   if (!order) {
-    return <Skeleton className="h-96 rounded-lg" />;
+    return (
+      <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-6" role="status">
+        <Skeleton className="h-10 w-3/4 rounded-md" />
+        <Skeleton className="h-96 rounded-xl" />
+      </div>
+    );
   }
 
-  const { eventName, eventSlug, startsAt, timezone, venueName, city, tickets } = order;
+  const { eventName, eventSlug, startsAt, timezone: timeZone, venueName, city, tickets } = order;
   const others = order.items.filter(({ name }) => !tickets.some((ticket) => ticket.name === name));
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1 text-center">
-        <h1 className="font-display text-3xl font-bold">{eventName}</h1>
-        <p>{formatDateTime(startsAt, { timeZone: timezone })}</p>
-        <p className="text-muted">{[venueName, city].filter(Boolean).join(', ')}</p>
+      <header className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl sm:text-3xl">{eventName}</h1>
+          <p>
+            {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })}
+          </p>
+          <p className="text-muted">{[venueName, city].filter(Boolean).join(', ')}</p>
+        </div>
+        <OrderActions order={order} />
       </header>
 
       {order.isReady ? (
         <ul className="flex flex-col gap-4">
           {tickets.map((ticket, index) => (
-            <TicketCard
+            <TicketStub
               key={ticket.id}
+              order={order}
               position={index + 1}
               ticket={ticket}
               total={tickets.length}
@@ -154,23 +250,41 @@ export function OrderTicketsView() {
       )}
 
       {others.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-lg bg-surface p-4">
-          <h2 className="font-semibold">Also in your order</h2>
+        <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
+          <h2 className="text-sm font-semibold normal-case [font-family:inherit] [font-stretch:100%]">
+            Also in your order
+          </h2>
           <ul className="text-sm">
-            {others.map(({ id, name, quantity }) => (
+            {others.map(({ id, name, quantity, choices }) => (
               <li key={id}>
                 {quantity} × {name}
+                {choices.length > 0 && <span className="text-muted"> ({choices.join(', ')})</span>}
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <footer className="flex flex-col items-center gap-1 text-sm text-muted">
-        <p>
-          Order {order.code} · {formatMoney(order.total)}
-        </p>
-        <Link className="underline" href={`/e/${eventSlug}` as Route}>
+      <footer className="flex flex-col gap-3 border-t border-separator pt-4 text-sm text-muted print:hidden">
+        <dl className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <dt className="text-xs">Order</dt>
+            <dd className="text-foreground">
+              {order.code} · {formatMoney(order.total)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs">Refunds</dt>
+            <dd className="text-foreground">{order.refundPolicy}</dd>
+          </div>
+          {order.minimumAge !== null && (
+            <div>
+              <dt className="text-xs">Age limit</dt>
+              <dd className="text-foreground">{order.minimumAge} and over. ID may be checked.</dd>
+            </div>
+          )}
+        </dl>
+        <Link className="underline underline-offset-4" href={`/e/${eventSlug}` as Route}>
           About this event
         </Link>
       </footer>

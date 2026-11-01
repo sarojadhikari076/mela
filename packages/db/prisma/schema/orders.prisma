@@ -21,6 +21,13 @@ model Order {
   firstName        String      @map("first_name")
   lastName         String      @map("last_name")
   email            String
+  // Empty on orders from before these were asked for.
+  phone            String      @default("")
+  addressLine1     String      @default("") @map("address_line1")
+  addressLine2     String      @default("") @map("address_line2")
+  city             String      @default("")
+  postcode         String      @default("")
+  country          String      @default("")
   subtotalMinor    Int         @map("subtotal_minor")
   discountMinor    Int         @map("discount_minor")
   buyerFeeMinor    Int         @map("buyer_fee_minor")

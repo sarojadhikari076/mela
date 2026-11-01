@@ -5,6 +5,39 @@ import { expect, test } from './support';
 const STOREFRONT = 'http://localhost:3000';
 const MAILPIT = 'http://localhost:8025';
 
+async function fillBuyer(page: Page, email: string) {
+  await page.getByLabel('First name').fill('Ada');
+  await page.getByLabel('Last name').fill('Byron');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Phone').fill('07700 900123');
+  await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
+  await page.getByLabel('Town or city').fill('Bristol');
+  await page.getByLabel('Postcode').fill('BS1 5TR');
+}
+
+test('the home page lists what is on sale', async ({ page }) => {
+  await page.goto(STOREFRONT);
+
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: /Riverside Festival 2027/ }).click();
+  await expect(page).toHaveURL(/\/e\/riverside-festival-2027$/);
+});
+
+test('a buyer can choose light or dark, and the choice stays', async ({ page }) => {
+  await page.goto(STOREFRONT);
+
+  const root = page.locator('html');
+
+  await expect(root).toHaveClass(/dark/);
+  await expect(async () => {
+    await page.getByRole('radio', { name: 'Light' }).click();
+    await expect(root).not.toHaveClass(/dark/, { timeout: 1_000 });
+  }).toPass();
+  await page.reload();
+  await expect(root).toHaveClass(/light/);
+  await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked();
+});
+
 test('anyone can open a published event, with all-in prices', async ({ page }) => {
   await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
 
@@ -67,9 +100,11 @@ test.describe('checkout', () => {
 
     await tickets.getByRole('button', { name: 'One more Weekend Pass', exact: true }).click();
     await tickets.getByRole('button', { name: 'One more Weekend Pass', exact: true }).click();
-    await tickets.getByRole('button', { name: 'Continue with 2 tickets' }).click();
+    await expect(tickets.getByText('2 tickets')).toBeVisible();
+    await expect(tickets.getByText('£244.30')).toBeVisible();
+    await tickets.getByRole('button', { name: 'Continue' }).click();
     await expect(page).toHaveURL(/\/checkout\//);
-    await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your details' })).toBeVisible();
   };
 
   test('a buyer holds tickets, and sees a server price and a timer', async ({ page }) => {
@@ -87,20 +122,27 @@ test.describe('checkout', () => {
     await page.getByRole('button', { name: 'Continue to payment' }).click();
     await expect(page.getByText('Enter your first name')).toBeVisible();
 
-    await page.getByLabel('First name').fill('Ada');
-    await page.getByLabel('Last name').fill('Byron');
-    await page.getByLabel('Email').fill('not an email');
+    await fillBuyer(page, 'not an email');
+    await page.getByLabel('Phone').fill('call me');
+    await page.getByLabel('Postcode').fill('12345');
     await page.getByRole('button', { name: 'Continue to payment' }).click();
     await expect(page.getByText('Enter an email address')).toBeVisible();
+    await expect(page.getByText('Enter a phone number')).toBeVisible();
+    await expect(page.getByText('Enter a postcode like BS1 5TR')).toBeVisible();
 
-    await page.getByLabel('Email').fill('ada@example.com');
+    await fillBuyer(page, 'ada@gmial.com');
+    await page.getByLabel('Phone').focus();
+    await page.getByRole('button', { name: 'Did you mean ada@gmail.com?' }).click();
+    await expect(page.getByLabel('Email')).toHaveValue('ada@gmail.com');
+
     await page.getByRole('button', { name: 'Continue to payment' }).click();
 
     // Riverside's Stripe account is a stand-in, so payment stops here, with nobody charged.
     await expect(page.getByText("You haven't been charged")).toBeVisible();
 
     await page.reload();
-    await expect(page.getByLabel('Email')).toHaveValue('ada@example.com');
+    await expect(page.getByLabel('Email')).toHaveValue('ada@gmail.com');
+    await expect(page.getByLabel('Postcode')).toHaveValue('BS1 5TR');
   });
 
   test('changing tickets gives the hold back', async ({ page }) => {
@@ -115,10 +157,8 @@ test.describe('checkout', () => {
     const tickets = page.getByRole('region', { name: 'Tickets' });
 
     await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
-    await tickets.getByRole('button', { name: 'Continue with 1 ticket' }).click();
-    await page.getByLabel('First name').fill('Ada');
-    await page.getByLabel('Last name').fill('Byron');
-    await page.getByLabel('Email').fill('ada@example.com');
+    await tickets.getByRole('button', { name: 'Continue' }).click();
+    await fillBuyer(page, 'ada@example.com');
     await page.getByRole('button', { name: 'Get tickets' }).click();
 
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
@@ -128,7 +168,9 @@ test.describe('checkout', () => {
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
 
     await page.getByRole('link', { name: 'View your tickets' }).click();
-    await expect(page.getByRole('heading', { name: 'Moonlight Jazz Night' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Moonlight Jazz Night' }),
+    ).toBeVisible();
     await expect(page.getByRole('img', { name: 'QR code for Free Pre-show Talk' })).toBeVisible({
       timeout: 15_000,
     });
@@ -146,10 +188,8 @@ test.describe('checkout', () => {
     const tickets = page.getByRole('region', { name: 'Tickets' });
 
     await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
-    await tickets.getByRole('button', { name: 'Continue with 1 ticket' }).click();
-    await page.getByLabel('First name').fill('Ada');
-    await page.getByLabel('Last name').fill('Byron');
-    await page.getByLabel('Email').fill(email);
+    await tickets.getByRole('button', { name: 'Continue' }).click();
+    await fillBuyer(page, email);
     await page.getByRole('button', { name: 'Get tickets' }).click();
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
 
@@ -163,7 +203,15 @@ test.describe('checkout', () => {
       }
 
       const message = await request.get(`${MAILPIT}/api/v1/message/${id}`);
-      const { HTML } = (await message.json()) as { HTML: string };
+      const { HTML, Inline, Attachments } = (await message.json()) as {
+        HTML: string;
+        Inline: { ContentType: string }[];
+        Attachments: { FileName: string }[];
+      };
+
+      // The ticket's QR code travels inside the message, with a calendar file beside it.
+      expect(Inline.map(({ ContentType }) => ContentType)).toContain('image/png');
+      expect(Attachments.map(({ FileName }) => FileName)).toContain('event.ics');
 
       return /href="([^"]+\/orders\/[^"]+)"/.exec(HTML)?.[1] ?? '';
     };
@@ -187,4 +235,13 @@ test.describe('checkout', () => {
       page.getByRole('heading', { name: "This checkout can't be opened here" }),
     ).toBeVisible();
   });
+});
+
+test('addresses that cannot be right get a page that says so', async ({ page }) => {
+  await page.goto(`${STOREFRONT}/nothing-here`);
+  await expect(page.getByRole('heading', { name: "We can't find that page" })).toBeVisible();
+  await expect(page.getByText('Error 404')).toBeVisible();
+
+  await page.goto(`${STOREFRONT}/bad-request`);
+  await expect(page.getByText('Error 400')).toBeVisible();
 });

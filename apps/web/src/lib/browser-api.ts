@@ -21,10 +21,3 @@ export function readCheckoutToken(checkoutId: string): string | null {
     return null;
   }
 }
-
-/** The API's own words for a refused request. */
-export function problemMessage(error: unknown, fallback: string): string {
-  const { detail, title } = (error ?? {}) as { detail?: string; title?: string };
-
-  return detail ?? title ?? fallback;
-}

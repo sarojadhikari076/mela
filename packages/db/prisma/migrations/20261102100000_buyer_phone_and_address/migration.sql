@@ -1,0 +1,16 @@
+-- AlterTable
+ALTER TABLE "checkout" ADD COLUMN     "address_line1" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "address_line2" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "city" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "country" TEXT NOT NULL DEFAULT 'GB',
+ADD COLUMN     "phone" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "postcode" TEXT NOT NULL DEFAULT '';
+
+-- AlterTable
+ALTER TABLE "order" ADD COLUMN     "address_line1" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "address_line2" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "city" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "country" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "phone" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "postcode" TEXT NOT NULL DEFAULT '';
+

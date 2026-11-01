@@ -1,11 +1,17 @@
 import { z } from 'zod';
 
 import { moneySchema } from './catalog.js';
+import { COUNTRY_CODES } from './countries.js';
 
 const MAX_LINES = 20;
 const MAX_LINE_QUANTITY = 50;
 const MAX_CHOICES_PER_LINE = 20;
 const NAME_MAX_LENGTH = 100;
+const ADDRESS_LINE_MAX_LENGTH = 200;
+const POSTCODE_MAX_LENGTH = 12;
+/** E.164 allows 15 digits, and the shortest real numbers have about 7. */
+const PHONE_PATTERN = /^\+?\d{7,15}$/;
+const UK_POSTCODE_PATTERN = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/;
 
 export const CHECKOUT_STATUSES = ['OPEN', 'COMPLETED', 'EXPIRED', 'CANCELLED', 'REFUNDED'] as const;
 
@@ -23,16 +29,42 @@ export const createCheckoutSchema = z.strictObject({
   lines: z.array(checkoutLineInputSchema).min(1).max(MAX_LINES),
 });
 
-export const checkoutDetailsSchema = z.strictObject({
-  firstName: z.string().trim().min(1, 'Enter your first name').max(NAME_MAX_LENGTH),
-  lastName: z.string().trim().min(1, 'Enter your last name').max(NAME_MAX_LENGTH),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.email('Enter an email address like you@example.com')),
-  ageConfirmed: z.boolean(),
-});
+/** People type numbers with spaces and brackets, so those go before it's checked. */
+const phoneSchema = z
+  .string()
+  .transform((phone) => phone.replace(/[\s().-]/g, ''))
+  .pipe(z.string().regex(PHONE_PATTERN, 'Enter a phone number, like 07700 900123'));
+
+export const checkoutDetailsSchema = z
+  .strictObject({
+    firstName: z.string().trim().min(1, 'Enter your first name').max(NAME_MAX_LENGTH),
+    lastName: z.string().trim().min(1, 'Enter your last name').max(NAME_MAX_LENGTH),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .pipe(z.email('Enter an email address like you@example.com')),
+    phone: phoneSchema,
+    addressLine1: z
+      .string()
+      .trim()
+      .min(1, 'Enter the first line of your address')
+      .max(ADDRESS_LINE_MAX_LENGTH),
+    addressLine2: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
+    city: z.string().trim().min(1, 'Enter your town or city').max(ADDRESS_LINE_MAX_LENGTH),
+    postcode: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .min(1, 'Enter your postcode')
+      .max(POSTCODE_MAX_LENGTH),
+    country: z.enum(COUNTRY_CODES),
+    ageConfirmed: z.boolean(),
+  })
+  .refine(({ country, postcode }) => country !== 'GB' || UK_POSTCODE_PATTERN.test(postcode), {
+    path: ['postcode'],
+    message: 'Enter a postcode like BS1 5TR',
+  });
 
 export const checkoutLineSchema = z.object({
   id: z.uuid(),
@@ -51,10 +83,24 @@ export const checkoutSchema = z.object({
   status: z.enum(CHECKOUT_STATUSES),
   eventSlug: z.string(),
   eventName: z.string(),
+  /** What the buyer sees beside their basket, so they know what they're paying for. */
+  event: z.object({
+    startsAt: z.iso.datetime(),
+    timezone: z.string(),
+    venueName: z.string(),
+    city: z.string(),
+    coverImageUrl: z.url().nullable(),
+  }),
   expiresAt: z.iso.datetime(),
   firstName: z.string(),
   lastName: z.string(),
   email: z.string(),
+  phone: z.string(),
+  addressLine1: z.string(),
+  addressLine2: z.string(),
+  city: z.string(),
+  postcode: z.string(),
+  country: z.string(),
   ageConfirmed: z.boolean(),
   /** Buyers must declare they meet this. Null when nothing in the basket has an age limit. */
   minimumAge: z.number().int().nullable(),
@@ -88,9 +134,15 @@ export const orderTicketsSchema = z.object({
   eventName: z.string(),
   eventSlug: z.string(),
   startsAt: z.iso.datetime(),
+  endsAt: z.iso.datetime(),
   timezone: z.string(),
   venueName: z.string(),
+  venueAddress: z.string(),
   city: z.string(),
+  coverImageUrl: z.url().nullable(),
+  /** The event's own words, shown with the tickets because that's where buyers look. */
+  refundPolicy: z.string(),
+  minimumAge: z.number().int().nullable(),
   total: moneySchema,
   items: z.array(
     z.object({

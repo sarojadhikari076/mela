@@ -1,17 +1,24 @@
 import { buttonVariants } from '@heroui/react';
+import { StatusScreen } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
-import NextLink from 'next/link';
+import Link from 'next/link';
 
 export const metadata: Metadata = { title: 'Page not found · TicketPulse' };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-4 px-4 py-16">
-      <h1 className="text-3xl">We can&apos;t find that page</h1>
-      <p className="text-muted">The event may have ended, or its address may have changed.</p>
-      <NextLink className={`${buttonVariants()} self-start`} href="/">
-        Go to TicketPulse
-      </NextLink>
-    </main>
+    <StatusScreen
+      actions={
+        <Link className={buttonVariants()} href="/">
+          See what&apos;s on
+        </Link>
+      }
+      code="404"
+      isFullPage={false}
+      title="We can't find that page"
+    >
+      The event may have moved, or the link may be old. If you bought a ticket, your email has the
+      right link.
+    </StatusScreen>
   );
 }

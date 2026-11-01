@@ -57,7 +57,8 @@ export class CheckoutCompletion {
   }
 
   private async writeOrder(record: CheckoutRecord, payment: Payment | null): Promise<void> {
-    const { id, organizationId, eventId, firstName, lastName, email } = record;
+    const { id, organizationId, eventId, firstName, lastName, email, phone } = record;
+    const { addressLine1, addressLine2, city, postcode, country } = record;
     const { currency, feeMode, vatRateBp, items } = record;
     const price = priceOf(record);
 
@@ -75,6 +76,12 @@ export class CheckoutCompletion {
         firstName,
         lastName,
         email,
+        phone,
+        addressLine1,
+        addressLine2,
+        city,
+        postcode,
+        country,
         subtotalMinor: price.subtotalMinor,
         discountMinor: price.discountMinor,
         buyerFeeMinor: price.buyerFeeMinor,

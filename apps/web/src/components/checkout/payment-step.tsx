@@ -1,13 +1,7 @@
 'use client';
 
-import {
-  AlertContent,
-  AlertDescription,
-  AlertIndicator,
-  AlertRoot,
-  Button,
-  Spinner,
-} from '@heroui/react';
+import { LockFill } from '@gravity-ui/icons';
+import { Button, Spinner } from '@heroui/react';
 import {
   Elements,
   ExpressCheckoutElement,
@@ -16,8 +10,12 @@ import {
   useStripe,
 } from '@stripe/react-stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
-import type { CheckoutPayment } from '@ticketpulse/contracts';
+import type { CheckoutPayment, CheckoutView } from '@ticketpulse/contracts';
+import { useTheme } from 'next-themes';
 import { useState } from 'react';
+
+import { stripeAppearance } from '../../lib/stripe-appearance';
+import { Problem } from '../problem';
 
 /** Shows nothing on a device without them, or until the domain is registered with Stripe. */
 const EXPRESS_METHODS = {
@@ -48,11 +46,26 @@ function stripeFor(publishableKey: string, stripeAccount: string) {
   return stripe;
 }
 
+type Buyer = Pick<
+  CheckoutView,
+  | 'firstName'
+  | 'lastName'
+  | 'email'
+  | 'phone'
+  | 'addressLine1'
+  | 'addressLine2'
+  | 'city'
+  | 'postcode'
+  | 'country'
+>;
+
 function PaymentForm({
+  buyer,
   returnUrl,
   total,
   onPaid,
 }: {
+  buyer: Buyer;
   returnUrl: string;
   total: string;
   onPaid: () => void;
@@ -104,20 +117,31 @@ function PaymentForm({
 
   return (
     <form className="flex flex-col gap-4" onSubmit={pay}>
-      {error && (
-        <AlertRoot status="danger">
-          <AlertIndicator />
-          <AlertContent>
-            <AlertDescription>{error}</AlertDescription>
-          </AlertContent>
-        </AlertRoot>
-      )}
+      {error && <Problem message={error} />}
       <ExpressCheckoutElement
         options={{ paymentMethods: EXPRESS_METHODS }}
         onConfirm={() => void payWithWallet()}
       />
-      <PaymentElement />
-      <Button isDisabled={!stripe} isPending={isPaying} type="submit">
+      {/* Only ever in the buyer's browser, so details the buyer has typed aren't asked twice. */}
+      <PaymentElement
+        options={{
+          defaultValues: {
+            billingDetails: {
+              name: `${buyer.firstName} ${buyer.lastName}`,
+              email: buyer.email,
+              phone: buyer.phone,
+              address: {
+                line1: buyer.addressLine1,
+                line2: buyer.addressLine2,
+                city: buyer.city,
+                postal_code: buyer.postcode,
+                country: buyer.country,
+              },
+            },
+          },
+        }}
+      />
+      <Button fullWidth isDisabled={!stripe} isPending={isPaying} size="lg" type="submit">
         {({ isPending }) => (
           <>
             {isPending && <Spinner color="current" size="sm" />}
@@ -125,31 +149,39 @@ function PaymentForm({
           </>
         )}
       </Button>
+      <p className="flex items-center justify-center gap-1.5 text-sm text-muted">
+        <LockFill aria-hidden className="size-3.5" />
+        Paid securely through Stripe. We never see your card number.
+      </p>
     </form>
   );
 }
 
 export function PaymentStep({
   payment: { publishableKey, stripeAccountId, clientSecret },
+  buyer,
   returnUrl,
   total,
   onPaid,
 }: {
   payment: CheckoutPayment;
+  buyer: Buyer;
   returnUrl: string;
   total: string;
   onPaid: () => void;
 }) {
+  const { resolvedTheme } = useTheme();
+
   if (!publishableKey || !stripeAccountId || !clientSecret) {
     return null;
   }
 
   return (
     <Elements
-      options={{ clientSecret, appearance: { theme: 'night' } }}
+      options={{ clientSecret, appearance: stripeAppearance(resolvedTheme !== 'light') }}
       stripe={stripeFor(publishableKey, stripeAccountId)}
     >
-      <PaymentForm returnUrl={returnUrl} total={total} onPaid={onPaid} />
+      <PaymentForm buyer={buyer} returnUrl={returnUrl} total={total} onPaid={onPaid} />
     </Elements>
   );
 }

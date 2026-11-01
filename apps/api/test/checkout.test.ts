@@ -33,6 +33,12 @@ const buyer = {
   firstName: 'Ada',
   lastName: 'Byron',
   email: ' Ada@Example.com ',
+  phone: '07700 900123',
+  addressLine1: '1 Clifton Road',
+  addressLine2: '',
+  city: 'Bristol',
+  postcode: 'BS1 5TR',
+  country: 'GB',
   ageConfirmed: false,
 };
 
@@ -252,6 +258,45 @@ describe('checkout', () => {
 
       expect(read.body).toMatchObject({ email: 'ada@example.com' });
       expect(read.body).not.toHaveProperty('token');
+    });
+
+    it('keeps a phone number and an address, tidied up', async () => {
+      const { id, token } = await started(await addTicket());
+      const saved = await withToken(http().patch(`/v1/checkouts/${id}`), token)
+        .send({ ...buyer, phone: '+44 (0)7700-900 123', postcode: 'bs1 5tr' })
+        .expect(200);
+
+      expect(saved.body).toMatchObject({
+        phone: '+4407700900123',
+        addressLine1: '1 Clifton Road',
+        city: 'Bristol',
+        postcode: 'BS1 5TR',
+        country: 'GB',
+      });
+    });
+
+    it.each([
+      ['no phone', { phone: '' }, 'phone'],
+      ['a phone with letters', { phone: 'call me' }, 'phone'],
+      ['no address', { addressLine1: '  ' }, 'addressLine1'],
+      ['no town', { city: '' }, 'city'],
+      ['a UK postcode that can’t be right', { postcode: '12345' }, 'postcode'],
+      ['a country that isn’t one', { country: 'XX' }, 'country'],
+    ])('refuses %s, and says which field', async (_name, change, field) => {
+      const { id, token } = await started(await addTicket());
+      const response = await withToken(http().patch(`/v1/checkouts/${id}`), token)
+        .send({ ...buyer, ...change })
+        .expect(422);
+
+      expect(JSON.stringify(response.body)).toContain(field);
+    });
+
+    it('takes any postcode format outside the UK', async () => {
+      const { id, token } = await started(await addTicket());
+
+      await withToken(http().patch(`/v1/checkouts/${id}`), token)
+        .send({ ...buyer, country: 'US', postcode: '90210' })
+        .expect(200);
     });
 
     it('answers a wrong or missing token as if it had no such checkout', async () => {

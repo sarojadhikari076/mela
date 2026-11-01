@@ -14,12 +14,13 @@ The live state of the build, loaded automatically into every AI session. Update 
 
 Don't create a GitHub repository, push or deploy.
 
-Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are done and waiting for their test.
+The owner's 14-point improvement list is part done. Still to do, in this order:
 
-1. **Check the working tree first.** Another session may have uncommitted work here (see Sessions can share this checkout).
-2. **M1's list is done, apart from Apple Pay and Google Pay,** which need HTTPS and a registered domain, so they wait for staging. The exit test passed: the owner bought a test ticket, and 100 buyers for 1 ticket gave 1 sale.
-3. **Refunds and cancelling,** which must exist before real sales.
-4. **Then Phase 2's list,** with the owner choosing the order.
+1. **Code clean-up (item 4).** Replace the remaining `const UNREACHABLE` copies and `as { title?: string }` casts with `attempt` from `@ticketpulse/api-client`, use `formatCount`, and split `ticket-board.tsx` (over 1,000 lines) and `ticket-drawer.tsx`.
+2. **Dashboard polish (items 2, 11 and 14).** Check every form and drawer in both themes at phone width: Settings, event editor, ticket drawer, order page, sign-in. Field contrast is fixed in tokens, but these screens haven't been reviewed since.
+3. **Gaps (item 12).** Promo codes, add-ons and text questions at checkout, general API rate limiting, the sign-in forms' `method` (see Known problems), CSV export, an attendee list and server search in the command palette.
+4. Run the whole of `pnpm test:e2e`. Only events, orders, audit log, storefront and preview specs have run since these changes.
+5. Then refunds and cancelling, which must exist before real sales.
 
 ## Built and verified
 
@@ -28,6 +29,16 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Storefront, checkout and ticket email.** Needs `pnpm dev` restarted, which applies the migration. The dashboard's remaining refactors are listed under Next step.
+
+1. Open http://localhost:3000. It lists what's on sale. Use the header's control to switch System, Light and Dark, then reload.
+2. Open an event. There's one column, and tickets run edge to edge. Choose tickets: a bar shows the count and the all-in total.
+3. Continue. Three steps show, with a hold timer and a summary that stays in view. On a phone the summary folds up, with the total showing.
+4. Type a bad phone number, a bad UK postcode, then `you@gmial.com`. Each says what to fix, and the email offers a correction.
+5. Pay on First Real Sale with card 4242 4242 4242 4242. Stripe's form follows the theme and is filled in from your details.
+6. Open your tickets. Each is a stub with a QR code, with calendar, directions and print.
+7. Open Mailpit at http://localhost:8025. The email has the event, each QR code inside the message, the receipt, refund policy and a calendar file. In the dashboard, the order shows the phone and address.
 
 **Lists, charts and pages for when things go wrong.** Needs `pnpm dev` restarted, which applies the migration and moves seeded orders to about now.
 
@@ -326,7 +337,6 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Revenue and order lists aren't limited for event managers to their own events,** like everything else they see (doc 03).
 - **Checkout doesn't offer add-ons, text questions, whole-order questions, health questions or promo codes yet,** and donation tickets charge their minimum. The API takes add-ons, but no page shows them. A required text or health question isn't enforced.
 - **Nothing limits holds per buyer or IP,** so a script could hold capacity for 15 minutes at a time. This must exist before release (doc 07).
-- **Email typos aren't caught,** which doc 04 asks for.
 - **Event edits take up to a minute to reach the public page,** and a page that's just been published can stay missing for about 10 seconds. Prices and ticket states are always live. See doc 14, decision 118.
 - **The event page has no location map, lineup, FAQs, add to calendar, organiser page or event theming,** and no structured data (M3). Its LCP and JS budgets in docs 03 and 11 haven't been measured, and the cover isn't resized for phones.
 - **Public routes have no rate limit,** and `Cache-Control` on availability does nothing until a CDN sits in front. General API rate limiting must cover them before release.
@@ -386,6 +396,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Improvement pass, part 2: the storefront gained a theme control, a home page, a one-column event page with tickets edge to edge, a three-step checkout that takes phone and address, ticket stubs and status pages. The order email was rebuilt with a shared layout, inline QR codes and a calendar file, because a credential must never sit in a URL. Lint caught the calendar file failing to escape semicolons.
 - Improvement pass, part 1: owner's list before new features. Added one paged, searchable, sortable list contract and a `DataGrid` for every organiser table, organisation-wide Orders and Audience, daily sales in SQL with charts on Home, Finance and the overview, skeletons and 400, 404 and 500 pages. Fixed input contrast at its root: the preset's field had no border and a card's fill. Removed the event drawer, and TanStack Table and Query, which nothing imported. The old events filter only saw the page it had loaded.
 - M1's list: ran a whole payment plan on the connected account with a Stripe test clock, covering deposit, off-session instalments with our fee, failure, recovery, a bank's challenge and default. The first run failed on a null fee, because Stripe attaches it just after the charge. Added Apple Pay and Google Pay buttons, which can't be proven without HTTPS, and a scripted, captioned demo recording with a real test card payment.
 - Webhooks and k6: ran Stripe's listener and k6 from Docker, with no login. A real payment with no browser open reached an order, tickets and email through the webhook alone. Stripe refused one address for both event kinds, so account events got their own route and secret. k6 gave 100 buyers, 1 ticket, 1 sale, confirmed from the database. A 500-buyer run looked like an API failure, and turned out to be Docker's bridge: the API never restarted, and a direct run was exact. Test event cleanup now removes orders too.

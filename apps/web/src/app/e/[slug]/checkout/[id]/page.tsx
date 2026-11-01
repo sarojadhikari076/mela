@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 
-import { CheckoutFlow } from '../../../../../components/checkout-flow';
+import { CheckoutFlow, CheckoutSkeleton } from '../../../../../components/checkout/checkout-flow';
 
 export const metadata = { title: 'Checkout · TicketPulse', robots: { index: false } };
 
@@ -12,10 +12,8 @@ export function generateStaticParams() {
 /** Everything here belongs to one buyer, so it's only ever read in their browser. */
 export default function CheckoutPage() {
   return (
-    <main className="mx-auto w-full max-w-5xl p-4 lg:p-8">
-      <Suspense fallback={null}>
-        <CheckoutFlow />
-      </Suspense>
-    </main>
+    <Suspense fallback={<CheckoutSkeleton />}>
+      <CheckoutFlow />
+    </Suspense>
   );
 }

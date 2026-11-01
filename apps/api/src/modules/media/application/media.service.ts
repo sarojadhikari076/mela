@@ -58,6 +58,11 @@ export class MediaService {
     return imageId === null ? null : this.storage.publicUrlOf(this.imageKey(imageId));
   }
 
+  /** For a list that spans organisers, where there's no tenant to read it from. */
+  publicUrlIn(organizationId: string, imageId: string | null): string | null {
+    return imageId === null ? null : this.storage.publicUrlOf(imageKey(organizationId, imageId));
+  }
+
   async prepareUpload(
     eventId: string,
     { kind, contentType, sizeBytes }: ImageUploadInput,

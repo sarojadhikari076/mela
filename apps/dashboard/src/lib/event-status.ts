@@ -40,7 +40,7 @@ export const FEE_MODE_LABELS: Record<EventView['feeMode'], string> = {
   ABSORB: 'Taken from your price',
 };
 
-export { REFUND_POLICY_LABELS } from '@ticketpulse/ui';
+export { REFUND_POLICY_LABELS } from '@ticketpulse/contracts';
 
 export const READINESS_LABELS: Record<EventReadinessCheck, string> = {
   DESCRIPTION: 'Describe your event',

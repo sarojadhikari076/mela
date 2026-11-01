@@ -1,13 +1,19 @@
 import { Controller, Get, Header, Param } from '@nestjs/common';
 import { ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
-import { problemSchema, publicAvailabilitySchema, publicEventSchema } from '@ticketpulse/contracts';
-import type { PublicAvailability, PublicEvent } from '@ticketpulse/contracts';
+import {
+  problemSchema,
+  publicAvailabilitySchema,
+  publicEventListSchema,
+  publicEventSchema,
+} from '@ticketpulse/contracts';
+import type { PublicAvailability, PublicEvent, PublicEventList } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '../../../core/authorization/policy.js';
 import { PublicEventsService } from '../application/public-events.service.js';
 
 class PublicEventDto extends createZodDto(publicEventSchema) {}
+class PublicEventListDto extends createZodDto(publicEventListSchema) {}
 class PublicAvailabilityDto extends createZodDto(publicAvailabilitySchema) {}
 class PublicProblemDto extends createZodDto(problemSchema) {}
 
@@ -19,6 +25,13 @@ const AVAILABILITY_CACHE = 'public, max-age=3';
 @Controller('public/events')
 export class PublicEventsController {
   constructor(private readonly events: PublicEventsService) {}
+
+  @Get()
+  @Public()
+  @ZodResponse({ type: PublicEventListDto })
+  list(): Promise<PublicEventList> {
+    return this.events.listUpcoming();
+  }
 
   @Get(':slug')
   @Public()

@@ -1,0 +1,236 @@
+'use client';
+
+import {
+  Button,
+  Checkbox,
+  Description,
+  FieldError,
+  Form,
+  Input,
+  Label,
+  Spinner,
+  TextField,
+} from '@heroui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { attempt, checkoutsControllerSaveDetails } from '@ticketpulse/api-client';
+import {
+  checkoutDetailsSchema,
+  checkoutSchema,
+  DEFAULT_COUNTRY,
+  suggestEmail,
+  type CheckoutDetails,
+  type CheckoutView,
+} from '@ticketpulse/contracts';
+import { useState, type ComponentProps, type ReactNode } from 'react';
+import { Controller, useForm, type Control, type FieldPath } from 'react-hook-form';
+
+import { browserApi } from '../../lib/browser-api';
+import { Problem } from '../problem';
+import { CountryField } from './country-field';
+
+const UNREACHABLE = "We couldn't reach the server. Your details haven't been saved.";
+
+function Field({
+  control,
+  name,
+  label,
+  type = 'text',
+  autoComplete,
+  isRequired = true,
+  description,
+  onBlur,
+}: {
+  control: Control<CheckoutDetails>;
+  name: FieldPath<CheckoutDetails>;
+  label: string;
+  type?: ComponentProps<typeof TextField>['type'];
+  autoComplete: string;
+  isRequired?: boolean;
+  description?: ReactNode;
+  onBlur?: (value: string) => void;
+}) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <TextField
+          fullWidth
+          isInvalid={fieldState.invalid}
+          isRequired={isRequired}
+          name={field.name}
+          type={type}
+          validationBehavior="aria"
+          value={String(field.value)}
+          onBlur={() => {
+            field.onBlur();
+            onBlur?.(String(field.value));
+          }}
+          onChange={field.onChange}
+        >
+          <Label>{label}</Label>
+          <Input ref={field.ref} autoComplete={autoComplete} />
+          {description && !fieldState.invalid && <Description>{description}</Description>}
+          <FieldError>{fieldState.error?.message}</FieldError>
+        </TextField>
+      )}
+    />
+  );
+}
+
+function FormSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="flex flex-col gap-4">
+      <legend className="pb-1 text-base font-semibold">{title}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+export function DetailsForm({
+  checkout,
+  isFree,
+  token,
+  onSaved,
+}: {
+  checkout: CheckoutView;
+  isFree: boolean;
+  token: string;
+  onSaved: (checkout: CheckoutView) => Promise<void>;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [suggestion, setSuggestion] = useState<string | null>(null);
+  const { control, handleSubmit, formState, setValue } = useForm<CheckoutDetails>({
+    resolver: zodResolver(checkoutDetailsSchema),
+    defaultValues: {
+      firstName: checkout.firstName,
+      lastName: checkout.lastName,
+      email: checkout.email,
+      phone: checkout.phone,
+      addressLine1: checkout.addressLine1,
+      addressLine2: checkout.addressLine2,
+      city: checkout.city,
+      postcode: checkout.postcode,
+      country: (checkout.country || DEFAULT_COUNTRY) as CheckoutDetails['country'],
+      ageConfirmed: checkout.ageConfirmed,
+    },
+    mode: 'onTouched',
+  });
+
+  async function save(body: CheckoutDetails) {
+    setError(null);
+
+    const result = await attempt(
+      () =>
+        checkoutsControllerSaveDetails({
+          client: browserApi,
+          path: { id: checkout.id },
+          headers: { 'x-checkout-token': token },
+          body,
+        }),
+      UNREACHABLE,
+    );
+
+    if (result.ok) {
+      await onSaved(checkoutSchema.parse(result.data));
+    } else {
+      setError(result.message);
+    }
+  }
+
+  return (
+    <Form
+      method="post"
+      className="flex flex-col gap-8"
+      validationBehavior="aria"
+      onSubmit={(event) => void handleSubmit(save)(event)}
+    >
+      {error && <Problem message={error} />}
+
+      <FormSection title="Who's going">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field autoComplete="given-name" control={control} label="First name" name="firstName" />
+          <Field autoComplete="family-name" control={control} label="Last name" name="lastName" />
+          <Field
+            autoComplete="email"
+            control={control}
+            description={
+              suggestion ? (
+                <button
+                  className="text-left underline underline-offset-2"
+                  type="button"
+                  onClick={() => {
+                    setValue('email', suggestion, { shouldValidate: true });
+                    setSuggestion(null);
+                  }}
+                >
+                  Did you mean {suggestion}?
+                </button>
+              ) : (
+                'Your tickets go here.'
+              )
+            }
+            label="Email"
+            name="email"
+            type="email"
+            onBlur={(email) => {
+              setSuggestion(suggestEmail(email));
+            }}
+          />
+          <Field
+            autoComplete="tel"
+            control={control}
+            description="Only used if something changes on the day."
+            label="Phone"
+            name="phone"
+            type="tel"
+          />
+        </div>
+      </FormSection>
+
+      <FormSection title="Billing address">
+        <CountryField control={control} name="country" />
+        <Field autoComplete="address-line1" control={control} label="Address" name="addressLine1" />
+        <Field
+          autoComplete="address-line2"
+          control={control}
+          isRequired={false}
+          label="Flat, suite or building (optional)"
+          name="addressLine2"
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field autoComplete="address-level2" control={control} label="Town or city" name="city" />
+          <Field autoComplete="postal-code" control={control} label="Postcode" name="postcode" />
+        </div>
+      </FormSection>
+
+      {checkout.minimumAge !== null && (
+        <Controller
+          control={control}
+          name="ageConfirmed"
+          render={({ field }) => (
+            <Checkbox isSelected={field.value} onChange={field.onChange}>
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <Checkbox.Content>
+                <Label>
+                  Everyone in this order will be {checkout.minimumAge} or over. ID may be checked.
+                </Label>
+              </Checkbox.Content>
+            </Checkbox>
+          )}
+        />
+      )}
+
+      <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
+        {({ isPending }) => (
+          <>
+            {isPending && <Spinner color="current" size="sm" />}
+            {isFree ? 'Get tickets' : 'Continue to payment'}
+          </>
+        )}
+      </Button>
+    </Form>
+  );
+}

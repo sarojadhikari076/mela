@@ -110,6 +110,13 @@ export class OrdersService {
       vat: money(order.vatMinor),
       organiserReceives: money(order.totalMinor - order.platformFeeMinor),
       feeMode: order.feeMode,
+      phone: order.phone,
+      address: [
+        order.addressLine1,
+        order.addressLine2,
+        `${order.city} ${order.postcode}`.trim(),
+        order.country,
+      ].filter((line) => line !== ''),
       isEmailed: order.emailSentAt !== null,
       paymentIntentId: order.paymentIntentId,
       items: order.items.map(({ id: itemId, nameSnapshot, choiceNames, quantity, ...item }) => ({

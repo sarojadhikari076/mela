@@ -25,6 +25,29 @@ export const REFUND_POLICIES = [
   'CUSTOM',
 ] as const;
 
+export const REFUND_POLICY_LABELS: Record<(typeof REFUND_POLICIES)[number], string> = {
+  NO_REFUNDS: 'No refunds',
+  UP_TO_7_DAYS: 'Refunds up to 7 days before',
+  UP_TO_14_DAYS: 'Refunds up to 14 days before',
+  UP_TO_30_DAYS: 'Refunds up to 30 days before',
+  CUSTOM: 'My own policy',
+};
+
+/** In the buyer's words: the organiser's own text, or what the standard choice means. */
+export function describeRefundPolicy({
+  refundPolicy,
+  refundPolicyDetails,
+}: {
+  refundPolicy: (typeof REFUND_POLICIES)[number] | null;
+  refundPolicyDetails: string;
+}): string {
+  if (refundPolicy === null) {
+    return 'Ask the organiser';
+  }
+
+  return refundPolicy === 'CUSTOM' ? refundPolicyDetails : REFUND_POLICY_LABELS[refundPolicy];
+}
+
 export const EVENT_ACTIONS = ['PUBLISH', 'UNPUBLISH', 'CANCEL', 'ARCHIVE'] as const;
 
 export const EVENT_READINESS_CHECKS = [
@@ -238,6 +261,22 @@ export const publicTicketSchema = z.object({
   ),
 });
 
+/** One event in the public list. Prices stay on its page, where they're always live. */
+export const publicEventCardSchema = publicEventSchema.pick({
+  id: true,
+  name: true,
+  slug: true,
+  summary: true,
+  venueName: true,
+  city: true,
+  timezone: true,
+  coverImageUrl: true,
+  organiserName: true,
+  startsAt: true,
+});
+
+export const publicEventListSchema = z.object({ items: z.array(publicEventCardSchema) });
+
 /** Advisory, because the hold decides the truth. Never includes how many are left. */
 export const publicAvailabilitySchema = z.object({
   saleStatus: z.enum(PUBLIC_SALE_STATUSES),
@@ -258,6 +297,8 @@ export type EventInput = z.infer<typeof eventInputSchema>;
 export type EventView = z.infer<typeof eventSchema>;
 export type EventList = z.infer<typeof eventListSchema>;
 export type PublicEvent = z.infer<typeof publicEventSchema>;
+export type PublicEventCard = z.infer<typeof publicEventCardSchema>;
+export type PublicEventList = z.infer<typeof publicEventListSchema>;
 export type PublicTicket = z.infer<typeof publicTicketSchema>;
 export type PublicAvailability = z.infer<typeof publicAvailabilitySchema>;
 export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;

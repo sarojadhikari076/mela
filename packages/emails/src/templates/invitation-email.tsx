@@ -1,4 +1,6 @@
-import { Body, Button, Container, Head, Heading, Html, Preview, Text } from 'react-email';
+import { Button, Section, Text } from 'react-email';
+
+import { CARD_PADDING, EmailLayout, primaryButton, text } from './email-layout.js';
 
 export type InvitationEmailProps = {
   organizationName: string;
@@ -14,21 +16,19 @@ export function InvitationEmail({
   url,
 }: InvitationEmailProps) {
   return (
-    <Html lang="en">
-      <Head />
-      <Preview>{`${inviterName} invited you to ${organizationName} on TicketPulse.`}</Preview>
-      <Body>
-        <Container>
-          <Heading>Join {organizationName}</Heading>
-          <Text>
-            {inviterName} invited you to help run events at {organizationName} as {roleName}.
-          </Text>
-          <Button href={url}>Accept invitation</Button>
-          <Text>
-            This link works for 7 days. If you weren&apos;t expecting it, you can ignore this email.
-          </Text>
-        </Container>
-      </Body>
-    </Html>
+    <EmailLayout
+      footer="This link works for 7 days. If you weren't expecting it, you can ignore this email."
+      preview={`${inviterName} invited you to ${organizationName} on TicketPulse.`}
+    >
+      <Section style={{ padding: CARD_PADDING }}>
+        <Text style={text.heading}>Join {organizationName}</Text>
+        <Text style={{ ...text.body, marginTop: '12px' }}>
+          {inviterName} invited you to help run events at {organizationName} as {roleName}.
+        </Text>
+        <Button href={url} style={{ ...primaryButton, marginTop: '24px' }}>
+          Accept invitation
+        </Button>
+      </Section>
+    </EmailLayout>
   );
 }

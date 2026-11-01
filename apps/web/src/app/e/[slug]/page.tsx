@@ -1,10 +1,11 @@
-import { buttonVariants, Skeleton } from '@heroui/react';
-import { EventPage } from '@ticketpulse/ui';
+import { CircleXmark, Ticket } from '@gravity-ui/icons';
+import { Skeleton } from '@heroui/react';
+import { EmptyState, EventPage } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { TicketPicker } from '../../../components/ticket-picker';
+import { TicketPicker } from '../../../components/event/ticket-picker';
 import {
   displayPrice,
   getAvailability,
@@ -58,24 +59,37 @@ async function LiveTickets({ slug, timeZone }: { slug: string; timeZone: string 
   const availability = await getAvailability(slug);
 
   if (!availability) {
-    return <p className="text-muted">Tickets can&apos;t be shown right now. Try again shortly.</p>;
+    return (
+      <EmptyState icon={Ticket} title="Tickets can't be shown right now">
+        This is on our side, not yours. Try again shortly.
+      </EmptyState>
+    );
   }
 
   if (availability.saleStatus === 'CANCELLED') {
     return (
-      <p>This event has been cancelled. The organiser will contact ticket holders about refunds.</p>
+      <EmptyState icon={CircleXmark} title="This event has been cancelled">
+        The organiser will contact ticket holders about refunds.
+      </EmptyState>
     );
   }
 
   if (availability.categories.length === 0) {
-    return <p className="text-muted">No tickets are on sale yet.</p>;
+    return (
+      <EmptyState icon={Ticket} title="No tickets are on sale yet">
+        Check back soon, or follow the organiser for news.
+      </EmptyState>
+    );
   }
 
   return (
     <>
-      {availability.saleStatus === 'ENDED' && <p>This event has ended.</p>}
+      {availability.saleStatus === 'ENDED' && (
+        <p className="text-muted">This event has ended, so tickets are no longer on sale.</p>
+      )}
       <TicketPicker
         eventSlug={slug}
+        fromPrice={displayPrice(availability.fromPrice)}
         sections={toSections(availability, timeZone)}
         tickets={availability.categories.flatMap(({ tickets }) => tickets)}
       />
@@ -85,26 +99,19 @@ async function LiveTickets({ slug, timeZone }: { slug: string; timeZone: string 
 
 function TicketsSkeleton() {
   return (
-    <div className="flex flex-col gap-2">
-      <Skeleton className="h-20 rounded-lg" />
-      <Skeleton className="h-20 rounded-lg" />
-    </div>
-  );
-}
-
-/** Pinned to the bottom on phones, where the tickets are a scroll away (doc 04). */
-async function GetTicketsBar({ slug }: { slug: string }) {
-  const price = displayPrice((await getAvailability(slug))?.fromPrice ?? null);
-
-  return (
-    price && (
-      <div className="fixed inset-x-0 bottom-0 flex items-center justify-between gap-4 border-t border-border bg-background p-4 lg:hidden">
-        <span className="font-semibold">{price === 'Free' ? price : `From ${price}`}</span>
-        <a className={buttonVariants()} href="#tickets">
-          Get tickets
-        </a>
+    <div
+      aria-busy="true"
+      aria-label="Loading tickets"
+      className="flex flex-col gap-3"
+      role="status"
+    >
+      <Skeleton className="h-5 w-32 rounded-md" />
+      <div className="flex flex-col gap-px overflow-hidden rounded-lg">
+        <Skeleton className="h-20 w-full rounded-none" />
+        <Skeleton className="h-20 w-full rounded-none" />
+        <Skeleton className="h-20 w-full rounded-none" />
       </div>
-    )
+    </div>
   );
 }
 
@@ -117,11 +124,11 @@ export default async function PublicEventPage({ params }: Props) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl pb-24 lg:pb-0">
+    <main className="w-full pb-24">
       <EventPage
         content={toPageContent(event)}
         fromPrice={
-          <Suspense fallback={<Skeleton className="h-6 w-48 rounded-lg" />}>
+          <Suspense fallback={<Skeleton className="h-6 w-48 rounded-md" />}>
             <FromPrice slug={slug} />
           </Suspense>
         }
@@ -131,9 +138,6 @@ export default async function PublicEventPage({ params }: Props) {
           </Suspense>
         }
       />
-      <Suspense fallback={null}>
-        <GetTicketsBar slug={slug} />
-      </Suspense>
     </main>
   );
 }

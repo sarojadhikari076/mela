@@ -110,7 +110,8 @@ export function buildEventPage(
                 name: ticket.name,
                 description: ticket.description,
                 price: priceOf(ticket),
-                note: STATE_NOTES[ticket.salesState] ?? null,
+                note: null,
+                availability: STATE_NOTES[ticket.salesState] ?? null,
               })),
             },
           ];

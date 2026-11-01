@@ -1,0 +1,259 @@
+'use client';
+
+import { Button, Skeleton } from '@heroui/react';
+import {
+  attempt,
+  checkoutsControllerCancel,
+  checkoutsControllerFind,
+  checkoutsControllerStartPayment,
+} from '@ticketpulse/api-client';
+import {
+  checkoutPaymentSchema,
+  checkoutSchema,
+  type CheckoutPayment,
+  type CheckoutView,
+} from '@ticketpulse/contracts';
+import { formatMoney } from '@ticketpulse/i18n';
+import type { Route } from 'next';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+
+import { browserApi, readCheckoutToken } from '../../lib/browser-api';
+import { Problem } from '../problem';
+import { CheckoutClosed, CheckoutConfirmed, ConfirmingPayment } from './checkout-states';
+import { CheckoutSteps } from './checkout-steps';
+import { DetailsForm } from './details-form';
+import { HoldTimer } from './hold-timer';
+import { OrderSummary } from './order-summary';
+import { PaymentStep } from './payment-step';
+
+const NO_PAYMENT = "We couldn't start your payment. You haven't been charged.";
+
+/** Shaped like the page, so nothing jumps when the buyer's checkout arrives. */
+export function CheckoutSkeleton() {
+  return (
+    <main
+      aria-busy="true"
+      aria-label="Loading"
+      className="mx-auto grid w-full max-w-5xl flex-1 gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
+      role="status"
+    >
+      <div className="flex flex-col gap-6">
+        <Skeleton className="h-6 w-64 rounded-md" />
+        <Skeleton className="h-9 w-48 rounded-md" />
+        <Skeleton className="h-72 w-full rounded-lg" />
+      </div>
+      <Skeleton className="hidden h-64 rounded-lg lg:block" />
+    </main>
+  );
+}
+
+function BuyerRecap({ checkout, onEdit }: { checkout: CheckoutView; onEdit: () => void }) {
+  const { firstName, lastName, email, phone } = checkout;
+
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-lg border border-border bg-surface p-4">
+      <div className="flex min-w-0 flex-col text-sm">
+        <span className="font-medium">
+          {firstName} {lastName}
+        </span>
+        <span className="break-all text-muted">{email}</span>
+        <span className="text-muted">{phone}</span>
+      </div>
+      <Button size="sm" variant="ghost" onPress={onEdit}>
+        Change
+      </Button>
+    </div>
+  );
+}
+
+export function CheckoutFlow() {
+  const { slug, id } = useParams<{ slug: string; id: string }>();
+  const hasPaid = useSearchParams().has('redirect_status');
+  const router = useRouter();
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+  const [checkout, setCheckout] = useState<CheckoutView | null>(null);
+  const [isMissing, setIsMissing] = useState(false);
+  const [hasEnded, setHasEnded] = useState(false);
+  const [step, setStep] = useState<'details' | 'payment'>('details');
+  const [payment, setPayment] = useState<CheckoutPayment | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [isPaying, setIsPaying] = useState(false);
+  const endHold = useCallback(() => {
+    setHasEnded(true);
+  }, []);
+
+  useEffect(() => {
+    const saved = readCheckoutToken(id);
+
+    queueMicrotask(() => {
+      setToken(saved);
+    });
+
+    if (!saved) {
+      return;
+    }
+
+    void checkoutsControllerFind({
+      client: browserApi,
+      path: { id },
+      headers: { 'x-checkout-token': saved },
+    })
+      .then(({ data }) => {
+        setCheckout(data ? checkoutSchema.parse(data) : null);
+        setIsMissing(!data);
+      })
+      .catch(() => {
+        setIsMissing(true);
+      });
+  }, [id]);
+
+  if (token === null || isMissing) {
+    return (
+      <CheckoutClosed
+        hint="Checkouts stay in the tab they started in, to keep your details private."
+        slug={slug}
+        title="This checkout can't be opened here"
+      />
+    );
+  }
+
+  if (token === undefined || !checkout) {
+    return <CheckoutSkeleton />;
+  }
+
+  if (checkout.status === 'COMPLETED' && checkout.orderCode) {
+    return <CheckoutConfirmed checkout={checkout} />;
+  }
+
+  if (checkout.status === 'REFUNDED') {
+    return (
+      <CheckoutClosed
+        hint="You've been refunded in full, and it should reach your account within a few days."
+        slug={slug}
+        title="Those tickets sold before your payment finished"
+      />
+    );
+  }
+
+  if (isPaying || (hasPaid && checkout.status === 'OPEN')) {
+    return <ConfirmingPayment id={id} token={token} onDone={setCheckout} />;
+  }
+
+  if (hasEnded || checkout.status === 'EXPIRED') {
+    return (
+      <CheckoutClosed
+        hint="Holds last a short time so tickets stay fair for everyone. You haven't been charged."
+        slug={slug}
+        title="Your hold has ended, and the tickets were released"
+      />
+    );
+  }
+
+  if (checkout.status !== 'OPEN') {
+    return (
+      <CheckoutClosed
+        hint="Start again from the event to choose your tickets."
+        slug={slug}
+        title="This checkout has closed"
+      />
+    );
+  }
+
+  async function startPayment(saved: CheckoutView) {
+    const headers = { 'x-checkout-token': token ?? '' };
+
+    setPaymentError(null);
+
+    const result = await attempt(
+      () => checkoutsControllerStartPayment({ client: browserApi, path: { id }, headers }),
+      NO_PAYMENT,
+    );
+
+    if (!result.ok) {
+      setPaymentError(result.message);
+      return;
+    }
+
+    const started = checkoutPaymentSchema.parse(result.data);
+
+    if (started.orderCode === null) {
+      setPayment(started);
+      setStep('payment');
+    }
+
+    // Starting payment extends the hold, and a free order has just finished.
+    const finished = await attempt(() =>
+      checkoutsControllerFind({ client: browserApi, path: { id }, headers }),
+    );
+
+    setCheckout(finished.ok && finished.data ? checkoutSchema.parse(finished.data) : saved);
+  }
+
+  async function changeTickets() {
+    if (token) {
+      await checkoutsControllerCancel({
+        client: browserApi,
+        path: { id },
+        headers: { 'x-checkout-token': token },
+      }).catch(() => undefined);
+    }
+
+    router.push(`/e/${slug}` as Route);
+  }
+
+  const isPaymentStep = step === 'payment' && payment?.clientSecret;
+
+  return (
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CheckoutSteps current={isPaymentStep ? 'Payment' : 'Your details'} />
+          <HoldTimer expiresAt={checkout.expiresAt} onEnd={endHold} />
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="flex min-w-0 flex-col gap-6 max-lg:order-2">
+            <h1 className="text-2xl sm:text-3xl">{isPaymentStep ? 'Payment' : 'Your details'}</h1>
+            {paymentError && <Problem message={paymentError} />}
+            {isPaymentStep ? (
+              <>
+                <BuyerRecap
+                  checkout={checkout}
+                  onEdit={() => {
+                    setStep('details');
+                  }}
+                />
+                <PaymentStep
+                  buyer={checkout}
+                  payment={payment}
+                  returnUrl={`${window.location.origin}/e/${slug}/checkout/${id}`}
+                  total={formatMoney(checkout.total)}
+                  onPaid={() => {
+                    setIsPaying(true);
+                  }}
+                />
+              </>
+            ) : (
+              <DetailsForm
+                checkout={checkout}
+                isFree={checkout.total.amountMinor === 0}
+                token={token}
+                onSaved={async (saved) => {
+                  setCheckout(saved);
+                  await startPayment(saved);
+                }}
+              />
+            )}
+            <Button className="self-center" variant="ghost" onPress={() => void changeTickets()}>
+              Change tickets
+            </Button>
+          </div>
+          <div className="max-lg:order-1 lg:sticky lg:top-20 lg:self-start">
+            <OrderSummary checkout={checkout} />
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}

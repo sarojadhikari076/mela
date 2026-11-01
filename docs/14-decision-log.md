@@ -171,6 +171,10 @@ Prisma's trade-offs should be managed deliberately:
 | 156 | Recharts only where a pointer helps, with plain HTML and SVG elsewhere | Accepted | Recharts for every chart | It measures itself in the browser, so every chart painted a beat late. Capacity and sparklines now arrive with the page |
 | 157 | Orders and Audience are organisation-wide pages, and a buyer is an email address | Accepted | Waiting for buyer accounts | Guests have no account to group by. The latest name on an address is shown |
 | 158 | System status moved from the dashboard home to Settings | Accepted | Leaving it on Home | It's for checking the local stack, and Home should answer doc 04's three questions |
+| 159 | The storefront has a theme control, and starts dark | Accepted | Dark only, as doc 04 said | Owner's request, and it answers the sunlight risk in doc 16. Stripe's form follows through hex copies of our tokens |
+| 160 | Event pages are one column, with tickets edge to edge | Accepted | Two columns with a sticky panel | Owner's request. A bar pinned to the bottom carries the basket instead |
+| 161 | Checkout asks every buyer for a phone number and a billing address, and orders keep them | Accepted | Asking only when a payment needs it | Owner's request. Only organiser roles that can read orders see them. Retention still needs the solicitor (doc 16) |
+| 162 | Ticket QR codes travel as inline CID attachments, with the door code as text | Accepted | Hosted images | A credential in a URL would reach logs and image caches. Support in webmail is uneven, so the code and the tickets link always work without the image. Not yet tested on real Gmail or Outlook |
 
 ## Notes on licensing
 

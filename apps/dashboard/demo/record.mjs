@@ -68,8 +68,8 @@ await tickets
   .first()
   .click();
 await wait(1_500);
-await tickets.getByRole('button', { name: /^Continue with 1 ticket/ }).click();
-await page.getByRole('heading', { name: 'Checkout' }).waitFor();
+await tickets.getByRole('button', { name: 'Continue' }).click();
+await page.getByRole('heading', { name: 'Your details' }).waitFor();
 await show('The server holds the ticket, and quotes the total');
 
 await page.getByLabel('First name').pressSequentially('Ada', { delay: 60 });
@@ -78,6 +78,12 @@ await page.getByLabel('Last name').pressSequentially('Byron', { delay: 60 });
 const email = `demo-${String(Date.now())}@example.com`;
 
 await page.getByLabel('Email').pressSequentially(email, { delay: 30 });
+await page.getByLabel('Phone').pressSequentially('07700 900123', { delay: 30 });
+await page
+  .getByLabel('Address', { exact: true })
+  .pressSequentially('1 Clifton Road', { delay: 30 });
+await page.getByLabel('Town or city').pressSequentially('Bristol', { delay: 30 });
+await page.getByLabel('Postcode').pressSequentially('BS1 5TR', { delay: 30 });
 await wait(1_000);
 await page.getByRole('button', { name: 'Continue to payment' }).click();
 

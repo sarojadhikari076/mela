@@ -38,7 +38,7 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 | Page glow | The artwork blurred by 64px, behind the top 480px of the page and fading into the background |
 | Signature motif | The ticket stub, on issued tickets only |
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
-| Dark mode | Public pages are always dark. Doc 16 tracks the sunlight risk |
+| Dark mode | Public pages start dark, and a control in the header offers System, Light and Dark |
 | Dashboard | The Netflix preset with Inter. It follows the system's light or dark setting until the account menu's System, Light and Dark control says otherwise. Pages use the full width, with no centred column |
 | Sign-in and sign-up | Two columns on desktop: full-height artwork with one line of copy on the left, and the logo above a plain form on the right. Phones show only the form. The artwork stays dark in both themes |
 
@@ -50,7 +50,7 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 
 HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.css`. The Netflix values apply to every app through `:root` and `.dark`. To change theme, replace those two blocks with the theme builder's values, and keep the link in the comment above them current. Stage only adds the storefront's display type, which `apps/web` turns on with `class="dark" data-theme="stage"` on `<html>`.
 
-`next-themes` applies the `dark` class on the dashboard and remembers the choice in the browser. The storefront stays dark.
+`next-themes` applies the `dark` class on the dashboard and remembers the choice in the browser. The storefront does the same, starting dark.
 
 Our only changes to the preset are the contrast fixes in the second block of `theme.css`, with each value measured (doc 14, decision 149). Don't add others. Before adding a custom style, check whether a HeroUI variant already does the job. Fields take no `variant`, so they can't drift apart.
 
@@ -72,7 +72,7 @@ Moments worth investing in:
 ### Event page
 
 - Mobile: full-bleed image, title, date, place, all-in "from" price, sticky "Get tickets" bar.
-- Desktop: two columns, with a sticky ticket panel.
+- Desktop: one column, with tickets edge to edge and a bar pinned to the bottom for the basket.
 - Sections: tickets, about, lineup or timetable, location, FAQs, organiser, refund policy. Built so far: tickets, about, organiser, age and refund policy, in `EventPage` from `packages/ui`.
 - Its columns follow its own width, not the window's, so the dashboard's preview matches.
 

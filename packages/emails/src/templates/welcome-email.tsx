@@ -1,16 +1,14 @@
-import { Body, Container, Head, Heading, Html, Preview, Text } from 'react-email';
+import { Section, Text } from 'react-email';
+
+import { CARD_PADDING, EmailLayout, text } from './email-layout.js';
 
 export function WelcomeEmail({ name }: { name: string }) {
   return (
-    <Html lang="en">
-      <Head />
-      <Preview>Your TicketPulse account is ready.</Preview>
-      <Body>
-        <Container>
-          <Heading>Welcome to TicketPulse</Heading>
-          <Text>Hi {name}, your account is ready.</Text>
-        </Container>
-      </Body>
-    </Html>
+    <EmailLayout preview="Your TicketPulse account is ready.">
+      <Section style={{ padding: CARD_PADDING }}>
+        <Text style={text.heading}>Welcome to TicketPulse</Text>
+        <Text style={{ ...text.body, marginTop: '12px' }}>Hi {name}, your account is ready.</Text>
+      </Section>
+    </EmailLayout>
   );
 }

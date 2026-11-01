@@ -85,7 +85,7 @@ export function EventPreviewWorkspace({
             What buyers will see. Changes show here as you type, and only go live once they&apos;re
             saved.
           </Paragraph>
-          {/* The storefront is always dark, whatever the dashboard's theme. */}
+          {/* Dark, like the storefront for a first-time buyer, whatever the dashboard's theme. */}
           <div className="dark overflow-hidden rounded-lg border border-border" data-theme="stage">
             <EventPage
               content={content}

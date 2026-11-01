@@ -35,6 +35,12 @@ const buyer = {
   firstName: 'Ada',
   lastName: 'Byron',
   email: 'ada@example.com',
+  phone: '07700 900123',
+  addressLine1: '1 Clifton Road',
+  addressLine2: '',
+  city: 'Bristol',
+  postcode: 'BS1 5TR',
+  country: 'GB',
   ageConfirmed: false,
 };
 const STRIPE_ACCOUNT = `acct_${randomUUID()}`;

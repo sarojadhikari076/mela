@@ -1,12 +1,23 @@
-import { getPublicAvailability, getPublicEvent as fetchPublicEvent } from '@ticketpulse/api-client';
-import { publicAvailabilitySchema, publicEventSchema } from '@ticketpulse/contracts';
-import type { PublicAvailability, PublicEvent, PublicTicket } from '@ticketpulse/contracts';
-import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 import {
-  REFUND_POLICY_LABELS,
-  type EventPageContent,
-  type EventPageSection,
-} from '@ticketpulse/ui';
+  getPublicAvailability,
+  getPublicEvent as fetchPublicEvent,
+  listPublicEvents,
+} from '@ticketpulse/api-client';
+import {
+  describeRefundPolicy,
+  googleCalendarUrl,
+  publicAvailabilitySchema,
+  publicEventListSchema,
+  publicEventSchema,
+} from '@ticketpulse/contracts';
+import type {
+  PublicAvailability,
+  PublicEvent,
+  PublicEventCard,
+  PublicTicket,
+} from '@ticketpulse/contracts';
+import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
+import type { EventPageContent, EventPageSection } from '@ticketpulse/ui';
 import { cacheLife, cacheTag } from 'next/cache';
 import { connection } from 'next/server';
 import { cache } from 'react';
@@ -32,6 +43,17 @@ export async function getPublicEvent(slug: string): Promise<PublicEvent | null> 
   return event && publicEventSchema.parse(event);
 }
 
+/** A minute at most, like an event's page. An empty list here isn't worth an error. */
+export async function getUpcomingEvents(): Promise<PublicEventCard[]> {
+  'use cache';
+
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+
+  const events = await listPublicEvents(getApiClient());
+
+  return events ? publicEventListSchema.parse(events).items : [];
+}
+
 /** Once per request, however many parts of the page ask. Never cached across buyers. */
 export const getAvailability = cache(async (slug: string): Promise<PublicAvailability | null> => {
   await connection();
@@ -41,16 +63,10 @@ export const getAvailability = cache(async (slug: string): Promise<PublicAvailab
   return availability && publicAvailabilitySchema.parse(availability);
 });
 
-function describeRefunds({ refundPolicy, refundPolicyDetails }: PublicEvent): string {
-  if (refundPolicy === null) {
-    return 'Ask the organiser';
-  }
-
-  return refundPolicy === 'CUSTOM' ? refundPolicyDetails : REFUND_POLICY_LABELS[refundPolicy];
-}
-
 export function toPageContent(event: PublicEvent): EventPageContent {
   const { name, summary, description, coverImageUrl, logoImageUrl, venueName, minimumAge } = event;
+
+  const location = [venueName, event.venueAddress, event.city].filter(Boolean).join(', ');
 
   return {
     name,
@@ -64,19 +80,36 @@ export function toPageContent(event: PublicEvent): EventPageContent {
     address: [event.venueAddress, event.city].filter((part) => part !== '').join(', '),
     facts: [
       { label: 'Age', value: minimumAge === null ? 'All ages' : `${String(minimumAge)} and over` },
-      { label: 'Refunds', value: describeRefunds(event) },
+      { label: 'Refunds', value: describeRefundPolicy(event) },
+    ],
+    links: [
+      {
+        label: 'Add to calendar',
+        href: googleCalendarUrl({
+          id: event.id,
+          title: name,
+          startsAt: event.startsAt,
+          endsAt: event.endsAt,
+          location,
+          description: summary,
+          url: '',
+        }),
+      },
+      {
+        label: 'Get directions',
+        href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`,
+      },
     ],
   };
 }
 
-function describeState({ state, salesStartsAt }: PublicTicket, timeZone: string): string | null {
+/** Why it can't be bought now. A ticket on sale has no such reason. */
+function availabilityOf({ state }: PublicTicket): string | null {
   switch (state) {
     case 'ON_SALE':
       return null;
     case 'NOT_YET':
-      return salesStartsAt
-        ? `On sale ${formatDateTime(salesStartsAt, { timeZone })}`
-        : 'Not on sale yet';
+      return 'Coming soon';
     case 'NEXT_RELEASE':
       return 'Next release';
     case 'PAUSED':
@@ -86,6 +119,17 @@ function describeState({ state, salesStartsAt }: PublicTicket, timeZone: string)
     case 'ENDED':
       return 'Sales ended';
   }
+}
+
+function noteOf({ state, salesStartsAt, minimumAge }: PublicTicket, timeZone: string) {
+  const parts = [
+    state === 'NOT_YET' && salesStartsAt
+      ? `On sale ${formatDateTime(salesStartsAt, { timeZone })}`
+      : null,
+    minimumAge === null ? null : `${String(minimumAge)} and over`,
+  ];
+
+  return parts.filter((part) => part !== null).join(' · ') || null;
 }
 
 export function displayPrice(price: PublicAvailability['fromPrice']): string | null {
@@ -103,13 +147,8 @@ export function toSections(
       name: ticket.name,
       description: ticket.description,
       price: `${ticket.isMinimum ? 'From ' : ''}${displayPrice(ticket.price) ?? ''}`,
-      note:
-        [
-          describeState(ticket, timeZone),
-          ticket.minimumAge === null ? null : `${String(ticket.minimumAge)} and over`,
-        ]
-          .filter((part) => part !== null)
-          .join(' · ') || null,
+      note: noteOf(ticket, timeZone),
+      availability: availabilityOf(ticket),
     })),
   }));
 }

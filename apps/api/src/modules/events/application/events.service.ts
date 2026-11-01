@@ -10,6 +10,7 @@ import type {
   EventView,
   ImageUpload,
   ImageUploadInput,
+  PublicEventCard,
   ImageView,
   ListEventsQuery,
 } from '@ticketpulse/contracts';
@@ -78,6 +79,14 @@ export class EventsService {
     }
 
     return event;
+  }
+
+  listUpcomingPublic(now: Date, limit: number): Promise<PublicEventCard[]> {
+    return this.events.listUpcomingPublic(now, limit);
+  }
+
+  organiserName(id: string): Promise<string> {
+    return this.events.organiserName(id);
   }
 
   /** Drafts and archived events answer like events that don't exist. */

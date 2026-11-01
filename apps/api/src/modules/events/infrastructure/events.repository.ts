@@ -6,6 +6,7 @@ import type {
   EventList,
   EventView,
   ListEventsQuery,
+  PublicEventCard,
 } from '@ticketpulse/contracts';
 
 import { everyWord, pageWindow, toPage } from '../../../core/http/pagination.js';
@@ -150,6 +151,38 @@ export class EventsRepository {
     });
 
     return rows.map((row) => toView(row, this.media));
+  }
+
+  /** Public, so it spans organisers, and asks for nothing a card doesn't show. */
+  async listUpcomingPublic(now: Date, limit: number): Promise<PublicEventCard[]> {
+    const rows = await this.database.occurrence.findMany({
+      where: { endsAt: { gt: now }, event: { status: 'PUBLISHED' } },
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+      take: limit,
+      include: { event: { include: { organization: { select: { name: true } } } } },
+    });
+
+    return rows.map(({ startsAt, event }) => ({
+      id: event.id,
+      name: event.name,
+      slug: event.slug,
+      summary: event.summary,
+      venueName: event.venueName,
+      city: event.city,
+      timezone: event.timezone,
+      coverImageUrl: this.media.publicUrlIn(event.organizationId, event.coverImageId),
+      organiserName: event.organization.name,
+      startsAt: startsAt.toISOString(),
+    }));
+  }
+
+  async organiserName(id: string): Promise<string> {
+    const { organization } = await this.database.event.findUniqueOrThrow({
+      where: { id },
+      select: { organization: { select: { name: true } } },
+    });
+
+    return organization.name;
   }
 
   /** Slugs are unique across the platform, so this is how a buyer's request finds its tenant. */

@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { SUPPORTED_CURRENCIES, type OrderTickets } from '@ticketpulse/contracts';
+import {
+  describeRefundPolicy,
+  SUPPORTED_CURRENCIES,
+  type OrderTickets,
+} from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
@@ -46,9 +50,14 @@ export class OrderTicketsService {
         eventName: event.name,
         eventSlug: event.slug,
         startsAt: event.startsAt,
+        endsAt: event.endsAt,
         timezone: event.timezone,
         venueName: event.venueName,
+        venueAddress: event.venueAddress,
         city: event.city,
+        coverImageUrl: event.coverImageUrl,
+        refundPolicy: describeRefundPolicy(event),
+        minimumAge: event.minimumAge,
         total: { amountMinor: order.totalMinor, currency },
         items: order.items.map(({ id, nameSnapshot, choiceNames, quantity }) => ({
           id,

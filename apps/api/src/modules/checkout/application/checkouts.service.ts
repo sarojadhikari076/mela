@@ -6,6 +6,7 @@ import type {
   CheckoutDetails,
   CheckoutPayment,
   CheckoutView,
+  EventView,
   CreateCheckoutInput,
   CreatedCheckout,
 } from '@ticketpulse/contracts';
@@ -70,11 +71,11 @@ export class CheckoutsService {
 
   private view(
     record: CheckoutRecord,
-    eventSlug: string,
-    eventName: string,
+    event: EventView,
     order: { id: string; code: string } | null,
   ): CheckoutView {
-    const { id, firstName, lastName, email, ageConfirmed, minimumAge } = record;
+    const { id, firstName, lastName, email, phone, ageConfirmed, minimumAge } = record;
+    const { addressLine1, addressLine2, city, postcode, country } = record;
     const currency = z.enum(SUPPORTED_CURRENCIES).parse(record.currency);
     const price = priceOf(record);
     const money = (amountMinor: number) => ({ amountMinor, currency });
@@ -83,12 +84,25 @@ export class CheckoutsService {
     return {
       id,
       status: hasLapsed ? 'EXPIRED' : record.status,
-      eventSlug,
-      eventName,
+      eventSlug: event.slug,
+      eventName: event.name,
+      event: {
+        startsAt: event.startsAt,
+        timezone: event.timezone,
+        venueName: event.venueName,
+        city: event.city,
+        coverImageUrl: event.coverImageUrl,
+      },
       expiresAt: record.expiresAt.toISOString(),
       firstName,
       lastName,
       email,
+      phone,
+      addressLine1,
+      addressLine2,
+      city,
+      postcode,
+      country,
       ageConfirmed,
       minimumAge,
       lines: record.items.map((item, index) => {
@@ -113,9 +127,9 @@ export class CheckoutsService {
   }
 
   private async viewInTenant(record: CheckoutRecord): Promise<CheckoutView> {
-    const { slug, name } = await this.events.find(record.eventId);
+    const event = await this.events.find(record.eventId);
 
-    return this.view(record, slug, name, await this.orders.findByCheckout(record.id));
+    return this.view(record, event, await this.orders.findByCheckout(record.id));
   }
 
   /** Nothing here runs until the token matches, so an id alone reaches nothing. */

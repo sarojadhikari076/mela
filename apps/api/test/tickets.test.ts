@@ -46,6 +46,12 @@ const buyer = {
   firstName: 'Ada',
   lastName: 'Byron',
   email: 'ada@example.com',
+  phone: '07700 900123',
+  addressLine1: '1 Clifton Road',
+  addressLine2: '',
+  city: 'Bristol',
+  postcode: 'BS1 5TR',
+  country: 'GB',
   ageConfirmed: false,
 };
 
@@ -197,6 +203,31 @@ describe('tickets', () => {
     for (const { id, credential } of view.tickets) {
       expect(verifyTicket(credential ?? '', publicKey)).toBe(id);
     }
+  });
+
+  it('sends each QR code inside the email, never as a link, with a calendar file', async () => {
+    const { order } = await buy([{ ticket: await addTicket(), quantity: 2 }]);
+
+    await handler.handle({ orderId: order.id });
+
+    const [sent] = send.mock.calls[0] ?? [];
+    const images = sent?.attachments?.filter(({ contentId }) => contentId) ?? [];
+    const calendar = sent?.attachments?.find(({ contentType }) => contentType === 'text/calendar');
+
+    expect(images).toHaveLength(2);
+    expect(
+      Buffer.from(images[0]?.content ?? '', 'base64')
+        .subarray(1, 4)
+        .toString(),
+    ).toBe('PNG');
+
+    for (const { contentId } of images) {
+      expect(sent?.html).toContain(`cid:${contentId ?? ''}`);
+    }
+
+    // A credential in a URL would end up in logs, and in the mail client's image cache.
+    expect(sent?.html).not.toContain('tp1.');
+    expect(Buffer.from(calendar?.content ?? '', 'base64').toString()).toContain('BEGIN:VEVENT');
   });
 
   it('issues no QR for merchandise, but still lists it', async () => {
