@@ -127,7 +127,7 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/events/:eventId/unpublish
 /v1/organizations/:orgId/events/:eventId/cancel
 /v1/organizations/:orgId/events/:eventId/archive
-/v1/organizations/:orgId/events/:eventId/duplicate
+/v1/organizations/:orgId/events/:eventId/duplicate    # Takes a name and start. The end and ticket dates follow
 /v1/organizations/:orgId/events/:eventId/images
 /v1/organizations/:orgId/events/:eventId/images/:imageId/complete
 /v1/organizations/:orgId/events/:eventId/artwork

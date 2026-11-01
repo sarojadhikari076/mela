@@ -1,9 +1,12 @@
+import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
 import type { ImageKind, ImageUpload, ImageUploadInput, ImageView } from '@ticketpulse/contracts';
 import { MAX_IMAGE_BYTES } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
 import { Clock } from '../../../core/time/clock.js';
 import { imageKey } from '../domain/image-keys.js';
 import { IMAGE_LIMITS } from '../domain/image-limits.js';
@@ -16,6 +19,8 @@ import {
 import { reencodeImage, type ReencodedImage } from '../infrastructure/image-processor.js';
 import { MediaRepository, type MediaRecord } from '../infrastructure/media.repository.js';
 import { ObjectStorage, UPLOAD_EXPIRY_SECONDS } from '../infrastructure/object-storage.js';
+
+export type ImageCopy = { from: string; copy: MediaRecord };
 
 /**
  * Images go straight from the browser to storage, never through the API (doc 16), and only become
@@ -119,6 +124,37 @@ export class MediaService {
     await this.storage.removeUpload(key);
 
     return this.toView(ready);
+  }
+
+  /**
+   * Images belong to one event and their address comes from their id, so a copy needs its own
+   * file. This runs before the database transaction. If that fails, a file goes unused, which is
+   * harmless, and nothing ever points at a file that isn't there.
+   */
+  async copyFiles(eventId: string, ids: string[]): Promise<ImageCopy[]> {
+    const images = await this.media.findReady(eventId, ids);
+
+    return Promise.all(
+      images.map(async (image) => {
+        const copy = { ...image, id: randomUUID() };
+
+        await this.storage.copyPublished(this.imageKey(image.id), this.imageKey(copy.id));
+
+        return { from: image.id, copy };
+      }),
+    );
+  }
+
+  recordCopies(
+    transaction: TenantTransaction,
+    eventId: string,
+    copies: readonly ImageCopy[],
+  ): Promise<void> {
+    return this.media.createReady(
+      transaction,
+      eventId,
+      copies.map(({ copy }) => copy),
+    );
   }
 
   /** How other modules check an image before pointing at it. */

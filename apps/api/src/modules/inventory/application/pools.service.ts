@@ -60,6 +60,14 @@ export class PoolsService {
     return this.pools.createDedicated(transaction, eventId, input);
   }
 
+  copyInto(
+    transaction: TenantTransaction,
+    eventId: string,
+    pools: readonly PoolStock[],
+  ): Promise<Map<string, string>> {
+    return this.pools.copyInto(transaction, eventId, pools);
+  }
+
   updateDedicated(transaction: TenantTransaction, poolId: string, input: PoolInput): Promise<void> {
     return this.pools.updateDedicated(transaction, poolId, input);
   }

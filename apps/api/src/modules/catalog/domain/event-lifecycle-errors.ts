@@ -6,6 +6,12 @@ export class EventActionNotAllowedError extends DomainError {
   readonly title = "This event can't do that right now";
 }
 
+export class EventStartInPastError extends DomainError {
+  readonly code = 'EVENT_START_IN_PAST';
+  readonly status = 422;
+  readonly title = 'Choose a start date in the future';
+}
+
 export class EventNotReadyError extends DomainError {
   readonly code = 'EVENT_NOT_READY';
   readonly status = 409;

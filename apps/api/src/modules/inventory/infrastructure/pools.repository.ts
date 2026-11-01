@@ -104,6 +104,25 @@ export class PoolsRepository {
     return id;
   }
 
+  /** Capacity carries over, and sold and held start again at zero. */
+  async copyInto(
+    transaction: TenantTransaction,
+    eventId: string,
+    pools: readonly PoolStock[],
+  ): Promise<Map<string, string>> {
+    const copies = new Map<string, string>();
+
+    for (const { id, name, capacity, isDedicated } of pools) {
+      const copy = await transaction.inventoryPool.create({
+        data: { name, capacity, isDedicated, eventId, organizationId: this.tenant.organizationId },
+      });
+
+      copies.set(id, copy.id);
+    }
+
+    return copies;
+  }
+
   async updateDedicated(
     transaction: TenantTransaction,
     id: string,

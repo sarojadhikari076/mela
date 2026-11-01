@@ -110,6 +110,12 @@ export const eventInputSchema = eventDetailsSchema
   .refine(({ startsAt, endsAt }) => Date.parse(endsAt) > Date.parse(startsAt), END_AFTER_START)
   .refine(hasCustomDetails, CUSTOM_REFUND_NEEDS_DETAILS);
 
+/** The end and every ticket date follow the start, so only this is asked for. */
+export const eventDuplicateSchema = z.strictObject({
+  name: requiredText('Enter the event name', EVENT_NAME_MAX_LENGTH),
+  startsAt: z.iso.datetime({ offset: true }),
+});
+
 export const eventSchema = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -161,6 +167,7 @@ export type RefundPolicy = (typeof REFUND_POLICIES)[number];
 export type EventAction = (typeof EVENT_ACTIONS)[number];
 export type EventReadinessCheck = (typeof EVENT_READINESS_CHECKS)[number];
 export type EventReadiness = z.infer<typeof eventReadinessSchema>;
+export type EventDuplicateInput = z.infer<typeof eventDuplicateSchema>;
 export type EventInput = z.infer<typeof eventInputSchema>;
 export type EventView = z.infer<typeof eventSchema>;
 export type EventList = z.infer<typeof eventListSchema>;

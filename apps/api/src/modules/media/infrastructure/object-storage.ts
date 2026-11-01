@@ -1,4 +1,5 @@
 import {
+  CopyObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
@@ -109,6 +110,17 @@ export class ObjectStorage {
 
   async removeUpload(key: string): Promise<void> {
     await this.client.send(new DeleteObjectCommand({ Bucket: this.uploadsBucket, Key: key }));
+  }
+
+  /** Keeps the type and cache rules, which the file was published with. */
+  async copyPublished(fromKey: string, toKey: string): Promise<void> {
+    await this.client.send(
+      new CopyObjectCommand({
+        Bucket: this.publicBucket,
+        CopySource: `${this.publicBucket}/${fromKey}`,
+        Key: toKey,
+      }),
+    );
   }
 
   async publish(key: string, data: Buffer): Promise<void> {

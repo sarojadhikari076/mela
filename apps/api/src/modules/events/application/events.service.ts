@@ -16,9 +16,10 @@ import type {
 import { z } from 'zod';
 
 import { parseVersion } from '../../../core/http/if-match.js';
+import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
 import { MediaService } from '../../media/index.js';
 import { EventNotFoundError } from '../domain/event-errors.js';
-import { EventsRepository } from '../infrastructure/events.repository.js';
+import { EventsRepository, type EventCopy } from '../infrastructure/events.repository.js';
 
 const SLUG_MAX_LENGTH = 80;
 const SLUG_ATTEMPTS = 3;
@@ -35,15 +36,22 @@ export class EventsService {
     private readonly media: MediaService,
   ) {}
 
-  /** Tries the plain name first, then adds a short suffix if another event already has it. */
-  async create(input: EventInput): Promise<EventView> {
-    const base = toSlug(input.name, SLUG_MAX_LENGTH) || 'event';
+  create(input: EventInput): Promise<EventView> {
+    return this.withFreeSlug(input.name, (slug) => this.events.create(input, slug));
+  }
+
+  /**
+   * Tries the plain name first, then adds a short suffix if another event already has it. `work`
+   * runs again from the start, because a clash aborts any transaction it was part of.
+   */
+  async withFreeSlug<Result>(name: string, work: (slug: string) => Promise<Result>) {
+    const base = toSlug(name, SLUG_MAX_LENGTH) || 'event';
 
     for (let attempt = 0; attempt < SLUG_ATTEMPTS; attempt += 1) {
       const slug = attempt === 0 ? base : `${base}-${randomBytes(3).toString('hex')}`;
 
       try {
-        return await this.events.create(input, slug);
+        return await work(slug);
       } catch (error) {
         if (!isUniqueViolation(error)) {
           throw error;
@@ -78,6 +86,22 @@ export class EventsService {
     }
 
     return this.events.update(id, parseVersion(ifMatch), input);
+  }
+
+  artworkIds(id: string) {
+    return this.events.artworkIds(id);
+  }
+
+  copy(transaction: TenantTransaction, sourceId: string, copy: EventCopy): Promise<string> {
+    return this.events.copy(transaction, sourceId, copy);
+  }
+
+  setCopiedArtwork(
+    transaction: TenantTransaction,
+    id: string,
+    artwork: { coverImageId: string | null; logoImageId: string | null },
+  ): Promise<void> {
+    return this.events.setCopiedArtwork(transaction, id, artwork);
   }
 
   /** The lifecycle rules live in `catalog`, which can see tickets. See its EventLifecycleService. */

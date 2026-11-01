@@ -3,7 +3,10 @@ import type { ImageKind } from '@ticketpulse/contracts';
 import { MAX_IMAGES_PER_EVENT } from '@ticketpulse/contracts';
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+import {
+  TenantPrismaService,
+  type TenantTransaction,
+} from '../../../core/tenancy/tenant-prisma.service.js';
 import { TooManyImagesError } from '../domain/media-errors.js';
 
 export type MediaRecord = {
@@ -40,6 +43,33 @@ export class MediaRepository {
 
   find(id: string, eventId: string): Promise<MediaRecord | null> {
     return this.prisma.client.media.findFirst({ where: { id, eventId }, select: FIELDS });
+  }
+
+  async findReady(eventId: string, ids: string[]): Promise<MediaRecord[]> {
+    return this.prisma.client.media.findMany({
+      where: { eventId, id: { in: ids }, status: 'READY' },
+      select: FIELDS,
+    });
+  }
+
+  async createReady(
+    transaction: TenantTransaction,
+    eventId: string,
+    images: readonly MediaRecord[],
+  ): Promise<void> {
+    for (const { id, kind, width, height } of images) {
+      await transaction.media.create({
+        data: {
+          id,
+          kind,
+          width,
+          height,
+          eventId,
+          status: 'READY',
+          organizationId: this.tenant.organizationId,
+        },
+      });
+    }
   }
 
   markReady(id: string, size: { width: number; height: number }): Promise<MediaRecord> {

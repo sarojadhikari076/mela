@@ -1,2 +1,2 @@
-export { MediaService } from './application/media.service.js';
+export { MediaService, type ImageCopy } from './application/media.service.js';
 export { MediaModule } from './media.module.js';

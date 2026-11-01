@@ -9,10 +9,12 @@ import { OptionGroupsController } from './api/option-groups.controller.js';
 import { TicketCategoriesController } from './api/ticket-categories.controller.js';
 import { TicketTypesController } from './api/ticket-types.controller.js';
 import { AttentionService } from './application/attention.service.js';
+import { EventDuplicationService } from './application/event-duplication.service.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
 import { OptionGroupsService } from './application/option-groups.service.js';
 import { TicketCategoriesService } from './application/ticket-categories.service.js';
 import { TicketTypesService } from './application/ticket-types.service.js';
+import { EventCopyRepository } from './infrastructure/event-copy.repository.js';
 import { OptionGroupsRepository } from './infrastructure/option-groups.repository.js';
 import { TicketCategoriesRepository } from './infrastructure/ticket-categories.repository.js';
 import { TicketTypesRepository } from './infrastructure/ticket-types.repository.js';
@@ -28,6 +30,8 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
   ],
   providers: [
     AttentionService,
+    EventCopyRepository,
+    EventDuplicationService,
     EventLifecycleService,
     OptionGroupsRepository,
     OptionGroupsService,

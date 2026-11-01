@@ -104,6 +104,46 @@ test('an archived draft leaves the list until asked for', async ({ page }) => {
   await expect(page.getByRole('button', { name, exact: true })).toBeHidden();
 });
 
+test('an event duplicates into a clean draft for next year', async ({ page }) => {
+  await openEvent(page, 'Riverside Festival 2027');
+  await chooseFromMenu(page, 'Duplicate event');
+
+  const dialog = page.getByRole('dialog', { name: 'Duplicate event' });
+  const name = `E2E Duplicate ${String(Date.now())}`;
+
+  await expect(dialog.getByLabel('Event name')).toHaveValue('Riverside Festival 2028');
+  await dialog.getByLabel('Event name').fill(name);
+  await dialog.getByRole('button', { name: 'Duplicate event' }).click();
+
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+  await expect(page.getByText('Draft', { exact: true })).toBeVisible();
+  await expect(page.getByText('2 Jul 2028, 16:00 BST').first()).toBeVisible();
+  await expect(page.getByText('of 5,000 · Site capacity')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Tickets by category' })).toContainText(
+    'Weekend Pass',
+  );
+
+  const sold = page.locator('dl dd').first();
+
+  await expect(sold).toContainText('0');
+  await expect(sold).not.toContainText('1,240');
+
+  // The original is untouched.
+  await openEvent(page, 'Riverside Festival 2027');
+  await expect(page.getByText('of 5,000 · Site capacity')).toBeVisible();
+  await expect(page.locator('dl dd').first()).toContainText('1,240');
+});
+
+test('a cancelled or archived event can still be duplicated', async ({ page }) => {
+  await createEvent(page, `E2E Old Edition ${String(Date.now())}`);
+  await chooseFromMenu(page, 'Archive event');
+  await page.getByRole('button', { name: 'Archive event', exact: true }).click();
+  await expect(page.getByText('This event is archived')).toBeVisible();
+
+  await page.getByRole('button', { name: 'More event actions' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Duplicate event' })).toBeVisible();
+});
+
 test('a published event with sales offers no way back to draft', async ({ page }) => {
   await openEvent(page, 'Riverside Festival 2027');
   await page.getByRole('button', { name: 'More event actions' }).click();

@@ -7,17 +7,17 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1, Demo slice.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Team invites are done. The owner chose to hold Stripe Connect back, so duplicate event is next. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle and team invites are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** Duplicate event is done. Stripe Connect stays on hold until the owner picks it up. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites and duplicate event are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle and team invites are done and waiting for their test.
+Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites and duplicate event are done and waiting for their test.
 
-1. **Duplicate event,** the smallest organiser item left in doc 12's Phase 2. The owner has said Stripe isn't next, so don't start it until they say so.
-2. **Stripe Connect onboarding,** when the owner is ready. It needs a Stripe test account. Add connected payouts to the publish readiness checks as part of it (doc 14, decision 093).
+1. **Ask the owner what's next.** Without Stripe, the organiser items left in doc 12's Phase 2 are the audit log, promo codes (which can't be redeemed until checkout), fee modes and VAT, and the live preview and scheduled publish. Decision 042 puts the storefront after those.
+2. **Stripe Connect onboarding,** when the owner is ready. It needs a Stripe test account. Don't start it until they say so. Add connected payouts to the publish readiness checks as part of it (doc 14, decision 093).
 3. Then checkout, which brings orders, revenue and sales charts.
 
 ## Built and verified
@@ -27,6 +27,17 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Duplicate event.** Needs `pnpm dev` restarted, so the new route loads.
+
+1. Open Riverside Festival 2027, then "⋯", then Duplicate event. It suggests Riverside Festival 2028, a year later, in the event's timezone.
+2. Keep or change them, and choose Duplicate event. You land on the new draft, with Sold at 0, capacity at 5,000 and its artwork showing.
+3. In Manage tickets, every ticket, category, release and add-on is there. Tickets archived on the original aren't. Sales dates moved a year.
+4. Options shows the same options, and stock choices show nothing sold.
+5. Open the original. It still shows 1,240 sold.
+6. Duplicate an archived or cancelled event. The menu still offers it, and the copy is a draft.
+7. Try a start date in the past. It says to choose a future one.
+8. Sign in as `finance@ticketpulse.com`. There's no "⋯" menu.
 
 **Team invites.** Needs `pnpm dev` restarted, so the migration and worker load. Emails land in Mailpit at http://localhost:8025, and take up to about 5 seconds.
 
@@ -176,6 +187,9 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Archiving and cancelling can't be undone,** even by a mistake. Each asks first, and cancelling needs the event's name. See doc 14, decision 092.
 - **Scheduled publish and preview before publishing aren't built.** Both are in doc 03 for M2.
 - **Publishing can race a ticket change.** Readiness is checked just before the write, so pausing the last ticket at the same moment could publish an event with nothing on sale. Nothing breaks, and the organiser sees it on the overview.
+- **Copying an event can leave image files behind.** If the database step fails after files were copied, they go unused. A source image missing from storage makes the copy fail, which only happens locally after deleting the `storage-data` volume.
+- **Ticket dates move by an exact gap, not by wall-clock time.** A date on the other side of a clock change from the event moves by an hour. Check dates after copying across a large gap. See doc 16.
+- **Prices copy as they are.** Nothing suggests next year's prices.
 - **Images aren't cleaned up.** Removed and replaced images stay in storage, and they and unfinished uploads count towards an event's 200. See doc 16.
 - **Image storage is unproven on R2, and the API image hasn't been rebuilt with `sharp`.** Both wait for the release gate. See docs 10 and 16.
 - **Images only show in the dashboard,** until the storefront's event page exists. Organisation logos (doc 03) aren't built.
@@ -228,6 +242,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Duplicate event: added a copy that takes a name and a start date, moves every date by the same gap, resets sales, and copies image files, all in one transaction. Ten guards were broken on purpose. Two survived, including an option attached to an archived ticket, which would have crashed real copies had the guard been missing, so both now have tests.
 - Team invites: added invitations with signed single-use links, real email through the worker and Mailpit, a Team page with roles and removal, and an invite page that works for new and existing accounts. Stripe was held back by the owner, so this came first. Eleven guards were broken on purpose. Ten were caught, and the eleventh turned out to be unreachable, so it was removed.
 - Event lifecycle: added publish, back to draft, cancel and archive as a tested state machine, with readiness checks in `catalog`, a setup checklist, and event type, summary, minimum age and refund policy. Six deliberately broken guards were tried, and the write's tenant scope survived at first because an earlier check hid it, so it now has its own test. Going back to draft wasn't in the brief, but without it a mistaken publish could only be cancelled.
 - Event overview: researched Stripe, Shopify, Hi.Events, Eventcube and HeroUI Pro, then rebuilt the page around sales KPIs, an attention list, capacity and ticket line-up charts, Coming up and a grouped ticket table. Found that a ticket's sold count is really its pool's, so totals come from pools, and revenue and sales history wait for orders.
@@ -237,4 +252,3 @@ Newest first. Keep the last 10.
 - Ticket manager and full width: moved the board to its own full-height page, where columns scroll inside a fixed title and footer, and grips and menus appear on hover, following HeroUI Pro's Kanban. Removed the centred column from every dashboard page.
 - Events page: added a card and table toggle remembered in a cookie, search and status filters, details and edit drawers, and an overview page for each event, replacing the form that used to be there.
 - App layout: rebuilt the shell from HeroUI Pro's public Sidebar and App Layout docs, with a nested collapsible sidebar, navbar breadcrumbs, a live attention feed behind the bell, and a fuller account menu. A catch-all at a parallel slot's root turned every page into a 404, so slots now name their routes.
-- Ticket board: the owner asked for a real product. Researched pretix, Hi.Events, Eventbrite, Humanitix, Ticket Fairy and UK access practice, then added categories, statuses with derived sales states, sales and entry windows, releases, add-ons, order limits, own limits as dedicated pools, and a kanban board by mouse, touch, keyboard and menu. dnd-kit's keyboard sensor fought the scrolling board, so arrow keys move items directly. Moved tickets to a slide-over editor and pools to a Capacity tab.

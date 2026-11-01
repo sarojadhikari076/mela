@@ -9,7 +9,10 @@ import type {
 } from '@ticketpulse/contracts';
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+import {
+  TenantPrismaService,
+  type TenantTransaction,
+} from '../../../core/tenancy/tenant-prisma.service.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { MediaService } from '../../media/index.js';
@@ -65,6 +68,8 @@ function toView({ occurrences, ...row }: EventRow, media: MediaService): EventVi
     endsAt: occurrence.endsAt.toISOString(),
   };
 }
+
+export type EventCopy = { name: string; slug: string; startsAt: Date; endsAt: Date };
 
 function detailsOf({ startsAt: _startsAt, endsAt: _endsAt, ...details }: EventInput) {
   return details;
@@ -197,6 +202,54 @@ export class EventsRepository {
         this.media,
       );
     });
+  }
+
+  async artworkIds(id: string) {
+    return this.prisma.client.event.findUniqueOrThrow({
+      where: { id },
+      select: { coverImageId: true, logoImageId: true },
+    });
+  }
+
+  /** Always a draft. Everything an organiser wrote comes across, and nothing about its sales. */
+  async copy(
+    transaction: TenantTransaction,
+    sourceId: string,
+    { name, slug, startsAt, endsAt }: EventCopy,
+  ): Promise<string> {
+    const source = await transaction.event.findUniqueOrThrow({ where: { id: sourceId } });
+    const { eventType, summary, description, venueName, venueAddress, city } = source;
+    const { timezone, minimumAge, refundPolicy, refundPolicyDetails, feeMode } = source;
+    const { id } = await transaction.event.create({
+      data: {
+        organizationId: this.tenant.organizationId,
+        name,
+        slug,
+        eventType,
+        summary,
+        description,
+        venueName,
+        venueAddress,
+        city,
+        timezone,
+        minimumAge,
+        refundPolicy,
+        refundPolicyDetails,
+        feeMode,
+        occurrences: { create: { startsAt, endsAt } },
+      },
+      select: { id: true },
+    });
+
+    return id;
+  }
+
+  async setCopiedArtwork(
+    transaction: TenantTransaction,
+    id: string,
+    data: { coverImageId: string | null; logoImageId: string | null },
+  ): Promise<void> {
+    await transaction.event.update({ where: { id }, data });
   }
 
   async setArtwork(id: string, { kind, imageId }: EventArtworkInput): Promise<EventView> {

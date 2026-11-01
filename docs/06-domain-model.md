@@ -215,6 +215,12 @@ PostgreSQL row-level security is a planned hardening step. It is deferred becaus
 
 `token_nonce` signs the link, as an HMAC of the invitation's id and nonce under `BETTER_AUTH_SECRET`. No token is stored, so a database backup can't produce a working link. A new nonce kills every earlier link. `email_sent_at` makes the email job safe to repeat, and clearing it lets a resend go out.
 
+## Duplicating an event
+
+A copy is always a new draft, from an event in any status. Details, categories, shared pools, tickets, add-on and release links, options and images come across, with every id replaced. Sold and held start at zero. Archived tickets, their dedicated pools and any links to them stay behind. The end and every ticket date move by the gap between the two starts.
+
+`EventCopyRepository` writes it all in one transaction. Image files are copied first, because storage can't join a transaction, so a failure can leave an unused file but never a missing one.
+
 ## Event lifecycle
 
 ```mermaid

@@ -17,6 +17,7 @@ import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { DuplicateEventDialog } from './duplicate-event-dialog';
 import { EventActionDialog } from './event-action-dialog';
 import { EventEditDrawer } from './event-edit-drawer';
 import { runEventAction } from './event-lifecycle';
@@ -36,6 +37,8 @@ const DONE_MESSAGES: Record<EventAction, string> = {
   CANCEL: 'Event cancelled',
 };
 
+const DUPLICATE = 'DUPLICATE';
+
 const MENU_ORDER: readonly MenuAction[] = ['UNPUBLISH', 'ARCHIVE', 'CANCEL'];
 
 export function EventHeaderActions({
@@ -53,6 +56,7 @@ export function EventHeaderActions({
   const [isEditing, setIsEditing] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [confirming, setConfirming] = useState<MenuAction | null>(null);
+  const [isDuplicating, setIsDuplicating] = useState(false);
   const { actions, isReady } = readiness;
   const canPublish = canEdit && actions.includes('PUBLISH');
   const menuActions = canEdit ? MENU_ORDER.filter((action) => actions.includes(action)) : [];
@@ -109,7 +113,7 @@ export function EventHeaderActions({
           Publish
         </Button>
       )}
-      {menuActions.length > 0 && (
+      {canEdit && (
         <DropdownRoot>
           <Button isIconOnly aria-label="More event actions" variant="secondary">
             <Ellipsis aria-hidden />
@@ -118,19 +122,28 @@ export function EventHeaderActions({
             <DropdownMenu
               aria-label="More event actions"
               onAction={(key) => {
-                setConfirming(key as MenuAction);
+                if (key === DUPLICATE) {
+                  setIsDuplicating(true);
+                } else {
+                  setConfirming(key as MenuAction);
+                }
               }}
             >
-              {menuActions.map((action) => (
-                <DropdownItem
-                  key={action}
-                  id={action}
-                  textValue={MENU_LABELS[action]}
-                  variant={action === 'CANCEL' ? 'danger' : 'default'}
-                >
-                  <Label>{MENU_LABELS[action]}</Label>
-                </DropdownItem>
-              ))}
+              <DropdownItem id={DUPLICATE} textValue="Duplicate event">
+                <Label>Duplicate event</Label>
+              </DropdownItem>
+              <>
+                {menuActions.map((action) => (
+                  <DropdownItem
+                    key={action}
+                    id={action}
+                    textValue={MENU_LABELS[action]}
+                    variant={action === 'CANCEL' ? 'danger' : 'default'}
+                  >
+                    <Label>{MENU_LABELS[action]}</Label>
+                  </DropdownItem>
+                ))}
+              </>
             </DropdownMenu>
           </DropdownPopover>
         </DropdownRoot>
@@ -141,6 +154,15 @@ export function EventHeaderActions({
           organizationId={organizationId}
           onClose={() => {
             setIsEditing(false);
+          }}
+        />
+      )}
+      {isDuplicating && (
+        <DuplicateEventDialog
+          event={event}
+          organizationId={organizationId}
+          onClose={() => {
+            setIsDuplicating(false);
           }}
         />
       )}
