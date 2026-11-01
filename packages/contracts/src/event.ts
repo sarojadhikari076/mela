@@ -31,6 +31,7 @@ export const EVENT_READINESS_CHECKS = [
   'SELLABLE_TICKET',
   'REFUND_POLICY',
   'NOT_ENDED',
+  'PAYOUTS',
   'SUMMARY',
   'COVER_IMAGE',
 ] as const;

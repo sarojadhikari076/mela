@@ -1,8 +1,10 @@
 import {
   FEE_MODES,
   organizationRoleSchema,
+  PAYOUT_STATUSES,
   type AuditCategory,
   type AuditEntry,
+  type PayoutStatus,
 } from '@ticketpulse/contracts';
 
 import { EVENT_STATUS_LABELS, FEE_MODE_LABELS } from './event-status';
@@ -20,6 +22,19 @@ function roleName(role: string | undefined): string {
   const known = organizationRoleSchema.safeParse(role);
 
   return known.success ? ROLE_LABELS[known.data] : (role ?? 'unknown');
+}
+
+const PAYOUT_NAMES: Record<PayoutStatus, string> = {
+  NOT_CONNECTED: 'not connected',
+  ACTION_NEEDED: 'needing details',
+  IN_REVIEW: 'in review',
+  ACTIVE: 'active',
+};
+
+function payoutName(values: AuditEntry['before']): string {
+  const status = PAYOUT_STATUSES.find((candidate) => candidate === values?.status);
+
+  return status ? PAYOUT_NAMES[status] : 'unknown';
 }
 
 function vatName(values: AuditEntry['before']): string {
@@ -79,5 +94,9 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Couldn't publish ${targetLabel} as scheduled, because it wasn't ready`;
     case 'VAT_SETTINGS_CHANGED':
       return `Changed the VAT settings from ${vatName(before)} to ${vatName(after)}`;
+    case 'PAYOUTS_CONNECTED':
+      return `Started connecting Stripe for ${targetLabel}`;
+    case 'PAYOUTS_STATUS_CHANGED':
+      return `Payouts for ${targetLabel} changed from ${payoutName(before)} to ${payoutName(after)}`;
   }
 }

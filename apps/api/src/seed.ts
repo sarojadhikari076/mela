@@ -37,6 +37,7 @@ const PUBLIC_BUCKET = process.env.STORAGE_PUBLIC_BUCKET ?? '';
 
 const ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
 const SEEDED_VAT = { vatNumber: 'GB123456789', vatRateBp: 2000 };
+const SEEDED_STRIPE_ACCOUNT = 'acct_seeded_riverside';
 
 type SeedTicket = {
   name: string;
@@ -913,6 +914,20 @@ async function seed(prisma: PrismaClient): Promise<void> {
   if (!vatChanged) {
     await prisma.organization.update({ where: { id: organization.id }, data: SEEDED_VAT });
   }
+
+  // A stand-in, so seeded events can publish without a Stripe account. Nothing ever calls Stripe
+  // with this id, and a new organisation is how to try real onboarding.
+  await prisma.paymentAccount.upsert({
+    where: { organizationId: organization.id },
+    update: {},
+    create: {
+      organizationId: organization.id,
+      stripeAccountId: SEEDED_STRIPE_ACCOUNT,
+      chargesEnabled: true,
+      payoutsEnabled: true,
+      detailsDue: false,
+    },
+  });
 
   for (const user of USERS) {
     const userId = await seedUser(prisma, user, password);

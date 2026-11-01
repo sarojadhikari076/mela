@@ -6,6 +6,7 @@ import { OutboxWorkerModule } from './core/outbox/outbox-worker.module.js';
 import { CatalogWorkerModule } from './modules/catalog/index.js';
 import { InventoryWorkerModule } from './modules/inventory/index.js';
 import { OrganizationsWorkerModule } from './modules/organizations/index.js';
+import { PaymentsWorkerModule } from './modules/payments/index.js';
 import { PromotionsWorkerModule } from './modules/promotions/index.js';
 
 @Module({
@@ -16,6 +17,7 @@ import { PromotionsWorkerModule } from './modules/promotions/index.js';
     CatalogWorkerModule,
     InventoryWorkerModule,
     OrganizationsWorkerModule,
+    PaymentsWorkerModule,
     PromotionsWorkerModule,
   ],
 })

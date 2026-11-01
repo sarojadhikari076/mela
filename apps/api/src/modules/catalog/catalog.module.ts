@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
 import { MediaModule } from '../media/index.js';
+import { PaymentsModule } from '../payments/index.js';
 import { PromotionsModule } from '../promotions/index.js';
 import { AttentionController } from './api/attention.controller.js';
 import { EventLifecycleController } from './api/event-lifecycle.controller.js';
@@ -24,7 +25,7 @@ import { TicketCategoriesRepository } from './infrastructure/ticket-categories.r
 import { TicketTypesRepository } from './infrastructure/ticket-types.repository.js';
 
 @Module({
-  imports: [EventsModule, InventoryModule, MediaModule, PromotionsModule],
+  imports: [EventsModule, InventoryModule, MediaModule, PaymentsModule, PromotionsModule],
   controllers: [
     AttentionController,
     EventLifecycleController,

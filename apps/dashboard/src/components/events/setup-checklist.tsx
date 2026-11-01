@@ -13,6 +13,7 @@ import { EventEditDrawer } from './event-edit-drawer';
 const LINKS: Partial<Record<EventReadinessCheck, (eventId: string) => string>> = {
   SELLABLE_TICKET: (eventId) => `/events/${eventId}/tickets`,
   COVER_IMAGE: (eventId) => `/events/${eventId}#event-images`,
+  PAYOUTS: () => '/settings#payouts',
 };
 
 /** Follows the API's checks, so this can never disagree with what publishing will accept. */

@@ -16,6 +16,7 @@ import { PrismaService } from '../src/core/database/prisma.service.js';
 import {
   addMember,
   createAccount,
+  connectPayouts,
   createOrganization,
   DASHBOARD_ORIGIN,
   type Account,
@@ -49,6 +50,7 @@ describe('audit log', () => {
     prisma = app.get(PrismaService);
     owner = await createAccount(app);
     organizationId = (await createOrganization(app, owner)).id;
+    await connectPayouts(app, organizationId);
     finance = await createAccount(app);
     await addMember(app, organizationId, finance, 'finance');
     manager = await createAccount(app);

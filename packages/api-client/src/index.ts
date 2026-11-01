@@ -15,6 +15,7 @@ import {
   organizationsControllerList,
   organizationsControllerMembers,
   organizationsControllerVatSettings,
+  stripeControllerCurrent,
   poolsControllerList,
   ticketCategoriesControllerList,
   ticketTypesControllerList,
@@ -37,6 +38,7 @@ import type {
   CategoryListDtoOutput,
   ReadinessDtoOutput,
   TicketTypeListDtoOutput,
+  PayoutAccountDtoOutput,
   VatSettingsDtoOutput,
 } from './generated/types.gen.js';
 
@@ -217,6 +219,27 @@ export async function getPublicAvailability(
   } catch {
     return null;
   }
+}
+
+/** Returns null when this member's role can't see it, which isn't a failure. */
+export async function getPayoutAccount(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+): Promise<PayoutAccountDtoOutput | null> {
+  const { data, response } = await stripeControllerCurrent({
+    client,
+    cache: 'no-store',
+    headers: { cookie },
+    path: { orgId },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (response?.status === 403) {
+    return null;
+  }
+
+  return data ?? null;
 }
 
 /** Returns null when this member's role can't see these, which isn't a failure. */

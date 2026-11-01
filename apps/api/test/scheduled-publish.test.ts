@@ -15,10 +15,12 @@ import { EventsService } from '../src/modules/events/index.js';
 import {
   addMember,
   createAccount,
+  connectPayouts,
   createOrganization,
   DASHBOARD_ORIGIN,
   type Account,
 } from './support/accounts.js';
+import { PrismaService } from '../src/core/database/prisma.service.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 const details = {
@@ -161,6 +163,7 @@ describe('scheduled publish', () => {
     finance = await createAccount(app);
     otherOwner = await createAccount(app);
     ({ id: organizationId } = await createOrganization(app, owner));
+    await connectPayouts(app, organizationId);
     ({ id: otherOrganizationId } = await createOrganization(app, otherOwner));
     await addMember(app, organizationId, finance, 'finance');
   });
@@ -366,6 +369,40 @@ describe('scheduled publish', () => {
 
       expect((await load(id)).publishFailedAt).toBeNull();
       expect((await attention()).some(({ eventId }) => eventId === id)).toBe(false);
+    });
+
+    it('stays a draft if payouts stopped after it was scheduled', async () => {
+      const created = await send('post', owner, `${orgPath()}/events`).send(details).expect(201);
+      const { id } = eventSchema.parse(created.body);
+
+      await addTicket(id);
+
+      const { version } = await load(id);
+
+      await send('post', owner, schedulePath(id), version)
+        .send({ publishAt: PUBLISH_AT })
+        .expect(200);
+      const prisma = app.get(PrismaService);
+
+      await prisma.paymentAccount.update({
+        where: { organizationId },
+        data: { chargesEnabled: false },
+      });
+
+      try {
+        await runJobAt(AFTER);
+      } finally {
+        await prisma.paymentAccount.update({
+          where: { organizationId },
+          data: { chargesEnabled: true },
+        });
+      }
+
+      expect(await load(id)).toMatchObject({ status: 'DRAFT', publishAt: null });
+      expect(await audited(id)).toMatchObject([
+        { action: 'EVENT_PUBLISH_FAILED', after: { missing: 'PAYOUTS' } },
+        { action: 'EVENT_PUBLISH_SCHEDULED' },
+      ]);
     });
 
     it('lets a change made since the job looked win', async () => {

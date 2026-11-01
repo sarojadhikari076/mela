@@ -96,7 +96,7 @@ This is the decision record for people and AI. Check it before reopening a decis
 | 090 | The event overview shows no revenue or sales-over-time chart until orders exist | Accepted | Multiplying sold by price, seeded history, or an empty chart | `stock.sold` belongs to a pool, not a ticket, so any such figure would be false. Real charts from pools, sales states and sales windows fill the space instead |
 | 091 | Event lifecycle rules live in `catalog`'s `EventLifecycleService`, on top of a state machine in `events` | Accepted | All of it in `events` | `events` can't see tickets, and readiness and "has sales" need them. `events` still owns the transitions |
 | 092 | An event goes back to draft only while nothing is sold or held, and cancelled and archived are final | Accepted | Free movement between states | Going back is for mistakes. After a sale, only cancelling can stop sales, because buyers are owed something. Unpublish wasn't in the original brief, but with no undo a mistaken publish could only be cancelled |
-| 093 | Publishing requires a description, a ticket someone can buy, a refund policy and an event that hasn't ended. A summary and cover are recommended | Accepted | Requiring images | A free community event shouldn't need artwork. Doc 09 requires buyers to see the refund policy before purchase. Connected payouts join the required list with Stripe Connect |
+| 093 | Publishing requires a description, a ticket someone can buy, a refund policy and an event that hasn't ended. A summary and cover are recommended | Accepted | Requiring images | A free community event shouldn't need artwork. Doc 09 requires buyers to see the refund policy before purchase. Connected payouts joined the required list with decision 123 |
 
 ## Notes on the ORM decision
 
@@ -134,6 +134,12 @@ Prisma's trade-offs should be managed deliberately:
 | 119 | Buyers see an all-in price that includes the cheapest required option still in stock | Accepted | The ticket's own price | Settles the risk in doc 16: a headline must be a price someone can really pay |
 | 120 | Public responses never say how many tickets are left | Accepted | Showing stock, or "only 5 left" | Organisers' sales figures aren't public. Any scarcity message should be the organiser's choice |
 | 121 | Cancelled events keep their public page, and drafts and archived events answer as missing | Accepted | Removing cancelled pages | Ticket holders follow the link to find out what happened |
+| 122 | Only an owner can connect Stripe, while admins and finance can read the status | Accepted | Letting admins connect | Doc 03 keeps payouts with the owner, and Stripe collects the legal identity of whoever completes it |
+| 123 | Publishing needs active payouts only if a non-archived ticket can take money. Both card payments and payouts must be active | Accepted | Requiring Stripe for every event | A free community event has nothing to pay out. A paused paid ticket counts, because resuming it has no second check |
+| 124 | `payments` owns a `payment_account` table of Stripe's last reported state, and publishing reads that, not Stripe | Accepted | Columns on `organization`. Calling Stripe at publish time | Keeps payments data in its module, and a Stripe outage can't stop an organiser publishing |
+| 125 | Webhooks are stored with an outbox entry in one transaction, and the worker fetches the account each time | Accepted | A direct BullMQ job. Trusting the event | A Redis failure after storing would otherwise lose the event, because the retry looks like a replay. Thin events carry no state anyway |
+| 126 | Returning from Stripe asks the API to refresh, as well as webhooks | Accepted | Webhooks alone | The return can beat the webhook, and local work runs without `stripe listen` |
+| 127 | A secret key must be a test key outside production, and missing keys leave the app running | Accepted | Requiring keys at boot | Staging can't charge real cards by mistake, and everyone can run the app without a Stripe account |
 
 ## Notes on licensing
 

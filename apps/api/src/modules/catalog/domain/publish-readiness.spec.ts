@@ -17,6 +17,7 @@ const ticket: ReadinessTicket = {
   saleMode: 'STANDALONE',
   visibility: 'PUBLIC',
   capacity: 100,
+  kind: 'PAID',
 };
 
 const statusOf = (checks: ReturnType<typeof checkReadiness>['checks'], name: string) =>
@@ -24,7 +25,7 @@ const statusOf = (checks: ReturnType<typeof checkReadiness>['checks'], name: str
 
 describe('publish readiness', () => {
   it('is ready when every required check passes', () => {
-    expect(checkReadiness(event, [ticket], NOW).isReady).toBe(true);
+    expect(checkReadiness(event, [ticket], NOW, true).isReady).toBe(true);
   });
 
   it.each([
@@ -32,7 +33,7 @@ describe('publish readiness', () => {
     ['REFUND_POLICY', { refundPolicy: null }],
     ['NOT_ENDED', { endsAt: new Date('2026-12-31T12:00:00.000Z') }],
   ])('needs %s', (check, change) => {
-    const { isReady, checks } = checkReadiness({ ...event, ...change }, [ticket], NOW);
+    const { isReady, checks } = checkReadiness({ ...event, ...change }, [ticket], NOW, true);
 
     expect(isReady).toBe(false);
     expect(statusOf(checks, check)).toEqual({ check, isRequired: true, isDone: false });
@@ -47,7 +48,7 @@ describe('publish readiness', () => {
     ['only staff tickets', [{ ...ticket, visibility: 'STAFF_ONLY' }]],
     ['only a ticket with no stock', [{ ...ticket, capacity: 0 }]],
   ] as [string, ReadinessTicket[]][])('is not ready with %s', (_name, tickets) => {
-    const { isReady, checks } = checkReadiness(event, tickets, NOW);
+    const { isReady, checks } = checkReadiness(event, tickets, NOW, true);
 
     expect(isReady).toBe(false);
     expect(statusOf(checks, 'SELLABLE_TICKET')?.isDone).toBe(false);
@@ -56,7 +57,7 @@ describe('publish readiness', () => {
   it('counts one good ticket among bad ones', () => {
     const tickets = [{ ...ticket, status: 'DRAFT' as const }, ticket];
 
-    expect(checkReadiness(event, tickets, NOW).isReady).toBe(true);
+    expect(checkReadiness(event, tickets, NOW, true).isReady).toBe(true);
   });
 
   it('only recommends a summary and a cover', () => {
@@ -64,10 +65,37 @@ describe('publish readiness', () => {
       { ...event, summary: '', coverImageUrl: null },
       [ticket],
       NOW,
+      true,
     );
 
     expect(isReady).toBe(true);
     expect(statusOf(checks, 'SUMMARY')).toMatchObject({ isRequired: false, isDone: false });
     expect(statusOf(checks, 'COVER_IMAGE')).toMatchObject({ isRequired: false, isDone: false });
+  });
+
+  it('needs active payouts before selling anything paid', () => {
+    const { isReady, checks } = checkReadiness(event, [ticket], NOW, false);
+
+    expect(isReady).toBe(false);
+    expect(statusOf(checks, 'PAYOUTS')).toEqual({
+      check: 'PAYOUTS',
+      isRequired: true,
+      isDone: false,
+    });
+  });
+
+  it('counts a paused paid ticket, because it can go on sale without another check', () => {
+    const paused = { ...ticket, status: 'PAUSED' as const };
+
+    expect(
+      checkReadiness(event, [{ ...ticket, kind: 'FREE' as const }, paused], NOW, false).isReady,
+    ).toBe(false);
+  });
+
+  it("doesn't hold a free event back for payouts", () => {
+    const free = { ...ticket, kind: 'FREE' as const };
+    const archived = { ...ticket, status: 'ARCHIVED' as const };
+
+    expect(checkReadiness(event, [free, archived], NOW, false).isReady).toBe(true);
   });
 });

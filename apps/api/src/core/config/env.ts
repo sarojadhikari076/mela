@@ -1,33 +1,48 @@
 import { z } from 'zod';
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
 
-  API_PORT: z.coerce.number().int().positive().default(4000),
-  API_URL: z.url(),
-  WEB_URL: z.url(),
-  DASHBOARD_URL: z.url(),
+    API_PORT: z.coerce.number().int().positive().default(4000),
+    API_URL: z.url(),
+    WEB_URL: z.url(),
+    DASHBOARD_URL: z.url(),
 
-  DATABASE_URL: z.url(),
-  REDIS_URL: z.url(),
+    DATABASE_URL: z.url(),
+    REDIS_URL: z.url(),
 
-  BETTER_AUTH_SECRET: z.string().min(32),
+    BETTER_AUTH_SECRET: z.string().min(32),
 
-  STORAGE_ENDPOINT: z.url(),
-  STORAGE_REGION: z.string().min(1),
-  STORAGE_ACCESS_KEY_ID: z.string().min(1),
-  STORAGE_SECRET_ACCESS_KEY: z.string().min(1),
-  STORAGE_UPLOADS_BUCKET: z.string().min(1),
-  STORAGE_PUBLIC_BUCKET: z.string().min(1),
-  STORAGE_PUBLIC_URL: z.url(),
+    STORAGE_ENDPOINT: z.url(),
+    STORAGE_REGION: z.string().min(1),
+    STORAGE_ACCESS_KEY_ID: z.string().min(1),
+    STORAGE_SECRET_ACCESS_KEY: z.string().min(1),
+    STORAGE_UPLOADS_BUCKET: z.string().min(1),
+    STORAGE_PUBLIC_BUCKET: z.string().min(1),
+    STORAGE_PUBLIC_URL: z.url(),
 
-  // Mailpit's send API locally. Resend replaces it at the release gate.
-  MAILPIT_URL: z.url().default('http://localhost:8025'),
-  EMAIL_FROM: z.string().min(1).default('hello@ticketpulse.local'),
+    // Mailpit's send API locally. Resend replaces it at the release gate.
+    MAILPIT_URL: z.url().default('http://localhost:8025'),
+    EMAIL_FROM: z.string().min(1).default('hello@ticketpulse.local'),
 
-  RELEASE: z.string().default('dev'),
-});
+    // Optional, so the app runs without a Stripe account. Payouts say they're unavailable until set.
+    STRIPE_SECRET_KEY: z.string().min(1).optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+
+    RELEASE: z.string().default('dev'),
+  })
+  .refine(
+    ({ NODE_ENV, STRIPE_SECRET_KEY }) =>
+      NODE_ENV === 'production' || !STRIPE_SECRET_KEY || /^(sk|rk)_test_/.test(STRIPE_SECRET_KEY),
+    {
+      path: ['STRIPE_SECRET_KEY'],
+      message: 'Only a Stripe test key can be used outside production',
+    },
+  );
 
 export type Env = z.infer<typeof envSchema>;
 

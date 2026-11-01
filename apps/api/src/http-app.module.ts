@@ -12,6 +12,7 @@ import { EventsModule } from './modules/events/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { InventoryModule } from './modules/inventory/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
+import { PaymentsModule } from './modules/payments/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
 
 @Module({
@@ -20,6 +21,7 @@ import { PromotionsModule } from './modules/promotions/index.js';
     HealthModule,
     IdentityModule,
     OrganizationsModule,
+    PaymentsModule,
     EventsModule,
     InventoryModule,
     PromotionsModule,

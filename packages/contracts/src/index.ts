@@ -5,6 +5,7 @@ export * from './event.js';
 export * from './health.js';
 export * from './media.js';
 export * from './organization.js';
+export * from './payments.js';
 export * from './problem.js';
 export * from './promotion.js';
 export * from './session.js';

@@ -55,3 +55,19 @@ export async function addMember(
     .get(PrismaService)
     .member.create({ data: { organizationId, userId: account.id, role } });
 }
+
+/** Most tests aren't about Stripe, so this stands in for finishing its onboarding. */
+export async function connectPayouts(
+  app: INestApplication<App>,
+  organizationId: string,
+): Promise<void> {
+  await app.get(PrismaService).paymentAccount.create({
+    data: {
+      organizationId,
+      stripeAccountId: `acct_${randomUUID()}`,
+      chargesEnabled: true,
+      payoutsEnabled: true,
+      detailsDue: false,
+    },
+  });
+}

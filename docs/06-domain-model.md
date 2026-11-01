@@ -123,7 +123,8 @@ Rates are stored in basis points. 20% VAT is `2000`.
 
 ```
 outbox_event     id, topic, payload, created_at, published_at
-webhook_event    provider, provider_event_id, payload, status   UNIQUE(provider, provider_event_id)
+webhook_event    provider, provider_event_id, event_type, account_id, status, received_at, processed_at   UNIQUE(provider, provider_event_id)
+payment_account  organization_id, stripe_account_id, charges_enabled, payouts_enabled, details_due   UNIQUE(organization_id), UNIQUE(stripe_account_id)
 idempotency_key  key, scope, request_hash, response, expires_at UNIQUE(key, scope)
 audit_log        organization_id, actor_id, actor_name, actor_email, action, target_id, target_label, before, after, ip, created_at
 ```

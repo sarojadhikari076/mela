@@ -1,0 +1,32 @@
+// Owned by the payments module. Only the Stripe account's id and what Stripe last reported live
+// here. Bank details and identity documents stay with Stripe.
+
+model PaymentAccount {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @unique @map("organization_id") @db.Uuid
+  stripeAccountId String   @unique @map("stripe_account_id")
+  chargesEnabled  Boolean  @default(false) @map("charges_enabled")
+  payoutsEnabled  Boolean  @default(false) @map("payouts_enabled")
+  detailsDue      Boolean  @default(true) @map("details_due")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("payment_account")
+}
+
+// The unique pair is what makes a replayed webhook change nothing.
+model WebhookEvent {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  provider        String
+  providerEventId String    @map("provider_event_id")
+  eventType       String    @map("event_type")
+  accountId       String?   @map("account_id")
+  status          String    @default("RECEIVED")
+  receivedAt      DateTime  @default(now()) @map("received_at") @db.Timestamptz
+  processedAt     DateTime? @map("processed_at") @db.Timestamptz
+
+  @@unique([provider, providerEventId])
+  @@map("webhook_event")
+}

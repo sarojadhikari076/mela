@@ -47,6 +47,7 @@ export const READINESS_LABELS: Record<EventReadinessCheck, string> = {
   SELLABLE_TICKET: 'Put a ticket on sale',
   REFUND_POLICY: 'Choose a refund policy',
   NOT_ENDED: 'Set a date in the future',
+  PAYOUTS: 'Connect Stripe to get paid',
   SUMMARY: 'Add a one-line summary',
   COVER_IMAGE: 'Add a cover image',
 };

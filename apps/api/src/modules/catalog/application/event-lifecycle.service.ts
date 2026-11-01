@@ -8,6 +8,7 @@ import type {
 
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService, availableActions } from '../../events/index.js';
+import { PayoutAccountsService } from '../../payments/index.js';
 import {
   EventActionNotAllowedError,
   EventNotReadyError,
@@ -23,13 +24,15 @@ export class EventLifecycleService {
   constructor(
     private readonly events: EventsService,
     private readonly tickets: TicketTypesService,
+    private readonly payouts: PayoutAccountsService,
     private readonly clock: Clock,
   ) {}
 
   async readiness(eventId: string): Promise<EventReadiness> {
-    const [event, { items }] = await Promise.all([
+    const [event, { items }, hasActivePayouts] = await Promise.all([
       this.events.find(eventId),
       this.tickets.list(eventId),
+      this.payouts.isActive(),
     ]);
     const now = this.clock.now();
     const endsAt = new Date(event.endsAt);
@@ -37,7 +40,7 @@ export class EventLifecycleService {
     const tickets = items.map((ticket) => ({ ...ticket, capacity: ticket.stock.capacity }));
 
     return {
-      ...checkReadiness({ ...event, endsAt }, tickets, now),
+      ...checkReadiness({ ...event, endsAt }, tickets, now, hasActivePayouts),
       actions: availableActions(event.status, { hasEnded: now >= endsAt, hasSales }),
     };
   }

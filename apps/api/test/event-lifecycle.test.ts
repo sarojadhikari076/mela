@@ -3,7 +3,7 @@ import { eventReadinessSchema, eventSchema, problemSchema } from '@ticketpulse/c
 import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { TenantContext } from '../src/core/tenancy/tenant-context.js';
@@ -12,6 +12,7 @@ import { EventsRepository } from '../src/modules/events/infrastructure/events.re
 import {
   addMember,
   createAccount,
+  connectPayouts,
   createOrganization,
   DASHBOARD_ORIGIN,
   type Account,
@@ -44,6 +45,7 @@ describe('event lifecycle', () => {
     prisma = app.get(PrismaService);
     owner = await createAccount(app);
     organizationId = (await createOrganization(app, owner)).id;
+    await connectPayouts(app, organizationId);
     finance = await createAccount(app);
     await addMember(app, organizationId, finance, 'finance');
     otherOwner = await createAccount(app);
@@ -145,6 +147,51 @@ describe('event lifecycle', () => {
 
       expect(published.status).toBe('PUBLISHED');
       expect(published.version).toBe(event.version + 1);
+    });
+
+    describe('payouts', () => {
+      const setPayouts = (payoutsEnabled: boolean) =>
+        prisma.paymentAccount.update({ where: { organizationId }, data: { payoutsEnabled } });
+
+      afterEach(() => setPayouts(true));
+
+      it("refuses paid tickets until this organisation's payouts are active", async () => {
+        await connectPayouts(app, otherOrganizationId);
+        await setPayouts(false);
+
+        const event = await createEvent();
+
+        await addTicket(event.id);
+
+        const { isReady, checks } = await readiness(event.id);
+        const { version } = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+
+        expect(isReady).toBe(false);
+        expect(checks.find(({ check }) => check === 'PAYOUTS')).toEqual({
+          check: 'PAYOUTS',
+          isRequired: true,
+          isDone: false,
+        });
+
+        const response = await act(event.id, 'publish', version).expect(409);
+
+        expect(codeOf(response.body)).toBe('EVENT_NOT_READY');
+
+        await setPayouts(true);
+        await publish(event.id, version);
+      });
+
+      it('lets a free event publish without them', async () => {
+        await setPayouts(false);
+
+        const event = await createEvent();
+
+        await addTicket(event.id, { kind: 'FREE', priceMinor: 0 });
+
+        const { version } = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+
+        await publish(event.id, version);
+      });
     });
 
     it('refuses an event with no ticket to sell, and says so in the checklist', async () => {

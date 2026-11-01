@@ -7,19 +7,30 @@ import {
   Label,
   TextField,
 } from '@heroui/react';
-import { VAT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { PAYOUT_EDITOR_ROLES, VAT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
+import { PayoutsCard } from '../../../components/payouts-card';
 import { PageHeader } from '../../../components/shell/page-header';
 import { VatSettingsForm } from '../../../components/vat-settings-form';
 import { ROLE_LABELS } from '../../../lib/roles';
-import { getActiveMembership, getOrganizationVat } from '../../../lib/session';
+import {
+  getActiveMembership,
+  getOrganizationPayouts,
+  getOrganizationVat,
+} from '../../../lib/session';
 
 export const metadata: Metadata = { title: 'Settings · TicketPulse' };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stripe?: string }>;
+}) {
+  const { stripe } = await searchParams;
   const organization = await getActiveMembership();
   const vat = organization && (await getOrganizationVat(organization.id));
+  const payouts = organization && (await getOrganizationPayouts(organization.id));
 
   const fields = [
     { label: 'Organisation name', value: organization?.name },
@@ -40,6 +51,15 @@ export default async function SettingsPage() {
           ))}
         </CardContent>
       </CardRoot>
+      {organization && payouts && (
+        <PayoutsCard
+          organizationId={organization.id}
+          payouts={payouts}
+          canEdit={PAYOUT_EDITOR_ROLES.some((role) => role === organization.role)}
+          hasReturned={stripe === 'returned'}
+          hasExpired={stripe === 'expired'}
+        />
+      )}
       {organization && vat && (
         <CardRoot>
           <CardHeader>

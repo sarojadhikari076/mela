@@ -1,0 +1,151 @@
+'use client';
+
+import {
+  Button,
+  CardContent,
+  CardHeader,
+  CardRoot,
+  CardTitle,
+  Chip,
+  Paragraph,
+  Spinner,
+} from '@heroui/react';
+import { stripeControllerOnboardingLink, stripeControllerRefresh } from '@ticketpulse/api-client';
+import type { PayoutAccount, PayoutStatus } from '@ticketpulse/contracts';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+
+import { browserApi } from '../lib/browser-api';
+import { FormError } from './form-error';
+
+const UNREACHABLE = "We couldn't reach Stripe. Try again in a moment.";
+const EXPIRED = 'That Stripe link has expired. Choose Continue with Stripe for a new one.';
+
+const STATUS: Record<
+  PayoutStatus,
+  { label: string; color: 'default' | 'warning' | 'success'; description: string }
+> = {
+  NOT_CONNECTED: {
+    label: 'Not connected',
+    color: 'default',
+    description:
+      'Connect Stripe so ticket money reaches your bank account. Stripe checks your details, and TicketPulse never sees your bank account or ID.',
+  },
+  ACTION_NEEDED: {
+    label: 'Needs your details',
+    color: 'warning',
+    description: 'Stripe needs a few more details before you can sell paid tickets.',
+  },
+  IN_REVIEW: {
+    label: 'In review',
+    color: 'warning',
+    description: "Stripe is checking your details. This page updates when they're done.",
+  },
+  ACTIVE: {
+    label: 'Active',
+    color: 'success',
+    description: "You can sell paid tickets. Buyers' payments go to your Stripe account.",
+  },
+};
+
+const ACTION_LABELS: Partial<Record<PayoutStatus, string>> = {
+  NOT_CONNECTED: 'Connect Stripe',
+  ACTION_NEEDED: 'Continue with Stripe',
+};
+
+export function PayoutsCard({
+  organizationId,
+  payouts: { status, detailsDue, isAvailable },
+  canEdit,
+  hasReturned,
+  hasExpired,
+}: {
+  organizationId: string;
+  payouts: PayoutAccount;
+  canEdit: boolean;
+  hasReturned: boolean;
+  hasExpired: boolean;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(hasExpired ? EXPIRED : null);
+  const [isOpening, setIsOpening] = useState(false);
+  const hasRefreshed = useRef(false);
+  const { label, color, description } = STATUS[status];
+  const action = ACTION_LABELS[status] ?? (detailsDue ? 'Update your details' : undefined);
+
+  // Coming back from Stripe proves nothing, so the API asks Stripe where things really stand.
+  useEffect(() => {
+    if (!hasReturned || !canEdit || hasRefreshed.current) {
+      return;
+    }
+
+    hasRefreshed.current = true;
+    void stripeControllerRefresh({ client: browserApi, path: { orgId: organizationId } })
+      .catch(() => undefined)
+      .finally(() => {
+        router.replace('/settings');
+        router.refresh();
+      });
+  }, [canEdit, hasReturned, organizationId, router]);
+
+  async function open() {
+    setError(null);
+    setIsOpening(true);
+
+    try {
+      const { data } = await stripeControllerOnboardingLink({
+        client: browserApi,
+        path: { orgId: organizationId },
+      });
+
+      if (data) {
+        window.location.assign(data.url);
+        return;
+      }
+
+      setError(UNREACHABLE);
+    } catch {
+      setError(UNREACHABLE);
+    }
+
+    setIsOpening(false);
+  }
+
+  return (
+    <CardRoot id="payouts">
+      <CardHeader className="flex flex-row items-center justify-between gap-3">
+        <CardTitle>Payouts</CardTitle>
+        <Chip color={color} size="sm" variant="soft">
+          {label}
+        </Chip>
+      </CardHeader>
+      <CardContent className="flex flex-col items-start gap-4">
+        {error && <FormError message={error} />}
+        <Paragraph size="sm">{description}</Paragraph>
+        {status === 'ACTIVE' && detailsDue && (
+          <Paragraph size="sm">
+            Stripe needs more details soon. Update them to keep selling.
+          </Paragraph>
+        )}
+        {!isAvailable && status !== 'ACTIVE' && (
+          <Paragraph size="sm">
+            Stripe isn’t set up on this server yet, so nothing can be connected.
+          </Paragraph>
+        )}
+        {!canEdit && (
+          <Paragraph size="sm">Only the organisation’s owner can change this.</Paragraph>
+        )}
+        {canEdit && isAvailable && action && (
+          <Button isPending={isOpening} onPress={() => void open()}>
+            {({ isPending }) => (
+              <>
+                {isPending && <Spinner color="current" size="sm" />}
+                {action}
+              </>
+            )}
+          </Button>
+        )}
+      </CardContent>
+    </CardRoot>
+  );
+}

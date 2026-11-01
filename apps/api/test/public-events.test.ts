@@ -13,6 +13,7 @@ import { PrismaService } from '../src/core/database/prisma.service.js';
 import { Clock } from '../src/core/time/clock.js';
 import {
   createAccount,
+  connectPayouts,
   createOrganization,
   DASHBOARD_ORIGIN,
   type Account,
@@ -123,6 +124,7 @@ describe('public event pages', () => {
     app = await createHttpApp();
     owner = await createAccount(app);
     ({ id: organizationId } = await createOrganization(app, owner));
+    await connectPayouts(app, organizationId);
   });
 
   afterAll(async () => {

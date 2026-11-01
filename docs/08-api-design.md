@@ -121,7 +121,9 @@ POST /v1/me/orders/:code/plan/pay
 /v1/invitations/accept
 /v1/organizations/:orgId/attention
 /v1/organizations/:orgId/audit-log
+/v1/organizations/:orgId/stripe
 /v1/organizations/:orgId/stripe/onboarding-link
+/v1/organizations/:orgId/stripe/refresh
 /v1/organizations/:orgId/events
 /v1/organizations/:orgId/events/:eventId
 /v1/organizations/:orgId/events/:eventId/readiness
@@ -176,7 +178,7 @@ GET  /v1/events/:id/checkin/stats
 POST /v1/webhooks/stripe
 ```
 
-The handler verifies the signature against the raw body, stores the event, acknowledges quickly, then processes it on a queue. Stripe retries slow or failing endpoints, so heavy work must not happen in the request.
+The handler verifies the signature against the raw body, stores the event and an outbox entry in one transaction, acknowledges with 204, then processes it on a queue. Stripe retries slow or failing endpoints, so heavy work must not happen in the request.
 
 ## Public API and outbound webhooks
 

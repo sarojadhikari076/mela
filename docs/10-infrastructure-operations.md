@@ -38,7 +38,7 @@ Two buckets, with `STORAGE_*` settings pointing at them. `STORAGE_UPLOADS_BUCKET
 | Environment | Purpose | Data |
 |---|---|---|
 | Local | Docker Compose: Postgres, PgBouncer, Redis, Mailpit, SeaweedFS, Stripe CLI | Seed data |
-| Staging | Mirrors production, Stripe test mode | Synthetic data |
+| Staging | Mirrors production, Stripe test mode. Only production accepts a live Stripe key | Synthetic data |
 | Production | Live | Real data |
 
 Production data never leaves production. A single command, `pnpm dev`, must start everything locally. Local settings live in one `.env` file at the repository root, created from `.env.example`.

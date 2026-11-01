@@ -79,7 +79,7 @@ flowchart LR
 - [x] Organizations, members, roles (invites come with Phase 2's team work)
 - [x] Deny-by-default authorization guard and tenant context
 - [x] Automated tenant and authorization test harness
-- [ ] Stripe Connect onboarding in test mode
+- [ ] Stripe Connect onboarding in test mode (built and tested against a stand-in. Waiting on test keys to run against real Stripe)
 
 **Selling structure**
 
@@ -115,7 +115,7 @@ flowchart LR
 - [x] Fee modes and VAT settings (checkout stores the rate on each order when it arrives)
 - [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
 - [x] Team invites and roles (door staff limited to one event comes with the scanner, and event managers limited to assigned events is still to come)
-- [x] Setup checklist (payouts join it with Stripe Connect)
+- [x] Setup checklist
 - [x] Duplicate event
 - [x] Audit log (team changes and event lifecycle. Refunds, exports, impersonation and payout changes join it as they're built)
 

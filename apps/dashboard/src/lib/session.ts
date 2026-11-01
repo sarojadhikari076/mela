@@ -13,6 +13,7 @@ import {
   listPools,
   listPromoCodes,
   listTicketTypes,
+  getPayoutAccount,
   getVatSettings,
 } from '@ticketpulse/api-client';
 import {
@@ -57,6 +58,10 @@ export async function getAuditLog(
 
   // The generated client types a plain nullable string as unknown.
   return log && auditListSchema.parse(log);
+}
+
+export async function getOrganizationPayouts(organizationId: string) {
+  return getPayoutAccount(getApiClient(), await getCookie(), organizationId);
 }
 
 export async function getOrganizationVat(organizationId: string) {
