@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@ticketpulse/db';
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
@@ -7,6 +8,7 @@ import { HoldsRepository } from '../infrastructure/holds.repository.js';
 
 /** The server enforces this. A countdown in the browser is only a display. */
 export const HOLD_DURATION_MS = 15 * 60 * 1_000;
+export const PAYMENT_EXTENSION_MS = 10 * 60 * 1_000;
 
 /** A promise that capacity is reserved for a checkout. See docs/07-critical-flows.md. */
 @Injectable()
@@ -38,6 +40,15 @@ export class HoldsService {
 
   release(checkoutId: string): Promise<void> {
     return this.holds.release(this.tenant.organizationId, checkoutId);
+  }
+
+  /** Doc 07: starting payment extends a hold once. */
+  async extend(checkoutId: string, expiresAt: Date): Promise<void> {
+    await this.holds.extend(this.tenant.organizationId, checkoutId, expiresAt);
+  }
+
+  convert(transaction: Prisma.TransactionClient, checkoutId: string): Promise<void> {
+    return this.holds.convert(transaction, this.tenant.organizationId, checkoutId);
   }
 
   /** Runs for every tenant, from the worker. */

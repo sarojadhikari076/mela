@@ -9,8 +9,10 @@ import {
 import type { StripeAccountState } from '../domain/payout-status.js';
 import {
   PaymentGateway,
+  type NewPayment,
   type NewStripeAccount,
   type OnboardingUrls,
+  type PaymentState,
   type VerifiedWebhook,
 } from './payment-gateway.js';
 
@@ -33,10 +35,25 @@ export function toAccountState({ configuration, requirements }: AccountFields): 
   };
 }
 
+function isSnapshot(rawBody: Buffer): boolean {
+  try {
+    return (JSON.parse(rawBody.toString()) as { object?: unknown }).object === 'event';
+  } catch {
+    return false;
+  }
+}
+
+function objectIdOf(object: object): string | null {
+  const { id } = object as { id?: unknown };
+
+  return typeof id === 'string' ? id : null;
+}
+
 @Injectable()
 export class StripeGateway extends PaymentGateway {
   private readonly secretKey: string | undefined;
   private readonly webhookSecret: string | undefined;
+  private readonly publishable: string | undefined;
   private readonly client: Stripe | null;
 
   constructor(env: EnvService) {
@@ -44,6 +61,55 @@ export class StripeGateway extends PaymentGateway {
     this.secretKey = env.get('STRIPE_SECRET_KEY');
     this.webhookSecret = env.get('STRIPE_WEBHOOK_SECRET');
     this.client = this.secretKey ? new Stripe(this.secretKey) : null;
+    this.publishable = env.get('STRIPE_PUBLISHABLE_KEY');
+  }
+
+  get publishableKey(): string {
+    if (!this.publishable) {
+      throw new PaymentsNotConfiguredError();
+    }
+
+    return this.publishable;
+  }
+
+  /** Keyed on the checkout, so paying twice can't make two payments. Doc 07, section 4. */
+  async createPayment(payment: NewPayment): Promise<{ id: string; clientSecret: string }> {
+    const { checkoutId, accountId, amountMinor, platformFeeMinor, currency } = payment;
+    const { id, client_secret: clientSecret } = await this.stripe.paymentIntents.create(
+      {
+        amount: amountMinor,
+        currency: currency.toLowerCase(),
+        application_fee_amount: platformFeeMinor,
+        automatic_payment_methods: { enabled: true },
+        description: payment.description,
+        metadata: { checkoutId },
+      },
+      { stripeAccount: accountId, idempotencyKey: `checkout-payment-${checkoutId}` },
+    );
+
+    if (!clientSecret) {
+      throw new Error(`Stripe gave no client secret for ${id}`);
+    }
+
+    return { id, clientSecret };
+  }
+
+  async retrievePayment(accountId: string, paymentIntentId: string): Promise<PaymentState> {
+    const { id, status, amount, metadata } = await this.stripe.paymentIntents.retrieve(
+      paymentIntentId,
+      {},
+      { stripeAccount: accountId },
+    );
+
+    return { id, status, amountMinor: amount, checkoutId: metadata.checkoutId ?? null };
+  }
+
+  /** Keyed on the payment, because a late payment is only ever given back once. */
+  async refundPayment(accountId: string, paymentIntentId: string): Promise<void> {
+    await this.stripe.refunds.create(
+      { payment_intent: paymentIntentId, refund_application_fee: true },
+      { stripeAccount: accountId, idempotencyKey: `late-refund-${paymentIntentId}` },
+    );
   }
 
   get isConfigured(): boolean {
@@ -108,6 +174,18 @@ export class StripeGateway extends PaymentGateway {
     }
 
     try {
+      // Payments are snapshot events from connected accounts. Account changes are thin events.
+      if (isSnapshot(rawBody)) {
+        const event = this.stripe.webhooks.constructEvent(rawBody, signature, this.webhookSecret);
+
+        return {
+          id: event.id,
+          type: event.type,
+          accountId: event.account ?? null,
+          objectId: objectIdOf(event.data.object),
+        };
+      }
+
       const { id, type, context } = this.stripe.parseEventNotification(
         rawBody,
         signature,
@@ -115,7 +193,7 @@ export class StripeGateway extends PaymentGateway {
       );
 
       // Account events arrive on the platform's endpoint, with the account as their context.
-      return { id, type, accountId: context?.toString() ?? null };
+      return { id, type, accountId: context?.toString() ?? null, objectId: null };
     } catch (error) {
       if (error instanceof Stripe.errors.StripeSignatureVerificationError) {
         throw new WebhookSignatureInvalidError();

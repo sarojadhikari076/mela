@@ -94,7 +94,9 @@ test.describe('checkout', () => {
 
     await page.getByLabel('Email').fill('ada@example.com');
     await page.getByRole('button', { name: 'Continue to payment' }).click();
-    await expect(page.getByText('Thanks, Ada.')).toBeVisible();
+
+    // Riverside's Stripe account is a stand-in, so payment stops here, with nobody charged.
+    await expect(page.getByText("You haven't been charged")).toBeVisible();
 
     await page.reload();
     await expect(page.getByLabel('Email')).toHaveValue('ada@example.com');
@@ -104,6 +106,25 @@ test.describe('checkout', () => {
     await start(page);
     await page.getByRole('button', { name: 'Change tickets' }).click();
     await expect(page).toHaveURL(/riverside-festival-2027$/);
+  });
+
+  test('a free ticket goes straight to an order', async ({ page }) => {
+    await page.goto(`${STOREFRONT}/e/moonlight-jazz-night`);
+
+    const tickets = page.getByRole('region', { name: 'Tickets' });
+
+    await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+    await tickets.getByRole('button', { name: 'Continue with 1 ticket' }).click();
+    await page.getByLabel('First name').fill('Ada');
+    await page.getByLabel('Last name').fill('Byron');
+    await page.getByLabel('Email').fill('ada@example.com');
+    await page.getByRole('button', { name: 'Get tickets' }).click();
+
+    await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
+    await expect(page.getByText(/TP-[A-Z2-9]{6}/)).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
   });
 
   test('a checkout opened somewhere else says so', async ({ page }) => {

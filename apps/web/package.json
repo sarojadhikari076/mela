@@ -16,6 +16,8 @@
     "@heroui/react": "catalog:",
     "@hookform/resolvers": "catalog:",
     "@sentry/nextjs": "catalog:",
+    "@stripe/react-stripe-js": "catalog:",
+    "@stripe/stripe-js": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@ticketpulse/api-client": "workspace:*",
     "@ticketpulse/contracts": "workspace:*",

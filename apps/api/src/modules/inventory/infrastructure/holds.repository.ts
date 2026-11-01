@@ -106,6 +106,51 @@ export class HoldsRepository {
     }, TRANSACTION_OPTIONS);
   }
 
+  async extend(organizationId: string, checkoutId: string, expiresAt: Date): Promise<void> {
+    await this.prisma.hold.updateMany({
+      where: { organizationId, checkoutId, status: 'ACTIVE' },
+      data: { expiresAt },
+    });
+  }
+
+  /**
+   * Inside a purchase's transaction. A hold the sweeper has already released is taken again if the
+   * capacity is still there. Otherwise this throws, and the whole purchase rolls back.
+   */
+  async convert(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    checkoutId: string,
+  ): Promise<void> {
+    const holds = await transaction.$queryRaw<(ReleasedHold & { status: string })[]>`
+      SELECT checkout_id AS "checkoutId", pool_id AS "poolId", quantity, status::text AS status
+      FROM hold
+      WHERE checkout_id = ${checkoutId}::uuid AND organization_id = ${organizationId}::uuid
+      ORDER BY pool_id
+      FOR UPDATE
+    `;
+
+    for (const { poolId, quantity, status } of holds) {
+      const updated =
+        status === 'ACTIVE'
+          ? await transaction.$executeRaw`
+              UPDATE inventory_pool SET held = held - ${quantity}, sold = sold + ${quantity}
+              WHERE id = ${poolId}::uuid`
+          : await transaction.$executeRaw`
+              UPDATE inventory_pool SET sold = sold + ${quantity}
+              WHERE id = ${poolId}::uuid AND held + sold + ${quantity} <= capacity`;
+
+      if (updated === 0) {
+        throw new InsufficientCapacityError();
+      }
+    }
+
+    await transaction.hold.updateMany({
+      where: { organizationId, checkoutId },
+      data: { status: 'CONVERTED' },
+    });
+  }
+
   /** `SKIP LOCKED` lets sweepers overlap, because each one claims different holds. */
   async expireDue(now: Date): Promise<number> {
     return this.prisma.$transaction(async (transaction) => {

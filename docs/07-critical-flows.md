@@ -100,7 +100,7 @@ sequenceDiagram
 
 | Case | Handling |
 |---|---|
-| Hold expires during payment | Starting payment extends the hold once by 10 minutes |
+| Hold expires during payment | Starting payment extends the hold once by 10 minutes. `hold` then has `CONVERTED` as its final state |
 | Payment succeeds after hold expired | Try to re-acquire capacity. If it fails, refund automatically and tell the buyer |
 | Double click on pay | Idempotency key returns the same result |
 | Webhook arrives twice | `webhook_event` uniqueness turns the replay into a no-op |

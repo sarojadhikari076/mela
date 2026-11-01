@@ -48,6 +48,8 @@ type SeedTicket = {
   pools?: string[];
   ownCapacity?: number;
   ownSold?: number;
+  /** Reaches events seeded before this ticket existed. Existing events otherwise stay as they are. */
+  addedLater?: boolean;
   itemType?: 'ADMISSION' | 'MERCHANDISE' | 'PARKING' | 'CAMPING' | 'FOOD_AND_DRINK' | 'UPGRADE';
   saleMode?: 'STANDALONE' | 'ADD_ON';
   status?: 'DRAFT' | 'ACTIVE' | 'PAUSED';
@@ -380,6 +382,15 @@ const EVENTS: SeedEvent[] = [
         pools: ['Main room'],
       },
       {
+        name: 'Free Pre-show Talk',
+        category: 'Seats',
+        description: 'A short talk with the band before doors.',
+        kind: 'FREE',
+        priceMinor: 0,
+        ownCapacity: 5000,
+        addedLater: true,
+      },
+      {
         name: 'Interval Drink',
         category: 'Extras',
         kind: 'PAID',
@@ -708,6 +719,51 @@ async function seedArtwork(
   }
 }
 
+async function seedAddedTickets(
+  transaction: Transaction,
+  scope: { eventId: string; organizationId: string },
+  seed: SeedEvent,
+) {
+  for (const {
+    name,
+    description,
+    kind,
+    priceMinor,
+    category,
+    ownCapacity = 0,
+  } of seed.tickets.filter(({ addedLater }) => addedLater)) {
+    const existing = await transaction.ticketType.findFirst({
+      where: { eventId: scope.eventId, name },
+    });
+    const categoryRow = await transaction.ticketCategory.findFirst({
+      where: { eventId: scope.eventId, name: category },
+    });
+
+    if (existing || !categoryRow) {
+      continue;
+    }
+
+    const position = await transaction.ticketType.count({ where: { eventId: scope.eventId } });
+    const { id: ticketTypeId } = await transaction.ticketType.create({
+      data: {
+        name,
+        description: description ?? '',
+        kind,
+        priceMinor,
+        currency: 'GBP',
+        categoryId: categoryRow.id,
+        position,
+        ...scope,
+      },
+    });
+    const { id: poolId } = await transaction.inventoryPool.create({
+      data: { name, capacity: ownCapacity, sold: 0, isDedicated: true, ...scope },
+    });
+
+    await transaction.ticketTypePool.create({ data: { ticketTypeId, poolId, ...scope } });
+  }
+}
+
 async function seedEvent(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
   const { name, slug, description, venueName, venueAddress, city, status = 'DRAFT' } = seed;
   const existing = await prisma.event.findUnique({ where: { slug } });
@@ -729,6 +785,7 @@ async function seedEvent(prisma: PrismaClient, organizationId: string, seed: See
       }
 
       await seedOptions(transaction, { eventId: existing.id, organizationId }, options);
+      await seedAddedTickets(transaction, { eventId: existing.id, organizationId }, seed);
     });
 
     return;

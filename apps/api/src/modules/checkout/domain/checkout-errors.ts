@@ -13,6 +13,19 @@ export class CheckoutClosedError extends DomainError {
   readonly title = 'This checkout has ended';
 }
 
+export class DetailsMissingError extends DomainError {
+  readonly code = 'DETAILS_MISSING';
+  readonly status = 422;
+  readonly title = 'Add your details first';
+}
+
+/** The organiser's Stripe account can't take payments right now. Nobody is charged. */
+export class PaymentsUnavailableError extends DomainError {
+  readonly code = 'PAYMENTS_UNAVAILABLE';
+  readonly status = 409;
+  readonly title = "This organiser can't take payments right now";
+}
+
 export class AgeNotConfirmedError extends DomainError {
   readonly code = 'AGE_NOT_CONFIRMED';
   readonly status = 422;

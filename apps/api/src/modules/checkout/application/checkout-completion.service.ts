@@ -1,0 +1,153 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
+
+import { PrismaService } from '../../../core/database/prisma.service.js';
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { Clock } from '../../../core/time/clock.js';
+import { HoldsService, InsufficientCapacityError } from '../../inventory/index.js';
+import { newOrderCode, OrdersRepository } from '../../orders/index.js';
+import { PaymentAccountsRepository, PaymentGateway } from '../../payments/index.js';
+import { priceOf } from '../domain/checkout-price.js';
+import {
+  CheckoutsRepository,
+  type CheckoutRecord,
+} from '../infrastructure/checkouts.repository.js';
+
+const UNIQUE_VIOLATION = 'P2002';
+const CODE_ATTEMPTS = 3;
+const SUCCEEDED = 'succeeded';
+/** Waiting for a pooled connection is normal in an on-sale rush (decision 061). */
+const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
+
+type Payment = { paymentIntentId: string; stripeAccountId: string };
+
+function isUniqueViolation(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
+}
+
+/** Turns a checkout into an order. Doc 07: holds to sold, order and outbox in one transaction. */
+@Injectable()
+export class CheckoutCompletion {
+  private readonly logger = new Logger(CheckoutCompletion.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly checkouts: CheckoutsRepository,
+    private readonly holds: HoldsService,
+    private readonly orders: OrdersRepository,
+    private readonly accounts: PaymentAccountsRepository,
+    private readonly gateway: PaymentGateway,
+    private readonly tenant: TenantContext,
+    private readonly cls: ClsService,
+    private readonly clock: Clock,
+  ) {}
+
+  /** Repeating this changes nothing, because only the first call finds the checkout unfinished. */
+  async complete(record: CheckoutRecord, payment: Payment | null): Promise<void> {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        await this.writeOrder(record, payment);
+        return;
+      } catch (error) {
+        if (!isUniqueViolation(error) || attempt === CODE_ATTEMPTS) {
+          throw error;
+        }
+      }
+    }
+  }
+
+  private async writeOrder(record: CheckoutRecord, payment: Payment | null): Promise<void> {
+    const { id, organizationId, eventId, firstName, lastName, email } = record;
+    const { currency, feeMode, vatRateBp, items } = record;
+    const price = priceOf(record);
+
+    await this.prisma.$transaction(async (transaction) => {
+      if (!(await this.checkouts.finish(transaction, organizationId, id))) {
+        return;
+      }
+
+      await this.holds.convert(transaction, id);
+      await this.orders.create(transaction, {
+        organizationId,
+        eventId,
+        checkoutId: id,
+        code: newOrderCode(),
+        firstName,
+        lastName,
+        email,
+        subtotalMinor: price.subtotalMinor,
+        discountMinor: price.discountMinor,
+        buyerFeeMinor: price.buyerFeeMinor,
+        vatMinor: price.vatMinor,
+        totalMinor: price.totalMinor,
+        platformFeeMinor: price.platformFeeMinor,
+        currency,
+        feeMode,
+        vatRateBp,
+        pricingVersion: price.pricingVersion,
+        paymentIntentId: payment?.paymentIntentId ?? null,
+        stripeAccountId: payment?.stripeAccountId ?? null,
+        paidAt: this.clock.now(),
+        items: items.map((item, index) => ({
+          ticketTypeId: item.ticketTypeId,
+          nameSnapshot: item.name,
+          choiceNames: item.choiceNames,
+          unitPriceMinor: item.unitPriceMinor,
+          quantity: item.quantity,
+          discountMinor: price.lines[index]?.discountMinor ?? 0,
+          buyerFeeMinor: price.lines[index]?.buyerFeeMinor ?? 0,
+          vatRateBp,
+        })),
+      });
+    }, TRANSACTION_OPTIONS);
+  }
+
+  /**
+   * Stripe is asked, whatever said the payment happened. That stops an old or misrouted event, and
+   * makes the webhook and the confirmation page safe to race each other.
+   */
+  async fromPayment({ paymentIntentId, stripeAccountId }: Payment): Promise<void> {
+    const record = await this.checkouts.findByPaymentIntent(paymentIntentId);
+
+    if (!record || record.status === 'COMPLETED' || record.status === 'REFUNDED') {
+      return;
+    }
+
+    await this.cls.run(async () => {
+      this.tenant.enter(record.organizationId);
+
+      const account = await this.accounts.findByOrganization(record.organizationId);
+
+      if (account?.stripeAccountId !== stripeAccountId) {
+        this.logger.error({ paymentIntentId }, 'Payment came from the wrong connected account');
+        return;
+      }
+
+      const { status, amountMinor, checkoutId } = await this.gateway.retrievePayment(
+        stripeAccountId,
+        paymentIntentId,
+      );
+
+      if (status !== SUCCEEDED) {
+        return;
+      }
+
+      if (checkoutId !== record.id || amountMinor !== priceOf(record).totalMinor) {
+        this.logger.error({ paymentIntentId }, "Payment doesn't match its checkout");
+        return;
+      }
+
+      try {
+        await this.complete(record, { paymentIntentId, stripeAccountId });
+      } catch (error) {
+        if (!(error instanceof InsufficientCapacityError)) {
+          throw error;
+        }
+
+        // Doc 07: paid after the hold ended, and the tickets have since gone.
+        await this.gateway.refundPayment(stripeAccountId, paymentIntentId);
+        await this.checkouts.markRefunded(record.organizationId, record.id);
+      }
+    });
+  }
+}

@@ -1,0 +1,59 @@
+import { ConfigService } from '@nestjs/config';
+
+import { EnvService } from '../../src/core/config/env.service.js';
+import { parseEnv } from '../../src/core/config/env.js';
+import type { StripeAccountState } from '../../src/modules/payments/domain/payout-status.js';
+import type {
+  NewPayment,
+  PaymentState,
+} from '../../src/modules/payments/infrastructure/payment-gateway.js';
+import { StripeGateway } from '../../src/modules/payments/infrastructure/stripe-gateway.js';
+
+/** Signature checks stay real. Only the calls that would reach Stripe are replaced. */
+export class FakeStripe extends StripeGateway {
+  state: StripeAccountState = { chargesEnabled: false, payoutsEnabled: false, detailsDue: true };
+  payments = new Map<string, NewPayment & { status: string }>();
+  refunds: string[] = [];
+
+  constructor() {
+    super(new EnvService(new ConfigService(parseEnv(process.env))));
+  }
+
+  override retrieveAccount(): Promise<StripeAccountState> {
+    return Promise.resolve(this.state);
+  }
+
+  /** The same checkout gets the same payment, as Stripe's idempotency key promises. */
+  override createPayment(payment: NewPayment) {
+    const id = `pi_${payment.checkoutId}`;
+
+    this.payments.set(id, { ...payment, status: 'requires_payment_method' });
+
+    return Promise.resolve({ id, clientSecret: `${id}_secret` });
+  }
+
+  override retrievePayment(_accountId: string, id: string): Promise<PaymentState> {
+    const payment = this.payments.get(id);
+
+    return Promise.resolve({
+      id,
+      status: payment?.status ?? 'canceled',
+      amountMinor: payment?.amountMinor ?? 0,
+      checkoutId: payment?.checkoutId ?? null,
+    });
+  }
+
+  override refundPayment(_accountId: string, id: string): Promise<void> {
+    this.refunds.push(id);
+
+    return Promise.resolve();
+  }
+
+  pay(id: string, change: Partial<NewPayment> = {}): void {
+    const payment = this.payments.get(id);
+
+    if (payment) {
+      this.payments.set(id, { ...payment, ...change, status: 'succeeded' });
+    }
+  }
+}

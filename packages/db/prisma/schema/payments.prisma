@@ -23,6 +23,8 @@ model WebhookEvent {
   providerEventId String    @map("provider_event_id")
   eventType       String    @map("event_type")
   accountId       String?   @map("account_id")
+  // What the event is about, such as a PaymentIntent. Null for account events.
+  objectId        String?   @map("object_id")
   status          String    @default("RECEIVED")
   receivedAt      DateTime  @default(now()) @map("received_at") @db.Timestamptz
   processedAt     DateTime? @map("processed_at") @db.Timestamptz

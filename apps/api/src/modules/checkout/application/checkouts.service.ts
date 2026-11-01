@@ -1,19 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import type {
   CheckoutDetails,
+  CheckoutPayment,
   CheckoutView,
   CreateCheckoutInput,
   CreatedCheckout,
 } from '@ticketpulse/contracts';
-import {
-  calculatePrice,
-  STANDARD_FEE_SCHEDULE,
-  type FeeMode,
-  type PriceResult,
-} from '@ticketpulse/pricing';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
@@ -23,37 +18,46 @@ import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { BasketService, TicketsUnavailableError } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
-import { HOLD_DURATION_MS, HoldsService } from '../../inventory/index.js';
+import { HOLD_DURATION_MS, HoldsService, PAYMENT_EXTENSION_MS } from '../../inventory/index.js';
+import { OrdersRepository } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
+import {
+  PaymentAccountsRepository,
+  PaymentGateway,
+  PayoutAccountsService,
+} from '../../payments/index.js';
 import {
   AgeNotConfirmedError,
   CheckoutClosedError,
   CheckoutNotFoundError,
+  DetailsMissingError,
+  PaymentsUnavailableError,
 } from '../domain/checkout-errors.js';
+import { priceOf } from '../domain/checkout-price.js';
 import { signCheckout, verifyCheckout } from '../domain/checkout-token.js';
+import { CheckoutCompletion } from './checkout-completion.service.js';
 import {
   CheckoutsRepository,
   type CheckoutRecord,
 } from '../infrastructure/checkouts.repository.js';
 
-function priceOf({ items, currency, feeMode, vatRateBp }: CheckoutRecord): PriceResult {
-  return calculatePrice({
-    lines: items.map(({ unitPriceMinor, quantity }) => ({ unitPriceMinor, quantity })),
-    currency,
-    feeMode: feeMode as FeeMode,
-    feeSchedule: STANDARD_FEE_SCHEDULE,
-    vatRateBp,
-  });
-}
+const NOT_CHARGED = "You haven't been charged. Try again shortly.";
 
 @Injectable()
 export class CheckoutsService {
+  private readonly logger = new Logger(CheckoutsService.name);
+
   constructor(
     private readonly checkouts: CheckoutsRepository,
     private readonly events: EventsService,
     private readonly baskets: BasketService,
     private readonly holds: HoldsService,
     private readonly organizations: OrganizationsService,
+    private readonly orders: OrdersRepository,
+    private readonly payouts: PayoutAccountsService,
+    private readonly accounts: PaymentAccountsRepository,
+    private readonly gateway: PaymentGateway,
+    private readonly completion: CheckoutCompletion,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
@@ -64,7 +68,12 @@ export class CheckoutsService {
     return this.env.get('BETTER_AUTH_SECRET');
   }
 
-  private view(record: CheckoutRecord, eventSlug: string, eventName: string): CheckoutView {
+  private view(
+    record: CheckoutRecord,
+    eventSlug: string,
+    eventName: string,
+    orderCode: string | null,
+  ): CheckoutView {
     const { id, firstName, lastName, email, ageConfirmed, minimumAge } = record;
     const currency = z.enum(SUPPORTED_CURRENCIES).parse(record.currency);
     const price = priceOf(record);
@@ -98,13 +107,14 @@ export class CheckoutsService {
       }),
       bookingFee: money(price.buyerFeeMinor),
       total: money(price.totalMinor),
+      orderCode,
     };
   }
 
   private async viewInTenant(record: CheckoutRecord): Promise<CheckoutView> {
     const { slug, name } = await this.events.find(record.eventId);
 
-    return this.view(record, slug, name);
+    return this.view(record, slug, name, await this.orders.findCode(record.id));
   }
 
   /** Nothing here runs until the token matches, so an id alone reaches nothing. */
@@ -216,6 +226,106 @@ export class CheckoutsService {
       }
 
       return this.viewInTenant({ ...record, ...details });
+    });
+  }
+
+  private publishableKey(): string {
+    try {
+      return this.gateway.publishableKey;
+    } catch {
+      throw new PaymentsUnavailableError(NOT_CHARGED);
+    }
+  }
+
+  async startPayment(id: string, token: string | undefined): Promise<CheckoutPayment> {
+    return this.open(id, token, async (record) => {
+      const { organizationId } = record;
+      const now = this.clock.now();
+
+      if (record.status !== 'OPEN' || record.expiresAt <= now) {
+        throw new CheckoutClosedError();
+      }
+
+      if (!record.email) {
+        throw new DetailsMissingError();
+      }
+
+      const price = priceOf(record);
+
+      if (price.totalMinor === 0) {
+        await this.completion.complete(record, null);
+
+        return {
+          orderCode: await this.orders.findCode(id),
+          publishableKey: null,
+          stripeAccountId: null,
+          clientSecret: null,
+        };
+      }
+
+      const account = await this.accounts.findByOrganization(organizationId);
+
+      // Publishing checked this once, and Stripe can restrict an account after that (doc 16).
+      if (!account || !(await this.payouts.isActive())) {
+        throw new PaymentsUnavailableError();
+      }
+
+      // Asked first, so a server with no key refuses before anything changes.
+      const publishableKey = this.publishableKey();
+      const expiresAt = new Date(record.expiresAt.getTime() + PAYMENT_EXTENSION_MS);
+
+      if (await this.checkouts.startPayment(organizationId, id, now, expiresAt)) {
+        await this.holds.extend(id, expiresAt);
+      }
+
+      const { name } = await this.events.find(record.eventId);
+      const { id: paymentIntentId, clientSecret } = await this.gateway
+        .createPayment({
+          checkoutId: id,
+          accountId: account.stripeAccountId,
+          amountMinor: price.totalMinor,
+          platformFeeMinor: price.platformFeeMinor,
+          currency: record.currency,
+          description: name,
+        })
+        .catch((error: unknown) => {
+          this.logger.error({ error, checkoutId: id }, 'Stripe refused a payment');
+          throw new PaymentsUnavailableError(NOT_CHARGED);
+        });
+
+      await this.checkouts.savePaymentIntent(organizationId, id, paymentIntentId);
+
+      return {
+        orderCode: null,
+        publishableKey,
+        stripeAccountId: account.stripeAccountId,
+        clientSecret,
+      };
+    });
+  }
+
+  /**
+   * For the confirmation page, which can arrive before the webhook. Asks Stripe, so a browser
+   * still decides nothing, and a missed webhook can't leave a paid buyer with no tickets.
+   */
+  confirmPayment(id: string, token: string | undefined): Promise<CheckoutView> {
+    return this.open(id, token, async ({ paymentIntentId, organizationId }) => {
+      const account = await this.accounts.findByOrganization(organizationId);
+
+      if (paymentIntentId && account) {
+        await this.completion.fromPayment({
+          paymentIntentId,
+          stripeAccountId: account.stripeAccountId,
+        });
+      }
+
+      const record = await this.checkouts.find(id);
+
+      if (!record) {
+        throw new CheckoutNotFoundError();
+      }
+
+      return this.viewInTenant(record);
     });
   }
 

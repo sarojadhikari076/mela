@@ -50,6 +50,57 @@ export class CheckoutsRepository {
     });
   }
 
+  findByPaymentIntent(paymentIntentId: string): Promise<CheckoutRecord | null> {
+    return this.prisma.checkout.findUnique({ where: { paymentIntentId }, include: WITH_ITEMS });
+  }
+
+  /** True for the one caller that closed it. A paid checkout finishes, even after it lapsed. */
+  async finish(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    id: string,
+  ): Promise<boolean> {
+    const { count } = await transaction.checkout.updateMany({
+      where: { id, organizationId, status: { in: ['OPEN', 'EXPIRED', 'CANCELLED'] } },
+      data: { status: 'COMPLETED' },
+    });
+
+    return count > 0;
+  }
+
+  /** Extends the hold's time once. Later calls find `paymentStartedAt` set, and change nothing. */
+  async startPayment(
+    organizationId: string,
+    id: string,
+    now: Date,
+    expiresAt: Date,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.checkout.updateMany({
+      where: { id, organizationId, status: 'OPEN', paymentStartedAt: null },
+      data: { paymentStartedAt: now, expiresAt },
+    });
+
+    return count > 0;
+  }
+
+  async savePaymentIntent(
+    organizationId: string,
+    id: string,
+    paymentIntentId: string,
+  ): Promise<void> {
+    await this.prisma.checkout.updateMany({
+      where: { id, organizationId },
+      data: { paymentIntentId },
+    });
+  }
+
+  async markRefunded(organizationId: string, id: string): Promise<void> {
+    await this.prisma.checkout.updateMany({
+      where: { id, organizationId },
+      data: { status: 'REFUNDED' },
+    });
+  }
+
   async remove(organizationId: string, id: string): Promise<void> {
     await this.prisma.checkout.deleteMany({ where: { id, organizationId } });
   }

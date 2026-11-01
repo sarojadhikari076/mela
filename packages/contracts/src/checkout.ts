@@ -7,7 +7,7 @@ const MAX_LINE_QUANTITY = 50;
 const MAX_CHOICES_PER_LINE = 20;
 const NAME_MAX_LENGTH = 100;
 
-export const CHECKOUT_STATUSES = ['OPEN', 'COMPLETED', 'EXPIRED', 'CANCELLED'] as const;
+export const CHECKOUT_STATUSES = ['OPEN', 'COMPLETED', 'EXPIRED', 'CANCELLED', 'REFUNDED'] as const;
 
 /** Each ticket on a line gets the same choices, so two sizes are two lines. */
 export const checkoutLineInputSchema = z.strictObject({
@@ -61,6 +61,8 @@ export const checkoutSchema = z.object({
   lines: z.array(checkoutLineSchema),
   bookingFee: moneySchema,
   total: moneySchema,
+  /** Set once the order exists. The confirmation page waits for this. */
+  orderCode: z.string().nullable(),
 });
 
 export const createdCheckoutSchema = checkoutSchema.extend({
@@ -68,6 +70,15 @@ export const createdCheckoutSchema = checkoutSchema.extend({
   token: z.string(),
 });
 
+/** A free order has no payment to make, so it comes back already finished. */
+export const checkoutPaymentSchema = z.object({
+  orderCode: z.string().nullable(),
+  publishableKey: z.string().nullable(),
+  stripeAccountId: z.string().nullable(),
+  clientSecret: z.string().nullable(),
+});
+
+export type CheckoutPayment = z.infer<typeof checkoutPaymentSchema>;
 export type CheckoutLineInput = z.infer<typeof checkoutLineInputSchema>;
 export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;
 export type CheckoutDetails = z.infer<typeof checkoutDetailsSchema>;

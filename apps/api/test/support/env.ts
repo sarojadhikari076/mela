@@ -15,6 +15,7 @@ Object.assign(process.env, {
   BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
   STRIPE_SECRET_KEY: 'sk_test_not_a_real_key',
   STRIPE_WEBHOOK_SECRET: 'whsec_integration_test',
+  STRIPE_PUBLISHABLE_KEY: 'pk_test_integration',
   STORAGE_ENDPOINT: inject('storageEndpoint'),
   STORAGE_REGION: 'auto',
   STORAGE_ACCESS_KEY_ID: 'ticketpulse',

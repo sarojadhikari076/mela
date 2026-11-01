@@ -92,9 +92,9 @@ flowchart LR
 
 **Paying and receiving**
 
-- [ ] Checkout API and page (tickets, holds, quote, details and countdown are done. Payment is next)
+- [ ] Checkout API and page (built, and payment is still to run on real Stripe)
 - [ ] Payment Element with Apple Pay and Google Pay
-- [ ] Webhook intake, idempotent processing
+- [ ] Webhook intake, idempotent processing (built and tested with signed test events. Real ones are still to try)
 - [ ] Order creation, signed QR tickets
 - [ ] Confirmation email and web ticket
 - [ ] First k6 oversell test

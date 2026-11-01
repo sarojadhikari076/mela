@@ -15,13 +15,20 @@ export class DomainEventsProcessor extends WorkerHost {
   }
 
   async process(job: Job<{ topic: string; payload: unknown }>): Promise<void> {
-    const handler = this.registry.find(job.data.topic);
+    const { topic, payload } = job.data;
+    const handlers = this.registry.handlersFor(topic);
 
-    if (!handler) {
-      this.logger.debug(`No consumer for ${job.data.topic}`);
+    if (handlers.length === 0) {
+      this.logger.debug(`No consumer for ${topic}`);
       return;
     }
 
-    await handler(job.data.payload);
+    // One consumer's failure mustn't stop the others. Its retry repeats them all, and they cope.
+    const results = await Promise.allSettled(handlers.map((handler) => handler(payload)));
+    const failure = results.find((result) => result.status === 'rejected');
+
+    if (failure) {
+      throw failure.reason;
+    }
   }
 }

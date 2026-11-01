@@ -67,7 +67,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Cache and ephemeral state | Redis | 7+ | Queues, rate limits, waiting room |
 | Auth | Better Auth with @thallesp/nestjs-better-auth | 1.7 / 2.8 | Self-hosted, organisations, passkeys, 2FA |
 | Password hashing | @node-rs/argon2 | 2.2 | Argon2id, as doc 09 requires. Prebuilt binaries, so no install script |
-| Payments | Stripe, Accounts v2 | SDK 23.1 | See doc 07 |
+| Payments | Stripe, Accounts v2 | SDK 23.1, Stripe.js 10.2, React Stripe.js 7.0 | See doc 07 |
 | Email | Resend + React Email | 6.35 / 6.11 | Templates in code. React Email 6 ships as one package |
 | Files | Cloudflare R2 | n/a | Cheap, no egress fees. SeaweedFS `chrislusf/seaweedfs:4.50` locally, because the MinIO images are gone from Docker Hub and quay.io |
 | Search | PostgreSQL full text + pg_trgm | n/a | Enough for launch, with no extra service |

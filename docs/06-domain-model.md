@@ -127,7 +127,7 @@ checkout       organization_id, event_id, client_key, status, first_name, last_n
 checkout_item  checkout_id, ticket_type_id, name, unit_price_minor, quantity, choice_ids, choice_names
 ```
 
-`status` is `OPEN`, `COMPLETED`, `EXPIRED` or `CANCELLED`. An open checkout past `expires_at` reads as expired before the sweeper reaches it. Prices are worked out again from `checkout_item`, never stored as a total.
+`status` is `OPEN`, `COMPLETED`, `EXPIRED`, `CANCELLED` or `REFUNDED`. An open checkout past `expires_at` reads as expired before the sweeper reaches it. Prices are worked out again from `checkout_item`, never stored as a total.
 
 ### Reliability tables
 

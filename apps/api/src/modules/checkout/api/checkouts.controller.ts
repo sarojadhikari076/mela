@@ -18,12 +18,13 @@ import {
 } from '@nestjs/swagger';
 import {
   checkoutDetailsSchema,
+  checkoutPaymentSchema,
   checkoutSchema,
   createCheckoutSchema,
   createdCheckoutSchema,
   problemSchema,
 } from '@ticketpulse/contracts';
-import type { CheckoutView, CreatedCheckout } from '@ticketpulse/contracts';
+import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '../../../core/authorization/policy.js';
@@ -35,6 +36,7 @@ class CreateCheckoutDto extends createZodDto(createCheckoutSchema) {}
 class CreatedCheckoutDto extends createZodDto(createdCheckoutSchema) {}
 class CheckoutDto extends createZodDto(checkoutSchema) {}
 class CheckoutDetailsDto extends createZodDto(checkoutDetailsSchema) {}
+class CheckoutPaymentDto extends createZodDto(checkoutPaymentSchema) {}
 class CheckoutProblemDto extends createZodDto(problemSchema) {}
 
 /** Public, because buyers have no accounts. Every route but `create` needs the signed token. */
@@ -74,6 +76,30 @@ export class CheckoutsController {
     @Body() body: CheckoutDetailsDto,
   ): Promise<CheckoutView> {
     return this.checkouts.saveDetails(id, token, body);
+  }
+
+  @Post(':id/payment')
+  @Public()
+  @HttpCode(200)
+  @ApiHeader({ name: TOKEN_HEADER, required: true })
+  @ZodResponse({ status: 200, type: CheckoutPaymentDto })
+  startPayment(
+    @Param('id') id: string,
+    @Headers(TOKEN_HEADER) token: string | undefined,
+  ): Promise<CheckoutPayment> {
+    return this.checkouts.startPayment(id, token);
+  }
+
+  @Post(':id/payment/confirm')
+  @Public()
+  @HttpCode(200)
+  @ApiHeader({ name: TOKEN_HEADER, required: true })
+  @ZodResponse({ status: 200, type: CheckoutDto })
+  confirmPayment(
+    @Param('id') id: string,
+    @Headers(TOKEN_HEADER) token: string | undefined,
+  ): Promise<CheckoutView> {
+    return this.checkouts.confirmPayment(id, token);
   }
 
   @Delete(':id')

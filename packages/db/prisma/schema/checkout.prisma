@@ -6,6 +6,8 @@ enum CheckoutStatus {
   COMPLETED
   EXPIRED
   CANCELLED
+  // Paid after the tickets had gone, so the money went back.
+  REFUNDED
 }
 
 model Checkout {
@@ -24,6 +26,9 @@ model Checkout {
   feeMode        String         @map("fee_mode")
   vatRateBp      Int            @map("vat_rate_bp")
   expiresAt      DateTime       @map("expires_at") @db.Timestamptz
+  // Set once, when payment first starts, which also extends the hold once.
+  paymentStartedAt DateTime? @map("payment_started_at") @db.Timestamptz
+  paymentIntentId String? @unique @map("payment_intent_id")
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 

@@ -20,6 +20,6 @@ import { WebhookEventsRepository } from './infrastructure/webhook-events.reposit
     WebhookEventsRepository,
     { provide: PaymentGateway, useClass: StripeGateway },
   ],
-  exports: [PayoutAccountsService],
+  exports: [PaymentAccountsRepository, PaymentGateway, PayoutAccountsService],
 })
 export class PaymentsWorkerModule {}

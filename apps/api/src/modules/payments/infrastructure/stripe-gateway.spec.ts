@@ -41,6 +41,7 @@ describe('StripeGateway', () => {
       id: 'evt_test_1',
       type: 'v2.core.account[requirements].updated',
       accountId: 'acct_test_1',
+      objectId: null,
     });
   });
 
@@ -50,6 +51,26 @@ describe('StripeGateway', () => {
     ['no real signature', body, 'nonsense'],
   ])('refuses %s', (_name, payload, signature) => {
     expect(() => configured().verifyWebhook(Buffer.from(payload), signature)).toThrow(
+      WebhookSignatureInvalidError,
+    );
+  });
+
+  it('reads a signed snapshot event from a connected account', () => {
+    const payload = JSON.stringify({
+      id: 'evt_test_2',
+      object: 'event',
+      type: 'payment_intent.succeeded',
+      account: 'acct_test_1',
+      data: { object: { id: 'pi_test_1', object: 'payment_intent' } },
+    });
+
+    expect(configured().verifyWebhook(Buffer.from(payload), sign(payload))).toEqual({
+      id: 'evt_test_2',
+      type: 'payment_intent.succeeded',
+      accountId: 'acct_test_1',
+      objectId: 'pi_test_1',
+    });
+    expect(() => configured().verifyWebhook(Buffer.from(payload), sign(`${payload} `))).toThrow(
       WebhookSignatureInvalidError,
     );
   });

@@ -59,7 +59,9 @@ describe('transactional outbox', () => {
     const key = randomUUID();
 
     await write(key);
-    await relay().publishPending();
+
+    // Other test files share this table, and the oldest rows go first, a batch at a time.
+    while ((await relay().publishPending()) > 0);
 
     const row = await findRow(key);
     const job = await queue.getJob(row?.id ?? '');

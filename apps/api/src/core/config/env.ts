@@ -32,6 +32,7 @@ const envSchema = z
     // Optional, so the app runs without a Stripe account. Payouts say they're unavailable until set.
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+    STRIPE_PUBLISHABLE_KEY: z.string().min(1).optional(),
 
     RELEASE: z.string().default('dev'),
   })

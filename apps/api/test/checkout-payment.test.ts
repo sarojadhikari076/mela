@@ -1,0 +1,488 @@
+import { randomUUID } from 'node:crypto';
+
+import type { INestApplication } from '@nestjs/common';
+import { createdCheckoutSchema, type CreatedCheckout } from '@ticketpulse/contracts';
+import Stripe from 'stripe';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { PrismaService } from '../src/core/database/prisma.service.js';
+import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
+import { HoldsService } from '../src/modules/inventory/index.js';
+import { StripeWebhookProcessor } from '../src/modules/payments/application/stripe-webhook.processor.js';
+import {
+  createAccount,
+  createOrganization,
+  DASHBOARD_ORIGIN,
+  type Account,
+} from './support/accounts.js';
+import { createHttpApp } from './support/create-http-app.js';
+import { FakeStripe } from './support/fake-stripe.js';
+
+const details = {
+  name: 'Riverside Festival',
+  description: 'Three days by the river.',
+  venueName: 'Riverside Park',
+  venueAddress: '1 River Road',
+  city: 'Bristol',
+  timezone: 'Europe/London',
+  refundPolicy: 'UP_TO_7_DAYS',
+  startsAt: '2030-07-02T15:00:00.000Z',
+  endsAt: '2030-07-04T22:00:00.000Z',
+};
+const buyer = {
+  firstName: 'Ada',
+  lastName: 'Byron',
+  email: 'ada@example.com',
+  ageConfirmed: false,
+};
+const STRIPE_ACCOUNT = `acct_${randomUUID()}`;
+
+type Ticket = { id: string };
+
+describe('paying for a checkout', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let stripe: FakeStripe;
+  let owner: Account;
+  let organizationId: string;
+  let categoryId: string;
+  let event: { id: string; slug: string };
+
+  const http = () => request(app.getHttpServer());
+  const as = (path: string) =>
+    http().post(path).set('Cookie', owner.cookie).set('Origin', DASHBOARD_ORIGIN);
+  const orgPath = () => `/v1/organizations/${organizationId}`;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET ?? '';
+
+  async function addTicket(change: object = {}): Promise<Ticket> {
+    const body: unknown = (
+      await as(`${orgPath()}/events/${event.id}/ticket-types`)
+        .send({
+          categoryId,
+          name: 'Weekend Pass',
+          description: '',
+          itemType: 'ADMISSION',
+          saleMode: 'STANDALONE',
+          visibility: 'PUBLIC',
+          kind: 'PAID',
+          priceMinor: 2000,
+          currency: 'GBP',
+          ownCapacity: 100,
+          poolIds: [],
+          salesStartsAt: null,
+          salesEndsAt: null,
+          validFrom: null,
+          validUntil: null,
+          releaseAfterId: null,
+          minPerOrder: 1,
+          maxPerOrder: 10,
+          maxPerParent: null,
+          minimumAge: null,
+          parentIds: [],
+          optionGroupIds: [],
+          imageId: null,
+          ...change,
+        })
+        .expect(201)
+    ).body;
+
+    return body as Ticket;
+  }
+
+  async function checkout(ticket: Ticket, quantity = 2): Promise<CreatedCheckout> {
+    const created = await http()
+      .post('/v1/checkouts')
+      .send({
+        eventSlug: event.slug,
+        clientKey: randomUUID(),
+        lines: [{ ticketTypeId: ticket.id, quantity, choiceIds: [] }],
+      })
+      .expect(201);
+    const parsed = createdCheckoutSchema.parse(created.body);
+
+    await withToken(http().patch(`/v1/checkouts/${parsed.id}`), parsed.token)
+      .send(buyer)
+      .expect(200);
+
+    return parsed;
+  }
+
+  const withToken = (call: request.Test, token: string) => call.set('x-checkout-token', token);
+  const startPayment = ({ id, token }: CreatedCheckout) =>
+    withToken(http().post(`/v1/checkouts/${id}/payment`), token);
+  const confirm = ({ id, token }: CreatedCheckout) =>
+    withToken(http().post(`/v1/checkouts/${id}/payment/confirm`), token);
+  const intentOf = ({ id }: CreatedCheckout) => `pi_${id}`;
+
+  const stock = (ticket: Ticket) =>
+    prisma.inventoryPool.findFirstOrThrow({
+      where: { ticketTypes: { some: { ticketTypeId: ticket.id } } },
+    });
+
+  const orderOf = ({ id }: CreatedCheckout) =>
+    prisma.order.findUnique({ where: { checkoutId: id }, include: { items: true } });
+
+  function sendEvent(
+    paymentIntentId: string,
+    id = `evt_${randomUUID()}`,
+    account = STRIPE_ACCOUNT,
+  ) {
+    const payload = JSON.stringify({
+      id,
+      object: 'event',
+      type: 'payment_intent.succeeded',
+      account,
+      api_version: '2026-10-28.endive',
+      created: 1,
+      livemode: false,
+      pending_webhooks: 1,
+      request: null,
+      data: { object: { id: paymentIntentId, object: 'payment_intent' } },
+    });
+
+    return {
+      id,
+      response: http()
+        .post('/v1/webhooks/stripe')
+        .set('content-type', 'application/json')
+        .set(
+          'stripe-signature',
+          Stripe.webhooks.generateTestHeaderString({ payload, secret: webhookSecret }),
+        )
+        .send(payload),
+    };
+  }
+
+  beforeAll(async () => {
+    stripe = new FakeStripe();
+    app = await createHttpApp(stripe);
+    prisma = app.get(PrismaService);
+    owner = await createAccount(app);
+    ({ id: organizationId } = await createOrganization(app, owner));
+    await prisma.paymentAccount.create({
+      data: {
+        organizationId,
+        stripeAccountId: STRIPE_ACCOUNT,
+        chargesEnabled: true,
+        payoutsEnabled: true,
+        detailsDue: false,
+      },
+    });
+
+    const created = await as(`${orgPath()}/events`).send(details).expect(201);
+
+    event = created.body as typeof event;
+
+    const category = await as(`${orgPath()}/events/${event.id}/ticket-categories`)
+      .send({ name: 'General', description: '' })
+      .expect(201);
+
+    categoryId = (category.body as { id: string }).id;
+    await addTicket();
+
+    const { version } = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+
+    await as(`${orgPath()}/events/${event.id}/publish`)
+      .set('If-Match', String(version))
+      .expect(200);
+  });
+
+  beforeEach(async () => {
+    stripe.refunds = [];
+    await prisma.paymentAccount.update({
+      where: { organizationId },
+      data: { chargesEnabled: true, payoutsEnabled: true },
+    });
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  describe('starting', () => {
+    it('charges the connected account the server total, with our fee', async () => {
+      const started = await checkout(await addTicket());
+      const body: unknown = (await startPayment(started).expect(200)).body;
+
+      expect(body).toEqual({
+        orderCode: null,
+        publishableKey: 'pk_test_integration',
+        stripeAccountId: STRIPE_ACCOUNT,
+        clientSecret: `${intentOf(started)}_secret`,
+      });
+      expect(stripe.payments.get(intentOf(started))).toMatchObject({
+        accountId: STRIPE_ACCOUNT,
+        amountMinor: 4130,
+        platformFeeMinor: 130,
+        currency: 'GBP',
+      });
+    });
+
+    it('extends the hold once, however often payment is started', async () => {
+      const started = await checkout(await addTicket());
+      const before = new Date(started.expiresAt).getTime();
+
+      await startPayment(started).expect(200);
+      await startPayment(started).expect(200);
+
+      const { expiresAt, paymentIntentId } = await prisma.checkout.findUniqueOrThrow({
+        where: { id: started.id },
+      });
+      const [hold] = await prisma.hold.findMany({ where: { checkoutId: started.id } });
+
+      expect(expiresAt.getTime() - before).toBe(10 * 60 * 1_000);
+      expect(hold?.expiresAt).toEqual(expiresAt);
+      expect(paymentIntentId).toBe(intentOf(started));
+    });
+
+    it('needs the details first', async () => {
+      const ticket = await addTicket();
+      const created = await http()
+        .post('/v1/checkouts')
+        .send({
+          eventSlug: event.slug,
+          clientKey: randomUUID(),
+          lines: [{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] }],
+        })
+        .expect(201);
+
+      await startPayment(createdCheckoutSchema.parse(created.body)).expect(422);
+    });
+
+    it("refuses when the organiser's account stopped taking payments", async () => {
+      const started = await checkout(await addTicket());
+
+      await prisma.paymentAccount.update({
+        where: { organizationId },
+        data: { payoutsEnabled: false },
+      });
+
+      const body: unknown = (await startPayment(started).expect(409)).body;
+
+      expect(body).toMatchObject({ code: 'PAYMENTS_UNAVAILABLE' });
+      expect(stripe.payments.has(intentOf(started))).toBe(false);
+    });
+
+    it('says nobody was charged when Stripe refuses the payment', async () => {
+      const started = await checkout(await addTicket());
+      const createPayment = vi
+        .spyOn(stripe, 'createPayment')
+        .mockRejectedValueOnce(new Error('No such account'));
+      const body: unknown = (await startPayment(started).expect(409)).body;
+
+      expect(body).toMatchObject({
+        code: 'PAYMENTS_UNAVAILABLE',
+        detail: expect.stringContaining("haven't been charged") as string,
+      });
+      expect(body).not.toMatchObject({ detail: expect.stringContaining('No such') as string });
+      createPayment.mockRestore();
+    });
+
+    it('refuses a checkout whose time is up', async () => {
+      const started = await checkout(await addTicket());
+
+      await prisma.checkout.update({
+        where: { id: started.id },
+        data: { expiresAt: new Date(Date.now() - 1) },
+      });
+      await startPayment(started).expect(409);
+    });
+
+    it('needs the token', async () => {
+      const started = await checkout(await addTicket());
+
+      await http().post(`/v1/checkouts/${started.id}/payment`).expect(404);
+    });
+  });
+
+  describe('a free order', () => {
+    it('finishes with no payment, and no Stripe', async () => {
+      const ticket = await addTicket({ kind: 'FREE', priceMinor: 0 });
+      const started = await checkout(ticket);
+      const body: unknown = (await startPayment(started).expect(200)).body;
+
+      expect((body as { orderCode: string }).orderCode).toMatch(/^TP-/);
+      expect(stripe.payments.has(intentOf(started))).toBe(false);
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2 });
+      expect(await orderOf(started)).toMatchObject({ totalMinor: 0, paymentIntentId: null });
+    });
+  });
+
+  describe('when Stripe says it paid', () => {
+    async function paid(ticket: Ticket) {
+      const started = await checkout(ticket);
+
+      await startPayment(started).expect(200);
+      stripe.pay(intentOf(started));
+
+      return started;
+    }
+
+    it('turns holds into sales and writes a full order, with its event', async () => {
+      const ticket = await addTicket();
+      const started = await paid(ticket);
+      const { id, response } = sendEvent(intentOf(started));
+
+      await response.expect(204);
+      await app.get(StripeWebhookProcessor, { strict: false }).process(id);
+      await app.get(CheckoutCompletion, { strict: false }).fromPayment({
+        paymentIntentId: intentOf(started),
+        stripeAccountId: STRIPE_ACCOUNT,
+      });
+
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2 });
+
+      const order = await orderOf(started);
+
+      expect(order).toMatchObject({
+        email: 'ada@example.com',
+        subtotalMinor: 4000,
+        buyerFeeMinor: 130,
+        totalMinor: 4130,
+        platformFeeMinor: 130,
+        feeMode: 'PASS_ON',
+        status: 'PAID',
+        stripeAccountId: STRIPE_ACCOUNT,
+        items: [{ nameSnapshot: 'Weekend Pass', quantity: 2, unitPriceMinor: 2000 }],
+      });
+      expect(
+        await prisma.outboxEvent.count({
+          where: { topic: 'order.paid', payload: { path: ['orderId'], equals: order?.id ?? '' } },
+        }),
+      ).toBe(1);
+    });
+
+    it('queues the payment from a verified webhook', async () => {
+      const started = await paid(await addTicket());
+      const { id, response } = sendEvent(intentOf(started));
+
+      await response.expect(204);
+      await app.get(StripeWebhookProcessor, { strict: false }).process(id);
+
+      expect(
+        await prisma.outboxEvent.count({
+          where: {
+            topic: 'payment.succeeded',
+            payload: { path: ['paymentIntentId'], equals: intentOf(started) },
+          },
+        }),
+      ).toBe(1);
+    });
+
+    it('never makes a second order, whatever repeats or races', async () => {
+      const ticket = await addTicket();
+      const started = await paid(ticket);
+
+      await Promise.all(Array.from({ length: 8 }, () => confirm(started).expect(200)));
+      await confirm(started).expect(200);
+
+      expect(await prisma.order.count({ where: { checkoutId: started.id } })).toBe(1);
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2 });
+    });
+
+    it('lets the confirmation page finish a missed webhook', async () => {
+      const started = await paid(await addTicket());
+      const body: unknown = (await confirm(started).expect(200)).body;
+
+      expect(body).toMatchObject({ status: 'COMPLETED' });
+      expect((body as { orderCode: string }).orderCode).toMatch(/^TP-/);
+    });
+
+    it('takes no order while the payment has not gone through', async () => {
+      const started = await checkout(await addTicket());
+
+      await startPayment(started).expect(200);
+
+      const body: unknown = (await confirm(started).expect(200)).body;
+
+      expect(body).toMatchObject({ status: 'OPEN', orderCode: null });
+    });
+
+    it('ignores a payment from another connected account', async () => {
+      const started = await paid(await addTicket());
+
+      await app.get(CheckoutCompletion, { strict: false }).fromPayment({
+        paymentIntentId: intentOf(started),
+        stripeAccountId: 'acct_someone_else',
+      });
+
+      expect(await orderOf(started)).toBeNull();
+    });
+
+    it('ignores a payment for the wrong amount', async () => {
+      const started = await checkout(await addTicket());
+
+      await startPayment(started).expect(200);
+      stripe.pay(intentOf(started), { amountMinor: 1 });
+      await confirm(started).expect(200);
+
+      expect(await orderOf(started)).toBeNull();
+    });
+
+    it('takes the tickets again if a hold lapsed and they are still there', async () => {
+      const ticket = await addTicket();
+      const started = await paid(ticket);
+
+      await prisma.hold.updateMany({
+        where: { checkoutId: started.id },
+        data: { expiresAt: new Date(Date.now() - 1) },
+      });
+      await app.get(HoldsService, { strict: false }).expireDue();
+
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 0 });
+
+      await confirm(started).expect(200);
+
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2 });
+      expect(stripe.refunds).toEqual([]);
+      expect(await orderOf(started)).not.toBeNull();
+    });
+
+    it('refunds once if the tickets went to someone else, and never oversells', async () => {
+      const ticket = await addTicket({ ownCapacity: 2 });
+      const started = await paid(ticket);
+
+      await prisma.hold.updateMany({
+        where: { checkoutId: started.id },
+        data: { expiresAt: new Date(Date.now() - 1) },
+      });
+      await app.get(HoldsService, { strict: false }).expireDue();
+
+      const rival = await checkout(ticket);
+
+      await startPayment(rival).expect(200);
+      stripe.pay(intentOf(rival));
+      await confirm(rival).expect(200);
+
+      const body: unknown = (await confirm(started).expect(200)).body;
+
+      expect(body).toMatchObject({ status: 'REFUNDED', orderCode: null });
+      await confirm(started).expect(200);
+
+      expect(stripe.refunds).toEqual([intentOf(started)]);
+      expect(await orderOf(started)).toBeNull();
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2, capacity: 2 });
+    });
+  });
+});
+
+describe('payment webhooks', () => {
+  it('rejects a bad signature on a snapshot event', async () => {
+    const app = await createHttpApp(new FakeStripe());
+    const payload = JSON.stringify({
+      id: 'evt_x',
+      object: 'event',
+      type: 'payment_intent.succeeded',
+    });
+
+    await request(app.getHttpServer())
+      .post('/v1/webhooks/stripe')
+      .set('content-type', 'application/json')
+      .set('stripe-signature', 't=1,v1=nonsense')
+      .send(payload)
+      .expect(400);
+    await app.close();
+  });
+});

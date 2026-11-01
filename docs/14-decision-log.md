@@ -144,6 +144,11 @@ Prisma's trade-offs should be managed deliberately:
 | 129 | Each line's choices apply to all its tickets, so two sizes are two lines | Accepted | One answer per ticket | Keeps quantities simple until attendee details arrive in M2 |
 | 130 | Checkout asks only per-ticket choice options for now. Text, whole-order and health questions wait for attendee details | Accepted | Storing answers now | Doc 03 puts these in M2, and health data needs doc 09's access limits first |
 | 131 | A checkout row is written before its holds, and removed if they fail | Accepted | Holds first | `client_key` is unique, so a parallel repeat can't hold capacity twice |
+| 132 | Payment events carry only ids. `checkout` fetches the PaymentIntent and checks account, checkout and amount before anything is sold | Accepted | Trusting the event | Doc 07's rule for out-of-order events, and it lets the webhook and confirmation page share one path |
+| 133 | The confirmation page can finish a paid order by asking the API, which asks Stripe | Accepted | Webhook only | The browser still decides nothing, and a missed webhook can't leave a paid buyer with no tickets |
+| 134 | A paid checkout finishes even after it expired or was cancelled. It takes the tickets again, or refunds with our fee returned | Accepted | Always refunding | The money has moved, and most late payers can still have their tickets. The conditional update means this can't oversell |
+| 135 | A domain event reaches every consumer, and a failing one fails the job for a retry | Accepted | One handler per topic | `hold.expired` has two consumers. Handlers already cope with repeats |
+| 136 | Our receipts replace Stripe's, and a payment's parameters never include buyer details | Accepted | Sending `receipt_email` | A changed email would break the idempotent replay of the same payment |
 
 ## Notes on licensing
 

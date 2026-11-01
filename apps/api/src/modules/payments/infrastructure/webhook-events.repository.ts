@@ -5,6 +5,7 @@ import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import type { VerifiedWebhook } from './payment-gateway.js';
 
 export const STRIPE_WEBHOOK_TOPIC = 'stripe.webhook_received';
+export const PAYMENT_SUCCEEDED_TOPIC = 'payment.succeeded';
 
 const PROVIDER = 'stripe';
 
@@ -15,10 +16,15 @@ export class WebhookEventsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /** In one transaction, so a stored event always gets worked on. A replay adds nothing. */
-  async store({ id: providerEventId, type: eventType, accountId }: VerifiedWebhook): Promise<void> {
+  async store({
+    id: providerEventId,
+    type: eventType,
+    accountId,
+    objectId,
+  }: VerifiedWebhook): Promise<void> {
     await this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.webhookEvent.createMany({
-        data: { provider: PROVIDER, providerEventId, eventType, accountId },
+        data: { provider: PROVIDER, providerEventId, eventType, accountId, objectId },
         skipDuplicates: true,
       });
 
@@ -38,6 +44,21 @@ export class WebhookEventsRepository {
     await this.prisma.webhookEvent.update({
       where: { provider_providerEventId: { provider: PROVIDER, providerEventId } },
       data: { status, processedAt: now },
+    });
+  }
+
+  /** `checkout` owns what a payment means, and this says only that one happened. */
+  async finishWithPayment(
+    providerEventId: string,
+    payment: { accountId: string; paymentIntentId: string },
+    now: Date,
+  ): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.webhookEvent.update({
+        where: { provider_providerEventId: { provider: PROVIDER, providerEventId } },
+        data: { status: 'PROCESSED', processedAt: now },
+      });
+      await writeOutboxEvent(transaction, PAYMENT_SUCCEEDED_TOPIC, payment);
     });
   }
 }

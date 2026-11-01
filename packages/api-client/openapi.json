@@ -4928,6 +4928,142 @@
         ]
       }
     },
+    "/v1/checkouts/{id}/payment": {
+      "post": {
+        "operationId": "CheckoutsController_startPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-checkout-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutPaymentDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checkout"
+        ]
+      }
+    },
+    "/v1/checkouts/{id}/payment/confirm": {
+      "post": {
+        "operationId": "CheckoutsController_confirmPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-checkout-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutProblemDto_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutProblemDto_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checkout"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/audit-log": {
       "get": {
         "operationId": "AuditController_list",
@@ -9396,7 +9532,8 @@
               "OPEN",
               "COMPLETED",
               "EXPIRED",
-              "CANCELLED"
+              "CANCELLED",
+              "REFUNDED"
             ]
           },
           "eventSlug": {
@@ -9553,6 +9690,12 @@
               "currency"
             ],
             "additionalProperties": false
+          },
+          "orderCode": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "token": {
             "type": "string"
@@ -9572,6 +9715,7 @@
           "lines",
           "bookingFee",
           "total",
+          "orderCode",
           "token"
         ],
         "additionalProperties": false
@@ -9590,7 +9734,8 @@
               "OPEN",
               "COMPLETED",
               "EXPIRED",
-              "CANCELLED"
+              "CANCELLED",
+              "REFUNDED"
             ]
           },
           "eventSlug": {
@@ -9747,6 +9892,12 @@
               "currency"
             ],
             "additionalProperties": false
+          },
+          "orderCode": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -9762,7 +9913,8 @@
           "minimumAge",
           "lines",
           "bookingFee",
-          "total"
+          "total",
+          "orderCode"
         ],
         "additionalProperties": false
       },
@@ -9791,6 +9943,42 @@
           "lastName",
           "email",
           "ageConfirmed"
+        ],
+        "additionalProperties": false
+      },
+      "CheckoutPaymentDto_Output": {
+        "type": "object",
+        "properties": {
+          "orderCode": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publishableKey": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stripeAccountId": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "clientSecret": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "orderCode",
+          "publishableKey",
+          "stripeAccountId",
+          "clientSecret"
         ],
         "additionalProperties": false
       },

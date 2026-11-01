@@ -2,18 +2,15 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
 
 import type { INestApplication } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { EnvService } from '../src/core/config/env.service.js';
 import { parseEnv } from '../src/core/config/env.js';
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { StripeWebhookProcessor } from '../src/modules/payments/application/stripe-webhook.processor.js';
 import type { StripeAccountState } from '../src/modules/payments/domain/payout-status.js';
-import { StripeGateway } from '../src/modules/payments/infrastructure/stripe-gateway.js';
 import {
   addMember,
   createAccount,
@@ -22,6 +19,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { FakeStripe } from './support/fake-stripe.js';
 
 const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? '';
 const REQUIREMENTS_UPDATED = 'v2.core.account[requirements].updated';
@@ -37,11 +35,10 @@ const NEEDS_DETAILS: StripeAccountState = {
   detailsDue: true,
 };
 
-/** Signature checks stay real. Only the calls that would reach Stripe are replaced. */
-class FakeStripe extends StripeGateway {
+/** Adds account creation to the shared stand-in. */
+class FakeAccounts extends FakeStripe {
   created: { organizationId: string; name: string; email: string }[] = [];
   links: { accountId: string; returnUrl: string; refreshUrl: string }[] = [];
-  state = NEEDS_DETAILS;
   isDown = false;
 
   /** The pause lets parallel callers all see no account yet, as they would with real Stripe. */
@@ -86,7 +83,7 @@ describe('Stripe payouts', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let processor: StripeWebhookProcessor;
-  let stripe: FakeStripe;
+  let stripe: FakeAccounts;
   let owner: Account;
   let organizationId: string;
 
@@ -112,7 +109,7 @@ describe('Stripe payouts', () => {
     ).map(({ action, actorName }) => [action, actorName]);
 
   beforeAll(async () => {
-    stripe = new FakeStripe(new EnvService(new ConfigService(parseEnv(process.env))));
+    stripe = new FakeAccounts();
     app = await createHttpApp(stripe);
     prisma = app.get(PrismaService);
     processor = app.get(StripeWebhookProcessor, { strict: false });

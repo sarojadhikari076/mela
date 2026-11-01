@@ -12,6 +12,6 @@ import { PoolsRepository } from './infrastructure/pools.repository.js';
 @Module({
   imports: [EventsWorkerModule, BullModule.registerQueue({ name: EXPIRE_HOLDS_QUEUE })],
   providers: [HoldsRepository, HoldsService, ExpireHoldsProcessor, PoolsRepository, PoolsService],
-  exports: [PoolsService],
+  exports: [HoldsService, PoolsService],
 })
 export class InventoryWorkerModule {}

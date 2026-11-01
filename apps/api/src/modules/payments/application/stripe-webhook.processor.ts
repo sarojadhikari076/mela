@@ -7,6 +7,7 @@ import { PaymentAccountsRepository } from '../infrastructure/payment-accounts.re
 import { PaymentGateway } from '../infrastructure/payment-gateway.js';
 import { WebhookEventsRepository } from '../infrastructure/webhook-events.repository.js';
 
+const PAYMENT_SUCCEEDED = 'payment_intent.succeeded';
 const ACCOUNT_EVENTS = new Set([
   'v2.core.account[requirements].updated',
   'v2.core.account[configuration.merchant].updated',
@@ -32,6 +33,15 @@ export class StripeWebhookProcessor {
     const event = await this.webhooks.find(providerEventId);
 
     if (!event || event.status !== 'RECEIVED') {
+      return;
+    }
+
+    if (event.eventType === PAYMENT_SUCCEEDED && event.accountId && event.objectId) {
+      await this.webhooks.finishWithPayment(
+        providerEventId,
+        { accountId: event.accountId, paymentIntentId: event.objectId },
+        this.clock.now(),
+      );
       return;
     }
 
