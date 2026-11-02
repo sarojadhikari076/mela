@@ -368,7 +368,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Organisation logos (doc 03) aren't built.** The event page shows the event's own logo.
 - **Local data needs a matching volume.** Deleting the `storage-data` Docker volume alone leaves seeded events pointing at missing images.
 - **Wallet buttons are built, and have never appeared.** They need HTTPS, a domain registered with Stripe for each connected account, and a phone or browser with a wallet. Registering domains isn't built yet.
-- **Only a plain card payment has run on real Stripe.** Order TP-9KTU5U paid £20.65 with Stripe's test card, with a 65p application fee on New festival's account. 3D Secure and declined cards are unproven in the buyer's flow.
+- **Only plain card payments have run on real Stripe.** Order TP-9KTU5U paid £20.65 with Stripe's test card, with a 65p application fee on New festival's account. Order TP-F93T5E applied a code after payment had started: Stripe's first payment was replaced, and it charged £18.62 with a 62p fee. 3D Secure and declined cards are unproven in the buyer's flow.
 - **Stripe's form also offers Pay by Bank, Klarna, Revolut Pay and Amazon Pay,** because `automatic_payment_methods` follows the organiser's account. Doc 03 only plans cards and wallets for M1. Decide which to allow.
 - **Orders paid before ticketing existed have no tickets or email.** Their `order.paid` was published with nobody listening. This only affects local test orders such as TP-9KTU5U.
 - **A buyer refunded for paying too late isn't emailed.** They only see it on the page.
