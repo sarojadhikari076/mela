@@ -199,3 +199,6 @@ Choose this before the repository goes public, because changing it later is awkw
 | All rights reserved | Visible, but nobody may reuse it |
 
 **Also:** do not copy code from Hi.Events or pretix. Both are AGPL with additional terms. Study their behaviour, and write your own implementation.
+| 175 | `Segmented` slides with React Aria's `SelectionIndicator`, in place of a filled selected button | Accepted | Measuring positions ourselves | Owner's request, after Pro's Segment. It's the same part HeroUI's own Tabs use, so it respects reduced motion and has no layout code of ours |
+| 176 | Tick boxes and radios keep a 1px edge, and radios are round | Accepted | Following the preset exactly, as fields do | A field has text to show where it is. An empty tick box on the storefront measured almost nothing against the page, and a buyer has to find it to confirm their age. A square radio reads as a tick box |
+| 177 | Organisations and events share one `SidebarPicker` on HeroUI's Autocomplete | Accepted | A dropdown for organisations | Owner's request. The two looked like different kinds of control, and the dropdown's menu was see-through inside the phone drawer. A second `ListBox` in that popover repeats the first, so actions are rows in the one list |

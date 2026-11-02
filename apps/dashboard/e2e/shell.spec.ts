@@ -1,4 +1,4 @@
-import { expect, openEvent, test, STORAGE_STATE } from './support';
+import { expect, openEvent, organizationPicker, test, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -235,12 +235,9 @@ test.describe('on a phone', () => {
   test('the organisation switcher works from inside the drawer', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Open menu' }).click();
-    await page
-      .getByRole('dialog', { name: 'Menu' })
-      .getByRole('button', { name: /Switch organisation/ })
-      .click();
+    await organizationPicker(page.getByRole('dialog', { name: 'Menu' })).click();
 
-    await expect(page.getByRole('menuitem', { name: 'New organisation' })).toBeVisible();
+    await expect(page.getByRole('option', { name: 'New organisation' })).toBeVisible();
   });
 
   test('the page does not scroll sideways', async ({ page }) => {

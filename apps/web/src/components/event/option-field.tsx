@@ -41,10 +41,10 @@ export function OptionField({
               );
             }}
           >
-            <Checkbox.Control>
-              <Checkbox.Indicator />
-            </Checkbox.Control>
             <Checkbox.Content>
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
               <Label>{choiceLabel(choice)}</Label>
             </Checkbox.Content>
           </Checkbox>

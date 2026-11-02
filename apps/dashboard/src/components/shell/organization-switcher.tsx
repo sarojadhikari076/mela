@@ -1,26 +1,32 @@
 'use client';
 
-import { Check, ChevronsExpandVertical, Plus } from '@gravity-ui/icons';
-import {
-  AvatarFallback,
-  AvatarRoot,
-  buttonVariants,
-  DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
-  DropdownSection,
-  DropdownTrigger,
-  Label,
-  toast,
-} from '@heroui/react';
+import { Plus } from '@gravity-ui/icons';
+import { toast } from '@heroui/react';
 import type { Membership } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 
 import { authClient, runAuthCall } from '../../lib/auth-client';
+import { ROLE_LABELS } from '../../lib/roles';
+import { SidebarPicker, type SidebarPickerItem } from './sidebar-picker';
 import { useSidebar } from './sidebar-state';
 
 const NEW_ORGANIZATION = 'new-organization';
+
+function toItem({ id, name, role }: Membership): SidebarPickerItem {
+  return {
+    id,
+    name,
+    detail: ROLE_LABELS[role],
+    thumbnail: (
+      <span
+        aria-hidden
+        className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-default text-xs font-semibold text-default-foreground"
+      >
+        {name.charAt(0).toUpperCase()}
+      </span>
+    ),
+  };
+}
 
 export function OrganizationSwitcher({
   organizations,
@@ -30,8 +36,8 @@ export function OrganizationSwitcher({
   activeId: string;
 }) {
   const router = useRouter();
+  const { isCollapsed, onNavigate } = useSidebar();
   const active = organizations.find(({ id }) => id === activeId);
-  const { isCollapsed } = useSidebar();
 
   async function switchTo(organizationId: string) {
     const failure = await runAuthCall(() => authClient.organization.setActive({ organizationId }));
@@ -45,53 +51,22 @@ export function OrganizationSwitcher({
   }
 
   return (
-    <DropdownRoot>
-      <DropdownTrigger
-        aria-label={`Organisation: ${active?.name ?? ''}. Switch organisation`}
-        className={
-          isCollapsed
-            ? 'mx-auto rounded-full'
-            : buttonVariants({ variant: 'tertiary', className: 'w-full' })
+    <SidebarPicker
+      action={{ id: NEW_ORGANIZATION, label: 'New organisation', icon: Plus }}
+      isCollapsed={isCollapsed}
+      items={organizations.map(toItem)}
+      label={`Organisation: ${active?.name ?? ''}. Switch organisation`}
+      noun="organisations"
+      selected={active && toItem(active)}
+      onChoose={(id) => {
+        onNavigate?.();
+
+        if (id === NEW_ORGANIZATION) {
+          router.push('/organizations/new');
+        } else if (id !== activeId) {
+          void switchTo(id);
         }
-      >
-        {isCollapsed ? (
-          <AvatarRoot size="sm">
-            <AvatarFallback>{active?.name.charAt(0).toUpperCase()}</AvatarFallback>
-          </AvatarRoot>
-        ) : (
-          <span className="flex w-full min-w-0 items-center justify-between gap-2">
-            <span className="truncate">{active?.name}</span>
-            <ChevronsExpandVertical aria-hidden="true" className="shrink-0" />
-          </span>
-        )}
-      </DropdownTrigger>
-      <DropdownPopover placement="bottom start">
-        <DropdownMenu
-          aria-label="Organisations"
-          onAction={(key) => {
-            if (key === NEW_ORGANIZATION) {
-              router.push('/organizations/new');
-            } else if (key !== activeId) {
-              void switchTo(String(key));
-            }
-          }}
-        >
-          <DropdownSection>
-            {organizations.map(({ id, name }) => (
-              <DropdownItem key={id} id={id} textValue={name}>
-                <Label>{name}</Label>
-                {id === activeId && <Check aria-label="Current" className="ml-auto shrink-0" />}
-              </DropdownItem>
-            ))}
-          </DropdownSection>
-          <DropdownSection>
-            <DropdownItem id={NEW_ORGANIZATION} textValue="New organisation">
-              <Plus aria-hidden="true" />
-              <Label>New organisation</Label>
-            </DropdownItem>
-          </DropdownSection>
-        </DropdownMenu>
-      </DropdownPopover>
-    </DropdownRoot>
+      }}
+    />
   );
 }

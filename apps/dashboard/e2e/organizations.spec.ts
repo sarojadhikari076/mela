@@ -5,6 +5,7 @@ import {
   FINANCE,
   NEW_ORGANISER_STATE,
   organizationName,
+  organizationPicker,
   SEEDED_ORGANIZATION,
   signIn,
   STORAGE_STATE,
@@ -81,16 +82,16 @@ test.describe('as a new organiser', () => {
     const second = `Second ${organizationName()}`;
 
     await page.goto('/');
-    await page.getByRole('button', { name: /Switch organisation/ }).click();
-    await page.getByRole('menuitem', { name: 'New organisation' }).click();
+    await organizationPicker(page).click();
+    await page.getByRole('option', { name: 'New organisation' }).click();
     await expect(page).toHaveURL('/organizations/new');
 
     await page.getByLabel('Organisation name').fill(second);
     await page.getByRole('button', { name: 'Create organisation' }).click();
     await expect(page.getByText(`You're managing ${second}.`)).toBeVisible();
 
-    await page.getByRole('button', { name: /Switch organisation/ }).click();
-    await page.getByRole('menuitem', { name: organizationName(), exact: true }).click();
+    await organizationPicker(page).click();
+    await page.getByRole('option', { name: `${organizationName()} Owner`, exact: true }).click();
     await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
 
     await page.reload();

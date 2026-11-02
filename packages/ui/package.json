@@ -25,6 +25,7 @@
     "@ticketpulse/contracts": "workspace:*",
     "@ticketpulse/i18n": "workspace:*",
     "next-themes": "catalog:",
+    "react-aria-components": "catalog:",
     "tailwindcss": "catalog:"
   },
   "peerDependencies": {

@@ -211,10 +211,10 @@ export function DetailsForm({
           name="ageConfirmed"
           render={({ field }) => (
             <Checkbox isSelected={field.value} onChange={field.onChange}>
-              <Checkbox.Control>
-                <Checkbox.Indicator />
-              </Checkbox.Control>
               <Checkbox.Content>
+                <Checkbox.Control>
+                  <Checkbox.Indicator />
+                </Checkbox.Control>
                 <Label>
                   Everyone in this order will be {checkout.minimumAge} or over. ID may be checked.
                 </Label>

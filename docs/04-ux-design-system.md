@@ -54,7 +54,7 @@ HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.c
 
 `next-themes` applies the `dark` class on the dashboard and remembers the choice in the browser. The storefront does the same, starting dark.
 
-Our only changes to the preset are the text contrast fixes in the second block of `theme.css`, each measured, and the field rules below them (doc 14, decisions 149, 163 and 164). Don't add others. Before adding a custom style, check whether a HeroUI variant already does the job. Fields take no `variant`, so they can't drift apart.
+Our only changes to the preset are the text contrast fixes in the second block of `theme.css`, each measured, the field rules below them, and an edge on tick boxes and radios, with round radios (doc 14, decisions 149, 163, 164 and 176). Don't add others. Before adding a custom style, check whether a HeroUI variant already does the job. Fields take no `variant`, so they can't drift apart.
 
 **Organiser branding:** each organiser picks a brand colour. The system derives a full accessible scale in OKLCH and adjusts it until text contrast passes AA, so no organiser can publish an unreadable page. The colour fills the page glow when an event has no artwork, and can tint highlights. Primary buttons stay red.
 
@@ -150,7 +150,11 @@ A drawer's whole-form errors sit in its footer above the save button, because a 
 
 Event times are entered as wall-clock time in the event's timezone and stored in UTC. Use HeroUI's Autocomplete for long pick-lists, not ComboBox, whose popover closed unpredictably inside the event form.
 
-HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses to a 56px icon rail with tooltips, using Cmd or Ctrl B or the navbar toggle, and remembers its state in a cookie. Between the workspace and organisation links sits an event picker, with that event's pages under it. It shows the event in the address, or the last one you had open, or the next coming up, so those pages stay in reach from anywhere. Choosing another event keeps you on the same kind of page. Phones use a right Drawer with the same navigation. The navbar holds the sidebar toggle, breadcrumbs, search, notifications and the account menu, and only the main column scrolls. The account menu's card is two rows, with the name and role above the email, and the theme control sits below it as a segmented control. HeroUI's Segment is a Pro component, so this is `ToggleButtonGroup`, which has the same radio behaviour.
+HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses to a 56px icon rail with tooltips, using Cmd or Ctrl B or the navbar toggle, and remembers its state in a cookie. Between the workspace and organisation links sits an event picker, with that event's pages under it. It shows the event in the address, or the last one you had open, or the next coming up, so those pages stay in reach from anywhere. Choosing another event keeps you on the same kind of page. Phones use a right Drawer with the same navigation. The navbar holds the sidebar toggle, breadcrumbs, search, notifications and the account menu, and only the main column scrolls. The account menu's card is two rows, with the name and role above the email, and the theme control sits below it as a segmented control. Organisations and events share one `SidebarPicker`: a field showing what you're in, which opens a searchable list, and on the rail only the thumbnail. The navbar's search is a button drawn as HeroUI's search field, so it reads as a place to type.
+
+HeroUI's Segment is a Pro component, so `Segmented` in `packages/ui` is our own, on `ToggleButtonGroup`. React Aria's `SelectionIndicator` slides the selected pill between segments, as Pro's does, and nothing else behind a segment paints. Use it for every choice of two to four short things. `sm` is for inside a card, and `md` sits level with a field in a toolbar.
+
+A switch, tick box or radio puts its control and `Label` inside `Content`, with any `Description` beside `Content`. Anything else stacks the label under the control. A date that can be empty clears from an icon inside its field.
 
 ### Event overview
 

@@ -2,6 +2,7 @@
 
 import { ToggleButton, ToggleButtonGroup, Tooltip } from '@heroui/react';
 import type { ComponentType, SVGProps } from 'react';
+import { SelectionIndicator } from 'react-aria-components/SelectionIndicator';
 
 export type SegmentedOption = {
   id: string;
@@ -10,22 +11,34 @@ export type SegmentedOption = {
   icon?: ComponentType<SVGProps<SVGSVGElement>>;
 };
 
-/** Draws HeroUI's toggle buttons as a segmented control, with `--segment` as the selected step. */
-const SEGMENT =
-  'h-7 min-w-0 rounded-2xl [--toggle-button-bg-hover:var(--default-hover)] [--toggle-button-bg-pressed:var(--default-hover)] [--toggle-button-bg-selected-hover:var(--segment)] [--toggle-button-bg-selected-pressed:var(--segment)] [--toggle-button-bg-selected:var(--segment)] [--toggle-button-bg:transparent] [--toggle-button-fg-selected:var(--segment-foreground)] [--toggle-button-fg:var(--muted)]';
+/** `md` matches a field or button, for sitting in a toolbar beside them. */
+const SIZES = {
+  sm: { label: 'h-7 px-2.5 text-xs', icon: 'size-7 p-0' },
+  md: { label: 'h-8 px-3 text-sm', icon: 'size-8 p-0' },
+} as const;
 
-/** HeroUI's Segment is a Pro component, and this has the same radio behaviour. See doc 04. */
+/** The indicator is the only fill, so nothing else may paint behind a segment. */
+const SEGMENT =
+  'min-w-0 rounded-2xl transition-colors [--toggle-button-bg-hover:transparent] [--toggle-button-bg-pressed:transparent] [--toggle-button-bg-selected-hover:transparent] [--toggle-button-bg-selected-pressed:transparent] [--toggle-button-bg-selected:transparent] [--toggle-button-bg:transparent] [--toggle-button-fg-selected:var(--segment-foreground)] [--toggle-button-fg:var(--muted)]';
+
+/** React Aria moves this between segments. Only what's listed here animates. */
+const INDICATOR =
+  'absolute inset-0 -z-10 rounded-[inherit] bg-segment shadow-surface transition-[translate,width,height] duration-250 ease-(--ease-out-fluid) motion-reduce:transition-none';
+
+/** HeroUI's Segment is a Pro component, so this is our own version of it. See doc 04. */
 export function Segmented({
   label,
   options,
   value,
   onChange,
+  size = 'sm',
 }: {
   label: string;
   options: readonly SegmentedOption[];
   /** Null draws nothing as chosen, for a value the server can't know yet. */
   value: string | null;
   onChange: (id: string) => void;
+  size?: keyof typeof SIZES;
 }) {
   return (
     <ToggleButtonGroup
@@ -47,13 +60,20 @@ export function Segmented({
       {options.map(({ id, label: name, icon: Icon }) =>
         Icon ? (
           <Tooltip key={id} delay={0}>
-            <ToggleButton isIconOnly aria-label={name} className={`${SEGMENT} size-7 p-0`} id={id}>
+            <ToggleButton
+              isIconOnly
+              aria-label={name}
+              className={`${SEGMENT} ${SIZES[size].icon}`}
+              id={id}
+            >
+              <SelectionIndicator className={INDICATOR} />
               <Icon aria-hidden />
             </ToggleButton>
             <Tooltip.Content>{name}</Tooltip.Content>
           </Tooltip>
         ) : (
-          <ToggleButton key={id} className={`${SEGMENT} px-2.5 text-xs`} id={id}>
+          <ToggleButton key={id} className={`${SEGMENT} ${SIZES[size].label}`} id={id}>
+            <SelectionIndicator className={INDICATOR} />
             {name}
           </ToggleButton>
         ),

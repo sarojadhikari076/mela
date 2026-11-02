@@ -2,7 +2,6 @@
 
 import { CirclePlus, LayoutSideContentLeft, Magnifier, Ticket } from '@gravity-ui/icons';
 import {
-  Button,
   Header,
   KbdContent,
   KbdRoot,
@@ -25,7 +24,7 @@ import type { EventView } from '@ticketpulse/contracts';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Autocomplete } from 'react-aria-components';
+import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
 import { browserApi } from '../../lib/browser-api';
 import { eventNavItems, NAV_ITEMS, type NavIcon } from '../../lib/navigation';
@@ -198,21 +197,21 @@ export function CommandPalette({
 
   return (
     <>
-      <Button
+      {/* A button dressed as HeroUI's search field, so it reads as a place to type. */}
+      <AriaButton
         aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
         aria-label="Search"
-        size="sm"
-        variant="tertiary"
+        className="search-field__group w-10 cursor-(--cursor-interactive) justify-center gap-2 px-3 md:w-64 md:justify-start"
         onPress={() => {
           setIsOpen(true);
         }}
       >
-        <Magnifier aria-hidden="true" />
-        <span className="hidden sm:inline">Search</span>
-        <KbdRoot className="hidden sm:inline-flex">
+        <Magnifier aria-hidden="true" className="size-4 shrink-0 text-field-placeholder" />
+        <span className="hidden flex-1 text-left text-field-placeholder md:inline">Search</span>
+        <KbdRoot className="hidden md:inline-flex">
           <KbdContent>{isMac ? '⌘K' : 'Ctrl K'}</KbdContent>
         </KbdRoot>
-      </Button>
+      </AriaButton>
 
       <ModalBackdrop
         isOpen={isOpen}
@@ -227,9 +226,9 @@ export function CommandPalette({
         <ModalContainer className="pt-[15vh]" placement="top" size="lg">
           <ModalDialog aria-label="Search" className="gap-0 overflow-hidden p-0">
             <Autocomplete filter={contains} inputValue={query} onInputChange={setQuery}>
-              <div className="border-b border-separator p-2">
+              <div className="p-3 pb-1">
                 <SearchFieldRoot autoFocus aria-label="Search events, pages and actions">
-                  <SearchFieldGroup className="bg-transparent shadow-none">
+                  <SearchFieldGroup>
                     <SearchFieldSearchIcon />
                     <SearchFieldInput placeholder="Search events, pages and actions" />
                     <SearchFieldClearButton />

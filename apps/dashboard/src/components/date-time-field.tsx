@@ -1,9 +1,8 @@
 'use client';
 
-import { Xmark } from '@gravity-ui/icons';
 import {
-  Button,
   Calendar,
+  CloseButton,
   DateField,
   DatePicker,
   Description,
@@ -39,70 +38,73 @@ export function DateTimeField<Values extends FieldValues>({
     <Controller
       control={control}
       name={name}
-      render={({ field, fieldState }) => (
-        // The server has no browser locale, so this keeps both renders the same.
-        <I18nProvider locale="en-GB">
-          <DatePicker
-            className="w-full"
-            granularity="minute"
-            hourCycle={24}
-            isDisabled={isDisabled}
-            isInvalid={fieldState.invalid}
-            isRequired={isRequired}
-            name={field.name}
-            validationBehavior="aria"
-            value={field.value ? parseDateTime(field.value) : null}
-            onChange={(value) => {
-              field.onChange(value?.toString() ?? '');
-            }}
-          >
-            <Label>{label}</Label>
-            <DateField.Group fullWidth>
-              <DateField.Input>
-                {(segment) => <DateField.Segment segment={segment} />}
-              </DateField.Input>
-              <DateField.Suffix>
-                <DatePicker.Trigger>
-                  <DatePicker.TriggerIndicator />
-                </DatePicker.Trigger>
-              </DateField.Suffix>
-            </DateField.Group>
-            {description && !fieldState.invalid && <Description>{description}</Description>}
-            <FieldError>{fieldState.error?.message}</FieldError>
-            {!isRequired && field.value && (
-              <Button
-                aria-label={`Clear ${label}`}
-                size="sm"
-                variant="ghost"
-                onPress={() => {
-                  field.onChange('');
-                }}
-              >
-                <Xmark aria-hidden />
-                Clear
-              </Button>
-            )}
-            <DatePicker.Popover>
-              <Calendar aria-label={label}>
-                <Calendar.Header>
-                  <Calendar.YearPickerTrigger>
-                    <Calendar.YearPickerTriggerHeading />
-                    <Calendar.YearPickerTriggerIndicator />
-                  </Calendar.YearPickerTrigger>
-                  <Calendar.NavButton slot="previous" />
-                  <Calendar.NavButton slot="next" />
-                </Calendar.Header>
-                <Calendar.Grid>
-                  <Calendar.GridHeader>
-                    {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
-                  </Calendar.GridHeader>
-                  <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
-                </Calendar.Grid>
-              </Calendar>
-            </DatePicker.Popover>
-          </DatePicker>
-        </I18nProvider>
-      )}
+      render={({ field, fieldState }) => {
+        const canClear = !isRequired && !isDisabled && Boolean(field.value);
+
+        return (
+          // The server has no browser locale, so this keeps both renders the same.
+          <I18nProvider locale="en-GB">
+            <DatePicker
+              className="w-full"
+              granularity="minute"
+              hourCycle={24}
+              isDisabled={isDisabled}
+              isInvalid={fieldState.invalid}
+              isRequired={isRequired}
+              name={field.name}
+              validationBehavior="aria"
+              value={field.value ? parseDateTime(field.value) : null}
+              onChange={(value) => {
+                field.onChange(value?.toString() ?? '');
+              }}
+            >
+              <Label>{label}</Label>
+              <DateField.Group fullWidth>
+                <DateField.Input>
+                  {(segment) => <DateField.Segment segment={segment} />}
+                </DateField.Input>
+                <DateField.Suffix className="gap-1">
+                  {canClear && (
+                    // No slot, or the picker would treat this as a second calendar button.
+                    <CloseButton
+                      aria-label={`Clear ${label}`}
+                      className="pointer-events-auto size-5 p-0.5"
+                      slot={null}
+                      variant="default"
+                      onPress={() => {
+                        field.onChange('');
+                      }}
+                    />
+                  )}
+                  <DatePicker.Trigger>
+                    <DatePicker.TriggerIndicator />
+                  </DatePicker.Trigger>
+                </DateField.Suffix>
+              </DateField.Group>
+              {description && !fieldState.invalid && <Description>{description}</Description>}
+              <FieldError>{fieldState.error?.message}</FieldError>
+              <DatePicker.Popover>
+                <Calendar aria-label={label}>
+                  <Calendar.Header>
+                    <Calendar.YearPickerTrigger>
+                      <Calendar.YearPickerTriggerHeading />
+                      <Calendar.YearPickerTriggerIndicator />
+                    </Calendar.YearPickerTrigger>
+                    <Calendar.NavButton slot="previous" />
+                    <Calendar.NavButton slot="next" />
+                  </Calendar.Header>
+                  <Calendar.Grid>
+                    <Calendar.GridHeader>
+                      {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
+                    </Calendar.GridHeader>
+                    <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
+                  </Calendar.Grid>
+                </Calendar>
+              </DatePicker.Popover>
+            </DatePicker>
+          </I18nProvider>
+        );
+      }}
     />
   );
 }

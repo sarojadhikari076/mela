@@ -19,13 +19,11 @@ import {
   DropdownPopover,
   DropdownRoot,
   Label,
-  ToggleButton,
-  ToggleButtonGroup,
 } from '@heroui/react';
 import { EVENT_STATUSES } from '@ticketpulse/contracts';
 import type { EventSales, EventView, Page } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import { EmptyState, Segmented } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -173,6 +171,11 @@ function EventCard({
   );
 }
 
+const VIEW_OPTIONS = [
+  { id: 'cards', label: 'Card view', icon: LayoutCellsLarge },
+  { id: 'table', label: 'Table view', icon: ListUl },
+];
+
 function ViewToggle({
   view,
   onChange,
@@ -181,27 +184,15 @@ function ViewToggle({
   onChange: (next: EventsView) => void;
 }) {
   return (
-    <ToggleButtonGroup
-      disallowEmptySelection
-      aria-label="View"
-      selectedKeys={[view]}
-      selectionMode="single"
-      size="sm"
-      onSelectionChange={(keys) => {
-        const [next] = keys;
-
-        if (next === 'cards' || next === 'table') {
-          onChange(next);
-        }
+    <Segmented
+      label="View"
+      options={VIEW_OPTIONS}
+      size="md"
+      value={view}
+      onChange={(next) => {
+        onChange(next === 'table' ? 'table' : 'cards');
       }}
-    >
-      <ToggleButton isIconOnly aria-label="Card view" id="cards">
-        <LayoutCellsLarge aria-hidden />
-      </ToggleButton>
-      <ToggleButton isIconOnly aria-label="Table view" id="table">
-        <ListUl aria-hidden />
-      </ToggleButton>
-    </ToggleButtonGroup>
+    />
   );
 }
 

@@ -88,11 +88,13 @@
   --muted: oklch(51% 0 27.99);
   --warning: oklch(0.53 0.11 78.94);
   --field-placeholder: oklch(51% 0 27.99);
+  --control-edge: oklch(58% 0 27.99);
 }
 
 .dark {
   --danger: oklch(0.68 0.19 28.56);
   --danger-foreground: oklch(15% 0.03 28.56);
+  --control-edge: oklch(62% 0 27.99);
 }
 
 /* Danger text needs the lighter red above. A danger button keeps the preset's own fill. */
@@ -105,17 +107,41 @@
 /*
  * The preset fills a field with the same colour as a card, so on any raised surface it takes the
  * fill of HeroUI's secondary variant. Setting it here means fields need no variant, and can't drift.
+ * Popovers portal to the body, so they're listed too, or a search field inside one disappears.
  */
 .card,
 .surface,
+.bg-surface,
 .table-root,
 .drawer__dialog,
 .modal__dialog,
-.alert-dialog__dialog {
+.alert-dialog__dialog,
+.popover,
+.select__popover,
+.autocomplete__popover,
+.dropdown__popover,
+.date-picker__popover {
   --field-background: var(--default);
   --field-hover: var(--default-hover);
   --field-focus: var(--default);
   --field-shadow: 0 0 0 0 transparent inset;
+}
+
+/*
+ * A field has text to show where it is. A tick box doesn't, so it keeps an edge, measured at 3:1
+ * against every surface (WCAG 1.4.11). A radio is round whatever the theme's corners, because a
+ * square one reads as a tick box.
+ */
+.checkbox__control,
+.radio__control {
+  --field-border: var(--control-edge);
+  --field-border-hover: var(--foreground);
+  border-width: 1px;
+}
+
+.radio__control,
+.radio__indicator:empty::before {
+  border-radius: 9999px;
 }
 
 /*

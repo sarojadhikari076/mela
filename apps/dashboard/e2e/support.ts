@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /** Every test fails on an uncaught page error, such as a hydration mismatch. */
 export const test = base.extend<{ noPageErrors: undefined }>({
@@ -47,6 +47,10 @@ export function organiserEmail(): string {
 export function organizationName(): string {
   return `Riverside ${organiserEmail().replace(/\D/g, '')}`;
 }
+
+/** The first of the sidebar's two pickers. Pass the phone drawer to look inside it. */
+export const organizationPicker = (scope: Page | Locator) =>
+  scope.locator('[data-slot="autocomplete-trigger"]').first();
 
 /** Types into a segmented date field: day, month, year, hour, minute. */
 export async function fillDateTime(page: Page, label: string, digits: string) {
