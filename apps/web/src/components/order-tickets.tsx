@@ -225,15 +225,15 @@ export function OrderTicketsView() {
     return (
       <EmptyState
         action={
-          <Link className={buttonVariants()} href="/">
-            Back to TicketPulse
+          <Link className={buttonVariants()} href="/find-tickets">
+            Find my tickets
           </Link>
         }
         icon={CircleExclamation}
         size="lg"
         title="We can't open this order"
       >
-        Use the link in your confirmation email. It only works in full, so copy all of it.
+        Use the link in your confirmation email, in full, or get a code by email instead.
       </EmptyState>
     );
   }

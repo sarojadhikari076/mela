@@ -12,3 +12,9 @@ export class TicketNotSendableError extends DomainError {
   readonly status = 409;
   readonly title = 'This ticket can’t be sent';
 }
+
+export class LookupCodeNotValidError extends DomainError {
+  readonly code = 'LOOKUP_CODE_NOT_VALID';
+  readonly status = 422;
+  readonly title = 'That code didn’t work. Check it, or ask for a new one.';
+}

@@ -31,4 +31,5 @@ export const CHECKOUT_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
 export const PROMO_CODE_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
 export const INVITATION_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
 export const ORDER_EMAIL_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
+export const TICKET_LOOKUP_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
 export const ORDER_LOOKUP_LIMIT = { default: { limit: 60, ttl: minutes(1) } };

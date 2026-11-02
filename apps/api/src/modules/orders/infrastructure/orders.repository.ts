@@ -11,6 +11,7 @@ export const ORDER_PAID_TOPIC = 'order.paid';
 export const ORDER_EMAIL_REQUESTED_TOPIC = 'order.email_requested';
 export const ATTENDEE_EMAIL_REQUESTED_TOPIC = 'order.attendee_email_requested';
 
+const BUYER_ORDERS_LIMIT = 100;
 const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
 
 export type OrderRecord = Prisma.OrderGetPayload<{ include: typeof WITH_ITEMS }>;
@@ -113,6 +114,30 @@ export class OrdersRepository {
 
   findByCode(code: string) {
     return this.prisma.order.findUnique({ where: { code }, include: WITH_ITEMS });
+  }
+
+  /** For a buyer who has proved their address, so it crosses organisations as they do. */
+  async hasBuyer(email: string): Promise<boolean> {
+    return (await this.prisma.order.count({ where: { email }, take: 1 })) > 0;
+  }
+
+  listForBuyer(email: string) {
+    return this.prisma.order.findMany({
+      where: { email },
+      include: {
+        event: {
+          select: {
+            name: true,
+            timezone: true,
+            venueName: true,
+            city: true,
+            occurrences: { select: { startsAt: true }, orderBy: { startsAt: 'asc' }, take: 1 },
+          },
+        },
+      },
+      orderBy: { paidAt: 'desc' },
+      take: BUYER_ORDERS_LIMIT,
+    });
   }
 
   /** From the worker, which runs for every tenant. Doc 09 keeps these until the event is over. */

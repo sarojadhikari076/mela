@@ -16,7 +16,7 @@ Don't create a GitHub repository, push or deploy.
 
 The owner tests "Refunds and the order drawer" below, then "Choices at checkout, promo codes and the order drawer", then the 12-point design list. Then, in this order:
 
-1. **Find My Tickets by email code,** the next open item in Phase 3, then the basic PWA scanner, which also shows door staff the ticket holder's name and what they need from health answers.
+1. **The basic PWA scanner with manual search,** which also shows door staff the ticket holder's name and what they need from health answers.
 
 ## Built and verified
 
@@ -25,6 +25,16 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Find My Tickets.** Needs `pnpm dev` restarted, which applies the migration.
+
+1. Open http://localhost:3000 and choose My tickets in the header. Enter an email you've bought with.
+2. It says a code is on its way if that address has bought tickets. Mailpit at http://localhost:8025 has the code, in the subject and the email.
+3. Enter a wrong code: it says so. Enter the right one, in lower case if you like. Your orders across every organiser are listed, and choosing one opens its tickets.
+4. Use the same code again: it fails. Five wrong guesses stop a code, even the right one.
+5. Enter an address that has never bought. The page reads the same, and no email arrives.
+6. Ask twice within a minute: one email arrives.
+7. Open an order link with its end cut off. The page offers Find my tickets.
 
 **Attendee details.** Needs `pnpm dev` restarted, which applies the migration, and `pnpm db:seed` to name three seeded tickets. Emails land in Mailpit at http://localhost:8025.
 
@@ -433,7 +443,9 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Stripe's form also offers Pay by Bank, Klarna, Revolut Pay and Amazon Pay,** because `automatic_payment_methods` follows the organiser's account. Doc 03 only plans cards and wallets for M1. Decide which to allow.
 - **Orders paid before ticketing existed have no tickets or email.** Their `order.paid` was published with nobody listening. This only affects local test orders such as TP-9KTU5U.
 - **A buyer refunded for paying too late isn't emailed.** They only see it on the page.
-- **Anyone with an order's link can see its tickets,** and a stolen link can't be revoked yet. Doc 03's email code lookup and account pages come later.
+- **Anyone with an order's link can see its tickets,** and a stolen link can't be revoked yet, which Find My Tickets doesn't change, because its tokens are the same ones.
+- **Find My Tickets misses orders under an old address.** After an organiser edits a buyer's email, only the new one finds the order. Attendees can't use it at all (decision 211).
+- **Lookup requests put the address in the outbox** as plain text, where it stays like other outbox rows until those are cleaned up.
 - **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
 - **The QR code is plain, with no rotating anti-screenshot option** or wallet pass yet. Nothing scans tickets until the check-in work.
 - **Order timelines stop at the newest 200 entries.** Only downloading an order's PDF over and over could reach that. Orders older than the timeline show one email however many went.
@@ -503,6 +515,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Find My Tickets: a page on the storefront that emails a one-time code and lists a buyer's orders. The worker sends it, so the request reveals nothing about an address, and it makes the code, so no code sits in the outbox. Mailpit proved the whole journey.
 - Attendee details: each ticket can carry a name and email, and the buyer can tick to send it. Reading the order page showed its link opens every ticket, so the attendee's email carries only their own tickets, as inline QR codes and a PDF. Attendees are checked against what's paid for and copied to tickets when issued. Organisers edit holders and send from the drawer. The attendee list, its search and CSV, the buyer's email, PDF and ticket stubs all use the holder's name.
 - Order timeline: a new `order_event` table, written in the same transaction as each change, because the audit log hides from finance and skips what the system does. Its migration rebuilds history for existing orders. Twelve kinds of entry, shown in the drawer as a list modelled on HeroUI Pro's Timeline.
 - Bulk refunds for a cancelled event. Reading the cancel route showed event managers can cancel, so refunding on `event.cancelled` would have let them move money. It became Refund everyone, for owners, admins and finance, with progress, failures, a retry and a report. Real Stripe test mode: 3 orders, £123.90 and the £3.90 fee all came back, and 6 tickets went void. Doing it by hand showed the page's Revenue stayed stale until a reload, so it refreshes when a run ends.
@@ -512,4 +525,3 @@ Newest first. Keep the last 10.
 - Improvement pass, part 2: the storefront gained a theme control, a home page, a one-column event page with tickets edge to edge, a three-step checkout that takes phone and address, ticket stubs and status pages. The order email was rebuilt with a shared layout, inline QR codes and a calendar file, because a credential must never sit in a URL. Lint caught the calendar file failing to escape semicolons.
 - Improvement pass, part 1: owner's list before new features. Added one paged, searchable, sortable list contract and a `DataGrid` for every organiser table, organisation-wide Orders and Audience, daily sales in SQL with charts on Home, Finance and the overview, skeletons and 400, 404 and 500 pages. Fixed input contrast at its root: the preset's field had no border and a card's fill. Removed the event drawer, and TanStack Table and Query, which nothing imported. The old events filter only saw the page it had loaded.
 - M1's list: ran a whole payment plan on the connected account with a Stripe test clock, covering deposit, off-session instalments with our fee, failure, recovery, a bank's challenge and default. The first run failed on a null fee, because Stripe attaches it just after the charge. Added Apple Pay and Google Pay buttons, which can't be proven without HTTPS, and a scripted, captioned demo recording with a real test card payment.
-- Webhooks and k6: ran Stripe's listener and k6 from Docker, with no login. A real payment with no browser open reached an order, tickets and email through the webhook alone. Stripe refused one address for both event kinds, so account events got their own route and secret. k6 gave 100 buyers, 1 ticket, 1 sale, confirmed from the database. A 500-buyer run looked like an API failure, and turned out to be Docker's bridge: the API never restarted, and a direct run was exact. Test event cleanup now removes orders too.

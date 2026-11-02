@@ -85,6 +85,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 **Roles**
 
 - The organiser is the controller for attendee data.
+- Find My Tickets answers the same for any address, in the same time, because the email is sent by a worker. A code has 6 characters from 31, works once, lasts 15 minutes and allows 5 guesses. One email a minute goes to an address, and only if it has orders.
 - A buyer can give a ticket holder's name and email. That person's email holds only their own tickets, says who gave the address, and has no link to the order.
 - TicketPulse is the processor for that data, and controller for its own organiser accounts and platform operations.
 

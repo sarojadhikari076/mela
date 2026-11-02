@@ -8,7 +8,15 @@ export function SiteHeader() {
         <Link aria-label="TicketPulse home" className="rounded-md" href="/">
           <Logo />
         </Link>
-        <ThemeSegment />
+        <div className="flex items-center gap-4">
+          <Link
+            className="text-sm whitespace-nowrap text-muted hover:text-foreground"
+            href="/find-tickets"
+          >
+            My tickets
+          </Link>
+          <ThemeSegment />
+        </div>
       </div>
     </header>
   );

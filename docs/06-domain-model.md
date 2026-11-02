@@ -156,6 +156,10 @@ refund  organization_id, event_id, order_id, client_key, status, kind, reason, a
 
 `checkout_item.attendees` and `order_item.attendees` hold `{ position, name, email, sendTicket }` for each ticket the buyer named. `resolveAttendees` refuses a line, a position or a duplicate that doesn't match what's paid for, so an attendee can only describe a ticket. Tickets copy them when they're issued: `ticket.attendee_name` and `attendee_email`, which are empty for the buyer, and which the order's `version` guards when an organiser edits them. `attendee_email_requested` with no `attendee_email_sent_at` is what a worker sends. `ticket.name` is still the ticket type's name.
 
+### Ticket lookups
+
+`ticket_lookup` holds one live code per address: `email_hash`, `code_hash`, `attempts`, `expires_at`, `created_at`. It has no `organization_id`, because a buyer's orders cross organisations, and the code proves the address. Both values are HMACs, the code's tied to its address. Rows go when used, and expired ones are removed on the next request.
+
 ### Order timeline
 
 ```

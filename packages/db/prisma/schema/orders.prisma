@@ -187,3 +187,17 @@ model OrderEvent {
   @@index([organizationId])
   @@map("order_event")
 }
+
+// A buyer proving they own an email address. It spans organisations, because a buyer does. Both
+// values are hashes, so this table alone can't name anyone or open anything. See doc 09.
+model TicketLookup {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  emailHash String   @unique @map("email_hash")
+  codeHash  String   @map("code_hash")
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  createdAt DateTime @map("created_at") @db.Timestamptz
+
+  @@index([expiresAt])
+  @@map("ticket_lookup")
+}

@@ -173,6 +173,38 @@ test.describe('order actions', () => {
     await expect.poll(async () => (await mailTo(laterEmail)).length, { timeout: 15_000 }).toBe(1);
   });
 
+  test('a buyer finds their tickets with a code, and a wrong code gets nowhere', async ({
+    page,
+  }) => {
+    const email = `find-${randomUUID().slice(0, 8)}@example.com`;
+    const code = await buyFreeTicket(page, email);
+    const finder = await page.context().newPage();
+
+    await expect.poll(async () => (await mailTo(email)).length, { timeout: 15_000 }).toBe(1);
+
+    await finder.goto(`${STOREFRONT}/find-tickets`);
+    await finder.getByLabel('Email', { exact: true }).fill(email);
+    await finder.getByRole('button', { name: 'Email me a code' }).click();
+    await expect(finder.getByText(`If ${email} has bought tickets`)).toBeVisible();
+
+    await expect.poll(async () => (await mailTo(email)).length, { timeout: 15_000 }).toBe(2);
+
+    const found = (await mailTo(email)).find(({ Subject }) => Subject.endsWith('TicketPulse code'));
+
+    await finder.getByLabel('Code').fill('AAAAAA');
+    await finder.getByRole('button', { name: 'Show my tickets' }).click();
+    await expect(finder.getByText('That code didn’t work')).toBeVisible();
+
+    await finder.getByLabel('Code').fill(found?.Subject.slice(0, 6) ?? '');
+    await finder.getByRole('button', { name: 'Show my tickets' }).click();
+    await finder.getByRole('link', { name: new RegExp(code) }).click();
+    await expect(finder).toHaveURL(new RegExp(`/orders/${code}#`));
+    await expect(
+      finder.getByRole('heading', { name: /Moonlight Jazz Night/ }).first(),
+    ).toBeVisible();
+    await finder.close();
+  });
+
   test('each change reaches the audit log', async ({ page }) => {
     await page.goto('/audit-log?category=ORDERS');
 

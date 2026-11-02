@@ -1,0 +1,238 @@
+import { randomUUID } from 'node:crypto';
+
+import type { INestApplication } from '@nestjs/common';
+import { ticketLookupResultSchema } from '@ticketpulse/contracts';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { EnvService } from '../src/core/config/env.service.js';
+import { PrismaService } from '../src/core/database/prisma.service.js';
+import type { EmailSender } from '../src/core/email/email-sender.js';
+import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
+import { Clock } from '../src/core/time/clock.js';
+import { OrdersRepository, signOrder } from '../src/modules/orders/index.js';
+import { TicketLookupEmailHandler } from '../src/modules/ticketing/application/ticket-lookup-email.handler.js';
+import { TICKET_LOOKUP_REQUESTED_TOPIC } from '../src/modules/ticketing/application/ticket-lookup.service.js';
+import { TicketLookupsRepository } from '../src/modules/ticketing/infrastructure/ticket-lookups.repository.js';
+import { connectPayouts, createAccount, createOrganization } from './support/accounts.js';
+import { createHttpApp } from './support/create-http-app.js';
+
+describe('find my tickets', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let handler: TicketLookupEmailHandler;
+  let secret: string;
+  let eventId: string;
+  let organizationId: string;
+  const send = vi.fn<(email: { to: string; subject: string }) => Promise<void>>();
+
+  const http = () => request(app.getHttpServer());
+  const ask = (email: string) => http().post('/v1/ticket-lookups').send({ email });
+  const verify = (email: string, code: string) =>
+    http().post('/v1/ticket-lookups/verify').send({ email, code });
+  const codeSentTo = (to: string) =>
+    send.mock.calls.findLast(([email]) => email.to === to)?.[0].subject.slice(0, 6) ?? '';
+
+  async function addOrder(email: string, status: 'PAID' | 'CANCELLED' = 'PAID') {
+    const code = `TP-${randomUUID().slice(0, 6).toUpperCase()}`;
+
+    return prisma.order.create({
+      data: {
+        organizationId,
+        eventId,
+        checkoutId: randomUUID(),
+        code,
+        status,
+        firstName: 'Ada',
+        lastName: 'Byron',
+        email,
+        subtotalMinor: 0,
+        discountMinor: 0,
+        buyerFeeMinor: 0,
+        vatMinor: 0,
+        totalMinor: 0,
+        platformFeeMinor: 0,
+        currency: 'GBP',
+        feeMode: 'PASS_ON',
+        vatRateBp: 0,
+        pricingVersion: 1,
+        paidAt: new Date(),
+      },
+    });
+  }
+
+  const address = () => `lookup-${randomUUID().slice(0, 8)}@example.com`;
+
+  beforeAll(async () => {
+    app = await createHttpApp();
+    prisma = app.get(PrismaService);
+    secret = app.get(EnvService, { strict: false }).get('TICKET_SIGNING_SECRET');
+    handler = new TicketLookupEmailHandler(
+      { on: () => undefined } as unknown as DomainEventRegistry,
+      app.get(TicketLookupsRepository, { strict: false }),
+      app.get(OrdersRepository, { strict: false }),
+      { send } as unknown as EmailSender,
+      app.get(EnvService, { strict: false }),
+      app.get(Clock, { strict: false }),
+    );
+
+    const owner = await createAccount(app);
+
+    ({ id: organizationId } = await createOrganization(app, owner));
+    await connectPayouts(app, organizationId);
+
+    const created = await http()
+      .post(`/v1/organizations/${organizationId}/events`)
+      .set('Cookie', owner.cookie)
+      .set('Origin', 'http://localhost:3001')
+      .send({
+        name: 'Lookup Festival',
+        description: '',
+        venueName: 'Riverside Park',
+        venueAddress: '1 River Road',
+        city: 'Bristol',
+        timezone: 'Europe/London',
+        refundPolicy: 'UP_TO_7_DAYS',
+        startsAt: '2030-07-02T15:00:00.000Z',
+        endsAt: '2030-07-04T22:00:00.000Z',
+      })
+      .expect(201);
+
+    eventId = (created.body as { id: string }).id;
+  });
+
+  beforeEach(() => {
+    send.mockReset();
+    send.mockResolvedValue();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('answers the same for any address, and keeps no code in the outbox', async () => {
+    const email = address();
+
+    await addOrder(email);
+
+    const known = await ask(email).expect(202);
+    const unknown = await ask(address()).expect(202);
+
+    expect(known.body).toEqual(unknown.body);
+    expect(send).not.toHaveBeenCalled();
+
+    const event = await prisma.outboxEvent.findFirstOrThrow({
+      where: { topic: TICKET_LOOKUP_REQUESTED_TOPIC },
+      orderBy: { id: 'desc' },
+    });
+
+    expect(Object.keys(event.payload as object)).toEqual(['email']);
+  });
+
+  it('emails a code to a buyer, and nothing to anyone else', async () => {
+    const email = address();
+
+    await addOrder(email);
+    await handler.handle({ email });
+    await handler.handle({ email: address() });
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0].to).toBe(email);
+  });
+
+  it('opens every order for that address, and only that address, with working tokens', async () => {
+    const email = address();
+    const first = await addOrder(email);
+    const cancelled = await addOrder(email, 'CANCELLED');
+    const other = await addOrder(address());
+
+    await handler.handle({ email });
+
+    const { orders } = ticketLookupResultSchema.parse(
+      (await verify(email, codeSentTo(email)).expect(200)).body,
+    );
+
+    expect(orders.map(({ code }) => code).sort()).toEqual([first.code, cancelled.code].sort());
+    expect(orders[0]).toMatchObject({
+      eventName: 'Lookup Festival',
+      startsAt: '2030-07-02T15:00:00.000Z',
+    });
+    expect(orders.find(({ code }) => code === first.code)?.token).toBe(signOrder(first.id, secret));
+    expect(JSON.stringify(orders)).not.toContain(other.code);
+  });
+
+  it('works once', async () => {
+    const email = address();
+
+    await addOrder(email);
+    await handler.handle({ email });
+
+    const code = codeSentTo(email);
+
+    await verify(email, code).expect(200);
+    await verify(email, code).expect(422);
+  });
+
+  it('accepts a code in lower case with spaces', async () => {
+    const email = address();
+
+    await addOrder(email);
+    await handler.handle({ email });
+    await verify(email, ` ${codeSentTo(email).toLowerCase()} `).expect(200);
+  });
+
+  it('stops after five wrong guesses, even for the right code', async () => {
+    const email = address();
+
+    await addOrder(email);
+    await handler.handle({ email });
+
+    const code = codeSentTo(email);
+    const wrong = code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA';
+
+    for (let guess = 0; guess < 5; guess += 1) {
+      await verify(email, wrong).expect(422);
+    }
+
+    await verify(email, code).expect(422);
+  });
+
+  it('refuses an expired code, and one sent to someone else', async () => {
+    const email = address();
+    const other = address();
+
+    await addOrder(email);
+    await addOrder(other);
+    await handler.handle({ email });
+    await handler.handle({ email: other });
+    await verify(other, codeSentTo(email)).expect(422);
+
+    await prisma.ticketLookup.updateMany({ data: { expiresAt: new Date(0) } });
+    await verify(email, codeSentTo(email)).expect(422);
+  });
+
+  it('sends one email a minute, and a failed send can be retried', async () => {
+    const email = address();
+
+    await addOrder(email);
+    send.mockRejectedValueOnce(new Error('Mail is down'));
+    await expect(handler.handle({ email })).rejects.toThrow('Mail is down');
+    await handler.handle({ email });
+    await handler.handle({ email });
+
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('stores neither the address nor the code', async () => {
+    const email = address();
+
+    await addOrder(email);
+    await handler.handle({ email });
+
+    const rows = await prisma.ticketLookup.findMany();
+
+    expect(JSON.stringify(rows)).not.toContain(email);
+    expect(JSON.stringify(rows)).not.toContain(codeSentTo(email));
+  });
+});
