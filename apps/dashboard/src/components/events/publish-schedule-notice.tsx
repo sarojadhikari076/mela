@@ -1,5 +1,6 @@
 'use client';
 
+import { Clock, Xmark } from '@gravity-ui/icons';
 import { Alert, Button, toast } from '@heroui/react';
 import type { EventView } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
@@ -67,6 +68,7 @@ export function PublishScheduleNotice({
                 setIsScheduling(true);
               }}
             >
+              <Clock aria-hidden />
               Change time
             </Button>
           )}
@@ -78,6 +80,7 @@ export function PublishScheduleNotice({
               void clear(publishesAt ? 'Schedule cancelled' : 'Notice dismissed');
             }}
           >
+            <Xmark aria-hidden />
             {publishesAt ? 'Cancel schedule' : 'Dismiss'}
           </Button>
         </div>

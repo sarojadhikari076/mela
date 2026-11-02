@@ -8,14 +8,16 @@ const checklist = (page: Page) => page.getByRole('region', { name: 'Get ready to
 const publishButton = (page: Page) => page.getByRole('button', { name: 'Publish', exact: true });
 
 async function chooseRefundPolicy(page: Page) {
-  await page.getByRole('button', { name: 'Choose a refund policy' }).click();
+  const overview = page.url();
 
-  const drawer = page.getByRole('dialog', { name: 'Edit event' });
+  await page.getByRole('link', { name: 'Choose a refund policy' }).click();
+  await expect(page).toHaveURL(/\/settings\?tab=rules$/);
 
-  await drawer.getByRole('button', { name: /Refund policy/ }).click();
+  await page.getByRole('button', { name: /Refund policy/ }).click();
   await page.getByRole('option', { name: 'Refunds up to 14 days before' }).click();
-  await drawer.getByRole('button', { name: 'Save changes' }).click();
-  await expect(drawer).toBeHidden();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Event saved')).toBeVisible();
+  await page.goto(overview);
 }
 
 async function addTicket(page: Page, eventUrl: string) {
@@ -118,7 +120,7 @@ test('cancelling needs the event’s name, and is final', async ({ page }) => {
   await confirm.click();
 
   await expect(page.getByText('This event is cancelled')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Edit event' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Edit event' })).toBeHidden();
   await expect(publishButton(page)).toBeHidden();
 });
 
@@ -132,9 +134,9 @@ test('an archived draft leaves the list until asked for', async ({ page }) => {
 
   await page.goto('/events');
   await expect(
-    page.getByRole('button', { name: 'Riverside Festival 2027', exact: true }),
+    page.getByRole('link', { name: 'Riverside Festival 2027', exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name, exact: true })).toBeHidden();
+  await expect(page.getByRole('link', { name, exact: true })).toBeHidden();
 });
 
 test('an event duplicates into a clean draft for next year', async ({ page }) => {
@@ -156,15 +158,12 @@ test('an event duplicates into a clean draft for next year', async ({ page }) =>
     'Weekend Pass',
   );
 
-  const sold = page.locator('dl dd').first();
-
-  await expect(sold).toContainText('0');
-  await expect(sold).not.toContainText('1,240');
+  await expect(page.getByRole('main')).not.toContainText('1,240');
 
   // The original is untouched.
   await openEvent(page, 'Riverside Festival 2027');
   await expect(page.getByText('of 5,000 · Site capacity')).toBeVisible();
-  await expect(page.locator('dl dd').first()).toContainText('1,240');
+  await expect(page.getByRole('main')).toContainText('1,240');
 });
 
 test('a cancelled or archived event can still be duplicated', async ({ page }) => {

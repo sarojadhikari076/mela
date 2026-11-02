@@ -1,5 +1,6 @@
 'use client';
 
+import { Xmark } from '@gravity-ui/icons';
 import {
   Button,
   Calendar,
@@ -77,6 +78,7 @@ export function DateTimeField<Values extends FieldValues>({
                   field.onChange('');
                 }}
               >
+                <Xmark aria-hidden />
                 Clear
               </Button>
             )}

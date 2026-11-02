@@ -1,17 +1,14 @@
 'use client';
 
+import { FloppyDisk, Plus } from '@gravity-ui/icons';
 import {
   Button,
-  Checkbox,
-  CheckboxGroup,
-  Description,
   Disclosure,
   DrawerBody,
   DrawerCloseTrigger,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
-  FieldError,
   Form,
   Heading,
   Label,
@@ -49,7 +46,6 @@ import {
   STANDARD_FEE_SCHEDULE,
 } from '@ticketpulse/pricing';
 import type { Route } from 'next';
-import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form';
@@ -68,11 +64,13 @@ import type { BoardTicket } from '../../lib/ticket-timing';
 import { uploadImage } from '../../lib/upload-image';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
+import { FormMultiSelectField } from '../form-multi-select-field';
 import { FormSelectField, NO_SELECTION } from '../form-select-field';
 import { FormSwitch } from '../form-switch';
 import { FormTextField } from '../form-text-field';
 import { ImagePicker } from '../image-picker';
 import { SideDrawer } from '../side-drawer';
+import { TextLink } from '../text-link';
 
 const CURRENCY = 'GBP';
 const FORM_ID = 'ticket-form';
@@ -479,32 +477,13 @@ export function TicketDrawer({
               description="The most you'll sell of this. Leave blank if shared capacity is the only limit."
             />
             {pools.length > 0 && (
-              <Controller
+              <FormMultiSelectField
                 control={control}
                 name="poolIds"
-                render={({ field, fieldState }) => (
-                  <CheckboxGroup
-                    isInvalid={fieldState.invalid}
-                    name={field.name}
-                    validationBehavior="aria"
-                    value={field.value}
-                    onChange={field.onChange}
-                  >
-                    <Label>Also counts towards</Label>
-                    <Description>Each sale uses one place in every pool you tick.</Description>
-                    {pools.map(({ id, name }) => (
-                      <Checkbox key={id} value={id}>
-                        <Checkbox.Content>
-                          <Checkbox.Control>
-                            <Checkbox.Indicator />
-                          </Checkbox.Control>
-                          {name}
-                        </Checkbox.Content>
-                      </Checkbox>
-                    ))}
-                    <FieldError>{fieldState.error?.message}</FieldError>
-                  </CheckboxGroup>
-                )}
+                label="Also counts towards"
+                placeholder="No shared capacity"
+                description="Each sale uses one place in every pool you choose."
+                options={pools.map(({ id, name }) => ({ value: id, label: name }))}
               />
             )}
           </FormSection>
@@ -554,25 +533,13 @@ export function TicketDrawer({
             />
             {isAddOn && (
               <>
-                <Controller
+                <FormMultiSelectField
                   control={control}
                   name="parentIds"
-                  render={({ field }) => (
-                    <CheckboxGroup name={field.name} value={field.value} onChange={field.onChange}>
-                      <Label>Offered with</Label>
-                      <Description>Tick none to offer it with every entry ticket.</Description>
-                      {parents.map(({ id, name }) => (
-                        <Checkbox key={id} value={id}>
-                          <Checkbox.Content>
-                            <Checkbox.Control>
-                              <Checkbox.Indicator />
-                            </Checkbox.Control>
-                            {name}
-                          </Checkbox.Content>
-                        </Checkbox>
-                      ))}
-                    </CheckboxGroup>
-                  )}
+                  label="Offered with"
+                  placeholder="Every entry ticket"
+                  description="Choose none to offer it with every entry ticket."
+                  options={parents.map(({ id, name }) => ({ value: id, label: name }))}
                 />
                 <FormTextField
                   control={control}
@@ -589,41 +556,19 @@ export function TicketDrawer({
             {optionGroups.length === 0 ? (
               <Paragraph size="sm" className="text-muted">
                 No options yet. Add sizes, access needs and other questions on the{' '}
-                <NextLink className="underline" href={`/events/${event.id}/options` as Route}>
-                  Options page
-                </NextLink>
-                .
+                <TextLink href={`/events/${event.id}/options` as Route}>Options page</TextLink>.
               </Paragraph>
             ) : (
-              <Controller
+              <FormMultiSelectField
                 control={control}
                 name="optionGroupIds"
-                render={({ field }) => (
-                  <CheckboxGroup
-                    aria-label="What buyers are asked"
-                    name={field.name}
-                    value={field.value}
-                    onChange={field.onChange}
-                  >
-                    {optionGroups.map((group) => (
-                      <Checkbox
-                        key={group.id}
-                        className="rounded-2xl border border-separator p-3 data-[selected=true]:border-accent"
-                        value={group.id}
-                      >
-                        <Checkbox.Content>
-                          <Checkbox.Control>
-                            <Checkbox.Indicator />
-                          </Checkbox.Control>
-                          <div className="flex min-w-0 flex-col">
-                            <span className="text-sm font-medium">{group.name}</span>
-                            <span className="text-xs text-muted">{describeOption(group)}</span>
-                          </div>
-                        </Checkbox.Content>
-                      </Checkbox>
-                    ))}
-                  </CheckboxGroup>
-                )}
+                label="Options"
+                placeholder="Nothing extra"
+                options={optionGroups.map((group) => ({
+                  value: group.id,
+                  label: group.name,
+                  detail: describeOption(group),
+                }))}
               />
             )}
           </FormSection>
@@ -676,7 +621,13 @@ export function TicketDrawer({
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>
-              {isPending && <Spinner color="current" size="sm" />}
+              {isPending ? (
+                <Spinner color="current" size="sm" />
+              ) : ticket ? (
+                <FloppyDisk aria-hidden />
+              ) : (
+                <Plus aria-hidden />
+              )}
               {ticket ? 'Save changes' : 'Add ticket'}
             </>
           )}

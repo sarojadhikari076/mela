@@ -81,25 +81,63 @@
 }
 
 /*
- * Our only changes to the preset. Each one is a measured contrast fix (doc 14, decision 149): text
- * reaches 4.5:1 on every surface, and a field's edge reaches 3:1 on a page, a card and a dialog, so
- * fields need no variant to stay visible. The preset's own field has no border and the same fill as
- * a card, which is why it disappeared.
+ * Our only changes to the preset, each a measured contrast fix for text (doc 14, decisions 149 and
+ * 163). Fields keep the preset's look: no border, and their own fill.
  */
 :root {
   --muted: oklch(51% 0 27.99);
   --warning: oklch(0.53 0.11 78.94);
-  --field-border-width: 1px;
-  --field-border: oklch(63% 0 27.99);
   --field-placeholder: oklch(51% 0 27.99);
-  --field-shadow: 0 0 0 0 transparent;
 }
 
 .dark {
   --danger: oklch(0.68 0.19 28.56);
   --danger-foreground: oklch(15% 0.03 28.56);
-  --field-background: oklch(16% 0 27.99);
-  --field-border: oklch(52% 0 27.99);
+}
+
+/* Danger text needs the lighter red above. A danger button keeps the preset's own fill. */
+.dark .button--danger {
+  --danger: oklch(0.4964 0.1994 28.56);
+  --danger-foreground: oklch(98% 0.0199 28.56);
+  --danger-hover: color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%);
+}
+
+/*
+ * The preset fills a field with the same colour as a card, so on any raised surface it takes the
+ * fill of HeroUI's secondary variant. Setting it here means fields need no variant, and can't drift.
+ */
+.card,
+.surface,
+.table-root,
+.drawer__dialog,
+.modal__dialog,
+.alert-dialog__dialog {
+  --field-background: var(--default);
+  --field-hover: var(--default-hover);
+  --field-focus: var(--default);
+  --field-shadow: 0 0 0 0 transparent inset;
+}
+
+/*
+ * HeroUI's buttons grow to 40px below `md`, for touch, and its fields don't. Fields follow, so a
+ * field and a button side by side are one height at every width.
+ */
+@layer components {
+  .input,
+  .select__trigger,
+  .autocomplete__trigger {
+    @apply min-h-10 md:min-h-9;
+  }
+
+  .search-field__group,
+  .date-input-group,
+  .number-field__group {
+    @apply h-10 md:h-9;
+  }
+
+  .disclosure__trigger {
+    @apply flex w-full items-center justify-between gap-2 text-sm font-medium text-foreground;
+  }
 }
 
 /* Next sets `--font-display-face` on <html>. A theme token of the same name would refer to itself. */

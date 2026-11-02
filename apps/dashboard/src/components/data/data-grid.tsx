@@ -31,9 +31,14 @@ function classes<Row>({ align, from }: DataColumn<Row>) {
   return `${alignment(align)} ${from ? FROM[from] : ''}`.trim();
 }
 
+/** Opaque, so rows scrolling underneath don't show through the header. */
+const STICKY_HEADER = 'sticky top-0 z-10 bg-surface-secondary';
+
 /**
  * The one table in the dashboard, shaped after HeroUI Pro's Data Grid on free HeroUI parts. The
- * server sorts and pages, so this only says what was asked for (doc 14, decision 151).
+ * server sorts and pages, so this only says what was asked for (doc 14, decision 151). Inside a
+ * `ListPage` it fills the height left over: rows scroll under a fixed header, and the footer stays
+ * in view on the table's own surface.
  */
 export function DataGrid<Row>({
   label,
@@ -62,65 +67,67 @@ export function DataGrid<Row>({
     : undefined;
 
   return (
-    <div className="flex flex-col gap-3">
-      <Table className={isPending ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
-        <Table.ScrollContainer>
-          <Table.Content
-            aria-busy={isPending}
-            aria-label={label}
-            sortDescriptor={sortDescriptor}
-            onSortChange={({ column, direction: next }) => {
-              change({ sort: String(column), dir: next === 'ascending' ? 'asc' : 'desc' });
-            }}
-          >
-            <Table.Header>
-              {columns.map((column) => (
-                <Table.Column
-                  key={column.id}
-                  allowsSorting={column.allowsSorting ?? false}
-                  className={classes(column)}
-                  id={column.id}
-                  isRowHeader={column.isRowHeader ?? false}
-                >
-                  {({ sortDirection }) =>
-                    column.isHeaderHidden ? (
-                      <span className="sr-only">{column.header}</span>
-                    ) : column.allowsSorting ? (
-                      <Table.SortableColumnHeader sortDirection={sortDirection}>
-                        {column.header}
-                      </Table.SortableColumnHeader>
-                    ) : (
-                      column.header
-                    )
-                  }
-                </Table.Column>
-              ))}
-            </Table.Header>
-            <Table.Body renderEmptyState={() => empty}>
-              {page.items.map((row) => (
-                <Table.Row
-                  key={getRowId(row)}
-                  className={rowHref ? 'cursor-pointer' : ''}
-                  id={getRowId(row)}
-                  {...(rowHref && {
-                    onAction: () => {
-                      router.push(rowHref(row) as Route);
-                    },
-                  })}
-                >
-                  {columns.map((column) => (
-                    <Table.Cell key={column.id} className={classes(column)}>
-                      {column.cell(row)}
-                    </Table.Cell>
-                  ))}
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table.Content>
-        </Table.ScrollContainer>
-      </Table>
-      <ListPagination page={page.page} pageSize={page.pageSize} total={page.total} />
-    </div>
+    <Table
+      className={`min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity ${isPending ? 'opacity-60' : ''}`}
+    >
+      <Table.ScrollContainer className="min-h-0 overflow-auto overscroll-contain">
+        <Table.Content
+          aria-busy={isPending}
+          aria-label={label}
+          sortDescriptor={sortDescriptor}
+          onSortChange={({ column, direction: next }) => {
+            change({ sort: String(column), dir: next === 'ascending' ? 'asc' : 'desc' });
+          }}
+        >
+          <Table.Header>
+            {columns.map((column) => (
+              <Table.Column
+                key={column.id}
+                allowsSorting={column.allowsSorting ?? false}
+                className={`${STICKY_HEADER} ${classes(column)}`}
+                id={column.id}
+                isRowHeader={column.isRowHeader ?? false}
+              >
+                {({ sortDirection }) =>
+                  column.isHeaderHidden ? (
+                    <span className="sr-only">{column.header}</span>
+                  ) : column.allowsSorting ? (
+                    <Table.SortableColumnHeader sortDirection={sortDirection}>
+                      {column.header}
+                    </Table.SortableColumnHeader>
+                  ) : (
+                    column.header
+                  )
+                }
+              </Table.Column>
+            ))}
+          </Table.Header>
+          <Table.Body renderEmptyState={() => empty}>
+            {page.items.map((row) => (
+              <Table.Row
+                key={getRowId(row)}
+                className={rowHref ? 'cursor-pointer' : ''}
+                id={getRowId(row)}
+                {...(rowHref && {
+                  onAction: () => {
+                    router.push(rowHref(row) as Route);
+                  },
+                })}
+              >
+                {columns.map((column) => (
+                  <Table.Cell key={column.id} className={classes(column)}>
+                    {column.cell(row)}
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Content>
+      </Table.ScrollContainer>
+      <Table.Footer>
+        <ListPagination page={page.page} pageSize={page.pageSize} total={page.total} />
+      </Table.Footer>
+    </Table>
   );
 }
 

@@ -26,7 +26,16 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { CircleInfo, Ellipsis, Grip, Plus } from '@gravity-ui/icons';
+import {
+  CircleInfo,
+  Ellipsis,
+  Grip,
+  Magnifier,
+  Pencil,
+  Plus,
+  Ticket,
+  TrashBin,
+} from '@gravity-ui/icons';
 import {
   Button,
   Card,
@@ -35,9 +44,7 @@ import {
   DropdownMenu,
   DropdownPopover,
   DropdownRoot,
-  DropdownSection,
   EmptyStateRoot,
-  Header,
   Heading,
   Label,
   ListBox,
@@ -65,6 +72,7 @@ import {
   type TicketSalesState,
   type TicketStatus,
 } from '@ticketpulse/contracts';
+import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
@@ -73,13 +81,16 @@ import { TICKET_SALES_STATE_LABELS } from '../../lib/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { CategoryDialog } from './category-dialog';
 import { TicketCard } from './ticket-card';
+import { TicketDetailsDrawer } from './ticket-details-drawer';
 import { TicketDrawer } from './ticket-drawer';
+import { TicketMenu } from './ticket-menu';
 
 type Column = { category: CategoryView; tickets: BoardTicket[] };
 
 type OpenPanel =
   | { kind: 'category'; category?: CategoryView }
   | { kind: 'ticket'; category: CategoryView; ticket?: BoardTicket }
+  | { kind: 'details'; category: CategoryView; ticket: BoardTicket }
   | null;
 
 type Dragged = { type: 'card'; ticket: BoardTicket } | { type: 'column'; column: Column } | null;
@@ -149,11 +160,13 @@ function SortableCard({
   isDragDisabled,
   menu,
   onHandleKeyDown,
+  onOpen,
 }: {
   ticket: BoardTicket;
   isDragDisabled: boolean;
   menu: ReactNode;
   onHandleKeyDown: (event: KeyboardEvent) => void;
+  onOpen: () => void;
 }) {
   const {
     attributes,
@@ -172,16 +185,18 @@ function SortableCard({
   return (
     <div
       ref={setNodeRef}
-      className={`group/card ${isDragging ? 'opacity-40' : ''} ${isDragDisabled ? '' : 'cursor-grab touch-pan-y'}`}
+      className={`group/card hover:bg-default/50 ${isDragging ? 'opacity-40' : ''} ${isDragDisabled ? 'cursor-pointer' : 'cursor-pointer touch-manipulation'}`}
       data-testid={`ticket-${ticket.name}`}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       {...listeners}
     >
       <TicketCard
         ticket={ticket}
+        onOpen={onOpen}
         controls={
           // Pulled into the row's padding, so a 32px button doesn't make the title's row taller.
-          <div className="-my-1.5 -mr-1.5 flex shrink-0 items-center">
+          // Above the card's whole-card target, so pressing these doesn't open the ticket.
+          <div className="relative z-10 -my-1.5 -mr-1.5 flex shrink-0 items-center">
             {!isDragDisabled && (
               <button
                 ref={setActivatorNodeRef}
@@ -259,6 +274,20 @@ function SortableColumn({
             </button>
           )}
           {menu && <div className={REVEAL_ON_COLUMN}>{menu}</div>}
+          {canEdit && (
+            <Tooltip delay={300}>
+              <Button
+                isIconOnly
+                aria-label={`Add ticket to ${category.name}`}
+                size="sm"
+                variant="ghost"
+                onPress={onAdd}
+              >
+                <Plus aria-hidden />
+              </Button>
+              <Tooltip.Content>Add ticket</Tooltip.Content>
+            </Tooltip>
+          )}
         </div>
       </header>
 
@@ -267,26 +296,14 @@ function SortableColumn({
         items={tickets.map(({ id }) => id)}
         strategy={verticalListSortingStrategy}
       >
-        {/* Only this part scrolls, so the title and the add button are always in reach. */}
-        <div className="flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto overscroll-contain px-1">
+        {/*
+          Only this part scrolls, so the title and the add button are always in reach. Only
+          upwards and downwards is contained: sideways has to reach the board behind it.
+        */}
+        <div className="flex min-h-0 flex-1 flex-col divide-y divide-border overflow-y-auto overscroll-y-contain px-1">
           {children}
         </div>
       </SortableContext>
-
-      {canEdit && (
-        <footer className="shrink-0 border-t border-separator p-2">
-          <Button
-            fullWidth
-            aria-label={`Add ticket to ${category.name}`}
-            size="sm"
-            variant="ghost"
-            onPress={onAdd}
-          >
-            <Plus aria-hidden />
-            Add ticket
-          </Button>
-        </footer>
-      )}
     </section>
   );
 }
@@ -753,6 +770,7 @@ export function TicketBoard({
                 setPanel({ kind: 'category' });
               }}
             >
+              <Pencil aria-hidden />
               Start from scratch
             </Button>
           </div>
@@ -891,9 +909,11 @@ export function TicketBoard({
                           }}
                         >
                           <DropdownItem id="rename" textValue="Edit category">
+                            <Pencil aria-hidden />
                             <Label>Edit category</Label>
                           </DropdownItem>
                           <DropdownItem id="remove" textValue="Remove category" variant="danger">
+                            <TrashBin aria-hidden />
                             <Label>
                               {column.tickets.length > 0
                                 ? 'Move its tickets to remove'
@@ -913,9 +933,15 @@ export function TicketBoard({
                 }}
               >
                 {column.tickets.length === 0 && (
-                  <Paragraph size="sm" className="px-3 py-6 text-center text-muted">
-                    {isFiltered ? 'Nothing matches here.' : 'Nothing here yet.'}
-                  </Paragraph>
+                  <div className="flex flex-1 items-center justify-center">
+                    <EmptyState
+                      isPlain
+                      headingLevel="h3"
+                      icon={isFiltered ? Magnifier : Ticket}
+                      size="sm"
+                      title={isFiltered ? 'Nothing matches here' : 'No tickets yet'}
+                    />
+                  </div>
                 )}
                 {column.tickets.map((ticket) => (
                   <SortableCard
@@ -928,67 +954,21 @@ export function TicketBoard({
                     menu={
                       canEdit && (
                         <div className={REVEAL_ON_CARD}>
-                          <DropdownRoot>
-                            <Button
-                              isIconOnly
-                              aria-label={`${ticket.name} actions`}
-                              size="sm"
-                              variant="ghost"
-                            >
-                              <Ellipsis aria-hidden />
-                            </Button>
-                            <DropdownPopover>
-                              <DropdownMenu
-                                aria-label={`${ticket.name} actions`}
-                                onAction={(key) => {
-                                  onCardAction(ticket, column.category, key);
-                                }}
-                              >
-                                <DropdownSection>
-                                  <DropdownItem id="edit" textValue="Edit">
-                                    <Label>Edit</Label>
-                                  </DropdownItem>
-                                  <DropdownItem id="duplicate" textValue="Duplicate">
-                                    <Label>Duplicate</Label>
-                                  </DropdownItem>
-                                  {ticket.status === 'ACTIVE' && (
-                                    <DropdownItem id="pause" textValue="Pause sales">
-                                      <Label>Pause sales</Label>
-                                    </DropdownItem>
-                                  )}
-                                  {ticket.status !== 'ACTIVE' && (
-                                    <DropdownItem id="activate" textValue="Make live">
-                                      <Label>Make live</Label>
-                                    </DropdownItem>
-                                  )}
-                                  {ticket.status !== 'ARCHIVED' && (
-                                    <DropdownItem id="archive" textValue="Archive" variant="danger">
-                                      <Label>Archive</Label>
-                                    </DropdownItem>
-                                  )}
-                                </DropdownSection>
-                                {columns.length > 1 ? (
-                                  <DropdownSection>
-                                    <Header>Move to</Header>
-                                    {columns
-                                      .filter(({ category }) => category.id !== ticket.categoryId)
-                                      .map(({ category }) => (
-                                        <DropdownItem
-                                          key={category.id}
-                                          id={`move:${category.id}`}
-                                          textValue={category.name}
-                                        >
-                                          <Label>{category.name}</Label>
-                                        </DropdownItem>
-                                      ))}
-                                  </DropdownSection>
-                                ) : null}
-                              </DropdownMenu>
-                            </DropdownPopover>
-                          </DropdownRoot>
+                          <TicketMenu
+                            otherCategories={columns
+                              .map(({ category }) => category)
+                              .filter(({ id }) => id !== ticket.categoryId)}
+                            ticket={ticket}
+                            onAction={(key) => {
+                              onCardAction(ticket, column.category, key);
+                            }}
+                          />
                         </div>
                       )
                     }
+                    onOpen={() => {
+                      setPanel({ kind: 'details', category: column.category, ticket });
+                    }}
                   />
                 ))}
               </SortableColumn>
@@ -1016,6 +996,25 @@ export function TicketBoard({
           category={panel.category}
           onClose={() => {
             setPanel(null);
+          }}
+        />
+      )}
+      {panel?.kind === 'details' && (
+        <TicketDetailsDrawer
+          canEdit={canEdit}
+          category={panel.category}
+          eventId={event.id}
+          optionGroups={optionGroups}
+          organizationId={organizationId}
+          pools={pools}
+          ticket={panel.ticket}
+          tickets={allTickets}
+          timeZone={event.timezone}
+          onClose={() => {
+            setPanel(null);
+          }}
+          onEdit={() => {
+            setPanel({ ...panel, kind: 'ticket' });
           }}
         />
       )}

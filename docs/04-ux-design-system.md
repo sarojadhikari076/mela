@@ -31,10 +31,12 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 | Display type | Archivo at full width and weight, uppercase, on `h1` and `h2`. It's the closest free match to Shotgun's paid Monument Extended |
 | Body type | Space Grotesk |
 | Numbers | Tabular figures in all prices and tables |
-| Corners | `--radius` and `--field-radius` of `0.125rem`, which makes buttons and cards 6px |
+| Corners | `--radius` and `--field-radius` of `0.125rem`, which makes buttons and cards 6px and fields 2px, as the theme builder shows them |
 | Elevation | Surface steps and thin borders, with shadows reserved for overlays |
 | Imagery | Organiser artwork, beside the title on desktop and below it on phones |
-| Fields | One style everywhere: a 1px edge and their own fill, set in tokens. Text reaches 4.5:1 and a field's edge 3:1 on a page, a card and a dialog, in both themes |
+| Fields | The preset's own: no border, and a fill. On anything raised (cards, drawers, dialogs, tables) they take `--default`, the fill of HeroUI's secondary variant, through tokens, so no field sets a variant. They're 36px beside a 36px button, and 40px below `md`, where buttons are |
+| Links | `TextLink` inside a sentence or as a row's name, taking its size and weight from what's around it. `ActionLink` in a panel's header: small, muted, with a chevron, so it never competes with the heading. `BackLink` above a page's title |
+| Icons | Gravity UI icons on every button with a verb, every menu item and every tab. Icon-only buttons have an `aria-label` and a tooltip |
 | Page glow | The artwork blurred by 64px, behind the top 480px of the page and fading into the background |
 | Signature motif | The ticket stub, on issued tickets only |
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
@@ -52,7 +54,7 @@ HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.c
 
 `next-themes` applies the `dark` class on the dashboard and remembers the choice in the browser. The storefront does the same, starting dark.
 
-Our only changes to the preset are the contrast fixes in the second block of `theme.css`, with each value measured (doc 14, decision 149). Don't add others. Before adding a custom style, check whether a HeroUI variant already does the job. Fields take no `variant`, so they can't drift apart.
+Our only changes to the preset are the text contrast fixes in the second block of `theme.css`, each measured, and the field rules below them (doc 14, decisions 149, 163 and 164). Don't add others. Before adding a custom style, check whether a HeroUI variant already does the job. Fields take no `variant`, so they can't drift apart.
 
 **Organiser branding:** each organiser picks a brand colour. The system derives a full accessible scale in OKLCH and adjusts it until text contrast passes AA, so no organiser can publish an unreadable page. The colour fills the page glow when an event has no artwork, and can tint highlights. Primary buttons stay red.
 
@@ -111,11 +113,14 @@ A beautiful ticket view that works offline after first load, with screen brightn
 ```
 Home (needs attention, upcoming events)
 Events
-  └ Event: Overview · Tickets · Options · Page · Orders · Attendees · Promotions
-           · Seating · Door · Reports · Settings
+Orders
 Audience
 Finance
+[Event picker]
+  └ Overview · Tickets · Options · Capacity · Orders · Promotions · Preview · Settings
+    (and later Attendees · Seating · Door · Reports)
 Team
+Audit log
 Settings
 ```
 
@@ -127,10 +132,13 @@ Settings
 | Setup checklist | Guides a new organiser through publishing, at the top of a draft's overview. It shows the API's readiness checks, so it can't disagree with what publishing accepts, and each open step links to where it's done |
 | Live page preview | Side-by-side editing of the event page, as the Preview tab. Prices are all-in and follow an unsaved fee choice. Phones switch between Edit and Preview. It's always dark, like the storefront, but uses the dashboard's type until the storefront's event page exists |
 | Ticket board | A full-height page of Kanban columns by category. Only columns scroll, inside a fixed title and an "Add ticket" footer, and each column is a flat list with a line between tickets. Cards move by mouse, touch, arrow keys or a menu. Grips and menus sit at the end of the row and appear on hover where a device can hover, keeping their space while hidden so nothing shifts or looks indented. The category's count sits beside its name. Fee notes live in a tooltip beside the page title, which a tap also opens. Filtering turns dragging off, because positions in a filtered list mean nothing |
-| Option list | An event's options are one bordered list, each row showing how it's answered, its choices with price and stock left, and which tickets ask it. An empty list offers the presets. Tickets pick options as bordered cards in the ticket drawer, following HeroUI Pro's Checkbox Button Group |
-| Slide-over panels | Every drawer opens from the right, including phone navigation. Use `SideDrawer`, which sizes the panel: on `DrawerContent`, a width moves the whole drawer to the left of the page. Drawers are for editing without losing your place, not for reading something that has its own page |
-| Card and table views | Lists that benefit from artwork offer both, with the choice remembered in a cookie. Choosing an event opens its overview. Its "⋯" menu can edit it in a drawer |
-| Lists | Every table is one `DataGrid`, inside a `ListScope`, with `ListToolbar` above it. Search, filters, sort and page live in the address, so a view can be shared and the back button works, and the server does the work. A change keeps the old rows on screen, dimmed, until the new ones arrive. A filter that returns nothing says what to try, and only a list with no data at all offers the main action |
+| Option list | An event's options are one bordered list, each row showing how it's answered, its choices with price and stock left, and which tickets ask it. An empty list offers the presets. Tickets pick options from a searchable multi-select in the ticket drawer |
+| Multi-select | `FormMultiSelectField`, on HeroUI's Autocomplete: one field that opens a searchable list, with the choices as text in the trigger. Use it wherever a form would otherwise list a column of checkboxes |
+| Ticket details | Choosing a ticket on the board opens a drawer with what it has done: sold, orders, revenue, what's left, 30 days of sales and the latest orders, then how it's set up. Its button goes on to the editor. Door staff see the set-up, with no sales. Stock in this drawer is left to sell only, because a shared pool's sold count isn't this ticket's |
+| Settings | Organisation and event settings are tabbed pages with the open tab in the address, so a link can open one. `UrlTabs` for separate panels, and `EventForm`'s `tabs` layout for one form across tabs, which opens the first tab with a problem when a save fails |
+| Slide-over panels | Every drawer opens from the right, including phone navigation. Use `SideDrawer`, which sizes the panel: on `DrawerContent`, a width moves the whole drawer to the left of the page. Drawers are for quick work without losing your place, not for reading something that has its own page. Editing an event has its own page, and only creating one uses a drawer |
+| Card and table views | Lists that benefit from artwork offer both, with the choice remembered in a cookie. Choosing an event opens its overview. Its "⋯" menu goes to its settings |
+| Lists | Every table is one `DataGrid`, inside a `ListScope`, with `ListToolbar` above it, on a `ListPage`. The table fills the height left over, its rows scroll under a fixed header, and paging sits on the table's own surface, always in view. Search, filters, sort and page live in the address, so a view can be shared and the back button works, and the server does the work. A change keeps the old rows on screen, dimmed, until the new ones arrive. A filter that returns nothing says what to try, and only a list with no data at all offers the main action |
 | Saved table views | Filters and columns persist per user |
 | Inline edit | Capacity and price updates in the table |
 | Undo toast | For safe reversible actions |
@@ -142,7 +150,7 @@ A drawer's whole-form errors sit in its footer above the save button, because a 
 
 Event times are entered as wall-clock time in the event's timezone and stored in UTC. Use HeroUI's Autocomplete for long pick-lists, not ComboBox, whose popover closed unpredictably inside the event form.
 
-HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses to a 56px icon rail with tooltips, using Cmd or Ctrl B or the navbar toggle, and remembers its state in a cookie. Sections with children open and close, and the event you're inside nests under Events. Phones use a right Drawer with the same navigation. The navbar holds the sidebar toggle, breadcrumbs, search, notifications and the account menu, and only the main column scrolls. The account menu's card is two rows, with the name and role above the email, and the theme control sits below it as a segmented control. HeroUI's Segment is a Pro component, so this is `ToggleButtonGroup`, which has the same radio behaviour.
+HeroUI v3 has no Navbar or Sidebar. The shell is a 240px sidebar that collapses to a 56px icon rail with tooltips, using Cmd or Ctrl B or the navbar toggle, and remembers its state in a cookie. Between the workspace and organisation links sits an event picker, with that event's pages under it. It shows the event in the address, or the last one you had open, or the next coming up, so those pages stay in reach from anywhere. Choosing another event keeps you on the same kind of page. Phones use a right Drawer with the same navigation. The navbar holds the sidebar toggle, breadcrumbs, search, notifications and the account menu, and only the main column scrolls. The account menu's card is two rows, with the name and role above the email, and the theme control sits below it as a segmented control. HeroUI's Segment is a Pro component, so this is `ToggleButtonGroup`, which has the same radio behaviour.
 
 ### Event overview
 
@@ -153,7 +161,7 @@ It answers the same three questions for one event, in the order an organiser ask
 2. Needs your attention, only when something does, using the bell's items for this event.
 3. Sales over time with a range control, beside Coming up.
 4. Capacity, Top sellers and Ticket line-up, side by side on a wide screen.
-5. A table of tickets grouped by category, beside the event's details and images.
+5. A table of tickets grouped by category, beside the event's details. Images are in the event's Settings.
 
 **Only show totals that are true.** A ticket's `stock` is its tightest pool, so tickets on a shared pool report the same numbers, and pools can overlap. Never add `stock.sold` up across tickets, and never multiply it by a price. Stock totals come from one pool, and each ticket shows only what's left of it. Sold per ticket, revenue and sales over time come from orders, never from stock, and a refunded or cancelled order counts in none of them. Empty categories are left out.
 

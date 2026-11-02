@@ -92,6 +92,28 @@ test.describe('on a phone', () => {
   });
 });
 
+test('search engines can read the storefront, and not private pages', async ({ page, request }) => {
+  expect((await request.get(`${STOREFRONT}/favicon.ico`)).ok()).toBe(true);
+
+  const robots = await (await request.get(`${STOREFRONT}/robots.txt`)).text();
+
+  expect(robots).toContain('Disallow: /orders/');
+
+  const sitemap = await (await request.get(`${STOREFRONT}/sitemap.xml`)).text();
+
+  expect(sitemap).toContain('/e/riverside-festival-2027');
+
+  await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
+
+  const data = await page.locator('script[type="application/ld+json"]').textContent();
+
+  expect(JSON.parse(data ?? '{}')).toMatchObject({
+    '@type': 'Event',
+    name: 'Riverside Festival 2027',
+    offers: { priceCurrency: 'GBP' },
+  });
+});
+
 test.describe('checkout', () => {
   const start = async (page: Page) => {
     await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
@@ -106,6 +128,17 @@ test.describe('checkout', () => {
     await expect(page).toHaveURL(/\/checkout\//);
     await expect(page.getByRole('heading', { name: 'Your details' })).toBeVisible();
   };
+
+  test('coming back to the tickets leaves the button ready', async ({ page }) => {
+    await start(page);
+    await page.goBack();
+
+    const tickets = page.getByRole('region', { name: 'Tickets' });
+
+    await expect(tickets.getByRole('button', { name: 'Continue' })).toBeEnabled();
+    await tickets.getByRole('button', { name: 'Continue' }).click();
+    await expect(page).toHaveURL(/\/checkout\//);
+  });
 
   test('a buyer holds tickets, and sees a server price and a timer', async ({ page }) => {
     await start(page);

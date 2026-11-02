@@ -11,8 +11,10 @@ const PHOTO = path.resolve(import.meta.dirname, '../src/app/(auth)/stage.jpg');
 
 const fileInput = (picker: Locator) => picker.locator('input[type="file"]');
 
-async function openOverview(page: Page, name: string) {
+async function openImages(page: Page, name: string) {
   await createEvent(page, name);
+  await page.getByRole('link', { name: 'Edit event' }).click();
+  await page.getByRole('tab', { name: 'Images' }).click();
 
   return {
     cover: page.getByRole('group', { name: 'Cover image', exact: true }),
@@ -21,7 +23,7 @@ async function openOverview(page: Page, name: string) {
 }
 
 test('a cover and logo upload, show as WebP, and can be removed', async ({ page }) => {
-  const { cover, logo } = await openOverview(page, `E2E Images ${String(Date.now())}`);
+  const { cover, logo } = await openImages(page, `E2E Images ${String(Date.now())}`);
 
   await expect(cover).toContainText('Drag an image here');
 
@@ -50,7 +52,7 @@ test('a cover and logo upload, show as WebP, and can be removed', async ({ page 
 });
 
 test('a file that isn’t an image is refused, with a reason', async ({ page }) => {
-  const { cover } = await openOverview(page, `E2E Bad Image ${String(Date.now())}`);
+  const { cover } = await openImages(page, `E2E Bad Image ${String(Date.now())}`);
 
   await fileInput(cover).setInputFiles({
     name: 'not-really.png',

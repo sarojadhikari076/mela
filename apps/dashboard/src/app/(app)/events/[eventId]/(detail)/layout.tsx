@@ -35,9 +35,10 @@ export default async function EventLayout({
   const readiness = await getEventReadiness(organization.id, event.id);
   const starts = formatDateTime(event.startsAt, { timeZone: event.timezone });
   const chip = eventStatusChip(event);
+  const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-h-full flex-col gap-6 has-data-page-fill:h-full">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
           <EventArtwork
@@ -59,14 +60,14 @@ export default async function EventLayout({
           </div>
         </div>
         <EventHeaderActions
-          canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
+          canEdit={canEdit}
           event={event}
           organizationId={organization.id}
           readiness={readiness}
         />
       </div>
       <div className="lg:hidden">
-        <EventTabs eventId={event.id} />
+        <EventTabs canEdit={canEdit} eventId={event.id} />
       </div>
       {children}
     </div>

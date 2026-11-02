@@ -5,6 +5,7 @@ import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { ListPage } from '../../../../../../components/data/list-page';
 import { ListScope } from '../../../../../../components/data/list-scope';
 import { ListToolbar } from '../../../../../../components/data/list-toolbar';
 import { ORDER_STATUS_FILTER } from '../../../../../../components/orders/order-labels';
@@ -57,18 +58,23 @@ export default async function EventOrdersPage({
   }
 
   return (
-    <ListScope>
-      <ListToolbar filters={[ORDER_STATUS_FILTER]} searchLabel="Search name, email or order code" />
-      <OrdersTable
-        isFiltered={isFiltered}
-        page={{
-          ...orders,
-          items: orders.items.map((order) => ({
-            ...order,
-            when: formatDateTime(order.paidAt, { timeZone: event.timezone }),
-          })),
-        }}
-      />
-    </ListScope>
+    <ListPage>
+      <ListScope>
+        <ListToolbar
+          filters={[ORDER_STATUS_FILTER]}
+          searchLabel="Search name, email or order code"
+        />
+        <OrdersTable
+          isFiltered={isFiltered}
+          page={{
+            ...orders,
+            items: orders.items.map((order) => ({
+              ...order,
+              when: formatDateTime(order.paidAt, { timeZone: event.timezone }),
+            })),
+          }}
+        />
+      </ListScope>
+    </ListPage>
   );
 }

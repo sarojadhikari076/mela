@@ -2,16 +2,12 @@
 
 import {
   Button,
-  Checkbox,
-  CheckboxGroup,
-  Description,
   DrawerBody,
   DrawerCloseTrigger,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
   Form,
-  Label,
   Paragraph,
   Spinner,
   toast,
@@ -28,13 +24,14 @@ import {
 import { formatAmount, parseAmount } from '@ticketpulse/pricing';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser-api';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
+import { FormMultiSelectField } from '../form-multi-select-field';
 import { FormSelectField } from '../form-select-field';
 import { FormSwitch } from '../form-switch';
 import { FormTextField } from '../form-text-field';
@@ -207,25 +204,13 @@ export function PromoCodeDrawer({
             label={discountType === 'PERCENT' ? 'Percentage off' : 'Amount off each ticket (£)'}
             isDisabled={isLocked}
           />
-          <Controller
+          <FormMultiSelectField
             control={control}
             name="ticketTypeIds"
-            render={({ field }) => (
-              <CheckboxGroup value={field.value} onChange={field.onChange}>
-                <Label>Applies to</Label>
-                <Description>Tick none for every ticket.</Description>
-                {tickets.map(({ id, name }) => (
-                  <Checkbox key={id} value={id}>
-                    <Checkbox.Content>
-                      <Checkbox.Control>
-                        <Checkbox.Indicator />
-                      </Checkbox.Control>
-                      <Label>{name}</Label>
-                    </Checkbox.Content>
-                  </Checkbox>
-                ))}
-              </CheckboxGroup>
-            )}
+            label="Applies to"
+            placeholder="Every ticket"
+            description="Choose none for every ticket."
+            options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
           />
           <DateTimeField control={control} name="startsAt" label="Starts" isRequired={false} />
           <DateTimeField control={control} name="endsAt" label="Ends" isRequired={false} />

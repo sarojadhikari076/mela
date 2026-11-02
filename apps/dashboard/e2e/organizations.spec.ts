@@ -26,8 +26,10 @@ test.describe('as the owner', () => {
   test('settings shows the organisation and the role', async ({ page }) => {
     await page.goto('/settings');
 
-    await expect(page.getByLabel('Organisation name')).toHaveValue(SEEDED_ORGANIZATION.name);
-    await expect(page.getByLabel('Your role')).toHaveValue('Owner');
+    const organisation = page.getByRole('tabpanel', { name: 'General' });
+
+    await expect(organisation).toContainText(SEEDED_ORGANIZATION.name);
+    await expect(organisation).toContainText('Owner');
   });
 
   test('a taken web address is explained on the field', async ({ page }) => {
@@ -49,13 +51,13 @@ test.describe('as finance', () => {
 
     await page.goto('/events');
     await expect(
-      page.getByRole('button', { name: 'Moonlight Jazz Night', exact: true }),
+      page.getByRole('link', { name: 'Moonlight Jazz Night', exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Create event' })).toBeHidden();
 
     await openEvent(page, 'Moonlight Jazz Night');
     await expect(page.getByRole('region', { name: 'Capacity' })).toContainText('Main room');
-    await expect(page.getByRole('button', { name: 'Edit event' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Edit event' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'More event actions' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Save changes' })).toBeHidden();
 

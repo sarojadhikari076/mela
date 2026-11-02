@@ -45,10 +45,12 @@ import type {
   ListOrganizationOrdersQuery,
   ListPromoCodesQuery,
 } from '@ticketpulse/contracts';
+import { formatLongDate } from '@ticketpulse/i18n';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 
 import { getApiClient } from './api';
+import type { SidebarEvent } from './sidebar-event';
 
 async function getCookie(): Promise<string> {
   return (await headers()).get('cookie') ?? '';
@@ -178,6 +180,27 @@ export async function getEvents(organizationId: string, query: ListEventsQuery) 
   const events = await listEvents(getApiClient(), await getCookie(), organizationId, query);
 
   return eventListSchema.parse(events);
+}
+
+const SIDEBAR_EVENT_LIMIT = 100;
+
+/** Enough for the sidebar's picker. Formatted here, because browsers name timezones differently. */
+export async function getSidebarEvents(organizationId: string): Promise<SidebarEvent[]> {
+  const { items } = await getEvents(organizationId, {
+    page: 1,
+    pageSize: SIDEBAR_EVENT_LIMIT,
+    sort: 'startsAt',
+    dir: 'asc',
+  });
+
+  return items.map(({ id, name, status, startsAt, timezone, coverImageUrl }) => ({
+    id,
+    name,
+    status,
+    startsAt,
+    startsLabel: formatLongDate(startsAt, { timeZone: timezone }),
+    coverImageUrl,
+  }));
 }
 
 /** Cached, because the layout and the page both need it. */

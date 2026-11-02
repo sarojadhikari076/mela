@@ -1,5 +1,6 @@
 'use client';
 
+import { Pencil, Plus } from '@gravity-ui/icons';
 import {
   Button,
   EmptyStateRoot,
@@ -14,10 +15,13 @@ import {
   TableRow,
   TableScrollContainer,
 } from '@heroui/react';
+import { formatCount } from '@ticketpulse/i18n';
 import type { PoolView } from '@ticketpulse/contracts';
 import { useState } from 'react';
 
 import { PoolDialog } from './pool-dialog';
+
+const NUMBER = 'text-end tabular-nums';
 
 export function PoolsManager({
   organizationId,
@@ -51,6 +55,7 @@ export function PoolsManager({
               setDialog({});
             }}
           >
+            <Plus aria-hidden />
             Add pool
           </Button>
         )}
@@ -71,21 +76,21 @@ export function PoolsManager({
             <TableContent aria-label="Capacity pools">
               <TableHeader>
                 <TableColumn isRowHeader>Name</TableColumn>
-                <TableColumn>Capacity</TableColumn>
-                <TableColumn>Sold</TableColumn>
-                <TableColumn>On hold</TableColumn>
-                <TableColumn>Available</TableColumn>
-                <TableColumn>Actions</TableColumn>
+                <TableColumn className="text-end">Capacity</TableColumn>
+                <TableColumn className="text-end">Sold</TableColumn>
+                <TableColumn className="text-end">On hold</TableColumn>
+                <TableColumn className="text-end">Available</TableColumn>
+                <TableColumn className="text-end">Actions</TableColumn>
               </TableHeader>
               <TableBody>
                 {pools.map((pool) => (
                   <TableRow key={pool.id} id={pool.id}>
                     <TableCell>{pool.name}</TableCell>
-                    <TableCell>{pool.capacity}</TableCell>
-                    <TableCell>{pool.sold}</TableCell>
-                    <TableCell>{pool.held}</TableCell>
-                    <TableCell>{pool.available}</TableCell>
-                    <TableCell>
+                    <TableCell className={NUMBER}>{formatCount(pool.capacity)}</TableCell>
+                    <TableCell className={NUMBER}>{formatCount(pool.sold)}</TableCell>
+                    <TableCell className={NUMBER}>{formatCount(pool.held)}</TableCell>
+                    <TableCell className={NUMBER}>{formatCount(pool.available)}</TableCell>
+                    <TableCell className="text-end">
                       {canEdit && (
                         <Button
                           aria-label={`Edit ${pool.name}`}
@@ -95,6 +100,7 @@ export function PoolsManager({
                             setDialog({ pool });
                           }}
                         >
+                          <Pencil aria-hidden />
                           Edit
                         </Button>
                       )}

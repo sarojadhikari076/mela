@@ -8,6 +8,7 @@ import {
   orderListSchema,
   salesSummarySchema,
   salesTrendSchema,
+  ticketSalesSchema,
   type OrderStatus,
 } from '@ticketpulse/contracts';
 import request from 'supertest';
@@ -434,6 +435,70 @@ describe('orders in the dashboard', () => {
 
     it("can't be read from another organisation", async () => {
       await get('/audience', owner, organization).expect(404);
+    });
+  });
+
+  describe("one ticket's sales", () => {
+    const salesOf = async (event: string, ticket = ticketTypeId) =>
+      ticketSalesSchema.parse(
+        (await get(`/events/${event}/ticket-types/${ticket}/sales`).expect(200)).body,
+      );
+
+    it('counts the orders holding this ticket, and no other figures', async () => {
+      const event = await newEvent(owner, organizationId);
+      const paidAt = new Date('2030-03-01T10:00:00.000Z');
+      const newest = await addOrder({ eventId: event, paidAt, firstName: 'Grace' });
+
+      await addOrder({ eventId: event, paidAt: new Date('2030-02-01T10:00:00.000Z') });
+      await addOrder({ eventId: event, status: 'REFUNDED', paidAt });
+      await addOrder({ eventId: otherEventId, paidAt });
+
+      const body = await salesOf(event);
+
+      expect(body).toMatchObject({
+        ticketTypeId,
+        orderCount: 2,
+        sold: 4,
+        revenue: { amountMinor: 6000 },
+        lastSoldAt: paidAt.toISOString(),
+      });
+      expect(body.recentOrders).toHaveLength(2);
+      expect(body.recentOrders[0]).toMatchObject({
+        id: newest.id,
+        code: newest.code,
+        buyerName: 'Grace Byron',
+        quantity: 2,
+        status: 'PAID',
+      });
+    });
+
+    it('fills the last 30 days, with quiet days at zero', async () => {
+      const event = await newEvent(owner, organizationId);
+
+      await addOrder({ eventId: event, paidAt: new Date() });
+
+      const { dailySold } = await salesOf(event);
+
+      expect(dailySold).toHaveLength(30);
+      expect(dailySold.at(-1)).toBe(2);
+      expect(dailySold.slice(0, -1).every((sold) => sold === 0)).toBe(true);
+    });
+
+    it('starts at zero, not an error', async () => {
+      const body = await salesOf(otherEventId, randomUUID());
+
+      expect(body).toMatchObject({ orderCount: 0, sold: 0, lastSoldAt: null, recentOrders: [] });
+    });
+
+    it('keeps to the roles that read orders, and the one organisation', async () => {
+      const door = await createAccount(app);
+      const path = `/events/${eventId}/ticket-types/${ticketTypeId}/sales`;
+
+      await addMember(app, organizationId, door, 'door_staff');
+      await get(path, door).expect(403);
+      await get(path, stranger).expect(404);
+      await get(path, stranger, strangerOrganizationId).expect(404);
+      await get(`/events/${eventId}/ticket-types/not-a-uuid/sales`).expect(404);
     });
   });
 

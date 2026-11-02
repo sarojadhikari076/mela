@@ -20,6 +20,7 @@ import {
   salesSummarySchema,
   salesTrendQuerySchema,
   salesTrendSchema,
+  ticketSalesSchema,
 } from '@ticketpulse/contracts';
 import type {
   AudienceList,
@@ -28,6 +29,7 @@ import type {
   OrderList,
   SalesSummary,
   SalesTrend,
+  TicketSales,
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
@@ -42,6 +44,7 @@ class OrderListDto extends createZodDto(orderListSchema) {}
 class OrderDetailDto extends createZodDto(orderDetailSchema) {}
 class SalesSummaryDto extends createZodDto(salesSummarySchema) {}
 class SalesTrendDto extends createZodDto(salesTrendSchema) {}
+class TicketSalesDto extends createZodDto(ticketSalesSchema) {}
 class EventSalesListDto extends createZodDto(eventSalesListSchema) {}
 class AudienceListDto extends createZodDto(audienceListSchema) {}
 class OrderProblemDto extends createZodDto(problemSchema) {}
@@ -106,6 +109,16 @@ export class OrdersController {
     @Query() query: SalesTrendQueryDto,
   ): Promise<SalesTrend> {
     return this.orders.eventTrend(eventId, query);
+  }
+
+  @Get('events/:eventId/ticket-types/:ticketTypeId/sales')
+  @RequireRole(...ORDER_READER_ROLES)
+  @ZodResponse({ type: TicketSalesDto })
+  ticketSales(
+    @Param('eventId') eventId: string,
+    @Param('ticketTypeId') ticketTypeId: string,
+  ): Promise<TicketSales> {
+    return this.orders.ticketSales(eventId, ticketTypeId);
   }
 
   @Get('events/:eventId/orders')

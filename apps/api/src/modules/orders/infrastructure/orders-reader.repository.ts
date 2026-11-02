@@ -47,11 +47,24 @@ const AUDIENCE_ORDER: Record<ListAudienceQuery['sort'], Prisma.Sql> = {
   name: Prisma.sql`min(o.last_name)`,
 };
 
+const RECENT_TICKET_ORDERS = 5;
+
 const escapeLike = (word: string) => word.replace(/[\\%_]/g, '\\$&');
 
 type DayRow = { day: string; orders: number; items: number; gross: bigint; net: bigint };
 type EventRow = { eventId: string; orders: number; items: number; gross: bigint; net: bigint };
 type TicketRow = { ticketTypeId: string; name: string; sold: number; revenue: bigint };
+type TicketTotalsRow = { orders: number; sold: number; revenue: bigint; lastSoldAt: Date | null };
+type TicketDayRow = { day: string; sold: number };
+type TicketOrderRow = {
+  id: string;
+  code: string;
+  firstName: string;
+  lastName: string;
+  status: OrderStatus;
+  paidAt: Date;
+  quantity: number;
+};
 type AudienceRow = Pick<AudienceMember, 'email' | 'name' | 'orders' | 'items'> & {
   spent: bigint;
   lastOrderAt: Date;
@@ -124,6 +137,36 @@ export class OrdersReaderRepository {
     ]);
 
     return { totals, tickets };
+  }
+
+  /** One ticket's share of an event, read from what was sold and never from stock (doc 04). */
+  async ticketSales(eventId: string, ticketTypeId: string, timeZone: string, from: string) {
+    const lines = Prisma.sql`order_item i
+      JOIN "order" o ON o.id = i.order_id
+      WHERE ${this.counted(eventId)} AND i.ticket_type_id = ${ticketTypeId}::uuid`;
+    const day = Prisma.sql`(o.paid_at AT TIME ZONE ${timeZone})::date`;
+    const [[totals], days, recent] = await Promise.all([
+      this.database.$queryRaw<[TicketTotalsRow]>`
+        SELECT count(DISTINCT o.id)::int AS orders,
+               coalesce(sum(i.quantity), 0)::int AS sold,
+               coalesce(sum(i.unit_price_minor * i.quantity - i.discount_minor), 0)::bigint AS revenue,
+               max(o.paid_at) AS "lastSoldAt"
+        FROM ${lines}`,
+      this.database.$queryRaw<TicketDayRow[]>`
+        SELECT to_char(${day}, 'YYYY-MM-DD') AS day, sum(i.quantity)::int AS sold
+        FROM ${lines} AND ${day} >= ${from}::date
+        GROUP BY 1`,
+      this.database.$queryRaw<TicketOrderRow[]>`
+        SELECT o.id, o.code, o.first_name AS "firstName", o.last_name AS "lastName",
+               o.status::text AS status, o.paid_at AS "paidAt",
+               sum(i.quantity)::int AS quantity
+        FROM ${lines}
+        GROUP BY o.id
+        ORDER BY o.paid_at DESC, o.id DESC
+        LIMIT ${RECENT_TICKET_ORDERS}`,
+    ]);
+
+    return { totals, days, recent };
   }
 
   /** Days with no sales aren't here, so the caller fills them in. */

@@ -70,7 +70,7 @@ export function EventPreviewWorkspace({
           // Hidden rather than removed, so switching panes on a phone keeps what's been typed.
           <Card className={`p-4 ${pane === 'edit' ? '' : 'max-lg:hidden'}`}>
             <EventForm
-              isInDrawer
+              layout="panel"
               event={event}
               organizationId={organizationId}
               onValuesChange={setValues}

@@ -81,12 +81,14 @@ test('a new person joins from the email, and the owner can manage them', async (
   await expect(guest).toHaveURL('/');
   await guest.goto('/events');
   await expect(
-    guest.getByRole('button', { name: 'Riverside Festival 2027', exact: true }),
+    guest.getByRole('link', { name: 'Riverside Festival 2027', exact: true }),
   ).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole('row', { name: new RegExp(name) })).toContainText('Finance');
-  await expect(page.getByRole('region', { name: 'Pending invitations' })).not.toContainText(to);
+  await expect(page.getByRole('region', { name: 'Pending invitations' }).getByText(to)).toHaveCount(
+    0,
+  );
 
   await page.getByRole('button', { name: `Actions for ${name}` }).click();
   await page.getByRole('menuitem', { name: 'Change role' }).click();

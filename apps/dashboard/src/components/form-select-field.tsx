@@ -9,6 +9,7 @@ type FormSelectFieldProps<Values extends FieldValues> = {
   label: string;
   description?: string;
   options: readonly { value: string; label: string }[];
+  isDisabled?: boolean;
 };
 
 /** Empty strings can't be keys in a collection, so "none" travels as this. */
@@ -20,6 +21,7 @@ export function FormSelectField<Values extends FieldValues>({
   label,
   description,
   options,
+  isDisabled,
 }: FormSelectFieldProps<Values>) {
   return (
     <Controller
@@ -28,6 +30,7 @@ export function FormSelectField<Values extends FieldValues>({
       render={({ field, fieldState }) => (
         <Select
           fullWidth
+          isDisabled={isDisabled}
           isInvalid={fieldState.invalid}
           name={field.name}
           validationBehavior="aria"

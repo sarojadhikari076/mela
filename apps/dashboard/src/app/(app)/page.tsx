@@ -13,6 +13,7 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { ActionLink } from '../../components/action-link';
 import { ButtonLink } from '../../components/button-link';
 import { Kpi, KpiGroup } from '../../components/charts/kpi';
 import { RangeTabs } from '../../components/charts/range-tabs';
@@ -23,7 +24,6 @@ import { ListScope } from '../../components/data/list-scope';
 import { EventArtwork } from '../../components/events/event-artwork';
 import { Panel } from '../../components/panel';
 import { PageHeader } from '../../components/shell/page-header';
-import { TextLink } from '../../components/text-link';
 import { ATTENTION_ICONS, describeAttention } from '../../lib/attention-labels';
 import { describeCountdown, requestTime } from '../../lib/event-summary';
 import { describeRange, rangeLabel, readSalesRange } from '../../lib/sales-range';
@@ -199,7 +199,7 @@ export default async function DashboardPage({
         )}
 
         <div className={`flex min-w-0 flex-col gap-6 ${trend ? '' : 'xl:col-span-3'}`}>
-          <Panel action={<TextLink href="/events">All events</TextLink>} title="Coming up">
+          <Panel action={<ActionLink href="/events">All events</ActionLink>} title="Coming up">
             {upcoming.length === 0 ? (
               <EmptyState
                 isPlain
@@ -253,7 +253,7 @@ export default async function DashboardPage({
 
       {recent && (
         <Panel
-          action={recent.total > 0 && <TextLink href={'/orders'}>All orders</TextLink>}
+          action={recent.total > 0 && <ActionLink href="/orders">All orders</ActionLink>}
           title="Latest orders"
         >
           {recent.items.length === 0 ? (

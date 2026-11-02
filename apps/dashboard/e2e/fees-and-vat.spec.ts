@@ -9,16 +9,18 @@ test.describe('as the owner', () => {
     await createEvent(page, name);
     await expect(page.getByText('Added to the buyer’s price')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Edit event' }).click();
+    const overview = page.url();
 
-    const drawer = page.getByRole('dialog', { name: 'Edit event' });
+    await page.getByRole('link', { name: 'Edit event' }).click();
+    await page.getByRole('tab', { name: 'Sales rules' }).click();
 
-    await expect(drawer.getByText('buyers pay £20.65 and you receive £20.00')).toBeVisible();
-    await drawer.getByRole('button', { name: /TicketPulse fee/ }).click();
+    await expect(page.getByText('buyers pay £20.65 and you receive £20.00')).toBeVisible();
+    await page.getByRole('button', { name: /TicketPulse fee/ }).click();
     await page.getByRole('option', { name: 'Taken from your price' }).click();
-    await expect(drawer.getByText('buyers pay £20.00 and you receive £19.35')).toBeVisible();
-    await drawer.getByRole('button', { name: 'Save changes' }).click();
-    await expect(drawer).toBeHidden();
+    await expect(page.getByText('buyers pay £20.00 and you receive £19.35')).toBeVisible();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('Event saved')).toBeVisible();
+    await page.goto(overview);
     await expect(page.getByText('Taken from your price')).toBeVisible();
 
     await page.goto('/audit-log?category=EVENTS');
@@ -28,7 +30,7 @@ test.describe('as the owner', () => {
   });
 
   test('VAT settings are checked and saved', async ({ page }) => {
-    await page.goto('/settings');
+    await page.goto('/settings?tab=vat');
 
     const number = page.getByRole('textbox', { name: 'VAT number' });
 
@@ -47,7 +49,7 @@ test.describe('as the owner', () => {
 test.describe('as finance', () => {
   test('VAT settings can be read and not changed', async ({ page }) => {
     await signIn(page, FINANCE);
-    await page.goto('/settings');
+    await page.goto('/settings?tab=vat');
     await expect(page.getByText('Only owners and admins can change this.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save VAT settings' })).toBeHidden();
   });

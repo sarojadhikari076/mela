@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowRotateRight, House } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
 import { StatusScreen } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
@@ -33,9 +34,11 @@ export default function AppError({
               });
             }}
           >
+            <ArrowRotateRight aria-hidden />
             Try again
           </Button>
           <ButtonLink href="/" variant="secondary">
+            <House aria-hidden />
             Back to home
           </ButtonLink>
         </>

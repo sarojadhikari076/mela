@@ -15,6 +15,7 @@ const displayFont = Archivo({
 export const metadata: Metadata = {
   title: 'TicketPulse Dashboard',
   description: 'Set up events, sell tickets and run the door.',
+  applicationName: 'TicketPulse',
   robots: { index: false, follow: false },
 };
 

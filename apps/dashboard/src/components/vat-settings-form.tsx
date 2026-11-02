@@ -1,5 +1,6 @@
 'use client';
 
+import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { organizationsControllerSetVatSettings } from '@ticketpulse/api-client';
@@ -165,7 +166,7 @@ export function VatSettingsForm({
       <Button className="self-start" type="submit" isPending={formState.isSubmitting}>
         {({ isPending }) => (
           <>
-            {isPending && <Spinner color="current" size="sm" />}
+            {isPending ? <Spinner color="current" size="sm" /> : <FloppyDisk aria-hidden />}
             Save VAT settings
           </>
         )}

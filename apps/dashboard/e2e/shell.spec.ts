@@ -9,38 +9,61 @@ test('the sidebar moves between sections and marks the current one', async ({ pa
   await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
   for (const [link, section] of [
-    ['All events', 'Events'],
+    ['Events', 'Events'],
     ['Audience', 'Audience'],
     ['Finance', 'Finance'],
     ['Team', 'Team'],
     ['Settings', 'Settings'],
   ] as const) {
-    await nav.getByRole('link', { name: link }).click();
+    // The event section has its own Settings, and the organisation's comes last.
+    const target = nav.getByRole('link', { name: link, exact: true }).last();
+
+    await target.click();
 
     await expect(page).toHaveURL(`/${section.toLowerCase()}`);
     await expect(page.getByRole('heading', { level: 1, name: section })).toBeVisible();
-    await expect(nav.getByRole('link', { name: link })).toHaveAttribute('aria-current', 'page');
+    await expect(target).toHaveAttribute('aria-current', 'page');
   }
 });
 
-test('a section with children opens and closes', async ({ page }) => {
-  await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'Main' });
-  const events = nav.getByRole('button', { name: 'Events' });
+test('an event stays in the sidebar on pages outside it', async ({ page }) => {
+  await openEvent(page, 'Moonlight Jazz Night');
 
-  await expect(events).toHaveAttribute('aria-expanded', 'true');
-  await events.click();
-  await expect(events).toHaveAttribute('aria-expanded', 'false');
-  await expect(nav.getByRole('link', { name: 'All events' })).toBeHidden();
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  const picker = nav.locator('[data-slot="autocomplete-trigger"]');
+
+  await nav.getByRole('link', { name: 'Finance', exact: true }).click();
+  await expect(page).toHaveURL('/finance');
+  await expect(picker).toContainText('Moonlight Jazz Night');
+  await expect(nav.getByRole('link', { name: 'Capacity' })).toBeVisible();
+
+  await page.reload();
+  await expect(picker).toContainText('Moonlight Jazz Night');
 });
 
-test('inside an event, the sidebar nests it and the navbar shows the trail', async ({ page }) => {
+test('the picker switches event, and stays on the same kind of page', async ({ page }) => {
+  await openEvent(page, 'Moonlight Jazz Night');
+
+  const nav = page.getByRole('navigation', { name: 'Main' });
+
+  await nav.getByRole('link', { name: 'Capacity' }).click();
+  await expect(page).toHaveURL(/\/capacity$/);
+  await nav.getByRole('group').filter({ hasText: 'Moonlight Jazz Night' }).click();
+  await page.getByRole('searchbox', { name: 'Search events' }).fill('river');
+  await page.getByRole('option', { name: /Riverside Festival 2027/ }).click();
+
+  await expect(page).toHaveURL(/\/capacity$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Riverside Festival 2027' }),
+  ).toBeVisible();
+});
+
+test('inside an event, the sidebar shows it and the navbar shows the trail', async ({ page }) => {
   await openEvent(page, 'Moonlight Jazz Night');
 
   const nav = page.getByRole('navigation', { name: 'Main' });
   const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
 
-  await expect(nav.getByText('Moonlight Jazz Night')).toBeVisible();
   await nav.getByRole('link', { name: 'Capacity' }).click();
 
   await expect(page).toHaveURL(/\/capacity$/);
@@ -50,7 +73,6 @@ test('inside an event, the sidebar nests it and the navbar shows the trail', asy
 
   await trail.getByRole('link', { name: 'Events' }).click();
   await expect(page).toHaveURL('/events');
-  await expect(nav.getByText('Moonlight Jazz Night')).toBeHidden();
 });
 
 test('the sidebar collapses to a rail, and remembers across a reload', async ({ page }) => {
@@ -204,7 +226,7 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Open menu' }).click();
     const drawer = page.getByRole('dialog', { name: 'Menu' });
 
-    await drawer.getByRole('link', { name: 'All events' }).click();
+    await drawer.getByRole('link', { name: 'Events', exact: true }).click();
 
     await expect(page).toHaveURL('/events');
     await expect(drawer).toBeHidden();

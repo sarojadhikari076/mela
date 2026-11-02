@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DEFAULT_TIMEZONE, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import { DEFAULT_TIMEZONE, SUPPORTED_CURRENCIES, TICKET_SALES_DAYS } from '@ticketpulse/contracts';
 import type {
   AudienceList,
   EventSalesList,
@@ -12,6 +12,7 @@ import type {
   SalesSummary,
   SalesTrend,
   SalesTrendQuery,
+  TicketSales,
 } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
@@ -164,6 +165,37 @@ export class OrdersService {
     const { timezone } = await this.events.find(eventId);
 
     return this.trend(eventId, timezone, query);
+  }
+
+  async ticketSales(eventId: string, ticketTypeId: string): Promise<TicketSales> {
+    if (!z.uuid().safeParse(ticketTypeId).success) {
+      throw new OrderNotFoundError();
+    }
+
+    const { timezone } = await this.events.find(eventId);
+    const today = localDate(this.clock.now(), timezone);
+    const from = addDays(today, 1 - TICKET_SALES_DAYS);
+    const { totals, days, recent } = await this.orders.ticketSales(
+      eventId,
+      ticketTypeId,
+      timezone,
+      from,
+    );
+    const soldOn = new Map(days.map(({ day, sold }) => [day, sold]));
+
+    return {
+      ticketTypeId,
+      orderCount: totals.orders,
+      sold: totals.sold,
+      revenue: money(totals.revenue),
+      lastSoldAt: totals.lastSoldAt?.toISOString() ?? null,
+      dailySold: eachDay(from, today).map((day) => soldOn.get(day) ?? 0),
+      recentOrders: recent.map(({ firstName, lastName, paidAt, ...order }) => ({
+        ...order,
+        buyerName: `${firstName} ${lastName}`,
+        paidAt: paidAt.toISOString(),
+      })),
+    };
   }
 
   /** A day means the event's own calendar day, or the UK's across an organisation. */

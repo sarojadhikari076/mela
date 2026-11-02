@@ -1,6 +1,15 @@
 'use client';
 
-import { Calendar, Ellipsis, LayoutCellsLarge, ListUl, Plus } from '@gravity-ui/icons';
+import {
+  Calendar,
+  Ellipsis,
+  LayoutCellsLarge,
+  ListUl,
+  Pencil,
+  Plus,
+  Receipt,
+  Ticket,
+} from '@gravity-ui/icons';
 import {
   Button,
   Card,
@@ -29,7 +38,7 @@ import { ListPagination } from '../data/list-pagination';
 import { useList } from '../data/list-scope';
 import { ListToolbar } from '../data/list-toolbar';
 import { EventArtwork } from './event-artwork';
-import { EventEditDrawer } from './event-edit-drawer';
+import { CreateEventDrawer } from './create-event-drawer';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
@@ -61,15 +70,7 @@ function StatusChip({ event }: { event: EventView }) {
   );
 }
 
-function EventMenu({
-  event,
-  canEdit,
-  onEdit,
-}: {
-  event: EventRow;
-  canEdit: boolean;
-  onEdit: (event: EventRow) => void;
-}) {
+function EventMenu({ event, canEdit }: { event: EventRow; canEdit: boolean }) {
   const router = useRouter();
 
   return (
@@ -81,22 +82,21 @@ function EventMenu({
         <DropdownMenu
           aria-label={`${event.name} actions`}
           onAction={(key) => {
-            if (key === 'edit') {
-              onEdit(event);
-            } else {
-              router.push(`/events/${event.id}/${String(key)}` as Route);
-            }
+            router.push(`/events/${event.id}/${String(key)}` as Route);
           }}
         >
           {canEdit ? (
-            <DropdownItem id="edit" textValue="Edit details">
+            <DropdownItem id="settings" textValue="Edit details">
+              <Pencil aria-hidden />
               <Label>Edit details</Label>
             </DropdownItem>
           ) : null}
           <DropdownItem id="tickets" textValue="Manage tickets">
+            <Ticket aria-hidden />
             <Label>Manage tickets</Label>
           </DropdownItem>
           <DropdownItem id="orders" textValue="View orders">
+            <Receipt aria-hidden />
             <Label>View orders</Label>
           </DropdownItem>
         </DropdownMenu>
@@ -124,12 +124,10 @@ function EventCard({
   event,
   canEdit,
   showSales,
-  onEdit,
 }: {
   event: EventRow;
   canEdit: boolean;
   showSales: boolean;
-  onEdit: (event: EventRow) => void;
 }) {
   const { id, name, venueName, city, dayLabel, monthLabel, startsLabel, coverImageUrl } = event;
 
@@ -167,7 +165,7 @@ function EventCard({
         <div className="flex min-h-8 items-center justify-between gap-2 border-t border-separator pt-3">
           {showSales ? <SalesLine sales={event.sales} /> : <span />}
           <div className="relative z-10 -my-1">
-            <EventMenu canEdit={canEdit} event={event} onEdit={onEdit} />
+            <EventMenu canEdit={canEdit} event={event} />
           </div>
         </div>
       </div>
@@ -224,7 +222,7 @@ export function EventsBrowser({
 }) {
   const { isPending } = useList();
   const [view, setView] = useState(defaultView);
-  const [editing, setEditing] = useState<EventRow | 'new' | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
 
   function changeView(next: EventsView) {
     setView(next);
@@ -234,7 +232,7 @@ export function EventsBrowser({
   const createButton = canEdit && (
     <Button
       onPress={() => {
-        setEditing('new');
+        setIsCreating(true);
       }}
     >
       <Plus aria-hidden />
@@ -323,12 +321,12 @@ export function EventsBrowser({
       header: 'Actions',
       isHeaderHidden: true,
       align: 'end',
-      cell: (event) => <EventMenu canEdit={canEdit} event={event} onEdit={setEditing} />,
+      cell: (event) => <EventMenu canEdit={canEdit} event={event} />,
     },
   ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <ListToolbar filters={[STATUS_FILTER]} searchLabel="Search events">
         <ViewToggle view={view} onChange={changeView} />
         {createButton}
@@ -337,22 +335,16 @@ export function EventsBrowser({
       {page.total === 0 ? (
         noResults
       ) : view === 'cards' ? (
-        <div className="flex flex-col gap-4">
+        <>
           <div
-            className={`grid gap-4 transition-opacity sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 ${isPending ? 'opacity-60' : ''}`}
+            className={`-m-1 grid min-h-0 flex-1 auto-rows-max gap-4 overflow-y-auto p-1 transition-opacity sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 ${isPending ? 'opacity-60' : ''}`}
           >
             {page.items.map((event) => (
-              <EventCard
-                key={event.id}
-                canEdit={canEdit}
-                event={event}
-                showSales={showSales}
-                onEdit={setEditing}
-              />
+              <EventCard key={event.id} canEdit={canEdit} event={event} showSales={showSales} />
             ))}
           </div>
           <ListPagination page={page.page} pageSize={page.pageSize} total={page.total} />
-        </div>
+        </>
       ) : (
         <DataGrid
           columns={columns}
@@ -365,15 +357,14 @@ export function EventsBrowser({
         />
       )}
 
-      {editing !== null && (
-        <EventEditDrawer
+      {isCreating && (
+        <CreateEventDrawer
           organizationId={organizationId}
-          {...(editing !== 'new' && { event: editing })}
           onClose={() => {
-            setEditing(null);
+            setIsCreating(false);
           }}
         />
       )}
-    </div>
+    </>
   );
 }

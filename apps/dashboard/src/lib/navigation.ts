@@ -1,4 +1,5 @@
 import {
+  Calendar,
   ClockArrowRotateLeft,
   CreditCard,
   Eye,
@@ -22,6 +23,9 @@ import type { ComponentType, SVGProps } from 'react';
  */
 export const SIDEBAR_COOKIE = 'sidebar_state';
 
+/** The event the sidebar keeps open, so its pages stay in reach from anywhere. */
+export const SIDEBAR_EVENT_COOKIE = 'sidebar_event';
+
 export type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 export type NavItem = {
@@ -30,11 +34,11 @@ export type NavItem = {
   icon: NavIcon;
   /** Only owners, admins and event managers see this. */
   needsEventEditor?: boolean;
+  /** Stays unmarked on the pages underneath, which have navigation of their own. */
+  isExact?: boolean;
 };
 
-export type NavEntry = NavItem & { children?: NavItem[] };
-
-export type NavGroup = { label: string; items: NavEntry[] };
+export type NavGroup = { label: string; items: NavItem[] };
 
 /** The organiser navigation from docs/04-ux-design-system.md. */
 export const NAV_GROUPS: NavGroup[] = [
@@ -42,15 +46,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Workspace',
     items: [
       { href: '/', label: 'Home', icon: House },
-      {
-        href: '/events',
-        label: 'Events',
-        icon: Ticket,
-        children: [
-          { href: '/events', label: 'All events', icon: Ticket },
-          { href: '/events/new', label: 'Create event', icon: Ticket, needsEventEditor: true },
-        ],
-      },
+      { href: '/events', label: 'Events', icon: Calendar, isExact: true },
       { href: '/orders', label: 'Orders', icon: Receipt },
       { href: '/audience', label: 'Audience', icon: Persons },
       { href: '/finance', label: 'Finance', icon: CreditCard },
@@ -66,15 +62,12 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** Flat, for the command palette. Parents with children are reached through them. */
-export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap(({ items }) =>
-  items.flatMap((item) => item.children ?? [item]),
-);
+/** Flat, for the command palette. */
+export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap(({ items }) => items);
 
-export function eventNavItems(eventId: string): NavItem[] {
+export function eventNavItems(eventId: string, canEditEvents: boolean): NavItem[] {
   const base = `/events/${eventId}`;
-
-  return [
+  const items: NavItem[] = [
     { href: base as Route, label: 'Overview', icon: LayoutHeaderCellsLarge },
     { href: `${base}/tickets` as Route, label: 'Tickets', icon: Ticket },
     { href: `${base}/options` as Route, label: 'Options', icon: Sliders },
@@ -82,9 +75,23 @@ export function eventNavItems(eventId: string): NavItem[] {
     { href: `${base}/orders` as Route, label: 'Orders', icon: Receipt },
     { href: `${base}/promotions` as Route, label: 'Promotions', icon: Percent },
     { href: `${base}/preview` as Route, label: 'Preview', icon: Eye },
+    { href: `${base}/settings` as Route, label: 'Settings', icon: Gear, needsEventEditor: true },
   ];
+
+  return items.filter(({ needsEventEditor }) => canEditEvents || !needsEventEditor);
 }
 
-export function isActive(href: string, pathname: string): boolean {
-  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+const EVENT_PATH = /^\/events\/([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})(\/.*)?$/i;
+
+/** Which event this address is inside, and which of its pages. */
+export function eventFromPath(pathname: string): { id: string; rest: string } | null {
+  const match = EVENT_PATH.exec(pathname);
+
+  return match?.[1] ? { id: match[1], rest: match[2] ?? '' } : null;
+}
+
+export function isActive(href: string, pathname: string, isExact = false): boolean {
+  return href === '/' || isExact
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
 }

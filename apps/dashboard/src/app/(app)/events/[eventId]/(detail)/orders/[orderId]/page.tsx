@@ -8,7 +8,7 @@ import {
   ORDER_STATUS_LABELS,
 } from '../../../../../../../components/orders/order-labels';
 import { PageHeader } from '../../../../../../../components/shell/page-header';
-import { TextLink } from '../../../../../../../components/text-link';
+import { BackLink } from '../../../../../../../components/action-link';
 import { getActiveMembership, getEvent, getOrder } from '../../../../../../../lib/session';
 
 export const metadata: Metadata = { title: 'Order · TicketPulse' };
@@ -38,7 +38,7 @@ export default async function OrderPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <TextLink href={`/events/${eventId}/orders` as Route}>All orders</TextLink>
+      <BackLink href={`/events/${eventId}/orders` as Route}>All orders</BackLink>
       <PageHeader
         title={order.code}
         description={`${order.buyerName}, ${formatDateTime(order.paidAt, { timeZone: event.timezone })}`}

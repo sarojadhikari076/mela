@@ -7,13 +7,13 @@ import { usePathname } from 'next/navigation';
 import { eventNavItems } from '../lib/navigation';
 
 /** The sidebar does this job on a wide screen. A phone would need to open the drawer first. */
-export function EventTabs({ eventId }: { eventId: string }) {
+export function EventTabs({ eventId, canEdit }: { eventId: string; canEdit: boolean }) {
   const pathname = usePathname();
-  const tabs = eventNavItems(eventId);
+  const tabs = eventNavItems(eventId, canEdit);
 
   return (
     <nav aria-label="Event" className="flex gap-1 overflow-x-auto">
-      {tabs.map(({ label, href }) => {
+      {tabs.map(({ label, href, icon: Icon }) => {
         const active = pathname === href;
 
         return (
@@ -23,6 +23,7 @@ export function EventTabs({ eventId }: { eventId: string }) {
             className={buttonVariants({ variant: active ? 'secondary' : 'ghost', size: 'sm' })}
             href={href}
           >
+            <Icon aria-hidden />
             {label}
           </NextLink>
         );

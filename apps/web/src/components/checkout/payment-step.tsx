@@ -1,6 +1,6 @@
 'use client';
 
-import { LockFill } from '@gravity-ui/icons';
+import { Lock, LockFill } from '@gravity-ui/icons';
 import { Button, Spinner } from '@heroui/react';
 import {
   Elements,
@@ -144,7 +144,7 @@ function PaymentForm({
       <Button fullWidth isDisabled={!stripe} isPending={isPaying} size="lg" type="submit">
         {({ isPending }) => (
           <>
-            {isPending && <Spinner color="current" size="sm" />}
+            {isPending ? <Spinner color="current" size="sm" /> : <Lock aria-hidden />}
             Pay {total}
           </>
         )}

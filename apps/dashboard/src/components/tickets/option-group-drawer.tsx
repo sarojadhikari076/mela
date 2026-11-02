@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUp, TrashBin } from '@gravity-ui/icons';
+import { ArrowUp, FloppyDisk, Plus, TrashBin } from '@gravity-ui/icons';
 import {
   Button,
   DrawerBody,
@@ -459,7 +459,13 @@ export function OptionGroupDrawer({
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>
-              {isPending && <Spinner color="current" size="sm" />}
+              {isPending ? (
+                <Spinner color="current" size="sm" />
+              ) : group ? (
+                <FloppyDisk aria-hidden />
+              ) : (
+                <Plus aria-hidden />
+              )}
               {group ? 'Save changes' : 'Add option'}
             </>
           )}

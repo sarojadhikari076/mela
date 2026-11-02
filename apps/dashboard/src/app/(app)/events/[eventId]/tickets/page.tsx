@@ -29,6 +29,7 @@ export default async function EventTicketsPage({
     notFound();
   }
 
+  const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
   const [categories, pools, optionGroups, ticketTypes] = await Promise.all([
     getCategories(organization.id, eventId),
     getPools(organization.id, eventId),
@@ -39,7 +40,7 @@ export default async function EventTicketsPage({
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="lg:hidden">
-        <EventTabs eventId={event.id} />
+        <EventTabs canEdit={canEdit} eventId={event.id} />
       </div>
       <TicketBoard
         organizationId={organization.id}
@@ -48,7 +49,7 @@ export default async function EventTicketsPage({
         pools={pools}
         optionGroups={optionGroups}
         ticketTypes={toBoardTickets(ticketTypes, event)}
-        canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
+        canEdit={canEdit}
       />
     </div>
   );

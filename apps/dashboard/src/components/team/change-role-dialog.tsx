@@ -1,5 +1,6 @@
 'use client';
 
+import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
 import { organizationsControllerChangeRole } from '@ticketpulse/api-client';
 import type { InvitableRole, Member, OrganizationRole } from '@ticketpulse/contracts';
@@ -72,7 +73,7 @@ export function ChangeRoleDialog({
         <Button fullWidth type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>
-              {isPending && <Spinner color="current" size="sm" />}
+              {isPending ? <Spinner color="current" size="sm" /> : <FloppyDisk aria-hidden />}
               Save role
             </>
           )}

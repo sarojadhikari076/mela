@@ -1,5 +1,6 @@
 'use client';
 
+import { PersonPlus } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
 import type { OrganizationRole } from '@ticketpulse/contracts';
 import { useState } from 'react';
@@ -22,6 +23,7 @@ export function InviteButton({
           setIsOpen(true);
         }}
       >
+        <PersonPlus aria-hidden />
         Invite someone
       </Button>
       {isOpen && (

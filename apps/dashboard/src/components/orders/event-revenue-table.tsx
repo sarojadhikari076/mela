@@ -34,7 +34,12 @@ export function EventRevenueTable({ rows }: { rows: (EventSales & { name: string
             {rows.map(({ eventId, name, orders, items, gross, organiserReceives }) => (
               <TableRow key={eventId} id={eventId}>
                 <TableCell>
-                  <TextLink href={`/events/${eventId}` as Route}>{name}</TextLink>
+                  <TextLink
+                    className="font-medium no-underline hover:underline"
+                    href={`/events/${eventId}` as Route}
+                  >
+                    {name}
+                  </TextLink>
                 </TableCell>
                 <TableCell className={`text-end tabular-nums ${SMALL_UP}`}>
                   {formatCount(orders)}

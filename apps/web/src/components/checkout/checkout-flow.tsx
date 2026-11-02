@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowLeft, Pencil } from '@gravity-ui/icons';
 import { Button, Skeleton } from '@heroui/react';
 import {
   attempt,
@@ -61,6 +62,7 @@ function BuyerRecap({ checkout, onEdit }: { checkout: CheckoutView; onEdit: () =
         <span className="text-muted">{phone}</span>
       </div>
       <Button size="sm" variant="ghost" onPress={onEdit}>
+        <Pencil aria-hidden />
         Change
       </Button>
     </div>
@@ -246,6 +248,7 @@ export function CheckoutFlow() {
               />
             )}
             <Button className="self-center" variant="ghost" onPress={() => void changeTickets()}>
+              <ArrowLeft aria-hidden />
               Change tickets
             </Button>
           </div>

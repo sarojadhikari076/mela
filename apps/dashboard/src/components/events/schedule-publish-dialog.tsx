@@ -1,5 +1,6 @@
 'use client';
 
+import { Clock } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { eventLifecycleControllerSchedule } from '@ticketpulse/api-client';
@@ -81,7 +82,7 @@ export function SchedulePublishDialog({
         <Button fullWidth type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>
-              {isPending && <Spinner color="current" size="sm" />}
+              {isPending ? <Spinner color="current" size="sm" /> : <Clock aria-hidden />}
               Schedule publish
             </>
           )}

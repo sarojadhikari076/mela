@@ -11,10 +11,12 @@ import type { Locator, Page } from '@playwright/test';
 
 test.use({ storageState: STORAGE_STATE });
 
-async function openEditor(page: Page) {
-  await page.getByRole('button', { name: 'Edit event' }).click();
+async function openEditor(page: Page, tab: string) {
+  await page.getByRole('link', { name: 'Edit event' }).click();
+  await expect(page).toHaveURL(/\/settings/);
+  await page.getByRole('tab', { name: tab }).click();
 
-  return page.getByRole('dialog', { name: 'Edit event' });
+  return page.getByRole('main');
 }
 
 test('an organiser creates a draft from a drawer, and it appears in the list', async ({ page }) => {
@@ -27,6 +29,7 @@ test('an organiser creates a draft from a drawer, and it appears in the list', a
       timeout: 1_000,
     });
   }).toPass();
+  await expectAgainstRightEdge(page.getByRole('dialog', { name: 'Create event' }));
   await fillEvent(page, name);
   await page
     .getByRole('dialog', { name: 'Create event' })
@@ -84,20 +87,17 @@ async function expectAgainstRightEdge(drawer: Locator) {
   }).toPass();
 }
 
-test('a card opens the event, and its menu edits in place', async ({ page }) => {
+test('a card opens the event, and its menu goes to its settings', async ({ page }) => {
   await page.goto('/events');
-
-  const editor = page.getByRole('dialog', { name: 'Edit event' });
 
   await expect(async () => {
     await page.getByRole('button', { name: 'Community Picnic actions' }).click();
     await page.getByRole('menuitem', { name: 'Edit details' }).click({ timeout: 1_000 });
   }).toPass();
-  await expect(editor.getByLabel('Event name')).toHaveValue('Community Picnic');
-  await expectAgainstRightEdge(editor);
-  await page.keyboard.press('Escape');
-  await expect(editor).toBeHidden();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByLabel('Event name')).toHaveValue('Community Picnic');
 
+  await page.goto('/events');
   await page.getByRole('link', { name: 'Community Picnic', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Community Picnic' })).toBeVisible();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -130,23 +130,22 @@ test('times stay as typed in the event timezone', async ({ page }) => {
   await expect(page.getByRole('main')).toContainText('19:00 CEST');
 
   // The form still reads 19:00, because 19:00 in Paris was stored, not 19:00 in London.
-  const editor = await openEditor(page);
+  const editor = await openEditor(page, 'Date and place');
   const starts = editor.getByRole('group', { name: 'Starts' });
 
   await expect(starts.getByRole('spinbutton', { name: /hour/i })).toHaveText('19');
 });
 
-test('saving an edit closes the drawer and updates the page', async ({ page }) => {
+test('saving an edit updates the page', async ({ page }) => {
   const name = `E2E Editable ${String(Date.now())}`;
 
   await createEvent(page, name);
 
-  for (const city of ['Bath', 'Leeds']) {
-    const editor = await openEditor(page);
+  const editor = await openEditor(page, 'Date and place');
 
+  for (const city of ['Bath', 'Leeds']) {
     await editor.getByLabel('City').fill(city);
     await editor.getByRole('button', { name: 'Save changes' }).click();
-    await expect(editor).toBeHidden();
     await expect(page.getByRole('main').getByText(`, ${city}`).first()).toBeVisible();
   }
 });
@@ -163,15 +162,15 @@ test('a second tab that saves late is told, and nothing is overwritten', async (
 
   await stale.goto(page.url());
 
-  const staleEditor = await openEditor(stale);
+  const staleEditor = await openEditor(stale, 'Date and place');
 
   await expect(staleEditor.getByLabel('City')).toHaveValue('Bristol');
 
-  const editor = await openEditor(page);
+  const editor = await openEditor(page, 'Date and place');
 
   await editor.getByLabel('City').fill('Bath');
   await editor.getByRole('button', { name: 'Save changes' }).click();
-  await expect(editor).toBeHidden();
+  await expect(page.getByText('Event saved')).toBeVisible();
 
   await staleEditor.getByLabel('City').fill('Leeds');
   await staleEditor.getByRole('button', { name: 'Save changes' }).click();
@@ -179,6 +178,17 @@ test('a second tab that saves late is told, and nothing is overwritten', async (
 
   await page.reload();
   await expect(page.getByRole('main').getByText(', Bath').first()).toBeVisible();
+});
+
+test('a problem on a tab that is out of sight opens that tab', async ({ page }) => {
+  await openEvent(page, 'Community Picnic');
+  await page.getByRole('link', { name: 'Edit event' }).click();
+  await page.getByLabel('Event name').fill('');
+  await page.getByRole('tab', { name: 'Sales rules' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+
+  await expect(page).toHaveURL(/tab=details/);
+  await expect(page.getByText('Enter the event name')).toBeVisible();
 });
 
 test('an event overview summarises its tickets', async ({ page }) => {

@@ -6,7 +6,11 @@ const DOOR = { email: 'door@ticketpulse.com', password: 'Admin@123' };
 
 async function openPromotions(page: Page) {
   await page.getByRole('link', { name: 'Promotions', exact: true }).first().click();
-  await expect(page.getByRole('heading', { name: 'Promo codes', level: 2 })).toBeVisible();
+  await expect(
+    page
+      .getByRole('searchbox', { name: 'Search codes' })
+      .or(page.getByRole('heading', { name: 'No promo codes yet' })),
+  ).toBeVisible();
 }
 
 test.describe('as the owner', () => {

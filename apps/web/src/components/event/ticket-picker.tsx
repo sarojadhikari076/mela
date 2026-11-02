@@ -1,6 +1,6 @@
 'use client';
 
-import { Minus, Plus } from '@gravity-ui/icons';
+import { ArrowRight, Minus, Plus, Ticket } from '@gravity-ui/icons';
 import { Button, Spinner, buttonVariants } from '@heroui/react';
 import { attempt, checkoutsControllerCreate } from '@ticketpulse/api-client';
 import type { PublicTicket } from '@ticketpulse/contracts';
@@ -8,7 +8,7 @@ import { formatMoney, formatPlural } from '@ticketpulse/i18n';
 import { EventTicketList, type EventPageSection } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { browserApi, saveCheckoutToken } from '../../lib/browser-api';
 import { Problem } from '../problem';
@@ -82,6 +82,7 @@ export function TicketPicker({
   const [choices, setChoices] = useState<Choices>({});
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const [isLeaving, leave] = useTransition();
   const clientKey = useRef<string | null>(null);
   const onSale = new Map(
     tickets.filter(({ state }) => state === 'ON_SALE').map((ticket) => [ticket.id, ticket]),
@@ -92,6 +93,12 @@ export function TicketPicker({
     (sum, { id, price }) => sum + price.amountMinor * (quantities[id] ?? 0),
     0,
   );
+  // Next keeps this page's state while it's out of view, so a buyer who comes back has the same
+  // basket. Their last attempt belongs to that checkout, and this one has to start its own.
+  useEffect(() => {
+    clientKey.current = null;
+  }, []);
+
   const hasPricedChoice = selected.some(({ id, options }) =>
     options.some((option) =>
       option.choices.some(
@@ -149,13 +156,18 @@ export function TicketPicker({
     );
 
     if (result.ok && result.data) {
+      const href = `/e/${eventSlug}/checkout/${result.data.id}` as Route;
+
       saveCheckoutToken(result.data.id, result.data.token);
-      router.push(`/e/${eventSlug}/checkout/${result.data.id}` as Route);
-      return;
+      // A transition ends by itself when the page arrives, so nothing is left spinning behind it.
+      leave(() => {
+        router.push(href);
+      });
+    } else {
+      setError(result.ok ? UNREACHABLE : result.message);
+      clientKey.current = null;
     }
 
-    setError(result.ok ? UNREACHABLE : result.message);
-    clientKey.current = null;
     setIsSending(false);
   }
 
@@ -222,6 +234,7 @@ export function TicketPicker({
                     {fromPrice === 'Free' ? fromPrice : `From ${fromPrice ?? ''}`}
                   </span>
                   <a className={buttonVariants()} href="#tickets">
+                    <Ticket aria-hidden />
                     Get tickets
                   </a>
                 </>
@@ -235,10 +248,18 @@ export function TicketPicker({
                       <span className="text-sm font-normal text-muted"> all fees included</span>
                     </span>
                   </div>
-                  <Button isPending={isSending} size="lg" onPress={() => void checkout()}>
+                  <Button
+                    isPending={isSending || isLeaving}
+                    size="lg"
+                    onPress={() => void checkout()}
+                  >
                     {({ isPending }) => (
                       <>
-                        {isPending && <Spinner color="current" size="sm" />}
+                        {isPending ? (
+                          <Spinner color="current" size="sm" />
+                        ) : (
+                          <ArrowRight aria-hidden />
+                        )}
                         Continue
                       </>
                     )}

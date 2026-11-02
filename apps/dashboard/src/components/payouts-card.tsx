@@ -1,5 +1,6 @@
 'use client';
 
+import { CreditCard } from '@gravity-ui/icons';
 import {
   Button,
   CardContent,
@@ -87,7 +88,7 @@ export function PayoutsCard({
       .catch(() => undefined)
       .finally(() => {
         if (hasReturned) {
-          router.replace('/settings');
+          router.replace('/settings?tab=payouts');
         }
 
         router.refresh();
@@ -120,7 +121,7 @@ export function PayoutsCard({
   return (
     <CardRoot id="payouts">
       <CardHeader className="flex flex-row items-center justify-between gap-3">
-        <CardTitle>Payouts</CardTitle>
+        <CardTitle>Stripe payouts</CardTitle>
         <Chip color={color} size="sm" variant="soft">
           {label}
         </Chip>
@@ -145,7 +146,7 @@ export function PayoutsCard({
           <Button isPending={isOpening} onPress={() => void open()}>
             {({ isPending }) => (
               <>
-                {isPending && <Spinner color="current" size="sm" />}
+                {isPending ? <Spinner color="current" size="sm" /> : <CreditCard aria-hidden />}
                 {action}
               </>
             )}

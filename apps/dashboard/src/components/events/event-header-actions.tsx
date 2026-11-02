@@ -1,6 +1,16 @@
 'use client';
 
-import { Ellipsis } from '@gravity-ui/icons';
+import {
+  ArrowRotateLeft,
+  CircleXmark,
+  Clock,
+  Copy,
+  Ellipsis,
+  Pencil,
+  Rocket,
+  Ticket,
+  TrashBin,
+} from '@gravity-ui/icons';
 import {
   Button,
   buttonVariants,
@@ -14,12 +24,11 @@ import {
 import type { EventAction, EventReadiness, EventView } from '@ticketpulse/contracts';
 import type { Route } from 'next';
 import NextLink from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { DuplicateEventDialog } from './duplicate-event-dialog';
 import { EventActionDialog } from './event-action-dialog';
-import { EventEditDrawer } from './event-edit-drawer';
 import { runEventAction } from './event-lifecycle';
 import { SchedulePublishDialog } from './schedule-publish-dialog';
 
@@ -29,6 +38,12 @@ const MENU_LABELS: Record<MenuAction, string> = {
   UNPUBLISH: 'Move back to draft',
   ARCHIVE: 'Archive event',
   CANCEL: 'Cancel event',
+};
+
+const MENU_ICONS: Record<MenuAction, typeof Copy> = {
+  UNPUBLISH: ArrowRotateLeft,
+  ARCHIVE: TrashBin,
+  CANCEL: CircleXmark,
 };
 
 const DONE_MESSAGES: Record<EventAction, string> = {
@@ -55,7 +70,7 @@ export function EventHeaderActions({
   readiness: EventReadiness;
 }) {
   const router = useRouter();
-  const [isEditing, setIsEditing] = useState(false);
+  const pathname = usePathname();
   const [isPublishing, setIsPublishing] = useState(false);
   const [confirming, setConfirming] = useState<MenuAction | null>(null);
   const [isDuplicating, setIsDuplicating] = useState(false);
@@ -89,21 +104,21 @@ export function EventHeaderActions({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {canEdit && isEditable && (
-        <Button
-          variant="secondary"
-          onPress={() => {
-            setIsEditing(true);
-          }}
+      {canEdit && isEditable && !pathname.endsWith('/settings') && (
+        <NextLink
+          className={buttonVariants({ variant: 'secondary' })}
+          href={`/events/${event.id}/settings` as Route}
         >
+          <Pencil aria-hidden />
           Edit event
-        </Button>
+        </NextLink>
       )}
       <NextLink
         // Tabs reach the tickets on a phone, so a draft's header keeps to one row there.
         className={`${buttonVariants({ variant: canPublish ? 'secondary' : 'primary' })} ${canPublish ? 'max-sm:hidden' : ''}`}
         href={`/events/${event.id}/tickets` as Route}
       >
+        <Ticket aria-hidden />
         Manage tickets
       </NextLink>
       {canPublish && (
@@ -114,6 +129,7 @@ export function EventHeaderActions({
             void publish();
           }}
         >
+          <Rocket aria-hidden />
           {event.publishAt ? 'Publish now' : 'Publish'}
         </Button>
       )}
@@ -138,37 +154,35 @@ export function EventHeaderActions({
               <>
                 {canPublish && isReady && (
                   <DropdownItem id={SCHEDULE} textValue={scheduleLabel}>
+                    <Clock aria-hidden />
                     <Label>{scheduleLabel}</Label>
                   </DropdownItem>
                 )}
               </>
               <DropdownItem id={DUPLICATE} textValue="Duplicate event">
+                <Copy aria-hidden />
                 <Label>Duplicate event</Label>
               </DropdownItem>
               <>
-                {menuActions.map((action) => (
-                  <DropdownItem
-                    key={action}
-                    id={action}
-                    textValue={MENU_LABELS[action]}
-                    variant={action === 'CANCEL' ? 'danger' : 'default'}
-                  >
-                    <Label>{MENU_LABELS[action]}</Label>
-                  </DropdownItem>
-                ))}
+                {menuActions.map((action) => {
+                  const Icon = MENU_ICONS[action];
+
+                  return (
+                    <DropdownItem
+                      key={action}
+                      id={action}
+                      textValue={MENU_LABELS[action]}
+                      variant={action === 'CANCEL' ? 'danger' : 'default'}
+                    >
+                      <Icon aria-hidden />
+                      <Label>{MENU_LABELS[action]}</Label>
+                    </DropdownItem>
+                  );
+                })}
               </>
             </DropdownMenu>
           </DropdownPopover>
         </DropdownRoot>
-      )}
-      {isEditing && (
-        <EventEditDrawer
-          event={event}
-          organizationId={organizationId}
-          onClose={() => {
-            setIsEditing(false);
-          }}
-        />
       )}
       {isScheduling && (
         <SchedulePublishDialog

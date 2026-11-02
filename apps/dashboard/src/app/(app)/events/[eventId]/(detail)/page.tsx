@@ -7,6 +7,7 @@ import type { Metadata, Route } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { ActionLink } from '../../../../../components/action-link';
 import { ButtonLink } from '../../../../../components/button-link';
 import { CapacityBars } from '../../../../../components/charts/capacity-bars';
 import { Kpi, KpiGroup } from '../../../../../components/charts/kpi';
@@ -15,9 +16,7 @@ import { SalesChart } from '../../../../../components/charts/sales-chart';
 import { SalesStateSummary } from '../../../../../components/charts/sales-state-summary';
 import { Sparkline } from '../../../../../components/charts/sparkline';
 import { TicketSalesBars } from '../../../../../components/charts/ticket-sales-bars';
-import { TrendChip } from '../../../../../components/charts/trend-chip';
 import { ListScope } from '../../../../../components/data/list-scope';
-import { EventImages } from '../../../../../components/events/event-images';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
 import { SetupChecklist } from '../../../../../components/events/setup-checklist';
@@ -100,6 +99,7 @@ export default async function EventPage({
     ({ eventId: id, ticketTypeId }) => id === event.id && ticketTypeId !== null,
   );
   const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
+  const isEditable = event.status === 'DRAFT' || event.status === 'PUBLISHED';
   const soldByTicket = sales
     ? new Map(sales.byTicket.map(({ ticketTypeId, sold }) => [ticketTypeId, sold]))
     : null;
@@ -140,7 +140,7 @@ export default async function EventPage({
         />
       )}
       {event.status === 'DRAFT' && canEdit && (
-        <SetupChecklist organizationId={organization.id} event={event} readiness={readiness} />
+        <SetupChecklist event={event} readiness={readiness} />
       )}
 
       <KpiGroup columns={sales ? 4 : 3}>
@@ -192,7 +192,7 @@ export default async function EventPage({
 
       {alerts.length > 0 && (
         <Panel
-          action={<TextLink href={`${base}/tickets` as Route}>Review</TextLink>}
+          action={<ActionLink href={`${base}/tickets` as Route}>Review</ActionLink>}
           title="Needs your attention"
         >
           <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -267,7 +267,7 @@ export default async function EventPage({
           <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
             <section aria-label="Capacity" className="min-w-0">
               <Panel
-                action={<TextLink href={`${base}/capacity` as Route}>Manage</TextLink>}
+                action={<ActionLink href={`${base}/capacity` as Route}>Manage</ActionLink>}
                 className="h-full"
                 title="Capacity"
               >
@@ -310,7 +310,13 @@ export default async function EventPage({
         </div>
 
         <div className="flex flex-col gap-6">
-          <Panel title="Event details">
+          <Panel
+            action={
+              canEdit &&
+              isEditable && <ActionLink href={`${base}/settings` as Route}>Edit</ActionLink>
+            }
+            title="Event details"
+          >
             <dl className="flex flex-col gap-3">
               <Fact label="Starts">{formatDateTime(event.startsAt, { timeZone })}</Fact>
               <Fact label="Ends">{formatDateTime(event.endsAt, { timeZone })}</Fact>
@@ -324,7 +330,7 @@ export default async function EventPage({
               <Fact label="Web address">
                 {event.status === 'PUBLISHED' || event.status === 'CANCELLED' ? (
                   <a
-                    className="break-all underline"
+                    className="break-all underline decoration-muted/50 hover:decoration-current"
                     href={`${process.env.WEB_URL ?? ''}/e/${event.slug}`}
                     rel="noreferrer"
                     target="_blank"
@@ -354,11 +360,6 @@ export default async function EventPage({
               )}
             </dl>
           </Panel>
-          {canEdit && event.status !== 'ARCHIVED' && event.status !== 'CANCELLED' && (
-            <div id="event-images">
-              <EventImages organizationId={organization.id} event={event} />
-            </div>
-          )}
         </div>
       </div>
     </div>

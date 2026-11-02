@@ -1,5 +1,6 @@
 'use client';
 
+import { PersonPlus } from '@gravity-ui/icons';
 import { Button, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpInput } from '@ticketpulse/contracts';
@@ -63,7 +64,7 @@ export function SignUpForm({ next = '/' }: { next?: Route }) {
       <Button fullWidth type="submit" isPending={formState.isSubmitting}>
         {({ isPending }) => (
           <>
-            {isPending && <Spinner color="current" size="sm" />}
+            {isPending ? <Spinner color="current" size="sm" /> : <PersonPlus aria-hidden />}
             Create account
           </>
         )}

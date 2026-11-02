@@ -1,6 +1,6 @@
 'use client';
 
-import { Ellipsis, Persons } from '@gravity-ui/icons';
+import { Ellipsis, PersonGear, Persons, PersonXmark } from '@gravity-ui/icons';
 import {
   Button,
   Chip,
@@ -100,9 +100,11 @@ export function MembersTable({
                 }}
               >
                 <DropdownItem id="role" textValue="Change role">
+                  <PersonGear aria-hidden />
                   <Label>Change role</Label>
                 </DropdownItem>
                 <DropdownItem id="remove" textValue="Remove from team" variant="danger">
+                  <PersonXmark aria-hidden />
                   <Label>Remove from team</Label>
                 </DropdownItem>
               </DropdownMenu>

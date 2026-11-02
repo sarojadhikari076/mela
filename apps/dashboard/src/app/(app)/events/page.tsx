@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { EventsBrowser } from '../../../components/events/events-browser';
+import { ListPage } from '../../../components/data/list-page';
 import { ListScope } from '../../../components/data/list-scope';
 import { PageHeader } from '../../../components/shell/page-header';
 import { EVENTS_VIEW_COOKIE } from '../../../lib/event-view';
@@ -42,7 +43,7 @@ export default async function EventsPage({
   const salesOf = new Map(sales?.items.map((row) => [row.eventId, row]));
 
   return (
-    <div className="flex flex-col gap-6">
+    <ListPage>
       <PageHeader title="Events" description="Create events and manage their tickets." />
       <ListScope>
         <EventsBrowser
@@ -63,6 +64,6 @@ export default async function EventsPage({
           showSales={sales !== null}
         />
       </ListScope>
-    </div>
+    </ListPage>
   );
 }

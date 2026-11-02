@@ -1,6 +1,6 @@
 'use client';
 
-import { Picture } from '@gravity-ui/icons';
+import { ArrowUpFromLine, Picture, TrashBin } from '@gravity-ui/icons';
 import { Button, Paragraph, Spinner } from '@heroui/react';
 import { IMAGE_CONTENT_TYPES, MAX_IMAGE_BYTES } from '@ticketpulse/contracts';
 import Image from 'next/image';
@@ -33,6 +33,7 @@ function PickButton({
       }}
     >
       <Button isDisabled={isDisabled} size="sm" variant="secondary">
+        <ArrowUpFromLine aria-hidden />
         {children}
       </Button>
     </FileTrigger>
@@ -122,6 +123,7 @@ export function ImagePicker({
                 void run(onRemove);
               }}
             >
+              <TrashBin aria-hidden />
               Remove
             </Button>
           )}

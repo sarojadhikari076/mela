@@ -1,47 +1,88 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { Plus } from '@gravity-ui/icons';
+import type { Route } from 'next';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
-import { eventNavItems } from '../../lib/navigation';
+import { eventFromPath, eventNavItems, isActive, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
+import type { SidebarEvent } from '../../lib/sidebar-event';
+import { EventPicker } from './event-picker';
 import { SidebarLink } from './sidebar-link';
 import { useSidebar } from './sidebar-state';
 
-/** The event you're inside, nested under Events. Comes from the `@eventnav` slot. */
-export function EventNav({ eventId, name }: { eventId: string; name: string }) {
-  const pathname = usePathname();
-  const { isCollapsed } = useSidebar();
-  const items = eventNavItems(eventId);
+const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
-  if (isCollapsed) {
-    return (
-      <div className="my-1 flex flex-col gap-0.5 border-y border-separator py-1">
-        {items.map(({ href, label, icon }) => (
-          <SidebarLink
-            key={href}
-            href={href}
-            icon={icon}
-            isCurrent={pathname === href}
-            label={`${name}: ${label}`}
-          />
-        ))}
-      </div>
-    );
+/**
+ * One event's pages, always in reach. The picker shows the event in the address, or the one you were
+ * last in, so leaving for Orders or Finance doesn't take its navigation away.
+ */
+export function EventNav({
+  events,
+  defaultEventId,
+  canEditEvents,
+}: {
+  events: SidebarEvent[];
+  defaultEventId: string | null;
+  canEditEvents: boolean;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isCollapsed, onNavigate } = useSidebar();
+  const inAddress = eventFromPath(pathname);
+  const [remembered, setRemembered] = useState(defaultEventId);
+  const eventId = inAddress?.id ?? remembered;
+  const selected = events.find(({ id }) => id === eventId);
+  // An archived event stays reachable by its address, without crowding the list.
+  const choices = events.filter(({ id, status }) => status !== 'ARCHIVED' || id === eventId);
+
+  useEffect(() => {
+    if (eventId) {
+      document.cookie = `${SIDEBAR_EVENT_COOKIE}=${eventId}; path=/; max-age=${String(COOKIE_MAX_AGE_SECONDS)}; samesite=lax`;
+    }
+  }, [eventId]);
+
+  function choose(id: string) {
+    setRemembered(id);
+    onNavigate?.();
+    // Comparing tickets across events means staying on Tickets, not going back to the overview.
+    const page = inAddress?.rest.split('/').slice(0, 2).join('/') ?? '';
+
+    router.push(`/events/${id}${page}` as Route);
+  }
+
+  if (events.length === 0 && !inAddress) {
+    return canEditEvents ? (
+      <SidebarLink
+        href="/events/new"
+        icon={Plus}
+        isCurrent={false}
+        label="Create your first event"
+      />
+    ) : null;
   }
 
   return (
-    <div className="mt-1 ml-5 flex flex-col gap-0.5 border-l border-separator pl-2">
-      <p className="truncate px-2.5 pt-1 pb-0.5 text-xs font-medium text-muted" title={name}>
-        {name}
-      </p>
-      {items.map(({ href, label, icon }) => (
-        <SidebarLink
-          key={href}
-          href={href}
-          icon={icon}
-          isCurrent={pathname === href}
-          label={label}
-        />
-      ))}
+    <div className="flex flex-col gap-1.5">
+      <EventPicker
+        events={choices}
+        isCollapsed={isCollapsed}
+        selected={selected}
+        onChoose={choose}
+      />
+      {eventId && (
+        <div className="flex flex-col gap-0.5">
+          {eventNavItems(eventId, canEditEvents).map(({ href, label, icon }, index) => (
+            <SidebarLink
+              key={href}
+              href={href}
+              icon={icon}
+              isCurrent={isActive(href, pathname, index === 0)}
+              label={isCollapsed && selected ? `${selected.name}: ${label}` : label}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

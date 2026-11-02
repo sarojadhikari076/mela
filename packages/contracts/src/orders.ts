@@ -114,6 +114,30 @@ export const salesTrendQuerySchema = z.object({
     .optional(),
 });
 
+/** How many days of `dailySold` a ticket's drawer charts. */
+export const TICKET_SALES_DAYS = 30;
+
+export const ticketSalesSchema = z.object({
+  ticketTypeId: z.uuid(),
+  /** Orders holding at least one of this ticket. */
+  orderCount: z.number().int(),
+  sold: z.number().int(),
+  revenue: moneySchema,
+  lastSoldAt: z.iso.datetime().nullable(),
+  /** Oldest first, ending today in the event's timezone. */
+  dailySold: z.array(z.number().int()),
+  recentOrders: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      buyerName: z.string(),
+      quantity: z.number().int(),
+      status: z.enum(ORDER_STATUSES),
+      paidAt: z.iso.datetime(),
+    }),
+  ),
+});
+
 export const eventSalesSchema = z.object({
   eventId: z.uuid(),
   orders: z.number().int(),
@@ -149,6 +173,7 @@ export type ListOrganizationOrdersQuery = z.infer<typeof listOrganizationOrdersQ
 export type SalesTrend = z.infer<typeof salesTrendSchema>;
 export type SalesPoint = z.infer<typeof salesPointSchema>;
 export type SalesTrendQuery = z.infer<typeof salesTrendQuerySchema>;
+export type TicketSales = z.infer<typeof ticketSalesSchema>;
 export type EventSales = z.infer<typeof eventSalesSchema>;
 export type EventSalesList = z.infer<typeof eventSalesListSchema>;
 export type AudienceMember = z.infer<typeof audienceMemberSchema>;

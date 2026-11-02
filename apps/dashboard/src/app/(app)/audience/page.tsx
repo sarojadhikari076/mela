@@ -3,6 +3,7 @@ import { listAudienceQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
+import { ListPage } from '../../../components/data/list-page';
 import { ListScope } from '../../../components/data/list-scope';
 import { ListToolbar } from '../../../components/data/list-toolbar';
 import { AudienceTable } from '../../../components/orders/audience-table';
@@ -48,7 +49,7 @@ export default async function AudiencePage({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <ListPage>
       <PageHeader title={TITLE} description={DESCRIPTION} />
       <ListScope>
         <ListToolbar searchLabel="Search names and emails" />
@@ -62,6 +63,6 @@ export default async function AudiencePage({
           }}
         />
       </ListScope>
-    </div>
+    </ListPage>
   );
 }

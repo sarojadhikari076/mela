@@ -1,5 +1,6 @@
 'use client';
 
+import { PaperPlane, Xmark } from '@gravity-ui/icons';
 import { Button, Card, Chip, Heading, toast } from '@heroui/react';
 import { invitationsControllerResend, invitationsControllerRevoke } from '@ticketpulse/api-client';
 import type { InvitationView } from '@ticketpulse/contracts';
@@ -96,6 +97,7 @@ export function PendingInvitations({
                     void resend(invitation);
                   }}
                 >
+                  <PaperPlane aria-hidden />
                   Resend
                 </Button>
                 <Button
@@ -105,6 +107,7 @@ export function PendingInvitations({
                     setRevoking(invitation);
                   }}
                 >
+                  <Xmark aria-hidden />
                   Withdraw
                 </Button>
               </div>

@@ -3,6 +3,7 @@ import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
 import { AuditLogTable } from '../../../components/audit-log-table';
+import { ListPage } from '../../../components/data/list-page';
 import { ListScope } from '../../../components/data/list-scope';
 import { ListToolbar } from '../../../components/data/list-toolbar';
 import { ForbiddenSection } from '../../../components/shell/empty-section';
@@ -43,7 +44,7 @@ export default async function AuditLogPage({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <ListPage>
       <PageHeader title={TITLE} description={DESCRIPTION} />
       <ListScope>
         <ListToolbar filters={[CATEGORY_FILTER]} searchLabel="Search people and changes" />
@@ -58,6 +59,6 @@ export default async function AuditLogPage({
           }}
         />
       </ListScope>
-    </div>
+    </ListPage>
   );
 }

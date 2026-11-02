@@ -1,6 +1,6 @@
 'use client';
 
-import { Ellipsis, Sliders } from '@gravity-ui/icons';
+import { Ellipsis, Pencil, Plus, Sliders, TrashBin } from '@gravity-ui/icons';
 import {
   AlertDialogBackdrop,
   AlertDialogBody,
@@ -63,7 +63,10 @@ function askedOn(group: OptionGroupView, ticketNames: ReadonlyMap<string, string
 function AddOptionMenu({ onPick }: { onPick: (preset?: OptionGroupPreset) => void }) {
   return (
     <DropdownRoot>
-      <Button variant="secondary">Add option</Button>
+      <Button variant="secondary">
+        <Plus aria-hidden />
+        Add option
+      </Button>
       <DropdownPopover>
         <DropdownMenu
           aria-label="Add option"
@@ -78,6 +81,7 @@ function AddOptionMenu({ onPick }: { onPick: (preset?: OptionGroupPreset) => voi
               </DropdownItem>
             )),
             <DropdownItem key={FROM_SCRATCH} id={FROM_SCRATCH} textValue="Start from scratch">
+              <Pencil aria-hidden />
               <Label>Start from scratch</Label>
             </DropdownItem>,
           ]}
@@ -148,9 +152,11 @@ function OptionRow({
               }}
             >
               <DropdownItem id="edit" textValue="Edit">
+                <Pencil aria-hidden />
                 <Label>Edit</Label>
               </DropdownItem>
               <DropdownItem id="remove" textValue="Remove" variant="danger">
+                <TrashBin aria-hidden />
                 <Label>Remove</Label>
               </DropdownItem>
             </DropdownMenu>
@@ -199,6 +205,7 @@ function RemoveDialog({
               Cancel
             </Button>
             <Button variant="danger" onPress={onConfirm}>
+              <TrashBin aria-hidden />
               Remove option
             </Button>
           </AlertDialogFooter>

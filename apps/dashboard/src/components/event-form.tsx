@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Spinner, toast } from '@heroui/react';
+import { Calendar, CircleInfo, FloppyDisk, Picture, Receipt } from '@gravity-ui/icons';
+import { Button, Card, Form, Paragraph, Spinner, Tabs, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { eventsControllerCreate, eventsControllerUpdate } from '@ticketpulse/api-client';
 import {
@@ -16,8 +17,8 @@ import {
 import { formatMoney } from '@ticketpulse/i18n';
 import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../lib/browser-api';
@@ -28,6 +29,7 @@ import { FormError } from './form-error';
 import { FormSelectField, NO_SELECTION } from './form-select-field';
 import { FormTextField } from './form-text-field';
 import { TimezoneField } from './timezone-field';
+import { TabList, useUrlTab, type UrlTab } from './url-tabs';
 
 const UNREACHABLE = "We couldn't reach the server. Your changes haven't been saved.";
 const CONFLICT = 'Someone else changed this event. Reload the page to see their changes.';
@@ -140,18 +142,67 @@ const EMPTY_VALUES: EventFormValues = {
   endsAt: '',
 };
 
+const TAB_ICON = 'size-4';
+
+const SETTINGS_TABS: UrlTab[] = [
+  { id: 'details', label: 'Details', icon: <CircleInfo aria-hidden className={TAB_ICON} /> },
+  { id: 'schedule', label: 'Date and place', icon: <Calendar aria-hidden className={TAB_ICON} /> },
+  { id: 'rules', label: 'Sales rules', icon: <Receipt aria-hidden className={TAB_ICON} /> },
+  { id: 'images', label: 'Images', icon: <Picture aria-hidden className={TAB_ICON} /> },
+];
+
+const NO_FORM_TAB = 'images';
+
+/** A failed save opens the first tab with a problem, because the others are out of sight. */
+const FIELD_TABS: Record<keyof EventFormValues, string> = {
+  name: 'details',
+  eventType: 'details',
+  summary: 'details',
+  description: 'details',
+  startsAt: 'schedule',
+  endsAt: 'schedule',
+  timezone: 'schedule',
+  venueName: 'schedule',
+  venueAddress: 'schedule',
+  city: 'schedule',
+  minimumAge: 'rules',
+  refundPolicy: 'rules',
+  refundPolicyDetails: 'rules',
+  feeMode: 'rules',
+};
+
+function firstProblem(errors: FieldErrors<EventFormValues>): keyof EventFormValues | undefined {
+  return (Object.keys(FIELD_TABS) as (keyof EventFormValues)[]).find((field) => field in errors);
+}
+
+/** One tab's fields, on a card, at a width that's comfortable to read. */
+function TabCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card className="gap-5 p-5">
+      <Paragraph size="sm" className="text-muted">
+        {title}
+      </Paragraph>
+      <div className="flex max-w-3xl flex-col gap-4">{children}</div>
+    </Card>
+  );
+}
+
 export function EventForm({
   organizationId,
   event,
   canEdit = true,
-  isInDrawer = false,
+  layout = 'page',
+  images,
   onSaved,
   onValuesChange,
 }: {
   organizationId: string;
   event?: EventView;
   canEdit?: boolean;
-  isInDrawer?: boolean;
+  /** A page has two columns, a panel has one, and tabs split the form up for Settings. */
+  layout?: 'page' | 'panel' | 'tabs';
+  /** The Images tab, which saves each image as it's chosen. */
+  images?: ReactNode;
   onSaved?: () => void;
   /** Called as they type, for anything showing the event before it's saved. */
   onValuesChange?: (values: EventFormValues) => void;
@@ -159,6 +210,8 @@ export function EventForm({
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [version, setVersion] = useState(event?.version);
+  const tabs = images ? SETTINGS_TABS : SETTINGS_TABS.filter(({ id }) => id !== NO_FORM_TAB);
+  const [tab, selectTab] = useUrlTab(tabs, 'details');
   const { control, handleSubmit, formState, reset, subscribe } = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
     defaultValues: event ? toFormValues(event) : EMPTY_VALUES,
@@ -230,113 +283,172 @@ export function EventForm({
     }
   }
 
-  return (
-    <Form
-      className={isInDrawer ? 'flex flex-col gap-4 p-1' : 'grid gap-x-8 gap-y-4 lg:grid-cols-2'}
-      validationBehavior="aria"
-      onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
-    >
-      {formError && (
-        <div className="lg:col-span-2">
-          <FormError message={formError} />
-        </div>
-      )}
+  const details = (
+    <>
+      <FormTextField control={control} name="name" label="Event name" isDisabled={isDisabled} />
+      <FormSelectField
+        control={control}
+        name="eventType"
+        label="Type of event"
+        options={EVENT_TYPE_OPTIONS}
+        isDisabled={isDisabled}
+      />
+      <FormTextField
+        control={control}
+        name="summary"
+        label="Summary"
+        description="One line for listings and search results."
+        isDisabled={isDisabled}
+        isRequired={false}
+      />
+      <FormTextField
+        multiline
+        control={control}
+        name="description"
+        label="Description"
+        isDisabled={isDisabled}
+        isRequired={false}
+      />
+    </>
+  );
 
-      <div className="flex flex-col gap-4">
-        <FormTextField control={control} name="name" label="Event name" isDisabled={isDisabled} />
-        <FormSelectField
-          control={control}
-          name="eventType"
-          label="Type of event"
-          options={EVENT_TYPE_OPTIONS}
-        />
-        <FormTextField
-          control={control}
-          name="summary"
-          label="Summary"
-          description="One line for listings and search results."
-          isDisabled={isDisabled}
-          isRequired={false}
-        />
+  const schedule = (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <DateTimeField control={control} name="startsAt" label="Starts" isDisabled={isDisabled} />
+        <DateTimeField control={control} name="endsAt" label="Ends" isDisabled={isDisabled} />
+      </div>
+      <TimezoneField control={control} name="timezone" isDisabled={isDisabled} />
+      <FormTextField control={control} name="venueName" label="Venue" isDisabled={isDisabled} />
+      <FormTextField
+        control={control}
+        name="venueAddress"
+        label="Address"
+        autoComplete="street-address"
+        isDisabled={isDisabled}
+      />
+      <FormTextField
+        control={control}
+        name="city"
+        label="City"
+        autoComplete="address-level2"
+        isDisabled={isDisabled}
+      />
+    </>
+  );
+
+  const rules = (
+    <>
+      <FormTextField
+        control={control}
+        name="minimumAge"
+        label="Minimum age"
+        description="Leave empty for all ages."
+        isDisabled={isDisabled}
+        isRequired={false}
+      />
+      <FormSelectField
+        control={control}
+        name="refundPolicy"
+        label="Refund policy"
+        description="Buyers see this before they pay. You must refund everyone if you cancel."
+        options={REFUND_OPTIONS}
+        isDisabled={isDisabled}
+      />
+      {refundPolicy === 'CUSTOM' && (
         <FormTextField
           multiline
           control={control}
-          name="description"
-          label="Description"
-          isDisabled={isDisabled}
-          isRequired={false}
-        />
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <DateTimeField control={control} name="startsAt" label="Starts" isDisabled={isDisabled} />
-          <DateTimeField control={control} name="endsAt" label="Ends" isDisabled={isDisabled} />
-        </div>
-        <TimezoneField control={control} name="timezone" isDisabled={isDisabled} />
-
-        <FormTextField control={control} name="venueName" label="Venue" isDisabled={isDisabled} />
-        <FormTextField
-          control={control}
-          name="venueAddress"
-          label="Address"
-          autoComplete="street-address"
+          name="refundPolicyDetails"
+          label="Your refund policy"
           isDisabled={isDisabled}
         />
-        <FormTextField
-          control={control}
-          name="city"
-          label="City"
-          autoComplete="address-level2"
-          isDisabled={isDisabled}
-        />
-        <FormTextField
-          control={control}
-          name="minimumAge"
-          label="Minimum age"
-          description="Leave empty for all ages."
-          isDisabled={isDisabled}
-          isRequired={false}
-        />
-        <FormSelectField
-          control={control}
-          name="refundPolicy"
-          label="Refund policy"
-          description="Buyers see this before they pay. You must refund everyone if you cancel."
-          options={REFUND_OPTIONS}
-        />
-        {refundPolicy === 'CUSTOM' && (
-          <FormTextField
-            multiline
-            control={control}
-            name="refundPolicyDetails"
-            label="Your refund policy"
-            isDisabled={isDisabled}
-          />
-        )}
-        <FormSelectField
-          control={control}
-          name="feeMode"
-          label="TicketPulse fee"
-          description={feeExample(feeMode)}
-          options={FEE_OPTIONS}
-        />
-      </div>
-
-      {canEdit && (
-        <Button
-          className={isInDrawer ? 'w-full' : 'justify-self-start lg:col-span-2'}
-          type="submit"
-          isPending={formState.isSubmitting}
-        >
-          {({ isPending }) => (
-            <>
-              {isPending && <Spinner color="current" size="sm" />}
-              {event ? 'Save changes' : 'Create event'}
-            </>
-          )}
-        </Button>
       )}
+      <FormSelectField
+        control={control}
+        name="feeMode"
+        label="TicketPulse fee"
+        description={feeExample(feeMode)}
+        options={FEE_OPTIONS}
+        isDisabled={isDisabled}
+      />
+    </>
+  );
+
+  const problem = formError && <FormError message={formError} />;
+  const saveLabel = event ? 'Save changes' : 'Create event';
+  const saveButton = (className: string) => (
+    <Button className={className} type="submit" isPending={formState.isSubmitting}>
+      {({ isPending }) => (
+        <>
+          {isPending ? <Spinner color="current" size="sm" /> : <FloppyDisk aria-hidden />}
+          {saveLabel}
+        </>
+      )}
+    </Button>
+  );
+
+  const submit: ComponentProps<typeof Form>['onSubmit'] = (submitEvent) => {
+    void handleSubmit(save, (errors) => {
+      const field = firstProblem(errors);
+
+      if (field) {
+        selectTab(FIELD_TABS[field]);
+      }
+    })(submitEvent);
+  };
+
+  if (layout === 'tabs') {
+    return (
+      <Form className="flex flex-col gap-4" validationBehavior="aria" onSubmit={submit}>
+        <Tabs
+          className="w-full"
+          selectedKey={tab}
+          onSelectionChange={(key) => {
+            selectTab(String(key));
+          }}
+        >
+          <TabList label="Event settings" tabs={tabs} />
+          <Tabs.Panel className="px-0 pt-4" id="details">
+            <TabCard title="What buyers read about your event.">{details}</TabCard>
+          </Tabs.Panel>
+          <Tabs.Panel className="px-0 pt-4" id="schedule">
+            <TabCard title="When and where it happens. Times are in the event's timezone.">
+              {schedule}
+            </TabCard>
+          </Tabs.Panel>
+          <Tabs.Panel className="px-0 pt-4" id="rules">
+            <TabCard title="Who can buy, what happens if plans change, and who pays our fee.">
+              {rules}
+            </TabCard>
+          </Tabs.Panel>
+          {images && (
+            <Tabs.Panel className="px-0 pt-4" id={NO_FORM_TAB}>
+              {images}
+            </Tabs.Panel>
+          )}
+        </Tabs>
+        {problem}
+        {canEdit && tab !== NO_FORM_TAB && saveButton('self-start')}
+      </Form>
+    );
+  }
+
+  const isPanel = layout === 'panel';
+
+  return (
+    <Form
+      className={isPanel ? 'flex flex-col gap-4 p-1' : 'grid gap-x-8 gap-y-4 lg:grid-cols-2'}
+      validationBehavior="aria"
+      onSubmit={submit}
+    >
+      {problem && <div className="lg:col-span-2">{problem}</div>}
+      <div className="flex flex-col gap-4">{details}</div>
+      <div className="flex flex-col gap-4">
+        {schedule}
+        {rules}
+      </div>
+      {canEdit && saveButton(isPanel ? 'w-full' : 'justify-self-start lg:col-span-2')}
     </Form>
   );
 }

@@ -5,6 +5,27 @@ const SEARCH = 'Search name, email or order code';
 test.describe('as the owner', () => {
   test.use({ storageState: STORAGE_STATE });
 
+  test('a long list scrolls inside its table, with paging always in view', async ({ page }) => {
+    await page.goto('/orders');
+
+    const main = page.getByRole('main');
+    const header = page.getByRole('columnheader', { name: 'Buyer' });
+
+    await expect(page.getByRole('navigation', { name: 'Pages' })).toBeInViewport();
+    await expect(page.getByRole('link', { name: /^TP-/ }).last()).not.toBeInViewport();
+    expect(
+      await main.evaluate(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight),
+    ).toBe(0);
+
+    const rows = page.locator('.table__scroll-container');
+
+    await rows.hover();
+    await page.mouse.wheel(0, 2_000);
+    await expect.poll(() => rows.evaluate(({ scrollTop }) => scrollTop)).toBeGreaterThan(0);
+    await expect(header).toBeInViewport();
+    await expect(page.getByRole('navigation', { name: 'Pages' })).toBeInViewport();
+  });
+
   test('orders can be searched and opened, and the figures agree', async ({ page }) => {
     await openEvent(page, 'Riverside Festival 2027');
 

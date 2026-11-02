@@ -1,5 +1,6 @@
 'use client';
 
+import { FloppyDisk, Plus } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -95,7 +96,13 @@ export function CategoryDialog({
         <Button fullWidth type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>
-              {isPending && <Spinner color="current" size="sm" />}
+              {isPending ? (
+                <Spinner color="current" size="sm" />
+              ) : category ? (
+                <FloppyDisk aria-hidden />
+              ) : (
+                <Plus aria-hidden />
+              )}
               {category ? 'Save changes' : 'Add category'}
             </>
           )}

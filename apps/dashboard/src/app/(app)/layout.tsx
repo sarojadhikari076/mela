@@ -14,28 +14,29 @@ import { DesktopSidebar, SidebarToggle } from '../../components/shell/sidebar';
 import { SidebarBrand } from '../../components/shell/sidebar-brand';
 import { SidebarProvider } from '../../components/shell/sidebar-state';
 import { UserMenu } from '../../components/user-menu';
-import { SIDEBAR_COOKIE } from '../../lib/navigation';
+import { requestTime } from '../../lib/event-summary';
+import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
+import { chooseSidebarEvent } from '../../lib/sidebar-event';
 import {
   getActiveMembership,
   getAttention,
   getCurrentUser,
   getMemberships,
+  getSidebarEvents,
 } from '../../lib/session';
 
 /**
  * Everything in this group needs a session. The API is what enforces it.
  *
- * `crumbs` and `eventnav` are parallel routes, so they render on the server from the URL. The
- * event's name is there on first paint, with nothing to fill in after hydration.
+ * `crumbs` is a parallel route, so it renders on the server from the URL. The event's name is there
+ * on first paint, with nothing to fill in after hydration.
  */
 export default async function AppLayout({
   children,
   crumbs,
-  eventnav,
 }: {
   children: ReactNode;
   crumbs: ReactNode;
-  eventnav: ReactNode;
 }) {
   const user = await getCurrentUser();
 
@@ -54,12 +55,23 @@ export default async function AppLayout({
   }
 
   // A problem here shouldn't take the whole dashboard down with it.
-  const attention = await getAttention(active.id).catch(() => []);
+  const [attention, events] = await Promise.all([
+    getAttention(active.id).catch(() => []),
+    getSidebarEvents(active.id).catch(() => []),
+  ]);
   const canEditEvents = EVENT_EDITOR_ROLES.includes(active.role);
   const navigation = (
     <div className="flex flex-col gap-4">
       <OrganizationSwitcher organizations={memberships} activeId={active.id} />
-      <NavLinks canEditEvents={canEditEvents} eventNav={eventnav} />
+      <NavLinks
+        canEditEvents={canEditEvents}
+        defaultEventId={chooseSidebarEvent(
+          events,
+          cookieStore.get(SIDEBAR_EVENT_COOKIE)?.value,
+          requestTime(),
+        )}
+        events={events}
+      />
     </div>
   );
 

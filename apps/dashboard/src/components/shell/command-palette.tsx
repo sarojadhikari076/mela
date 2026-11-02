@@ -148,7 +148,7 @@ export function CommandPalette({
   }, [events, pathname]);
 
   const inThisEvent: CommandItem[] = currentEvent
-    ? eventNavItems(currentEvent.id).map(({ href, label, icon }) => ({
+    ? eventNavItems(currentEvent.id, canEditEvents).map(({ href, label, icon }) => ({
         id: `${HERE_PREFIX}${href}`,
         label,
         keywords: currentEvent.name,
@@ -164,9 +164,11 @@ export function CommandPalette({
     icon: Ticket,
   }));
 
-  const pages: CommandItem[] = NAV_ITEMS.filter(({ needsEventEditor }) => !needsEventEditor).map(
-    ({ href, label, icon }) => ({ id: href, label, icon }),
-  );
+  const pages: CommandItem[] = NAV_ITEMS.map(({ href, label, icon }) => ({
+    id: href,
+    label,
+    icon,
+  }));
 
   const actions: CommandItem[] = [
     ...(canEditEvents

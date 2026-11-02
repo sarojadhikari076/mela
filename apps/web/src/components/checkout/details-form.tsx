@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowRight } from '@gravity-ui/icons';
 import {
   Button,
   Checkbox,
@@ -226,7 +227,7 @@ export function DetailsForm({
       <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
         {({ isPending }) => (
           <>
-            {isPending && <Spinner color="current" size="sm" />}
+            {isPending ? <Spinner color="current" size="sm" /> : <ArrowRight aria-hidden />}
             {isFree ? 'Get tickets' : 'Continue to payment'}
           </>
         )}

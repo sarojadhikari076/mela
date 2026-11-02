@@ -1,5 +1,6 @@
 'use client';
 
+import { Xmark } from '@gravity-ui/icons';
 import { Button, ListBox, SearchField, Select } from '@heroui/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -110,7 +111,6 @@ export function ListToolbar({
       ))}
       {isFiltered && (
         <Button
-          size="sm"
           variant="ghost"
           onPress={() => {
             change(
@@ -120,6 +120,7 @@ export function ListToolbar({
             );
           }}
         >
+          <Xmark aria-hidden />
           Clear filters
         </Button>
       )}

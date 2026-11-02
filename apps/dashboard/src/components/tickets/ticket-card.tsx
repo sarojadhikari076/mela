@@ -68,10 +68,13 @@ export function TicketCard({
   ticket,
   controls,
   isOverlay = false,
+  onOpen,
 }: {
   ticket: BoardTicket;
   controls?: ReactNode;
   isOverlay?: boolean;
+  /** The whole card is the target, while the title stays the one thing a keyboard stops on. */
+  onOpen?: () => void;
 }) {
   const { name, itemType, saleMode, salesState, visibility, minimumAge, timing, entry } = ticket;
   const optionCount = ticket.optionGroupIds.length;
@@ -80,7 +83,7 @@ export function TicketCard({
 
   return (
     <Card
-      className={`gap-1.5 px-3 py-2.5 ${isOverlay ? 'rotate-1 cursor-grabbing shadow-xl' : 'rounded-none bg-transparent shadow-none'}`}
+      className={`relative gap-1.5 px-3 py-2.5 ${isOverlay ? 'rotate-1 cursor-grabbing shadow-xl' : 'rounded-none bg-transparent shadow-none'}`}
     >
       <div className="flex items-start gap-2">
         {ticket.imageUrl ? (
@@ -95,7 +98,19 @@ export function TicketCard({
         ) : (
           <Icon aria-hidden className="mt-0.5 shrink-0 text-muted" />
         )}
-        <Card.Title className="min-w-0 flex-1 text-sm leading-5 break-words">{name}</Card.Title>
+        <Card.Title className="min-w-0 flex-1 text-sm leading-5 break-words">
+          {onOpen ? (
+            <button
+              className="text-left outline-none after:absolute after:inset-0 hover:underline focus-visible:underline"
+              type="button"
+              onClick={onOpen}
+            >
+              {name}
+            </button>
+          ) : (
+            name
+          )}
+        </Card.Title>
         {controls}
       </div>
 

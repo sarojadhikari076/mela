@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowRightFromSquare, Check } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph, Spinner } from '@heroui/react';
 import { invitationsControllerAccept, invitationsControllerPreview } from '@ticketpulse/api-client';
 import type { InvitationPreview } from '@ticketpulse/contracts';
@@ -130,6 +131,7 @@ export function InvitationPanel({ signedInEmail }: { signedInEmail: string | nul
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <Heading level={1} className="text-2xl">
+          <Check aria-hidden />
           Join {invitation.organizationName}
         </Heading>
         <Paragraph>
@@ -164,6 +166,7 @@ export function InvitationPanel({ signedInEmail }: { signedInEmail: string | nul
               void signOut();
             }}
           >
+            <ArrowRightFromSquare aria-hidden />
             Sign out
           </Button>
         </div>

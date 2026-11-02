@@ -1,6 +1,7 @@
 import { listMembersQuerySchema, ORGANIZATION_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
+import { ListPage } from '../../../components/data/list-page';
 import { ListScope } from '../../../components/data/list-scope';
 import { ListToolbar } from '../../../components/data/list-toolbar';
 import { ForbiddenSection } from '../../../components/shell/empty-section';
@@ -46,25 +47,23 @@ export default async function TeamPage({
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <ListPage>
       <PageHeader
         actions={<InviteButton actorRole={organization.role} organizationId={organization.id} />}
         description={DESCRIPTION}
         title={TITLE}
       />
-      <div className="flex flex-col gap-4">
-        <ListScope>
-          <ListToolbar filters={[ROLE_FILTER]} searchLabel="Search names and emails" />
-          <MembersTable
-            actorRole={organization.role}
-            organizationId={organization.id}
-            page={members}
-          />
-        </ListScope>
-      </div>
       {invitations && invitations.length > 0 && (
         <PendingInvitations invitations={invitations} organizationId={organization.id} />
       )}
-    </div>
+      <ListScope>
+        <ListToolbar filters={[ROLE_FILTER]} searchLabel="Search names and emails" />
+        <MembersTable
+          actorRole={organization.role}
+          organizationId={organization.id}
+          page={members}
+        />
+      </ListScope>
+    </ListPage>
   );
 }

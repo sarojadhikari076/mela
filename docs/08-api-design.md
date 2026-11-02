@@ -127,6 +127,7 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/sales/trend?days=
 /v1/organizations/:orgId/sales/events
 /v1/organizations/:orgId/events/:eventId/sales/trend?days=
+/v1/organizations/:orgId/events/:eventId/ticket-types/:ticketTypeId/sales
 /v1/organizations/:orgId/audit-log
 /v1/organizations/:orgId/stripe
 /v1/organizations/:orgId/stripe/onboarding-link

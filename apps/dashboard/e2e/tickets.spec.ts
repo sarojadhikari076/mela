@@ -193,7 +193,7 @@ test('a card can be dragged between columns and stays there after a reload', asy
   await drag(page, card(page, 'T-Shirt'), page.getByRole('region', { name: 'Merchandise' }), 120);
 
   await expectOrder(page, 'Merchandise', ['T-Shirt']);
-  await expect(page.getByRole('region', { name: 'Tickets' })).toContainText('Nothing here yet');
+  await expect(page.getByRole('region', { name: 'Tickets' })).toContainText('No tickets yet');
 
   await page.reload();
   await expectOrder(page, 'Merchandise', ['T-Shirt']);
@@ -371,7 +371,7 @@ test('the board fills the window, and only columns scroll', async ({ page }) => 
   await expect(heading).toBeInViewport();
 
   // The event's header belongs to the overview, so the board keeps that space.
-  await expect(page.getByRole('button', { name: 'Edit event' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Edit event' })).toBeHidden();
 
   const scroll = await page.getByRole('main').evaluate((main) => ({
     page: main.scrollHeight - main.clientHeight,
@@ -417,4 +417,34 @@ test('shared capacity is managed on its own page', async ({ page }) => {
   await expect(dialog).toBeHidden();
 
   await expect(page.getByRole('row', { name: /General admission/ })).toContainText('25');
+});
+
+test('a ticket opens with its figures, and its editor is one step on', async ({ page }) => {
+  await openEvent(page, 'Riverside Festival 2027');
+  await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+  await page.getByRole('button', { name: 'Weekend Pass', exact: true }).click();
+
+  const details = page.getByRole('dialog', { name: 'Weekend Pass' });
+
+  await expect(details.getByTestId('ticket-sales-loading')).toBeHidden();
+  await expect(details.getByText('Revenue')).toBeVisible();
+  await expect(details.getByText('Orders', { exact: true })).toBeVisible();
+  await expect(details.getByRole('region', { name: 'Latest orders' })).toContainText('TP-');
+  await expect(details).toContainText('shared with other tickets');
+
+  await details.getByRole('button', { name: 'Edit ticket' }).click();
+  await expect(page.getByRole('dialog', { name: 'Edit ticket' })).toBeVisible();
+});
+
+test('the board scrolls sideways with the pointer over a ticket', async ({ page }) => {
+  await openEvent(page, 'Riverside Festival 2027');
+  await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+
+  const card = page.getByTestId('ticket-Weekend Pass');
+
+  await card.hover();
+  await page.mouse.wheel(300, 0);
+  await expect
+    .poll(() => card.evaluate((element) => element.closest('.snap-x')?.scrollLeft ?? 0))
+    .toBeGreaterThan(0);
 });

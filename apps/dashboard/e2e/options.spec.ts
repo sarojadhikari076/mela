@@ -46,7 +46,9 @@ test('a preset becomes an option with stock, and a ticket picks it up', async ({
   await ticket.getByRole('textbox', { name: 'Name' }).fill('Tour T-Shirt');
   await ticket.getByLabel('Price (£)').fill('20');
   await ticket.getByLabel('Quantity').fill('100');
-  await ticket.getByRole('checkbox', { name: /T-shirt size/ }).click({ force: true });
+  await ticket.getByRole('group').filter({ hasText: 'Nothing extra' }).click();
+  await page.getByRole('option', { name: /T-shirt size/ }).click();
+  await page.keyboard.press('Escape');
   await ticket.getByRole('button', { name: 'Add ticket' }).click();
   await expect(ticket).toBeHidden();
   await expect(page.getByTestId('ticket-Tour T-Shirt')).toContainText('1 option');

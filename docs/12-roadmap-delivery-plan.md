@@ -196,7 +196,7 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 
 - [ ] Public homepage, browse, filters, search
 - [ ] Event listing opt-in, moderation queue
-- [ ] Structured data, sitemaps, Open Graph images
+- [x] Structured data, sitemaps, Open Graph images
 
 **AI assistant**
 

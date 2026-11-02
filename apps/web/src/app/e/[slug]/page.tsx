@@ -1,11 +1,13 @@
 import { CircleXmark, Ticket } from '@gravity-ui/icons';
 import { Skeleton } from '@heroui/react';
+import type { PublicEvent } from '@ticketpulse/contracts';
 import { EmptyState, EventPage } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { TicketPicker } from '../../../components/event/ticket-picker';
+import { eventStructuredData, toScriptJson } from '../../../lib/event-structured-data';
 import {
   displayPrice,
   getAvailability,
@@ -13,6 +15,7 @@ import {
   toPageContent,
   toSections,
 } from '../../../lib/public-events';
+import { siteUrl } from '../../../lib/site';
 
 /**
  * Cache Components needs one path to check the route against at build time, when no API is
@@ -44,7 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    openGraph: { title, description, type: 'website', images },
+    alternates: { canonical: `/e/${slug}` },
+    openGraph: { title, description, type: 'website', url: `/e/${slug}`, images },
     twitter: { card: images ? 'summary_large_image' : 'summary', title, description, images },
   };
 }
@@ -55,7 +59,8 @@ async function FromPrice({ slug }: { slug: string }) {
   return price && <p>{price === 'Free' ? price : `From ${price}, all fees included`}</p>;
 }
 
-async function LiveTickets({ slug, timeZone }: { slug: string; timeZone: string }) {
+async function LiveTickets({ event }: { event: PublicEvent }) {
+  const { slug, timezone: timeZone } = event;
   const availability = await getAvailability(slug);
 
   if (!availability) {
@@ -66,11 +71,23 @@ async function LiveTickets({ slug, timeZone }: { slug: string; timeZone: string 
     );
   }
 
+  const structuredData = (
+    <script
+      dangerouslySetInnerHTML={{
+        __html: toScriptJson(eventStructuredData(event, availability, `${siteUrl()}/e/${slug}`)),
+      }}
+      type="application/ld+json"
+    />
+  );
+
   if (availability.saleStatus === 'CANCELLED') {
     return (
-      <EmptyState icon={CircleXmark} title="This event has been cancelled">
-        The organiser will contact ticket holders about refunds.
-      </EmptyState>
+      <>
+        {structuredData}
+        <EmptyState icon={CircleXmark} title="This event has been cancelled">
+          The organiser will contact ticket holders about refunds.
+        </EmptyState>
+      </>
     );
   }
 
@@ -84,6 +101,7 @@ async function LiveTickets({ slug, timeZone }: { slug: string; timeZone: string 
 
   return (
     <>
+      {structuredData}
       {availability.saleStatus === 'ENDED' && (
         <p className="text-muted">This event has ended, so tickets are no longer on sale.</p>
       )}
@@ -134,7 +152,7 @@ export default async function PublicEventPage({ params }: Props) {
         }
         tickets={
           <Suspense fallback={<TicketsSkeleton />}>
-            <LiveTickets slug={slug} timeZone={event.timezone} />
+            <LiveTickets event={event} />
           </Suspense>
         }
       />

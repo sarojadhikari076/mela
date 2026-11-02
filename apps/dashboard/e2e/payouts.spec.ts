@@ -8,7 +8,7 @@ test.describe('as the owner', () => {
   test.use({ storageState: STORAGE_STATE });
 
   test('a connected organisation shows it can sell', async ({ page }) => {
-    await page.goto('/settings');
+    await page.goto('/settings?tab=payouts');
 
     await expect(card(page).getByText('Active', { exact: true })).toBeVisible();
     await expect(card(page).getByText('You can sell paid tickets.')).toBeVisible();
@@ -27,7 +27,7 @@ test.describe('as a new organiser', () => {
   test.use({ storageState: NEW_ORGANISER_STATE });
 
   test('payouts start as not connected', async ({ page }) => {
-    await page.goto('/settings');
+    await page.goto('/settings?tab=payouts');
 
     await expect(card(page).getByText('Not connected')).toBeVisible();
   });
@@ -36,7 +36,7 @@ test.describe('as a new organiser', () => {
 test.describe('as finance', () => {
   test('payouts can be read, not changed', async ({ page }) => {
     await signIn(page, FINANCE);
-    await page.goto('/settings');
+    await page.goto('/settings?tab=payouts');
 
     await expect(card(page).getByText('Active', { exact: true })).toBeVisible();
     await expect(card(page).getByText('Only the organisation’s owner')).toBeVisible();

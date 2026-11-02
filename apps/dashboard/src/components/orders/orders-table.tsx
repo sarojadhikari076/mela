@@ -22,7 +22,14 @@ const COLUMNS: DataColumn<OrderRow>[] = [
     header: 'Order',
     isRowHeader: true,
     allowsSorting: true,
-    cell: (order) => <TextLink href={orderHref(order) as Route}>{order.code}</TextLink>,
+    cell: (order) => (
+      <TextLink
+        className="font-medium whitespace-nowrap no-underline hover:underline"
+        href={orderHref(order) as Route}
+      >
+        {order.code}
+      </TextLink>
+    ),
   },
   {
     id: 'buyer',

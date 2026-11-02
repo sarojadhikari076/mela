@@ -7,20 +7,18 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1's exit test has passed, and only wallets remain on its list. M2, Private alpha, is next.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** None. M1 is finished apart from Apple Pay and Google Pay, which wait for staging. Checkout, orders, signed tickets, the confirmation email, real webhooks and the first k6 test all work on the local stack in Stripe test mode. The owner hasn't yet said what's next, and refunds are the recommendation. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** None. The owner's 12-point design list is built and waiting for their test. M1 is finished apart from Apple Pay and Google Pay, which wait for staging. Checkout, orders, signed tickets, the confirmation email, real webhooks and the first k6 test all work on the local stack in Stripe test mode. The owner hasn't yet said what's next, and refunds are the recommendation. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-The owner's 14-point improvement list is part done. Still to do, in this order:
+The owner tests the 12-point design list below. Then, of the earlier 14-point list, still to do in this order:
 
-1. **Code clean-up (item 4).** Replace the remaining `const UNREACHABLE` copies and `as { title?: string }` casts with `attempt` from `@ticketpulse/api-client`, use `formatCount`, and split `ticket-board.tsx` (over 1,000 lines) and `ticket-drawer.tsx`.
-2. **Dashboard polish (items 2, 11 and 14).** Check every form and drawer in both themes at phone width: Settings, event editor, ticket drawer, order page, sign-in. Field contrast is fixed in tokens, but these screens haven't been reviewed since.
-3. **Gaps (item 12).** Promo codes, add-ons and text questions at checkout, general API rate limiting, the sign-in forms' `method` (see Known problems), CSV export, an attendee list and server search in the command palette.
-4. Run the whole of `pnpm test:e2e`. Only events, orders, audit log, storefront and preview specs have run since these changes.
-5. Then refunds and cancelling, which must exist before real sales.
+1. **Code clean-up (item 4).** Replace the remaining `const UNREACHABLE` copies and `as { title?: string }` casts with `attempt` from `@ticketpulse/api-client`, use `formatCount`, and split `ticket-board.tsx` (still about 1,000 lines) and `ticket-drawer.tsx`.
+2. **Gaps (item 12).** Promo codes, add-ons and text questions at checkout, general API rate limiting, the sign-in forms' `method` (see Known problems), CSV export, an attendee list and server search in the command palette.
+3. Then refunds and cancelling, which must exist before real sales.
 
 ## Built and verified
 
@@ -29,6 +27,21 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**The 12-point design list.** Needs `pnpm dev` restarted, so the new routes, the sales route and the removed sidebar slot load.
+
+1. Open any form or toolbar. Fields, selects, search and buttons side by side are one height, and fields have no border, as the Netflix theme shows them. Check Light too. At phone width they stay level.
+2. Open Home. All events and All orders are small and quiet beside their headings. Links inside sentences take the size of the sentence.
+3. Open Orders. The table fills the page, rows scroll under a fixed header, and paging sits at the bottom of the table's surface. Audience, Team, Audit log, Promotions and Events' table view do the same.
+4. In the sidebar, the Event section has a picker with the event's pages under it. Go to Finance or Orders: they stay. Reload: they stay. Search the picker and choose another event: you stay on the same kind of page. Collapse the sidebar with Cmd or Ctrl B: the picker becomes a thumbnail.
+5. Open an event and choose Settings, or Edit event. Details, Date and place, Sales rules and Images are tabs, with one Save. Clear the name, go to Sales rules and save: it opens Details and shows the problem. The overview no longer has images. Each step of a draft's checklist opens the right tab.
+6. Open Settings. General, Payouts, VAT and System are tabs, and reloading keeps the tab.
+7. Open Manage tickets. Each column's add button sits after the "⋯" at the top right. An empty column has its icon and message in the middle. With the pointer over a ticket, scroll sideways: the board moves.
+8. Choose a ticket. A drawer shows sold, orders, revenue, what's left, 30 days of sales, its price and set-up, and the latest orders. Edit ticket goes on to the editor. As `door@`, there are no sales figures.
+9. In the editor, "Also counts towards", "Offered with" and "What buyers are asked" are searchable fields. "Order limits, age and entry times" and its arrow are on one line. In a promo code, "Applies to" is the same field.
+10. Every button with a verb, every menu item and every tab has an icon.
+11. On the storefront, choose tickets, Continue, then go back. The button is ready, and Continue starts a new checkout.
+12. Open http://localhost:3000/robots.txt and /sitemap.xml. Both sites show the new favicon. View an event page's source for its Event data and share image tags.
 
 **Storefront, checkout and ticket email.** Needs `pnpm dev` restarted, which applies the migration. The dashboard's remaining refactors are listed under Next step.
 
@@ -305,6 +318,10 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Webhooks only reach this machine while `pnpm stripe:listen` runs.** `pnpm dev` doesn't start it. Without it, a buyer who closes the tab has no order until a reconciliation job exists (doc 07).
 - **Finance and admins see a stale payout status** until an owner opens Settings, if no webhook arrives, because only owners can refresh.
 - **The organisation switcher's menu is see-through inside the phone drawer,** so its items overlap the navigation behind them. Seen once at phone width, and it still works.
+- **Sortable tables log a hydration warning in development.** React Aria renders `aria-sort="none"` on the server and leaves it off in the browser, so Next's dev badge can show "1 Issue" on list pages. Nothing changes on screen, and it's in the library's output, not ours.
+- **The sidebar's event picker lists the first 100 events.** An event past that still works by its address, and the picker reads "Choose an event". It needs server search once an organiser gets near that many.
+- **Going back from checkout leaves the earlier hold in place.** Continue starts a new one, and the first lapses after 15 minutes, so a buyer who goes back on the last ticket can be told it's gone until then.
+- **The favicons and share image use the provisional mark.** Replace them once the brand identity is decided, which is on the owner's list. An event's share image is its cover, and one with no cover falls back to the site's.
 - **Only publishing checks payouts.** An account Stripe restricts later leaves its live events on sale, and an option with a price on a free ticket takes money with no check. Checkout must check before taking payment. See doc 16.
 - **An organiser leaving Stripe isn't noticed.** `account.application.deauthorized` and `v2.core.account.closed` aren't handled. Add both with checkout.
 - **A missed webhook isn't caught.** No job reconciles accounts yet. Returning from Stripe refreshes the status, so local work doesn't need `stripe listen`.
@@ -338,7 +355,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Checkout doesn't offer add-ons, text questions, whole-order questions, health questions or promo codes yet,** and donation tickets charge their minimum. The API takes add-ons, but no page shows them. A required text or health question isn't enforced.
 - **Nothing limits holds per buyer or IP,** so a script could hold capacity for 15 minutes at a time. This must exist before release (doc 07).
 - **Event edits take up to a minute to reach the public page,** and a page that's just been published can stay missing for about 10 seconds. Prices and ticket states are always live. See doc 14, decision 118.
-- **The event page has no location map, lineup, FAQs, add to calendar, organiser page or event theming,** and no structured data (M3). Its LCP and JS budgets in docs 03 and 11 haven't been measured, and the cover isn't resized for phones.
+- **The event page has no location map, lineup, FAQs, add to calendar, organiser page or event theming.** Its LCP and JS budgets in docs 03 and 11 haven't been measured, and the cover isn't resized for phones.
 - **Public routes have no rate limit,** and `Cache-Control` on availability does nothing until a CDN sits in front. General API rate limiting must cover them before release.
 - **The first visit to an event renders on request.** Only a placeholder path is built ahead, so nothing is prerendered per event, and this hasn't been load tested.
 - **Only per-ticket choice options are asked at checkout** (decision 130). The access limits and 30-day deletion for health data (doc 09, decision 082) arrive with answers, and the 30 days is waiting on the solicitor.
@@ -396,6 +413,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- The owner's 12-point design list: measured the theme builder and found our 1px field border made every field 38px beside 36px buttons, so fields now match the preset, with a token fill on raised surfaces. Added a sidebar event picker, tabbed Settings for events and organisations, tables that fill the page, searchable multi-selects, a ticket details drawer with a new sales route, three kinds of link and icons throughout. The board's sideways scroll was stopped by `overscroll-contain` on each column, and the stuck storefront button by Next keeping page state in an `Activity`. Added favicons, a sitemap, robots, a manifest, share images and Event structured data.
 - Improvement pass, part 2: the storefront gained a theme control, a home page, a one-column event page with tickets edge to edge, a three-step checkout that takes phone and address, ticket stubs and status pages. The order email was rebuilt with a shared layout, inline QR codes and a calendar file, because a credential must never sit in a URL. Lint caught the calendar file failing to escape semicolons.
 - Improvement pass, part 1: owner's list before new features. Added one paged, searchable, sortable list contract and a `DataGrid` for every organiser table, organisation-wide Orders and Audience, daily sales in SQL with charts on Home, Finance and the overview, skeletons and 400, 404 and 500 pages. Fixed input contrast at its root: the preset's field had no border and a card's fill. Removed the event drawer, and TanStack Table and Query, which nothing imported. The old events filter only saw the page it had loaded.
 - M1's list: ran a whole payment plan on the connected account with a Stripe test clock, covering deposit, off-session instalments with our fee, failure, recovery, a bank's challenge and default. The first run failed on a null fee, because Stripe attaches it just after the charge. Added Apple Pay and Google Pay buttons, which can't be proven without HTTPS, and a scripted, captioned demo recording with a real test card payment.
@@ -405,5 +423,3 @@ Newest first. Keep the last 10.
 - First real payment: Stripe's test card bought a ticket on New festival's real connected account. Stripe shows £20.65 with a 65p application fee, and the database shows the order, 1 sold and 0 held. Watching it showed three things tests hadn't: the confirmation promised tickets that don't exist yet, the timer didn't show the hold's extension, and the event page logged a Next.js error.
 - Checkout slice 2: added `POST /v1/checkouts/:id/payment` on the connected account, the Payment Element, an `orders` module, and one transaction that turns holds into sales and writes the order. Stripe is always asked what happened, so the webhook and confirmation page can race safely. A payment after a lapsed hold takes the tickets again, or refunds once. Reading the event registry showed a second consumer replaced the first, which would have stopped expired promo codes being released, so topics now reach every consumer. Nineteen guards were broken on purpose. Fifteen were caught. A payment naming another checkout survived until it got its own test, and the other three are each repeated by a second check in the same path.
 - Checkout slice 1: added a `checkout` module with signed tokens, every sales rule in a pure `resolveBasket`, a server quote, all-or-nothing holds, details and cancelling, plus a ticket picker and checkout page. 100 parallel buyers of one ticket gets exactly one hold. Buyers never see stock, because the inventory error is replaced on the way out.
-- Stripe Connect onboarding: added a `payments` module with Accounts v2 connection, onboarding links, a signed webhook stored and worked on through the outbox, a Payouts card in Settings, and payouts as a publish requirement for anything paid. Stripe's SDK types corrected two things from its docs: account links take no `configurations`, and an event's context is an object. Seventeen guards were broken on purpose. Two survived until their tests got stricter, and the third, a missing signature header, is already refused by the SDK. A real test onboarding then reached Active, and showed In review could never change without a webhook, so Settings now asks Stripe on each visit until an account is active.
-- Public event page: added `/v1/public/events/:slug` and its availability route, with explicit schemas that never expose stock, and `/e/[slug]` on the storefront, with cached details, streamed live tickets, a phone bar and share metadata. The from price now counts the cheapest required option still in stock, which closes the risk in doc 16. Seeing the real page showed the preview quoting a ticket that wasn't on sale, so both now use one rule. Thirteen guards were broken on purpose. Twelve were caught, and the thirteenth turned out not to change any response, so it proved nothing.

@@ -1,6 +1,6 @@
 'use client';
 
-import { Ellipsis, Percent, Plus } from '@gravity-ui/icons';
+import { Ellipsis, Pencil, Percent, Plus, TrashBin } from '@gravity-ui/icons';
 import {
   Button,
   Chip,
@@ -22,6 +22,7 @@ import { useState } from 'react';
 import { browserApi } from '../../lib/browser-api';
 import { describeDiscount, PROMO_STATE_COLORS, PROMO_STATE_LABELS } from '../../lib/promo-labels';
 import { DataGrid, type DataColumn } from '../data/data-grid';
+import { ListPage } from '../data/list-page';
 import { ListScope } from '../data/list-scope';
 import { ListToolbar } from '../data/list-toolbar';
 import { ConfirmDialog } from '../team/confirm-dialog';
@@ -152,9 +153,11 @@ export function PromoCodesManager({
                 }}
               >
                 <DropdownItem id="edit" textValue="Edit">
+                  <Pencil aria-hidden />
                   <Label>Edit</Label>
                 </DropdownItem>
                 <DropdownItem id="delete" textValue="Delete" variant="danger">
+                  <TrashBin aria-hidden />
                   <Label>Delete</Label>
                 </DropdownItem>
               </DropdownMenu>
@@ -165,7 +168,7 @@ export function PromoCodesManager({
   ];
 
   return (
-    <section aria-label="Promo codes" className="flex flex-col gap-4">
+    <ListPage aria-label="Promo codes">
       {page.total === 0 && !isFiltered ? (
         <EmptyState action={addCode} icon={Percent} size="lg" title="No promo codes yet">
           Reward early supporters, or thank a partner with a discount.
@@ -212,6 +215,6 @@ export function PromoCodesManager({
           onConfirm={() => remove(removing)}
         />
       )}
-    </section>
+    </ListPage>
   );
 }
