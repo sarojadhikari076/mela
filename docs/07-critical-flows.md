@@ -186,7 +186,7 @@ Rules that apply throughout:
 - An order with no Stripe payment can't be refunded. Cancel it instead.
 - When a whole order goes back, by refund or cancelling, its promo use goes back too. A partial refund keeps the use.
 - Refunds and cancelling need the Finance, Admin or Owner role, and they write to the audit log.
-- A scanned ticket cannot be refunded without an explicit override. **Not built, because scans don't exist yet.**
+- A scanned ticket cannot be refunded or cancelled without an explicit override, `overrideScanned`. An amount touches no ticket, so it needs none, and a cancelled event's bulk refund overrides, because everyone is owed it.
 - Capacity returns to the pool only when the organiser chooses to resell it.
 - The buyer gets an email once a refund succeeds or an order is cancelled.
 - Cancelling an event moves no money, because event managers can cancel and can't refund. `event.cancelled` has no consumer. The event's page shows what's owed until someone starts the run.
@@ -271,7 +271,9 @@ flowchart TD
 - Local storage uses IndexedDB, and the manifest is removed after the event.
 - Online, the unique index makes double admission impossible.
 - Offline, two devices cannot coordinate. Duplicates are detected at sync and shown to staff. Assigning separate ticket groups to separate gates reduces the risk.
-- Door staff sessions are event-scoped and short-lived.
+- Door staff sessions are event-scoped and short-lived. **Not built: door staff can scan any event in their organisation, on a normal session.**
+- The online path is built. Everything above about manifests and offline sync comes in Phase 4, and a scanner with no signal says so and admits nobody.
+- Door staff can undo an entry. The scan stays, with `voided_at` set, and the ticket can be scanned again.
 
 ## 10. Virtual waiting room
 

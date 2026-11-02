@@ -257,6 +257,8 @@ function OrderDetails({
                       {holderName}
                       {ticket.attendeeEmail && `, ${ticket.attendeeEmail}`}
                       {ticket.attendeeEmailedAt && ', emailed'}
+                      {ticket.admittedAt &&
+                        `, let in ${formatDateTime(ticket.admittedAt, { timeZone: order.timezone })}`}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">

@@ -165,7 +165,10 @@ export class OrdersRepository {
       where: { id, organizationId },
       include: {
         ...WITH_ITEMS,
-        tickets: { orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }] },
+        tickets: {
+          orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }],
+          include: { scans: { where: { result: 'ADMITTED', voidedAt: null } } },
+        },
         refunds: { where: { status: 'PENDING' } },
       },
     });

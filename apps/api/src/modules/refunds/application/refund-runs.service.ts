@@ -183,7 +183,7 @@ export class RefundRunsService {
 
   private async refundOne(run: Run, order: { id: string; totalMinor: number }): Promise<void> {
     if (order.totalMinor === 0) {
-      await this.refunds.cancel(order.id, { returnToSale: false });
+      await this.refunds.cancel(order.id, { returnToSale: false, overrideScanned: true });
       return;
     }
 
@@ -195,6 +195,8 @@ export class RefundRunsService {
         kind: 'FULL',
         includeFees: true,
         returnToSale: false,
+        // The whole event was called off, so everyone is owed it, even anyone already through.
+        overrideScanned: true,
         ticketIds: [],
         items: [],
       },

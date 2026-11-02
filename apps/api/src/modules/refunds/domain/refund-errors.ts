@@ -29,3 +29,9 @@ export class RefundRunNotRetryableError extends DomainError {
   readonly status = 409;
   readonly title = 'There is nothing to retry yet';
 }
+
+export class TicketAlreadyUsedError extends DomainError {
+  readonly code = 'TICKET_ALREADY_USED';
+  readonly status = 409;
+  readonly title = 'A ticket on this order has already been used at the door';
+}

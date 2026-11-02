@@ -7489,6 +7489,199 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/events/{eventId}/checkin/scans": {
+      "post": {
+        "operationId": "CheckinController_scan",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResultDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Check-in"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/checkin/search": {
+      "get": {
+        "operationId": "CheckinController_search",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckinSearchDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Check-in"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/checkin/stats": {
+      "get": {
+        "operationId": "CheckinController_stats",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckinStatsDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Check-in"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/events/{eventId}/checkin/tickets/{ticketId}/undo": {
+      "post": {
+        "operationId": "CheckinController_undo",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Check-in"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/events/{eventId}/refund-run": {
       "get": {
         "operationId": "RefundRunsController_view",
@@ -15607,6 +15800,12 @@
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                   "nullable": true
+                },
+                "admittedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "nullable": true
                 }
               },
               "required": [
@@ -15619,7 +15818,8 @@
                 "holderName",
                 "attendeeName",
                 "attendeeEmail",
-                "attendeeEmailedAt"
+                "attendeeEmailedAt",
+                "admittedAt"
               ],
               "additionalProperties": false
             }
@@ -15651,7 +15851,9 @@
                     "CANCELLATION_EMAILED",
                     "ATTENDEE_CHANGED",
                     "ATTENDEE_EMAIL_REQUESTED",
-                    "ATTENDEE_EMAILED"
+                    "ATTENDEE_EMAILED",
+                    "TICKET_ADMITTED",
+                    "TICKET_ADMISSION_UNDONE"
                   ]
                 },
                 "actorName": {
@@ -16351,6 +16553,201 @@
         ],
         "additionalProperties": false
       },
+      "CreateScanDto": {
+        "type": "object",
+        "properties": {
+          "credential": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScanResultDto_Output": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ADMITTED",
+              "ALREADY_ADMITTED",
+              "VOID",
+              "WRONG_EVENT",
+              "NOT_VALID",
+              "EVENT_CANCELLED"
+            ]
+          },
+          "ticket": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "ticketName": {
+                "type": "string"
+              },
+              "holderName": {
+                "type": "string"
+              },
+              "manualCode": {
+                "type": "string"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "ticketName",
+              "holderName",
+              "manualCode",
+              "choices"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
+          "firstAdmission": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "byName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "at",
+              "byName"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
+          "otherEventName": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "outcome",
+          "ticket",
+          "firstAdmission",
+          "otherEventName"
+        ],
+        "additionalProperties": false
+      },
+      "CheckinSearchDto_Output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "ticketName": {
+                  "type": "string"
+                },
+                "holderName": {
+                  "type": "string"
+                },
+                "manualCode": {
+                  "type": "string"
+                },
+                "choices": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "buyerName": {
+                  "type": "string"
+                },
+                "orderCode": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "admission": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "byName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "byName"
+                  ],
+                  "additionalProperties": false,
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "ticketName",
+                "holderName",
+                "manualCode",
+                "choices",
+                "buyerName",
+                "orderCode",
+                "status",
+                "admission"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "CheckinStatsDto_Output": {
+        "type": "object",
+        "properties": {
+          "admitted": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "admitted",
+          "total"
+        ],
+        "additionalProperties": false
+      },
       "RefundRunProblemDto_Output": {
         "type": "object",
         "properties": {
@@ -16753,6 +17150,10 @@
               "EVENT_CANCELLED",
               "OTHER"
             ]
+          },
+          "overrideScanned": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -16853,6 +17254,10 @@
         "type": "object",
         "properties": {
           "returnToSale": {
+            "type": "boolean"
+          },
+          "overrideScanned": {
+            "default": false,
             "type": "boolean"
           }
         },

@@ -6,7 +6,7 @@ const ROLE_HINTS = {
   admin: 'Everything, including the team',
   event_manager: 'Creates and edits events and tickets',
   finance: 'Reads events, and will handle money',
-  door_staff: 'Reads events, and will scan tickets',
+  door_staff: 'Reads events, and scans tickets',
 } as const;
 
 /** Only what this person may hand out, using the same rule the API applies. */

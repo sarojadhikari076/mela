@@ -9,7 +9,7 @@ flowchart TB
   buyer[Buyer] --> cdn[Vercel Edge]
   organiser[Organiser] --> cdn
   door[Door staff] --> cdn
-  cdn --> web["apps/web: storefront, discovery, scanner"]
+  cdn --> web["apps/web: storefront, discovery"]
   cdn --> dash["apps/dashboard: organiser and platform admin"]
   web --> api["apps/api: NestJS HTTP"]
   dash --> api
@@ -106,7 +106,7 @@ These are not permanent. Move up once the blocking package supports the new vers
 ```
 ticketpulse/
 ├── apps/
-│   ├── web/              # Storefront, discovery, buyer tickets, PWA scanner
+│   ├── web/              # Storefront, discovery, buyer tickets
 │   ├── dashboard/        # Organiser dashboard and platform admin
 │   ├── api/              # NestJS: main-http.ts and main-worker.ts
 │   └── scanner/          # Expo app, added after launch

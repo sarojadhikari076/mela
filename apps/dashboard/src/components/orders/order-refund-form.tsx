@@ -90,6 +90,8 @@ export function OrderRefundForm({
   const [addOns, setAddOns] = useState<Record<string, string>>({});
   const [typedAmount, setTypedAmount] = useState('');
   const [includeFees, setIncludeFees] = useState(true);
+  const [overrideScanned, setOverrideScanned] = useState(false);
+  const hasUsedTickets = order.tickets.some(({ admittedAt }) => admittedAt !== null);
   const [returnToSale, setReturnToSale] = useState(false);
   const [reason, setReason] = useState<RefundReason>('REQUESTED_BY_CUSTOMER');
   const [quote, setQuote] = useState<RefundQuote | null>(null);
@@ -173,7 +175,7 @@ export function OrderRefundForm({
       refundsControllerCreate({
         client: browserApi,
         path: { orgId: organizationId, orderId: order.id },
-        body: { ...selection, clientKey, reason },
+        body: { ...selection, clientKey, reason, overrideScanned },
       }),
     );
 
@@ -268,6 +270,14 @@ export function OrderRefundForm({
 
       {kind !== 'AMOUNT' && (
         <div className="flex flex-col gap-3">
+          {hasUsedTickets && (
+            <SwitchRow
+              description="Someone has already been let in on this order. Their ticket stops working."
+              isSelected={overrideScanned}
+              label="Refund used tickets too"
+              onChange={setOverrideScanned}
+            />
+          )}
           <SwitchRow
             description="Also gives the TicketPulse fee back, in proportion to the refund."
             isSelected={includeFees}

@@ -45,6 +45,8 @@ function CancelDialog({
   onDone: () => void;
 }) {
   const [returnToSale, setReturnToSale] = useState(false);
+  const [overrideScanned, setOverrideScanned] = useState(false);
+  const hasUsedTickets = order.tickets.some(({ admittedAt }) => admittedAt !== null);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -56,7 +58,7 @@ function CancelDialog({
       refundsControllerCancel({
         client: browserApi,
         path: { orgId: organizationId, orderId: order.id },
-        body: { returnToSale },
+        body: { returnToSale, overrideScanned },
       }),
     );
 
@@ -94,6 +96,16 @@ function CancelDialog({
               {order.total.amountMinor > 0 &&
                 'No money goes back. To return it, refund the order instead.'}
             </Paragraph>
+            {hasUsedTickets && (
+              <Switch isSelected={overrideScanned} onChange={setOverrideScanned}>
+                <Switch.Content>
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                  <Label>Cancel used tickets too</Label>
+                </Switch.Content>
+              </Switch>
+            )}
             <Switch isSelected={returnToSale} onChange={setReturnToSale}>
               <Switch.Content>
                 <Switch.Control>

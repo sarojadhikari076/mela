@@ -19,7 +19,11 @@ import { HoldsService } from '../../inventory/index.js';
 import { OrderNotFoundError, OrdersRepository, toRefundView } from '../../orders/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
-import { OrderNotCancellableError, OrderNotRefundableError } from '../domain/refund-errors.js';
+import {
+  OrderNotCancellableError,
+  OrderNotRefundableError,
+  TicketAlreadyUsedError,
+} from '../domain/refund-errors.js';
 import { quoteRefund, type QuoteOrder } from '../domain/refund-quote.js';
 import { RefundsRepository } from '../infrastructure/refunds.repository.js';
 import { capacityOf, RefundSettlement } from './refund-settlement.service.js';
@@ -84,6 +88,21 @@ export class RefundsService {
     }
   }
 
+  /** Doc 07. Money with no tickets attached is not affected, so an amount needs no override. */
+  private refuseScanned(
+    order: LockedOrder,
+    ticketIds: readonly string[],
+    overrideScanned: boolean,
+  ): void {
+    const isUsed = order.tickets.some(
+      ({ id, scans }) => ticketIds.includes(id) && scans.length > 0,
+    );
+
+    if (isUsed && !overrideScanned) {
+      throw new TicketAlreadyUsedError();
+    }
+  }
+
   async quote(orderId: string, selection: RefundSelection): Promise<RefundQuote> {
     const { quote, currency } = await this.prisma.$transaction(async (transaction) => {
       const order = await this.lock(transaction, orderId);
@@ -102,7 +121,7 @@ export class RefundsService {
 
   private async open(
     orderId: string,
-    { clientKey, reason, ...selection }: CreateRefund,
+    { clientKey, reason, overrideScanned, ...selection }: CreateRefund,
     run: RefundRunLink | null,
   ): Promise<{ refund: Refund; isNew: boolean; order: LockedOrder }> {
     return this.prisma.$transaction(async (transaction) => {
@@ -122,6 +141,8 @@ export class RefundsService {
       if (amountMinor <= 0) {
         throw new OrderNotRefundableError('There is no money left to refund on that choice.');
       }
+
+      this.refuseScanned(order, ticketIds, overrideScanned);
 
       const refund = await transaction.refund.create({
         data: {
@@ -185,7 +206,7 @@ export class RefundsService {
    * Doc 06 only lets a paid order be cancelled. No money moves: cancelling takes tickets back, and
    * a refund is how money is returned. A partly refunded order goes on to a full refund instead.
    */
-  async cancel(orderId: string, { returnToSale }: CancelOrder): Promise<void> {
+  async cancel(orderId: string, { returnToSale, overrideScanned }: CancelOrder): Promise<void> {
     await this.prisma.$transaction(async (transaction) => {
       const order = await this.lock(transaction, orderId);
 
@@ -196,6 +217,12 @@ export class RefundsService {
       if (order.refunds.length > 0) {
         throw new OrderNotCancellableError('A refund on this order is still in progress.');
       }
+
+      this.refuseScanned(
+        order,
+        order.tickets.map(({ id }) => id),
+        overrideScanned,
+      );
 
       await this.tickets.void(transaction, order.id);
 

@@ -274,6 +274,7 @@ export class OrdersService {
         attendeeName: ticket.attendeeName,
         attendeeEmail: ticket.attendeeEmail,
         attendeeEmailedAt: ticket.attendeeEmailSentAt?.toISOString() ?? null,
+        admittedAt: ticket.scans[0]?.scannedAt.toISOString() ?? null,
       })),
     };
   }

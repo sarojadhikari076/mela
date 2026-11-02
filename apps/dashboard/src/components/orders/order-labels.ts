@@ -58,6 +58,8 @@ export const ORDER_EVENT_TONES: Record<OrderEventType, OrderEventTone> = {
   ATTENDEE_CHANGED: 'default',
   ATTENDEE_EMAIL_REQUESTED: 'default',
   ATTENDEE_EMAILED: 'default',
+  TICKET_ADMITTED: 'success',
+  TICKET_ADMISSION_UNDONE: 'warning',
 };
 
 const BUYER_FIELD_LABELS: Record<string, string> = {
@@ -145,6 +147,13 @@ export function describeOrderEvent(
       };
     case 'ATTENDEE_EMAIL_REQUESTED':
       return { title: 'Asked to send a ticket to its holder', detail: data.ticket ?? null };
+    case 'TICKET_ADMITTED':
+      return {
+        title: 'Let in at the door',
+        detail: `${data.ticket ?? ''}${data.method === 'MANUAL' ? ', found by search' : ''}`,
+      };
+    case 'TICKET_ADMISSION_UNDONE':
+      return { title: 'Entry undone at the door', detail: data.ticket ?? null };
     case 'ATTENDEE_EMAILED':
       return {
         title:

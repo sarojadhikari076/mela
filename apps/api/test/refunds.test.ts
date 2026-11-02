@@ -23,7 +23,7 @@ import { OrderNoticesHandler } from '../src/modules/refunds/application/order-no
 import { RefundRunsService } from '../src/modules/refunds/application/refund-runs.service.js';
 import { RefundSettlement } from '../src/modules/refunds/application/refund-settlement.service.js';
 import { RefundsRepository } from '../src/modules/refunds/infrastructure/refunds.repository.js';
-import { TicketsRepository } from '../src/modules/ticketing/index.js';
+import { signTicket, TicketsRepository } from '../src/modules/ticketing/index.js';
 import { OrdersRepository } from '../src/modules/orders/index.js';
 import {
   addMember,
@@ -841,6 +841,174 @@ describe('refunds and cancelling', () => {
 
       await refund(order.id, { kind: 'FULL', includeFees: true }).expect(201);
       await pdf().expect(404);
+    });
+  });
+
+  describe('at the door', () => {
+    let door: Account;
+
+    const path = (id = event.id) => `${orgPath()}/events/${id}/checkin`;
+    const scan = (body: object, account = door, eventId = event.id) =>
+      post(`${path(eventId)}/scans`, account).send(body);
+    const credentialOf = async (orderId: string, position = 0) => {
+      const ticket = await prisma.issuedTicket.findFirstOrThrow({
+        where: { orderId, position },
+      });
+
+      return signTicket(app.get(EnvService, { strict: false }).get('TICKET_SIGNING_SECRET'), {
+        eventId: ticket.eventId,
+        ticketId: ticket.id,
+        keyId: ticket.keyId,
+      });
+    };
+
+    beforeAll(async () => {
+      door = await createAccount(app);
+      await addMember(app, organizationId, door, 'door_staff');
+    });
+
+    it('lets a ticket in once, and says when and who the second time', async () => {
+      const order = await buy(await addTicket(), 1);
+      const credential = await credentialOf(order.id);
+
+      const first = await scan({ credential }).expect(200);
+
+      expect(first.body).toMatchObject({
+        outcome: 'ADMITTED',
+        ticket: { holderName: 'Ada Byron', ticketName: 'Weekend Pass' },
+      });
+
+      const second = await scan({ credential }).expect(200);
+
+      expect(second.body).toMatchObject({
+        outcome: 'ALREADY_ADMITTED',
+        firstAdmission: { byName: 'Test Organiser' },
+      });
+      expect((await read(order.id)).timeline[0]).toMatchObject({
+        type: 'TICKET_ADMITTED',
+        data: { method: 'QR' },
+      });
+    });
+
+    it('lets one of many racing devices in', async () => {
+      const order = await buy(await addTicket(), 1);
+      const credential = await credentialOf(order.id);
+
+      const results = await Promise.all(Array.from({ length: 10 }, () => scan({ credential })));
+      const outcomes = results.map(({ body }) => (body as { outcome: string }).outcome);
+
+      expect(outcomes.filter((outcome) => outcome === 'ADMITTED')).toHaveLength(1);
+      await expect(
+        prisma.scan.count({ where: { result: 'ADMITTED', ticket: { orderId: order.id } } }),
+      ).resolves.toBe(1);
+    });
+
+    it('turns away forged, void and other-event tickets', async () => {
+      const order = await buy(await addTicket(), 2);
+      const credential = await credentialOf(order.id);
+      const forged = `${credential.slice(0, -4)}AAAA`;
+
+      expect((await scan({ credential: forged }).expect(200)).body).toMatchObject({
+        outcome: 'NOT_VALID',
+        ticket: null,
+      });
+      expect((await scan({ credential: 'hello' }).expect(200)).body).toMatchObject({
+        outcome: 'NOT_VALID',
+      });
+
+      const other = (
+        await post(`${orgPath()}/events`)
+          .send({ ...details, name: 'Another Night' })
+          .expect(201)
+      ).body as { id: string };
+
+      expect((await scan({ credential }, door, other.id).expect(200)).body).toMatchObject({
+        outcome: 'WRONG_EVENT',
+        otherEventName: details.name,
+      });
+
+      await post(`${orgPath()}/orders/${order.id}/cancel`)
+        .send({ returnToSale: false })
+        .expect(204);
+
+      expect((await scan({ credential }).expect(200)).body).toMatchObject({ outcome: 'VOID' });
+    });
+
+    it('finds people with no contact details or money, and lets them in by hand', async () => {
+      const order = await buy(await addTicket(), 1);
+      const { tickets } = await read(order.id);
+      const manualCode = tickets[0]?.manualCode ?? '';
+      const found = await http()
+        .get(`${path()}/search`)
+        .query({ q: manualCode.toLowerCase() })
+        .set('Cookie', door.cookie)
+        .expect(200);
+
+      expect(found.body).toMatchObject({
+        items: [{ holderName: 'Ada Byron', manualCode, status: 'VALID', admission: null }],
+      });
+      expect(JSON.stringify(found.body)).not.toContain(buyer.email);
+      expect(JSON.stringify(found.body)).not.toContain(buyer.phone);
+      expect(JSON.stringify(found.body)).not.toContain('Minor');
+
+      await http().get(`${path()}/search`).query({ q: 'a' }).set('Cookie', door.cookie).expect(422);
+
+      const ticketId = tickets[0]?.id ?? '';
+
+      expect((await scan({ ticketId }).expect(200)).body).toMatchObject({ outcome: 'ADMITTED' });
+
+      const stats = await http().get(`${path()}/stats`).set('Cookie', door.cookie).expect(200);
+
+      expect((stats.body as { admitted: number }).admitted).toBeGreaterThan(0);
+    });
+
+    it('undoes a mistaken entry, so the ticket can come in again', async () => {
+      const order = await buy(await addTicket(), 1);
+      const credential = await credentialOf(order.id);
+      const { tickets } = await read(order.id);
+      const undo = () => post(`${path()}/tickets/${tickets[0]?.id ?? ''}/undo`, door);
+
+      await scan({ credential }).expect(200);
+      await undo().expect(204);
+      await undo().expect(204);
+
+      expect((await scan({ credential }).expect(200)).body).toMatchObject({ outcome: 'ADMITTED' });
+
+      const types = (await read(order.id)).timeline.map(({ type }) => type);
+
+      expect(types.filter((type) => type === 'TICKET_ADMISSION_UNDONE')).toHaveLength(1);
+    });
+
+    it('needs an override to refund or cancel a used ticket, and not for an amount', async () => {
+      const order = await buy(await addTicket(), 2);
+
+      await scan({ credential: await credentialOf(order.id) }).expect(200);
+
+      await refund(order.id, { kind: 'FULL', includeFees: true }).expect(409);
+      await post(`${orgPath()}/orders/${order.id}/cancel`)
+        .send({ returnToSale: false })
+        .expect(409);
+      await refund(order.id, { kind: 'AMOUNT', amountMinor: 100 }).expect(201);
+      await refund(order.id, { kind: 'FULL', includeFees: true, overrideScanned: true }).expect(
+        201,
+      );
+    });
+
+    it('is for the people at the door, and nobody outside the organisation', async () => {
+      const order = await buy(await addTicket(), 1);
+      const credential = await credentialOf(order.id);
+
+      await scan({ credential }, finance).expect(403);
+      await http().get(`${path()}/stats`).set('Cookie', finance.cookie).expect(403);
+      await post(
+        `/v1/organizations/${strangerOrganizationId}/events/${event.id}/checkin/scans`,
+        stranger,
+      )
+        .send({ credential })
+        .expect(404);
+      await expect(prisma.scan.count({ where: { ticket: { orderId: order.id } } })).resolves.toBe(
+        0,
+      );
     });
   });
 

@@ -1210,6 +1210,7 @@ async function removeTestData(prisma: PrismaClient): Promise<number> {
   const event = { slug: { startsWith: TEST_SLUG_PREFIX } };
 
   return prisma.$transaction(async (transaction) => {
+    await transaction.scan.deleteMany({ where: { ticket: { event } } });
     await transaction.issuedTicket.deleteMany({ where: { event } });
     await transaction.refund.deleteMany({ where: { order: { event } } });
     await transaction.orderEvent.deleteMany({ where: { order: { event } } });

@@ -131,7 +131,7 @@ flowchart LR
 - [x] Order search, order timeline, attendee editing, with an attendee list and CSV downloads
 - [x] Full and partial refunds, cancelling an order, on the order drawer with resend and buyer edits (a cancelled event's bulk refund is still to come)
 - [ ] Basic dashboard and CSV exports
-- [ ] Basic PWA scanner with manual search
+- [x] Basic PWA scanner with manual search (in the dashboard at `/scan`. Door staff limited to one event is still to come)
 - [ ] Reconciliation job
 - [ ] Usability test with five people
 - [ ] Stripe live mode, terms, privacy notice drafts

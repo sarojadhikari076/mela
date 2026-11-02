@@ -111,6 +111,8 @@ export const createRefundSchema = refundSelectionShape
     /** Set by the browser, so a double click can't refund twice. */
     clientKey: z.uuid(),
     reason: z.enum(REFUND_REASONS),
+    /** Doc 07: a ticket that's been used can only be refunded on purpose. */
+    overrideScanned: z.boolean().default(false),
   })
   .refine(hasAmount, AMOUNT_NEEDED);
 
@@ -142,7 +144,11 @@ export const refundRunSchema = z.object({
   manualOrders: z.number().int(),
 });
 
-export const cancelOrderSchema = z.strictObject({ returnToSale: z.boolean() });
+export const cancelOrderSchema = z.strictObject({
+  returnToSale: z.boolean(),
+  /** Doc 07: a ticket that's been used can only be taken back on purpose. */
+  overrideScanned: z.boolean().default(false),
+});
 
 export const ORDER_EVENT_TYPES = [
   'ORDER_PLACED',
@@ -160,6 +166,8 @@ export const ORDER_EVENT_TYPES = [
   'ATTENDEE_CHANGED',
   'ATTENDEE_EMAIL_REQUESTED',
   'ATTENDEE_EMAILED',
+  'TICKET_ADMITTED',
+  'TICKET_ADMISSION_UNDONE',
 ] as const;
 
 export const orderEventSchema = z.object({
@@ -238,6 +246,8 @@ export const orderDetailSchema = orderSummarySchema.extend({
       attendeeName: z.string(),
       attendeeEmail: z.string(),
       attendeeEmailedAt: z.iso.datetime().nullable(),
+      /** When it was let in at the door. Null if it hasn't been. */
+      admittedAt: z.iso.datetime().nullable(),
     }),
   ),
   /** Newest first. */

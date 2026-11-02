@@ -16,7 +16,8 @@ Don't create a GitHub repository, push or deploy.
 
 The owner tests "Refunds and the order drawer" below, then "Choices at checkout, promo codes and the order drawer", then the 12-point design list. Then, in this order:
 
-1. **The basic PWA scanner with manual search,** which also shows door staff the ticket holder's name and what they need from health answers.
+1. **Door staff limited to one event,** which doc 03 needs for M2 and doc 12 says comes with the scanner. It needs an assignment table, and a way to choose events when inviting.
+2. **Then Phase 3's rest:** the reconciliation job, the five-person usability test, and Stripe live mode with terms and privacy drafts.
 
 ## Built and verified
 
@@ -25,6 +26,20 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Door scanner.** Needs `pnpm dev` restarted, which applies the migration. The camera needs HTTPS or `localhost`, so a phone on your network won't get a camera until staging. Use a laptop's camera on http://localhost:3001, holding up a phone showing a ticket.
+
+1. Sign in as `door@ticketpulse.com` and choose Scanner in the sidebar, or open http://localhost:3001/scan. Choose an event. It stays dark whatever the theme.
+2. Buy a free ticket on Moonlight Jazz Night, and open its QR code. Show it to the camera. The screen turns green with "Let them in", the name and ticket, with a tone, and clears itself.
+3. Show it again. It turns amber with "Already used", and says when and who. Tap to carry on.
+4. Show a ticket for another event: "Wrong event", and which one. Show any other QR code: "Not a valid ticket". Show a refunded ticket: "Ticket cancelled".
+5. Choose Search. Try a name, a door code, an order code and an email. Rows show the name, ticket and codes, and no contact details or money. Riverside's Grace Hopper shows "Booked by".
+6. Choose Let in, then Undo. The count at the top follows.
+7. In the dashboard, open that order. Its timeline shows the entry and the undo, and the ticket says when it was let in.
+8. On a real test order with a used ticket, try Refund on everything: it refuses. Turn on Refund used tickets too. Cancel order has the same switch. A refund by amount needs neither.
+9. As `finance@ticketpulse.com`, the scanner says the role can't scan.
+10. Stop the API and scan: it says there's no signal and the ticket hasn't been checked.
+11. In Chrome, the address bar offers to install it, and it opens on the scanner. On a phone this needs staging.
 
 **Find My Tickets.** Needs `pnpm dev` restarted, which applies the migration.
 
@@ -416,7 +431,12 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Partly refunded orders can't be cancelled,** as doc 06's states say. Refund the rest instead.
 - **A refund Stripe fails after succeeding leaves its tickets void,** and the order reads Paid or Partly refunded. Only the audit log and the drawer's Refunds section show it, and the buyer isn't told. This should be very rare.
 - **Revenue by ticket doesn't reflect refunds by amount,** which touch no single line, though the order and event totals do.
-- **Refunds and PDFs ignore scans,** because scans don't exist. Doc 07's override for a scanned ticket comes with check-in.
+- **Door staff can scan and search every event in their organisation,** not just their own. See Next step.
+- **The scanner needs a connection.** There's no manifest, service worker or sync yet, which is Phase 4. It won't open with no signal at all.
+- **The scanner has never run on a real phone or real camera.** A browser test feeds real QR frames to the real reader, on a simulated camera. HTTPS is needed for a phone, and doc 16's outdoor test is still to do.
+- **Door staff see no health-related answers,** so nothing tells them someone needs a wheelchair space. See doc 16.
+- **There are no attendance reports or gates.** Only the count at the top of the scanner. Both are Phase 4.
+- **A scanned ticket's PDF and QR still show as usable,** because a ticket page doesn't read scans.
 - **Editing a buyer's email doesn't withdraw links already sent,** and doesn't update the hash behind a promo code's per-customer limit.
 - **PDF tickets use a built-in font,** so names outside Latin characters print as question marks. A TTF needs bundling before non-Latin audiences. The cover is fetched on each render, and left out if it takes over 3 seconds.
 - **Refund events need configuring at Stripe** at the release gate, on the Connect endpoint.
@@ -447,11 +467,11 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Find My Tickets misses orders under an old address.** After an organiser edits a buyer's email, only the new one finds the order. Attendees can't use it at all (decision 211).
 - **Lookup requests put the address in the outbox** as plain text, where it stays like other outbox rows until those are cleaned up.
 - **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
-- **The QR code is plain, with no rotating anti-screenshot option** or wallet pass yet. Nothing scans tickets until the check-in work.
+- **The QR code is plain, with no rotating anti-screenshot option** or wallet pass yet.
 - **Order timelines stop at the newest 200 entries.** Only downloading an order's PDF over and over could reach that. Orders older than the timeline show one email however many went.
 - **Two browser tests fail on changed seed data.** `event-lifecycle.spec.ts` (duplicate) and `events.spec.ts` (overview) expect 1,240 sold on Riverside. Order TP-EG5K8B was cancelled by hand as Admin with its place returned, so it now reads 1,239. `pnpm db:seed` doesn't reset it. Those tests need the seed restored or a figure they don't depend on.
 - **Attendee details' last full browser run was cut short.** The run before it had 122 passing, with those two, a selector and a timing failure. The selector and timing were fixed and both tests passed alone, and the full run was stopped at the owner's request. `pnpm build` hasn't run on this slice.
-- **A refunded ticket's holder isn't told.** Only the buyer gets the refund email, so someone sent a ticket finds out at the door that it's void. Add this with check-in.
+- **A refunded ticket's holder isn't told.** Only the buyer gets the refund email, so someone sent a ticket finds out at the door, where it reads Ticket cancelled.
 - **Buyers can't change attendees after paying.** Only organisers can, from the drawer. Changing an email doesn't withdraw the ticket already sent, because decision 209 leaves every copy working, and the first scan wins.
 - **Attendee emails aren't resent with Resend email,** which goes to the buyer only. Each ticket has its own send in the drawer.
 - **The attendee form has no email typo check.** Buyers get `suggestEmail` on their own address, and a mistyped friend's address fails with no sign to the buyer.
@@ -515,6 +535,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Door scanner: `/scan` in the dashboard, installable, with a camera reader, full-screen results, search, undo and a live count. A `scan` table with doc 06's partial unique index decides admission: ten racing requests let one in. Doc 05 had it in the storefront, which has no sign-in, so that moved. Doc 07's override for refunding a used ticket is in, in the API and the drawer.
 - Find My Tickets: a page on the storefront that emails a one-time code and lists a buyer's orders. The worker sends it, so the request reveals nothing about an address, and it makes the code, so no code sits in the outbox. Mailpit proved the whole journey.
 - Attendee details: each ticket can carry a name and email, and the buyer can tick to send it. Reading the order page showed its link opens every ticket, so the attendee's email carries only their own tickets, as inline QR codes and a PDF. Attendees are checked against what's paid for and copied to tickets when issued. Organisers edit holders and send from the drawer. The attendee list, its search and CSV, the buyer's email, PDF and ticket stubs all use the holder's name.
 - Order timeline: a new `order_event` table, written in the same transaction as each change, because the audit log hides from finance and skips what the system does. Its migration rebuilds history for existing orders. Twelve kinds of entry, shown in the drawer as a list modelled on HeroUI Pro's Timeline.
@@ -524,4 +545,3 @@ Newest first. Keep the last 10.
 - The owner's 12-point design list: measured the theme builder and found our 1px field border made every field 38px beside 36px buttons, so fields now match the preset, with a token fill on raised surfaces. Added a sidebar event picker, tabbed Settings for events and organisations, tables that fill the page, searchable multi-selects, a ticket details drawer with a new sales route, three kinds of link and icons throughout. The board's sideways scroll was stopped by `overscroll-contain` on each column, and the stuck storefront button by Next keeping page state in an `Activity`. Added favicons, a sitemap, robots, a manifest, share images and Event structured data.
 - Improvement pass, part 2: the storefront gained a theme control, a home page, a one-column event page with tickets edge to edge, a three-step checkout that takes phone and address, ticket stubs and status pages. The order email was rebuilt with a shared layout, inline QR codes and a calendar file, because a credential must never sit in a URL. Lint caught the calendar file failing to escape semicolons.
 - Improvement pass, part 1: owner's list before new features. Added one paged, searchable, sortable list contract and a `DataGrid` for every organiser table, organisation-wide Orders and Audience, daily sales in SQL with charts on Home, Finance and the overview, skeletons and 400, 404 and 500 pages. Fixed input contrast at its root: the preset's field had no border and a card's fill. Removed the event drawer, and TanStack Table and Query, which nothing imported. The old events filter only saw the page it had loaded.
-- M1's list: ran a whole payment plan on the connected account with a Stripe test clock, covering deposit, off-session instalments with our fee, failure, recovery, a bank's challenge and default. The first run failed on a null fee, because Stripe attaches it just after the charge. Added Apple Pay and Google Pay buttons, which can't be proven without HTTPS, and a scripted, captioned demo recording with a real test card payment.

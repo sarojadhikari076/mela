@@ -18,6 +18,7 @@ import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
 import { RefundsModule } from './modules/refunds/index.js';
+import { CheckinModule } from './modules/checkin/index.js';
 import { TicketingModule } from './modules/ticketing/index.js';
 
 @Module({
@@ -34,6 +35,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     CatalogModule,
     CheckoutModule,
     TicketingModule,
+    CheckinModule,
     RefundsModule,
     AuditModule,
   ],

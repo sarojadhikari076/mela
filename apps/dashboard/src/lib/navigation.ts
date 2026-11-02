@@ -11,6 +11,7 @@ import {
   Receipt,
   Person,
   Persons,
+  QrCode,
   Sliders,
   Ticket,
 } from '@gravity-ui/icons';
@@ -49,6 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/events', label: 'Events', icon: Calendar, isExact: true },
       { href: '/orders', label: 'Orders', icon: Receipt },
       { href: '/audience', label: 'Audience', icon: Persons },
+      { href: '/scan', label: 'Scanner', icon: QrCode },
       { href: '/finance', label: 'Finance', icon: CreditCard },
     ],
   },

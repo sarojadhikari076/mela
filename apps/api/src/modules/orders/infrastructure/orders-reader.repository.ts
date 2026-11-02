@@ -23,7 +23,10 @@ const WITH_ITEMS = {
 const TIMELINE_LIMIT = 200;
 const WITH_DETAIL = {
   ...WITH_ITEMS,
-  tickets: { orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }] },
+  tickets: {
+    orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }],
+    include: { scans: { where: { result: 'ADMITTED', voidedAt: null }, take: 1 } },
+  },
   // Only `sensitiveAnswers` reads the rest, so a role check can't be forgotten on this path.
   answers: { where: { isSensitive: false }, orderBy: { id: 'asc' } },
   refunds: { orderBy: { id: 'desc' } },

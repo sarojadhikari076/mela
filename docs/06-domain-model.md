@@ -190,7 +190,7 @@ CREATE UNIQUE INDEX one_admission_per_ticket
   WHERE result = 'ADMITTED' AND voided_at IS NULL;
 ```
 
-Multi-day tickets get one admission per occurrence or day, as the ticket type defines.
+Multi-day tickets get one admission per occurrence or day, as the ticket type defines. `result` also records turned-away attempts on real tickets, `method` is `QR` or `MANUAL`, and an undone entry sets `voided_at` and `voided_by_name`. A code that isn't a real ticket leaves no row.
 
 ## State machines
 

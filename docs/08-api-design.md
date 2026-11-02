@@ -194,11 +194,12 @@ POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders
 ### Check-in
 
 ```
-GET  /v1/events/:id/checkin/manifest
-POST /v1/events/:id/checkin/scans
-POST /v1/events/:id/checkin/sync
-GET  /v1/events/:id/checkin/search?q=
-GET  /v1/events/:id/checkin/stats
+/v1/organizations/:orgId/events/:eventId/checkin/scans               POST, a QR credential or a ticket id
+/v1/organizations/:orgId/events/:eventId/checkin/search?q=            GET, no contact details or money
+/v1/organizations/:orgId/events/:eventId/checkin/stats                GET
+/v1/organizations/:orgId/events/:eventId/checkin/tickets/:id/undo     POST
+/v1/organizations/:orgId/events/:eventId/checkin/manifest             Phase 4
+/v1/organizations/:orgId/events/:eventId/checkin/sync                 Phase 4
 ```
 
 ### Inbound webhooks
