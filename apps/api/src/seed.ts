@@ -1095,6 +1095,25 @@ async function seedAuditLog(
 }
 
 /** One code with history, and one for every ticket. `used` is set directly, as pools' `sold` is. */
+async function seedPromoBatch(prisma: PrismaClient, organizationId: string, eventId: string) {
+  if ((await prisma.promoCode.count({ where: { eventId, batchName: 'Street team' } })) > 0) {
+    return;
+  }
+
+  await prisma.promoCode.createMany({
+    data: Array.from({ length: 12 }, (_, index) => ({
+      organizationId,
+      eventId,
+      code: `STREET-${seededCode(index, 8, 7)}`,
+      discountType: 'PERCENT' as const,
+      value: 2000,
+      currency: 'GBP',
+      maxUses: 1,
+      batchName: 'Street team',
+    })),
+  });
+}
+
 async function seedPromoCodes(prisma: PrismaClient, organizationId: string) {
   const { id: eventId } = await prisma.event.findUniqueOrThrow({
     where: { slug: 'riverside-festival-2027' },
@@ -1125,6 +1144,8 @@ async function seedPromoCodes(prisma: PrismaClient, organizationId: string) {
       create: { ...code, currency: 'GBP', eventId, organizationId },
     });
   }
+
+  await seedPromoBatch(prisma, organizationId, eventId);
 }
 
 async function removeTestData(prisma: PrismaClient): Promise<number> {

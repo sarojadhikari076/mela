@@ -44,6 +44,10 @@ Nothing yet. Items move here once the owner has tested them.
 12. Open Orders and choose a row. A drawer shows the buyer, items with their answers, the payment, any promo code, whole-order answers and tickets. Reload: it stays open, and the address has `?order=`. Press Esc: the list is as you left it.
 13. Open an order with Access and dietary needs as admin, then as `finance@ticketpulse.com`. Finance doesn't see that section, and the API refuses them.
 14. Links from Home's Latest orders and a ticket's latest orders open the same drawer.
+15. Open Riverside Festival 2027, then Promotions. Choose Generate codes. Give it a name, a prefix like `crew`, and 30 as How many, with 20 as the percentage. Uses of each code starts at 1. Try 5000 first: it says 2,000 at a time.
+16. It says 30 codes are ready. Download them, and open the file. Choose Done. The list shows them, with the batch under each code.
+17. Filter by batch. Download now gives only that batch. Use This batch to pause and resume every code. Audit log shows one entry for each.
+18. Duplicate the event. The batch doesn't come with it, and the hand-made codes do.
 
 **The 12-point design list.** Needs `pnpm dev` restarted, so the new routes, the sales route and the removed sidebar slot load.
 
@@ -379,7 +383,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Archived tickets still appear in the ticket drawer's lists,** under "Release after" and "Offered with". Riverside Festival shows "Early Bird Weekend (copy)" there.
 - **`pnpm audit` reports 3 high js-yaml advisories,** through `@hey-api/openapi-ts`, a build-time tool. They were there before this work. Check for an upgrade.
 - **Unlisted tickets have no link yet.** A code can be limited to an unlisted ticket, but nothing reveals that ticket to a buyer until the storefront exists.
-- **Promo codes can't be generated in bulk,** and a confirmed use isn't given back when an order is refunded. Refunds must decide that. See doc 07.
+- **A confirmed promo use isn't given back when an order is refunded.** Refunds must decide that. See doc 07.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
 - **With several shared pools, the overview's Sold figure shows the largest one only.** Coming up leaves out releases, which have no date.
 - **Nothing uses the VAT setting yet.** `packages/pricing` calculates VAT from a rate, and the setting is read at `OrganizationsService.vatSettings`, but orders don't exist. Checkout must pass that rate in and store it on each order. The rate the platform fee itself carries is still open in doc 16.

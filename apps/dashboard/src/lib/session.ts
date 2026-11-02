@@ -11,6 +11,7 @@ import {
   listMemberships,
   listOptionGroups,
   listPools,
+  listPromoBatches,
   listPromoCodes,
   listTicketTypes,
   getEventSales as fetchEventSales,
@@ -198,6 +199,17 @@ export const getEvent = cache(async (organizationId: string, eventId: string) =>
 export const getEventReadiness = cache(async (organizationId: string, eventId: string) =>
   fetchEventReadiness(getApiClient(), await getCookie(), organizationId, eventId),
 );
+
+export async function getPromoBatches(organizationId: string, eventId: string) {
+  const batches = await listPromoBatches(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    eventId,
+  );
+
+  return batches?.items ?? [];
+}
 
 export async function getPromoCodes(
   organizationId: string,

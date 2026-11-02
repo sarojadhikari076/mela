@@ -48,3 +48,15 @@ export class PromoTicketNotInEventError extends DomainError {
   readonly status = 422;
   readonly title = 'Choose tickets from this event';
 }
+
+export class PromoBatchNotFoundError extends DomainError {
+  readonly code = 'PROMO_BATCH_NOT_FOUND';
+  readonly status = 404;
+  readonly title = 'That batch has no codes';
+}
+
+export class PromoBatchTooLargeError extends DomainError {
+  readonly code = 'PROMO_BATCH_TOO_LARGE';
+  readonly status = 409;
+  readonly title = 'This event has reached its limit of promo codes';
+}

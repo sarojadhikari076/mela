@@ -80,6 +80,12 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Changed promo code ${targetLabel}`;
     case 'PROMO_CODE_DELETED':
       return `Deleted promo code ${targetLabel}`;
+    case 'PROMO_BATCH_GENERATED':
+      return `Generated ${after?.quantity ?? ''} codes in ${targetLabel}`.replace('  ', ' ');
+    case 'PROMO_BATCH_PAUSED':
+      return `Paused every code in ${targetLabel}`;
+    case 'PROMO_BATCH_RESUMED':
+      return `Resumed every code in ${targetLabel}`;
     case 'EVENT_DUPLICATED':
       return `Duplicated ${before?.copiedFrom ?? 'an event'} as ${targetLabel}`;
     case 'EVENT_FEE_MODE_CHANGED':

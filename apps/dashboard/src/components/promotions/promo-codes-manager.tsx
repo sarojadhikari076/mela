@@ -1,6 +1,16 @@
 'use client';
 
-import { Ellipsis, Pencil, Percent, Plus, TrashBin } from '@gravity-ui/icons';
+import {
+  ArrowDownToLine,
+  CirclePause,
+  CirclePlay,
+  Ellipsis,
+  Pencil,
+  Percent,
+  Plus,
+  Shapes3,
+  TrashBin,
+} from '@gravity-ui/icons';
 import {
   Button,
   Chip,
@@ -9,21 +19,27 @@ import {
   DropdownPopover,
   DropdownRoot,
   Label,
+  Spinner,
   toast,
 } from '@heroui/react';
-import { attempt, promoCodesControllerRemove } from '@ticketpulse/api-client';
+import {
+  attempt,
+  promoCodesControllerRemove,
+  promoCodesControllerSetBatchStatus,
+} from '@ticketpulse/api-client';
 import { PROMO_STATES } from '@ticketpulse/contracts';
-import type { Page, PromoCodeView, TicketTypeView } from '@ticketpulse/contracts';
+import type { Page, PromoBatchList, PromoCodeView, TicketTypeView } from '@ticketpulse/contracts';
 import { formatCount } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
+import { downloadPromoCodes } from '../../lib/download';
 import { describeDiscount, PROMO_STATE_COLORS, PROMO_STATE_LABELS } from '../../lib/promo-labels';
 import { DataGrid, type DataColumn } from '../data/data-grid';
 import { ListPage } from '../data/list-page';
-import { ListScope } from '../data/list-scope';
+import { ListScope, useList } from '../data/list-scope';
 import { ListToolbar } from '../data/list-toolbar';
 import { ConfirmDialog } from '../team/confirm-dialog';
 import { PromoCodeDrawer } from './promo-code-drawer';
@@ -41,11 +57,104 @@ function appliesTo(code: PromoCodeView, tickets: TicketTypeView[]): string {
   return names.length === 0 ? 'Every ticket' : names.join(', ');
 }
 
+/** Inside the list's scope, because what it acts on is whatever the filters show. */
+function ListActions({
+  organizationId,
+  eventId,
+  canEdit,
+}: {
+  organizationId: string;
+  eventId: string;
+  canEdit: boolean;
+}) {
+  const router = useRouter();
+  const { params } = useList();
+  const [isBusy, setIsBusy] = useState(false);
+  const batch = params.get('batch');
+  const path = { orgId: organizationId, eventId };
+
+  async function download() {
+    setIsBusy(true);
+
+    const failure = await downloadPromoCodes(
+      path,
+      {
+        q: params.get('q') ?? undefined,
+        batch: batch ?? undefined,
+        state: PROMO_STATES.find((state) => state === params.get('state')),
+      },
+      batch ?? 'all',
+    );
+
+    if (failure) {
+      toast.danger(failure);
+    }
+
+    setIsBusy(false);
+  }
+
+  async function setActive(name: string, isActive: boolean) {
+    setIsBusy(true);
+
+    const result = await attempt(() =>
+      promoCodesControllerSetBatchStatus({
+        client: browserApi,
+        path,
+        body: { name, isActive },
+      }),
+    );
+
+    if (result.ok) {
+      toast.success(isActive ? `${name} resumed` : `${name} paused`);
+      router.refresh();
+    } else {
+      toast.danger(result.message);
+    }
+
+    setIsBusy(false);
+  }
+
+  return (
+    <>
+      {canEdit && batch && (
+        <DropdownRoot>
+          <Button isDisabled={isBusy} variant="ghost">
+            {isBusy ? <Spinner color="current" size="sm" /> : <Ellipsis aria-hidden />}
+            This batch
+          </Button>
+          <DropdownPopover>
+            <DropdownMenu
+              aria-label="Actions for this batch"
+              onAction={(key) => {
+                void setActive(batch, key === 'resume');
+              }}
+            >
+              <DropdownItem id="pause" textValue="Pause every code">
+                <CirclePause aria-hidden />
+                <Label>Pause every code</Label>
+              </DropdownItem>
+              <DropdownItem id="resume" textValue="Resume every code">
+                <CirclePlay aria-hidden />
+                <Label>Resume every code</Label>
+              </DropdownItem>
+            </DropdownMenu>
+          </DropdownPopover>
+        </DropdownRoot>
+      )}
+      <Button isDisabled={isBusy} variant="ghost" onPress={() => void download()}>
+        <ArrowDownToLine aria-hidden />
+        Download
+      </Button>
+    </>
+  );
+}
+
 export function PromoCodesManager({
   organizationId,
   eventId,
   timezone,
   page,
+  batches,
   tickets,
   canEdit,
   isFiltered,
@@ -54,12 +163,15 @@ export function PromoCodesManager({
   eventId: string;
   timezone: string;
   page: Page<PromoCodeView>;
+  batches: PromoBatchList['items'];
   tickets: TicketTypeView[];
   canEdit: boolean;
   isFiltered: boolean;
 }) {
   const router = useRouter();
-  const [editing, setEditing] = useState<{ promoCode?: PromoCodeView } | null>(null);
+  const [editing, setEditing] = useState<{ promoCode?: PromoCodeView; isBatch?: boolean } | null>(
+    null,
+  );
   const [removing, setRemoving] = useState<PromoCodeView | null>(null);
 
   async function remove({ id, code }: PromoCodeView): Promise<string | null> {
@@ -81,16 +193,37 @@ export function PromoCodesManager({
   }
 
   const addCode = canEdit && (
-    <Button
-      variant="secondary"
-      onPress={() => {
-        setEditing({});
-      }}
-    >
-      <Plus aria-hidden />
-      Add promo code
-    </Button>
+    <>
+      <Button
+        variant="secondary"
+        onPress={() => {
+          setEditing({ isBatch: true });
+        }}
+      >
+        <Shapes3 aria-hidden />
+        Generate codes
+      </Button>
+      <Button
+        variant="secondary"
+        onPress={() => {
+          setEditing({});
+        }}
+      >
+        <Plus aria-hidden />
+        Add promo code
+      </Button>
+    </>
   );
+
+  const batchFilter = {
+    param: 'batch',
+    label: 'Filter by batch',
+    allLabel: 'All batches',
+    options: batches.map(({ name, codes }) => ({
+      value: name,
+      label: `${name} (${formatCount(codes)})`,
+    })),
+  };
 
   const columns: DataColumn<PromoCodeView>[] = [
     {
@@ -100,7 +233,10 @@ export function PromoCodesManager({
       cell: (code) => (
         <>
           <span className="font-medium">{code.code}</span>
-          <span className="block text-xs text-muted">{describeDiscount(code)}</span>
+          <span className="block text-xs text-muted">
+            {describeDiscount(code)}
+            {code.batchName && ` · ${code.batchName}`}
+          </span>
         </>
       ),
     },
@@ -175,7 +311,11 @@ export function PromoCodesManager({
         </EmptyState>
       ) : (
         <ListScope>
-          <ListToolbar filters={[STATE_FILTER]} searchLabel="Search codes">
+          <ListToolbar
+            filters={batches.length > 0 ? [STATE_FILTER, batchFilter] : [STATE_FILTER]}
+            searchLabel="Search codes"
+          >
+            <ListActions canEdit={canEdit} eventId={eventId} organizationId={organizationId} />
             {addCode}
           </ListToolbar>
           <DataGrid
@@ -194,6 +334,7 @@ export function PromoCodesManager({
 
       {editing && (
         <PromoCodeDrawer
+          isBatch={editing.isBatch ?? false}
           eventId={eventId}
           organizationId={organizationId}
           timezone={timezone}

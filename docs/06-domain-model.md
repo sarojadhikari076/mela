@@ -251,7 +251,9 @@ A copy is always a new draft, from an event in any status. Details, categories, 
 
 `promo_code` belongs to `promotions`, and is unique per event. `value` is basis points or minor units, by `discount_type`. `promo_code_ticket` limits it to some tickets, with no rows meaning every ticket, and its foreign keys include the event. `used` counts held and confirmed orders, and CHECK constraints keep it between zero and `max_uses`. `promo_redemption` has one live row per checkout, and stores a hash of the buyer's email, not the address. A checkout snapshots the code's terms, and an order keeps the code it used as text, which outlives the code.
 
-Once used, a code's name and discount can't change and it can't be deleted, so reports stay true. Duplicating an event copies its codes with uses at zero and dates moved. A code limited to tickets that didn't carry over is dropped, or it would read as "every ticket".
+`batch_name` marks codes generated together. They're ordinary codes in every other way.
+
+Once used, a code's name and discount can't change and it can't be deleted, so reports stay true. Duplicating an event copies its codes with uses at zero and dates moved. A code limited to tickets that didn't carry over is dropped, or it would read as "every ticket". A batch stays behind, because it was handed out for one event.
 
 ## Event lifecycle
 

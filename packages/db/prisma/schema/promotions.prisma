@@ -30,6 +30,8 @@ model PromoCode {
   maxUses        Int?              @map("max_uses")
   maxPerCustomer Int?              @map("max_per_customer")
   isActive       Boolean           @default(true) @map("is_active")
+  // Set on codes generated together, so they can be found, downloaded and paused together.
+  batchName      String?           @map("batch_name")
   // Held and confirmed orders. Only redemptions move it, so they never touch `version`.
   used           Int               @default(0)
   version        Int               @default(1)
@@ -44,6 +46,7 @@ model PromoCode {
   // The target of the composite foreign keys below.
   @@unique([id, eventId, organizationId])
   @@index([organizationId])
+  @@index([eventId, batchName])
   @@map("promo_code")
 }
 

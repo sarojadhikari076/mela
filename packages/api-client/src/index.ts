@@ -9,6 +9,7 @@ import {
   healthControllerReady,
   meControllerMe,
   optionGroupsControllerList,
+  promoCodesControllerBatches,
   promoCodesControllerList,
   publicEventsControllerAvailability,
   publicEventsControllerFind,
@@ -50,6 +51,7 @@ import type {
   MembershipListDtoOutput,
   OptionGroupListDtoOutput,
   PoolListDtoOutput,
+  PromoBatchListDtoOutput,
   PromoCodeListDtoOutput,
   PublicAvailabilityDtoOutput,
   PublicEventDtoOutput,
@@ -152,6 +154,18 @@ export async function listMemberships(
   const reply = await organizationsControllerList(signedIn(client, cookie));
 
   return required('organizations', reply).items;
+}
+
+export async function listPromoBatches(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<PromoBatchListDtoOutput | null> {
+  return unlessForbidden(
+    'promo batches',
+    await promoCodesControllerBatches({ ...signedIn(client, cookie), path: { orgId, eventId } }),
+  );
 }
 
 export async function listPromoCodes(

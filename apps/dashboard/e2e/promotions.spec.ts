@@ -1,6 +1,14 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test, createEvent, openEvent, signIn, STORAGE_STATE } from './support';
+import {
+  chooseFilter,
+  createEvent,
+  expect,
+  openEvent,
+  signIn,
+  STORAGE_STATE,
+  test,
+} from './support';
 
 const DOOR = { email: 'door@ticketpulse.com', password: 'Admin@123' };
 
@@ -80,6 +88,46 @@ test.describe('as the owner', () => {
 
     await expect(editor.getByText('its name and discount are locked')).toBeVisible();
     await expect(editor.getByRole('textbox', { name: 'Code' })).toBeDisabled();
+  });
+});
+
+test.describe('in bulk', () => {
+  test.use({ storageState: STORAGE_STATE });
+
+  test('codes are generated, downloaded, filtered and paused together', async ({ page }) => {
+    await createEvent(page, `E2E Batch ${String(Date.now())}`);
+    await openPromotions(page);
+    await page.getByRole('button', { name: 'Generate codes' }).click();
+
+    const drawer = page.getByRole('dialog');
+
+    await drawer.getByLabel('Batch name').fill('Street team');
+    await drawer.getByLabel('Prefix').fill('street');
+    await drawer.getByLabel('How many').fill('5000');
+    await drawer.getByRole('textbox', { name: 'Percentage off' }).fill('20');
+    await drawer.getByRole('button', { name: 'Generate promo codes' }).click();
+    await expect(drawer.getByText('Generate up to 2,000 at a time')).toBeVisible();
+
+    await drawer.getByLabel('How many').fill('30');
+    await drawer.getByRole('button', { name: 'Generate promo codes' }).click();
+    await expect(drawer.getByRole('heading', { name: '30 codes ready' })).toBeVisible();
+
+    const download = page.waitForEvent('download');
+
+    await drawer.getByRole('button', { name: 'Download codes' }).click();
+    expect((await download).suggestedFilename()).toBe('promo-codes-street-team.csv');
+
+    await drawer.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByText(/^STREET-/)).toHaveCount(25);
+    await expect(page.getByText('1–25 of 30')).toBeVisible();
+
+    await chooseFilter(page, 'Filter by batch', 'Street team (30)');
+    await expect(page).toHaveURL(/batch=Street/);
+
+    await page.getByRole('button', { name: 'This batch' }).click();
+    await page.getByRole('menuitem', { name: 'Pause every code' }).click();
+    await expect(page.getByText('Street team paused')).toBeVisible();
+    await expect(page.getByRole('row').getByText('Paused')).toHaveCount(25);
   });
 });
 

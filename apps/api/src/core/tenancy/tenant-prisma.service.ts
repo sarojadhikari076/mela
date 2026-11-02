@@ -32,6 +32,7 @@ const FILTERED_OPERATIONS = new Set([
   'findMany',
   'count',
   'aggregate',
+  'groupBy',
   'update',
   'updateMany',
   'delete',
@@ -49,6 +50,12 @@ function scope(operation: string, args: object, organizationId: string): object 
     const { data } = args as { data: object };
 
     return { ...args, data: { ...data, organizationId } };
+  }
+
+  if (operation === 'createManyAndReturn') {
+    const { data } = args as { data: object | object[] };
+
+    return { ...args, data: [data].flat().map((row) => ({ ...row, organizationId })) };
   }
 
   // Failing closed: an operation nobody has thought about shouldn't run unscoped.

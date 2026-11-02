@@ -365,6 +365,162 @@ describe('promo codes', () => {
     });
   });
 
+  describe('batches', () => {
+    const batch = (change: object = {}) => ({
+      name: 'Street team',
+      prefix: 'STREET',
+      quantity: 25,
+      discountType: 'PERCENT',
+      value: 1000,
+      currency: 'GBP',
+      ticketTypeIds: [],
+      startsAt: null,
+      endsAt: null,
+      maxUses: 1,
+      maxPerCustomer: null,
+      isActive: true,
+      ...change,
+    });
+    const generate = (body: object, account = owner, path = codesPath()) =>
+      request(app.getHttpServer())
+        .post(`${path}/batches`)
+        .set('Cookie', account.cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send(body);
+    const unique = (stem: string) => `${stem} ${randomUUID().slice(0, 8)}`;
+
+    it('makes every code at once, on the same terms', async () => {
+      const name = unique('Crew');
+      const response = await generate(
+        batch({ name, prefix: 'crew', ticketTypeIds: [ticketId] }),
+      ).expect(201);
+
+      expect(response.body).toEqual({ name, created: 25 });
+
+      const rows = await prisma.promoCode.findMany({
+        where: { batchName: name },
+        include: { tickets: true },
+      });
+
+      expect(rows).toHaveLength(25);
+      expect(new Set(rows.map(({ code }) => code)).size).toBe(25);
+
+      for (const { code, maxUses, tickets } of rows) {
+        expect(code).toMatch(/^CREW-/);
+        expect(maxUses).toBe(1);
+        expect(tickets.map(({ ticketTypeId }) => ticketTypeId)).toEqual([ticketId]);
+      }
+    });
+
+    it("can't reach another event's ticket", async () => {
+      await generate(batch({ ticketTypeIds: [randomUUID()] })).expect(422);
+    });
+
+    it('refuses too many at once, or a limit that makes no sense', async () => {
+      await generate(batch({ quantity: 2_001 })).expect(422);
+      await generate(batch({ quantity: 0 })).expect(422);
+      await generate(batch({ prefix: 'a b' })).expect(422);
+      await generate(batch({ maxUses: 1, maxPerCustomer: 2 })).expect(422);
+      await generate(batch({ discountType: 'PERCENT', value: 10_001 })).expect(422);
+    });
+
+    it('is for roles that can edit, in the organisation that owns the event', async () => {
+      const member = await createAccount(app);
+
+      await addMember(app, organizationId, member, 'finance');
+      await generate(batch(), member).expect(403);
+      await generate(batch(), otherOwner).expect(404);
+    });
+
+    it('records one audit entry for the whole batch', async () => {
+      const name = unique('Audited');
+
+      await generate(batch({ name, quantity: 5 })).expect(201);
+
+      expect(await prisma.auditLog.count({ where: { targetLabel: name } })).toBe(1);
+    });
+
+    it('filters to one batch in the list, and lists batches with their uses', async () => {
+      const name = unique('Listed');
+
+      await generate(batch({ name, quantity: 3 })).expect(201);
+
+      const list = await read(owner, `${codesPath()}?batch=${encodeURIComponent(name)}`).expect(
+        200,
+      );
+      const page = promoCodeListSchema.parse(list.body);
+
+      expect(page.total).toBe(3);
+      expect(page.items.every(({ batchName }) => batchName === name)).toBe(true);
+
+      const { body } = (await read(owner, `${codesPath()}/batches`).expect(200)) as {
+        body: { items: { name: string; codes: number; used: number }[] };
+      };
+
+      expect(body.items.find((item) => item.name === name)).toEqual({ name, codes: 3, used: 0 });
+    });
+
+    it('pages in the database, with state filters that match each label', async () => {
+      const name = unique('States');
+
+      await generate(batch({ name, quantity: 2, isActive: false })).expect(201);
+
+      const paused = await read(
+        owner,
+        `${codesPath()}?batch=${encodeURIComponent(name)}&state=PAUSED`,
+      ).expect(200);
+      const active = await read(
+        owner,
+        `${codesPath()}?batch=${encodeURIComponent(name)}&state=ACTIVE`,
+      ).expect(200);
+
+      expect(promoCodeListSchema.parse(paused.body).total).toBe(2);
+      expect(promoCodeListSchema.parse(active.body).total).toBe(0);
+    });
+
+    it('downloads as a spreadsheet, with only what the filter matched', async () => {
+      const name = unique('Export');
+
+      await generate(batch({ name, quantity: 2 })).expect(201);
+
+      const response = await read(
+        owner,
+        `${codesPath()}/export?batch=${encodeURIComponent(name)}`,
+      ).expect(200);
+      const [header, ...rows] = response.text.trim().split('\r\n');
+
+      expect(response.headers['content-type']).toContain('text/csv');
+      expect(header).toBe('Code,Discount,Used,Total uses,Status,Batch');
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toContain('10%');
+    });
+
+    it('pauses and resumes a whole batch, and stops its codes working', async () => {
+      const name = unique('Leaked');
+
+      await generate(batch({ name, prefix: 'LEAK', quantity: 2 })).expect(201);
+
+      const setStatus = (isActive: boolean, batchName = name) =>
+        request(app.getHttpServer())
+          .patch(`${codesPath()}/batches`)
+          .set('Cookie', owner.cookie)
+          .set('Origin', DASHBOARD_ORIGIN)
+          .send({ name: batchName, isActive });
+
+      await setStatus(false).expect(204);
+
+      const [first] = await prisma.promoCode.findMany({ where: { batchName: name } });
+
+      await expect(apply(first?.code ?? '')).rejects.toMatchObject({
+        code: 'PROMO_CODE_NOT_VALID',
+      });
+
+      await setStatus(true).expect(204);
+      await expect(apply(first?.code ?? '')).resolves.toBeDefined();
+      await setStatus(false, 'Nothing like this').expect(404);
+    });
+  });
+
   describe('applying a code', () => {
     it('gives the discount and the tickets it applies to, whatever the case typed', async () => {
       const code = await createCode({ ticketTypeIds: [ticketId], value: 1500 });

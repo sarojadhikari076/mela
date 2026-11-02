@@ -71,7 +71,7 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **M3*
 |---|---|---|
 | Percentage and fixed discount codes | M | M2 |
 | Limits by ticket type, total uses, per customer, date range | M | M2 |
-| Bulk code generation | S | M3 |
+| Bulk code generation | S | M2 |
 | Tracking links for campaigns | S | M3 |
 | Automatic group discounts | L | Post |
 

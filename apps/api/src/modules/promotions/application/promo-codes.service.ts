@@ -1,24 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import {
   promoCodeInputSchema,
+  type ExportPromoCodesQuery,
   type ListPromoCodesQuery,
+  type PromoBatchInput,
+  type PromoBatchList,
+  type PromoBatchResult,
   type PromoCodeInput,
   type PromoCodeList,
   type PromoCodeView,
 } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
+import { toCsv } from '../../../core/http/csv.js';
 import { parseVersion } from '../../../core/http/if-match.js';
-import { pageWindow, toPage } from '../../../core/http/pagination.js';
+import { toPage } from '../../../core/http/pagination.js';
 import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
-import { PromoCodeNotFoundError } from '../domain/promo-errors.js';
+import { PromoBatchTooLargeError, PromoCodeNotFoundError } from '../domain/promo-errors.js';
 import { copyableCodes, promoState } from '../domain/promo-rules.js';
 import {
   PromoCodesRepository,
   type PromoCodeRecord,
 } from '../infrastructure/promo-codes.repository.js';
+
+const MAX_CODES_PER_EVENT = 20_000;
+const BASIS_POINTS_PER_PERCENT = 100;
+const MINOR_UNITS = 100;
 
 const shifted = (date: Date | null, byMs: number) =>
   date && new Date(date.getTime() + byMs).toISOString();
@@ -41,20 +50,62 @@ export class PromoCodesService {
     };
   }
 
-  /** Filtered here, because a code's state depends on the clock. An event has few codes. */
   async list(eventId: string, query: ListPromoCodesQuery): Promise<PromoCodeList> {
     await this.events.find(eventId);
 
-    const { q, state } = query;
-    const needle = q?.toUpperCase() ?? '';
-    const matching = (await this.codes.list(eventId))
-      .map((record) => this.toView(record))
-      .filter(({ code, state: current }) => {
-        return code.includes(needle) && (state === undefined || current === state);
-      });
-    const { skip, take } = pageWindow(query);
+    const { rows, total } = await this.codes.page(eventId, query, this.clock.now());
 
-    return toPage(matching.slice(skip, skip + take), matching.length, query);
+    return toPage(
+      rows.map((record) => this.toView(record)),
+      total,
+      query,
+    );
+  }
+
+  /** Everything matching the filters, as a file to print or mail merge. */
+  async exportCsv(eventId: string, query: ExportPromoCodesQuery): Promise<string> {
+    await this.events.find(eventId);
+
+    const records = await this.codes.listMatching(eventId, query, this.clock.now());
+
+    return toCsv([
+      ['Code', 'Discount', 'Used', 'Total uses', 'Status', 'Batch'],
+      ...records.map((record) => {
+        const { code, used, maxUses, batchName } = this.toView(record);
+
+        return [
+          code,
+          record.discountType === 'PERCENT'
+            ? `${String(record.value / BASIS_POINTS_PER_PERCENT)}%`
+            : `${record.currency} ${(record.value / MINOR_UNITS).toFixed(2)}`,
+          used,
+          maxUses ?? 'No limit',
+          this.toView(record).state,
+          batchName ?? '',
+        ];
+      }),
+    ]);
+  }
+
+  async batches(eventId: string): Promise<PromoBatchList> {
+    await this.events.find(eventId);
+
+    return { items: await this.codes.batches(eventId) };
+  }
+
+  async generate(eventId: string, input: PromoBatchInput): Promise<PromoBatchResult> {
+    await this.events.find(eventId);
+
+    if ((await this.codes.count(eventId)) + input.quantity > MAX_CODES_PER_EVENT) {
+      throw new PromoBatchTooLargeError();
+    }
+
+    return { name: input.name, created: await this.codes.createBatch(eventId, input) };
+  }
+
+  async setBatchActive(eventId: string, name: string, isActive: boolean): Promise<void> {
+    await this.events.find(eventId);
+    await this.codes.setBatchActive(eventId, name, isActive);
   }
 
   async create(eventId: string, input: PromoCodeInput): Promise<PromoCodeView> {
@@ -100,7 +151,9 @@ export class PromoCodesService {
     tickets: ReadonlyMap<string, string>,
     shiftMs: number,
   ): Promise<void> {
-    const copies = copyableCodes(records, new Set(tickets.keys())).map((record) => ({
+    // A batch is handed out for one event, so its codes stay behind.
+    const handMade = records.filter(({ batchName }) => batchName === null);
+    const copies = copyableCodes(handMade, new Set(tickets.keys())).map((record) => ({
       ...this.toView(record),
       startsAt: shifted(record.startsAt, shiftMs),
       endsAt: shifted(record.endsAt, shiftMs),

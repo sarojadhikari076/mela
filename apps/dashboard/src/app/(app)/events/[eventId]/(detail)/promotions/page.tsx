@@ -8,6 +8,7 @@ import { readListParams } from '../../../../../../lib/list-params';
 import {
   getActiveMembership,
   getEvent,
+  getPromoBatches,
   getPromoCodes,
   getTicketTypes,
 } from '../../../../../../lib/session';
@@ -30,8 +31,9 @@ export default async function EventPromotionsPage({
   }
 
   const query = readListParams(listPromoCodesQuerySchema, await searchParams);
-  const [codes, tickets] = await Promise.all([
+  const [codes, batches, tickets] = await Promise.all([
     getPromoCodes(organization.id, eventId, query),
+    getPromoBatches(organization.id, eventId),
     getTicketTypes(organization.id, eventId),
   ]);
 
@@ -47,9 +49,10 @@ export default async function EventPromotionsPage({
 
   return (
     <PromoCodesManager
+      batches={batches}
       canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
       eventId={event.id}
-      isFiltered={Boolean(query.q ?? query.state)}
+      isFiltered={Boolean(query.q ?? query.state ?? query.batch)}
       organizationId={organization.id}
       page={codes}
       tickets={tickets.filter(({ status }) => status !== 'ARCHIVED')}

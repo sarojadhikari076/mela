@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Headers,
   HttpCode,
   Param,
@@ -16,21 +17,33 @@ import {
   ApiForbiddenResponse,
   ApiHeader,
   ApiNotFoundResponse,
+  ApiOkResponse,
   ApiParam,
+  ApiProduces,
   ApiResponse,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import {
   EVENT_EDITOR_ROLES,
+  exportPromoCodesQuerySchema,
   listPromoCodesQuerySchema,
   ORGANIZATION_ROLES,
   problemSchema,
+  promoBatchInputSchema,
+  promoBatchListSchema,
+  promoBatchResultSchema,
+  promoBatchStatusSchema,
   promoCodeInputSchema,
   promoCodeListSchema,
   promoCodeSchema,
 } from '@ticketpulse/contracts';
-import type { PromoCodeList, PromoCodeView } from '@ticketpulse/contracts';
+import type {
+  PromoBatchList,
+  PromoBatchResult,
+  PromoCodeList,
+  PromoCodeView,
+} from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireRole } from '../../../core/authorization/policy.js';
@@ -40,6 +53,11 @@ class PromoCodeInputDto extends createZodDto(promoCodeInputSchema) {}
 class PromoCodeDto extends createZodDto(promoCodeSchema) {}
 class PromoCodeListDto extends createZodDto(promoCodeListSchema) {}
 class ListPromoCodesQueryDto extends createZodDto(listPromoCodesQuerySchema) {}
+class ExportPromoCodesQueryDto extends createZodDto(exportPromoCodesQuerySchema) {}
+class PromoBatchInputDto extends createZodDto(promoBatchInputSchema) {}
+class PromoBatchResultDto extends createZodDto(promoBatchResultSchema) {}
+class PromoBatchListDto extends createZodDto(promoBatchListSchema) {}
+class PromoBatchStatusDto extends createZodDto(promoBatchStatusSchema) {}
 class PromoProblemDto extends createZodDto(problemSchema) {}
 
 /** A code is worth money to anyone who reads it, and the door has no use for them. */
@@ -63,6 +81,46 @@ export class PromoCodesController {
     @Query() query: ListPromoCodesQueryDto,
   ): Promise<PromoCodeList> {
     return this.codes.list(eventId, query);
+  }
+
+  @Get('export')
+  @RequireRole(...CAN_READ_CODES)
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @ApiProduces('text/csv')
+  @ApiOkResponse({ schema: { type: 'string' } })
+  exportCodes(
+    @Param('eventId') eventId: string,
+    @Query() query: ExportPromoCodesQueryDto,
+  ): Promise<string> {
+    return this.codes.exportCsv(eventId, query);
+  }
+
+  @Get('batches')
+  @RequireRole(...CAN_READ_CODES)
+  @ZodResponse({ type: PromoBatchListDto })
+  batches(@Param('eventId') eventId: string): Promise<PromoBatchList> {
+    return this.codes.batches(eventId);
+  }
+
+  @Post('batches')
+  @RequireRole(...EVENT_EDITOR_ROLES)
+  @ZodResponse({ status: 201, type: PromoBatchResultDto })
+  @ApiConflictResponse({ type: PromoProblemDto.Output })
+  generate(
+    @Param('eventId') eventId: string,
+    @Body() body: PromoBatchInputDto,
+  ): Promise<PromoBatchResult> {
+    return this.codes.generate(eventId, body);
+  }
+
+  @Patch('batches')
+  @RequireRole(...EVENT_EDITOR_ROLES)
+  @HttpCode(204)
+  setBatchStatus(
+    @Param('eventId') eventId: string,
+    @Body() { name, isActive }: PromoBatchStatusDto,
+  ): Promise<void> {
+    return this.codes.setBatchActive(eventId, name, isActive);
   }
 
   @Post()
