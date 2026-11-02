@@ -11,6 +11,7 @@ import { OrdersTable } from '../../../components/orders/orders-table';
 import { EmptySection, ForbiddenSection } from '../../../components/shell/empty-section';
 import { PageHeader } from '../../../components/shell/page-header';
 import { readListParams } from '../../../lib/list-params';
+import { canReadHealthAnswers } from '../../../lib/roles';
 import { getActiveMembership, getEvents, getOrganizationOrders } from '../../../lib/session';
 
 export const metadata: Metadata = { title: 'Orders · TicketPulse' };
@@ -75,7 +76,9 @@ export default async function OrdersPage({
         />
         <OrdersTable
           showEvent
+          canReadHealth={canReadHealthAnswers(organization.role)}
           isFiltered={isFiltered}
+          organizationId={organization.id}
           page={{
             ...orders,
             items: orders.items.map((order) => ({

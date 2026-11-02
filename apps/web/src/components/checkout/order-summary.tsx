@@ -30,13 +30,21 @@ function Lines({ checkout }: { checkout: CheckoutView }) {
           <li key={line.id} className="flex justify-between gap-4 text-sm">
             <span className="min-w-0">
               {line.quantity} × {line.name}
-              {line.choices.length > 0 && (
-                <span className="block text-muted">{line.choices.join(', ')}</span>
-              )}
+              {line.answers.map(({ question, answer }) => (
+                <span key={question} className="block text-muted">
+                  {question}: {answer}
+                </span>
+              ))}
             </span>
             <span className="shrink-0 tabular-nums">{formatMoney(line.total)}</span>
           </li>
         ))}
+        {checkout.discount.amountMinor > 0 && (
+          <li className="flex justify-between gap-4 text-sm text-success">
+            <span>Promo code {checkout.promoCode}</span>
+            <span className="tabular-nums">−{formatMoney(checkout.discount)}</span>
+          </li>
+        )}
         {checkout.bookingFee.amountMinor > 0 && (
           <li className="flex justify-between gap-4 text-sm text-muted">
             <span>Booking fee</span>

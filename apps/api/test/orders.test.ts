@@ -16,6 +16,7 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
+import { OrdersRepository } from '../src/modules/orders/index.js';
 import {
   addMember,
   createAccount,
@@ -266,7 +267,7 @@ describe('orders in the dashboard', () => {
       },
     });
 
-    const response = await get(`/events/${eventId}/orders/${order.id}`).expect(200);
+    const response = await get(`/orders/${order.id}`).expect(200);
     const body = orderDetailSchema.parse(response.body);
 
     expect(body).toMatchObject({
@@ -546,23 +547,91 @@ describe('orders in the dashboard', () => {
 
       await get(`/events/${eventId}/orders`, stranger).expect(404);
       await get(`/events/${eventId}/orders`, stranger, strangerOrganizationId).expect(404);
-      await get(`/events/${eventId}/orders/${order.id}`, stranger, strangerOrganizationId).expect(
-        404,
-      );
+      await get(`/orders/${order.id}`, stranger, strangerOrganizationId).expect(404);
       await get(`/events/${eventId}/sales`, stranger, strangerOrganizationId).expect(404);
     });
 
-    it("can't read an order through another of the organisation's events", async () => {
-      const order = await addOrder();
-
-      await get(`/events/${otherEventId}/orders/${order.id}`).expect(404);
-      await get(`/events/${eventId}/orders/not-a-uuid`).expect(404);
+    it("doesn't find an order that isn't one", async () => {
+      await get('/orders/not-a-uuid').expect(404);
     });
 
     it('needs signing in', async () => {
       await request(app.getHttpServer())
         .get(`/v1/organizations/${organizationId}/sales`)
         .expect(401);
+    });
+  });
+
+  describe('answers', () => {
+    async function answeredOrder() {
+      const order = await addOrder();
+      const { id: orderItemId } = await prisma.orderItem.findFirstOrThrow({
+        where: { orderId: order.id },
+      });
+      const shared = { organizationId, eventId, orderId: order.id };
+
+      await prisma.orderAnswer.createMany({
+        data: [
+          { ...shared, orderItemId, question: 'Size', answer: 'Medium' },
+          { ...shared, question: 'Found us through', answer: 'A friend' },
+          { ...shared, orderItemId, question: 'Access', answer: 'Wheelchair', isSensitive: true },
+        ],
+      });
+
+      return order;
+    }
+
+    it('shows answers on the order, and never a health-related one', async () => {
+      const order = await answeredOrder();
+      const body: unknown = (await get(`/orders/${order.id}`).expect(200)).body;
+      const { items, answers } = orderDetailSchema.parse(body);
+
+      expect(answers).toEqual([{ question: 'Found us through', answer: 'A friend' }]);
+      expect(items.flatMap((item) => item.answers)).toEqual([
+        { question: 'Size', answer: 'Medium' },
+      ]);
+      expect(JSON.stringify(body)).not.toContain('Wheelchair');
+    });
+
+    it.each([
+      ['owner', 200],
+      ['admin', 200],
+      ['event_manager', 200],
+      ['finance', 403],
+      ['door_staff', 403],
+    ] as const)('%s gets %i for health-related answers', async (role, status) => {
+      const order = await answeredOrder();
+      const member = role === 'owner' ? owner : await createAccount(app);
+
+      if (role !== 'owner') {
+        await addMember(app, organizationId, member, role);
+      }
+
+      await get(`/orders/${order.id}/sensitive-answers`, member).expect(status);
+    });
+
+    it('reads them within the one organisation only', async () => {
+      const order = await answeredOrder();
+      const route = `/orders/${order.id}/sensitive-answers`;
+      const { body } = (await get(route).expect(200)) as { body: { items: { answer: string }[] } };
+
+      expect(body.items.map(({ answer }) => answer)).toEqual(['Wheelchair']);
+      await get(route, stranger, strangerOrganizationId).expect(404);
+    });
+
+    it('deletes health-related answers 30 days after the event, and only those', async () => {
+      const order = await answeredOrder();
+      const ended = new Date('2030-07-04T22:00:00.000Z');
+      const orders = app.get(OrdersRepository);
+
+      await orders.deleteSensitiveAnswers(new Date(ended.getTime() - 86_400_000));
+      expect(await prisma.orderAnswer.count({ where: { orderId: order.id } })).toBe(3);
+
+      await orders.deleteSensitiveAnswers(new Date(ended.getTime() + 86_400_000));
+      expect(await prisma.orderAnswer.count({ where: { orderId: order.id } })).toBe(2);
+      expect(
+        await prisma.orderAnswer.count({ where: { orderId: order.id, isSensitive: true } }),
+      ).toBe(0);
     });
   });
 });

@@ -1,0 +1,315 @@
+'use client';
+
+import {
+  Button,
+  Chip,
+  DrawerBody,
+  DrawerCloseTrigger,
+  DrawerHeader,
+  DrawerHeading,
+  Skeleton,
+} from '@heroui/react';
+import {
+  attempt,
+  ordersControllerFind,
+  ordersControllerSensitiveAnswers,
+} from '@ticketpulse/api-client';
+import { orderDetailSchema, type OrderDetail } from '@ticketpulse/contracts';
+import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+
+import { browserApi } from '../../lib/browser-api';
+import { SideDrawer } from '../side-drawer';
+import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from './order-labels';
+
+const ORDER_PARAM = 'order';
+
+type Answer = { question: string; answer: string };
+
+/**
+ * The open order lives in the address, so a link can open it and reloading stays on it. History
+ * calls don't refetch the list behind it, as with `useUrlTab`.
+ */
+export function useOpenOrder() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+
+  const go = useCallback(
+    (orderId: string | null) => {
+      const next = new URLSearchParams(params);
+
+      if (orderId) {
+        next.set(ORDER_PARAM, orderId);
+      } else {
+        next.delete(ORDER_PARAM);
+      }
+
+      const query = next.toString();
+
+      window.history.replaceState(null, '', `${pathname}${query ? `?${query}` : ''}`);
+    },
+    [params, pathname],
+  );
+
+  return {
+    orderId: params.get(ORDER_PARAM),
+    open: go,
+    close: useCallback(() => {
+      go(null);
+    }, [go]),
+  };
+}
+
+function Section({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-2 border-t border-separator pt-4">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold">{title}</h3>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Row({ label, value, isStrong }: { label: string; value: string; isStrong?: boolean }) {
+  return (
+    <div className={`flex justify-between gap-4 text-sm ${isStrong ? 'font-semibold' : ''}`}>
+      <dt className={isStrong ? '' : 'text-muted'}>{label}</dt>
+      <dd className="tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+function Answers({ answers }: { answers: Answer[] }) {
+  return (
+    <dl className="flex flex-col gap-2">
+      {answers.map(({ question, answer }) => (
+        <div key={`${question}:${answer}`} className="flex flex-col">
+          <dt className="text-xs text-muted">{question}</dt>
+          <dd className="text-sm break-words">{answer}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function OrderDetails({ order, health }: { order: OrderDetail; health: Answer[] }) {
+  const { address, phone, tickets, items, answers } = order;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Section
+        action={
+          <Chip color={ORDER_STATUS_COLORS[order.status]} size="sm" variant="soft">
+            {ORDER_STATUS_LABELS[order.status]}
+          </Chip>
+        }
+        title="Buyer"
+      >
+        <div className="flex flex-col text-sm">
+          <span className="font-medium">{order.buyerName}</span>
+          <a className="break-all hover:underline" href={`mailto:${order.email}`}>
+            {order.email}
+          </a>
+          {phone && <span>{phone}</span>}
+          {address.length > 0 && (
+            <address className="pt-1 text-muted not-italic">{address.join(', ')}</address>
+          )}
+        </div>
+        <p className="text-xs text-muted">
+          {order.isEmailed ? 'Confirmation email sent' : 'Confirmation email not sent yet'}
+        </p>
+      </Section>
+
+      <Section title="Items">
+        <ul className="flex flex-col gap-2 text-sm">
+          {items.map((item) => (
+            <li key={item.id} className="flex justify-between gap-4">
+              <span className="min-w-0">
+                {item.quantity} × {item.name}
+                {item.answers.map(({ question, answer }) => (
+                  <span key={question} className="block text-xs text-muted">
+                    {question}: {answer}
+                  </span>
+                ))}
+              </span>
+              <span className="shrink-0 tabular-nums">{formatMoney(item.unitPrice)} each</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Payment">
+        <dl className="flex flex-col gap-1">
+          <Row label="Tickets and items" value={formatMoney(order.subtotal)} />
+          {order.discount.amountMinor > 0 && (
+            <Row
+              label={`Promo code ${order.promoCode ?? ''}`.trim()}
+              value={`−${formatMoney(order.discount)}`}
+            />
+          )}
+          <Row label="Booking fee" value={formatMoney(order.bookingFee)} />
+          <Row isStrong label="Buyer paid" value={formatMoney(order.total)} />
+          <Row label="TicketPulse fee" value={formatMoney(order.platformFee)} />
+          <Row isStrong label="You receive" value={formatMoney(order.organiserReceives)} />
+          <Row label="VAT included" value={formatMoney(order.vat)} />
+        </dl>
+        <p className="text-xs text-muted">
+          {order.paymentIntentId
+            ? 'You receive this before Stripe’s processing fee.'
+            : 'A free order, so nothing went through Stripe.'}
+        </p>
+      </Section>
+
+      {answers.length > 0 && (
+        <Section title="Answers">
+          <Answers answers={answers} />
+        </Section>
+      )}
+
+      {health.length > 0 && (
+        <Section
+          action={
+            <Chip color="warning" size="sm" variant="soft">
+              Health data
+            </Chip>
+          }
+          title="Access and dietary needs"
+        >
+          <Answers answers={health} />
+          <p className="text-xs text-muted">
+            Only owners, admins and event managers see this. It’s deleted 30 days after the event.
+          </p>
+        </Section>
+      )}
+
+      <Section title="Tickets">
+        {tickets.length === 0 ? (
+          <p className="text-sm text-muted">No tickets have been issued for this order.</p>
+        ) : (
+          <ul className="flex flex-col gap-1.5 text-sm">
+            {tickets.map(({ id, name, manualCode, status }) => (
+              <li key={id} className="flex justify-between gap-4">
+                <span className="min-w-0">{name}</span>
+                <span className="shrink-0 font-mono text-xs">
+                  {status === 'VALID' ? manualCode : `${manualCode} (void)`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+    </div>
+  );
+}
+
+function DrawerSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading order" className="flex flex-col gap-4" role="status">
+      <Skeleton className="h-24 rounded-md" />
+      <Skeleton className="h-20 rounded-md" />
+      <Skeleton className="h-40 rounded-md" />
+      <Skeleton className="h-24 rounded-md" />
+    </div>
+  );
+}
+
+type Loaded = { order: OrderDetail; health: Answer[] };
+
+/** Everything about one order, over the list it was opened from. */
+export function OrderDrawer({
+  organizationId,
+  orderId,
+  canReadHealth,
+  onClose,
+}: {
+  organizationId: string;
+  orderId: string;
+  canReadHealth: boolean;
+  onClose: () => void;
+}) {
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [attemptCount, setAttemptCount] = useState(0);
+
+  useEffect(() => {
+    let isCurrent = true;
+    const path = { orgId: organizationId, orderId };
+
+    async function load() {
+      const [found, sensitive] = await Promise.all([
+        attempt(() => ordersControllerFind({ client: browserApi, path })),
+        canReadHealth
+          ? attempt(() => ordersControllerSensitiveAnswers({ client: browserApi, path }))
+          : null,
+      ]);
+
+      if (!isCurrent) {
+        return;
+      }
+
+      if (found.ok) {
+        setProblem(null);
+        setLoaded({
+          order: orderDetailSchema.parse(found.data),
+          health: sensitive?.ok ? (sensitive.data?.items ?? []) : [],
+        });
+      } else {
+        setProblem(found.status === 404 ? 'This order can’t be found.' : found.message);
+      }
+    }
+
+    void load();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [organizationId, orderId, canReadHealth, attemptCount]);
+
+  const order = loaded?.order;
+
+  return (
+    <SideDrawer label={order ? `Order ${order.code}` : 'Order'} width="md" onClose={onClose}>
+      <DrawerCloseTrigger />
+      <DrawerHeader>
+        <DrawerHeading>{order?.code ?? 'Order'}</DrawerHeading>
+        {order && (
+          <p className="text-sm text-muted">
+            {order.eventName}, {formatDateTime(order.paidAt, { timeZone: order.timezone })}
+          </p>
+        )}
+      </DrawerHeader>
+      <DrawerBody>
+        {problem ? (
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-sm">{problem}</p>
+            <Button
+              size="sm"
+              variant="secondary"
+              onPress={() => {
+                setProblem(null);
+                setAttemptCount((count) => count + 1);
+              }}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : loaded ? (
+          <OrderDetails health={loaded.health} order={loaded.order} />
+        ) : (
+          <DrawerSkeleton />
+        )}
+      </DrawerBody>
+    </SideDrawer>
+  );
+}

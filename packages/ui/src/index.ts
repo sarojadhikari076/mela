@@ -10,4 +10,5 @@ export {
   EventTicketList,
   type EventPageContent,
   type EventPageSection,
+  type EventPageTicket,
 } from './event-page.js';

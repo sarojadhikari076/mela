@@ -12,6 +12,7 @@ import type {
   SalesSummary,
   SalesTrend,
   SalesTrendQuery,
+  SensitiveAnswers,
   TicketSales,
 } from '@ticketpulse/contracts';
 import { z } from 'zod';
@@ -64,6 +65,11 @@ function toSummary(row: SummaryRow): OrderSummary {
   };
 }
 
+const toAnswer = ({ question, answer }: { question: string; answer: string }) => ({
+  question,
+  answer,
+});
+
 type DayFigures = { orders: number; items: number; gross: bigint; net: bigint };
 
 function totalOf(days: readonly DayFigures[]) {
@@ -94,10 +100,18 @@ export class OrdersService {
     return toPage(rows.map(toSummary), total, query);
   }
 
-  async find(eventId: string, id: string): Promise<OrderDetail> {
-    await this.events.find(eventId);
+  async sensitiveAnswers(orderId: string): Promise<SensitiveAnswers> {
+    await this.find(orderId);
 
-    const order = z.uuid().safeParse(id).success ? await this.orders.find(eventId, id) : null;
+    const answers = await this.orders.sensitiveAnswers(orderId);
+
+    return {
+      items: answers.map((answer) => ({ ...toAnswer(answer), orderItemId: answer.orderItemId })),
+    };
+  }
+
+  async find(id: string): Promise<OrderDetail> {
+    const order = z.uuid().safeParse(id).success ? await this.orders.find(id) : null;
 
     if (!order) {
       throw new OrderNotFoundError();
@@ -105,7 +119,10 @@ export class OrdersService {
 
     return {
       ...toSummary(order),
-      subtotal: money(order.subtotalMinor - order.discountMinor),
+      timezone: order.event.timezone,
+      subtotal: money(order.subtotalMinor),
+      discount: money(order.discountMinor),
+      promoCode: order.promoCode,
       bookingFee: money(order.buyerFeeMinor),
       platformFee: money(order.platformFeeMinor),
       vat: money(order.vatMinor),
@@ -124,9 +141,11 @@ export class OrdersService {
         id: itemId,
         name: nameSnapshot,
         choices: choiceNames,
+        answers: order.answers.filter(({ orderItemId }) => orderItemId === itemId).map(toAnswer),
         quantity,
         unitPrice: money(item.unitPriceMinor),
       })),
+      answers: order.answers.filter(({ orderItemId }) => orderItemId === null).map(toAnswer),
       tickets: order.tickets.map(({ id: ticketId, name, manualCode, status }) => ({
         id: ticketId,
         name,

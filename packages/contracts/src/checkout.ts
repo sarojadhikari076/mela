@@ -1,11 +1,14 @@
 import { z } from 'zod';
 
-import { moneySchema } from './catalog.js';
+import { moneySchema, OPTION_GROUP_TYPES } from './catalog.js';
 import { COUNTRY_CODES } from './countries.js';
+import { PROMO_CODE_MAX_LENGTH } from './promotion.js';
 
 const MAX_LINES = 20;
 const MAX_LINE_QUANTITY = 50;
 const MAX_CHOICES_PER_LINE = 20;
+const MAX_ORDER_QUESTIONS = 50;
+export const MAX_ANSWER_LENGTH = 500;
 const NAME_MAX_LENGTH = 100;
 const ADDRESS_LINE_MAX_LENGTH = 200;
 const POSTCODE_MAX_LENGTH = 12;
@@ -15,11 +18,20 @@ const UK_POSTCODE_PATTERN = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/;
 
 export const CHECKOUT_STATUSES = ['OPEN', 'COMPLETED', 'EXPIRED', 'CANCELLED', 'REFUNDED'] as const;
 
-/** Each ticket on a line gets the same choices, so two sizes are two lines. */
+const answerTextSchema = z
+  .string()
+  .trim()
+  .max(MAX_ANSWER_LENGTH, `Use ${String(MAX_ANSWER_LENGTH)} characters or fewer`);
+
+/** Each ticket on a line gets the same answers, so two sizes are two lines. */
 export const checkoutLineInputSchema = z.strictObject({
   ticketTypeId: z.uuid(),
   quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY),
   choiceIds: z.array(z.uuid()).max(MAX_CHOICES_PER_LINE),
+  textAnswers: z
+    .array(z.strictObject({ optionGroupId: z.uuid(), text: answerTextSchema.min(1) }))
+    .max(MAX_CHOICES_PER_LINE)
+    .default([]),
 });
 
 export const createCheckoutSchema = z.strictObject({
@@ -34,6 +46,18 @@ const phoneSchema = z
   .string()
   .transform((phone) => phone.replace(/[\s().-]/g, ''))
   .pipe(z.string().regex(PHONE_PATTERN, 'Enter a phone number, like 07700 900123'));
+
+/** Loose on purpose: every refusal gets the same answer, including for nonsense. */
+export const applyPromoCodeSchema = z.strictObject({
+  code: z.string().trim().min(1).max(PROMO_CODE_MAX_LENGTH),
+});
+
+/** One answer to a whole-order question: `choiceIds` for a choice, and `text` for a typed one. */
+export const orderAnswerInputSchema = z.strictObject({
+  optionGroupId: z.uuid(),
+  choiceIds: z.array(z.uuid()).max(MAX_CHOICES_PER_LINE),
+  text: answerTextSchema,
+});
 
 export const checkoutDetailsSchema = z
   .strictObject({
@@ -60,21 +84,41 @@ export const checkoutDetailsSchema = z
       .max(POSTCODE_MAX_LENGTH),
     country: z.enum(COUNTRY_CODES),
     ageConfirmed: z.boolean(),
+    answers: z.array(orderAnswerInputSchema).max(MAX_ORDER_QUESTIONS),
   })
   .refine(({ country, postcode }) => country !== 'GB' || UK_POSTCODE_PATTERN.test(postcode), {
     path: ['postcode'],
     message: 'Enter a postcode like BS1 5TR',
   });
 
+/** A question in the words the buyer saw, and what they said. */
+export const answeredQuestionSchema = z.object({ question: z.string(), answer: z.string() });
+
 export const checkoutLineSchema = z.object({
   id: z.uuid(),
   ticketTypeId: z.uuid(),
   name: z.string(),
   choices: z.array(z.string()),
+  /** Only ever shown back to the buyer who gave them. */
+  answers: z.array(answeredQuestionSchema),
   quantity: z.number().int(),
   /** All in, for one ticket. */
   unitPrice: moneySchema,
+  /** Before any discount, which has its own line. */
   total: moneySchema,
+});
+
+/** Asked once for the whole order, with what the buyer has said so far. */
+export const checkoutQuestionSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string(),
+  type: z.enum(OPTION_GROUP_TYPES),
+  isRequired: z.boolean(),
+  isSensitive: z.boolean(),
+  choices: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  choiceIds: z.array(z.uuid()),
+  text: z.string(),
 });
 
 /** The server's figures. A browser only shows them. See rule 2 in doc 00. */
@@ -105,6 +149,10 @@ export const checkoutSchema = z.object({
   /** Buyers must declare they meet this. Null when nothing in the basket has an age limit. */
   minimumAge: z.number().int().nullable(),
   lines: z.array(checkoutLineSchema),
+  questions: z.array(checkoutQuestionSchema),
+  /** Null with no code applied, when `discount` is zero. */
+  promoCode: z.string().nullable(),
+  discount: moneySchema,
   bookingFee: moneySchema,
   total: moneySchema,
   /** Set once the order exists. The confirmation page waits for this. */
@@ -167,8 +215,11 @@ export const orderTicketsSchema = z.object({
 });
 
 export type OrderTickets = z.infer<typeof orderTicketsSchema>;
+export type ApplyPromoCode = z.infer<typeof applyPromoCodeSchema>;
 export type CheckoutPayment = z.infer<typeof checkoutPaymentSchema>;
 export type CheckoutLineInput = z.infer<typeof checkoutLineInputSchema>;
+export type CheckoutQuestion = z.infer<typeof checkoutQuestionSchema>;
+export type OrderAnswerInput = z.infer<typeof orderAnswerInputSchema>;
 export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;
 export type CheckoutDetails = z.infer<typeof checkoutDetailsSchema>;
 export type CheckoutView = z.infer<typeof checkoutSchema>;

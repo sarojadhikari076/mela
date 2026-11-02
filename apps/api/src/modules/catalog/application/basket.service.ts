@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { CheckoutLineInput } from '@ticketpulse/contracts';
 
-import { resolveBasket, type Basket } from '../domain/basket.js';
+import { orderQuestions, resolveBasket, type Basket, type BasketGroup } from '../domain/basket.js';
 import { OptionGroupsRepository } from '../infrastructure/option-groups.repository.js';
 import { TicketTypesRepository } from '../infrastructure/ticket-types.repository.js';
 import { TicketTypesService } from './ticket-types.service.js';
@@ -37,5 +37,9 @@ export class BasketService {
       }),
       groups,
     );
+  }
+
+  async orderQuestions(eventId: string, ticketTypeIds: string[]): Promise<BasketGroup[]> {
+    return orderQuestions(await this.optionGroups.list(eventId), ticketTypeIds);
   }
 }

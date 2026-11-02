@@ -14,7 +14,6 @@ import {
   listPromoCodes,
   listTicketTypes,
   getEventSales as fetchEventSales,
-  getOrder as fetchOrder,
   getEventTrend as fetchEventTrend,
   getOrganizationSales as fetchOrganizationSales,
   getOrganizationTrend as fetchOrganizationTrend,
@@ -30,7 +29,6 @@ import {
   audienceListSchema,
   auditListSchema,
   eventListSchema,
-  orderDetailSchema,
   orderListSchema,
   promoCodeListSchema,
   salesTrendSchema,
@@ -112,18 +110,6 @@ export async function getAudience(organizationId: string, query: ListAudienceQue
   const audience = await listAudience(getApiClient(), await getCookie(), organizationId, query);
 
   return audience && audienceListSchema.parse(audience);
-}
-
-export async function getOrder(organizationId: string, eventId: string, orderId: string) {
-  const order = await fetchOrder(
-    getApiClient(),
-    await getCookie(),
-    organizationId,
-    eventId,
-    orderId,
-  );
-
-  return order && orderDetailSchema.parse(order);
 }
 
 export async function getEventSales(organizationId: string, eventId: string) {

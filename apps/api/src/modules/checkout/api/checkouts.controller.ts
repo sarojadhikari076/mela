@@ -17,6 +17,7 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import {
+  applyPromoCodeSchema,
   checkoutDetailsSchema,
   checkoutPaymentSchema,
   checkoutSchema,
@@ -36,6 +37,7 @@ class CreateCheckoutDto extends createZodDto(createCheckoutSchema) {}
 class CreatedCheckoutDto extends createZodDto(createdCheckoutSchema) {}
 class CheckoutDto extends createZodDto(checkoutSchema) {}
 class CheckoutDetailsDto extends createZodDto(checkoutDetailsSchema) {}
+class ApplyPromoCodeDto extends createZodDto(applyPromoCodeSchema) {}
 class CheckoutPaymentDto extends createZodDto(checkoutPaymentSchema) {}
 class CheckoutProblemDto extends createZodDto(problemSchema) {}
 
@@ -76,6 +78,30 @@ export class CheckoutsController {
     @Body() body: CheckoutDetailsDto,
   ): Promise<CheckoutView> {
     return this.checkouts.saveDetails(id, token, body);
+  }
+
+  @Post(':id/promo-code')
+  @Public()
+  @HttpCode(200)
+  @ApiHeader({ name: TOKEN_HEADER, required: true })
+  @ZodResponse({ status: 200, type: CheckoutDto })
+  applyPromoCode(
+    @Param('id') id: string,
+    @Headers(TOKEN_HEADER) token: string | undefined,
+    @Body() { code }: ApplyPromoCodeDto,
+  ): Promise<CheckoutView> {
+    return this.checkouts.applyPromoCode(id, token, code);
+  }
+
+  @Delete(':id/promo-code')
+  @Public()
+  @ApiHeader({ name: TOKEN_HEADER, required: true })
+  @ZodResponse({ type: CheckoutDto })
+  removePromoCode(
+    @Param('id') id: string,
+    @Headers(TOKEN_HEADER) token: string | undefined,
+  ): Promise<CheckoutView> {
+    return this.checkouts.removePromoCode(id, token);
   }
 
   @Post(':id/payment')

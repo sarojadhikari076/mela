@@ -16,6 +16,6 @@ import { PromoRedemptionsRepository } from './infrastructure/promo-redemptions.r
     PromoRedemptionsRepository,
     PromoRedemptionsService,
   ],
-  exports: [PromoCodesService, PromoRedemptionsService],
+  exports: [PromoCodesService, PromoRedemptionsRepository, PromoRedemptionsService],
 })
 export class PromotionsModule {}

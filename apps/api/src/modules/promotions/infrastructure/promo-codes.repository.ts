@@ -127,6 +127,15 @@ export class PromoCodesRepository {
     return row && toRecord(row);
   }
 
+  async findByCode(eventId: string, code: string): Promise<PromoCodeRecord | null> {
+    const row = await this.prisma.client.promoCode.findFirst({
+      where: { eventId, code },
+      include: WITH_TICKETS,
+    });
+
+    return row && toRecord(row);
+  }
+
   private async linkTickets(
     transaction: TenantTransaction,
     eventId: string,

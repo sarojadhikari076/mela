@@ -1,44 +1,104 @@
 'use client';
 
-import { Checkbox, Label, ListBox, Select } from '@heroui/react';
-import type { PublicTicket } from '@ticketpulse/contracts';
+import {
+  Checkbox,
+  Description,
+  FieldError,
+  Input,
+  Label,
+  ListBox,
+  Select,
+  TextField,
+} from '@heroui/react';
+import { MAX_ANSWER_LENGTH, type OptionGroupType } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 
-type Option = PublicTicket['options'][number];
+import type { Answer } from '../../lib/basket';
 
-function choiceLabel({ name, priceChange, isAvailable }: Option['choices'][number]): string {
-  const price = priceChange.amountMinor > 0 ? ` (+${formatMoney(priceChange)})` : '';
+/** Choosing this clears an optional question, because a list can't otherwise be unset. */
+const NO_ANSWER = 'no-answer';
+
+export type Question = {
+  id: string;
+  name: string;
+  description: string;
+  type: OptionGroupType;
+  isRequired: boolean;
+  isSensitive: boolean;
+  choices: {
+    id: string;
+    name: string;
+    priceChange?: { amountMinor: number; currency: string };
+    isAvailable?: boolean;
+  }[];
+};
+
+const HEALTH_NOTE =
+  'Only the event team sees this, to plan for you. It’s deleted 30 days after the event.';
+
+function choiceLabel({ name, priceChange, isAvailable = true }: Question['choices'][number]) {
+  const price = priceChange && priceChange.amountMinor > 0 ? ` (+${formatMoney(priceChange)})` : '';
 
   return `${name}${price}${isAvailable ? '' : ' (sold out)'}`;
 }
 
-/** One question about a ticket, asked once a buyer has chosen some. */
+/** One question: a list to pick from, boxes to tick, or a place to type. */
 export function OptionField({
-  ticketName,
-  option,
-  chosen,
+  question,
+  context,
+  answer,
+  error,
   onChange,
 }: {
-  ticketName: string;
-  option: Option;
-  chosen: string[];
-  onChange: (ids: string[]) => void;
+  question: Question;
+  /** Tells apart the same question asked about two tickets, for a screen reader. */
+  context?: string;
+  answer: Answer;
+  error?: string | undefined;
+  onChange: (answer: Answer) => void;
 }) {
-  const label = `${option.name}${option.isRequired ? '' : ' (optional)'}`;
+  const { name, description, type, isRequired, isSensitive, choices } = question;
+  const title = `${name}${isRequired ? '' : ' (optional)'}`;
+  const accessibleName = context ? `${name} for ${context}` : name;
+  const help = [description, isSensitive ? HEALTH_NOTE : ''].filter(Boolean).join(' ');
+  const isInvalid = error !== undefined;
 
-  if (option.isMultiple) {
+  if (type === 'TEXT') {
     return (
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">{label}</legend>
-        {option.choices.map((choice) => (
+      <TextField
+        fullWidth
+        aria-label={accessibleName}
+        isInvalid={isInvalid}
+        validationBehavior="aria"
+        value={answer.text}
+        onChange={(text) => {
+          onChange({ choiceIds: [], text });
+        }}
+      >
+        <Label>{title}</Label>
+        <Input maxLength={MAX_ANSWER_LENGTH} />
+        {help && !isInvalid && <Description>{help}</Description>}
+        <FieldError>{error}</FieldError>
+      </TextField>
+    );
+  }
+
+  if (type === 'MULTIPLE_CHOICE') {
+    return (
+      <fieldset aria-label={accessibleName} className="flex flex-col gap-2">
+        <legend className="pb-1 text-sm font-medium">{title}</legend>
+        {choices.map((choice) => (
           <Checkbox
             key={choice.id}
-            isDisabled={!choice.isAvailable}
-            isSelected={chosen.includes(choice.id)}
+            isDisabled={choice.isAvailable === false}
+            isSelected={answer.choiceIds.includes(choice.id)}
             onChange={(isSelected) => {
-              onChange(
-                isSelected ? [...chosen, choice.id] : chosen.filter((id) => id !== choice.id),
-              );
+              onChange({
+                text: '',
+                choiceIds: isSelected
+                  ? [...answer.choiceIds, choice.id]
+                  : answer.choiceIds.filter((id) => id !== choice.id),
+              });
             }}
           >
             <Checkbox.Content>
@@ -49,6 +109,8 @@ export function OptionField({
             </Checkbox.Content>
           </Checkbox>
         ))}
+        {help && <p className="text-xs text-muted">{help}</p>}
+        {error && <p className="text-xs text-danger">{error}</p>}
       </fieldset>
     );
   }
@@ -56,21 +118,34 @@ export function OptionField({
   return (
     <Select
       fullWidth
-      aria-label={`${option.name} for ${ticketName}`}
-      disabledKeys={option.choices.filter((choice) => !choice.isAvailable).map(({ id }) => id)}
-      value={chosen[0] ?? null}
+      aria-label={accessibleName}
+      disabledKeys={choices.filter(({ isAvailable }) => isAvailable === false).map(({ id }) => id)}
+      isInvalid={isInvalid}
+      placeholder="Choose one"
+      validationBehavior="aria"
+      value={answer.choiceIds[0] ?? null}
       onChange={(value) => {
-        onChange(value === null ? [] : [String(value)]);
+        onChange({
+          text: '',
+          choiceIds: value === null || value === NO_ANSWER ? [] : [String(value)],
+        });
       }}
     >
-      <Label>{label}</Label>
+      <Label>{title}</Label>
       <Select.Trigger>
         <Select.Value />
         <Select.Indicator />
       </Select.Trigger>
+      {help && !isInvalid && <Description>{help}</Description>}
+      <FieldError>{error}</FieldError>
       <Select.Popover>
         <ListBox>
-          {option.choices.map((choice) => (
+          {!isRequired && answer.choiceIds.length > 0 && (
+            <ListBox.Item id={NO_ANSWER} textValue="No answer">
+              No answer
+            </ListBox.Item>
+          )}
+          {choices.map((choice) => (
             <ListBox.Item key={choice.id} id={choice.id} textValue={choiceLabel(choice)}>
               {choiceLabel(choice)}
               <ListBox.ItemIndicator />

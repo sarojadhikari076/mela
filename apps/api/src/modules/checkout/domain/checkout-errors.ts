@@ -26,6 +26,13 @@ export class PaymentsUnavailableError extends DomainError {
   readonly title = "This organiser can't take payments right now";
 }
 
+/** Stripe has the money moving, so the price it was started with has to stand. */
+export class PaymentInProgressError extends DomainError {
+  readonly code = 'PAYMENT_IN_PROGRESS';
+  readonly status = 409;
+  readonly title = 'Your payment is already going through';
+}
+
 export class AgeNotConfirmedError extends DomainError {
   readonly code = 'AGE_NOT_CONFIRMED';
   readonly status = 422;

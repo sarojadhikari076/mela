@@ -821,6 +821,9 @@ async function refreshSeededOrderDates(prisma: PrismaClient, eventId: string, no
  * Orders that add up to each event's hand-set sold count, so the overview and the order list agree.
  * Only once, and a test run's free orders don't count as this having happened.
  */
+const SEEDED_ANSWERED_ORDERS = 12;
+const SEEDED_SOURCES = ['Friends', 'Social media', 'Came last year'];
+
 async function seedOrders(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
   const [firstPool] = seed.pools;
   const event = await prisma.event.findUniqueOrThrow({ where: { slug: seed.slug } });
@@ -921,6 +924,44 @@ async function seedOrders(prisma: PrismaClient, organizationId: string, seed: Se
       })),
     });
   }
+}
+
+/** Runs on its own, so a database seeded before answers existed gets some too. */
+async function seedOrderAnswers(prisma: PrismaClient, organizationId: string, slug: string) {
+  const { id: eventId } = await prisma.event.findUniqueOrThrow({ where: { slug } });
+
+  if ((await prisma.orderAnswer.count({ where: { eventId } })) > 0) {
+    return;
+  }
+
+  const orders = await prisma.order.findMany({
+    where: { eventId, stripeAccountId: SEEDED_STRIPE_ACCOUNT },
+    include: { items: true },
+    orderBy: { code: 'asc' },
+    take: SEEDED_ANSWERED_ORDERS,
+  });
+
+  await prisma.orderAnswer.createMany({
+    data: orders.flatMap(({ id: orderId, items }, index) => {
+      const shared = { organizationId, eventId, orderId };
+      const source = SEEDED_SOURCES[index % SEEDED_SOURCES.length] ?? 'Friends';
+
+      return [
+        { ...shared, question: 'How did you hear about us?', answer: source },
+        ...(index % 3 === 0
+          ? [
+              {
+                ...shared,
+                orderItemId: items[0]?.id ?? null,
+                question: 'Access requirements',
+                answer: 'Step-free route, Hearing loop',
+                isSensitive: true,
+              },
+            ]
+          : []),
+      ];
+    }),
+  });
 }
 
 async function seedEvent(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
@@ -1091,6 +1132,7 @@ async function removeTestData(prisma: PrismaClient): Promise<number> {
 
   return prisma.$transaction(async (transaction) => {
     await transaction.issuedTicket.deleteMany({ where: { event } });
+    await transaction.orderAnswer.deleteMany({ where: { order: { event } } });
     await transaction.orderItem.deleteMany({ where: { order: { event } } });
     await transaction.order.deleteMany({ where: { event } });
     await transaction.checkout.deleteMany({ where: { event } });
@@ -1170,6 +1212,7 @@ async function seed(prisma: PrismaClient): Promise<void> {
     await seedOrders(prisma, organization.id, event);
   }
 
+  await seedOrderAnswers(prisma, organization.id, 'riverside-festival-2027');
   await seedAuditLog(prisma, organization.id, inviter);
   await seedPromoCodes(prisma, organization.id);
 

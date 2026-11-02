@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { isPubliclyListed } from '@ticketpulse/contracts';
+import { isOfferedAddOn, isPubliclyListed } from '@ticketpulse/contracts';
 import type {
+  OptionGroupView,
   PublicAvailability,
   PublicEvent,
   PublicEventList,
@@ -12,7 +13,6 @@ import { ClsService } from 'nestjs-cls';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
-import { isAskedAtCheckout } from '../domain/basket.js';
 import { OptionGroupsService } from './option-groups.service.js';
 import { TicketCategoriesService } from './ticket-categories.service.js';
 import { TicketTypesService } from './ticket-types.service.js';
@@ -26,6 +26,28 @@ const PUBLIC_STATES: Partial<Record<TicketTypeView['salesState'], PublicTicket['
 };
 
 const UPCOMING_LIMIT = 24;
+
+function toPublicOptions(
+  ticket: TicketTypeView,
+  groups: OptionGroupView[],
+): PublicTicket['options'] {
+  return groups
+    .filter(({ id, scope }) => ticket.optionGroupIds.includes(id) && scope === 'PER_ITEM')
+    .map((group) => ({
+      id: group.id,
+      name: group.name,
+      description: group.description,
+      type: group.type,
+      isRequired: group.isRequired,
+      isSensitive: group.isSensitive,
+      choices: group.choices.map((choice) => ({
+        id: choice.id,
+        name: choice.name,
+        priceChange: choice.priceChange,
+        isAvailable: choice.stock === null || choice.stock.available > 0,
+      })),
+    }));
+}
 
 /** Buyers have no organisation, so the event's own slug decides which tenant this runs as. */
 @Injectable()
@@ -70,7 +92,7 @@ export class PublicEventsService {
       const event = await this.events.find(id);
 
       if (event.status === 'CANCELLED') {
-        return { saleStatus: 'CANCELLED', fromPrice: null, categories: [] };
+        return { saleStatus: 'CANCELLED', fromPrice: null, categories: [], addOns: [] };
       }
 
       const [{ items }, { items: categories }, prices, { items: groups }] = await Promise.all([
@@ -79,7 +101,7 @@ export class PublicEventsService {
         this.tickets.allInPrices(event),
         this.optionGroups.list(id),
       ]);
-      const listed = items.filter(isPubliclyListed).map((ticket): PublicTicket => {
+      const toPublic = (ticket: TicketTypeView): PublicTicket => {
         const { amountMinor, currency } = ticket.buyerPays;
 
         return {
@@ -94,29 +116,10 @@ export class PublicEventsService {
           minimumAge: ticket.minimumAge,
           minPerOrder: ticket.minPerOrder,
           maxPerOrder: ticket.maxPerOrder,
-          options: groups
-            .filter((group) => ticket.optionGroupIds.includes(group.id))
-            .filter((group) =>
-              isAskedAtCheckout({
-                ...group,
-                choices: [],
-              }),
-            )
-            .map((group) => ({
-              id: group.id,
-              name: group.name,
-              description: group.description,
-              isRequired: group.isRequired,
-              isMultiple: group.type === 'MULTIPLE_CHOICE',
-              choices: group.choices.map((choice) => ({
-                id: choice.id,
-                name: choice.name,
-                priceChange: choice.priceChange,
-                isAvailable: choice.stock === null || choice.stock.available > 0,
-              })),
-            })),
+          options: toPublicOptions(ticket, groups),
         };
-      });
+      };
+      const listed = items.filter(isPubliclyListed).map(toPublic);
       const [cheapest] = listed
         .filter(({ state }) => state === 'ON_SALE')
         .toSorted((a, b) => a.price.amountMinor - b.price.amountMinor);
@@ -130,6 +133,11 @@ export class PublicEventsService {
 
           return shown.length === 0 ? [] : [{ id: categoryId, name, tickets: shown }];
         }),
+        addOns: items.filter(isOfferedAddOn).map((ticket) => ({
+          ...toPublic(ticket),
+          parentIds: ticket.parentIds,
+          maxPerParent: ticket.maxPerParent,
+        })),
       };
     });
   }

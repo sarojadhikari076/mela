@@ -35,7 +35,9 @@ WHERE id = $id AND is_active AND (max_uses IS NULL OR used < max_uses);
 -- 0 rows affected means it's not valid
 ```
 
-That update locks the code's row, so the per-customer count that follows in the same transaction runs one at a time. `promo_code_uses_within_limit` is the final guard. A use is `HELD` until `PromoRedemptionsService.confirm`, or given back by `release`, or by `hold.expired` when a checkout is abandoned. Buyers get one answer for every refusal, so guessing teaches them nothing. Checkout must rate-limit this route (doc 09), and must apply `discount` only to the `ticketTypeIds` it's given back.
+That update locks the code's row, so the per-customer count that follows in the same transaction runs one at a time. `promo_code_uses_within_limit` is the final guard. A use is `HELD` until `PromoRedemptionsService.confirm`, or given back by `release`, or by `hold.expired` when a checkout is abandoned. Buyers get one answer for every refusal, so guessing teaches them nothing. The route is rate-limited (doc 09), and `discount` only reaches the `ticketTypeIds` it's given back, which leave out anything already free.
+
+The checkout keeps the code's terms when it's applied, so a later edit can't change this buyer's price. If a payment has started, it's cancelled before the price changes, and the change is refused with `PAYMENT_IN_PROGRESS` if the money is already moving. A code applied before the email is known holds a stand-in hash, and the per-customer limit is checked when the email arrives. Over the limit, the details stay saved and the code is removed. A late payment whose use went back takes it again if there's room, and a full code can't stop the order.
 
 ## 2. Holding inventory
 
@@ -83,7 +85,9 @@ sequenceDiagram
   B->>A: POST /checkouts (items, idempotency key)
   A->>D: Validate, place holds, save quote
   A-->>B: checkout id, price, expiry
-  B->>A: PATCH details, attendees, promo code
+  B->>A: PATCH details and whole-order answers
+  A-->>B: Updated quote
+  B->>A: POST or DELETE /checkouts/:id/promo-code, at any step
   A-->>B: Updated quote
   B->>A: POST /checkouts/:id/payment
   A->>S: Create PaymentIntent on connected account

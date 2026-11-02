@@ -13,6 +13,7 @@ import {
   getAvailability,
   getPublicEvent,
   toPageContent,
+  toAddOnRows,
   toSections,
 } from '../../../lib/public-events';
 import { siteUrl } from '../../../lib/site';
@@ -106,6 +107,8 @@ async function LiveTickets({ event }: { event: PublicEvent }) {
         <p className="text-muted">This event has ended, so tickets are no longer on sale.</p>
       )}
       <TicketPicker
+        addOnRows={toAddOnRows(availability, timeZone)}
+        addOns={availability.addOns}
         eventSlug={slug}
         fromPrice={displayPrice(availability.fromPrice)}
         sections={toSections(availability, timeZone)}

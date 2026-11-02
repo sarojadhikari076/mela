@@ -20,6 +20,8 @@ import {
   salesSummarySchema,
   salesTrendQuerySchema,
   salesTrendSchema,
+  SENSITIVE_ANSWER_ROLES,
+  sensitiveAnswersSchema,
   ticketSalesSchema,
 } from '@ticketpulse/contracts';
 import type {
@@ -29,6 +31,7 @@ import type {
   OrderList,
   SalesSummary,
   SalesTrend,
+  SensitiveAnswers,
   TicketSales,
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
@@ -42,6 +45,7 @@ class ListAudienceQueryDto extends createZodDto(listAudienceQuerySchema) {}
 class SalesTrendQueryDto extends createZodDto(salesTrendQuerySchema) {}
 class OrderListDto extends createZodDto(orderListSchema) {}
 class OrderDetailDto extends createZodDto(orderDetailSchema) {}
+class SensitiveAnswersDto extends createZodDto(sensitiveAnswersSchema) {}
 class SalesSummaryDto extends createZodDto(salesSummarySchema) {}
 class SalesTrendDto extends createZodDto(salesTrendSchema) {}
 class TicketSalesDto extends createZodDto(ticketSalesSchema) {}
@@ -128,10 +132,18 @@ export class OrdersController {
     return this.orders.list(eventId, query);
   }
 
-  @Get('events/:eventId/orders/:orderId')
+  @Get('orders/:orderId')
   @RequireRole(...ORDER_READER_ROLES)
   @ZodResponse({ type: OrderDetailDto })
-  find(@Param('eventId') eventId: string, @Param('orderId') orderId: string): Promise<OrderDetail> {
-    return this.orders.find(eventId, orderId);
+  find(@Param('orderId') orderId: string): Promise<OrderDetail> {
+    return this.orders.find(orderId);
+  }
+
+  /** Its own route, so the policy on health-related answers is written on it. See doc 09. */
+  @Get('orders/:orderId/sensitive-answers')
+  @RequireRole(...SENSITIVE_ANSWER_ROLES)
+  @ZodResponse({ type: SensitiveAnswersDto })
+  sensitiveAnswers(@Param('orderId') orderId: string): Promise<SensitiveAnswers> {
+    return this.orders.sensitiveAnswers(orderId);
   }
 }

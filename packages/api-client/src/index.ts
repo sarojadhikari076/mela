@@ -18,7 +18,6 @@ import {
   ordersControllerAudience,
   ordersControllerEventSales,
   ordersControllerEventTrend,
-  ordersControllerFind,
   ordersControllerList,
   ordersControllerListAll,
   ordersControllerSales,
@@ -58,7 +57,6 @@ import type {
   CategoryListDtoOutput,
   ReadinessDtoOutput,
   TicketTypeListDtoOutput,
-  OrderDetailDtoOutput,
   OrderListDtoOutput,
   PayoutAccountDtoOutput,
   SalesSummaryDtoOutput,
@@ -270,21 +268,6 @@ export async function listAudience(
     'your audience',
     await ordersControllerAudience({ ...signedIn(client, cookie), path: { orgId }, query }),
   );
-}
-
-export async function getOrder(
-  client: ApiClient,
-  cookie: string,
-  orgId: string,
-  eventId: string,
-  orderId: string,
-): Promise<OrderDetailDtoOutput | null> {
-  const { data } = await ordersControllerFind({
-    ...signedIn(client, cookie),
-    path: { orgId, eventId, orderId },
-  });
-
-  return data ?? null;
 }
 
 export async function getEventSales(

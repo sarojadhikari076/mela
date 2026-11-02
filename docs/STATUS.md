@@ -28,6 +28,23 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
+**Choices at checkout, promo codes and the order drawer.** Needs `pnpm dev` restarted, which applies two migrations. Run `pnpm db:seed` to add seeded answers.
+
+1. Open any sales chart, the theme control or the Events view toggle. The selected pill slides between segments.
+2. On the storefront's checkout, in a drawer's Active switch and on any tick box, the label sits beside its control on one line.
+3. In a promo code, type a Starts date. A small cross appears inside the field, beside the calendar. Choose it: the date clears, and the calendar doesn't open.
+4. The organisation selector matches the event picker, with search and New organisation in its list. The navbar's Search reads as a field, and so does the search inside ⌘K. In light and dark, every field inside a popover has a visible fill.
+5. Open http://localhost:3000/e/riverside-festival-2027 and add a Weekend Pass. "Add to your order" appears under the tickets. Take the pass off, and it goes.
+6. Add two Festival T-Shirts. Each gets its own size. Choose Continue without one: both are marked, and the bar says what's missing. Pick Small and XXL. The summary shows two lines, with XXL at £27.00.
+7. Add Weekend Parking and type a registration. It appears in the summary.
+8. The details step asks "How did you hear about us?" once. It's optional, and can be set back to No answer.
+9. In Community Picnic or any event, make a required whole-order question. The details step won't go on without it.
+10. In the summary, choose Add a promo code. Try `nope`: it says the code isn't valid. Try `friends10`: £12.00 comes off a £120 ticket, the fee drops with it, and you can remove it. Try it on the payment step too: the form reloads with the new total.
+11. Set a code's Uses per customer to 1, use it on one order, then use it with the same email on another. Saving your details keeps them, and removes the code with a message.
+12. Open Orders and choose a row. A drawer shows the buyer, items with their answers, the payment, any promo code, whole-order answers and tickets. Reload: it stays open, and the address has `?order=`. Press Esc: the list is as you left it.
+13. Open an order with Access and dietary needs as admin, then as `finance@ticketpulse.com`. Finance doesn't see that section, and the API refuses them.
+14. Links from Home's Latest orders and a ticket's latest orders open the same drawer.
+
 **The 12-point design list.** Needs `pnpm dev` restarted, so the new routes, the sales route and the removed sidebar slot load.
 
 1. Open any form or toolbar. Fields, selects, search and buttons side by side are one height, and fields have no border, as the Netflix theme shows them. Check Light too. At phone width they stay level.
@@ -349,19 +366,18 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Anyone with an order's link can see its tickets,** and a stolen link can't be revoked yet. Doc 03's email code lookup and account pages come later.
 - **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
 - **The QR code is plain, with no rotating anti-screenshot option,** PDF ticket or wallet pass yet. Nothing scans tickets until the check-in work.
-- **Orders can't be refunded, cancelled or exported, and buyer details can't be edited.** There's no order timeline, attendee list or org-wide order list. A cancelled event's orders still count in Revenue, because nothing changes their status.
+- **Orders can't be refunded or cancelled, and buyer details can't be edited.** There's no order timeline. A cancelled event's orders still count in Revenue, because nothing changes their status.
 - **Revenue and order lists aren't limited for event managers to their own events,** like everything else they see (doc 03).
-- **Checkout doesn't offer add-ons, text questions, whole-order questions, health questions or promo codes yet,** and donation tickets charge their minimum. The API takes add-ons, but no page shows them. A required text or health question isn't enforced.
+- **Donation tickets charge their minimum.** Buyers can't choose to give more yet.
+- **The 30 days for deleting health-related answers is waiting on the solicitor** (doc 16). The job runs daily, and door staff have no way to see them yet, which check-in needs.
 - **Nothing limits holds per buyer or IP,** so a script could hold capacity for 15 minutes at a time. This must exist before release (doc 07).
 - **Event edits take up to a minute to reach the public page,** and a page that's just been published can stay missing for about 10 seconds. Prices and ticket states are always live. See doc 14, decision 118.
 - **The event page has no location map, lineup, FAQs, add to calendar, organiser page or event theming.** Its LCP and JS budgets in docs 03 and 11 haven't been measured, and the cover isn't resized for phones.
 - **Public routes have no rate limit,** and `Cache-Control` on availability does nothing until a CDN sits in front. General API rate limiting must cover them before release.
 - **The first visit to an event renders on request.** Only a placeholder path is built ahead, so nothing is prerendered per event, and this hasn't been load tested.
-- **Only per-ticket choice options are asked at checkout** (decision 130). The access limits and 30-day deletion for health data (doc 09, decision 082) arrive with answers, and the 30 days is waiting on the solicitor.
 - **Options are asked oldest first,** and can't be reordered yet. Attaching one to many tickets means editing each ticket, because there's no way to do it from the option.
 - **Archived tickets still appear in the ticket drawer's lists,** under "Release after" and "Offered with". Riverside Festival shows "Early Bird Weekend (copy)" there.
 - **`pnpm audit` reports 3 high js-yaml advisories,** through `@hey-api/openapi-ts`, a build-time tool. They were there before this work. Check for an upgrade.
-- **Buyers can't use promo codes yet.** `PromoRedemptionsService` is ready for checkout to call, and must be rate-limited (doc 09). Nothing shows the discounted price to an organiser before a code is used.
 - **Unlisted tickets have no link yet.** A code can be limited to an unlisted ticket, but nothing reveals that ticket to a buyer until the storefront exists.
 - **Promo codes can't be generated in bulk,** and a confirmed use isn't given back when an order is refunded. Refunds must decide that. See doc 07.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.

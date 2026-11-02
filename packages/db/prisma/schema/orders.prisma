@@ -30,6 +30,8 @@ model Order {
   country          String      @default("")
   subtotalMinor    Int         @map("subtotal_minor")
   discountMinor    Int         @map("discount_minor")
+  // The code as the buyer used it, which outlives the code itself.
+  promoCode        String?     @map("promo_code")
   buyerFeeMinor    Int         @map("buyer_fee_minor")
   vatMinor         Int         @map("vat_minor")
   totalMinor       Int         @map("total_minor")
@@ -47,6 +49,7 @@ model Order {
 
   items OrderItem[]
   tickets IssuedTicket[]
+  answers OrderAnswer[]
   event Event       @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([organizationId, createdAt])
@@ -77,9 +80,34 @@ model OrderItem {
 
   order   Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
   tickets IssuedTicket[]
+  answers OrderAnswer[]
 
   @@index([orderId])
   @@map("order_item")
+}
+
+// What a buyer answered, in the words they saw, because options can change later. Health-related
+// answers are only readable by some roles, and are deleted after the event. See doc 09.
+model OrderAnswer {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  eventId        String   @map("event_id") @db.Uuid
+  orderId        String   @map("order_id") @db.Uuid
+  // Null for a question asked once for the whole order.
+  orderItemId    String?  @map("order_item_id") @db.Uuid
+  question       String
+  answer         String
+  isSensitive    Boolean  @default(false) @map("is_sensitive")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  order Order      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  item  OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([orderItemId])
+  @@index([organizationId])
+  @@index([eventId, isSensitive])
+  @@map("order_answer")
 }
 
 // Owned by the ticketing module. One row per admission, made after the order is paid.

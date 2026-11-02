@@ -53,6 +53,7 @@ const buyer = {
   postcode: 'BS1 5TR',
   country: 'GB',
   ageConfirmed: false,
+  answers: [],
 };
 
 type Ticket = { id: string };

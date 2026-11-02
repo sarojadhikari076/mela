@@ -285,6 +285,7 @@ describe('public event pages', () => {
     expect(await availability(event.slug)).toEqual({
       saleStatus: 'CANCELLED',
       fromPrice: null,
+      addOns: [],
       categories: [],
     });
   });

@@ -97,7 +97,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 | Subprocessor list | Publish Stripe, hosting, email, Sentry and so on |
 | Records of processing | Keep a simple register |
 | DPIA | Complete one, particularly for dietary or accessibility questions |
-| Special category data | Warn organisers when collecting health-related answers, and restrict access. An option group's `is_sensitive` flag marks them, and the access and dietary presets set it. Answers don't exist until checkout does. When they do, only owners, admins and event managers can read them, door staff see only what they need at the gate, they're left out of exports unless asked for, and they're deleted 30 days after the event ends (doc 14, decision 082) |
+| Special category data | Warn organisers when collecting health-related answers, and restrict access. An option group's `is_sensitive` flag marks them, and the access and dietary presets set it. Only owners, admins and event managers can read the answers, through a route of their own (doc 14, decision 181). Finance can read an order and not these. They never appear on tickets or emails, door staff will see only what they need at the gate, they're left out of exports unless asked for, and they're deleted 30 days after the event ends (doc 14, decision 082). A daily job removes them, and closed checkouts after 30 days |
 | Rights requests | Self-service export and erasure tooling |
 | Erasure | Pseudonymise personal fields while keeping financial records as legally required |
 | Retention | Define per data type, and run a scheduled purge |

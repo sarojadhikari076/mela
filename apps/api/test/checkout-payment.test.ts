@@ -42,6 +42,7 @@ const buyer = {
   postcode: 'BS1 5TR',
   country: 'GB',
   ageConfirmed: false,
+  answers: [],
 };
 const STRIPE_ACCOUNT = `acct_${randomUUID()}`;
 

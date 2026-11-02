@@ -5,32 +5,36 @@ import { Chip } from '@heroui/react';
 import type { OrderSummary, Page } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
-import type { Route } from 'next';
+import type { MouseEvent } from 'react';
 
 import { DataGrid, type DataColumn } from '../data/data-grid';
-import { TextLink } from '../text-link';
+import { OrderDrawer, useOpenOrder } from './order-drawer';
 import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from './order-labels';
 
 /** Formatted on the server, because browsers name timezones differently. */
 export type OrderRow = OrderSummary & { when: string };
 
-const orderHref = ({ eventId, id }: OrderRow) => `/events/${eventId}/orders/${id}`;
+/** A real link, so an order can open in a new tab. A plain click opens the drawer here. */
+function OrderLink({ order, onOpen }: { order: OrderRow; onOpen: (id: string) => void }) {
+  function open(event: MouseEvent) {
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      event.preventDefault();
+      onOpen(order.id);
+    }
+  }
+
+  return (
+    <a
+      className="font-medium whitespace-nowrap hover:underline"
+      href={`?order=${order.id}`}
+      onClick={open}
+    >
+      {order.code}
+    </a>
+  );
+}
 
 const COLUMNS: DataColumn<OrderRow>[] = [
-  {
-    id: 'code',
-    header: 'Order',
-    isRowHeader: true,
-    allowsSorting: true,
-    cell: (order) => (
-      <TextLink
-        className="font-medium whitespace-nowrap no-underline hover:underline"
-        href={orderHref(order) as Route}
-      >
-        {order.code}
-      </TextLink>
-    ),
-  },
   {
     id: 'buyer',
     header: 'Buyer',
@@ -86,31 +90,52 @@ export function OrdersTable({
   page,
   showEvent = false,
   isFiltered,
+  organizationId,
+  canReadHealth,
 }: {
   page: Page<OrderRow>;
   /** On the organisation's list, where orders come from many events. */
   showEvent?: boolean;
   isFiltered: boolean;
+  organizationId: string;
+  canReadHealth: boolean;
 }) {
-  const [code, buyer, ...rest] = COLUMNS as [
-    DataColumn<OrderRow>,
-    DataColumn<OrderRow>,
-    ...DataColumn<OrderRow>[],
-  ];
+  const { orderId, open, close } = useOpenOrder();
+  const [buyer, ...rest] = COLUMNS as [DataColumn<OrderRow>, ...DataColumn<OrderRow>[]];
+  const code: DataColumn<OrderRow> = {
+    id: 'code',
+    header: 'Order',
+    isRowHeader: true,
+    allowsSorting: true,
+    cell: (order) => <OrderLink order={order} onOpen={open} />,
+  };
 
   return (
-    <DataGrid
-      columns={showEvent ? [code, buyer, EVENT_COLUMN, ...rest] : COLUMNS}
-      defaultSort={{ column: 'paidAt', direction: 'desc' }}
-      empty={
-        <EmptyState isPlain icon={Receipt} size="sm" title="No orders found">
-          {isFiltered ? 'Try another search or status.' : 'Orders appear here as tickets sell.'}
-        </EmptyState>
-      }
-      getRowId={({ id }) => id}
-      label="Orders"
-      page={page}
-      rowHref={orderHref}
-    />
+    <>
+      <DataGrid
+        columns={showEvent ? [code, buyer, EVENT_COLUMN, ...rest] : [code, buyer, ...rest]}
+        defaultSort={{ column: 'paidAt', direction: 'desc' }}
+        empty={
+          <EmptyState isPlain icon={Receipt} size="sm" title="No orders found">
+            {isFiltered ? 'Try another search or status.' : 'Orders appear here as tickets sell.'}
+          </EmptyState>
+        }
+        getRowId={({ id }) => id}
+        label="Orders"
+        page={page}
+        onRowAction={({ id }) => {
+          open(id);
+        }}
+      />
+      {orderId && (
+        <OrderDrawer
+          key={orderId}
+          canReadHealth={canReadHealth}
+          orderId={orderId}
+          organizationId={organizationId}
+          onClose={close}
+        />
+      )}
+    </>
   );
 }

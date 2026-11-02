@@ -17,7 +17,7 @@ import type {
   PublicTicket,
 } from '@ticketpulse/contracts';
 import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
-import type { EventPageContent, EventPageSection } from '@ticketpulse/ui';
+import type { EventPageContent, EventPageSection, EventPageTicket } from '@ticketpulse/ui';
 import { cacheLife, cacheTag } from 'next/cache';
 import { connection } from 'next/server';
 import { cache } from 'react';
@@ -136,19 +136,27 @@ export function displayPrice(price: PublicAvailability['fromPrice']): string | n
   return price && (price.amountMinor === 0 ? 'Free' : formatMoney(price));
 }
 
+function toRow(ticket: PublicTicket, timeZone: string): EventPageTicket {
+  return {
+    id: ticket.id,
+    name: ticket.name,
+    description: ticket.description,
+    price: `${ticket.isMinimum ? 'From ' : ''}${displayPrice(ticket.price) ?? ''}`,
+    note: noteOf(ticket, timeZone),
+    availability: availabilityOf(ticket),
+  };
+}
+
 export function toSections(
   { categories }: PublicAvailability,
   timeZone: string,
 ): EventPageSection[] {
   return categories.map(({ name, tickets }) => ({
     title: name,
-    tickets: tickets.map((ticket) => ({
-      id: ticket.id,
-      name: ticket.name,
-      description: ticket.description,
-      price: `${ticket.isMinimum ? 'From ' : ''}${displayPrice(ticket.price) ?? ''}`,
-      note: noteOf(ticket, timeZone),
-      availability: availabilityOf(ticket),
-    })),
+    tickets: tickets.map((ticket) => toRow(ticket, timeZone)),
   }));
+}
+
+export function toAddOnRows({ addOns }: PublicAvailability, timeZone: string): EventPageTicket[] {
+  return addOns.map((addOn) => toRow(addOn, timeZone));
 }

@@ -262,11 +262,11 @@ export default async function DashboardPage({
             </EmptyState>
           ) : (
             <ul className="flex flex-col divide-y divide-separator">
-              {recent.items.map(({ id, eventId, buyerName, eventName, total, paidAt, code }) => (
+              {recent.items.map(({ id, buyerName, eventName, total, paidAt, code }) => (
                 <li key={id}>
                   <NextLink
                     className="flex items-center justify-between gap-4 py-3 first:pt-0 hover:underline"
-                    href={`/events/${eventId}/orders/${id}` as Route}
+                    href={`/orders?order=${id}` as Route}
                   >
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm font-medium">{buyerName}</span>

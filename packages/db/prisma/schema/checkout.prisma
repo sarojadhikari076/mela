@@ -28,6 +28,8 @@ model Checkout {
   country        String         @default("GB")
   ageConfirmed   Boolean        @default(false) @map("age_confirmed")
   minimumAge     Int?           @map("minimum_age")
+  // Whole-order questions. JSON, because a checkout is short-lived and an order keeps real rows.
+  orderAnswers   Json           @default("[]") @map("order_answers")
   currency       String         @db.Char(3)
   feeMode        String         @map("fee_mode")
   vatRateBp      Int            @map("vat_rate_bp")
@@ -35,6 +37,14 @@ model Checkout {
   // Set once, when payment first starts, which also extends the hold once.
   paymentStartedAt DateTime? @map("payment_started_at") @db.Timestamptz
   paymentIntentId String? @unique @map("payment_intent_id")
+  // Goes up when a payment is cancelled, so its replacement gets a new idempotency key.
+  paymentAttempt Int            @default(0) @map("payment_attempt")
+  // The code's terms when it was applied, so a later edit can't change this buyer's price.
+  promoCodeId           String?  @map("promo_code_id") @db.Uuid
+  promoCode             String?  @map("promo_code")
+  discountType          String?  @map("discount_type")
+  discountValue         Int?     @map("discount_value")
+  discountTicketTypeIds String[] @default([]) @map("discount_ticket_type_ids") @db.Uuid
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -57,6 +67,8 @@ model CheckoutItem {
   quantity       Int
   choiceIds      String[] @map("choice_ids") @db.Uuid
   choiceNames    String[] @map("choice_names")
+  // Every per-item answer, including health data, which `choice_names` must never hold.
+  answers        Json     @default("[]")
 
   checkout Checkout @relation(fields: [checkoutId], references: [id], onDelete: Cascade)
 

@@ -146,6 +146,8 @@ Settings
 
 HeroUI's Command, DataGrid and Filters components are paid Pro items, so we build our own on the free parts, following Pro's shapes. `DataGrid` takes columns, rows and a page. The command palette uses HeroUI's Modal, SearchField and ListBox with React Aria's `Autocomplete`.
 
+An order opens in a drawer over its list, at `?order=`, with no page of its own. A question that comes with a ticket sits under that ticket, once per item, and extras appear under the tickets once one that offers them is chosen.
+
 A drawer's whole-form errors sit in its footer above the save button, because a long form can scroll its top out of view. In a long editor, a failed save also says there to check the fields marked in red, because a field's own message can land just out of view.
 
 Event times are entered as wall-clock time in the event's timezone and stored in UTC. Use HeroUI's Autocomplete for long pick-lists, not ComboBox, whose popover closed unpredictably inside the event form.

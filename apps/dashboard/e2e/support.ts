@@ -20,6 +20,7 @@ export const test = base.extend<{ noPageErrors: undefined }>({
 });
 
 export { expect };
+export type { Page };
 
 /** The shared local account from `pnpm db:seed`, so anyone can see what these tests create. */
 export const ADMIN = { email: 'admin@ticketpulse.com', password: 'Admin@123' };

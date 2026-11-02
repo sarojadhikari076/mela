@@ -107,9 +107,74 @@ export class PromoRedemptionsRepository {
     }
   }
 
-  async confirm(organizationId: string, checkoutId: string): Promise<void> {
-    await this.prisma.promoRedemption.updateMany({
+  /** Swaps a stand-in for the buyer's real email, under the same lock `take` holds. */
+  async rebind(input: Omit<Redemption, 'eventId' | 'promoCodeId'>): Promise<boolean> {
+    const { organizationId, checkoutId, customerHash, maxPerCustomer } = input;
+
+    return this.prisma.$transaction(async (transaction) => {
+      const held = await transaction.promoRedemption.findFirst({
+        where: { organizationId, checkoutId, status: 'HELD' },
+      });
+
+      if (!held || held.customerHash === customerHash) {
+        return true;
+      }
+
+      const { id, promoCodeId } = held;
+
+      await transaction.$queryRaw`
+        SELECT 1 FROM promo_code WHERE id = ${promoCodeId}::uuid FOR UPDATE
+      `;
+
+      if (maxPerCustomer !== null) {
+        const uses = await transaction.promoRedemption.count({
+          where: {
+            organizationId,
+            promoCodeId,
+            customerHash,
+            status: LIVE,
+            id: { not: id },
+          },
+        });
+
+        if (uses >= maxPerCustomer) {
+          return false;
+        }
+      }
+
+      await transaction.promoRedemption.update({ where: { id }, data: { customerHash } });
+
+      return true;
+    });
+  }
+
+  /**
+   * In the purchase's transaction. A late payment's use may have gone back when its hold lapsed.
+   * It's taken again if there's room, and the money has moved, so a full code can't stop the order.
+   */
+  async confirm(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    checkoutId: string,
+    promoCodeId: string | null,
+  ): Promise<void> {
+    const { count } = await transaction.promoRedemption.updateMany({
       where: { organizationId, checkoutId, status: 'HELD' },
+      data: { status: 'CONFIRMED' },
+    });
+
+    if (count > 0 || promoCodeId === null) {
+      return;
+    }
+
+    await transaction.$executeRaw`
+      UPDATE promo_code SET used = used + 1
+      WHERE id = ${promoCodeId}::uuid
+        AND organization_id = ${organizationId}::uuid
+        AND (max_uses IS NULL OR used < max_uses)
+    `;
+    await transaction.promoRedemption.updateMany({
+      where: { organizationId, checkoutId, promoCodeId, status: 'RELEASED' },
       data: { status: 'CONFIRMED' },
     });
   }

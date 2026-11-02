@@ -15,13 +15,14 @@ import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service
 
 const WITH_ITEMS = {
   items: { orderBy: { id: 'asc' } },
-  event: { select: { name: true } },
+  event: { select: { name: true, timezone: true } },
 } satisfies Prisma.OrderInclude;
 const WITH_DETAIL = {
   ...WITH_ITEMS,
   tickets: { orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }] },
+  // Only `sensitiveAnswers` reads the rest, so a role check can't be forgotten on this path.
+  answers: { where: { isSensitive: false }, orderBy: { id: 'asc' } },
 } satisfies Prisma.OrderInclude;
-type OrderDetailRecord = Prisma.OrderGetPayload<{ include: typeof WITH_DETAIL }>;
 
 const SEARCHED_FIELDS = ['code', 'email', 'firstName', 'lastName'] as const;
 
@@ -83,6 +84,13 @@ export class OrdersReaderRepository {
     private readonly tenant: TenantContext,
   ) {}
 
+  sensitiveAnswers(orderId: string) {
+    return this.prisma.client.orderAnswer.findMany({
+      where: { orderId, isSensitive: true },
+      orderBy: { id: 'asc' },
+    });
+  }
+
   async list(query: ListOrganizationOrdersQuery) {
     const where: Prisma.OrderWhereInput = {
       ...(query.eventId && { eventId: query.eventId }),
@@ -102,8 +110,8 @@ export class OrdersReaderRepository {
     return { rows, total };
   }
 
-  find(eventId: string, id: string): Promise<OrderDetailRecord | null> {
-    return this.prisma.client.order.findFirst({ where: { id, eventId }, include: WITH_DETAIL });
+  find(id: string) {
+    return this.prisma.client.order.findFirst({ where: { id }, include: WITH_DETAIL });
   }
 
   private counted(eventId: string | null): Prisma.Sql {

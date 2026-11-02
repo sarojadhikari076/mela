@@ -7,6 +7,8 @@ import { Clock } from '../../../core/time/clock.js';
 import { HoldsService, InsufficientCapacityError } from '../../inventory/index.js';
 import { newOrderCode, OrdersRepository } from '../../orders/index.js';
 import { PaymentAccountsRepository, PaymentGateway } from '../../payments/index.js';
+import { PromoRedemptionsRepository } from '../../promotions/index.js';
+import { parseItemAnswers, parseOrderAnswers, toOrderAnswer } from '../domain/checkout-answers.js';
 import { priceOf } from '../domain/checkout-price.js';
 import {
   CheckoutsRepository,
@@ -37,6 +39,7 @@ export class CheckoutCompletion {
     private readonly orders: OrdersRepository,
     private readonly accounts: PaymentAccountsRepository,
     private readonly gateway: PaymentGateway,
+    private readonly redemptions: PromoRedemptionsRepository,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly clock: Clock,
@@ -59,7 +62,7 @@ export class CheckoutCompletion {
   private async writeOrder(record: CheckoutRecord, payment: Payment | null): Promise<void> {
     const { id, organizationId, eventId, firstName, lastName, email, phone } = record;
     const { addressLine1, addressLine2, city, postcode, country } = record;
-    const { currency, feeMode, vatRateBp, items } = record;
+    const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId } = record;
     const price = priceOf(record);
 
     await this.prisma.$transaction(async (transaction) => {
@@ -84,6 +87,7 @@ export class CheckoutCompletion {
         country,
         subtotalMinor: price.subtotalMinor,
         discountMinor: price.discountMinor,
+        promoCode,
         buyerFeeMinor: price.buyerFeeMinor,
         vatMinor: price.vatMinor,
         totalMinor: price.totalMinor,
@@ -105,8 +109,11 @@ export class CheckoutCompletion {
           discountMinor: price.lines[index]?.discountMinor ?? 0,
           buyerFeeMinor: price.lines[index]?.buyerFeeMinor ?? 0,
           vatRateBp,
+          answers: parseItemAnswers(item.answers).map(toOrderAnswer),
         })),
+        answers: parseOrderAnswers(record.orderAnswers).map(toOrderAnswer),
       });
+      await this.redemptions.confirm(transaction, organizationId, id, promoCodeId);
     }, TRANSACTION_OPTIONS);
   }
 

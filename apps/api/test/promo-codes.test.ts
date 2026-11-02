@@ -144,6 +144,12 @@ describe('promo codes', () => {
     });
 
   const redemptions = () => app.get(PromoRedemptionsService, { strict: false });
+  const confirm = (checkoutId: string, organization = organizationId) =>
+    prisma.$transaction((transaction) =>
+      app
+        .get(PromoRedemptionsRepository, { strict: false })
+        .confirm(transaction, organization, checkoutId, null),
+    );
 
   const apply = (code: string, change: object = {}) =>
     asTenant(organizationId, () =>
@@ -151,6 +157,7 @@ describe('promo codes', () => {
         eventId,
         checkoutId: randomUUID(),
         code,
+        currency: 'GBP',
         email: `${randomUUID()}@example.com`,
         ticketTypeIds: [ticketId],
         ...change,
@@ -365,7 +372,7 @@ describe('promo codes', () => {
         ticketTypeIds: [ticketId, otherTicketId],
       });
 
-      expect(applied).toEqual({
+      expect(applied).toMatchObject({
         promoCodeId: code.id,
         discount: { type: 'PERCENT', percentBp: 1500 },
         ticketTypeIds: [ticketId],
@@ -427,6 +434,7 @@ describe('promo codes', () => {
             eventId,
             checkoutId: randomUUID(),
             code,
+            currency: 'GBP',
             email: 'a@example.com',
             ticketTypeIds: [ticketId],
           }),
@@ -549,7 +557,7 @@ describe('promo codes', () => {
       const checkoutId = randomUUID();
 
       await apply(code, { checkoutId });
-      await asTenant(organizationId, () => redemptions().confirm(checkoutId));
+      await confirm(checkoutId);
       await asTenant(organizationId, () => redemptions().release(checkoutId));
 
       expect(await usedCount(id)).toBe(1);
@@ -575,7 +583,7 @@ describe('promo codes', () => {
       const checkoutId = randomUUID();
 
       await apply(code, { checkoutId });
-      await asTenant(otherOrganizationId, () => redemptions().confirm(checkoutId));
+      await confirm(checkoutId, otherOrganizationId);
 
       const { status } = await prisma.promoRedemption.findFirstOrThrow({ where: { checkoutId } });
 

@@ -94,6 +94,8 @@ Checks enforce that windows end after they start, order limits make sense, only 
 
 Rules that span tables live in `optionGroupInputSchema`: text questions have no choices, per-order options have no price or stock, and a required option needs a free choice. A ticket's `stock.available` also falls when a required option has run out, because every choice has stock and none is left. It's derived by `requiredOptionLimit`, so nothing is stored.
 
+Answers are kept in the buyer's words, because options can change after a sale. A checkout holds them as JSON, on `checkout_item.answers` and `checkout.order_answers`. An order holds them as `order_answer` rows, with `order_item_id` null for a whole-order question. `is_sensitive` is copied across, and `choice_names` never holds a sensitive answer, because it's printed on tickets and emails.
+
 Removing a choice or an option is refused while its stock is sold or held. The pool row stays, unlinked, because expired holds still point at it.
 
 `position` orders categories and cards. A move rewrites the target category's positions while holding a row lock on it, and doesn't change `version`.
@@ -247,7 +249,7 @@ A copy is always a new draft, from an event in any status. Details, categories, 
 
 ## Promo codes
 
-`promo_code` belongs to `promotions`, and is unique per event. `value` is basis points or minor units, by `discount_type`. `promo_code_ticket` limits it to some tickets, with no rows meaning every ticket, and its foreign keys include the event. `used` counts held and confirmed orders, and CHECK constraints keep it between zero and `max_uses`. `promo_redemption` has one live row per checkout, and stores a hash of the buyer's email, not the address.
+`promo_code` belongs to `promotions`, and is unique per event. `value` is basis points or minor units, by `discount_type`. `promo_code_ticket` limits it to some tickets, with no rows meaning every ticket, and its foreign keys include the event. `used` counts held and confirmed orders, and CHECK constraints keep it between zero and `max_uses`. `promo_redemption` has one live row per checkout, and stores a hash of the buyer's email, not the address. A checkout snapshots the code's terms, and an order keeps the code it used as text, which outlives the code.
 
 Once used, a code's name and discount can't change and it can't be deleted, so reports stay true. Duplicating an event copies its codes with uses at zero and dates moved. A code limited to tickets that didn't carry over is dropped, or it would read as "every ticket".
 

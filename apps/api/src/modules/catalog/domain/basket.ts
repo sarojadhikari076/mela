@@ -1,4 +1,4 @@
-import type { CheckoutLineInput, TicketTypeView } from '@ticketpulse/contracts';
+import type { CheckoutLineInput, OrderAnswerInput, TicketTypeView } from '@ticketpulse/contracts';
 
 import { BasketInvalidError, TicketsUnavailableError } from './basket-errors.js';
 
@@ -18,15 +18,35 @@ export type BasketTicket = Pick<
   | 'optionGroupIds'
 > & { priceMinor: number; currency: string; allPoolIds: string[] };
 
+export type BasketChoice = {
+  id: string;
+  name: string;
+  priceChangeMinor: number;
+  poolId: string | null;
+};
+
 export type BasketGroup = {
   id: string;
   name: string;
+  description: string;
   type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TEXT';
   scope: 'PER_ITEM' | 'PER_ORDER';
   isRequired: boolean;
   isSensitive: boolean;
-  choices: { id: string; name: string; priceChangeMinor: number; poolId: string | null }[];
+  ticketTypeIds: string[];
+  choices: BasketChoice[];
 };
+
+/** A question and its answer, in the words the buyer saw, because options can change later. */
+export type BasketAnswer = {
+  optionGroupId: string;
+  question: string;
+  answer: string;
+  isSensitive: boolean;
+};
+
+/** Keeps what was picked as well, so the details step can show it again. */
+export type OrderAnswer = BasketAnswer & { choiceIds: string[]; text: string };
 
 export type BasketLine = {
   ticketTypeId: string;
@@ -35,7 +55,9 @@ export type BasketLine = {
   quantity: number;
   unitPriceMinor: number;
   choiceIds: string[];
+  /** For tickets and emails, so never anything sensitive. */
   choiceNames: string[];
+  answers: BasketAnswer[];
 };
 
 export type Basket = {
@@ -45,39 +67,67 @@ export type Basket = {
   currency: string;
 };
 
-/**
- * Text questions, whole-order questions and health data wait for doc 03's attendee details, which
- * also bring the access limits doc 09 asks for. Until then, none of them are asked.
- */
-export function isAskedAtCheckout({ type, scope, isSensitive }: BasketGroup): boolean {
-  return type !== 'TEXT' && scope === 'PER_ITEM' && !isSensitive;
-}
+const isPerItem = ({ scope }: Pick<BasketGroup, 'scope'>) => scope === 'PER_ITEM';
 
-function resolveChoices(ticket: BasketTicket, groups: readonly BasketGroup[], choiceIds: string[]) {
+function resolveLine(
+  ticket: BasketTicket,
+  groups: readonly BasketGroup[],
+  { choiceIds, textAnswers }: CheckoutLineInput,
+) {
   const asked = groups.filter(
-    (group) => ticket.optionGroupIds.includes(group.id) && isAskedAtCheckout(group),
+    (group) => ticket.optionGroupIds.includes(group.id) && isPerItem(group),
   );
   const chosen = [...new Set(choiceIds)];
   const picks = asked.map((group) => ({
     group,
     choices: group.choices.filter(({ id }) => chosen.includes(id)),
+    text: textAnswers.find(({ optionGroupId }) => optionGroupId === group.id)?.text ?? '',
   }));
 
   if (picks.reduce((total, { choices }) => total + choices.length, 0) !== chosen.length) {
     throw new BasketInvalidError(`${ticket.name} doesn't offer one of those choices.`);
   }
 
-  for (const { group, choices } of picks) {
-    if (group.isRequired && choices.length === 0) {
-      throw new BasketInvalidError(`Choose ${group.name} for ${ticket.name}.`);
-    }
+  if (textAnswers.some(({ optionGroupId }) => !isTextQuestion(asked, optionGroupId))) {
+    throw new BasketInvalidError(`${ticket.name} doesn't ask that.`);
+  }
 
-    if (group.type === 'SINGLE_CHOICE' && choices.length > 1) {
+  for (const { group, choices, text } of picks) {
+    if (group.type === 'TEXT') {
+      if (group.isRequired && text === '') {
+        throw new BasketInvalidError(`Answer ${group.name} for ${ticket.name}.`);
+      }
+    } else if (group.isRequired && choices.length === 0) {
+      throw new BasketInvalidError(`Choose ${group.name} for ${ticket.name}.`);
+    } else if (group.type === 'SINGLE_CHOICE' && choices.length > 1) {
       throw new BasketInvalidError(`Choose one ${group.name} for ${ticket.name}.`);
     }
   }
 
-  return picks.flatMap(({ choices }) => choices);
+  return {
+    choices: picks.flatMap(({ choices }) => choices),
+    choiceNames: picks.flatMap(({ group, choices }) =>
+      group.isSensitive ? [] : choices.map(({ name }) => name),
+    ),
+    answers: picks.flatMap(({ group, choices, text }): BasketAnswer[] => {
+      const answer = group.type === 'TEXT' ? text : choices.map(({ name }) => name).join(', ');
+
+      return answer === ''
+        ? []
+        : [
+            {
+              optionGroupId: group.id,
+              question: group.name,
+              answer,
+              isSensitive: group.isSensitive,
+            },
+          ];
+    }),
+  };
+}
+
+function isTextQuestion(asked: readonly BasketGroup[], id: string): boolean {
+  return asked.some((group) => group.id === id && group.type === 'TEXT');
 }
 
 function assertLimits(tickets: ReadonlyMap<string, BasketTicket>, lines: CheckoutLineInput[]) {
@@ -86,6 +136,11 @@ function assertLimits(tickets: ReadonlyMap<string, BasketTicket>, lines: Checkou
   for (const { ticketTypeId, quantity } of lines) {
     totals.set(ticketTypeId, (totals.get(ticketTypeId) ?? 0) + quantity);
   }
+
+  const standalone = [...totals].reduce(
+    (count, [id, total]) => (tickets.get(id)?.saleMode === 'STANDALONE' ? count + total : count),
+    0,
+  );
 
   for (const [id, total] of totals) {
     const ticket = tickets.get(id);
@@ -101,10 +156,11 @@ function assertLimits(tickets: ReadonlyMap<string, BasketTicket>, lines: Checkou
     }
 
     if (ticket.saleMode === 'ADD_ON') {
-      const parents = ticket.parentIds.reduce(
-        (count, parentId) => count + (totals.get(parentId) ?? 0),
-        0,
-      );
+      // Organisers leave this empty to offer an add-on with every entry ticket.
+      const parents =
+        ticket.parentIds.length === 0
+          ? standalone
+          : ticket.parentIds.reduce((count, parentId) => count + (totals.get(parentId) ?? 0), 0);
 
       if (parents === 0) {
         throw new BasketInvalidError(`${ticket.name} can only be bought with another ticket.`);
@@ -130,14 +186,15 @@ export function resolveBasket(
   const lines: BasketLine[] = [];
   const holdItems: Basket['holdItems'] = [];
 
-  for (const { ticketTypeId, quantity, choiceIds } of input) {
+  for (const inputLine of input) {
+    const { ticketTypeId, quantity } = inputLine;
     const ticket = byId.get(ticketTypeId);
 
     if (ticket?.salesState !== 'ON_SALE' || ticket.visibility === 'STAFF_ONLY') {
       throw new TicketsUnavailableError();
     }
 
-    const choices = resolveChoices(ticket, groups, choiceIds);
+    const { choices, choiceNames, answers } = resolveLine(ticket, groups, inputLine);
 
     lines.push({
       ticketTypeId,
@@ -149,7 +206,8 @@ export function resolveBasket(
         ticket.priceMinor,
       ),
       choiceIds: choices.map(({ id }) => id),
-      choiceNames: choices.map(({ name }) => name),
+      choiceNames,
+      answers,
     });
     holdItems.push(
       ...ticket.allPoolIds.map((poolId) => ({ poolId, quantity })),
@@ -165,4 +223,61 @@ export function resolveBasket(
     minimumAge: ages.length === 0 ? null : Math.max(...ages),
     currency: tickets[0]?.currency ?? 'GBP',
   };
+}
+
+/** Asked once on the details step, when any ticket in the basket asks it. */
+export function orderQuestions(
+  groups: readonly BasketGroup[],
+  ticketTypeIds: readonly string[],
+): BasketGroup[] {
+  return groups.filter(
+    ({ scope, ticketTypeIds: asking }) =>
+      scope === 'PER_ORDER' && asking.some((id) => ticketTypeIds.includes(id)),
+  );
+}
+
+/** Checks one buyer's answers against what they were really asked. */
+export function resolveOrderAnswers(
+  questions: readonly BasketGroup[],
+  input: readonly OrderAnswerInput[],
+): OrderAnswer[] {
+  if (input.some(({ optionGroupId }) => !questions.some(({ id }) => id === optionGroupId))) {
+    throw new BasketInvalidError("That question wasn't asked.");
+  }
+
+  return questions.flatMap((group): OrderAnswer[] => {
+    const given = input.find(({ optionGroupId }) => optionGroupId === group.id);
+    const text = group.type === 'TEXT' ? (given?.text ?? '') : '';
+    const choiceIds = [...new Set(given?.choiceIds ?? [])];
+    const choices = group.choices.filter(({ id }) => choiceIds.includes(id));
+
+    if (choices.length !== choiceIds.length) {
+      throw new BasketInvalidError(`That answer to ${group.name} wasn't offered.`);
+    }
+
+    if (group.type === 'SINGLE_CHOICE' && choices.length > 1) {
+      throw new BasketInvalidError(`Choose one answer to ${group.name}.`);
+    }
+
+    const answer = group.type === 'TEXT' ? text : choices.map(({ name }) => name).join(', ');
+
+    if (answer === '') {
+      if (group.isRequired) {
+        throw new BasketInvalidError(`Answer ${group.name}`);
+      }
+
+      return [];
+    }
+
+    return [
+      {
+        optionGroupId: group.id,
+        question: group.name,
+        answer,
+        isSensitive: group.isSensitive,
+        choiceIds,
+        text,
+      },
+    ];
+  });
 }

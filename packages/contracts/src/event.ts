@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { FEE_MODES } from './catalog.js';
+import { FEE_MODES, OPTION_GROUP_TYPES } from './catalog.js';
 import type { OrganizationRole } from './organization.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
@@ -247,8 +247,10 @@ export const publicTicketSchema = z.object({
       id: z.uuid(),
       name: z.string(),
       description: z.string(),
+      type: z.enum(OPTION_GROUP_TYPES),
       isRequired: z.boolean(),
-      isMultiple: z.boolean(),
+      /** Health-related, so a buyer is told who sees it. */
+      isSensitive: z.boolean(),
       choices: z.array(
         z.object({
           id: z.uuid(),
@@ -259,6 +261,12 @@ export const publicTicketSchema = z.object({
       ),
     }),
   ),
+});
+
+/** Sold alongside a ticket. No parents means with any ticket. */
+export const publicAddOnSchema = publicTicketSchema.extend({
+  parentIds: z.array(z.uuid()),
+  maxPerParent: z.number().int().nullable(),
 });
 
 /** One event in the public list. Prices stay on its page, where they're always live. */
@@ -284,6 +292,7 @@ export const publicAvailabilitySchema = z.object({
   categories: z.array(
     z.object({ id: z.uuid(), name: z.string(), tickets: z.array(publicTicketSchema) }),
   ),
+  addOns: z.array(publicAddOnSchema),
 });
 
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -302,3 +311,4 @@ export type PublicEventList = z.infer<typeof publicEventListSchema>;
 export type PublicTicket = z.infer<typeof publicTicketSchema>;
 export type PublicAvailability = z.infer<typeof publicAvailabilitySchema>;
 export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;
+export type PublicAddOn = z.infer<typeof publicAddOnSchema>;

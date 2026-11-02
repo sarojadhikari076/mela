@@ -22,14 +22,19 @@ import {
   type CheckoutDetails,
   type CheckoutView,
 } from '@ticketpulse/contracts';
-import { useState, type ComponentProps, type ReactNode } from 'react';
-import { Controller, useForm, type Control, type FieldPath } from 'react-hook-form';
+import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
+import { Controller, useForm, type Control } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
+import { OptionField } from '../event/option-field';
 import { Problem } from '../problem';
 import { CountryField } from './country-field';
 
 const UNREACHABLE = "We couldn't reach the server. Your details haven't been saved.";
+const PROMO_REMOVED =
+  "That promo code can't be used with this email address, so it's been removed. Your details are saved, and you can carry on.";
+
+type TextDetail = Exclude<keyof CheckoutDetails, 'ageConfirmed' | 'answers' | 'country'>;
 
 function Field({
   control,
@@ -42,7 +47,7 @@ function Field({
   onBlur,
 }: {
   control: Control<CheckoutDetails>;
-  name: FieldPath<CheckoutDetails>;
+  name: TextDetail;
   label: string;
   type?: ComponentProps<typeof TextField>['type'];
   autoComplete: string;
@@ -62,10 +67,10 @@ function Field({
           name={field.name}
           type={type}
           validationBehavior="aria"
-          value={String(field.value)}
+          value={field.value}
           onBlur={() => {
             field.onBlur();
-            onBlur?.(String(field.value));
+            onBlur?.(field.value);
           }}
           onChange={field.onChange}
         >
@@ -93,16 +98,37 @@ export function DetailsForm({
   isFree,
   token,
   onSaved,
+  onPromoRemoved,
 }: {
   checkout: CheckoutView;
   isFree: boolean;
   token: string;
   onSaved: (checkout: CheckoutView) => Promise<void>;
+  onPromoRemoved: () => Promise<void>;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<string | null>(null);
+  const { questions } = checkout;
+  // What's required depends on what's in this basket, so the shared schema can't know it.
+  const schema = useMemo(
+    () =>
+      checkoutDetailsSchema.superRefine(({ answers }, context) => {
+        questions.forEach(({ isRequired }, index) => {
+          const given = answers[index];
+
+          if (isRequired && !given?.text && !given?.choiceIds.length) {
+            context.addIssue({
+              code: 'custom',
+              path: ['answers', index],
+              message: 'This is needed',
+            });
+          }
+        });
+      }),
+    [questions],
+  );
   const { control, handleSubmit, formState, setValue } = useForm<CheckoutDetails>({
-    resolver: zodResolver(checkoutDetailsSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       firstName: checkout.firstName,
       lastName: checkout.lastName,
@@ -114,6 +140,11 @@ export function DetailsForm({
       postcode: checkout.postcode,
       country: (checkout.country || DEFAULT_COUNTRY) as CheckoutDetails['country'],
       ageConfirmed: checkout.ageConfirmed,
+      answers: questions.map(({ id, choiceIds, text }) => ({
+        optionGroupId: id,
+        choiceIds,
+        text,
+      })),
     },
     mode: 'onTouched',
   });
@@ -134,6 +165,9 @@ export function DetailsForm({
 
     if (result.ok) {
       await onSaved(checkoutSchema.parse(result.data));
+    } else if (result.code === 'PROMO_CODE_NOT_VALID') {
+      setError(PROMO_REMOVED);
+      await onPromoRemoved();
     } else {
       setError(result.message);
     }
@@ -204,6 +238,28 @@ export function DetailsForm({
           <Field autoComplete="postal-code" control={control} label="Postcode" name="postcode" />
         </div>
       </FormSection>
+
+      {questions.length > 0 && (
+        <FormSection title="A few questions">
+          {questions.map((question, index) => (
+            <Controller
+              key={question.id}
+              control={control}
+              name={`answers.${index}`}
+              render={({ field, fieldState }) => (
+                <OptionField
+                  answer={field.value}
+                  error={fieldState.error?.message}
+                  question={question}
+                  onChange={(answer) => {
+                    field.onChange({ ...field.value, ...answer });
+                  }}
+                />
+              )}
+            />
+          ))}
+        </FormSection>
+      )}
 
       {checkout.minimumAge !== null && (
         <Controller

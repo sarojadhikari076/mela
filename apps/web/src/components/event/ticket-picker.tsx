@@ -3,21 +3,29 @@
 import { ArrowRight, Minus, Plus, Ticket } from '@gravity-ui/icons';
 import { Button, Spinner, buttonVariants } from '@heroui/react';
 import { attempt, checkoutsControllerCreate } from '@ticketpulse/api-client';
-import type { PublicTicket } from '@ticketpulse/contracts';
+import type { PublicAddOn, PublicTicket } from '@ticketpulse/contracts';
 import { formatMoney, formatPlural } from '@ticketpulse/i18n';
-import { EventTicketList, type EventPageSection } from '@ticketpulse/ui';
+import { EventTicketList, type EventPageSection, type EventPageTicket } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
+import {
+  addOnLimit,
+  changeQuantity,
+  EMPTY_ANSWER,
+  findMissingAnswer,
+  quantityOf,
+  toLines,
+  type Answer,
+  type Basket,
+  type ItemAnswers,
+} from '../../lib/basket';
 import { browserApi, saveCheckoutToken } from '../../lib/browser-api';
 import { Problem } from '../problem';
 import { OptionField } from './option-field';
 
 const UNREACHABLE = "We couldn't reach the server. Nothing has been reserved.";
-
-/** Ticket id, then option id, then the chosen ids. */
-type Choices = Record<string, Record<string, string[]>>;
 
 function QuantityStepper({
   name,
@@ -65,34 +73,87 @@ function QuantityStepper({
   );
 }
 
+/** What's asked about each item, so two of the same ticket can have different answers. */
+function ItemOptions({
+  ticket,
+  items,
+  showMissing,
+  onChange,
+}: {
+  ticket: PublicTicket;
+  items: ItemAnswers[];
+  showMissing: boolean;
+  onChange: (index: number, optionId: string, answer: Answer) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      {items.map((item, index) => (
+        <div key={index} className="flex flex-col gap-3 border-t border-separator pt-4">
+          {items.length > 1 && (
+            <p className="text-sm font-medium">
+              {ticket.name} {index + 1}
+            </p>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {ticket.options.map((option) => {
+              const answer = item[option.id] ?? EMPTY_ANSWER;
+              const isMissing =
+                showMissing &&
+                option.isRequired &&
+                answer.choiceIds.length === 0 &&
+                answer.text === '';
+
+              return (
+                <OptionField
+                  key={option.id}
+                  answer={answer}
+                  context={`${ticket.name} ${String(index + 1)}`}
+                  error={isMissing ? 'This is needed' : undefined}
+                  question={option}
+                  onChange={(next) => {
+                    onChange(index, option.id, next);
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Prices stay the API's. This only says what the buyer wants, and the hold decides the truth. */
 export function TicketPicker({
   eventSlug,
   fromPrice,
   sections,
   tickets,
+  addOns,
+  addOnRows,
 }: {
   eventSlug: string;
   fromPrice: string | null;
   sections: EventPageSection[];
   tickets: PublicTicket[];
+  addOns: PublicAddOn[];
+  addOnRows: EventPageTicket[];
 }) {
   const router = useRouter();
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [choices, setChoices] = useState<Choices>({});
+  const [basket, setBasket] = useState<Basket>({});
   const [error, setError] = useState<string | null>(null);
+  const [showMissing, setShowMissing] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isLeaving, leave] = useTransition();
   const clientKey = useRef<string | null>(null);
-  const onSale = new Map(
-    tickets.filter(({ state }) => state === 'ON_SALE').map((ticket) => [ticket.id, ticket]),
-  );
-  const selected = [...onSale.values()].filter(({ id }) => (quantities[id] ?? 0) > 0);
-  const count = selected.reduce((sum, { id }) => sum + (quantities[id] ?? 0), 0);
+  const onSale = [...tickets, ...addOns].filter(({ state }) => state === 'ON_SALE');
+  const selected = onSale.filter(({ id }) => quantityOf(basket, id) > 0);
+  const count = selected.reduce((sum, { id }) => sum + quantityOf(basket, id), 0);
   const subtotal = selected.reduce(
-    (sum, { id, price }) => sum + price.amountMinor * (quantities[id] ?? 0),
+    (sum, { id, price }) => sum + price.amountMinor * quantityOf(basket, id),
     0,
   );
+  const hasAddOn = selected.some(({ id }) => addOns.some((addOn) => addOn.id === id));
   // Next keeps this page's state while it's out of view, so a buyer who comes back has the same
   // basket. Their last attempt belongs to that checkout, and this one has to start its own.
   useEffect(() => {
@@ -100,36 +161,38 @@ export function TicketPicker({
   }, []);
 
   const hasPricedChoice = selected.some(({ id, options }) =>
-    options.some((option) =>
-      option.choices.some(
-        ({ id: choiceId, priceChange }) =>
-          priceChange.amountMinor > 0 && choices[id]?.[option.id]?.includes(choiceId),
+    (basket[id] ?? []).some((item) =>
+      options.some((option) =>
+        option.choices.some(
+          ({ id: choiceId, priceChange }) =>
+            priceChange.amountMinor > 0 && item[option.id]?.choiceIds.includes(choiceId),
+        ),
       ),
     ),
   );
 
-  function change(ticket: PublicTicket, direction: 1 | -1) {
-    const current = quantities[ticket.id] ?? 0;
-    const next =
-      direction === 1
-        ? Math.max(current + 1, ticket.minPerOrder)
-        : current <= ticket.minPerOrder
-          ? 0
-          : current - 1;
-
+  function change(ticket: PublicTicket, direction: 1 | -1, limit: number) {
     clientKey.current = null;
-    setQuantities({ ...quantities, [ticket.id]: Math.min(next, ticket.maxPerOrder) });
+    setBasket(changeQuantity(basket, ticket, direction, limit, { addOns, tickets }));
+  }
+
+  function answer(ticket: PublicTicket, index: number, optionId: string, next: Answer) {
+    clientKey.current = null;
+    setError(null);
+    setBasket({
+      ...basket,
+      [ticket.id]: (basket[ticket.id] ?? []).map((item, position) =>
+        position === index ? { ...item, [optionId]: next } : item,
+      ),
+    });
   }
 
   async function checkout() {
-    const missing = selected.flatMap((ticket) =>
-      ticket.options
-        .filter((option) => option.isRequired && !choices[ticket.id]?.[option.id]?.length)
-        .map((option) => `Choose ${option.name} for ${ticket.name}.`),
-    );
+    const missing = findMissingAnswer(basket, selected);
 
-    if (missing[0]) {
-      setError(missing[0]);
+    if (missing) {
+      setShowMissing(true);
+      setError(missing);
       return;
     }
 
@@ -142,15 +205,7 @@ export function TicketPicker({
       () =>
         checkoutsControllerCreate({
           client: browserApi,
-          body: {
-            eventSlug,
-            clientKey: key,
-            lines: selected.map(({ id }) => ({
-              ticketTypeId: id,
-              quantity: quantities[id] ?? 0,
-              choiceIds: Object.values(choices[id] ?? {}).flat(),
-            })),
-          },
+          body: { eventSlug, clientKey: key, lines: toLines(basket, selected) },
         }),
       UNREACHABLE,
     );
@@ -171,55 +226,64 @@ export function TicketPicker({
     setIsSending(false);
   }
 
-  const withControls = sections.map((section) => ({
+  function withControls(row: EventPageTicket, ticket: PublicTicket, limit: number) {
+    if (ticket.state !== 'ON_SALE') {
+      return row;
+    }
+
+    const items = basket[ticket.id] ?? [];
+
+    return {
+      ...row,
+      quantity: (
+        <QuantityStepper
+          canAdd={items.length < limit}
+          count={items.length}
+          name={ticket.name}
+          onChange={(direction) => {
+            change(ticket, direction, limit);
+          }}
+        />
+      ),
+      options: items.length > 0 && ticket.options.length > 0 && (
+        <ItemOptions
+          items={items}
+          showMissing={showMissing}
+          ticket={ticket}
+          onChange={(index, optionId, next) => {
+            answer(ticket, index, optionId, next);
+          }}
+        />
+      ),
+    };
+  }
+
+  const byId = new Map(tickets.map((ticket) => [ticket.id, ticket]));
+  const ticketSections = sections.map((section) => ({
     ...section,
     tickets: section.tickets.map((row) => {
-      const ticket = onSale.get(row.id);
+      const ticket = byId.get(row.id);
 
-      if (!ticket) {
-        return row;
-      }
-
-      const quantity = quantities[ticket.id] ?? 0;
-
-      return {
-        ...row,
-        quantity: (
-          <QuantityStepper
-            canAdd={quantity < ticket.maxPerOrder}
-            count={quantity}
-            name={ticket.name}
-            onChange={(direction) => {
-              change(ticket, direction);
-            }}
-          />
-        ),
-        options: quantity > 0 && ticket.options.length > 0 && (
-          <div className="grid gap-4 border-t border-separator pt-4 sm:grid-cols-2">
-            {ticket.options.map((option) => (
-              <OptionField
-                key={option.id}
-                chosen={choices[ticket.id]?.[option.id] ?? []}
-                option={option}
-                ticketName={ticket.name}
-                onChange={(ids) => {
-                  setChoices({
-                    ...choices,
-                    [ticket.id]: { ...choices[ticket.id], [option.id]: ids },
-                  });
-                }}
-              />
-            ))}
-          </div>
-        ),
-      };
+      return ticket ? withControls(row, ticket, ticket.maxPerOrder) : row;
     }),
   }));
+  const extras = addOnRows.flatMap((row) => {
+    const addOn = addOns.find(({ id }) => id === row.id);
+    const limit = addOn ? addOnLimit(addOn, basket, tickets) : 0;
+
+    return addOn && limit > 0 ? [withControls(row, addOn, limit)] : [];
+  });
 
   return (
     <>
-      <EventTicketList sections={withControls} />
-      {onSale.size > 0 && (
+      <EventTicketList
+        sections={
+          extras.length > 0
+            ? [...ticketSections, { title: 'Add to your order', tickets: extras }]
+            : ticketSections
+        }
+      />
+      {onSale.length > 0 && (
         <div
           className={`fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur-sm ${
             count === 0 ? 'lg:hidden' : ''
@@ -241,7 +305,9 @@ export function TicketPicker({
               ) : (
                 <>
                   <div className="flex flex-col">
-                    <span className="text-sm text-muted">{formatPlural(count, 'ticket')}</span>
+                    <span className="text-sm text-muted">
+                      {formatPlural(count, hasAddOn ? 'item' : 'ticket')}
+                    </span>
                     <span className="font-semibold tabular-nums">
                       {hasPricedChoice && 'From '}
                       {formatMoney({ amountMinor: subtotal, currency: 'GBP' })}

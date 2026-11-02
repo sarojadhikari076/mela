@@ -25,7 +25,10 @@ export class FakeStripe extends StripeGateway {
 
   /** The same checkout gets the same payment, as Stripe's idempotency key promises. */
   override createPayment(payment: NewPayment) {
-    const id = `pi_${payment.checkoutId}`;
+    const id =
+      payment.attempt === 0
+        ? `pi_${payment.checkoutId}`
+        : `pi_${payment.checkoutId}_${String(payment.attempt)}`;
 
     this.payments.set(id, { ...payment, status: 'requires_payment_method' });
 
@@ -47,6 +50,20 @@ export class FakeStripe extends StripeGateway {
     this.refunds.push(id);
 
     return Promise.resolve();
+  }
+
+  override cancelPayment(_accountId: string, id: string): Promise<boolean> {
+    const payment = this.payments.get(id);
+
+    if (payment?.status === 'succeeded') {
+      return Promise.resolve(false);
+    }
+
+    if (payment) {
+      this.payments.set(id, { ...payment, status: 'canceled' });
+    }
+
+    return Promise.resolve(true);
   }
 
   pay(id: string, change: Partial<NewPayment> = {}): void {

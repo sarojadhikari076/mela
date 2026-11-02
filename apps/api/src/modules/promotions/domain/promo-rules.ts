@@ -53,6 +53,11 @@ export function customerHash(email: string): string {
   return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
 }
 
+/** A buyer who hasn't given an email yet is nobody else, until they do. */
+export function provisionalCustomerHash(checkoutId: string): string {
+  return customerHash(`checkout:${checkoutId}`);
+}
+
 /**
  * A code limited to tickets that didn't carry over is dropped. With none left it would read as
  * "every ticket", and quietly discount things the organiser never chose.

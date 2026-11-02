@@ -153,6 +153,7 @@ export default function ({ slug, ticketTypeId }) {
       postcode: 'BS1 5TR',
       country: 'GB',
       ageConfirmed: false,
+      answers: [],
     }),
     params,
   );

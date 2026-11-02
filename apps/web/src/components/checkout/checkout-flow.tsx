@@ -27,6 +27,7 @@ import { DetailsForm } from './details-form';
 import { HoldTimer } from './hold-timer';
 import { OrderSummary } from './order-summary';
 import { PaymentStep } from './payment-step';
+import { PromoField } from './promo-field';
 
 const NO_PAYMENT = "We couldn't start your payment. You haven't been charged.";
 
@@ -192,6 +193,27 @@ export function CheckoutFlow() {
     setCheckout(finished.ok && finished.data ? checkoutSchema.parse(finished.data) : saved);
   }
 
+  /** Stripe's payment has been replaced for the new price, so the form needs the new one. */
+  async function changePromo(saved: CheckoutView) {
+    setCheckout(saved);
+
+    if (step === 'payment') {
+      await startPayment(saved);
+    }
+  }
+
+  async function refresh() {
+    const { data } = await checkoutsControllerFind({
+      client: browserApi,
+      path: { id },
+      headers: { 'x-checkout-token': token ?? '' },
+    });
+
+    if (data) {
+      setCheckout(checkoutSchema.parse(data));
+    }
+  }
+
   async function changeTickets() {
     if (token) {
       await checkoutsControllerCancel({
@@ -227,6 +249,7 @@ export function CheckoutFlow() {
                   }}
                 />
                 <PaymentStep
+                  key={payment.clientSecret}
                   buyer={checkout}
                   payment={payment}
                   returnUrl={`${window.location.origin}/e/${slug}/checkout/${id}`}
@@ -241,6 +264,7 @@ export function CheckoutFlow() {
                 checkout={checkout}
                 isFree={checkout.total.amountMinor === 0}
                 token={token}
+                onPromoRemoved={refresh}
                 onSaved={async (saved) => {
                   setCheckout(saved);
                   await startPayment(saved);
@@ -252,8 +276,9 @@ export function CheckoutFlow() {
               Change tickets
             </Button>
           </div>
-          <div className="max-lg:order-1 lg:sticky lg:top-20 lg:self-start">
+          <div className="flex flex-col gap-3 max-lg:order-1 lg:sticky lg:top-20 lg:self-start">
             <OrderSummary checkout={checkout} />
+            <PromoField checkout={checkout} token={token} onChange={changePromo} />
           </div>
         </div>
       </div>

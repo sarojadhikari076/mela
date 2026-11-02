@@ -154,7 +154,7 @@ function RecentOrders({
             <li key={id}>
               <NextLink
                 className="flex items-center justify-between gap-4 py-2 outline-none hover:underline focus-visible:underline"
-                href={`/events/${eventId}/orders/${id}` as Route}
+                href={`/orders?order=${id}` as Route}
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-sm font-medium">{buyerName}</span>

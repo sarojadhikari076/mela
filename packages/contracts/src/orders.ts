@@ -1,10 +1,14 @@
 import { z } from 'zod';
 
 import { moneySchema } from './catalog.js';
+import { answeredQuestionSchema } from './checkout.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 /** Orders hold names and emails, and the door only needs to find a ticket (doc 03). */
 export const ORDER_READER_ROLES = ['owner', 'admin', 'event_manager', 'finance'] as const;
+
+/** Health-related answers. Finance can read an order, and has no need of these (doc 09). */
+export const SENSITIVE_ANSWER_ROLES = ['owner', 'admin', 'event_manager'] as const;
 
 export const ORDER_STATUSES = ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'CANCELLED'] as const;
 export const ORDER_SORTS = ['paidAt', 'total', 'code', 'buyer'] as const;
@@ -40,7 +44,12 @@ export const listOrganizationOrdersQuerySchema = listOrdersQuerySchema.extend({
 });
 
 export const orderDetailSchema = orderSummarySchema.extend({
+  /** The event's, so times read as they did on the day. */
+  timezone: z.string(),
+  /** Before any discount. */
   subtotal: moneySchema,
+  discount: moneySchema,
+  promoCode: z.string().nullable(),
   bookingFee: moneySchema,
   platformFee: moneySchema,
   vat: moneySchema,
@@ -58,14 +67,21 @@ export const orderDetailSchema = orderSummarySchema.extend({
       id: z.uuid(),
       name: z.string(),
       choices: z.array(z.string()),
+      answers: z.array(answeredQuestionSchema),
       quantity: z.number().int(),
       unitPrice: moneySchema,
     }),
   ),
+  /** Whole-order questions. Health-related answers aren't here, on any line. */
+  answers: z.array(answeredQuestionSchema),
   /** Never includes the signed credential, which would let a viewer use the ticket. */
   tickets: z.array(
     z.object({ id: z.uuid(), name: z.string(), manualCode: z.string(), status: z.string() }),
   ),
+});
+
+export const sensitiveAnswersSchema = z.object({
+  items: z.array(answeredQuestionSchema.extend({ orderItemId: z.uuid().nullable() })),
 });
 
 export const salesSummarySchema = z.object({
@@ -167,6 +183,7 @@ export const listAudienceQuerySchema = pageQuerySchema.extend({
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 export type OrderList = z.infer<typeof orderListSchema>;
 export type OrderDetail = z.infer<typeof orderDetailSchema>;
+export type SensitiveAnswers = z.infer<typeof sensitiveAnswersSchema>;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
 export type ListOrganizationOrdersQuery = z.infer<typeof listOrganizationOrdersQuerySchema>;

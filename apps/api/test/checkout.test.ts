@@ -40,6 +40,7 @@ const buyer = {
   postcode: 'BS1 5TR',
   country: 'GB',
   ageConfirmed: false,
+  answers: [],
 };
 
 type Event = { id: string; slug: string; version: number };
@@ -404,6 +405,204 @@ describe('checkout', () => {
       await buy(ticket, 1, [small]).expect(201);
       await buy(ticket, 1, [small]).expect(409);
       await buy(ticket, 1).expect(422);
+    });
+
+    async function addQuestion(change: object) {
+      const body: unknown = (
+        await as('post', `${orgPath()}/events/${event.id}/option-groups`)
+          .send({
+            name: 'Vehicle registration',
+            description: '',
+            type: 'TEXT',
+            scope: 'PER_ITEM',
+            isRequired: true,
+            isSensitive: false,
+            choices: [],
+            ...change,
+          })
+          .expect(201)
+      ).body;
+
+      return body as { id: string; choices: { id: string; name: string }[] };
+    }
+
+    const choice = (name: string) => ({
+      id: null,
+      name,
+      priceChangeMinor: 0,
+      currency: 'GBP',
+      capacity: null,
+    });
+
+    it('needs a typed answer when one is required, and splits items that differ', async () => {
+      const { id: optionGroupId } = await addQuestion({});
+      const ticket = await addTicket({ optionGroupIds: [optionGroupId], maxPerOrder: 4 });
+
+      await buy(ticket).expect(422);
+
+      const body: unknown = (
+        await start([
+          {
+            ticketTypeId: ticket.id,
+            quantity: 1,
+            choiceIds: [],
+            textAnswers: [{ optionGroupId, text: 'AB12 CDE' }],
+          },
+          {
+            ticketTypeId: ticket.id,
+            quantity: 1,
+            choiceIds: [],
+            textAnswers: [{ optionGroupId, text: 'XY34 ZZZ' }],
+          },
+        ]).expect(201)
+      ).body;
+
+      expect(createdCheckoutSchema.parse(body).lines.map(({ answers }) => answers)).toEqual(
+        expect.arrayContaining([
+          [{ question: 'Vehicle registration', answer: 'AB12 CDE' }],
+          [{ question: 'Vehicle registration', answer: 'XY34 ZZZ' }],
+        ]),
+      );
+    });
+
+    it('sells an add-on with a ticket, and never alone', async () => {
+      const parent = await addTicket();
+      const addOn = await addTicket({ name: 'Parking', saleMode: 'ADD_ON', itemType: 'PARKING' });
+      const line = (ticket: Ticket) => ({ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] });
+
+      await start([line(addOn)]).expect(422);
+
+      const body: unknown = (await start([line(parent), line(addOn)]).expect(201)).body;
+
+      expect(createdCheckoutSchema.parse(body).lines.map(({ name }) => name)).toContain('Parking');
+    });
+
+    it('lists add-ons publicly, with who they go with', async () => {
+      const parent = await addTicket();
+
+      await addTicket({
+        name: 'Companion',
+        saleMode: 'ADD_ON',
+        parentIds: [parent.id],
+        maxPerParent: 1,
+      });
+
+      const { body } = (await http()
+        .get(`/v1/public/events/${event.slug}/availability`)
+        .expect(200)) as {
+        body: { addOns: { name: string; parentIds: string[]; maxPerParent: number }[] };
+      };
+
+      expect(body.addOns.find(({ name }) => name === 'Companion')).toMatchObject({
+        parentIds: [parent.id],
+        maxPerParent: 1,
+      });
+    });
+
+    describe('whole-order questions', () => {
+      async function checkoutAsking(change: object) {
+        const group = await addQuestion({
+          name: 'How did you hear about us?',
+          type: 'SINGLE_CHOICE',
+          scope: 'PER_ORDER',
+          choices: [choice('Friends'), choice('Social media')],
+          ...change,
+        });
+        const ticket = await addTicket({ optionGroupIds: [group.id] });
+        const body: unknown = (await buy(ticket).expect(201)).body;
+
+        return { group, checkout: createdCheckoutSchema.parse(body) };
+      }
+
+      const save = (checkout: CreatedCheckout, answers: object[]) =>
+        withToken(http().patch(`/v1/checkouts/${checkout.id}`), checkout.token).send({
+          ...buyer,
+          answers,
+        });
+
+      it('asks them on the details step, and keeps the answer', async () => {
+        const { group, checkout } = await checkoutAsking({});
+        const friends = group.choices[0]?.id ?? '';
+
+        expect(checkout.questions[0]).toMatchObject({ id: group.id, choiceIds: [], text: '' });
+
+        const body: unknown = (
+          await save(checkout, [
+            { optionGroupId: group.id, choiceIds: [friends], text: '' },
+          ]).expect(200)
+        ).body;
+
+        expect(body).toMatchObject({ questions: [{ id: group.id, choiceIds: [friends] }] });
+      });
+
+      it('refuses to go on without a required answer', async () => {
+        const { checkout } = await checkoutAsking({});
+
+        await save(checkout, []).expect(422);
+      });
+
+      it('refuses an answer to a question nobody asked', async () => {
+        const { checkout } = await checkoutAsking({});
+
+        await save(checkout, [
+          { optionGroupId: randomUUID(), choiceIds: [], text: 'hello' },
+        ]).expect(422);
+      });
+    });
+
+    it('carries answers onto the order, with health data kept apart', async () => {
+      const access = await addQuestion({
+        name: 'Access requirements',
+        type: 'MULTIPLE_CHOICE',
+        isRequired: false,
+        isSensitive: true,
+        choices: [choice('Step-free route')],
+      });
+      const size = await addQuestion({
+        name: 'Size',
+        type: 'SINGLE_CHOICE',
+        isRequired: false,
+        choices: [choice('Medium')],
+      });
+      const source = await addQuestion({ name: 'Found us through', scope: 'PER_ORDER' });
+      const ticket = await addTicket({
+        kind: 'FREE',
+        priceMinor: 0,
+        optionGroupIds: [access.id, size.id, source.id],
+      });
+      const created: unknown = (
+        await buy(ticket, 1, [access.choices[0]?.id ?? '', size.choices[0]?.id ?? '']).expect(201)
+      ).body;
+      const { id, token, lines } = createdCheckoutSchema.parse(created);
+
+      expect(lines[0]?.choices).toEqual(['Medium']);
+
+      await withToken(http().patch(`/v1/checkouts/${id}`), token)
+        .send({
+          ...buyer,
+          answers: [{ optionGroupId: source.id, choiceIds: [], text: 'A friend' }],
+        })
+        .expect(200);
+      await withToken(http().post(`/v1/checkouts/${id}/payment`), token).expect(200);
+
+      const order = await prisma.order.findUniqueOrThrow({
+        where: { checkoutId: id },
+        include: { items: true, answers: { orderBy: { question: 'asc' } } },
+      });
+
+      expect(order.items[0]?.choiceNames).toEqual(['Medium']);
+      expect(
+        order.answers.map(({ question, answer, isSensitive, orderItemId }) => [
+          question,
+          answer,
+          isSensitive,
+          orderItemId !== null,
+        ]),
+      ).toEqual([
+        ['Access requirements', 'Step-free route', true, true],
+        ['Found us through', 'A friend', false, false],
+        ['Size', 'Medium', false, true],
+      ]);
     });
   });
 });

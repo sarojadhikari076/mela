@@ -1,4 +1,4 @@
-import type { OrganizationRole } from '@ticketpulse/contracts';
+import { SENSITIVE_ANSWER_ROLES, type OrganizationRole } from '@ticketpulse/contracts';
 
 export const ROLE_LABELS: Record<OrganizationRole, string> = {
   owner: 'Owner',
@@ -7,3 +7,7 @@ export const ROLE_LABELS: Record<OrganizationRole, string> = {
   finance: 'Finance',
   door_staff: 'Door staff',
 };
+
+/** Only decides whether to ask. The API refuses everyone else regardless. */
+export const canReadHealthAnswers = (role: OrganizationRole) =>
+  SENSITIVE_ANSWER_ROLES.some((allowed) => allowed === role);

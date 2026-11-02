@@ -18,6 +18,8 @@ export type NewPayment = {
   platformFeeMinor: number;
   currency: string;
   description: string;
+  /** Goes up when a payment is replaced, so Stripe doesn't hand back the cancelled one. */
+  attempt: number;
 };
 
 export type PaymentState = {
@@ -38,4 +40,6 @@ export abstract class PaymentGateway {
   abstract createPayment(payment: NewPayment): Promise<{ id: string; clientSecret: string }>;
   abstract retrievePayment(accountId: string, paymentIntentId: string): Promise<PaymentState>;
   abstract refundPayment(accountId: string, paymentIntentId: string): Promise<void>;
+  /** False when the money is already moving, so the payment can't be stopped. */
+  abstract cancelPayment(accountId: string, paymentIntentId: string): Promise<boolean>;
 }

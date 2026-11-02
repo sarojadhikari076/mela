@@ -18,6 +18,9 @@ import {
 
 const ACCOUNT_INCLUDES = ['configuration.merchant', 'requirements'] as const;
 const ACTIVE = 'active';
+const CANCELED = 'canceled';
+const SUCCEEDED = 'succeeded';
+const PROCESSING = 'processing';
 /** Requirements Stripe will act on, as opposed to ones that are only coming up one day. */
 const DUE_STATUSES = new Set(['currently_due', 'past_due']);
 
@@ -76,7 +79,7 @@ export class StripeGateway extends PaymentGateway {
 
   /** Keyed on the checkout, so paying twice can't make two payments. Doc 07, section 4. */
   async createPayment(payment: NewPayment): Promise<{ id: string; clientSecret: string }> {
-    const { checkoutId, accountId, amountMinor, platformFeeMinor, currency } = payment;
+    const { checkoutId, accountId, amountMinor, platformFeeMinor, currency, attempt } = payment;
     const { id, client_secret: clientSecret } = await this.stripe.paymentIntents.create(
       {
         amount: amountMinor,
@@ -86,7 +89,10 @@ export class StripeGateway extends PaymentGateway {
         description: payment.description,
         metadata: { checkoutId },
       },
-      { stripeAccount: accountId, idempotencyKey: `checkout-payment-${checkoutId}` },
+      {
+        stripeAccount: accountId,
+        idempotencyKey: `checkout-payment-${checkoutId}-${String(attempt)}`,
+      },
     );
 
     if (!clientSecret) {
@@ -112,6 +118,35 @@ export class StripeGateway extends PaymentGateway {
       { payment_intent: paymentIntentId, refund_application_fee: true },
       { stripeAccount: accountId, idempotencyKey: `late-refund-${paymentIntentId}` },
     );
+  }
+
+  async cancelPayment(accountId: string, paymentIntentId: string): Promise<boolean> {
+    const { status } = await this.retrievePayment(accountId, paymentIntentId);
+
+    if (status === CANCELED) {
+      return true;
+    }
+
+    if (status === SUCCEEDED || status === PROCESSING) {
+      return false;
+    }
+
+    try {
+      await this.stripe.paymentIntents.cancel(
+        paymentIntentId,
+        {},
+        { stripeAccount: accountId, idempotencyKey: `cancel-payment-${paymentIntentId}` },
+      );
+
+      return true;
+    } catch (error) {
+      // The buyer got there first, between the two calls.
+      if (error instanceof Stripe.errors.StripeInvalidRequestError) {
+        return false;
+      }
+
+      throw error;
+    }
   }
 
   get isConfigured(): boolean {

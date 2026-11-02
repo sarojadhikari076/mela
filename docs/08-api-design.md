@@ -87,6 +87,7 @@ POST   /v1/checkouts
 GET    /v1/checkouts/:id
 PATCH  /v1/checkouts/:id
 POST   /v1/checkouts/:id/promo-code
+DELETE /v1/checkouts/:id/promo-code
 POST   /v1/checkouts/:id/seats
 POST   /v1/checkouts/:id/payment
 DELETE /v1/checkouts/:id

@@ -43,10 +43,51 @@ test.describe('as the owner', () => {
     const code = (await first.textContent()) ?? '';
 
     await first.click();
-    await expect(page.getByRole('heading', { name: code })).toBeVisible();
-    await expect(page.getByText('You receive', { exact: true })).toBeVisible();
-    await expect(page.getByText('Confirmation email sent')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Tickets' })).toBeVisible();
+
+    const drawer = page.getByRole('dialog', { name: `Order ${code}` });
+
+    await expect(drawer.getByRole('heading', { name: code })).toBeVisible();
+    await expect(drawer.getByText('You receive', { exact: true })).toBeVisible();
+    await expect(drawer.getByText('Confirmation email sent')).toBeVisible();
+    await expect(drawer.getByRole('heading', { name: 'Tickets' })).toBeVisible();
+    await expect(page).toHaveURL(/order=/);
+    await expect(page.getByRole('grid', { name: 'Orders' })).toBeAttached();
+
+    await page.reload();
+    await expect(page.getByRole('dialog', { name: `Order ${code}` })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page).not.toHaveURL(/order=/);
+  });
+
+  test('an order shows what the buyer answered, including health data', async ({ page }) => {
+    await openEvent(page, 'Riverside Festival 2027');
+    await page.goto(`${page.url()}/orders?sort=code&dir=asc&pageSize=50`);
+
+    const orders = page.getByRole('link', { name: /^TP-/ });
+
+    // Seeded answers sit on the first orders by code, and a test's own order can land among them.
+    await expect(async () => {
+      for (const order of await orders.all()) {
+        await order.click();
+
+        const drawer = page.getByRole('dialog');
+
+        await expect(drawer.getByRole('heading', { name: 'Tickets' })).toBeVisible();
+
+        if (await drawer.getByText('Health data').isVisible()) {
+          return;
+        }
+
+        await page.keyboard.press('Escape');
+        await expect(drawer).toBeHidden();
+      }
+
+      throw new Error('No order had health-related answers');
+    }).toPass({ timeout: 60_000 });
+
+    await expect(page.getByRole('dialog').getByText('How did you hear about us?')).toBeVisible();
   });
 
   test('a search with nothing to show says so', async ({ page }) => {

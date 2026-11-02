@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { CheckoutDetails } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
+import type { OrderAnswer } from '../../catalog/index.js';
 
 import { PrismaService } from '../../../core/database/prisma.service.js';
 
@@ -11,6 +12,22 @@ export type CheckoutRecord = Prisma.CheckoutGetPayload<{ include: typeof WITH_IT
 export type NewCheckout = Omit<Prisma.CheckoutUncheckedCreateInput, 'items'> & {
   id: string;
   items: Omit<Prisma.CheckoutItemCreateManyInput, 'checkoutId'>[];
+};
+
+export type CheckoutPromo = {
+  promoCodeId: string | null;
+  promoCode: string | null;
+  discountType: string | null;
+  discountValue: number | null;
+  discountTicketTypeIds: string[];
+};
+
+export const NO_PROMO: CheckoutPromo = {
+  promoCodeId: null,
+  promoCode: null,
+  discountType: null,
+  discountValue: null,
+  discountTicketTypeIds: [],
 };
 
 /**
@@ -94,6 +111,23 @@ export class CheckoutsRepository {
     });
   }
 
+  /** Only ever after Stripe has confirmed the payment can no longer be taken. */
+  async clearPayment(organizationId: string, id: string): Promise<void> {
+    await this.prisma.checkout.updateMany({
+      where: { id, organizationId },
+      data: { paymentIntentId: null, paymentAttempt: { increment: 1 } },
+    });
+  }
+
+  async savePromo(organizationId: string, id: string, promo: CheckoutPromo): Promise<boolean> {
+    const { count } = await this.prisma.checkout.updateMany({
+      where: { id, organizationId, status: 'OPEN' },
+      data: promo,
+    });
+
+    return count > 0;
+  }
+
   async markRefunded(organizationId: string, id: string): Promise<void> {
     await this.prisma.checkout.updateMany({
       where: { id, organizationId },
@@ -108,12 +142,13 @@ export class CheckoutsRepository {
   async saveDetails(
     organizationId: string,
     id: string,
-    details: CheckoutDetails,
+    details: Omit<CheckoutDetails, 'answers'>,
+    orderAnswers: OrderAnswer[],
     now: Date,
   ): Promise<boolean> {
     const { count } = await this.prisma.checkout.updateMany({
       where: { id, organizationId, status: 'OPEN', expiresAt: { gt: now } },
-      data: details,
+      data: { ...details, orderAnswers },
     });
 
     return count > 0;
@@ -126,6 +161,15 @@ export class CheckoutsRepository {
     });
 
     return count > 0;
+  }
+
+  /** Open ones are left alone. An order keeps what it needs, so these rows are safe to clear. */
+  async deleteClosed(before: Date): Promise<number> {
+    const { count } = await this.prisma.checkout.deleteMany({
+      where: { status: { not: 'OPEN' }, updatedAt: { lt: before } },
+    });
+
+    return count;
   }
 
   async markExpired(id: string): Promise<void> {

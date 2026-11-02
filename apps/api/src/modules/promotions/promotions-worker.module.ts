@@ -8,5 +8,6 @@ import { PromoRedemptionsRepository } from './infrastructure/promo-redemptions.r
 @Module({
   imports: [OutboxWorkerModule],
   providers: [PromoRedemptionsRepository, ReleaseExpiredPromosHandler],
+  exports: [PromoRedemptionsRepository],
 })
 export class PromotionsWorkerModule {}

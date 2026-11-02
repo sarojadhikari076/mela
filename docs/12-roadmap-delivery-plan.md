@@ -110,8 +110,8 @@ flowchart LR
 - [x] Dashboard shell, navigation, command palette (page jumps now, with search over events, orders and attendees as those arrive)
 - [x] Event editor with live preview, publish flow, scheduled publish
 - [x] Categories, ticket board, sales windows, releases, add-ons, per-order limits (checkout enforces them when it arrives)
-- [x] Custom questions per order and per attendee, as option groups (buyers answer them in checkout)
-- [x] Promo codes with atomic limits (organiser side and redemption. Buyers enter codes when checkout arrives, and bulk generation is M3)
+- [x] Custom questions per order and per item, as option groups, answered by buyers before the hold and on the details step
+- [x] Promo codes with atomic limits, entered by buyers at any step of checkout
 - [x] Fee modes and VAT settings (checkout stores the rate on each order when it arrives)
 - [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
 - [x] Team invites and roles (door staff limited to one event comes with the scanner, and event managers limited to assigned events is still to come)
@@ -125,7 +125,7 @@ flowchart LR
 
 **Goal:** a complete, polished purchase and aftercare experience.
 
-- [ ] Final checkout design: attendee details, questions, promo codes, accessibility
+- [ ] Final checkout design: attendee details and accessibility (questions and promo codes are done)
 - [ ] PDF tickets, polished emails, add to calendar
 - [ ] Find My Tickets by email code
 - [ ] Order search, order timeline, attendee editing (order search is done)

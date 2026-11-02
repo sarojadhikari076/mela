@@ -46,6 +46,7 @@ export function DataGrid<Row>({
   page,
   getRowId,
   rowHref,
+  onRowAction,
   defaultSort,
   empty,
 }: {
@@ -55,6 +56,8 @@ export function DataGrid<Row>({
   getRowId: (row: Row) => string;
   /** Makes the whole row open this. The row header should still hold a real link. */
   rowHref?: (row: Row) => string;
+  /** The same, for a row that opens something on this page, such as a drawer. */
+  onRowAction?: (row: Row) => void;
   defaultSort?: { column: string; direction: 'asc' | 'desc' };
   empty: ReactNode;
 }) {
@@ -106,11 +109,15 @@ export function DataGrid<Row>({
             {page.items.map((row) => (
               <Table.Row
                 key={getRowId(row)}
-                className={rowHref ? 'cursor-pointer' : ''}
+                className={rowHref || onRowAction ? 'cursor-pointer' : ''}
                 id={getRowId(row)}
-                {...(rowHref && {
+                {...((rowHref || onRowAction) && {
                   onAction: () => {
-                    router.push(rowHref(row) as Route);
+                    if (onRowAction) {
+                      onRowAction(row);
+                    } else if (rowHref) {
+                      router.push(rowHref(row) as Route);
+                    }
                   },
                 })}
               >
