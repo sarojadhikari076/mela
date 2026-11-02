@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@ticketpulse/contracts';
+import type { OrderStatus, Refund, RefundReason } from '@ticketpulse/contracts';
 import { ORDER_STATUSES } from '@ticketpulse/contracts';
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
@@ -16,6 +16,20 @@ export const ORDER_STATUS_COLORS: Record<
   PARTIALLY_REFUNDED: 'warning',
   REFUNDED: 'default',
   CANCELLED: 'danger',
+};
+
+export const REFUND_REASON_LABELS: Record<RefundReason, string> = {
+  REQUESTED_BY_CUSTOMER: 'The buyer asked',
+  DUPLICATE: 'Duplicate order',
+  FRAUDULENT: 'Fraud',
+  EVENT_CHANGED: 'The event changed',
+  OTHER: 'Something else',
+};
+
+export const REFUND_STATUS_LABELS: Record<Refund['status'], string> = {
+  PENDING: 'On its way',
+  SUCCEEDED: 'Refunded',
+  FAILED: 'Failed',
 };
 
 export const ORDER_STATUS_FILTER = {

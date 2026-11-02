@@ -9,6 +9,7 @@ import { InventoryWorkerModule } from './modules/inventory/index.js';
 import { OrganizationsWorkerModule } from './modules/organizations/index.js';
 import { PaymentsWorkerModule } from './modules/payments/index.js';
 import { PromotionsWorkerModule } from './modules/promotions/index.js';
+import { RefundsWorkerModule } from './modules/refunds/index.js';
 import { TicketingWorkerModule } from './modules/ticketing/index.js';
 
 @Module({
@@ -23,6 +24,7 @@ import { TicketingWorkerModule } from './modules/ticketing/index.js';
     PaymentsWorkerModule,
     PromotionsWorkerModule,
     TicketingWorkerModule,
+    RefundsWorkerModule,
   ],
 })
 export class WorkerAppModule {}

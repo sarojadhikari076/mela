@@ -179,6 +179,28 @@ export class PromoRedemptionsRepository {
     });
   }
 
+  /**
+   * When a whole order goes back, so the code can be used again. A partial refund keeps the use,
+   * because the order still happened (doc 14, decision 196).
+   */
+  async giveBack(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    checkoutId: string,
+  ): Promise<void> {
+    const confirmed = await transaction.promoRedemption.findMany({
+      where: { organizationId, checkoutId, status: 'CONFIRMED' },
+    });
+
+    for (const { id, promoCodeId } of confirmed) {
+      await transaction.promoRedemption.update({ where: { id }, data: { status: 'RELEASED' } });
+      await transaction.$executeRaw`
+        UPDATE promo_code SET used = used - 1
+        WHERE id = ${promoCodeId}::uuid AND organization_id = ${organizationId}::uuid
+      `;
+    }
+  }
+
   release(organizationId: string, checkoutId: string): Promise<number> {
     return this.prisma.$transaction((transaction) =>
       this.releaseIn(transaction, { organizationId, checkoutId }),

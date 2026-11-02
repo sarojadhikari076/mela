@@ -5,6 +5,7 @@ import { PrismaService } from '../../../core/database/prisma.service.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 
 export const ORDER_PAID_TOPIC = 'order.paid';
+export const ORDER_EMAIL_REQUESTED_TOPIC = 'order.email_requested';
 
 const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
 
@@ -82,6 +83,28 @@ export class OrdersRepository {
             AND occurrence.ends_at >= ${endedBefore}
         )
     `;
+  }
+
+  /** Locks the order, so refunds and cancelling happen one at a time. Null if it's another's. */
+  async lock(transaction: Prisma.TransactionClient, organizationId: string, id: string) {
+    await transaction.$queryRaw`
+      SELECT 1 FROM "order"
+      WHERE id = ${id}::uuid AND organization_id = ${organizationId}::uuid
+      FOR UPDATE
+    `;
+
+    return transaction.order.findFirst({
+      where: { id, organizationId },
+      include: {
+        ...WITH_ITEMS,
+        tickets: { orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }] },
+        refunds: { where: { status: 'PENDING' } },
+      },
+    });
+  }
+
+  async markCancelEmailed(id: string, now: Date): Promise<void> {
+    await this.prisma.order.updateMany({ where: { id }, data: { cancelEmailSentAt: now } });
   }
 
   async markEmailed(id: string, now: Date): Promise<void> {

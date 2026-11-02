@@ -51,6 +51,15 @@ export class HoldsService {
     return this.holds.convert(transaction, this.tenant.organizationId, checkoutId);
   }
 
+  /** Doc 07: capacity only comes back when the organiser chooses to sell it again. */
+  returnSold(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    items: readonly HoldItem[],
+  ): Promise<void> {
+    return this.holds.returnSold(transaction, organizationId, normalizeHoldItems(items));
+  }
+
   /** Runs for every tenant, from the worker. */
   expireDue(): Promise<number> {
     return this.holds.expireDue(this.clock.now());

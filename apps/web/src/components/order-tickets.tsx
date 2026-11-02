@@ -2,7 +2,7 @@
 
 import { ArrowDownToLine, Calendar, CircleExclamation, MapPin, Printer } from '@gravity-ui/icons';
 import { Button, buttonVariants, Skeleton, Spinner } from '@heroui/react';
-import { orderTicketsControllerFind } from '@ticketpulse/api-client';
+import { orderTicketsControllerFind, orderTicketsControllerPdf } from '@ticketpulse/api-client';
 import { googleCalendarUrl, orderTicketsSchema, toIcs } from '@ticketpulse/contracts';
 import type { CalendarEvent, OrderTickets } from '@ticketpulse/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
@@ -110,6 +110,31 @@ function calendarEventOf(order: OrderTickets, url: string): CalendarEvent {
   };
 }
 
+/** The token stays in the fragment and a header, so it never reaches a URL a server logs. */
+async function downloadPdf(code: string) {
+  const { data } = await orderTicketsControllerPdf({
+    client: browserApi,
+    path: { code },
+    headers: { 'x-order-token': window.location.hash.slice(1) },
+    parseAs: 'blob',
+  }).catch(() => ({ data: undefined }));
+
+  if (!(data instanceof Blob)) {
+    return;
+  }
+
+  const url = URL.createObjectURL(data);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = `tickets-${code}.pdf`;
+  link.click();
+  // After the browser has picked the file up, which a click doesn't wait for.
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 10_000);
+}
+
 function OrderActions({ order }: { order: OrderTickets }) {
   const calendar = calendarEventOf(order, window.location.href);
   const place = [order.venueName, order.venueAddress, order.city].join(', ');
@@ -135,6 +160,12 @@ function OrderActions({ order }: { order: OrderTickets }) {
         <MapPin aria-hidden />
         Directions
       </a>
+      {order.tickets.some(({ status }) => status === 'VALID') && (
+        <Button size="sm" variant="secondary" onPress={() => void downloadPdf(order.code)}>
+          <ArrowDownToLine aria-hidden />
+          Download PDF
+        </Button>
+      )}
       <Button
         size="sm"
         variant="secondary"

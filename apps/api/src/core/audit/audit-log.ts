@@ -50,6 +50,11 @@ export class AuditLog {
     this.cls.set(ACTOR, actor);
   }
 
+  /** Who's acting now, for a record that outlives them. */
+  get actorName(): string {
+    return this.cls.get<AuditActor | undefined>(ACTOR)?.name ?? SYSTEM_ACTOR.name;
+  }
+
   /** Throws rather than recording nobody, so an action can never be anonymous. */
   async record(transaction: AuditTransaction, record: AuditRecord): Promise<void> {
     const actor = this.cls.get<AuditActor | undefined>(ACTOR);

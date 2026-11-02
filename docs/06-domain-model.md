@@ -140,6 +140,16 @@ ticket  organization_id, event_id, order_id, order_item_id, position, name, manu
 
 Only `ADMISSION` items issue a ticket. The model is `IssuedTicket`, because the catalogue already has `TicketType` and `TicketStatus`. A ticket's credential isn't stored: it's signed again from `TICKET_SIGNING_SECRET`, the event and `key_id`, so a database backup can't forge one.
 
+### Refunds
+
+```
+refund  organization_id, event_id, order_id, client_key, status, kind, reason, amount_minor, currency,
+        include_fees, return_to_sale, ticket_ids, items, stripe_refund_id, failure_reason, actor_name,
+        finished_at, notice_sent_at     UNIQUE(order_id, client_key), UNIQUE(stripe_refund_id)
+```
+
+`status` is `PENDING`, `SUCCEEDED` or `FAILED`. `kind` is `FULL`, `ITEMS` or `AMOUNT`. `client_key` comes from the browser, so a double click refunds once. `order.refunded_minor` only counts money that has gone, and `CHECK` constraints stop it passing `total_minor`, or `order_item.refunded_quantity` passing `quantity`. `order_item.pool_ids` keeps the pools one item drew from, so its place goes back to the right ones however the ticket has changed since. `order.version` moves on with each edit to the buyer, for `If-Match`.
+
 ### Reliability tables
 
 ```

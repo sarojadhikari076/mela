@@ -25,6 +25,7 @@ import { toPage } from '../../../core/http/pagination.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrderNotFoundError } from '../domain/order-errors.js';
+import { toRefundView } from '../domain/refund-view.js';
 import { addDays, eachDay, localDate } from '../domain/sales-calendar.js';
 import { OrdersReaderRepository } from '../infrastructure/orders-reader.repository.js';
 
@@ -46,6 +47,7 @@ type SummaryRow = {
 const CURRENCY = SUPPORTED_CURRENCIES[0];
 const MINOR_UNITS = 100;
 const currencySchema = z.enum(SUPPORTED_CURRENCIES);
+const addOnRefundsSchema = z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int() }));
 
 /** One currency for now, so summing across orders is safe. See doc 16 before adding another. */
 const money = (amountMinor: number | bigint) => ({
@@ -120,6 +122,7 @@ export class OrdersService {
         'Event',
         'Items',
         'Total',
+        'Refunded',
         'Promo code',
       ],
       ...rows.map((row) => {
@@ -135,6 +138,7 @@ export class OrdersService {
           row.event.name,
           row.items.reduce((total, { quantity }) => total + quantity, 0),
           (totalMinor / MINOR_UNITS).toFixed(2),
+          (row.refundedMinor / MINOR_UNITS).toFixed(2),
           row.promoCode ?? '',
         ];
       }),
@@ -197,18 +201,41 @@ export class OrdersService {
       throw new OrderNotFoundError();
     }
 
+    const { refunds, refundedMinor, platformFeeRefundedMinor } = order;
+    const pending = refunds.filter(({ status }) => status === 'PENDING');
+    const refunding = new Set(pending.flatMap(({ ticketIds }) => ticketIds));
+    const pendingItems = pending.flatMap(({ items }) => addOnRefundsSchema.parse(items));
+    const pendingMinor = pending.reduce((total, { amountMinor }) => total + amountMinor, 0);
+
     return {
       ...toSummary(order),
+      version: order.version,
       timezone: order.event.timezone,
       subtotal: money(order.subtotalMinor),
       discount: money(order.discountMinor),
       promoCode: order.promoCode,
       bookingFee: money(order.buyerFeeMinor),
-      platformFee: money(order.platformFeeMinor),
+      platformFee: money(order.platformFeeMinor - platformFeeRefundedMinor),
       vat: money(order.vatMinor),
-      organiserReceives: money(order.totalMinor - order.platformFeeMinor),
+      organiserReceives: money(
+        order.totalMinor - refundedMinor - order.platformFeeMinor + platformFeeRefundedMinor,
+      ),
+      refunded: money(refundedMinor),
+      refundable: money(
+        ['PAID', 'PARTIALLY_REFUNDED'].includes(order.status) && order.paymentIntentId
+          ? order.totalMinor - refundedMinor - pendingMinor
+          : 0,
+      ),
+      refunds: refunds.map(toRefundView),
       feeMode: order.feeMode,
       phone: order.phone,
+      addressFields: {
+        addressLine1: order.addressLine1,
+        addressLine2: order.addressLine2,
+        city: order.city,
+        postcode: order.postcode,
+        country: order.country,
+      },
       address: [
         order.addressLine1,
         order.addressLine2,
@@ -224,13 +251,21 @@ export class OrdersService {
         answers: order.answers.filter(({ orderItemId }) => orderItemId === itemId).map(toAnswer),
         quantity,
         unitPrice: money(item.unitPriceMinor),
+        itemType: item.itemType,
+        refundedQuantity:
+          item.refundedQuantity +
+          pendingItems
+            .filter(({ orderItemId }) => orderItemId === itemId)
+            .reduce((total, line) => total + line.quantity, 0),
       })),
       answers: order.answers.filter(({ orderItemId }) => orderItemId === null).map(toAnswer),
-      tickets: order.tickets.map(({ id: ticketId, name, manualCode, status }) => ({
+      tickets: order.tickets.map(({ id: ticketId, orderItemId, name, manualCode, status }) => ({
         id: ticketId,
+        orderItemId,
         name,
         manualCode,
         status,
+        isRefunding: refunding.has(ticketId),
       })),
     };
   }
@@ -244,13 +279,15 @@ export class OrdersService {
   /** Doc 04: only totals that are true, so this reads orders and never stock. */
   async sales(eventId: string | null): Promise<SalesSummary> {
     const { totals, tickets } = await this.orders.sales(eventId);
-    const gross = totals._sum.totalMinor ?? 0;
+    const gross = (totals._sum.totalMinor ?? 0) - (totals._sum.refundedMinor ?? 0);
+    const platformFee =
+      (totals._sum.platformFeeMinor ?? 0) - (totals._sum.platformFeeRefundedMinor ?? 0);
 
     return {
       orderCount: totals._count._all,
       itemCount: tickets.reduce((total, { sold }) => total + sold, 0),
       gross: money(gross),
-      organiserReceives: money(gross - (totals._sum.platformFeeMinor ?? 0)),
+      organiserReceives: money(gross - platformFee),
       byTicket: tickets.map(({ ticketTypeId, name, sold, revenue }) => ({
         ticketTypeId,
         name,

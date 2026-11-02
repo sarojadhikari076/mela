@@ -172,9 +172,13 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/events/:eventId/box-office/orders
 /v1/organizations/:orgId/events/:eventId/reports/sales
 /v1/organizations/:orgId/events/:eventId/exports
-/v1/orders/:id/refunds
-/v1/orders/:id/resend
-/v1/orders/:id/cancel
+/v1/organizations/:orgId/orders/:orderId                 PATCH, with If-Match
+/v1/organizations/:orgId/orders/:orderId/refunds
+/v1/organizations/:orgId/orders/:orderId/refunds/quote
+/v1/organizations/:orgId/orders/:orderId/cancel
+/v1/organizations/:orgId/orders/:orderId/resend-email
+/v1/organizations/:orgId/orders/:orderId/tickets.pdf
+/v1/orders/:code/tickets.pdf                             with x-order-token
 /v1/seating-plans
 /v1/assistant/draft-event
 /v1/assistant/ask

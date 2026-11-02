@@ -57,6 +57,8 @@ export type BasketLine = {
   choiceIds: string[];
   /** For tickets and emails, so never anything sensitive. */
   choiceNames: string[];
+  /** One of this line's items draws one place from each. */
+  poolIds: string[];
   answers: BasketAnswer[];
 };
 
@@ -207,6 +209,7 @@ export function resolveBasket(
       ),
       choiceIds: choices.map(({ id }) => id),
       choiceNames,
+      poolIds: [...ticket.allPoolIds, ...choices.flatMap(({ poolId }) => poolId ?? [])],
       answers,
     });
     holdItems.push(

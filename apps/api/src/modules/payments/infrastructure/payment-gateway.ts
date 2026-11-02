@@ -29,6 +29,22 @@ export type PaymentState = {
   checkoutId: string | null;
 };
 
+export type NewRefund = {
+  /** Ours, which keys the call, so a retry can't refund twice. */
+  refundId: string;
+  accountId: string;
+  paymentIntentId: string;
+  amountMinor: number;
+  refundApplicationFee: boolean;
+  reason: 'requested_by_customer' | 'duplicate' | 'fraudulent' | null;
+};
+
+export type RefundState = {
+  id: string;
+  status: 'pending' | 'succeeded' | 'failed';
+  failureReason: string | null;
+};
+
 /** The seam tests replace, so they never reach Stripe. Doc 14, decision 019 expects this too. */
 export abstract class PaymentGateway {
   abstract get isConfigured(): boolean;
@@ -40,6 +56,11 @@ export abstract class PaymentGateway {
   abstract createPayment(payment: NewPayment): Promise<{ id: string; clientSecret: string }>;
   abstract retrievePayment(accountId: string, paymentIntentId: string): Promise<PaymentState>;
   abstract refundPayment(accountId: string, paymentIntentId: string): Promise<void>;
+  /** Throws `RefundRefusedError` when Stripe says no. Anything else may be worth repeating. */
+  abstract createRefund(refund: NewRefund): Promise<RefundState>;
+  abstract retrieveRefund(accountId: string, stripeRefundId: string): Promise<RefundState>;
+  /** All of the fee given back so far. Stripe works out a partial refund's share itself. */
+  abstract applicationFeeRefunded(accountId: string, paymentIntentId: string): Promise<number>;
   /** False when the money is already moving, so the payment can't be stopped. */
   abstract cancelPayment(accountId: string, paymentIntentId: string): Promise<boolean>;
 }

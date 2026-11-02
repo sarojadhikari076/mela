@@ -1,0 +1,641 @@
+import { randomUUID } from 'node:crypto';
+
+import type { INestApplication } from '@nestjs/common';
+import { createdCheckoutSchema, orderDetailSchema, type OrderDetail } from '@ticketpulse/contracts';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+import { PrismaService } from '../src/core/database/prisma.service.js';
+import { RefundSettlement } from '../src/modules/refunds/application/refund-settlement.service.js';
+import { TicketsRepository } from '../src/modules/ticketing/index.js';
+import { OrdersRepository } from '../src/modules/orders/index.js';
+import {
+  addMember,
+  connectPayouts,
+  createAccount,
+  createOrganization,
+  DASHBOARD_ORIGIN,
+  type Account,
+} from './support/accounts.js';
+import { createHttpApp } from './support/create-http-app.js';
+import { FakeStripe } from './support/fake-stripe.js';
+
+const details = {
+  name: 'Refund Festival',
+  description: 'By the river.',
+  venueName: 'Riverside Park',
+  venueAddress: '1 River Road',
+  city: 'Bristol',
+  timezone: 'Europe/London',
+  refundPolicy: 'UP_TO_7_DAYS',
+  startsAt: '2030-07-02T15:00:00.000Z',
+  endsAt: '2030-07-04T22:00:00.000Z',
+};
+const buyer = {
+  firstName: 'Ada',
+  lastName: 'Byron',
+  email: 'ada@example.com',
+  phone: '07700 900123',
+  addressLine1: '1 Clifton Road',
+  addressLine2: '',
+  city: 'Bristol',
+  postcode: 'BS1 5TR',
+  country: 'GB',
+  ageConfirmed: false,
+  answers: [],
+};
+const TICKET_PRICE = 2000;
+
+describe('refunds and cancelling', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let stripe: FakeStripe;
+  let owner: Account;
+  let manager: Account;
+  let finance: Account;
+  let stranger: Account;
+  let organizationId: string;
+  let strangerOrganizationId: string;
+  let categoryId: string;
+  let event: { id: string; slug: string };
+
+  const http = () => request(app.getHttpServer());
+  const orgPath = () => `/v1/organizations/${organizationId}`;
+  const post = (path: string, account = owner) =>
+    http().post(path).set('Cookie', account.cookie).set('Origin', DASHBOARD_ORIGIN);
+
+  async function addTicket(change: object = {}) {
+    const body: unknown = (
+      await post(`${orgPath()}/events/${event.id}/ticket-types`)
+        .send({
+          categoryId,
+          name: 'Weekend Pass',
+          description: '',
+          itemType: 'ADMISSION',
+          saleMode: 'STANDALONE',
+          visibility: 'PUBLIC',
+          kind: 'PAID',
+          priceMinor: TICKET_PRICE,
+          currency: 'GBP',
+          ownCapacity: 100,
+          poolIds: [],
+          salesStartsAt: null,
+          salesEndsAt: null,
+          validFrom: null,
+          validUntil: null,
+          releaseAfterId: null,
+          minPerOrder: 1,
+          maxPerOrder: 10,
+          maxPerParent: null,
+          minimumAge: null,
+          parentIds: [],
+          optionGroupIds: [],
+          imageId: null,
+          ...change,
+        })
+        .expect(201)
+    ).body;
+
+    return body as { id: string };
+  }
+
+  /** A real purchase through the fake Stripe, ending with issued tickets. */
+  async function buy(ticket: { id: string }, quantity: number) {
+    const created = await http()
+      .post('/v1/checkouts')
+      .send({
+        eventSlug: event.slug,
+        clientKey: randomUUID(),
+        lines: [{ ticketTypeId: ticket.id, quantity, choiceIds: [] }],
+      })
+      .expect(201);
+    const checkout = createdCheckoutSchema.parse(created.body);
+    const call = (method: 'patch' | 'post', path = '') =>
+      http()[method](`/v1/checkouts/${checkout.id}${path}`).set('x-checkout-token', checkout.token);
+
+    await call('patch').send(buyer).expect(200);
+
+    await call('post', '/payment').expect(200);
+
+    const intent = `pi_${checkout.id}`;
+
+    if (stripe.payments.has(intent)) {
+      stripe.pay(intent);
+      await call('post', '/payment/confirm').expect(200);
+    }
+
+    const order = await prisma.order.findUniqueOrThrow({ where: { checkoutId: checkout.id } });
+    const repository = app.get(OrdersRepository, { strict: false });
+    const record = await repository.find(order.id);
+
+    await app.get(TicketsRepository, { strict: false }).issue(record as never);
+
+    return order;
+  }
+
+  const read = async (id: string): Promise<OrderDetail> =>
+    orderDetailSchema.parse(
+      (await http().get(`${orgPath()}/orders/${id}`).set('Cookie', owner.cookie).expect(200)).body,
+    );
+
+  const refund = (id: string, body: object, account = owner) =>
+    post(`${orgPath()}/orders/${id}/refunds`, account).send({
+      clientKey: randomUUID(),
+      reason: 'REQUESTED_BY_CUSTOMER',
+      ...body,
+    });
+
+  const poolSold = async (ticketTypeId: string) => {
+    const link = await prisma.ticketTypePool.findFirstOrThrow({ where: { ticketTypeId } });
+    const pool = await prisma.inventoryPool.findUniqueOrThrow({ where: { id: link.poolId } });
+
+    return pool.sold;
+  };
+
+  beforeAll(async () => {
+    stripe = new FakeStripe();
+    app = await createHttpApp(stripe);
+    prisma = app.get(PrismaService);
+    owner = await createAccount(app);
+    manager = await createAccount(app);
+    finance = await createAccount(app);
+    stranger = await createAccount(app);
+    ({ id: organizationId } = await createOrganization(app, owner));
+    ({ id: strangerOrganizationId } = await createOrganization(app, stranger));
+    await addMember(app, organizationId, manager, 'event_manager');
+    await addMember(app, organizationId, finance, 'finance');
+    await connectPayouts(app, organizationId);
+
+    event = (await post(`${orgPath()}/events`).send(details).expect(201)).body as typeof event;
+
+    const category = await post(`${orgPath()}/events/${event.id}/ticket-categories`)
+      .send({ name: 'General', description: '' })
+      .expect(201);
+
+    categoryId = (category.body as { id: string }).id;
+    await addTicket();
+
+    const { version } = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+
+    await post(`${orgPath()}/events/${event.id}/publish`)
+      .set('If-Match', String(version))
+      .expect(200);
+  });
+
+  beforeEach(() => {
+    stripe.refundStatus = 'succeeded';
+    stripe.refusal = null;
+    stripe.isRefundsDown = false;
+    stripe.feeRefunded = 0;
+    stripe.refundRequests = [];
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('refunds a whole order: money, tickets, totals and an audit entry', async () => {
+    const ticket = await addTicket();
+    const order = await buy(ticket, 2);
+
+    stripe.feeRefunded = order.platformFeeMinor;
+
+    const body: unknown = (
+      await refund(order.id, {
+        kind: 'FULL',
+        includeFees: true,
+        returnToSale: true,
+      }).expect(201)
+    ).body;
+
+    expect(body).toMatchObject({ status: 'SUCCEEDED' });
+    expect(stripe.refundRequests).toHaveLength(1);
+    expect(stripe.refundRequests[0]).toMatchObject({
+      paymentIntentId: order.paymentIntentId,
+      amountMinor: order.totalMinor,
+      refundApplicationFee: true,
+      reason: 'requested_by_customer',
+    });
+
+    const after = await read(order.id);
+
+    expect(after.status).toBe('REFUNDED');
+    expect(after.refunded.amountMinor).toBe(order.totalMinor);
+    expect(after.refundable.amountMinor).toBe(0);
+    expect(after.organiserReceives.amountMinor).toBe(0);
+    expect(after.tickets.every(({ status }) => status === 'VOID')).toBe(true);
+    await expect(poolSold(ticket.id)).resolves.toBe(0);
+
+    const entries = await prisma.auditLog.findMany({ where: { targetId: order.id } });
+
+    expect(entries.map(({ action }) => action)).toContain('ORDER_REFUNDED');
+    await expect(
+      prisma.outboxEvent.count({
+        where: {
+          topic: 'order.refunded',
+          payload: { path: ['refundId'], equals: (body as { id: string }).id },
+        },
+      }),
+    ).resolves.toBe(1);
+  });
+
+  it('leaves capacity sold unless the organiser chooses to resell', async () => {
+    const ticket = await addTicket();
+    const order = await buy(ticket, 2);
+
+    await refund(order.id, { kind: 'FULL', includeFees: true }).expect(201);
+    await expect(poolSold(ticket.id)).resolves.toBe(2);
+  });
+
+  it('refunds chosen tickets and leaves the others valid', async () => {
+    const ticket = await addTicket();
+    const order = await buy(ticket, 2);
+    const before = await read(order.id);
+    const [first, second] = before.tickets;
+
+    await refund(order.id, {
+      kind: 'ITEMS',
+      ticketIds: [first?.id],
+      includeFees: false,
+      returnToSale: true,
+    }).expect(201);
+
+    const after = await read(order.id);
+
+    expect(stripe.refundRequests[0]).toMatchObject({
+      amountMinor: TICKET_PRICE,
+      refundApplicationFee: false,
+    });
+    expect(after.status).toBe('PARTIALLY_REFUNDED');
+    expect(after.tickets.find(({ id }) => id === first?.id)?.status).toBe('VOID');
+    expect(after.tickets.find(({ id }) => id === second?.id)?.status).toBe('VALID');
+    await expect(poolSold(ticket.id)).resolves.toBe(1);
+
+    await refund(order.id, { kind: 'ITEMS', ticketIds: [first?.id] }).expect(422);
+  });
+
+  it('refunds an amount and leaves every ticket valid', async () => {
+    const order = await buy(await addTicket(), 1);
+
+    await refund(order.id, { kind: 'AMOUNT', amountMinor: 500 }).expect(201);
+
+    const after = await read(order.id);
+
+    expect(after.status).toBe('PARTIALLY_REFUNDED');
+    expect(after.refunded.amountMinor).toBe(500);
+    expect(after.tickets.every(({ status }) => status === 'VALID')).toBe(true);
+
+    await refund(order.id, { kind: 'AMOUNT', amountMinor: order.totalMinor }).expect(422);
+  });
+
+  it('quotes what a refund would give back without moving anything', async () => {
+    const order = await buy(await addTicket(), 2);
+    const body: unknown = (
+      await post(`${orgPath()}/orders/${order.id}/refunds/quote`)
+        .send({ kind: 'FULL', includeFees: false })
+        .expect(200)
+    ).body;
+
+    expect(body).toMatchObject({
+      amount: { amountMinor: TICKET_PRICE * 2 },
+      maximum: { amountMinor: order.totalMinor },
+    });
+    expect(stripe.refundRequests).toHaveLength(0);
+    await expect(prisma.refund.count({ where: { orderId: order.id } })).resolves.toBe(0);
+  });
+
+  it('a repeated request refunds once', async () => {
+    const order = await buy(await addTicket(), 1);
+    const clientKey = randomUUID();
+    const body = { kind: 'AMOUNT', amountMinor: 100, clientKey };
+
+    await Promise.all([refund(order.id, body).expect(201), refund(order.id, body).expect(201)]);
+
+    expect(stripe.refundRequests).toHaveLength(1);
+    await expect(read(order.id)).resolves.toMatchObject({ refunded: { amountMinor: 100 } });
+  });
+
+  it('two different refunds racing for the same money cannot both pass', async () => {
+    const order = await buy(await addTicket(), 1);
+    const results = await Promise.all([
+      refund(order.id, { kind: 'AMOUNT', amountMinor: order.totalMinor }),
+      refund(order.id, { kind: 'AMOUNT', amountMinor: order.totalMinor }),
+    ]);
+
+    expect(results.map(({ status }) => status).sort()).toEqual([201, 422]);
+    await expect(read(order.id)).resolves.toMatchObject({
+      refunded: { amountMinor: order.totalMinor },
+    });
+  });
+
+  it('settles a pending refund once, however many times Stripe says so', async () => {
+    const ticket = await addTicket();
+    const order = await buy(ticket, 2);
+
+    stripe.refundStatus = 'pending';
+
+    const body: unknown = (
+      await refund(order.id, {
+        kind: 'FULL',
+        includeFees: true,
+        returnToSale: true,
+      }).expect(201)
+    ).body;
+    const { id } = body as { id: string };
+
+    expect(body).toMatchObject({ status: 'PENDING' });
+
+    const waiting = await read(order.id);
+
+    expect(waiting.status).toBe('PAID');
+    expect(waiting.refundable.amountMinor).toBe(0);
+    expect(waiting.tickets.every(({ isRefunding }) => isRefunding)).toBe(true);
+    await post(`${orgPath()}/orders/${order.id}/cancel`).send({ returnToSale: false }).expect(409);
+
+    stripe.refundStatus = 'succeeded';
+
+    const settlement = app.get(RefundSettlement, { strict: false });
+
+    await settlement.fromStripe(order.stripeAccountId ?? '', `re_${id}`);
+    await settlement.fromStripe(order.stripeAccountId ?? '', `re_${id}`);
+
+    const after = await read(order.id);
+
+    expect(after.status).toBe('REFUNDED');
+    expect(after.refunded.amountMinor).toBe(order.totalMinor);
+    await expect(poolSold(ticket.id)).resolves.toBe(0);
+  });
+
+  it('ignores a refund event from the wrong connected account', async () => {
+    const order = await buy(await addTicket(), 1);
+
+    stripe.refundStatus = 'pending';
+
+    const body: unknown = (
+      await refund(order.id, {
+        kind: 'AMOUNT',
+        amountMinor: 100,
+      }).expect(201)
+    ).body;
+
+    stripe.refundStatus = 'succeeded';
+    await app
+      .get(RefundSettlement, { strict: false })
+      .fromStripe('acct_someone_else', `re_${(body as { id: string }).id}`);
+
+    await expect(read(order.id)).resolves.toMatchObject({ refunded: { amountMinor: 0 } });
+  });
+
+  it('records a refund Stripe refuses, and changes nothing else', async () => {
+    const order = await buy(await addTicket(), 1);
+
+    stripe.refusal = 'Insufficient funds in the account';
+
+    const body: unknown = (
+      await refund(order.id, {
+        kind: 'FULL',
+        includeFees: true,
+      }).expect(201)
+    ).body;
+
+    expect(body).toMatchObject({
+      status: 'FAILED',
+      failureReason: 'Insufficient funds in the account',
+    });
+
+    const after = await read(order.id);
+
+    expect(after.status).toBe('PAID');
+    expect(after.refundable.amountMinor).toBe(order.totalMinor);
+    expect(after.tickets.every(({ status }) => status === 'VALID')).toBe(true);
+  });
+
+  it('sends an unconfirmed refund again from the sweeper, with the same key', async () => {
+    const order = await buy(await addTicket(), 1);
+
+    stripe.isRefundsDown = true;
+
+    const body: unknown = (
+      await refund(order.id, {
+        kind: 'FULL',
+        includeFees: true,
+      }).expect(201)
+    ).body;
+    const { id } = body as { id: string };
+
+    expect(body).toMatchObject({ status: 'PENDING' });
+
+    stripe.isRefundsDown = false;
+    await prisma.refund.update({
+      where: { id },
+      data: { createdAt: new Date(Date.now() - 120_000) },
+    });
+    await app.get(RefundSettlement, { strict: false }).sweep();
+
+    expect(stripe.refundRequests.map(({ refundId }) => refundId)).toEqual([id, id]);
+    await expect(read(order.id)).resolves.toMatchObject({ status: 'REFUNDED' });
+  });
+
+  it('takes the money back off the order if Stripe fails a finished refund', async () => {
+    const order = await buy(await addTicket(), 1);
+    const body: unknown = (
+      await refund(order.id, {
+        kind: 'AMOUNT',
+        amountMinor: 300,
+      }).expect(201)
+    ).body;
+
+    stripe.refundStatus = 'failed';
+    await app
+      .get(RefundSettlement, { strict: false })
+      .fromStripe(order.stripeAccountId ?? '', `re_${(body as { id: string }).id}`);
+
+    await expect(read(order.id)).resolves.toMatchObject({
+      status: 'PAID',
+      refunded: { amountMinor: 0 },
+    });
+  });
+
+  it('gives a promo use back only when the whole order goes', async () => {
+    const promo = await prisma.promoCode.create({
+      data: {
+        organizationId,
+        eventId: event.id,
+        code: `R${randomUUID().slice(0, 6)}`,
+        discountType: 'PERCENT',
+        value: 1000,
+        currency: 'GBP',
+        used: 1,
+      },
+    });
+    const order = await buy(await addTicket(), 2);
+
+    await prisma.promoRedemption.create({
+      data: {
+        organizationId,
+        eventId: event.id,
+        promoCodeId: promo.id,
+        checkoutId: order.checkoutId,
+        customerHash: 'hash',
+        status: 'CONFIRMED',
+      },
+    });
+
+    await refund(order.id, { kind: 'AMOUNT', amountMinor: 100 }).expect(201);
+    expect((await prisma.promoCode.findUniqueOrThrow({ where: { id: promo.id } })).used).toBe(1);
+
+    await refund(order.id, { kind: 'FULL', includeFees: true }).expect(201);
+    expect((await prisma.promoCode.findUniqueOrThrow({ where: { id: promo.id } })).used).toBe(0);
+  });
+
+  it('takes refunds out of sales totals', async () => {
+    const ticket = await addTicket();
+    const order = await buy(ticket, 2);
+    const sales = async () =>
+      (
+        await http()
+          .get(`${orgPath()}/events/${event.id}/ticket-types/${ticket.id}/sales`)
+          .set('Cookie', owner.cookie)
+          .expect(200)
+      ).body as { sold: number; revenue: { amountMinor: number } };
+    const [first] = (await read(order.id)).tickets;
+
+    await refund(order.id, { kind: 'ITEMS', ticketIds: [first?.id], includeFees: true }).expect(
+      201,
+    );
+
+    await expect(sales()).resolves.toMatchObject({
+      sold: 1,
+      revenue: { amountMinor: TICKET_PRICE },
+    });
+  });
+
+  it('cancels a paid order: tickets void, no money moves, and it only happens once', async () => {
+    const ticket = await addTicket();
+    const order = await buy(ticket, 2);
+
+    await post(`${orgPath()}/orders/${order.id}/cancel`).send({ returnToSale: true }).expect(204);
+    await post(`${orgPath()}/orders/${order.id}/cancel`).send({ returnToSale: true }).expect(409);
+
+    const after = await read(order.id);
+
+    expect(after.status).toBe('CANCELLED');
+    expect(after.tickets.every(({ status }) => status === 'VOID')).toBe(true);
+    expect(stripe.refundRequests).toHaveLength(0);
+    await expect(poolSold(ticket.id)).resolves.toBe(0);
+    await refund(order.id, { kind: 'FULL', includeFees: true }).expect(409);
+  });
+
+  it('refuses a refund on an order that never went through Stripe', async () => {
+    const order = await buy(await addTicket({ kind: 'FREE', priceMinor: 0 }), 1);
+
+    await refund(order.id, { kind: 'FULL', includeFees: true }).expect(409);
+    await post(`${orgPath()}/orders/${order.id}/cancel`).send({ returnToSale: true }).expect(204);
+  });
+
+  it('lets finance refund, not event managers, and nobody outside the organisation', async () => {
+    const order = await buy(await addTicket(), 1);
+
+    await refund(order.id, { kind: 'AMOUNT', amountMinor: 100 }, manager).expect(403);
+    await post(`${orgPath()}/orders/${order.id}/cancel`, manager)
+      .send({ returnToSale: true })
+      .expect(403);
+    await refund(order.id, { kind: 'AMOUNT', amountMinor: 100 }, finance).expect(201);
+
+    await post(`/v1/organizations/${strangerOrganizationId}/orders/${order.id}/refunds`, stranger)
+      .send({ clientKey: randomUUID(), reason: 'OTHER', kind: 'AMOUNT', amountMinor: 100 })
+      .expect(404);
+    await post(`/v1/organizations/${strangerOrganizationId}/orders/${order.id}/cancel`, stranger)
+      .send({ returnToSale: false })
+      .expect(404);
+    await post(
+      `/v1/organizations/${strangerOrganizationId}/orders/${order.id}/resend-email`,
+      stranger,
+    ).expect(404);
+    await http()
+      .get(`/v1/organizations/${strangerOrganizationId}/orders/${order.id}/tickets.pdf`)
+      .set('Cookie', stranger.cookie)
+      .expect(404);
+  });
+
+  describe('looking after a buyer', () => {
+    const patch = (id: string, version: number, change: object, account = owner) =>
+      http()
+        .patch(`${orgPath()}/orders/${id}`)
+        .set('Cookie', account.cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .set('If-Match', String(version))
+        .send({
+          firstName: 'Ada',
+          lastName: 'King',
+          email: 'ada.king@example.com',
+          phone: '',
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          postcode: '',
+          country: '',
+          ...change,
+        });
+
+    it('edits details, records which fields changed, and refuses a stale save', async () => {
+      const order = await buy(await addTicket(), 1);
+      const body: unknown = (await patch(order.id, 1, {}).expect(200)).body;
+
+      expect(body).toMatchObject({
+        version: 2,
+        buyerName: 'Ada King',
+        email: 'ada.king@example.com',
+      });
+      await patch(order.id, 1, {}).expect(412);
+      await patch(order.id, 2, { email: 'nonsense' }).expect(422);
+      await patch(order.id, 2, { country: 'GB', postcode: 'NOPE' }).expect(422);
+
+      const entry = await prisma.auditLog.findFirstOrThrow({
+        where: { targetId: order.id, action: 'ORDER_BUYER_CHANGED' },
+      });
+
+      expect(entry.after).toMatchObject({ fields: expect.stringContaining('email') as string });
+      expect(JSON.stringify(entry.after)).not.toContain('ada.king');
+    });
+
+    it('queues a resend, for an order that still has tickets', async () => {
+      const order = await buy(await addTicket(), 1);
+
+      await post(`${orgPath()}/orders/${order.id}/resend-email`).expect(202);
+      await expect(
+        prisma.outboxEvent.count({
+          where: {
+            topic: 'order.email_requested',
+            payload: { path: ['orderId'], equals: order.id },
+          },
+        }),
+      ).resolves.toBe(1);
+
+      await post(`${orgPath()}/orders/${order.id}/cancel`)
+        .send({ returnToSale: false })
+        .expect(204);
+      await post(`${orgPath()}/orders/${order.id}/resend-email`).expect(409);
+    });
+
+    it('gives a PDF to organisers, records it, and stops once no ticket works', async () => {
+      const order = await buy(await addTicket(), 1);
+      const pdf = () =>
+        http()
+          .get(`${orgPath()}/orders/${order.id}/tickets.pdf`)
+          .set('Cookie', manager.cookie)
+          .buffer(true);
+
+      expect(((await pdf().expect(200)).body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+      await expect(
+        prisma.auditLog.count({
+          where: { targetId: order.id, action: 'ORDER_TICKETS_DOWNLOADED' },
+        }),
+      ).resolves.toBe(1);
+
+      await refund(order.id, { kind: 'FULL', includeFees: true }).expect(201);
+      await pdf().expect(404);
+    });
+  });
+});

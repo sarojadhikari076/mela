@@ -3,9 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import { EnvService } from '../../src/core/config/env.service.js';
 import { parseEnv } from '../../src/core/config/env.js';
 import type { StripeAccountState } from '../../src/modules/payments/domain/payout-status.js';
+import { RefundRefusedError } from '../../src/modules/payments/domain/payment-errors.js';
 import type {
   NewPayment,
+  NewRefund,
   PaymentState,
+  RefundState,
 } from '../../src/modules/payments/infrastructure/payment-gateway.js';
 import { StripeGateway } from '../../src/modules/payments/infrastructure/stripe-gateway.js';
 
@@ -14,6 +17,11 @@ export class FakeStripe extends StripeGateway {
   state: StripeAccountState = { chargesEnabled: false, payoutsEnabled: false, detailsDue: true };
   payments = new Map<string, NewPayment & { status: string }>();
   refunds: string[] = [];
+  refundRequests: NewRefund[] = [];
+  refundStatus: RefundState['status'] = 'succeeded';
+  refusal: string | null = null;
+  isRefundsDown = false;
+  feeRefunded = 0;
 
   constructor() {
     super(new EnvService(new ConfigService(parseEnv(process.env))));
@@ -50,6 +58,32 @@ export class FakeStripe extends StripeGateway {
     this.refunds.push(id);
 
     return Promise.resolve();
+  }
+
+  override createRefund(refund: NewRefund): Promise<RefundState> {
+    this.refundRequests.push(refund);
+
+    if (this.refusal) {
+      return Promise.reject(new RefundRefusedError(this.refusal));
+    }
+
+    if (this.isRefundsDown) {
+      return Promise.reject(new Error('Stripe is unreachable'));
+    }
+
+    return Promise.resolve({
+      id: `re_${refund.refundId}`,
+      status: this.refundStatus,
+      failureReason: null,
+    });
+  }
+
+  override retrieveRefund(_accountId: string, id: string): Promise<RefundState> {
+    return Promise.resolve({ id, status: this.refundStatus, failureReason: null });
+  }
+
+  override applicationFeeRefunded(): Promise<number> {
+    return Promise.resolve(this.feeRefunded);
   }
 
   override cancelPayment(_accountId: string, id: string): Promise<boolean> {

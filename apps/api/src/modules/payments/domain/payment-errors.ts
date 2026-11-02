@@ -1,5 +1,11 @@
 import { DomainError } from '../../../core/errors/domain-error.js';
 
+export class RefundRefusedError extends DomainError {
+  readonly code = 'REFUND_REFUSED';
+  readonly status = 409;
+  readonly title = 'Stripe refused this refund';
+}
+
 export class PaymentsNotConfiguredError extends DomainError {
   readonly code = 'PAYMENTS_NOT_CONFIGURED';
   readonly status = 503;

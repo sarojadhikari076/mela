@@ -11,4 +11,4 @@ IMAGE=stripe/stripe-cli:latest
 
 docker run --rm -e STRIPE_API_KEY "$IMAGE" listen --all-thin --forward-to "$API/accounts" &
 exec docker run --rm -e STRIPE_API_KEY "$IMAGE" listen \
-  --events payment_intent.succeeded --forward-to "$API" --forward-connect-to "$API"
+  --events payment_intent.succeeded,refund.created,refund.updated,refund.failed --forward-to "$API" --forward-connect-to "$API"

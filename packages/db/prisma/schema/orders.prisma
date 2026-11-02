@@ -45,8 +45,17 @@ model Order {
   stripeAccountId  String?     @map("stripe_account_id")
   paidAt           DateTime    @map("paid_at") @db.Timestamptz
   emailSentAt      DateTime?   @map("email_sent_at") @db.Timestamptz
+  // Moves on with every organiser edit, for If-Match. Refunds don't touch it.
+  version          Int         @default(1)
+  // Money that has really gone back, so a pending refund isn't counted.
+  refundedMinor    Int         @default(0) @map("refunded_minor")
+  // As Stripe reports it, because it works out a partial refund's share itself.
+  platformFeeRefundedMinor Int @default(0) @map("platform_fee_refunded_minor")
+  cancelledAt      DateTime?   @map("cancelled_at") @db.Timestamptz
+  cancelEmailSentAt DateTime?  @map("cancel_email_sent_at") @db.Timestamptz
   createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
 
+  refunds Refund[]
   items OrderItem[]
   tickets IssuedTicket[]
   answers OrderAnswer[]
@@ -77,6 +86,10 @@ model OrderItem {
   discountMinor  Int      @map("discount_minor")
   buyerFeeMinor  Int      @map("buyer_fee_minor")
   vatRateBp      Int      @map("vat_rate_bp")
+  // The pools one of these drew from, as they were then, so its place can go back to the right ones.
+  poolIds        String[] @default([]) @map("pool_ids") @db.Uuid
+  // How many have been refunded. Tickets also go void, and add-ons have no ticket to show it.
+  refundedQuantity Int    @default(0) @map("refunded_quantity")
 
   order   Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
   tickets IssuedTicket[]

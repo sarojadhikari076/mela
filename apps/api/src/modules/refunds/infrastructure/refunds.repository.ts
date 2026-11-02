@@ -1,0 +1,48 @@
+import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@ticketpulse/db';
+
+import { PrismaService } from '../../../core/database/prisma.service.js';
+
+const SWEEP_BATCH_SIZE = 50;
+
+@Injectable()
+export class RefundsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  find(id: string) {
+    return this.prisma.refund.findUnique({ where: { id } });
+  }
+
+  findByStripeId(stripeRefundId: string) {
+    return this.prisma.refund.findUnique({ where: { stripeRefundId } });
+  }
+
+  async setStripeId(id: string, stripeRefundId: string): Promise<void> {
+    await this.prisma.refund.update({ where: { id }, data: { stripeRefundId } });
+  }
+
+  /** From the worker, for every tenant. Anything younger is still with its own request. */
+  stale(before: Date) {
+    return this.prisma.refund.findMany({
+      where: { status: 'PENDING', createdAt: { lte: before } },
+      orderBy: { createdAt: 'asc' },
+      take: SWEEP_BATCH_SIZE,
+    });
+  }
+
+  async markNoticed(id: string, now: Date): Promise<void> {
+    await this.prisma.refund.update({ where: { id }, data: { noticeSentAt: now } });
+  }
+
+  /** Only the caller that gets a row back may act on the change. */
+  async finish(
+    transaction: Prisma.TransactionClient,
+    id: string,
+    from: 'PENDING' | 'SUCCEEDED',
+    data: Prisma.RefundUncheckedUpdateManyInput,
+  ): Promise<boolean> {
+    const { count } = await transaction.refund.updateMany({ where: { id, status: from }, data });
+
+    return count > 0;
+  }
+}

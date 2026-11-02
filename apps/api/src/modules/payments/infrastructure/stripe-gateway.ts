@@ -4,15 +4,18 @@ import Stripe from 'stripe';
 import { EnvService } from '../../../core/config/env.service.js';
 import {
   PaymentsNotConfiguredError,
+  RefundRefusedError,
   WebhookSignatureInvalidError,
 } from '../domain/payment-errors.js';
 import type { StripeAccountState } from '../domain/payout-status.js';
 import {
   PaymentGateway,
   type NewPayment,
+  type NewRefund,
   type NewStripeAccount,
   type OnboardingUrls,
   type PaymentState,
+  type RefundState,
   type VerifiedWebhook,
 } from './payment-gateway.js';
 
@@ -35,6 +38,21 @@ export function toAccountState({ configuration, requirements }: AccountFields): 
     detailsDue: (requirements?.entries ?? []).some(({ minimum_deadline: { status } }) =>
       DUE_STATUSES.has(status),
     ),
+  };
+}
+
+const SETTLED_REFUNDS: Partial<Record<string, RefundState['status']>> = {
+  succeeded: 'succeeded',
+  failed: 'failed',
+  canceled: 'failed',
+};
+
+function toRefundState({ id, status, failure_reason: reason }: Stripe.Refund): RefundState {
+  return {
+    id,
+    // `requires_action` and anything new are still waiting on someone.
+    status: SETTLED_REFUNDS[status ?? ''] ?? 'pending',
+    failureReason: reason ?? null,
   };
 }
 
@@ -118,6 +136,58 @@ export class StripeGateway extends PaymentGateway {
       { payment_intent: paymentIntentId, refund_application_fee: true },
       { stripeAccount: accountId, idempotencyKey: `late-refund-${paymentIntentId}` },
     );
+  }
+
+  async createRefund(refund: NewRefund): Promise<RefundState> {
+    const { refundId, accountId, paymentIntentId, amountMinor, reason } = refund;
+
+    try {
+      return toRefundState(
+        await this.stripe.refunds.create(
+          {
+            payment_intent: paymentIntentId,
+            amount: amountMinor,
+            refund_application_fee: refund.refundApplicationFee,
+            metadata: { refundId },
+            ...(reason && { reason }),
+          },
+          { stripeAccount: accountId, idempotencyKey: `refund-${refundId}` },
+        ),
+      );
+    } catch (error) {
+      // Includes a balance too low to pay it, which Stripe sends as a request error.
+      if (error instanceof Stripe.errors.StripeInvalidRequestError) {
+        throw new RefundRefusedError(error.message);
+      }
+
+      throw error;
+    }
+  }
+
+  async retrieveRefund(accountId: string, stripeRefundId: string): Promise<RefundState> {
+    return toRefundState(
+      await this.stripe.refunds.retrieve(stripeRefundId, {}, { stripeAccount: accountId }),
+    );
+  }
+
+  /** The charge is the connected account's, and the fee on it is the platform's. */
+  async applicationFeeRefunded(accountId: string, paymentIntentId: string): Promise<number> {
+    const { latest_charge: charge } = await this.stripe.paymentIntents.retrieve(
+      paymentIntentId,
+      { expand: ['latest_charge'] },
+      { stripeAccount: accountId },
+    );
+    const fee = typeof charge === 'object' ? charge?.application_fee : null;
+
+    if (!fee) {
+      return 0;
+    }
+
+    const { amount_refunded: refunded } = await this.stripe.applicationFees.retrieve(
+      typeof fee === 'string' ? fee : fee.id,
+    );
+
+    return refunded;
   }
 
   async cancelPayment(accountId: string, paymentIntentId: string): Promise<boolean> {

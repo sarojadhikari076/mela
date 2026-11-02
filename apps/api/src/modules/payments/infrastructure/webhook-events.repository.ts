@@ -7,6 +7,8 @@ import type { VerifiedWebhook } from './payment-gateway.js';
 export const STRIPE_WEBHOOK_TOPIC = 'stripe.webhook_received';
 export const PAYMENT_SUCCEEDED_TOPIC = 'payment.succeeded';
 
+export const REFUND_CHANGED_TOPIC = 'refund.changed';
+
 const PROVIDER = 'stripe';
 
 export type WebhookEventStatus = 'RECEIVED' | 'PROCESSED' | 'IGNORED';
@@ -47,10 +49,11 @@ export class WebhookEventsRepository {
     });
   }
 
-  /** `checkout` owns what a payment means, and this says only that one happened. */
-  async finishWithPayment(
+  /** `checkout` owns what a payment means, and `refunds` a refund. This says only what happened. */
+  async finishWithEvent(
     providerEventId: string,
-    payment: { accountId: string; paymentIntentId: string },
+    topic: string,
+    payload: Record<string, string>,
     now: Date,
   ): Promise<void> {
     await this.prisma.$transaction(async (transaction) => {
@@ -58,7 +61,7 @@ export class WebhookEventsRepository {
         where: { provider_providerEventId: { provider: PROVIDER, providerEventId } },
         data: { status: 'PROCESSED', processedAt: now },
       });
-      await writeOutboxEvent(transaction, PAYMENT_SUCCEEDED_TOPIC, payment);
+      await writeOutboxEvent(transaction, topic, payload);
     });
   }
 }

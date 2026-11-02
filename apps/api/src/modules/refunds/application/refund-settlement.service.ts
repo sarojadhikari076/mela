@@ -1,0 +1,286 @@
+import { Injectable, Logger } from '@nestjs/common';
+import type { Prisma, Refund } from '@ticketpulse/db';
+import { ClsService } from 'nestjs-cls';
+import { z } from 'zod';
+
+import { AuditLog, SYSTEM_ACTOR } from '../../../core/audit/audit-log.js';
+import { PrismaService } from '../../../core/database/prisma.service.js';
+import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import { Clock } from '../../../core/time/clock.js';
+import { HoldsService } from '../../inventory/index.js';
+import { OrdersRepository } from '../../orders/index.js';
+import { PaymentGateway, RefundRefusedError } from '../../payments/index.js';
+import { PromoRedemptionsRepository } from '../../promotions/index.js';
+import { TicketsRepository } from '../../ticketing/index.js';
+import { refundedStatus } from '../domain/refund-quote.js';
+import { RefundsRepository } from '../infrastructure/refunds.repository.js';
+
+export const ORDER_REFUNDED_TOPIC = 'order.refunded';
+
+/** Long enough for the request that made a refund to have finished with it. */
+const STALE_AFTER_MS = 60_000;
+const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
+const STRIPE_REASONS: Partial<
+  Record<string, 'requested_by_customer' | 'duplicate' | 'fraudulent'>
+> = {
+  REQUESTED_BY_CUSTOMER: 'requested_by_customer',
+  DUPLICATE: 'duplicate',
+  FRAUDULENT: 'fraudulent',
+};
+
+const itemsSchema = z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int() }));
+
+type Outcome = { status: 'pending' | 'succeeded' | 'failed'; failureReason: string | null };
+type LockedOrder = NonNullable<Awaited<ReturnType<OrdersRepository['lock']>>>;
+
+export function capacityOf(lines: { poolIds: string[]; quantity: number }[]) {
+  return lines.flatMap(({ poolIds, quantity }) => poolIds.map((poolId) => ({ poolId, quantity })));
+}
+
+/**
+ * The second half of the saga in doc 07. The request, the webhook and the sweeper can all arrive
+ * here, in any order and more than once. Each settles against Stripe's answer, and only the first
+ * to change a refund's status does anything.
+ */
+@Injectable()
+export class RefundSettlement {
+  private readonly logger = new Logger(RefundSettlement.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly refunds: RefundsRepository,
+    private readonly orders: OrdersRepository,
+    private readonly tickets: TicketsRepository,
+    private readonly holds: HoldsService,
+    private readonly redemptions: PromoRedemptionsRepository,
+    private readonly gateway: PaymentGateway,
+    private readonly audit: AuditLog,
+    private readonly cls: ClsService,
+    private readonly clock: Clock,
+  ) {}
+
+  /** Keyed on the refund, so sending it again can't refund twice. */
+  async submit(refund: Refund, paymentIntentId: string, accountId: string): Promise<void> {
+    try {
+      const { id, ...outcome } = await this.gateway.createRefund({
+        refundId: refund.id,
+        accountId,
+        paymentIntentId,
+        amountMinor: refund.amountMinor,
+        refundApplicationFee: refund.includeFees,
+        reason: STRIPE_REASONS[refund.reason] ?? null,
+      });
+
+      await this.refunds.setStripeId(refund.id, id);
+      await this.settle(refund.id, outcome);
+    } catch (error) {
+      if (error instanceof RefundRefusedError) {
+        await this.settle(refund.id, { status: 'failed', failureReason: error.message });
+        return;
+      }
+
+      // It may or may not have reached Stripe, so it stays pending for the sweeper to send again.
+      this.logger.error({ refundId: refund.id, error }, 'Refund not confirmed by Stripe');
+    }
+  }
+
+  private async voidAndReturn(
+    transaction: Prisma.TransactionClient,
+    order: LockedOrder,
+    refund: Refund,
+  ) {
+    const addOns = itemsSchema.parse(refund.items);
+    const fromTickets = order.tickets.filter(({ id }) => refund.ticketIds.includes(id));
+    const counts = new Map<string, number>();
+
+    for (const { orderItemId } of fromTickets) {
+      counts.set(orderItemId, (counts.get(orderItemId) ?? 0) + 1);
+    }
+
+    for (const { orderItemId, quantity } of addOns) {
+      counts.set(orderItemId, (counts.get(orderItemId) ?? 0) + quantity);
+    }
+
+    await this.tickets.void(transaction, order.id, refund.ticketIds);
+
+    for (const [id, quantity] of counts) {
+      await transaction.orderItem.update({
+        where: { id },
+        data: { refundedQuantity: { increment: quantity } },
+      });
+    }
+
+    if (refund.returnToSale) {
+      await this.holds.returnSold(
+        transaction,
+        refund.organizationId,
+        capacityOf(
+          order.items.flatMap(({ id, poolIds }) => {
+            const quantity = counts.get(id);
+
+            return quantity ? [{ poolIds, quantity }] : [];
+          }),
+        ),
+      );
+    }
+  }
+
+  private async succeed(
+    transaction: Prisma.TransactionClient,
+    order: LockedOrder,
+    refund: Refund,
+    feeRefunded: number,
+  ): Promise<void> {
+    const now = this.clock.now();
+
+    if (
+      !(await this.refunds.finish(transaction, refund.id, 'PENDING', {
+        status: 'SUCCEEDED',
+        finishedAt: now,
+      }))
+    ) {
+      return;
+    }
+
+    await this.voidAndReturn(transaction, order, refund);
+
+    const after = await transaction.order.findUniqueOrThrow({
+      where: { id: order.id },
+      include: { items: true, tickets: true },
+    });
+    const refundedMinor = after.refundedMinor + refund.amountMinor;
+    const status = refundedStatus({
+      totalMinor: after.totalMinor,
+      refundedMinor,
+      items: after.items,
+      tickets: after.tickets,
+    });
+
+    await transaction.order.update({
+      where: { id: order.id },
+      data: { refundedMinor, status, platformFeeRefundedMinor: feeRefunded },
+    });
+
+    if (status === 'REFUNDED') {
+      await this.redemptions.giveBack(transaction, refund.organizationId, order.checkoutId);
+    }
+
+    await writeOutboxEvent(transaction, ORDER_REFUNDED_TOPIC, { refundId: refund.id });
+  }
+
+  /** Stripe can fail a refund after calling it a success, when the bank turns it down. */
+  private async fail(
+    transaction: Prisma.TransactionClient,
+    order: LockedOrder,
+    refund: Refund,
+    failureReason: string | null,
+  ): Promise<void> {
+    const data = {
+      status: 'FAILED' as const,
+      finishedAt: this.clock.now(),
+      failureReason: failureReason ?? 'Stripe couldn’t return this money.',
+    };
+    const wasPending = await this.refunds.finish(transaction, refund.id, 'PENDING', data);
+    const hadSucceeded =
+      !wasPending && (await this.refunds.finish(transaction, refund.id, 'SUCCEEDED', data));
+
+    if (!wasPending && !hadSucceeded) {
+      return;
+    }
+
+    if (hadSucceeded) {
+      // Tickets stay void, because their places may already be sold again.
+      const refundedMinor = order.refundedMinor - refund.amountMinor;
+
+      await transaction.order.update({
+        where: { id: order.id },
+        data: { refundedMinor, status: refundedMinor > 0 ? 'PARTIALLY_REFUNDED' : 'PAID' },
+      });
+    }
+
+    await this.audit.record(transaction, {
+      organizationId: refund.organizationId,
+      action: 'ORDER_REFUND_FAILED',
+      targetId: order.id,
+      targetLabel: order.code,
+      after: { amountMinor: String(refund.amountMinor), reason: data.failureReason },
+    });
+  }
+
+  async settle(refundId: string, { status, failureReason }: Outcome): Promise<void> {
+    const refund = await this.refunds.find(refundId);
+
+    if (!refund || status === 'pending' || refund.status === 'FAILED') {
+      return;
+    }
+
+    if (status === 'succeeded' && refund.status !== 'PENDING') {
+      return;
+    }
+
+    const feeRefunded = status === 'succeeded' ? await this.feeRefundedFor(refund) : 0;
+
+    await this.cls.run(async () => {
+      this.audit.enter(SYSTEM_ACTOR);
+
+      await this.prisma.$transaction(async (transaction) => {
+        const order = await this.orders.lock(transaction, refund.organizationId, refund.orderId);
+
+        if (!order) {
+          return;
+        }
+
+        if (status === 'succeeded') {
+          await this.succeed(transaction, order, refund, feeRefunded);
+        } else {
+          await this.fail(transaction, order, refund, failureReason);
+        }
+      }, TRANSACTION_OPTIONS);
+    });
+  }
+
+  /** Read from Stripe every time, so it's a total and repeating it can't add up wrongly. */
+  private async feeRefundedFor(refund: Refund): Promise<number> {
+    const order = await this.orders.find(refund.orderId);
+
+    return order?.stripeAccountId && order.paymentIntentId
+      ? this.gateway.applicationFeeRefunded(order.stripeAccountId, order.paymentIntentId)
+      : 0;
+  }
+
+  /** From a webhook, which says only that something changed. Stripe is asked what. */
+  async fromStripe(accountId: string, stripeRefundId: string): Promise<void> {
+    const refund = await this.refunds.findByStripeId(stripeRefundId);
+    const order = refund && (await this.orders.find(refund.orderId));
+
+    // A refund made in Stripe's own dashboard isn't ours, and a late payment's isn't either.
+    if (!refund || order?.stripeAccountId !== accountId) {
+      return;
+    }
+
+    await this.settle(refund.id, await this.gateway.retrieveRefund(accountId, stripeRefundId));
+  }
+
+  /** Doc 07: the webhook may never come, and a request can die between two steps. */
+  async sweep(): Promise<void> {
+    const before = new Date(this.clock.now().getTime() - STALE_AFTER_MS);
+
+    for (const refund of await this.refunds.stale(before)) {
+      const order = await this.orders.find(refund.orderId);
+      const { stripeAccountId: accountId, paymentIntentId } = order ?? {};
+
+      if (!accountId || !paymentIntentId) {
+        continue;
+      }
+
+      if (refund.stripeRefundId) {
+        await this.settle(
+          refund.id,
+          await this.gateway.retrieveRefund(accountId, refund.stripeRefundId),
+        );
+      } else {
+        await this.submit(refund, paymentIntentId, accountId);
+      }
+    }
+  }
+}

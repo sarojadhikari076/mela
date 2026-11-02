@@ -24,6 +24,7 @@ const WITH_DETAIL = {
   tickets: { orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }] },
   // Only `sensitiveAnswers` reads the rest, so a role check can't be forgotten on this path.
   answers: { where: { isSensitive: false }, orderBy: { id: 'asc' } },
+  refunds: { orderBy: { id: 'desc' } },
 } satisfies Prisma.OrderInclude;
 
 const WITH_BUYER = {
@@ -50,10 +51,16 @@ function orderBy({ sort, dir }: ListOrdersQuery): Prisma.OrderOrderByWithRelatio
 
 const AUDIENCE_ORDER: Record<ListAudienceQuery['sort'], Prisma.Sql> = {
   lastOrderAt: Prisma.sql`max(o.paid_at)`,
-  spent: Prisma.sql`sum(o.total_minor)`,
+  spent: Prisma.sql`sum(o.total_minor - o.refunded_minor)`,
   orders: Prisma.sql`count(*)`,
   name: Prisma.sql`min(o.last_name)`,
 };
+
+/** What a partly refunded order still counts for. Refunds by amount touch no single line. */
+const SOLD = Prisma.sql`(i.quantity - i.refunded_quantity)`;
+const KEPT_REVENUE = Prisma.sql`((i.unit_price_minor * i.quantity - i.discount_minor) * (i.quantity - i.refunded_quantity) / i.quantity)`;
+const GROSS = Prisma.sql`(o.total_minor - o.refunded_minor)`;
+const NET = Prisma.sql`(o.total_minor - o.refunded_minor - o.platform_fee_minor + o.platform_fee_refunded_minor)`;
 
 const RECENT_TICKET_ORDERS = 5;
 
@@ -188,13 +195,18 @@ export class OrdersReaderRepository {
           status: { in: COUNTED_STATUSES },
         },
         _count: { _all: true },
-        _sum: { totalMinor: true, platformFeeMinor: true },
+        _sum: {
+          totalMinor: true,
+          refundedMinor: true,
+          platformFeeMinor: true,
+          platformFeeRefundedMinor: true,
+        },
       }),
       this.database.$queryRaw<TicketRow[]>`
         SELECT i.ticket_type_id AS "ticketTypeId",
                min(i.name_snapshot) AS name,
-               sum(i.quantity)::int AS sold,
-               sum(i.unit_price_minor * i.quantity - i.discount_minor)::bigint AS revenue
+               sum(${SOLD})::int AS sold,
+               sum(${KEPT_REVENUE})::bigint AS revenue
         FROM order_item i
         JOIN "order" o ON o.id = i.order_id
         WHERE ${this.counted(eventId)}
@@ -214,18 +226,18 @@ export class OrdersReaderRepository {
     const [[totals], days, recent] = await Promise.all([
       this.database.$queryRaw<[TicketTotalsRow]>`
         SELECT count(DISTINCT o.id)::int AS orders,
-               coalesce(sum(i.quantity), 0)::int AS sold,
-               coalesce(sum(i.unit_price_minor * i.quantity - i.discount_minor), 0)::bigint AS revenue,
+               coalesce(sum(${SOLD}), 0)::int AS sold,
+               coalesce(sum(${KEPT_REVENUE}), 0)::bigint AS revenue,
                max(o.paid_at) AS "lastSoldAt"
         FROM ${lines}`,
       this.database.$queryRaw<TicketDayRow[]>`
-        SELECT to_char(${day}, 'YYYY-MM-DD') AS day, sum(i.quantity)::int AS sold
+        SELECT to_char(${day}, 'YYYY-MM-DD') AS day, sum(${SOLD})::int AS sold
         FROM ${lines} AND ${day} >= ${from}::date
         GROUP BY 1`,
       this.database.$queryRaw<TicketOrderRow[]>`
         SELECT o.id, o.code, o.first_name AS "firstName", o.last_name AS "lastName",
                o.status::text AS status, o.paid_at AS "paidAt",
-               sum(i.quantity)::int AS quantity
+               sum(${SOLD})::int AS quantity
         FROM ${lines}
         GROUP BY o.id
         ORDER BY o.paid_at DESC, o.id DESC
@@ -245,11 +257,11 @@ export class OrdersReaderRepository {
       SELECT to_char(${day}, 'YYYY-MM-DD') AS day,
              count(*)::int AS orders,
              coalesce(sum(lines.quantity), 0)::int AS items,
-             coalesce(sum(o.total_minor), 0)::bigint AS gross,
-             coalesce(sum(o.total_minor - o.platform_fee_minor), 0)::bigint AS net
+             coalesce(sum(${GROSS}), 0)::bigint AS gross,
+             coalesce(sum(${NET}), 0)::bigint AS net
       FROM "order" o
       CROSS JOIN LATERAL (
-        SELECT coalesce(sum(quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
+        SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
       ) lines
       WHERE ${this.counted(eventId)} ${since} ${until}
       GROUP BY 1
@@ -261,11 +273,11 @@ export class OrdersReaderRepository {
       SELECT o.event_id AS "eventId",
              count(*)::int AS orders,
              coalesce(sum(lines.quantity), 0)::int AS items,
-             coalesce(sum(o.total_minor), 0)::bigint AS gross,
-             coalesce(sum(o.total_minor - o.platform_fee_minor), 0)::bigint AS net
+             coalesce(sum(${GROSS}), 0)::bigint AS gross,
+             coalesce(sum(${NET}), 0)::bigint AS net
       FROM "order" o
       CROSS JOIN LATERAL (
-        SELECT coalesce(sum(quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
+        SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
       ) lines
       WHERE ${this.counted(null)}
       GROUP BY o.event_id`;
@@ -289,11 +301,11 @@ export class OrdersReaderRepository {
                (array_agg(o.first_name || ' ' || o.last_name ORDER BY o.paid_at DESC))[1] AS name,
                count(*)::int AS orders,
                coalesce(sum(lines.quantity), 0)::int AS items,
-               coalesce(sum(o.total_minor), 0)::bigint AS spent,
+               coalesce(sum(${GROSS}), 0)::bigint AS spent,
                max(o.paid_at) AS "lastOrderAt"
         FROM "order" o
         CROSS JOIN LATERAL (
-          SELECT coalesce(sum(quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
+          SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
         ) lines
         WHERE ${this.counted(null)} ${search}
         GROUP BY o.email

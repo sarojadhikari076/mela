@@ -19,7 +19,9 @@ import { TenantContext } from '../src/core/tenancy/tenant-context.js';
 import { Clock } from '../src/core/time/clock.js';
 import { EventsService } from '../src/modules/events/index.js';
 import { OrdersRepository } from '../src/modules/orders/index.js';
+import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
 import { OrderPaidHandler } from '../src/modules/ticketing/application/order-paid.handler.js';
+import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
 import { publicKeyFor, verifyTicket } from '../src/modules/ticketing/domain/ticket-credential.js';
 import { TicketsRepository } from '../src/modules/ticketing/infrastructure/tickets.repository.js';
 import {
@@ -170,12 +172,17 @@ describe('tickets', () => {
       { on: () => undefined } as unknown as DomainEventRegistry,
       app.get(OrdersRepository, { strict: false }),
       app.get(TicketsRepository, { strict: false }),
-      app.get(EventsService, { strict: false }),
-      { send } as unknown as EmailSender,
-      app.get(TenantContext, { strict: false }),
-      app.get(ClsService, { strict: false }),
-      app.get(EnvService, { strict: false }),
-      app.get(Clock, { strict: false }),
+      new OrderEmailService(
+        app.get(OrdersRepository, { strict: false }),
+        app.get(TicketsRepository, { strict: false }),
+        app.get(EventsService, { strict: false }),
+        { send } as unknown as EmailSender,
+        app.get(TicketPdfService, { strict: false }),
+        app.get(TenantContext, { strict: false }),
+        app.get(ClsService, { strict: false }),
+        app.get(EnvService, { strict: false }),
+        app.get(Clock, { strict: false }),
+      ),
     );
   });
 
@@ -327,5 +334,37 @@ describe('tickets', () => {
     const { headers } = await read(code, token).expect(200);
 
     expect(headers['cache-control']).toBe('no-store');
+  });
+
+  it('gives the buyer every working ticket as a PDF, and only with their link', async () => {
+    const { order, token, code } = await buy([{ ticket: await addTicket(), quantity: 2 }]);
+
+    await handler.handle({ orderId: order.id });
+
+    const pdf = await http()
+      .get(`/v1/orders/${code}/tickets.pdf`)
+      .set('x-order-token', token)
+      .buffer(true)
+      .expect(200);
+
+    expect(pdf.headers['content-type']).toContain('application/pdf');
+    expect((pdf.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+    await http().get(`/v1/orders/${code}/tickets.pdf`).expect(404);
+    await http().get(`/v1/orders/${code}/tickets.pdf`).set('x-order-token', 'nope').expect(404);
+  });
+
+  it('attaches the PDF to the email, and a resend sends again', async () => {
+    const { order } = await buy([{ ticket: await addTicket(), quantity: 1 }]);
+
+    await handler.handle({ orderId: order.id });
+    await handler.handle({ orderId: order.id });
+    expect(send).toHaveBeenCalledTimes(1);
+
+    const [sent] = send.mock.calls[0] ?? [];
+
+    expect(sent?.attachments?.map(({ contentType }) => contentType)).toContain('application/pdf');
+
+    await handler.resend({ orderId: order.id });
+    expect(send).toHaveBeenCalledTimes(2);
   });
 });

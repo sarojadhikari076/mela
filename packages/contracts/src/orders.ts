@@ -1,7 +1,15 @@
 import { z } from 'zod';
 
 import { moneySchema } from './catalog.js';
-import { answeredQuestionSchema } from './checkout.js';
+import {
+  ADDRESS_LINE_MAX_LENGTH,
+  answeredQuestionSchema,
+  BUYER_NAME_MAX_LENGTH,
+  phoneSchema,
+  POSTCODE_MAX_LENGTH,
+  UK_POSTCODE_PATTERN,
+} from './checkout.js';
+import { COUNTRY_CODES } from './countries.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 /** Orders hold names and emails, and the door only needs to find a ticket (doc 03). */
@@ -9,6 +17,12 @@ export const ORDER_READER_ROLES = ['owner', 'admin', 'event_manager', 'finance']
 
 /** Health-related answers. Finance can read an order, and has no need of these (doc 09). */
 export const SENSITIVE_ANSWER_ROLES = ['owner', 'admin', 'event_manager'] as const;
+
+/** Doc 07. Moving money is a finance decision, so event managers can't. */
+export const ORDER_REFUND_ROLES = ['owner', 'admin', 'finance'] as const;
+
+/** Looking after a buyer: their details, their email and a copy of their tickets. */
+export const ORDER_EDITOR_ROLES = ['owner', 'admin', 'event_manager', 'finance'] as const;
 
 export const ORDER_STATUSES = ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'CANCELLED'] as const;
 export const ORDER_SORTS = ['paidAt', 'total', 'code', 'buyer'] as const;
@@ -43,7 +57,70 @@ export const listOrganizationOrdersQuerySchema = listOrdersQuerySchema.extend({
   eventId: z.uuid().optional(),
 });
 
+export const REFUND_STATUSES = ['PENDING', 'SUCCEEDED', 'FAILED'] as const;
+export const REFUND_KINDS = ['FULL', 'ITEMS', 'AMOUNT'] as const;
+/** The first three are what Stripe understands. See `STRIPE_REFUND_REASONS`. */
+export const REFUND_REASONS = [
+  'REQUESTED_BY_CUSTOMER',
+  'DUPLICATE',
+  'FRAUDULENT',
+  'EVENT_CHANGED',
+  'OTHER',
+] as const;
+
+export const refundSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(REFUND_STATUSES),
+  kind: z.enum(REFUND_KINDS),
+  reason: z.enum(REFUND_REASONS),
+  amount: moneySchema,
+  includeFees: z.boolean(),
+  actorName: z.string(),
+  /** Stripe's words or ours, to show the organiser. */
+  failureReason: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+});
+
+const refundSelectionShape = z.strictObject({
+  /** Everything left, chosen tickets and add-ons, or money only with the tickets left valid. */
+  kind: z.enum(REFUND_KINDS),
+  ticketIds: z.array(z.uuid()).max(200).default([]),
+  /** Add-ons, which have no ticket to choose. */
+  items: z
+    .array(z.strictObject({ orderItemId: z.uuid(), quantity: z.number().int().min(1) }))
+    .max(50)
+    .default([]),
+  includeFees: z.boolean().default(false),
+  returnToSale: z.boolean().default(false),
+  /** The only figure a browser sends, for `AMOUNT`. The server works out every other amount. */
+  amountMinor: z.number().int().min(1).optional(),
+});
+
+const AMOUNT_NEEDED = {
+  path: ['amountMinor'],
+  message: 'Enter an amount to refund',
+};
+const hasAmount = ({ kind, amountMinor }: { kind: string; amountMinor?: number | undefined }) =>
+  kind !== 'AMOUNT' || amountMinor !== undefined;
+
+export const refundSelectionSchema = refundSelectionShape.refine(hasAmount, AMOUNT_NEEDED);
+
+export const createRefundSchema = refundSelectionShape
+  .extend({
+    /** Set by the browser, so a double click can't refund twice. */
+    clientKey: z.uuid(),
+    reason: z.enum(REFUND_REASONS),
+  })
+  .refine(hasAmount, AMOUNT_NEEDED);
+
+/** What a choice would give back, before anyone commits to it. */
+export const refundQuoteSchema = z.object({ amount: moneySchema, maximum: moneySchema });
+
+export const cancelOrderSchema = z.strictObject({ returnToSale: z.boolean() });
+
 export const orderDetailSchema = orderSummarySchema.extend({
+  /** Send this back in If-Match when editing the buyer. */
+  version: z.number().int(),
   /** The event's, so times read as they did on the day. */
   timezone: z.string(),
   /** Before any discount. */
@@ -51,12 +128,26 @@ export const orderDetailSchema = orderSummarySchema.extend({
   discount: moneySchema,
   promoCode: z.string().nullable(),
   bookingFee: moneySchema,
+  /** What TicketPulse keeps, after any given back by a refund. */
   platformFee: moneySchema,
   vat: moneySchema,
   /** What reaches the organiser's Stripe balance, before Stripe's own processing fee. */
   organiserReceives: moneySchema,
+  /** Money that has really gone back to the buyer. */
+  refunded: moneySchema,
+  /** What can still be refunded, after anything in progress. */
+  refundable: moneySchema,
+  refunds: z.array(refundSchema),
   feeMode: z.string(),
   phone: z.string(),
+  /** The fields behind `address`, so the buyer's details can be edited. */
+  addressFields: z.object({
+    addressLine1: z.string(),
+    addressLine2: z.string(),
+    city: z.string(),
+    postcode: z.string(),
+    country: z.string(),
+  }),
   /** Each line of the buyer's address, leaving out empty ones. Orders before phone and address have none. */
   address: z.array(z.string()),
   isEmailed: z.boolean(),
@@ -70,15 +161,49 @@ export const orderDetailSchema = orderSummarySchema.extend({
       answers: z.array(answeredQuestionSchema),
       quantity: z.number().int(),
       unitPrice: moneySchema,
+      itemType: z.string(),
+      /** Already refunded, or on their way back. */
+      refundedQuantity: z.number().int(),
     }),
   ),
   /** Whole-order questions. Health-related answers aren't here, on any line. */
   answers: z.array(answeredQuestionSchema),
   /** Never includes the signed credential, which would let a viewer use the ticket. */
   tickets: z.array(
-    z.object({ id: z.uuid(), name: z.string(), manualCode: z.string(), status: z.string() }),
+    z.object({
+      id: z.uuid(),
+      orderItemId: z.uuid(),
+      name: z.string(),
+      manualCode: z.string(),
+      status: z.string(),
+      /** A refund for it is in progress, so it can't be chosen again. */
+      isRefunding: z.boolean(),
+    }),
   ),
 });
+
+/** As at checkout, but orders from before phone and address were asked for can leave them empty. */
+export const updateOrderBuyerSchema = z
+  .strictObject({
+    firstName: z.string().trim().min(1, 'Enter a first name').max(BUYER_NAME_MAX_LENGTH),
+    lastName: z.string().trim().min(1, 'Enter a last name').max(BUYER_NAME_MAX_LENGTH),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .pipe(z.email('Enter an email address like you@example.com')),
+    phone: z.union([z.literal(''), phoneSchema]),
+    addressLine1: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
+    addressLine2: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
+    city: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
+    postcode: z.string().trim().toUpperCase().max(POSTCODE_MAX_LENGTH),
+    country: z.union([z.literal(''), z.enum(COUNTRY_CODES)]),
+  })
+  .refine(
+    ({ country, postcode }) =>
+      postcode === '' || country !== 'GB' || UK_POSTCODE_PATTERN.test(postcode),
+    { path: ['postcode'], message: 'Enter a postcode like BS1 5TR' },
+  );
 
 /** A download is the whole filtered set, so it takes the list's filters and no paging. */
 export const exportOrdersQuerySchema = z.object({
@@ -206,6 +331,13 @@ export const listAudienceQuerySchema = pageQuerySchema.extend({
   ...sortQuery(AUDIENCE_SORTS, 'lastOrderAt', 'desc'),
 });
 
+export type Refund = z.infer<typeof refundSchema>;
+export type RefundReason = (typeof REFUND_REASONS)[number];
+export type RefundSelection = z.infer<typeof refundSelectionSchema>;
+export type CreateRefund = z.infer<typeof createRefundSchema>;
+export type RefundQuote = z.infer<typeof refundQuoteSchema>;
+export type CancelOrder = z.infer<typeof cancelOrderSchema>;
+export type UpdateOrderBuyer = z.infer<typeof updateOrderBuyerSchema>;
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 export type OrderList = z.infer<typeof orderListSchema>;
 export type OrderDetail = z.infer<typeof orderDetailSchema>;

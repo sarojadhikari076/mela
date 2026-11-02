@@ -67,6 +67,7 @@ model CheckoutItem {
   quantity       Int
   choiceIds      String[] @map("choice_ids") @db.Uuid
   choiceNames    String[] @map("choice_names")
+  poolIds        String[] @default([]) @map("pool_ids") @db.Uuid
   // Every per-item answer, including health data, which `choice_names` must never hold.
   answers        Json     @default("[]")
 

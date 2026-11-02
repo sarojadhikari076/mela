@@ -104,6 +104,7 @@ export class CheckoutCompletion {
           nameSnapshot: item.name,
           itemType: item.itemType,
           choiceNames: item.choiceNames,
+          poolIds: item.poolIds,
           unitPriceMinor: item.unitPriceMinor,
           quantity: item.quantity,
           discountMinor: price.lines[index]?.discountMinor ?? 0,

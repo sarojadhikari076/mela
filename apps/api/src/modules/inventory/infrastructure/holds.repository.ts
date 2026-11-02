@@ -151,6 +151,20 @@ export class HoldsRepository {
     });
   }
 
+  /** A sold place going back on sale, in pool id order like everything that takes capacity. */
+  async returnSold(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    items: readonly HoldItem[],
+  ): Promise<void> {
+    for (const { poolId, quantity } of items) {
+      await transaction.$executeRaw`
+        UPDATE inventory_pool SET sold = sold - ${quantity}
+        WHERE id = ${poolId}::uuid AND organization_id = ${organizationId}::uuid
+      `;
+    }
+  }
+
   /** `SKIP LOCKED` lets sweepers overlap, because each one claims different holds. */
   async expireDue(now: Date): Promise<number> {
     return this.prisma.$transaction(async (transaction) => {

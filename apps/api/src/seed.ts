@@ -846,6 +846,7 @@ async function seedOrders(prisma: PrismaClient, organizationId: string, seed: Se
     .map(({ name }) => name);
   const tickets = await prisma.ticketType.findMany({
     where: { eventId: event.id, name: { in: names }, saleMode: 'STANDALONE' },
+    include: { pools: true },
   });
   const now = Date.now();
   let left = firstPool.sold;
@@ -902,6 +903,7 @@ async function seedOrders(prisma: PrismaClient, organizationId: string, seed: Se
             ticketTypeId: ticket.id,
             nameSnapshot: ticket.name,
             itemType: ticket.itemType,
+            poolIds: ticket.pools.map(({ poolId }) => poolId),
             unitPriceMinor: ticket.priceMinor,
             quantity,
             discountMinor: 0,

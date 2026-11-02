@@ -156,7 +156,8 @@ Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that i
 | `promotions` | Discount codes |
 | `checkout` | In-progress purchases, price quotes |
 | `orders` | Orders, order items, timeline |
-| `payments` | Stripe integration, payments, refunds, webhook intake |
+| `payments` | Stripe integration, payments, webhook intake |
+| `refunds` | Refunds and cancelling an order. Sits above `orders`, `ticketing`, `inventory`, `promotions` and `payments`, and its Stripe calls go through `PaymentGateway` |
 | `payment-plans` | Schedules, instalments, retries, default handling |
 | `ticketing` | Issued tickets, QR signing, PDFs |
 | `checkin` | Scans, gates, offline sync |

@@ -69,11 +69,13 @@ export function AttendeesTable({
   page,
   organizationId,
   canReadHealth,
+  canRefund,
   isFiltered,
 }: {
   page: Page<Attendee>;
   organizationId: string;
   canReadHealth: boolean;
+  canRefund: boolean;
   isFiltered: boolean;
 }) {
   const { orderId, open, close } = useOpenOrder();
@@ -100,6 +102,7 @@ export function AttendeesTable({
         <OrderDrawer
           key={orderId}
           canReadHealth={canReadHealth}
+          canRefund={canRefund}
           orderId={orderId}
           organizationId={organizationId}
           onClose={close}

@@ -1,0 +1,147 @@
+'use client';
+
+import { Button, Form, toast } from '@heroui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { attempt, ordersControllerUpdateBuyer } from '@ticketpulse/api-client';
+import {
+  orderDetailSchema,
+  updateOrderBuyerSchema,
+  type OrderDetail,
+  type UpdateOrderBuyer,
+} from '@ticketpulse/contracts';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import type { z } from 'zod';
+
+import { browserApi } from '../../lib/browser-api';
+import { FormError } from '../form-error';
+import { FormTextField } from '../form-text-field';
+
+type BuyerFields = z.input<typeof updateOrderBuyerSchema>;
+
+function splitName({ buyerName }: OrderDetail) {
+  const [firstName = '', ...rest] = buyerName.split(' ');
+
+  return { firstName, lastName: rest.join(' ') };
+}
+
+/** A fix to who bought this. The tickets, prices and answers stay exactly as they were. */
+export function OrderBuyerForm({
+  organizationId,
+  order,
+  onDone,
+  onBack,
+}: {
+  organizationId: string;
+  order: OrderDetail;
+  onDone: (order: OrderDetail) => void;
+  onBack: () => void;
+}) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<BuyerFields, unknown, UpdateOrderBuyer>({
+    resolver: zodResolver(updateOrderBuyerSchema),
+    defaultValues: {
+      ...splitName(order),
+      email: order.email,
+      phone: order.phone,
+      ...order.addressFields,
+      country: updateOrderBuyerSchema.shape.country.safeParse(order.addressFields.country).data,
+    },
+  });
+
+  const save = handleSubmit(async (values) => {
+    setProblem(null);
+
+    const result = await attempt(() =>
+      ordersControllerUpdateBuyer({
+        client: browserApi,
+        path: { orgId: organizationId, orderId: order.id },
+        headers: { 'If-Match': String(order.version) },
+        body: values,
+      }),
+    );
+
+    if (!result.ok) {
+      setProblem(result.message);
+      return;
+    }
+
+    toast.success('Buyer details saved');
+    onDone(orderDetailSchema.parse(result.data));
+  });
+
+  return (
+    <Form className="flex flex-col gap-4" onSubmit={(event) => void save(event)}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormTextField autoComplete="off" control={control} label="First name" name="firstName" />
+        <FormTextField autoComplete="off" control={control} label="Last name" name="lastName" />
+      </div>
+      <FormTextField
+        autoComplete="off"
+        control={control}
+        description="Their next email goes here. Links already sent keep working."
+        label="Email"
+        name="email"
+        type="email"
+      />
+      <FormTextField
+        autoComplete="off"
+        control={control}
+        isRequired={false}
+        label="Phone"
+        name="phone"
+      />
+      <FormTextField
+        autoComplete="off"
+        control={control}
+        isRequired={false}
+        label="Address"
+        name="addressLine1"
+      />
+      <FormTextField
+        autoComplete="off"
+        control={control}
+        isRequired={false}
+        label="Address line 2"
+        name="addressLine2"
+      />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <FormTextField
+          autoComplete="off"
+          control={control}
+          isRequired={false}
+          label="Town or city"
+          name="city"
+        />
+        <FormTextField
+          autoComplete="off"
+          control={control}
+          isRequired={false}
+          label="Postcode"
+          name="postcode"
+        />
+        <FormTextField
+          autoComplete="off"
+          control={control}
+          description="Like GB"
+          isRequired={false}
+          label="Country"
+          name="country"
+        />
+      </div>
+      {problem && <FormError message={problem} />}
+      <div className="flex justify-end gap-2">
+        <Button variant="ghost" onPress={onBack}>
+          Back
+        </Button>
+        <Button isPending={isSubmitting} type="submit">
+          Save details
+        </Button>
+      </div>
+    </Form>
+  );
+}

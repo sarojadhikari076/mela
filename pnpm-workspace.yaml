@@ -99,9 +99,11 @@ catalog:
   '@node-rs/argon2': 2.2.2
   '@thallesp/nestjs-better-auth': 2.8.0
   '@stripe/react-stripe-js': 7.0.1
+  '@types/pdfkit': 0.17.7
   '@types/qrcode': 1.5.6
   '@stripe/stripe-js': 10.2.0
   qrcode: 1.5.4
+  pdfkit: 0.20.2
   stripe: 23.1.0
   resend: 6.35.0
   react-email: 6.11.6

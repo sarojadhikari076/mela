@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@ticketpulse/db';
 
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import type { OrderRecord } from '../../orders/index.js';
@@ -35,6 +36,18 @@ export class TicketsRepository {
     return this.prisma.issuedTicket.findMany({
       where: { orderId },
       orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }],
+    });
+  }
+
+  /** A void ticket stays on the order, so its history stays true. Leaving ids out voids them all. */
+  async void(
+    transaction: Prisma.TransactionClient,
+    orderId: string,
+    ticketIds?: readonly string[],
+  ): Promise<void> {
+    await transaction.issuedTicket.updateMany({
+      where: { orderId, status: 'VALID', ...(ticketIds && { id: { in: [...ticketIds] } }) },
+      data: { status: 'VOID' },
     });
   }
 

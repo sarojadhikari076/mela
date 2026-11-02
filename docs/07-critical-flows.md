@@ -168,18 +168,27 @@ Short manual codes are stored separately and looked up online, for damaged scree
 
 | Action | Rules |
 |---|---|
-| Full refund | Refund payment, void tickets, return capacity |
-| Partial, by ticket | Same, for chosen tickets |
-| Partial, by amount | Money only, tickets stay valid |
-| Platform fee | Organiser policy decides. Stripe supports `refund_application_fee` |
-| Event cancelled | Bulk refund job with progress, retries and a report |
+| Full refund | Refund everything left, void tickets, optionally return capacity |
+| Partial, by ticket | Same, for chosen tickets and add-ons |
+| Partial, by amount | Money only, tickets stay valid, capacity stays sold, and the fee stays |
+| Platform fee | The organiser chooses per refund. "Refund the booking fee" adds each item's fee to the amount and sets `refund_application_fee`, so Stripe returns our fee in proportion |
+| Cancel an order | Only from `PAID`. Voids tickets, optionally returns capacity, and moves no money. A refund is how money goes back |
+| Event cancelled | Bulk refund job with progress, retries and a report. **Not built** |
 
 Rules that apply throughout:
 
-- Refund is a saga. Create a `refund` row in `PENDING`, call Stripe, and then finish on the webhook.
-- Refunds need the Finance, Admin or Owner role, and they write to the audit log.
-- A scanned ticket cannot be refunded without an explicit override.
+- Refund is a saga. With the order locked, write a `refund` row in `PENDING`, which reserves its money and items, and commit. Call Stripe, keyed on the refund's id. Then settle.
+- Settling asks Stripe what happened, and only the first caller to move the row's status does anything. The request, the webhook (`refund.created`, `refund.updated`, `refund.failed`) and a sweep each minute can arrive in any order.
+- Tickets void, capacity moves and the order's totals change on success, never before. Until then, what's reserved can't be chosen again.
+- Stripe refusing a refund marks it `FAILED` with Stripe's words, and changes nothing else. An answer that never arrives leaves it `PENDING`, and the sweep sends it again with the same key.
+- A refund that fails after succeeding, when a bank turns it down, takes the money off the order. Tickets stay void, because their places may have been sold again.
+- `platform_fee_refunded_minor` is read from Stripe's application fee each time, as a total, because Stripe works out a partial refund's share.
+- An order with no Stripe payment can't be refunded. Cancel it instead.
+- When a whole order goes back, by refund or cancelling, its promo use goes back too. A partial refund keeps the use.
+- Refunds and cancelling need the Finance, Admin or Owner role, and they write to the audit log.
+- A scanned ticket cannot be refunded without an explicit override. **Not built, because scans don't exist yet.**
 - Capacity returns to the pool only when the organiser chooses to resell it.
+- The buyer gets an email once a refund succeeds or an order is cancelled.
 
 ## 7. Payment plans
 

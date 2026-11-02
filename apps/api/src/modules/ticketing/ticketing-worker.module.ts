@@ -4,12 +4,21 @@ import { EmailSender } from '../../core/email/email-sender.js';
 import { OutboxWorkerModule } from '../../core/outbox/outbox-worker.module.js';
 import { EventsWorkerModule } from '../events/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';
+import { OrderEmailService } from './application/order-email.service.js';
 import { OrderPaidHandler } from './application/order-paid.handler.js';
+import { TicketPdfService } from './application/ticket-pdf.service.js';
 import { TicketsRepository } from './infrastructure/tickets.repository.js';
 
 /** The worker's side of ticketing. It has no controllers, so no HTTP code loads here. */
 @Module({
   imports: [EventsWorkerModule, OrdersWorkerModule, OutboxWorkerModule],
-  providers: [EmailSender, OrderPaidHandler, TicketsRepository],
+  providers: [
+    EmailSender,
+    OrderEmailService,
+    OrderPaidHandler,
+    TicketPdfService,
+    TicketsRepository,
+  ],
+  exports: [TicketsRepository],
 })
 export class TicketingWorkerModule {}

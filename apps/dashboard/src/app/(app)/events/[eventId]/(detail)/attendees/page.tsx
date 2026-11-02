@@ -13,7 +13,7 @@ import {
 } from '../../../../../../components/orders/attendees-table';
 import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
 import { readListParams } from '../../../../../../lib/list-params';
-import { canReadHealthAnswers } from '../../../../../../lib/roles';
+import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
 import { getActiveMembership, getAttendees, getEvent } from '../../../../../../lib/session';
 
 export const metadata: Metadata = { title: 'Attendees · TicketPulse' };
@@ -67,6 +67,7 @@ export default async function EventAttendeesPage({
         </ListToolbar>
         <AttendeesTable
           canReadHealth={canReadHealthAnswers(organization.role)}
+          canRefund={canRefundOrders(organization.role)}
           isFiltered={isFiltered}
           organizationId={organization.id}
           page={attendees}

@@ -7,6 +7,8 @@ import {
   type PayoutStatus,
 } from '@ticketpulse/contracts';
 
+import { formatMoney } from '@ticketpulse/i18n';
+
 import { EVENT_STATUS_LABELS, FEE_MODE_LABELS } from './event-status';
 import { ROLE_LABELS } from './roles';
 
@@ -14,6 +16,7 @@ export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
   TEAM: 'Team',
   EVENTS: 'Events',
   PROMOTIONS: 'Promotions',
+  ORDERS: 'Orders',
   SETTINGS: 'Settings',
 };
 
@@ -35,6 +38,10 @@ function payoutName(values: AuditEntry['before']): string {
   const status = PAYOUT_STATUSES.find((candidate) => candidate === values?.status);
 
   return status ? PAYOUT_NAMES[status] : 'unknown';
+}
+
+function moneyName(values: AuditEntry['after']): string {
+  return formatMoney({ amountMinor: Number(values?.amountMinor ?? 0), currency: 'GBP' });
 }
 
 function vatName(values: AuditEntry['before']): string {
@@ -98,6 +105,18 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Cancelled the scheduled publish of ${targetLabel}`;
     case 'EVENT_PUBLISH_FAILED':
       return `Couldn't publish ${targetLabel} as scheduled, because it wasn't ready`;
+    case 'ORDER_REFUNDED':
+      return `Refunded ${moneyName(after)} on ${targetLabel}`;
+    case 'ORDER_REFUND_FAILED':
+      return `A refund of ${moneyName(after)} on ${targetLabel} failed: ${after?.reason ?? 'no reason given'}`;
+    case 'ORDER_CANCELLED':
+      return `Cancelled order ${targetLabel}`;
+    case 'ORDER_BUYER_CHANGED':
+      return `Changed the buyer's ${after?.fields ?? 'details'} on ${targetLabel}`;
+    case 'ORDER_EMAIL_RESENT':
+      return `Sent the tickets for ${targetLabel} again`;
+    case 'ORDER_TICKETS_DOWNLOADED':
+      return `Downloaded the tickets for ${targetLabel}`;
     case 'VAT_SETTINGS_CHANGED':
       return `Changed the VAT settings from ${vatName(before)} to ${vatName(after)}`;
     case 'PAYOUTS_CONNECTED':

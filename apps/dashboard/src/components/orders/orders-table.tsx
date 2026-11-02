@@ -125,6 +125,7 @@ export function OrdersTable({
   isFiltered,
   organizationId,
   canReadHealth,
+  canRefund,
 }: {
   page: Page<OrderRow>;
   /** On the organisation's list, where orders come from many events. */
@@ -132,6 +133,7 @@ export function OrdersTable({
   isFiltered: boolean;
   organizationId: string;
   canReadHealth: boolean;
+  canRefund: boolean;
 }) {
   const { orderId, open, close } = useOpenOrder();
   const [buyer, ...rest] = COLUMNS as [DataColumn<OrderRow>, ...DataColumn<OrderRow>[]];
@@ -164,6 +166,7 @@ export function OrdersTable({
         <OrderDrawer
           key={orderId}
           canReadHealth={canReadHealth}
+          canRefund={canRefund}
           orderId={orderId}
           organizationId={organizationId}
           onClose={close}

@@ -12,7 +12,7 @@ import { ORDER_STATUS_FILTER } from '../../../../../../components/orders/order-l
 import { OrdersDownload, OrdersTable } from '../../../../../../components/orders/orders-table';
 import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
 import { readListParams } from '../../../../../../lib/list-params';
-import { canReadHealthAnswers } from '../../../../../../lib/roles';
+import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
 import { getActiveMembership, getEvent, getOrders } from '../../../../../../lib/session';
 
 export const metadata: Metadata = { title: 'Orders · TicketPulse' };
@@ -66,6 +66,7 @@ export default async function EventOrdersPage({
         </ListToolbar>
         <OrdersTable
           canReadHealth={canReadHealthAnswers(organization.role)}
+          canRefund={canRefundOrders(organization.role)}
           isFiltered={isFiltered}
           organizationId={organization.id}
           page={{

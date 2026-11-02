@@ -16,12 +16,20 @@ import {
 } from '@ticketpulse/api-client';
 import { orderDetailSchema, type OrderDetail } from '@ticketpulse/contracts';
 import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
 import { SideDrawer } from '../side-drawer';
-import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from './order-labels';
+import { OrderActions } from './order-actions';
+import { OrderBuyerForm } from './order-buyer-form';
+import {
+  ORDER_STATUS_COLORS,
+  ORDER_STATUS_LABELS,
+  REFUND_REASON_LABELS,
+  REFUND_STATUS_LABELS,
+} from './order-labels';
+import { OrderRefundForm } from './order-refund-form';
 
 const ORDER_PARAM = 'order';
 
@@ -160,6 +168,9 @@ function OrderDetails({ order, health }: { order: OrderDetail; health: Answer[] 
           )}
           <Row label="Booking fee" value={formatMoney(order.bookingFee)} />
           <Row isStrong label="Buyer paid" value={formatMoney(order.total)} />
+          {order.refunded.amountMinor > 0 && (
+            <Row label="Refunded" value={`−${formatMoney(order.refunded)}`} />
+          )}
           <Row label="TicketPulse fee" value={formatMoney(order.platformFee)} />
           <Row isStrong label="You receive" value={formatMoney(order.organiserReceives)} />
           <Row label="VAT included" value={formatMoney(order.vat)} />
@@ -170,6 +181,32 @@ function OrderDetails({ order, health }: { order: OrderDetail; health: Answer[] 
             : 'A free order, so nothing went through Stripe.'}
         </p>
       </Section>
+
+      {order.refunds.length > 0 && (
+        <Section title="Refunds">
+          <ul className="flex flex-col gap-3 text-sm">
+            {order.refunds.map((refund) => (
+              <li key={refund.id} className="flex flex-col gap-0.5">
+                <span className="flex justify-between gap-4">
+                  <span className="min-w-0">
+                    {formatMoney(refund.amount)},{' '}
+                    {REFUND_STATUS_LABELS[refund.status].toLowerCase()}
+                  </span>
+                  <span className="shrink-0 text-xs text-muted">
+                    {formatDateTime(refund.createdAt, { timeZone: order.timezone })}
+                  </span>
+                </span>
+                <span className="text-xs text-muted">
+                  {REFUND_REASON_LABELS[refund.reason]}, by {refund.actorName}
+                </span>
+                {refund.failureReason && (
+                  <span className="text-xs text-danger">{refund.failureReason}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {answers.length > 0 && (
         <Section title="Answers">
@@ -225,19 +262,29 @@ function DrawerSkeleton() {
 }
 
 type Loaded = { order: OrderDetail; health: Answer[] };
+type View = 'details' | 'refund' | 'buyer';
+
+const VIEW_TITLES: Record<Exclude<View, 'details'>, string> = {
+  refund: 'Refund',
+  buyer: 'Edit buyer',
+};
 
 /** Everything about one order, over the list it was opened from. */
 export function OrderDrawer({
   organizationId,
   orderId,
   canReadHealth,
+  canRefund,
   onClose,
 }: {
   organizationId: string;
   orderId: string;
   canReadHealth: boolean;
+  canRefund: boolean;
   onClose: () => void;
 }) {
+  const router = useRouter();
+  const [view, setView] = useState<View>('details');
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [attemptCount, setAttemptCount] = useState(0);
@@ -278,15 +325,42 @@ export function OrderDrawer({
 
   const order = loaded?.order;
 
+  /** The list behind can show a status that just changed, so it's read again too. */
+  function reload() {
+    setView('details');
+    setAttemptCount((count) => count + 1);
+    router.refresh();
+  }
+
   return (
     <SideDrawer label={order ? `Order ${order.code}` : 'Order'} width="md" onClose={onClose}>
       <DrawerCloseTrigger />
       <DrawerHeader>
-        <DrawerHeading>{order?.code ?? 'Order'}</DrawerHeading>
+        <DrawerHeading>
+          {view === 'details'
+            ? (order?.code ?? 'Order')
+            : `${VIEW_TITLES[view]} ${order?.code ?? ''}`}
+        </DrawerHeading>
         {order && (
           <p className="text-sm text-muted">
             {order.eventName}, {formatDateTime(order.paidAt, { timeZone: order.timezone })}
           </p>
+        )}
+        {order && view === 'details' && (
+          <div className="pt-3">
+            <OrderActions
+              canRefund={canRefund}
+              order={order}
+              organizationId={organizationId}
+              onChanged={reload}
+              onEdit={() => {
+                setView('buyer');
+              }}
+              onRefund={() => {
+                setView('refund');
+              }}
+            />
+          </div>
         )}
       </DrawerHeader>
       <DrawerBody>
@@ -304,6 +378,24 @@ export function OrderDrawer({
               Try again
             </Button>
           </div>
+        ) : loaded && view === 'refund' ? (
+          <OrderRefundForm
+            order={loaded.order}
+            organizationId={organizationId}
+            onBack={() => {
+              setView('details');
+            }}
+            onDone={reload}
+          />
+        ) : loaded && view === 'buyer' ? (
+          <OrderBuyerForm
+            order={loaded.order}
+            organizationId={organizationId}
+            onBack={() => {
+              setView('details');
+            }}
+            onDone={reload}
+          />
         ) : loaded ? (
           <OrderDetails health={loaded.health} order={loaded.order} />
         ) : (

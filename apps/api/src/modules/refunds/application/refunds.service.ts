@@ -1,0 +1,207 @@
+import { Injectable } from '@nestjs/common';
+import type {
+  CancelOrder,
+  CreateRefund,
+  Refund as RefundView,
+  RefundQuote,
+  RefundSelection,
+} from '@ticketpulse/contracts';
+import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import type { Prisma, Refund } from '@ticketpulse/db';
+import { z } from 'zod';
+
+import { AuditLog } from '../../../core/audit/audit-log.js';
+import { PrismaService } from '../../../core/database/prisma.service.js';
+import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { Clock } from '../../../core/time/clock.js';
+import { HoldsService } from '../../inventory/index.js';
+import { OrderNotFoundError, OrdersRepository, toRefundView } from '../../orders/index.js';
+import { PromoRedemptionsRepository } from '../../promotions/index.js';
+import { TicketsRepository } from '../../ticketing/index.js';
+import { OrderNotCancellableError, OrderNotRefundableError } from '../domain/refund-errors.js';
+import { quoteRefund, type QuoteOrder } from '../domain/refund-quote.js';
+import { RefundsRepository } from '../infrastructure/refunds.repository.js';
+import { capacityOf, RefundSettlement } from './refund-settlement.service.js';
+
+export const ORDER_CANCELLED_TOPIC = 'order.cancelled';
+
+const REFUNDABLE = new Set(['PAID', 'PARTIALLY_REFUNDED']);
+const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
+const itemsSchema = z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int() }));
+const currencySchema = z.enum(SUPPORTED_CURRENCIES);
+
+type LockedOrder = NonNullable<Awaited<ReturnType<OrdersRepository['lock']>>>;
+
+const toQuoteOrder = (order: LockedOrder): QuoteOrder => ({
+  ...order,
+  pending: order.refunds.map(({ amountMinor, ticketIds, items }) => ({
+    amountMinor,
+    ticketIds,
+    items: itemsSchema.parse(items),
+  })),
+});
+
+/** The first half of the saga in doc 07: a row saying what's owed, before Stripe hears of it. */
+@Injectable()
+export class RefundsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly orders: OrdersRepository,
+    private readonly tickets: TicketsRepository,
+    private readonly holds: HoldsService,
+    private readonly redemptions: PromoRedemptionsRepository,
+    private readonly settlement: RefundSettlement,
+    private readonly refunds: RefundsRepository,
+    private readonly audit: AuditLog,
+    private readonly tenant: TenantContext,
+    private readonly clock: Clock,
+  ) {}
+
+  private async lock(transaction: Prisma.TransactionClient, id: string) {
+    const order = z.uuid().safeParse(id).success
+      ? await this.orders.lock(transaction, this.tenant.organizationId, id)
+      : null;
+
+    if (!order) {
+      throw new OrderNotFoundError();
+    }
+
+    return order;
+  }
+
+  private refundableOrThrow(order: LockedOrder): void {
+    if (!REFUNDABLE.has(order.status)) {
+      throw new OrderNotRefundableError('It has already been refunded or cancelled.');
+    }
+
+    if (!order.paymentIntentId || !order.stripeAccountId) {
+      throw new OrderNotRefundableError(
+        'Nothing was paid through Stripe. To take the tickets back, cancel the order.',
+      );
+    }
+  }
+
+  async quote(orderId: string, selection: RefundSelection): Promise<RefundQuote> {
+    const { quote, currency } = await this.prisma.$transaction(async (transaction) => {
+      const order = await this.lock(transaction, orderId);
+
+      this.refundableOrThrow(order);
+
+      return { quote: quoteRefund(toQuoteOrder(order), selection), currency: order.currency };
+    }, TRANSACTION_OPTIONS);
+    const money = (amountMinor: number) => ({
+      amountMinor,
+      currency: currencySchema.parse(currency),
+    });
+
+    return { amount: money(quote.amountMinor), maximum: money(quote.maximumMinor) };
+  }
+
+  private async open(
+    orderId: string,
+    { clientKey, reason, ...selection }: CreateRefund,
+  ): Promise<{ refund: Refund; isNew: boolean; order: LockedOrder }> {
+    return this.prisma.$transaction(async (transaction) => {
+      const order = await this.lock(transaction, orderId);
+      const repeated = await transaction.refund.findUnique({
+        where: { orderId_clientKey: { orderId, clientKey } },
+      });
+
+      if (repeated) {
+        return { refund: repeated, isNew: false, order };
+      }
+
+      this.refundableOrThrow(order);
+
+      const { amountMinor, ticketIds, items } = quoteRefund(toQuoteOrder(order), selection);
+
+      if (amountMinor <= 0) {
+        throw new OrderNotRefundableError('There is no money left to refund on that choice.');
+      }
+
+      const refund = await transaction.refund.create({
+        data: {
+          organizationId: order.organizationId,
+          eventId: order.eventId,
+          orderId,
+          clientKey,
+          kind: selection.kind,
+          reason,
+          amountMinor,
+          currency: order.currency,
+          // Money only, so tickets stay valid and nothing goes back on sale. Doc 07.
+          includeFees: selection.kind !== 'AMOUNT' && selection.includeFees,
+          returnToSale: selection.kind !== 'AMOUNT' && selection.returnToSale,
+          ticketIds,
+          items,
+          actorName: this.audit.actorName,
+        },
+      });
+
+      await this.audit.record(transaction, {
+        organizationId: order.organizationId,
+        action: 'ORDER_REFUNDED',
+        targetId: orderId,
+        targetLabel: order.code,
+        after: {
+          amountMinor: String(amountMinor),
+          kind: selection.kind,
+          reason,
+        },
+      });
+
+      return { refund, isNew: true, order };
+    }, TRANSACTION_OPTIONS);
+  }
+
+  /** Stripe is called outside the transaction, so a slow answer doesn't hold the order's lock. */
+  async request(orderId: string, input: CreateRefund): Promise<RefundView> {
+    const { refund, isNew, order } = await this.open(orderId, input);
+    const { paymentIntentId, stripeAccountId } = order;
+
+    if (isNew && paymentIntentId && stripeAccountId) {
+      await this.settlement.submit(refund, paymentIntentId, stripeAccountId);
+    }
+
+    return toRefundView((await this.refunds.find(refund.id)) ?? refund);
+  }
+
+  /**
+   * Doc 06 only lets a paid order be cancelled. No money moves: cancelling takes tickets back, and
+   * a refund is how money is returned. A partly refunded order goes on to a full refund instead.
+   */
+  async cancel(orderId: string, { returnToSale }: CancelOrder): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      const order = await this.lock(transaction, orderId);
+
+      if (order.status !== 'PAID') {
+        throw new OrderNotCancellableError('Only an order that is fully paid can be cancelled.');
+      }
+
+      if (order.refunds.length > 0) {
+        throw new OrderNotCancellableError('A refund on this order is still in progress.');
+      }
+
+      await this.tickets.void(transaction, order.id);
+
+      if (returnToSale) {
+        await this.holds.returnSold(transaction, order.organizationId, capacityOf(order.items));
+      }
+
+      await this.redemptions.giveBack(transaction, order.organizationId, order.checkoutId);
+      await transaction.order.update({
+        where: { id: order.id },
+        data: { status: 'CANCELLED', cancelledAt: this.clock.now() },
+      });
+      await writeOutboxEvent(transaction, ORDER_CANCELLED_TOPIC, { orderId: order.id });
+      await this.audit.record(transaction, {
+        organizationId: order.organizationId,
+        action: 'ORDER_CANCELLED',
+        targetId: order.id,
+        targetLabel: order.code,
+        after: { returnToSale: String(returnToSale) },
+      });
+    }, TRANSACTION_OPTIONS);
+  }
+}

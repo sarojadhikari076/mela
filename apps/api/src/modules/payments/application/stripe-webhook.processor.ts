@@ -5,9 +5,14 @@ import { AuditLog, SYSTEM_ACTOR } from '../../../core/audit/audit-log.js';
 import { Clock } from '../../../core/time/clock.js';
 import { PaymentAccountsRepository } from '../infrastructure/payment-accounts.repository.js';
 import { PaymentGateway } from '../infrastructure/payment-gateway.js';
-import { WebhookEventsRepository } from '../infrastructure/webhook-events.repository.js';
+import {
+  PAYMENT_SUCCEEDED_TOPIC,
+  REFUND_CHANGED_TOPIC,
+  WebhookEventsRepository,
+} from '../infrastructure/webhook-events.repository.js';
 
 const PAYMENT_SUCCEEDED = 'payment_intent.succeeded';
+const REFUND_EVENTS = new Set(['refund.created', 'refund.updated', 'refund.failed']);
 const ACCOUNT_EVENTS = new Set([
   'v2.core.account[requirements].updated',
   'v2.core.account[configuration.merchant].updated',
@@ -37,9 +42,20 @@ export class StripeWebhookProcessor {
     }
 
     if (event.eventType === PAYMENT_SUCCEEDED && event.accountId && event.objectId) {
-      await this.webhooks.finishWithPayment(
+      await this.webhooks.finishWithEvent(
         providerEventId,
+        PAYMENT_SUCCEEDED_TOPIC,
         { accountId: event.accountId, paymentIntentId: event.objectId },
+        this.clock.now(),
+      );
+      return;
+    }
+
+    if (REFUND_EVENTS.has(event.eventType) && event.accountId && event.objectId) {
+      await this.webhooks.finishWithEvent(
+        providerEventId,
+        REFUND_CHANGED_TOPIC,
+        { accountId: event.accountId, stripeRefundId: event.objectId },
         this.clock.now(),
       );
       return;

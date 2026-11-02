@@ -9,12 +9,12 @@ const MAX_LINE_QUANTITY = 50;
 const MAX_CHOICES_PER_LINE = 20;
 const MAX_ORDER_QUESTIONS = 50;
 export const MAX_ANSWER_LENGTH = 500;
-const NAME_MAX_LENGTH = 100;
-const ADDRESS_LINE_MAX_LENGTH = 200;
-const POSTCODE_MAX_LENGTH = 12;
+export const BUYER_NAME_MAX_LENGTH = 100;
+export const ADDRESS_LINE_MAX_LENGTH = 200;
+export const POSTCODE_MAX_LENGTH = 12;
 /** E.164 allows 15 digits, and the shortest real numbers have about 7. */
 const PHONE_PATTERN = /^\+?\d{7,15}$/;
-const UK_POSTCODE_PATTERN = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/;
+export const UK_POSTCODE_PATTERN = /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/;
 
 export const CHECKOUT_STATUSES = ['OPEN', 'COMPLETED', 'EXPIRED', 'CANCELLED', 'REFUNDED'] as const;
 
@@ -42,7 +42,7 @@ export const createCheckoutSchema = z.strictObject({
 });
 
 /** People type numbers with spaces and brackets, so those go before it's checked. */
-const phoneSchema = z
+export const phoneSchema = z
   .string()
   .transform((phone) => phone.replace(/[\s().-]/g, ''))
   .pipe(z.string().regex(PHONE_PATTERN, 'Enter a phone number, like 07700 900123'));
@@ -61,8 +61,8 @@ export const orderAnswerInputSchema = z.strictObject({
 
 export const checkoutDetailsSchema = z
   .strictObject({
-    firstName: z.string().trim().min(1, 'Enter your first name').max(NAME_MAX_LENGTH),
-    lastName: z.string().trim().min(1, 'Enter your last name').max(NAME_MAX_LENGTH),
+    firstName: z.string().trim().min(1, 'Enter your first name').max(BUYER_NAME_MAX_LENGTH),
+    lastName: z.string().trim().min(1, 'Enter your last name').max(BUYER_NAME_MAX_LENGTH),
     email: z
       .string()
       .trim()

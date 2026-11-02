@@ -7,18 +7,18 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1's exit test has passed, and only wallets remain on its list. M2, Private alpha, is next.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** None. Checkout now covers options, add-ons, typed and whole-order answers and promo codes. Orders open in a drawer, and bulk codes, CSV downloads, an attendee list, API rate limits and server search in ⌘K are built. All of it waits for the owner's test. M1 is finished apart from Apple Pay and Google Pay, which wait for staging. Checkout, orders, signed tickets, the confirmation email, real webhooks and the first k6 test all work on the local stack in Stripe test mode. The owner hasn't yet said what's next, and refunds are the recommendation. Images, option groups, the owner's five dashboard improvements, the UI polish pass, the new event overview, the event lifecycle, team invites, duplicate event, the audit log, promo codes, fee modes and VAT, preview and scheduled publish, and the public event page are built and waiting for their test. Catalog slices 1 to 4 are done. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** None. Refunds, cancelling an order, buyer edits, resending the email and PDF tickets are built, with actions at the top of the order drawer, and wait for the owner's test. Refunds ran on real Stripe test mode. A cancelled event still refunds nobody. M1 is finished apart from Apple Pay and Google Pay, which wait for staging. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-The owner tests "Choices at checkout, promo codes and the order drawer" below, then the 12-point design list. Then, in this order:
+The owner tests "Refunds and the order drawer" below, then "Choices at checkout, promo codes and the order drawer", then the 12-point design list. Then, in this order:
 
-1. **Refunds and cancelling.** Full and partial refunds, cancelling an order, and the bulk refund job a cancelled event needs (doc 07). These must exist before real sales, and refunds must decide whether a promo use comes back.
+1. **Bulk refunds for a cancelled event.** Consume `event.cancelled`, refund every order through `RefundsService` with progress, retries and a report (doc 07). This must exist before real sales.
 2. **Attendee details,** so a ticket can carry its holder's name, which also gives door staff what they need from health answers at check-in.
-3. **Order timeline and editing buyer details,** which the order drawer has room for.
+3. **Order timeline,** which the order drawer has room for.
 
 ## Built and verified
 
@@ -28,7 +28,25 @@ Nothing yet. Items move here once the owner has tested them.
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
-**Choices at checkout, promo codes and the order drawer.** Needs `pnpm dev` restarted, which applies two migrations. Run `pnpm db:seed` to add seeded answers.
+**Refunds and the order drawer.** Needs `pnpm dev` restarted, which applies the migration, and `pnpm stripe:listen` running again, because it now forwards refund events. Seeded Riverside orders have no Stripe payment, so refunds only work on real test orders. Use New festival, and pay on http://localhost:3000/e/first-real-sale with card 4242 4242 4242 4242.
+
+1. Open Orders and choose an order. Refund, Download tickets, Resend email, Edit buyer and Cancel order sit at the top of the drawer.
+2. Choose Refund. "Everything left" shows the whole amount. Turn off Refund the booking fee: the amount drops by the fee.
+3. Choose "Choose items", tick one ticket, then Refund. It asks first. The order reads Partly refunded, that ticket reads void, and a Refunds section shows who did it. Stripe's dashboard shows the same refund.
+4. Choose "An amount" and try more than is left: it says so. Refund £1: tickets stay valid.
+5. Open Mailpit at http://localhost:8025. Each refund has an email. Refund the rest: the order reads Refunded, and those buttons go.
+6. Turn on Sell these places again on a refund. The event's Sold figure drops. With it off, it stays.
+7. On a promo order, refund part: the code's uses stay. Refund the rest: one comes back.
+8. Choose Download tickets. It's one A4 page per valid ticket, with the QR code, door code, event, name and refund policy. Scan one with a phone. Void tickets aren't in it.
+9. The buyer's ticket page has Download PDF, and the first email has the file attached.
+10. Choose Resend email. A new one arrives in Mailpit, with only tickets that still work.
+11. Choose Edit buyer and change the name and email. It saves, and a resend goes to the new address. Edit in two tabs: the second is told someone changed it.
+12. Open a fully paid order and choose Cancel order, on a free ticket from Moonlight Jazz Night or any Riverside order. Tickets go void and an email goes out. No money moves.
+13. Open Audit log and filter by Orders. Each of these is listed, with who did it.
+14. Sign in as `finance@ticketpulse.com`: everything works. As `manager@`, there's no Refund or Cancel order, and the API refuses them.
+15. Check Home, Finance and a ticket's drawer. Refunded money and tickets are gone from the totals.
+
+**Choices at checkout, promo codes and the order drawer.** Needs `pnpm dev` restarted, which applies three migrations. Run `pnpm db:seed` to add seeded answers and the sample promo batch.
 
 1. Open any sales chart, the theme control or the Events view toggle. The selected pill slides between segments.
 2. On the storefront's checkout, in a drawer's Active switch and on any tick box, the label sits beside its control on one line.
@@ -351,7 +369,16 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **An organiser leaving Stripe isn't noticed.** `account.application.deauthorized` and `v2.core.account.closed` aren't handled. Add both with checkout.
 - **A missed webhook isn't caught.** No job reconciles accounts yet. Returning from Stripe refreshes the status, so local work doesn't need `stripe listen`.
 - **Settings has no link to the Stripe Dashboard,** and only an owner can connect (doc 14, decision 122).
-- **Cancelling doesn't refund anyone yet.** It stops sales and writes `event.cancelled`, but nothing consumes it. The bulk refund job in doc 07 must exist before real sales, and the dialog's wording assumes it will.
+- **Cancelling an event doesn't refund anyone yet.** It stops sales and writes `event.cancelled`, but nothing consumes it. Single refunds work, and the bulk refund job in doc 07 must exist before real sales. The dialog's wording assumes it will.
+- **Cancelling an order keeps the money and takes it out of every total,** because cancelled orders aren't counted. An organiser who keeps a cancelled order's money sees less in Revenue than Stripe does.
+- **Partly refunded orders can't be cancelled,** as doc 06's states say. Refund the rest instead.
+- **A refund Stripe fails after succeeding leaves its tickets void,** and the order reads Paid or Partly refunded. Only the audit log and the drawer's Refunds section show it, and the buyer isn't told. This should be very rare.
+- **Revenue by ticket doesn't reflect refunds by amount,** which touch no single line, though the order and event totals do.
+- **Refunds and PDFs ignore scans,** because scans don't exist. Doc 07's override for a scanned ticket comes with check-in.
+- **Editing a buyer's email doesn't withdraw links already sent,** and doesn't update the hash behind a promo code's per-customer limit.
+- **PDF tickets use a built-in font,** so names outside Latin characters print as question marks. A TTF needs bundling before non-Latin audiences. The cover is fetched on each render, and left out if it takes over 3 seconds.
+- **Refund events need configuring at Stripe** at the release gate, on the Connect endpoint.
+- **Seeded orders can't be refunded,** because they have no Stripe payment. They can be cancelled.
 - **Tickets, options and pools can still be edited on a cancelled or archived event.** Only the event's own details are locked. Nothing can be sold, so it's harmless, but those screens still offer their controls.
 - **Archiving and cancelling can't be undone,** even by a mistake. Each asks first, and cancelling needs the event's name. See doc 14, decision 092.
 - **A failed scheduled publish only shows in the dashboard.** Nobody is emailed, so an organiser who isn't signed in won't know their on-sale didn't happen. Add this with the email work.
@@ -374,8 +401,8 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **A buyer refunded for paying too late isn't emailed.** They only see it on the page.
 - **Anyone with an order's link can see its tickets,** and a stolen link can't be revoked yet. Doc 03's email code lookup and account pages come later.
 - **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
-- **The QR code is plain, with no rotating anti-screenshot option,** PDF ticket or wallet pass yet. Nothing scans tickets until the check-in work.
-- **Orders can't be refunded or cancelled, and buyer details can't be edited.** There's no order timeline. A cancelled event's orders still count in Revenue, because nothing changes their status.
+- **The QR code is plain, with no rotating anti-screenshot option** or wallet pass yet. Nothing scans tickets until the check-in work.
+- **There's no order timeline.** A cancelled event's orders still count in Revenue, because nothing changes their status.
 - **Revenue and order lists aren't limited for event managers to their own events,** like everything else they see (doc 03).
 - **Donation tickets charge their minimum.** Buyers can't choose to give more yet.
 - **The 30 days for deleting health-related answers is waiting on the solicitor** (doc 16). The job runs daily, and door staff have no way to see them yet, which check-in needs.
@@ -387,7 +414,6 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Options are asked oldest first,** and can't be reordered yet. Attaching one to many tickets means editing each ticket, because there's no way to do it from the option.
 - **`pnpm audit` reports 3 high js-yaml advisories,** through `@hey-api/openapi-ts`, a build-time tool. They were there before this work. Check for an upgrade.
 - **Unlisted tickets have no link yet.** A code can be limited to an unlisted ticket, but nothing reveals that ticket to a buyer until the storefront exists.
-- **A confirmed promo use isn't given back when an order is refunded.** Refunds must decide that. See doc 07.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
 - **With several shared pools, the overview's Sold figure shows the largest one only.** Coming up leaves out releases, which have no date.
 - **Nothing uses the VAT setting yet.** `packages/pricing` calculates VAT from a rate, and the setting is read at `OrganizationsService.vatSettings`, but orders don't exist. Checkout must pass that rate in and store it on each order. The rate the platform fee itself carries is still open in doc 16.
@@ -403,7 +429,7 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Email only reaches Mailpit.** `EmailSender` posts to its API, and Resend replaces that at the release gate (doc 14, decision 096). Delivery failures retry 5 times over about 2 minutes, then stop, and the organiser isn't told. Resend is their way out.
 - **Invitations are limited to 20 a minute per person,** with nothing longer-term. A daily limit may be worth adding once real organisers use it.
 - **Nobody is told when their role changes or they're removed.** It's only in the audit log.
-- **The audit log covers team changes, event lifecycle and scheduling, promo codes, fee mode and VAT only.** Ticket price changes and other event edits aren't recorded. Refunds, exports, impersonation and payout changes join as they're built, and each must call `AuditLog.record` in its own transaction.
+- **The audit log covers team changes, event lifecycle and scheduling, promo codes, fee mode, VAT and order actions only.** Ticket price changes and other event edits aren't recorded. Exports and impersonation join as they're built, and each must call `AuditLog.record` in its own transaction.
 - **Test runs stay in the local audit log.** It's append-only, so `pnpm test:e2e` leaves entries such as "Archived E2E Audited…" in Riverside Events for good. Only `prisma migrate reset` clears them. This is why nothing on a production database may ever run these tests.
 - **IP addresses are only right locally.** Behind a proxy, `trust proxy` must be set at the release gate or every entry records the proxy's address.
 - **The audit log keeps personal data with no retention rule yet.** See doc 16.
@@ -434,6 +460,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Refunds, cancelling, buyer edits, resend and PDF tickets, in a new `refunds` module, because `catalog` already imports `payments`. A refund is a `PENDING` row, a Stripe call keyed on its id, then a settle that's safe from the request, webhook or sweep. Real Stripe test mode: £41.30 refunded over two refunds, with the whole £1.30 fee back, read from Stripe, and the webhooks processed. Sales totals, daily figures and Audience now subtract refunds. Checking the drawer by eye showed its fee row no longer added up after a refund, so it now shows the fee kept. `saveBlob` revoked its address too soon and lost a download. Order items now keep their pools, because capacity has to go back to the right ones.
 - The owner's six-point list, then a sweep. Segments now slide with React Aria's `SelectionIndicator`. Labels were dropping under switches and tick boxes because our markup didn't match HeroUI 3.2's, where the control sits inside `Content`. Organisations share the event picker. Buyers now get add-ons, options per item, typed and whole-order answers and promo codes. Reading the basket showed an add-on with no parents could never be bought. A promo change cancels any started payment first, so Stripe's amount and ours can't differ. Health answers have their own route and a 30-day deletion job. Orders became a drawer, at the owner's request, and their routes moved up to the organisation. Promo lists moved into SQL, because bulk codes broke their assumption of few codes. Added Redis rate limits by session or address, CSV downloads with formula guards, attendees and server search in ⌘K. About twenty hand-written error handlers now share `attempt`, and the ticket board is split up.
 - The owner's 12-point design list: measured the theme builder and found our 1px field border made every field 38px beside 36px buttons, so fields now match the preset, with a token fill on raised surfaces. Added a sidebar event picker, tabbed Settings for events and organisations, tables that fill the page, searchable multi-selects, a ticket details drawer with a new sales route, three kinds of link and icons throughout. The board's sideways scroll was stopped by `overscroll-contain` on each column, and the stuck storefront button by Next keeping page state in an `Activity`. Added favicons, a sitemap, robots, a manifest, share images and Event structured data.
 - Improvement pass, part 2: the storefront gained a theme control, a home page, a one-column event page with tickets edge to edge, a three-step checkout that takes phone and address, ticket stubs and status pages. The order email was rebuilt with a shared layout, inline QR codes and a calendar file, because a credential must never sit in a URL. Lint caught the calendar file failing to escape semicolons.
@@ -443,4 +470,3 @@ Newest first. Keep the last 10.
 - Orders in the dashboard: added tenant-scoped order, search and sales routes, an Orders tab with order pages, Revenue on the overview and real totals in Finance. The tenant client refused an unscoped aggregate, so it now scopes those rather than being bypassed. Seeded orders add up to each event's sold count. Seven guards were broken on purpose, and all were caught.
 - Tickets and email: added a `ticketing` module that issues Ed25519-signed tickets from `order.paid`, with per-event keys derived from one secret, a confirmation email, and a guest ticket page with QR codes reached by a signed link in the URL fragment. Eight guards were broken on purpose, and all were caught. A second real test card payment, TP-NF2T3T, went from Stripe through the worker to a QR code and an email.
 - First real payment: Stripe's test card bought a ticket on New festival's real connected account. Stripe shows £20.65 with a 65p application fee, and the database shows the order, 1 sold and 0 held. Watching it showed three things tests hadn't: the confirmation promised tickets that don't exist yet, the timer didn't show the hold's extension, and the event page logged a Next.js error.
-- Checkout slice 2: added `POST /v1/checkouts/:id/payment` on the connected account, the Payment Element, an `orders` module, and one transaction that turns holds into sales and writes the order. Stripe is always asked what happened, so the webhook and confirmation page can race safely. A payment after a lapsed hold takes the tickets again, or refunds once. Reading the event registry showed a second consumer replaced the first, which would have stopped expired promo codes being released, so topics now reach every consumer. Nineteen guards were broken on purpose. Fifteen were caught. A payment naming another checkout survived until it got its own test, and the other three are each repeated by a second check in the same path.

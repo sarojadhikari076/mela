@@ -1,0 +1,240 @@
+'use client';
+
+import { ArrowDownToLine, ArrowRotateLeft, CircleXmark, Envelope, Pencil } from '@gravity-ui/icons';
+import {
+  AlertDialogBackdrop,
+  AlertDialogBody,
+  AlertDialogContainer,
+  AlertDialogDialog,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogHeading,
+  AlertDialogIcon,
+  Button,
+  Description,
+  Label,
+  Paragraph,
+  Spinner,
+  Switch,
+  toast,
+} from '@heroui/react';
+import {
+  attempt,
+  ordersControllerResendEmail,
+  organizationOrderTicketsControllerPdf,
+  refundsControllerCancel,
+} from '@ticketpulse/api-client';
+import type { OrderDetail } from '@ticketpulse/contracts';
+import { useState } from 'react';
+
+import { browserApi } from '../../lib/browser-api';
+import { saveBlob } from '../../lib/download';
+import { FormError } from '../form-error';
+
+const LIVE_STATUSES = new Set(['PAID', 'PARTIALLY_REFUNDED']);
+
+function CancelDialog({
+  organizationId,
+  order,
+  onClose,
+  onDone,
+}: {
+  organizationId: string;
+  order: OrderDetail;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [returnToSale, setReturnToSale] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function cancel() {
+    setIsBusy(true);
+    setProblem(null);
+
+    const result = await attempt(() =>
+      refundsControllerCancel({
+        client: browserApi,
+        path: { orgId: organizationId, orderId: order.id },
+        body: { returnToSale },
+      }),
+    );
+
+    setIsBusy(false);
+
+    if (!result.ok) {
+      setProblem(result.message);
+      return;
+    }
+
+    toast.success(`${order.code} cancelled`);
+    onDone();
+  }
+
+  return (
+    <AlertDialogBackdrop
+      isOpen
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onClose();
+        }
+      }}
+    >
+      <AlertDialogContainer>
+        <AlertDialogDialog aria-label="Cancel order">
+          <AlertDialogHeader>
+            <AlertDialogIcon status="danger" />
+            <AlertDialogHeading>Cancel {order.code}?</AlertDialogHeading>
+          </AlertDialogHeader>
+          <AlertDialogBody className="flex flex-col gap-3">
+            <Paragraph size="sm">
+              {order.tickets.length > 0
+                ? 'Every ticket stops working, and the buyer gets an email. '
+                : 'The buyer gets an email. '}
+              {order.total.amountMinor > 0 &&
+                'No money goes back. To return it, refund the order instead.'}
+            </Paragraph>
+            <Switch isSelected={returnToSale} onChange={setReturnToSale}>
+              <Switch.Content>
+                <Switch.Control>
+                  <Switch.Thumb />
+                </Switch.Control>
+                <Label>Sell these places again</Label>
+              </Switch.Content>
+              <Description>Leave off if you’d rather keep them out of sale.</Description>
+            </Switch>
+            {problem && <FormError message={problem} />}
+          </AlertDialogBody>
+          <AlertDialogFooter>
+            <Button variant="tertiary" onPress={onClose}>
+              Keep order
+            </Button>
+            <Button isPending={isBusy} variant="danger" onPress={() => void cancel()}>
+              Cancel order
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogDialog>
+      </AlertDialogContainer>
+    </AlertDialogBackdrop>
+  );
+}
+
+/** At the top of an order, so nobody scrolls past its details to act on it. */
+export function OrderActions({
+  organizationId,
+  order,
+  canRefund,
+  onRefund,
+  onEdit,
+  onChanged,
+}: {
+  organizationId: string;
+  order: OrderDetail;
+  canRefund: boolean;
+  onRefund: () => void;
+  onEdit: () => void;
+  onChanged: () => void;
+}) {
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const path = { orgId: organizationId, orderId: order.id };
+  const isLive = LIVE_STATUSES.has(order.status);
+  const hasTickets = order.tickets.some(({ status }) => status === 'VALID');
+  const isRefundInProgress = order.refunds.some(({ status }) => status === 'PENDING');
+
+  async function resend() {
+    setIsSending(true);
+
+    const result = await attempt(() => ordersControllerResendEmail({ client: browserApi, path }));
+
+    setIsSending(false);
+
+    if (result.ok) {
+      toast.success(`Sending the tickets to ${order.email}`);
+    } else {
+      toast.danger(result.message);
+    }
+  }
+
+  async function download() {
+    setIsDownloading(true);
+
+    const result = await attempt(() =>
+      organizationOrderTicketsControllerPdf({ client: browserApi, path, parseAs: 'blob' }),
+    );
+
+    setIsDownloading(false);
+
+    if (result.ok && result.data instanceof Blob) {
+      saveBlob(`tickets-${order.code}.pdf`, result.data);
+    } else {
+      toast.danger(result.ok ? 'That download didn’t work. Try again.' : result.message);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Order actions">
+      {canRefund && order.refundable.amountMinor > 0 && (
+        <Button size="sm" variant="secondary" onPress={onRefund}>
+          <ArrowRotateLeft aria-hidden />
+          Refund
+        </Button>
+      )}
+      {hasTickets && (
+        <Button
+          isPending={isDownloading}
+          size="sm"
+          variant="secondary"
+          onPress={() => void download()}
+        >
+          {({ isPending }) => (
+            <>
+              {isPending ? <Spinner color="current" size="sm" /> : <ArrowDownToLine aria-hidden />}
+              Download tickets
+            </>
+          )}
+        </Button>
+      )}
+      {isLive && hasTickets && (
+        <Button isPending={isSending} size="sm" variant="secondary" onPress={() => void resend()}>
+          {({ isPending }) => (
+            <>
+              {isPending ? <Spinner color="current" size="sm" /> : <Envelope aria-hidden />}
+              Resend email
+            </>
+          )}
+        </Button>
+      )}
+      <Button size="sm" variant="secondary" onPress={onEdit}>
+        <Pencil aria-hidden />
+        Edit buyer
+      </Button>
+      {canRefund && order.status === 'PAID' && !isRefundInProgress && (
+        <Button
+          size="sm"
+          variant="danger-soft"
+          onPress={() => {
+            setIsCancelling(true);
+          }}
+        >
+          <CircleXmark aria-hidden />
+          Cancel order
+        </Button>
+      )}
+      {isCancelling && (
+        <CancelDialog
+          order={order}
+          organizationId={organizationId}
+          onClose={() => {
+            setIsCancelling(false);
+          }}
+          onDone={() => {
+            setIsCancelling(false);
+            onChanged();
+          }}
+        />
+      )}
+    </div>
+  );
+}
