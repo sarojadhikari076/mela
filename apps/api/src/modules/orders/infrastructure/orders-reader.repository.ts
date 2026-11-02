@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type {
   AudienceMember,
+  ExportOrdersQuery,
+  ListAttendeesQuery,
   ListAudienceQuery,
   ListOrdersQuery,
   ListOrganizationOrdersQuery,
@@ -24,7 +26,12 @@ const WITH_DETAIL = {
   answers: { where: { isSensitive: false }, orderBy: { id: 'asc' } },
 } satisfies Prisma.OrderInclude;
 
+const WITH_BUYER = {
+  order: { select: { code: true, firstName: true, lastName: true, email: true } },
+} satisfies Prisma.IssuedTicketInclude;
+
 const SEARCHED_FIELDS = ['code', 'email', 'firstName', 'lastName'] as const;
+const EXPORT_LIMIT = 50_000;
 
 /** A refunded or cancelled order isn't a sale, so every total leaves it out. */
 const COUNTED_STATUSES = ['PAID', 'PARTIALLY_REFUNDED'] satisfies OrderStatus[];
@@ -112,6 +119,57 @@ export class OrdersReaderRepository {
 
   find(id: string) {
     return this.prisma.client.order.findFirst({ where: { id }, include: WITH_DETAIL });
+  }
+
+  listForExport(query: ExportOrdersQuery) {
+    return this.prisma.client.order.findMany({
+      where: {
+        ...(query.eventId && { eventId: query.eventId }),
+        ...(query.status && { status: query.status }),
+        AND: everyWord(query.q, SEARCHED_FIELDS),
+      },
+      include: WITH_ITEMS,
+      orderBy: [{ paidAt: 'desc' }, { id: 'desc' }],
+      take: EXPORT_LIMIT,
+    });
+  }
+
+  private attendeesWhere(eventId: string, q: string | undefined): Prisma.IssuedTicketWhereInput {
+    const words = q?.split(/\s+/).filter(Boolean) ?? [];
+
+    return {
+      eventId,
+      AND: words.map((word) => ({
+        OR: [
+          { manualCode: { contains: word, mode: 'insensitive' as const } },
+          { order: { OR: everyWord(word, SEARCHED_FIELDS).flatMap(({ OR }) => OR) } },
+        ],
+      })),
+    };
+  }
+
+  async attendees(eventId: string, query: ListAttendeesQuery) {
+    const where = this.attendeesWhere(eventId, query.q);
+    const [rows, total] = await Promise.all([
+      this.prisma.client.issuedTicket.findMany({
+        where,
+        include: WITH_BUYER,
+        orderBy: { id: 'asc' },
+        ...pageWindow(query),
+      }),
+      this.prisma.client.issuedTicket.count({ where }),
+    ]);
+
+    return { rows, total };
+  }
+
+  attendeesForExport(eventId: string) {
+    return this.prisma.client.issuedTicket.findMany({
+      where: { eventId },
+      include: WITH_BUYER,
+      orderBy: { id: 'asc' },
+      take: EXPORT_LIMIT,
+    });
   }
 
   private counted(eventId: string | null): Prisma.Sql {

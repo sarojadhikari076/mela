@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  ArrowDownToLine,
   CirclePause,
   CirclePlay,
   Ellipsis,
@@ -24,6 +23,7 @@ import {
 } from '@heroui/react';
 import {
   attempt,
+  promoCodesControllerExportCodes,
   promoCodesControllerRemove,
   promoCodesControllerSetBatchStatus,
 } from '@ticketpulse/api-client';
@@ -35,9 +35,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
-import { downloadPromoCodes } from '../../lib/download';
 import { describeDiscount, PROMO_STATE_COLORS, PROMO_STATE_LABELS } from '../../lib/promo-labels';
 import { DataGrid, type DataColumn } from '../data/data-grid';
+import { DownloadButton } from '../data/download-button';
 import { ListPage } from '../data/list-page';
 import { ListScope, useList } from '../data/list-scope';
 import { ListToolbar } from '../data/list-toolbar';
@@ -72,26 +72,6 @@ function ListActions({
   const [isBusy, setIsBusy] = useState(false);
   const batch = params.get('batch');
   const path = { orgId: organizationId, eventId };
-
-  async function download() {
-    setIsBusy(true);
-
-    const failure = await downloadPromoCodes(
-      path,
-      {
-        q: params.get('q') ?? undefined,
-        batch: batch ?? undefined,
-        state: PROMO_STATES.find((state) => state === params.get('state')),
-      },
-      batch ?? 'all',
-    );
-
-    if (failure) {
-      toast.danger(failure);
-    }
-
-    setIsBusy(false);
-  }
 
   async function setActive(name: string, isActive: boolean) {
     setIsBusy(true);
@@ -141,10 +121,21 @@ function ListActions({
           </DropdownPopover>
         </DropdownRoot>
       )}
-      <Button isDisabled={isBusy} variant="ghost" onPress={() => void download()}>
-        <ArrowDownToLine aria-hidden />
-        Download
-      </Button>
+      <DownloadButton
+        fileName={`promo-codes ${batch ?? 'all'}`}
+        request={() =>
+          promoCodesControllerExportCodes({
+            client: browserApi,
+            path,
+            query: {
+              q: params.get('q') ?? undefined,
+              batch: batch ?? undefined,
+              state: PROMO_STATES.find((state) => state === params.get('state')),
+            },
+            parseAs: 'text',
+          })
+        }
+      />
     </>
   );
 }

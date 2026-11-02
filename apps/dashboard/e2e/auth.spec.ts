@@ -46,3 +46,9 @@ test('an organiser can sign in and sign out', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL('/sign-in');
 });
+
+test('sign-in can never put a password in the address', async ({ page }) => {
+  await page.goto('/sign-in');
+
+  await expect(page.locator('form')).toHaveAttribute('method', 'post');
+});

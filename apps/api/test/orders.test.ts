@@ -562,6 +562,100 @@ describe('orders in the dashboard', () => {
     });
   });
 
+  describe('downloads', () => {
+    it('gives every order as a spreadsheet, leaving out other events on request', async () => {
+      const order = await addOrder({ firstName: '=HYPERLINK("evil")', email: 'csv@example.com' });
+      const { text, headers } = await get(`/orders/export?eventId=${eventId}&q=csv@example`).expect(
+        200,
+      );
+
+      expect(headers['content-type']).toContain('text/csv');
+      expect(text).toContain(order.code);
+      // A spreadsheet would run this as a formula without the leading apostrophe.
+      expect(text).toContain(`"'=HYPERLINK(""evil"") Byron"`);
+      expect(text.trim().split('\r\n')).toHaveLength(2);
+    });
+
+    it('keeps to the roles that read orders, and the one organisation', async () => {
+      const door = await createAccount(app);
+
+      await addMember(app, organizationId, door, 'door_staff');
+      await get('/orders/export', door).expect(403);
+
+      const mine = await addOrder({ email: 'private@example.com' });
+      const { text } = await get('/orders/export', stranger, strangerOrganizationId).expect(200);
+
+      expect(text).not.toContain(mine.code);
+    });
+
+    it('never includes health-related answers', async () => {
+      const order = await addOrder();
+
+      await prisma.orderAnswer.create({
+        data: {
+          organizationId,
+          eventId,
+          orderId: order.id,
+          question: 'Access',
+          answer: 'Wheelchair space',
+          isSensitive: true,
+        },
+      });
+
+      const { text } = await get('/orders/export').expect(200);
+
+      expect(text).not.toContain('Wheelchair');
+    });
+  });
+
+  describe('attendees', () => {
+    async function ticketedOrder(email: string) {
+      const order = await addOrder({ email });
+      const { id: orderItemId } = await prisma.orderItem.findFirstOrThrow({
+        where: { orderId: order.id },
+      });
+      const manualCode = randomUUID().slice(0, 8).toUpperCase();
+
+      await prisma.issuedTicket.create({
+        data: {
+          organizationId,
+          eventId,
+          orderId: order.id,
+          orderItemId,
+          position: 0,
+          name: 'Weekend Pass',
+          manualCode,
+          keyId: 'k1',
+        },
+      });
+
+      return { order, manualCode };
+    }
+
+    it('lists each ticket with who bought it, and finds them by any detail', async () => {
+      const email = `${randomUUID()}@example.com`;
+      const { order, manualCode } = await ticketedOrder(email);
+
+      for (const q of [email, manualCode, order.code]) {
+        const { body } = (await get(
+          `/events/${eventId}/attendees?q=${encodeURIComponent(q)}`,
+        ).expect(200)) as { body: { total: number; items: { orderId: string }[] } };
+
+        expect(body.total).toBe(1);
+        expect(body.items[0]?.orderId).toBe(order.id);
+      }
+    });
+
+    it('downloads, and stays inside the organisation', async () => {
+      const email = `${randomUUID()}@example.com`;
+      const { manualCode } = await ticketedOrder(email);
+      const { text } = await get(`/events/${eventId}/attendees/export`).expect(200);
+
+      expect(text).toContain(manualCode);
+      await get(`/events/${eventId}/attendees`, stranger, strangerOrganizationId).expect(404);
+    });
+  });
+
   describe('answers', () => {
     async function answeredOrder() {
       const order = await addOrder();

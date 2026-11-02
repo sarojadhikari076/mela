@@ -107,7 +107,7 @@ flowchart LR
 
 **Goal:** an organiser can run a real event alone.
 
-- [x] Dashboard shell, navigation, command palette (page jumps now, with search over events, orders and attendees as those arrive)
+- [x] Dashboard shell, navigation, command palette, with server search over events and orders
 - [x] Event editor with live preview, publish flow, scheduled publish
 - [x] Categories, ticket board, sales windows, releases, add-ons, per-order limits (checkout enforces them when it arrives)
 - [x] Custom questions per order and per item, as option groups, answered by buyers before the hold and on the details step
@@ -128,7 +128,7 @@ flowchart LR
 - [ ] Final checkout design: attendee details and accessibility (questions and promo codes are done)
 - [ ] PDF tickets, polished emails, add to calendar
 - [ ] Find My Tickets by email code
-- [ ] Order search, order timeline, attendee editing (order search is done)
+- [ ] Order search, order timeline, attendee editing (order search, an attendee list and CSV downloads are done)
 - [ ] Full and partial refunds, cancellations
 - [ ] Basic dashboard and CSV exports
 - [ ] Basic PWA scanner with manual search

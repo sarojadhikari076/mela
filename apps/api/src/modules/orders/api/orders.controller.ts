@@ -1,15 +1,20 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Header, Param, Query } from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
+  ApiOkResponse,
   ApiParam,
+  ApiProduces,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import {
+  attendeeListSchema,
   audienceListSchema,
   eventSalesListSchema,
+  exportOrdersQuerySchema,
+  listAttendeesQuerySchema,
   listAudienceQuerySchema,
   listOrdersQuerySchema,
   listOrganizationOrdersQuerySchema,
@@ -25,6 +30,7 @@ import {
   ticketSalesSchema,
 } from '@ticketpulse/contracts';
 import type {
+  AttendeeList,
   AudienceList,
   EventSalesList,
   OrderDetail,
@@ -42,6 +48,9 @@ import { OrdersService } from '../application/orders.service.js';
 class ListOrdersQueryDto extends createZodDto(listOrdersQuerySchema) {}
 class ListOrganizationOrdersQueryDto extends createZodDto(listOrganizationOrdersQuerySchema) {}
 class ListAudienceQueryDto extends createZodDto(listAudienceQuerySchema) {}
+class ListAttendeesQueryDto extends createZodDto(listAttendeesQuerySchema) {}
+class AttendeeListDto extends createZodDto(attendeeListSchema) {}
+class ExportOrdersQueryDto extends createZodDto(exportOrdersQuerySchema) {}
 class SalesTrendQueryDto extends createZodDto(salesTrendQuerySchema) {}
 class OrderListDto extends createZodDto(orderListSchema) {}
 class OrderDetailDto extends createZodDto(orderDetailSchema) {}
@@ -130,6 +139,34 @@ export class OrdersController {
   @ZodResponse({ type: OrderListDto })
   list(@Param('eventId') eventId: string, @Query() query: ListOrdersQueryDto): Promise<OrderList> {
     return this.orders.list(eventId, query);
+  }
+
+  @Get('orders/export')
+  @RequireRole(...ORDER_READER_ROLES)
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @ApiProduces('text/csv')
+  @ApiOkResponse({ schema: { type: 'string' } })
+  exportOrders(@Query() query: ExportOrdersQueryDto): Promise<string> {
+    return this.orders.exportCsv(query);
+  }
+
+  @Get('events/:eventId/attendees')
+  @RequireRole(...ORDER_READER_ROLES)
+  @ZodResponse({ type: AttendeeListDto })
+  attendees(
+    @Param('eventId') eventId: string,
+    @Query() query: ListAttendeesQueryDto,
+  ): Promise<AttendeeList> {
+    return this.orders.attendees(eventId, query);
+  }
+
+  @Get('events/:eventId/attendees/export')
+  @RequireRole(...ORDER_READER_ROLES)
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @ApiProduces('text/csv')
+  @ApiOkResponse({ schema: { type: 'string' } })
+  exportAttendees(@Param('eventId') eventId: string): Promise<string> {
+    return this.orders.exportAttendees(eventId);
   }
 
   @Get('orders/:orderId')

@@ -1,6 +1,6 @@
 'use client';
 
-import { CirclePlus, LayoutSideContentLeft, Magnifier, Ticket } from '@gravity-ui/icons';
+import { CirclePlus, LayoutSideContentLeft, Magnifier, Receipt, Ticket } from '@gravity-ui/icons';
 import {
   Header,
   KbdContent,
@@ -19,8 +19,8 @@ import {
   Spinner,
   useFilter,
 } from '@heroui/react';
-import { eventsControllerList } from '@ticketpulse/api-client';
-import type { EventView } from '@ticketpulse/contracts';
+import { eventsControllerList, ordersControllerListAll } from '@ticketpulse/api-client';
+import { orderListSchema, type EventView, type OrderSummary } from '@ticketpulse/contracts';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -31,12 +31,16 @@ import { eventNavItems, NAV_ITEMS, type NavIcon } from '../../lib/navigation';
 import { useSidebar } from './sidebar-state';
 
 const subscribeToNothing = () => () => undefined;
+const EMPTY_ORDERS = { items: [], page: 1, pageSize: 1, total: 0 };
 
 const EVENT_PATH = /^\/events\/([\da-f-]{36})/;
 const COLLAPSE_SIDEBAR = 'action:sidebar';
 const NEW_EVENT_HREF: Route = '/events/new';
 /** An event's Overview also appears under Events, and ids must be unique in one list. */
 const HERE_PREFIX = 'here:';
+const SEARCH_MIN_LENGTH = 2;
+const SEARCH_DELAY_MS = 200;
+const SEARCH_LIMIT = 8;
 
 type CommandItem = {
   id: string;
@@ -77,13 +81,15 @@ function Hint({ keys, children }: { keys: string; children: ReactNode }) {
   );
 }
 
-/** Jumps to events, pages and actions. Orders and attendees join it once they exist. */
+/** Jumps to events, orders, pages and actions. Past two letters, it asks the server. */
 export function CommandPalette({
   organizationId,
   canEditEvents,
+  canReadOrders,
 }: {
   organizationId: string;
   canEditEvents: boolean;
+  canReadOrders: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -91,6 +97,7 @@ export function CommandPalette({
   const [isOpen, setIsOpen] = useState(false);
   const [events, setEvents] = useState<EventView[] | null>(null);
   const [query, setQuery] = useState('');
+  const [found, setFound] = useState<{ events: EventView[]; orders: OrderSummary[] } | null>(null);
   const { contains } = useFilter({ sensitivity: 'base' });
   // The server can't know the platform, so it renders the Mac label and the browser corrects it.
   const isMac = useSyncExternalStore(
@@ -140,6 +147,45 @@ export function CommandPalette({
     };
   }, [isOpen, events, organizationId]);
 
+  // The first list only holds 25 events, so anything longer comes from a search.
+  useEffect(() => {
+    const q = query.trim();
+
+    if (!isOpen || q.length < SEARCH_MIN_LENGTH) {
+      return;
+    }
+
+    let isCurrent = true;
+    const search = { q, page: 1, pageSize: SEARCH_LIMIT };
+    const path = { orgId: organizationId };
+    const timer = setTimeout(() => {
+      void Promise.all([
+        eventsControllerList({ client: browserApi, path, query: search }),
+        canReadOrders
+          ? ordersControllerListAll({ client: browserApi, path, query: search })
+          : { data: undefined },
+      ])
+        .then(([eventResults, orderResults]) => {
+          if (isCurrent) {
+            setFound({
+              events: eventResults.data?.items ?? [],
+              orders: orderListSchema.parse(orderResults.data ?? EMPTY_ORDERS).items,
+            });
+          }
+        })
+        .catch(() => {
+          // What's already listed still works, so this isn't worth interrupting anyone for.
+        });
+    }, SEARCH_DELAY_MS);
+
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
+  }, [isOpen, query, organizationId, canReadOrders]);
+
+  const results = query.trim().length < SEARCH_MIN_LENGTH ? null : found;
+
   const currentEvent = useMemo(() => {
     const id = EVENT_PATH.exec(pathname)?.[1];
 
@@ -155,13 +201,25 @@ export function CommandPalette({
       }))
     : [];
 
-  const eventItems: CommandItem[] = (events ?? []).map(({ id, name, city, venueName }) => ({
-    id: `/events/${id}`,
-    label: name,
-    keywords: `${city} ${venueName}`,
-    detail: city,
-    icon: Ticket,
-  }));
+  const eventItems: CommandItem[] = (results?.events ?? events ?? []).map(
+    ({ id, name, city, venueName }) => ({
+      id: `/events/${id}`,
+      label: name,
+      keywords: `${city} ${venueName}`,
+      detail: city,
+      icon: Ticket,
+    }),
+  );
+
+  const orderItems: CommandItem[] = (results?.orders ?? []).map(
+    ({ id, code, buyerName, email, eventName }) => ({
+      id: `/orders?order=${id}`,
+      label: `${code} · ${buyerName}`,
+      keywords: `${email} ${eventName}`,
+      detail: eventName,
+      icon: Receipt,
+    }),
+  );
 
   const pages: CommandItem[] = NAV_ITEMS.map(({ href, label, icon }) => ({
     id: href,
@@ -250,6 +308,7 @@ export function CommandPalette({
                   title={currentEvent ? `In ${currentEvent.name}` : ''}
                   items={inThisEvent}
                 />
+                <CommandSection title="Orders" items={orderItems} />
                 <CommandSection title="Events" items={eventItems} />
                 <CommandSection title="Pages" items={pages} />
                 <CommandSection title="Actions" items={actions} />

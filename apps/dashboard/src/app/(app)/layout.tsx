@@ -1,5 +1,5 @@
 import { ToastProvider } from '@heroui/react';
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { EVENT_EDITOR_ROLES, ORDER_READER_ROLES } from '@ticketpulse/contracts';
 import { Logo } from '@ticketpulse/ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -60,6 +60,7 @@ export default async function AppLayout({
     getSidebarEvents(active.id).catch(() => []),
   ]);
   const canEditEvents = EVENT_EDITOR_ROLES.includes(active.role);
+  const canReadOrders = ORDER_READER_ROLES.some((role) => role === active.role);
   const navigation = (
     <div className="flex flex-col gap-4">
       <OrganizationSwitcher organizations={memberships} activeId={active.id} />
@@ -89,7 +90,11 @@ export default async function AppLayout({
             <SidebarToggle />
             <div className="hidden min-w-0 md:block">{crumbs}</div>
             <div className="ml-auto flex items-center gap-2">
-              <CommandPalette organizationId={active.id} canEditEvents={canEditEvents} />
+              <CommandPalette
+                canEditEvents={canEditEvents}
+                canReadOrders={canReadOrders}
+                organizationId={active.id}
+              />
               <NotificationsMenu items={attention} />
               <UserMenu name={user.name} email={user.email} role={active.role} />
             </div>

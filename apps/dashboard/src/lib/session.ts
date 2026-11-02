@@ -20,12 +20,14 @@ import {
   getOrganizationTrend as fetchOrganizationTrend,
   getPayoutAccount,
   getSalesByEvent as fetchSalesByEvent,
+  listAttendees,
   listAudience,
   listOrders,
   listOrganizationOrders,
   getVatSettings,
 } from '@ticketpulse/api-client';
 import {
+  attendeeListSchema,
   attentionListSchema,
   audienceListSchema,
   auditListSchema,
@@ -36,6 +38,7 @@ import {
   vatSettingsSchema,
 } from '@ticketpulse/contracts';
 import type {
+  ListAttendeesQuery,
   ListAudienceQuery,
   ListAuditQuery,
   ListEventsQuery,
@@ -78,6 +81,22 @@ export async function getAuditLog(organizationId: string, query: ListAuditQuery)
 
   // The generated client types a plain nullable string as unknown.
   return log && auditListSchema.parse(log);
+}
+
+export async function getAttendees(
+  organizationId: string,
+  eventId: string,
+  query: ListAttendeesQuery,
+) {
+  const attendees = await listAttendees(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    eventId,
+    query,
+  );
+
+  return attendees && attendeeListSchema.parse(attendees);
 }
 
 export async function getOrders(organizationId: string, eventId: string, query: ListOrdersQuery) {

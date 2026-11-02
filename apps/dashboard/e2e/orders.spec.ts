@@ -1,6 +1,6 @@
 import { chooseFilter, expect, FINANCE, openEvent, signIn, STORAGE_STATE, test } from './support';
 
-const SEARCH = 'Search name, email or order code';
+const SEARCH = 'Search orders';
 
 test.describe('as the owner', () => {
   test.use({ storageState: STORAGE_STATE });
@@ -88,6 +88,46 @@ test.describe('as the owner', () => {
     }).toPass({ timeout: 60_000 });
 
     await expect(page.getByRole('dialog').getByText('How did you hear about us?')).toBeVisible();
+  });
+
+  test('orders download as a spreadsheet', async ({ page }) => {
+    await page.goto('/orders');
+
+    const download = page.waitForEvent('download');
+
+    await page.getByRole('button', { name: 'Download' }).click();
+    expect((await download).suggestedFilename()).toBe('orders.csv');
+  });
+
+  test('attendees are listed, searched and open their order', async ({ page }) => {
+    await openEvent(page, 'Riverside Festival 2027');
+    await page.getByRole('link', { name: 'Attendees', exact: true }).first().click();
+    await expect(page.getByRole('grid', { name: 'Attendees' })).toBeVisible();
+
+    await page.getByRole('searchbox', { name: 'Search attendees' }).fill('grace hopper');
+    await expect(page).toHaveURL(/q=grace/);
+    await expect(page.getByText('@example.com').first()).toContainText('grace');
+
+    await page.getByRole('rowheader').first().click();
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Tickets' })).toBeVisible();
+  });
+
+  test('the command palette finds an order by its buyer', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Search' }).click();
+
+    const search = page.getByRole('searchbox', { name: 'Search events, pages and actions' });
+
+    await expect(async () => {
+      await expect(search).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    await search.fill('grace');
+
+    const result = page.getByRole('option', { name: /^TP-.*Grace/ }).first();
+
+    await result.click();
+    await expect(page).toHaveURL(/\/orders\?order=/);
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Tickets' })).toBeVisible();
   });
 
   test('a search with nothing to show says so', async ({ page }) => {

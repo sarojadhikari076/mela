@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { DEFAULT_TIMEZONE, SUPPORTED_CURRENCIES, TICKET_SALES_DAYS } from '@ticketpulse/contracts';
 import type {
+  AttendeeList,
   AudienceList,
   EventSalesList,
+  ExportOrdersQuery,
+  ListAttendeesQuery,
   ListAudienceQuery,
   ListOrdersQuery,
   ListOrganizationOrdersQuery,
@@ -17,6 +20,7 @@ import type {
 } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
+import { toCsv } from '../../../core/http/csv.js';
 import { toPage } from '../../../core/http/pagination.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
@@ -40,6 +44,7 @@ type SummaryRow = {
 };
 
 const CURRENCY = SUPPORTED_CURRENCIES[0];
+const MINOR_UNITS = 100;
 const currencySchema = z.enum(SUPPORTED_CURRENCIES);
 
 /** One currency for now, so summing across orders is safe. See doc 16 before adding another. */
@@ -98,6 +103,81 @@ export class OrdersService {
     const { rows, total } = await this.orders.list(query);
 
     return toPage(rows.map(toSummary), total, query);
+  }
+
+  /** Health-related answers are never in a download. See doc 09. */
+  async exportCsv(query: ExportOrdersQuery): Promise<string> {
+    const rows = await this.orders.listForExport(query);
+
+    return toCsv([
+      [
+        'Order',
+        'Status',
+        'Paid',
+        'Buyer',
+        'Email',
+        'Phone',
+        'Event',
+        'Items',
+        'Total',
+        'Promo code',
+      ],
+      ...rows.map((row) => {
+        const { code, status, firstName, lastName, email, phone, totalMinor } = row;
+
+        return [
+          code,
+          status,
+          row.paidAt.toISOString(),
+          `${firstName} ${lastName}`,
+          email,
+          phone,
+          row.event.name,
+          row.items.reduce((total, { quantity }) => total + quantity, 0),
+          (totalMinor / MINOR_UNITS).toFixed(2),
+          row.promoCode ?? '',
+        ];
+      }),
+    ]);
+  }
+
+  async attendees(eventId: string, query: ListAttendeesQuery): Promise<AttendeeList> {
+    await this.events.find(eventId);
+
+    const { rows, total } = await this.orders.attendees(eventId, query);
+
+    return toPage(
+      rows.map(({ id, name, manualCode, status, orderId, order }) => ({
+        id,
+        ticketName: name,
+        manualCode,
+        status,
+        buyerName: `${order.firstName} ${order.lastName}`,
+        email: order.email,
+        orderId,
+        orderCode: order.code,
+      })),
+      total,
+      query,
+    );
+  }
+
+  async exportAttendees(eventId: string): Promise<string> {
+    await this.events.find(eventId);
+
+    const rows = await this.orders.attendeesForExport(eventId);
+
+    return toCsv([
+      ['Name', 'Email', 'Ticket', 'Door code', 'Status', 'Order'],
+      ...rows.map(({ name, manualCode, status, order }) => [
+        `${order.firstName} ${order.lastName}`,
+        order.email,
+        name,
+        manualCode,
+        status,
+        order.code,
+      ]),
+    ]);
   }
 
   async sensitiveAnswers(orderId: string): Promise<SensitiveAnswers> {

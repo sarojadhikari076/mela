@@ -7,7 +7,7 @@ import { ListPage } from '../../../components/data/list-page';
 import { ListScope } from '../../../components/data/list-scope';
 import { ListToolbar } from '../../../components/data/list-toolbar';
 import { ORDER_STATUS_FILTER } from '../../../components/orders/order-labels';
-import { OrdersTable } from '../../../components/orders/orders-table';
+import { OrdersDownload, OrdersTable } from '../../../components/orders/orders-table';
 import { EmptySection, ForbiddenSection } from '../../../components/shell/empty-section';
 import { PageHeader } from '../../../components/shell/page-header';
 import { readListParams } from '../../../lib/list-params';
@@ -70,10 +70,9 @@ export default async function OrdersPage({
     <ListPage>
       <PageHeader title={TITLE} description={DESCRIPTION} />
       <ListScope>
-        <ListToolbar
-          filters={[eventFilter, ORDER_STATUS_FILTER]}
-          searchLabel="Search name, email or order code"
-        />
+        <ListToolbar filters={[eventFilter, ORDER_STATUS_FILTER]} searchLabel="Search orders">
+          <OrdersDownload organizationId={organization.id} />
+        </ListToolbar>
         <OrdersTable
           showEvent
           canReadHealth={canReadHealthAnswers(organization.role)}

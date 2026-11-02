@@ -9,7 +9,7 @@ import { ListPage } from '../../../../../../components/data/list-page';
 import { ListScope } from '../../../../../../components/data/list-scope';
 import { ListToolbar } from '../../../../../../components/data/list-toolbar';
 import { ORDER_STATUS_FILTER } from '../../../../../../components/orders/order-labels';
-import { OrdersTable } from '../../../../../../components/orders/orders-table';
+import { OrdersDownload, OrdersTable } from '../../../../../../components/orders/orders-table';
 import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
 import { readListParams } from '../../../../../../lib/list-params';
 import { canReadHealthAnswers } from '../../../../../../lib/roles';
@@ -61,10 +61,9 @@ export default async function EventOrdersPage({
   return (
     <ListPage>
       <ListScope>
-        <ListToolbar
-          filters={[ORDER_STATUS_FILTER]}
-          searchLabel="Search name, email or order code"
-        />
+        <ListToolbar filters={[ORDER_STATUS_FILTER]} searchLabel="Search orders">
+          <OrdersDownload eventId={event.id} organizationId={organization.id} />
+        </ListToolbar>
         <OrdersTable
           canReadHealth={canReadHealthAnswers(organization.role)}
           isFiltered={isFiltered}

@@ -73,6 +73,7 @@ export function eventNavItems(eventId: string, canEditEvents: boolean): NavItem[
     { href: `${base}/options` as Route, label: 'Options', icon: Sliders },
     { href: `${base}/capacity` as Route, label: 'Capacity', icon: Layers },
     { href: `${base}/orders` as Route, label: 'Orders', icon: Receipt },
+    { href: `${base}/attendees` as Route, label: 'Attendees', icon: Persons },
     { href: `${base}/promotions` as Route, label: 'Promotions', icon: Percent },
     { href: `${base}/preview` as Route, label: 'Preview', icon: Eye },
     { href: `${base}/settings` as Route, label: 'Settings', icon: Gear, needsEventEditor: true },

@@ -17,6 +17,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
   promoCodesControllerCreate,
+  promoCodesControllerExportCodes,
   promoCodesControllerGenerate,
   promoCodesControllerUpdate,
 } from '@ticketpulse/api-client';
@@ -40,7 +41,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser-api';
-import { downloadPromoCodes } from '../../lib/download';
+import { downloadCsv } from '../../lib/download';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
@@ -239,7 +240,14 @@ export function PromoCodeDrawer({
   async function download(name: string) {
     setIsDownloading(true);
 
-    const failure = await downloadPromoCodes(path, { batch: name }, name);
+    const failure = await downloadCsv(`promo-codes ${name}`, () =>
+      promoCodesControllerExportCodes({
+        client: browserApi,
+        path,
+        query: { batch: name },
+        parseAs: 'text',
+      }),
+    );
 
     if (failure) {
       setProblem(failure);

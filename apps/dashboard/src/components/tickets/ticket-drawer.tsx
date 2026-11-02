@@ -157,7 +157,12 @@ export function TicketDrawer({
   const price = useWatch({ control, name: 'price' });
   const isAddOn = useWatch({ control, name: 'isAddOn' });
 
-  const others = ticketTypes.filter(({ id }) => id !== ticket?.id);
+  // An archived ticket stays only if this one already points at it, so its link can be seen.
+  const others = ticketTypes.filter(
+    ({ id, status }) =>
+      id !== ticket?.id &&
+      (status !== 'ARCHIVED' || id === ticket?.releaseAfterId || ticket?.parentIds.includes(id)),
+  );
   const parents = others.filter(({ saleMode }) => saleMode === 'STANDALONE');
 
   async function save(values: TicketFormValues) {

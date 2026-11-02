@@ -19,6 +19,7 @@ import {
   ordersControllerAudience,
   ordersControllerEventSales,
   ordersControllerEventTrend,
+  ordersControllerAttendees,
   ordersControllerList,
   ordersControllerListAll,
   ordersControllerSales,
@@ -59,7 +60,9 @@ import type {
   CategoryListDtoOutput,
   ReadinessDtoOutput,
   TicketTypeListDtoOutput,
+  AttendeeListDtoOutput,
   OrderListDtoOutput,
+  OrdersControllerAttendeesData,
   PayoutAccountDtoOutput,
   SalesSummaryDtoOutput,
   SalesTrendDtoOutput,
@@ -245,6 +248,23 @@ export async function getPublicAvailability(
   } catch {
     return null;
   }
+}
+
+export async function listAttendees(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+  query: OrdersControllerAttendeesData['query'],
+): Promise<AttendeeListDtoOutput | null> {
+  return unlessForbidden(
+    'attendees',
+    await ordersControllerAttendees({
+      ...signedIn(client, cookie),
+      path: { orgId, eventId },
+      query,
+    }),
+  );
 }
 
 export async function listOrders(

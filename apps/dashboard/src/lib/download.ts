@@ -1,11 +1,8 @@
-import { attempt, promoCodesControllerExportCodes } from '@ticketpulse/api-client';
-import type { ExportPromoCodesQuery } from '@ticketpulse/contracts';
-
-import { browserApi } from './browser-api';
+import { attempt } from '@ticketpulse/api-client';
 
 /** The file is fetched with the session cookie, so it can't simply be a link. */
-export function saveFile(name: string, text: string, type = 'text/csv;charset=utf-8'): void {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+function saveFile(name: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
 
   link.href = url;
@@ -21,20 +18,17 @@ const toFileName = (text: string) =>
     .replace(/^-|-$/g, '');
 
 /** Null when it worked, or what went wrong. */
-export async function downloadPromoCodes(
-  path: { orgId: string; eventId: string },
-  query: Partial<ExportPromoCodesQuery>,
+export async function downloadCsv(
   name: string,
+  request: Parameters<typeof attempt<unknown>>[0],
 ): Promise<string | null> {
-  const result = await attempt(() =>
-    promoCodesControllerExportCodes({ client: browserApi, path, query, parseAs: 'text' }),
-  );
+  const result = await attempt(request);
 
   if (!result.ok) {
     return result.message;
   }
 
-  saveFile(`promo-codes-${toFileName(name)}.csv`, String(result.data));
+  saveFile(`${toFileName(name)}.csv`, String(result.data));
 
   return null;
 }

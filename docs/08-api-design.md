@@ -162,7 +162,11 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/sales
 /v1/organizations/:orgId/events/:eventId/sales
 /v1/organizations/:orgId/events/:eventId/orders    # ?q= searches codes, names and emails
-/v1/organizations/:orgId/events/:eventId/orders/:orderId
+/v1/organizations/:orgId/events/:eventId/attendees
+/v1/organizations/:orgId/events/:eventId/attendees/export
+/v1/organizations/:orgId/orders/export
+/v1/organizations/:orgId/orders/:orderId
+/v1/organizations/:orgId/orders/:orderId/sensitive-answers
 /v1/organizations/:orgId/events/:eventId/attendees
 /v1/organizations/:orgId/events/:eventId/guest-lists
 /v1/organizations/:orgId/events/:eventId/box-office/orders

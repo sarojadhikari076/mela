@@ -80,6 +80,32 @@ export const orderDetailSchema = orderSummarySchema.extend({
   ),
 });
 
+/** A download is the whole filtered set, so it takes the list's filters and no paging. */
+export const exportOrdersQuerySchema = z.object({
+  q: searchTextSchema,
+  status: z.enum(ORDER_STATUSES).optional(),
+  eventId: z.uuid().optional(),
+});
+
+export const listAttendeesQuerySchema = pageQuerySchema.extend({
+  /** Matches a name, an email, an order code or a door code. */
+  q: searchTextSchema,
+});
+
+/** One person's way in. Until attendee details arrive, each ticket carries the buyer's name. */
+export const attendeeSchema = z.object({
+  id: z.uuid(),
+  ticketName: z.string(),
+  manualCode: z.string(),
+  status: z.string(),
+  buyerName: z.string(),
+  email: z.string(),
+  orderId: z.uuid(),
+  orderCode: z.string(),
+});
+
+export const attendeeListSchema = pageSchema(attendeeSchema);
+
 export const sensitiveAnswersSchema = z.object({
   items: z.array(answeredQuestionSchema.extend({ orderItemId: z.uuid().nullable() })),
 });
@@ -183,6 +209,10 @@ export const listAudienceQuerySchema = pageQuerySchema.extend({
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 export type OrderList = z.infer<typeof orderListSchema>;
 export type OrderDetail = z.infer<typeof orderDetailSchema>;
+export type ExportOrdersQuery = z.infer<typeof exportOrdersQuerySchema>;
+export type ListAttendeesQuery = z.infer<typeof listAttendeesQuerySchema>;
+export type Attendee = z.infer<typeof attendeeSchema>;
+export type AttendeeList = z.infer<typeof attendeeListSchema>;
 export type SensitiveAnswers = z.infer<typeof sensitiveAnswersSchema>;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
