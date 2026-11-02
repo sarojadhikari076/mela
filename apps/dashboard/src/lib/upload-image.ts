@@ -1,6 +1,7 @@
 import {
   eventImagesControllerComplete,
   eventImagesControllerPrepareUpload,
+  problemMessage,
 } from '@ticketpulse/api-client';
 import {
   IMAGE_CONTENT_TYPES,
@@ -23,11 +24,7 @@ function isAccepted(type: string): type is ImageContentType {
   return (IMAGE_CONTENT_TYPES as readonly string[]).includes(type);
 }
 
-function failure(error: unknown): ImageUploadError {
-  const title = (error as { title?: string } | undefined)?.title;
-
-  return new ImageUploadError(title ?? UNREACHABLE);
-}
+const failure = (error: unknown) => new ImageUploadError(problemMessage(error, UNREACHABLE));
 
 /** The file goes straight to storage, then the API checks it and makes it public. */
 export async function uploadImage(

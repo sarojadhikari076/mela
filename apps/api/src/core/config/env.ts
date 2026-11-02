@@ -37,6 +37,9 @@ const envSchema = z
     // Each deployed event destination has its own secret. `stripe listen` uses one for both.
     STRIPE_ACCOUNT_WEBHOOK_SECRET: z.string().min(1).optional(),
 
+    // On unless switched off, so a deployment can't forget it. Local tests run from one address.
+    RATE_LIMITS: z.enum(['on', 'off']).default('on'),
+
     RELEASE: z.string().default('dev'),
   })
   .refine(

@@ -6,6 +6,7 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
+import { ThrottlerException } from '@nestjs/throttler';
 import type { Problem } from '@ticketpulse/contracts';
 import type { Request, Response } from 'express';
 import { ZodValidationException } from 'nestjs-zod';
@@ -53,6 +54,14 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     if (exception instanceof ZodValidationException) {
       return validationProblem(exception.getZodError());
+    }
+
+    if (exception instanceof ThrottlerException) {
+      return {
+        title: 'That was a lot of requests. Wait a moment, then try again.',
+        status: HttpStatus.TOO_MANY_REQUESTS,
+        code: 'TOO_MANY_REQUESTS',
+      };
     }
 
     if (exception instanceof HttpException) {

@@ -3,7 +3,7 @@
 import { Plus } from '@gravity-ui/icons';
 import { Button, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { organizationsControllerCreate } from '@ticketpulse/api-client';
+import { attempt, organizationsControllerCreate } from '@ticketpulse/api-client';
 import {
   createOrganizationSchema,
   ORGANIZATION_SLUG_MAX_LENGTH,
@@ -18,8 +18,6 @@ import { authClient, runAuthCall } from '../lib/auth-client';
 import { browserApi } from '../lib/browser-api';
 import { FormError } from './form-error';
 import { FormTextField } from './form-text-field';
-
-const UNREACHABLE = "We couldn't reach the server. Check your connection and try again.";
 
 export function CreateOrganizationForm() {
   const router = useRouter();
@@ -36,28 +34,24 @@ export function CreateOrganizationForm() {
   async function create(values: CreateOrganizationInput) {
     setFormError(null);
 
-    try {
-      const { data, response } = await organizationsControllerCreate({
-        client: browserApi,
-        body: values,
-      });
+    const result = await attempt(() =>
+      organizationsControllerCreate({ client: browserApi, body: values }),
+    );
 
-      if (response?.status === 409) {
-        setError('slug', { message: 'That web address is taken. Try another.' });
-        return;
-      }
-
-      if (!data) {
-        setFormError(UNREACHABLE);
-        return;
-      }
-
-      // The dashboard falls back to the first organization, so a failure here can't strand anyone.
-      await runAuthCall(() => authClient.organization.setActive({ organizationId: data.id }));
-    } catch {
-      setFormError(UNREACHABLE);
+    if (!result.ok && result.status === 409) {
+      setError('slug', { message: 'That web address is taken. Try another.' });
       return;
     }
+
+    if (!result.ok || !result.data) {
+      setFormError(result.ok ? null : result.message);
+      return;
+    }
+
+    const organizationId = result.data.id;
+
+    // The dashboard falls back to the first organization, so a failure here can't strand anyone.
+    await runAuthCall(() => authClient.organization.setActive({ organizationId }));
 
     router.replace('/');
     router.refresh();

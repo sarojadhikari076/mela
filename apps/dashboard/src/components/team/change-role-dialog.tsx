@@ -2,7 +2,7 @@
 
 import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
-import { organizationsControllerChangeRole } from '@ticketpulse/api-client';
+import { attempt, organizationsControllerChangeRole } from '@ticketpulse/api-client';
 import type { InvitableRole, Member, OrganizationRole } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -13,8 +13,6 @@ import { FormError } from '../form-error';
 import { FormSelectField } from '../form-select-field';
 import { FormDialog } from '../tickets/form-dialog';
 import { roleOptions } from './role-field';
-
-const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
 
 export function ChangeRoleDialog({
   organizationId,
@@ -36,24 +34,22 @@ export function ChangeRoleDialog({
   async function save({ role }: { role: InvitableRole }) {
     setProblem(null);
 
-    try {
-      const { response, error } = await organizationsControllerChangeRole({
+    const result = await attempt(() =>
+      organizationsControllerChangeRole({
         client: browserApi,
         path: { orgId: organizationId, memberId: member.id },
         body: { role },
-      });
+      }),
+    );
 
-      if (!response?.ok) {
-        setProblem((error as { title?: string } | undefined)?.title ?? UNREACHABLE);
-        return;
-      }
-
-      toast.success(`${member.name}'s role changed`);
-      onClose();
-      router.refresh();
-    } catch {
-      setProblem(UNREACHABLE);
+    if (!result.ok) {
+      setProblem(result.message);
+      return;
     }
+
+    toast.success(`${member.name}'s role changed`);
+    onClose();
+    router.refresh();
   }
 
   return (

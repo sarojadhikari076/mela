@@ -1,0 +1,109 @@
+import { randomUUID } from 'node:crypto';
+
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { RedisThrottlerStorage } from '../src/core/rate-limit/redis-throttler-storage.js';
+import type { RedisService } from '../src/core/redis/redis.service.js';
+import { createHttpApp } from './support/create-http-app.js';
+
+// Before the imports, because the environment is read as the app's modules load.
+vi.hoisted(() => {
+  process.env.RATE_LIMITS = 'on';
+});
+
+describe('rate limits', () => {
+  let app: INestApplication<App>;
+
+  const http = () => request(app.getHttpServer());
+  /** Each test takes its own address, because limits are counted by address and outlive a run. */
+  const from = (call: request.Test, address: string) => call.set('X-Forwarded-For', address);
+  const address = () =>
+    Array.from({ length: 4 }, () => String(Math.floor(Math.random() * 250) + 1)).join('.');
+
+  beforeAll(async () => {
+    app = await createHttpApp();
+    (app.getHttpAdapter().getInstance() as { set: (key: string, value: unknown) => void }).set(
+      'trust proxy',
+      true,
+    );
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('turns a buyer away after too many checkouts, in plain words', async () => {
+    const buyer = address();
+    const body = { eventSlug: 'nothing', clientKey: randomUUID(), lines: [] };
+    const responses = [];
+
+    for (let index = 0; index < 22; index += 1) {
+      responses.push(await from(http().post('/v1/checkouts'), buyer).send(body));
+    }
+
+    const refused = responses.at(-1);
+
+    expect(refused?.status).toBe(429);
+    expect(refused?.headers['retry-after']).toBeDefined();
+    expect(refused?.body).toMatchObject({ code: 'TOO_MANY_REQUESTS', status: 429 });
+    expect(responses[0]?.status).not.toBe(429);
+  });
+
+  it('is tighter on promo codes, where guessing pays', async () => {
+    const buyer = address();
+    const id = randomUUID();
+    const statuses = [];
+
+    for (let index = 0; index < 12; index += 1) {
+      const { status } = await from(http().post(`/v1/checkouts/${id}/promo-code`), buyer).send({
+        code: 'GUESS',
+      });
+
+      statuses.push(status);
+    }
+
+    expect(statuses.filter((status) => status === 429)).toHaveLength(2);
+  });
+
+  it('counts each address on its own', async () => {
+    const first = address();
+    const second = address();
+    const id = randomUUID();
+
+    for (let index = 0; index < 11; index += 1) {
+      await from(http().post(`/v1/checkouts/${id}/promo-code`), first).send({ code: 'GUESS' });
+    }
+
+    const other = await from(http().post(`/v1/checkouts/${id}/promo-code`), second).send({
+      code: 'GUESS',
+    });
+
+    expect(other.status).not.toBe(429);
+  });
+
+  it('leaves health checks and public pages alone', async () => {
+    const visitor = address();
+
+    for (let index = 0; index < 700; index += 25) {
+      await Promise.all(
+        Array.from({ length: 25 }, () => from(http().get('/health/live'), visitor).expect(200)),
+      );
+    }
+  });
+
+  it('lets requests through if Redis is down', async () => {
+    const broken = {
+      multi: vi.fn(() => {
+        throw new Error('Redis is down');
+      }),
+    };
+    const storage = new RedisThrottlerStorage(broken as unknown as RedisService);
+
+    await expect(storage.increment('key', 1_000, 1, 1_000, 'default')).resolves.toMatchObject({
+      isBlocked: false,
+    });
+  });
+});

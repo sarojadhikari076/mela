@@ -20,6 +20,7 @@ import {
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  attempt,
   optionGroupsControllerCreate,
   optionGroupsControllerUpdate,
 } from '@ticketpulse/api-client';
@@ -50,7 +51,6 @@ import { SideDrawer } from '../side-drawer';
 
 const CURRENCY = 'GBP';
 const FORM_ID = 'option-form';
-const UNREACHABLE = "We couldn't reach the server. Your changes haven't been saved.";
 const CONFLICT = 'Someone else changed this option. Close this and open it again.';
 const CHECK_FIELDS = 'Check the fields marked in red.';
 const STOCK_IN_USE =
@@ -234,36 +234,25 @@ export function OptionGroupDrawer({
     const body = toInput(values);
     const path = { orgId: organizationId, eventId };
 
-    try {
-      const { data, error, response } = group
-        ? await optionGroupsControllerUpdate({
+    const result = await attempt(() =>
+      group
+        ? optionGroupsControllerUpdate({
             client: browserApi,
             path: { ...path, groupId: group.id },
             headers: { 'If-Match': String(group.version) },
             body,
           })
-        : await optionGroupsControllerCreate({ client: browserApi, path, body });
+        : optionGroupsControllerCreate({ client: browserApi, path, body }),
+    );
 
-      if ((error as { code?: string } | undefined)?.code === 'POOL_CAPACITY_TOO_LOW') {
-        setFormError(STOCK_IN_USE);
-        return;
-      }
-
-      if (response?.status === 409) {
-        setFormError(CONFLICT);
-        return;
-      }
-
-      if (!data) {
-        setFormError((error as { title?: string } | undefined)?.title ?? UNREACHABLE);
-        return;
-      }
-
+    if (result.ok) {
       toast.success(group ? 'Option saved' : 'Option added');
       onClose();
       router.refresh();
-    } catch {
-      setFormError(UNREACHABLE);
+    } else if (result.code === 'POOL_CAPACITY_TOO_LOW') {
+      setFormError(STOCK_IN_USE);
+    } else {
+      setFormError(result.status === 409 ? CONFLICT : result.message);
     }
   }
 

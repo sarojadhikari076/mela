@@ -22,7 +22,7 @@ import {
   Paragraph,
   toast,
 } from '@heroui/react';
-import { optionGroupsControllerRemove } from '@ticketpulse/api-client';
+import { attempt, optionGroupsControllerRemove } from '@ticketpulse/api-client';
 import {
   OPTION_GROUP_PRESETS,
   type OptionGroupPreset,
@@ -37,7 +37,6 @@ import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/ticket-labels
 import { OptionGroupDrawer } from './option-group-drawer';
 
 const IN_USE = 'Some of this option is sold or held, so it can’t be removed.';
-const UNREACHABLE = "We couldn't reach the server. Nothing has been removed.";
 const FROM_SCRATCH = 'scratch';
 
 function describeChoice({ name, priceChange, stock }: OptionGroupView['choices'][number]) {
@@ -239,23 +238,18 @@ export function OptionGroupsManager({
   async function remove(group: OptionGroupView) {
     setRemoving(null);
 
-    try {
-      const { error, response } = await optionGroupsControllerRemove({
+    const result = await attempt(() =>
+      optionGroupsControllerRemove({
         client: browserApi,
         path: { orgId: organizationId, eventId, groupId: group.id },
-      });
+      }),
+    );
 
-      if (response?.ok) {
-        toast.success('Option removed');
-        router.refresh();
-        return;
-      }
-
-      const isInUse = (error as { code?: string } | undefined)?.code === 'POOL_CAPACITY_TOO_LOW';
-
-      toast.danger(isInUse ? IN_USE : UNREACHABLE);
-    } catch {
-      toast.danger(UNREACHABLE);
+    if (result.ok) {
+      toast.success('Option removed');
+      router.refresh();
+    } else {
+      toast.danger(result.code === 'POOL_CAPACITY_TOO_LOW' ? IN_USE : result.message);
     }
   }
 

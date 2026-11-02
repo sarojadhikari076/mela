@@ -6,6 +6,8 @@ import { CoreModule } from './core/core.module.js';
 import { HealthModule } from './core/health/health.module.js';
 import { OriginGuard } from './core/http/origin.guard.js';
 import { ProblemDetailsFilter } from './core/http/problem-details.filter.js';
+import { RateLimitModule } from './core/rate-limit/rate-limit.module.js';
+import { SessionThrottlerGuard } from './core/rate-limit/session-throttler.guard.js';
 import { AuditModule } from './modules/audit/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
 import { CheckoutModule } from './modules/checkout/index.js';
@@ -20,6 +22,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
 @Module({
   imports: [
     CoreModule,
+    RateLimitModule,
     HealthModule,
     IdentityModule,
     OrganizationsModule,
@@ -33,6 +36,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     AuditModule,
   ],
   providers: [
+    { provide: APP_GUARD, useClass: SessionThrottlerGuard },
     { provide: APP_GUARD, useClass: OriginGuard },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },

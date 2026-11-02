@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
 import {
   ApiConflictResponse,
@@ -27,6 +28,7 @@ import type {
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Authenticated, Public, RequireRole } from '../../../core/authorization/policy.js';
+import { INVITATION_LIMIT } from '../../../core/rate-limit/rate-limit.module.js';
 import { InvitationsService } from '../application/invitations.service.js';
 
 class InviteMemberDto extends createZodDto(inviteMemberSchema) {}
@@ -57,6 +59,7 @@ export class InvitationsController {
   }
 
   @Post('organizations/:orgId/invitations')
+  @Throttle(INVITATION_LIMIT)
   @RequireRole('owner', 'admin')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ status: 201, type: InvitationDto })
@@ -69,6 +72,7 @@ export class InvitationsController {
   }
 
   @Post('organizations/:orgId/invitations/:invitationId/resend')
+  @Throttle(INVITATION_LIMIT)
   @RequireRole('owner', 'admin')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
@@ -91,6 +95,7 @@ export class InvitationsController {
   }
 
   @Post('invitations/preview')
+  @Throttle(INVITATION_LIMIT)
   @Public()
   @HttpCode(OK)
   @ZodResponse({ status: OK, type: InvitationPreviewDto })
@@ -100,6 +105,7 @@ export class InvitationsController {
   }
 
   @Post('invitations/accept')
+  @Throttle(INVITATION_LIMIT)
   @Authenticated()
   @HttpCode(OK)
   @ZodResponse({ status: OK, type: AcceptedMembershipDto })

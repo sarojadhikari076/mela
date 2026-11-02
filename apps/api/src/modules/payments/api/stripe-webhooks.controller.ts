@@ -1,3 +1,4 @@
+import { SkipThrottle } from '@nestjs/throttler';
 import { Controller, Headers, HttpCode, Post, Req, type RawBodyRequest } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { Request } from 'express';
@@ -21,6 +22,8 @@ function verified(
 
 /** Stores and acknowledges, and the worker does the rest, so Stripe never waits on our work. */
 @ApiExcludeController()
+/** Stripe sends bursts from a few addresses, and a signature already proves who it is. */
+@SkipThrottle()
 @Controller('webhooks/stripe')
 export class StripeWebhooksController {
   constructor(

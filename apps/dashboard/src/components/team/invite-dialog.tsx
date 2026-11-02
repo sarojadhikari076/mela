@@ -3,7 +3,7 @@
 import { PaperPlane } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { invitationsControllerInvite } from '@ticketpulse/api-client';
+import { attempt, invitationsControllerInvite } from '@ticketpulse/api-client';
 import {
   inviteMemberSchema,
   type InviteMemberInput,
@@ -19,8 +19,6 @@ import { FormSelectField } from '../form-select-field';
 import { FormTextField } from '../form-text-field';
 import { FormDialog } from '../tickets/form-dialog';
 import { roleOptions } from './role-field';
-
-const UNREACHABLE = "We couldn't reach the server. Nothing has been sent.";
 
 export function InviteDialog({
   organizationId,
@@ -42,24 +40,22 @@ export function InviteDialog({
   async function invite(values: InviteMemberInput) {
     setProblem(null);
 
-    try {
-      const { data, error } = await invitationsControllerInvite({
+    const result = await attempt(() =>
+      invitationsControllerInvite({
         client: browserApi,
         path: { orgId: organizationId },
         body: values,
-      });
+      }),
+    );
 
-      if (!data) {
-        setProblem((error as { title?: string } | undefined)?.title ?? UNREACHABLE);
-        return;
-      }
-
-      toast.success(`Invitation sent to ${data.email}`);
-      onClose();
-      router.refresh();
-    } catch {
-      setProblem(UNREACHABLE);
+    if (!result.ok || !result.data) {
+      setProblem(result.ok ? null : result.message);
+      return;
     }
+
+    toast.success(`Invitation sent to ${result.data.email}`);
+    onClose();
+    router.refresh();
   }
 
   return (

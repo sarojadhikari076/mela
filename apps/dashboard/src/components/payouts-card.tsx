@@ -11,7 +11,11 @@ import {
   Paragraph,
   Spinner,
 } from '@heroui/react';
-import { stripeControllerOnboardingLink, stripeControllerRefresh } from '@ticketpulse/api-client';
+import {
+  attempt,
+  stripeControllerOnboardingLink,
+  stripeControllerRefresh,
+} from '@ticketpulse/api-client';
 import type { PayoutAccount, PayoutStatus } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -19,7 +23,7 @@ import { useEffect, useRef, useState } from 'react';
 import { browserApi } from '../lib/browser-api';
 import { FormError } from './form-error';
 
-const UNREACHABLE = "We couldn't reach Stripe. Try again in a moment.";
+const STRIPE_UNREACHABLE = "We couldn't reach Stripe. Try again in a moment.";
 const EXPIRED = 'That Stripe link has expired. Choose Continue with Stripe for a new one.';
 
 const STATUS: Record<
@@ -99,21 +103,21 @@ export function PayoutsCard({
     setError(null);
     setIsOpening(true);
 
-    try {
-      const { data } = await stripeControllerOnboardingLink({
-        client: browserApi,
-        path: { orgId: organizationId },
-      });
+    const result = await attempt(
+      () =>
+        stripeControllerOnboardingLink({
+          client: browserApi,
+          path: { orgId: organizationId },
+        }),
+      STRIPE_UNREACHABLE,
+    );
 
-      if (data) {
-        window.location.assign(data.url);
-        return;
-      }
-
-      setError(UNREACHABLE);
-    } catch {
-      setError(UNREACHABLE);
+    if (result.ok && result.data) {
+      window.location.assign(result.data.url);
+      return;
     }
+
+    setError(result.ok ? STRIPE_UNREACHABLE : result.message);
 
     setIsOpening(false);
   }

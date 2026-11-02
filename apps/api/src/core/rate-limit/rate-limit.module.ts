@@ -1,0 +1,33 @@
+import { Module } from '@nestjs/common';
+import { ThrottlerModule, minutes } from '@nestjs/throttler';
+
+import { EnvService } from '../config/env.service.js';
+import { RedisThrottlerStorage } from './redis-throttler-storage.js';
+
+/** Each route has its own count. Routes worth guessing at set tighter limits with `@Throttle`. */
+const REQUESTS_PER_MINUTE = 600;
+
+@Module({ providers: [RedisThrottlerStorage], exports: [RedisThrottlerStorage] })
+class ThrottlerStorageModule {}
+
+@Module({
+  imports: [
+    ThrottlerModule.forRootAsync({
+      imports: [ThrottlerStorageModule],
+      inject: [EnvService, RedisThrottlerStorage],
+      useFactory: (env: EnvService, storage: RedisThrottlerStorage) => ({
+        throttlers: [{ ttl: minutes(1), limit: REQUESTS_PER_MINUTE }],
+        storage,
+        skipIf: () => env.get('RATE_LIMITS') === 'off',
+      }),
+    }),
+  ],
+  exports: [ThrottlerModule],
+})
+export class RateLimitModule {}
+
+/** Each tight enough to stop a script, and loose enough for a family at one address. */
+export const CHECKOUT_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
+export const PROMO_CODE_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
+export const INVITATION_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
+export const ORDER_LOOKUP_LIMIT = { default: { limit: 60, ttl: minutes(1) } };

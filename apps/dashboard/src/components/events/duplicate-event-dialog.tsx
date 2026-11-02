@@ -3,7 +3,7 @@
 import { Copy } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { eventLifecycleControllerDuplicate } from '@ticketpulse/api-client';
+import { attempt, eventLifecycleControllerDuplicate } from '@ticketpulse/api-client';
 import { eventDuplicateSchema, type EventView } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -17,8 +17,6 @@ import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
 import { FormTextField } from '../form-text-field';
 import { FormDialog } from '../tickets/form-dialog';
-
-const UNREACHABLE = "We couldn't reach the server. Nothing has been copied.";
 
 const formSchema = eventDuplicateSchema.extend({
   startsAt: z.string().min(1, 'Choose when the event starts'),
@@ -49,25 +47,23 @@ export function DuplicateEventDialog({
   async function duplicate({ name, startsAt }: FormValues) {
     setProblem(null);
 
-    try {
-      const { data, error } = await eventLifecycleControllerDuplicate({
+    const result = await attempt(() =>
+      eventLifecycleControllerDuplicate({
         client: browserApi,
         path: { orgId: organizationId, eventId: event.id },
         body: { name, startsAt: wallClockToInstant(startsAt, event.timezone) },
-      });
+      }),
+    );
 
-      if (!data) {
-        setProblem((error as { title?: string } | undefined)?.title ?? UNREACHABLE);
-        return;
-      }
-
-      toast.success(`${data.name} is ready as a draft`);
-      onClose();
-      router.push(`/events/${data.id}`);
-      router.refresh();
-    } catch {
-      setProblem(UNREACHABLE);
+    if (!result.ok || !result.data) {
+      setProblem(result.ok ? null : result.message);
+      return;
     }
+
+    toast.success(`${result.data.name} is ready as a draft`);
+    onClose();
+    router.push(`/events/${result.data.id}`);
+    router.refresh();
   }
 
   return (

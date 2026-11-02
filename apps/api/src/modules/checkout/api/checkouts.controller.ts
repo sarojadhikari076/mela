@@ -26,9 +26,11 @@ import {
   problemSchema,
 } from '@ticketpulse/contracts';
 import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@ticketpulse/contracts';
+import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '../../../core/authorization/policy.js';
+import { CHECKOUT_LIMIT, PROMO_CODE_LIMIT } from '../../../core/rate-limit/rate-limit.module.js';
 import { CheckoutsService } from '../application/checkouts.service.js';
 
 const TOKEN_HEADER = 'x-checkout-token';
@@ -52,6 +54,7 @@ export class CheckoutsController {
 
   @Post()
   @Public()
+  @Throttle(CHECKOUT_LIMIT)
   @ZodResponse({ status: 201, type: CreatedCheckoutDto })
   create(@Body() body: CreateCheckoutDto): Promise<CreatedCheckout> {
     return this.checkouts.create(body);
@@ -82,6 +85,7 @@ export class CheckoutsController {
 
   @Post(':id/promo-code')
   @Public()
+  @Throttle(PROMO_CODE_LIMIT)
   @HttpCode(200)
   @ApiHeader({ name: TOKEN_HEADER, required: true })
   @ZodResponse({ status: 200, type: CheckoutDto })

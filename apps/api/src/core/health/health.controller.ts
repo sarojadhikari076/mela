@@ -1,3 +1,4 @@
+import { SkipThrottle } from '@nestjs/throttler';
 import { Controller, Get, Res } from '@nestjs/common';
 import { ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import { livenessSchema, readinessSchema } from '@ticketpulse/contracts';
@@ -14,6 +15,7 @@ class ReadinessDto extends createZodDto(readinessSchema) {}
 /** Probes for the host and uptime checks. These stay outside the `/v1` prefix. */
 @ApiTags('Health')
 @Public()
+@SkipThrottle()
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}

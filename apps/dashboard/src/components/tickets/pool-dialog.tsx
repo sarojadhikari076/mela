@@ -3,7 +3,7 @@
 import { FloppyDisk, Plus } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { poolsControllerCreate, poolsControllerUpdate } from '@ticketpulse/api-client';
+import { attempt, poolsControllerCreate, poolsControllerUpdate } from '@ticketpulse/api-client';
 import { MAX_POOL_CAPACITY, type PoolView } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -15,7 +15,6 @@ import { FormError } from '../form-error';
 import { FormTextField } from '../form-text-field';
 import { FormDialog } from './form-dialog';
 
-const UNREACHABLE = "We couldn't reach the server. Your changes haven't been saved.";
 const CONFLICT = 'Someone else changed this pool. Close this and open it again.';
 
 const poolFormSchema = z.object({
@@ -57,38 +56,27 @@ export function PoolDialog({
     const body = { name, capacity: Number(capacity) };
     const path = { orgId: organizationId, eventId };
 
-    try {
-      const { data, error, response } = pool
-        ? await poolsControllerUpdate({
+    const result = await attempt(() =>
+      pool
+        ? poolsControllerUpdate({
             client: browserApi,
             path: { ...path, poolId: pool.id },
             headers: { 'If-Match': String(pool.version) },
             body,
           })
-        : await poolsControllerCreate({ client: browserApi, path, body });
+        : poolsControllerCreate({ client: browserApi, path, body }),
+    );
 
-      if ((error as { code?: string } | undefined)?.code === 'POOL_CAPACITY_TOO_LOW') {
-        setError('capacity', {
-          message: `Can't go below the ${String((pool?.sold ?? 0) + (pool?.held ?? 0))} already sold or held`,
-        });
-        return;
-      }
-
-      if (response?.status === 409) {
-        setFormError(CONFLICT);
-        return;
-      }
-
-      if (!data) {
-        setFormError(UNREACHABLE);
-        return;
-      }
-
+    if (result.ok) {
       toast.success(pool ? 'Pool saved' : 'Pool added');
       onClose();
       router.refresh();
-    } catch {
-      setFormError(UNREACHABLE);
+    } else if (result.code === 'POOL_CAPACITY_TOO_LOW') {
+      setError('capacity', {
+        message: `Can't go below the ${String((pool?.sold ?? 0) + (pool?.held ?? 0))} already sold or held`,
+      });
+    } else {
+      setFormError(result.status === 409 ? CONFLICT : result.message);
     }
   }
 

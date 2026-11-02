@@ -25,3 +25,6 @@ Object.assign(process.env, {
   STORAGE_PUBLIC_BUCKET: 'ticketpulse-public',
   STORAGE_PUBLIC_URL: `${inject('storageEndpoint')}/ticketpulse-public`,
 });
+
+// Tests run from one address. `rate-limit.test.ts` turns limits on for itself.
+process.env.RATE_LIMITS ??= 'off';

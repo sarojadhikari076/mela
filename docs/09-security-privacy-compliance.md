@@ -47,7 +47,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 - Allow-listed CORS origins.
 - Helmet headers, HSTS, and a nonce-based CSP. Stripe's required domains are allow-listed.
 - CSRF protection for cookie-authenticated mutations, via Origin checks.
-- Global rate limit, with tighter limits on auth, lookup, promo and checkout.
+- Global rate limit per route, by session or address, with tighter limits on auth, lookup, promo, checkout and invitations (doc 14, decision 189).
 - Body size limits.
 - API docs are not publicly exposed in production until the public API launches.
 

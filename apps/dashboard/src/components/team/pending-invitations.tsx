@@ -2,7 +2,11 @@
 
 import { PaperPlane, Xmark } from '@gravity-ui/icons';
 import { Button, Card, Chip, Heading, toast } from '@heroui/react';
-import { invitationsControllerResend, invitationsControllerRevoke } from '@ticketpulse/api-client';
+import {
+  attempt,
+  invitationsControllerResend,
+  invitationsControllerRevoke,
+} from '@ticketpulse/api-client';
 import type { InvitationView } from '@ticketpulse/contracts';
 import { formatDate } from '@ticketpulse/i18n';
 import { useRouter } from 'next/navigation';
@@ -11,8 +15,6 @@ import { useState } from 'react';
 import { browserApi } from '../../lib/browser-api';
 import { ROLE_LABELS } from '../../lib/roles';
 import { ConfirmDialog } from './confirm-dialog';
-
-const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
 
 export function PendingInvitations({
   organizationId,
@@ -25,42 +27,38 @@ export function PendingInvitations({
   const [revoking, setRevoking] = useState<InvitationView | null>(null);
 
   async function resend({ id, email }: InvitationView) {
-    try {
-      const { response } = await invitationsControllerResend({
+    const result = await attempt(() =>
+      invitationsControllerResend({
         client: browserApi,
         path: { orgId: organizationId, invitationId: id },
-      });
+      }),
+    );
 
-      if (!response?.ok) {
-        toast.danger(UNREACHABLE);
-        return;
-      }
-
-      toast.success(`Sent a new invitation to ${email}`);
-      router.refresh();
-    } catch {
-      toast.danger(UNREACHABLE);
+    if (!result.ok) {
+      toast.danger(result.message);
+      return;
     }
+
+    toast.success(`Sent a new invitation to ${email}`);
+    router.refresh();
   }
 
   async function revoke({ id }: InvitationView): Promise<string | null> {
-    try {
-      const { response } = await invitationsControllerRevoke({
+    const result = await attempt(() =>
+      invitationsControllerRevoke({
         client: browserApi,
         path: { orgId: organizationId, invitationId: id },
-      });
+      }),
+    );
 
-      if (!response?.ok) {
-        return UNREACHABLE;
-      }
-
-      toast.success('Invitation withdrawn');
-      router.refresh();
-
-      return null;
-    } catch {
-      return UNREACHABLE;
+    if (!result.ok) {
+      return result.message;
     }
+
+    toast.success('Invitation withdrawn');
+    router.refresh();
+
+    return null;
   }
 
   return (

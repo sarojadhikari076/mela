@@ -1,7 +1,7 @@
 'use client';
 
 import { Card } from '@heroui/react';
-import { eventImagesControllerSetArtwork } from '@ticketpulse/api-client';
+import { eventImagesControllerSetArtwork, problemMessage } from '@ticketpulse/api-client';
 import type { EventView } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 
@@ -31,7 +31,7 @@ export function EventImages({
     });
 
     if (!data) {
-      throw new ImageUploadError((error as { title?: string } | undefined)?.title ?? UNREACHABLE);
+      throw new ImageUploadError(problemMessage(error, UNREACHABLE));
     }
 
     router.refresh();

@@ -1,3 +1,4 @@
+import { SkipThrottle } from '@nestjs/throttler';
 import { Controller, Get, Header, Param } from '@nestjs/common';
 import { ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
 import {
@@ -22,6 +23,8 @@ const AVAILABILITY_CACHE = 'public, max-age=3';
 
 @ApiTags('Public')
 @ApiNotFoundResponse({ type: PublicProblemDto.Output })
+/** Read by the Next server for everyone at once, so counting by address would stop them all. */
+@SkipThrottle()
 @Controller('public/events')
 export class PublicEventsController {
   constructor(private readonly events: PublicEventsService) {}

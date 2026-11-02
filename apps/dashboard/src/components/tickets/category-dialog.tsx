@@ -4,6 +4,7 @@ import { FloppyDisk, Plus } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  attempt,
   ticketCategoriesControllerCreate,
   ticketCategoriesControllerUpdate,
 } from '@ticketpulse/api-client';
@@ -17,7 +18,6 @@ import { FormError } from '../form-error';
 import { FormTextField } from '../form-text-field';
 import { FormDialog } from './form-dialog';
 
-const UNREACHABLE = "We couldn't reach the server. Your changes haven't been saved.";
 const CONFLICT = 'Someone else changed this category. Close this and open it again.';
 
 export function CategoryDialog({
@@ -44,31 +44,23 @@ export function CategoryDialog({
 
     const path = { orgId: organizationId, eventId };
 
-    try {
-      const { data, response } = category
-        ? await ticketCategoriesControllerUpdate({
+    const result = await attempt(() =>
+      category
+        ? ticketCategoriesControllerUpdate({
             client: browserApi,
             path: { ...path, categoryId: category.id },
             headers: { 'If-Match': String(category.version) },
             body,
           })
-        : await ticketCategoriesControllerCreate({ client: browserApi, path, body });
+        : ticketCategoriesControllerCreate({ client: browserApi, path, body }),
+    );
 
-      if (response?.status === 409) {
-        setFormError(CONFLICT);
-        return;
-      }
-
-      if (!data) {
-        setFormError(UNREACHABLE);
-        return;
-      }
-
+    if (result.ok) {
       toast.success(category ? 'Category saved' : 'Category added');
       onClose();
       router.refresh();
-    } catch {
-      setFormError(UNREACHABLE);
+    } else {
+      setFormError(result.status === 409 ? CONFLICT : result.message);
     }
   }
 

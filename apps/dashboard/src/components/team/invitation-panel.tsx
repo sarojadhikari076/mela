@@ -2,7 +2,11 @@
 
 import { ArrowRightFromSquare, Check } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph, Spinner } from '@heroui/react';
-import { invitationsControllerAccept, invitationsControllerPreview } from '@ticketpulse/api-client';
+import {
+  attempt,
+  invitationsControllerAccept,
+  invitationsControllerPreview,
+} from '@ticketpulse/api-client';
 import type { InvitationPreview } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -56,45 +60,41 @@ export function InvitationPanel({ signedInEmail }: { signedInEmail: string | nul
       return;
     }
 
-    void invitationsControllerPreview({ client: browserApi, body: { token } })
-      .then(({ data, response }) => {
-        if (data) {
-          setLoaded({ token, invitation: data });
-        } else if (response?.status === 404) {
-          setIsGone(true);
-        } else {
-          setProblem(UNREACHABLE);
-        }
-      })
-      .catch(() => {
+    void attempt(
+      () => invitationsControllerPreview({ client: browserApi, body: { token } }),
+      UNREACHABLE,
+    ).then((result) => {
+      if (result.ok && result.data) {
+        setLoaded({ token, invitation: result.data });
+      } else if (!result.ok && result.status === 404) {
+        setIsGone(true);
+      } else {
         setProblem(UNREACHABLE);
-      });
+      }
+    });
   }, [token]);
 
   async function join({ token }: Loaded) {
     setIsJoining(true);
     setProblem(null);
 
-    try {
-      const { data, error } = await invitationsControllerAccept({
-        client: browserApi,
-        body: { token },
-      });
+    const result = await attempt(
+      () => invitationsControllerAccept({ client: browserApi, body: { token } }),
+      UNREACHABLE,
+    );
 
-      if (!data) {
-        setProblem((error as { title?: string } | undefined)?.title ?? UNREACHABLE);
-        return;
-      }
+    if (result.ok && result.data) {
+      const organizationId = result.data.id;
 
       clearInvitationToken();
-      await runAuthCall(() => authClient.organization.setActive({ organizationId: data.id }));
+      await runAuthCall(() => authClient.organization.setActive({ organizationId }));
       router.replace('/');
       router.refresh();
-    } catch {
-      setProblem(UNREACHABLE);
-    } finally {
-      setIsJoining(false);
+    } else if (!result.ok) {
+      setProblem(result.message);
     }
+
+    setIsJoining(false);
   }
 
   async function signOut() {

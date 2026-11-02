@@ -3,7 +3,7 @@
 import { Calendar, CircleInfo, FloppyDisk, Picture, Receipt } from '@gravity-ui/icons';
 import { Button, Card, Form, Paragraph, Spinner, Tabs, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { eventsControllerCreate, eventsControllerUpdate } from '@ticketpulse/api-client';
+import { attempt, eventsControllerCreate, eventsControllerUpdate } from '@ticketpulse/api-client';
 import {
   DEFAULT_TIMEZONE,
   EVENT_SUMMARY_MAX_LENGTH,
@@ -31,7 +31,6 @@ import { FormTextField } from './form-text-field';
 import { TimezoneField } from './timezone-field';
 import { TabList, useUrlTab, type UrlTab } from './url-tabs';
 
-const UNREACHABLE = "We couldn't reach the server. Your changes haven't been saved.";
 const CONFLICT = 'Someone else changed this event. Reload the page to see their changes.';
 
 /** The API's rules, with times as the organiser typed them, before the timezone applies. */
@@ -231,43 +230,44 @@ export function EventForm({
   );
 
   async function create(input: EventInput) {
-    const { data } = await eventsControllerCreate({
-      client: browserApi,
-      path: { orgId: organizationId },
-      body: input,
-    });
+    const result = await attempt(() =>
+      eventsControllerCreate({
+        client: browserApi,
+        path: { orgId: organizationId },
+        body: input,
+      }),
+    );
 
-    if (!data) {
-      setFormError(UNREACHABLE);
+    if (!result.ok || !result.data) {
+      setFormError(result.ok ? null : result.message);
       return;
     }
 
     onSaved?.();
     // The list behind the drawer and the sidebar both need to know about it.
-    router.push(`/events/${data.id}`);
+    router.push(`/events/${result.data.id}`);
     router.refresh();
   }
 
   async function update(eventId: string, input: EventInput) {
-    const { data, response } = await eventsControllerUpdate({
-      client: browserApi,
-      path: { orgId: organizationId, eventId },
-      headers: { 'If-Match': String(version) },
-      body: input,
-    });
+    const result = await attempt(() =>
+      eventsControllerUpdate({
+        client: browserApi,
+        path: { orgId: organizationId, eventId },
+        headers: { 'If-Match': String(version) },
+        body: input,
+      }),
+    );
 
-    if (response?.status === 409) {
-      setFormError(CONFLICT);
+    if (!result.ok || !result.data) {
+      setFormError(
+        !result.ok && result.status === 409 ? CONFLICT : result.ok ? null : result.message,
+      );
       return;
     }
 
-    if (!data) {
-      setFormError(UNREACHABLE);
-      return;
-    }
-
-    setVersion(data.version);
-    reset(toFormValues(data));
+    setVersion(result.data.version);
+    reset(toFormValues(result.data));
     toast.success('Event saved');
     onSaved?.();
     router.refresh();
@@ -275,12 +275,7 @@ export function EventForm({
 
   async function save(values: EventFormValues) {
     setFormError(null);
-
-    try {
-      await (event ? update(event.id, toInput(values)) : create(toInput(values)));
-    } catch {
-      setFormError(UNREACHABLE);
-    }
+    await (event ? update(event.id, toInput(values)) : create(toInput(values)));
   }
 
   const details = (

@@ -38,6 +38,7 @@ export function SignInForm({ next = '/' }: { next?: Route }) {
 
   return (
     <Form
+      method="post"
       className="flex flex-col gap-4"
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(signIn)(event)}

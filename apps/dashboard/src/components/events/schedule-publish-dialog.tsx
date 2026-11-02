@@ -3,7 +3,7 @@
 import { Clock } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { eventLifecycleControllerSchedule } from '@ticketpulse/api-client';
+import { attempt, eventLifecycleControllerSchedule } from '@ticketpulse/api-client';
 import type { EventView } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -15,8 +15,6 @@ import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
 import { FormDialog } from '../tickets/form-dialog';
-
-const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
 
 const formSchema = z.object({ publishAt: z.string().min(1, 'Choose when to publish') });
 
@@ -44,25 +42,23 @@ export function SchedulePublishDialog({
   async function schedule({ publishAt }: FormValues) {
     setProblem(null);
 
-    try {
-      const { data, error } = await eventLifecycleControllerSchedule({
+    const result = await attempt(() =>
+      eventLifecycleControllerSchedule({
         client: browserApi,
         path: { orgId: organizationId, eventId: event.id },
         headers: { 'If-Match': String(event.version) },
         body: { publishAt: wallClockToInstant(publishAt, event.timezone) },
-      });
+      }),
+    );
 
-      if (!data) {
-        setProblem((error as { title?: string } | undefined)?.title ?? UNREACHABLE);
-        return;
-      }
-
-      toast.success('Publish scheduled');
-      onClose();
-      router.refresh();
-    } catch {
-      setProblem(UNREACHABLE);
+    if (!result.ok) {
+      setProblem(result.message);
+      return;
     }
+
+    toast.success('Publish scheduled');
+    onClose();
+    router.refresh();
   }
 
   return (

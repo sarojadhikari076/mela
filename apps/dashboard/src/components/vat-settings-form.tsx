@@ -3,7 +3,7 @@
 import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { organizationsControllerSetVatSettings } from '@ticketpulse/api-client';
+import { attempt, organizationsControllerSetVatSettings } from '@ticketpulse/api-client';
 import {
   VAT_RATES_BP,
   vatNumberSchema,
@@ -23,7 +23,6 @@ import { FormSelectField } from './form-select-field';
 import { FormSwitch } from './form-switch';
 import { FormTextField } from './form-text-field';
 
-const UNREACHABLE = "We couldn't reach the server. Your changes haven't been saved.";
 const CURRENCY = 'GBP';
 const EXAMPLE_PRICE_MINOR = 2400;
 const DEFAULT_RATE_BP = VAT_RATES_BP[0];
@@ -117,25 +116,23 @@ export function VatSettingsForm({
   async function save(values: VatFormValues) {
     setFormError(null);
 
-    try {
-      const { data } = await organizationsControllerSetVatSettings({
+    const result = await attempt(() =>
+      organizationsControllerSetVatSettings({
         client: browserApi,
         path: { orgId: organizationId },
         body: toInput(values),
-      });
+      }),
+    );
 
-      if (!data) {
-        setFormError(UNREACHABLE);
-        return;
-      }
-
-      // Shows the number as it was stored, not as it was typed.
-      reset(toFormValues(vatSettingsSchema.parse(data)));
-      toast.success('VAT settings saved');
-      router.refresh();
-    } catch {
-      setFormError(UNREACHABLE);
+    if (!result.ok) {
+      setFormError(result.message);
+      return;
     }
+
+    // Shows the number as it was stored, not as it was typed.
+    reset(toFormValues(vatSettingsSchema.parse(result.data)));
+    toast.success('VAT settings saved');
+    router.refresh();
   }
 
   return (
