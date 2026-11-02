@@ -31,6 +31,8 @@ const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
 const itemsSchema = z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int() }));
 const currencySchema = z.enum(SUPPORTED_CURRENCIES);
 
+export type RefundRunLink = { id: string; attempt: number };
+
 type LockedOrder = NonNullable<Awaited<ReturnType<OrdersRepository['lock']>>>;
 
 const toQuoteOrder = (order: LockedOrder): QuoteOrder => ({
@@ -101,6 +103,7 @@ export class RefundsService {
   private async open(
     orderId: string,
     { clientKey, reason, ...selection }: CreateRefund,
+    run: RefundRunLink | null,
   ): Promise<{ refund: Refund; isNew: boolean; order: LockedOrder }> {
     return this.prisma.$transaction(async (transaction) => {
       const order = await this.lock(transaction, orderId);
@@ -136,6 +139,8 @@ export class RefundsService {
           ticketIds,
           items,
           actorName: this.audit.actorName,
+          runId: run?.id ?? null,
+          runAttempt: run?.attempt ?? null,
         },
       });
 
@@ -156,8 +161,12 @@ export class RefundsService {
   }
 
   /** Stripe is called outside the transaction, so a slow answer doesn't hold the order's lock. */
-  async request(orderId: string, input: CreateRefund): Promise<RefundView> {
-    const { refund, isNew, order } = await this.open(orderId, input);
+  async request(
+    orderId: string,
+    input: CreateRefund,
+    run: RefundRunLink | null = null,
+  ): Promise<RefundView> {
+    const { refund, isNew, order } = await this.open(orderId, input, run);
     const { paymentIntentId, stripeAccountId } = order;
 
     if (isNew && paymentIntentId && stripeAccountId) {

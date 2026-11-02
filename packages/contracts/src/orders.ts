@@ -65,6 +65,7 @@ export const REFUND_REASONS = [
   'DUPLICATE',
   'FRAUDULENT',
   'EVENT_CHANGED',
+  'EVENT_CANCELLED',
   'OTHER',
 ] as const;
 
@@ -115,6 +116,31 @@ export const createRefundSchema = refundSelectionShape
 
 /** What a choice would give back, before anyone commits to it. */
 export const refundQuoteSchema = z.object({ amount: moneySchema, maximum: moneySchema });
+
+export const REFUND_RUN_STATUSES = ['NOT_STARTED', 'RUNNING', 'FINISHED'] as const;
+
+/** Where refunding a whole cancelled event has got to. */
+export const refundRunSchema = z.object({
+  status: z.enum(REFUND_RUN_STATUSES),
+  /** Orders still to refund or cancel, and what they're owed. */
+  remainingOrders: z.number().int(),
+  remaining: moneySchema,
+  /** Refunds by this run that have finished. */
+  refundedOrders: z.number().int(),
+  refunded: moneySchema,
+  inProgressOrders: z.number().int(),
+  failures: z.array(
+    z.object({
+      orderId: z.uuid(),
+      code: z.string(),
+      buyerName: z.string(),
+      amount: moneySchema,
+      reason: z.string(),
+    }),
+  ),
+  /** Paid some other way than Stripe, so they need sorting out by hand. */
+  manualOrders: z.number().int(),
+});
 
 export const cancelOrderSchema = z.strictObject({ returnToSale: z.boolean() });
 
@@ -335,6 +361,7 @@ export type Refund = z.infer<typeof refundSchema>;
 export type RefundReason = (typeof REFUND_REASONS)[number];
 export type RefundSelection = z.infer<typeof refundSelectionSchema>;
 export type CreateRefund = z.infer<typeof createRefundSchema>;
+export type RefundRun = z.infer<typeof refundRunSchema>;
 export type RefundQuote = z.infer<typeof refundQuoteSchema>;
 export type CancelOrder = z.infer<typeof cancelOrderSchema>;
 export type UpdateOrderBuyer = z.infer<typeof updateOrderBuyerSchema>;

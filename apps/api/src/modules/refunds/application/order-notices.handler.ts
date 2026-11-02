@@ -16,6 +16,8 @@ import { RefundsRepository } from '../infrastructure/refunds.repository.js';
 import { ORDER_REFUNDED_TOPIC } from './refund-settlement.service.js';
 import { ORDER_CANCELLED_TOPIC } from './refunds.service.js';
 
+const EVENT_CANCELLED = 'EVENT_CANCELLED';
+
 const refundedSchema = z.object({ refundId: z.uuid() });
 const cancelledSchema = z.object({ orderId: z.uuid() });
 
@@ -39,15 +41,19 @@ export class OrderNoticesHandler implements OnModuleInit {
     this.registry.on(ORDER_CANCELLED_TOPIC, (payload) => this.cancelled(payload));
   }
 
+  private eventOf({ organizationId, eventId }: OrderRecord) {
+    return this.cls.run(() => {
+      this.tenant.enter(organizationId);
+
+      return this.events.find(eventId);
+    });
+  }
+
   private async send(
     order: OrderRecord,
     notice: { subject: string; heading: string; paragraphs: string[]; hasTickets: boolean },
   ): Promise<void> {
-    const { name: eventName } = await this.cls.run(() => {
-      this.tenant.enter(order.organizationId);
-
-      return this.events.find(order.eventId);
-    });
+    const { name: eventName } = await this.eventOf(order);
     const organiserName = await this.events.organiserName(order.eventId);
     const token = signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET'));
 
@@ -82,6 +88,7 @@ export class OrderNoticesHandler implements OnModuleInit {
       subject: `Your refund of ${amount}`,
       heading: `We’ve refunded ${amount}`,
       paragraphs: [
+        ...(refund.reason === EVENT_CANCELLED ? ['This event has been cancelled.'] : []),
         'It goes back to the card you paid with, and usually arrives within 5 to 10 working days.',
         ...(voided > 0
           ? [
@@ -103,10 +110,15 @@ export class OrderNoticesHandler implements OnModuleInit {
       return;
     }
 
+    const event = await this.eventOf(order);
+
     await this.send(order, {
       subject: `Your order ${order.code} was cancelled`,
       heading: 'Your order was cancelled',
-      paragraphs: ['Your tickets for this order no longer work.'],
+      paragraphs: [
+        ...(event.status === 'CANCELLED' ? ['This event has been cancelled.'] : []),
+        'Your tickets for this order no longer work.',
+      ],
       hasTickets: false,
     });
     await this.orders.markCancelEmailed(order.id, this.clock.now());

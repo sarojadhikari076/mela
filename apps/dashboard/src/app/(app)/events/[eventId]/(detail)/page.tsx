@@ -20,6 +20,7 @@ import { ListScope } from '../../../../../components/data/list-scope';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
 import { SetupChecklist } from '../../../../../components/events/setup-checklist';
+import { RefundRunPanel } from '../../../../../components/orders/refund-run-panel';
 import { Panel } from '../../../../../components/panel';
 import { TextLink } from '../../../../../components/text-link';
 import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/attention-labels';
@@ -36,6 +37,7 @@ import {
   FEE_MODE_LABELS,
   REFUND_POLICY_LABELS,
 } from '../../../../../lib/event-status';
+import { canRefundOrders } from '../../../../../lib/roles';
 import { describeRange, readSalesRange } from '../../../../../lib/sales-range';
 import {
   getActiveMembership,
@@ -99,6 +101,7 @@ export default async function EventPage({
     ({ eventId: id, ticketTypeId }) => id === event.id && ticketTypeId !== null,
   );
   const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
+  const canRefund = canRefundOrders(organization.role);
   const isEditable = event.status === 'DRAFT' || event.status === 'PUBLISHED';
   const soldByTicket = sales
     ? new Map(sales.byTicket.map(({ ticketTypeId, sold }) => [ticketTypeId, sold]))
@@ -114,9 +117,17 @@ export default async function EventPage({
             <Alert.Title>This event is cancelled</Alert.Title>
             <Alert.Description>
               Sales have stopped, and everyone who bought a ticket is owed a refund.
+              {!canRefund && ' Ask an owner, admin or finance to send them.'}
             </Alert.Description>
           </Alert.Content>
         </Alert>
+      )}
+      {event.status === 'CANCELLED' && canRefund && (
+        <RefundRunPanel
+          eventId={event.id}
+          eventName={event.name}
+          organizationId={organization.id}
+        />
       )}
       {event.status === 'ARCHIVED' && (
         <Alert>

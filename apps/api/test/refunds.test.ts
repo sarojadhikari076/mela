@@ -1,12 +1,18 @@
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
-import { createdCheckoutSchema, orderDetailSchema, type OrderDetail } from '@ticketpulse/contracts';
+import {
+  createdCheckoutSchema,
+  orderDetailSchema,
+  refundRunSchema,
+  type OrderDetail,
+} from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
+import { RefundRunsService } from '../src/modules/refunds/application/refund-runs.service.js';
 import { RefundSettlement } from '../src/modules/refunds/application/refund-settlement.service.js';
 import { TicketsRepository } from '../src/modules/ticketing/index.js';
 import { OrdersRepository } from '../src/modules/orders/index.js';
@@ -636,6 +642,187 @@ describe('refunds and cancelling', () => {
 
       await refund(order.id, { kind: 'FULL', includeFees: true }).expect(201);
       await pdf().expect(404);
+    });
+  });
+
+  describe('refunding a whole cancelled event', () => {
+    let bulkEvent: { id: string; slug: string };
+    let bulkCategory: string;
+
+    const runPath = () => `${orgPath()}/events/${bulkEvent.id}/refund-run`;
+    const view = async () =>
+      refundRunSchema.parse(
+        (await http().get(runPath()).set('Cookie', owner.cookie).expect(200)).body,
+      );
+    const advance = () => app.get(RefundRunsService, { strict: false }).advance();
+
+    async function setUpEvent() {
+      const created = await post(`${orgPath()}/events`)
+        .send({ ...details, name: `Bulk ${randomUUID().slice(0, 6)}` })
+        .expect(201);
+
+      bulkEvent = created.body as typeof bulkEvent;
+
+      const category = await post(`${orgPath()}/events/${bulkEvent.id}/ticket-categories`)
+        .send({ name: 'General', description: '' })
+        .expect(201);
+
+      bulkCategory = (category.body as { id: string }).id;
+      event = bulkEvent;
+      categoryId = bulkCategory;
+
+      const paid = await addTicket();
+      const free = await addTicket({ kind: 'FREE', priceMinor: 0 });
+      const { version } = await prisma.event.findUniqueOrThrow({ where: { id: bulkEvent.id } });
+
+      await post(`${orgPath()}/events/${bulkEvent.id}/publish`)
+        .set('If-Match', String(version))
+        .expect(200);
+
+      return { paid, free };
+    }
+
+    async function cancelEvent() {
+      const { version } = await prisma.event.findUniqueOrThrow({ where: { id: bulkEvent.id } });
+
+      await post(`${orgPath()}/events/${bulkEvent.id}/cancel`)
+        .set('If-Match', String(version))
+        .expect(200);
+    }
+
+    it('only runs on a cancelled event, and only for those who can refund', async () => {
+      await setUpEvent();
+      await post(runPath()).expect(409);
+      await cancelEvent();
+      await post(runPath(), manager).expect(403);
+      await http()
+        .get(`/v1/organizations/${strangerOrganizationId}/events/${bulkEvent.id}/refund-run`)
+        .set('Cookie', stranger.cookie)
+        .expect(404);
+    });
+
+    it('refunds every paid order, cancels free ones, and finishes', async () => {
+      const { paid, free } = await setUpEvent();
+      const first = await buy(paid, 2);
+      const second = await buy(paid, 1);
+      const third = await buy(free, 1);
+
+      await refund(second.id, { kind: 'AMOUNT', amountMinor: 500 }).expect(201);
+      await cancelEvent();
+      stripe.refundRequests = [];
+
+      await expect(view()).resolves.toMatchObject({
+        status: 'NOT_STARTED',
+        remainingOrders: 3,
+        remaining: { amountMinor: first.totalMinor + second.totalMinor - 500 },
+      });
+
+      await post(runPath(), finance).expect(202);
+      await post(runPath()).expect(202);
+      await advance();
+      await advance();
+
+      expect(stripe.refundRequests.map(({ amountMinor }) => amountMinor).sort()).toEqual(
+        [first.totalMinor, second.totalMinor - 500].sort(),
+      );
+      await expect(read(first.id)).resolves.toMatchObject({ status: 'REFUNDED' });
+      await expect(read(second.id)).resolves.toMatchObject({ status: 'REFUNDED' });
+      await expect(
+        prisma.refund.findFirst({ where: { orderId: first.id } }),
+      ).resolves.toMatchObject({
+        reason: 'EVENT_CANCELLED',
+        includeFees: true,
+        returnToSale: false,
+      });
+      await expect(read(third.id)).resolves.toMatchObject({ status: 'CANCELLED' });
+      await expect(view()).resolves.toMatchObject({
+        status: 'FINISHED',
+        remainingOrders: 0,
+        refundedOrders: 2,
+        failures: [],
+      });
+      await expect(
+        prisma.auditLog.count({
+          where: { targetId: bulkEvent.id, action: 'REFUND_RUN_STARTED' },
+        }),
+      ).resolves.toBe(1);
+    });
+
+    it('reports what failed, retries only that, and carries on past it', async () => {
+      const { paid } = await setUpEvent();
+      const first = await buy(paid, 1);
+      const second = await buy(paid, 1);
+
+      await cancelEvent();
+      await post(runPath()).expect(202);
+      stripe.refusal = 'Insufficient funds';
+      await advance();
+
+      const failed = await view();
+
+      expect(failed.status).toBe('FINISHED');
+      expect(failed.failures.map(({ code }) => code).sort()).toEqual(
+        [first.code, second.code].sort(),
+      );
+      expect(failed.failures[0]?.reason).toBe('Insufficient funds');
+
+      const report = await http()
+        .get(`${runPath()}/report`)
+        .set('Cookie', owner.cookie)
+        .expect(200);
+
+      expect(report.text).toContain('Insufficient funds');
+
+      stripe.refusal = null;
+      stripe.refundRequests = [];
+      await post(`${runPath()}/retry`).expect(202);
+      await post(`${runPath()}/retry`).expect(409);
+      await advance();
+
+      expect(stripe.refundRequests).toHaveLength(2);
+      await expect(view()).resolves.toMatchObject({
+        status: 'FINISHED',
+        refundedOrders: 2,
+        failures: [],
+      });
+    });
+
+    it('waits for a refund that is still pending before finishing', async () => {
+      const { paid } = await setUpEvent();
+      const order = await buy(paid, 1);
+
+      await cancelEvent();
+      await post(runPath()).expect(202);
+      stripe.refundStatus = 'pending';
+      await advance();
+      await expect(view()).resolves.toMatchObject({ status: 'RUNNING', inProgressOrders: 1 });
+      await advance();
+      expect(stripe.refundRequests).toHaveLength(1);
+
+      const pending = await prisma.refund.findFirstOrThrow({ where: { orderId: order.id } });
+
+      stripe.refundStatus = 'succeeded';
+      await app
+        .get(RefundSettlement, { strict: false })
+        .fromStripe(order.stripeAccountId ?? '', `re_${pending.id}`);
+      await advance();
+      await expect(view()).resolves.toMatchObject({ status: 'FINISHED', refundedOrders: 1 });
+    });
+
+    it('leaves orders Stripe never saw for a person, and says how many', async () => {
+      const { paid } = await setUpEvent();
+      const order = await buy(paid, 1);
+
+      await prisma.order.update({ where: { id: order.id }, data: { paymentIntentId: null } });
+      await cancelEvent();
+      await post(runPath()).expect(202);
+      await advance();
+
+      await expect(view()).resolves.toMatchObject({
+        status: 'FINISHED',
+        manualOrders: 1,
+        remainingOrders: 0,
+      });
     });
   });
 });

@@ -173,7 +173,7 @@ Short manual codes are stored separately and looked up online, for damaged scree
 | Partial, by amount | Money only, tickets stay valid, capacity stays sold, and the fee stays |
 | Platform fee | The organiser chooses per refund. "Refund the booking fee" adds each item's fee to the amount and sets `refund_application_fee`, so Stripe returns our fee in proportion |
 | Cancel an order | Only from `PAID`. Voids tickets, optionally returns capacity, and moves no money. A refund is how money goes back |
-| Event cancelled | Bulk refund job with progress, retries and a report. **Not built** |
+| Event cancelled | An owner, admin or finance presses Refund everyone. A job refunds each order with its booking fee, cancels free ones, and shows progress, failures, a retry and a report |
 
 Rules that apply throughout:
 
@@ -189,6 +189,9 @@ Rules that apply throughout:
 - A scanned ticket cannot be refunded without an explicit override. **Not built, because scans don't exist yet.**
 - Capacity returns to the pool only when the organiser chooses to resell it.
 - The buyer gets an email once a refund succeeds or an order is cancelled.
+- Cancelling an event moves no money, because event managers can cancel and can't refund. `event.cancelled` has no consumer. The event's page shows what's owed until someone starts the run.
+- A `refund_run` is one per event, and a sweep every few seconds advances it. Each order takes the same path as a refund from the drawer, keyed on the run, attempt and order, so a crash can't refund twice. One order failing doesn't stop the rest. A run finishes when nothing is left to try and nothing is pending. A retry raises `attempt`, which tries only what's still owed.
+- Orders paid some other way than Stripe are left out, and counted for a person to sort out.
 
 ## 7. Payment plans
 

@@ -41,7 +41,7 @@ const COPY: Record<
   },
   CANCEL: {
     title: 'Cancel this event?',
-    body: 'Sales stop straight away, and this can’t be undone. Everyone who has bought a ticket is owed a refund.',
+    body: 'Sales stop straight away, and this can’t be undone. No money moves yet. Everyone who has bought a ticket is owed a refund, which you send from the event’s page next.',
     confirm: 'Cancel event',
     status: 'danger',
   },

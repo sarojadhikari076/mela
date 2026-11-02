@@ -17,6 +17,32 @@ enum RefundKind {
   @@map("refund_kind")
 }
 
+enum RefundRunStatus {
+  RUNNING
+  FINISHED
+
+  @@map("refund_run_status")
+}
+
+// Refunding a whole cancelled event, one order at a time. See doc 07.
+model RefundRun {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  eventId        String          @unique @map("event_id") @db.Uuid
+  status         RefundRunStatus @default(RUNNING)
+  // Goes up with each retry, so orders that failed are tried again.
+  attempt        Int             @default(1)
+  startedByName  String          @map("started_by_name")
+  finishedAt     DateTime?       @map("finished_at") @db.Timestamptz
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  refunds Refund[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@map("refund_run")
+}
+
 model Refund {
   id             String       @id @default(uuid(7)) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
@@ -37,13 +63,18 @@ model Refund {
   stripeRefundId String?      @unique @map("stripe_refund_id")
   failureReason  String?      @map("failure_reason")
   actorName      String       @map("actor_name")
+  // Set when part of refunding a whole event.
+  runId          String?      @map("run_id") @db.Uuid
+  runAttempt     Int?         @map("run_attempt")
   finishedAt     DateTime?    @map("finished_at") @db.Timestamptz
   noticeSentAt   DateTime?    @map("notice_sent_at") @db.Timestamptz
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order Order      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  run   RefundRun? @relation(fields: [runId], references: [id], onDelete: Restrict)
 
   @@unique([orderId, clientKey])
   @@index([organizationId])
+  @@index([runId])
   @@map("refund")
 }

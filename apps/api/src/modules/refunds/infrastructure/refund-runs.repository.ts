@@ -1,0 +1,105 @@
+import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@ticketpulse/db';
+
+import { PrismaService } from '../../../core/database/prisma.service.js';
+
+const LIVE = ['PAID', 'PARTIALLY_REFUNDED'] as const;
+const REPORT_LIMIT = 50_000;
+
+/** Stripe's, or free. Anything else was paid some other way, so no job can return it. */
+const REACHABLE: Prisma.OrderWhereInput = {
+  OR: [{ paymentIntentId: { not: null } }, { totalMinor: 0 }],
+};
+
+/** Raw orders read here always name the event, which belongs to the caller or the worker's run. */
+@Injectable()
+export class RefundRunsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  find(organizationId: string, eventId: string) {
+    return this.prisma.refundRun.findFirst({ where: { organizationId, eventId } });
+  }
+
+  running() {
+    return this.prisma.refundRun.findMany({ where: { status: 'RUNNING' } });
+  }
+
+  private owed(eventId: string): Prisma.OrderWhereInput {
+    return { eventId, status: { in: [...LIVE] }, ...REACHABLE };
+  }
+
+  /** Nothing this attempt has tried, and nothing already on its way. */
+  next(run: { id: string; eventId: string; attempt: number }, take: number) {
+    return this.prisma.order.findMany({
+      where: {
+        ...this.owed(run.eventId),
+        refunds: {
+          none: {
+            OR: [{ runId: run.id, runAttempt: run.attempt }, { status: 'PENDING' }],
+          },
+        },
+      },
+      orderBy: { id: 'asc' },
+      take,
+    });
+  }
+
+  async isDone(run: { id: string; eventId: string; attempt: number }): Promise<boolean> {
+    const [left, pending] = await Promise.all([
+      this.next(run, 1),
+      this.prisma.refund.count({ where: { eventId: run.eventId, status: 'PENDING' } }),
+    ]);
+
+    return left.length === 0 && pending === 0;
+  }
+
+  async finish(id: string, now: Date): Promise<void> {
+    await this.prisma.refundRun.updateMany({
+      where: { id, status: 'RUNNING' },
+      data: { status: 'FINISHED', finishedAt: now },
+    });
+  }
+
+  async remaining(eventId: string) {
+    const { _count, _sum } = await this.prisma.order.aggregate({
+      where: this.owed(eventId),
+      _count: { _all: true },
+      _sum: { totalMinor: true, refundedMinor: true },
+    });
+
+    return {
+      orders: _count._all,
+      amountMinor: (_sum.totalMinor ?? 0) - (_sum.refundedMinor ?? 0),
+    };
+  }
+
+  manualOrders(eventId: string) {
+    return this.prisma.order.count({
+      where: {
+        eventId,
+        status: { in: [...LIVE] },
+        paymentIntentId: null,
+        totalMinor: { gt: 0 },
+      },
+    });
+  }
+
+  refunds(runId: string) {
+    return this.prisma.refund.findMany({
+      where: { runId },
+      include: {
+        order: { select: { id: true, code: true, firstName: true, lastName: true, status: true } },
+      },
+      orderBy: { id: 'desc' },
+    });
+  }
+
+  /** Every order on the event, for the report. */
+  orders(eventId: string) {
+    return this.prisma.order.findMany({
+      where: { eventId },
+      orderBy: { code: 'asc' },
+      take: REPORT_LIMIT,
+    });
+  }
+}

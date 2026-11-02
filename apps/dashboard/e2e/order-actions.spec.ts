@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
-import { expect, STORAGE_STATE, test, type Page } from './support';
+import { expect, SEEDED_ORGANIZATION, STORAGE_STATE, test, type Page } from './support';
 
 const STOREFRONT = 'http://localhost:3000';
+const API = 'http://localhost:4000/v1';
 
 async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('First name').fill('Ada');
@@ -112,5 +113,116 @@ test.describe('order actions', () => {
 
     await expect(page.getByText(/Cancelled order TP-/).first()).toBeVisible();
     await expect(page.getByText(/Downloaded the tickets for TP-/).first()).toBeVisible();
+  });
+
+  test('a cancelled event is refunded from its page, once someone chooses to', async ({ page }) => {
+    test.setTimeout(60_000);
+
+    const name = `E2E Bulk ${String(Date.now())}`;
+    const { request } = page;
+    const headers = { Origin: 'http://localhost:3001' };
+    const memberships = (await (await request.get(`${API}/organizations`)).json()) as {
+      items: { id: string; slug: string }[];
+    };
+    const org = memberships.items.find(({ slug }) => slug === SEEDED_ORGANIZATION.slug)?.id ?? '';
+    const base = `${API}/organizations/${org}`;
+    const send = async <T>(path: string, data: object, version?: number) => {
+      const response = await request.post(`${base}${path}`, {
+        data,
+        headers: { ...headers, ...(version && { 'If-Match': String(version) }) },
+      });
+
+      expect(response.ok()).toBe(true);
+
+      return (await response.json()) as T;
+    };
+    const event = await send<{ id: string; slug: string; version: number }>('/events', {
+      name,
+      description: 'A free event, so no card is needed.',
+      venueName: 'Riverside Park',
+      venueAddress: '1 River Road',
+      city: 'Bristol',
+      timezone: 'Europe/London',
+      refundPolicy: 'UP_TO_7_DAYS',
+      startsAt: '2031-07-02T15:00:00.000Z',
+      endsAt: '2031-07-04T22:00:00.000Z',
+    });
+    const category = await send<{ id: string }>(`/events/${event.id}/ticket-categories`, {
+      name: 'General',
+      description: '',
+    });
+
+    await send(`/events/${event.id}/ticket-types`, {
+      categoryId: category.id,
+      name: 'Free Pass',
+      description: '',
+      itemType: 'ADMISSION',
+      saleMode: 'STANDALONE',
+      visibility: 'PUBLIC',
+      kind: 'FREE',
+      priceMinor: 0,
+      currency: 'GBP',
+      ownCapacity: 10,
+      poolIds: [],
+      salesStartsAt: null,
+      salesEndsAt: null,
+      validFrom: null,
+      validUntil: null,
+      releaseAfterId: null,
+      minPerOrder: 1,
+      maxPerOrder: 4,
+      maxPerParent: null,
+      minimumAge: null,
+      parentIds: [],
+      optionGroupIds: [],
+      imageId: null,
+    });
+
+    const version = async () =>
+      (
+        (await (await request.get(`${base}/events/${event.id}`)).json()) as {
+          version: number;
+        }
+      ).version;
+
+    await send(`/events/${event.id}/publish`, {}, await version());
+
+    const buyer = await page.context().newPage();
+
+    await buyer.goto(`${STOREFRONT}/e/${event.slug}`);
+
+    const tickets = buyer.getByRole('region', { name: 'Tickets' });
+
+    await tickets.getByRole('button', { name: 'One more Free Pass' }).click();
+    await tickets.getByRole('button', { name: 'Continue' }).click();
+    await fillBuyer(buyer, `bulk-${randomUUID().slice(0, 8)}@example.com`);
+    await buyer.getByRole('button', { name: 'Get tickets' }).click();
+    await expect(buyer.getByRole('heading', { name: "You're going!" })).toBeVisible();
+    await buyer.close();
+
+    await send(`/events/${event.id}/cancel`, {}, await version());
+
+    await page.goto(`/events/${event.id}`);
+    await expect(page.getByText('1 order still owed')).toBeVisible({ timeout: 15_000 });
+    await page.getByRole('button', { name: 'Refund everyone' }).click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: /^Refund / })
+      .click();
+
+    await expect(page.getByRole('heading', { name: 'Refunds for this event' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Download report' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Refund everyone' })).toBeHidden();
+    await expect
+      .poll(
+        async () => {
+          const run = await request.get(`${base}/events/${event.id}/refund-run`);
+
+          return ((await run.json()) as { status: string; remainingOrders: number })
+            .remainingOrders;
+        },
+        { timeout: 20_000 },
+      )
+      .toBe(0);
   });
 });

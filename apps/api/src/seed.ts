@@ -1155,6 +1155,12 @@ async function removeTestData(prisma: PrismaClient): Promise<number> {
 
   return prisma.$transaction(async (transaction) => {
     await transaction.issuedTicket.deleteMany({ where: { event } });
+    await transaction.refund.deleteMany({ where: { order: { event } } });
+    const events = await transaction.event.findMany({ where: event, select: { id: true } });
+
+    await transaction.refundRun.deleteMany({
+      where: { eventId: { in: events.map(({ id }) => id) } },
+    });
     await transaction.orderAnswer.deleteMany({ where: { order: { event } } });
     await transaction.orderItem.deleteMany({ where: { order: { event } } });
     await transaction.order.deleteMany({ where: { event } });

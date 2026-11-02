@@ -117,6 +117,10 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Sent the tickets for ${targetLabel} again`;
     case 'ORDER_TICKETS_DOWNLOADED':
       return `Downloaded the tickets for ${targetLabel}`;
+    case 'REFUND_RUN_STARTED':
+      return `Started refunding everyone for ${targetLabel}`;
+    case 'REFUND_RUN_RETRIED':
+      return `Retried the failed refunds for ${targetLabel}`;
     case 'VAT_SETTINGS_CHANGED':
       return `Changed the VAT settings from ${vatName(before)} to ${vatName(after)}`;
     case 'PAYOUTS_CONNECTED':

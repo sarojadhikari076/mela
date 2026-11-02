@@ -23,6 +23,7 @@ export const REFUND_REASON_LABELS: Record<RefundReason, string> = {
   DUPLICATE: 'Duplicate order',
   FRAUDULENT: 'Fraud',
   EVENT_CHANGED: 'The event changed',
+  EVENT_CANCELLED: 'The event was cancelled',
   OTHER: 'Something else',
 };
 

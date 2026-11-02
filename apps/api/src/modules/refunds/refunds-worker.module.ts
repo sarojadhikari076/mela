@@ -11,8 +11,12 @@ import { PromotionsWorkerModule } from '../promotions/index.js';
 import { TicketingWorkerModule } from '../ticketing/index.js';
 import { OrderNoticesHandler } from './application/order-notices.handler.js';
 import { RefundChangedHandler } from './application/refund-changed.handler.js';
+import { REFUND_RUNS_QUEUE, RefundRunsProcessor } from './application/refund-runs.processor.js';
+import { RefundRunsService } from './application/refund-runs.service.js';
 import { RefundSettlement } from './application/refund-settlement.service.js';
+import { RefundsService } from './application/refunds.service.js';
 import { REFUND_SWEEP_QUEUE, RefundSweepProcessor } from './application/refund-sweep.processor.js';
+import { RefundRunsRepository } from './infrastructure/refund-runs.repository.js';
 import { RefundsRepository } from './infrastructure/refunds.repository.js';
 
 /** The worker's side of refunds. It has no controllers, so no HTTP code loads here. */
@@ -26,14 +30,19 @@ import { RefundsRepository } from './infrastructure/refunds.repository.js';
     PromotionsWorkerModule,
     TicketingWorkerModule,
     BullModule.registerQueue({ name: REFUND_SWEEP_QUEUE }),
+    BullModule.registerQueue({ name: REFUND_RUNS_QUEUE }),
   ],
   providers: [
     EmailSender,
     OrderNoticesHandler,
     RefundChangedHandler,
+    RefundRunsProcessor,
+    RefundRunsRepository,
+    RefundRunsService,
     RefundSettlement,
     RefundSweepProcessor,
     RefundsRepository,
+    RefundsService,
   ],
 })
 export class RefundsWorkerModule {}

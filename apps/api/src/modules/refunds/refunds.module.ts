@@ -1,18 +1,35 @@
 import { Module } from '@nestjs/common';
 
+import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { PaymentsModule } from '../payments/index.js';
 import { PromotionsModule } from '../promotions/index.js';
 import { TicketingModule } from '../ticketing/index.js';
+import { RefundRunsController } from './api/refund-runs.controller.js';
 import { RefundsController } from './api/refunds.controller.js';
+import { RefundRunsService } from './application/refund-runs.service.js';
 import { RefundSettlement } from './application/refund-settlement.service.js';
 import { RefundsService } from './application/refunds.service.js';
+import { RefundRunsRepository } from './infrastructure/refund-runs.repository.js';
 import { RefundsRepository } from './infrastructure/refunds.repository.js';
 
 @Module({
-  imports: [InventoryModule, OrdersModule, PaymentsModule, PromotionsModule, TicketingModule],
-  controllers: [RefundsController],
-  providers: [RefundSettlement, RefundsRepository, RefundsService],
+  imports: [
+    EventsModule,
+    InventoryModule,
+    OrdersModule,
+    PaymentsModule,
+    PromotionsModule,
+    TicketingModule,
+  ],
+  controllers: [RefundRunsController, RefundsController],
+  providers: [
+    RefundRunsRepository,
+    RefundRunsService,
+    RefundSettlement,
+    RefundsRepository,
+    RefundsService,
+  ],
 })
 export class RefundsModule {}

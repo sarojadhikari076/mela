@@ -179,6 +179,9 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/orders/:orderId/resend-email
 /v1/organizations/:orgId/orders/:orderId/tickets.pdf
 /v1/orders/:code/tickets.pdf                             with x-order-token
+/v1/organizations/:orgId/events/:eventId/refund-run      GET, POST
+/v1/organizations/:orgId/events/:eventId/refund-run/retry
+/v1/organizations/:orgId/events/:eventId/refund-run/report
 /v1/seating-plans
 /v1/assistant/draft-event
 /v1/assistant/ask

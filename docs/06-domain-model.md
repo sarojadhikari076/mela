@@ -148,6 +148,8 @@ refund  organization_id, event_id, order_id, client_key, status, kind, reason, a
         finished_at, notice_sent_at     UNIQUE(order_id, client_key), UNIQUE(stripe_refund_id)
 ```
 
+`refund_run` is one per event: `status` (`RUNNING` or `FINISHED`), `attempt`, `started_by_name`. `refund.run_id` and `run_attempt` link the refunds it made. Progress and failures are read from those rows, never stored.
+
 `status` is `PENDING`, `SUCCEEDED` or `FAILED`. `kind` is `FULL`, `ITEMS` or `AMOUNT`. `client_key` comes from the browser, so a double click refunds once. `order.refunded_minor` only counts money that has gone, and `CHECK` constraints stop it passing `total_minor`, or `order_item.refunded_quantity` passing `quantity`. `order_item.pool_ids` keeps the pools one item drew from, so its place goes back to the right ones however the ticket has changed since. `order.version` moves on with each edit to the buyer, for `If-Match`.
 
 ### Reliability tables
@@ -279,7 +281,7 @@ stateDiagram-v2
   ARCHIVED --> [*]
 ```
 
-`events/domain/event-lifecycle.ts` holds the transitions and is the only place that decides them. Cancelled and archived events refuse edits. Every change moves `version` on and writes `event.<status>` to the outbox in the same transaction. Nothing consumes `event.cancelled` yet: the bulk refund job in doc 07 must.
+`events/domain/event-lifecycle.ts` holds the transitions and is the only place that decides them. Cancelled and archived events refuse edits. Every change moves `version` on and writes `event.<status>` to the outbox in the same transaction. Nothing consumes `event.cancelled`: refunding a cancelled event is a separate choice (doc 07).
 
 `event_type`, `summary`, `minimum_age`, `refund_policy` and `refund_policy_details` sit on `event`. A null `refund_policy` means none has been chosen, and publishing refuses it.
 
