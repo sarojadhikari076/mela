@@ -30,8 +30,8 @@ export class RefundsRepository {
     });
   }
 
-  async markNoticed(id: string, now: Date): Promise<void> {
-    await this.prisma.refund.update({ where: { id }, data: { noticeSentAt: now } });
+  async markNoticed(transaction: Prisma.TransactionClient, id: string, now: Date): Promise<void> {
+    await transaction.refund.update({ where: { id }, data: { noticeSentAt: now } });
   }
 
   /** Only the caller that gets a row back may act on the change. */

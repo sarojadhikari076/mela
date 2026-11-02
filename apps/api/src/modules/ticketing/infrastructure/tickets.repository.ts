@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
 import { PrismaService } from '../../../core/database/prisma.service.js';
-import type { OrderRecord } from '../../orders/index.js';
+import { OrdersRepository, type OrderRecord } from '../../orders/index.js';
 import { CURRENT_KEY_ID } from '../domain/ticket-credential.js';
 
 const ADMISSION = 'ADMISSION';
@@ -30,7 +30,10 @@ export function ticketCount(order: OrderRecord): number {
 
 @Injectable()
 export class TicketsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly orders: OrdersRepository,
+  ) {}
 
   listForOrder(orderId: string) {
     return this.prisma.issuedTicket.findMany({
@@ -69,18 +72,28 @@ export class TicketsRepository {
         return;
       }
 
-      await this.prisma.issuedTicket.createMany({
-        data: missing.map(({ item, position }) => ({
-          organizationId,
-          eventId,
-          orderId,
-          orderItemId: item.id,
-          position,
-          name: item.nameSnapshot,
-          manualCode: newManualCode(),
-          keyId: CURRENT_KEY_ID,
-        })),
-        skipDuplicates: true,
+      await this.prisma.$transaction(async (transaction) => {
+        const { count } = await transaction.issuedTicket.createMany({
+          data: missing.map(({ item, position }) => ({
+            organizationId,
+            eventId,
+            orderId,
+            orderItemId: item.id,
+            position,
+            name: item.nameSnapshot,
+            manualCode: newManualCode(),
+            keyId: CURRENT_KEY_ID,
+          })),
+          skipDuplicates: true,
+        });
+
+        if (count > 0) {
+          await this.orders.recordEvent(transaction, {
+            order,
+            type: 'TICKETS_ISSUED',
+            data: { count: String(count) },
+          });
+        }
       });
     }
 

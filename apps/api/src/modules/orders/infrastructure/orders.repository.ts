@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import type { OrderEventType } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
+import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import { Clock } from '../../../core/time/clock.js';
 
 export const ORDER_PAID_TOPIC = 'order.paid';
 export const ORDER_EMAIL_REQUESTED_TOPIC = 'order.email_requested';
@@ -19,9 +22,39 @@ export type NewOrder = Prisma.OrderUncheckedCreateInput & {
   answers: NewAnswer[];
 };
 
+type TimelineClient = Pick<Prisma.TransactionClient, 'orderEvent'>;
+type TimelineEntry = {
+  order: { id: string; organizationId: string };
+  type: OrderEventType;
+  data?: Record<string, string>;
+  /** Whoever is acting now, unless someone outside the team is. */
+  actorName?: string;
+};
+
 @Injectable()
 export class OrdersRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditLog,
+    private readonly clock: Clock,
+  ) {}
+
+  /** Takes the caller's transaction, so the timeline can't disagree with the change. */
+  async recordEvent(
+    client: TimelineClient,
+    { order, type, data = {}, actorName = this.audit.actorName }: TimelineEntry,
+  ): Promise<void> {
+    await client.orderEvent.create({
+      data: {
+        organizationId: order.organizationId,
+        orderId: order.id,
+        type,
+        data,
+        actorName,
+        occurredAt: this.clock.now(),
+      },
+    });
+  }
 
   /** Inside a purchase's transaction, so sold capacity and its order can't disagree. */
   async create(
@@ -54,6 +87,15 @@ export class OrdersRepository {
     }
 
     await transaction.orderAnswer.createMany({ data: rows });
+    await this.recordEvent(transaction, {
+      order: { id, organizationId },
+      type: 'ORDER_PLACED',
+      actorName: `${order.firstName} ${order.lastName}`,
+      data: {
+        totalMinor: String(order.totalMinor),
+        ...(order.promoCode && { promoCode: order.promoCode }),
+      },
+    });
     await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId: id });
   }
 
@@ -103,11 +145,29 @@ export class OrdersRepository {
     });
   }
 
-  async markCancelEmailed(id: string, now: Date): Promise<void> {
-    await this.prisma.order.updateMany({ where: { id }, data: { cancelEmailSentAt: now } });
+  /** After the send, because the timeline says only what really went, and to which address. */
+  async markCancelEmailed(order: OrderRecord, now: Date): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.order.updateMany({
+        where: { id: order.id },
+        data: { cancelEmailSentAt: now },
+      });
+      await this.recordEvent(transaction, {
+        order,
+        type: 'CANCELLATION_EMAILED',
+        data: { to: order.email },
+      });
+    });
   }
 
-  async markEmailed(id: string, now: Date): Promise<void> {
-    await this.prisma.order.updateMany({ where: { id }, data: { emailSentAt: now } });
+  async markEmailed(order: OrderRecord, now: Date): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.order.updateMany({ where: { id: order.id }, data: { emailSentAt: now } });
+      await this.recordEvent(transaction, {
+        order,
+        type: 'TICKETS_EMAILED',
+        data: { to: order.email },
+      });
+    });
   }
 }

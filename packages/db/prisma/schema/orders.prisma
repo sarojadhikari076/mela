@@ -59,6 +59,7 @@ model Order {
   items OrderItem[]
   tickets IssuedTicket[]
   answers OrderAnswer[]
+  timeline OrderEvent[]
   event Event       @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([organizationId, createdAt])
@@ -157,4 +158,22 @@ model IssuedTicket {
   @@index([orderId])
   @@index([organizationId])
   @@map("ticket")
+}
+
+// Every state change, written with the change. Unlike the audit log it covers what the system did,
+// and everyone who can read an order can read it. See doc 06.
+model OrderEvent {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  orderId        String   @map("order_id") @db.Uuid
+  type           String
+  actorName      String   @map("actor_name")
+  data           Json     @default("{}")
+  occurredAt     DateTime @map("occurred_at") @db.Timestamptz
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, occurredAt(sort: Desc)])
+  @@index([organizationId])
+  @@map("order_event")
 }

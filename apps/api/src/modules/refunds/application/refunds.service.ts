@@ -155,6 +155,11 @@ export class RefundsService {
           reason,
         },
       });
+      await this.orders.recordEvent(transaction, {
+        order,
+        type: 'REFUND_REQUESTED',
+        data: { amountMinor: String(amountMinor), kind: selection.kind, reason },
+      });
 
       return { refund, isNew: true, order };
     }, TRANSACTION_OPTIONS);
@@ -210,6 +215,11 @@ export class RefundsService {
         targetId: order.id,
         targetLabel: order.code,
         after: { returnToSale: String(returnToSale) },
+      });
+      await this.orders.recordEvent(transaction, {
+        order,
+        type: 'ORDER_CANCELLED',
+        data: { returnToSale: String(returnToSale) },
       });
     }, TRANSACTION_OPTIONS);
   }

@@ -144,6 +144,31 @@ export const refundRunSchema = z.object({
 
 export const cancelOrderSchema = z.strictObject({ returnToSale: z.boolean() });
 
+export const ORDER_EVENT_TYPES = [
+  'ORDER_PLACED',
+  'TICKETS_ISSUED',
+  'TICKETS_EMAILED',
+  'TICKETS_RESEND_REQUESTED',
+  'TICKETS_DOWNLOADED',
+  'BUYER_CHANGED',
+  'REFUND_REQUESTED',
+  'REFUND_SUCCEEDED',
+  'REFUND_FAILED',
+  'REFUND_EMAILED',
+  'ORDER_CANCELLED',
+  'CANCELLATION_EMAILED',
+] as const;
+
+export const orderEventSchema = z.object({
+  id: z.uuid(),
+  type: z.enum(ORDER_EVENT_TYPES),
+  /** The buyer, a member of the team, or TicketPulse for what happened by itself. */
+  actorName: z.string(),
+  /** What the type needs to read as a sentence. Never an answer or a changed value. */
+  data: z.record(z.string(), z.string()),
+  occurredAt: z.iso.datetime(),
+});
+
 export const orderDetailSchema = orderSummarySchema.extend({
   /** Send this back in If-Match when editing the buyer. */
   version: z.number().int(),
@@ -206,6 +231,8 @@ export const orderDetailSchema = orderSummarySchema.extend({
       isRefunding: z.boolean(),
     }),
   ),
+  /** Newest first. */
+  timeline: z.array(orderEventSchema),
 });
 
 /** As at checkout, but orders from before phone and address were asked for can leave them empty. */
@@ -368,6 +395,8 @@ export type UpdateOrderBuyer = z.infer<typeof updateOrderBuyerSchema>;
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 export type OrderList = z.infer<typeof orderListSchema>;
 export type OrderDetail = z.infer<typeof orderDetailSchema>;
+export type OrderEvent = z.infer<typeof orderEventSchema>;
+export type OrderEventType = (typeof ORDER_EVENT_TYPES)[number];
 export type ExportOrdersQuery = z.infer<typeof exportOrdersQuerySchema>;
 export type ListAttendeesQuery = z.infer<typeof listAttendeesQuerySchema>;
 export type Attendee = z.infer<typeof attendeeSchema>;

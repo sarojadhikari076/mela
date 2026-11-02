@@ -68,11 +68,14 @@ export class OrderTicketsService {
       throw new OrderNotFoundError('This order has no valid tickets.');
     }
 
-    await this.audit.record(this.prisma, {
-      organizationId: order.organizationId,
-      action: 'ORDER_TICKETS_DOWNLOADED',
-      targetId: order.id,
-      targetLabel: order.code,
+    await this.prisma.$transaction(async (transaction) => {
+      await this.audit.record(transaction, {
+        organizationId: order.organizationId,
+        action: 'ORDER_TICKETS_DOWNLOADED',
+        targetId: order.id,
+        targetLabel: order.code,
+      });
+      await this.orders.recordEvent(transaction, { order, type: 'TICKETS_DOWNLOADED' });
     });
 
     return pdf;

@@ -925,6 +925,34 @@ async function seedOrders(prisma: PrismaClient, organizationId: string, seed: Se
         keyId: 'k1',
       })),
     });
+    await prisma.orderEvent.createMany({
+      data: [
+        {
+          organizationId,
+          orderId,
+          type: 'ORDER_PLACED',
+          actorName: `${firstName} ${lastName}`,
+          data: { totalMinor: String(price.totalMinor) },
+          occurredAt: paidAt,
+        },
+        {
+          organizationId,
+          orderId,
+          type: 'TICKETS_ISSUED',
+          actorName: 'TicketPulse',
+          data: { count: String(quantity) },
+          occurredAt: paidAt,
+        },
+        {
+          organizationId,
+          orderId,
+          type: 'TICKETS_EMAILED',
+          actorName: 'TicketPulse',
+          data: { to: `${firstName}.${lastName}.${String(index)}@example.com`.toLowerCase() },
+          occurredAt: paidAt,
+        },
+      ],
+    });
   }
 }
 
@@ -1156,6 +1184,7 @@ async function removeTestData(prisma: PrismaClient): Promise<number> {
   return prisma.$transaction(async (transaction) => {
     await transaction.issuedTicket.deleteMany({ where: { event } });
     await transaction.refund.deleteMany({ where: { order: { event } } });
+    await transaction.orderEvent.deleteMany({ where: { order: { event } } });
     const events = await transaction.event.findMany({ where: event, select: { id: true } });
 
     await transaction.refundRun.deleteMany({

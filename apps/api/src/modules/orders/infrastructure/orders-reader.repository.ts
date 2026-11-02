@@ -19,12 +19,15 @@ const WITH_ITEMS = {
   items: { orderBy: { id: 'asc' } },
   event: { select: { name: true, timezone: true } },
 } satisfies Prisma.OrderInclude;
+/** Far past any real order. Only someone downloading its PDF over and over could reach it. */
+const TIMELINE_LIMIT = 200;
 const WITH_DETAIL = {
   ...WITH_ITEMS,
   tickets: { orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }] },
   // Only `sensitiveAnswers` reads the rest, so a role check can't be forgotten on this path.
   answers: { where: { isSensitive: false }, orderBy: { id: 'asc' } },
   refunds: { orderBy: { id: 'desc' } },
+  timeline: { orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], take: TIMELINE_LIMIT },
 } satisfies Prisma.OrderInclude;
 
 const WITH_BUYER = {

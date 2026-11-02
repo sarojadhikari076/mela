@@ -152,6 +152,14 @@ refund  organization_id, event_id, order_id, client_key, status, kind, reason, a
 
 `status` is `PENDING`, `SUCCEEDED` or `FAILED`. `kind` is `FULL`, `ITEMS` or `AMOUNT`. `client_key` comes from the browser, so a double click refunds once. `order.refunded_minor` only counts money that has gone, and `CHECK` constraints stop it passing `total_minor`, or `order_item.refunded_quantity` passing `quantity`. `order_item.pool_ids` keeps the pools one item drew from, so its place goes back to the right ones however the ticket has changed since. `order.version` moves on with each edit to the buyer, for `If-Match`.
 
+### Order timeline
+
+```
+order_event  organization_id, order_id, type, actor_name, data, occurred_at
+```
+
+One row for each thing that happened to an order, written in the same transaction as the change. Emails are written after they send, with the address they went to. `data` holds strings the type needs, such as an amount or which fields changed, and never a changed value or an answer. `actor_name` is the buyer for `ORDER_PLACED`, the team member acting, or TicketPulse for what happened by itself. Unlike `audit_log`, everyone who can read an order reads this, so it stays free of IP addresses. Orders from before this table have a timeline pieced together by its migration, where earlier resends show as one email.
+
 ### Reliability tables
 
 ```

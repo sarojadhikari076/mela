@@ -6,6 +6,7 @@ import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
 import { EnvService } from '../../../core/config/env.service.js';
+import { PrismaService } from '../../../core/database/prisma.service.js';
 import { EmailSender } from '../../../core/email/email-sender.js';
 import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
@@ -30,6 +31,7 @@ export class OrderNoticesHandler implements OnModuleInit {
     private readonly orders: OrdersRepository,
     private readonly events: EventsService,
     private readonly email: EmailSender,
+    private readonly prisma: PrismaService,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly env: EnvService,
@@ -100,7 +102,14 @@ export class OrderNoticesHandler implements OnModuleInit {
       ],
       hasTickets: !isWhole,
     });
-    await this.refunds.markNoticed(refund.id, this.clock.now());
+    await this.prisma.$transaction(async (transaction) => {
+      await this.refunds.markNoticed(transaction, refund.id, this.clock.now());
+      await this.orders.recordEvent(transaction, {
+        order,
+        type: 'REFUND_EMAILED',
+        data: { to: order.email, amountMinor: String(refund.amountMinor) },
+      });
+    });
   }
 
   async cancelled(payload: unknown): Promise<void> {
@@ -121,6 +130,6 @@ export class OrderNoticesHandler implements OnModuleInit {
       ],
       hasTickets: false,
     });
-    await this.orders.markCancelEmailed(order.id, this.clock.now());
+    await this.orders.markCancelEmailed(order, this.clock.now());
   }
 }

@@ -30,6 +30,7 @@ import {
   REFUND_STATUS_LABELS,
 } from './order-labels';
 import { OrderRefundForm } from './order-refund-form';
+import { OrderTimeline } from './order-timeline';
 
 const ORDER_PARAM = 'order';
 
@@ -245,6 +246,14 @@ function OrderDetails({ order, health }: { order: OrderDetail; health: Answer[] 
             ))}
           </ul>
         )}
+      </Section>
+
+      <Section title="Timeline">
+        <OrderTimeline
+          currency={order.total.currency}
+          events={order.timeline}
+          timeZone={order.timezone}
+        />
       </Section>
     </div>
   );

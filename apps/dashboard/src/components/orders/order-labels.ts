@@ -1,5 +1,12 @@
-import type { OrderStatus, Refund, RefundReason } from '@ticketpulse/contracts';
-import { ORDER_STATUSES } from '@ticketpulse/contracts';
+import type {
+  OrderEvent,
+  OrderEventType,
+  OrderStatus,
+  Refund,
+  RefundReason,
+} from '@ticketpulse/contracts';
+import { ORDER_STATUSES, REFUND_REASONS, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import { formatMoney } from '@ticketpulse/i18n';
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PAID: 'Paid',
@@ -32,6 +39,104 @@ export const REFUND_STATUS_LABELS: Record<Refund['status'], string> = {
   SUCCEEDED: 'Refunded',
   FAILED: 'Failed',
 };
+
+export type OrderEventTone = 'default' | 'success' | 'warning' | 'danger';
+
+export const ORDER_EVENT_TONES: Record<OrderEventType, OrderEventTone> = {
+  ORDER_PLACED: 'success',
+  TICKETS_ISSUED: 'default',
+  TICKETS_EMAILED: 'default',
+  TICKETS_RESEND_REQUESTED: 'default',
+  TICKETS_DOWNLOADED: 'default',
+  BUYER_CHANGED: 'default',
+  REFUND_REQUESTED: 'warning',
+  REFUND_SUCCEEDED: 'warning',
+  REFUND_FAILED: 'danger',
+  REFUND_EMAILED: 'default',
+  ORDER_CANCELLED: 'danger',
+  CANCELLATION_EMAILED: 'default',
+};
+
+const BUYER_FIELD_LABELS: Record<string, string> = {
+  firstName: 'first name',
+  lastName: 'last name',
+  email: 'email',
+  phone: 'phone',
+  addressLine1: 'address',
+  addressLine2: 'address',
+  city: 'town or city',
+  postcode: 'postcode',
+  country: 'country',
+};
+
+function isStatus(value: string | undefined): value is OrderStatus {
+  return ORDER_STATUSES.some((status) => status === value);
+}
+
+function refundReason(value: string | undefined): string | null {
+  const reason = REFUND_REASONS.find((known) => known === value);
+
+  return reason ? REFUND_REASON_LABELS[reason] : null;
+}
+
+/** A sentence for each thing that happened, with anything extra on its own line. */
+export function describeOrderEvent(
+  { type, data }: OrderEvent,
+  currency: string,
+): { title: string; detail: string | null } {
+  const amount = formatMoney({
+    amountMinor: Number(data.amountMinor ?? data.totalMinor ?? 0),
+    currency: SUPPORTED_CURRENCIES.find((known) => known === currency) ?? 'GBP',
+  });
+
+  switch (type) {
+    case 'ORDER_PLACED':
+      return {
+        title: data.totalMinor === '0' ? 'Order placed, free' : `Paid ${amount}`,
+        detail: data.promoCode ? `Promo code ${data.promoCode}` : null,
+      };
+    case 'TICKETS_ISSUED':
+      return {
+        title: data.count === '1' ? '1 ticket issued' : `${data.count ?? 'All'} tickets issued`,
+        detail: null,
+      };
+    case 'TICKETS_EMAILED':
+      return { title: 'Tickets emailed', detail: data.to ?? null };
+    case 'TICKETS_RESEND_REQUESTED':
+      return { title: 'Asked to send the tickets again', detail: null };
+    case 'TICKETS_DOWNLOADED':
+      return { title: 'Downloaded the tickets', detail: null };
+    case 'BUYER_CHANGED': {
+      const fields = (data.fields ?? '')
+        .split(', ')
+        .map((field) => BUYER_FIELD_LABELS[field] ?? field);
+
+      return {
+        title: 'Buyer’s details changed',
+        detail: [...new Set(fields)].join(', ') || null,
+      };
+    }
+    case 'REFUND_REQUESTED':
+      return { title: `Refund of ${amount} started`, detail: refundReason(data.reason) };
+    case 'REFUND_SUCCEEDED':
+      return {
+        title: `${amount} refunded`,
+        detail: isStatus(data.status) ? `Order is now ${ORDER_STATUS_LABELS[data.status]}` : null,
+      };
+    case 'REFUND_FAILED':
+      return { title: `Refund of ${amount} failed`, detail: data.reason ?? null };
+    case 'REFUND_EMAILED':
+      return { title: `Refund of ${amount} emailed`, detail: data.to ?? null };
+    case 'ORDER_CANCELLED':
+      return {
+        title: 'Order cancelled',
+        detail:
+          data.returnToSale === 'true' ? 'Places went back on sale' : 'Places stayed off sale',
+      };
+    case 'CANCELLATION_EMAILED':
+      return { title: 'Cancellation emailed', detail: data.to ?? null };
+  }
+}
 
 export const ORDER_STATUS_FILTER = {
   param: 'status',

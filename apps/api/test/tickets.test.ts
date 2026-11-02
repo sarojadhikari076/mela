@@ -265,6 +265,9 @@ describe('tickets', () => {
 
     expect(await prisma.issuedTicket.count({ where: { orderId: order.id } })).toBe(2);
     expect(send.mock.calls.length).toBeLessThanOrEqual(2);
+    await expect(
+      prisma.orderEvent.findMany({ where: { orderId: order.id, type: 'TICKETS_ISSUED' } }),
+    ).resolves.toMatchObject([{ actorName: 'TicketPulse', data: { count: '2' } }]);
 
     send.mockClear();
     await handler.handle({ orderId: order.id });

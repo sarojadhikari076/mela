@@ -128,7 +128,7 @@ flowchart LR
 - [ ] Final checkout design: attendee details and accessibility (questions and promo codes are done)
 - [x] PDF tickets, polished emails, add to calendar
 - [ ] Find My Tickets by email code
-- [ ] Order search, order timeline, attendee editing (order search, an attendee list and CSV downloads are done)
+- [ ] Order search, order timeline, attendee editing (order search, the timeline, an attendee list and CSV downloads are done)
 - [x] Full and partial refunds, cancelling an order, on the order drawer with resend and buyer edits (a cancelled event's bulk refund is still to come)
 - [ ] Basic dashboard and CSV exports
 - [ ] Basic PWA scanner with manual search

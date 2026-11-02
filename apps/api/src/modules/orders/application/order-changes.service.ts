@@ -11,7 +11,10 @@ import {
   OrderNotFoundError,
   OrderVersionConflictError,
 } from '../domain/order-errors.js';
-import { ORDER_EMAIL_REQUESTED_TOPIC } from '../infrastructure/orders.repository.js';
+import {
+  ORDER_EMAIL_REQUESTED_TOPIC,
+  OrdersRepository,
+} from '../infrastructure/orders.repository.js';
 import { OrdersService } from './orders.service.js';
 
 const SENDABLE = ['PAID', 'PARTIALLY_REFUNDED'];
@@ -22,6 +25,7 @@ export class OrderChangesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly orders: OrdersService,
+    private readonly repository: OrdersRepository,
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
   ) {}
@@ -65,6 +69,11 @@ export class OrderChangesService {
           targetLabel: order.code,
           after: { fields: changed.join(', ') },
         });
+        await this.repository.recordEvent(transaction, {
+          order,
+          type: 'BUYER_CHANGED',
+          data: { fields: changed.join(', ') },
+        });
       }
     });
 
@@ -90,6 +99,7 @@ export class OrderChangesService {
         targetId: order.id,
         targetLabel: order.code,
       });
+      await this.repository.recordEvent(transaction, { order, type: 'TICKETS_RESEND_REQUESTED' });
     });
   }
 }

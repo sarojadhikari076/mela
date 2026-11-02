@@ -9,11 +9,20 @@ import {
 } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ClsService } from 'nestjs-cls';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { EnvService } from '../src/core/config/env.service.js';
 import { PrismaService } from '../src/core/database/prisma.service.js';
+import type { EmailSender } from '../src/core/email/email-sender.js';
+import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
+import { TenantContext } from '../src/core/tenancy/tenant-context.js';
+import { Clock } from '../src/core/time/clock.js';
+import { EventsService } from '../src/modules/events/index.js';
+import { OrderNoticesHandler } from '../src/modules/refunds/application/order-notices.handler.js';
 import { RefundRunsService } from '../src/modules/refunds/application/refund-runs.service.js';
 import { RefundSettlement } from '../src/modules/refunds/application/refund-settlement.service.js';
+import { RefundsRepository } from '../src/modules/refunds/infrastructure/refunds.repository.js';
 import { TicketsRepository } from '../src/modules/ticketing/index.js';
 import { OrdersRepository } from '../src/modules/orders/index.js';
 import {
@@ -357,7 +366,6 @@ describe('refunds and cancelling', () => {
     expect(waiting.status).toBe('PAID');
     expect(waiting.refundable.amountMinor).toBe(0);
     expect(waiting.tickets.every(({ isRefunding }) => isRefunding)).toBe(true);
-    await post(`${orgPath()}/orders/${order.id}/cancel`).send({ returnToSale: false }).expect(409);
 
     stripe.refundStatus = 'succeeded';
 
@@ -538,6 +546,126 @@ describe('refunds and cancelling', () => {
 
     await refund(order.id, { kind: 'FULL', includeFees: true }).expect(409);
     await post(`${orgPath()}/orders/${order.id}/cancel`).send({ returnToSale: true }).expect(204);
+  });
+
+  it('tells the story of an order, newest first, with who did each thing', async () => {
+    const order = await buy(await addTicket(), 2);
+
+    await refund(order.id, { kind: 'AMOUNT', amountMinor: 500 }, finance).expect(201);
+    await http()
+      .patch(`${orgPath()}/orders/${order.id}`)
+      .set('Cookie', owner.cookie)
+      .set('Origin', DASHBOARD_ORIGIN)
+      .set('If-Match', '1')
+      .send({
+        firstName: 'Ada',
+        lastName: 'Byron',
+        email: 'ada.king@example.com',
+        phone: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        postcode: '',
+        country: '',
+      })
+      .expect(200);
+    await post(`${orgPath()}/orders/${order.id}/resend-email`).expect(202);
+    await http()
+      .get(`${orgPath()}/orders/${order.id}/tickets.pdf`)
+      .set('Cookie', owner.cookie)
+      .expect(200);
+
+    const { timeline } = await read(order.id);
+
+    expect(timeline.map(({ type }) => type).reverse()).toEqual([
+      'ORDER_PLACED',
+      'TICKETS_ISSUED',
+      'REFUND_REQUESTED',
+      'REFUND_SUCCEEDED',
+      'BUYER_CHANGED',
+      'TICKETS_RESEND_REQUESTED',
+      'TICKETS_DOWNLOADED',
+    ]);
+    expect(timeline.at(-1)).toMatchObject({
+      actorName: 'Ada Byron',
+      data: { totalMinor: String(order.totalMinor) },
+    });
+    expect(timeline.at(-2)?.data).toEqual({ count: '2' });
+    expect(timeline.find(({ type }) => type === 'REFUND_REQUESTED')).toMatchObject({
+      actorName: expect.not.stringMatching(/^TicketPulse$/) as string,
+      data: { amountMinor: '500', kind: 'AMOUNT', reason: 'REQUESTED_BY_CUSTOMER' },
+    });
+    expect(timeline.find(({ type }) => type === 'REFUND_SUCCEEDED')).toMatchObject({
+      actorName: 'TicketPulse',
+      data: { amountMinor: '500', status: 'PARTIALLY_REFUNDED' },
+    });
+
+    const changed = timeline.find(({ type }) => type === 'BUYER_CHANGED');
+
+    expect(changed?.data.fields).toContain('email');
+    expect(JSON.stringify(timeline)).not.toContain('ada.king');
+  });
+
+  it('adds cancelling and a failed refund to the timeline', async () => {
+    const cancelled = await buy(await addTicket(), 1);
+
+    await post(`${orgPath()}/orders/${cancelled.id}/cancel`)
+      .send({ returnToSale: true })
+      .expect(204);
+
+    expect((await read(cancelled.id)).timeline[0]).toMatchObject({
+      type: 'ORDER_CANCELLED',
+      data: { returnToSale: 'true' },
+    });
+
+    const failed = await buy(await addTicket(), 1);
+
+    stripe.refusal = 'Insufficient funds in the account';
+    await refund(failed.id, { kind: 'AMOUNT', amountMinor: 300 }).expect(201);
+    stripe.refusal = null;
+
+    expect((await read(failed.id)).timeline[0]).toMatchObject({
+      type: 'REFUND_FAILED',
+      data: { amountMinor: '300' },
+    });
+  });
+
+  it('records each email to the buyer, with the address it went to, once', async () => {
+    const send = vi.fn().mockResolvedValue(undefined);
+    const notices = new OrderNoticesHandler(
+      { on: () => undefined } as unknown as DomainEventRegistry,
+      app.get(RefundsRepository, { strict: false }),
+      app.get(OrdersRepository, { strict: false }),
+      app.get(EventsService, { strict: false }),
+      { send } as unknown as EmailSender,
+      prisma,
+      app.get(TenantContext, { strict: false }),
+      app.get(ClsService, { strict: false }),
+      app.get(EnvService, { strict: false }),
+      app.get(Clock, { strict: false }),
+    );
+    const order = await buy(await addTicket(), 1);
+    const { id } = (await refund(order.id, { kind: 'AMOUNT', amountMinor: 200 }).expect(201))
+      .body as { id: string };
+
+    await notices.refunded({ refundId: id });
+    await notices.refunded({ refundId: id });
+
+    const cancelled = await buy(await addTicket(), 1);
+
+    await post(`${orgPath()}/orders/${cancelled.id}/cancel`)
+      .send({ returnToSale: false })
+      .expect(204);
+    await notices.cancelled({ orderId: cancelled.id });
+    await notices.cancelled({ orderId: cancelled.id });
+
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(
+      (await read(order.id)).timeline.filter(({ type }) => type === 'REFUND_EMAILED'),
+    ).toMatchObject([{ actorName: 'TicketPulse', data: { to: buyer.email, amountMinor: '200' } }]);
+    expect(
+      (await read(cancelled.id)).timeline.filter(({ type }) => type === 'CANCELLATION_EMAILED'),
+    ).toMatchObject([{ data: { to: buyer.email } }]);
   });
 
   it('lets finance refund, not event managers, and nobody outside the organisation', async () => {

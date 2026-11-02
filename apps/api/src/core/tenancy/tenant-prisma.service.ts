@@ -8,6 +8,7 @@ const TENANT_MODELS = new Set([
   'IssuedTicket',
   'Order',
   'OrderAnswer',
+  'OrderEvent',
   'AuditLog',
   'Event',
   'Occurrence',

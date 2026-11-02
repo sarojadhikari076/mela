@@ -99,6 +99,13 @@ test.describe('order actions', () => {
 
     await expect(page.getByText('(void)')).toBeVisible();
     await expect(actions.getByRole('button', { name: 'Cancel order' })).toHaveCount(0);
+
+    const timeline = page.getByRole('list', { name: 'Order timeline' });
+
+    await expect(timeline.getByText('Order cancelled')).toBeVisible();
+    await expect(timeline.getByText('Downloaded the tickets')).toBeVisible();
+    await expect(timeline.getByText('Asked to send the tickets again')).toBeVisible();
+    await expect(timeline.getByText('Order placed, free')).toBeVisible();
     await expect(actions.getByRole('button', { name: 'Resend email' })).toHaveCount(0);
     await expect
       .poll(

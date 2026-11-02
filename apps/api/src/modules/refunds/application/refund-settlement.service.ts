@@ -165,6 +165,11 @@ export class RefundSettlement {
       await this.redemptions.giveBack(transaction, refund.organizationId, order.checkoutId);
     }
 
+    await this.orders.recordEvent(transaction, {
+      order,
+      type: 'REFUND_SUCCEEDED',
+      data: { amountMinor: String(refund.amountMinor), status },
+    });
     await writeOutboxEvent(transaction, ORDER_REFUNDED_TOPIC, { refundId: refund.id });
   }
 
@@ -204,6 +209,11 @@ export class RefundSettlement {
       targetId: order.id,
       targetLabel: order.code,
       after: { amountMinor: String(refund.amountMinor), reason: data.failureReason },
+    });
+    await this.orders.recordEvent(transaction, {
+      order,
+      type: 'REFUND_FAILED',
+      data: { amountMinor: String(refund.amountMinor), reason: data.failureReason },
     });
   }
 

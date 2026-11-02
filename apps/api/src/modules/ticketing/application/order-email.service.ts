@@ -157,6 +157,6 @@ export class OrderEmailService {
           : []),
       ],
     });
-    await this.orders.markEmailed(order.id, this.clock.now());
+    await this.orders.markEmailed(order, this.clock.now());
   }
 }

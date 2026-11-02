@@ -25,6 +25,7 @@ import { toPage } from '../../../core/http/pagination.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrderNotFoundError } from '../domain/order-errors.js';
+import { toOrderEvent } from '../domain/order-event-view.js';
 import { toRefundView } from '../domain/refund-view.js';
 import { addDays, eachDay, localDate } from '../domain/sales-calendar.js';
 import { OrdersReaderRepository } from '../infrastructure/orders-reader.repository.js';
@@ -227,6 +228,7 @@ export class OrdersService {
           : 0,
       ),
       refunds: refunds.map(toRefundView),
+      timeline: order.timeline.map(toOrderEvent),
       feeMode: order.feeMode,
       phone: order.phone,
       addressFields: {
