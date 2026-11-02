@@ -152,6 +152,8 @@ export class OrdersReaderRepository {
       AND: words.map((word) => ({
         OR: [
           { manualCode: { contains: word, mode: 'insensitive' as const } },
+          { attendeeName: { contains: word, mode: 'insensitive' as const } },
+          { attendeeEmail: { contains: word, mode: 'insensitive' as const } },
           { order: { OR: everyWord(word, SEARCHED_FIELDS).flatMap(({ OR }) => OR) } },
         ],
       })),

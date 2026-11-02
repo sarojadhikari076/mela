@@ -59,6 +59,7 @@ const buyer = {
   country: 'GB',
   ageConfirmed: false,
   answers: [],
+  attendees: [],
 };
 const TICKET_PRICE = 2000;
 
@@ -732,6 +733,76 @@ describe('refunds and cancelling', () => {
 
       expect(entry.after).toMatchObject({ fields: expect.stringContaining('email') as string });
       expect(JSON.stringify(entry.after)).not.toContain('ada.king');
+    });
+
+    it('lets an organiser name a ticket holder and send them the ticket', async () => {
+      const order = await buy(await addTicket(), 2);
+      const { version, tickets } = await read(order.id);
+      const [ticket, other] = tickets;
+      const path = `${orgPath()}/orders/${order.id}/tickets/${ticket?.id ?? ''}`;
+      const edit = (ifMatch: number, body: object, account = owner) =>
+        http()
+          .patch(path)
+          .set('Cookie', account.cookie)
+          .set('Origin', DASHBOARD_ORIGIN)
+          .set('If-Match', String(ifMatch))
+          .send(body);
+
+      await post(`${path}/send`).expect(409);
+      await edit(version, { name: 'Grace Hopper', email: 'nonsense' }).expect(422);
+      await edit(version, { name: 'Grace Hopper', email: 'grace@example.com' }).expect(204);
+      await edit(version, { name: 'Too Late', email: '' }).expect(412);
+      await post(`${path}/send`).expect(202);
+
+      const after = await read(order.id);
+
+      expect(after.tickets[0]).toMatchObject({
+        holderName: 'Grace Hopper',
+        attendeeEmail: 'grace@example.com',
+      });
+      expect(after.tickets[1]?.holderName).toBe(other?.holderName);
+      expect(after.timeline.slice(0, 2)).toMatchObject([
+        { type: 'ATTENDEE_EMAIL_REQUESTED', data: { ticket: ticket?.manualCode } },
+        { type: 'ATTENDEE_CHANGED', data: { fields: 'name, email' } },
+      ]);
+      expect(JSON.stringify(after.timeline)).not.toContain('grace@example.com');
+      await expect(
+        prisma.auditLog.count({
+          where: { targetId: order.id, action: 'ORDER_ATTENDEE_EMAIL_SENT' },
+        }),
+      ).resolves.toBe(1);
+
+      const list = await http()
+        .get(`${orgPath()}/events/${event.id}/attendees?q=hopper`)
+        .set('Cookie', owner.cookie)
+        .expect(200);
+
+      expect(list.body).toMatchObject({
+        items: [{ holderName: 'Grace Hopper', buyerName: 'Ada Byron', email: 'grace@example.com' }],
+      });
+    });
+
+    it('keeps other organisations and voided tickets out', async () => {
+      const order = await buy(await addTicket(), 1);
+      const { version, tickets } = await read(order.id);
+      const ticketId = tickets[0]?.id ?? '';
+
+      await http()
+        .patch(`/v1/organizations/${strangerOrganizationId}/orders/${order.id}/tickets/${ticketId}`)
+        .set('Cookie', stranger.cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .set('If-Match', String(version))
+        .send({ name: 'Mallory', email: 'mallory@example.com' })
+        .expect(404);
+      await post(
+        `/v1/organizations/${strangerOrganizationId}/orders/${order.id}/tickets/${ticketId}/send`,
+        stranger,
+      ).expect(404);
+
+      await post(`${orgPath()}/orders/${order.id}/cancel`)
+        .send({ returnToSale: false })
+        .expect(204);
+      await post(`${orgPath()}/orders/${order.id}/tickets/${ticketId}/send`).expect(409);
     });
 
     it('queues a resend, for an order that still has tickets', async () => {

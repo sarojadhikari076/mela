@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import {
+  checkoutSchema,
   createdCheckoutSchema,
   orderTicketsSchema,
   type CreatedCheckout,
@@ -56,6 +57,7 @@ const buyer = {
   country: 'GB',
   ageConfirmed: false,
   answers: [],
+  attendees: [],
 };
 
 type Ticket = { id: string };
@@ -110,7 +112,10 @@ describe('tickets', () => {
     return body as Ticket;
   }
 
-  async function buy(lines: { ticket: Ticket; quantity: number }[]) {
+  async function buy(
+    lines: { ticket: Ticket; quantity: number }[],
+    attendees: (lineId: string) => object[] = () => [],
+  ) {
     const created = await http()
       .post('/v1/checkouts')
       .send({
@@ -127,7 +132,11 @@ describe('tickets', () => {
     const call = (method: 'patch' | 'post' | 'get', path = '') =>
       http()[method](`/v1/checkouts/${checkout.id}${path}`).set('x-checkout-token', checkout.token);
 
-    await call('patch').send(buyer).expect(200);
+    const { lines: saved } = checkoutSchema.parse((await call('get').expect(200)).body);
+
+    await call('patch')
+      .send({ ...buyer, attendees: attendees(saved[0]?.id ?? '') })
+      .expect(200);
     await call('post', '/payment').expect(200);
 
     const finished = createdCheckoutSchema
@@ -236,6 +245,154 @@ describe('tickets', () => {
     // A credential in a URL would end up in logs, and in the mail client's image cache.
     expect(sent?.html).not.toContain('tp1.');
     expect(Buffer.from(calendar?.content ?? '', 'base64').toString()).toContain('BEGIN:VEVENT');
+  });
+
+  describe('attendees', () => {
+    const grace = { name: 'Grace Hopper', email: 'Grace@Example.com', sendTicket: true };
+    const attendeesOf = (orderId: string) =>
+      prisma.issuedTicket.findMany({
+        where: { orderId },
+        orderBy: { position: 'asc' },
+      });
+    const emailsTo = (to: string) =>
+      send.mock.calls.flat().filter((email) => (email as { to: string }).to === to) as unknown as {
+        subject: string;
+        html: string;
+        attachments: { filename: string; contentId?: string }[];
+      }[];
+
+    it('sends a named person only their own ticket, with no way into the order', async () => {
+      const { order, code, token } = await buy(
+        [{ ticket: await addTicket(), quantity: 3 }],
+        (checkoutItemId) => [
+          { ...grace, checkoutItemId, position: 1 },
+          {
+            checkoutItemId,
+            position: 2,
+            name: 'Named Only',
+            email: 'quiet@example.com',
+            sendTicket: false,
+          },
+        ],
+      );
+
+      await handler.handle({ orderId: order.id });
+
+      const [first, second, third] = await attendeesOf(order.id);
+      const [email, ...others] = emailsTo('grace@example.com');
+
+      expect(second).toMatchObject({
+        attendeeName: 'Grace Hopper',
+        attendeeEmail: 'grace@example.com',
+      });
+      expect(second?.attendeeEmailSentAt).not.toBeNull();
+      expect(third?.attendeeEmailSentAt).toBeNull();
+      expect(first?.attendeeName).toBe('');
+      expect(others).toHaveLength(0);
+      expect(emailsTo('quiet@example.com')).toHaveLength(0);
+      expect(email?.subject).toContain('sent you a ticket');
+      expect(email?.html).toContain(second?.manualCode);
+      expect(email?.html).not.toContain(first?.manualCode);
+      expect(email?.html).not.toContain(third?.manualCode);
+      expect(email?.html).not.toContain(code);
+      expect(email?.attachments.filter(({ contentId }) => contentId)).toHaveLength(1);
+
+      const view = orderTicketsSchema.parse((await read(code, token).expect(200)).body);
+
+      expect(view.tickets.map(({ holderName }) => holderName)).toEqual([
+        'Ada Byron',
+        'Grace Hopper',
+        'Named Only',
+      ]);
+    });
+
+    it('gives one email to one person with two tickets, and sends it once', async () => {
+      const { order } = await buy(
+        [{ ticket: await addTicket(), quantity: 2 }],
+        (checkoutItemId) => [
+          { ...grace, checkoutItemId, position: 0 },
+          { ...grace, checkoutItemId, position: 1 },
+        ],
+      );
+
+      await handler.handle({ orderId: order.id });
+      await handler.handle({ orderId: order.id });
+
+      expect(emailsTo('grace@example.com')).toHaveLength(1);
+      await expect(
+        prisma.orderEvent.findMany({ where: { orderId: order.id, type: 'ATTENDEE_EMAILED' } }),
+      ).resolves.toMatchObject([{ data: { to: 'grace@example.com', count: '2' } }]);
+    });
+
+    it('sends nothing extra when the buyer names themselves', async () => {
+      const { order } = await buy(
+        [{ ticket: await addTicket(), quantity: 1 }],
+        (checkoutItemId) => [{ ...grace, email: buyer.email, checkoutItemId, position: 0 }],
+      );
+
+      await handler.handle({ orderId: order.id });
+
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends nothing for a ticket voided before its email went', async () => {
+      const { order } = await buy(
+        [{ ticket: await addTicket(), quantity: 1 }],
+        (checkoutItemId) => [{ ...grace, checkoutItemId, position: 0 }],
+      );
+      const record = await app.get(OrdersRepository, { strict: false }).find(order.id);
+
+      await app.get(TicketsRepository, { strict: false }).issue(record as never);
+      await prisma.issuedTicket.updateMany({
+        where: { orderId: order.id },
+        data: { status: 'VOID' },
+      });
+      await handler.sendAttendees({ orderId: order.id });
+
+      expect(emailsTo('grace@example.com')).toHaveLength(0);
+    });
+
+    const checkoutFor = async (quantity: number) => {
+      const ticket = await addTicket();
+      const created = await http()
+        .post('/v1/checkouts')
+        .send({
+          eventSlug: event.slug,
+          clientKey: randomUUID(),
+          lines: [{ ticketTypeId: ticket.id, quantity, choiceIds: [] }],
+        })
+        .expect(201);
+      const { id, token } = createdCheckoutSchema.parse(created.body);
+      const call = (method: 'patch' | 'get') =>
+        http()[method](`/v1/checkouts/${id}`).set('x-checkout-token', token);
+      const { lines } = checkoutSchema.parse((await call('get').expect(200)).body);
+
+      return { call, lineId: lines[0]?.id ?? '' };
+    };
+
+    it('keeps attendees on the checkout, so reloading shows them', async () => {
+      const { call, lineId } = await checkoutFor(2);
+
+      await call('patch')
+        .send({ ...buyer, attendees: [{ ...grace, checkoutItemId: lineId, position: 0 }] })
+        .expect(200);
+
+      const { lines } = checkoutSchema.parse((await call('get').expect(200)).body);
+
+      expect(lines[0]?.attendees).toEqual([
+        { position: 0, name: 'Grace Hopper', email: 'grace@example.com', sendTicket: true },
+      ]);
+    });
+
+    it('refuses more attendees than tickets, a line from elsewhere and sending to nobody', async () => {
+      const { call, lineId } = await checkoutFor(1);
+      const save = (attendee: object) =>
+        call('patch').send({ ...buyer, attendees: [{ ...grace, ...attendee }] });
+
+      await save({ checkoutItemId: lineId, position: 1 }).expect(422);
+      await save({ checkoutItemId: randomUUID(), position: 0 }).expect(422);
+      await save({ checkoutItemId: lineId, position: 0, email: '' }).expect(422);
+    });
   });
 
   it('issues no QR for merchandise, but still lists it', async () => {

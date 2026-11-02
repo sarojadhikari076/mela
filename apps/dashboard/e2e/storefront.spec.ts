@@ -8,7 +8,7 @@ const MAILPIT = 'http://localhost:8025';
 async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('First name').fill('Ada');
   await page.getByLabel('Last name').fill('Byron');
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Phone').fill('07700 900123');
   await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
   await page.getByLabel('Town or city').fill('Bristol');
@@ -166,7 +166,7 @@ test.describe('checkout', () => {
     await fillBuyer(page, 'ada@gmial.com');
     await page.getByLabel('Phone').focus();
     await page.getByRole('button', { name: 'Did you mean ada@gmail.com?' }).click();
-    await expect(page.getByLabel('Email')).toHaveValue('ada@gmail.com');
+    await expect(page.getByLabel('Email', { exact: true })).toHaveValue('ada@gmail.com');
 
     await page.getByRole('button', { name: 'Continue to payment' }).click();
 
@@ -174,7 +174,7 @@ test.describe('checkout', () => {
     await expect(page.getByText("You haven't been charged")).toBeVisible();
 
     await page.reload();
-    await expect(page.getByLabel('Email')).toHaveValue('ada@gmail.com');
+    await expect(page.getByLabel('Email', { exact: true })).toHaveValue('ada@gmail.com');
     await expect(page.getByLabel('Postcode')).toHaveValue('BS1 5TR');
   });
 

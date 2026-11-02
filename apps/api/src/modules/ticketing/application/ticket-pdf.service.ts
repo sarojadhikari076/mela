@@ -54,11 +54,11 @@ export class TicketPdfService {
     }
   }
 
-  /** Null when no ticket on the order still works. */
-  async forOrder(order: OrderRecord): Promise<Buffer | null> {
+  /** Null when no ticket on the order still works. `ticketIds` narrows it to one person's. */
+  async forOrder(order: OrderRecord, ticketIds?: readonly string[]): Promise<Buffer | null> {
     const secret = this.env.get('TICKET_SIGNING_SECRET');
     const issued = (await this.tickets.listForOrder(order.id)).filter(
-      ({ status }) => status === 'VALID',
+      ({ id, status }) => status === 'VALID' && (!ticketIds || ticketIds.includes(id)),
     );
 
     if (issued.length === 0) {
@@ -79,13 +79,13 @@ export class TicketPdfService {
       venueName: event.venueName,
       venueAddress: [event.venueAddress, event.city].filter((part) => part !== '').join(', '),
       orderCode: order.code,
-      holderName: `${order.firstName} ${order.lastName}`,
       refundPolicy: describeRefundPolicy(event),
       minimumAge: event.minimumAge,
       cover: await this.cover(event.coverImageUrl),
       tickets: await Promise.all(
-        issued.map(async ({ id, eventId, keyId, name, manualCode, orderItemId }) => ({
+        issued.map(async ({ id, eventId, keyId, name, manualCode, orderItemId, attendeeName }) => ({
           name,
+          holderName: attendeeName || `${order.firstName} ${order.lastName}`,
           code: manualCode,
           choices: order.items.find((item) => item.id === orderItemId)?.choiceNames ?? [],
           qr: await renderTicketQr(signTicket(secret, { eventId, ticketId: id, keyId })),

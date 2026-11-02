@@ -152,6 +152,10 @@ refund  organization_id, event_id, order_id, client_key, status, kind, reason, a
 
 `status` is `PENDING`, `SUCCEEDED` or `FAILED`. `kind` is `FULL`, `ITEMS` or `AMOUNT`. `client_key` comes from the browser, so a double click refunds once. `order.refunded_minor` only counts money that has gone, and `CHECK` constraints stop it passing `total_minor`, or `order_item.refunded_quantity` passing `quantity`. `order_item.pool_ids` keeps the pools one item drew from, so its place goes back to the right ones however the ticket has changed since. `order.version` moves on with each edit to the buyer, for `If-Match`.
 
+### Attendees
+
+`checkout_item.attendees` and `order_item.attendees` hold `{ position, name, email, sendTicket }` for each ticket the buyer named. `resolveAttendees` refuses a line, a position or a duplicate that doesn't match what's paid for, so an attendee can only describe a ticket. Tickets copy them when they're issued: `ticket.attendee_name` and `attendee_email`, which are empty for the buyer, and which the order's `version` guards when an organiser edits them. `attendee_email_requested` with no `attendee_email_sent_at` is what a worker sends. `ticket.name` is still the ticket type's name.
+
 ### Order timeline
 
 ```

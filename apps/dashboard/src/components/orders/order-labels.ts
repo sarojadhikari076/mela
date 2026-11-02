@@ -55,6 +55,9 @@ export const ORDER_EVENT_TONES: Record<OrderEventType, OrderEventTone> = {
   REFUND_EMAILED: 'default',
   ORDER_CANCELLED: 'danger',
   CANCELLATION_EMAILED: 'default',
+  ATTENDEE_CHANGED: 'default',
+  ATTENDEE_EMAIL_REQUESTED: 'default',
+  ATTENDEE_EMAILED: 'default',
 };
 
 const BUYER_FIELD_LABELS: Record<string, string> = {
@@ -135,6 +138,21 @@ export function describeOrderEvent(
       };
     case 'CANCELLATION_EMAILED':
       return { title: 'Cancellation emailed', detail: data.to ?? null };
+    case 'ATTENDEE_CHANGED':
+      return {
+        title: 'Ticket holder changed',
+        detail: `${data.ticket ?? ''}: ${data.fields ?? ''}`,
+      };
+    case 'ATTENDEE_EMAIL_REQUESTED':
+      return { title: 'Asked to send a ticket to its holder', detail: data.ticket ?? null };
+    case 'ATTENDEE_EMAILED':
+      return {
+        title:
+          data.count === '1'
+            ? 'Ticket emailed to its holder'
+            : `${data.count ?? ''} tickets emailed to their holder`,
+        detail: data.to ?? null,
+      };
   }
 }
 

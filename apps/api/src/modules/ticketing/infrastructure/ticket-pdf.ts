@@ -2,6 +2,7 @@ import PDFDocument from 'pdfkit';
 
 export type TicketPdfTicket = {
   name: string;
+  holderName: string;
   code: string;
   choices: string[];
   /** PNG. */
@@ -15,7 +16,6 @@ export type TicketPdfDetails = {
   venueName: string;
   venueAddress: string;
   orderCode: string;
-  holderName: string;
   refundPolicy: string;
   minimumAge: number | null;
   /** JPEG or PNG. Null when the event has no artwork, or it couldn't be read. */
@@ -131,7 +131,7 @@ function drawTicket(
     MARGIN,
     left,
   );
-  fact(document, 'Name', details.holderName, MARGIN, left);
+  fact(document, 'Name', ticket.holderName, MARGIN, left);
   fact(document, 'Order', details.orderCode, MARGIN, left);
 
   if (details.minimumAge !== null) {

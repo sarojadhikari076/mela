@@ -7316,6 +7316,124 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/orders/{orderId}/tickets/{ticketId}": {
+      "patch": {
+        "operationId": "OrganizationOrderTicketsController_updateAttendee",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketAttendeeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/v1/organizations/{orgId}/orders/{orderId}/tickets/{ticketId}/send": {
+      "post": {
+        "operationId": "OrganizationOrderTicketsController_sendToAttendee",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ticketId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/events/{eventId}/refund-run": {
       "get": {
         "operationId": "RefundRunsController_view",
@@ -12972,6 +13090,38 @@
                     "additionalProperties": false
                   }
                 },
+                "itemType": {
+                  "type": "string"
+                },
+                "attendees": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "position": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "sendTicket": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "position",
+                      "name",
+                      "email",
+                      "sendTicket"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "quantity": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -13026,6 +13176,8 @@
                 "name",
                 "choices",
                 "answers",
+                "itemType",
+                "attendees",
                 "quantity",
                 "unitPrice",
                 "total"
@@ -13365,6 +13517,38 @@
                     "additionalProperties": false
                   }
                 },
+                "itemType": {
+                  "type": "string"
+                },
+                "attendees": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "position": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "sendTicket": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "position",
+                      "name",
+                      "email",
+                      "sendTicket"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "quantity": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -13419,6 +13603,8 @@
                 "name",
                 "choices",
                 "answers",
+                "itemType",
+                "attendees",
                 "quantity",
                 "unitPrice",
                 "total"
@@ -13941,6 +14127,43 @@
               ],
               "additionalProperties": false
             }
+          },
+          "attendees": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "checkoutItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "position": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "email": {
+                  "type": "string"
+                },
+                "sendTicket": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "checkoutItemId",
+                "position",
+                "name",
+                "email",
+                "sendTicket"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -13954,7 +14177,8 @@
           "postcode",
           "country",
           "ageConfirmed",
-          "answers"
+          "answers",
+          "attendees"
         ],
         "additionalProperties": false
       },
@@ -14740,6 +14964,9 @@
                 "status": {
                   "type": "string"
                 },
+                "holderName": {
+                  "type": "string"
+                },
                 "buyerName": {
                   "type": "string"
                 },
@@ -14760,6 +14987,7 @@
                 "ticketName",
                 "manualCode",
                 "status",
+                "holderName",
                 "buyerName",
                 "email",
                 "orderId",
@@ -15309,6 +15537,21 @@
                 },
                 "isRefunding": {
                   "type": "boolean"
+                },
+                "holderName": {
+                  "type": "string"
+                },
+                "attendeeName": {
+                  "type": "string"
+                },
+                "attendeeEmail": {
+                  "type": "string"
+                },
+                "attendeeEmailedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "nullable": true
                 }
               },
               "required": [
@@ -15317,7 +15560,11 @@
                 "name",
                 "manualCode",
                 "status",
-                "isRefunding"
+                "isRefunding",
+                "holderName",
+                "attendeeName",
+                "attendeeEmail",
+                "attendeeEmailedAt"
               ],
               "additionalProperties": false
             }
@@ -15346,7 +15593,10 @@
                     "REFUND_FAILED",
                     "REFUND_EMAILED",
                     "ORDER_CANCELLED",
-                    "CANCELLATION_EMAILED"
+                    "CANCELLATION_EMAILED",
+                    "ATTENDEE_CHANGED",
+                    "ATTENDEE_EMAIL_REQUESTED",
+                    "ATTENDEE_EMAILED"
                   ]
                 },
                 "actorName": {
@@ -15899,6 +16149,9 @@
                 "status": {
                   "type": "string"
                 },
+                "holderName": {
+                  "type": "string"
+                },
                 "credential": {
                   "type": [
                     "string",
@@ -15911,6 +16164,7 @@
                 "name",
                 "manualCode",
                 "status",
+                "holderName",
                 "credential"
               ],
               "additionalProperties": false
@@ -15937,6 +16191,23 @@
           "items",
           "isReady",
           "tickets"
+        ],
+        "additionalProperties": false
+      },
+      "TicketAttendeeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email"
         ],
         "additionalProperties": false
       },
@@ -16533,6 +16804,8 @@
                     "ORDER_BUYER_CHANGED",
                     "ORDER_EMAIL_RESENT",
                     "ORDER_TICKETS_DOWNLOADED",
+                    "ORDER_ATTENDEE_CHANGED",
+                    "ORDER_ATTENDEE_EMAIL_SENT",
                     "REFUND_RUN_STARTED",
                     "REFUND_RUN_RETRIED"
                   ]

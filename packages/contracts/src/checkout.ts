@@ -52,6 +52,42 @@ export const applyPromoCodeSchema = z.strictObject({
   code: z.string().trim().min(1).max(PROMO_CODE_MAX_LENGTH),
 });
 
+const attendeeFields = {
+  name: z.string().trim().max(BUYER_NAME_MAX_LENGTH, 'Use a shorter name'),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.union([z.literal(''), z.email('Enter an email address like friend@example.com')])),
+};
+
+/** Who a ticket is for. Both can be blank, and then it's the buyer's. */
+export const ticketAttendeeSchema = z.strictObject(attendeeFields);
+
+const needsEmailToSend = {
+  check: ({ email, sendTicket }: { email: string; sendTicket: boolean }) =>
+    !sendTicket || email !== '',
+  params: { path: ['email'], message: 'Add their email to send them this ticket' },
+};
+
+/** `position` picks one ticket on a line, so a line of three can go to three people. */
+export const checkoutAttendeeSchema = z
+  .strictObject({
+    checkoutItemId: z.uuid(),
+    position: z.number().int().min(0).max(MAX_LINE_QUANTITY),
+    ...attendeeFields,
+    sendTicket: z.boolean(),
+  })
+  .refine(needsEmailToSend.check, needsEmailToSend.params);
+
+/** As a checkout line and an order item keep it, until tickets are issued. */
+export const lineAttendeeSchema = z.object({
+  position: z.number().int(),
+  name: z.string(),
+  email: z.string(),
+  sendTicket: z.boolean(),
+});
+
 /** One answer to a whole-order question: `choiceIds` for a choice, and `text` for a typed one. */
 export const orderAnswerInputSchema = z.strictObject({
   optionGroupId: z.uuid(),
@@ -85,6 +121,7 @@ export const checkoutDetailsSchema = z
     country: z.enum(COUNTRY_CODES),
     ageConfirmed: z.boolean(),
     answers: z.array(orderAnswerInputSchema).max(MAX_ORDER_QUESTIONS),
+    attendees: z.array(checkoutAttendeeSchema).max(MAX_LINES * MAX_LINE_QUANTITY),
   })
   .refine(({ country, postcode }) => country !== 'GB' || UK_POSTCODE_PATTERN.test(postcode), {
     path: ['postcode'],
@@ -94,6 +131,8 @@ export const checkoutDetailsSchema = z
 /** A question in the words the buyer saw, and what they said. */
 export const answeredQuestionSchema = z.object({ question: z.string(), answer: z.string() });
 
+export type TicketAttendee = z.infer<typeof ticketAttendeeSchema>;
+
 export const checkoutLineSchema = z.object({
   id: z.uuid(),
   ticketTypeId: z.uuid(),
@@ -101,6 +140,9 @@ export const checkoutLineSchema = z.object({
   choices: z.array(z.string()),
   /** Only ever shown back to the buyer who gave them. */
   answers: z.array(answeredQuestionSchema),
+  /** Only an entry ticket has someone to name. */
+  itemType: z.string(),
+  attendees: z.array(lineAttendeeSchema),
   quantity: z.number().int(),
   /** All in, for one ticket. */
   unitPrice: moneySchema,
@@ -208,6 +250,8 @@ export const orderTicketsSchema = z.object({
       name: z.string(),
       manualCode: z.string(),
       status: z.string(),
+      /** Who it's for, which is the buyer unless someone was named. */
+      holderName: z.string(),
       /** What the QR code holds. Null once a ticket is void, so it can't be shown at the door. */
       credential: z.string().nullable(),
     }),

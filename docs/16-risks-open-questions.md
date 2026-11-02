@@ -60,7 +60,9 @@
 | Do payment plans require a credit licence in our specific form? | Solicitor | Before Phase 5 goes live |
 | Does collecting health-related answers need more controls, and is 30 days after the event the right retention period? See decision 082 | Solicitor | Before M3 |
 | Are the refund policy options and the wording "You must refund everyone if you cancel" right for UK consumer law, including the "No refunds" option? | Solicitor | Before M3 |
-| An erasure request must also clear email addresses from `order_event.data` as well as from the order | Solicitor | Before M3 |
+| Buyers give us someone else's name and email. Does the privacy notice cover it, and is one ticket email within legitimate interests? The email says who gave the address | Solicitor | Before M3 |
+| Attendee emails let a buyer send a fixed email with their chosen name in it to any address, up to their ticket count. Rate limits on checkouts and a 100-character name are the only limits, so watch for abuse on free events | Owner | Before release |
+| An erasure request must also clear email addresses from `order_event.data`, `order_item.attendees` and `ticket` as well as from the order | Solicitor | Before M3 |
 | How long should the audit log keep names, email addresses and IP addresses, and how does an append-only log meet an erasure request? It may need a retention job that runs as a privileged role | Solicitor | Before M3 |
 | Must a buyer get the booking fee back on a refund, and when does an order cancelled without a refund breach their rights? The dashboard leaves both to the organiser (decisions 197 and 198) | Solicitor | Before M2 |
 | Insurance | Broker | Before M3 |

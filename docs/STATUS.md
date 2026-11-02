@@ -7,7 +7,7 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1's exit test has passed, and only wallets remain on its list. M2, Private alpha, is next.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** Attendee details. The order timeline is built. Refunds, cancelling an order, bulk refunds for a cancelled event, buyer edits, resending the email and PDF tickets are built, and wait for the owner's test. Refunds and bulk refunds ran on real Stripe test mode. M1 is finished apart from Apple Pay and Google Pay, which wait for staging. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** None. Attendee details and the order timeline are built. Refunds, cancelling an order, bulk refunds for a cancelled event, buyer edits, resending the email and PDF tickets are built, and wait for the owner's test. Refunds and bulk refunds ran on real Stripe test mode. M1 is finished apart from Apple Pay and Google Pay, which wait for staging. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
@@ -16,7 +16,7 @@ Don't create a GitHub repository, push or deploy.
 
 The owner tests "Refunds and the order drawer" below, then "Choices at checkout, promo codes and the order drawer", then the 12-point design list. Then, in this order:
 
-1. **Attendee details,** so a ticket can carry its holder's name and email, and the buyer can choose to send that person their ticket. It also gives door staff what they need from health answers at check-in.
+1. **Find My Tickets by email code,** the next open item in Phase 3, then the basic PWA scanner, which also shows door staff the ticket holder's name and what they need from health answers.
 
 ## Built and verified
 
@@ -25,6 +25,19 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Attendee details.** Needs `pnpm dev` restarted, which applies the migration, and `pnpm db:seed` to name three seeded tickets. Emails land in Mailpit at http://localhost:8025.
+
+1. Open http://localhost:3000/e/moonlight-jazz-night and take one Free Pre-show Talk. On your details, a button says This ticket is for someone else. With two tickets, "Who are the tickets for?" is already open, with one block for each.
+2. Tick Email this ticket to them with no email, and continue: it asks for their email.
+3. Name one ticket and give it an address, ticked. Leave the other blank. Finish. Your own email arrives with both tickets, and the named one reads "For" that person.
+4. A second email goes to their address. It has only their ticket, its QR code, a calendar file and a PDF of that ticket. It has no price, no order link and nobody else's ticket.
+5. Fill in a name and email without ticking, or tick it with your own address. No extra email goes.
+6. Open your tickets. Each stub shows who it's for, and so does Download PDF.
+7. Open Orders and choose the order. Under Tickets, each shows its holder and "emailed". The timeline shows the email and the address.
+8. Choose the pencil on a ticket. Change the name and email, and choose Save and email ticket. A new email arrives, and the timeline shows the change and the request. Save alone sends nothing. Editing in two tabs tells the second that someone changed it.
+9. Open an event's Attendees. Search a named person: the row shows them, with Booked by the buyer. Riverside Festival 2027 has Grace Hopper seeded. Download has a Name and a Buyer column.
+10. Refund a named ticket. Its pencil goes, and it can't be sent.
 
 **Order timeline.** Needs `pnpm dev` restarted, which applies the migration. Existing orders get a timeline from what's already recorded.
 
@@ -424,6 +437,14 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
 - **The QR code is plain, with no rotating anti-screenshot option** or wallet pass yet. Nothing scans tickets until the check-in work.
 - **Order timelines stop at the newest 200 entries.** Only downloading an order's PDF over and over could reach that. Orders older than the timeline show one email however many went.
+- **Two browser tests fail on changed seed data.** `event-lifecycle.spec.ts` (duplicate) and `events.spec.ts` (overview) expect 1,240 sold on Riverside. Order TP-EG5K8B was cancelled by hand as Admin with its place returned, so it now reads 1,239. `pnpm db:seed` doesn't reset it. Those tests need the seed restored or a figure they don't depend on.
+- **Attendee details' last full browser run was cut short.** The run before it had 122 passing, with those two, a selector and a timing failure. The selector and timing were fixed and both tests passed alone, and the full run was stopped at the owner's request. `pnpm build` hasn't run on this slice.
+- **A refunded ticket's holder isn't told.** Only the buyer gets the refund email, so someone sent a ticket finds out at the door that it's void. Add this with check-in.
+- **Buyers can't change attendees after paying.** Only organisers can, from the drawer. Changing an email doesn't withdraw the ticket already sent, because decision 209 leaves every copy working, and the first scan wins.
+- **Attendee emails aren't resent with Resend email,** which goes to the buyer only. Each ticket has its own send in the drawer.
+- **The attendee form has no email typo check.** Buyers get `suggestEmail` on their own address, and a mistyped friend's address fails with no sign to the buyer.
+- **Attendee names use the PDF's built-in font,** as buyer names do, so non-Latin names print as question marks.
+- **Whole-order and per-ticket answers still belong to the buyer's line.** Two attendees on one line share its answers, so sizes for different people stay as two lines.
 - **A cancelled event's orders still count in Revenue, because nothing changes their status.
 - **Revenue and order lists aren't limited for event managers to their own events,** like everything else they see (doc 03).
 - **Donation tickets charge their minimum.** Buyers can't choose to give more yet.
@@ -482,6 +503,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Attendee details: each ticket can carry a name and email, and the buyer can tick to send it. Reading the order page showed its link opens every ticket, so the attendee's email carries only their own tickets, as inline QR codes and a PDF. Attendees are checked against what's paid for and copied to tickets when issued. Organisers edit holders and send from the drawer. The attendee list, its search and CSV, the buyer's email, PDF and ticket stubs all use the holder's name.
 - Order timeline: a new `order_event` table, written in the same transaction as each change, because the audit log hides from finance and skips what the system does. Its migration rebuilds history for existing orders. Twelve kinds of entry, shown in the drawer as a list modelled on HeroUI Pro's Timeline.
 - Bulk refunds for a cancelled event. Reading the cancel route showed event managers can cancel, so refunding on `event.cancelled` would have let them move money. It became Refund everyone, for owners, admins and finance, with progress, failures, a retry and a report. Real Stripe test mode: 3 orders, £123.90 and the £3.90 fee all came back, and 6 tickets went void. Doing it by hand showed the page's Revenue stayed stale until a reload, so it refreshes when a run ends.
 - Refunds, cancelling, buyer edits, resend and PDF tickets, in a new `refunds` module, because `catalog` already imports `payments`. A refund is a `PENDING` row, a Stripe call keyed on its id, then a settle that's safe from the request, webhook or sweep. Real Stripe test mode: £41.30 refunded over two refunds, with the whole £1.30 fee back, read from Stripe, and the webhooks processed. Sales totals, daily figures and Audience now subtract refunds. Checking the drawer by eye showed its fee row no longer added up after a refund, so it now shows the fee kept. `saveBlob` revoked its address too soon and lost a download. Order items now keep their pools, because capacity has to go back to the right ones.
@@ -491,4 +513,3 @@ Newest first. Keep the last 10.
 - Improvement pass, part 1: owner's list before new features. Added one paged, searchable, sortable list contract and a `DataGrid` for every organiser table, organisation-wide Orders and Audience, daily sales in SQL with charts on Home, Finance and the overview, skeletons and 400, 404 and 500 pages. Fixed input contrast at its root: the preset's field had no border and a card's fill. Removed the event drawer, and TanStack Table and Query, which nothing imported. The old events filter only saw the page it had loaded.
 - M1's list: ran a whole payment plan on the connected account with a Stripe test clock, covering deposit, off-session instalments with our fee, failure, recovery, a bank's challenge and default. The first run failed on a null fee, because Stripe attaches it just after the charge. Added Apple Pay and Google Pay buttons, which can't be proven without HTTPS, and a scripted, captioned demo recording with a real test card payment.
 - Webhooks and k6: ran Stripe's listener and k6 from Docker, with no login. A real payment with no browser open reached an order, tickets and email through the webhook alone. Stripe refused one address for both event kinds, so account events got their own route and secret. k6 gave 100 buyers, 1 ticket, 1 sale, confirmed from the database. A 500-buyer run looked like an API failure, and turned out to be Docker's bridge: the API never restarted, and a direct run was exact. Test event cleanup now removes orders too.
-- Orders in the dashboard: added tenant-scoped order, search and sales routes, an Orders tab with order pages, Revenue on the overview and real totals in Finance. The tenant client refused an unscoped aggregate, so it now scopes those rather than being bypassed. Seeded orders add up to each event's sold count. Seven guards were broken on purpose, and all were caught.

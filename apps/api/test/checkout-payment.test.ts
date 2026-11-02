@@ -43,6 +43,7 @@ const buyer = {
   country: 'GB',
   ageConfirmed: false,
   answers: [],
+  attendees: [],
 };
 const STRIPE_ACCOUNT = `acct_${randomUUID()}`;
 

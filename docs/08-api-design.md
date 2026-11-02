@@ -164,6 +164,8 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/events/:eventId/orders    # ?q= searches codes, names and emails
 /v1/organizations/:orgId/events/:eventId/attendees
 /v1/organizations/:orgId/events/:eventId/attendees/export
+PATCH /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId        who a ticket is for, with If-Match
+POST  /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId/send   emails it to that person
 /v1/organizations/:orgId/orders/export
 /v1/organizations/:orgId/orders/:orderId
 /v1/organizations/:orgId/orders/:orderId/sensitive-answers

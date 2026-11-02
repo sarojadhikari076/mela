@@ -1,5 +1,6 @@
 'use client';
 
+import { Pencil } from '@gravity-ui/icons';
 import {
   Button,
   Chip,
@@ -22,6 +23,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { browserApi } from '../../lib/browser-api';
 import { SideDrawer } from '../side-drawer';
 import { OrderActions } from './order-actions';
+import { OrderAttendeeForm } from './order-attendee-form';
 import { OrderBuyerForm } from './order-buyer-form';
 import {
   ORDER_STATUS_COLORS,
@@ -112,7 +114,15 @@ function Answers({ answers }: { answers: Answer[] }) {
   );
 }
 
-function OrderDetails({ order, health }: { order: OrderDetail; health: Answer[] }) {
+function OrderDetails({
+  order,
+  health,
+  onEditTicket,
+}: {
+  order: OrderDetail;
+  health: Answer[];
+  onEditTicket: (ticketId: string) => void;
+}) {
   const { address, phone, tickets, items, answers } = order;
 
   return (
@@ -236,14 +246,40 @@ function OrderDetails({ order, health }: { order: OrderDetail; health: Answer[] 
           <p className="text-sm text-muted">No tickets have been issued for this order.</p>
         ) : (
           <ul className="flex flex-col gap-1.5 text-sm">
-            {tickets.map(({ id, name, manualCode, status }) => (
-              <li key={id} className="flex justify-between gap-4">
-                <span className="min-w-0">{name}</span>
-                <span className="shrink-0 font-mono text-xs">
-                  {status === 'VALID' ? manualCode : `${manualCode} (void)`}
-                </span>
-              </li>
-            ))}
+            {tickets.map((ticket) => {
+              const { id, name, manualCode, status, holderName } = ticket;
+
+              return (
+                <li key={id} className="flex items-start justify-between gap-4">
+                  <span className="min-w-0">
+                    {name}
+                    <span className="block text-xs break-words text-muted">
+                      {holderName}
+                      {ticket.attendeeEmail && `, ${ticket.attendeeEmail}`}
+                      {ticket.attendeeEmailedAt && ', emailed'}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <span className="font-mono text-xs">
+                      {status === 'VALID' ? manualCode : `${manualCode} (void)`}
+                    </span>
+                    {status === 'VALID' && (
+                      <Button
+                        aria-label={`Edit the holder of ticket ${manualCode}`}
+                        isIconOnly
+                        size="sm"
+                        variant="ghost"
+                        onPress={() => {
+                          onEditTicket(id);
+                        }}
+                      >
+                        <Pencil aria-hidden />
+                      </Button>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Section>
@@ -271,11 +307,12 @@ function DrawerSkeleton() {
 }
 
 type Loaded = { order: OrderDetail; health: Answer[] };
-type View = 'details' | 'refund' | 'buyer';
+type View = 'details' | 'refund' | 'buyer' | 'attendee';
 
 const VIEW_TITLES: Record<Exclude<View, 'details'>, string> = {
   refund: 'Refund',
   buyer: 'Edit buyer',
+  attendee: 'Ticket holder',
 };
 
 /** Everything about one order, over the list it was opened from. */
@@ -294,6 +331,7 @@ export function OrderDrawer({
 }) {
   const router = useRouter();
   const [view, setView] = useState<View>('details');
+  const [ticketId, setTicketId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [attemptCount, setAttemptCount] = useState(0);
@@ -333,6 +371,7 @@ export function OrderDrawer({
   }, [organizationId, orderId, canReadHealth, attemptCount]);
 
   const order = loaded?.order;
+  const ticket = order?.tickets.find(({ id }) => id === ticketId);
 
   /** The list behind can show a status that just changed, so it's read again too. */
   function reload() {
@@ -405,8 +444,26 @@ export function OrderDrawer({
             }}
             onDone={reload}
           />
+        ) : loaded && view === 'attendee' && ticket ? (
+          <OrderAttendeeForm
+            key={ticket.id}
+            order={loaded.order}
+            organizationId={organizationId}
+            ticket={ticket}
+            onBack={() => {
+              setView('details');
+            }}
+            onDone={reload}
+          />
         ) : loaded ? (
-          <OrderDetails health={loaded.health} order={loaded.order} />
+          <OrderDetails
+            health={loaded.health}
+            order={loaded.order}
+            onEditTicket={(id) => {
+              setTicketId(id);
+              setView('attendee');
+            }}
+          />
         ) : (
           <DrawerSkeleton />
         )}

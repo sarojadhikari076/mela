@@ -98,7 +98,7 @@ export async function openEvent(page: Page, name: string) {
 
 export async function signIn(page: Page, { email, password }: { email: string; password: string }) {
   await page.goto('/sign-in');
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL('/');

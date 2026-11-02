@@ -70,6 +70,8 @@ model CheckoutItem {
   poolIds        String[] @default([]) @map("pool_ids") @db.Uuid
   // Every per-item answer, including health data, which `choice_names` must never hold.
   answers        Json     @default("[]")
+  // Who each ticket is for, by position, when the buyer said.
+  attendees      Json     @default("[]")
 
   checkout Checkout @relation(fields: [checkoutId], references: [id], onDelete: Cascade)
 

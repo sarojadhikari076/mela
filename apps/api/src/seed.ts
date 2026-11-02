@@ -1178,6 +1178,34 @@ async function seedPromoCodes(prisma: PrismaClient, organizationId: string) {
   await seedPromoBatch(prisma, organizationId, eventId);
 }
 
+/** Runs on its own, so a database seeded before attendee details gets some too. */
+async function seedAttendees(prisma: PrismaClient, slug: string) {
+  const { id: eventId } = await prisma.event.findUniqueOrThrow({ where: { slug } });
+
+  if ((await prisma.issuedTicket.count({ where: { eventId, attendeeName: { not: '' } } })) > 0) {
+    return;
+  }
+
+  const guests = ['Grace Hopper', 'Katherine Johnson', 'Mary Jackson'];
+  const tickets = await prisma.issuedTicket.findMany({
+    where: { eventId, position: 1 },
+    orderBy: { id: 'asc' },
+    take: guests.length,
+  });
+
+  for (const [index, { id }] of tickets.entries()) {
+    const name = guests[index] ?? 'Guest';
+
+    await prisma.issuedTicket.update({
+      where: { id },
+      data: {
+        attendeeName: name,
+        attendeeEmail: `${name.replace(' ', '.')}@example.com`.toLowerCase(),
+      },
+    });
+  }
+}
+
 async function removeTestData(prisma: PrismaClient): Promise<number> {
   const event = { slug: { startsWith: TEST_SLUG_PREFIX } };
 
@@ -1271,6 +1299,7 @@ async function seed(prisma: PrismaClient): Promise<void> {
   }
 
   await seedOrderAnswers(prisma, organization.id, 'riverside-festival-2027');
+  await seedAttendees(prisma, 'riverside-festival-2027');
   await seedAuditLog(prisma, organization.id, inviter);
   await seedPromoCodes(prisma, organization.id);
 

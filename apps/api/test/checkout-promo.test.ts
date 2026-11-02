@@ -46,6 +46,7 @@ const buyer = {
   country: 'GB',
   ageConfirmed: false,
   answers: [],
+  attendees: [],
 };
 
 type Ticket = { id: string };

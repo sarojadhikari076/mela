@@ -9,7 +9,7 @@ const API = 'http://localhost:4000/v1';
 async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('First name').fill('Ada');
   await page.getByLabel('Last name').fill('Byron');
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Phone').fill('07700 900123');
   await page.getByLabel('Address', { exact: true }).fill('1 Clifton Road');
   await page.getByLabel('Town or city').fill('Bristol');
@@ -76,7 +76,7 @@ test.describe('order actions', () => {
     await actions.getByRole('button', { name: 'Edit buyer' }).click();
     await page.getByRole('textbox', { name: 'Last name' }).fill('Lovelace');
     await page.getByRole('button', { name: 'Save details' }).click();
-    await expect(page.getByText('Ada Lovelace')).toBeVisible();
+    await expect(page.getByRole('dialog').getByText('Ada Lovelace').first()).toBeVisible();
 
     const download = page.waitForEvent('download');
 
@@ -113,6 +113,64 @@ test.describe('order actions', () => {
         { timeout: 15_000 },
       )
       .toBe(true);
+  });
+
+  test('a buyer sends a friend their ticket, and an organiser can change who holds it', async ({
+    page,
+  }) => {
+    const buyerEmail = `attendee-buyer-${randomUUID().slice(0, 8)}@example.com`;
+    const friendEmail = `friend-${randomUUID().slice(0, 8)}@example.com`;
+    const laterEmail = `later-${randomUUID().slice(0, 8)}@example.com`;
+    const buyer = await page.context().newPage();
+
+    await buyer.goto(`${STOREFRONT}/e/moonlight-jazz-night`);
+
+    const tickets = buyer.getByRole('region', { name: 'Tickets' });
+
+    await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+    await tickets.getByRole('button', { name: 'Continue' }).click();
+    await fillBuyer(buyer, buyerEmail);
+    await buyer.getByRole('button', { name: 'This ticket is for someone else' }).click();
+
+    const place = buyer.getByRole('group', { name: 'Free Pre-show Talk' });
+
+    await place.getByText('Email this ticket to them').click();
+    await buyer.getByRole('button', { name: 'Get tickets' }).click();
+    await expect(place.getByText('Add their email to send them this ticket')).toBeVisible();
+
+    await place.getByLabel('Their name').fill('Grace Hopper');
+    await place.getByLabel('Their email').fill(friendEmail);
+    await buyer.getByRole('button', { name: 'Get tickets' }).click();
+    await expect(buyer.getByRole('heading', { name: "You're going!" })).toBeVisible();
+
+    const code = (
+      await buyer
+        .getByText(/TP-[A-Z0-9]+/)
+        .first()
+        .textContent()
+    )?.match(/TP-[A-Z0-9]+/)?.[0];
+
+    await buyer.close();
+    await expect
+      .poll(async () => (await mailTo(friendEmail)).map(({ Subject }) => Subject), {
+        timeout: 15_000,
+      })
+      .toEqual(['Ada Byron sent you a ticket for Moonlight Jazz Night']);
+
+    await openOrder(page, code ?? '');
+
+    const timeline = page.getByRole('list', { name: 'Order timeline' });
+
+    await expect(page.getByText(`Grace Hopper, ${friendEmail}, emailed`)).toBeVisible();
+    await expect(timeline.getByText('Ticket emailed to its holder')).toBeVisible();
+
+    await page.getByRole('button', { name: /Edit the holder of ticket/ }).click();
+    await page.getByLabel('Name').fill('Katherine Johnson');
+    await page.getByLabel('Email', { exact: true }).fill(laterEmail);
+    await page.getByRole('button', { name: 'Save and email ticket' }).click();
+
+    await expect(page.getByText(`Katherine Johnson, ${laterEmail}`)).toBeVisible();
+    await expect.poll(async () => (await mailTo(laterEmail)).length, { timeout: 15_000 }).toBe(1);
   });
 
   test('each change reaches the audit log', async ({ page }) => {

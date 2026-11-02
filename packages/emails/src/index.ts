@@ -1,3 +1,5 @@
+export { renderAttendeeEmail } from './render-attendee-email.js';
+export type { AttendeeEmailProps } from './templates/attendee-email.js';
 export { renderOrderEmail } from './render-order-email.js';
 export type { OrderEmailProps, OrderEmailTicket } from './templates/order-email.js';
 export { renderOrderNoticeEmail } from './render-order-notice-email.js';

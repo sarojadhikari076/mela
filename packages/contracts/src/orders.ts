@@ -157,6 +157,9 @@ export const ORDER_EVENT_TYPES = [
   'REFUND_EMAILED',
   'ORDER_CANCELLED',
   'CANCELLATION_EMAILED',
+  'ATTENDEE_CHANGED',
+  'ATTENDEE_EMAIL_REQUESTED',
+  'ATTENDEE_EMAILED',
 ] as const;
 
 export const orderEventSchema = z.object({
@@ -229,6 +232,12 @@ export const orderDetailSchema = orderSummarySchema.extend({
       status: z.string(),
       /** A refund for it is in progress, so it can't be chosen again. */
       isRefunding: z.boolean(),
+      /** Who it's for, which is the buyer unless someone was named. */
+      holderName: z.string(),
+      /** Empty when nobody was named. */
+      attendeeName: z.string(),
+      attendeeEmail: z.string(),
+      attendeeEmailedAt: z.iso.datetime().nullable(),
     }),
   ),
   /** Newest first. */
@@ -276,7 +285,10 @@ export const attendeeSchema = z.object({
   ticketName: z.string(),
   manualCode: z.string(),
   status: z.string(),
+  /** Who it's for, which is the buyer unless someone was named. */
+  holderName: z.string(),
   buyerName: z.string(),
+  /** The named person's, or the buyer's. */
   email: z.string(),
   orderId: z.uuid(),
   orderCode: z.string(),

@@ -41,6 +41,7 @@ const buyer = {
   country: 'GB',
   ageConfirmed: false,
   answers: [],
+  attendees: [],
 };
 
 type Event = { id: string; slug: string; version: number };

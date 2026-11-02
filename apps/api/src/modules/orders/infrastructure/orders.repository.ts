@@ -9,6 +9,7 @@ import { Clock } from '../../../core/time/clock.js';
 
 export const ORDER_PAID_TOPIC = 'order.paid';
 export const ORDER_EMAIL_REQUESTED_TOPIC = 'order.email_requested';
+export const ATTENDEE_EMAIL_REQUESTED_TOPIC = 'order.attendee_email_requested';
 
 const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
 

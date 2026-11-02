@@ -20,7 +20,7 @@ setup('sign in as the seeded admin', async ({ page }) => {
 setup('a new organiser has to create an organisation first', async ({ page }) => {
   await page.goto('/sign-up');
   await page.getByLabel('Your name').fill(NAME);
-  await page.getByLabel('Email').fill(organiserEmail());
+  await page.getByLabel('Email', { exact: true }).fill(organiserEmail());
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
 

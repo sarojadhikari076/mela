@@ -3,6 +3,7 @@ import type { CheckoutDetails } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 import type { OrderAnswer } from '../../catalog/index.js';
 
+import type { LineAttendee } from '../domain/checkout-attendees.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 
 const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
@@ -142,16 +143,30 @@ export class CheckoutsRepository {
   async saveDetails(
     organizationId: string,
     id: string,
-    details: Omit<CheckoutDetails, 'answers'>,
+    details: Omit<CheckoutDetails, 'answers' | 'attendees'>,
     orderAnswers: OrderAnswer[],
+    attendees: ReadonlyMap<string, LineAttendee[]>,
     now: Date,
   ): Promise<boolean> {
-    const { count } = await this.prisma.checkout.updateMany({
-      where: { id, organizationId, status: 'OPEN', expiresAt: { gt: now } },
-      data: { ...details, orderAnswers },
-    });
+    return this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.checkout.updateMany({
+        where: { id, organizationId, status: 'OPEN', expiresAt: { gt: now } },
+        data: { ...details, orderAnswers },
+      });
 
-    return count > 0;
+      if (count === 0) {
+        return false;
+      }
+
+      for (const [itemId, line] of attendees) {
+        await transaction.checkoutItem.update({
+          where: { id: itemId },
+          data: { attendees: line },
+        });
+      }
+
+      return true;
+    });
   }
 
   async cancel(organizationId: string, id: string): Promise<boolean> {

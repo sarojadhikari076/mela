@@ -18,7 +18,7 @@ test('sign-up explains what to fix in each field', async ({ page }) => {
 
 test('a wrong password shows a clear message', async ({ page }) => {
   await page.goto('/sign-in');
-  await page.getByLabel('Email').fill(ADMIN.email);
+  await page.getByLabel('Email', { exact: true }).fill(ADMIN.email);
   await page.getByLabel('Password').fill('not-the-right-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
 
@@ -29,7 +29,7 @@ test('a wrong password shows a clear message', async ({ page }) => {
 test('a dropped connection shows a message instead of stalling', async ({ page }) => {
   await page.route('**/v1/auth/**', (route) => route.abort());
   await page.goto('/sign-in');
-  await page.getByLabel('Email').fill(ADMIN.email);
+  await page.getByLabel('Email', { exact: true }).fill(ADMIN.email);
   await page.getByLabel('Password').fill(ADMIN.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 

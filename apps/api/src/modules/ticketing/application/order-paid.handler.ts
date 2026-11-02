@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
 import {
+  ATTENDEE_EMAIL_REQUESTED_TOPIC,
   ORDER_EMAIL_REQUESTED_TOPIC,
   ORDER_PAID_TOPIC,
   OrdersRepository,
@@ -24,6 +25,7 @@ export class OrderPaidHandler implements OnModuleInit {
   onModuleInit(): void {
     this.registry.on(ORDER_PAID_TOPIC, (payload) => this.handle(payload));
     this.registry.on(ORDER_EMAIL_REQUESTED_TOPIC, (payload) => this.resend(payload));
+    this.registry.on(ATTENDEE_EMAIL_REQUESTED_TOPIC, (payload) => this.sendAttendees(payload));
   }
 
   async handle(payload: unknown): Promise<void> {
@@ -38,6 +40,17 @@ export class OrderPaidHandler implements OnModuleInit {
 
     if (!order.emailSentAt) {
       await this.emails.send(order);
+    }
+
+    await this.emails.sendToAttendees(order);
+  }
+
+  /** Each ticket is marked as it goes, so a retry only sends what didn't. */
+  async sendAttendees(payload: unknown): Promise<void> {
+    const order = await this.orders.find(payloadSchema.parse(payload).orderId);
+
+    if (order) {
+      await this.emails.sendToAttendees(order);
     }
   }
 

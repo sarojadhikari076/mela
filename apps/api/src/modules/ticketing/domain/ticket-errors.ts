@@ -6,3 +6,9 @@ export class OrderNotFoundError extends DomainError {
   readonly status = 404;
   readonly title = 'Order not found';
 }
+
+export class TicketNotSendableError extends DomainError {
+  readonly code = 'TICKET_NOT_SENDABLE';
+  readonly status = 409;
+  readonly title = 'This ticket can’t be sent';
+}

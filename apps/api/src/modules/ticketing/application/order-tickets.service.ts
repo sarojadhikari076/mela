@@ -3,6 +3,7 @@ import {
   describeRefundPolicy,
   SUPPORTED_CURRENCIES,
   type OrderTickets,
+  type TicketAttendee,
 } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
@@ -10,10 +11,16 @@ import { z } from 'zod';
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { EnvService } from '../../../core/config/env.service.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { EventsService } from '../../events/index.js';
-import { OrdersRepository, verifyOrder } from '../../orders/index.js';
-import { OrderNotFoundError } from '../domain/ticket-errors.js';
+import {
+  ATTENDEE_EMAIL_REQUESTED_TOPIC,
+  OrdersRepository,
+  OrderVersionConflictError,
+  verifyOrder,
+} from '../../orders/index.js';
+import { OrderNotFoundError, TicketNotSendableError } from '../domain/ticket-errors.js';
 import { signTicket } from '../domain/ticket-credential.js';
 import { ticketCount, TicketsRepository } from '../infrastructure/tickets.repository.js';
 import { TicketPdfService } from './ticket-pdf.service.js';
@@ -81,6 +88,105 @@ export class OrderTicketsService {
     return pdf;
   }
 
+  private async organizerTicket(orderId: string, ticketId: string) {
+    const ids = z.uuid();
+    const ticket =
+      ids.safeParse(orderId).success && ids.safeParse(ticketId).success
+        ? await this.prisma.issuedTicket.findFirst({
+            where: { id: ticketId, orderId, organizationId: this.tenant.organizationId },
+            include: { order: { select: { code: true } } },
+          })
+        : null;
+
+    if (!ticket) {
+      throw new OrderNotFoundError();
+    }
+
+    return ticket;
+  }
+
+  /** Records which fields changed and never their values, which are on the ticket. */
+  async updateAttendee(
+    orderId: string,
+    ticketId: string,
+    version: number,
+    { name, email }: TicketAttendee,
+  ): Promise<void> {
+    const ticket = await this.organizerTicket(orderId, ticketId);
+    const { organizationId } = ticket;
+    const fields = [
+      ...(ticket.attendeeName === name ? [] : ['name']),
+      ...(ticket.attendeeEmail === email ? [] : ['email']),
+    ].join(', ');
+
+    await this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.order.updateMany({
+        where: { id: orderId, organizationId, version },
+        data: { version: { increment: 1 } },
+      });
+
+      if (count === 0) {
+        throw new OrderVersionConflictError();
+      }
+
+      await transaction.issuedTicket.update({
+        where: { id: ticketId },
+        data: {
+          attendeeName: name,
+          attendeeEmail: email,
+          ...(email === '' && { attendeeEmailRequested: false }),
+        },
+      });
+
+      if (fields !== '') {
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'ORDER_ATTENDEE_CHANGED',
+          targetId: orderId,
+          targetLabel: ticket.order.code,
+          after: { ticket: ticket.manualCode, fields },
+        });
+        await this.orders.recordEvent(transaction, {
+          order: { id: orderId, organizationId },
+          type: 'ATTENDEE_CHANGED',
+          data: { ticket: ticket.manualCode, fields },
+        });
+      }
+    });
+  }
+
+  /** Goes to the address on the ticket. A repeat clears the last send, so it goes again. */
+  async sendToAttendee(orderId: string, ticketId: string): Promise<void> {
+    const ticket = await this.organizerTicket(orderId, ticketId);
+    const { organizationId, attendeeEmail, status } = ticket;
+
+    if (status !== 'VALID' || attendeeEmail === '') {
+      throw new TicketNotSendableError(
+        status === 'VALID' ? 'Add their email first.' : 'This ticket no longer works.',
+      );
+    }
+
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.issuedTicket.update({
+        where: { id: ticketId },
+        data: { attendeeEmailRequested: true, attendeeEmailSentAt: null },
+      });
+      await writeOutboxEvent(transaction, ATTENDEE_EMAIL_REQUESTED_TOPIC, { orderId });
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'ORDER_ATTENDEE_EMAIL_SENT',
+        targetId: orderId,
+        targetLabel: ticket.order.code,
+        after: { ticket: ticket.manualCode },
+      });
+      await this.orders.recordEvent(transaction, {
+        order: { id: orderId, organizationId },
+        type: 'ATTENDEE_EMAIL_REQUESTED',
+        data: { ticket: ticket.manualCode },
+      });
+    });
+  }
+
   async find(code: string, token: string | undefined): Promise<OrderTickets> {
     const secret = this.env.get('TICKET_SIGNING_SECRET');
     const order = await this.proven(code, token);
@@ -116,11 +222,12 @@ export class OrderTicketsService {
           quantity,
         })),
         isReady: tickets.length === ticketCount(order),
-        tickets: tickets.map(({ id, name, manualCode, keyId, status, eventId }) => ({
+        tickets: tickets.map(({ id, name, manualCode, keyId, status, eventId, attendeeName }) => ({
           id,
           name,
           manualCode,
           status,
+          holderName: attendeeName || `${order.firstName} ${order.lastName}`,
           credential:
             status === 'VALID' ? signTicket(secret, { eventId, ticketId: id, keyId }) : null,
         })),

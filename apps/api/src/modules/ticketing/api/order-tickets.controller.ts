@@ -1,5 +1,16 @@
 import { Throttle } from '@nestjs/throttler';
-import { Controller, Get, Header, Headers, Param, StreamableFile } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Headers,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  StreamableFile,
+} from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiHeader,
@@ -13,12 +24,17 @@ import {
   ORDER_EDITOR_ROLES,
   orderTicketsSchema,
   problemSchema,
+  ticketAttendeeSchema,
   type OrderTickets,
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public, RequireRole } from '../../../core/authorization/policy.js';
-import { ORDER_LOOKUP_LIMIT } from '../../../core/rate-limit/rate-limit.module.js';
+import { parseVersion } from '../../../core/http/if-match.js';
+import {
+  ORDER_EMAIL_LIMIT,
+  ORDER_LOOKUP_LIMIT,
+} from '../../../core/rate-limit/rate-limit.module.js';
 import { OrderTicketsService } from '../application/order-tickets.service.js';
 
 const TOKEN_HEADER = 'x-order-token';
@@ -29,6 +45,7 @@ function asPdf(pdf: Buffer, code: string): StreamableFile {
 }
 
 class OrderTicketsDto extends createZodDto(orderTicketsSchema) {}
+class TicketAttendeeDto extends createZodDto(ticketAttendeeSchema) {}
 class OrderProblemDto extends createZodDto(problemSchema) {}
 
 /** Public, because guests have no accounts. The signed token proves the order is theirs. */
@@ -80,5 +97,29 @@ export class OrganizationOrderTicketsController {
   @ApiOkResponse({ schema: { type: 'string', format: 'binary' } })
   async pdf(@Param('orderId') orderId: string): Promise<StreamableFile> {
     return asPdf(await this.orderTickets.pdfForOrganizer(orderId), 'tickets');
+  }
+
+  @Patch(':orderId/tickets/:ticketId')
+  @RequireRole(...ORDER_EDITOR_ROLES)
+  @HttpCode(204)
+  updateAttendee(
+    @Param('orderId') orderId: string,
+    @Param('ticketId') ticketId: string,
+    @Headers('if-match') ifMatch: string | undefined,
+    @Body() body: TicketAttendeeDto,
+  ): Promise<void> {
+    return this.orderTickets.updateAttendee(orderId, ticketId, parseVersion(ifMatch), body);
+  }
+
+  /** Goes to the address saved on the ticket, so the change that set it is on record first. */
+  @Post(':orderId/tickets/:ticketId/send')
+  @RequireRole(...ORDER_EDITOR_ROLES)
+  @Throttle(ORDER_EMAIL_LIMIT)
+  @HttpCode(202)
+  sendToAttendee(
+    @Param('orderId') orderId: string,
+    @Param('ticketId') ticketId: string,
+  ): Promise<void> {
+    return this.orderTickets.sendToAttendee(orderId, ticketId);
   }
 }

@@ -85,6 +85,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 **Roles**
 
 - The organiser is the controller for attendee data.
+- A buyer can give a ticket holder's name and email. That person's email holds only their own tickets, says who gave the address, and has no link to the order.
 - TicketPulse is the processor for that data, and controller for its own organiser accounts and platform operations.
 
 **Requirements**

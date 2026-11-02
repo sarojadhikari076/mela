@@ -91,6 +91,8 @@ model OrderItem {
   poolIds        String[] @default([]) @map("pool_ids") @db.Uuid
   // How many have been refunded. Tickets also go void, and add-ons have no ticket to show it.
   refundedQuantity Int    @default(0) @map("refunded_quantity")
+  // Who the buyer said each ticket is for. Tickets copy this when they're issued.
+  attendees      Json     @default("[]")
 
   order   Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
   tickets IssuedTicket[]
@@ -147,6 +149,12 @@ model IssuedTicket {
   manualCode     String             @map("manual_code")
   keyId          String             @map("key_id")
   status         IssuedTicketStatus @default(VALID)
+  // Empty means the buyer.
+  attendeeName   String             @default("") @map("attendee_name")
+  attendeeEmail  String             @default("") @map("attendee_email")
+  // Asked for and not yet sent, which is what a worker looks for.
+  attendeeEmailRequested Boolean    @default(false) @map("attendee_email_requested")
+  attendeeEmailSentAt    DateTime?  @map("attendee_email_sent_at") @db.Timestamptz
   createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
 
   event Event     @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
@@ -157,6 +165,8 @@ model IssuedTicket {
   @@unique([eventId, manualCode])
   @@index([orderId])
   @@index([organizationId])
+  @@index([attendeeName(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([attendeeEmail(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("ticket")
 }
 

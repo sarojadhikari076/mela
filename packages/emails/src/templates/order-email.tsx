@@ -11,6 +11,8 @@ export type OrderEmailTicket = {
   code: string;
   /** Which inline attachment holds its QR code. */
   imageId: string;
+  /** Only when someone other than the buyer was named. */
+  holderName: string | null;
 };
 
 export type OrderEmailLine = { name: string; quantity: number; choices: string[]; total: string };
@@ -46,7 +48,7 @@ const section: CSSProperties = { padding: `0 ${CARD_PADDING}` };
 const rule: CSSProperties = { borderColor: COLORS.line, margin: '24px 0' };
 const textLink: CSSProperties = { color: COLORS.ink, textDecoration: 'underline' };
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+export function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Section style={{ marginTop: '16px' }}>
       <Text style={text.label}>{label}</Text>
@@ -56,8 +58,8 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 /** The code stays as text, so an email with images blocked still gets someone in. */
-function TicketBlock({
-  ticket: { name, code, imageId },
+export function TicketBlock({
+  ticket: { name, code, imageId, holderName },
   position,
   count,
 }: {
@@ -76,6 +78,7 @@ function TicketBlock({
       }}
     >
       <Text style={{ ...text.body, fontWeight: 600 }}>{name}</Text>
+      {holderName && <Text style={text.body}>For {holderName}</Text>}
       <Text style={text.small}>
         Ticket {position} of {count}
       </Text>

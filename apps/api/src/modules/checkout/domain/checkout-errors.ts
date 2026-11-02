@@ -38,3 +38,10 @@ export class AgeNotConfirmedError extends DomainError {
   readonly status = 422;
   readonly title = 'Confirm you meet the age limit';
 }
+
+/** The form can't produce this, so it's a tampered or stale request. */
+export class AttendeeNotValidError extends DomainError {
+  readonly code = 'ATTENDEE_NOT_VALID';
+  readonly status = 422;
+  readonly title = 'One of these attendees doesn’t match your tickets';
+}

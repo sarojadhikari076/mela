@@ -46,7 +46,7 @@ function TicketCode({ credential, name }: { credential: string; name: string }) 
 /** The signature motif from doc 04: a stub with notches, on issued tickets only. */
 function TicketStub({
   order: { eventName, startsAt, timezone: timeZone, venueName, city },
-  ticket: { name, manualCode, credential },
+  ticket: { name, manualCode, credential, holderName },
   position,
   total,
 }: {
@@ -72,7 +72,9 @@ function TicketStub({
             <h2 className="truncate text-lg font-bold normal-case [font-family:inherit] [font-stretch:100%]">
               {eventName}
             </h2>
-            <p className="truncate font-medium">{name}</p>
+            <p className="truncate font-medium">
+              {name} · {holderName}
+            </p>
             <p className="truncate text-sm text-muted">
               {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })} ·{' '}
               {venueName}, {city}

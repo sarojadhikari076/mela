@@ -19,8 +19,8 @@ const props = {
   vat: '£6.67',
   total: '£41.30',
   tickets: [
-    { name: 'Weekend Pass', code: 'ABCD2345', imageId: 'ticket-one' },
-    { name: 'Weekend Pass', code: 'EFGH6789', imageId: 'ticket-two' },
+    { name: 'Weekend Pass', code: 'ABCD2345', imageId: 'ticket-one', holderName: null },
+    { name: 'Weekend Pass', code: 'EFGH6789', imageId: 'ticket-two', holderName: 'Grace Hopper' },
   ],
   ticketsLeftOut: 0,
   url: 'http://localhost:3000/orders/TP-7K3M9Q#token',

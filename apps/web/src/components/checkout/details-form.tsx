@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight } from '@gravity-ui/icons';
+import { ArrowRight, Person } from '@gravity-ui/icons';
 import {
   Button,
   Checkbox,
@@ -34,7 +34,110 @@ const UNREACHABLE = "We couldn't reach the server. Your details haven't been sav
 const PROMO_REMOVED =
   "That promo code can't be used with this email address, so it's been removed. Your details are saved, and you can carry on.";
 
-type TextDetail = Exclude<keyof CheckoutDetails, 'ageConfirmed' | 'answers' | 'country'>;
+type TextDetail = Exclude<
+  keyof CheckoutDetails,
+  'ageConfirmed' | 'answers' | 'attendees' | 'country'
+>;
+
+const ADMISSION = 'ADMISSION';
+
+type TicketPlace = { label: string; attendee: CheckoutDetails['attendees'][number] };
+
+/** One place per ticket on the order, each with what the buyer has said about it so far. */
+function ticketPlaces({ lines }: CheckoutView): TicketPlace[] {
+  return lines
+    .filter(({ itemType }) => itemType === ADMISSION)
+    .flatMap(({ id, name, quantity, attendees }) =>
+      Array.from({ length: quantity }, (_, position) => {
+        const saved = attendees.find((attendee) => attendee.position === position);
+
+        return {
+          label: quantity > 1 ? `${name}, ticket ${String(position + 1)}` : name,
+          attendee: {
+            checkoutItemId: id,
+            position,
+            name: saved?.name ?? '',
+            email: saved?.email ?? '',
+            sendTicket: saved?.sendTicket ?? false,
+          },
+        };
+      }),
+    );
+}
+
+function AttendeeField({
+  control,
+  name,
+  label,
+  type = 'text',
+}: {
+  control: Control<CheckoutDetails>;
+  name: `attendees.${number}.name` | `attendees.${number}.email`;
+  label: string;
+  type?: ComponentProps<typeof TextField>['type'];
+}) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <TextField
+          fullWidth
+          isInvalid={fieldState.invalid}
+          name={field.name}
+          type={type}
+          validationBehavior="aria"
+          value={field.value}
+          onBlur={field.onBlur}
+          onChange={field.onChange}
+        >
+          <Label>{label}</Label>
+          <Input ref={field.ref} autoComplete="off" />
+          <FieldError>{fieldState.error?.message}</FieldError>
+        </TextField>
+      )}
+    />
+  );
+}
+
+function AttendeeFields({
+  control,
+  index,
+  label,
+}: {
+  control: Control<CheckoutDetails>;
+  index: number;
+  label: string;
+}) {
+  return (
+    <div className="flex flex-col gap-3" role="group" aria-label={label}>
+      <p className="text-sm font-medium">{label}</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <AttendeeField control={control} label="Their name" name={`attendees.${index}.name`} />
+        <AttendeeField
+          control={control}
+          label="Their email"
+          name={`attendees.${index}.email`}
+          type="email"
+        />
+      </div>
+      <Controller
+        control={control}
+        name={`attendees.${index}.sendTicket`}
+        render={({ field }) => (
+          <Checkbox isSelected={field.value} onChange={field.onChange}>
+            <Checkbox.Content>
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <Label>Email this ticket to them</Label>
+            </Checkbox.Content>
+          </Checkbox>
+        )}
+      />
+    </div>
+  );
+}
 
 function Field({
   control,
@@ -109,6 +212,10 @@ export function DetailsForm({
   const [error, setError] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const { questions } = checkout;
+  const places = useMemo(() => ticketPlaces(checkout), [checkout]);
+  const [showAttendees, setShowAttendees] = useState(
+    places.length > 1 || places.some(({ attendee }) => attendee.name || attendee.email),
+  );
   // What's required depends on what's in this basket, so the shared schema can't know it.
   const schema = useMemo(
     () =>
@@ -145,6 +252,7 @@ export function DetailsForm({
         choiceIds,
         text,
       })),
+      attendees: places.map(({ attendee }) => attendee),
     },
     mode: 'onTouched',
   });
@@ -158,7 +266,7 @@ export function DetailsForm({
           client: browserApi,
           path: { id: checkout.id },
           headers: { 'x-checkout-token': token },
-          body,
+          body: { ...body, attendees: body.attendees.filter(({ name, email }) => name || email) },
         }),
       UNREACHABLE,
     );
@@ -222,6 +330,34 @@ export function DetailsForm({
           />
         </div>
       </FormSection>
+
+      {places.length > 0 &&
+        (showAttendees ? (
+          <FormSection title="Who are the tickets for?">
+            <p className="text-sm text-muted">
+              Optional. Leave a ticket empty if it’s yours, and it stays in your name.
+            </p>
+            {places.map(({ label, attendee }, index) => (
+              <AttendeeFields
+                key={`${attendee.checkoutItemId}:${String(attendee.position)}`}
+                control={control}
+                index={index}
+                label={label}
+              />
+            ))}
+          </FormSection>
+        ) : (
+          <Button
+            className="self-start"
+            variant="ghost"
+            onPress={() => {
+              setShowAttendees(true);
+            }}
+          >
+            <Person aria-hidden />
+            This ticket is for someone else
+          </Button>
+        ))}
 
       <FormSection title="Billing address">
         <CountryField control={control} name="country" />

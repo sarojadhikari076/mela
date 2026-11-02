@@ -42,7 +42,7 @@ async function inviteFromTeamPage(page: Page, to: string, role: RegExp) {
 
   const dialog = page.getByRole('dialog', { name: 'Invite someone' });
 
-  await dialog.getByLabel('Email').fill(to);
+  await dialog.getByLabel('Email', { exact: true }).fill(to);
   await dialog.getByRole('button', { name: /Role/ }).click();
   await page.getByRole('option', { name: role }).click();
   await dialog.getByRole('button', { name: 'Send invitation' }).click();
@@ -73,7 +73,7 @@ test('a new person joins from the email, and the owner can manage them', async (
 
   await guest.getByRole('link', { name: 'Create an account' }).click();
   await guest.getByLabel('Your name').fill(name);
-  await guest.getByLabel('Email').fill(to);
+  await guest.getByLabel('Email', { exact: true }).fill(to);
   await guest.getByLabel('Password').fill(PASSWORD);
   await guest.getByRole('button', { name: 'Create account' }).click();
 

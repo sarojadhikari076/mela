@@ -43,6 +43,7 @@ import {
 } from '../domain/checkout-errors.js';
 import { priceOf } from '../domain/checkout-price.js';
 import { parseItemAnswers, parseOrderAnswers } from '../domain/checkout-answers.js';
+import { parseAttendees, resolveAttendees } from '../domain/checkout-attendees.js';
 import { signCheckout, verifyCheckout } from '../domain/checkout-token.js';
 import { CheckoutCompletion } from './checkout-completion.service.js';
 import {
@@ -127,6 +128,8 @@ export class CheckoutsService {
             question,
             answer,
           })),
+          itemType: item.itemType,
+          attendees: parseAttendees(item.attendees),
           quantity: item.quantity,
           unitPrice: money(item.unitPriceMinor),
           total: money(price.lines[index]?.subtotalMinor ?? 0),
@@ -276,8 +279,9 @@ export class CheckoutsService {
       }
 
       const { organizationId } = record;
-      const { answers, ...contact } = details;
+      const { answers, attendees, ...contact } = details;
       const orderAnswers = resolveOrderAnswers(await this.questionsFor(record), answers);
+      const byItem = resolveAttendees(record.items, attendees);
 
       if (
         !(await this.checkouts.saveDetails(
@@ -285,6 +289,7 @@ export class CheckoutsService {
           id,
           contact,
           orderAnswers,
+          byItem,
           this.clock.now(),
         ))
       ) {
@@ -293,7 +298,12 @@ export class CheckoutsService {
 
       await this.confirmPromoLimit(record, contact.email);
 
-      return this.viewInTenant({ ...record, ...contact, orderAnswers });
+      return this.viewInTenant({
+        ...record,
+        ...contact,
+        orderAnswers,
+        items: record.items.map((item) => ({ ...item, attendees: byItem.get(item.id) ?? [] })),
+      });
     });
   }
 

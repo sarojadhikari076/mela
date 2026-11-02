@@ -1,7 +1,9 @@
 import { randomInt } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
+import { lineAttendeeSchema } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
+import { z } from 'zod';
 
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { OrdersRepository, type OrderRecord } from '../../orders/index.js';
@@ -10,6 +12,7 @@ import { CURRENT_KEY_ID } from '../domain/ticket-credential.js';
 const ADMISSION = 'ADMISSION';
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const CODE_LENGTH = 8;
+const attendeesSchema = z.array(lineAttendeeSchema);
 const ATTEMPTS = 5;
 
 function newManualCode(): string {
@@ -22,6 +25,17 @@ function wanted({ items }: OrderRecord) {
     .flatMap((item) =>
       Array.from({ length: item.quantity }, (_, position) => ({ item, position })),
     );
+}
+
+/** The buyer already gets every ticket, so naming themselves sends nothing extra. */
+function attendeeFields({ email: buyerEmail }: OrderRecord, attendees: unknown, position: number) {
+  const attendee = attendeesSchema.parse(attendees).find((line) => line.position === position);
+
+  return {
+    attendeeName: attendee?.name ?? '',
+    attendeeEmail: attendee?.email ?? '',
+    attendeeEmailRequested: !!attendee?.sendTicket && attendee.email !== buyerEmail,
+  };
 }
 
 export function ticketCount(order: OrderRecord): number {
@@ -54,6 +68,29 @@ export class TicketsRepository {
     });
   }
 
+  /** Tickets still owed an email, which are only ones that work. */
+  listForAttendeeEmail(orderId: string) {
+    return this.prisma.issuedTicket.findMany({
+      where: { orderId, status: 'VALID', attendeeEmailRequested: true, attendeeEmailSentAt: null },
+      orderBy: [{ orderItemId: 'asc' }, { position: 'asc' }],
+    });
+  }
+
+  /** With the timeline, so a sent ticket reads as sent and a repeat of the job sends nothing. */
+  async markAttendeeEmailed(order: OrderRecord, ids: string[], to: string, now: Date) {
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.issuedTicket.updateMany({
+        where: { id: { in: ids } },
+        data: { attendeeEmailSentAt: now },
+      });
+      await this.orders.recordEvent(transaction, {
+        order,
+        type: 'ATTENDEE_EMAILED',
+        data: { to, count: String(ids.length) },
+      });
+    });
+  }
+
   /**
    * Safe to repeat, because a ticket's item and position are unique. Rows skipped for a clashing
    * manual code are simply still missing on the next pass.
@@ -83,6 +120,7 @@ export class TicketsRepository {
             name: item.nameSnapshot,
             manualCode: newManualCode(),
             keyId: CURRENT_KEY_ID,
+            ...attendeeFields(order, item.attendees, position),
           })),
           skipDuplicates: true,
         });

@@ -7,7 +7,7 @@ import {
   type CalendarEvent,
   type EventView,
 } from '@ticketpulse/contracts';
-import { renderOrderEmail, type OrderEmailProps } from '@ticketpulse/emails';
+import { renderAttendeeEmail, renderOrderEmail, type OrderEmailProps } from '@ticketpulse/emails';
 import { formatDate, formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
@@ -102,7 +102,12 @@ export class OrderEmailService {
       bookingFee: order.buyerFeeMinor > 0 ? formatMoney(money(order.buyerFeeMinor)) : null,
       vat: order.vatMinor > 0 ? formatMoney(money(order.vatMinor)) : null,
       total: formatMoney(money(order.totalMinor)),
-      tickets: shown.map(({ id, name, manualCode }) => ({ name, code: manualCode, imageId: id })),
+      tickets: shown.map(({ id, name, manualCode, attendeeName }) => ({
+        name,
+        code: manualCode,
+        imageId: id,
+        holderName: attendeeName || null,
+      })),
       ticketsLeftOut: tickets.length - shown.length,
       url,
       refundPolicy: describeRefundPolicy(event),
@@ -110,13 +115,91 @@ export class OrderEmailService {
     };
   }
 
+  private eventOf({ organizationId, eventId }: OrderRecord) {
+    return this.cls.run(() => {
+      this.tenant.enter(organizationId);
+
+      return this.events.find(eventId);
+    });
+  }
+
+  /**
+   * One email for each address, however many tickets it holds. It carries only those tickets and
+   * no order link, because that link opens all of them.
+   */
+  async sendToAttendees(order: OrderRecord): Promise<void> {
+    const tickets = await this.tickets.listForAttendeeEmail(order.id);
+
+    if (tickets.length === 0) {
+      return;
+    }
+
+    const event = await this.eventOf(order);
+    const organiserName = await this.events.organiserName(order.eventId);
+    const { timezone: timeZone, venueName, venueAddress, city } = event;
+    const place = [venueName, venueAddress, city].filter((part) => part !== '').join(', ');
+    const calendar: CalendarEvent = {
+      id: order.code,
+      title: event.name,
+      startsAt: event.startsAt,
+      endsAt: event.endsAt,
+      location: place,
+      description: `Your ticket for ${event.name}.`,
+      url: this.env.get('WEB_URL'),
+    };
+
+    for (const [to, theirs] of Map.groupBy(tickets, ({ attendeeEmail }) => attendeeEmail)) {
+      const shown = theirs.slice(0, MAX_TICKETS_IN_EMAIL);
+      const ids = theirs.map(({ id }) => id);
+      const pdf = await this.pdf.forOrder(order, ids);
+
+      await this.email.send({
+        to,
+        ...(await renderAttendeeEmail({
+          buyerName: `${order.firstName} ${order.lastName}`,
+          eventName: event.name,
+          organiserName,
+          imageUrl: event.coverImageUrl,
+          when: `${formatLongDate(event.startsAt, { timeZone })}, ${formatTime(event.startsAt, { timeZone })}`,
+          venueName,
+          venueAddress: [venueAddress, city].filter((part) => part !== '').join(', '),
+          directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
+          calendarUrl: googleCalendarUrl(calendar),
+          tickets: shown.map(({ id, name, manualCode, attendeeName }) => ({
+            name,
+            code: manualCode,
+            imageId: id,
+            holderName: attendeeName || null,
+          })),
+          ticketsLeftOut: theirs.length - shown.length,
+          refundPolicy: describeRefundPolicy(event),
+          minimumAge: event.minimumAge,
+        })),
+        attachments: [
+          ...(await this.ticketImages(shown)),
+          {
+            filename: CALENDAR_FILE,
+            content: Buffer.from(toIcs(calendar)).toString('base64'),
+            contentType: 'text/calendar',
+          },
+          ...(pdf
+            ? [
+                {
+                  filename: 'tickets.pdf',
+                  content: pdf.toString('base64'),
+                  contentType: 'application/pdf',
+                },
+              ]
+            : []),
+        ],
+      });
+      await this.tickets.markAttendeeEmailed(order, ids, to, this.clock.now());
+    }
+  }
+
   /** Only tickets that still work, so a resend after a partial refund is the right one. */
   async send(order: OrderRecord): Promise<void> {
-    const event = await this.cls.run(() => {
-      this.tenant.enter(order.organizationId);
-
-      return this.events.find(order.eventId);
-    });
+    const event = await this.eventOf(order);
     const organiserName = await this.events.organiserName(order.eventId);
     const tickets = (await this.tickets.listForOrder(order.id)).filter(
       ({ status }) => status === 'VALID',

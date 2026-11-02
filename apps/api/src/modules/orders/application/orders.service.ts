@@ -152,13 +152,14 @@ export class OrdersService {
     const { rows, total } = await this.orders.attendees(eventId, query);
 
     return toPage(
-      rows.map(({ id, name, manualCode, status, orderId, order }) => ({
+      rows.map(({ id, name, manualCode, status, orderId, order, ...attendee }) => ({
         id,
         ticketName: name,
         manualCode,
         status,
+        holderName: attendee.attendeeName || `${order.firstName} ${order.lastName}`,
         buyerName: `${order.firstName} ${order.lastName}`,
-        email: order.email,
+        email: attendee.attendeeEmail || order.email,
         orderId,
         orderCode: order.code,
       })),
@@ -173,10 +174,11 @@ export class OrdersService {
     const rows = await this.orders.attendeesForExport(eventId);
 
     return toCsv([
-      ['Name', 'Email', 'Ticket', 'Door code', 'Status', 'Order'],
-      ...rows.map(({ name, manualCode, status, order }) => [
+      ['Name', 'Email', 'Buyer', 'Ticket', 'Door code', 'Status', 'Order'],
+      ...rows.map(({ name, manualCode, status, order, attendeeName, attendeeEmail }) => [
+        attendeeName || `${order.firstName} ${order.lastName}`,
+        attendeeEmail || order.email,
         `${order.firstName} ${order.lastName}`,
-        order.email,
         name,
         manualCode,
         status,
@@ -261,13 +263,17 @@ export class OrdersService {
             .reduce((total, line) => total + line.quantity, 0),
       })),
       answers: order.answers.filter(({ orderItemId }) => orderItemId === null).map(toAnswer),
-      tickets: order.tickets.map(({ id: ticketId, orderItemId, name, manualCode, status }) => ({
+      tickets: order.tickets.map(({ id: ticketId, orderItemId, name, manualCode, ...ticket }) => ({
         id: ticketId,
         orderItemId,
         name,
         manualCode,
-        status,
+        status: ticket.status,
         isRefunding: refunding.has(ticketId),
+        holderName: ticket.attendeeName || `${order.firstName} ${order.lastName}`,
+        attendeeName: ticket.attendeeName,
+        attendeeEmail: ticket.attendeeEmail,
+        attendeeEmailedAt: ticket.attendeeEmailSentAt?.toISOString() ?? null,
       })),
     };
   }

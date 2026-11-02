@@ -13,13 +13,16 @@ import { OrderDrawer, useOpenOrder } from './order-drawer';
 
 const COLUMNS: DataColumn<Attendee>[] = [
   {
-    id: 'buyerName',
+    id: 'holderName',
     header: 'Name',
     isRowHeader: true,
-    cell: ({ buyerName, email }) => (
+    cell: ({ holderName, buyerName, email }) => (
       <>
-        <span className="font-medium">{buyerName}</span>
+        <span className="font-medium">{holderName}</span>
         <span className="block text-xs break-all text-muted">{email}</span>
+        {holderName !== buyerName && (
+          <span className="block text-xs text-muted">Booked by {buyerName}</span>
+        )}
       </>
     ),
   },
