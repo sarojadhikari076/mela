@@ -155,7 +155,8 @@ Everything stays local until the MVP is built end to end. The MVP is the feature
 ## Phase 4: Door, guests and reporting
 
 - [x] Offline manifests, offline scanning, sync with conflict flags
-- [ ] Gates and live attendance (gates with ticket rules, staff per gate and live arrivals by gate are done)
+- [ ] Gates and live attendance (gates with ticket rules, staff per gate and live arrivals by gate are done, and the Door page now updates as people arrive)
+- [x] Live updates in the dashboard: sales, holds, refunds, arrivals and event changes appear without a reload (doc 14, decisions 225 to 231)
 - [ ] Guest lists: manual and CSV with preview and validation
 - [ ] Box office sale mode
 - [ ] Reporting read models
@@ -216,7 +217,7 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 - [ ] Runbooks, restore drill, alert tests
 - [ ] Solicitor review of terms, privacy, plans and donations
 - [ ] ICO registration
-- [ ] Marketing site, pricing page, help docs
+- [ ] Marketing site, pricing page, help docs (the organisers page, pricing with a calculator and the door app page are built, ahead of this phase at the owner's request. Help docs aren't)
 - [ ] Status page and support email
 - [ ] Case study draft, architecture diagrams, demo video
 

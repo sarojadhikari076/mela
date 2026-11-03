@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
@@ -62,6 +63,7 @@ export class RefundsService {
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
+    private readonly live: LivePublisher,
   ) {}
 
   private async lock(transaction: Prisma.TransactionClient, id: string) {
@@ -195,6 +197,10 @@ export class RefundsService {
     const { refund, isNew, order } = await this.open(orderId, input, run);
     const { paymentIntentId, stripeAccountId } = order;
 
+    if (isNew) {
+      this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
+    }
+
     if (isNew && paymentIntentId && stripeAccountId) {
       await this.settlement.submit(refund, paymentIntentId, stripeAccountId);
     }
@@ -207,7 +213,7 @@ export class RefundsService {
    * a refund is how money is returned. A partly refunded order goes on to a full refund instead.
    */
   async cancel(orderId: string, { returnToSale, overrideScanned }: CancelOrder): Promise<void> {
-    await this.prisma.$transaction(async (transaction) => {
+    const { organizationId, eventId } = await this.prisma.$transaction(async (transaction) => {
       const order = await this.lock(transaction, orderId);
 
       if (order.status !== 'PAID') {
@@ -248,6 +254,14 @@ export class RefundsService {
         type: 'ORDER_CANCELLED',
         data: { returnToSale: String(returnToSale) },
       });
+
+      return order;
     }, TRANSACTION_OPTIONS);
+
+    this.live.publish(
+      organizationId,
+      { topic: 'orders', eventId },
+      { topic: 'inventory', eventId },
+    );
   }
 }

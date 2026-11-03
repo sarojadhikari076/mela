@@ -1,3 +1,4 @@
+import { LivePublisher } from '../src/core/live/live.publisher.js';
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
@@ -644,6 +645,7 @@ describe('refunds and cancelling', () => {
       app.get(ClsService, { strict: false }),
       app.get(EnvService, { strict: false }),
       app.get(Clock, { strict: false }),
+      app.get(LivePublisher, { strict: false }),
     );
     const order = await buy(await addTicket(), 1);
     const { id } = (await refund(order.id, { kind: 'AMOUNT', amountMinor: 200 }).expect(201))

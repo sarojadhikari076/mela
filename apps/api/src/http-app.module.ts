@@ -4,6 +4,7 @@ import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 
 import { CoreModule } from './core/core.module.js';
 import { HealthModule } from './core/health/health.module.js';
+import { LiveStreamModule } from './core/live/live.module.js';
 import { OriginGuard } from './core/http/origin.guard.js';
 import { ProblemDetailsFilter } from './core/http/problem-details.filter.js';
 import { RateLimitModule } from './core/rate-limit/rate-limit.module.js';
@@ -26,6 +27,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     CoreModule,
     RateLimitModule,
     HealthModule,
+    LiveStreamModule,
     IdentityModule,
     OrganizationsModule,
     PaymentsModule,

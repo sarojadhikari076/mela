@@ -7,38 +7,49 @@ The live state of the build, loaded automatically into every AI session. Update 
 - **Phase:** 1, Walking skeleton. Phase 0's checklist is done, and its owner test is still outstanding.
 - **Next milestone:** M1's exit test has passed, and only wallets remain on its list. M2, Private alpha, is next.
 - **Build order:** the owner chose backend and dashboard first, then the storefront, as end-to-end slices of API, backend and UI. Use HeroUI components wherever one exists. See doc 14, decisions 041 and 042.
-- **Feature in progress:** None. The door app, gates and door staff limits are built. Attendee details and the order timeline are built. Refunds, cancelling an order, bulk refunds for a cancelled event, buyer edits, resending the email and PDF tickets are built, and wait for the owner's test. Refunds and bulk refunds ran on real Stripe test mode. M1 is finished apart from Apple Pay and Google Pay, which wait for staging. Everything stays on this machine until the release gate in doc 12.
+- **Feature in progress:** None. The marketing pages for organisers and live updates in the dashboard are built and wait for the owner's test. The door app was tested by the owner and works. Gates and door staff limits are built. Attendee details and the order timeline are built. Refunds, cancelling an order, bulk refunds for a cancelled event, buyer edits, resending the email and PDF tickets are built, and wait for the owner's test. Refunds and bulk refunds ran on real Stripe test mode. M1 is finished apart from Apple Pay and Google Pay, which wait for staging. Everything stays on this machine until the release gate in doc 12.
 - **Code:** The monorepo, the NestJS API (HTTP and worker processes), both Next.js apps, all eight shared packages, local services, commit hooks, the API image, the CI workflows and dashboard auth and shell, organizations with role-based access, events, capacity pools, ticket types, option groups, images, pricing, inventory holds with expiry, the outbox, and Playwright tests.
 
 ## Next step
 
 Don't create a GitHub repository, push or deploy.
 
-The owner tests "Refunds and the order drawer" below, then "Choices at checkout, promo codes and the order drawer", then the 12-point design list. Then, in this order:
+The owner tests "Marketing pages" and "Live updates" below, and confirms the fee and every claim on `/pricing` before the site is ever public, then tests then "Refunds and the order drawer", then "Choices at checkout, promo codes and the order drawer", then the 12-point design list. Then, in this order:
 
 1. **Phase 3's rest:** the reconciliation job, the five-person usability test, and Stripe live mode with terms and privacy drafts.
 
 ## Built and verified
 
-Nothing yet. Items move here once the owner has tested them.
+Items move here once the owner has tested them.
+
+- **The door app**, at http://localhost:3002, tested by the owner on 3 November 2026: scanning, offline scans and sync, gates, sign-out and installing.
 
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
-**The door app.** Needs `pnpm dev` restarted, which starts it at http://localhost:3002, and `pnpm db:seed`. A phone's camera needs HTTPS, so on this machine use a laptop camera, or Chrome's device toolbar, and show a ticket's QR code from your phone. In Chrome's DevTools, Network → Offline cuts the signal.
+**Marketing pages.** Needs `pnpm install`, because the storefront now uses `packages/pricing`, then `pnpm dev` restarted.
 
-1. Open http://localhost:3002. Sign in as `door@ticketpulse.com`. It lists Riverside and Moonlight only.
-2. Choose Riverside. It opens on the Main gate, the only one Dee is on, and the bar says it's up to date.
-3. Buy a free ticket on Moonlight, go back, and choose Moonlight. Show the ticket's QR code: green, "Let them in". Show it again: amber, "Already used", with when, who and where.
-4. Cut the signal. The bar turns amber. Show a new ticket: green, with "Checked on this phone". Search a name or door code and choose Let in. Stats says 2 scans are waiting.
-5. Bring the signal back. Within a few seconds Stats says everything has reached the server. The dashboard's Door page and the order timeline show them.
-6. Cut the signal, scan a ticket, then let the same ticket in from the dashboard's scanner or another browser while this one is offline. Bring the signal back: Stats shows it under Check these, with where it was first let in.
-7. Close the tab with no signal and open it again. It opens, signed in, with the guest list.
-8. On Riverside, show a VIP ticket at the Main gate: in. Ask an admin to give Dee only the VIP entrance, and show a Weekend Pass there: "Wrong gate", and where to send them.
-9. In the dashboard, take Dee off Moonlight. Within 15 seconds the door app says so and removes its tickets.
-10. With a scan still unsent, choose Sign out. It warns you. Sign out for real: nothing of the event stays on the device.
-11. Chrome offers Install in the address bar. The installed app opens on the scanner.
+1. Open http://localhost:3000. The header has For organisers and Pricing, and a band under the events offers Sell tickets with TicketPulse.
+2. Open http://localhost:3000/organisers. A dark hero with Sell out. Keep every fan., a live Orders figure whose rows arrive one by one, four facts, five numbered sections that alternate sides, everything included, your audience and a closing call. Start selling, free opens the dashboard's sign-up.
+3. Open Pricing. Three cards, with Payment plans marked Coming soon. In the calculator, type 20 and 1000: buyers pay £20.65, you receive £20.00, our fee is 65p, 3.25%. Choose Taken from your price: £20.00 and £19.35. Type 400: the fee stops at £5.00. Type 0: free. Type `abc`: it says what to fix.
+4. Open each question. They open and close with no JavaScript, and Tab and Enter reach them.
+5. Open How the door app works, at /organisers/check-in. The green phone, four steps, the details and questions.
+6. Switch to Light with the header's control. Every page reads well. Narrow to phone width: no sideways scrolling, and the hero figures stack.
+7. Turn on reduced motion in the system settings. The rows and the live dot stop moving.
+8. Open /sitemap.xml: the three pages are listed. View a page's source for its title, description and, on Pricing and the door page, FAQ data.
+
+**Live updates.** Needs `pnpm dev` restarted, so the API loads the new route. Nothing to seed.
+
+1. Sign in as admin and open Orders. The header shows a green dot and Live. Hover it to read what it means.
+2. In another window, buy a free Pre-show Talk on http://localhost:3000/e/moonlight-jazz-night. Within a few seconds the order is at the top of Orders, with no reload. Home, Finance and the event's pages do the same.
+3. Start a checkout on any event and stop at your details. The event's overview shows the place On hold within a few seconds, and it goes back when you choose Change tickets.
+4. Open an order's drawer, then resend its email from another tab. The drawer's timeline shows it, and later "Tickets emailed", by itself.
+5. Open an event's Door page and scan a ticket in the door app. Arrivals moves by itself.
+6. Open the dashboard in five tabs. It keeps working, because only one tab holds the connection. Close that tab: another takes over.
+7. Open Edit event, or Settings, in one tab and make a sale in another. The form doesn't move, so nothing you're typing is lost or saved over someone else's change.
+8. Stop the API. The dot turns amber and reads Reconnecting or Not live. Start it again: it goes back to Live and the page catches up.
+9. Sign in as `door@ticketpulse.com`. A sale doesn't reach them, and a scan at their event does.
 
 **Gates and door staff.** Needs `pnpm dev` restarted, which applies the migration, then `pnpm db:seed`. Riverside Festival 2027 gets a Main gate and a VIP entrance for VIP tickets, and `door@ticketpulse.com` is put on Riverside at the Main gate and on Moonlight at any gate.
 
@@ -512,6 +523,12 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Events can't be deleted, and multi-day scheduling doesn't exist.** Each event has exactly one occurrence.
 - **Event managers can edit every event in the organisation,** not only assigned ones (doc 03). Door staff are limited, through `event_staff`. Event managers need the same kind of table.
 - **Door staff are assigned on each event's Door page, not when they're invited.** Invite them as door staff in Team first. Someone with a pending invitation can't be assigned yet.
+- **The marketing pages have no help docs, no case studies and no legal pages yet.** Terms, privacy and cookies come with the release gate's legal work, and the footer gains them then.
+- **The marketing claims are unreviewed.** The fee is doc 01's hypothesis, and every claim needs the owner's approval before anything is public (doc 16).
+- **The hero's live Orders figure is an illustration.** Its names and codes are made up, and it says nothing about real sales.
+- **Live updates only reach the dashboard.** The storefront's ticket list and the door app still poll or read on load. A sold-out ticket shows to buyers on their next reload.
+- **A live signal is lost while Redis or the API restarts,** until the screen reconnects and reads again. Nothing else catches a single dropped message, by decision 227.
+- **Forms, settings and the ticket board don't update live,** on purpose (decision 230). Reopen them to see someone else's change.
 - **Sessions can share this checkout.** Before committing, check `git status` and stage only your own files. Check `ListAgents` before restarting `pnpm dev`, because a restart affects every session. Building `apps/api` clears the `dist` a running `pnpm dev` uses, which stops the API until it's restarted.
 - **A stale Turbopack cache can reload pages forever.** Installing a package while `pnpm dev` runs left it sending `HMR hash mismatch` about five times a second, and forms never hydrated. Stop `pnpm dev`, delete `apps/dashboard/.next`, and start it again.
 - **Two seeded tickets may show as on sale, not paused.** Weekend + Camping and Tote Bag were set to `ACTIVE` at 22:05 on 31 October, during a test run. No browser test touches them by name, and the cause wasn't found. It may have been a manual change. `pnpm db:seed` doesn't reset existing tickets.
@@ -550,6 +567,8 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Marketing pages: `/organisers`, `/pricing` and `/organisers/check-in` in `apps/web`, after studying Ticket Tailor's and Humanitix's pricing pages and Linear's homepage. Figures are drawn from product parts, every fee comes from `packages/pricing`, and the calculator runs the checkout's own `quoteTicket`. Only built things are claimed, so payment plans say Coming soon and nothing names a competitor. The header and footer gained organiser links, and `/` a band for organisers.
+- Live updates: `GET /v1/organizations/:orgId/live` streams Server-Sent Events from Redis pub/sub, one channel per organisation. Signals carry a topic and an event id only, filtered by role and door staff's events, batched to one a second, published after each commit from holds, orders, refunds, emails, scans, bulk refunds and event changes. The dashboard holds one stream per browser with a Web Lock, refreshes only read pages, at most every 3 seconds and never while hidden, and shows Live in the header. A real sale reached Orders in about 3 seconds with no reload. The owner tested the door app, and asked for the marketing site next.
 - The door app: `apps/door`, a standalone installable scanner on port 3002, replacing the dashboard's `/scan`. Sign in, choose an event and gate, scan, search, stats, conflicts and sign out. Offline, it checks Ed25519 signatures with WebCrypto against a manifest sealed in IndexedDB, queues scans with ids made on the phone, and syncs them, flagging ones another door beat. The API gained a manifest with a cursor and a sync endpoint, and gate rules moved to contracts so both sides share them. A production build reloaded with no signal and still searched guests.
 - Gates and door staff: an event can have gates, each limited to some tickets, and door staff now see only the events and gates they're assigned to. The guard and the tenant client both enforce it, so lists, ⌘K and search can't show another event. A Door page under each event manages it, with arrivals by gate. Three older tests assumed door staff could read any event, and now assign them first.
 - Door scanner: `/scan` in the dashboard, installable, with a camera reader, full-screen results, search, undo and a live count. A `scan` table with doc 06's partial unique index decides admission: ten racing requests let one in. Doc 05 had it in the storefront, which has no sign-in, so that moved. Doc 07's override for refunding a used ticket is in, in the API and the drawer.
@@ -558,5 +577,3 @@ Newest first. Keep the last 10.
 - Order timeline: a new `order_event` table, written in the same transaction as each change, because the audit log hides from finance and skips what the system does. Its migration rebuilds history for existing orders. Twelve kinds of entry, shown in the drawer as a list modelled on HeroUI Pro's Timeline.
 - Bulk refunds for a cancelled event. Reading the cancel route showed event managers can cancel, so refunding on `event.cancelled` would have let them move money. It became Refund everyone, for owners, admins and finance, with progress, failures, a retry and a report. Real Stripe test mode: 3 orders, £123.90 and the £3.90 fee all came back, and 6 tickets went void. Doing it by hand showed the page's Revenue stayed stale until a reload, so it refreshes when a run ends.
 - Refunds, cancelling, buyer edits, resend and PDF tickets, in a new `refunds` module, because `catalog` already imports `payments`. A refund is a `PENDING` row, a Stripe call keyed on its id, then a settle that's safe from the request, webhook or sweep. Real Stripe test mode: £41.30 refunded over two refunds, with the whole £1.30 fee back, read from Stripe, and the webhooks processed. Sales totals, daily figures and Audience now subtract refunds. Checking the drawer by eye showed its fee row no longer added up after a refund, so it now shows the fee kept. `saveBlob` revoked its address too soon and lost a download. Order items now keep their pools, because capacity has to go back to the right ones.
-- The owner's six-point list, then a sweep. Segments now slide with React Aria's `SelectionIndicator`. Labels were dropping under switches and tick boxes because our markup didn't match HeroUI 3.2's, where the control sits inside `Content`. Organisations share the event picker. Buyers now get add-ons, options per item, typed and whole-order answers and promo codes. Reading the basket showed an add-on with no parents could never be bought. A promo change cancels any started payment first, so Stripe's amount and ours can't differ. Health answers have their own route and a 30-day deletion job. Orders became a drawer, at the owner's request, and their routes moved up to the organisation. Promo lists moved into SQL, because bulk codes broke their assumption of few codes. Added Redis rate limits by session or address, CSV downloads with formula guards, attendees and server search in ⌘K. About twenty hand-written error handlers now share `attempt`, and the ticket board is split up.
-- The owner's 12-point design list: measured the theme builder and found our 1px field border made every field 38px beside 36px buttons, so fields now match the preset, with a token fill on raised surfaces. Added a sidebar event picker, tabbed Settings for events and organisations, tables that fill the page, searchable multi-selects, a ticket details drawer with a new sales route, three kinds of link and icons throughout. The board's sideways scroll was stopped by `overscroll-contain` on each column, and the stuck storefront button by Next keeping page state in an `Activity`. Added favicons, a sitemap, robots, a manifest, share images and Event structured data.

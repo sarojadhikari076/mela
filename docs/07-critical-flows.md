@@ -250,7 +250,7 @@ Taking seats is all-or-nothing, so a buyer never gets half of their group.
 **Frontend**
 
 - Render with SVG up to about 5,000 seats, and switch to canvas above that if testing shows the need.
-- Live updates arrive over Server-Sent Events, fed by Redis pub/sub, with polling as a fallback.
+- Live updates arrive over Server-Sent Events, fed by Redis pub/sub, with polling as a fallback. The dashboard's stream (doc 08, Live updates) is the same route, with a new topic for seats.
 - The map must not be the only way to choose. Provide a list-based seat picker for keyboard and screen-reader users, and a best-available option.
 
 ## 9. Check-in

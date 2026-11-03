@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import type { HoldItem } from '../domain/hold-items.js';
 import { HoldAlreadyActiveError } from '../domain/hold-errors.js';
@@ -14,6 +15,7 @@ const UNIQUE_VIOLATION = 'P2002';
 const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
 
 type ReleasedHold = { checkoutId: string; poolId: string; quantity: number };
+type ExpiredHold = ReleasedHold & { organizationId: string; eventId: string };
 
 function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
@@ -44,7 +46,10 @@ async function returnCapacity(
  */
 @Injectable()
 export class HoldsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly live: LivePublisher,
+  ) {}
 
   async place(input: {
     organizationId: string;
@@ -88,22 +93,33 @@ export class HoldsRepository {
     } catch (error) {
       throw isUniqueViolation(error) ? new HoldAlreadyActiveError() : error;
     }
+
+    this.live.publish(organizationId, { topic: 'inventory', eventId });
   }
 
   async release(organizationId: string, checkoutId: string): Promise<void> {
-    await this.prisma.$transaction(async (transaction) => {
+    const released = await this.prisma.$transaction(async (transaction) => {
       // Changing the status first means a repeat call finds nothing left to give back.
-      const released = await transaction.$queryRaw<ReleasedHold[]>`
+      const rows = await transaction.$queryRaw<(ReleasedHold & { eventId: string })[]>`
         UPDATE hold
         SET status = 'RELEASED', updated_at = now()
         WHERE checkout_id = ${checkoutId}::uuid
           AND organization_id = ${organizationId}::uuid
           AND status = 'ACTIVE'
-        RETURNING checkout_id AS "checkoutId", pool_id AS "poolId", quantity
+        RETURNING checkout_id AS "checkoutId", pool_id AS "poolId", quantity,
+          event_id::text AS "eventId"
       `;
 
-      await returnCapacity(transaction, released);
+      await returnCapacity(transaction, rows);
+
+      return rows;
     }, TRANSACTION_OPTIONS);
+
+    const eventId = released[0]?.eventId;
+
+    if (eventId) {
+      this.live.publish(organizationId, { topic: 'inventory', eventId });
+    }
   }
 
   async extend(organizationId: string, checkoutId: string, expiresAt: Date): Promise<void> {
@@ -167,8 +183,8 @@ export class HoldsRepository {
 
   /** `SKIP LOCKED` lets sweepers overlap, because each one claims different holds. */
   async expireDue(now: Date): Promise<number> {
-    return this.prisma.$transaction(async (transaction) => {
-      const expired = await transaction.$queryRaw<ReleasedHold[]>`
+    const expired = await this.prisma.$transaction(async (transaction) => {
+      const rows = await transaction.$queryRaw<ExpiredHold[]>`
         UPDATE hold
         SET status = 'EXPIRED', updated_at = now()
         WHERE id IN (
@@ -179,16 +195,26 @@ export class HoldsRepository {
           LIMIT ${EXPIRY_BATCH_SIZE}
           FOR UPDATE SKIP LOCKED
         )
-        RETURNING checkout_id AS "checkoutId", pool_id AS "poolId", quantity
+        RETURNING checkout_id AS "checkoutId", pool_id AS "poolId", quantity,
+          organization_id::text AS "organizationId", event_id::text AS "eventId"
       `;
 
-      await returnCapacity(transaction, expired);
+      await returnCapacity(transaction, rows);
 
-      for (const checkoutId of new Set(expired.map((hold) => hold.checkoutId))) {
+      for (const checkoutId of new Set(rows.map((hold) => hold.checkoutId))) {
         await writeOutboxEvent(transaction, 'hold.expired', { checkoutId });
       }
 
-      return expired.length;
+      return rows;
     }, TRANSACTION_OPTIONS);
+
+    // One signal per event, however many holds it lost.
+    const events = new Map(expired.map((hold) => [hold.eventId, hold.organizationId]));
+
+    for (const [eventId, organizationId] of events) {
+      this.live.publish(organizationId, { topic: 'inventory', eventId });
+    }
+
+    return expired.length;
   }
 }

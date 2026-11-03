@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { EnvService } from '../../../core/config/env.service.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { EmailSender } from '../../../core/email/email-sender.js';
 import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
@@ -36,6 +37,7 @@ export class OrderNoticesHandler implements OnModuleInit {
     private readonly cls: ClsService,
     private readonly env: EnvService,
     private readonly clock: Clock,
+    private readonly live: LivePublisher,
   ) {}
 
   onModuleInit(): void {
@@ -110,6 +112,8 @@ export class OrderNoticesHandler implements OnModuleInit {
         data: { to: order.email, amountMinor: String(refund.amountMinor) },
       });
     });
+
+    this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
   }
 
   async cancelled(payload: unknown): Promise<void> {

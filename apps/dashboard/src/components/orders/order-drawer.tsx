@@ -21,6 +21,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
+import { useLiveSignal } from '../live/live-provider';
 import { SideDrawer } from '../side-drawer';
 import { OrderActions } from './order-actions';
 import { OrderAttendeeForm } from './order-attendee-form';
@@ -374,6 +375,17 @@ export function OrderDrawer({
 
   const order = loaded?.order;
   const ticket = order?.tickets.find(({ id }) => id === ticketId);
+
+  // Someone else's refund, a scan at the door or an email going out. Never mid-form.
+  useLiveSignal(
+    ({ topic, eventId }) =>
+      (topic === 'orders' || topic === 'refunds') && (!order || eventId === order.eventId),
+    () => {
+      if (view === 'details') {
+        setAttemptCount((count) => count + 1);
+      }
+    },
+  );
 
   /** The list behind can show a status that just changed, so it's read again too. */
   function reload() {

@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { AuditLog, SYSTEM_ACTOR } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { Clock } from '../../../core/time/clock.js';
 import { HoldsService } from '../../inventory/index.js';
@@ -57,6 +58,7 @@ export class RefundSettlement {
     private readonly audit: AuditLog,
     private readonly cls: ClsService,
     private readonly clock: Clock,
+    private readonly live: LivePublisher,
   ) {}
 
   /** Keyed on the refund, so sending it again can't refund twice. */
@@ -247,6 +249,15 @@ export class RefundSettlement {
         }
       }, TRANSACTION_OPTIONS);
     });
+
+    const { organizationId, eventId } = refund;
+
+    this.live.publish(
+      organizationId,
+      { topic: 'orders', eventId },
+      { topic: 'inventory', eventId },
+      { topic: 'refunds', eventId },
+    );
   }
 
   /** Read from Stripe every time, so it's a total and repeating it can't add up wrongly. */

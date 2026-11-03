@@ -35,3 +35,5 @@ export const TICKET_LOOKUP_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
 /** Several phones at one gate share an address, and a busy gate scans quickly. */
 export const CHECKIN_LIMIT = { default: { limit: 1200, ttl: minutes(1) } };
 export const ORDER_LOOKUP_LIMIT = { default: { limit: 60, ttl: minutes(1) } };
+/** Each stream is long-lived, so this only stops a client reconnecting in a loop. */
+export const LIVE_LIMIT = { default: { limit: 30, ttl: minutes(1) } };

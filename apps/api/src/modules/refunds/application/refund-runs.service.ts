@@ -6,6 +6,7 @@ import { ClsService } from 'nestjs-cls';
 
 import { AuditLog, SYSTEM_ACTOR } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { toCsv } from '../../../core/http/csv.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
@@ -57,6 +58,7 @@ export class RefundRunsService {
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly clock: Clock,
+    private readonly live: LivePublisher,
   ) {}
 
   private async viewOf(eventId: string, run: Run | null): Promise<RefundRun> {
@@ -126,6 +128,8 @@ export class RefundRunsService {
       }
     });
 
+    this.live.publish(organizationId, { topic: 'refunds', eventId });
+
     return this.view(eventId);
   }
 
@@ -150,6 +154,8 @@ export class RefundRunsService {
         targetLabel: event.name,
       });
     });
+
+    this.live.publish(organizationId, { topic: 'refunds', eventId });
 
     return this.view(eventId);
   }
@@ -243,6 +249,8 @@ export class RefundRunsService {
         this.audit.enter(SYSTEM_ACTOR);
         await this.advanceRun(run, deadline);
       });
+      // Progress shows on the event's page while the run goes on, and its end too.
+      this.live.publish(run.organizationId, { topic: 'refunds', eventId: run.eventId });
     }
   }
 }

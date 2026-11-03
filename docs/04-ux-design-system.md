@@ -187,6 +187,17 @@ A table of plain sentences, newest first, such as "Changed Finn Finance's role f
 
 It answers in five seconds: How are sales? Do I need to do anything? When is my next event? It leads with a sentence, such as "142 tickets sold this week, up 18%", then three KPIs with sparklines, a chart, what's coming up, what needs attention and the latest orders. System status moved to Settings.
 
+## Marketing pages
+
+The organiser-facing pages live in `apps/web`, beside the storefront, so they share its domain, header and Stage type: `/organisers`, `/pricing` and `/organisers/check-in`. Buyers keep `/`, which links organisers on.
+
+- **Show the product, not illustrations.** Figures are drawn from the product's own parts in `components/marketing/product-visuals.tsx`: a live Orders list, capacity bars, a fee breakdown, the door app's green screen, and the payment plan choice. They're sharp at any size, follow the theme and weigh nothing. No screenshots, stock photos or generated art.
+- **Every number comes from the code.** Fees and examples call `quoteTicket` and `STANDARD_FEE_SCHEDULE` from `packages/pricing`, and the pricing calculator runs the same code checkout charges with.
+- **Only claim what's built and tested.** Payment plans say Coming soon. No customer logos, testimonials or competitor comparisons until real ones exist and the owner approves them.
+- **Rhythm:** a hero with one primary action, a row of four facts, numbered feature rows that alternate sides with a figure each, an "everything included" grid, then a closing call. Eyebrows are small, spaced capitals with a red number.
+- **Fast by default.** Pages are static, with no client JavaScript except the calculator and the theme control. Questions use `<details>`, and each FAQ is also published as `FAQPage` structured data.
+- **Headings:** `h1` and `h2` take Stage's display type. Small headings that are `h2` for structure, such as a plan card or a footer column, put the body type back with `font-sans normal-case`.
+
 ## Scanner experience
 
 - One-handed, thumb reachable, high contrast, usable in sunlight and at night.

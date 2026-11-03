@@ -4,6 +4,7 @@ import type { Prisma } from '@ticketpulse/db';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { Clock } from '../../../core/time/clock.js';
 
@@ -39,6 +40,7 @@ export class OrdersRepository {
     private readonly prisma: PrismaService,
     private readonly audit: AuditLog,
     private readonly clock: Clock,
+    private readonly live: LivePublisher,
   ) {}
 
   /** Takes the caller's transaction, so the timeline can't disagree with the change. */
@@ -187,6 +189,8 @@ export class OrdersRepository {
         data: { to: order.email },
       });
     });
+
+    this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
   }
 
   async markEmailed(order: OrderRecord, now: Date): Promise<void> {
@@ -198,5 +202,7 @@ export class OrdersRepository {
         data: { to: order.email },
       });
     });
+
+    this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
   }
 }

@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { EnvService } from '../../../core/config/env.service.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
@@ -89,6 +90,7 @@ export class CheckinService {
     private readonly tenant: TenantContext,
     private readonly env: EnvService,
     private readonly clock: Clock,
+    private readonly live: LivePublisher,
   ) {}
 
   /** Null unless the signature is good, so a typed-up ticket id gets nowhere. */
@@ -290,11 +292,24 @@ export class CheckinService {
       return notValid;
     }
 
-    return this.judge(
+    const result = await this.judge(
       eventId,
       ticket,
       { method: isManual ? 'MANUAL' : 'QR', clientId: input.clientId, deviceId: input.deviceId },
       gate,
+    );
+
+    this.published(eventId);
+
+    return result;
+  }
+
+  /** Arrivals and the order's timeline both change, even when someone is turned away. */
+  private published(eventId: string): void {
+    this.live.publish(
+      this.tenant.organizationId,
+      { topic: 'checkin', eventId },
+      { topic: 'orders', eventId },
     );
   }
 
@@ -340,6 +355,10 @@ export class CheckinService {
         isConflict: (await this.scans.findByClientId(scan.clientId))?.isConflict ?? false,
         firstAdmission: result.firstAdmission,
       });
+    }
+
+    if (scans.length > 0) {
+      this.published(eventId);
     }
 
     return { results };
@@ -403,5 +422,7 @@ export class CheckinService {
         });
       }
     });
+
+    this.published(eventId);
   }
 }

@@ -34,6 +34,9 @@
 | An account can lose its capabilities after publishing, so a live event could take money it can't pay out | Medium | High | Publishing checks once. Checkout must check before each payment, including options that add a price to a free ticket |
 | The on-sale target is unproven beyond a laptop's dev build, where buyers waited 3 to 5 seconds at about 195 holds a second | Medium | High | Run k6 on the host against a production build, then against staging, before the first on-sale |
 | A phone with no signal for hours lets a refunded or already-used ticket in at its own door. Sync flags it, but nobody is stopped. Gates per ticket group and short offline windows limit it | Medium | Medium | Watch the conflict count at the first real event |
+| Live streams hold a connection each, and pub/sub doesn't spread across a Redis Cluster | Low | Medium | One stream per browser, 10 per user, and one Redis subscriber per API process. Each signal is a few bytes. Plain pub/sub suits one Redis, and moving to a cluster means sharded pub/sub (`SSUBSCRIBE`). The host's proxy must not buffer `text/event-stream`, and its idle timeout must be over 25 seconds. Check both at the release gate |
+| A missed live signal leaves a screen out of date without saying so | Low | Low | Accepted. Signals are sent after commit and never fail the change, a Redis reconnect makes every screen read again, and the header says when updates aren't live |
+| The marketing pages state the fee hypothesis from doc 01 as a price, and promise payment plans | Medium | Medium | Payment plans say Coming soon. The owner confirms the fee, the 1% plan fee and every claim on `/pricing` before the site is public, and the solicitor reviews them with the terms |
 
 ## Assumptions to validate
 

@@ -65,7 +65,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Transactions | nestjs-cls, transactional plugin, Prisma adapter | 7 / 4 / 2 | Clean unit of work across services |
 | Database | PostgreSQL | 18 locally | Staging must match. If Neon only offers 17 stably, change the Compose and test images to match |
 | Queue | BullMQ, @nestjs/bullmq, ioredis | 6.5 / 11.0 / 6.0 | Delayed jobs and retries, official Nest module. BullMQ 6 made ioredis an optional peer, so it's a direct dependency |
-| Cache and ephemeral state | Redis | 7+ | Queues, rate limits, waiting room |
+| Cache and ephemeral state | Redis | 7+ | Queues, rate limits, live update pub/sub, waiting room |
 | Auth | Better Auth with @thallesp/nestjs-better-auth | 1.7 / 2.8 | Self-hosted, organisations, passkeys, 2FA |
 | Password hashing | @node-rs/argon2 | 2.2 | Argon2id, as doc 09 requires. Prebuilt binaries, so no install script |
 | Payments | Stripe, Accounts v2 | SDK 23.1, Stripe.js 10.2, React Stripe.js 7.0 | See doc 07 |

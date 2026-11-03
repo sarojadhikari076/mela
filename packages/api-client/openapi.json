@@ -53,6 +53,34 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/live": {
+      "get": {
+        "operationId": "LiveController_stream",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Live"
+        ]
+      }
+    },
     "/v1/me": {
       "get": {
         "operationId": "MeController_me",

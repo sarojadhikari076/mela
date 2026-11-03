@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { HoldsService, InsufficientCapacityError } from '../../inventory/index.js';
@@ -44,6 +45,7 @@ export class CheckoutCompletion {
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
     private readonly clock: Clock,
+    private readonly live: LivePublisher,
   ) {}
 
   /** Repeating this changes nothing, because only the first call finds the checkout unfinished. */
@@ -66,9 +68,9 @@ export class CheckoutCompletion {
     const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId } = record;
     const price = priceOf(record);
 
-    await this.prisma.$transaction(async (transaction) => {
+    const written = await this.prisma.$transaction(async (transaction) => {
       if (!(await this.checkouts.finish(transaction, organizationId, id))) {
-        return;
+        return false;
       }
 
       await this.holds.convert(transaction, id);
@@ -117,7 +119,17 @@ export class CheckoutCompletion {
         answers: parseOrderAnswers(record.orderAnswers).map(toOrderAnswer),
       });
       await this.redemptions.confirm(transaction, organizationId, id, promoCodeId);
+
+      return true;
     }, TRANSACTION_OPTIONS);
+
+    if (written) {
+      this.live.publish(
+        organizationId,
+        { topic: 'orders', eventId },
+        { topic: 'inventory', eventId },
+      );
+    }
   }
 
   /**

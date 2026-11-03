@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import {
@@ -28,6 +29,7 @@ export class OrderChangesService {
     private readonly repository: OrdersRepository,
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
+    private readonly live: LivePublisher,
   ) {}
 
   private find(id: string) {
@@ -77,6 +79,8 @@ export class OrderChangesService {
       }
     });
 
+    this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
+
     return this.orders.find(order.id);
   }
 
@@ -101,5 +105,7 @@ export class OrderChangesService {
       });
       await this.repository.recordEvent(transaction, { order, type: 'TICKETS_RESEND_REQUESTED' });
     });
+
+    this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
   }
 }

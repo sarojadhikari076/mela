@@ -17,6 +17,7 @@ import {
 } from '../../../core/tenancy/tenant-prisma.service.js';
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { MediaService } from '../../media/index.js';
 import {
@@ -95,6 +96,7 @@ export class EventsRepository {
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
     private readonly media: MediaService,
+    private readonly live: LivePublisher,
   ) {}
 
   async create(input: EventInput, slug: string): Promise<EventView> {
@@ -257,10 +259,10 @@ export class EventsRepository {
    * Also checks the version, so an action can't land on an event someone has just changed. The
    * outbox isn't tenant-owned, so the tenant client refuses it, and this scopes every query itself.
    */
-  transition(id: string, version: number, action: EventAction): Promise<EventView> {
+  async transition(id: string, version: number, action: EventAction): Promise<EventView> {
     const { organizationId } = this.tenant;
 
-    return this.database.$transaction(async (transaction) => {
+    const view = await this.database.$transaction(async (transaction) => {
       const status = nextStatus(action);
       const before = await transaction.event.findFirst({
         where: { id, organizationId },
@@ -297,6 +299,10 @@ export class EventsRepository {
         this.media,
       );
     });
+
+    this.live.publish(organizationId, { topic: 'events', eventId: id });
+
+    return view;
   }
 
   /** Null clears it. Dealing with a failed attempt happens here too, so the alert goes away. */
@@ -349,10 +355,10 @@ export class EventsRepository {
   }
 
   /** Clears the time, so the job stops trying and the organiser decides what happens next. */
-  markPublishFailed(id: string, version: number, now: Date, missing: string): Promise<void> {
+  async markPublishFailed(id: string, version: number, now: Date, missing: string) {
     const { organizationId } = this.tenant;
 
-    return this.database.$transaction(async (transaction) => {
+    await this.database.$transaction(async (transaction) => {
       const before = await transaction.event.findFirst({
         where: { id, organizationId },
         select: { name: true, publishAt: true },
@@ -373,6 +379,8 @@ export class EventsRepository {
         });
       }
     });
+
+    this.live.publish(organizationId, { topic: 'events', eventId: id });
   }
 
   async listPublishFailed(limit: number): Promise<EventView[]> {

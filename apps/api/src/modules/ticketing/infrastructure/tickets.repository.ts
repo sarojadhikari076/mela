@@ -6,6 +6,7 @@ import type { Prisma } from '@ticketpulse/db';
 import { z } from 'zod';
 
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { OrdersRepository, type OrderRecord } from '../../orders/index.js';
 import { CURRENT_KEY_ID } from '../domain/ticket-credential.js';
 
@@ -47,6 +48,7 @@ export class TicketsRepository {
   constructor(
     private readonly prisma: PrismaService,
     private readonly orders: OrdersRepository,
+    private readonly live: LivePublisher,
   ) {}
 
   listForOrder(orderId: string) {
@@ -89,6 +91,8 @@ export class TicketsRepository {
         data: { to, count: String(ids.length) },
       });
     });
+
+    this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
   }
 
   /**
@@ -133,6 +137,8 @@ export class TicketsRepository {
           });
         }
       });
+
+      this.live.publish(organizationId, { topic: 'orders', eventId });
     }
 
     throw new Error(`Could not issue every ticket for order ${orderId}`);

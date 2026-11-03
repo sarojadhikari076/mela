@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { EnvService } from '../../../core/config/env.service.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { EventsService } from '../../events/index.js';
@@ -37,6 +38,7 @@ export class OrderTicketsService {
     private readonly pdfs: TicketPdfService,
     private readonly audit: AuditLog,
     private readonly prisma: PrismaService,
+    private readonly live: LivePublisher,
   ) {}
 
   /** Nothing is read until the token matches, so a guessed code reaches nothing. */
@@ -84,6 +86,8 @@ export class OrderTicketsService {
       });
       await this.orders.recordEvent(transaction, { order, type: 'TICKETS_DOWNLOADED' });
     });
+
+    this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
 
     return pdf;
   }
@@ -153,6 +157,8 @@ export class OrderTicketsService {
         });
       }
     });
+
+    this.live.publish(organizationId, { topic: 'orders', eventId: ticket.eventId });
   }
 
   /** Goes to the address on the ticket. A repeat clears the last send, so it goes again. */
@@ -185,6 +191,8 @@ export class OrderTicketsService {
         data: { ticket: ticket.manualCode },
       });
     });
+
+    this.live.publish(organizationId, { topic: 'orders', eventId: ticket.eventId });
   }
 
   async find(code: string, token: string | undefined): Promise<OrderTickets> {

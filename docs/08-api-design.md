@@ -207,6 +207,14 @@ POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders
 /v1/organizations/:orgId/events/:eventId/checkin/sync                 POST, up to 500 offline scans, safe to repeat
 ```
 
+### Live updates
+
+```
+/v1/organizations/:orgId/live    GET, text/event-stream, any member
+```
+
+Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then sends `signal` messages holding a list of `{ topic, eventId }`, at most one a second, and a `ping` every 25 seconds. A `ready` with `resync: true` means signals may have been missed. Topics are `orders`, `inventory`, `checkin`, `refunds` and `events`, and `LIVE_TOPIC_ROLES` in `packages/contracts` says who hears each. Door staff limited to some events only hear those. A signal never carries data: the screen asks its usual route again. The stream ends after 5 minutes so the guard runs again, and each user may hold 10 at once (429 after that). See doc 14, decisions 225 to 231.
+
 ### Inbound webhooks
 
 ```

@@ -31,11 +31,14 @@ import { useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
 import { downloadCsv } from '../../lib/download';
+import { useLiveSignal, useLiveStatus } from '../live/live-provider';
 import { FormError } from '../form-error';
 import { Panel } from '../panel';
 import { TextLink } from '../text-link';
 
 const POLL_MS = 3_000;
+/** While live, progress comes as it happens, and this only covers a lost signal. */
+const LIVE_POLL_MS = 15_000;
 
 const orders = (count: number) => formatPlural(count, 'order');
 
@@ -148,19 +151,31 @@ export function RefundRunPanel({
     wasRunning.current = isRunning;
   }, [isRunning, router]);
 
+  const liveStatus = useLiveStatus();
+
+  useLiveSignal(
+    (signal) => signal.topic === 'refunds' && signal.eventId === eventId,
+    () => {
+      setPollCount((count) => count + 1);
+    },
+  );
+
   useEffect(() => {
     if (!isRunning) {
       return undefined;
     }
 
-    const timer = setInterval(() => {
-      setPollCount((count) => count + 1);
-    }, POLL_MS);
+    const timer = setInterval(
+      () => {
+        setPollCount((count) => count + 1);
+      },
+      liveStatus === 'live' ? LIVE_POLL_MS : POLL_MS,
+    );
 
     return () => {
       clearInterval(timer);
     };
-  }, [isRunning]);
+  }, [isRunning, liveStatus]);
 
   async function act(request: () => ReturnType<typeof refundRunsControllerStart>) {
     setIsBusy(true);
