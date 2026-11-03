@@ -22,7 +22,7 @@ function Frame({
 }) {
   return (
     <figure
-      className={`overflow-hidden rounded-xl border border-separator bg-surface text-surface-foreground shadow-2xl shadow-black/40 ${className}`}
+      className={`overflow-hidden rounded-xl border border-separator bg-surface text-surface-foreground ${className}`}
     >
       <figcaption className="flex items-center justify-between gap-3 border-b border-separator px-4 py-3 text-sm font-semibold">
         {title}
@@ -186,7 +186,7 @@ export function DoorVisual({ className = '' }: { className?: string }) {
   return (
     <figure
       aria-label="The door app admitting a ticket with no signal"
-      className={`mx-auto flex aspect-[9/17] w-full max-w-[17rem] flex-col overflow-hidden rounded-[2.25rem] border-[6px] border-default bg-success text-success-foreground shadow-2xl shadow-black/50 ${className}`}
+      className={`mx-auto flex aspect-[9/17] w-full max-w-[17rem] flex-col overflow-hidden rounded-[2.25rem] border-[6px] border-default bg-success text-success-foreground ${className}`}
     >
       <div className="flex items-center justify-between px-5 pt-4 text-xs font-medium opacity-90">
         <span>Main gate</span>
