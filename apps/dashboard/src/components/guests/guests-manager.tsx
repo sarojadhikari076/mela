@@ -1,0 +1,320 @@
+'use client';
+
+import { ArrowUpFromLine, Ellipsis, Pencil, PersonPlus, PersonXmark } from '@gravity-ui/icons';
+import {
+  Button,
+  Chip,
+  DropdownItem,
+  DropdownMenu,
+  DropdownPopover,
+  DropdownRoot,
+  Label,
+  toast,
+} from '@heroui/react';
+import {
+  attempt,
+  guestsControllerExportGuests,
+  guestsControllerRevoke,
+} from '@ticketpulse/api-client';
+import { GUEST_STATUSES, type GuestList, type GuestView } from '@ticketpulse/contracts';
+import { formatCount } from '@ticketpulse/i18n';
+import { EmptyState } from '@ticketpulse/ui';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+import { browserApi } from '../../lib/browser-api';
+import { DataGrid, type DataColumn } from '../data/data-grid';
+import { DownloadButton } from '../data/download-button';
+import { ListPage } from '../data/list-page';
+import { ListScope } from '../data/list-scope';
+import { ListToolbar } from '../data/list-toolbar';
+import { OrderDrawer, useOpenOrder } from '../orders/order-drawer';
+import { ConfirmDialog } from '../team/confirm-dialog';
+import { GuestDrawer, type GuestTicket } from './guest-drawer';
+import { GuestImportDrawer } from './guest-import-drawer';
+
+const STATUS_LABELS: Record<GuestView['status'], string> = {
+  ACTIVE: 'On the list',
+  REVOKED: 'Revoked',
+};
+
+const STATUS_FILTER = {
+  param: 'status',
+  label: 'Filter by status',
+  allLabel: 'Everyone',
+  options: GUEST_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
+};
+
+const fullName = ({ firstName, lastName }: GuestView) => `${firstName} ${lastName}`.trim();
+
+/** The guest list for one event. Every guest is a real order, so a row opens the order drawer. */
+export function GuestsManager({
+  organizationId,
+  eventId,
+  page,
+  tickets,
+  canEdit,
+  canReadHealth,
+  canRefund,
+  isOpen,
+  isFiltered,
+}: {
+  organizationId: string;
+  eventId: string;
+  page: GuestList;
+  tickets: GuestTicket[];
+  canEdit: boolean;
+  canReadHealth: boolean;
+  canRefund: boolean;
+  /** Guests can still be added: the event hasn't ended, or been cancelled or archived. */
+  isOpen: boolean;
+  isFiltered: boolean;
+}) {
+  const router = useRouter();
+  const { orderId, open, close } = useOpenOrder();
+  const [editing, setEditing] = useState<{ guest: GuestView | null } | null>(null);
+  const [isImporting, setIsImporting] = useState(false);
+  const [revoking, setRevoking] = useState<GuestView | null>(null);
+  const canAdd = canEdit && isOpen && tickets.length > 0;
+
+  const saved = () => {
+    setEditing(null);
+    setIsImporting(false);
+    router.refresh();
+  };
+
+  async function revoke(guest: GuestView): Promise<string | null> {
+    const result = await attempt(() =>
+      guestsControllerRevoke({
+        client: browserApi,
+        path: { orgId: organizationId, eventId, guestId: guest.id },
+      }),
+    );
+
+    if (!result.ok) {
+      return result.message;
+    }
+
+    toast.success(`${fullName(guest)} is off the list`);
+    router.refresh();
+
+    return null;
+  }
+
+  const addButtons = canAdd && (
+    <>
+      <Button
+        variant="secondary"
+        onPress={() => {
+          setIsImporting(true);
+        }}
+      >
+        <ArrowUpFromLine aria-hidden />
+        Upload CSV
+      </Button>
+      <Button
+        variant="secondary"
+        onPress={() => {
+          setEditing({ guest: null });
+        }}
+      >
+        <PersonPlus aria-hidden />
+        Add guest
+      </Button>
+    </>
+  );
+
+  const columns: DataColumn<GuestView>[] = [
+    {
+      id: 'name',
+      header: 'Guest',
+      isRowHeader: true,
+      cell: (guest) => (
+        <>
+          <span className="font-medium">{fullName(guest)}</span>
+          {guest.email && <span className="block text-xs break-all text-muted">{guest.email}</span>}
+          {guest.note && (
+            <span className="block text-xs whitespace-normal text-muted">{guest.note}</span>
+          )}
+        </>
+      ),
+    },
+    {
+      id: 'ticket',
+      header: 'Tickets',
+      cell: ({ quantity, ticketName }) => (
+        <span className="whitespace-normal">
+          {quantity} × {ticketName}
+        </span>
+      ),
+    },
+    {
+      id: 'checkedIn',
+      header: 'Arrived',
+      from: 'sm',
+      cell: ({ checkedIn, quantity }) => (
+        <span className="tabular-nums">
+          {formatCount(checkedIn)}
+          <span className="text-muted"> of {formatCount(quantity)}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'source',
+      header: 'Added',
+      from: 'md',
+      cell: ({ importName, isEmailed }) => (
+        <span className="text-sm whitespace-normal">
+          {importName ?? 'By hand'}
+          {isEmailed && <span className="block text-xs text-muted">Emailed</span>}
+        </span>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      cell: ({ status }) => (
+        <Chip color={status === 'ACTIVE' ? 'success' : 'default'} size="sm" variant="soft">
+          {STATUS_LABELS[status]}
+        </Chip>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      isHeaderHidden: true,
+      align: 'end',
+      cell: (guest) =>
+        canEdit &&
+        guest.status === 'ACTIVE' && (
+          <DropdownRoot>
+            <Button
+              isIconOnly
+              aria-label={`Actions for ${fullName(guest)}`}
+              size="sm"
+              variant="ghost"
+            >
+              <Ellipsis aria-hidden />
+            </Button>
+            <DropdownPopover>
+              <DropdownMenu
+                aria-label={`Actions for ${fullName(guest)}`}
+                disabledKeys={guest.checkedIn > 0 ? ['revoke'] : []}
+                onAction={(key) => {
+                  if (key === 'edit') {
+                    setEditing({ guest });
+                  } else {
+                    setRevoking(guest);
+                  }
+                }}
+              >
+                <DropdownItem id="edit" textValue="Edit">
+                  <Pencil aria-hidden />
+                  <Label>Edit</Label>
+                </DropdownItem>
+                <DropdownItem id="revoke" textValue="Take off the list" variant="danger">
+                  <PersonXmark aria-hidden />
+                  <Label>Take off the list</Label>
+                </DropdownItem>
+              </DropdownMenu>
+            </DropdownPopover>
+          </DropdownRoot>
+        ),
+    },
+  ];
+
+  return (
+    <ListPage aria-label="Guest list">
+      {page.total === 0 && !isFiltered ? (
+        <EmptyState action={addButtons} icon={PersonPlus} size="lg" title="No guests yet">
+          {canAdd
+            ? 'Add artists, crew, press and friends one by one, or upload a spreadsheet. Each gets a real ticket for the door.'
+            : 'Guests added by your team appear here, each with a real ticket for the door.'}
+        </EmptyState>
+      ) : (
+        <ListScope>
+          <ListToolbar filters={[STATUS_FILTER]} searchLabel="Search guests">
+            <span className="hidden text-sm text-muted tabular-nums lg:inline">
+              {formatCount(page.activeTickets)} {page.activeTickets === 1 ? 'place' : 'places'}{' '}
+              given
+            </span>
+            <DownloadButton
+              fileName="guest-list"
+              request={() =>
+                guestsControllerExportGuests({
+                  client: browserApi,
+                  path: { orgId: organizationId, eventId },
+                  parseAs: 'text',
+                })
+              }
+            />
+            {addButtons}
+          </ListToolbar>
+          <DataGrid
+            columns={columns}
+            empty={
+              <EmptyState isPlain icon={PersonPlus} size="sm" title="No guests match">
+                Try another search or status.
+              </EmptyState>
+            }
+            getRowId={({ id }) => id}
+            label="Guests"
+            page={page}
+            onRowAction={({ id }) => {
+              open(id);
+            }}
+          />
+        </ListScope>
+      )}
+
+      {editing && (
+        <GuestDrawer
+          eventId={eventId}
+          guest={editing.guest}
+          organizationId={organizationId}
+          tickets={tickets}
+          onClose={() => {
+            setEditing(null);
+          }}
+          onSaved={saved}
+        />
+      )}
+      {isImporting && (
+        <GuestImportDrawer
+          eventId={eventId}
+          organizationId={organizationId}
+          tickets={tickets}
+          onClose={() => {
+            setIsImporting(false);
+          }}
+          onSaved={saved}
+        />
+      )}
+      {revoking && (
+        <ConfirmDialog
+          body={
+            revoking.quantity === 1
+              ? `Their ticket stops working at the door, and the place goes back to ${revoking.ticketName}. Nobody is emailed.`
+              : `Their ${String(revoking.quantity)} tickets stop working at the door, and the places go back to ${revoking.ticketName}. Nobody is emailed.`
+          }
+          confirm="Take off the list"
+          title={`Take ${fullName(revoking)} off the guest list?`}
+          onClose={() => {
+            setRevoking(null);
+          }}
+          onConfirm={() => revoke(revoking)}
+        />
+      )}
+      {orderId && (
+        <OrderDrawer
+          key={orderId}
+          canReadHealth={canReadHealth}
+          canRefund={canRefund}
+          orderId={orderId}
+          organizationId={organizationId}
+          onClose={close}
+        />
+      )}
+    </ListPage>
+  );
+}

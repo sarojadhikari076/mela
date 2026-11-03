@@ -1,0 +1,21 @@
+import { Module } from '@nestjs/common';
+
+import { CatalogModule } from '../catalog/index.js';
+import { EventsModule } from '../events/index.js';
+import { InventoryModule } from '../inventory/index.js';
+import { OrdersModule } from '../orders/index.js';
+import { TicketingModule } from '../ticketing/index.js';
+import { GuestsController } from './api/guests.controller.js';
+import { GuestsService } from './application/guests.service.js';
+import { GuestImportsRepository } from './infrastructure/guest-imports.repository.js';
+
+/**
+ * Guest lists. Sits above `orders`, `inventory`, `catalog` and `ticketing`, like `refunds`. It has
+ * no worker side, because a guest's tickets and email go through the order's own outbox event.
+ */
+@Module({
+  imports: [CatalogModule, EventsModule, InventoryModule, OrdersModule, TicketingModule],
+  controllers: [GuestsController],
+  providers: [GuestImportsRepository, GuestsService],
+})
+export class GuestsModule {}

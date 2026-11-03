@@ -18,8 +18,9 @@ import { createAuth } from './infrastructure/create-auth.js';
       inject: [PrismaService, RedisService, EnvService],
       useFactory: (prisma: PrismaService, redis: RedisService, env: EnvService) => ({
         auth: createAuth(prisma, redis, env),
-        // Stripe webhook signatures are checked against the raw body.
-        bodyParser: { rawBody: true },
+        // Stripe webhook signatures are checked against the raw body. A guest list upload is the
+        // largest body any route takes, so the limit fits it (decision 239).
+        bodyParser: { rawBody: true, json: { limit: '1mb' } },
       }),
     }),
   ],

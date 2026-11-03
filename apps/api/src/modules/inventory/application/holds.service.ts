@@ -60,6 +60,15 @@ export class HoldsService {
     return this.holds.returnSold(transaction, organizationId, normalizeHoldItems(items));
   }
 
+  /** Inside the caller's transaction, in pool id order like everything that takes capacity. */
+  takeSold(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    items: readonly HoldItem[],
+  ): Promise<void> {
+    return this.holds.takeSold(transaction, organizationId, normalizeHoldItems(items));
+  }
+
   /** Runs for every tenant, from the worker. */
   expireDue(): Promise<number> {
     return this.holds.expireDue(this.clock.now());

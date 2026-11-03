@@ -64,7 +64,7 @@ export class OrdersRepository {
   async create(
     transaction: Prisma.TransactionClient,
     { items, answers, ...order }: NewOrder,
-  ): Promise<void> {
+  ): Promise<string> {
     const { id, organizationId, eventId } = await transaction.order.create({ data: order });
     const rows: Prisma.OrderAnswerCreateManyInput[] = answers.map((answer) => ({
       ...answer,
@@ -91,16 +91,28 @@ export class OrdersRepository {
     }
 
     await transaction.orderAnswer.createMany({ data: rows });
-    await this.recordEvent(transaction, {
-      order: { id, organizationId },
-      type: 'ORDER_PLACED',
-      actorName: `${order.firstName} ${order.lastName}`,
-      data: {
-        totalMinor: String(order.totalMinor),
-        ...(order.promoCode && { promoCode: order.promoCode }),
-      },
-    });
+    // A guest is added by the team member acting, not placed by the guest.
+    await this.recordEvent(
+      transaction,
+      order.kind === 'GUEST'
+        ? {
+            order: { id, organizationId },
+            type: 'GUEST_ADDED',
+            data: { quantity: String(items.reduce((sum, { quantity }) => sum + quantity, 0)) },
+          }
+        : {
+            order: { id, organizationId },
+            type: 'ORDER_PLACED',
+            actorName: `${order.firstName} ${order.lastName}`,
+            data: {
+              totalMinor: String(order.totalMinor),
+              ...(order.promoCode && { promoCode: order.promoCode }),
+            },
+          },
+    );
     await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId: id });
+
+    return id;
   }
 
   findByCheckout(checkoutId: string): Promise<{ id: string; code: string } | null> {

@@ -157,7 +157,7 @@ Everything stays local until the MVP is built end to end. The MVP is the feature
 - [x] Offline manifests, offline scanning, sync with conflict flags
 - [ ] Gates and live attendance (gates with ticket rules, staff per gate and live arrivals by gate are done, and the Door page now updates as people arrive)
 - [x] Live updates in the dashboard: sales, holds, refunds, arrivals and event changes appear without a reload (doc 14, decisions 225 to 231)
-- [ ] Guest lists: manual and CSV with preview and validation
+- [x] Guest lists: manual and CSV with preview and validation (doc 14, decisions 235 to 243)
 - [ ] Box office sale mode
 - [ ] Reporting read models
 - [ ] Sales, promo and financial reports

@@ -167,6 +167,38 @@ export class HoldsRepository {
     });
   }
 
+  /**
+   * Places given away with no checkout, such as to a guest. The same conditional update as a hold,
+   * so nothing can be oversold, and every pool takes its share or the caller's transaction fails.
+   */
+  async takeSold(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    items: readonly HoldItem[],
+  ): Promise<void> {
+    for (const { poolId, quantity } of items) {
+      const updated = await transaction.$executeRaw`
+        UPDATE inventory_pool SET sold = sold + ${quantity}
+        WHERE id = ${poolId}::uuid
+          AND organization_id = ${organizationId}::uuid
+          AND held + sold + ${quantity} <= capacity
+      `;
+
+      if (updated === 0) {
+        const pool = await transaction.inventoryPool.findFirst({
+          where: { id: poolId, organizationId },
+        });
+
+        throw pool
+          ? new InsufficientCapacityError(undefined, {
+              poolId,
+              available: pool.capacity - pool.held - pool.sold,
+            })
+          : new PoolNotInEventError();
+      }
+    }
+  }
+
   /** A sold place going back on sale, in pool id order like everything that takes capacity. */
   async returnSold(
     transaction: Prisma.TransactionClient,

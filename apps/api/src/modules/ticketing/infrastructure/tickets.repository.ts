@@ -102,6 +102,11 @@ export class TicketsRepository {
   async issue(order: OrderRecord): Promise<void> {
     const { id: orderId, organizationId, eventId } = order;
 
+    // Such as a guest revoked before the worker reached them.
+    if (order.status === 'CANCELLED') {
+      return;
+    }
+
     for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
       const issued = await this.listForOrder(orderId);
       const missing = wanted(order).filter(

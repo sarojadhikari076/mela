@@ -222,7 +222,7 @@ export function OrderActions({
         <Pencil aria-hidden />
         Edit buyer
       </Button>
-      {canRefund && order.status === 'PAID' && !isRefundInProgress && (
+      {canRefund && order.kind === 'SALE' && order.status === 'PAID' && !isRefundInProgress && (
         <Button
           size="sm"
           variant="danger-soft"

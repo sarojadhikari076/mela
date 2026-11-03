@@ -130,11 +130,21 @@ function OrderDetails({
     <div className="flex flex-col gap-4">
       <Section
         action={
-          <Chip color={ORDER_STATUS_COLORS[order.status]} size="sm" variant="soft">
-            {ORDER_STATUS_LABELS[order.status]}
-          </Chip>
+          order.kind === 'GUEST' ? (
+            <Chip
+              color={order.status === 'CANCELLED' ? 'default' : 'success'}
+              size="sm"
+              variant="soft"
+            >
+              {order.status === 'CANCELLED' ? 'Revoked guest' : 'Guest'}
+            </Chip>
+          ) : (
+            <Chip color={ORDER_STATUS_COLORS[order.status]} size="sm" variant="soft">
+              {ORDER_STATUS_LABELS[order.status]}
+            </Chip>
+          )
         }
-        title="Buyer"
+        title={order.kind === 'GUEST' ? 'Guest' : 'Buyer'}
       >
         <div className="flex flex-col text-sm">
           <span className="font-medium">{order.buyerName}</span>
@@ -190,7 +200,9 @@ function OrderDetails({
         <p className="text-xs text-muted">
           {order.paymentIntentId
             ? 'You receive this before Stripe’s processing fee.'
-            : 'A free order, so nothing went through Stripe.'}
+            : order.kind === 'GUEST'
+              ? 'From the guest list, so nobody paid.'
+              : 'A free order, so nothing went through Stripe.'}
         </p>
       </Section>
 

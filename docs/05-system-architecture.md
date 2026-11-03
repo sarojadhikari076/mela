@@ -160,6 +160,7 @@ Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that i
 | `checkout` | In-progress purchases, price quotes |
 | `orders` | Orders, order items, timeline |
 | `payments` | Stripe integration, payments, webhook intake |
+| `guests` | Guest lists and CSV imports. Sits above `orders`, `inventory`, `catalog` and `ticketing`. A guest is an order, so `orders` owns the table and `GuestOrdersRepository` |
 | `refunds` | Refunds and cancelling an order. Sits above `orders`, `ticketing`, `inventory`, `promotions` and `payments`, and its Stripe calls go through `PaymentGateway` |
 | `payment-plans` | Schedules, instalments, retries, default handling |
 | `ticketing` | Issued tickets, QR signing, PDFs |

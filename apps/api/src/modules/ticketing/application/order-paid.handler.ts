@@ -38,7 +38,8 @@ export class OrderPaidHandler implements OnModuleInit {
 
     await this.tickets.issue(order);
 
-    if (!order.emailSentAt) {
+    // A guest added without an email has nothing sent until someone asks.
+    if (!order.emailSentAt && order.sendEmail) {
       await this.emails.send(order);
     }
 

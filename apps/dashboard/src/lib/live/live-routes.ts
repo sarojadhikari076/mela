@@ -25,6 +25,7 @@ const EVENT_PAGES: Record<string, readonly LiveTopic[]> = {
   '': ['orders', 'refunds', 'inventory', 'events'],
   '/orders': SALES,
   '/attendees': ['orders', 'checkin', 'events'],
+  '/guests': ['orders', 'checkin', 'events'],
   '/door': ['checkin', 'events'],
   '/capacity': ['inventory', 'events'],
 };

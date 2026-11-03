@@ -10,12 +10,22 @@ enum OrderStatus {
   @@map("order_status")
 }
 
+// A guest is an order nobody paid for, so their tickets, the door and the attendee list work the
+// same way. Sales figures count only `SALE`. See doc 14.
+enum OrderKind {
+  SALE
+  GUEST
+
+  @@map("order_kind")
+}
+
 model Order {
   id                       String      @id @default(uuid(7)) @db.Uuid
   organizationId           String      @map("organization_id") @db.Uuid
   eventId                  String      @map("event_id") @db.Uuid
-  // One checkout makes one order, which is what stops a replay making two.
-  checkoutId               String      @unique @map("checkout_id") @db.Uuid
+  kind                     OrderKind   @default(SALE)
+  // One checkout makes one order, which is what stops a replay making two. Null only for a guest.
+  checkoutId               String?     @unique @map("checkout_id") @db.Uuid
   code                     String      @unique
   status                   OrderStatus @default(PAID)
   firstName                String      @map("first_name")
@@ -45,6 +55,12 @@ model Order {
   stripeAccountId          String?     @map("stripe_account_id")
   paidAt                   DateTime    @map("paid_at") @db.Timestamptz
   emailSentAt              DateTime?   @map("email_sent_at") @db.Timestamptz
+  // Whether the first email goes by itself. Only a guest added without one is false.
+  sendEmail                Boolean     @default(true) @map("send_email")
+  // What the organiser wrote about a guest, such as who they're with. Never shown to the guest.
+  guestNote                String      @default("") @map("guest_note")
+  // The upload a guest came from, or null when they were added by hand.
+  guestImportId            String?     @map("guest_import_id") @db.Uuid
   // Moves on with every organiser edit, for If-Match. Refunds don't touch it.
   version                  Int         @default(1)
   // Money that has really gone back, so a pending refund isn't counted.
@@ -55,17 +71,19 @@ model Order {
   cancelEmailSentAt        DateTime?   @map("cancel_email_sent_at") @db.Timestamptz
   createdAt                DateTime    @default(now()) @map("created_at") @db.Timestamptz
 
-  refunds  Refund[]
-  items    OrderItem[]
-  tickets  IssuedTicket[]
-  answers  OrderAnswer[]
-  timeline OrderEvent[]
-  event    Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  refunds     Refund[]
+  items       OrderItem[]
+  tickets     IssuedTicket[]
+  answers     OrderAnswer[]
+  timeline    OrderEvent[]
+  event       Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  guestImport GuestImport?   @relation(fields: [guestImportId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, createdAt])
   @@index([eventId, paidAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, paidAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, email])
+  @@index([eventId, kind])
   // Order search is a contains match on these, which only a trigram index can serve. See doc 06.
   @@index([code(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([email(ops: raw("gin_trgm_ops"))], type: Gin)

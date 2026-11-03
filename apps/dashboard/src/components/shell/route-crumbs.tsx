@@ -11,6 +11,7 @@ const LABELS: Record<string, string> = {
   capacity: 'Capacity',
   orders: 'Orders',
   attendees: 'Attendees',
+  guests: 'Guest list',
   door: 'Door',
   promotions: 'Promotions',
   preview: 'Preview',

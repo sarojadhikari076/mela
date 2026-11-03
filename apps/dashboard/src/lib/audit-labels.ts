@@ -58,6 +58,23 @@ function feeModeName(mode: string | undefined): string {
   return known ? FEE_MODE_LABELS[known].toLowerCase() : (mode ?? 'unknown');
 }
 
+const GUEST_FIELD_LABELS: Record<string, string> = {
+  firstName: 'first name',
+  lastName: 'last name',
+  email: 'email',
+  note: 'note',
+};
+
+function guestFields(fields: string | undefined): string {
+  return (
+    (fields ?? '')
+      .split(', ')
+      .filter(Boolean)
+      .map((field) => GUEST_FIELD_LABELS[field] ?? field)
+      .join(', ') || 'details'
+  );
+}
+
 /** What a person would say happened. Text only, so a name can't inject anything. */
 export function describeAuditEntry({ action, targetLabel, before, after }: AuditEntry): string {
   switch (action) {
@@ -135,6 +152,14 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Started refunding everyone for ${targetLabel}`;
     case 'REFUND_RUN_RETRIED':
       return `Retried the failed refunds for ${targetLabel}`;
+    case 'GUEST_ADDED':
+      return `Added ${targetLabel} to the guest list for ${after?.event ?? 'an event'}, with ${after?.quantity === '1' ? '1 ticket' : `${after?.quantity ?? ''} tickets`}`;
+    case 'GUEST_CHANGED':
+      return `Changed guest ${targetLabel}'s ${guestFields(after?.fields)}`;
+    case 'GUEST_REVOKED':
+      return `Took ${targetLabel} off the guest list`;
+    case 'GUESTS_IMPORTED':
+      return `Imported ${after?.guests ?? ''} guests from ${targetLabel} to ${after?.event ?? 'an event'}, skipping ${after?.skipped ?? '0'} rows`;
     case 'VAT_SETTINGS_CHANGED':
       return `Changed the VAT settings from ${vatName(before)} to ${vatName(after)}`;
     case 'PAYOUTS_CONNECTED':

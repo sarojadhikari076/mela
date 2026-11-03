@@ -112,6 +112,7 @@ export class OrderEmailService {
       url,
       refundPolicy: describeRefundPolicy(event),
       minimumAge: event.minimumAge,
+      isGuest: order.kind === 'GUEST',
     };
   }
 

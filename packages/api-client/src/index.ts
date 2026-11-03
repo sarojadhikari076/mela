@@ -11,6 +11,7 @@ import {
   optionGroupsControllerList,
   promoCodesControllerBatches,
   promoCodesControllerList,
+  guestsControllerList,
   publicEventsControllerAvailability,
   publicEventsControllerFind,
   publicEventsControllerList,
@@ -55,6 +56,8 @@ import type {
   OrdersControllerListData,
   OrganizationsControllerMembersData,
   PromoCodesControllerListData,
+  GuestsControllerListData,
+  GuestListDtoOutput,
   MembershipListDtoOutput,
   OptionGroupListDtoOutput,
   PoolListDtoOutput,
@@ -187,6 +190,23 @@ export async function listPromoCodes(
   return unlessForbidden(
     'promo codes',
     await promoCodesControllerList({
+      ...signedIn(client, cookie),
+      path: { orgId, eventId },
+      query,
+    }),
+  );
+}
+
+export async function listGuests(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+  query: GuestsControllerListData['query'],
+): Promise<GuestListDtoOutput | null> {
+  return unlessForbidden(
+    'guests',
+    await guestsControllerList({
       ...signedIn(client, cookie),
       path: { orgId, eventId },
       query,

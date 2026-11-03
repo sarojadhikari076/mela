@@ -193,6 +193,16 @@ Rules that apply throughout:
 - A `refund_run` is one per event, and a sweep every few seconds advances it. Each order takes the same path as a refund from the drawer, keyed on the run, attempt and order, so a crash can't refund twice. One order failing doesn't stop the rest. A run finishes when nothing is left to try and nothing is pending. A retry raises `attempt`, which tries only what's still owed.
 - Orders paid some other way than Stripe are left out, and counted for a person to sort out.
 
+## Guest lists
+
+A guest is a £0 order of kind `GUEST` (doc 06), so the door, search and attendee list treat their tickets like any other.
+
+1. **Adding one.** The ticket must be an entry ticket that isn't archived. Someone already on the list, by email or else by whole name, is refused. In one transaction: `HoldsService.takeSold` adds the quantity to `sold` on every pool the ticket draws on, with the same `held + sold + quantity <= capacity` condition a hold uses, then the order, its timeline entry, the audit entry and `order.paid` in the outbox. Tickets are issued straight after commit, and the outbox handler issues them too if that's missed.
+2. **Uploading a CSV.** The browser sends the file's text. The server parses it, matches headers loosely, matches tickets by name, and marks each row ready, a duplicate or a problem, with every reason. The preview changes nothing. Confirming reads the file again, refuses it if any ticket lacks room, then adds every ready row in one transaction, or none if a pool runs out. `guest_import` has `UNIQUE(event_id, client_key)`, so a repeated confirm returns the first result.
+3. **Emails.** Only when asked, per guest or for an import's guests with an email. The handler sends the guest email when `send_email` is true, and Resend email still works from the order drawer.
+4. **Editing.** Name, email and note only, with `If-Match`. The tickets' `updated_at` moves, so scanners' next manifest shows the new name. A different ticket or quantity is a new guest.
+5. **Taking a guest off.** Refused once any ticket has been let in. Otherwise tickets go void, every place goes back to its pools, the order becomes `CANCELLED`, and nobody is emailed. Order cancelling refuses guests, so this is the only way.
+
 ## 7. Payment plans
 
 **Setup.** The organiser defines deposit percentage, instalment count, last payment date and failure policy.

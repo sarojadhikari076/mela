@@ -42,6 +42,8 @@ export type OrderEmailProps = {
   url: string;
   refundPolicy: string;
   minimumAge: number | null;
+  /** On the guest list, so there's no receipt and nothing to refund. */
+  isGuest?: boolean;
 };
 
 const section: CSSProperties = { padding: `0 ${CARD_PADDING}` };
@@ -155,13 +157,18 @@ export function OrderEmail({
   url,
   refundPolicy,
   minimumAge,
+  isGuest = false,
 }: OrderEmailProps) {
   const ticketCount = tickets.length + ticketsLeftOut;
 
   return (
     <EmailLayout
-      footer={`Sold by ${organiserName}. TicketPulse issues these tickets on their behalf. Please keep this email private: anyone with its link or QR codes can use your tickets.`}
-      preview={`You're going to ${eventName}. Order ${orderCode}.`}
+      footer={`${isGuest ? 'Given' : 'Sold'} by ${organiserName}. TicketPulse issues these tickets on their behalf. Please keep this email private: anyone with its link or QR codes can use your tickets.`}
+      preview={
+        isGuest
+          ? `${organiserName} has put you on the guest list for ${eventName}.`
+          : `You're going to ${eventName}. Order ${orderCode}.`
+      }
     >
       {imageUrl && (
         <Img
@@ -173,9 +180,13 @@ export function OrderEmail({
       )}
 
       <Section style={{ ...section, paddingTop: CARD_PADDING }}>
-        <Text style={text.heading}>You&apos;re going, {firstName}!</Text>
+        <Text style={text.heading}>
+          {isGuest ? `You're on the guest list, ${firstName}!` : `You're going, ${firstName}!`}
+        </Text>
         <Text style={{ ...text.body, marginTop: '8px' }}>
-          Your order for {eventName} is confirmed.
+          {isGuest
+            ? `${organiserName} has put you on the guest list for ${eventName}.`
+            : `Your order for ${eventName} is confirmed.`}
         </Text>
         <Button href={url} style={{ ...primaryButton, marginTop: '20px' }}>
           View your tickets
@@ -228,23 +239,27 @@ export function OrderEmail({
         </Section>
       )}
 
-      <Section style={section}>
-        <Hr style={rule} />
-        <Text style={{ ...text.body, fontWeight: 700 }}>Order {orderCode}</Text>
-        <Text style={{ ...text.small, marginBottom: '8px', marginTop: '2px' }}>Paid {paidOn}</Text>
-        {lines.map(({ name, quantity, choices, total: lineTotal }) => (
-          <SummaryRow
-            key={`${name}-${choices.join()}`}
-            label={`${String(quantity)} × ${name}`}
-            value={lineTotal}
-            {...(choices.length > 0 && { detail: choices.join(', ') })}
-          />
-        ))}
-        {bookingFee && <SummaryRow label="Booking fee" value={bookingFee} />}
-        <Hr style={{ ...rule, margin: '12px 0 4px' }} />
-        <SummaryRow isStrong label="Total" value={total} />
-        {vat && <Text style={{ ...text.small, marginTop: '4px' }}>Includes {vat} VAT</Text>}
-      </Section>
+      {!isGuest && (
+        <Section style={section}>
+          <Hr style={rule} />
+          <Text style={{ ...text.body, fontWeight: 700 }}>Order {orderCode}</Text>
+          <Text style={{ ...text.small, marginBottom: '8px', marginTop: '2px' }}>
+            Paid {paidOn}
+          </Text>
+          {lines.map(({ name, quantity, choices, total: lineTotal }) => (
+            <SummaryRow
+              key={`${name}-${choices.join()}`}
+              label={`${String(quantity)} × ${name}`}
+              value={lineTotal}
+              {...(choices.length > 0 && { detail: choices.join(', ') })}
+            />
+          ))}
+          {bookingFee && <SummaryRow label="Booking fee" value={bookingFee} />}
+          <Hr style={{ ...rule, margin: '12px 0 4px' }} />
+          <SummaryRow isStrong label="Total" value={total} />
+          {vat && <Text style={{ ...text.small, marginTop: '4px' }}>Includes {vat} VAT</Text>}
+        </Section>
+      )}
 
       <Section style={{ ...section, paddingBottom: CARD_PADDING }}>
         <Hr style={rule} />
@@ -252,7 +267,7 @@ export function OrderEmail({
         {minimumAge !== null && (
           <Fact label="Age limit">{minimumAge} and over. ID may be checked at the door.</Fact>
         )}
-        <Fact label="Refunds">{refundPolicy}</Fact>
+        {!isGuest && <Fact label="Refunds">{refundPolicy}</Fact>}
       </Section>
     </EmailLayout>
   );

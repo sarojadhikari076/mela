@@ -8,6 +8,7 @@ import { TenantContext } from './tenant-context.js';
 const TENANT_MODELS = new Set([
   'EventStaff',
   'Gate',
+  'GuestImport',
   'IssuedTicket',
   'Order',
   'OrderAnswer',

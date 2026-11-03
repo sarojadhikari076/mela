@@ -7,7 +7,9 @@ export async function renderOrderEmail(props: OrderEmailProps): Promise<Rendered
   const html = await render(<OrderEmail {...props} />);
 
   return {
-    subject: `Your tickets for ${props.eventName}`,
+    subject: props.isGuest
+      ? `You’re on the guest list for ${props.eventName}`
+      : `Your tickets for ${props.eventName}`,
     html,
     text: toPlainText(html),
   };

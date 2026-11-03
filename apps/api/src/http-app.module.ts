@@ -18,6 +18,7 @@ import { InventoryModule } from './modules/inventory/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
+import { GuestsModule } from './modules/guests/index.js';
 import { RefundsModule } from './modules/refunds/index.js';
 import { CheckinModule } from './modules/checkin/index.js';
 import { TicketingModule } from './modules/ticketing/index.js';
@@ -38,6 +39,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     CheckoutModule,
     TicketingModule,
     CheckinModule,
+    GuestsModule,
     RefundsModule,
     AuditModule,
   ],

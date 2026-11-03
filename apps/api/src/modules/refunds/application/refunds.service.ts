@@ -216,6 +216,10 @@ export class RefundsService {
     const { organizationId, eventId } = await this.prisma.$transaction(async (transaction) => {
       const order = await this.lock(transaction, orderId);
 
+      if (order.kind === 'GUEST') {
+        throw new OrderNotCancellableError('Take a guest off from the event’s Guest list.');
+      }
+
       if (order.status !== 'PAID') {
         throw new OrderNotCancellableError('Only an order that is fully paid can be cancelled.');
       }

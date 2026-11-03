@@ -172,7 +172,13 @@ POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders
 /v1/organizations/:orgId/orders/:orderId
 /v1/organizations/:orgId/orders/:orderId/sensitive-answers
 /v1/organizations/:orgId/events/:eventId/attendees
-/v1/organizations/:orgId/events/:eventId/guest-lists
+/v1/organizations/:orgId/events/:eventId/guests                       GET ?q=&status=, POST one guest
+/v1/organizations/:orgId/events/:eventId/guests/:guestId              PATCH name, email and note, with If-Match
+/v1/organizations/:orgId/events/:eventId/guests/:guestId/revoke       POST, voids tickets and gives places back
+/v1/organizations/:orgId/events/:eventId/guests/export                GET, CSV
+/v1/organizations/:orgId/events/:eventId/guests/template              GET, CSV with this event's ticket
+/v1/organizations/:orgId/events/:eventId/guests/imports/preview       POST { csv, fileName, ticketTypeId }, changes nothing
+/v1/organizations/:orgId/events/:eventId/guests/imports               POST, the same plus clientKey and sendEmail
 /v1/organizations/:orgId/events/:eventId/box-office/orders
 /v1/organizations/:orgId/events/:eventId/reports/sales
 /v1/organizations/:orgId/events/:eventId/exports

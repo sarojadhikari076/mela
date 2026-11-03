@@ -13,6 +13,7 @@ import {
   listPools,
   listPromoBatches,
   listPromoCodes,
+  listGuests,
   listTicketTypes,
   getEventSales as fetchEventSales,
   getEventTrend as fetchEventTrend,
@@ -37,6 +38,7 @@ import {
   eventListSchema,
   orderListSchema,
   promoCodeListSchema,
+  guestListSchema,
   salesTrendSchema,
   vatSettingsSchema,
 } from '@ticketpulse/contracts';
@@ -49,6 +51,7 @@ import type {
   ListOrdersQuery,
   ListOrganizationOrdersQuery,
   ListPromoCodesQuery,
+  ListGuestsQuery,
 } from '@ticketpulse/contracts';
 import { formatLongDate } from '@ticketpulse/i18n';
 import { headers } from 'next/headers';
@@ -248,6 +251,18 @@ export async function getPromoCodes(
 
   // The generated client types a plain nullable value as unknown.
   return codes && promoCodeListSchema.parse(codes);
+}
+
+export async function getGuests(organizationId: string, eventId: string, query: ListGuestsQuery) {
+  const guests = await listGuests(
+    getApiClient(),
+    await getCookie(),
+    organizationId,
+    eventId,
+    query,
+  );
+
+  return guests && guestListSchema.parse(guests);
 }
 
 export async function getPools(organizationId: string, eventId: string) {

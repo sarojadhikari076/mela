@@ -156,6 +156,17 @@ refund  organization_id, event_id, order_id, client_key, status, kind, reason, a
 
 `checkout_item.attendees` and `order_item.attendees` hold `{ position, name, email, sendTicket }` for each ticket the buyer named. `resolveAttendees` refuses a line, a position or a duplicate that doesn't match what's paid for, so an attendee can only describe a ticket. Tickets copy them when they're issued: `ticket.attendee_name` and `attendee_email`, which are empty for the buyer, and which the order's `version` guards when an organiser edits them. `attendee_email_requested` with no `attendee_email_sent_at` is what a worker sends. `ticket.name` is still the ticket type's name.
 
+### Guests
+
+A guest is an `order` with `kind = 'GUEST'`: no checkout, every amount 0, one item, and ordinary issued tickets (decision 235). `order_checkout_unless_guest` and `order_guest_is_free` are CHECK constraints. `guest_note` is the organiser's note, `send_email` false stops the first email, and `guest_import_id` points at the upload it came from. A revoked guest is `CANCELLED`, and the guest list reads it as revoked.
+
+```
+guest_import  organization_id, event_id, client_key, file_name, guests, tickets, skipped, send_email, actor_name
+              UNIQUE(event_id, client_key)
+```
+
+One row per confirmed upload, written in the same transaction as its guests, so a repeated confirm returns it. The `guests` module owns it, and reaches guest orders through `GuestOrdersRepository` in `orders`.
+
 ### Ticket lookups
 
 `ticket_lookup` holds one live code per address: `email_hash`, `code_hash`, `attempts`, `expires_at`, `created_at`. It has no `organization_id`, because a buyer's orders cross organisations, and the code proves the address. Both values are HMACs, the code's tied to its address. Rows go when used, and expired ones are removed on the next request.

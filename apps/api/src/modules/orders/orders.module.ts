@@ -4,13 +4,20 @@ import { EventsModule } from '../events/index.js';
 import { OrdersController } from './api/orders.controller.js';
 import { OrderChangesService } from './application/order-changes.service.js';
 import { OrdersService } from './application/orders.service.js';
+import { GuestOrdersRepository } from './infrastructure/guest-orders.repository.js';
 import { OrdersReaderRepository } from './infrastructure/orders-reader.repository.js';
 import { OrdersRepository } from './infrastructure/orders.repository.js';
 
 @Module({
   imports: [EventsModule],
   controllers: [OrdersController],
-  providers: [OrderChangesService, OrdersReaderRepository, OrdersRepository, OrdersService],
-  exports: [OrdersRepository],
+  providers: [
+    GuestOrdersRepository,
+    OrderChangesService,
+    OrdersReaderRepository,
+    OrdersRepository,
+    OrdersService,
+  ],
+  exports: [GuestOrdersRepository, OrdersRepository],
 })
 export class OrdersModule {}

@@ -60,6 +60,9 @@ export const ORDER_EVENT_TONES: Record<OrderEventType, OrderEventTone> = {
   ATTENDEE_EMAILED: 'default',
   TICKET_ADMITTED: 'success',
   TICKET_ADMISSION_UNDONE: 'warning',
+  GUEST_ADDED: 'success',
+  GUEST_CHANGED: 'default',
+  GUEST_REVOKED: 'danger',
 };
 
 const BUYER_FIELD_LABELS: Record<string, string> = {
@@ -72,6 +75,7 @@ const BUYER_FIELD_LABELS: Record<string, string> = {
   city: 'town or city',
   postcode: 'postcode',
   country: 'country',
+  note: 'note',
 };
 
 function isStatus(value: string | undefined): value is OrderStatus {
@@ -154,6 +158,21 @@ export function describeOrderEvent(
       };
     case 'TICKET_ADMISSION_UNDONE':
       return { title: 'Entry undone at the door', detail: data.ticket ?? null };
+    case 'GUEST_ADDED':
+      return {
+        title: 'Added to the guest list',
+        detail: data.quantity === '1' ? '1 ticket' : `${data.quantity ?? ''} tickets`,
+      };
+    case 'GUEST_CHANGED': {
+      const fields = (data.fields ?? '')
+        .split(', ')
+        .filter(Boolean)
+        .map((field) => BUYER_FIELD_LABELS[field] ?? field);
+
+      return { title: 'Guest’s details changed', detail: [...new Set(fields)].join(', ') || null };
+    }
+    case 'GUEST_REVOKED':
+      return { title: 'Taken off the guest list', detail: 'Tickets void, and places given back' };
     case 'ATTENDEE_EMAILED':
       return {
         title:

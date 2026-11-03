@@ -34,13 +34,13 @@ const WITH_DETAIL = {
 } satisfies Prisma.OrderInclude;
 
 const WITH_BUYER = {
-  order: { select: { code: true, firstName: true, lastName: true, email: true } },
+  order: { select: { code: true, firstName: true, lastName: true, email: true, kind: true } },
 } satisfies Prisma.IssuedTicketInclude;
 
 const SEARCHED_FIELDS = ['code', 'email', 'firstName', 'lastName'] as const;
 const EXPORT_LIMIT = 50_000;
 
-/** A refunded or cancelled order isn't a sale, so every total leaves it out. */
+/** A refunded or cancelled order isn't a sale, so every total leaves it out, as it does guests. */
 const COUNTED_STATUSES = ['PAID', 'PARTIALLY_REFUNDED'] satisfies OrderStatus[];
 
 function orderBy({ sort, dir }: ListOrdersQuery): Prisma.OrderOrderByWithRelationInput[] {
@@ -113,6 +113,7 @@ export class OrdersReaderRepository {
 
   async list(query: ListOrganizationOrdersQuery) {
     const where: Prisma.OrderWhereInput = {
+      kind: 'SALE',
       ...(query.eventId && { eventId: query.eventId }),
       ...(query.status && { status: query.status }),
       AND: everyWord(query.q, SEARCHED_FIELDS),
@@ -137,6 +138,7 @@ export class OrdersReaderRepository {
   listForExport(query: ExportOrdersQuery) {
     return this.prisma.client.order.findMany({
       where: {
+        kind: 'SALE',
         ...(query.eventId && { eventId: query.eventId }),
         ...(query.status && { status: query.status }),
         AND: everyWord(query.q, SEARCHED_FIELDS),
@@ -192,7 +194,7 @@ export class OrdersReaderRepository {
     const event = eventId === null ? Prisma.empty : Prisma.sql`AND o.event_id = ${eventId}::uuid`;
 
     return Prisma.sql`o.organization_id = ${this.tenant.organizationId}::uuid
-      AND o.status::text IN (${statuses}) ${event}`;
+      AND o.kind = 'SALE' AND o.status::text IN (${statuses}) ${event}`;
   }
 
   async sales(eventId: string | null) {
@@ -200,6 +202,7 @@ export class OrdersReaderRepository {
       this.prisma.client.order.aggregate({
         where: {
           ...(eventId !== null && { eventId }),
+          kind: 'SALE',
           status: { in: COUNTED_STATUSES },
         },
         _count: { _all: true },

@@ -162,6 +162,7 @@ export class OrdersService {
         email: attendee.attendeeEmail || order.email,
         orderId,
         orderCode: order.code,
+        isGuest: order.kind === 'GUEST',
       })),
       total,
       query,
@@ -212,6 +213,7 @@ export class OrdersService {
 
     return {
       ...toSummary(order),
+      kind: order.kind,
       version: order.version,
       timezone: order.event.timezone,
       subtotal: money(order.subtotalMinor),

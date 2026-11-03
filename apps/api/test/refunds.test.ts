@@ -492,7 +492,7 @@ describe('refunds and cancelling', () => {
         organizationId,
         eventId: event.id,
         promoCodeId: promo.id,
-        checkoutId: order.checkoutId,
+        checkoutId: order.checkoutId ?? '',
         customerHash: 'hash',
         status: 'CONFIRMED',
       },

@@ -186,8 +186,13 @@ export class PromoRedemptionsRepository {
   async giveBack(
     transaction: Prisma.TransactionClient,
     organizationId: string,
-    checkoutId: string,
+    /** Null for a guest, who used no code. */
+    checkoutId: string | null,
   ): Promise<void> {
+    if (checkoutId === null) {
+      return;
+    }
+
     const confirmed = await transaction.promoRedemption.findMany({
       where: { organizationId, checkoutId, status: 'CONFIRMED' },
     });

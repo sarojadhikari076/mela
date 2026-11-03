@@ -25,6 +25,8 @@ export const ORDER_REFUND_ROLES = ['owner', 'admin', 'finance'] as const;
 export const ORDER_EDITOR_ROLES = ['owner', 'admin', 'event_manager', 'finance'] as const;
 
 export const ORDER_STATUSES = ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'CANCELLED'] as const;
+/** A guest is an order nobody paid for, so it never counts as a sale (doc 14). */
+export const ORDER_KINDS = ['SALE', 'GUEST'] as const;
 export const ORDER_SORTS = ['paidAt', 'total', 'code', 'buyer'] as const;
 export const AUDIENCE_SORTS = ['lastOrderAt', 'spent', 'orders', 'name'] as const;
 /** How far back a sales chart can look. Left out, it covers everything. */
@@ -168,6 +170,9 @@ export const ORDER_EVENT_TYPES = [
   'ATTENDEE_EMAILED',
   'TICKET_ADMITTED',
   'TICKET_ADMISSION_UNDONE',
+  'GUEST_ADDED',
+  'GUEST_CHANGED',
+  'GUEST_REVOKED',
 ] as const;
 
 export const orderEventSchema = z.object({
@@ -181,6 +186,8 @@ export const orderEventSchema = z.object({
 });
 
 export const orderDetailSchema = orderSummarySchema.extend({
+  /** A guest is managed from the guest list, so it has no refund or cancel. */
+  kind: z.enum(ORDER_KINDS),
   /** Send this back in If-Match when editing the buyer. */
   version: z.number().int(),
   /** The event's, so times read as they did on the day. */
@@ -302,6 +309,8 @@ export const attendeeSchema = z.object({
   email: z.string(),
   orderId: z.uuid(),
   orderCode: z.string(),
+  /** From the guest list, not a sale. */
+  isGuest: z.boolean(),
 });
 
 export const attendeeListSchema = pageSchema(attendeeSchema);

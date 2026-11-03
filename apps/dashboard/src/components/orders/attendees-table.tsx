@@ -16,9 +16,14 @@ const COLUMNS: DataColumn<Attendee>[] = [
     id: 'holderName',
     header: 'Name',
     isRowHeader: true,
-    cell: ({ holderName, buyerName, email }) => (
+    cell: ({ holderName, buyerName, email, isGuest }) => (
       <>
         <span className="font-medium">{holderName}</span>
+        {isGuest && (
+          <Chip className="ml-2" size="sm" variant="soft">
+            Guest
+          </Chip>
+        )}
         <span className="block text-xs break-all text-muted">{email}</span>
         {holderName !== buyerName && (
           <span className="block text-xs text-muted">Booked by {buyerName}</span>

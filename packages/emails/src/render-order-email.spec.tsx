@@ -86,4 +86,15 @@ describe('order email', () => {
 
     expect(html).not.toContain('<script>alert');
   });
+
+  it('welcomes a guest, with no receipt or refund policy', async () => {
+    const { subject, text } = await renderOrderEmail({ ...props, isGuest: true });
+
+    expect(subject).toBe('You’re on the guest list for Riverside Festival');
+    expect(text).toContain('Riverside Events has put you on the guest list for Riverside Festival');
+    expect(text).toContain('ABCD2345');
+    expect(text).not.toContain('£41.30');
+    expect(text).not.toContain('Refunds up to 14 days before');
+    expect(text).toContain('Given by Riverside Events');
+  });
 });
