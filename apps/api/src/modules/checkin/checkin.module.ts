@@ -9,6 +9,7 @@ import { DoorController } from './api/door.controller.js';
 import { CheckinService } from './application/checkin.service.js';
 import { DoorEventsService } from './application/door-events.service.js';
 import { GatesService } from './application/gates.service.js';
+import { ManifestService } from './application/manifest.service.js';
 import { StaffService } from './application/staff.service.js';
 import { GatesRepository } from './infrastructure/gates.repository.js';
 import { ScansRepository } from './infrastructure/scans.repository.js';
@@ -21,6 +22,7 @@ import { ScansRepository } from './infrastructure/scans.repository.js';
     DoorEventsService,
     GatesRepository,
     GatesService,
+    ManifestService,
     ScansRepository,
     StaffService,
   ],

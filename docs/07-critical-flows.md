@@ -267,13 +267,15 @@ flowchart TD
   g --> h[Sync when online, flag conflicts]
 ```
 
-- Before doors, the scanner downloads an encrypted event manifest, with ticket status and attendee names.
-- Local storage uses IndexedDB, and the manifest is removed after the event.
-- Online, the unique index makes double admission impossible.
+The door app, `apps/door`, does this:
+
+- **Before doors,** it downloads the event's manifest: every ticket's status, holder, door code and order code, the admissions so far, the gates, and the public keys. It holds no email, phone, address, money or health answer. Every 15 seconds after that, it asks only for what changed since its cursor, which steps back a minute so nothing committed late is missed.
+- **On the phone,** the manifest and the queue are sealed with AES-GCM in IndexedDB, under a key the device made and can't export. Signing out deletes the database and the key. A manifest is deleted once the event is a day over, or when the server says the person is no longer on it.
+- **Each scan** gets a client id on the device, then goes to the server with a 2.5 second limit. Online, the unique index decides. With no answer, the phone checks the signature with WebCrypto's Ed25519 and the manifest's public key, then applies the same rules as the server (`gate-rules` in contracts): valid, at a gate that takes it, and not already in here or elsewhere as far as it knows. A yes is queued with the same client id, so a scan that did reach the server is counted once.
+- **Sync** sends the queue in batches of 500. The server judges each scan as if it had just happened, at the gate it named, closed or not. One that lost to another door, or whose ticket was refunded meanwhile, is recorded with `is_conflict` and comes back flagged, and the phone lists it under Check these. The Door page counts them.
+- **Offline is limited** to 12 hours since the phone last heard from the server, and to the manifest's `valid_until`. After that it admits nobody until it has signal. Doc 07's "short-lived" is this, not a separate session: the Better Auth session itself is the normal one.
+- **Undo** needs signal, because another door has to hear about it before it means anything. The scan stays, with `voided_at` set, and the next manifest tells every phone the ticket can come in again.
 - Offline, two devices cannot coordinate. Duplicates are detected at sync and shown to staff. Assigning separate ticket groups to separate gates reduces the risk.
-- Door staff sessions are event-scoped and short-lived. **Not built: door staff can scan any event in their organisation, on a normal session.**
-- The online path is built. Everything above about manifests and offline sync comes in Phase 4, and a scanner with no signal says so and admits nobody.
-- Door staff can undo an entry. The scan stays, with `voided_at` set, and the ticket can be scanned again.
 
 ## 10. Virtual waiting room
 

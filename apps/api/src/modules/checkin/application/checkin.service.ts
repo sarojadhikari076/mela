@@ -5,6 +5,8 @@ import type {
   CreateScan,
   ScanOutcome,
   ScanResult,
+  SyncResult,
+  SyncScans,
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 import { z } from 'zod';
@@ -22,7 +24,7 @@ import {
   GateNotFoundError,
   GateRequiredError,
 } from '../domain/checkin-errors.js';
-import { admitsTicketType, chooseGate, gatesFor } from '../domain/gate-rules.js';
+import { admitsTicketType, chooseGate, gatesFor } from '@ticketpulse/contracts';
 import { GatesRepository } from '../infrastructure/gates.repository.js';
 import { LIVE_ADMISSION, ScansRepository } from '../infrastructure/scans.repository.js';
 import { DoorEventsService } from './door-events.service.js';
@@ -42,6 +44,8 @@ export type ScanContext = {
 };
 
 const CANCELLED = 'CANCELLED';
+/** A device clock can be wrong. A scan can't be in the future, or older than this. */
+const OLDEST_SYNC_MS = 7 * 24 * 60 * 60 * 1000;
 
 const notValid: ScanResult = {
   outcome: 'NOT_VALID',
@@ -217,7 +221,8 @@ export class CheckinService {
     const where = { ...context, occurrenceId: occurrence.id, gateId: gate?.id ?? null };
 
     if (ticket.status !== 'VALID') {
-      await this.record(this.prisma, ticket, where, 'VOID');
+      // Offline, the door didn't know it had been refunded, so someone may be in on it.
+      await this.record(this.prisma, ticket, where, 'VOID', context.isOffline);
 
       return { ...base, outcome: 'VOID' };
     }
@@ -291,6 +296,53 @@ export class CheckinService {
       { method: isManual ? 'MANUAL' : 'QR', clientId: input.clientId, deviceId: input.deviceId },
       gate,
     );
+  }
+
+  /**
+   * Scans made with no signal, judged now as if they'd just happened. A device sends each until it
+   * gets an answer, and `client_id` makes the second time a replay. A gate is taken as it was then,
+   * closed or not, because the person has already walked through it.
+   */
+  async sync(eventId: string, { deviceId, scans }: SyncScans): Promise<SyncResult> {
+    await this.events.find(eventId);
+
+    const gates = await this.gates.list(eventId, true);
+    const now = this.clock.now().getTime();
+    const results: SyncResult['results'] = [];
+
+    for (const scan of scans) {
+      const replayed = await this.replay(scan.clientId);
+      const ticket = replayed ? null : await this.scans.findTicket(scan.ticketId);
+      const gate = gates.find(({ id }) => id === scan.gateId) ?? null;
+      const scannedAt = new Date(
+        Math.min(now, Math.max(now - OLDEST_SYNC_MS, Date.parse(scan.scannedAt))),
+      );
+      const result =
+        replayed ??
+        (ticket
+          ? await this.judge(
+              eventId,
+              ticket,
+              {
+                method: scan.method,
+                clientId: scan.clientId,
+                deviceId,
+                isOffline: true,
+                scannedAt,
+              },
+              { open: gates, gate },
+            )
+          : notValid);
+
+      results.push({
+        clientId: scan.clientId,
+        outcome: result.outcome,
+        isConflict: (await this.scans.findByClientId(scan.clientId))?.isConflict ?? false,
+        firstAdmission: result.firstAdmission,
+      });
+    }
+
+    return { results };
   }
 
   async search(eventId: string, q: string): Promise<CheckinSearch> {

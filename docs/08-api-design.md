@@ -203,8 +203,8 @@ POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders
 /v1/organizations/:orgId/events/:eventId/checkin/search?q=            GET, no contact details or money
 /v1/organizations/:orgId/events/:eventId/checkin/stats                GET
 /v1/organizations/:orgId/events/:eventId/checkin/tickets/:id/undo     POST
-/v1/organizations/:orgId/events/:eventId/checkin/manifest             Phase 4
-/v1/organizations/:orgId/events/:eventId/checkin/sync                 Phase 4
+/v1/organizations/:orgId/events/:eventId/checkin/manifest?since=     GET, everything or what changed, never cached
+/v1/organizations/:orgId/events/:eventId/checkin/sync                 POST, up to 500 offline scans, safe to repeat
 ```
 
 ### Inbound webhooks

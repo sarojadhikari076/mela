@@ -131,7 +131,7 @@ flowchart LR
 - [x] Order search, order timeline, attendee editing, with an attendee list and CSV downloads
 - [x] Full and partial refunds, cancelling an order, on the order drawer with resend and buyer edits (a cancelled event's bulk refund is still to come)
 - [ ] Basic dashboard and CSV exports
-- [x] Basic PWA scanner with manual search (in the dashboard at `/scan`. Door staff limited to one event is still to come)
+- [x] Basic PWA scanner with manual search, as the standalone door app
 - [ ] Reconciliation job
 - [ ] Usability test with five people
 - [ ] Stripe live mode, terms, privacy notice drafts
@@ -154,7 +154,7 @@ Everything stays local until the MVP is built end to end. The MVP is the feature
 
 ## Phase 4: Door, guests and reporting
 
-- [ ] Offline manifests, offline scanning, sync with conflict flags
+- [x] Offline manifests, offline scanning, sync with conflict flags
 - [ ] Gates and live attendance (gates with ticket rules, staff per gate and live arrivals by gate are done)
 - [ ] Guest lists: manual and CSV with preview and validation
 - [ ] Box office sale mode

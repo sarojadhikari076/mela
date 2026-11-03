@@ -1,0 +1,76 @@
+'use client';
+
+import { ArrowRightFromSquare, ChevronRight } from '@gravity-ui/icons';
+import { Button, Spinner } from '@heroui/react';
+import { formatLongDate, formatTime } from '@ticketpulse/i18n';
+import { Logo } from '@ticketpulse/ui';
+
+import type { DoorUser, ScannableEvent } from '../lib/use-session';
+
+/** Live events this person may scan. Door staff only see the ones they've been put on. */
+export function EventList({
+  user,
+  events,
+  problem,
+  onChoose,
+  onSignOut,
+}: {
+  user: DoorUser;
+  events: ScannableEvent[] | null;
+  problem: string | null;
+  onChoose: (event: ScannableEvent) => void;
+  onSignOut: () => void;
+}) {
+  return (
+    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4">
+      <header className="flex items-center justify-between gap-4 pt-2">
+        <Logo />
+        <Button size="sm" variant="ghost" onPress={onSignOut}>
+          <ArrowRightFromSquare aria-hidden />
+          Sign out
+        </Button>
+      </header>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-bold">Which event are you scanning?</h1>
+        <p className="text-sm text-neutral-300">Signed in as {user.email}</p>
+      </div>
+      {problem && (
+        <p className="rounded-lg bg-amber-900/60 p-3 text-sm" role="status">
+          {problem}
+        </p>
+      )}
+      {events === null ? (
+        <Spinner aria-label="Loading your events" />
+      ) : events.length === 0 ? (
+        <p className="text-neutral-300">
+          You haven’t been put on any live event. Ask the organiser to add you on the event’s Door
+          page.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {events.map((event) => (
+            <li key={event.id}>
+              <button
+                className="flex min-h-20 w-full items-center justify-between gap-3 rounded-xl bg-neutral-900 p-4 text-left"
+                type="button"
+                onClick={() => {
+                  onChoose(event);
+                }}
+              >
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-lg font-semibold">{event.name}</span>
+                  <span className="text-sm text-neutral-300">
+                    {formatLongDate(event.startsAt, { timeZone: event.timezone })},{' '}
+                    {formatTime(event.startsAt, { timeZone: event.timezone })} · {event.venueName}
+                  </span>
+                  <span className="text-xs text-neutral-400">{event.organizationName}</span>
+                </span>
+                <ChevronRight aria-hidden className="shrink-0" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

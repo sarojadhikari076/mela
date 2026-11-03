@@ -4,7 +4,7 @@
 
 | Component | Choice | Why |
 |---|---|---|
-| Web and dashboard | Vercel | Best fit for Next.js features |
+| Web, dashboard and door | Vercel | Best fit for Next.js features. The door app needs `DOOR_URL` on the API, for CORS and sign-in |
 | API and worker | Railway, as Docker containers | Simple, cheap, and portable because they're standard containers |
 | PostgreSQL | Neon | Point-in-time restore |
 | Redis | Railway Redis | BullMQ polls constantly, which suits a fixed-cost instance |

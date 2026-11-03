@@ -1,0 +1,223 @@
+'use client';
+
+import { ArrowLeft, ChartColumn, CloudSlash, Magnifier, QrCode } from '@gravity-ui/icons';
+import type { ScanResult } from '@ticketpulse/contracts';
+import { formatTime } from '@ticketpulse/i18n';
+import { useCallback, useRef, useState } from 'react';
+
+import { arrivals } from '../lib/door-state';
+import { useDoorEvent, type ScanAnswer, type ScanInput } from '../lib/use-door-event';
+import type { ScannableEvent } from '../lib/use-session';
+import { CameraReader } from './camera-reader';
+import { GuestSearch } from './guest-search';
+import { signalScan } from './scan-feedback';
+import { isAdmitted, ScanResultScreen } from './scan-result';
+import { StatsPanel } from './stats-panel';
+
+/** Long enough to read, and short enough not to hold up a queue. A refusal waits for a tap. */
+const ADMITTED_SHOWS_MS = 1500;
+/** So a code still in view after a result isn't scanned again straight away. */
+const SAME_CODE_MS = 4000;
+
+type Tab = 'scan' | 'search' | 'stats';
+
+const TABS = [
+  { id: 'scan', label: 'Scan', icon: QrCode },
+  { id: 'search', label: 'Search', icon: Magnifier },
+  { id: 'stats', label: 'Stats', icon: ChartColumn },
+] as const;
+
+type Shown = { result: ScanResult; isOffline: boolean };
+
+export function ScannerScreen({
+  event,
+  gateId,
+  actorName,
+  onBack,
+  onSessionEnded,
+}: {
+  event: ScannableEvent;
+  gateId: string | null;
+  actorName: string;
+  onBack: () => void;
+  onSessionEnded: () => void;
+}) {
+  const door = useDoorEvent({
+    organizationId: event.organizationId,
+    eventId: event.id,
+    actorName,
+    onSessionEnded,
+  });
+  const [tab, setTab] = useState<Tab>('scan');
+  const [shown, setShown] = useState<Shown | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
+  const lastCode = useRef({ code: '', at: 0 });
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const gateName = event.gates.find(({ id }) => id === gateId)?.name ?? null;
+  const { state, status, isOnline } = door;
+
+  const dismiss = useCallback(() => {
+    clearTimeout(timer.current);
+    setShown(null);
+  }, []);
+
+  const answer = useCallback((reply: ScanAnswer) => {
+    if (reply.kind === 'problem') {
+      setProblem(reply.message);
+      signalScan(false);
+      return;
+    }
+
+    setProblem(null);
+    signalScan(isAdmitted(reply.result));
+    setShown(reply);
+    clearTimeout(timer.current);
+
+    if (isAdmitted(reply.result)) {
+      timer.current = setTimeout(() => {
+        setShown(null);
+      }, ADMITTED_SHOWS_MS);
+    }
+  }, []);
+
+  async function check(input: ScanInput) {
+    setIsChecking(true);
+    answer(await door.scan(input, gateId));
+    setIsChecking(false);
+  }
+
+  function read(credential: string) {
+    const now = Date.now();
+
+    if (lastCode.current.code === credential && now - lastCode.current.at < SAME_CODE_MS) {
+      return;
+    }
+
+    lastCode.current = { code: credential, at: now };
+    void check({ credential });
+  }
+
+  if (status === 'removed') {
+    return (
+      <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+        <p className="text-lg">
+          You’ve been taken off {event.name}, so its tickets have been removed from this phone.
+        </p>
+        <button className="underline" type="button" onClick={onBack}>
+          Choose another event
+        </button>
+      </main>
+    );
+  }
+
+  const counts = state && arrivals(state);
+
+  return (
+    <div className="flex h-dvh flex-col">
+      <header className="flex items-center gap-2 p-3">
+        <button aria-label="Choose another event" className="p-2" type="button" onClick={onBack}>
+          <ArrowLeft aria-hidden className="size-6" />
+        </button>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h1 className="truncate font-semibold">{event.name}</h1>
+          {gateName && <p className="truncate text-sm text-neutral-300">{gateName}</p>}
+        </div>
+        {counts && (
+          <p className="shrink-0 text-sm tabular-nums">
+            <span className="sr-only">Let in so far: </span>
+            {Math.max(door.serverStats?.admitted ?? 0, counts.admitted).toLocaleString(
+              'en-GB',
+            )} of {counts.total.toLocaleString('en-GB')}
+          </p>
+        )}
+      </header>
+
+      <p
+        className={`flex items-center justify-center gap-2 px-3 py-1.5 text-center text-sm ${
+          isOnline ? 'bg-neutral-900 text-neutral-300' : 'bg-amber-700 text-white'
+        }`}
+        role="status"
+      >
+        {!isOnline && <CloudSlash aria-hidden />}
+        {isOnline
+          ? door.lastSyncAt
+            ? `Online. Up to date at ${formatTime(door.lastSyncAt, { timeZone: event.timezone })}`
+            : 'Online'
+          : `No signal. Checking tickets on this phone${
+              state && state.queue.length > 0 ? `, ${String(state.queue.length)} to send` : ''
+            }.`}
+      </p>
+
+      {problem && (
+        <p className="bg-red-700 p-3 text-center font-medium" role="alert">
+          {problem}
+        </p>
+      )}
+
+      {status === 'unavailable' && !state ? (
+        <p className="flex flex-1 items-center justify-center p-6 text-center text-lg">
+          This phone needs signal once, to fetch the tickets for {event.name}. After that it can
+          scan without it.
+        </p>
+      ) : tab === 'scan' ? (
+        <CameraReader isPaused={shown !== null || isChecking} onCode={read} />
+      ) : !state ? (
+        <p className="flex flex-1 items-center justify-center p-6">Getting the guest list…</p>
+      ) : tab === 'search' ? (
+        <GuestSearch
+          isBusy={isChecking}
+          state={state}
+          timeZone={event.timezone}
+          onAdmit={(ticketId) => void check({ ticketId })}
+          onUndo={(ticketId) =>
+            void door.undo(ticketId).then((failure) => {
+              setProblem(failure);
+            })
+          }
+        />
+      ) : (
+        <StatsPanel
+          lastSyncAt={door.lastSyncAt}
+          serverStats={door.serverStats}
+          state={state}
+          timeZone={event.timezone}
+          onDismissConflicts={() => void door.dismissConflicts()}
+        />
+      )}
+
+      <nav aria-label="Scanner" className="grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            aria-current={tab === id ? 'page' : undefined}
+            className={`flex min-h-16 items-center justify-center gap-2 text-lg font-semibold ${
+              tab === id ? 'bg-white text-black' : 'bg-neutral-900 text-white'
+            }`}
+            type="button"
+            onClick={() => {
+              setTab(id);
+            }}
+          >
+            <Icon aria-hidden />
+            {label}
+            {id === 'stats' && state && state.conflicts.length > 0 && (
+              <span className="rounded-full bg-amber-500 px-2 text-sm text-black">
+                {state.conflicts.length}
+              </span>
+            )}
+          </button>
+        ))}
+      </nav>
+
+      {shown && (
+        <ScanResultScreen
+          isOffline={shown.isOffline}
+          result={shown.result}
+          timeZone={event.timezone}
+          onDone={dismiss}
+        />
+      )}
+    </div>
+  );
+}

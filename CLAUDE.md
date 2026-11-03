@@ -69,7 +69,7 @@ Run these from the repository root.
 | `pnpm check` | Formatting, lint, types, module boundaries and unit tests |
 | `pnpm test` | Unit tests |
 | `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker |
-| `pnpm test:e2e` | Playwright tests in a real browser. Needs `pnpm dev` running. First run on a machine: `pnpm --filter @ticketpulse/dashboard exec playwright install chromium` |
+| `pnpm test:e2e` | Playwright tests in a real browser, for the dashboard and the door app. Needs `pnpm dev` running. First run on a machine: `pnpm --filter @ticketpulse/dashboard exec playwright install chromium` |
 | `pnpm build` | Builds every package and app |
 | `pnpm format` | Formats the repository |
 | `pnpm db:seed` | Adds the shared local test accounts and data. Safe to repeat, and `pnpm dev` runs it. Refuses anything but a local development database |

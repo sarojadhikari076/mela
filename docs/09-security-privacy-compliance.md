@@ -86,6 +86,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 
 - The organiser is the controller for attendee data.
 - Find My Tickets answers the same for any address, in the same time, because the email is sent by a worker. A code has 6 characters from 31, works once, lasts 15 minutes and allows 5 guesses. One email a minute goes to an address, and only if it has orders.
+- The door app keeps an event's names, door codes and order codes on the phone, sealed with a non-extractable AES-GCM key in IndexedDB, and deletes them at sign-out, a day after the event, or when someone is taken off the event. That protects against copying the browser's files, not against someone holding the unlocked phone while signed in. Only public signing keys reach the phone, so a lost one can check tickets and never make them.
 - A buyer can give a ticket holder's name and email. That person's email holds only their own tickets, says who gave the address, and has no link to the order.
 - TicketPulse is the processor for that data, and controller for its own organiser accounts and platform operations.
 

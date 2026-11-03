@@ -11,8 +11,10 @@ flowchart TB
   door[Door staff] --> cdn
   cdn --> web["apps/web: storefront, discovery"]
   cdn --> dash["apps/dashboard: organiser and platform admin"]
+  cdn --> doorapp["apps/door: installable scanner, works offline"]
   web --> api["apps/api: NestJS HTTP"]
   dash --> api
+  doorapp --> api
   stripe[Stripe] -- webhooks --> api
   api --> pg[(PostgreSQL)]
   api --> redis[(Redis)]
@@ -108,6 +110,7 @@ ticketpulse/
 ├── apps/
 │   ├── web/              # Storefront, discovery, buyer tickets
 │   ├── dashboard/        # Organiser dashboard and platform admin
+│   ├── door/             # The door scanner: an installable PWA that works offline
 │   ├── api/              # NestJS: main-http.ts and main-worker.ts
 │   └── scanner/          # Expo app, added after launch
 ├── packages/

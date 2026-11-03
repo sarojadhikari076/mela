@@ -2,14 +2,14 @@ import type { MetadataRoute } from 'next';
 
 const BACKGROUND = '#000000';
 
-/** What installing the dashboard gives a phone: the scanner, opening straight on it. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'TicketPulse Scanner',
-    short_name: 'Scanner',
-    description: 'Scan tickets and find guests at the door.',
-    start_url: '/scan',
-    scope: '/scan',
+    id: '/',
+    name: 'TicketPulse Door',
+    short_name: 'Door',
+    description: 'Scan tickets and find guests at the door, with or without signal.',
+    start_url: '/',
+    scope: '/',
     display: 'standalone',
     orientation: 'portrait',
     background_color: BACKGROUND,

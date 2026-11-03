@@ -39,7 +39,7 @@ Coverage percentage is not a target. Confidence in the riskiest behaviour is.
 | Integration | Vitest, Testcontainers | Real Postgres and Redis: repositories, use cases, transactions |
 | API | Supertest | Auth, validation, tenancy, error shapes |
 | Contract | OpenAPI diff | No accidental breaking changes |
-| End-to-end | Playwright | Critical journeys, locally until the release gate and then on staging. Tests live in `apps/dashboard/e2e`, and `pnpm test:e2e` needs `pnpm dev` running. Every new dashboard screen gets one. They run as the seeded admin, remove the events they create, and fail on any uncaught page error |
+| End-to-end | Playwright | Critical journeys, locally until the release gate and then on staging. Tests live in `apps/dashboard/e2e` and `apps/door/e2e`, and `pnpm test:e2e` runs both and needs `pnpm dev` running. The door app's tests give the camera a canvas showing real QR codes, and use the browser's offline switch. Every new dashboard screen gets one. They run as the seeded admin, remove the events they create, and fail on any uncaught page error |
 | Accessibility | axe with Playwright | Buyer journeys |
 | Visual | Storybook, Playwright snapshots | Shared components |
 | Load | k6 | On-sale, checkout, scan bursts |

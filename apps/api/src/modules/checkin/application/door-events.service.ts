@@ -5,7 +5,7 @@ import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { EventStaffRepository } from '../../organizations/index.js';
-import { usableGates } from '../domain/gate-rules.js';
+import { usableGates } from '@ticketpulse/contracts';
 import { GatesRepository } from '../infrastructure/gates.repository.js';
 
 /** Long enough for a late finish and the clear-up after. */

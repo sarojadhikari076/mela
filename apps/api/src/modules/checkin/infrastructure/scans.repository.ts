@@ -87,6 +87,49 @@ export class ScansRepository {
     });
   }
 
+  /** Everything, or only what changed since a cursor. Changes include a ticket going void. */
+  manifestTickets(eventId: string, since: Date | undefined) {
+    return this.prisma.client.issuedTicket.findMany({
+      where: { eventId, ...(since && { updatedAt: { gt: since } }) },
+      select: {
+        id: true,
+        name: true,
+        manualCode: true,
+        status: true,
+        attendeeName: true,
+        order: { select: { code: true, firstName: true, lastName: true } },
+        item: { select: { choiceNames: true, ticketTypeId: true } },
+      },
+      orderBy: { id: 'asc' },
+    });
+  }
+
+  /** Undone ones too, so a scanner learns to let that ticket in again. */
+  manifestAdmissions(eventId: string, since: Date | undefined) {
+    return this.prisma.client.scan.findMany({
+      where: { eventId, result: 'ADMITTED', ...(since && { updatedAt: { gt: since } }) },
+      select: {
+        id: true,
+        ticketId: true,
+        scannedAt: true,
+        actorName: true,
+        gateId: true,
+        voidedAt: true,
+      },
+      orderBy: { id: 'asc' },
+    });
+  }
+
+  async keyIds(eventId: string): Promise<string[]> {
+    const rows = await this.prisma.client.issuedTicket.findMany({
+      where: { eventId },
+      distinct: ['keyId'],
+      select: { keyId: true },
+    });
+
+    return rows.map(({ keyId }) => keyId);
+  }
+
   async stats(eventId: string) {
     const [admitted, total, byGate, conflicts] = await Promise.all([
       this.prisma.client.scan.count({ where: { eventId, ...LIVE_ADMISSION } }),

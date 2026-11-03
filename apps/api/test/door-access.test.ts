@@ -6,6 +6,7 @@ import {
   doorEventListSchema,
   eventListSchema,
   gateListSchema,
+  manifestSchema,
   type DoorEventList,
 } from '@ticketpulse/contracts';
 import request from 'supertest';
@@ -348,6 +349,170 @@ describe('door staff and gates', () => {
     await send('put', `${orgPath()}/events/${festival.id}/staff/${outsider.id}`)
       .send({ gateIds: [] })
       .expect(422);
+  });
+
+  describe('offline', () => {
+    const manifestOf = async (since?: string, account = door) =>
+      manifestSchema.parse(
+        (
+          await get(
+            `${orgPath()}/events/${festival.id}/checkin/manifest${since ? `?since=${encodeURIComponent(since)}` : ''}`,
+            account,
+          ).expect(200)
+        ).body,
+      );
+    const sync = (scans: object[], account = door) =>
+      send('post', `${orgPath()}/events/${festival.id}/checkin/sync`, account).send({
+        deviceId: 'gate-phone-1',
+        scans,
+      });
+    const offlineScan = (ticketId: string, gateId: string, change: object = {}) => ({
+      clientId: randomUUID(),
+      ticketId,
+      gateId,
+      method: 'QR',
+      scannedAt: new Date(Date.now() - 60_000).toISOString(),
+      ...change,
+    });
+
+    it('holds what a scanner needs, and nothing it should not have', async () => {
+      const full = await manifestOf();
+
+      expect(full.isFull).toBe(true);
+      expect(full.keys).toEqual([expect.objectContaining({ keyId: 'k1' })]);
+      expect(full.tickets.length).toBeGreaterThan(0);
+      expect(full.tickets[0]).toMatchObject({ holderName: 'Ada Byron', status: 'VALID' });
+      expect(full.event.gates.map(({ name }) => name)).toEqual(['Main gate', 'VIP lounge']);
+      expect(full.gates.length).toBeGreaterThan(1);
+      expect(Date.parse(full.validUntil)).toBeGreaterThan(Date.parse(full.event.endsAt));
+
+      const text = JSON.stringify(full);
+
+      expect(text).not.toContain(buyer.email);
+      expect(text).not.toContain(buyer.phone);
+      expect(text).not.toContain('Minor');
+      await get(`${orgPath()}/events/${other.id}/checkin/manifest`, door).expect(404);
+      await get(`${orgPath()}/events/${festival.id}/checkin/manifest`, finance).expect(403);
+    });
+
+    it('sends only what changed since the cursor, undone entries included', async () => {
+      const { cursor } = await manifestOf();
+      const main = (await manifestOf()).event.gates[0]?.id ?? '';
+      const { ticket, credential } = await ticketFor(festival, general.id);
+
+      await scan(festival, { credential, gateId: main }).expect(200);
+
+      const changed = await manifestOf(cursor);
+
+      expect(changed.isFull).toBe(false);
+      expect(changed.tickets.map(({ id }) => id)).toContain(ticket.id);
+      expect(changed.admissions).toContainEqual(
+        expect.objectContaining({ ticketId: ticket.id, isLive: true, gateId: main }),
+      );
+
+      await send(
+        'post',
+        `${orgPath()}/events/${festival.id}/checkin/tickets/${ticket.id}/undo`,
+      ).expect(204);
+
+      expect((await manifestOf(cursor)).admissions).toContainEqual(
+        expect.objectContaining({ ticketId: ticket.id, isLive: false }),
+      );
+    });
+
+    it('lets in what was scanned offline, once, however often it is sent', async () => {
+      const main = (await manifestOf()).event.gates[0]?.id ?? '';
+      const { ticket } = await ticketFor(festival, general.id);
+      const offline = offlineScan(ticket.id, main);
+
+      const first = await sync([offline]).expect(200);
+      const again = await sync([offline]).expect(200);
+
+      expect(first.body).toEqual({
+        results: [
+          {
+            clientId: offline.clientId,
+            outcome: 'ADMITTED',
+            isConflict: false,
+            firstAdmission: null,
+          },
+        ],
+      });
+      expect(again.body).toEqual(first.body);
+
+      const recorded = await prisma.scan.findFirstOrThrow({
+        where: { clientId: offline.clientId },
+      });
+
+      expect(recorded).toMatchObject({ isOffline: true, deviceId: 'gate-phone-1', gateId: main });
+      expect(recorded.scannedAt.toISOString()).toBe(offline.scannedAt);
+    });
+
+    it('flags a ticket two offline doors both let in, and one refunded meanwhile', async () => {
+      const main = (await manifestOf()).event.gates[0]?.id ?? '';
+      const { ticket, credential } = await ticketFor(festival, general.id);
+
+      await scan(festival, { credential, gateId: main }, owner).expect(200);
+
+      const late = await sync([offlineScan(ticket.id, main)]).expect(200);
+
+      expect(late.body).toMatchObject({
+        results: [
+          {
+            outcome: 'ALREADY_ADMITTED',
+            isConflict: true,
+            firstAdmission: { gateName: 'Main gate' },
+          },
+        ],
+      });
+
+      const refunded = await ticketFor(festival, general.id);
+
+      await prisma.issuedTicket.update({
+        where: { id: refunded.ticket.id },
+        data: { status: 'VOID' },
+      });
+
+      expect((await sync([offlineScan(refunded.ticket.id, main)]).expect(200)).body).toMatchObject({
+        results: [{ outcome: 'VOID', isConflict: true }],
+      });
+
+      const stats = (
+        await get(`${orgPath()}/events/${festival.id}/checkin/stats`, door).expect(200)
+      ).body as { conflicts: number };
+
+      expect(stats.conflicts).toBeGreaterThanOrEqual(2);
+    });
+
+    it('keeps a device clock from writing the future, and refuses another event', async () => {
+      const main = (await manifestOf()).event.gates[0]?.id ?? '';
+      const { ticket } = await ticketFor(festival, general.id);
+      const future = offlineScan(ticket.id, main, {
+        scannedAt: new Date(Date.now() + 86_400_000).toISOString(),
+      });
+
+      await sync([future]).expect(200);
+
+      const recorded = await prisma.scan.findFirstOrThrow({ where: { clientId: future.clientId } });
+
+      expect(recorded.scannedAt.getTime()).toBeLessThanOrEqual(Date.now());
+
+      const elsewhere = await ticketFor(
+        other,
+        (
+          await prisma.ticketType.findFirstOrThrow({
+            where: { eventId: other.id },
+          })
+        ).id,
+      );
+
+      expect((await sync([offlineScan(elsewhere.ticket.id, main)]).expect(200)).body).toMatchObject(
+        {
+          results: [{ outcome: 'NOT_VALID' }],
+        },
+      );
+      await sync([]).expect(422);
+    });
   });
 
   it('takes away door access when someone leaves the team', async () => {

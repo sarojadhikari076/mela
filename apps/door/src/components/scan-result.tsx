@@ -1,6 +1,11 @@
 'use client';
 
-import { CircleCheckFill, CircleXmarkFill, TriangleExclamationFill } from '@gravity-ui/icons';
+import {
+  CircleCheckFill,
+  CircleXmarkFill,
+  CloudSlash,
+  TriangleExclamationFill,
+} from '@gravity-ui/icons';
 import type { ScanOutcome, ScanResult } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 
@@ -22,27 +27,25 @@ const BACKGROUNDS: Record<Tone, string> = {
   bad: 'bg-red-700',
 };
 
-const ICONS = {
-  good: CircleCheckFill,
-  warn: TriangleExclamationFill,
-  bad: CircleXmarkFill,
-};
+const ICONS = { good: CircleCheckFill, warn: TriangleExclamationFill, bad: CircleXmarkFill };
 
 export const isAdmitted = ({ outcome }: ScanResult) => outcome === 'ADMITTED';
 
 /** Readable at arm's length. Status is in words and an icon too, so colour never says it alone. */
 export function ScanResultScreen({
   result,
+  isOffline,
   timeZone,
   onDone,
 }: {
   result: ScanResult;
+  isOffline: boolean;
   timeZone: string;
   onDone: () => void;
 }) {
   const { title, tone } = SCREENS[result.outcome];
   const Icon = ICONS[tone];
-  const { ticket, firstAdmission, otherEventName } = result;
+  const { ticket, firstAdmission, otherEventName, allowedGateNames } = result;
 
   return (
     <button
@@ -63,9 +66,19 @@ export function ScanResultScreen({
         {firstAdmission && (
           <span className="text-lg">
             Let in {formatDateTime(firstAdmission.at, { timeZone })} by {firstAdmission.byName}
+            {firstAdmission.gateName && ` at ${firstAdmission.gateName}`}
           </span>
         )}
         {otherEventName && <span className="text-lg">This ticket is for {otherEventName}</span>}
+        {allowedGateNames.length > 0 && (
+          <span className="text-lg">Send them to {allowedGateNames.join(' or ')}</span>
+        )}
+        {isOffline && (
+          <span className="flex items-center gap-2 rounded-full bg-black/30 px-3 py-1 text-base">
+            <CloudSlash aria-hidden />
+            Checked on this phone. It’ll be confirmed when there’s signal.
+          </span>
+        )}
       </span>
       <span className="mt-6 text-base underline">Tap to scan the next one</span>
     </button>

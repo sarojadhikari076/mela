@@ -1,0 +1,86 @@
+import { Injectable } from '@nestjs/common';
+import type { Manifest, ManifestQuery } from '@ticketpulse/contracts';
+
+import { EnvService } from '../../../core/config/env.service.js';
+import { Clock } from '../../../core/time/clock.js';
+import { EventsService } from '../../events/index.js';
+import { publicKeyFor } from '../../ticketing/index.js';
+import { usableGates } from '@ticketpulse/contracts';
+import { GatesRepository } from '../infrastructure/gates.repository.js';
+import { ScansRepository } from '../infrastructure/scans.repository.js';
+import { toGateView } from './gates.service.js';
+import { DoorEventsService } from './door-events.service.js';
+
+/**
+ * Rows written in the last moments may not have committed when this reads, so each cursor steps
+ * back this far. A scanner merges by id, so seeing a row twice changes nothing.
+ */
+const CURSOR_OVERLAP_MS = 60_000;
+/** A scanner keeps its manifest until a day after the event ends, then must ask again. */
+const VALID_AFTER_END_MS = 24 * 60 * 60 * 1000;
+
+/** Doc 07: what a scanner downloads before doors, and then the changes every few seconds. */
+@Injectable()
+export class ManifestService {
+  constructor(
+    private readonly scans: ScansRepository,
+    private readonly gates: GatesRepository,
+    private readonly events: EventsService,
+    private readonly doorEvents: DoorEventsService,
+    private readonly env: EnvService,
+    private readonly clock: Clock,
+  ) {}
+
+  async manifest(eventId: string, { since }: ManifestQuery): Promise<Manifest> {
+    const event = await this.events.find(eventId);
+    const now = this.clock.now();
+    const from = since === undefined ? undefined : new Date(since);
+    const secret = this.env.get('TICKET_SIGNING_SECRET');
+    const [allGates, assigned, tickets, admissions, keyIds] = await Promise.all([
+      this.gates.list(eventId, true),
+      this.doorEvents.assignedGates(eventId),
+      this.scans.manifestTickets(eventId, from),
+      this.scans.manifestAdmissions(eventId, from),
+      this.scans.keyIds(eventId),
+    ]);
+    const open = allGates.filter(({ archivedAt }) => archivedAt === null);
+
+    return {
+      event: {
+        id: event.id,
+        name: event.name,
+        status: event.status,
+        startsAt: new Date(event.startsAt).toISOString(),
+        endsAt: new Date(event.endsAt).toISOString(),
+        timezone: event.timezone,
+        venueName: event.venueName,
+        city: event.city,
+        gates: usableGates(open, assigned).map(({ id, name }) => ({ id, name })),
+      },
+      cursor: new Date(now.getTime() - CURSOR_OVERLAP_MS).toISOString(),
+      isFull: from === undefined,
+      validUntil: new Date(Date.parse(event.endsAt) + VALID_AFTER_END_MS).toISOString(),
+      keys: keyIds.map((keyId) => ({ keyId, publicKey: publicKeyFor(secret, eventId, keyId) })),
+      gates: allGates.map(toGateView),
+      tickets: tickets.map(({ id, name, manualCode, status, attendeeName, order, item }) => ({
+        id,
+        ticketTypeId: item.ticketTypeId,
+        ticketName: name,
+        holderName: attendeeName || `${order.firstName} ${order.lastName}`,
+        buyerName: `${order.firstName} ${order.lastName}`,
+        manualCode,
+        orderCode: order.code,
+        choices: item.choiceNames,
+        status,
+      })),
+      admissions: admissions.map(({ id, ticketId, scannedAt, actorName, gateId, voidedAt }) => ({
+        scanId: id,
+        ticketId,
+        at: scannedAt.toISOString(),
+        byName: actorName,
+        gateId,
+        isLive: voidedAt === null,
+      })),
+    };
+  }
+}

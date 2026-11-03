@@ -141,6 +141,89 @@ export const checkinStatsSchema = z.object({
   conflicts: z.number().int(),
 });
 
+/** How much one sync may carry. A device sends again if it has more. */
+export const MAX_SYNC_SCANS = 500;
+
+export const manifestQuerySchema = z.object({
+  /** The `cursor` from the last manifest. Without it, everything comes. */
+  since: z.iso.datetime().optional(),
+});
+
+export const manifestTicketSchema = z.object({
+  id: z.uuid(),
+  ticketTypeId: z.uuid(),
+  ticketName: z.string(),
+  holderName: z.string(),
+  buyerName: z.string(),
+  manualCode: z.string(),
+  orderCode: z.string(),
+  choices: z.array(z.string()),
+  status: z.string(),
+});
+
+export const manifestAdmissionSchema = z.object({
+  scanId: z.uuid(),
+  ticketId: z.uuid(),
+  at: z.iso.datetime(),
+  byName: z.string(),
+  gateId: z.uuid().nullable(),
+  /** False once someone undid it. */
+  isLive: z.boolean(),
+});
+
+/**
+ * Everything a scanner needs to judge a ticket with no signal (doc 07). No email, phone, address,
+ * money or health answer is in it, because it sits on a phone at a gate.
+ */
+export const manifestSchema = z.object({
+  event: doorEventSchema.extend({ status: z.string() }),
+  /** Send this back as `since` to get only what changed. */
+  cursor: z.iso.datetime(),
+  isFull: z.boolean(),
+  /** After this, a scanner deletes the manifest and stops scanning offline. */
+  validUntil: z.iso.datetime(),
+  /** Ed25519, SPKI in base64url, by key id. Public, so a stolen phone can't make tickets. */
+  keys: z.array(z.object({ keyId: z.string(), publicKey: z.string() })),
+  /** Every gate, including closed ones, so old scans can name theirs. */
+  gates: z.array(gateSchema),
+  tickets: z.array(manifestTicketSchema),
+  admissions: z.array(manifestAdmissionSchema),
+});
+
+export const syncScansSchema = z.strictObject({
+  deviceId: z.string().min(1).max(64),
+  scans: z
+    .array(
+      z.strictObject({
+        clientId: z.uuid(),
+        ticketId: z.uuid(),
+        gateId: z.uuid().nullable(),
+        method: z.enum(['QR', 'MANUAL']),
+        scannedAt: z.iso.datetime(),
+      }),
+    )
+    .min(1)
+    .max(MAX_SYNC_SCANS),
+});
+
+export const syncResultSchema = z.object({
+  results: z.array(
+    z.object({
+      clientId: z.uuid(),
+      outcome: z.enum(SCAN_OUTCOMES),
+      /** It was let in offline after it had already been used, or after it was cancelled. */
+      isConflict: z.boolean(),
+      firstAdmission: admissionSchema.nullable(),
+    }),
+  ),
+});
+
+export type ManifestQuery = z.infer<typeof manifestQuerySchema>;
+export type Manifest = z.infer<typeof manifestSchema>;
+export type ManifestTicket = z.infer<typeof manifestTicketSchema>;
+export type ManifestAdmission = z.infer<typeof manifestAdmissionSchema>;
+export type SyncScans = z.infer<typeof syncScansSchema>;
+export type SyncResult = z.infer<typeof syncResultSchema>;
 export type GateInput = z.infer<typeof gateInputSchema>;
 export type GateView = z.infer<typeof gateSchema>;
 export type GateList = z.infer<typeof gateListSchema>;
