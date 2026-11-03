@@ -24,6 +24,12 @@ export class PaymentAccountsRepository {
     return this.prisma.paymentAccount.findUnique({ where: { stripeAccountId } });
   }
 
+  async allStripeAccountIds(): Promise<string[]> {
+    const rows = await this.prisma.paymentAccount.findMany({ select: { stripeAccountId: true } });
+
+    return rows.map(({ stripeAccountId }) => stripeAccountId);
+  }
+
   /** Parallel clicks get the same account from Stripe, and only the first is recorded. */
   async create(
     organizationId: string,

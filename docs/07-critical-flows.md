@@ -109,7 +109,7 @@ sequenceDiagram
 | Double click on pay | Idempotency key returns the same result |
 | Webhook arrives twice | `webhook_event` uniqueness turns the replay into a no-op |
 | Webhook arrives out of order | Handlers fetch the current object from Stripe and act on that state |
-| Webhook endpoint is down | Stripe retries. A reconciliation job also checks open payments |
+| Webhook endpoint is down | Stripe retries. The reconciliation job also asks Stripe about every payment with no order, after 5 minutes |
 | Tab is closed after paying | The webhook completes the order. Tickets arrive by email anyway |
 
 ## 4. Stripe Connect model
@@ -304,10 +304,17 @@ Disabled by default, and enabled for each high-demand on-sale.
 | Sweep expired holds | Every 30 seconds |
 | Charge due instalments | Every 15 minutes |
 | Instalment reminders | Hourly |
-| Reconcile open payments with Stripe | Hourly |
+| Reconcile open payments with Stripe | Every 10 minutes |
+| Refresh every connected account from Stripe | Hourly |
 | Publish scheduled events | Every minute |
 | Refresh reporting read models | Event-driven, with a nightly rebuild |
 | Daily financial reconciliation | Nightly |
+
+**Reconciling payments.** A checkout whose payment started over 5 minutes ago, and that has no order and wasn't refunded, is asked about at Stripe through the same path as the `payment_intent.succeeded` webhook. So it ends the same way: an order, or a refund if the tickets have gone, and a race with a late webhook still writes one order. Each one found is logged as an error, because it means a webhook went missing (doc 10). A payment still unpaid an hour after it started, on a checkout that expired or was cancelled, is cancelled at Stripe and taken off the checkout, so a buyer who left can't pay for places they no longer hold, and the job stops asking about it. Stripe refuses to cancel once money is moving, so those are asked about again on the next run. Each organisation is handled in its own context, 200 payments a run, and one organisation's error doesn't stop the rest.
+
+**Reconciling accounts.** Every connected account is fetched from Stripe each hour, through the same code as the account webhooks, and a change of status is recorded as TicketPulse in the audit log. Without a Stripe key, it does nothing.
+
+The nightly financial reconciliation, comparing totals with Stripe's balance transactions, comes with the financial reports in Phase 4.
 
 A scheduled event is a draft with `publish_at` set. The job finds due events across every organisation, then handles each in that organisation's own context, using the version it read so a change made since then wins. If the event is still ready it publishes as usual, through the same transition as the button. If not, it stays a draft, loses its time, gets `publish_failed_at` and appears in the attention list until someone deals with it.
 

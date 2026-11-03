@@ -1,15 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { ClsService } from 'nestjs-cls';
 
-import { AuditLog, SYSTEM_ACTOR } from '../../../core/audit/audit-log.js';
 import { Clock } from '../../../core/time/clock.js';
-import { PaymentAccountsRepository } from '../infrastructure/payment-accounts.repository.js';
-import { PaymentGateway } from '../infrastructure/payment-gateway.js';
 import {
   PAYMENT_SUCCEEDED_TOPIC,
   REFUND_CHANGED_TOPIC,
   WebhookEventsRepository,
 } from '../infrastructure/webhook-events.repository.js';
+import { AccountReconciliation } from './account-reconciliation.service.js';
 
 const PAYMENT_SUCCEEDED = 'payment_intent.succeeded';
 const REFUND_EVENTS = new Set(['refund.created', 'refund.updated', 'refund.failed']);
@@ -26,11 +23,8 @@ const ACCOUNT_EVENTS = new Set([
 @Injectable()
 export class StripeWebhookProcessor {
   constructor(
-    private readonly cls: ClsService,
-    private readonly audit: AuditLog,
     private readonly webhooks: WebhookEventsRepository,
-    private readonly accounts: PaymentAccountsRepository,
-    private readonly gateway: PaymentGateway,
+    private readonly reconciliation: AccountReconciliation,
     private readonly clock: Clock,
   ) {}
 
@@ -61,24 +55,14 @@ export class StripeWebhookProcessor {
       return;
     }
 
-    const account =
+    const handled =
       event.accountId && ACCOUNT_EVENTS.has(event.eventType)
-        ? await this.accounts.findByStripeAccount(event.accountId)
-        : null;
-
-    if (account) {
-      const state = await this.gateway.retrieveAccount(account.stripeAccountId);
-      const name = await this.accounts.organizationName(account.organizationId);
-
-      await this.cls.run(async () => {
-        this.audit.enter(SYSTEM_ACTOR);
-        await this.accounts.applyState(account.stripeAccountId, name, state);
-      });
-    }
+        ? await this.reconciliation.refresh(event.accountId)
+        : false;
 
     await this.webhooks.finish(
       providerEventId,
-      account ? 'PROCESSED' : 'IGNORED',
+      handled ? 'PROCESSED' : 'IGNORED',
       this.clock.now(),
     );
   }

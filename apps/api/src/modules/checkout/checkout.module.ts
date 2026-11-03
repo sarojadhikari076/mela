@@ -10,6 +10,7 @@ import { PromotionsModule } from '../promotions/index.js';
 import { CheckoutsController } from './api/checkouts.controller.js';
 import { CheckoutCompletion } from './application/checkout-completion.service.js';
 import { CheckoutsService } from './application/checkouts.service.js';
+import { PaymentReconciliation } from './application/payment-reconciliation.service.js';
 import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
 
 @Module({
@@ -23,6 +24,6 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     PromotionsModule,
   ],
   controllers: [CheckoutsController],
-  providers: [CheckoutCompletion, CheckoutsRepository, CheckoutsService],
+  providers: [CheckoutCompletion, CheckoutsRepository, CheckoutsService, PaymentReconciliation],
 })
 export class CheckoutModule {}

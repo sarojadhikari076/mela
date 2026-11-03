@@ -1,6 +1,12 @@
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 
 import { OutboxWorkerModule } from '../../core/outbox/outbox-worker.module.js';
+import {
+  ACCOUNT_RECONCILIATION_QUEUE,
+  AccountReconciliationProcessor,
+} from './application/account-reconciliation.processor.js';
+import { AccountReconciliation } from './application/account-reconciliation.service.js';
 import { PayoutAccountsService } from './application/payout-accounts.service.js';
 import { StripeWebhookHandler } from './application/stripe-webhook.handler.js';
 import { StripeWebhookProcessor } from './application/stripe-webhook.processor.js';
@@ -11,8 +17,10 @@ import { WebhookEventsRepository } from './infrastructure/webhook-events.reposit
 
 /** The worker's side of payments. It has no controllers, so no HTTP code loads here. */
 @Module({
-  imports: [OutboxWorkerModule],
+  imports: [BullModule.registerQueue({ name: ACCOUNT_RECONCILIATION_QUEUE }), OutboxWorkerModule],
   providers: [
+    AccountReconciliation,
+    AccountReconciliationProcessor,
     PaymentAccountsRepository,
     PayoutAccountsService,
     StripeWebhookHandler,

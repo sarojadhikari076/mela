@@ -134,7 +134,7 @@ test.describe('as the owner', () => {
     await openEvent(page, 'Riverside Festival 2027');
     await page.goto(`${page.url()}/orders?q=nobody-at-all`);
 
-    await expect(page.getByText('No orders found')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No orders found' })).toBeVisible();
   });
 
   test('orders page, sort and filter, and each view has its own address', async ({ page }) => {
@@ -157,7 +157,7 @@ test.describe('as the owner', () => {
 
     await chooseFilter(page, 'Filter by status', 'Refunded');
     await expect(page).toHaveURL(/status=REFUNDED/);
-    await expect(page.getByText('No orders found')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No orders found' })).toBeVisible();
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(page).not.toHaveURL(/status=/);
   });

@@ -23,6 +23,24 @@ export type CheckoutPromo = {
   discountTicketTypeIds: string[];
 };
 
+const OPEN_PAYMENT = {
+  id: true,
+  status: true,
+  paymentIntentId: true,
+  paymentStartedAt: true,
+} as const;
+
+export type OpenPayment = Prisma.CheckoutGetPayload<{ select: typeof OPEN_PAYMENT }>;
+
+/** A payment that might have gone through with no order: never finished, and never given back. */
+function openPayment(startedBefore: Date): Prisma.CheckoutWhereInput {
+  return {
+    status: { in: ['OPEN', 'EXPIRED', 'CANCELLED'] },
+    paymentIntentId: { not: null },
+    paymentStartedAt: { lt: startedBefore },
+  };
+}
+
 export const NO_PROMO: CheckoutPromo = {
   promoCodeId: null,
   promoCode: null,
@@ -109,6 +127,31 @@ export class CheckoutsRepository {
     await this.prisma.checkout.updateMany({
       where: { id, organizationId },
       data: { paymentIntentId },
+    });
+  }
+
+  /** Organisations with a payment that started before `startedBefore` and has no order yet. */
+  async organizationsWithOpenPayments(startedBefore: Date): Promise<string[]> {
+    const rows = await this.prisma.checkout.findMany({
+      where: openPayment(startedBefore),
+      distinct: ['organizationId'],
+      select: { organizationId: true },
+    });
+
+    return rows.map(({ organizationId }) => organizationId);
+  }
+
+  /** Oldest first, so a backlog clears in the order buyers paid. */
+  findOpenPayments(
+    organizationId: string,
+    startedBefore: Date,
+    take: number,
+  ): Promise<OpenPayment[]> {
+    return this.prisma.checkout.findMany({
+      where: { organizationId, ...openPayment(startedBefore) },
+      orderBy: { paymentStartedAt: 'asc' },
+      take,
+      select: OPEN_PAYMENT,
     });
   }
 

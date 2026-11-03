@@ -15,10 +15,10 @@ export class PaymentSucceededHandler implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.registry.on(PAYMENT_SUCCEEDED_TOPIC, (payload) => {
+    this.registry.on(PAYMENT_SUCCEEDED_TOPIC, async (payload) => {
       const { accountId, paymentIntentId } = payloadSchema.parse(payload);
 
-      return this.completion.fromPayment({ paymentIntentId, stripeAccountId: accountId });
+      await this.completion.fromPayment({ paymentIntentId, stripeAccountId: accountId });
     });
   }
 }

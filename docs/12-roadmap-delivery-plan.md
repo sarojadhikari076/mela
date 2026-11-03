@@ -132,7 +132,7 @@ flowchart LR
 - [x] Full and partial refunds, cancelling an order, on the order drawer with resend and buyer edits (a cancelled event's bulk refund is still to come)
 - [ ] Basic dashboard and CSV exports
 - [x] Basic PWA scanner with manual search, as the standalone door app
-- [ ] Reconciliation job
+- [x] Reconciliation job (open payments every 10 minutes and connected accounts hourly. The nightly financial reconciliation comes with Phase 4's financial reports)
 - [ ] Usability test with five people
 - [ ] Stripe live mode, terms, privacy notice drafts
 - [ ] Limited company and legal setup begins

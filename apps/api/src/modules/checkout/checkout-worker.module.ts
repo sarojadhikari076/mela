@@ -12,6 +12,11 @@ import {
   DataRetentionProcessor,
 } from './application/data-retention.processor.js';
 import { ExpiredCheckoutsHandler } from './application/expired-checkouts.handler.js';
+import {
+  PAYMENT_RECONCILIATION_QUEUE,
+  PaymentReconciliationProcessor,
+} from './application/payment-reconciliation.processor.js';
+import { PaymentReconciliation } from './application/payment-reconciliation.service.js';
 import { PaymentSucceededHandler } from './application/payment-succeeded.handler.js';
 import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
 
@@ -19,6 +24,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
 @Module({
   imports: [
     BullModule.registerQueue({ name: DATA_RETENTION_QUEUE }),
+    BullModule.registerQueue({ name: PAYMENT_RECONCILIATION_QUEUE }),
     InventoryWorkerModule,
     OrdersWorkerModule,
     OutboxWorkerModule,
@@ -30,6 +36,8 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     CheckoutsRepository,
     DataRetentionProcessor,
     ExpiredCheckoutsHandler,
+    PaymentReconciliation,
+    PaymentReconciliationProcessor,
     PaymentSucceededHandler,
   ],
 })

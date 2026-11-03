@@ -25,6 +25,9 @@ const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
 
 type Payment = { paymentIntentId: string; stripeAccountId: string };
 
+/** What asking Stripe about a payment led to. Only `completed` and `refunded` changed anything. */
+export type PaymentOutcome = 'completed' | 'refunded' | 'unpaid' | 'ignored';
+
 function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
 }
@@ -48,12 +51,14 @@ export class CheckoutCompletion {
     private readonly live: LivePublisher,
   ) {}
 
-  /** Repeating this changes nothing, because only the first call finds the checkout unfinished. */
-  async complete(record: CheckoutRecord, payment: Payment | null): Promise<void> {
+  /**
+   * Repeating this changes nothing, because only the first call finds the checkout unfinished.
+   * True when this call wrote the order.
+   */
+  async complete(record: CheckoutRecord, payment: Payment | null): Promise<boolean> {
     for (let attempt = 1; ; attempt += 1) {
       try {
-        await this.writeOrder(record, payment);
-        return;
+        return await this.writeOrder(record, payment);
       } catch (error) {
         if (!isUniqueViolation(error) || attempt === CODE_ATTEMPTS) {
           throw error;
@@ -62,7 +67,7 @@ export class CheckoutCompletion {
     }
   }
 
-  private async writeOrder(record: CheckoutRecord, payment: Payment | null): Promise<void> {
+  private async writeOrder(record: CheckoutRecord, payment: Payment | null): Promise<boolean> {
     const { id, organizationId, eventId, firstName, lastName, email, phone } = record;
     const { addressLine1, addressLine2, city, postcode, country } = record;
     const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId } = record;
@@ -130,27 +135,29 @@ export class CheckoutCompletion {
         { topic: 'inventory', eventId },
       );
     }
+
+    return written;
   }
 
   /**
    * Stripe is asked, whatever said the payment happened. That stops an old or misrouted event, and
    * makes the webhook and the confirmation page safe to race each other.
    */
-  async fromPayment({ paymentIntentId, stripeAccountId }: Payment): Promise<void> {
+  async fromPayment({ paymentIntentId, stripeAccountId }: Payment): Promise<PaymentOutcome> {
     const record = await this.checkouts.findByPaymentIntent(paymentIntentId);
 
     if (!record || record.status === 'COMPLETED' || record.status === 'REFUNDED') {
-      return;
+      return 'ignored';
     }
 
-    await this.cls.run(async () => {
+    return this.cls.run(async (): Promise<PaymentOutcome> => {
       this.tenant.enter(record.organizationId);
 
       const account = await this.accounts.findByOrganization(record.organizationId);
 
       if (account?.stripeAccountId !== stripeAccountId) {
         this.logger.error({ paymentIntentId }, 'Payment came from the wrong connected account');
-        return;
+        return 'ignored';
       }
 
       const { status, amountMinor, checkoutId } = await this.gateway.retrievePayment(
@@ -159,16 +166,18 @@ export class CheckoutCompletion {
       );
 
       if (status !== SUCCEEDED) {
-        return;
+        return 'unpaid';
       }
 
       if (checkoutId !== record.id || amountMinor !== priceOf(record).totalMinor) {
         this.logger.error({ paymentIntentId }, "Payment doesn't match its checkout");
-        return;
+        return 'ignored';
       }
 
       try {
-        await this.complete(record, { paymentIntentId, stripeAccountId });
+        return (await this.complete(record, { paymentIntentId, stripeAccountId }))
+          ? 'completed'
+          : 'ignored';
       } catch (error) {
         if (!(error instanceof InsufficientCapacityError)) {
           throw error;
@@ -177,6 +186,8 @@ export class CheckoutCompletion {
         // Doc 07: paid after the hold ended, and the tickets have since gone.
         await this.gateway.refundPayment(stripeAccountId, paymentIntentId);
         await this.checkouts.markRefunded(record.organizationId, record.id);
+
+        return 'refunded';
       }
     });
   }

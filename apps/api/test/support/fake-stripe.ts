@@ -89,7 +89,8 @@ export class FakeStripe extends StripeGateway {
   override cancelPayment(_accountId: string, id: string): Promise<boolean> {
     const payment = this.payments.get(id);
 
-    if (payment?.status === 'succeeded') {
+    // Stripe can't cancel a payment once its money is moving.
+    if (payment?.status === 'succeeded' || payment?.status === 'processing') {
       return Promise.resolve(false);
     }
 
@@ -98,6 +99,14 @@ export class FakeStripe extends StripeGateway {
     }
 
     return Promise.resolve(true);
+  }
+
+  setStatus(id: string, status: string): void {
+    const payment = this.payments.get(id);
+
+    if (payment) {
+      this.payments.set(id, { ...payment, status });
+    }
   }
 
   pay(id: string, change: Partial<NewPayment> = {}): void {
