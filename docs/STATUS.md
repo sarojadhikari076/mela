@@ -31,7 +31,7 @@ Items move here once the owner has tested them.
 **Marketing pages.** Needs `pnpm install`, because the storefront now uses `packages/pricing`, then `pnpm dev` restarted.
 
 1. Open http://localhost:3000. The header has For organisers and Pricing, and a band under the events offers Sell tickets with TicketPulse.
-2. Open http://localhost:3000/organisers. A dark hero with Sell out. Keep every fan., a live Orders figure whose rows arrive one by one, four facts, five numbered sections that alternate sides, everything included, your audience and a closing call. Start selling, free opens the dashboard's sign-up.
+2. Open http://localhost:3000/organisers. The figures have borders and no drop shadows, at the owner's request. A dark hero with Sell out. Keep every fan., a live Orders figure whose rows arrive one by one, four facts, five numbered sections that alternate sides, everything included, your audience and a closing call. Start selling, free opens the dashboard's sign-up.
 3. Open Pricing. Three cards, with Payment plans marked Coming soon. In the calculator, type 20 and 1000: buyers pay £20.65, you receive £20.00, our fee is 65p, 3.25%. Choose Taken from your price: £20.00 and £19.35. Type 400: the fee stops at £5.00. Type 0: free. Type `abc`: it says what to fix.
 4. Open each question. They open and close with no JavaScript, and Tab and Enter reach them.
 5. Open How the door app works, at /organisers/check-in. The green phone, four steps, the details and questions.
