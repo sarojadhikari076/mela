@@ -21,6 +21,7 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **M3*
 | Feature | Pri | Milestone |
 |---|---|---|
 | Sign up with email, Google, Apple, or passkey | M | M1 |
+| Reset a forgotten password from an emailed link | M | M1 |
 | Create organization, profile, logo, brand colour | M | M1 |
 | Connect Stripe with guided onboarding and status | M | M1 |
 | Invite team members with roles | M | M2 |

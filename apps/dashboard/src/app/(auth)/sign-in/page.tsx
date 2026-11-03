@@ -1,4 +1,11 @@
-import { Heading, Paragraph } from '@heroui/react';
+import {
+  AlertContent,
+  AlertDescription,
+  AlertIndicator,
+  AlertRoot,
+  Heading,
+  Paragraph,
+} from '@heroui/react';
 import { getSignInMethods } from '@ticketpulse/api-client';
 import type { Metadata } from 'next';
 
@@ -16,6 +23,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const next = nextPage(params);
   const providerError = providerErrorMessage(params.error);
+  const isReset = params.reset === 'done';
   const methods = await getSignInMethods(getApiClient());
 
   return (
@@ -27,6 +35,16 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <Paragraph>Sign in to manage your events and ticket sales.</Paragraph>
       </div>
 
+      {isReset && (
+        <AlertRoot status="success">
+          <AlertIndicator />
+          <AlertContent>
+            <AlertDescription>
+              Your password was changed, and every device was signed out. Sign in with the new one.
+            </AlertDescription>
+          </AlertContent>
+        </AlertRoot>
+      )}
       {providerError && <FormError message={providerError} />}
       <SocialSignIn methods={methods} next={next} />
       <SignInForm next={next} />

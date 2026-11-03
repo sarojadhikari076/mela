@@ -10,12 +10,14 @@ import { OrganizationsWorkerModule } from './modules/organizations/index.js';
 import { PaymentsWorkerModule } from './modules/payments/index.js';
 import { PromotionsWorkerModule } from './modules/promotions/index.js';
 import { RefundsWorkerModule } from './modules/refunds/index.js';
+import { IdentityWorkerModule } from './modules/identity/index.js';
 import { TicketingWorkerModule } from './modules/ticketing/index.js';
 
 @Module({
   imports: [
     CoreModule,
     HeartbeatWorkerModule,
+    IdentityWorkerModule,
     OutboxWorkerModule,
     CatalogWorkerModule,
     CheckoutWorkerModule,

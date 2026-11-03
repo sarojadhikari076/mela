@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import {
   addMember,
+  anyAddress,
   createAccount,
   createOrganization,
   DASHBOARD_ORIGIN,
@@ -33,7 +34,11 @@ describe('two-factor sign-in', () => {
 
   const http = () => request(app.getHttpServer());
   const post = (path: string, cookie: string[] = []) =>
-    http().post(`/v1/auth${path}`).set('Origin', DASHBOARD_ORIGIN).set('Cookie', cookie);
+    http()
+      .post(`/v1/auth${path}`)
+      .set('Origin', DASHBOARD_ORIGIN)
+      .set('X-Forwarded-For', anyAddress())
+      .set('Cookie', cookie);
 
   async function enrol(account: Account): Promise<{ secret: string; backupCodes: string[] }> {
     const response = await post('/two-factor/enable', account.cookie)

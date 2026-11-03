@@ -6,4 +6,5 @@ export type { OrderEmailProps, OrderEmailTicket } from './templates/order-email.
 export { renderOrderNoticeEmail } from './render-order-notice-email.js';
 export type { OrderNoticeEmailProps } from './templates/order-notice-email.js';
 export { renderInvitationEmail } from './render-invitation-email.js';
+export { renderPasswordChangedEmail, renderPasswordResetEmail } from './render-password-emails.js';
 export { renderWelcomeEmail, type RenderedEmail } from './render-welcome-email.js';

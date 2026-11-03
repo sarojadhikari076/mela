@@ -12,6 +12,7 @@ import { useForm } from 'react-hook-form';
 import { authClient, runAuthCallFor } from '../lib/auth-client';
 import { FormError } from './form-error';
 import { FormTextField } from './form-text-field';
+import { TextLink } from './text-link';
 
 export function SignInForm({ next = '/' }: { next?: Route }) {
   const router = useRouter();
@@ -65,6 +66,12 @@ export function SignInForm({ next = '/' }: { next?: Route }) {
         type="password"
         autoComplete="current-password"
       />
+      <TextLink
+        className="-mt-2 self-end text-sm text-muted hover:text-foreground"
+        href="/forgot-password"
+      >
+        Forgot password?
+      </TextLink>
 
       <Button fullWidth type="submit" isPending={formState.isSubmitting}>
         {({ isPending }) => (

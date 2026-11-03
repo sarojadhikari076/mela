@@ -14,6 +14,7 @@ import type { PrismaService } from '../../../core/database/prisma.service.js';
 import type { RedisService } from '../../../core/redis/redis.service.js';
 import { appleClientSecret } from './apple-client-secret.js';
 import { createRateLimitStorage } from './create-rate-limit-storage.js';
+import { queuePasswordChanged, queueResetEmail, RESET_LINK_MINUTES } from './password-outbox.js';
 import { hashPassword, verifyPassword } from './password.js';
 
 const RATE_LIMIT_WINDOW_SECONDS = 60;
@@ -21,6 +22,8 @@ export const SIGN_IN_LIMIT = 10;
 export const SIGN_UP_LIMIT = 5;
 /** Per address. Better Auth also locks an account for 15 minutes after 10 wrong codes. */
 export const TWO_FACTOR_LIMIT = 10;
+/** Per address. Each one emails someone, so it's kept low. */
+export const PASSWORD_RESET_LIMIT = 3;
 const SET_ACTIVE_PATH = '/organization/set-active';
 const APPLE_ORIGIN = 'https://appleid.apple.com';
 
@@ -91,8 +94,19 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       minPasswordLength: PASSWORD_MIN_LENGTH,
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       password: { hash: hashPassword, verify: verifyPassword },
+      // The email goes from the worker, with our own link, so its token is in a fragment that never
+      // reaches a server. Better Auth's `url` would put it in a query string. Decision 253.
+      sendResetPassword: ({ user, token }) =>
+        queueResetEmail(prisma, env.get('BETTER_AUTH_SECRET'), { userId: user.id, token }),
+      resetPasswordTokenExpiresIn: RESET_LINK_MINUTES * 60,
+      // Whoever had the old password is signed out, in the same transaction as the change.
+      revokeSessionsOnPasswordReset: true,
+      onPasswordReset: ({ user }) => queuePasswordChanged(prisma, user.id),
     },
     socialProviders: socialProviders(env),
+    // Reset tokens, 2FA challenges and trusted devices are kept as hashes, so a copy of the
+    // database can't be used to take over an account.
+    verification: { storeIdentifier: 'hashed' },
     account: {
       // Nobody's email is verified yet, so a Google sign-in must never join an account someone
       // else may have made with that address and a password. Linking happens from Security, while
@@ -107,6 +121,11 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
         '/sign-in/email': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
         '/sign-up/email': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_UP_LIMIT },
         '/sign-in/social': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
+        '/request-password-reset': {
+          window: RATE_LIMIT_WINDOW_SECONDS,
+          max: PASSWORD_RESET_LIMIT,
+        },
+        '/reset-password': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
         '/two-factor/verify-totp': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
         '/two-factor/verify-backup-code': {
           window: RATE_LIMIT_WINDOW_SECONDS,

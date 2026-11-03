@@ -11,6 +11,9 @@ export const DASHBOARD_ORIGIN = 'http://localhost:3001';
 
 export type Account = { id: string; email: string; cookie: string[] };
 
+/** A made-up address, so Better Auth's per-address limits don't carry from one test to the next. */
+export const anyAddress = () => `198.51.100.${String(randomInt(1, 255))}`;
+
 /** Each call looks like a different address, so sign-up's rate limit doesn't apply across tests. */
 export async function createAccount(
   app: INestApplication<App>,
@@ -18,7 +21,7 @@ export async function createAccount(
 ): Promise<Account> {
   const response = await request(app.getHttpServer())
     .post('/v1/auth/sign-up/email')
-    .set('X-Forwarded-For', `198.51.100.${String(randomInt(1, 255))}`)
+    .set('X-Forwarded-For', anyAddress())
     .send({ name: 'Test Organiser', email, password: 'correct-horse-battery-staple' })
     .expect(200);
 
