@@ -1,10 +1,80 @@
+import { Logo } from '@ticketpulse/ui';
+import type { Route } from 'next';
+import Link from 'next/link';
+
+import { dashboardUrl } from '../lib/site';
+
+const COLUMNS: readonly { title: string; links: readonly { href: Route; label: string }[] }[] = [
+  {
+    title: 'Going out',
+    links: [
+      { href: '/', label: 'What’s on' },
+      { href: '/find-tickets', label: 'Find my tickets' },
+    ],
+  },
+  {
+    title: 'Organisers',
+    links: [
+      { href: '/organisers', label: 'Why TicketPulse' },
+      { href: '/pricing', label: 'Pricing' },
+      { href: '/organisers/check-in', label: 'The door app' },
+    ],
+  },
+];
+
 /** Sellers are the organisers, so it says so wherever a buyer might look for who they paid. */
 export function SiteFooter() {
   return (
     <footer className="border-t border-separator print:hidden">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-1 px-4 py-6 text-sm text-muted sm:px-8">
-        <p>Tickets for festivals and independent events, with honest all-in prices.</p>
-        <p>Organisers sell their own tickets. TicketPulse issues them on their behalf.</p>
+      <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-12 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] sm:px-8">
+        <div className="flex flex-col gap-3 text-sm text-muted">
+          <Logo />
+          <p className="max-w-xs text-pretty">
+            Tickets for festivals and independent events, with honest all-in prices.
+          </p>
+          <p className="max-w-xs text-pretty">
+            Organisers sell their own tickets. TicketPulse issues them on their behalf.
+          </p>
+        </div>
+        {COLUMNS.map(({ title, links }) => (
+          <nav key={title} aria-label={title} className="flex flex-col gap-3 text-sm">
+            <h2 className="font-sans text-sm font-semibold tracking-normal normal-case [font-stretch:100%]">
+              {title}
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {links.map(({ href, label }) => (
+                <li key={href}>
+                  <Link className="text-muted transition-colors hover:text-foreground" href={href}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+        <nav aria-label="Your account" className="flex flex-col gap-3 text-sm">
+          <h2 className="font-sans text-sm font-semibold tracking-normal normal-case [font-stretch:100%]">
+            Your account
+          </h2>
+          <ul className="flex flex-col gap-2">
+            <li>
+              <a
+                className="text-muted transition-colors hover:text-foreground"
+                href={dashboardUrl('/sign-in')}
+              >
+                Organiser sign in
+              </a>
+            </li>
+            <li>
+              <a
+                className="text-muted transition-colors hover:text-foreground"
+                href={dashboardUrl()}
+              >
+                Start selling
+              </a>
+            </li>
+          </ul>
+        </nav>
       </div>
     </footer>
   );

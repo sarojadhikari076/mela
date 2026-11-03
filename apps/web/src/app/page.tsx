@@ -1,5 +1,5 @@
 import { Calendar } from '@gravity-ui/icons';
-import { Skeleton } from '@heroui/react';
+import { buttonVariants, Skeleton } from '@heroui/react';
 import type { PublicEventCard } from '@ticketpulse/contracts';
 import { formatLongDate } from '@ticketpulse/i18n';
 import { artworkGradient, EmptyState } from '@ticketpulse/ui';
@@ -99,6 +99,20 @@ export default function HomePage() {
           <UpcomingEvents />
         </Suspense>
       </section>
+      <aside
+        aria-label="For organisers"
+        className="flex flex-col items-start justify-between gap-4 rounded-xl border border-separator p-6 sm:flex-row sm:items-center sm:p-8"
+      >
+        <div className="flex flex-col gap-1">
+          <p className="text-lg font-semibold">Putting on an event?</p>
+          <p className="text-pretty text-muted">
+            Sell with honest prices, shared capacity and a door app that works with no signal.
+          </p>
+        </div>
+        <Link className={buttonVariants({ variant: 'tertiary' })} href="/organisers">
+          Sell tickets with TicketPulse
+        </Link>
+      </aside>
     </main>
   );
 }

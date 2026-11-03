@@ -1,1 +1,13 @@
 @import '@ticketpulse/ui/theme.css';
+
+/* Marketing pages: rows arriving in the live orders figure. Motion is skipped when reduced. */
+@keyframes marketing-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

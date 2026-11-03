@@ -11,6 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: base, changeFrequency: 'daily', priority: 1 },
+    { url: `${base}/organisers`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${base}/pricing`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${base}/organisers/check-in`, changeFrequency: 'monthly', priority: 0.7 },
     ...events.map(({ slug }) => ({
       url: `${base}/e/${slug}`,
       changeFrequency: 'daily' as const,
