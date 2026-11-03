@@ -1178,6 +1178,58 @@ async function seedPromoCodes(prisma: PrismaClient, organizationId: string) {
   await seedPromoBatch(prisma, organizationId, eventId);
 }
 
+/**
+ * Dee works Riverside at the main gate, and Moonlight at any door, so the scanner has something to
+ * show door staff. Gates and assignments are only added once, and never reset.
+ */
+async function seedDoor(prisma: PrismaClient, organizationId: string) {
+  const door = await prisma.user.findUniqueOrThrow({ where: { email: 'door@ticketpulse.com' } });
+  const riverside = await prisma.event.findUniqueOrThrow({
+    where: { slug: 'riverside-festival-2027' },
+  });
+  const moonlight = await prisma.event.findUniqueOrThrow({
+    where: { slug: 'moonlight-jazz-night' },
+  });
+
+  if ((await prisma.gate.count({ where: { eventId: riverside.id } })) === 0) {
+    const vip = await prisma.ticketType.findMany({
+      where: { eventId: riverside.id, name: { startsWith: 'VIP' } },
+      select: { id: true },
+    });
+
+    await prisma.gate.createMany({
+      data: [
+        { organizationId, eventId: riverside.id, name: 'Main gate', position: 0 },
+        {
+          organizationId,
+          eventId: riverside.id,
+          name: 'VIP entrance',
+          position: 1,
+          ticketTypeIds: vip.map(({ id }) => id),
+        },
+      ],
+    });
+  }
+
+  const main = await prisma.gate.findFirstOrThrow({
+    where: { eventId: riverside.id, name: 'Main gate' },
+  });
+
+  await prisma.eventStaff.createMany({
+    data: [
+      {
+        organizationId,
+        eventId: riverside.id,
+        userId: door.id,
+        gateIds: [main.id],
+        assignedByName: 'Admin',
+      },
+      { organizationId, eventId: moonlight.id, userId: door.id, assignedByName: 'Admin' },
+    ],
+    skipDuplicates: true,
+  });
+}
+
 /** Runs on its own, so a database seeded before attendee details gets some too. */
 async function seedAttendees(prisma: PrismaClient, slug: string) {
   const { id: eventId } = await prisma.event.findUniqueOrThrow({ where: { slug } });
@@ -1211,6 +1263,8 @@ async function removeTestData(prisma: PrismaClient): Promise<number> {
 
   return prisma.$transaction(async (transaction) => {
     await transaction.scan.deleteMany({ where: { ticket: { event } } });
+    await transaction.gate.deleteMany({ where: { event } });
+    await transaction.eventStaff.deleteMany({ where: { event } });
     await transaction.issuedTicket.deleteMany({ where: { event } });
     await transaction.refund.deleteMany({ where: { order: { event } } });
     await transaction.orderEvent.deleteMany({ where: { order: { event } } });
@@ -1301,6 +1355,7 @@ async function seed(prisma: PrismaClient): Promise<void> {
 
   await seedOrderAnswers(prisma, organization.id, 'riverside-festival-2027');
   await seedAttendees(prisma, 'riverside-festival-2027');
+  await seedDoor(prisma, organization.id);
   await seedAuditLog(prisma, organization.id, inviter);
   await seedPromoCodes(prisma, organization.id);
 

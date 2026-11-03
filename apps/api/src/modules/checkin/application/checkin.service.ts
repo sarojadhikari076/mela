@@ -17,12 +17,30 @@ import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository } from '../../orders/index.js';
 import { publicKeyFor, verifyTicket } from '../../ticketing/index.js';
+import {
+  GateNotAssignedError,
+  GateNotFoundError,
+  GateRequiredError,
+} from '../domain/checkin-errors.js';
+import { admitsTicketType, chooseGate, gatesFor } from '../domain/gate-rules.js';
+import { GatesRepository } from '../infrastructure/gates.repository.js';
 import { LIVE_ADMISSION, ScansRepository } from '../infrastructure/scans.repository.js';
+import { DoorEventsService } from './door-events.service.js';
 
 type DoorTicket = NonNullable<Awaited<ReturnType<ScansRepository['findTicket']>>>;
+type Admission = { scannedAt: Date; actorName: string; gate: { name: string } | null };
 
-const QR = 'QR';
-const MANUAL = 'MANUAL';
+/** Where a scan happened, and how. Recorded with every row it writes. */
+export type ScanContext = {
+  occurrenceId: string;
+  gateId: string | null;
+  method: 'QR' | 'MANUAL';
+  clientId?: string;
+  deviceId?: string;
+  isOffline?: boolean;
+  scannedAt?: Date;
+};
+
 const CANCELLED = 'CANCELLED';
 
 const notValid: ScanResult = {
@@ -30,12 +48,13 @@ const notValid: ScanResult = {
   ticket: null,
   firstAdmission: null,
   otherEventName: null,
+  allowedGateNames: [],
 };
 
 const holderOf = ({ attendeeName, order }: DoorTicket) =>
   attendeeName || `${order.firstName} ${order.lastName}`;
 
-const toDoorTicket = (ticket: DoorTicket) => ({
+export const toDoorTicket = (ticket: DoorTicket) => ({
   id: ticket.id,
   ticketName: ticket.name,
   holderName: holderOf(ticket),
@@ -43,8 +62,14 @@ const toDoorTicket = (ticket: DoorTicket) => ({
   choices: ticket.item.choiceNames,
 });
 
-const toAdmission = (scan: { scannedAt: Date; actorName: string } | undefined) =>
-  scan ? { at: scan.scannedAt.toISOString(), byName: scan.actorName } : null;
+export const toAdmission = (scan: Admission | undefined) =>
+  scan
+    ? {
+        at: scan.scannedAt.toISOString(),
+        byName: scan.actorName,
+        gateName: scan.gate?.name ?? null,
+      }
+    : null;
 
 /** Doc 07's online path: the signature says a ticket is genuine, and the unique index lets it in. */
 @Injectable()
@@ -52,6 +77,8 @@ export class CheckinService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly scans: ScansRepository,
+    private readonly gates: GatesRepository,
+    private readonly doorEvents: DoorEventsService,
     private readonly orders: OrdersRepository,
     private readonly events: EventsService,
     private readonly audit: AuditLog,
@@ -64,11 +91,15 @@ export class CheckinService {
   private async ticketFromCredential(credential: string): Promise<DoorTicket | null> {
     const [, ticketId, keyId] = credential.split('.');
 
-    if (!z.uuid().safeParse(ticketId).success || !ticketId || !keyId) {
+    if (!ticketId || !keyId || !z.uuid().safeParse(ticketId).success) {
       return null;
     }
 
-    const ticket = await this.scans.findTicket(ticketId);
+    const ticket = await this.scans.findTicketAnywhere(
+      this.prisma,
+      this.tenant.organizationId,
+      ticketId,
+    );
 
     if (!ticket) {
       return null;
@@ -82,10 +113,12 @@ export class CheckinService {
   private record(
     transaction: Pick<Prisma.TransactionClient, 'scan'>,
     ticket: DoorTicket,
-    occurrenceId: string,
+    context: ScanContext,
     result: ScanOutcome,
-    method: string,
+    isConflict = false,
   ) {
+    const { occurrenceId, gateId, method, clientId, deviceId, isOffline, scannedAt } = context;
+
     return transaction.scan.createManyAndReturn({
       data: [
         {
@@ -93,27 +126,36 @@ export class CheckinService {
           eventId: ticket.eventId,
           ticketId: ticket.id,
           occurrenceId,
+          gateId,
           result,
           method,
           actorName: this.audit.actorName,
-          scannedAt: this.clock.now(),
+          clientId: clientId ?? null,
+          deviceId: deviceId ?? null,
+          isOffline: isOffline ?? false,
+          isConflict,
+          scannedAt: scannedAt ?? this.clock.now(),
         },
       ],
-      // The unique index, which is what decides a race between two doors.
+      // The unique index decides a race between two doors, and `client_id` a repeat.
       skipDuplicates: true,
     });
   }
 
   /** Inserting is the check, so two devices at once can't both let someone in. */
-  private async admit(ticket: DoorTicket, occurrenceId: string, method: string): Promise<boolean> {
+  private async admit(ticket: DoorTicket, context: ScanContext): Promise<boolean> {
     return this.prisma.$transaction(async (transaction) => {
-      const [scan] = await this.record(transaction, ticket, occurrenceId, 'ADMITTED', method);
+      const [scan] = await this.record(transaction, ticket, context, 'ADMITTED');
 
       if (scan) {
         await this.orders.recordEvent(transaction, {
           order: { id: ticket.orderId, organizationId: ticket.organizationId },
           type: 'TICKET_ADMITTED',
-          data: { ticket: ticket.manualCode, method },
+          data: {
+            ticket: ticket.manualCode,
+            method: context.method,
+            ...(context.isOffline && { offline: 'true' }),
+          },
         });
       }
 
@@ -121,18 +163,42 @@ export class CheckinService {
     });
   }
 
-  async scan(eventId: string, input: CreateScan): Promise<ScanResult> {
-    const event = await this.events.find(eventId);
-    const isManual = input.ticketId !== undefined;
-    const ticket = input.ticketId
-      ? await this.scans.findTicket(input.ticketId)
-      : await this.ticketFromCredential(input.credential ?? '');
+  /** Throws for a scan that can't be judged at all: no gate, a closed gate, or someone else's. */
+  async gateFor(eventId: string, gateId: string | undefined) {
+    const open = await this.gates.list(eventId);
+    const choice = chooseGate(open, gateId, await this.doorEvents.assignedGates(eventId));
 
-    if (!ticket || (isManual && ticket.eventId !== eventId)) {
-      return notValid;
+    switch (choice.kind) {
+      case 'required':
+        throw new GateRequiredError();
+      case 'unknown':
+        throw new GateNotFoundError();
+      case 'not-allowed':
+        throw new GateNotAssignedError();
+      case 'none':
+        return { open, gate: null };
+      case 'gate':
+        return { open, gate: choice.gate };
     }
+  }
 
-    const base = { ticket: toDoorTicket(ticket), firstAdmission: null, otherEventName: null };
+  /**
+   * One ticket, judged at one gate. Shared by a live scan and an offline one being synced, which
+   * differ only in what they record and in calling a lost race a conflict.
+   */
+  async judge(
+    eventId: string,
+    ticket: DoorTicket,
+    context: Omit<ScanContext, 'occurrenceId' | 'gateId'>,
+    { open, gate }: Awaited<ReturnType<CheckinService['gateFor']>>,
+  ): Promise<ScanResult> {
+    const event = await this.events.find(eventId);
+    const base = {
+      ticket: toDoorTicket(ticket),
+      firstAdmission: null,
+      otherEventName: null,
+      allowedGateNames: [],
+    };
 
     if (ticket.eventId !== eventId) {
       return { ...base, outcome: 'WRONG_EVENT', otherEventName: ticket.event.name };
@@ -148,19 +214,30 @@ export class CheckinService {
       return notValid;
     }
 
-    const method = isManual ? MANUAL : QR;
+    const where = { ...context, occurrenceId: occurrence.id, gateId: gate?.id ?? null };
 
     if (ticket.status !== 'VALID') {
-      await this.record(this.prisma, ticket, occurrence.id, 'VOID', method);
+      await this.record(this.prisma, ticket, where, 'VOID');
 
       return { ...base, outcome: 'VOID' };
     }
 
-    if (await this.admit(ticket, occurrence.id, method)) {
+    if (gate && !admitsTicketType(gate, ticket.item.ticketTypeId)) {
+      await this.record(this.prisma, ticket, where, 'WRONG_GATE');
+
+      return {
+        ...base,
+        outcome: 'WRONG_GATE',
+        allowedGateNames: gatesFor(open, ticket.item.ticketTypeId),
+      };
+    }
+
+    if (await this.admit(ticket, where)) {
       return { ...base, outcome: 'ADMITTED' };
     }
 
-    await this.record(this.prisma, ticket, occurrence.id, 'ALREADY_ADMITTED', method);
+    // Offline, nobody at this door could have known, so staff are shown it after sync.
+    await this.record(this.prisma, ticket, where, 'ALREADY_ADMITTED', context.isOffline);
 
     const again = await this.scans.findTicket(ticket.id);
 
@@ -169,6 +246,51 @@ export class CheckinService {
       outcome: 'ALREADY_ADMITTED',
       firstAdmission: toAdmission(again?.scans[0]),
     };
+  }
+
+  /** A repeat of a scan already recorded answers as it did, rather than as a second scan. */
+  private async replay(clientId: string): Promise<ScanResult | null> {
+    const earlier = await this.scans.findByClientId(clientId);
+    const ticket = earlier && (await this.scans.findTicket(earlier.ticketId));
+
+    if (!earlier || !ticket) {
+      return null;
+    }
+
+    return {
+      outcome: earlier.result as ScanOutcome,
+      ticket: toDoorTicket(ticket),
+      firstAdmission: earlier.result === 'ADMITTED' ? null : toAdmission(ticket.scans[0]),
+      otherEventName: null,
+      allowedGateNames: [],
+    };
+  }
+
+  async scan(eventId: string, input: CreateScan): Promise<ScanResult> {
+    await this.events.find(eventId);
+
+    const replayed = input.clientId ? await this.replay(input.clientId) : null;
+
+    if (replayed) {
+      return replayed;
+    }
+
+    const gate = await this.gateFor(eventId, input.gateId);
+    const isManual = input.ticketId !== undefined;
+    const ticket = input.ticketId
+      ? await this.scans.findTicket(input.ticketId)
+      : await this.ticketFromCredential(input.credential ?? '');
+
+    if (!ticket || (isManual && ticket.eventId !== eventId)) {
+      return notValid;
+    }
+
+    return this.judge(
+      eventId,
+      ticket,
+      { method: isManual ? 'MANUAL' : 'QR', clientId: input.clientId, deviceId: input.deviceId },
+      gate,
+    );
   }
 
   async search(eventId: string, q: string): Promise<CheckinSearch> {
@@ -190,7 +312,21 @@ export class CheckinService {
   async stats(eventId: string): Promise<CheckinStats> {
     await this.events.find(eventId);
 
-    return this.scans.stats(eventId);
+    const [{ admitted, total, conflicts, byGate }, gates] = await Promise.all([
+      this.scans.stats(eventId),
+      this.gates.list(eventId, true),
+    ]);
+
+    return {
+      admitted,
+      total,
+      conflicts,
+      byGate: byGate.map(({ gateId, _count }) => ({
+        gateId,
+        name: gates.find(({ id }) => id === gateId)?.name ?? 'No gate',
+        admitted: _count._all,
+      })),
+    };
   }
 
   /** Doing it twice changes nothing, because only a live admission can be undone. */

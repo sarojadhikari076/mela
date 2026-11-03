@@ -158,7 +158,15 @@ export class OrganizationsRepository {
     targetLabel: string,
   ): Promise<void> {
     return this.prisma.$transaction(async (transaction) => {
+      const member = await transaction.member.findFirst({ where: { id, organizationId } });
       const { count } = await transaction.member.deleteMany({ where: { id, organizationId } });
+
+      // Their door assignments go with them, so rejoining later starts with none.
+      if (member) {
+        await transaction.eventStaff.deleteMany({
+          where: { organizationId, userId: member.userId },
+        });
+      }
 
       if (count > 0) {
         await this.audit.record(transaction, {

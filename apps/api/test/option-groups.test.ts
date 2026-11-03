@@ -21,6 +21,7 @@ import { TenantContext } from '../src/core/tenancy/tenant-context.js';
 import { HoldsService } from '../src/modules/inventory/index.js';
 import {
   addMember,
+  assignToEvent,
   createAccount,
   createOrganization,
   DASHBOARD_ORIGIN,
@@ -532,6 +533,7 @@ describe('option groups', () => {
       const door = await createAccount(app);
 
       await addMember(app, organizationId, door, 'door_staff');
+      await assignToEvent(app, organizationId, eventId, door);
 
       const group = await createGroup();
 

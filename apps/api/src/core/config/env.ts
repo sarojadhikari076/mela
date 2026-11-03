@@ -11,6 +11,7 @@ const envSchema = z
     API_URL: z.url(),
     WEB_URL: z.url(),
     DASHBOARD_URL: z.url(),
+    DOOR_URL: z.url(),
 
     DATABASE_URL: z.url(),
     REDIS_URL: z.url(),

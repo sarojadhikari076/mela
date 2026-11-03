@@ -7,6 +7,7 @@ import { OrganizationsController } from './api/organizations.controller.js';
 import { PolicyGuard } from './api/policy.guard.js';
 import { InvitationsService } from './application/invitations.service.js';
 import { OrganizationsService } from './application/organizations.service.js';
+import { EventStaffRepository } from './infrastructure/event-staff.repository.js';
 import { InvitationsRepository } from './infrastructure/invitations.repository.js';
 import { OrganizationsRepository } from './infrastructure/organizations.repository.js';
 
@@ -14,12 +15,13 @@ import { OrganizationsRepository } from './infrastructure/organizations.reposito
   imports: [IdentityModule],
   controllers: [InvitationsController, OrganizationsController],
   providers: [
+    EventStaffRepository,
     InvitationsRepository,
     InvitationsService,
     OrganizationsRepository,
     OrganizationsService,
     { provide: APP_GUARD, useClass: PolicyGuard },
   ],
-  exports: [OrganizationsService],
+  exports: [EventStaffRepository, OrganizationsService],
 })
 export class OrganizationsModule {}

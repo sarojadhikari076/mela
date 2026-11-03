@@ -194,7 +194,12 @@ POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders
 ### Check-in
 
 ```
-/v1/organizations/:orgId/events/:eventId/checkin/scans               POST, a QR credential or a ticket id
+/v1/organizations/:orgId/checkin/events                               GET, events this person may scan, with their gates
+/v1/organizations/:orgId/events/:eventId/gates                        GET, POST
+/v1/organizations/:orgId/events/:eventId/gates/:gateId                PATCH, DELETE archives
+/v1/organizations/:orgId/events/:eventId/staff                        GET, with door staff to choose from
+/v1/organizations/:orgId/events/:eventId/staff/:userId                PUT gates, DELETE
+/v1/organizations/:orgId/events/:eventId/checkin/scans               POST, a QR credential or a ticket id, a gate once there are gates, and a client id that makes a retry safe
 /v1/organizations/:orgId/events/:eventId/checkin/search?q=            GET, no contact details or money
 /v1/organizations/:orgId/events/:eventId/checkin/stats                GET
 /v1/organizations/:orgId/events/:eventId/checkin/tickets/:id/undo     POST

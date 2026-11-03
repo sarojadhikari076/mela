@@ -16,6 +16,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import {
   addMember,
+  assignToEvent,
   createAccount,
   createOrganization,
   DASHBOARD_ORIGIN,
@@ -624,6 +625,7 @@ describe('the ticket board', () => {
       const { id } = await createTicket();
 
       await addMember(app, organizationId, door, 'door_staff');
+      await assignToEvent(app, organizationId, eventId, door);
       await request(app.getHttpServer())
         .get(`${eventPath()}/ticket-categories`)
         .set('Cookie', door.cookie)

@@ -865,6 +865,12 @@ describe('refunds and cancelling', () => {
     beforeAll(async () => {
       door = await createAccount(app);
       await addMember(app, organizationId, door, 'door_staff');
+      await http()
+        .put(`${orgPath()}/events/${event.id}/staff/${door.id}`)
+        .set('Cookie', owner.cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send({ gateIds: [] })
+        .expect(200);
     });
 
     it('lets a ticket in once, and says when and who the second time', async () => {
@@ -921,6 +927,13 @@ describe('refunds and cancelling', () => {
           .send({ ...details, name: 'Another Night' })
           .expect(201)
       ).body as { id: string };
+
+      await http()
+        .put(`${orgPath()}/events/${other.id}/staff/${door.id}`)
+        .set('Cookie', owner.cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send({ gateIds: [] })
+        .expect(200);
 
       expect((await scan({ credential }, door, other.id).expect(200)).body).toMatchObject({
         outcome: 'WRONG_EVENT',

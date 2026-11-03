@@ -10,6 +10,7 @@ Object.assign(process.env, {
   API_URL: 'http://localhost:4000',
   WEB_URL: 'http://localhost:3000',
   DASHBOARD_URL: 'http://localhost:3001',
+  DOOR_URL: 'http://localhost:3002',
   DATABASE_URL: inject('databaseUrl'),
   REDIS_URL: inject('redisUrl'),
   BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),

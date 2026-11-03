@@ -7,11 +7,18 @@ const SEARCH_LIMIT = 20;
 
 export const LIVE_ADMISSION = { result: 'ADMITTED', voidedAt: null } as const;
 
-const WITH_DOOR_DETAILS = {
+const FIRST_ADMISSION = {
+  where: LIVE_ADMISSION,
+  orderBy: { scannedAt: 'asc' },
+  take: 1,
+  include: { gate: { select: { name: true } } },
+} satisfies Prisma.IssuedTicket$scansArgs;
+
+export const WITH_DOOR_DETAILS = {
   order: { select: { code: true, firstName: true, lastName: true } },
-  item: { select: { choiceNames: true } },
+  item: { select: { choiceNames: true, ticketTypeId: true } },
   event: { select: { name: true } },
-  scans: { where: LIVE_ADMISSION, orderBy: { scannedAt: 'asc' }, take: 1 },
+  scans: FIRST_ADMISSION,
 } satisfies Prisma.IssuedTicketInclude;
 
 const insensitive = (word: string) => ({ contains: word, mode: 'insensitive' as const });
@@ -25,6 +32,21 @@ export class ScansRepository {
     return this.prisma.client.issuedTicket.findFirst({
       where: { id },
       include: WITH_DOOR_DETAILS,
+    });
+  }
+
+  /** Door staff aren't limited to their events here, so a ticket for another event is named. */
+  findTicketAnywhere(database: Prisma.TransactionClient, organizationId: string, id: string) {
+    return database.issuedTicket.findFirst({
+      where: { id, organizationId },
+      include: WITH_DOOR_DETAILS,
+    });
+  }
+
+  findByClientId(clientId: string) {
+    return this.prisma.client.scan.findFirst({
+      where: { clientId },
+      include: { gate: { select: { name: true } } },
     });
   }
 
@@ -66,11 +88,17 @@ export class ScansRepository {
   }
 
   async stats(eventId: string) {
-    const [admitted, total] = await Promise.all([
+    const [admitted, total, byGate, conflicts] = await Promise.all([
       this.prisma.client.scan.count({ where: { eventId, ...LIVE_ADMISSION } }),
       this.prisma.client.issuedTicket.count({ where: { eventId, status: 'VALID' } }),
+      this.prisma.client.scan.groupBy({
+        by: ['gateId'],
+        where: { eventId, ...LIVE_ADMISSION },
+        _count: { _all: true },
+      }),
+      this.prisma.client.scan.count({ where: { eventId, isConflict: true } }),
     ]);
 
-    return { admitted, total };
+    return { admitted, total, conflicts, byGate };
   }
 }

@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import {
   addMember,
+  assignToEvent,
   createAccount,
   createOrganization,
   DASHBOARD_ORIGIN,
@@ -140,6 +141,13 @@ describe('events', () => {
       const member = await createAccount(app);
 
       await addMember(app, organizationId, member, role);
+
+      // Door staff see only the events they work (doc 03).
+      if (role === 'door_staff') {
+        await get(member, `${eventsPath()}/${id}`).expect(404);
+        await assignToEvent(app, organizationId, id, member);
+      }
+
       await get(member, `${eventsPath()}/${id}`).expect(200);
       await create(member).expect(403);
       await update(member, id, String(version)).expect(403);

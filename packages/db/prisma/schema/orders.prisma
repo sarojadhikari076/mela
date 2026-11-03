@@ -11,56 +11,56 @@ enum OrderStatus {
 }
 
 model Order {
-  id               String      @id @default(uuid(7)) @db.Uuid
-  organizationId   String      @map("organization_id") @db.Uuid
-  eventId          String      @map("event_id") @db.Uuid
+  id                       String      @id @default(uuid(7)) @db.Uuid
+  organizationId           String      @map("organization_id") @db.Uuid
+  eventId                  String      @map("event_id") @db.Uuid
   // One checkout makes one order, which is what stops a replay making two.
-  checkoutId       String      @unique @map("checkout_id") @db.Uuid
-  code             String      @unique
-  status           OrderStatus @default(PAID)
-  firstName        String      @map("first_name")
-  lastName         String      @map("last_name")
-  email            String
+  checkoutId               String      @unique @map("checkout_id") @db.Uuid
+  code                     String      @unique
+  status                   OrderStatus @default(PAID)
+  firstName                String      @map("first_name")
+  lastName                 String      @map("last_name")
+  email                    String
   // Empty on orders from before these were asked for.
-  phone            String      @default("")
-  addressLine1     String      @default("") @map("address_line1")
-  addressLine2     String      @default("") @map("address_line2")
-  city             String      @default("")
-  postcode         String      @default("")
-  country          String      @default("")
-  subtotalMinor    Int         @map("subtotal_minor")
-  discountMinor    Int         @map("discount_minor")
+  phone                    String      @default("")
+  addressLine1             String      @default("") @map("address_line1")
+  addressLine2             String      @default("") @map("address_line2")
+  city                     String      @default("")
+  postcode                 String      @default("")
+  country                  String      @default("")
+  subtotalMinor            Int         @map("subtotal_minor")
+  discountMinor            Int         @map("discount_minor")
   // The code as the buyer used it, which outlives the code itself.
-  promoCode        String?     @map("promo_code")
-  buyerFeeMinor    Int         @map("buyer_fee_minor")
-  vatMinor         Int         @map("vat_minor")
-  totalMinor       Int         @map("total_minor")
-  platformFeeMinor Int         @map("platform_fee_minor")
-  currency         String      @db.Char(3)
-  feeMode          String      @map("fee_mode")
-  vatRateBp        Int         @map("vat_rate_bp")
-  pricingVersion   Int         @map("pricing_version")
+  promoCode                String?     @map("promo_code")
+  buyerFeeMinor            Int         @map("buyer_fee_minor")
+  vatMinor                 Int         @map("vat_minor")
+  totalMinor               Int         @map("total_minor")
+  platformFeeMinor         Int         @map("platform_fee_minor")
+  currency                 String      @db.Char(3)
+  feeMode                  String      @map("fee_mode")
+  vatRateBp                Int         @map("vat_rate_bp")
+  pricingVersion           Int         @map("pricing_version")
   // Null for a free order, which never reaches Stripe.
-  paymentIntentId  String?     @unique @map("payment_intent_id")
-  stripeAccountId  String?     @map("stripe_account_id")
-  paidAt           DateTime    @map("paid_at") @db.Timestamptz
-  emailSentAt      DateTime?   @map("email_sent_at") @db.Timestamptz
+  paymentIntentId          String?     @unique @map("payment_intent_id")
+  stripeAccountId          String?     @map("stripe_account_id")
+  paidAt                   DateTime    @map("paid_at") @db.Timestamptz
+  emailSentAt              DateTime?   @map("email_sent_at") @db.Timestamptz
   // Moves on with every organiser edit, for If-Match. Refunds don't touch it.
-  version          Int         @default(1)
+  version                  Int         @default(1)
   // Money that has really gone back, so a pending refund isn't counted.
-  refundedMinor    Int         @default(0) @map("refunded_minor")
+  refundedMinor            Int         @default(0) @map("refunded_minor")
   // As Stripe reports it, because it works out a partial refund's share itself.
-  platformFeeRefundedMinor Int @default(0) @map("platform_fee_refunded_minor")
-  cancelledAt      DateTime?   @map("cancelled_at") @db.Timestamptz
-  cancelEmailSentAt DateTime?  @map("cancel_email_sent_at") @db.Timestamptz
-  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  platformFeeRefundedMinor Int         @default(0) @map("platform_fee_refunded_minor")
+  cancelledAt              DateTime?   @map("cancelled_at") @db.Timestamptz
+  cancelEmailSentAt        DateTime?   @map("cancel_email_sent_at") @db.Timestamptz
+  createdAt                DateTime    @default(now()) @map("created_at") @db.Timestamptz
 
-  refunds Refund[]
-  items OrderItem[]
-  tickets IssuedTicket[]
-  answers OrderAnswer[]
+  refunds  Refund[]
+  items    OrderItem[]
+  tickets  IssuedTicket[]
+  answers  OrderAnswer[]
   timeline OrderEvent[]
-  event Event       @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  event    Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([organizationId, createdAt])
   @@index([eventId, paidAt(sort: Desc), id(sort: Desc)])
@@ -75,24 +75,24 @@ model Order {
 }
 
 model OrderItem {
-  id             String   @id @default(uuid(7)) @db.Uuid
-  orderId        String   @map("order_id") @db.Uuid
-  ticketTypeId   String   @map("ticket_type_id") @db.Uuid
-  nameSnapshot   String   @map("name_snapshot")
+  id               String   @id @default(uuid(7)) @db.Uuid
+  orderId          String   @map("order_id") @db.Uuid
+  ticketTypeId     String   @map("ticket_type_id") @db.Uuid
+  nameSnapshot     String   @map("name_snapshot")
   // Only an entry ticket issues a QR code. See doc 06.
-  itemType       String   @default("ADMISSION") @map("item_type")
-  choiceNames    String[] @map("choice_names")
-  unitPriceMinor Int      @map("unit_price_minor")
-  quantity       Int
-  discountMinor  Int      @map("discount_minor")
-  buyerFeeMinor  Int      @map("buyer_fee_minor")
-  vatRateBp      Int      @map("vat_rate_bp")
+  itemType         String   @default("ADMISSION") @map("item_type")
+  choiceNames      String[] @map("choice_names")
+  unitPriceMinor   Int      @map("unit_price_minor")
+  quantity         Int
+  discountMinor    Int      @map("discount_minor")
+  buyerFeeMinor    Int      @map("buyer_fee_minor")
+  vatRateBp        Int      @map("vat_rate_bp")
   // The pools one of these drew from, as they were then, so its place can go back to the right ones.
-  poolIds        String[] @default([]) @map("pool_ids") @db.Uuid
+  poolIds          String[] @default([]) @map("pool_ids") @db.Uuid
   // How many have been refunded. Tickets also go void, and add-ons have no ticket to show it.
-  refundedQuantity Int    @default(0) @map("refunded_quantity")
+  refundedQuantity Int      @default(0) @map("refunded_quantity")
   // Who the buyer said each ticket is for. Tickets copy this when they're issued.
-  attendees      Json     @default("[]")
+  attendees        Json     @default("[]")
 
   order   Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
   tickets IssuedTicket[]
@@ -137,25 +137,27 @@ enum IssuedTicketStatus {
 }
 
 model IssuedTicket {
-  id             String             @id @default(uuid(7)) @db.Uuid
-  organizationId String             @map("organization_id") @db.Uuid
-  eventId        String             @map("event_id") @db.Uuid
-  orderId        String             @map("order_id") @db.Uuid
-  orderItemId    String             @map("order_item_id") @db.Uuid
+  id                     String             @id @default(uuid(7)) @db.Uuid
+  organizationId         String             @map("organization_id") @db.Uuid
+  eventId                String             @map("event_id") @db.Uuid
+  orderId                String             @map("order_id") @db.Uuid
+  orderItemId            String             @map("order_item_id") @db.Uuid
   // Which of the item's tickets this is, so issuing again finds it already there.
-  position       Int
-  name           String
+  position               Int
+  name                   String
   // For a damaged screen or a printed list. Looked up online, unlike the QR code.
-  manualCode     String             @map("manual_code")
-  keyId          String             @map("key_id")
-  status         IssuedTicketStatus @default(VALID)
+  manualCode             String             @map("manual_code")
+  keyId                  String             @map("key_id")
+  status                 IssuedTicketStatus @default(VALID)
+  // For the scanner's manifest, which asks only for what changed since it last looked.
+  updatedAt              DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   // Empty means the buyer.
-  attendeeName   String             @default("") @map("attendee_name")
-  attendeeEmail  String             @default("") @map("attendee_email")
+  attendeeName           String             @default("") @map("attendee_name")
+  attendeeEmail          String             @default("") @map("attendee_email")
   // Asked for and not yet sent, which is what a worker looks for.
-  attendeeEmailRequested Boolean    @default(false) @map("attendee_email_requested")
-  attendeeEmailSentAt    DateTime?  @map("attendee_email_sent_at") @db.Timestamptz
-  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  attendeeEmailRequested Boolean            @default(false) @map("attendee_email_requested")
+  attendeeEmailSentAt    DateTime?          @map("attendee_email_sent_at") @db.Timestamptz
+  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz
 
   event Event     @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   order Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
@@ -166,6 +168,7 @@ model IssuedTicket {
   @@unique([eventId, manualCode])
   @@index([orderId])
   @@index([organizationId])
+  @@index([eventId, updatedAt])
   @@index([attendeeName(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([attendeeEmail(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("ticket")
@@ -201,28 +204,4 @@ model TicketLookup {
 
   @@index([expiresAt])
   @@map("ticket_lookup")
-}
-
-// One attempt at the door. Admission is read from these rows, never stored on the ticket. A partial
-// unique index allows one live ADMITTED row per ticket and occurrence. See doc 06.
-model Scan {
-  id             String    @id @default(uuid(7)) @db.Uuid
-  organizationId String    @map("organization_id") @db.Uuid
-  eventId        String    @map("event_id") @db.Uuid
-  ticketId       String    @map("ticket_id") @db.Uuid
-  occurrenceId   String    @map("occurrence_id") @db.Uuid
-  result         String
-  method         String
-  actorName      String    @map("actor_name")
-  // Set when door staff undo an entry. The row stays, so the history stays true.
-  voidedAt       DateTime? @map("voided_at") @db.Timestamptz
-  voidedByName   String?   @map("voided_by_name")
-  scannedAt      DateTime  @map("scanned_at") @db.Timestamptz
-
-  ticket IssuedTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
-
-  @@index([ticketId])
-  @@index([eventId, result])
-  @@index([organizationId])
-  @@map("scan")
 }

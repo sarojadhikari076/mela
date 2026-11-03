@@ -121,6 +121,16 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Changed the ${after?.fields ?? 'details'} on ticket ${after?.ticket ?? ''} of ${targetLabel}`;
     case 'ORDER_ATTENDEE_EMAIL_SENT':
       return `Sent ticket ${after?.ticket ?? ''} of ${targetLabel} to its holder`;
+    case 'EVENT_STAFF_ASSIGNED':
+      return `Assigned ${after?.person ?? 'someone'} to the door at ${targetLabel}`;
+    case 'EVENT_STAFF_REMOVED':
+      return `Took ${before?.person ?? 'someone'} off the door at ${targetLabel}`;
+    case 'GATE_CREATED':
+      return `Added the ${after?.name ?? ''} gate to ${targetLabel}`;
+    case 'GATE_CHANGED':
+      return `Changed the ${after?.name ?? ''} gate on ${targetLabel}`;
+    case 'GATE_ARCHIVED':
+      return `Closed the ${before?.name ?? ''} gate on ${targetLabel}`;
     case 'REFUND_RUN_STARTED':
       return `Started refunding everyone for ${targetLabel}`;
     case 'REFUND_RUN_RETRIED':

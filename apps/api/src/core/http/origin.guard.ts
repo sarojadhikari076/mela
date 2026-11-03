@@ -26,7 +26,11 @@ export class OriginGuard implements CanActivate {
       return true;
     }
 
-    if ([this.env.get('WEB_URL'), this.env.get('DASHBOARD_URL')].includes(headers.origin ?? '')) {
+    if (
+      [this.env.get('WEB_URL'), this.env.get('DASHBOARD_URL'), this.env.get('DOOR_URL')].includes(
+        headers.origin ?? '',
+      )
+    ) {
       return true;
     }
 

@@ -50,7 +50,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/events', label: 'Events', icon: Calendar, isExact: true },
       { href: '/orders', label: 'Orders', icon: Receipt },
       { href: '/audience', label: 'Audience', icon: Persons },
-      { href: '/scan', label: 'Scanner', icon: QrCode },
       { href: '/finance', label: 'Finance', icon: CreditCard },
     ],
   },
@@ -77,6 +76,7 @@ export function eventNavItems(eventId: string, canEditEvents: boolean): NavItem[
     { href: `${base}/orders` as Route, label: 'Orders', icon: Receipt },
     { href: `${base}/attendees` as Route, label: 'Attendees', icon: Persons },
     { href: `${base}/promotions` as Route, label: 'Promotions', icon: Percent },
+    { href: `${base}/door` as Route, label: 'Door', icon: QrCode },
     { href: `${base}/preview` as Route, label: 'Preview', icon: Eye },
     { href: `${base}/settings` as Route, label: 'Settings', icon: Gear, needsEventEditor: true },
   ];

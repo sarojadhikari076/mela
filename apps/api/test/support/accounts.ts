@@ -56,6 +56,18 @@ export async function addMember(
     .member.create({ data: { organizationId, userId: account.id, role } });
 }
 
+/** Door staff only see events they're assigned to, at any gate here. */
+export async function assignToEvent(
+  app: INestApplication<App>,
+  organizationId: string,
+  eventId: string,
+  account: Account,
+): Promise<void> {
+  await app.get(PrismaService).eventStaff.create({
+    data: { organizationId, eventId, userId: account.id, assignedByName: 'Test' },
+  });
+}
+
 /** Most tests aren't about Stripe, so this stands in for finishing its onboarding. */
 export async function connectPayouts(
   app: INestApplication<App>,

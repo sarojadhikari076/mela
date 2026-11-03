@@ -74,18 +74,20 @@ model Event {
   ticketTypes  TicketType[]
   optionGroups OptionGroup[]
   promoCodes   PromoCode[]
+  gates        Gate[]
+  staff        EventStaff[]
   media        Media[]          @relation("EventMedia")
   coverImage   Media?           @relation("EventCover", fields: [coverImageId, id, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
   logoImage    Media?           @relation("EventLogo", fields: [logoImageId, id, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
+  checkouts    Checkout[]
+  orders       Order[]
+  tickets      IssuedTicket[]
 
   // The target of Occurrence's composite foreign key.
   @@unique([id, organizationId])
   @@index([organizationId, id(sort: Desc)])
   @@index([publishAt])
   @@map("event")
-  checkouts Checkout[]
-  orders Order[]
-  tickets IssuedTicket[]
 }
 
 model Occurrence {

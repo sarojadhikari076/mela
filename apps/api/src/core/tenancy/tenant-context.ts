@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import type { OrganizationRole } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 
 const ORGANIZATION_ID = 'organizationId';
+const MEMBER = 'member';
+const EVENT_SCOPE = 'eventScope';
+
+export type TenantMember = { userId: string; role: OrganizationRole };
 
 /** The organization this request acts on, set by the authorization guard once it has checked. */
 @Injectable()
@@ -21,5 +26,30 @@ export class TenantContext {
     }
 
     return organizationId;
+  }
+
+  enterMember(member: TenantMember): void {
+    this.cls.set(MEMBER, member);
+  }
+
+  /** Throws outside a member's request, such as in a worker, where nobody is acting. */
+  get member(): TenantMember {
+    const member = this.cls.get<TenantMember | undefined>(MEMBER);
+
+    if (!member) {
+      throw new Error('No member in context. Is this route missing @RequireRole()?');
+    }
+
+    return member;
+  }
+
+  /** Door staff only see the events they're assigned to. See doc 03. */
+  enterEventScope(eventIds: readonly string[]): void {
+    this.cls.set(EVENT_SCOPE, eventIds);
+  }
+
+  /** Null means every event in the organization. */
+  get eventScope(): readonly string[] | null {
+    return this.cls.get<readonly string[] | undefined>(EVENT_SCOPE) ?? null;
   }
 }

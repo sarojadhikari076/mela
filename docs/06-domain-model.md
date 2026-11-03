@@ -182,6 +182,15 @@ audit_log        organization_id, actor_id, actor_name, actor_email, action, tar
 
 `AuditLog.record` in `core/audit` writes an entry in the caller's transaction, so an action and its entry succeed or fail together. The actor is set by `PolicyGuard`, and recording with no actor throws. The actor's name and email are copied, and there are no foreign keys, because history must outlive what it describes. `before` and `after` hold short strings chosen by each caller, never whole rows, so tokens and option answers can't reach the log.
 
+### Gates and door staff
+
+```
+gate         organization_id, event_id, name, ticket_type_ids, position, archived_at
+event_staff  organization_id, event_id, user_id, gate_ids, assigned_by_name   UNIQUE(event_id, user_id)
+```
+
+An event with no gates has one way in. Once it has gates, every scan names one, and `ticket_type_ids` says which tickets may use it, with none meaning all. A gate is archived, not deleted, because scans name it. `event_staff` belongs to `organizations`, because it limits a member. Door staff with no row see no event at all: the policy guard refuses any route under an unassigned event, and the tenant client adds `event_id IN (...)` to every event-owned model listed in `EVENT_SCOPED_FIELDS`, so lists can't leak one either. Empty `gate_ids` means any gate. Other roles need no row.
+
 ### Scanning
 
 ```sql

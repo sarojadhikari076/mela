@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { AuditLog } from '../../../core/audit/audit-log.js';
 import { Authenticated, Public } from '../../../core/authorization/policy.js';
 import type { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import type { EventStaffRepository } from '../infrastructure/event-staff.repository.js';
 import type { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 import { PolicyGuard } from './policy.guard.js';
 
@@ -35,6 +36,7 @@ function contextFor(handler: keyof Routes): ExecutionContext {
 const guard = new PolicyGuard(
   new Reflector(),
   {} as OrganizationsRepository,
+  {} as EventStaffRepository,
   {} as TenantContext,
   { enter: () => undefined } as unknown as AuditLog,
 );

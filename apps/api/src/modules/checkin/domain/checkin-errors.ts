@@ -1,0 +1,43 @@
+import { DomainError } from '../../../core/errors/domain-error.js';
+
+export class GateRequiredError extends DomainError {
+  readonly code = 'GATE_REQUIRED';
+  readonly status = 422;
+  readonly title = 'Choose which gate you’re scanning at';
+}
+
+export class GateNotFoundError extends DomainError {
+  readonly code = 'GATE_NOT_FOUND';
+  readonly status = 404;
+  readonly title = 'That gate is closed or doesn’t exist';
+}
+
+export class GateNotAssignedError extends DomainError {
+  readonly code = 'GATE_NOT_ASSIGNED';
+  readonly status = 403;
+  readonly title = 'You’re not assigned to this gate';
+}
+
+export class GateNameTakenError extends DomainError {
+  readonly code = 'GATE_NAME_TAKEN';
+  readonly status = 409;
+  readonly title = 'This event already has a gate with that name';
+}
+
+export class GateLimitError extends DomainError {
+  readonly code = 'GATE_LIMIT';
+  readonly status = 409;
+  readonly title = 'This event has as many gates as it can have';
+}
+
+export class TicketNotForEventError extends DomainError {
+  readonly code = 'TICKET_TYPE_NOT_FOUND';
+  readonly status = 422;
+  readonly title = 'One of those tickets isn’t on this event';
+}
+
+export class NotDoorStaffError extends DomainError {
+  readonly code = 'NOT_DOOR_STAFF';
+  readonly status = 422;
+  readonly title = 'Only door staff are assigned to an event. Everyone else can already see it.';
+}

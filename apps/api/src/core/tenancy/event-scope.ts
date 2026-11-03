@@ -1,0 +1,33 @@
+import { DomainError } from '../errors/domain-error.js';
+
+/** Answers like a missing event, so door staff learn nothing about events they don't work. */
+export class EventNotAssignedError extends DomainError {
+  readonly code = 'EVENT_NOT_FOUND';
+  readonly status = 404;
+  readonly title = 'Event not found';
+}
+
+/**
+ * Each tenant-owned model that belongs to one event, and the field that says which. The tenant
+ * client limits these to a member's assigned events, so a list can't show what a route refuses.
+ */
+export const EVENT_SCOPED_FIELDS: Partial<Record<string, string>> = {
+  Event: 'id',
+  EventStaff: 'eventId',
+  Gate: 'eventId',
+  InventoryPool: 'eventId',
+  IssuedTicket: 'eventId',
+  Occurrence: 'eventId',
+  OptionChoice: 'eventId',
+  OptionGroup: 'eventId',
+  Order: 'eventId',
+  OrderAnswer: 'eventId',
+  PromoCode: 'eventId',
+  PromoCodeTicket: 'eventId',
+  Scan: 'eventId',
+  TicketAddOn: 'eventId',
+  TicketCategory: 'eventId',
+  TicketType: 'eventId',
+  TicketTypeOptionGroup: 'eventId',
+  TicketTypePool: 'eventId',
+};

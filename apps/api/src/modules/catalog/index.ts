@@ -1,4 +1,5 @@
 export { BasketService } from './application/basket.service.js';
+export { TicketTypesService } from './application/ticket-types.service.js';
 export { CatalogModule } from './catalog.module.js';
 export { resolveOrderAnswers } from './domain/basket.js';
 export type { Basket, BasketGroup, BasketLine, OrderAnswer } from './domain/basket.js';

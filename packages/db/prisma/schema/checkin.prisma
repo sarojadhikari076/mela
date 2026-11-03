@@ -1,0 +1,56 @@
+// A way into an event, such as Main gate or VIP entrance. With none, an event has one door, and
+// every ticket uses it. `ticket_type_ids` empty means every ticket. See doc 07.
+model Gate {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  eventId        String    @map("event_id") @db.Uuid
+  name           String
+  ticketTypeIds  String[]  @default([]) @map("ticket_type_ids") @db.Uuid
+  position       Int       @default(0)
+  // Kept, because scans name it. An archived gate takes no new scans.
+  archivedAt     DateTime? @map("archived_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  event Event  @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  scans Scan[]
+
+  @@index([eventId])
+  @@index([organizationId])
+  @@map("gate")
+}
+
+// One attempt at the door. Admission is read from these rows, never stored on the ticket. A partial
+// unique index allows one live ADMITTED row per ticket and occurrence. See doc 06.
+model Scan {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  eventId        String    @map("event_id") @db.Uuid
+  ticketId       String    @map("ticket_id") @db.Uuid
+  occurrenceId   String    @map("occurrence_id") @db.Uuid
+  gateId         String?   @map("gate_id") @db.Uuid
+  result         String
+  method         String
+  actorName      String    @map("actor_name")
+  // Made by the device, so a retry or a second sync of the same scan records it once.
+  clientId       String?   @unique @map("client_id") @db.Uuid
+  deviceId       String?   @map("device_id")
+  // Scanned with no signal, and sent later. `scanned_at` is then the device's clock.
+  isOffline      Boolean   @default(false) @map("is_offline")
+  // Let in offline when the ticket had already been let in elsewhere. Staff are shown these.
+  isConflict     Boolean   @default(false) @map("is_conflict")
+  // Set when door staff undo an entry. The row stays, so the history stays true.
+  voidedAt       DateTime? @map("voided_at") @db.Timestamptz
+  voidedByName   String?   @map("voided_by_name")
+  scannedAt      DateTime  @map("scanned_at") @db.Timestamptz
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  ticket IssuedTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  gate   Gate?        @relation(fields: [gateId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([eventId, result])
+  @@index([eventId, updatedAt])
+  @@index([organizationId])
+  @@map("scan")
+}

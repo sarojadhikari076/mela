@@ -16,7 +16,7 @@ Don't create a GitHub repository, push or deploy.
 
 The owner tests "Refunds and the order drawer" below, then "Choices at checkout, promo codes and the order drawer", then the 12-point design list. Then, in this order:
 
-1. **Door staff limited to one event,** which doc 03 needs for M2 and doc 12 says comes with the scanner. It needs an assignment table, and a way to choose events when inviting.
+1. **The standalone door app,** `apps/door`: sign in, choose an event and gate, scan, search and stats, then offline scanning with a cached manifest and sync. The dashboard's `/scan` goes when it lands.
 2. **Then Phase 3's rest:** the reconciliation job, the five-person usability test, and Stripe live mode with terms and privacy drafts.
 
 ## Built and verified
@@ -26,6 +26,15 @@ Nothing yet. Items move here once the owner has tested them.
 ## Built, waiting for the owner to test
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
+
+**Gates and door staff.** Needs `pnpm dev` restarted, which applies the migration, then `pnpm db:seed`. Riverside Festival 2027 gets a Main gate and a VIP entrance for VIP tickets, and `door@ticketpulse.com` is put on Riverside at the Main gate and on Moonlight at any gate.
+
+1. Open Riverside Festival 2027 and choose Door. Arrivals shows how many are in, and by gate.
+2. Add a gate, with some tickets or none. Edit it, then close it: it asks first, and scanners stop offering it.
+3. Under Door staff, Add door staff lists the team's door staff. Add one with no gates: they can use any gate. Change their gates, then take them off.
+4. Sign in as `door@ticketpulse.com`. Events lists only Riverside and Moonlight. Open any other event's address: it isn't found. ⌘K and the sidebar picker show the same two.
+5. As `finance@ticketpulse.com`, Door says the role can't see it. As `manager@`, everything works.
+6. Audit log, filtered by Events, lists each gate and staff change.
 
 **Door scanner.** Needs `pnpm dev` restarted, which applies the migration. The camera needs HTTPS or `localhost`, so a phone on your network won't get a camera until staging. Use a laptop's camera on http://localhost:3001, holding up a phone showing a ticket.
 
@@ -431,7 +440,6 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **Partly refunded orders can't be cancelled,** as doc 06's states say. Refund the rest instead.
 - **A refund Stripe fails after succeeding leaves its tickets void,** and the order reads Paid or Partly refunded. Only the audit log and the drawer's Refunds section show it, and the buyer isn't told. This should be very rare.
 - **Revenue by ticket doesn't reflect refunds by amount,** which touch no single line, though the order and event totals do.
-- **Door staff can scan and search every event in their organisation,** not just their own. See Next step.
 - **The scanner needs a connection.** There's no manifest, service worker or sync yet, which is Phase 4. It won't open with no signal at all.
 - **The scanner has never run on a real phone or real camera.** A browser test feeds real QR frames to the real reader, on a simulated camera. HTTPS is needed for a phone, and doc 16's outdoor test is still to do.
 - **Door staff see no health-related answers,** so nothing tells them someone needs a wheelchair space. See doc 16.
@@ -496,7 +504,9 @@ These passed in this session, including in a browser, and from a clean clone. Th
 - **New events always start by passing the fee on.** There's no organisation-wide default, and it can only be chosen per event.
 - **Seeded VAT only applies until the VAT settings are first changed.** `pnpm db:seed` sees the audit entry and leaves the owner's choice alone.
 - **Events can't be deleted, and multi-day scheduling doesn't exist.** Each event has exactly one occurrence.
-- **Event managers can edit every event in the organisation,** not only assigned ones, and door staff aren't limited to one event (doc 03). Team invites didn't change this. It needs an assignment table of its own.
+- **Event managers can edit every event in the organisation,** not only assigned ones (doc 03). Door staff are limited, through `event_staff`. Event managers need the same kind of table.
+- **Door staff are assigned on each event's Door page, not when they're invited.** Invite them as door staff in Team first. Someone with a pending invitation can't be assigned yet.
+- **The dashboard's `/scan` doesn't offer gates,** so it can't scan Riverside, which now has them. The door app replaces it.
 - **Sessions can share this checkout.** Before committing, check `git status` and stage only your own files. Check `ListAgents` before restarting `pnpm dev`, because a restart affects every session. Building `apps/api` clears the `dist` a running `pnpm dev` uses, which stops the API until it's restarted.
 - **A stale Turbopack cache can reload pages forever.** Installing a package while `pnpm dev` runs left it sending `HMR hash mismatch` about five times a second, and forms never hydrated. Stop `pnpm dev`, delete `apps/dashboard/.next`, and start it again.
 - **Two seeded tickets may show as on sale, not paused.** Weekend + Camping and Tote Bag were set to `ACTIVE` at 22:05 on 31 October, during a test run. No browser test touches them by name, and the cause wasn't found. It may have been a manual change. `pnpm db:seed` doesn't reset existing tickets.
@@ -535,6 +545,7 @@ These don't block local development. Each one is needed at the point shown.
 
 Newest first. Keep the last 10.
 
+- Gates and door staff: an event can have gates, each limited to some tickets, and door staff now see only the events and gates they're assigned to. The guard and the tenant client both enforce it, so lists, ⌘K and search can't show another event. A Door page under each event manages it, with arrivals by gate. Three older tests assumed door staff could read any event, and now assign them first.
 - Door scanner: `/scan` in the dashboard, installable, with a camera reader, full-screen results, search, undo and a live count. A `scan` table with doc 06's partial unique index decides admission: ten racing requests let one in. Doc 05 had it in the storefront, which has no sign-in, so that moved. Doc 07's override for refunding a used ticket is in, in the API and the drawer.
 - Find My Tickets: a page on the storefront that emails a one-time code and lists a buyer's orders. The worker sends it, so the request reveals nothing about an address, and it makes the code, so no code sits in the outbox. Mailpit proved the whole journey.
 - Attendee details: each ticket can carry a name and email, and the buyer can tick to send it. Reading the order page showed its link opens every ticket, so the attendee's email carries only their own tickets, as inline QR codes and a PDF. Attendees are checked against what's paid for and copied to tickets when issued. Organisers edit holders and send from the drawer. The attendee list, its search and CSV, the buyer's email, PDF and ticket stubs all use the holder's name.
@@ -544,4 +555,3 @@ Newest first. Keep the last 10.
 - The owner's six-point list, then a sweep. Segments now slide with React Aria's `SelectionIndicator`. Labels were dropping under switches and tick boxes because our markup didn't match HeroUI 3.2's, where the control sits inside `Content`. Organisations share the event picker. Buyers now get add-ons, options per item, typed and whole-order answers and promo codes. Reading the basket showed an add-on with no parents could never be bought. A promo change cancels any started payment first, so Stripe's amount and ours can't differ. Health answers have their own route and a 30-day deletion job. Orders became a drawer, at the owner's request, and their routes moved up to the organisation. Promo lists moved into SQL, because bulk codes broke their assumption of few codes. Added Redis rate limits by session or address, CSV downloads with formula guards, attendees and server search in ⌘K. About twenty hand-written error handlers now share `attempt`, and the ticket board is split up.
 - The owner's 12-point design list: measured the theme builder and found our 1px field border made every field 38px beside 36px buttons, so fields now match the preset, with a token fill on raised surfaces. Added a sidebar event picker, tabbed Settings for events and organisations, tables that fill the page, searchable multi-selects, a ticket details drawer with a new sales route, three kinds of link and icons throughout. The board's sideways scroll was stopped by `overscroll-contain` on each column, and the stuck storefront button by Next keeping page state in an `Activity`. Added favicons, a sitemap, robots, a manifest, share images and Event structured data.
 - Improvement pass, part 2: the storefront gained a theme control, a home page, a one-column event page with tickets edge to edge, a three-step checkout that takes phone and address, ticket stubs and status pages. The order email was rebuilt with a shared layout, inline QR codes and a calendar file, because a credential must never sit in a URL. Lint caught the calendar file failing to escape semicolons.
-- Improvement pass, part 1: owner's list before new features. Added one paged, searchable, sortable list contract and a `DataGrid` for every organiser table, organisation-wide Orders and Audience, daily sales in SQL with charts on Home, Finance and the overview, skeletons and 400, 404 and 500 pages. Fixed input contrast at its root: the preset's field had no border and a card's fill. Removed the event drawer, and TanStack Table and Query, which nothing imported. The old events filter only saw the page it had loaded.

@@ -11,6 +11,7 @@ const SCREENS: Record<ScanOutcome, { title: string; tone: Tone }> = {
   ALREADY_ADMITTED: { title: 'Already used', tone: 'warn' },
   VOID: { title: 'Ticket cancelled', tone: 'bad' },
   WRONG_EVENT: { title: 'Wrong event', tone: 'bad' },
+  WRONG_GATE: { title: 'Wrong gate', tone: 'bad' },
   NOT_VALID: { title: 'Not a valid ticket', tone: 'bad' },
   EVENT_CANCELLED: { title: 'This event is cancelled', tone: 'bad' },
 };

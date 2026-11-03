@@ -30,8 +30,14 @@ import {
   poolsControllerList,
   ticketCategoriesControllerList,
   ticketTypesControllerList,
+  checkinControllerStats,
+  doorControllerListGates,
+  doorControllerListStaff,
 } from './generated/sdk.gen.js';
 import type {
+  CheckinStatsDtoOutput,
+  EventStaffListDtoOutput,
+  GateListDtoOutput,
   AttentionListDtoOutput,
   AudienceListDtoOutput,
   AuditControllerListData,
@@ -558,4 +564,40 @@ export async function attempt<Data>(
   } catch {
     return { ok: false, message: unreachable, code: null, status: null };
   }
+}
+
+export async function listGates(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<GateListDtoOutput | null> {
+  return unlessForbidden(
+    'gates',
+    await doorControllerListGates({ ...signedIn(client, cookie), path: { orgId, eventId } }),
+  );
+}
+
+export async function listEventStaff(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<EventStaffListDtoOutput | null> {
+  return unlessForbidden(
+    'door staff',
+    await doorControllerListStaff({ ...signedIn(client, cookie), path: { orgId, eventId } }),
+  );
+}
+
+export async function getCheckinStats(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId: string,
+): Promise<CheckinStatsDtoOutput | null> {
+  return unlessForbidden(
+    'check-in figures',
+    await checkinControllerStats({ ...signedIn(client, cookie), path: { orgId, eventId } }),
+  );
 }

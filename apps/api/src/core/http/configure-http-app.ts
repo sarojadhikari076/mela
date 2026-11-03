@@ -15,7 +15,10 @@ export function configureHttpApp(app: INestApplication): void {
 
   app.useLogger(app.get(Logger));
   applyApiPrefix(app);
-  app.enableCors({ origin: [env.get('WEB_URL'), env.get('DASHBOARD_URL')], credentials: true });
+  app.enableCors({
+    origin: [env.get('WEB_URL'), env.get('DASHBOARD_URL'), env.get('DOOR_URL')],
+    credentials: true,
+  });
   // The API only serves JSON. The local Swagger page is the one thing that needs a relaxed CSP.
   app.use(helmet({ contentSecurityPolicy: isDeployed }));
   app.enableShutdownHooks();

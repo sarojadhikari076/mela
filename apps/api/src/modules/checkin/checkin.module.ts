@@ -1,14 +1,28 @@
 import { Module } from '@nestjs/common';
 
+import { CatalogModule } from '../catalog/index.js';
 import { EventsModule } from '../events/index.js';
 import { OrdersModule } from '../orders/index.js';
+import { OrganizationsModule } from '../organizations/index.js';
 import { CheckinController } from './api/checkin.controller.js';
+import { DoorController } from './api/door.controller.js';
 import { CheckinService } from './application/checkin.service.js';
+import { DoorEventsService } from './application/door-events.service.js';
+import { GatesService } from './application/gates.service.js';
+import { StaffService } from './application/staff.service.js';
+import { GatesRepository } from './infrastructure/gates.repository.js';
 import { ScansRepository } from './infrastructure/scans.repository.js';
 
 @Module({
-  imports: [EventsModule, OrdersModule],
-  controllers: [CheckinController],
-  providers: [CheckinService, ScansRepository],
+  imports: [CatalogModule, EventsModule, OrdersModule, OrganizationsModule],
+  controllers: [CheckinController, DoorController],
+  providers: [
+    CheckinService,
+    DoorEventsService,
+    GatesRepository,
+    GatesService,
+    ScansRepository,
+    StaffService,
+  ],
 })
 export class CheckinModule {}

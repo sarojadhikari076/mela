@@ -11,42 +11,42 @@ enum CheckoutStatus {
 }
 
 model Checkout {
-  id             String         @id @default(uuid(7)) @db.Uuid
-  organizationId String         @map("organization_id") @db.Uuid
-  eventId        String         @map("event_id") @db.Uuid
+  id                    String         @id @default(uuid(7)) @db.Uuid
+  organizationId        String         @map("organization_id") @db.Uuid
+  eventId               String         @map("event_id") @db.Uuid
   // Set by the browser, so a double click can't hold capacity twice.
-  clientKey      String         @map("client_key") @db.Uuid
-  status         CheckoutStatus @default(OPEN)
-  firstName      String         @default("") @map("first_name")
-  lastName       String         @default("") @map("last_name")
-  email          String         @default("")
-  phone          String         @default("")
-  addressLine1   String         @default("") @map("address_line1")
-  addressLine2   String         @default("") @map("address_line2")
-  city           String         @default("")
-  postcode       String         @default("")
-  country        String         @default("GB")
-  ageConfirmed   Boolean        @default(false) @map("age_confirmed")
-  minimumAge     Int?           @map("minimum_age")
+  clientKey             String         @map("client_key") @db.Uuid
+  status                CheckoutStatus @default(OPEN)
+  firstName             String         @default("") @map("first_name")
+  lastName              String         @default("") @map("last_name")
+  email                 String         @default("")
+  phone                 String         @default("")
+  addressLine1          String         @default("") @map("address_line1")
+  addressLine2          String         @default("") @map("address_line2")
+  city                  String         @default("")
+  postcode              String         @default("")
+  country               String         @default("GB")
+  ageConfirmed          Boolean        @default(false) @map("age_confirmed")
+  minimumAge            Int?           @map("minimum_age")
   // Whole-order questions. JSON, because a checkout is short-lived and an order keeps real rows.
-  orderAnswers   Json           @default("[]") @map("order_answers")
-  currency       String         @db.Char(3)
-  feeMode        String         @map("fee_mode")
-  vatRateBp      Int            @map("vat_rate_bp")
-  expiresAt      DateTime       @map("expires_at") @db.Timestamptz
+  orderAnswers          Json           @default("[]") @map("order_answers")
+  currency              String         @db.Char(3)
+  feeMode               String         @map("fee_mode")
+  vatRateBp             Int            @map("vat_rate_bp")
+  expiresAt             DateTime       @map("expires_at") @db.Timestamptz
   // Set once, when payment first starts, which also extends the hold once.
-  paymentStartedAt DateTime? @map("payment_started_at") @db.Timestamptz
-  paymentIntentId String? @unique @map("payment_intent_id")
+  paymentStartedAt      DateTime?      @map("payment_started_at") @db.Timestamptz
+  paymentIntentId       String?        @unique @map("payment_intent_id")
   // Goes up when a payment is cancelled, so its replacement gets a new idempotency key.
-  paymentAttempt Int            @default(0) @map("payment_attempt")
+  paymentAttempt        Int            @default(0) @map("payment_attempt")
   // The code's terms when it was applied, so a later edit can't change this buyer's price.
-  promoCodeId           String?  @map("promo_code_id") @db.Uuid
-  promoCode             String?  @map("promo_code")
-  discountType          String?  @map("discount_type")
-  discountValue         Int?     @map("discount_value")
-  discountTicketTypeIds String[] @default([]) @map("discount_ticket_type_ids") @db.Uuid
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  promoCodeId           String?        @map("promo_code_id") @db.Uuid
+  promoCode             String?        @map("promo_code")
+  discountType          String?        @map("discount_type")
+  discountValue         Int?           @map("discount_value")
+  discountTicketTypeIds String[]       @default([]) @map("discount_ticket_type_ids") @db.Uuid
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 
   items CheckoutItem[]
   event Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)

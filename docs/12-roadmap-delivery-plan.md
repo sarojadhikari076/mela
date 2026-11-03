@@ -114,7 +114,7 @@ flowchart LR
 - [x] Promo codes with atomic limits, entered by buyers at any step of checkout, and bulk generation
 - [x] Fee modes and VAT settings (checkout stores the rate on each order when it arrives)
 - [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
-- [x] Team invites and roles (door staff limited to one event comes with the scanner, and event managers limited to assigned events is still to come)
+- [x] Team invites and roles, with door staff limited to the events and gates they're assigned (event managers limited to assigned events is still to come)
 - [x] Setup checklist
 - [x] Duplicate event
 - [x] Audit log (team changes and event lifecycle. Refunds, exports, impersonation and payout changes join it as they're built)
@@ -155,7 +155,7 @@ Everything stays local until the MVP is built end to end. The MVP is the feature
 ## Phase 4: Door, guests and reporting
 
 - [ ] Offline manifests, offline scanning, sync with conflict flags
-- [ ] Gates and live attendance
+- [ ] Gates and live attendance (gates with ticket rules, staff per gate and live arrivals by gate are done)
 - [ ] Guest lists: manual and CSV with preview and validation
 - [ ] Box office sale mode
 - [ ] Reporting read models

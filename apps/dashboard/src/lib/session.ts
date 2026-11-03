@@ -25,6 +25,9 @@ import {
   listOrders,
   listOrganizationOrders,
   getVatSettings,
+  getCheckinStats as fetchCheckinStats,
+  listEventStaff,
+  listGates,
 } from '@ticketpulse/api-client';
 import {
   attendeeListSchema,
@@ -268,4 +271,20 @@ export async function getCategories(organizationId: string, eventId: string) {
 
 export async function getTicketTypes(organizationId: string, eventId: string) {
   return listTicketTypes(getApiClient(), await getCookie(), organizationId, eventId);
+}
+
+/** Null when the role can't see gates, which only finance can't. */
+export async function getGates(organizationId: string, eventId: string) {
+  return (
+    (await listGates(getApiClient(), await getCookie(), organizationId, eventId))?.items ?? null
+  );
+}
+
+/** Null when the role can't decide who works the door. */
+export async function getEventStaff(organizationId: string, eventId: string) {
+  return listEventStaff(getApiClient(), await getCookie(), organizationId, eventId);
+}
+
+export async function getCheckinStats(organizationId: string, eventId: string) {
+  return fetchCheckinStats(getApiClient(), await getCookie(), organizationId, eventId);
 }
