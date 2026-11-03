@@ -56,6 +56,10 @@ function toRefundState({ id, status, failure_reason: reason }: Stripe.Refund): R
   };
 }
 
+function isWalletReady({ apple_pay: apple, google_pay: google }: Stripe.PaymentMethodDomain) {
+  return apple.status === ACTIVE && google.status === ACTIVE;
+}
+
 function isSnapshot(rawBody: Buffer): boolean {
   try {
     return (JSON.parse(rawBody.toString()) as { object?: unknown }).object === 'event';
@@ -217,6 +221,24 @@ export class StripeGateway extends PaymentGateway {
 
       throw error;
     }
+  }
+
+  async registerWalletDomain(accountId: string, domain: string): Promise<boolean> {
+    const options = { stripeAccount: accountId };
+    const {
+      data: [existing],
+    } = await this.stripe.paymentMethodDomains.list({ domain_name: domain, limit: 1 }, options);
+    // Created before the domain was ready, so Stripe is asked to check it again.
+    const found = existing
+      ? isWalletReady(existing)
+        ? existing
+        : await this.stripe.paymentMethodDomains.validate(existing.id, {}, options)
+      : await this.stripe.paymentMethodDomains.create(
+          { domain_name: domain, enabled: true },
+          { ...options, idempotencyKey: `wallet-domain-${accountId}-${domain}` },
+        );
+
+    return isWalletReady(found);
   }
 
   get isConfigured(): boolean {

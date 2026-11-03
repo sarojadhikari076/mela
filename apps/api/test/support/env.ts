@@ -29,3 +29,6 @@ Object.assign(process.env, {
 
 // Tests run from one address. `rate-limit.test.ts` turns limits on for itself.
 process.env.RATE_LIMITS ??= 'off';
+
+// Test accounts sign in with a password alone. `two-factor.test.ts` requires it for itself.
+process.env.TWO_FACTOR_REQUIRED ??= 'off';

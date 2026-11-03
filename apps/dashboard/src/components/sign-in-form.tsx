@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCall } from '../lib/auth-client';
+import { authClient, runAuthCallFor } from '../lib/auth-client';
 import { FormError } from './form-error';
 import { FormTextField } from './form-text-field';
 
@@ -25,10 +25,16 @@ export function SignInForm({ next = '/' }: { next?: Route }) {
   async function signIn(values: SignInInput) {
     setFormError(null);
 
-    const failure = await runAuthCall(() => authClient.signIn.email(values));
+    const result = await runAuthCallFor(() => authClient.signIn.email(values));
 
-    if (failure) {
-      setFormError(failure);
+    if (!result.ok) {
+      setFormError(result.message);
+      return;
+    }
+
+    // The password was right, and the account has 2FA, so there's no session until the code.
+    if ('twoFactorRedirect' in result.data && result.data.twoFactorRedirect) {
+      router.push(next === '/' ? '/sign-in/verify' : '/sign-in/verify?next=invite');
       return;
     }
 

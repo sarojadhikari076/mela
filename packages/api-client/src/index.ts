@@ -8,6 +8,7 @@ import {
   eventsControllerList,
   healthControllerReady,
   meControllerMe,
+  signInMethodsControllerMethods,
   optionGroupsControllerList,
   promoCodesControllerBatches,
   promoCodesControllerList,
@@ -143,6 +144,25 @@ export async function getReadiness(client: ApiClient): Promise<ReadinessDtoOutpu
     return data ?? error;
   } catch {
     return null;
+  }
+}
+
+const NO_SIGN_IN_METHODS = { google: false, apple: false };
+
+/** Falls back to password only, so the sign-in page still works when the API can't say. */
+export async function getSignInMethods(
+  client: ApiClient,
+): Promise<{ google: boolean; apple: boolean }> {
+  try {
+    const { data } = await signInMethodsControllerMethods({
+      client,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+
+    return data ?? NO_SIGN_IN_METHODS;
+  } catch {
+    return NO_SIGN_IN_METHODS;
   }
 }
 

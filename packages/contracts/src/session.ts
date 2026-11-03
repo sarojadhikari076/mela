@@ -1,10 +1,34 @@
 import { z } from 'zod';
 
+import { TWO_FACTOR_ROLES } from './auth.js';
+import type { OrganizationRole } from './organization.js';
+
 export const currentUserSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   email: z.email(),
   activeOrganizationId: z.uuid().nullable(),
+  /** Has a password, so linking Google or Apple and setting up 2FA ask for it. */
+  hasPassword: z.boolean(),
+  /** `enforced` is off only on machines that set TWO_FACTOR_REQUIRED=off, such as local ones. */
+  twoFactor: z.object({ enabled: z.boolean(), enforced: z.boolean() }),
 });
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;
+
+/**
+ * Whether this person must set up 2FA before working in an organisation where they hold `role`.
+ * Google and Apple sign-ins aren't challenged, because the provider checks who it is, so an
+ * account with no password has nothing to protect here. The API and dashboard both ask this.
+ */
+export function needsTwoFactor(
+  { hasPassword, twoFactor }: Pick<CurrentUser, 'hasPassword' | 'twoFactor'>,
+  role: OrganizationRole,
+): boolean {
+  return (
+    twoFactor.enforced &&
+    !twoFactor.enabled &&
+    hasPassword &&
+    TWO_FACTOR_ROLES.some((needed) => needed === role)
+  );
+}

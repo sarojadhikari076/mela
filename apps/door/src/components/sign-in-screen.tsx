@@ -8,12 +8,23 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import type { SignInResult } from '../lib/use-session';
+
 const fieldsSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email('Enter your email address')),
   password: z.string().min(1, 'Enter your password'),
+  // Only asked once the password was right and the account has 2FA.
+  code: z.string().transform((code) => code.replace(/\s/g, '')),
 });
 
 type Fields = z.infer<typeof fieldsSchema>;
+
+const LABELS = { email: 'Email', password: 'Password', code: 'Code from your app' } as const;
+const AUTOCOMPLETE = {
+  email: 'username',
+  password: 'current-password',
+  code: 'one-time-code',
+} as const;
 
 /** The same account as the dashboard. Someone has to have put you on an event to see it here. */
 export function SignInScreen({
@@ -21,17 +32,32 @@ export function SignInScreen({
   onSignIn,
 }: {
   reason: string | null;
-  onSignIn: (email: string, password: string) => Promise<string | null>;
+  onSignIn: (email: string, password: string, code?: string) => Promise<SignInResult>;
 }) {
   const [problem, setProblem] = useState<string | null>(reason);
-  const { control, handleSubmit, formState } = useForm<Fields>({
+  const [needsCode, setNeedsCode] = useState(false);
+  const { control, handleSubmit, formState } = useForm<
+    z.input<typeof fieldsSchema>,
+    unknown,
+    Fields
+  >({
     resolver: zodResolver(fieldsSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: '', password: '', code: '' },
   });
 
-  const submit = handleSubmit(async ({ email, password }) => {
-    setProblem(await onSignIn(email, password));
+  const submit = handleSubmit(async ({ email, password, code }) => {
+    if (needsCode && !/^\d{6}$/.test(code)) {
+      setProblem('Enter the 6-digit code from your authenticator app.');
+      return;
+    }
+
+    const result = await onSignIn(email, password, needsCode ? code : undefined);
+
+    setProblem(result.problem);
+    setNeedsCode(result.needsCode);
   });
+
+  const fields = needsCode ? (['code'] as const) : (['email', 'password'] as const);
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 p-6">
@@ -52,7 +78,12 @@ export function SignInScreen({
             {problem}
           </p>
         )}
-        {(['email', 'password'] as const).map((name) => (
+        {needsCode && (
+          <p className="text-neutral-300">
+            Open your authenticator app and enter the code for TicketPulse.
+          </p>
+        )}
+        {fields.map((name) => (
           <Controller
             key={name}
             control={control}
@@ -63,16 +94,17 @@ export function SignInScreen({
                 isInvalid={fieldState.invalid}
                 isRequired
                 name={field.name}
-                type={name}
+                type={name === 'code' ? 'text' : name}
                 validationBehavior="aria"
                 value={field.value}
                 onBlur={field.onBlur}
                 onChange={field.onChange}
               >
-                <Label>{name === 'email' ? 'Email' : 'Password'}</Label>
+                <Label>{LABELS[name]}</Label>
                 <Input
                   ref={field.ref}
-                  autoComplete={name === 'email' ? 'username' : 'current-password'}
+                  autoComplete={AUTOCOMPLETE[name]}
+                  {...(name === 'code' && { autoFocus: true, inputMode: 'numeric' as const })}
                 />
                 <FieldError>{fieldState.error?.message}</FieldError>
               </TextField>
@@ -83,7 +115,7 @@ export function SignInScreen({
           {({ isPending }) => (
             <>
               {isPending ? <Spinner color="current" size="sm" /> : <ArrowRight aria-hidden />}
-              Sign in
+              {needsCode ? 'Verify' : 'Sign in'}
             </>
           )}
         </Button>

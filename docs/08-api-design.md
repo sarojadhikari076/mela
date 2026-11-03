@@ -34,7 +34,8 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 | Rate limits | Standard `RateLimit-*` headers, returning 429 |
 | Validation | 422 `application/problem+json` with code `VALIDATION_FAILED`, listing each field in `meta.fields` |
 | Health | `/health/live` and `/health/ready` sit outside `/v1`. Readiness returns 503 with the same body when a dependency is down |
-| Sign-in | Better Auth owns `/v1/auth/*`, so those routes are not in the OpenAPI document. Its organization routes are closed except `set-active`, because the organizations module owns those rules |
+| Sign-in | Better Auth owns `/v1/auth/*`, so those routes are not in the OpenAPI document. That includes Google and Apple, at `/v1/auth/sign-in/social` and `/v1/auth/callback/:provider`, and two-step verification at `/v1/auth/two-factor/*`. Its organization routes are closed except `set-active`, because the organizations module owns those rules. `GET /v1/sign-in-methods` is public, and says which providers have credentials |
+| Two-step verification | An owner, admin or finance member who signs in with a password and hasn't set it up gets 403 `TWO_FACTOR_REQUIRED` on every organisation route, unless `TWO_FACTOR_REQUIRED=off`. `GET /v1/me` returns `hasPassword` and `twoFactor`, and `needsTwoFactor` in `packages/contracts` decides it for both sides |
 
 ## Example error
 

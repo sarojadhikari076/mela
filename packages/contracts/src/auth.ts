@@ -29,3 +29,40 @@ export const signUpSchema = z.object({
 
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
+
+/** Doc 09: these roles can move money or change the team, so a password alone isn't enough. */
+export const TWO_FACTOR_ROLES = ['owner', 'admin', 'finance'] as const;
+
+export const SOCIAL_PROVIDERS = ['google', 'apple'] as const;
+
+export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number];
+
+/** Which buttons the sign-in page shows. A provider with no credentials on the API is hidden. */
+export const signInMethodsSchema = z.object({ google: z.boolean(), apple: z.boolean() });
+
+export type SignInMethods = z.infer<typeof signInMethodsSchema>;
+
+/** Spaces are allowed, because people copy codes as the app shows them. */
+export const totpCodeSchema = z.object({
+  code: z
+    .string()
+    .transform((code) => code.replace(/\s/g, ''))
+    .pipe(z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from your app')),
+});
+
+/** Better Auth's backup codes are ten letters and digits, shown with a dash in the middle. */
+export const backupCodeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z\d]{5}-?[A-Za-z\d]{5}$/, 'Enter one of your backup codes, like abcde-12345')
+    .transform((code) => (code.includes('-') ? code : `${code.slice(0, 5)}-${code.slice(5)}`)),
+});
+
+export const confirmPasswordSchema = z.object({
+  password: z.string().min(1, 'Enter your password'),
+});
+
+export type TotpCodeInput = z.input<typeof totpCodeSchema>;
+export type BackupCodeInput = z.input<typeof backupCodeSchema>;
+export type ConfirmPasswordInput = z.infer<typeof confirmPasswordSchema>;

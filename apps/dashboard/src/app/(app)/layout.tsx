@@ -1,5 +1,5 @@
 import { ToastProvider } from '@heroui/react';
-import { EVENT_EDITOR_ROLES, ORDER_READER_ROLES } from '@ticketpulse/contracts';
+import { EVENT_EDITOR_ROLES, needsTwoFactor, ORDER_READER_ROLES } from '@ticketpulse/contracts';
 import { Logo } from '@ticketpulse/ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -54,6 +54,11 @@ export default async function AppLayout({
 
   if (!active) {
     redirect('/organizations/new');
+  }
+
+  // The API refuses this role's routes until it's done, so nothing here would load anyway.
+  if (needsTwoFactor(user, active.role)) {
+    redirect('/security');
   }
 
   // A problem here shouldn't take the whole dashboard down with it.

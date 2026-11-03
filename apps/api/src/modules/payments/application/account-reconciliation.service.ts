@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { AuditLog, SYSTEM_ACTOR } from '../../../core/audit/audit-log.js';
+import { EnvService } from '../../../core/config/env.service.js';
+import { walletDomain } from '../domain/wallet-domain.js';
 import { PaymentAccountsRepository } from '../infrastructure/payment-accounts.repository.js';
 import { PaymentGateway } from '../infrastructure/payment-gateway.js';
 
@@ -12,13 +14,17 @@ import { PaymentGateway } from '../infrastructure/payment-gateway.js';
 @Injectable()
 export class AccountReconciliation {
   private readonly logger = new Logger(AccountReconciliation.name);
+  private readonly walletDomain: string | null;
 
   constructor(
     private readonly cls: ClsService,
     private readonly audit: AuditLog,
     private readonly accounts: PaymentAccountsRepository,
     private readonly gateway: PaymentGateway,
-  ) {}
+    env: EnvService,
+  ) {
+    this.walletDomain = walletDomain(env.get('WEB_URL'), env.get('STRIPE_WALLET_DOMAIN'));
+  }
 
   async run(): Promise<void> {
     // Locally with no Stripe key, there's nobody to ask.
@@ -51,6 +57,23 @@ export class AccountReconciliation {
       await this.accounts.applyState(stripeAccountId, name, state);
     });
 
+    if (state.chargesEnabled && this.walletDomain && account.walletDomain !== this.walletDomain) {
+      await this.registerWalletDomain(stripeAccountId, this.walletDomain);
+    }
+
     return true;
+  }
+
+  /** A failure only hides the wallet buttons, so it waits for the next run rather than failing this. */
+  private async registerWalletDomain(stripeAccountId: string, domain: string): Promise<void> {
+    try {
+      if (await this.gateway.registerWalletDomain(stripeAccountId, domain)) {
+        await this.accounts.saveWalletDomain(stripeAccountId, domain);
+      } else {
+        this.logger.warn({ stripeAccountId, domain }, 'Stripe has the wallet domain, inactive');
+      }
+    } catch (error) {
+      this.logger.warn({ stripeAccountId, domain, error }, 'Could not register the wallet domain');
+    }
   }
 }

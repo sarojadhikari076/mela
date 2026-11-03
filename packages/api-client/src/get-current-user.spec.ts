@@ -9,6 +9,8 @@ const user = {
   name: 'Alex Organiser',
   email: 'alex@example.com',
   activeOrganizationId: null,
+  hasPassword: true,
+  twoFactor: { enabled: false, enforced: true },
 };
 
 function respondWith(status: number, body: unknown): typeof fetch {

@@ -75,7 +75,8 @@ flowchart LR
 
 **Identity and tenancy**
 
-- [x] Better Auth: sign-up, sign-in, sessions, by email and password (Google and passkeys are still to come)
+- [x] Better Auth: sign-up, sign-in, sessions, by email and password, Google and Apple (Apple needs HTTPS, so it's proven at staging, and passkeys are still to come)
+- [x] Two-step verification with an authenticator app and backup codes, required for owners, admins and finance (doc 03 had it in M3, and doc 09 at launch)
 - [x] Organizations, members, roles (invites come with Phase 2's team work)
 - [x] Deny-by-default authorization guard and tenant context
 - [x] Automated tenant and authorization test harness
@@ -93,7 +94,7 @@ flowchart LR
 **Paying and receiving**
 
 - [x] Checkout API and page
-- [ ] Payment Element with Apple Pay and Google Pay (cards work on real Stripe, and wallet buttons are built. Proving them needs HTTPS and a registered domain, so this waits for staging)
+- [ ] Payment Element with Apple Pay and Google Pay (cards work on real Stripe, wallet buttons are built, and the storefront's domain is registered on each connected account automatically. Proving them needs HTTPS, so this waits for staging)
 - [x] Webhook intake, idempotent processing
 - [x] Order creation, signed QR tickets
 - [x] Confirmation email and web ticket

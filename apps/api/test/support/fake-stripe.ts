@@ -22,6 +22,9 @@ export class FakeStripe extends StripeGateway {
   refusal: string | null = null;
   isRefundsDown = false;
   feeRefunded = 0;
+  walletDomains: { accountId: string; domain: string }[] = [];
+  isWalletDomainRefused = false;
+  isWalletDomainActive = true;
 
   constructor() {
     super(new EnvService(new ConfigService(parseEnv(process.env))));
@@ -99,6 +102,16 @@ export class FakeStripe extends StripeGateway {
     }
 
     return Promise.resolve(true);
+  }
+
+  override registerWalletDomain(accountId: string, domain: string): Promise<boolean> {
+    if (this.isWalletDomainRefused) {
+      return Promise.reject(new Error('Stripe refused the domain'));
+    }
+
+    this.walletDomains.push({ accountId, domain });
+
+    return Promise.resolve(this.isWalletDomainActive);
   }
 
   setStatus(id: string, status: string): void {

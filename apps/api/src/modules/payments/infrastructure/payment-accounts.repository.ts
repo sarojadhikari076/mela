@@ -7,6 +7,7 @@ import { payoutStatus, type StripeAccountState } from '../domain/payout-status.j
 export type PaymentAccountRecord = StripeAccountState & {
   organizationId: string;
   stripeAccountId: string;
+  walletDomain: string | null;
 };
 
 @Injectable()
@@ -82,6 +83,10 @@ export class PaymentAccountsRepository {
         });
       }
     });
+  }
+
+  async saveWalletDomain(stripeAccountId: string, walletDomain: string): Promise<void> {
+    await this.prisma.paymentAccount.update({ where: { stripeAccountId }, data: { walletDomain } });
   }
 
   async organizationName(organizationId: string): Promise<string> {

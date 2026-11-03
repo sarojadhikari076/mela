@@ -117,6 +117,27 @@
         ]
       }
     },
+    "/v1/sign-in-methods": {
+      "get": {
+        "operationId": "SignInMethodsController_methods",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInMethodsDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Identity"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/invitations": {
       "get": {
         "operationId": "InvitationsController_list",
@@ -9760,13 +9781,50 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "nullable": true
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "twoFactor": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "enforced": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "enforced"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "id",
           "name",
           "email",
-          "activeOrganizationId"
+          "activeOrganizationId",
+          "hasPassword",
+          "twoFactor"
+        ],
+        "additionalProperties": false
+      },
+      "SignInMethodsDto_Output": {
+        "type": "object",
+        "properties": {
+          "google": {
+            "type": "boolean"
+          },
+          "apple": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "google",
+          "apple"
         ],
         "additionalProperties": false
       },

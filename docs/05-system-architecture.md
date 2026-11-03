@@ -237,7 +237,7 @@ Edits appear within a minute. An internal revalidation endpoint can make that se
 - Server components call the API using the generated client.
 - Dashboard pages are server components that read through `apps/dashboard/src/lib/session.ts`. Client components call the same generated client through `attempt`, which turns a reply into success or the API's own words.
 - Dashboard forms use HeroUI components, wired to React Hook Form and the shared Zod schemas. Plain HTML is only for layout elements HeroUI doesn't provide, such as `main` and `header`.
-- Sign-in calls go straight from the browser to Better Auth on the API, using `NEXT_PUBLIC_API_URL`, which `next.config.ts` derives from `API_URL`. Server components forward the session cookie to `GET /v1/me`, so the API decides who is signed in.
+- Sign-in calls go straight from the browser to Better Auth on the API, using `NEXT_PUBLIC_API_URL`, which `next.config.ts` derives from `API_URL`. Server components forward the session cookie to `GET /v1/me`, so the API decides who is signed in. Google and Apple go through the API too: the dashboard asks Better Auth for the provider's address, the provider returns to `/v1/auth/callback/:provider` on the API, and the API sends the browser back to the dashboard signed in. The dashboard's 2FA QR code is drawn in the browser with `qrcode`.
 - Next.js server actions are not used for business logic. All logic stays in the API, so the future mobile app and public API get identical behaviour.
 
 ### Tenant routing

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRightFromSquare, Gear, Persons } from '@gravity-ui/icons';
+import { ArrowRightFromSquare, Gear, Persons, Shield } from '@gravity-ui/icons';
 import {
   AvatarFallback,
   AvatarRoot,
@@ -60,6 +60,8 @@ export function UserMenu({
       router.push('/team');
     } else if (key === 'settings') {
       router.push('/settings');
+    } else if (key === 'security') {
+      router.push('/security');
     }
   }
 
@@ -101,6 +103,10 @@ export function UserMenu({
             </DropdownSection>
           ) : null}
           <DropdownSection>
+            <DropdownItem id="security" textValue="Security">
+              <Shield aria-hidden />
+              <Label>Security</Label>
+            </DropdownItem>
             <DropdownItem id="sign-out" textValue="Sign out" variant="danger">
               <ArrowRightFromSquare aria-hidden />
               <Label>Sign out</Label>

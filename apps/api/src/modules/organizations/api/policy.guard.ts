@@ -12,6 +12,7 @@ import { AuditLog } from '../../../core/audit/audit-log.js';
 import { POLICY_KEY, type Policy } from '../../../core/authorization/policy.js';
 import { EventNotAssignedError } from '../../../core/tenancy/event-scope.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { TwoFactorPolicy, type SessionUser } from '../../identity/index.js';
 import { OrganizationNotFoundError } from '../domain/organization-errors.js';
 import { EventStaffRepository } from '../infrastructure/event-staff.repository.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
@@ -21,7 +22,7 @@ const organizationIdSchema = z.uuid();
 type AuthorizedRequest = {
   params: { orgId?: string; eventId?: string };
   ip?: string;
-  user?: { id: string; name: string; email: string } | null;
+  user?: (SessionUser & { name: string; email: string }) | null;
 };
 
 /**
@@ -36,6 +37,7 @@ export class PolicyGuard implements CanActivate {
     private readonly eventStaff: EventStaffRepository,
     private readonly tenant: TenantContext,
     private readonly audit: AuditLog,
+    private readonly twoFactor: TwoFactorPolicy,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -66,16 +68,18 @@ export class PolicyGuard implements CanActivate {
       return true;
     }
 
-    await this.authorizeMember(request.params, request.user.id, policy.roles);
+    await this.authorizeMember(request.params, request.user, policy.roles);
 
     return true;
   }
 
   private async authorizeMember(
     { orgId: organizationId, eventId }: AuthorizedRequest['params'],
-    userId: string,
+    user: SessionUser,
     roles: readonly string[],
   ): Promise<void> {
+    const userId = user.id;
+
     if (!organizationIdSchema.safeParse(organizationId).success || !organizationId) {
       throw new OrganizationNotFoundError();
     }
@@ -90,6 +94,9 @@ export class PolicyGuard implements CanActivate {
     if (!roles.includes(role)) {
       throw new ForbiddenException();
     }
+
+    // After the role check, so someone the route would refuse anyway learns nothing more.
+    await this.twoFactor.assert(user, role);
 
     this.tenant.enter(organizationId);
     this.tenant.enterMember({ userId, role });

@@ -7,6 +7,9 @@
 | AI builds faster than the owner can verify | High | High | Finish verifying each feature before starting the next, and use the cut list in doc 12 |
 | Broken code reaches `main` with no PR gate | Medium | High | Local hooks, AI review, owner testing before push, and staging before production |
 | The only copy of the code is on one machine until the release gate | Medium | Critical | Back up the machine with Time Machine, and keep a regular `git bundle` copy of the repository in private cloud storage |
+| An owner loses their phone and their backup codes, and can't sign in | Medium | High | Backup codes are shown once with copy and download. There's no support reset yet, so one needs building before real organisers, with identity checks, because it's the obvious way to take over an account |
+| Apple sign-in stops working when its client secret passes 180 days | Low | Medium | Every deploy restarts the API, which makes a new one. Add an alert at the release gate if the API has been up 150 days |
+| An owner with 2FA, or one who must set it up, can't use the door app until they do. Door staff are never asked | Low | Low | The door app asks for the code after the password. An owner who hasn't set it up sees no events there, and the dashboard sends them to Security |
 | Seating grows out of control | Medium | High | Generator-based builder only, with a fixed scope |
 | Money bug | Medium | Critical | Test-first, reconciliation, staged rollout |
 | Payment plan default disputes | Medium | High | Clear terms before purchase, and reminders |

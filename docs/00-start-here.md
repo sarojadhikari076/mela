@@ -28,6 +28,7 @@ Every doc is written so that a person or a Claude session can start from it with
 | 14 | Decision Log | Architecture decisions and why they were made |
 | 15 | Portfolio & Career Plan | Turning the build into senior-level evidence |
 | 16 | Risks & Open Questions | What could go wrong, what is still undecided |
+| 17 | Credentials Setup | How to get Google, Apple and Stripe keys, where they go, and how to test them |
 
 `STATUS.md` holds the live state of the build: what's built, what's broken, and what's next.
 

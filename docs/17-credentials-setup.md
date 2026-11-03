@@ -1,0 +1,135 @@
+# 17. Credentials Setup
+
+How to get every outside key TicketPulse needs, where it goes, and how to check it worked. Written for someone who has never set these up before. Each section says what you get, why, the steps, and how to test.
+
+## How secrets work here
+
+- **`.env` holds real values, and only on your machine.** Git ignores it. `.env.example` lists every setting with no real values, and is committed. Never paste a real secret into `.env.example`, a doc, a commit message or a screenshot.
+- **The API reads `.env` once, when it starts.** After changing it, stop `pnpm dev` and start it again.
+- **Bad settings stop the API at boot,** with a message naming the setting. For example, setting `GOOGLE_CLIENT_ID` without `GOOGLE_CLIENT_SECRET` fails straight away, rather than failing at a buyer's sign-in.
+- **A client ID is public, and a secret isn't.** Google's client ID and Apple's Services ID appear in the browser's address bar during sign-in, so they're safe to see. The Google client secret, Apple's `.p8` key and every Stripe `sk_` key are passwords. Treat them like one.
+- **Test and live are separate.** Every provider here has a test or development mode, and local machines only ever use it. The API refuses a live Stripe key outside production.
+- **At the release gate,** these values move into the hosting provider's secret settings (doc 10), with new production credentials, not the local ones.
+
+If you'd rather not paste a secret into a chat with Claude, put it in `.env` yourself and say it's done. Claude only needs to know it's there.
+
+## Two-step verification
+
+**Nothing to set up.** It uses an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy. No outside service is involved, and no codes are sent by email or text.
+
+**How it works.** When you turn it on, the API makes a secret, shows it as a QR code, and your app stores it. Every 30 seconds, your app and the API each work out a 6-digit code from that secret and the time, so they agree without talking to each other. The secret and the backup codes are stored encrypted with `BETTER_AUTH_SECRET`. Ten wrong codes lock the account for 15 minutes.
+
+**`TWO_FACTOR_REQUIRED`.** Doc 09 requires it for owners, admins and finance. It's on unless set to `off`. Local `.env` files set it to `off`, so the seeded accounts sign in with a password alone. To see the rule working, set it to `on` and restart `pnpm dev`: signing in as `admin@ticketpulse.com` goes straight to Security, and nothing else opens until 2FA is set up. Set it back to `off` afterwards, or turn 2FA off again on Security, because the browser tests sign in as admin with a password.
+
+**Accounts that only use Google or Apple** aren't asked for a code, because Google or Apple has already checked who it is. Doc 14, decision 249.
+
+## Sign in with Google
+
+**What you get:** a client ID and a client secret. **Cost:** free. **Works on localhost:** yes.
+
+1. Go to https://console.cloud.google.com and sign in with your Google account.
+2. At the top, open the project picker and choose **New project**. Name it `TicketPulse`, then select it.
+3. Open the menu, then **Google Auth Platform**. If it asks you to get started, fill in:
+   - **App name:** TicketPulse
+   - **User support email:** your email
+   - **Audience:** External
+   - **Contact email:** your email
+4. Under **Audience**, leave it in **Testing**, and add your own Gmail address under **Test users**. Only test users can sign in while it's in testing, which is what you want for now.
+5. Under **Data access**, nothing needs adding. TicketPulse only asks for `openid`, `email` and `profile`, which need no review by Google.
+6. Under **Clients**, choose **Create client**:
+   - **Application type:** Web application
+   - **Name:** TicketPulse local
+   - **Authorised JavaScript origins:** `http://localhost:3001`
+   - **Authorised redirect URIs:** `http://localhost:4000/v1/auth/callback/google`
+7. Choose **Create**. Copy the **Client ID** and **Client secret**. Google only shows the secret in full now, so copy it before closing.
+8. Add both to `.env`:
+
+   ```
+   GOOGLE_CLIENT_ID=1234567890-abc.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=GOCSPX-...
+   ```
+
+9. Restart `pnpm dev`.
+
+**The redirect URI is the API's address, not the dashboard's.** Google sends the browser back to the API, which checks the answer, creates the session, then sends the browser on to the dashboard. If Google says `redirect_uri_mismatch`, the URI in step 6 doesn't exactly match, down to `http` and the port.
+
+**Test it.**
+
+1. Open http://localhost:3001/sign-in. **Continue with Google** appears above the email form.
+2. Choose it, pick your test user, and you land on "Create your organisation" as a new person.
+3. Sign out. Sign up with a password using the same Gmail address: it says the account exists. Sign in with Google instead.
+4. Make a password account with a different address, sign in, and open **Security** from the account menu. **Connected accounts** lists Google. **Connect** only works with a Google account whose email matches.
+
+**At the release gate:** create a second client, `TicketPulse production`, with `https://app.<domain>` as the origin and `https://api.<domain>/v1/auth/callback/google` as the redirect URI. Then choose **Publish app** under **Audience**, so anyone can sign in. Google asks for a privacy policy and terms link on **Branding** first.
+
+## Sign in with Apple
+
+**What you get:** a Services ID, a Team ID, a Key ID and a `.p8` private key. **Cost:** the Apple Developer Program, 99 USD a year. **Works on localhost:** no. Apple only sends people back to an HTTPS address on a domain you've registered with it, so this is tested on staging.
+
+1. Join the Apple Developer Program at https://developer.apple.com/programs/ with your Apple ID. It can take a day or two to be approved.
+2. Your **Team ID** is at the top right of https://developer.apple.com/account, under your name. It's 10 characters.
+3. Go to **Certificates, Identifiers & Profiles**, then **Identifiers**, then **+**:
+   - Choose **App IDs**, then **App**.
+   - **Description:** TicketPulse. **Bundle ID:** explicit, `com.ticketpulse.app` or your own reverse domain.
+   - Tick **Sign in with Apple** under Capabilities. Continue and register.
+4. **Identifiers**, then **+** again:
+   - Choose **Services IDs**. **Description:** TicketPulse web sign-in. **Identifier:** `com.ticketpulse.signin`. This identifier is your `APPLE_CLIENT_ID`.
+   - Register it, open it, tick **Sign in with Apple**, and choose **Configure**:
+     - **Primary App ID:** the one from step 3.
+     - **Domains and Subdomains:** your API's domain, such as `api.staging.ticketpulse.co.uk`. No `https://`.
+     - **Return URLs:** `https://api.staging.ticketpulse.co.uk/v1/auth/callback/apple`
+   - Save, then Continue and Save.
+5. **Keys**, then **+**:
+   - **Key name:** TicketPulse sign in. Tick **Sign in with Apple**, choose **Configure**, and pick the App ID from step 3.
+   - Register, then **Download**. You get a file named `AuthKey_XXXXXXXXXX.p8`. **Apple lets you download it only once**, so keep it in a password manager. The 10 characters in its name are your **Key ID**.
+6. Add all four to the environment. The key has line breaks, which an environment variable can carry as `\n`:
+
+   ```
+   APPLE_CLIENT_ID=com.ticketpulse.signin
+   APPLE_TEAM_ID=ABCDE12345
+   APPLE_KEY_ID=XXXXXXXXXX
+   APPLE_PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\nMIGT...\n-----END PRIVATE KEY-----
+   ```
+
+   To turn the file into one line: `awk 'NF {printf "%s\\n", $0}' AuthKey_XXXXXXXXXX.p8`
+
+7. Restart the API.
+
+**Why there are four values.** Google gives a fixed secret. Apple instead has the API sign a short token with your `.p8` key each time it starts, naming your team and Services ID, and that token acts as the secret. Apple accepts one for up to six months, so the API makes one lasting 180 days, and **the API must restart at least every 180 days**. Every deploy restarts it. Doc 16 has the risk.
+
+**What's different about Apple.** People can choose **Hide My Email**, so the address you see is a random `@privaterelay.appleid.com` one that forwards to them. Apple sends the person's name only the first time they sign in, and TicketPulse uses the start of the email if it never arrives.
+
+**Test it, on staging.** **Continue with Apple** appears on sign-in. It opens Apple's page, and returns signed in.
+
+## Apple Pay and Google Pay
+
+**What you get:** nothing to copy. **Cost:** free, with Stripe's usual card fees. **Works on localhost:** no. Both need HTTPS and a domain registered with Stripe.
+
+TicketPulse charges on each organiser's own Stripe account (doc 14, decision 008), so Stripe shows the wallet buttons only on a domain registered on that organiser's account, not just ours. **The API does this for you.** When an organiser's account can take payments, the next account refresh, from the webhook or the hourly run, registers the storefront's domain on it and saves it in `payment_account.wallet_domain`. If Stripe refuses, it logs a warning and tries again the next hour.
+
+The domain is `WEB_URL`'s host. Set `STRIPE_WALLET_DOMAIN` only when the storefront is served from somewhere else. Locally, `localhost` is skipped, because Stripe can't reach it to check.
+
+1. In the Stripe Dashboard, in test mode, open **Settings**, then **Payment methods**. Check **Apple Pay** and **Google Pay** are on. Apple Pay is on by default.
+2. Under **Connect**, then **Payment methods**, check both are on for connected accounts too. Organisers with their own Stripe dashboard can turn them off for themselves.
+3. You don't need an Apple merchant ID, because Stripe registers the domain with Apple. If the organiser's **Payment method domains** page shows Apple Pay as inactive, Stripe wants its domain association file: download it from that page, save it as `apps/web/public/.well-known/apple-developer-merchantid-domain-association`, and deploy. The hourly refresh asks Stripe to check again by itself.
+
+**Test it, on staging.**
+
+1. Pay for a ticket on the staging storefront in Chrome, signed in to a Google account with a card saved. **Google Pay** appears above the card form. In test mode, Stripe swaps the real card for a test one, so nothing is charged.
+2. On an iPhone or a Mac with a card in Wallet, use Safari. **Apple Pay** appears. In test mode it isn't charged either.
+3. In the Stripe Dashboard, open the organiser's connected account, then **Settings**, then **Payment method domains**. The storefront's domain is listed, with Apple Pay and Google Pay active.
+
+If the buttons don't appear, the device has no wallet, the page isn't on HTTPS, or the domain isn't active on that organiser's account. Stripe's page at https://docs.stripe.com/testing/wallets lists what each wallet needs.
+
+## Stripe test keys
+
+Already set up. `docs/STATUS.md` and `.env.example` describe them, and `pnpm stripe:listen` forwards webhooks.
+
+## What Claude needs from you
+
+| For | Values | How to share |
+|---|---|---|
+| Google sign-in, locally | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Put them in `.env` yourself and say it's done |
+| Apple sign-in | Apple Developer Program membership, then the four `APPLE_` values | At staging, in the hosting provider's secrets |
+| Apple Pay and Google Pay | Nothing. A staging domain with HTTPS | At the release gate |
+| Two-step verification | Nothing | — |

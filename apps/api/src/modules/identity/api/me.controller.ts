@@ -6,11 +6,13 @@ import type { CurrentUser } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Authenticated } from '../../../core/authorization/policy.js';
+import { TwoFactorPolicy, type SessionUser } from '../application/two-factor-policy.js';
 
 class CurrentUserDto extends createZodDto(currentUserSchema) {}
 class ProblemDto extends createZodDto(problemSchema) {}
 
 type SessionWithOrganization = UserSession & {
+  user: UserSession['user'] & SessionUser;
   session: UserSession['session'] & { activeOrganizationId?: string | null };
 };
 
@@ -18,16 +20,19 @@ type SessionWithOrganization = UserSession & {
 @ApiCookieAuth()
 @Controller('me')
 export class MeController {
+  constructor(private readonly twoFactor: TwoFactorPolicy) {}
+
   @Get()
   @Authenticated()
   @ZodResponse({ type: CurrentUserDto })
   @ApiUnauthorizedResponse({ type: ProblemDto.Output })
-  me(@Session() { user, session }: SessionWithOrganization): CurrentUser {
+  async me(@Session() { user, session }: SessionWithOrganization): Promise<CurrentUser> {
     return {
       id: user.id,
       name: user.name,
       email: user.email,
       activeOrganizationId: session.activeOrganizationId ?? null,
+      ...(await this.twoFactor.describe(user)),
     };
   }
 }

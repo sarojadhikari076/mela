@@ -2,7 +2,8 @@ import type { Route } from 'next';
 
 const TOKEN_KEY = 'invitation-token';
 
-export type AuthParams = { next?: string };
+/** `error` is set by Better Auth when Google or Apple sends someone back without signing in. */
+export type AuthParams = { next?: string; error?: string };
 
 /** Only ever this one page, so a crafted sign-in link can't send anyone somewhere else. */
 export function nextPage({ next }: AuthParams): Route {

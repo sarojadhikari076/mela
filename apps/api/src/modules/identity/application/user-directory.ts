@@ -24,4 +24,13 @@ export class UserDirectory {
       select: { id: true, name: true, email: true },
     });
   }
+
+  /** Better Auth keeps a password as an account whose provider is `credential`. */
+  async hasPassword(userId: string): Promise<boolean> {
+    const count = await this.prisma.account.count({
+      where: { userId, providerId: 'credential', password: { not: null } },
+    });
+
+    return count > 0;
+  }
 }

@@ -2,19 +2,22 @@
 // field names must match its schema. Database names stay snake_case through @map.
 
 model User {
-  id            String   @id @default(uuid(7)) @db.Uuid
-  name          String
-  email         String   @unique
-  emailVerified Boolean  @default(false) @map("email_verified")
-  image         String?
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  id               String   @id @default(uuid(7)) @db.Uuid
+  name             String
+  email            String   @unique
+  emailVerified    Boolean  @default(false) @map("email_verified")
+  image            String?
+  // Better Auth's two-factor plugin keeps this in step with a verified `TwoFactor` row.
+  twoFactorEnabled Boolean  @default(false) @map("two_factor_enabled")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   sessions    Session[]
   accounts    Account[]
   memberships Member[]
   eventStaff  EventStaff[]
   invitations Invitation[]
+  twoFactors  TwoFactor[]
 
   @@map("user")
 }
@@ -67,4 +70,22 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+// An authenticator app, in Better Auth's shape. The secret and backup codes are encrypted with
+// BETTER_AUTH_SECRET before they're stored, and the plugin counts failures to lock the account.
+model TwoFactor {
+  id                      String    @id @default(uuid(7)) @db.Uuid
+  userId                  String    @map("user_id") @db.Uuid
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([secret])
+  @@map("two_factor")
 }

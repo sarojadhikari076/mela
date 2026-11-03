@@ -38,11 +38,44 @@ const envSchema = z
     // Each deployed event destination has its own secret. `stripe listen` uses one for both.
     STRIPE_ACCOUNT_WEBHOOK_SECRET: z.string().min(1).optional(),
 
-    // On unless switched off, so a deployment can't forget it. Local tests run from one address.
+    // The storefront's domain for Apple Pay and Google Pay, registered on each connected account.
+    // Defaults to WEB_URL's host. Stripe can't register localhost, so it's skipped there.
+    STRIPE_WALLET_DOMAIN: z.string().min(1).optional(),
+
+    // Each provider is off until its credentials are set. See docs/17-credentials-setup.md.
+    GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+    GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+    // Apple's Services ID, not the App ID. The key is the .p8 file's contents, with `\n` allowed
+    // for line breaks so it fits on one line in an environment variable.
+    APPLE_CLIENT_ID: z.string().min(1).optional(),
+    APPLE_TEAM_ID: z.string().min(1).optional(),
+    APPLE_KEY_ID: z.string().min(1).optional(),
+    APPLE_PRIVATE_KEY: z.string().min(1).optional(),
+
+    // On unless switched off, so a deployment can't forget either. Local tests run from one
+    // address, and local test accounts sign in with a password alone.
     RATE_LIMITS: z.enum(['on', 'off']).default('on'),
+    TWO_FACTOR_REQUIRED: z.enum(['on', 'off']).default('on'),
 
     RELEASE: z.string().default('dev'),
   })
+  .refine(
+    ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) => !GOOGLE_CLIENT_ID === !GOOGLE_CLIENT_SECRET,
+    {
+      path: ['GOOGLE_CLIENT_SECRET'],
+      message: 'Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither',
+    },
+  )
+  .refine(
+    ({ APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY }) =>
+      new Set(
+        [APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY].map((value) => !value),
+      ).size === 1,
+    {
+      path: ['APPLE_PRIVATE_KEY'],
+      message: 'Set all four APPLE_ values, or none',
+    },
+  )
   .refine(
     ({ NODE_ENV, STRIPE_SECRET_KEY }) =>
       NODE_ENV === 'production' || !STRIPE_SECRET_KEY || /^(sk|rk)_test_/.test(STRIPE_SECRET_KEY),

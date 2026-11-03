@@ -1,0 +1,60 @@
+'use client';
+
+import { InputOTP, Label } from '@heroui/react';
+
+const DIGITS_ONLY = '^\\d+$';
+
+/** Six digits from an authenticator app. Pasting `123 456` works, as apps often show it. */
+export function CodeInput({
+  value,
+  onChange,
+  onComplete,
+  error,
+  isDisabled,
+  label = 'Code from your authenticator app',
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onComplete?: (value: string) => void;
+  error?: string | null;
+  isDisabled?: boolean;
+  label?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label id="code-label">{label}</Label>
+      <InputOTP
+        autoFocus
+        aria-describedby={error ? 'code-error' : undefined}
+        aria-labelledby="code-label"
+        isDisabled={isDisabled}
+        isInvalid={Boolean(error)}
+        maxLength={6}
+        name="code"
+        pasteTransformer={(text) => text.replace(/\D/g, '')}
+        pattern={DIGITS_ONLY}
+        value={value}
+        onChange={onChange}
+        onComplete={onComplete}
+      >
+        <InputOTP.Group>
+          <InputOTP.Slot index={0} />
+          <InputOTP.Slot index={1} />
+          <InputOTP.Slot index={2} />
+        </InputOTP.Group>
+        <InputOTP.Separator />
+        <InputOTP.Group>
+          <InputOTP.Slot index={3} />
+          <InputOTP.Slot index={4} />
+          <InputOTP.Slot index={5} />
+        </InputOTP.Group>
+      </InputOTP>
+      {/* Not FieldError, which only shows inside a form field. */}
+      {error && (
+        <p className="text-sm text-danger" id="code-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -9,7 +9,7 @@ import {
 import { doorControllerEvents, organizationsControllerList } from '@ticketpulse/api-client';
 import { useCallback, useEffect, useState } from 'react';
 
-import { authClient, runAuthCall } from './auth-client';
+import { authClient, runAuthCall, signInWithPassword } from './auth-client';
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
 import { OFFLINE_GRACE_MS } from './door-state';
 import { forget, seal, sealedNames, unseal, wipe } from './vault';
@@ -18,6 +18,8 @@ const SESSION = 'session';
 const EVENTS = 'events';
 
 export type DoorUser = { id: string; name: string; email: string };
+
+export type SignInResult = { problem: string | null; needsCode: boolean };
 
 type SavedSession = { user: DoorUser; checkedAt: string };
 
@@ -147,18 +149,33 @@ export function useSession() {
     };
   }, [accept]);
 
+  /**
+   * With `code`, finishes a sign-in that 2FA held back. Without, starts one, and returns
+   * `needsCode` when the account asks for its authenticator app.
+   */
   const signIn = useCallback(
-    async (email: string, password: string): Promise<string | null> => {
-      const problem = await runAuthCall(() => authClient.signIn.email({ email, password }));
+    async (email: string, password: string, code?: string): Promise<SignInResult> => {
+      if (code) {
+        const problem = await runAuthCall(() => authClient.twoFactor.verifyTotp({ code }));
 
-      if (problem) {
-        return problem;
+        if (problem) {
+          return { problem, needsCode: true };
+        }
+      } else {
+        const started = await signInWithPassword(email, password);
+
+        if (started.problem || started.needsCode) {
+          return started;
+        }
       }
 
       const reply = await askServer();
 
       if (!reply) {
-        return "We couldn't reach the server. Check your signal and try again.";
+        return {
+          problem: "We couldn't reach the server. Check your signal and try again.",
+          needsCode: false,
+        };
       }
 
       const saved = await unseal<SavedSession>(SESSION);
@@ -170,7 +187,7 @@ export function useSession() {
 
       await accept(reply.user, false);
 
-      return null;
+      return { problem: null, needsCode: false };
     },
     [accept],
   );

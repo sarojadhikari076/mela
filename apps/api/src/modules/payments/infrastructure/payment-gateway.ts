@@ -63,4 +63,10 @@ export abstract class PaymentGateway {
   abstract applicationFeeRefunded(accountId: string, paymentIntentId: string): Promise<number>;
   /** False when the money is already moving, so the payment can't be stopped. */
   abstract cancelPayment(accountId: string, paymentIntentId: string): Promise<boolean>;
+  /**
+   * Payments are direct charges, so Apple Pay and Google Pay only show on a domain registered on
+   * the organiser's own account, not the platform's. Safe to repeat. True once both are active,
+   * so a domain Stripe couldn't check yet is asked about again on the next refresh.
+   */
+  abstract registerWalletDomain(accountId: string, domain: string): Promise<boolean>;
 }
