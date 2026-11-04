@@ -1,4 +1,8 @@
-import { organizationRoleSchema, PAYOUT_STATUSES } from '@ticketpulse/contracts';
+import {
+  organizationRoleSchema,
+  PAYOUT_STATUSES,
+  SUPPORTED_CURRENCIES,
+} from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 import { z } from 'zod';
 
@@ -33,6 +37,16 @@ export const teamNoticeSchema = z.discriminatedUnion('kind', [
     kindLabel: z.string(),
     summary: z.string(),
     location: z.string(),
+  }),
+  z.object({
+    kind: z.literal('REFUNDS_OWED'),
+    organizationId: z.uuid(),
+    eventId: z.uuid(),
+    eventSlug: z.string(),
+    eventName: z.string(),
+    orders: z.number().int().positive(),
+    amountMinor: z.number().int().positive(),
+    currency: z.enum(SUPPORTED_CURRENCIES),
   }),
   z.object({
     kind: z.literal('PAYOUTS_CHANGED'),

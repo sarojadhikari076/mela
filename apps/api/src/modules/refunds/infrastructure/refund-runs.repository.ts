@@ -73,6 +73,48 @@ export class RefundRunsRepository {
     };
   }
 
+  /**
+   * Money still owed on an organisation's cancelled events, by event. Only Stripe payments count,
+   * because those are what Refund everyone can return.
+   */
+  async owedOnCancelledEvents(organizationId: string, limit: number) {
+    const rows = await this.prisma.order.groupBy({
+      by: ['eventId'],
+      where: {
+        organizationId,
+        status: { in: [...LIVE] },
+        paymentIntentId: { not: null },
+        event: { status: 'CANCELLED' },
+      },
+      _count: { _all: true },
+      _sum: { totalMinor: true, refundedMinor: true },
+      orderBy: { eventId: 'asc' },
+      take: limit,
+    });
+
+    return rows
+      .map(({ eventId, _count, _sum }) => ({
+        eventId,
+        orders: _count._all,
+        amountMinor: (_sum.totalMinor ?? 0) - (_sum.refundedMinor ?? 0),
+      }))
+      .filter(({ amountMinor }) => amountMinor > 0);
+  }
+
+  /** Only paid Stripe orders, which is what the team is told about. */
+  async owedPayments(eventId: string) {
+    const { _count, _sum } = await this.prisma.order.aggregate({
+      where: { eventId, status: { in: [...LIVE] }, paymentIntentId: { not: null } },
+      _count: { _all: true },
+      _sum: { totalMinor: true, refundedMinor: true },
+    });
+
+    return {
+      orders: _count._all,
+      amountMinor: (_sum.totalMinor ?? 0) - (_sum.refundedMinor ?? 0),
+    };
+  }
+
   manualOrders(eventId: string) {
     return this.prisma.order.count({
       where: {

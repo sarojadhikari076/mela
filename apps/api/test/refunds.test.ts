@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
 import {
+  attentionListSchema,
   createdCheckoutSchema,
   orderDetailSchema,
   refundRunSchema,
@@ -21,6 +22,8 @@ import { TenantContext } from '../src/core/tenancy/tenant-context.js';
 import { Clock } from '../src/core/time/clock.js';
 import { EventsService } from '../src/modules/events/index.js';
 import { OrderNoticesHandler } from '../src/modules/refunds/application/order-notices.handler.js';
+import { RefundsOwedHandler } from '../src/modules/refunds/application/refunds-owed.handler.js';
+import { RefundRunsRepository } from '../src/modules/refunds/infrastructure/refund-runs.repository.js';
 import { RefundRunsService } from '../src/modules/refunds/application/refund-runs.service.js';
 import { RefundSettlement } from '../src/modules/refunds/application/refund-settlement.service.js';
 import { RefundsRepository } from '../src/modules/refunds/infrastructure/refunds.repository.js';
@@ -1179,6 +1182,92 @@ describe('refunds and cancelling', () => {
           where: { targetId: bulkEvent.id, action: 'REFUND_RUN_STARTED' },
         }),
       ).resolves.toBe(1);
+    });
+
+    describe('telling the team what is owed', () => {
+      const cancelled = () =>
+        prisma.outboxEvent.findFirstOrThrow({
+          where: { topic: 'event.cancelled', payload: { path: ['eventId'], equals: bulkEvent.id } },
+        });
+      const notices = () =>
+        prisma.outboxEvent.findMany({
+          where: {
+            topic: 'team.notice',
+            payload: { path: ['eventId'], equals: bulkEvent.id },
+          },
+        });
+      const handler = () =>
+        new RefundsOwedHandler(
+          { on: vi.fn() } as unknown as DomainEventRegistry,
+          app.get(RefundRunsRepository, { strict: false }),
+          prisma,
+        );
+      const attention = async () =>
+        attentionListSchema
+          .parse(
+            (await http().get(`${orgPath()}/attention`).set('Cookie', owner.cookie).expect(200))
+              .body,
+          )
+          .items.filter(({ eventId }) => eventId === bulkEvent.id);
+
+      it('emails the people who can refund, once, with what is owed', async () => {
+        const { paid, free } = await setUpEvent();
+        const first = await buy(paid, 2);
+        const second = await buy(paid, 1);
+
+        await buy(free, 1);
+        await cancelEvent();
+
+        const { payload } = await cancelled();
+
+        await handler().onCancelled(payload);
+        await handler().onCancelled(payload);
+
+        const sent = await notices();
+
+        expect(sent).toHaveLength(1);
+        expect(sent[0]?.payload).toMatchObject({
+          kind: 'REFUNDS_OWED',
+          organizationId,
+          eventId: bulkEvent.id,
+          eventSlug: bulkEvent.slug,
+          orders: 2,
+          amountMinor: first.totalMinor + second.totalMinor,
+        });
+      });
+
+      it('says nothing when only free tickets were sold', async () => {
+        const { free } = await setUpEvent();
+
+        await buy(free, 1);
+        await cancelEvent();
+        await handler().onCancelled((await cancelled()).payload);
+
+        expect(await notices()).toHaveLength(0);
+      });
+
+      it('stays in the bell until everyone has their money back', async () => {
+        const { paid } = await setUpEvent();
+        const order = await buy(paid, 1);
+
+        expect(await attention()).toEqual([]);
+
+        await cancelEvent();
+
+        expect(await attention()).toEqual([
+          expect.objectContaining({
+            kind: 'REFUNDS_OWED',
+            eventSlug: bulkEvent.slug,
+            orders: 1,
+            amount: { amountMinor: order.totalMinor, currency: 'GBP' },
+          }),
+        ]);
+
+        await post(runPath()).expect(202);
+        await advance();
+
+        expect(await attention()).toEqual([]);
+      });
     });
 
     it('reports what failed, retries only that, and carries on past it', async () => {

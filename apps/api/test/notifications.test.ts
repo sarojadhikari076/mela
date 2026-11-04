@@ -350,6 +350,23 @@ describe('notification emails', () => {
       expect(recipients()).toEqual([owner.email, finance.email].sort());
       expect(sent[0]?.subject).toBe('Stripe needs something from Riverside Festival');
     });
+
+    it('tells the people who can refund what a cancelled event owes', async () => {
+      await handler.notice({
+        kind: 'REFUNDS_OWED',
+        organizationId,
+        eventId: '01a19cb3-e925-728a-88e3-aa496c300572',
+        eventSlug: 'riverside-festival-2030',
+        eventName: 'Riverside Festival 2030',
+        orders: 3,
+        amountMinor: 6195,
+        currency: 'GBP',
+      });
+
+      expect(recipients()).toEqual([owner.email, admin.email, finance.email].sort());
+      expect(sent[0]?.subject).toBe('Riverside Festival 2030 is cancelled: £61.95 to refund');
+      expect(sent[0]?.html).toContain('/events/riverside-festival-2030');
+    });
   });
 
   describe('event reminders', () => {

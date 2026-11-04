@@ -2,8 +2,11 @@ import { Injectable } from '@nestjs/common';
 import type { AttentionItem, AttentionKind, AttentionList } from '@ticketpulse/contracts';
 
 import { Clock } from '../../../core/time/clock.js';
+import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+
 import { EventsService } from '../../events/index.js';
 import { PoolsService } from '../../inventory/index.js';
+import { RefundsOwed } from '../../refunds/index.js';
 import { attentionKindFor } from '../domain/attention.js';
 import { resolveSalesStates } from '../domain/sales-state.js';
 import { OptionGroupsRepository } from '../infrastructure/option-groups.repository.js';
@@ -14,12 +17,23 @@ const EVENTS_CHECKED = 50;
 const MOST_ITEMS = 50;
 
 const URGENCY: Record<AttentionKind, number> = {
-  PUBLISH_FAILED: 0,
-  LOW_STOCK: 1,
-  SALES_ENDING: 2,
-  SOLD_OUT: 3,
-  PAUSED: 4,
+  REFUNDS_OWED: 0,
+  PUBLISH_FAILED: 1,
+  LOW_STOCK: 2,
+  SALES_ENDING: 3,
+  SOLD_OUT: 4,
+  PAUSED: 5,
 };
+
+/** What every item carries, so each kind only states what it's about. */
+const NOTHING_ELSE = {
+  ticketTypeId: null,
+  ticketName: null,
+  available: 0,
+  salesEndsAt: null,
+  orders: null,
+  amount: null,
+} as const;
 
 @Injectable()
 export class AttentionService {
@@ -28,13 +42,15 @@ export class AttentionService {
     private readonly ticketTypes: TicketTypesRepository,
     private readonly optionGroups: OptionGroupsRepository,
     private readonly pools: PoolsService,
+    private readonly refundsOwed: RefundsOwed,
     private readonly clock: Clock,
   ) {}
 
   async list(): Promise<AttentionList> {
-    const [events, failed] = await Promise.all([
+    const [events, failed, owed] = await Promise.all([
       this.events.listPublished(EVENTS_CHECKED),
       this.events.listPublishFailed(EVENTS_CHECKED),
+      this.refundsOwed.onCancelledEvents(EVENTS_CHECKED),
     ]);
     const eventIds = events.map(({ id }) => id);
     const [records, poolStock, optionGroups] = await Promise.all([
@@ -62,6 +78,7 @@ export class AttentionService {
         return kind
           ? [
               {
+                ...NOTHING_ELSE,
                 kind,
                 eventId: event.id,
                 eventSlug: event.slug,
@@ -77,20 +94,39 @@ export class AttentionService {
     });
 
     const failures = failed.map((event): AttentionItem => ({
+      ...NOTHING_ELSE,
       kind: 'PUBLISH_FAILED',
       eventId: event.id,
       eventSlug: event.slug,
       eventName: event.name,
-      ticketTypeId: null,
-      ticketName: null,
-      available: 0,
-      salesEndsAt: null,
     }));
+    const refunds = await this.refundsOwedItems(owed);
 
     return {
-      items: [...failures, ...items]
+      items: [...refunds, ...failures, ...items]
         .toSorted((a, b) => URGENCY[a.kind] - URGENCY[b.kind])
         .slice(0, MOST_ITEMS),
     };
+  }
+
+  /** Rarely more than one or two, because only cancelled events that still owe are listed. */
+  private async refundsOwedItems(
+    owed: { eventId: string; orders: number; amountMinor: number }[],
+  ): Promise<AttentionItem[]> {
+    return Promise.all(
+      owed.map(async ({ eventId, orders, amountMinor }): Promise<AttentionItem> => {
+        const event = await this.events.find(eventId);
+
+        return {
+          ...NOTHING_ELSE,
+          kind: 'REFUNDS_OWED',
+          eventId,
+          eventSlug: event.slug,
+          eventName: event.name,
+          orders,
+          amount: { amountMinor, currency: SUPPORTED_CURRENCIES[0] },
+        };
+      }),
+    );
   }
 }

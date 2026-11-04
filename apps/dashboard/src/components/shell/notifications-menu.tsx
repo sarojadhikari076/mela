@@ -15,11 +15,15 @@ import {
   ScrollShadow,
 } from '@heroui/react';
 import type { AttentionItem, IssueCounts } from '@ticketpulse/contracts';
-import type { Route } from 'next';
 import NextLink from 'next/link';
 import { useState } from 'react';
 
-import { ATTENTION_ICONS, describeAttention } from '../../lib/attention-labels';
+import {
+  ATTENTION_ICONS,
+  attentionHref,
+  attentionTitle,
+  describeAttention,
+} from '../../lib/attention-labels';
 
 /**
  * Live conditions rather than an inbox, so an alert goes away once it's dealt with. There's no
@@ -95,18 +99,14 @@ export function NotificationsMenu({
                   <NextLink
                     key={`${item.kind}-${item.ticketTypeId ?? item.eventId}`}
                     className="flex items-start gap-3 rounded-xl px-2 py-2.5 outline-none transition-colors hover:bg-default focus-visible:ring-2 focus-visible:ring-focus"
-                    href={
-                      `/events/${item.eventSlug}${item.ticketTypeId ? '/tickets' : ''}` as Route
-                    }
+                    href={attentionHref(item)}
                     onClick={() => {
                       setIsOpen(false);
                     }}
                   >
                     <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">
-                        {item.ticketName ?? item.eventName}
-                      </span>
+                      <span className="truncate text-sm font-medium">{attentionTitle(item)}</span>
                       <span className="truncate text-xs text-muted">
                         {describeAttention(item)} · {item.eventName}
                       </span>

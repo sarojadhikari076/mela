@@ -24,6 +24,7 @@ import type { RenderedEmail } from './render.js';
 import {
   renderInvitationEmail,
   renderPayoutsChangedEmail,
+  renderRefundsOwedEmail,
   renderPublishFailedEmail,
   renderRemovedFromTeamEmail,
   renderRoleChangedEmail,
@@ -299,6 +300,16 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       organizationName: 'Riverside Events',
       before: 'IN_REVIEW',
       after: 'ACTIVE',
+    }),
+  'refunds-owed': () =>
+    renderRefundsOwedEmail({
+      site: PREVIEW_SITE,
+      name: 'Alex',
+      organizationName: 'Riverside Events',
+      eventName: 'Riverside Festival 2027',
+      orders: 495,
+      amount: '£54,234.17',
+      url: `${PREVIEW_SITE.dashboardUrl}/events/riverside-festival-2027`,
     }),
   'payouts-disconnected': () =>
     renderPayoutsChangedEmail({

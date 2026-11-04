@@ -13,6 +13,7 @@ import { OrderNoticesHandler } from './application/order-notices.handler.js';
 import { RefundChangedHandler } from './application/refund-changed.handler.js';
 import { REFUND_RUNS_QUEUE, RefundRunsProcessor } from './application/refund-runs.processor.js';
 import { RefundRunsService } from './application/refund-runs.service.js';
+import { RefundsOwedHandler } from './application/refunds-owed.handler.js';
 import { RefundSettlement } from './application/refund-settlement.service.js';
 import { RefundsService } from './application/refunds.service.js';
 import { REFUND_SWEEP_QUEUE, RefundSweepProcessor } from './application/refund-sweep.processor.js';
@@ -39,6 +40,7 @@ import { RefundsRepository } from './infrastructure/refunds.repository.js';
     RefundRunsProcessor,
     RefundRunsRepository,
     RefundRunsService,
+    RefundsOwedHandler,
     RefundSettlement,
     RefundSweepProcessor,
     RefundsRepository,

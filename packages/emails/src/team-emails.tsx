@@ -188,6 +188,54 @@ export function renderPublishFailedEmail({
   );
 }
 
+export function renderRefundsOwedEmail({
+  site,
+  name,
+  organizationName,
+  eventName,
+  orders,
+  amount,
+  url,
+}: {
+  site: EmailSite;
+  name: string;
+  organizationName: string;
+  eventName: string;
+  orders: number;
+  /** Already formatted, such as £1,240.00. */
+  amount: string;
+  url: string;
+}): Promise<RenderedEmail> {
+  const buyers = orders === 1 ? '1 buyer is' : `${orders.toLocaleString('en-GB')} buyers are`;
+
+  return renderEmail(
+    `${eventName} is cancelled: ${amount} to refund`,
+    <NoticeEmail
+      action={{ label: 'Refund everyone', url }}
+      audience="organiser"
+      callout={{
+        tone: 'warning',
+        title: 'Nothing has been refunded yet',
+        body: 'Cancelling doesn’t move money. Check your Stripe balance covers it, then choose Refund everyone on the event’s page.',
+      }}
+      details={[
+        { label: 'Event', value: eventName },
+        { label: 'Orders', value: orders.toLocaleString('en-GB') },
+        { label: 'Owed', value: amount },
+      ]}
+      eyebrow="Event cancelled"
+      footer={`Sent to the owner, admins and finance at ${organizationName}, who can refund buyers.`}
+      heading={`${buyers} waiting for a refund`}
+      paragraphs={[
+        `Hi ${name}, ${eventName} was cancelled, and ${buyers} owed ${amount} in all, booking fees included.`,
+        'Each buyer is emailed as their refund goes through.',
+      ]}
+      preview={`${eventName} was cancelled. ${amount} is owed to buyers.`}
+      site={site}
+    />,
+  );
+}
+
 export type PayoutState =
   'NOT_CONNECTED' | 'IN_REVIEW' | 'ACTION_NEEDED' | 'ACTIVE' | 'DISCONNECTED';
 

@@ -26,7 +26,12 @@ import { ListScope } from '../../components/data/list-scope';
 import { EventArtwork } from '../../components/events/event-artwork';
 import { Panel } from '../../components/panel';
 import { PageHeader } from '../../components/shell/page-header';
-import { ATTENTION_ICONS, describeAttention } from '../../lib/attention-labels';
+import {
+  ATTENTION_ICONS,
+  attentionHref,
+  attentionTitle,
+  describeAttention,
+} from '../../lib/attention-labels';
 import { describeCountdown, requestTime } from '../../lib/event-summary';
 import { describeRange, rangeLabel, readSalesRange } from '../../lib/sales-range';
 import {
@@ -235,11 +240,9 @@ export default async function DashboardPage({
                       <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
                       <NextLink
                         className="flex min-w-0 flex-col hover:underline"
-                        href={eventHref({ slug: item.eventSlug }, '/tickets')}
+                        href={attentionHref(item)}
                       >
-                        <span className="truncate text-sm font-medium">
-                          {item.ticketName ?? item.eventName}
-                        </span>
+                        <span className="truncate text-sm font-medium">{attentionTitle(item)}</span>
                         <span className="truncate text-xs text-muted">
                           {describeAttention(item)} · {item.eventName}
                         </span>

@@ -431,6 +431,8 @@ function isVisibleToBuyers(
 
 /** Live conditions an organiser may want to act on, so they clear themselves when resolved. */
 export const ATTENTION_KINDS = [
+  /** A cancelled event whose buyers haven't all had their money back. */
+  'REFUNDS_OWED',
   'PUBLISH_FAILED',
   'SOLD_OUT',
   'LOW_STOCK',
@@ -449,6 +451,9 @@ export const attentionItemSchema = z.object({
   ticketName: z.string().nullable(),
   available: z.number().int(),
   salesEndsAt: z.iso.datetime().nullable(),
+  /** For refunds owed: how many orders, and how much is still to go back. Null otherwise. */
+  orders: z.number().int().nullable(),
+  amount: moneySchema.nullable(),
 });
 
 export const attentionListSchema = z.object({ items: z.array(attentionItemSchema) });

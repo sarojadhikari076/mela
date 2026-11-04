@@ -18,6 +18,7 @@ import { EMAIL_FIXTURES, ORDER_FIXTURE, PREVIEW_SITE } from './fixtures.js';
 import {
   renderInvitationEmail,
   renderPayoutsChangedEmail,
+  renderRefundsOwedEmail,
   renderPublishFailedEmail,
   renderRemovedFromTeamEmail,
   renderRoleChangedEmail,
@@ -357,6 +358,22 @@ describe('team emails', () => {
     expect(subject).toBe('Community Picnic didn’t go on sale');
     expect(html).toContain(`href="${site.dashboardUrl}/events/123"`);
     expect(text).toContain('Choose a refund policy.');
+  });
+
+  it('tells the team what a cancelled event owes, and where to refund it', async () => {
+    const { subject, html, text } = await renderRefundsOwedEmail({
+      site,
+      name: 'Alex',
+      organizationName: 'Riverside Events',
+      eventName: 'Riverside Festival 2027',
+      orders: 1,
+      amount: '£20.65',
+      url: `${site.dashboardUrl}/events/riverside-festival-2027`,
+    });
+
+    expect(subject).toBe('Riverside Festival 2027 is cancelled: £20.65 to refund');
+    expect(html).toContain(`href="${site.dashboardUrl}/events/riverside-festival-2027"`);
+    expect(text).toContain('1 buyer is owed £20.65');
   });
 
   it.each([

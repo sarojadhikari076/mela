@@ -9,6 +9,7 @@ import { TicketingModule } from '../ticketing/index.js';
 import { RefundRunsController } from './api/refund-runs.controller.js';
 import { RefundsController } from './api/refunds.controller.js';
 import { RefundRunsService } from './application/refund-runs.service.js';
+import { RefundsOwed } from './application/refunds-owed.service.js';
 import { RefundSettlement } from './application/refund-settlement.service.js';
 import { RefundsService } from './application/refunds.service.js';
 import { RefundRunsRepository } from './infrastructure/refund-runs.repository.js';
@@ -24,9 +25,11 @@ import { RefundsRepository } from './infrastructure/refunds.repository.js';
     TicketingModule,
   ],
   controllers: [RefundRunsController, RefundsController],
+  exports: [RefundsOwed],
   providers: [
     RefundRunsRepository,
     RefundRunsService,
+    RefundsOwed,
     RefundSettlement,
     RefundsRepository,
     RefundsService,

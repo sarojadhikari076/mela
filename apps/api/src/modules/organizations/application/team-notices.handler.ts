@@ -3,11 +3,13 @@ import type { OrganizationRole } from '@ticketpulse/contracts';
 import {
   renderPayoutsChangedEmail,
   renderPublishFailedEmail,
+  renderRefundsOwedEmail,
   renderRemovedFromTeamEmail,
   renderRoleChangedEmail,
   renderUrgentIssueEmail,
+  type RenderedEmail,
 } from '@ticketpulse/emails';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 
 import { EmailSender } from '../../../core/email/email-sender.js';
 import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
@@ -27,6 +29,8 @@ import {
 const RECIPIENTS: Record<TeamNotice['kind'], readonly OrganizationRole[]> = {
   PUBLISH_FAILED: ['owner', 'admin', 'event_manager'],
   PAYOUTS_CHANGED: ['owner', 'finance'],
+  // Decision 199: the roles that can move money, because only they can press Refund everyone.
+  REFUNDS_OWED: ['owner', 'admin', 'finance'],
   // Decision 268: the people who run events, because safety can't wait for the inbox.
   URGENT_ISSUE: ['owner', 'admin', 'event_manager'],
 };
@@ -63,19 +67,31 @@ export class TeamNoticesHandler implements OnModuleInit {
       ({ role }) => roles.includes(role),
     );
     const users = await this.users.findByIds(members.map(({ userId }) => userId));
-    const site = this.email.site;
 
     for (const user of users.values()) {
-      const name = firstName(user.name);
+      await this.email.send({
+        to: user.email,
+        ...(await this.render(notice, firstName(user.name), organization.name)),
+      });
+    }
+  }
 
-      if (notice.kind === 'URGENT_ISSUE') {
-        await this.email.send({
-          to: user.email,
+  /** One email per kind, tagged so Mailpit and Resend can find each. */
+  private async render(
+    notice: TeamNotice,
+    name: string,
+    organizationName: string,
+  ): Promise<RenderedEmail & { tag: string }> {
+    const site = this.email.site;
+
+    switch (notice.kind) {
+      case 'URGENT_ISSUE':
+        return {
           tag: 'issue-urgent',
           ...(await renderUrgentIssueEmail({
             site,
             name,
-            organizationName: organization.name,
+            organizationName,
             reference: notice.reference,
             kindLabel: notice.kindLabel,
             summary: notice.summary,
@@ -83,36 +99,44 @@ export class TeamNoticesHandler implements OnModuleInit {
             eventName: notice.eventName,
             url: `${site.dashboardUrl}/issues?issue=${notice.issueId}`,
           })),
-        });
-        continue;
-      }
-
-      await this.email.send({
-        to: user.email,
-        ...(notice.kind === 'PUBLISH_FAILED'
-          ? {
-              tag: 'publish-failed',
-              ...(await renderPublishFailedEmail({
-                site,
-                name,
-                organizationName: organization.name,
-                eventName: notice.eventName,
-                scheduledFor: formatDateTime(notice.scheduledFor, { timeZone: notice.timezone }),
-                missing: notice.missing,
-                url: `${site.dashboardUrl}/events/${notice.eventId}`,
-              })),
-            }
-          : {
-              tag: 'payouts-changed',
-              ...(await renderPayoutsChangedEmail({
-                site,
-                name,
-                organizationName: organization.name,
-                before: notice.before,
-                after: notice.after,
-              })),
-            }),
-      });
+        };
+      case 'PUBLISH_FAILED':
+        return {
+          tag: 'publish-failed',
+          ...(await renderPublishFailedEmail({
+            site,
+            name,
+            organizationName,
+            eventName: notice.eventName,
+            scheduledFor: formatDateTime(notice.scheduledFor, { timeZone: notice.timezone }),
+            missing: notice.missing,
+            url: `${site.dashboardUrl}/events/${notice.eventId}`,
+          })),
+        };
+      case 'REFUNDS_OWED':
+        return {
+          tag: 'refunds-owed',
+          ...(await renderRefundsOwedEmail({
+            site,
+            name,
+            organizationName,
+            eventName: notice.eventName,
+            orders: notice.orders,
+            amount: formatMoney({ amountMinor: notice.amountMinor, currency: notice.currency }),
+            url: `${site.dashboardUrl}/events/${notice.eventSlug}`,
+          })),
+        };
+      case 'PAYOUTS_CHANGED':
+        return {
+          tag: 'payouts-changed',
+          ...(await renderPayoutsChangedEmail({
+            site,
+            name,
+            organizationName,
+            before: notice.before,
+            after: notice.after,
+          })),
+        };
     }
   }
 

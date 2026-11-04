@@ -25,6 +25,7 @@ export {
 export {
   renderInvitationEmail,
   renderPayoutsChangedEmail,
+  renderRefundsOwedEmail,
   renderPublishFailedEmail,
   renderRemovedFromTeamEmail,
   renderRoleChangedEmail,
