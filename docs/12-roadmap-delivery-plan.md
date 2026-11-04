@@ -77,6 +77,7 @@ flowchart LR
 
 - [x] Better Auth: sign-up, sign-in, sessions, by email and password, Google and Apple (Apple needs HTTPS, so it's proven at staging, and passkeys are still to come)
 - [x] Forgotten password reset by emailed link, which signs out every device and emails the person afterwards
+- [x] Change password on Security, which signs out other devices and emails the person. Google and Apple accounts add one by emailed link
 - [x] Two-step verification with an authenticator app and backup codes, required for owners, admins and finance (doc 03 had it in M3, and doc 09 at launch)
 - [x] Organizations, members, roles (invites come with Phase 2's team work)
 - [x] Deny-by-default authorization guard and tenant context

@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { BackLink } from '../../../components/action-link';
 import { FormError } from '../../../components/form-error';
 import { ConnectedAccountsPanel } from '../../../components/security/connected-accounts-panel';
+import { PasswordPanel } from '../../../components/security/password-panel';
 import { TwoFactorPanel } from '../../../components/security/two-factor-panel';
 import { getApiClient } from '../../../lib/api';
 import { providerErrorMessage } from '../../../lib/auth-messages';
@@ -58,6 +59,7 @@ export default async function SecurityPage({
       )}
       {providerError && <FormError message={providerError} />}
 
+      <PasswordPanel email={user.email} hasPassword={user.hasPassword} />
       <TwoFactorPanel
         hasPassword={user.hasPassword}
         isEnabled={user.twoFactor.enabled}

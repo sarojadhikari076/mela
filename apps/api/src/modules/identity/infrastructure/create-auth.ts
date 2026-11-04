@@ -2,6 +2,7 @@ import {
   AUTH_BASE_PATH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  changePasswordRequestSchema,
   signUpSchema,
 } from '@ticketpulse/contracts';
 import { betterAuth } from 'better-auth';
@@ -33,6 +34,7 @@ export const TWO_FACTOR_LIMIT = 10;
 /** Per address. Each one emails someone, so it's kept low. */
 export const PASSWORD_RESET_LIMIT = 3;
 const SET_ACTIVE_PATH = '/organization/set-active';
+const CHANGE_PASSWORD_PATH = '/change-password';
 const APPLE_ORIGIN = 'https://appleid.apple.com';
 
 function isSocialProvider(providerId: string): providerId is (typeof SOCIAL_PROVIDERS)[number] {
@@ -135,6 +137,14 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
         },
       },
       account: {
+        // Only a change while signed in. A reset sends the same email from `onPasswordReset`.
+        update: {
+          after: async ({ userId, providerId }, context) => {
+            if (context?.path === CHANGE_PASSWORD_PATH && providerId === 'credential') {
+              await queuePasswordChanged(prisma, userId);
+            }
+          },
+        },
         // A sign-up with Google makes an account too. The worker tells the two apart by age.
         create: {
           after: async ({ userId, providerId, createdAt }) => {
@@ -184,6 +194,8 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
           max: PASSWORD_RESET_LIMIT,
         },
         '/reset-password': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
+        // The current password is checked here, so it's guessable like sign-in.
+        [CHANGE_PASSWORD_PATH]: { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
         '/two-factor/verify-totp': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
         '/two-factor/verify-backup-code': {
           window: RATE_LIMIT_WINDOW_SECONDS,
@@ -195,6 +207,8 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     },
     hooks: {
       before: createAuthMiddleware((context) => {
+        let rewritten: { context: typeof context } | undefined;
+
         // The organizations module owns these rules, so only this session setting stays open.
         if (context.path.startsWith('/organization/') && context.path !== SET_ACTIVE_PATH) {
           throw new APIError('NOT_FOUND');
@@ -208,7 +222,26 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
           });
         }
 
-        return Promise.resolve();
+        // Whoever might know the old password is signed out, whatever the client asked for, as
+        // a reset does. Decision 261.
+        if (context.path === CHANGE_PASSWORD_PATH) {
+          const parsed = changePasswordRequestSchema.safeParse(context.body);
+
+          if (!parsed.success) {
+            throw new APIError('UNPROCESSABLE_ENTITY', {
+              code: parsed.error.issues.some(({ message }) => message.startsWith('Choose'))
+                ? 'PASSWORD_UNCHANGED'
+                : 'VALIDATION_FAILED',
+              message: 'The request is not valid',
+            });
+          }
+
+          rewritten = {
+            context: { ...context, body: { ...parsed.data, revokeOtherSessions: true } },
+          };
+        }
+
+        return Promise.resolve(rewritten);
       }),
     },
     plugins: [

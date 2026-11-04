@@ -111,3 +111,64 @@ test('a reset link with nothing after the # explains what to do', async ({ page 
 
   await expect(page.getByText("This link isn't complete.")).toBeVisible();
 });
+
+test('a signed-in person changes their password on Security', async ({ page, browser }) => {
+  const email = `e2e-change-${String(Date.now())}@example.com`;
+
+  await page.goto('/sign-up');
+  await page.getByLabel('Your name').fill('Change Person');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password').fill(OLD_PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL('/organizations/new');
+
+  // A second device, which the change signs out.
+  const other = await browser.newContext();
+  const otherPage = await other.newPage();
+
+  await signIn(otherPage, email, OLD_PASSWORD);
+  await expect(otherPage).toHaveURL('/organizations/new');
+
+  await page.goto('/security');
+
+  const panel = page.getByRole('form', { name: 'Change password' });
+
+  await page.getByRole('button', { name: 'Change', exact: true }).click();
+  await panel.getByLabel('Current password').fill('not-my-password-at-all');
+  await panel.getByLabel('New password').fill(NEW_PASSWORD);
+  await panel.getByLabel('Type it again').fill(`${NEW_PASSWORD}x`);
+  await panel.getByRole('button', { name: 'Change password' }).click();
+  await expect(panel.getByText("The passwords don't match")).toBeVisible();
+
+  await panel.getByLabel('Type it again').fill(NEW_PASSWORD);
+  await panel.getByRole('button', { name: 'Change password' }).click();
+  await expect(panel.getByText("That password isn't right.")).toBeVisible();
+
+  await panel.getByLabel('Current password').fill(OLD_PASSWORD);
+  await panel.getByRole('button', { name: 'Change password' }).click();
+  await expect(page.getByText('Password changed. Other devices are signed out.')).toBeVisible();
+  await expect(panel).toBeHidden();
+
+  // This browser stays signed in, and the other one is out.
+  await page.reload();
+  await expect(page).toHaveURL('/security');
+  await otherPage.reload();
+  await expect(otherPage).toHaveURL(/\/sign-in/);
+  await other.close();
+
+  await expect(async () => {
+    const search = await page.request.get(
+      `${MAILPIT}/search?query=${encodeURIComponent(`to:"${email}" subject:"password was changed"`)}`,
+    );
+    const { messages } = (await search.json()) as { messages: unknown[] };
+
+    expect(messages.length).toBe(1);
+  }).toPass({ timeout: 20_000 });
+
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await signIn(page, email, OLD_PASSWORD);
+  await expect(page.getByText("That email or password isn't right")).toBeVisible();
+  await signIn(page, email, NEW_PASSWORD);
+  await expect(page).toHaveURL('/organizations/new');
+});

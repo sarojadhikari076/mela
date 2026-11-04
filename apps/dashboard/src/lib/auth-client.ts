@@ -28,6 +28,8 @@ const MESSAGES: Record<string, string> = {
   SOCIAL_ACCOUNT_ALREADY_LINKED: 'That account is already connected to someone else.',
   INVALID_TOKEN: 'This link has expired or been used. Ask for a new one, and use the newest email.',
   PASSWORD_TOO_SHORT: 'Use at least 12 characters.',
+  PASSWORD_UNCHANGED: 'Choose a password you’re not using now.',
+  VALIDATION_FAILED: 'Check the form and try again.',
   FAILED_TO_UNLINK_LAST_ACCOUNT: "This is your only way to sign in, so it can't be removed.",
 };
 

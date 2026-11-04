@@ -38,6 +38,34 @@ export const resetPasswordSchema = z
     message: "The passwords don't match",
   });
 
+/** What Security's form checks. The API checks the same rules on `/change-password`. */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Enter your current password'),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(({ password, confirmPassword }) => password === confirmPassword, {
+    path: ['confirmPassword'],
+    message: "The passwords don't match",
+  })
+  .refine(({ password, currentPassword }) => password !== currentPassword, {
+    path: ['password'],
+    message: 'Choose a password you’re not using now',
+  });
+
+/** The body Better Auth's `/change-password` takes, as the API checks it. */
+export const changePasswordRequestSchema = z
+  .object({
+    currentPassword: z.string().min(1),
+    newPassword: newPasswordSchema,
+  })
+  .refine(({ newPassword, currentPassword }) => newPassword !== currentPassword, {
+    path: ['newPassword'],
+    message: 'Choose a password you’re not using now',
+  });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;

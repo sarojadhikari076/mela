@@ -141,6 +141,16 @@ test('an archived draft leaves the list until asked for', async ({ page }) => {
 
 test('an event duplicates into a clean draft for next year', async ({ page }) => {
   await openEvent(page, 'Riverside Festival 2027');
+
+  // Seeded orders can be refunded or cancelled by hand while testing, so read the figure first.
+  const siteCapacity = page
+    .getByRole('region', { name: 'Capacity' })
+    .getByRole('img', { name: /^Site capacity: [\d,]+ sold/ });
+  const soldBefore = /Site capacity: ([\d,]+) sold/.exec(
+    (await siteCapacity.getAttribute('aria-label')) ?? '',
+  )?.[1];
+
+  expect(soldBefore).toMatch(/^[1-9]/);
   await chooseFromMenu(page, 'Duplicate event');
 
   const dialog = page.getByRole('dialog', { name: 'Duplicate event' });
@@ -158,12 +168,20 @@ test('an event duplicates into a clean draft for next year', async ({ page }) =>
     'Weekend Pass',
   );
 
-  await expect(page.getByRole('main')).not.toContainText('1,240');
+  await expect(
+    page
+      .getByRole('region', { name: 'Capacity' })
+      .getByRole('img', { name: /^Site capacity: 0 sold/ }),
+  ).toBeVisible();
 
   // The original is untouched.
   await openEvent(page, 'Riverside Festival 2027');
   await expect(page.getByText('of 5,000 · Site capacity')).toBeVisible();
-  await expect(page.getByRole('main')).toContainText('1,240');
+  await expect(
+    page.getByRole('region', { name: 'Capacity' }).getByRole('img', {
+      name: new RegExp(`^Site capacity: ${soldBefore ?? ''} sold`),
+    }),
+  ).toBeVisible();
 });
 
 test('a cancelled or archived event can still be duplicated', async ({ page }) => {
