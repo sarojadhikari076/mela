@@ -1,0 +1,377 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  renderPasswordChangedEmail,
+  renderPasswordResetEmail,
+  renderTwoFactorChangedEmail,
+  renderWelcomeEmail,
+} from './account-emails.js';
+import {
+  renderAttendeeEmail,
+  renderEventReminderEmail,
+  renderLatePaymentRefundEmail,
+  renderOrderEmail,
+  renderTicketHolderRefundEmail,
+  renderTicketLookupEmail,
+} from './buyer-emails.js';
+import { EMAIL_FIXTURES, ORDER_FIXTURE, PREVIEW_SITE } from './fixtures.js';
+import {
+  renderInvitationEmail,
+  renderPayoutsChangedEmail,
+  renderPublishFailedEmail,
+  renderRemovedFromTeamEmail,
+  renderRoleChangedEmail,
+} from './team-emails.js';
+
+const site = PREVIEW_SITE;
+const INJECTION = '<script>alert(1)</script>';
+
+describe.each(Object.entries(EMAIL_FIXTURES))('%s', (_, render) => {
+  it('has a subject, the frame, a preview line and plain text', async () => {
+    const { subject, html, text } = await render();
+
+    expect(subject.length).toBeGreaterThan(0);
+    expect(html).toContain('lang="en-GB"');
+    expect(html).toContain('name="viewport"');
+    expect(html).toContain(`src="${site.webUrl}/icon-192.png"`);
+    expect(html).toContain('data-skip-in-text="true"');
+    expect(text).toContain('It carries no marketing');
+    expect(text).not.toContain('<');
+  });
+});
+
+describe('order email', () => {
+  it('says what was bought, and links to the tickets', async () => {
+    const { subject, html, text } = await renderOrderEmail(ORDER_FIXTURE);
+
+    expect(subject).toBe('Your tickets for Riverside Festival 2027');
+    expect(html).toContain(`href="${ORDER_FIXTURE.url}"`);
+    expect(text).toContain('TP-7K3M9Q');
+    expect(text).toContain('2 × Weekend Pass');
+    expect(text).toContain('£269.30');
+  });
+
+  it('shows each ticket inline, with its code as text in case images are blocked', async () => {
+    const { html, text } = await renderOrderEmail(ORDER_FIXTURE);
+
+    expect(html).toContain('src="cid:ticket-one"');
+    expect(html).toContain('src="cid:ticket-two"');
+    expect(text).toContain('ABCD2345');
+    expect(text).toContain('EFGH6789');
+    expect(text).toContain('Ticket 2 of 2');
+    expect(text).toContain('For Grace Hopper');
+  });
+
+  it('tells the buyer when, where, and what they agreed to', async () => {
+    const { html, text } = await renderOrderEmail(ORDER_FIXTURE);
+
+    expect(text).toContain('Riverside Park');
+    expect(text).toContain('Refunds up to 14 days before the event.');
+    expect(text).toContain('18 and over');
+    expect(text).toContain('Sold by Riverside Events');
+    expect(html).toContain('Add to Google Calendar');
+  });
+
+  it('points to the rest when a big order has too many tickets to show', async () => {
+    const { text } = await renderOrderEmail({ ...ORDER_FIXTURE, ticketsLeftOut: 3 });
+
+    expect(text).toContain('3 more tickets are');
+    expect(text).toContain('Ticket 2 of 5');
+  });
+
+  it('leaves out what doesn’t apply', async () => {
+    const { html, text } = await renderOrderEmail({
+      ...ORDER_FIXTURE,
+      imageUrl: null,
+      bookingFee: null,
+      vat: null,
+      minimumAge: null,
+    });
+
+    expect(html).not.toContain('opengraph-image.png');
+    expect(text).not.toContain('Booking fee');
+    expect(text).not.toContain('VAT');
+    expect(text).not.toContain('Age limit');
+  });
+
+  it('escapes what an organiser or buyer typed', async () => {
+    const { html } = await renderOrderEmail({ ...ORDER_FIXTURE, eventName: INJECTION });
+
+    expect(html).not.toContain('<script>alert');
+  });
+
+  it('welcomes a guest, with no receipt or refund policy', async () => {
+    const { subject, text } = await renderOrderEmail({ ...ORDER_FIXTURE, isGuest: true });
+
+    expect(subject).toBe('You’re on the guest list for Riverside Festival 2027');
+    expect(text).toContain(
+      'Riverside Events has put you on the guest list for Riverside Festival 2027',
+    );
+    expect(text).toContain('ABCD2345');
+    expect(text).not.toContain('£269.30');
+    expect(text).not.toContain('Refunds up to 14 days before');
+    expect(text).toContain('Given by Riverside Events');
+  });
+});
+
+describe('attendee email', () => {
+  const props = {
+    site,
+    buyerName: 'Ada Byron',
+    eventName: 'Riverside Festival',
+    organiserName: 'Riverside Events',
+    imageUrl: null,
+    when: 'Tue, 2 Jul 2030, 16:00 BST',
+    venueName: 'Riverside Park',
+    venueAddress: '1 River Road, Bristol',
+    directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Riverside',
+    calendarUrl: 'https://calendar.google.com/calendar/render?action=TEMPLATE',
+    tickets: [
+      { name: 'Weekend Pass', code: 'ABCD2345', imageId: 'ticket-one', holderName: 'Grace Hopper' },
+    ],
+    ticketsLeftOut: 0,
+    refundPolicy: 'Refunds up to 14 days before.',
+    minimumAge: null,
+  };
+
+  it('says who sent it, and shows the ticket with its door code', async () => {
+    const { subject, html, text } = await renderAttendeeEmail(props);
+
+    expect(subject).toBe('Ada Byron sent you a ticket for Riverside Festival');
+    expect(html).toContain('src="cid:ticket-one"');
+    expect(text).toContain('ABCD2345');
+    expect(text).toContain('Grace Hopper');
+  });
+
+  it('counts tickets in the subject when there are several', async () => {
+    const { subject } = await renderAttendeeEmail({ ...props, ticketsLeftOut: 2 });
+
+    expect(subject).toBe('Ada Byron sent you 3 tickets for Riverside Festival');
+  });
+
+  it('has no link to the order, which would open other people’s tickets', async () => {
+    const { html } = await renderAttendeeEmail(props);
+
+    expect(html).not.toContain('/orders/');
+    expect(html).not.toContain('£');
+  });
+});
+
+describe('event reminder', () => {
+  const props = {
+    site,
+    eventName: 'Riverside Festival 2027',
+    imageUrl: null,
+    when: 'Fri, 2 Jul 2027, 16:00',
+    venueName: 'Riverside Park',
+    venueAddress: '',
+    directionsUrl: 'https://maps.example.com',
+    calendarUrl: 'https://calendar.example.com',
+    firstName: 'Ada',
+    organiserName: 'Riverside Events',
+    orderCode: 'TP-7K3M9Q',
+    startsIn: 'tomorrow',
+    ticketCount: 2,
+    url: ORDER_FIXTURE.url,
+    minimumAge: null,
+  };
+
+  it('says when, links to the tickets, and carries no QR code', async () => {
+    const { subject, html, text } = await renderEventReminderEmail(props);
+
+    expect(subject).toBe('Riverside Festival 2027 is tomorrow: your tickets');
+    expect(html).toContain(`href="${ORDER_FIXTURE.url}"`);
+    expect(html).not.toContain('cid:');
+    expect(text).toContain('Keep your 2 tickets handy');
+    expect(text).not.toContain('Bring ID');
+  });
+
+  it('mentions ID only for an age-limited event', async () => {
+    const { text } = await renderEventReminderEmail({ ...props, minimumAge: 18 });
+
+    expect(text).toContain('18 and over');
+  });
+});
+
+describe('buyer notices', () => {
+  it('explains a refund for paying too late, with nothing to scan', async () => {
+    const { subject, text } = await renderLatePaymentRefundEmail({
+      site,
+      firstName: 'Ada',
+      eventName: 'Riverside Festival',
+      organiserName: 'Riverside Events',
+      amount: '£20.65',
+      eventUrl: `${site.webUrl}/e/riverside`,
+    });
+
+    expect(subject).toBe('We’ve refunded your £20.65 for Riverside Festival');
+    expect(text).toContain('after your 15 minutes to pay had ended');
+    expect(text).toContain('You don’t have tickets for this order');
+  });
+
+  it('tells a named holder their ticket no longer works, and who to ask', async () => {
+    const { subject, text } = await renderTicketHolderRefundEmail({
+      site,
+      holderName: 'Grace',
+      buyerName: 'Ada Byron',
+      eventName: 'Riverside Festival',
+      organiserName: 'Riverside Events',
+      ticketCount: 2,
+    });
+
+    expect(subject).toBe('2 of your tickets for Riverside Festival no longer work');
+    expect(text).toContain('Any money goes back to Ada Byron');
+    expect(text).not.toContain('£');
+  });
+
+  it('shows the lookup code as text', async () => {
+    const { subject, text } = await renderTicketLookupEmail({ site, code: 'K7M2QX', minutes: 15 });
+
+    expect(subject).toBe('K7M2QX is your TicketPulse code');
+    expect(text).toContain('K7M2QX');
+    expect(text).toContain('15 minutes');
+  });
+});
+
+describe('account emails', () => {
+  it('welcomes a new person with the steps to a first sale', async () => {
+    const { subject, html, text } = await renderWelcomeEmail({ site, name: 'Alex' });
+
+    expect(subject).toBe('Welcome to TicketPulse');
+    expect(html).toContain(`href="${site.dashboardUrl}"`);
+    expect(text).toContain('Connect Stripe');
+  });
+
+  it('links to the reset page with the token in the fragment, and says how long it lasts', async () => {
+    const { subject, html, text } = await renderPasswordResetEmail({
+      site,
+      name: 'Alex',
+      url: `${site.dashboardUrl}/reset-password#token`,
+      minutes: 30,
+    });
+
+    expect(subject).toBe('Reset your TicketPulse password');
+    expect(html).toContain(`href="${site.dashboardUrl}/reset-password#token"`);
+    expect(text).toContain('30 minutes');
+    expect(text).toContain("If you didn't ask for this");
+  });
+
+  it('says a password changed and how to take the account back', async () => {
+    const { subject, html, text } = await renderPasswordChangedEmail({
+      site,
+      name: 'Alex',
+      resetUrl: `${site.dashboardUrl}/forgot-password`,
+    });
+
+    expect(subject).toBe('Your TicketPulse password was changed');
+    expect(html).toContain(`href="${site.dashboardUrl}/forgot-password"`);
+    expect(text).toContain('every device was signed out');
+  });
+
+  it('warns when two-step verification is turned off', async () => {
+    const { subject, text } = await renderTwoFactorChangedEmail({
+      site,
+      name: 'Alex',
+      isEnabled: false,
+      when: '3 Nov 2026, 18:42',
+    });
+
+    expect(subject).toBe('Two-step verification was turned off');
+    expect(text).toContain('Wasn’t you?');
+  });
+
+  it.each([renderWelcomeEmail, renderPasswordResetEmail])('escapes a name', async (render) => {
+    const { html } = await render({ site, name: INJECTION, url: 'https://x', minutes: 1 });
+
+    expect(html).not.toContain('<script>alert');
+  });
+});
+
+describe('team emails', () => {
+  it('says who invited you, to what, and what the role can do', async () => {
+    const { subject, html, text } = await renderInvitationEmail({
+      site,
+      organizationName: 'Riverside Events',
+      inviterName: 'Alex',
+      role: 'door_staff',
+      url: `${site.dashboardUrl}/invite#token`,
+    });
+
+    expect(subject).toBe('Join Riverside Events on TicketPulse');
+    expect(html).toContain(`href="${site.dashboardUrl}/invite#token"`);
+    expect(text).toContain('Alex invited you');
+    expect(text).toContain('door staff');
+    expect(text).toContain('Scans tickets');
+  });
+
+  it('escapes an organisation’s name', async () => {
+    const { html } = await renderInvitationEmail({
+      site,
+      organizationName: INJECTION,
+      inviterName: 'Alex',
+      role: 'admin',
+      url: 'https://x',
+    });
+
+    expect(html).not.toContain('<script>alert');
+  });
+
+  it('names the old and new role', async () => {
+    const { subject, text } = await renderRoleChangedEmail({
+      site,
+      name: 'Sam',
+      organizationName: 'Riverside Events',
+      before: 'door_staff',
+      after: 'finance',
+      changedBy: 'Alex',
+    });
+
+    expect(subject).toBe('Your role at Riverside Events is now Finance');
+    expect(text).toContain('Door staff');
+    expect(text).toContain('Alex made you finance');
+  });
+
+  it('tells someone they were removed, and that their own tickets are fine', async () => {
+    const { subject, text } = await renderRemovedFromTeamEmail({
+      site,
+      name: 'Sam',
+      organizationName: 'Riverside Events',
+      removedBy: 'Alex',
+    });
+
+    expect(subject).toBe('You’ve been removed from Riverside Events');
+    expect(text).toContain('Tickets you bought aren’t affected');
+  });
+
+  it('lists what stopped a scheduled publish', async () => {
+    const { subject, html, text } = await renderPublishFailedEmail({
+      site,
+      name: 'Alex',
+      organizationName: 'Riverside Events',
+      eventName: 'Community Picnic',
+      scheduledFor: '3 Nov 2026, 09:00',
+      missing: ['Choose a refund policy'],
+      url: `${site.dashboardUrl}/events/123`,
+    });
+
+    expect(subject).toBe('Community Picnic didn’t go on sale');
+    expect(html).toContain(`href="${site.dashboardUrl}/events/123"`);
+    expect(text).toContain('Choose a refund policy.');
+  });
+
+  it.each([
+    ['ACTIVE', 'Payouts are active for Riverside Events'],
+    ['ACTION_NEEDED', 'Stripe needs something from Riverside Events'],
+    ['IN_REVIEW', 'Payouts for Riverside Events are in review'],
+  ] as const)('has a subject for payouts that are %s', async (after, subject) => {
+    const email = await renderPayoutsChangedEmail({
+      site,
+      name: 'Alex',
+      organizationName: 'Riverside Events',
+      before: 'NOT_CONNECTED',
+      after,
+    });
+
+    expect(email.subject).toBe(subject);
+  });
+});

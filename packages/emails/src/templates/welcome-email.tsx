@@ -1,14 +1,63 @@
-import { Section, Text } from 'react-email';
+import {
+  Actions,
+  Block,
+  Button,
+  Callout,
+  Divider,
+  Eyebrow,
+  Heading,
+  Paragraph,
+  SectionTitle,
+  Steps,
+} from '../components/blocks.js';
+import { EmailLayout, type EmailSite } from '../components/layout.js';
 
-import { CARD_PADDING, EmailLayout, text } from './email-layout.js';
+export type WelcomeEmailProps = { site: EmailSite; name: string };
 
-export function WelcomeEmail({ name }: { name: string }) {
+/** After sign-up: the three steps between an account and a first sale. */
+export function WelcomeEmail({ site, name }: WelcomeEmailProps) {
   return (
-    <EmailLayout preview="Your TicketPulse account is ready.">
-      <Section style={{ padding: CARD_PADDING }}>
-        <Text style={text.heading}>Welcome to TicketPulse</Text>
-        <Text style={{ ...text.body, marginTop: '12px' }}>Hi {name}, your account is ready.</Text>
-      </Section>
+    <EmailLayout
+      audience="organiser"
+      footer="You made a TicketPulse account with this address. If that wasn’t you, ignore this email, or reset the password from the sign-in page."
+      preview="Your account is ready. Three steps to your first sale."
+      site={site}
+    >
+      <Block isFirst>
+        <Eyebrow>Welcome</Eyebrow>
+        <Heading>Your account is ready, {name}</Heading>
+        <Paragraph>
+          TicketPulse sells tickets for festivals and independent events, with honest all-in prices
+          and money paid straight to you through Stripe.
+        </Paragraph>
+        <Actions>
+          <Button href={site.dashboardUrl}>Open your dashboard</Button>
+        </Actions>
+      </Block>
+      <Block isLast>
+        <Divider />
+        <SectionTitle>Three steps to your first sale</SectionTitle>
+        <Steps
+          steps={[
+            {
+              title: 'Create your organisation',
+              detail: 'Its name is what buyers see as the seller, with your own web address.',
+            },
+            {
+              title: 'Connect Stripe',
+              detail: 'In Settings, under Payouts. Ticket money goes to your account, not ours.',
+            },
+            {
+              title: 'Add an event and publish',
+              detail: 'Tickets, prices and a refund policy. The checklist tells you what’s left.',
+            },
+          ]}
+        />
+        <Callout title="Joining someone’s team?">
+          Open the invitation they sent. It takes you straight to their organisation, with no
+          setting up.
+        </Callout>
+      </Block>
     </EmailLayout>
   );
 }

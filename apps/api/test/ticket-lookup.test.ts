@@ -17,6 +17,7 @@ import { TICKET_LOOKUP_REQUESTED_TOPIC } from '../src/modules/ticketing/applicat
 import { TicketLookupsRepository } from '../src/modules/ticketing/infrastructure/ticket-lookups.repository.js';
 import { connectPayouts, createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { EMAIL_SITE } from './support/email-site.js';
 
 describe('find my tickets', () => {
   let app: INestApplication<App>;
@@ -72,7 +73,7 @@ describe('find my tickets', () => {
       { on: () => undefined } as unknown as DomainEventRegistry,
       app.get(TicketLookupsRepository, { strict: false }),
       app.get(OrdersRepository, { strict: false }),
-      { send } as unknown as EmailSender,
+      { send, site: EMAIL_SITE } as unknown as EmailSender,
       app.get(EnvService, { strict: false }),
       app.get(Clock, { strict: false }),
     );

@@ -7,7 +7,7 @@ import { expect, test, createEvent, STORAGE_STATE } from './support';
 test.use({ storageState: STORAGE_STATE });
 
 /** A real photo from the repository, which is large enough to show re-encoding works. */
-const PHOTO = path.resolve(import.meta.dirname, '../src/app/(auth)/stage.jpg');
+const PHOTO = path.resolve(import.meta.dirname, '../src/components/auth/stage.jpg');
 
 const fileInput = (picker: Locator) => picker.locator('input[type="file"]');
 

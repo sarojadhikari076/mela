@@ -25,6 +25,13 @@ export class UserDirectory {
     });
   }
 
+  /** When they signed up, to tell a new account from a provider added to an old one. */
+  async joinedAt(id: string): Promise<Date | null> {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { createdAt: true } });
+
+    return user?.createdAt ?? null;
+  }
+
   /** Better Auth keeps a password as an account whose provider is `credential`. */
   async hasPassword(userId: string): Promise<boolean> {
     const count = await this.prisma.account.count({

@@ -15,7 +15,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { EnvService } from '../src/core/config/env.service.js';
 import { PrismaService } from '../src/core/database/prisma.service.js';
-import type { EmailSender } from '../src/core/email/email-sender.js';
+import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
 import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
 import { TenantContext } from '../src/core/tenancy/tenant-context.js';
 import { Clock } from '../src/core/time/clock.js';
@@ -36,6 +36,7 @@ import {
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { FakeStripe } from './support/fake-stripe.js';
+import { EMAIL_SITE } from './support/email-site.js';
 
 const details = {
   name: 'Refund Festival',
@@ -638,8 +639,9 @@ describe('refunds and cancelling', () => {
       { on: () => undefined } as unknown as DomainEventRegistry,
       app.get(RefundsRepository, { strict: false }),
       app.get(OrdersRepository, { strict: false }),
+      app.get(TicketsRepository, { strict: false }),
       app.get(EventsService, { strict: false }),
-      { send } as unknown as EmailSender,
+      { send, site: EMAIL_SITE } as unknown as EmailSender,
       prisma,
       app.get(TenantContext, { strict: false }),
       app.get(ClsService, { strict: false }),
@@ -669,6 +671,55 @@ describe('refunds and cancelling', () => {
     expect(
       (await read(cancelled.id)).timeline.filter(({ type }) => type === 'CANCELLATION_EMAILED'),
     ).toMatchObject([{ data: { to: buyer.email } }]);
+  });
+
+  it('tells someone sent a refunded ticket, without the amount, and nobody else', async () => {
+    const send = vi.fn().mockResolvedValue(undefined);
+    const notices = new OrderNoticesHandler(
+      { on: () => undefined } as unknown as DomainEventRegistry,
+      app.get(RefundsRepository, { strict: false }),
+      app.get(OrdersRepository, { strict: false }),
+      app.get(TicketsRepository, { strict: false }),
+      app.get(EventsService, { strict: false }),
+      { send, site: EMAIL_SITE } as unknown as EmailSender,
+      prisma,
+      app.get(TenantContext, { strict: false }),
+      app.get(ClsService, { strict: false }),
+      app.get(EnvService, { strict: false }),
+      app.get(Clock, { strict: false }),
+      app.get(LivePublisher, { strict: false }),
+    );
+    const order = await buy(await addTicket(), 2);
+    const [first, second] = (await read(order.id)).tickets;
+
+    // Both were sent to people the buyer named, and only the first is refunded.
+    for (const [ticket, holder] of [
+      [first, 'rosalind@example.com'],
+      [second, 'alan@example.com'],
+    ] as const) {
+      await prisma.issuedTicket.update({
+        where: { id: ticket?.id },
+        data: {
+          attendeeName: 'Rosalind Franklin',
+          attendeeEmail: holder,
+          attendeeEmailSentAt: new Date(),
+        },
+      });
+    }
+
+    const { id } = (
+      await refund(order.id, { kind: 'ITEMS', ticketIds: [first?.id], includeFees: false }).expect(
+        201,
+      )
+    ).body as { id: string };
+
+    await notices.refunded({ refundId: id });
+
+    const emails = send.mock.calls.map(([email]) => email as OutgoingEmail);
+
+    expect(emails.map(({ to }) => to)).toEqual([buyer.email, 'rosalind@example.com']);
+    expect(emails[1]?.subject).toMatch(/^Your ticket for .+ no longer works$/);
+    expect(emails[1]?.text).not.toContain('£');
   });
 
   it('lets finance refund, not event managers, and nobody outside the organisation', async () => {

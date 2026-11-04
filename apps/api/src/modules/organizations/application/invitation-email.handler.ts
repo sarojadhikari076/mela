@@ -15,13 +15,6 @@ import {
 
 const payloadSchema = z.object({ invitationId: z.uuid() });
 
-const ROLE_NAMES = {
-  admin: 'an admin',
-  event_manager: 'an event manager',
-  finance: 'finance',
-  door_staff: 'door staff',
-} as const;
-
 /**
  * The link is rebuilt here, so it never sits in the outbox or in Redis. The fragment means a
  * browser never sends the token to any server, so it can't reach a log.
@@ -55,10 +48,12 @@ export class InvitationEmailHandler implements OnModuleInit {
 
     await this.email.send({
       to: record.email,
+      tag: 'invitation',
       ...(await renderInvitationEmail({
+        site: this.email.site,
         organizationName: record.organizationName,
         inviterName: inviters.get(record.inviterId)?.name ?? 'Someone',
-        roleName: ROLE_NAMES[record.role],
+        role: record.role,
         url: `${this.env.get('DASHBOARD_URL')}/invite#${token}`,
       })),
     });

@@ -45,3 +45,6 @@ test-results/
 
 # Screen recordings. They're large, and can be remade with `pnpm demo:record`.
 apps/dashboard/demo/output/
+
+# Rendered email previews, from `pnpm emails:preview`
+packages/emails/preview/

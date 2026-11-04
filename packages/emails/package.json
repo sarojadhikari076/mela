@@ -16,7 +16,8 @@
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "preview": "tsc -p tsconfig.build.json && node scripts/preview.mjs"
   },
   "dependencies": {
     "react": "catalog:",

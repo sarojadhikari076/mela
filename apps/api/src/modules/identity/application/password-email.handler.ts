@@ -11,6 +11,7 @@ import {
   PASSWORD_RESET_REQUESTED_TOPIC,
   RESET_LINK_MINUTES,
 } from '../infrastructure/password-outbox.js';
+import { firstName } from './first-name.js';
 import { UserDirectory } from './user-directory.js';
 
 export { PASSWORD_CHANGED_TOPIC, PASSWORD_RESET_REQUESTED_TOPIC };
@@ -54,7 +55,9 @@ export class PasswordEmailHandler implements OnModuleInit {
 
     await this.email.send({
       to: user.email,
+      tag: 'password-reset',
       ...(await renderPasswordResetEmail({
+        site: this.email.site,
         name: firstName(user.name),
         url: `${this.env.get('DASHBOARD_URL')}/reset-password#${token}`,
         minutes: RESET_LINK_MINUTES,
@@ -72,14 +75,12 @@ export class PasswordEmailHandler implements OnModuleInit {
 
     await this.email.send({
       to: user.email,
+      tag: 'password-changed',
       ...(await renderPasswordChangedEmail({
+        site: this.email.site,
         name: firstName(user.name),
         resetUrl: `${this.env.get('DASHBOARD_URL')}/forgot-password`,
       })),
     });
   }
-}
-
-function firstName(name: string): string {
-  return name.split(/\s+/)[0] || 'there';
 }

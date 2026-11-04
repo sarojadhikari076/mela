@@ -43,6 +43,9 @@
 | A missed live signal leaves a screen out of date without saying so | Low | Low | Accepted. Signals are sent after commit and never fail the change, a Redis reconnect makes every screen read again, and the header says when updates aren't live |
 | A missed webhook is only logged when reconciliation finds it, and nobody is alerted until Sentry is wired up at the release gate | Medium | Medium | The buyer still gets their order within about 15 minutes. Wire the error log to an alert with Sentry, and watch how often it fires on staging |
 | The marketing pages state the fee hypothesis from doc 01 as a price, and promise payment plans | Medium | Medium | Payment plans say Coming soon. The owner confirms the fee, the 1% plan fee and every claim on `/pricing` before the site is public, and the solicitor reviews them with the terms |
+| Emails land in spam once real mail goes out, so buyers miss their tickets | Medium | High | Set up SPF, DKIM and DMARC for the sending domain with Resend at the release gate, send from a subdomain such as `mail.`, and check every email in Gmail, Outlook and Apple Mail with `pnpm emails:preview --send` against a real inbox before launch |
+| A notice to several team members is sent again to the first ones if a later send fails, because the outbox retries the whole handler | Low | Low | Rare, and a repeated notice is harmless. Fan out to one job per person if it's ever seen |
+| Email links to the dashboard open in the person's active organisation, so someone on two teams can follow a publish-failed link into the wrong one and see Not found | Medium | Low | Carry the organisation in the link, and switch to it on arrival, before real organisers have several teams |
 
 ## Assumptions to validate
 
@@ -79,6 +82,8 @@
 | Must a buyer get the booking fee back on a refund, and when does an order cancelled without a refund breach their rights? The dashboard leaves both to the organiser (decisions 197 and 198) | Solicitor | Before M2 |
 | Insurance | Broker | Before M3 |
 | Which docs stay out of the public repo, such as pricing and partner details? | Saroj | Before the repo goes public |
+| Which reply-to address should buyer emails carry? Organisations have no support email yet, so replies go to TicketPulse's sending address | Saroj | Release gate |
+| What must the email footer say about the company? UK business email needs the company's name, number and registered office once the company exists | Solicitor | Release gate |
 
 ## Reviewing this page
 

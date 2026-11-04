@@ -58,6 +58,20 @@ Our only changes to the preset are the text contrast fixes in the second block o
 
 **Organiser branding:** each organiser picks a brand colour. The system derives a full accessible scale in OKLCH and adjusts it until text contrast passes AA, so no organiser can publish an unreadable page. The colour fills the page glow when an event has no artwork, and can tint highlights. Primary buttons stay red.
 
+## Email
+
+Every email uses one frame from `packages/emails/src/components` (doc 14, decision 254), in the preset's colours written out as hex.
+
+- **Header:** near-black, with the logo and wordmark, and a 3px red rule under it. An order code or label sits at the right in small monospace.
+- **Buyers' event emails** (tickets, guest list, attendee, reminder) open with the organiser's artwork, then the event's name in Archivo at 125% width, uppercase, on near-black, with the date and venue under it. Then a heading in Space Grotesk, one red button, and the facts in a bordered list.
+- **Account and team emails** are calm: a small red label, a heading in sentence case, short paragraphs, the facts, a panel with a coloured edge for anything to check, and at most one button. Red stays the action colour, so warnings are amber and security alerts dark red.
+- **Tickets** are stubs: "Admit one", the name and holder, a dashed tear, the QR code on white in every theme, and the door code as text for blocked images.
+- **Footer:** the wordmark, why this person got it and who to ask, links for buyers or for organisers, and a line saying it's a service email with no marketing.
+- **Dark mode:** the page stays light by default. Apple Mail and others that read a style block get dark surfaces through classes, and the QR code stays on white.
+- **Phones:** 600px wide at most, with less side padding and a smaller hero title below 480px.
+
+Run `pnpm emails:preview` to render every email to `packages/emails/preview/`, and `--send` to see them in Mailpit.
+
 ## Motion
 
 Motion must explain something. Use short durations of 150-250ms, and honour `prefers-reduced-motion`. Use React View Transitions for route changes.

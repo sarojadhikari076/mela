@@ -28,6 +28,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { EMAIL_SITE } from './support/email-site.js';
 
 describe('team invitations', () => {
   let app: INestApplication<App>;
@@ -325,6 +326,7 @@ describe('team invitations', () => {
 
             return Promise.resolve();
           },
+          site: EMAIL_SITE,
         } as unknown as EmailSender,
         app.get(EnvService),
         app.get(Clock),
@@ -361,7 +363,10 @@ describe('team invitations', () => {
         { on: () => undefined } as unknown as DomainEventRegistry,
         app.get(InvitationsRepository),
         app.get(UserDirectory),
-        { send: () => Promise.reject(new Error('down')) } as unknown as EmailSender,
+        {
+          send: () => Promise.reject(new Error('down')),
+          site: EMAIL_SITE,
+        } as unknown as EmailSender,
         app.get(EnvService),
         app.get(Clock),
       );

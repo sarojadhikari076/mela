@@ -299,6 +299,17 @@ export type EventType = (typeof EVENT_TYPES)[number];
 export type RefundPolicy = (typeof REFUND_POLICIES)[number];
 export type EventAction = (typeof EVENT_ACTIONS)[number];
 export type EventReadinessCheck = (typeof EVENT_READINESS_CHECKS)[number];
+
+/** How each step of the publish checklist reads, in the dashboard and in emails. */
+export const READINESS_LABELS: Record<EventReadinessCheck, string> = {
+  DESCRIPTION: 'Describe your event',
+  SELLABLE_TICKET: 'Put a ticket on sale',
+  REFUND_POLICY: 'Choose a refund policy',
+  NOT_ENDED: 'Set a date in the future',
+  PAYOUTS: 'Connect Stripe to get paid',
+  SUMMARY: 'Add a one-line summary',
+  COVER_IMAGE: 'Add a cover image',
+};
 export type EventReadiness = z.infer<typeof eventReadinessSchema>;
 export type EventScheduleInput = z.infer<typeof eventScheduleSchema>;
 export type EventDuplicateInput = z.infer<typeof eventDuplicateSchema>;

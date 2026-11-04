@@ -1,49 +1,80 @@
-import { Button, Section, Text } from 'react-email';
-
-import { CARD_PADDING, EmailLayout, primaryButton, text } from './email-layout.js';
+import {
+  Actions,
+  Block,
+  Button,
+  Callout,
+  Details,
+  Eyebrow,
+  Heading,
+  Paragraph,
+} from '../components/blocks.js';
+import { EmailLayout, type EmailSite } from '../components/layout.js';
+import { COLORS } from '../components/theme.js';
 
 export type OrderNoticeEmailProps = {
+  site: EmailSite;
   subject: string;
+  /** What kind of notice, such as "Refund". */
+  eyebrow: string;
   heading: string;
   /** Each is its own paragraph. */
   paragraphs: string[];
+  /** The figure the notice is about, such as the amount refunded. */
+  highlight?: { label: string; value: string } | null;
+  /** Something the reader should check, in its own panel. */
+  note?: string | null;
   eventName: string;
   organiserName: string;
-  orderCode: string;
+  /** Null when the notice isn't about one order. */
+  orderCode: string | null;
   /** Null when no ticket on the order still works. */
   url: string | null;
+  urlLabel?: string;
 };
 
-/** Something changed on an order, in plain words, with who to ask about it. */
+/** Something changed on a booking, in plain words, with who to ask about it. */
 export function OrderNoticeEmail({
+  site,
+  eyebrow,
   heading,
   paragraphs,
+  highlight = null,
+  note = null,
   eventName,
   organiserName,
   orderCode,
   url,
+  urlLabel = 'View your tickets',
 }: OrderNoticeEmailProps) {
   return (
     <EmailLayout
-      footer={`Questions about this order? Reply to ${organiserName}, who runs ${eventName}.`}
-      preview={heading}
+      audience="buyer"
+      footer={`Questions about this booking? Ask ${organiserName}, who runs ${eventName}. TicketPulse sells tickets on their behalf.`}
+      {...(orderCode && { label: orderCode })}
+      preview={paragraphs[0] ? `${heading}. ${paragraphs[0]}` : heading}
+      site={site}
     >
-      <Section style={{ padding: CARD_PADDING }}>
-        <Text style={text.heading}>{heading}</Text>
-        <Text style={{ ...text.small, marginTop: '8px' }}>
-          {eventName}, order {orderCode}
-        </Text>
+      <Block isFirst isLast>
+        <Eyebrow color={COLORS.muted}>{eyebrow}</Eyebrow>
+        <Heading>{heading}</Heading>
         {paragraphs.map((paragraph) => (
-          <Text key={paragraph} style={{ ...text.body, marginTop: '12px' }}>
-            {paragraph}
-          </Text>
+          <Paragraph key={paragraph}>{paragraph}</Paragraph>
         ))}
+        <Details
+          rows={[
+            ...(highlight ? [{ label: highlight.label, value: highlight.value }] : []),
+            { label: 'Event', value: eventName },
+            ...(orderCode ? [{ label: 'Order', value: orderCode }] : []),
+            { label: 'Organiser', value: organiserName },
+          ]}
+        />
+        {note && <Callout tone="warning">{note}</Callout>}
         {url && (
-          <Button href={url} style={{ ...primaryButton, marginTop: '24px' }}>
-            View your tickets
-          </Button>
+          <Actions>
+            <Button href={url}>{urlLabel}</Button>
+          </Actions>
         )}
-      </Section>
+      </Block>
     </EmailLayout>
   );
 }

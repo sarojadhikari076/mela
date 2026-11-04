@@ -1,0 +1,134 @@
+import type { EmailSite } from './components/layout.js';
+import { renderEmail, type RenderedEmail } from './render.js';
+import { AttendeeEmail, type AttendeeEmailProps } from './templates/attendee-email.js';
+import {
+  EventReminderEmail,
+  type EventReminderEmailProps,
+} from './templates/event-reminder-email.js';
+import { NoticeEmail } from './templates/notice-email.js';
+import { OrderEmail, type OrderEmailProps } from './templates/order-email.js';
+import { OrderNoticeEmail, type OrderNoticeEmailProps } from './templates/order-notice-email.js';
+
+/** Emails to buyers and the people they bought for. */
+
+export function renderOrderEmail(props: OrderEmailProps): Promise<RenderedEmail> {
+  return renderEmail(
+    props.isGuest
+      ? `You’re on the guest list for ${props.eventName}`
+      : `Your tickets for ${props.eventName}`,
+    <OrderEmail {...props} />,
+  );
+}
+
+export function renderAttendeeEmail(props: AttendeeEmailProps): Promise<RenderedEmail> {
+  const count = props.tickets.length + props.ticketsLeftOut;
+
+  return renderEmail(
+    `${props.buyerName} sent you ${count === 1 ? 'a ticket' : `${String(count)} tickets`} for ${props.eventName}`,
+    <AttendeeEmail {...props} />,
+  );
+}
+
+export function renderOrderNoticeEmail(props: OrderNoticeEmailProps): Promise<RenderedEmail> {
+  return renderEmail(props.subject, <OrderNoticeEmail {...props} />);
+}
+
+export function renderEventReminderEmail(props: EventReminderEmailProps): Promise<RenderedEmail> {
+  return renderEmail(
+    `${props.eventName} is ${props.startsIn}: your tickets`,
+    <EventReminderEmail {...props} />,
+  );
+}
+
+export function renderTicketLookupEmail({
+  site,
+  code,
+  minutes,
+}: {
+  site: EmailSite;
+  code: string;
+  minutes: number;
+}): Promise<RenderedEmail> {
+  return renderEmail(
+    `${code} is your TicketPulse code`,
+    <NoticeEmail
+      audience="buyer"
+      code={{ value: code, caption: `Works once, for ${String(minutes)} minutes` }}
+      eyebrow="Find my tickets"
+      footer="If you didn't ask for this, you can ignore it. Nobody can see your tickets without this code."
+      heading="Here’s your code"
+      paragraphs={['Enter it on the page you came from to see every order made with this address.']}
+      preview={`Your code is ${code}. It works once, for ${String(minutes)} minutes.`}
+      site={site}
+    />,
+  );
+}
+
+/** Paid after the hold ran out, when the last places had gone to someone else. */
+export function renderLatePaymentRefundEmail({
+  site,
+  firstName,
+  eventName,
+  organiserName,
+  amount,
+  eventUrl,
+}: {
+  site: EmailSite;
+  firstName: string;
+  eventName: string;
+  organiserName: string;
+  amount: string;
+  eventUrl: string;
+}): Promise<RenderedEmail> {
+  return renderOrderNoticeEmail({
+    site,
+    subject: `We’ve refunded your ${amount} for ${eventName}`,
+    eyebrow: 'Refund',
+    heading: 'Those tickets had gone, so we’ve refunded you',
+    paragraphs: [
+      `Hi ${firstName}, your payment went through after your 15 minutes to pay had ended, and by then someone else had bought the last of those tickets.`,
+      `We’ve refunded the full ${amount}. It goes back to the card you paid with, and usually arrives within 5 to 10 working days.`,
+    ],
+    highlight: { label: 'Refunded', value: amount },
+    note: 'You don’t have tickets for this order. If other tickets are still on sale, you can buy them again.',
+    eventName,
+    organiserName,
+    orderCode: null,
+    url: eventUrl,
+    urlLabel: 'See what’s still on sale',
+  });
+}
+
+/** For someone the buyer named, whose own ticket was refunded. */
+export function renderTicketHolderRefundEmail({
+  site,
+  holderName,
+  buyerName,
+  eventName,
+  organiserName,
+  ticketCount,
+}: {
+  site: EmailSite;
+  holderName: string;
+  buyerName: string;
+  eventName: string;
+  organiserName: string;
+  ticketCount: number;
+}): Promise<RenderedEmail> {
+  const tickets = ticketCount === 1 ? 'Your ticket' : `${String(ticketCount)} of your tickets`;
+
+  return renderOrderNoticeEmail({
+    site,
+    subject: `${tickets} for ${eventName} no longer ${ticketCount === 1 ? 'works' : 'work'}`,
+    eyebrow: 'Ticket cancelled',
+    heading: `${tickets} ${ticketCount === 1 ? 'was' : 'were'} cancelled`,
+    paragraphs: [
+      `Hi ${holderName}, ${buyerName}, who booked ${eventName}, had ${ticketCount === 1 ? 'the ticket' : 'these tickets'} we sent you refunded. ${ticketCount === 1 ? 'Its QR code' : 'Their QR codes'} won’t let anyone in.`,
+    ],
+    note: `Any money goes back to ${buyerName}, so ask them if you weren’t expecting this.`,
+    eventName,
+    organiserName,
+    orderCode: null,
+    url: null,
+  });
+}

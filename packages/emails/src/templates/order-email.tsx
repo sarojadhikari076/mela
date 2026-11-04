@@ -1,33 +1,36 @@
-import { Button, Column, Hr, Img, Link, Row, Section, Text } from 'react-email';
-import type { CSSProperties } from 'react';
+import { Text } from 'react-email';
 
-import { CARD_PADDING, COLORS, EmailLayout, primaryButton, text } from './email-layout.js';
+import {
+  Actions,
+  Block,
+  Button,
+  Callout,
+  Details,
+  Divider,
+  Heading,
+  Paragraph,
+  SectionTitle,
+  TextLink,
+} from '../components/blocks.js';
+import {
+  EventFactList,
+  EventHero,
+  Receipt,
+  TicketStub,
+  type EmailTicket,
+  type EventFacts,
+  type ReceiptLine,
+} from '../components/event.js';
+import { EmailLayout, type EmailSite } from '../components/layout.js';
+import { CLASS, text } from '../components/theme.js';
 
-const QR_SIZE = 180;
+export type OrderEmailTicket = EmailTicket;
+export type OrderEmailLine = ReceiptLine;
 
-export type OrderEmailTicket = {
-  name: string;
-  /** Read out at the door when a screen won't scan. */
-  code: string;
-  /** Which inline attachment holds its QR code. */
-  imageId: string;
-  /** Only when someone other than the buyer was named. */
-  holderName: string | null;
-};
-
-export type OrderEmailLine = { name: string; quantity: number; choices: string[]; total: string };
-
-export type OrderEmailProps = {
+export type OrderEmailProps = EventFacts & {
+  site: EmailSite;
   firstName: string;
-  eventName: string;
   organiserName: string;
-  /** Null when the event has no artwork. */
-  imageUrl: string | null;
-  when: string;
-  venueName: string;
-  venueAddress: string;
-  directionsUrl: string;
-  calendarUrl: string;
   orderCode: string;
   paidOn: string;
   lines: OrderEmailLine[];
@@ -46,89 +49,60 @@ export type OrderEmailProps = {
   isGuest?: boolean;
 };
 
-const section: CSSProperties = { padding: `0 ${CARD_PADDING}` };
-const rule: CSSProperties = { borderColor: COLORS.line, margin: '24px 0' };
-const textLink: CSSProperties = { color: COLORS.ink, textDecoration: 'underline' };
+/** The tickets, then what to know before going. Shared by every email that carries tickets. */
+export function TicketList({
+  tickets,
+  ticketsLeftOut,
+  leftOutNote,
+}: {
+  tickets: readonly EmailTicket[];
+  ticketsLeftOut: number;
+  leftOutNote: React.ReactNode;
+}) {
+  const count = tickets.length + ticketsLeftOut;
 
-export function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <Section style={{ marginTop: '16px' }}>
-      <Text style={text.label}>{label}</Text>
-      <Text style={{ ...text.body, marginTop: '2px' }}>{children}</Text>
-    </Section>
+    <>
+      <SectionTitle detail="Show one QR code per person at the door, on your phone or printed. Screenshots work too.">
+        {count === 1 ? 'Your ticket' : `Your ${String(count)} tickets`}
+      </SectionTitle>
+      {tickets.map((ticket, index) => (
+        <TicketStub key={ticket.code} count={count} position={index + 1} ticket={ticket} />
+      ))}
+      {ticketsLeftOut > 0 && (
+        <Text className={CLASS.muted} style={{ ...text.small, marginTop: '14px' }}>
+          {ticketsLeftOut} more {ticketsLeftOut === 1 ? 'ticket is' : 'tickets are'} {leftOutNote}
+        </Text>
+      )}
+    </>
   );
 }
 
-/** The code stays as text, so an email with images blocked still gets someone in. */
-export function TicketBlock({
-  ticket: { name, code, imageId, holderName },
-  position,
-  count,
+export function GoodToKnow({
+  minimumAge,
+  refundPolicy,
 }: {
-  ticket: OrderEmailTicket;
-  position: number;
-  count: number;
+  minimumAge: number | null;
+  refundPolicy: React.ReactNode | null;
 }) {
   return (
-    <Section
-      style={{
-        border: `1px dashed ${COLORS.line}`,
-        borderRadius: '8px',
-        marginTop: '12px',
-        padding: '20px',
-        textAlign: 'center',
-      }}
-    >
-      <Text style={{ ...text.body, fontWeight: 600 }}>{name}</Text>
-      {holderName && <Text style={text.body}>For {holderName}</Text>}
-      <Text style={text.small}>
-        Ticket {position} of {count}
-      </Text>
-      <Img
-        alt={`QR code for ${name}`}
-        height={QR_SIZE}
-        src={`cid:${imageId}`}
-        style={{ display: 'block', margin: '16px auto 12px' }}
-        width={QR_SIZE}
-      />
-      <Text style={text.label}>Door code</Text>
-      <Text
-        style={{
-          ...text.body,
-          fontFamily: 'SFMono-Regular, Menlo, Consolas, monospace',
-          fontWeight: 600,
-          letterSpacing: '0.08em',
-        }}
-      >
-        {code}
-      </Text>
-    </Section>
-  );
-}
-
-function SummaryRow({
-  label,
-  detail,
-  value,
-  isStrong = false,
-}: {
-  label: string;
-  detail?: string;
-  value: string;
-  isStrong?: boolean;
-}) {
-  const weight = isStrong ? { fontWeight: 700 } : {};
-
-  return (
-    <Row style={{ marginTop: '8px' }}>
-      <Column>
-        <Text style={{ ...text.body, ...weight }}>{label}</Text>
-        {detail && <Text style={text.small}>{detail}</Text>}
-      </Column>
-      <Column align="right" style={{ verticalAlign: 'top', width: '96px' }}>
-        <Text style={{ ...text.body, ...weight, textAlign: 'right' }}>{value}</Text>
-      </Column>
-    </Row>
+    <Details
+      rows={[
+        ...(minimumAge === null
+          ? []
+          : [
+              {
+                label: 'Age limit',
+                value: `${String(minimumAge)} and over. ID may be checked at the door.`,
+              },
+            ]),
+        ...(refundPolicy === null ? [] : [{ label: 'Refunds', value: refundPolicy }]),
+        {
+          label: 'At the door',
+          value: 'Each code lets one person in, once. Keep this email to yourself.',
+        },
+      ]}
+    />
   );
 }
 
@@ -137,6 +111,7 @@ function SummaryRow({
  * themselves, then the receipt. The organiser is named as the seller, because they are one.
  */
 export function OrderEmail({
+  site,
   firstName,
   eventName,
   organiserName,
@@ -159,116 +134,85 @@ export function OrderEmail({
   minimumAge,
   isGuest = false,
 }: OrderEmailProps) {
-  const ticketCount = tickets.length + ticketsLeftOut;
+  const hasTickets = tickets.length + ticketsLeftOut > 0;
 
   return (
     <EmailLayout
+      audience="buyer"
       footer={`${isGuest ? 'Given' : 'Sold'} by ${organiserName}. TicketPulse issues these tickets on their behalf. Please keep this email private: anyone with its link or QR codes can use your tickets.`}
+      hero={
+        <EventHero
+          eventName={eventName}
+          eyebrow={isGuest ? 'You’re on the guest list' : 'Order confirmed'}
+          imageUrl={imageUrl}
+          venueName={venueName}
+          when={when}
+        />
+      }
+      label={isGuest ? 'Guest list' : orderCode}
       preview={
         isGuest
           ? `${organiserName} has put you on the guest list for ${eventName}.`
-          : `You're going to ${eventName}. Order ${orderCode}.`
+          : `You're going to ${eventName}. Order ${orderCode}, with your tickets inside.`
       }
+      site={site}
     >
-      {imageUrl && (
-        <Img
-          alt=""
-          src={imageUrl}
-          style={{ display: 'block', height: 'auto', width: '100%' }}
-          width="600"
-        />
-      )}
-
-      <Section style={{ ...section, paddingTop: CARD_PADDING }}>
-        <Text style={text.heading}>
-          {isGuest ? `You're on the guest list, ${firstName}!` : `You're going, ${firstName}!`}
-        </Text>
-        <Text style={{ ...text.body, marginTop: '8px' }}>
+      <Block isFirst>
+        <Heading>
+          {isGuest ? `You’re on the guest list, ${firstName}!` : `You’re going, ${firstName}!`}
+        </Heading>
+        <Paragraph>
           {isGuest
-            ? `${organiserName} has put you on the guest list for ${eventName}.`
-            : `Your order for ${eventName} is confirmed.`}
-        </Text>
-        <Button href={url} style={{ ...primaryButton, marginTop: '20px' }}>
-          View your tickets
-        </Button>
-        <Hr style={rule} />
-        <Text style={text.label}>Event</Text>
-        <Text style={{ ...text.body, fontWeight: 600, marginTop: '2px' }}>{eventName}</Text>
-        <Fact label="When">
-          {when}
-          <br />
-          <Link href={calendarUrl} style={{ ...textLink, fontSize: '14px' }}>
-            Add to Google Calendar
-          </Link>
-        </Fact>
-        <Fact label="Where">
-          {venueName}
-          <br />
-          <span style={{ color: COLORS.muted, fontSize: '14px' }}>{venueAddress}</span>
-          <br />
-          <Link href={directionsUrl} style={{ ...textLink, fontSize: '14px' }}>
-            Get directions
-          </Link>
-        </Fact>
-      </Section>
+            ? `${organiserName} has put you on the guest list for ${eventName}. Your tickets are below, and in the attached PDF.`
+            : `Your order for ${eventName} is confirmed. Your tickets are below, and in the attached PDF.`}
+        </Paragraph>
+        <Actions>
+          <Button href={url}>View your tickets</Button>
+        </Actions>
+        <EventFactList
+          calendarUrl={calendarUrl}
+          directionsUrl={directionsUrl}
+          venueAddress={venueAddress}
+          venueName={venueName}
+          when={when}
+        />
+      </Block>
 
-      {ticketCount > 0 && (
-        <Section style={section}>
-          <Hr style={rule} />
-          <Text style={{ ...text.body, fontWeight: 700 }}>Your tickets</Text>
-          <Text style={{ ...text.small, marginTop: '2px' }}>
-            Show one QR code per person at the door, on your phone or printed.
-          </Text>
-          {tickets.map((ticket, index) => (
-            <TicketBlock
-              key={ticket.code}
-              count={ticketCount}
-              position={index + 1}
-              ticket={ticket}
-            />
-          ))}
-          {ticketsLeftOut > 0 && (
-            <Text style={{ ...text.small, marginTop: '12px' }}>
-              {ticketsLeftOut} more {ticketsLeftOut === 1 ? 'ticket is' : 'tickets are'} on{' '}
-              <Link href={url} style={textLink}>
-                your tickets page
-              </Link>
-              .
-            </Text>
-          )}
-        </Section>
+      {hasTickets && (
+        <Block>
+          <Divider />
+          <TicketList
+            leftOutNote={
+              <>
+                on <TextLink href={url}>your tickets page</TextLink> and in the PDF.
+              </>
+            }
+            tickets={tickets}
+            ticketsLeftOut={ticketsLeftOut}
+          />
+        </Block>
       )}
 
       {!isGuest && (
-        <Section style={section}>
-          <Hr style={rule} />
-          <Text style={{ ...text.body, fontWeight: 700 }}>Order {orderCode}</Text>
-          <Text style={{ ...text.small, marginBottom: '8px', marginTop: '2px' }}>
-            Paid {paidOn}
-          </Text>
-          {lines.map(({ name, quantity, choices, total: lineTotal }) => (
-            <SummaryRow
-              key={`${name}-${choices.join()}`}
-              label={`${String(quantity)} × ${name}`}
-              value={lineTotal}
-              {...(choices.length > 0 && { detail: choices.join(', ') })}
-            />
-          ))}
-          {bookingFee && <SummaryRow label="Booking fee" value={bookingFee} />}
-          <Hr style={{ ...rule, margin: '12px 0 4px' }} />
-          <SummaryRow isStrong label="Total" value={total} />
-          {vat && <Text style={{ ...text.small, marginTop: '4px' }}>Includes {vat} VAT</Text>}
-        </Section>
+        <Block>
+          <Divider />
+          <SectionTitle detail={`Paid ${paidOn}, to ${organiserName}`}>
+            Order {orderCode}
+          </SectionTitle>
+          <Receipt bookingFee={bookingFee} lines={lines} total={total} vat={vat} />
+        </Block>
       )}
 
-      <Section style={{ ...section, paddingBottom: CARD_PADDING }}>
-        <Hr style={rule} />
-        <Text style={{ ...text.body, fontWeight: 700 }}>Good to know</Text>
-        {minimumAge !== null && (
-          <Fact label="Age limit">{minimumAge} and over. ID may be checked at the door.</Fact>
-        )}
-        {!isGuest && <Fact label="Refunds">{refundPolicy}</Fact>}
-      </Section>
+      <Block isLast>
+        <Divider />
+        <SectionTitle>Good to know</SectionTitle>
+        <GoodToKnow minimumAge={minimumAge} refundPolicy={isGuest ? null : refundPolicy} />
+        <Callout title="Need to change something?">
+          {organiserName} runs this event, so ask them about refunds or changes. Lost this email?
+          Use <TextLink href={`${site.webUrl}/find-tickets`}>Find my tickets</TextLink> with this
+          address.
+        </Callout>
+      </Block>
     </EmailLayout>
   );
 }

@@ -17190,6 +17190,7 @@
                     "ATTENDEE_CHANGED",
                     "ATTENDEE_EMAIL_REQUESTED",
                     "ATTENDEE_EMAILED",
+                    "REMINDER_EMAILED",
                     "TICKET_ADMITTED",
                     "TICKET_ADMISSION_UNDONE",
                     "GUEST_ADDED",

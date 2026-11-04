@@ -15,6 +15,7 @@ import {
 import { UserDirectory } from '../src/modules/identity/index.js';
 import { anyAddress, createAccount, DASHBOARD_ORIGIN, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { EMAIL_SITE } from './support/email-site.js';
 
 const OLD_PASSWORD = 'correct-horse-battery-staple';
 const NEW_PASSWORD = 'a-brand-new-long-password';
@@ -74,6 +75,7 @@ describe('forgotten passwords', () => {
 
           return Promise.resolve();
         },
+        site: EMAIL_SITE,
       } as unknown as EmailSender,
       app.get(EnvService, { strict: false }),
     );

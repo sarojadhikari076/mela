@@ -7,7 +7,18 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ClsService } from 'nestjs-cls';
+
 import { PrismaService } from '../src/core/database/prisma.service.js';
+import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
+import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
+import { TenantContext } from '../src/core/tenancy/tenant-context.js';
+import { LatePaymentEmailHandler } from '../src/modules/checkout/application/late-payment-email.handler.js';
+import {
+  CheckoutsRepository,
+  LATE_PAYMENT_REFUNDED_TOPIC,
+} from '../src/modules/checkout/infrastructure/checkouts.repository.js';
+import { EventsService } from '../src/modules/events/index.js';
 import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
 import { HoldsService } from '../src/modules/inventory/index.js';
 import { StripeWebhookProcessor } from '../src/modules/payments/application/stripe-webhook.processor.js';
@@ -18,6 +29,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { EMAIL_SITE } from './support/email-site.js';
 import { FakeStripe } from './support/fake-stripe.js';
 
 const details = {
@@ -482,6 +494,37 @@ describe('paying for a checkout', () => {
       expect(stripe.refunds).toEqual([intentOf(started)]);
       expect(await orderOf(started)).toBeNull();
       expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2, capacity: 2 });
+
+      // Confirmed twice, and the buyer still hears once, with the amount and nothing to scan.
+      const notices = await prisma.outboxEvent.findMany({
+        where: {
+          topic: LATE_PAYMENT_REFUNDED_TOPIC,
+          payload: { path: ['checkoutId'], equals: started.id },
+        },
+      });
+      const sent: OutgoingEmail[] = [];
+
+      expect(notices).toHaveLength(1);
+
+      await new LatePaymentEmailHandler(
+        { on: () => undefined } as unknown as DomainEventRegistry,
+        app.get(CheckoutsRepository, { strict: false }),
+        app.get(EventsService, { strict: false }),
+        {
+          send: (email: OutgoingEmail) => {
+            sent.push(email);
+
+            return Promise.resolve();
+          },
+          site: EMAIL_SITE,
+        } as unknown as EmailSender,
+        app.get(TenantContext, { strict: false }),
+        app.get(ClsService, { strict: false }),
+      ).handle(notices[0]?.payload);
+
+      expect(sent).toHaveLength(1);
+      expect(sent[0]?.subject).toMatch(/^We’ve refunded your £/);
+      expect(sent[0]?.html).not.toContain('cid:');
     });
   });
 });

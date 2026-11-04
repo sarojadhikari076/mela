@@ -58,7 +58,7 @@ export class ScheduledPublisher {
       id,
       version,
       now,
-      missing.map(({ check }) => check).join(', '),
+      missing.map(({ check }) => check),
     );
   }
 }

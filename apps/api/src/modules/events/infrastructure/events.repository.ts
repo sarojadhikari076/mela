@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { READINESS_LABELS } from '@ticketpulse/contracts';
 import type {
   EventAction,
   EventArtworkInput,
   EventInput,
   EventList,
+  EventReadinessCheck,
   EventView,
   ListEventsQuery,
   PublicEventCard,
@@ -20,6 +22,7 @@ import { PrismaService } from '../../../core/database/prisma.service.js';
 import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { MediaService } from '../../media/index.js';
+import { writeTeamNotice } from '../../organizations/index.js';
 import {
   EventEditConflictError,
   EventNotEditableError,
@@ -354,14 +357,30 @@ export class EventsRepository {
     });
   }
 
+  /** Every organisation's live events starting in the window, for reminders. Not tenant-scoped. */
+  listStartingBetween(from: Date, to: Date, limit: number) {
+    return this.database.event.findMany({
+      where: { status: 'PUBLISHED', occurrences: { some: { startsAt: { gte: from, lt: to } } } },
+      orderBy: { id: 'asc' },
+      take: limit,
+      select: { id: true, organizationId: true },
+    });
+  }
+
   /** Clears the time, so the job stops trying and the organiser decides what happens next. */
-  async markPublishFailed(id: string, version: number, now: Date, missing: string) {
+  /** The team is emailed in the same transaction, so a failure nobody sees can't happen. */
+  async markPublishFailed(
+    id: string,
+    version: number,
+    now: Date,
+    missing: readonly EventReadinessCheck[],
+  ) {
     const { organizationId } = this.tenant;
 
     await this.database.$transaction(async (transaction) => {
       const before = await transaction.event.findFirst({
         where: { id, organizationId },
-        select: { name: true, publishAt: true },
+        select: { name: true, publishAt: true, timezone: true },
       });
       const { count } = await transaction.event.updateMany({
         where: { id, organizationId, version, status: 'DRAFT', publishAt: { not: null } },
@@ -375,8 +394,20 @@ export class EventsRepository {
           targetId: id,
           targetLabel: before.name,
           ...(before.publishAt && { before: { publishAt: before.publishAt.toISOString() } }),
-          after: { missing },
+          after: { missing: missing.join(', ') },
         });
+
+        if (before.publishAt) {
+          await writeTeamNotice(transaction, {
+            kind: 'PUBLISH_FAILED',
+            organizationId,
+            eventId: id,
+            eventName: before.name,
+            scheduledFor: before.publishAt.toISOString(),
+            timezone: before.timezone,
+            missing: missing.map((check) => READINESS_LABELS[check]),
+          });
+        }
       }
     });
 

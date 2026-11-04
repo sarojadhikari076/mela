@@ -21,7 +21,7 @@ test.describe('as the owner', () => {
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('Event saved')).toBeVisible();
     await page.goto(overview);
-    await expect(page.getByText('Taken from your price')).toBeVisible();
+    await expect(page.getByRole('main').getByText('Taken from your price')).toBeVisible();
 
     await page.goto('/audit-log?category=EVENTS');
     await expect(

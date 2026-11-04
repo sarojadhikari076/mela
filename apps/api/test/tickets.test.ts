@@ -33,6 +33,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { EMAIL_SITE } from './support/email-site.js';
 
 const details = {
   name: 'Riverside Festival',
@@ -185,7 +186,7 @@ describe('tickets', () => {
         app.get(OrdersRepository, { strict: false }),
         app.get(TicketsRepository, { strict: false }),
         app.get(EventsService, { strict: false }),
-        { send } as unknown as EmailSender,
+        { send, site: EMAIL_SITE } as unknown as EmailSender,
         app.get(TicketPdfService, { strict: false }),
         app.get(TenantContext, { strict: false }),
         app.get(ClsService, { strict: false }),

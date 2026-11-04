@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { writeTeamNotice } from '../../organizations/index.js';
 import { payoutStatus, type StripeAccountState } from '../domain/payout-status.js';
 
 export type PaymentAccountRecord = StripeAccountState & {
@@ -80,6 +81,12 @@ export class PaymentAccountsRepository {
           targetLabel: organizationName,
           before: { status: before },
           after: { status: after },
+        });
+        await writeTeamNotice(transaction, {
+          kind: 'PAYOUTS_CHANGED',
+          organizationId: current.organizationId,
+          before,
+          after,
         });
       }
     });

@@ -7,6 +7,7 @@ import type {
   EventArtworkInput,
   EventInput,
   EventList,
+  EventReadinessCheck,
   EventView,
   ImageUpload,
   ImageUploadInput,
@@ -144,7 +145,20 @@ export class EventsService {
     return this.events.listDuePublishes(now, limit);
   }
 
-  markPublishFailed(id: string, version: number, now: Date, missing: string): Promise<void> {
+  listStartingBetween(
+    from: Date,
+    to: Date,
+    limit: number,
+  ): Promise<{ id: string; organizationId: string }[]> {
+    return this.events.listStartingBetween(from, to, limit);
+  }
+
+  markPublishFailed(
+    id: string,
+    version: number,
+    now: Date,
+    missing: readonly EventReadinessCheck[],
+  ): Promise<void> {
     return this.events.markPublishFailed(id, version, now, missing);
   }
 

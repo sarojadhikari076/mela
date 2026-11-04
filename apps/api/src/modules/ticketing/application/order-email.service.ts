@@ -7,7 +7,12 @@ import {
   type CalendarEvent,
   type EventView,
 } from '@ticketpulse/contracts';
-import { renderAttendeeEmail, renderOrderEmail, type OrderEmailProps } from '@ticketpulse/emails';
+import {
+  renderAttendeeEmail,
+  renderEventReminderEmail,
+  renderOrderEmail,
+  type OrderEmailProps,
+} from '@ticketpulse/emails';
 import { formatDate, formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
@@ -18,6 +23,7 @@ import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository, signOrder, type OrderRecord } from '../../orders/index.js';
+import { startsIn } from '../domain/starts-in.js';
 import { signTicket } from '../domain/ticket-credential.js';
 import { renderTicketQr } from '../infrastructure/ticket-qr.js';
 import { TicketPdfService } from './ticket-pdf.service.js';
@@ -75,6 +81,7 @@ export class OrderEmailService {
     url: string,
     calendar: CalendarEvent,
   ): OrderEmailProps {
+    const site = this.email.site;
     const { timezone: timeZone, venueName, venueAddress, city } = event;
     const currency = z.enum(SUPPORTED_CURRENCIES).parse(order.currency);
     const money = (amountMinor: number) => ({ amountMinor, currency });
@@ -82,6 +89,7 @@ export class OrderEmailService {
     const place = [venueName, venueAddress, city].filter((part) => part !== '').join(', ');
 
     return {
+      site,
       firstName: order.firstName,
       eventName: event.name,
       organiserName,
@@ -156,7 +164,9 @@ export class OrderEmailService {
 
       await this.email.send({
         to,
+        tag: 'attendee-tickets',
         ...(await renderAttendeeEmail({
+          site: this.email.site,
           buyerName: `${order.firstName} ${order.lastName}`,
           eventName: event.name,
           organiserName,
@@ -198,6 +208,62 @@ export class OrderEmailService {
     }
   }
 
+  /**
+   * The day before. It leads to the tickets page rather than carrying QR codes, so the newest
+   * state of each ticket is what the buyer shows, and a forwarded reminder lets nobody in.
+   */
+  async sendReminder(order: OrderRecord): Promise<void> {
+    const event = await this.eventOf(order);
+    const tickets = (await this.tickets.listForOrder(order.id)).filter(
+      ({ status }) => status === 'VALID',
+    );
+
+    // Every ticket was refunded since the order was listed.
+    if (tickets.length === 0) {
+      return;
+    }
+
+    const organiserName = await this.events.organiserName(order.eventId);
+    const token = signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET'));
+    const url = `${this.env.get('WEB_URL')}/orders/${order.code}#${token}`;
+    const { timezone: timeZone, venueName, venueAddress, city } = event;
+    const place = [venueName, venueAddress, city].filter((part) => part !== '').join(', ');
+    const now = this.clock.now();
+
+    await this.email.send({
+      to: order.email,
+      tag: 'event-reminder',
+      ...(await renderEventReminderEmail({
+        site: this.email.site,
+        firstName: order.firstName,
+        eventName: event.name,
+        organiserName,
+        imageUrl: event.coverImageUrl,
+        when: `${formatLongDate(event.startsAt, { timeZone })}, ${formatTime(event.startsAt, { timeZone })}`,
+        venueName,
+        venueAddress: [venueAddress, city].filter((part) => part !== '').join(', '),
+        directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
+        calendarUrl: googleCalendarUrl({
+          id: order.code,
+          title: event.name,
+          startsAt: event.startsAt,
+          endsAt: event.endsAt,
+          location: place,
+          description: `Your tickets, order ${order.code}: ${url}`,
+          url,
+        }),
+        orderCode: order.code,
+        startsIn: startsIn(new Date(event.startsAt), now, timeZone, (value) =>
+          formatLongDate(value, { timeZone }),
+        ),
+        ticketCount: tickets.length,
+        url,
+        minimumAge: event.minimumAge,
+      })),
+    });
+    await this.orders.markReminded(order, now);
+  }
+
   /** Only tickets that still work, so a resend after a partial refund is the right one. */
   async send(order: OrderRecord): Promise<void> {
     const event = await this.eventOf(order);
@@ -220,6 +286,7 @@ export class OrderEmailService {
 
     await this.email.send({
       to: order.email,
+      tag: order.kind === 'GUEST' ? 'guest-list' : 'order-confirmation',
       ...(await renderOrderEmail(
         this.details(order, event, organiserName, tickets, url, calendar),
       )),

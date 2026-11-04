@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "order" ADD COLUMN     "reminder_sent_at" TIMESTAMPTZ;

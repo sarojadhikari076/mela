@@ -65,7 +65,12 @@ export class TicketLookupEmailHandler implements OnModuleInit {
     try {
       await this.email.send({
         to: email,
-        ...(await renderTicketLookupEmail({ code, minutes: LOOKUP_CODE_MINUTES })),
+        tag: 'find-my-tickets-code',
+        ...(await renderTicketLookupEmail({
+          site: this.email.site,
+          code,
+          minutes: LOOKUP_CODE_MINUTES,
+        })),
       });
     } catch (error) {
       // Or the job's retry would count as asking again within the minute.

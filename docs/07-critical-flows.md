@@ -188,10 +188,15 @@ Rules that apply throughout:
 - Refunds and cancelling need the Finance, Admin or Owner role, and they write to the audit log.
 - A scanned ticket cannot be refunded or cancelled without an explicit override, `overrideScanned`. An amount touches no ticket, so it needs none, and a cancelled event's bulk refund overrides, because everyone is owed it.
 - Capacity returns to the pool only when the organiser chooses to resell it.
-- The buyer gets an email once a refund succeeds or an order is cancelled.
+- The buyer gets an email once a refund succeeds or an order is cancelled. Anyone the buyer sent one of those tickets to is told it no longer works, without the amount (doc 14, decision 258).
+- A buyer refunded for paying after their hold ended is emailed once, because `CheckoutsRepository.markRefunded` only queues it when the status changes.
 - Cancelling an event moves no money, because event managers can cancel and can't refund. `event.cancelled` has no consumer. The event's page shows what's owed until someone starts the run.
 - A `refund_run` is one per event, and a sweep every few seconds advances it. Each order takes the same path as a refund from the drawer, keyed on the run, attempt and order, so a crash can't refund twice. One order failing doesn't stop the rest. A run finishes when nothing is left to try and nothing is pending. A retry raises `attempt`, which tries only what's still owed.
 - Orders paid some other way than Stripe are left out, and counted for a person to sort out.
+
+### Reminders
+
+A job every 15 minutes finds published events starting 2 to 30 hours from now, across every organisation, and emails each order on them once: paid or partly refunded, with email on, and paid over 12 hours ago. `order.reminder_sent_at` and a `REMINDER_EMAILED` timeline entry record it. The email links to the tickets page and has no QR code. One failed address is logged and tried again on the next run (doc 14, decision 256).
 
 ## Guest lists
 

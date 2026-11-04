@@ -188,6 +188,44 @@ export class OrdersRepository {
     });
   }
 
+  /**
+   * Orders on one event still owed their reminder: ones with tickets that work, whose buyer
+   * expects email, and that weren't bought so recently that the confirmation is still fresh.
+   */
+  listDueReminder(eventId: string, paidBefore: Date, limit: number) {
+    return this.prisma.order.findMany({
+      where: {
+        eventId,
+        status: { in: ['PAID', 'PARTIALLY_REFUNDED'] },
+        reminderSentAt: null,
+        sendEmail: true,
+        email: { not: '' },
+        paidAt: { lt: paidBefore },
+      },
+      orderBy: { id: 'asc' },
+      take: limit,
+      include: WITH_ITEMS,
+    });
+  }
+
+  /** Only the first caller records it, so a second worker can't add a second timeline entry. */
+  async markReminded(order: OrderRecord, now: Date): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.order.updateMany({
+        where: { id: order.id, reminderSentAt: null },
+        data: { reminderSentAt: now },
+      });
+
+      if (count > 0) {
+        await this.recordEvent(transaction, {
+          order,
+          type: 'REMINDER_EMAILED',
+          data: { to: order.email },
+        });
+      }
+    });
+  }
+
   /** After the send, because the timeline says only what really went, and to which address. */
   async markCancelEmailed(order: OrderRecord, now: Date): Promise<void> {
     await this.prisma.$transaction(async (transaction) => {

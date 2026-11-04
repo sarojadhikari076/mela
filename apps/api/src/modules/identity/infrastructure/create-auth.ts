@@ -12,6 +12,14 @@ import { organization, twoFactor } from 'better-auth/plugins';
 import type { EnvService } from '../../../core/config/env.service.js';
 import type { PrismaService } from '../../../core/database/prisma.service.js';
 import type { RedisService } from '../../../core/redis/redis.service.js';
+import {
+  queueAccountEmail,
+  SIGN_IN_METHOD_CHANGED_TOPIC,
+  SOCIAL_PROVIDERS,
+  TWO_FACTOR_CHANGED_TOPIC,
+  TWO_FACTOR_PATHS,
+  USER_SIGNED_UP_TOPIC,
+} from './account-outbox.js';
 import { appleClientSecret } from './apple-client-secret.js';
 import { createRateLimitStorage } from './create-rate-limit-storage.js';
 import { queuePasswordChanged, queueResetEmail, RESET_LINK_MINUTES } from './password-outbox.js';
@@ -26,6 +34,10 @@ export const TWO_FACTOR_LIMIT = 10;
 export const PASSWORD_RESET_LIMIT = 3;
 const SET_ACTIVE_PATH = '/organization/set-active';
 const APPLE_ORIGIN = 'https://appleid.apple.com';
+
+function isSocialProvider(providerId: string): providerId is (typeof SOCIAL_PROVIDERS)[number] {
+  return (SOCIAL_PROVIDERS as readonly string[]).includes(providerId);
+}
 
 /** Apple only sends a name the first time, and not always then. */
 function fallbackName(email: unknown): string {
@@ -104,6 +116,52 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       onPasswordReset: ({ user }) => queuePasswordChanged(prisma, user.id),
     },
     socialProviders: socialProviders(env),
+    // Each runs after Better Auth's write commits, and only queues an email. Decision 257.
+    databaseHooks: {
+      user: {
+        create: {
+          after: (user) => queueAccountEmail(prisma, USER_SIGNED_UP_TOPIC, { userId: user.id }),
+        },
+        update: {
+          after: async (user, context) => {
+            if (context && TWO_FACTOR_PATHS.includes(context.path)) {
+              await queueAccountEmail(prisma, TWO_FACTOR_CHANGED_TOPIC, {
+                userId: user.id,
+                isEnabled: user.twoFactorEnabled === true,
+                at: new Date().toISOString(),
+              });
+            }
+          },
+        },
+      },
+      account: {
+        // A sign-up with Google makes an account too. The worker tells the two apart by age.
+        create: {
+          after: async ({ userId, providerId, createdAt }) => {
+            if (isSocialProvider(providerId)) {
+              await queueAccountEmail(prisma, SIGN_IN_METHOD_CHANGED_TOPIC, {
+                userId,
+                provider: providerId,
+                isConnected: true,
+                at: createdAt.toISOString(),
+              });
+            }
+          },
+        },
+        delete: {
+          after: async ({ userId, providerId }) => {
+            if (isSocialProvider(providerId)) {
+              await queueAccountEmail(prisma, SIGN_IN_METHOD_CHANGED_TOPIC, {
+                userId,
+                provider: providerId,
+                isConnected: false,
+                at: new Date().toISOString(),
+              });
+            }
+          },
+        },
+      },
+    },
     // Reset tokens, 2FA challenges and trusted devices are kept as hashes, so a copy of the
     // database can't be used to take over an account.
     verification: { storeIdentifier: 'hashed' },

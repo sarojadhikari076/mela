@@ -1,4 +1,4 @@
-import type { EventReadinessCheck, EventType, EventView } from '@ticketpulse/contracts';
+import type { EventType, EventView } from '@ticketpulse/contracts';
 
 export const EVENT_STATUS_LABELS: Record<EventView['status'], string> = {
   DRAFT: 'Draft',
@@ -42,12 +42,4 @@ export const FEE_MODE_LABELS: Record<EventView['feeMode'], string> = {
 
 export { REFUND_POLICY_LABELS } from '@ticketpulse/contracts';
 
-export const READINESS_LABELS: Record<EventReadinessCheck, string> = {
-  DESCRIPTION: 'Describe your event',
-  SELLABLE_TICKET: 'Put a ticket on sale',
-  REFUND_POLICY: 'Choose a refund policy',
-  NOT_ENDED: 'Set a date in the future',
-  PAYOUTS: 'Connect Stripe to get paid',
-  SUMMARY: 'Add a one-line summary',
-  COVER_IMAGE: 'Add a cover image',
-};
+export { READINESS_LABELS } from '@ticketpulse/contracts';

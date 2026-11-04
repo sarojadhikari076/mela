@@ -5,6 +5,7 @@ import type { OrderAnswer } from '../../catalog/index.js';
 
 import type { LineAttendee } from '../domain/checkout-attendees.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 
 const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
 
@@ -53,6 +54,9 @@ export const NO_PROMO: CheckoutPromo = {
  * Buyers have no organisation, so routes find a checkout by its id before a tenant is known. The
  * signed token is what guards that read, and writes name the organisation as well.
  */
+/** Paid after the hold ended, with the tickets gone, so the money went straight back. */
+export const LATE_PAYMENT_REFUNDED_TOPIC = 'checkout.late_payment_refunded';
+
 @Injectable()
 export class CheckoutsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -172,10 +176,17 @@ export class CheckoutsRepository {
     return count > 0;
   }
 
+  /** The buyer is told once, however often Stripe repeats the payment that led here. */
   async markRefunded(organizationId: string, id: string): Promise<void> {
-    await this.prisma.checkout.updateMany({
-      where: { id, organizationId },
-      data: { status: 'REFUNDED' },
+    await this.prisma.$transaction(async (transaction) => {
+      const { count } = await transaction.checkout.updateMany({
+        where: { id, organizationId, status: { not: 'REFUNDED' } },
+        data: { status: 'REFUNDED' },
+      });
+
+      if (count > 0) {
+        await writeOutboxEvent(transaction, LATE_PAYMENT_REFUNDED_TOPIC, { checkoutId: id });
+      }
     });
   }
 

@@ -1,7 +1,9 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 
+import { EmailSender } from '../../core/email/email-sender.js';
 import { OutboxWorkerModule } from '../../core/outbox/outbox-worker.module.js';
+import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
@@ -12,6 +14,7 @@ import {
   DataRetentionProcessor,
 } from './application/data-retention.processor.js';
 import { ExpiredCheckoutsHandler } from './application/expired-checkouts.handler.js';
+import { LatePaymentEmailHandler } from './application/late-payment-email.handler.js';
 import {
   PAYMENT_RECONCILIATION_QUEUE,
   PaymentReconciliationProcessor,
@@ -25,6 +28,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
   imports: [
     BullModule.registerQueue({ name: DATA_RETENTION_QUEUE }),
     BullModule.registerQueue({ name: PAYMENT_RECONCILIATION_QUEUE }),
+    EventsWorkerModule,
     InventoryWorkerModule,
     OrdersWorkerModule,
     OutboxWorkerModule,
@@ -35,7 +39,9 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
     CheckoutCompletion,
     CheckoutsRepository,
     DataRetentionProcessor,
+    EmailSender,
     ExpiredCheckoutsHandler,
+    LatePaymentEmailHandler,
     PaymentReconciliation,
     PaymentReconciliationProcessor,
     PaymentSucceededHandler,

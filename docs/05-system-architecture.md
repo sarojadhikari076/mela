@@ -165,7 +165,7 @@ Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that i
 | `payment-plans` | Schedules, instalments, retries, default handling |
 | `ticketing` | Issued tickets, QR signing, PDFs |
 | `checkin` | Scans, gates, offline sync |
-| `notifications` | Emails, reminders, preferences |
+| `notifications` | Preferences and attendee messaging, when they come. Until then each module sends the emails its own changes cause, and `organizations` owns the `team.notice` topic (doc 14, decision 255) |
 | `reporting` | Read models, exports |
 | `discovery` | Public listing, search, moderation |
 | `assistant` | AI features |

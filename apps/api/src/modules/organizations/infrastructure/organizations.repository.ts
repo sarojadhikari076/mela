@@ -11,7 +11,9 @@ import {
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
+import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
+import { MEMBER_REMOVED_TOPIC, MEMBER_ROLE_CHANGED_TOPIC } from './team-notices.js';
 
 const UNIQUE_VIOLATION = 'P2002';
 
@@ -129,7 +131,7 @@ export class OrganizationsRepository {
   /** Nothing is recorded if the role moved on first, because this change then didn't happen. */
   setMemberRole(
     organizationId: string,
-    { id, role: from }: MemberRecord,
+    { id, userId, role: from }: MemberRecord,
     role: OrganizationRole,
     targetLabel: string,
   ): Promise<void> {
@@ -147,6 +149,13 @@ export class OrganizationsRepository {
           targetLabel,
           before: { role: from },
           after: { role },
+        });
+        await writeOutboxEvent(transaction, MEMBER_ROLE_CHANGED_TOPIC, {
+          organizationId,
+          userId,
+          before: from,
+          after: role,
+          actorName: this.audit.actorName,
         });
       }
     });
@@ -175,6 +184,14 @@ export class OrganizationsRepository {
           targetId: id,
           targetLabel,
           before: { role },
+        });
+      }
+
+      if (count > 0 && member) {
+        await writeOutboxEvent(transaction, MEMBER_REMOVED_TOPIC, {
+          organizationId,
+          userId: member.userId,
+          actorName: this.audit.actorName,
         });
       }
     });

@@ -58,6 +58,7 @@ export const ORDER_EVENT_TONES: Record<OrderEventType, OrderEventTone> = {
   ATTENDEE_CHANGED: 'default',
   ATTENDEE_EMAIL_REQUESTED: 'default',
   ATTENDEE_EMAILED: 'default',
+  REMINDER_EMAILED: 'default',
   TICKET_ADMITTED: 'success',
   TICKET_ADMISSION_UNDONE: 'warning',
   GUEST_ADDED: 'success',
@@ -144,6 +145,8 @@ export function describeOrderEvent(
       };
     case 'CANCELLATION_EMAILED':
       return { title: 'Cancellation emailed', detail: data.to ?? null };
+    case 'REMINDER_EMAILED':
+      return { title: 'Reminder emailed before the event', detail: data.to ?? null };
     case 'ATTENDEE_CHANGED':
       return {
         title: 'Ticket holder changed',

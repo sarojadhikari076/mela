@@ -1,7 +1,8 @@
 import type { Money } from '@ticketpulse/pricing';
 
 const DEFAULT_LOCALE = 'en-GB';
-const HOME_TIME_ZONE = 'Europe/London';
+/** Where a time with no event of its own is shown, since TicketPulse is UK-first. */
+export const HOME_TIME_ZONE = 'Europe/London';
 
 export function formatMoney(value: Money, locale: string = DEFAULT_LOCALE): string {
   const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency: value.currency });

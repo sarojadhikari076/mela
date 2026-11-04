@@ -1,0 +1,55 @@
+import { organizationRoleSchema, PAYOUT_STATUSES } from '@ticketpulse/contracts';
+import type { Prisma } from '@ticketpulse/db';
+import { z } from 'zod';
+
+import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+
+/** Something the people running an organisation should hear about, by email. */
+export const TEAM_NOTICE_TOPIC = 'team.notice';
+export const MEMBER_ROLE_CHANGED_TOPIC = 'member.role_changed';
+export const MEMBER_REMOVED_TOPIC = 'member.removed';
+
+/**
+ * Other modules describe what happened, and this module decides who on the team hears it, because
+ * only it knows the roles. Names are copied in, so the email still reads right if they change.
+ */
+export const teamNoticeSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('PUBLISH_FAILED'),
+    organizationId: z.uuid(),
+    eventId: z.uuid(),
+    eventName: z.string(),
+    scheduledFor: z.iso.datetime(),
+    timezone: z.string(),
+    missing: z.array(z.string()),
+  }),
+  z.object({
+    kind: z.literal('PAYOUTS_CHANGED'),
+    organizationId: z.uuid(),
+    before: z.enum(PAYOUT_STATUSES),
+    after: z.enum(PAYOUT_STATUSES),
+  }),
+]);
+
+export type TeamNotice = z.infer<typeof teamNoticeSchema>;
+
+export function writeTeamNotice(
+  transaction: Prisma.TransactionClient,
+  notice: TeamNotice,
+): Promise<void> {
+  return writeOutboxEvent(transaction, TEAM_NOTICE_TOPIC, notice);
+}
+
+export const memberRoleChangedSchema = z.object({
+  organizationId: z.uuid(),
+  userId: z.uuid(),
+  before: organizationRoleSchema,
+  after: organizationRoleSchema,
+  actorName: z.string(),
+});
+
+export const memberRemovedSchema = z.object({
+  organizationId: z.uuid(),
+  userId: z.uuid(),
+  actorName: z.string(),
+});
