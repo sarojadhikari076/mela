@@ -33,7 +33,8 @@
     "db:studio": "pnpm --filter @ticketpulse/db studio",
     "openapi": "turbo run openapi",
     "emails:preview": "pnpm --filter @ticketpulse/emails preview",
-    "prepare": "[ -n \"$CI\" ] || husky"
+    "prepare": "[ -n \"$CI\" ] || husky",
+    "platform:grant": "pnpm --filter @ticketpulse/api platform:grant"
   },
   "devDependencies": {
     "husky": "catalog:",

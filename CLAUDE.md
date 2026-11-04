@@ -73,6 +73,7 @@ Run these from the repository root.
 | `pnpm build` | Builds every package and app |
 | `pnpm format` | Formats the repository |
 | `pnpm db:seed` | Adds the shared local test accounts and data. Safe to repeat, and `pnpm dev` runs it. Refuses anything but a local development database |
+| `pnpm platform:grant <email> <ADMIN\|SUPPORT>` | Gives an existing account a platform role, and logs it. How a new deployment gets its first admin. Inside the API image: `node dist/grant-platform-role.js` |
 | `pnpm db:migrate` | Creates and applies a migration after a schema change |
 | `pnpm stripe:listen` | Forwards real test mode webhooks to the local API, in Docker, using `.env`. Needs `pnpm dev` running |
 | `pnpm load:oversell` | k6 runs 100 buyers at one ticket and checks the database. Set `BUYERS` and `CAPACITY` to vary it. Needs `pnpm dev` running |

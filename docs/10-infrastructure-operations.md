@@ -79,6 +79,7 @@ flowchart LR
 - Run as a non-root user.
 - Health endpoints: `/health/live` and `/health/ready`.
 - Graceful shutdown: stop new work, finish running requests and jobs.
+- A new environment's first platform admin: sign up in its dashboard, then run `node dist/grant-platform-role.js <email> ADMIN` in the API image, with `GRANTED_BY` set to your name. It lands in the platform log (doc 14, decision 278).
 
 ## Observability
 

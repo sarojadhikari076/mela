@@ -11,14 +11,9 @@ import {
   PlatformTargetNotFoundError,
   QueueNotFoundError,
 } from '../domain/platform-errors.js';
+import { ROLE_LABELS } from '../domain/platform-roles.js';
 import { PlatformAuditRepository } from '../infrastructure/platform-audit.repository.js';
 import { PlatformSystemService } from './platform-system.service.js';
-
-const ROLE_LABELS: Record<PlatformRole | 'NONE', string> = {
-  ADMIN: 'Platform admin',
-  SUPPORT: 'Support',
-  NONE: 'No platform access',
-};
 
 /**
  * Every change TicketPulse staff can make. Each goes through the module that owns the table, in

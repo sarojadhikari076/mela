@@ -17,7 +17,8 @@
     "typecheck": "tsc",
     "boundaries": "depcruise src --config .dependency-cruiser.cjs",
     "test": "vitest run --project unit",
-    "test:integration": "vitest run --project integration"
+    "test:integration": "vitest run --project integration",
+    "platform:grant": "node --env-file-if-exists=../../.env dist/grant-platform-role.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
