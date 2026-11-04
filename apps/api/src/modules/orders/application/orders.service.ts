@@ -20,7 +20,10 @@ import type {
 } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
+import { AuditLog } from '../../../core/audit/audit-log.js';
+import { PrismaService } from '../../../core/database/prisma.service.js';
 import { toCsv } from '../../../core/http/csv.js';
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { toPage } from '../../../core/http/pagination.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
@@ -94,7 +97,19 @@ export class OrdersService {
     private readonly orders: OrdersReaderRepository,
     private readonly events: EventsService,
     private readonly clock: Clock,
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditLog,
+    private readonly tenant: TenantContext,
   ) {}
+
+  /** The event's name, or the organisation's for a download across every event. */
+  private async exportScope(eventId: string | undefined) {
+    const { organizationId } = this.tenant;
+
+    return eventId
+      ? { scopeId: eventId, scopeLabel: (await this.events.find(eventId)).name }
+      : { scopeId: organizationId, scopeLabel: 'every event' };
+  }
 
   async list(eventId: string, query: ListOrdersQuery): Promise<OrderList> {
     await this.events.find(eventId);
@@ -110,9 +125,9 @@ export class OrdersService {
 
   /** Health-related answers are never in a download. See doc 09. */
   async exportCsv(query: ExportOrdersQuery): Promise<string> {
+    const scope = await this.exportScope(query.eventId);
     const rows = await this.orders.listForExport(query);
-
-    return toCsv([
+    const csv = toCsv([
       [
         'Order',
         'Status',
@@ -144,6 +159,15 @@ export class OrdersService {
         ];
       }),
     ]);
+
+    await this.audit.recordExport(this.prisma, {
+      organizationId: this.tenant.organizationId,
+      kind: 'orders',
+      ...scope,
+      rows: rows.length,
+    });
+
+    return csv;
   }
 
   async attendees(eventId: string, query: ListAttendeesQuery): Promise<AttendeeList> {
@@ -170,11 +194,9 @@ export class OrdersService {
   }
 
   async exportAttendees(eventId: string): Promise<string> {
-    await this.events.find(eventId);
-
+    const scope = await this.exportScope(eventId);
     const rows = await this.orders.attendeesForExport(eventId);
-
-    return toCsv([
+    const csv = toCsv([
       ['Name', 'Email', 'Buyer', 'Ticket', 'Door code', 'Status', 'Order'],
       ...rows.map(({ name, manualCode, status, order, attendeeName, attendeeEmail }) => [
         attendeeName || `${order.firstName} ${order.lastName}`,
@@ -186,6 +208,15 @@ export class OrdersService {
         order.code,
       ]),
     ]);
+
+    await this.audit.recordExport(this.prisma, {
+      organizationId: this.tenant.organizationId,
+      kind: 'attendees',
+      ...scope,
+      rows: rows.length,
+    });
+
+    return csv;
   }
 
   async sensitiveAnswers(orderId: string): Promise<SensitiveAnswers> {
@@ -392,6 +423,42 @@ export class OrdersService {
         organiserReceives: money(net),
       })),
     };
+  }
+
+  /** For an accountant: what each event took, what the organiser receives, and our fee. */
+  async exportSalesByEvent(): Promise<string> {
+    const rows = await this.orders.byEventWithNames();
+    const pounds = (minor: bigint) => (Number(minor) / MINOR_UNITS).toFixed(2);
+    const csv = toCsv([
+      [
+        'Event',
+        'Orders',
+        'Items sold',
+        'Buyers paid',
+        'You receive',
+        'TicketPulse fee',
+        'Currency',
+      ],
+      ...rows.map(({ name, orders, items, gross, net }) => [
+        name,
+        orders,
+        items,
+        pounds(gross),
+        pounds(net),
+        pounds(gross - net),
+        CURRENCY,
+      ]),
+    ]);
+
+    await this.audit.recordExport(this.prisma, {
+      organizationId: this.tenant.organizationId,
+      kind: 'sales',
+      scopeId: this.tenant.organizationId,
+      scopeLabel: 'every event',
+      rows: rows.length,
+    });
+
+    return csv;
   }
 
   async audience(query: ListAudienceQuery): Promise<AudienceList> {

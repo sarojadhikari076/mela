@@ -47,6 +47,7 @@ export const AUDIT_ACTIONS = [
   'GUEST_CHANGED',
   'GUEST_REVOKED',
   'GUESTS_IMPORTED',
+  'DATA_EXPORTED',
 ] as const;
 
 export const AUDIT_CATEGORIES = ['TEAM', 'EVENTS', 'PROMOTIONS', 'ORDERS', 'SETTINGS'] as const;
@@ -102,6 +103,7 @@ export const AUDIT_CATEGORY_ACTIONS: Record<AuditCategory, readonly AuditAction[
     'GUEST_CHANGED',
     'GUEST_REVOKED',
     'GUESTS_IMPORTED',
+    'DATA_EXPORTED',
   ],
   SETTINGS: ['VAT_SETTINGS_CHANGED', 'PAYOUTS_CONNECTED', 'PAYOUTS_STATUS_CHANGED'],
 };

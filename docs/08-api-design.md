@@ -126,6 +126,7 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/orders
 /v1/organizations/:orgId/audience
 /v1/organizations/:orgId/sales
+/v1/organizations/:orgId/sales/events/export      GET, CSV of every event's takings, fee and what the organiser receives
 /v1/organizations/:orgId/sales/trend?days=
 /v1/organizations/:orgId/sales/events
 /v1/organizations/:orgId/events/:eventId/sales/trend?days=

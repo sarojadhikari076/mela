@@ -8,6 +8,7 @@ import { SalesChart } from '../../../components/charts/sales-chart';
 import { TrendChip } from '../../../components/charts/trend-chip';
 import { ListScope } from '../../../components/data/list-scope';
 import { EventRevenueTable } from '../../../components/orders/event-revenue-table';
+import { FinanceDownload } from '../../../components/orders/finance-download';
 import { Panel } from '../../../components/panel';
 import { EmptySection, ForbiddenSection } from '../../../components/shell/empty-section';
 import { PageHeader } from '../../../components/shell/page-header';
@@ -120,7 +121,10 @@ export default async function FinancePage({
       </ListScope>
 
       <section aria-label="Revenue by event" className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold">By event</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-base font-semibold">By event</h2>
+          <FinanceDownload organizationId={organization.id} />
+        </div>
         <EventRevenueTable rows={rows} />
       </section>
     </div>

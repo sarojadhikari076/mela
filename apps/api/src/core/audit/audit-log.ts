@@ -23,6 +23,8 @@ export type AuditRecord = {
   after?: Record<string, string>;
 };
 
+export type ExportKind = 'orders' | 'attendees' | 'guests' | 'sales';
+
 /** Met by Prisma's own transaction client and by the tenant client's. */
 type AuditTransaction = {
   auditLog: {
@@ -56,6 +58,36 @@ export class AuditLog {
   }
 
   /** Throws rather than recording nobody, so an action can never be anonymous. */
+  /**
+   * A download changes nothing, so it has no transaction of its own. Doc 09: every export of
+   * personal data is recorded, with what it held and how many rows, never the rows themselves.
+   */
+  async recordExport(
+    database: AuditTransaction,
+    {
+      organizationId,
+      kind,
+      scopeId,
+      scopeLabel,
+      rows,
+    }: {
+      organizationId: string;
+      kind: ExportKind;
+      /** The event's id, or the organisation's for a download across every event. */
+      scopeId: string;
+      scopeLabel: string;
+      rows: number;
+    },
+  ): Promise<void> {
+    await this.record(database, {
+      organizationId,
+      action: 'DATA_EXPORTED',
+      targetId: scopeId,
+      targetLabel: scopeLabel,
+      after: { export: kind, rows: String(rows) },
+    });
+  }
+
   async record(transaction: AuditTransaction, record: AuditRecord): Promise<void> {
     const actor = this.cls.get<AuditActor | undefined>(ACTOR);
 

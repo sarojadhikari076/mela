@@ -399,11 +399,9 @@ export class GuestsService {
   }
 
   async exportCsv(eventId: string): Promise<string> {
-    await this.events.find(eventId);
-
+    const event = await this.events.find(eventId);
     const records = await this.guestOrders.listForExport(eventId);
-
-    return toCsv([
+    const csv = toCsv([
       [...GUEST_CSV_COLUMNS, 'Status', 'Checked in', 'Order'],
       ...records.map((record) => {
         const guest = toView(record);
@@ -421,6 +419,16 @@ export class GuestsService {
         ];
       }),
     ]);
+
+    await this.audit.recordExport(this.prisma, {
+      organizationId: this.tenant.organizationId,
+      kind: 'guests',
+      scopeId: eventId,
+      scopeLabel: event.name,
+      rows: records.length,
+    });
+
+    return csv;
   }
 
   /** Read and checked again on every call, so a confirm never trusts what a preview said. */

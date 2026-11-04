@@ -563,6 +563,17 @@ describe('guest lists', () => {
       const file = await get(`${guestsPath()}/export`).expect(200);
 
       expect(file.text).toContain("'+1 SUM(A1)");
+
+      // A guest list is personal data, so downloading it is in the audit log (doc 09).
+      const entry = await prisma.auditLog.findFirstOrThrow({
+        where: { organizationId, action: 'DATA_EXPORTED' },
+        orderBy: { id: 'desc' },
+      });
+
+      expect(entry.after).toMatchObject({
+        export: 'guests',
+        rows: String(file.text.trim().split('\r\n').length - 1),
+      });
     });
   });
 });

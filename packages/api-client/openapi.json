@@ -5991,6 +5991,71 @@
         ]
       }
     },
+    "/v1/organizations/{orgId}/sales/events/export": {
+      "get": {
+        "operationId": "OrdersController_exportSalesByEvent",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblemDto_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblemDto_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderProblemDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
     "/v1/organizations/{orgId}/orders": {
       "get": {
         "operationId": "OrdersController_listAll",
@@ -19985,7 +20050,8 @@
                     "GUEST_ADDED",
                     "GUEST_CHANGED",
                     "GUEST_REVOKED",
-                    "GUESTS_IMPORTED"
+                    "GUESTS_IMPORTED",
+                    "DATA_EXPORTED"
                   ]
                 },
                 "actorName": {

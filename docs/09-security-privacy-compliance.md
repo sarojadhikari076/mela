@@ -59,7 +59,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 
 - TLS everywhere, with encryption at rest from the hosting providers.
 - Sensitive fields such as API keys hashed.
-- Audit logs for refunds, role changes, exports, impersonation and payout changes. Team changes, event lifecycle actions, refunds, cancelled orders, buyer edits, resent emails and organiser ticket downloads are recorded today. The rest join as they're built, by adding to `AUDIT_ACTIONS`.
+- Audit logs for refunds, role changes, exports, impersonation and payout changes. Team changes, event lifecycle actions, refunds, cancelled orders, buyer edits, resent emails, organiser ticket downloads and every CSV of orders, attendees, guests or sales are recorded today, each with its row count and never its rows (doc 14, decision 263). The rest join as they're built, by adding to `AUDIT_ACTIONS`.
 - Exports expire, and are downloaded through signed URLs.
 - Least-privilege database roles, with separate migration and runtime users.
 

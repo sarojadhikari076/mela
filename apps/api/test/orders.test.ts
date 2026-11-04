@@ -588,6 +588,88 @@ describe('orders in the dashboard', () => {
       expect(text).not.toContain(mine.code);
     });
 
+    it('records who downloaded what, and how many rows, never the rows', async () => {
+      const order = await addOrder({ email: 'audited@example.com' });
+      const { text } = await get(`/orders/export?eventId=${eventId}`).expect(200);
+      const entry = await prisma.auditLog.findFirstOrThrow({
+        where: { organizationId, action: 'DATA_EXPORTED', targetId: eventId },
+        orderBy: { id: 'desc' },
+      });
+
+      expect(entry).toMatchObject({
+        actorId: owner.id,
+        targetLabel: 'Riverside Festival',
+        after: { export: 'orders', rows: String(text.trim().split('\r\n').length - 1) },
+      });
+      expect(JSON.stringify(entry)).not.toContain(order.code);
+      expect(JSON.stringify(entry)).not.toContain('audited@example.com');
+
+      await get('/orders/export').expect(200);
+      expect(
+        await prisma.auditLog.count({
+          where: { organizationId, action: 'DATA_EXPORTED', targetId: organizationId },
+        }),
+      ).toBeGreaterThan(0);
+    });
+
+    it('gives Finance each event’s takings, fee and what the organiser receives', async () => {
+      const org = await createOrganization(app, owner);
+      const event = await newEvent(owner, org.id);
+
+      await addOrder({ organizationId: org.id, eventId: event });
+      await addOrder({ organizationId: org.id, eventId: event, status: 'REFUNDED' });
+
+      const { text, headers } = await get('/sales/events/export', owner, org.id).expect(200);
+      const [header, row, ...rest] = text.trim().split('\r\n');
+
+      expect(headers['content-type']).toContain('text/csv');
+      expect(header).toBe(
+        'Event,Orders,Items sold,Buyers paid,You receive,TicketPulse fee,Currency',
+      );
+      // Refunded orders are out, as on the page.
+      expect(rest).toHaveLength(0);
+
+      const body = eventSalesListSchema.parse(
+        (await get('/sales/events', owner, org.id).expect(200)).body,
+      );
+      const [figures] = body.items;
+      const pounds = (minor = 0) => (minor / 100).toFixed(2);
+
+      expect(row).toBe(
+        [
+          'Riverside Festival',
+          figures?.orders,
+          figures?.items,
+          pounds(figures?.gross.amountMinor),
+          pounds(figures?.organiserReceives.amountMinor),
+          pounds((figures?.gross.amountMinor ?? 0) - (figures?.organiserReceives.amountMinor ?? 0)),
+          'GBP',
+        ].join(','),
+      );
+      expect(
+        await prisma.auditLog.count({
+          where: {
+            organizationId: org.id,
+            action: 'DATA_EXPORTED',
+            after: { path: ['export'], equals: 'sales' },
+          },
+        }),
+      ).toBe(1);
+
+      const door = await createAccount(app);
+
+      await addMember(app, org.id, door, 'door_staff');
+      await get('/sales/events/export', door, org.id).expect(403);
+
+      const { text: theirs } = await get(
+        '/sales/events/export',
+        stranger,
+        strangerOrganizationId,
+      ).expect(200);
+
+      expect(theirs).not.toContain('Riverside Festival');
+    });
+
     it('never includes health-related answers', async () => {
       const order = await addOrder();
 
@@ -652,6 +734,16 @@ describe('orders in the dashboard', () => {
       const { text } = await get(`/events/${eventId}/attendees/export`).expect(200);
 
       expect(text).toContain(manualCode);
+      expect(
+        await prisma.auditLog.count({
+          where: {
+            organizationId,
+            action: 'DATA_EXPORTED',
+            targetId: eventId,
+            after: { path: ['export'], equals: 'attendees' },
+          },
+        }),
+      ).toBeGreaterThan(0);
       await get(`/events/${eventId}/attendees`, stranger, strangerOrganizationId).expect(404);
     });
   });

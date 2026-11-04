@@ -44,6 +44,20 @@ function moneyName(values: AuditEntry['after']): string {
   return formatMoney({ amountMinor: Number(values?.amountMinor ?? 0), currency: 'GBP' });
 }
 
+const EXPORT_NAMES: Record<string, [one: string, many: string]> = {
+  orders: ['order', 'orders'],
+  attendees: ['attendee', 'attendees'],
+  guests: ['guest', 'guests'],
+  sales: ['event’s sales', 'events’ sales'],
+};
+
+function exportName(values: AuditEntry['after']): string {
+  const rows = Number(values?.rows ?? 0);
+  const [one, many] = EXPORT_NAMES[values?.export ?? ''] ?? ['row', 'rows'];
+
+  return `${rows.toLocaleString('en-GB')} ${rows === 1 ? one : many}`;
+}
+
 function vatName(values: AuditEntry['before']): string {
   const rate = Number(values?.vatRateBp ?? 0) / 100;
 
@@ -134,6 +148,8 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Sent the tickets for ${targetLabel} again`;
     case 'ORDER_TICKETS_DOWNLOADED':
       return `Downloaded the tickets for ${targetLabel}`;
+    case 'DATA_EXPORTED':
+      return `Downloaded ${exportName(after)} for ${targetLabel}`;
     case 'ORDER_ATTENDEE_CHANGED':
       return `Changed the ${after?.fields ?? 'details'} on ticket ${after?.ticket ?? ''} of ${targetLabel}`;
     case 'ORDER_ATTENDEE_EMAIL_SENT':

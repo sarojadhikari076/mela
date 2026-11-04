@@ -74,6 +74,7 @@ const escapeLike = (word: string) => word.replace(/[\\%_]/g, '\\$&');
 
 type DayRow = { day: string; orders: number; items: number; gross: bigint; net: bigint };
 type EventRow = { eventId: string; orders: number; items: number; gross: bigint; net: bigint };
+type NamedEventRow = EventRow & { name: string };
 type TicketRow = { ticketTypeId: string; name: string; sold: number; revenue: bigint };
 type TicketTotalsRow = { orders: number; sold: number; revenue: bigint; lastSoldAt: Date | null };
 type TicketDayRow = { day: string; sold: number };
@@ -292,6 +293,25 @@ export class OrdersReaderRepository {
       ) lines
       WHERE ${this.counted(null)}
       GROUP BY o.event_id`;
+  }
+
+  /** The Finance download. The event's name is read in the same query, as the order export does. */
+  byEventWithNames() {
+    return this.database.$queryRaw<NamedEventRow[]>`
+      SELECT o.event_id AS "eventId",
+             e.name,
+             count(*)::int AS orders,
+             coalesce(sum(lines.quantity), 0)::int AS items,
+             coalesce(sum(${GROSS}), 0)::bigint AS gross,
+             coalesce(sum(${NET}), 0)::bigint AS net
+      FROM "order" o
+      JOIN event e ON e.id = o.event_id AND e.organization_id = o.organization_id
+      CROSS JOIN LATERAL (
+        SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
+      ) lines
+      WHERE ${this.counted(null)}
+      GROUP BY o.event_id, e.name
+      ORDER BY e.name, o.event_id`;
   }
 
   /** One row per email address, because guests have no account to group by. */

@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 import { chooseFilter, expect, FINANCE, openEvent, signIn, STORAGE_STATE, test } from './support';
 
 const SEARCH = 'Search orders';
@@ -177,6 +179,24 @@ test.describe('as the owner', () => {
     await expect(page.getByRole('term').filter({ hasText: 'Buyers paid' })).toBeVisible();
     await expect(page.getByRole('term').filter({ hasText: 'You receive' })).toBeVisible();
     await expect(page.getByRole('grid', { name: 'Revenue by event' })).toContainText('Riverside');
+
+    const download = page.waitForEvent('download');
+
+    await page
+      .getByRole('region', { name: 'Revenue by event' })
+      .getByRole('button', { name: 'Download' })
+      .click();
+
+    const file = await download;
+
+    expect(file.suggestedFilename()).toBe('sales-by-event.csv');
+    expect(await readFile(await file.path(), 'utf8')).toContain('Riverside Festival 2027');
+
+    // Downloads of buyers' data and takings are in the audit log.
+    await page.goto('/audit-log');
+    await expect(page.getByRole('main')).toContainText(
+      /Downloaded \d+ events’ sales for every event/,
+    );
   });
 });
 

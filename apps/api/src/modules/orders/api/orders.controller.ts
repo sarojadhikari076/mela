@@ -114,6 +114,15 @@ export class OrdersController {
     return this.orders.salesByEvent();
   }
 
+  @Get('sales/events/export')
+  @RequireRole(...ORDER_READER_ROLES)
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @ApiProduces('text/csv')
+  @ApiOkResponse({ schema: { type: 'string' } })
+  exportSalesByEvent(): Promise<string> {
+    return this.orders.exportSalesByEvent();
+  }
+
   @Get('orders')
   @RequireRole(...ORDER_READER_ROLES)
   @ZodResponse({ type: OrderListDto })

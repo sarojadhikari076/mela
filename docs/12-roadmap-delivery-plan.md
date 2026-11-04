@@ -133,7 +133,7 @@ flowchart LR
 - [x] Find My Tickets by email code
 - [x] Order search, order timeline, attendee editing, with an attendee list and CSV downloads
 - [x] Full and partial refunds, cancelling an order, on the order drawer with resend and buyer edits (a cancelled event's bulk refund is still to come)
-- [ ] Basic dashboard and CSV exports
+- [x] Basic dashboard and CSV exports (Home, Finance and live updates, with CSVs of orders, attendees, guests, promo codes, refund reports and Finance's sales by event, each in the audit log. Audience has none, by decision 263)
 - [x] Basic PWA scanner with manual search, as the standalone door app
 - [x] Reconciliation job (open payments every 10 minutes and connected accounts hourly. The nightly financial reconciliation comes with Phase 4's financial reports)
 - [ ] Usability test with five people
