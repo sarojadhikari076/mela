@@ -18,7 +18,7 @@
 | Organisers don't switch | High | High | Talk to organisers early, and start with the design partner |
 | Discovery has no supply | High | Medium | Lead with organiser-branded pages |
 | The seed file holds a weak shared test password, and the repository goes public later | Low | Low | The seed refuses to run except in development against a local database. Check this again before the first push |
-| Rate limits count everyone as one client if the API can't see the real IP behind the host's proxy | High at the release gate | High | Better Auth trusts a single-value IP header unless `advanced.ipAddress` is set. Set it for the real proxy chain at the release gate, and test it on staging, or one abusive client locks everyone out of sign-in |
+| Rate limits count everyone as one client if the API can't see the real IP behind the host's proxy | High at the release gate | High | `TRUSTED_PROXIES` decides it for Express and Better Auth together (decision 279), and with nothing set no forwarded address is believed. Set it for the host's proxy chain at the release gate, and prove on staging that two phones get separate sign-in limits |
 | Anyone can check whether an email has an account, because sign-up says it's taken | Medium | Low | Accepted until email verification exists, when sign-up can answer the same way in both cases. Rate limited in the meantime |
 | Solo operator unavailable on an event day | Medium | High | Runbooks, alerts, self-service, event-day cover plan |
 | Library churn | Medium | Medium | Tested version set, committed lockfile, deliberate upgrades, Context7 |

@@ -1,3 +1,4 @@
+import { CLIENT_ADDRESS_HEADER } from '../../../core/http/client-address.js';
 import {
   AUTH_BASE_PATH,
   PASSWORD_MAX_LENGTH,
@@ -102,6 +103,8 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       database: { generateId: false },
       // Better Auth skips origin and redirect checks under NODE_ENV=test. Tests must prove them.
       disableOriginCheck: false,
+      // Set by the API from Express's own reading of the proxy chain, never by the client.
+      ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
     },
     emailAndPassword: {
       enabled: true,

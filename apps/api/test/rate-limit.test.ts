@@ -5,6 +5,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
 import { RedisThrottlerStorage } from '../src/core/rate-limit/redis-throttler-storage.js';
 import type { RedisService } from '../src/core/redis/redis.service.js';
 import { createHttpApp } from './support/create-http-app.js';
@@ -25,10 +26,6 @@ describe('rate limits', () => {
 
   beforeAll(async () => {
     app = await createHttpApp();
-    (app.getHttpAdapter().getInstance() as { set: (key: string, value: unknown) => void }).set(
-      'trust proxy',
-      true,
-    );
   });
 
   afterAll(async () => {
@@ -82,6 +79,23 @@ describe('rate limits', () => {
     });
 
     expect(other.status).not.toBe(429);
+  });
+
+  it('counts the address the trusted proxy saw, not one the client added', async () => {
+    const real = address();
+    const signIn = (forwardedFor: string) =>
+      from(http().post('/v1/auth/sign-in/email'), forwardedFor).send({
+        email: 'nobody@example.com',
+        password: 'not-the-password',
+      });
+    const statuses: number[] = [];
+
+    for (let index = 0; index <= SIGN_IN_LIMIT; index += 1) {
+      statuses.push((await signIn(`${address()}, ${real}`)).status);
+    }
+
+    expect(statuses.at(-1)).toBe(429);
+    expect((await signIn(address())).status).not.toBe(429);
   });
 
   it('leaves health checks and public pages alone', async () => {

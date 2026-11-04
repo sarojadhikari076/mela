@@ -57,6 +57,10 @@ const envSchema = z
     RATE_LIMITS: z.enum(['on', 'off']).default('on'),
     TWO_FACTOR_REQUIRED: z.enum(['on', 'off']).default('on'),
 
+    // Who may tell us a client's address. Empty trusts nobody, which is right with no proxy in
+    // front. See `core/http/client-address.ts` and doc 10.
+    TRUSTED_PROXIES: z.string().default(''),
+
     RELEASE: z.string().default('dev'),
   })
   .refine(

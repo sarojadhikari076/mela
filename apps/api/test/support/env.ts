@@ -27,6 +27,9 @@ Object.assign(process.env, {
   STORAGE_PUBLIC_URL: `${inject('storageEndpoint')}/ticketpulse-public`,
 });
 
+// Tests pretend to be many buyers with X-Forwarded-For, sent from this machine.
+process.env.TRUSTED_PROXIES ??= 'loopback';
+
 // Tests run from one address. `rate-limit.test.ts` turns limits on for itself.
 process.env.RATE_LIMITS ??= 'off';
 

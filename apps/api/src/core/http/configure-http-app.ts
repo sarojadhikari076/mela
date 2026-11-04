@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 
 import { EnvService } from '../config/env.service.js';
+import { useClientAddress } from './client-address.js';
 
 export function applyApiPrefix(app: INestApplication): void {
   app.setGlobalPrefix('v1', { exclude: ['health/live', 'health/ready'] });
@@ -14,6 +15,8 @@ export function configureHttpApp(app: INestApplication): void {
   const isDeployed = ['staging', 'production'].includes(env.get('NODE_ENV'));
 
   app.useLogger(app.get(Logger));
+  // First, so everything after it, Better Auth included, sees the same client address.
+  useClientAddress(app);
   applyApiPrefix(app);
   app.enableCors({
     origin: [env.get('WEB_URL'), env.get('DASHBOARD_URL'), env.get('DOOR_URL')],
