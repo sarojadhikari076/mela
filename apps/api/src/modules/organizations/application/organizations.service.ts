@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { canGrantRole, canManageMember } from '@ticketpulse/contracts';
 import type {
+  OrganizationRole,
   CreateOrganizationInput,
   ListMembersQuery,
   MemberList,
@@ -96,6 +97,34 @@ export class OrganizationsService {
     const { member, name } = await this.manageable(memberId, actorId);
 
     await this.organizations.removeMember(this.tenant.organizationId, member, name);
+  }
+
+  /** Someone on this team, with their role and name, or null. */
+  async findTeamMember(
+    userId: string,
+  ): Promise<{ userId: string; name: string; role: OrganizationRole } | null> {
+    const role = await this.organizations.findRole(this.tenant.organizationId, userId);
+    const user = role ? (await this.users.findByIds([userId])).get(userId) : undefined;
+
+    return role && user ? { userId, name: user.name, role } : null;
+  }
+
+  /** Everyone holding one of these roles, by name, for choosing who does something. */
+  async listTeam(
+    roles: readonly OrganizationRole[],
+  ): Promise<{ userId: string; name: string; role: OrganizationRole }[]> {
+    const members = (await this.organizations.listMembers(this.tenant.organizationId)).filter(
+      ({ role }) => roles.includes(role),
+    );
+    const users = await this.users.findByIds(members.map(({ userId }) => userId));
+
+    return members
+      .flatMap(({ userId, role }) => {
+        const user = users.get(userId);
+
+        return user ? [{ userId, name: user.name, role }] : [];
+      })
+      .sort((first, second) => first.name.localeCompare(second.name));
   }
 
   /** Filtered here, because names live with identity and a team is only ever a few rows. */

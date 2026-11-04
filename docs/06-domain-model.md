@@ -167,6 +167,24 @@ guest_import  organization_id, event_id, client_key, file_name, guests, tickets,
 
 One row per confirmed upload, written in the same transaction as its guests, so a repeated confirm returns it. The `guests` module owns it, and reaches guest orders through `GuestOrdersRepository` in `orders`.
 
+### Issues
+
+```
+issue          organization_id, event_id, order_id, reference, kind, status, priority, source,
+               summary, details, item, location, happened_when, reporter_name, reporter_email,
+               reporter_phone, link_version, assignee_id, assignee_name, related_issue_id,
+               needs_reply, version, last_activity_at, resolved_at, created_at, updated_at
+               UNIQUE(reference)
+issue_message  organization_id, event_id, issue_id, author_type, author_id, author_name, body,
+               is_internal, created_at
+```
+
+An attendee's report about one event, owned by the `issues` module (decision 264). `kind` is `LOST_ITEM`, `FOUND_ITEM`, `SAFETY`, `ACCESSIBILITY`, `TICKETS_ENTRY`, `FACILITIES` or `OTHER`. `source` is `BUYER` when the reporter proved an order with its token, `PUBLIC` from the event page, or `STAFF` for something the team logged, such as an item handed in, which has no reporter or link. `SAFETY` starts `URGENT`, everything else `NORMAL`, and the team can change it. `reference` is `IR-` and six characters from the order code alphabet, and is what the reporter quotes. `happened_when` is free text in the reporter's words, because "around 9pm on Saturday" is what people know, and a typed time would need a timezone guess.
+
+The reporter follows it at `/issues/:reference#token`. The token is an HMAC of the issue's id and `link_version`, signed with `TICKET_SIGNING_SECRET` like order links, so every email can rebuild it, nothing secret is stored, and raising `link_version` replaces a link that leaked. `needs_reply` is true when the reporter wrote last, and false once the team replies. `related_issue_id` links a lost report to a found item at the same event, both ways. `version` guards edits with `If-Match`, as orders do.
+
+`issue_message` is the thread. `author_type` is `REPORTER`, `STAFF` or `SYSTEM`. Internal notes, assignment and priority changes are `is_internal` and never reach the reporter, while status changes are `SYSTEM` lines both sides see. Both tables carry `event_id`, so the tenant client limits door staff to their events.
+
 ### Ticket lookups
 
 `ticket_lookup` holds one live code per address: `email_hash`, `code_hash`, `attempts`, `expires_at`, `created_at`. It has no `organization_id`, because a buyer's orders cross organisations, and the code proves the address. Both values are HMACs, the code's tied to its address. Rows go when used, and expired ones are removed on the next request.
@@ -246,6 +264,22 @@ stateDiagram-v2
 | `VOID` | Refunded, cancelled or replaced |
 
 Admission is derived from `scan` rows rather than stored on the ticket, so a scan history can never disagree with a status flag.
+
+### Issue
+
+```mermaid
+stateDiagram-v2
+  [*] --> OPEN
+  OPEN --> IN_PROGRESS
+  OPEN --> RESOLVED
+  IN_PROGRESS --> RESOLVED
+  OPEN --> CLOSED
+  IN_PROGRESS --> CLOSED
+  RESOLVED --> OPEN: reporter replies, or the team reopens
+  CLOSED --> OPEN: the team reopens
+```
+
+`CLOSED` means no action, such as spam or a duplicate, and the reporter can't reply to it. `RESOLVED` sets `resolved_at`, and a reporter's reply reopens it. A first reply from the team moves an open issue to `IN_PROGRESS`.
 
 ### Instalment
 

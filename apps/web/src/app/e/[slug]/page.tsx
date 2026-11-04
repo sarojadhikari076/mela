@@ -1,8 +1,9 @@
-import { CircleXmark, Ticket } from '@gravity-ui/icons';
-import { Skeleton } from '@heroui/react';
+import { CircleQuestion, CircleXmark, Ticket } from '@gravity-ui/icons';
+import { buttonVariants, Skeleton } from '@heroui/react';
 import type { PublicEvent } from '@ticketpulse/contracts';
 import { EmptyState, EventPage } from '@ticketpulse/ui';
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
@@ -159,6 +160,27 @@ export default async function PublicEventPage({ params }: Props) {
           </Suspense>
         }
       />
+      {/* Storefront only, so the dashboard's preview doesn't offer it. Decision 265. */}
+      <aside
+        aria-label="Help at this event"
+        className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-8"
+      >
+        <div className="flex flex-col gap-0.5">
+          <h2 className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]">
+            Lost something, or need help?
+          </h2>
+          <p className="text-sm text-muted">
+            Tell {event.organiserName} about lost property or a problem at the event.
+          </p>
+        </div>
+        <Link
+          className={buttonVariants({ variant: 'secondary', className: 'self-start sm:self-auto' })}
+          href={`/e/${slug}/help` as Route}
+        >
+          <CircleQuestion aria-hidden />
+          Report a problem
+        </Link>
+      </aside>
     </main>
   );
 }

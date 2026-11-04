@@ -291,6 +291,37 @@ describe('notification emails', () => {
       expect(sent[0]?.html).toContain(`/events/${id}`);
     });
 
+    it('emails the people who run events about an urgent report, and not finance', async () => {
+      const created = await api('post', `/v1/organizations/${organizationId}/events`, owner)
+        .send({ ...details, name: 'Urgent Festival' })
+        .expect(201);
+      const { id, slug } = created.body as { id: string; slug: string };
+
+      await prisma.event.update({ where: { id }, data: { status: 'PUBLISHED' } });
+      await request(app.getHttpServer())
+        .post(`/v1/events/${slug}/issues`)
+        .send({
+          kind: 'SAFETY',
+          summary: 'Crush at the front barrier',
+          location: 'Main stage',
+          name: 'Ada Byron',
+          email: 'ada@example.com',
+        })
+        .expect(201);
+
+      const [row] = await queued(TEAM_NOTICE_TOPIC, 'eventId', id);
+
+      expect(row?.payload).toMatchObject({ kind: 'URGENT_ISSUE', location: 'Main stage' });
+
+      await handler.notice(row?.payload);
+
+      expect(recipients()).toContain(owner.email);
+      expect(recipients()).toContain(manager.email);
+      expect(recipients()).not.toContain(finance.email);
+      expect(sent[0]?.subject).toBe('Urgent report at Urgent Festival');
+      expect(sent[0]?.html).toContain('/issues?issue=');
+    });
+
     it('emails the owner and finance when Stripe changes the payout status, and not otherwise', async () => {
       await connectPayouts(app, organizationId);
 

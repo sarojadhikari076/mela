@@ -91,6 +91,7 @@ Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **M3*
 | Box office sale for cash or card on the door | M | M3 |
 | Bulk message attendees of an event | S | M3 |
 | Export to CSV | M | M2 |
+| Issues inbox: triage attendee reports, reply, add internal notes, assign, link lost and found items, and log items handed in | M | M2 |
 
 ## Organiser: payment plans
 
@@ -194,6 +195,7 @@ AI output is always a suggestion that a person reviews. It never publishes, refu
 | Add to Apple Wallet and Google Wallet | S | Post |
 | Transfer a ticket to a friend | S | Post |
 | Add to calendar | M | M2 |
+| Report a lost item, a found item or a problem at the event, and follow the organiser's replies by private link | M | M2 |
 
 ## Platform admin
 

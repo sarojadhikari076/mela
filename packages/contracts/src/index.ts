@@ -10,6 +10,7 @@ export * from './countries.js';
 export * from './email-suggestion.js';
 export * from './event.js';
 export * from './health.js';
+export * from './issues.js';
 export * from './live.js';
 export * from './media.js';
 export * from './orders.js';

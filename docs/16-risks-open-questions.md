@@ -62,6 +62,7 @@
 
 | Question | Owner | Needed by |
 |---|---|---|
+| How long should attendee reports be kept after an event? They hold contact details and can hold health or safety information. Until decided, nothing deletes them | Owner, with the solicitor | Before real events |
 | Final licence for the public repo | Saroj | Phase 0 |
 | Does Prisma behave on Neon's real pooled endpoint? It passes behind PgBouncer in transaction mode locally | Claude + Saroj | Release gate |
 | Trading entity: limited company or sole trader | Saroj, with an accountant | Before M2 |

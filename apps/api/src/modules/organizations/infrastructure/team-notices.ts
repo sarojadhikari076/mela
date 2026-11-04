@@ -24,6 +24,17 @@ export const teamNoticeSchema = z.discriminatedUnion('kind', [
     missing: z.array(z.string()),
   }),
   z.object({
+    kind: z.literal('URGENT_ISSUE'),
+    organizationId: z.uuid(),
+    eventId: z.uuid(),
+    eventName: z.string(),
+    issueId: z.uuid(),
+    reference: z.string(),
+    kindLabel: z.string(),
+    summary: z.string(),
+    location: z.string(),
+  }),
+  z.object({
     kind: z.literal('PAYOUTS_CHANGED'),
     organizationId: z.uuid(),
     before: z.enum(PAYOUT_STATUSES),

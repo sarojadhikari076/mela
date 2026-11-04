@@ -102,6 +102,9 @@ Each checkout has a secret token, so only the buyer holding it can access it.
 POST /v1/ticket-lookup/request-code
 POST /v1/ticket-lookup/verify-code
 GET  /v1/orders/:code    # Guests, with a signed x-order-token
+POST /v1/events/:slug/issues            public, rate limited. With x-order-token and orderCode, linked to that order
+GET  /v1/issues/:reference              with x-issue-token: status and the public thread
+POST /v1/issues/:reference/messages     with x-issue-token: the reporter replies
 GET  /v1/me/orders/:code
 GET  /v1/me/tickets/:id
 GET  /v1/me/tickets/:id/pdf
@@ -181,6 +184,12 @@ POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders
 /v1/organizations/:orgId/events/:eventId/guests/template              GET, CSV with this event's ticket
 /v1/organizations/:orgId/events/:eventId/guests/imports/preview       POST { csv, fileName, ticketTypeId }, changes nothing
 /v1/organizations/:orgId/events/:eventId/guests/imports               POST, the same plus clientKey and sendEmail
+/v1/organizations/:orgId/issues                                       GET ?eventId=&status=&kind=&priority=&q=, paged
+/v1/organizations/:orgId/issues/summary                               GET, open and waiting counts for the bell
+/v1/organizations/:orgId/issues/:issueId                              GET with the whole thread, PATCH status, priority, assignee and link, with If-Match
+/v1/organizations/:orgId/issues/:issueId/messages                     POST { body, isInternal }
+/v1/organizations/:orgId/issues/:issueId/assignees                    GET, who can be given it: issue roles, and door staff on its event
+/v1/organizations/:orgId/events/:eventId/issues                       POST, a found item or note the team logs
 /v1/organizations/:orgId/events/:eventId/box-office/orders
 /v1/organizations/:orgId/events/:eventId/reports/sales
 /v1/organizations/:orgId/events/:eventId/exports

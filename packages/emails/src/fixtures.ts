@@ -15,6 +15,11 @@ import {
   renderTicketLookupEmail,
 } from './buyer-emails.js';
 import type { EmailSite } from './components/layout.js';
+import {
+  renderIssueReceivedEmail,
+  renderIssueUpdateEmail,
+  renderUrgentIssueEmail,
+} from './issue-emails.js';
 import type { RenderedEmail } from './render.js';
 import {
   renderInvitationEmail,
@@ -76,6 +81,53 @@ export const ORDER_FIXTURE: OrderEmailProps = {
 };
 
 export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
+  'issue-received': () =>
+    renderIssueReceivedEmail({
+      site: PREVIEW_SITE,
+      name: 'Ada',
+      reference: 'IR-7KQ2M9',
+      kindLabel: 'Lost something',
+      summary: 'Blue rucksack with a laptop, left by the main stage bar',
+      eventName: 'Riverside Festival 2027',
+      organiserName: 'Riverside Events',
+      isUrgent: false,
+      url: `${PREVIEW_SITE.webUrl}/issues/IR-7KQ2M9#preview-token`,
+    }),
+  'issue-reply': () =>
+    renderIssueUpdateEmail({
+      site: PREVIEW_SITE,
+      name: 'Ada',
+      reference: 'IR-7KQ2M9',
+      eventName: 'Riverside Festival 2027',
+      organiserName: 'Riverside Events',
+      update: 'REPLY',
+      message:
+        'We have a blue rucksack at the information tent by the main gate. Bring your ticket and tell us what’s inside, and we’ll hand it over.',
+      url: `${PREVIEW_SITE.webUrl}/issues/IR-7KQ2M9#preview-token`,
+    }),
+  'issue-resolved': () =>
+    renderIssueUpdateEmail({
+      site: PREVIEW_SITE,
+      name: 'Ada',
+      reference: 'IR-7KQ2M9',
+      eventName: 'Riverside Festival 2027',
+      organiserName: 'Riverside Events',
+      update: 'RESOLVED',
+      message: null,
+      url: `${PREVIEW_SITE.webUrl}/issues/IR-7KQ2M9#preview-token`,
+    }),
+  'issue-urgent': () =>
+    renderUrgentIssueEmail({
+      site: PREVIEW_SITE,
+      name: 'Sam',
+      organizationName: 'Riverside Events',
+      reference: 'IR-3HV8WD',
+      kindLabel: 'Safety concern',
+      summary: 'Crowd crush near the front barrier at the main stage',
+      location: 'Main stage, front left',
+      eventName: 'Riverside Festival 2027',
+      url: `${PREVIEW_SITE.dashboardUrl}/issues?issue=preview`,
+    }),
   'order-confirmation': () => renderOrderEmail(ORDER_FIXTURE),
   'guest-list': () =>
     renderOrderEmail({

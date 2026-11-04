@@ -1,0 +1,115 @@
+// Attendee reports about one event: lost and found, safety, accessibility and other problems.
+// Owned by the `issues` module. See docs/06-domain-model.md, "Issues".
+
+enum IssueKind {
+  LOST_ITEM
+  FOUND_ITEM
+  SAFETY
+  ACCESSIBILITY
+  TICKETS_ENTRY
+  FACILITIES
+  OTHER
+
+  @@map("issue_kind")
+}
+
+enum IssueStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+
+  @@map("issue_status")
+}
+
+enum IssuePriority {
+  NORMAL
+  URGENT
+
+  @@map("issue_priority")
+}
+
+enum IssueSource {
+  BUYER
+  PUBLIC
+  STAFF
+
+  @@map("issue_source")
+}
+
+enum IssueAuthorType {
+  REPORTER
+  STAFF
+  SYSTEM
+
+  @@map("issue_author_type")
+}
+
+model Issue {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  eventId        String        @map("event_id") @db.Uuid
+  // Set when the reporter proved an order with its token.
+  orderId        String?       @map("order_id") @db.Uuid
+  reference      String        @unique
+  kind           IssueKind
+  status         IssueStatus   @default(OPEN)
+  priority       IssuePriority @default(NORMAL)
+  source         IssueSource
+  summary        String
+  details        String        @default("")
+  // What was lost or found, so the two can be matched.
+  item           String        @default("")
+  location       String        @default("")
+  // In the reporter's words, such as "around 9pm on Saturday".
+  happenedWhen   String        @default("") @map("happened_when")
+  // Empty for something the team logged, such as an item handed in.
+  reporterName   String        @default("") @map("reporter_name")
+  reporterEmail  String        @default("") @map("reporter_email")
+  reporterPhone  String        @default("") @map("reporter_phone")
+  // Part of what the reporter's link signs. Raising it replaces a leaked link (decision 266).
+  linkVersion    Int           @default(1) @map("link_version")
+  assigneeId     String?       @map("assignee_id") @db.Uuid
+  assigneeName   String        @default("") @map("assignee_name")
+  // A lost report and the found item that matches it, at the same event.
+  relatedIssueId String?       @map("related_issue_id") @db.Uuid
+  // The reporter wrote last, so the team owes a reply.
+  needsReply     Boolean       @default(false) @map("needs_reply")
+  version        Int           @default(1)
+  lastActivityAt DateTime      @default(now()) @map("last_activity_at") @db.Timestamptz
+  resolvedAt     DateTime?     @map("resolved_at") @db.Timestamptz
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  event     Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  order     Order?         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  related   Issue?         @relation("RelatedIssue", fields: [relatedIssueId], references: [id], onDelete: SetNull)
+  relatedTo Issue[]        @relation("RelatedIssue")
+  messages  IssueMessage[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status, lastActivityAt(sort: Desc)])
+  @@index([eventId, status])
+  @@index([orderId])
+  @@map("issue")
+}
+
+model IssueMessage {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  // Copied from the issue, so the tenant client can limit door staff to their events.
+  eventId        String          @map("event_id") @db.Uuid
+  issueId        String          @map("issue_id") @db.Uuid
+  authorType     IssueAuthorType @map("author_type")
+  authorId       String?         @map("author_id") @db.Uuid
+  authorName     String          @map("author_name")
+  body           String
+  // Never shown to the reporter: notes, assignment and priority.
+  isInternal     Boolean         @default(false) @map("is_internal")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  issue Issue @relation(fields: [issueId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([issueId, createdAt])
+  @@map("issue_message")
+}

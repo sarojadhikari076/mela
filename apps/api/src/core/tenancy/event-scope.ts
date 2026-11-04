@@ -18,6 +18,8 @@ export const EVENT_SCOPED_FIELDS: Partial<Record<string, string>> = {
   GuestImport: 'eventId',
   InventoryPool: 'eventId',
   IssuedTicket: 'eventId',
+  Issue: 'eventId',
+  IssueMessage: 'eventId',
   Occurrence: 'eventId',
   OptionChoice: 'eventId',
   OptionGroup: 'eventId',

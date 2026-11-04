@@ -3,6 +3,7 @@ import {
   ClockArrowRotateLeft,
   CreditCard,
   Eye,
+  Flag,
   Gear,
   House,
   Layers,
@@ -50,6 +51,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/', label: 'Home', icon: House },
       { href: '/events', label: 'Events', icon: Calendar, isExact: true },
       { href: '/orders', label: 'Orders', icon: Receipt },
+      { href: '/issues', label: 'Issues', icon: Flag },
       { href: '/audience', label: 'Audience', icon: Persons },
       { href: '/finance', label: 'Finance', icon: CreditCard },
     ],
@@ -79,6 +81,7 @@ export function eventNavItems(eventId: string, canEditEvents: boolean): NavItem[
     { href: `${base}/guests` as Route, label: 'Guest list', icon: PersonPlus },
     { href: `${base}/promotions` as Route, label: 'Promotions', icon: Percent },
     { href: `${base}/door` as Route, label: 'Door', icon: QrCode },
+    { href: `${base}/issues` as Route, label: 'Issues', icon: Flag },
     { href: `${base}/preview` as Route, label: 'Preview', icon: Eye },
     { href: `${base}/settings` as Route, label: 'Settings', icon: Gear, needsEventEditor: true },
   ];

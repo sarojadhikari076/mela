@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { CHECKIN_ROLES } from './checkin.js';
+import { ISSUE_ROLES } from './issues.js';
 import { ORDER_READER_ROLES } from './orders.js';
 import { ORGANIZATION_ROLES, type OrganizationRole } from './organization.js';
 
@@ -8,7 +9,14 @@ import { ORGANIZATION_ROLES, type OrganizationRole } from './organization.js';
  * What changed, never the change itself. A screen that hears one asks the API again through its
  * usual route, so the live stream can't show anyone more than that route would. See doc 14.
  */
-export const LIVE_TOPICS = ['orders', 'inventory', 'checkin', 'refunds', 'events'] as const;
+export const LIVE_TOPICS = [
+  'orders',
+  'inventory',
+  'checkin',
+  'refunds',
+  'events',
+  'issues',
+] as const;
 
 export type LiveTopic = (typeof LIVE_TOPICS)[number];
 
@@ -19,6 +27,7 @@ export const LIVE_TOPIC_ROLES: Record<LiveTopic, readonly OrganizationRole[]> = 
   checkin: CHECKIN_ROLES,
   refunds: ORDER_READER_ROLES,
   events: ORGANIZATION_ROLES,
+  issues: ISSUE_ROLES,
 };
 
 export const liveSignalSchema = z.object({

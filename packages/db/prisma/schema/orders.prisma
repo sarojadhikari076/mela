@@ -81,6 +81,8 @@ model Order {
   event       Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   guestImport GuestImport?   @relation(fields: [guestImportId], references: [id], onDelete: Restrict)
 
+  issues Issue[]
+
   @@index([organizationId, createdAt])
   @@index([eventId, paidAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, paidAt(sort: Desc), id(sort: Desc)])

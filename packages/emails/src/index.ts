@@ -17,6 +17,12 @@ export {
   renderTicketLookupEmail,
 } from './buyer-emails.js';
 export {
+  renderIssueReceivedEmail,
+  renderIssueUpdateEmail,
+  renderUrgentIssueEmail,
+  type IssueUpdateKind,
+} from './issue-emails.js';
+export {
   renderInvitationEmail,
   renderPayoutsChangedEmail,
   renderPublishFailedEmail,

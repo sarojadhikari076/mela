@@ -14,6 +14,8 @@ import {
   listPromoBatches,
   listPromoCodes,
   listGuests,
+  listIssues,
+  getIssueCounts as fetchIssueCounts,
   listTicketTypes,
   getEventSales as fetchEventSales,
   getEventTrend as fetchEventTrend,
@@ -39,6 +41,8 @@ import {
   orderListSchema,
   promoCodeListSchema,
   guestListSchema,
+  issueCountsSchema,
+  issueListSchema,
   salesTrendSchema,
   vatSettingsSchema,
 } from '@ticketpulse/contracts';
@@ -52,6 +56,7 @@ import type {
   ListOrganizationOrdersQuery,
   ListPromoCodesQuery,
   ListGuestsQuery,
+  ListIssuesQuery,
 } from '@ticketpulse/contracts';
 import { formatLongDate } from '@ticketpulse/i18n';
 import { headers } from 'next/headers';
@@ -251,6 +256,24 @@ export async function getPromoCodes(
 
   // The generated client types a plain nullable value as unknown.
   return codes && promoCodeListSchema.parse(codes);
+}
+
+/** Null for a role that doesn't work reports (doc 14, decision 267). */
+export async function getIssues(organizationId: string, query: ListIssuesQuery) {
+  const { needsReply, ...rest } = query;
+  const issues = await listIssues(getApiClient(), await getCookie(), organizationId, {
+    ...rest,
+    // The address carries it as text, as the API reads it.
+    ...(needsReply !== undefined && { needsReply: needsReply ? 'true' : 'false' }),
+  });
+
+  return issues && issueListSchema.parse(issues);
+}
+
+export async function getIssueCounts(organizationId: string, eventId?: string) {
+  const counts = await fetchIssueCounts(getApiClient(), await getCookie(), organizationId, eventId);
+
+  return counts && issueCountsSchema.parse(counts);
 }
 
 export async function getGuests(organizationId: string, eventId: string, query: ListGuestsQuery) {

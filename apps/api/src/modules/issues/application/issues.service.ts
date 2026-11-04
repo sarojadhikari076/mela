@@ -1,0 +1,410 @@
+import { Injectable } from '@nestjs/common';
+import {
+  ISSUE_PRIORITIES,
+  ISSUE_ROLES,
+  type IssueCounts,
+  type IssueDetail,
+  type IssueList,
+  type IssueMessageInput,
+  type IssueSummary,
+  type ListIssuesQuery,
+  type LogIssue,
+  type UpdateIssue,
+} from '@ticketpulse/contracts';
+import { z } from 'zod';
+
+import { AuditLog } from '../../../core/audit/audit-log.js';
+import { toPage } from '../../../core/http/pagination.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { Clock } from '../../../core/time/clock.js';
+import { EventsService } from '../../events/index.js';
+import { EventStaffRepository, OrganizationsService } from '../../organizations/index.js';
+import {
+  IssueAssigneeError,
+  IssueEditConflictError,
+  IssueLinkError,
+  IssueNotFoundError,
+  IssueTransitionError,
+} from '../domain/issue-errors.js';
+import { canLink, canMoveTo, statusAfterTeamReply, statusLine } from '../domain/issue-rules.js';
+import {
+  IssuesRepository,
+  type IssueChange,
+  type IssueRecord,
+  type NewMessage,
+} from '../infrastructure/issues.repository.js';
+
+const PRIORITY_NAMES: Record<(typeof ISSUE_PRIORITIES)[number], string> = {
+  NORMAL: 'normal',
+  URGENT: 'urgent',
+};
+
+type Row = Pick<
+  IssueRecord,
+  | 'id'
+  | 'reference'
+  | 'eventId'
+  | 'kind'
+  | 'status'
+  | 'priority'
+  | 'source'
+  | 'summary'
+  | 'item'
+  | 'reporterName'
+  | 'assigneeId'
+  | 'assigneeName'
+  | 'needsReply'
+  | 'lastActivityAt'
+  | 'createdAt'
+> & { event: { name: string } };
+
+function toSummary(row: Row): IssueSummary {
+  return {
+    id: row.id,
+    reference: row.reference,
+    eventId: row.eventId,
+    eventName: row.event.name,
+    kind: row.kind,
+    status: row.status,
+    priority: row.priority,
+    source: row.source,
+    summary: row.summary,
+    item: row.item,
+    reporterName: row.reporterName,
+    assigneeId: row.assigneeId,
+    assigneeName: row.assigneeName,
+    needsReply: row.needsReply,
+    lastActivityAt: row.lastActivityAt.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function toDetail(record: IssueRecord): IssueDetail {
+  return {
+    ...toSummary(record),
+    details: record.details,
+    location: record.location,
+    when: record.happenedWhen,
+    reporterEmail: record.reporterEmail,
+    reporterPhone: record.reporterPhone,
+    orderId: record.orderId,
+    orderCode: record.order?.code ?? null,
+    related: record.related,
+    resolvedAt: record.resolvedAt?.toISOString() ?? null,
+    messages: record.messages.map(
+      ({ id, authorType, authorName, body, isInternal, createdAt }) => ({
+        id,
+        authorType,
+        authorName,
+        body,
+        isInternal,
+        createdAt: createdAt.toISOString(),
+      }),
+    ),
+    version: record.version,
+  };
+}
+
+/** The organiser's side: the inbox, triage and replies. Doc 14, decisions 264 to 269. */
+@Injectable()
+export class IssuesService {
+  constructor(
+    private readonly issues: IssuesRepository,
+    private readonly events: EventsService,
+    private readonly organizations: OrganizationsService,
+    private readonly eventStaff: EventStaffRepository,
+    private readonly tenant: TenantContext,
+    private readonly audit: AuditLog,
+    private readonly live: LivePublisher,
+    private readonly clock: Clock,
+  ) {}
+
+  async list(query: ListIssuesQuery): Promise<IssueList> {
+    if (query.eventId) {
+      await this.events.find(query.eventId);
+    }
+
+    const { rows, total } = await this.issues.list(query);
+
+    return toPage(rows.map(toSummary), total, query);
+  }
+
+  async counts(eventId: string | undefined): Promise<IssueCounts> {
+    if (eventId) {
+      await this.events.find(eventId);
+    }
+
+    return this.issues.counts(eventId);
+  }
+
+  async find(id: string): Promise<IssueDetail> {
+    return toDetail(await this.record(id));
+  }
+
+  /** Who can be given this report: anyone who works issues, and door staff on its event. */
+  async assignees(id: string) {
+    const { eventId } = await this.record(id);
+    const team = await this.organizations.listTeam(ISSUE_ROLES);
+    const doorStaff = new Set(
+      await Promise.all(
+        team
+          .filter(({ role }) => role === 'door_staff')
+          .map(async ({ userId }) =>
+            (await this.eventStaff.eventIdsFor(this.tenant.organizationId, userId)).includes(
+              eventId,
+            )
+              ? userId
+              : null,
+          ),
+      ),
+    );
+
+    return {
+      items: team.filter(({ role, userId }) => role !== 'door_staff' || doorStaff.has(userId)),
+    };
+  }
+
+  /** Something the team logs itself, such as an item handed in. It has no reporter or link. */
+  async log(eventId: string, input: LogIssue): Promise<IssueDetail> {
+    await this.events.find(eventId);
+    const { name, userId } = this.actor();
+    const created = await this.issues.create(
+      {
+        organizationId: this.tenant.organizationId,
+        eventId,
+        orderId: null,
+        kind: input.kind,
+        priority: 'NORMAL',
+        source: 'STAFF',
+        summary: input.summary,
+        details: input.details,
+        item: input.item,
+        location: input.location,
+        happenedWhen: '',
+        reporterName: '',
+        reporterEmail: '',
+        reporterPhone: '',
+      },
+      async (transaction, { id }) => {
+        await transaction.issueMessage.create({
+          data: {
+            organizationId: this.tenant.organizationId,
+            eventId,
+            issueId: id,
+            authorType: 'SYSTEM',
+            authorId: userId,
+            authorName: name,
+            body: `${name} logged this`,
+            isInternal: true,
+          },
+        });
+      },
+    );
+
+    this.live.publish(this.tenant.organizationId, { topic: 'issues', eventId });
+
+    return this.find(created.id);
+  }
+
+  async update(id: string, ifMatch: number | null, input: UpdateIssue): Promise<IssueDetail> {
+    const issue = await this.record(id);
+    const actor = this.actor();
+    const change: IssueChange = {};
+    const messages: NewMessage[] = [];
+    let reporterUpdate: { update: 'RESOLVED' | 'CLOSED'; messageIndex: null } | null = null;
+
+    if (input.status !== undefined && input.status !== issue.status) {
+      if (!canMoveTo(issue.status, input.status)) {
+        throw new IssueTransitionError();
+      }
+
+      change.status = input.status;
+      change.resolvedAt = input.status === 'RESOLVED' ? this.clock.now() : null;
+      // Resolved or closed means nobody owes a reply any more.
+      if (input.status === 'RESOLVED' || input.status === 'CLOSED') {
+        change.needsReply = false;
+      }
+
+      messages.push(this.line(actor, statusLine(input.status, actor.name), false));
+
+      if (issue.source !== 'STAFF' && (input.status === 'RESOLVED' || input.status === 'CLOSED')) {
+        reporterUpdate = { update: input.status, messageIndex: null };
+      }
+    }
+
+    if (input.priority !== undefined && input.priority !== issue.priority) {
+      change.priority = input.priority;
+      messages.push(
+        this.line(
+          actor,
+          `${actor.name} set the priority to ${PRIORITY_NAMES[input.priority]}`,
+          true,
+        ),
+      );
+    }
+
+    if (input.assigneeId !== undefined && input.assigneeId !== issue.assigneeId) {
+      const assignee = input.assigneeId
+        ? await this.assignable(input.assigneeId, issue.eventId)
+        : null;
+
+      change.assigneeId = assignee?.userId ?? null;
+      change.assigneeName = assignee?.name ?? '';
+      messages.push(
+        this.line(
+          actor,
+          assignee
+            ? assignee.userId === actor.userId
+              ? `${actor.name} took this`
+              : `${actor.name} gave this to ${assignee.name}`
+            : `${actor.name} unassigned this`,
+          true,
+        ),
+      );
+    }
+
+    let link: string | null | undefined;
+
+    if (input.relatedIssueId !== undefined && input.relatedIssueId !== issue.relatedIssueId) {
+      const related = input.relatedIssueId
+        ? await this.linkable(issue, input.relatedIssueId)
+        : null;
+
+      link = related?.id ?? null;
+      messages.push(
+        this.line(
+          actor,
+          related
+            ? `${actor.name} linked this to ${related.reference}`
+            : `${actor.name} removed the link to ${issue.related?.reference ?? 'another report'}`,
+          true,
+        ),
+      );
+    }
+
+    if (messages.length === 0) {
+      return toDetail(issue);
+    }
+
+    const changed = await this.issues.change({
+      id,
+      version: ifMatch,
+      change,
+      ...(link !== undefined && { link }),
+      messages,
+      reporterUpdate,
+    });
+
+    if (!changed) {
+      throw new IssueEditConflictError();
+    }
+
+    this.live.publish(this.tenant.organizationId, { topic: 'issues', eventId: issue.eventId });
+
+    return this.find(id);
+  }
+
+  /** A reply to the reporter, or a note only the team sees. */
+  async addMessage(id: string, input: IssueMessageInput): Promise<IssueDetail> {
+    const issue = await this.record(id);
+    const actor = this.actor();
+    const isInternal = input.isInternal ?? false;
+
+    // Nobody to reply to on something the team logged.
+    if (!isInternal && issue.source === 'STAFF') {
+      throw new IssueTransitionError('Something the team logged has nobody to reply to');
+    }
+
+    if (!isInternal && issue.status === 'CLOSED') {
+      throw new IssueTransitionError('Reopen this report to reply to the reporter');
+    }
+
+    const status = isInternal ? issue.status : statusAfterTeamReply(issue.status);
+    const messages: NewMessage[] = [
+      {
+        authorType: 'STAFF',
+        authorId: actor.userId,
+        authorName: actor.name,
+        body: input.body,
+        isInternal,
+      },
+    ];
+
+    if (status !== issue.status) {
+      messages.push(this.line(actor, statusLine(status, actor.name), false));
+    }
+
+    const changed = await this.issues.change({
+      id,
+      version: null,
+      change: {
+        ...(status !== issue.status && { status }),
+        ...(!isInternal && { needsReply: false }),
+      },
+      messages,
+      reporterUpdate: isInternal ? null : { update: 'REPLY', messageIndex: 0 },
+    });
+
+    if (!changed) {
+      throw new IssueNotFoundError();
+    }
+
+    this.live.publish(this.tenant.organizationId, { topic: 'issues', eventId: issue.eventId });
+
+    return this.find(id);
+  }
+
+  private async record(id: string): Promise<IssueRecord> {
+    const issue = z.uuid().safeParse(id).success ? await this.issues.find(id) : null;
+
+    if (!issue) {
+      throw new IssueNotFoundError();
+    }
+
+    return issue;
+  }
+
+  private actor() {
+    return { userId: this.tenant.member.userId, name: this.audit.actorName };
+  }
+
+  private line(
+    actor: { userId: string; name: string },
+    body: string,
+    isInternal: boolean,
+  ): NewMessage {
+    return {
+      authorType: 'SYSTEM',
+      authorId: actor.userId,
+      authorName: actor.name,
+      body,
+      isInternal,
+    };
+  }
+
+  private async assignable(userId: string, eventId: string) {
+    const member = await this.organizations.findTeamMember(userId);
+    const works =
+      member &&
+      ISSUE_ROLES.some((role) => role === member.role) &&
+      (member.role !== 'door_staff' ||
+        (await this.eventStaff.eventIdsFor(this.tenant.organizationId, userId)).includes(eventId));
+
+    if (!member || !works) {
+      throw new IssueAssigneeError();
+    }
+
+    return member;
+  }
+
+  private async linkable(issue: IssueRecord, relatedId: string) {
+    const related = await this.issues.find(relatedId);
+
+    if (!related || related.eventId !== issue.eventId || !canLink(issue.kind, related.kind)) {
+      throw new IssueLinkError();
+    }
+
+    return related;
+  }
+}

@@ -19,6 +19,7 @@ const ORGANIZATION_PAGES: Record<string, readonly LiveTopic[]> = {
   '/finance': SALES,
   '/events': ['orders', 'inventory', 'events'],
   '/audit-log': ['orders', 'refunds', 'events'],
+  '/issues': ['issues', 'events'],
 };
 
 const EVENT_PAGES: Record<string, readonly LiveTopic[]> = {
@@ -28,6 +29,7 @@ const EVENT_PAGES: Record<string, readonly LiveTopic[]> = {
   '/guests': ['orders', 'checkin', 'events'],
   '/door': ['checkin', 'events'],
   '/capacity': ['inventory', 'events'],
+  '/issues': ['issues', 'events'],
 };
 
 const EVENT_PATH = /^\/events\/([0-9a-f-]{36})(\/[a-z-]+)?$/;

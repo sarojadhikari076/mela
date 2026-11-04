@@ -166,6 +166,7 @@ Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that i
 | `ticketing` | Issued tickets, QR signing, PDFs |
 | `checkin` | Scans, gates, offline sync |
 | `notifications` | Preferences and attendee messaging, when they come. Until then each module sends the emails its own changes cause, and `organizations` owns the `team.notice` topic (doc 14, decision 255) |
+| `issues` | Attendee reports: lost and found, safety, accessibility and other problems at an event, with their threads. Sits above `events` and `orders`, and only reads them |
 | `reporting` | Read models, exports |
 | `discovery` | Public listing, search, moderation |
 | `assistant` | AI features |

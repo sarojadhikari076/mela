@@ -1,5 +1,10 @@
 import { ToastProvider } from '@heroui/react';
-import { EVENT_EDITOR_ROLES, needsTwoFactor, ORDER_READER_ROLES } from '@ticketpulse/contracts';
+import {
+  EVENT_EDITOR_ROLES,
+  needsTwoFactor,
+  ISSUE_ROLES,
+  ORDER_READER_ROLES,
+} from '@ticketpulse/contracts';
 import { Logo } from '@ticketpulse/ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -22,6 +27,7 @@ import { chooseSidebarEvent } from '../../lib/sidebar-event';
 import {
   getActiveMembership,
   getAttention,
+  getIssueCounts,
   getCurrentUser,
   getMemberships,
   getSidebarEvents,
@@ -62,9 +68,11 @@ export default async function AppLayout({
   }
 
   // A problem here shouldn't take the whole dashboard down with it.
-  const [attention, events] = await Promise.all([
+  const canWorkIssues = ISSUE_ROLES.some((role) => role === active.role);
+  const [attention, events, issueCounts] = await Promise.all([
     getAttention(active.id).catch(() => []),
     getSidebarEvents(active.id).catch(() => []),
+    canWorkIssues ? getIssueCounts(active.id).catch(() => null) : null,
   ]);
   const canEditEvents = EVENT_EDITOR_ROLES.includes(active.role);
   const canReadOrders = ORDER_READER_ROLES.some((role) => role === active.role);
@@ -104,7 +112,7 @@ export default async function AppLayout({
                   canReadOrders={canReadOrders}
                   organizationId={active.id}
                 />
-                <NotificationsMenu items={attention} />
+                <NotificationsMenu issues={issueCounts} items={attention} />
                 <UserMenu name={user.name} email={user.email} role={active.role} />
               </div>
             </header>

@@ -77,6 +77,7 @@ model Event {
   gates        Gate[]
   staff        EventStaff[]
   guestImports GuestImport[]
+  issues       Issue[]
   media        Media[]          @relation("EventMedia")
   coverImage   Media?           @relation("EventCover", fields: [coverImageId, id, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)
   logoImage    Media?           @relation("EventLogo", fields: [logoImageId, id, organizationId], references: [id, eventId, organizationId], onDelete: NoAction, onUpdate: NoAction)

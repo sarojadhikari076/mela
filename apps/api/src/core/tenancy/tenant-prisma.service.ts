@@ -10,6 +10,8 @@ const TENANT_MODELS = new Set([
   'Gate',
   'GuestImport',
   'IssuedTicket',
+  'Issue',
+  'IssueMessage',
   'Order',
   'OrderAnswer',
   'OrderEvent',

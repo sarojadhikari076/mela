@@ -5,6 +5,7 @@ import {
   renderPublishFailedEmail,
   renderRemovedFromTeamEmail,
   renderRoleChangedEmail,
+  renderUrgentIssueEmail,
 } from '@ticketpulse/emails';
 import { formatDateTime } from '@ticketpulse/i18n';
 
@@ -26,6 +27,8 @@ import {
 const RECIPIENTS: Record<TeamNotice['kind'], readonly OrganizationRole[]> = {
   PUBLISH_FAILED: ['owner', 'admin', 'event_manager'],
   PAYOUTS_CHANGED: ['owner', 'finance'],
+  // Decision 268: the people who run events, because safety can't wait for the inbox.
+  URGENT_ISSUE: ['owner', 'admin', 'event_manager'],
 };
 
 /**
@@ -64,6 +67,25 @@ export class TeamNoticesHandler implements OnModuleInit {
 
     for (const user of users.values()) {
       const name = firstName(user.name);
+
+      if (notice.kind === 'URGENT_ISSUE') {
+        await this.email.send({
+          to: user.email,
+          tag: 'issue-urgent',
+          ...(await renderUrgentIssueEmail({
+            site,
+            name,
+            organizationName: organization.name,
+            reference: notice.reference,
+            kindLabel: notice.kindLabel,
+            summary: notice.summary,
+            location: notice.location,
+            eventName: notice.eventName,
+            url: `${site.dashboardUrl}/issues?issue=${notice.issueId}`,
+          })),
+        });
+        continue;
+      }
 
       await this.email.send({
         to: user.email,

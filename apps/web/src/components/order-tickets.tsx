@@ -317,9 +317,18 @@ export function OrderTicketsView() {
             </div>
           )}
         </dl>
-        <Link className="underline underline-offset-4" href={`/e/${eventSlug}` as Route}>
-          About this event
-        </Link>
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link className="underline underline-offset-4" href={`/e/${eventSlug}` as Route}>
+            About this event
+          </Link>
+          {/* The order's token rides in the fragment, so the report is linked to this order. */}
+          <a
+            className="underline underline-offset-4"
+            href={`/e/${eventSlug}/help?order=${order.code}${typeof window === 'undefined' ? '' : window.location.hash}`}
+          >
+            Lost something, or a problem? Report it
+          </a>
+        </div>
       </footer>
     </div>
   );

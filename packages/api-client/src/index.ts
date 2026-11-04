@@ -13,6 +13,8 @@ import {
   promoCodesControllerBatches,
   promoCodesControllerList,
   guestsControllerList,
+  issuesControllerCounts,
+  issuesControllerList,
   publicEventsControllerAvailability,
   publicEventsControllerFind,
   publicEventsControllerList,
@@ -58,6 +60,9 @@ import type {
   OrganizationsControllerMembersData,
   PromoCodesControllerListData,
   GuestsControllerListData,
+  IssueCountsDtoOutput,
+  IssueListDtoOutput,
+  IssuesControllerListData,
   GuestListDtoOutput,
   MembershipListDtoOutput,
   OptionGroupListDtoOutput,
@@ -230,6 +235,35 @@ export async function listGuests(
       ...signedIn(client, cookie),
       path: { orgId, eventId },
       query,
+    }),
+  );
+}
+
+export async function listIssues(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  query: IssuesControllerListData['query'],
+): Promise<IssueListDtoOutput | null> {
+  return unlessForbidden(
+    'reports',
+    await issuesControllerList({ ...signedIn(client, cookie), path: { orgId }, query }),
+  );
+}
+
+/** For the sidebar and the bell. Null for a role that doesn't work reports. */
+export async function getIssueCounts(
+  client: ApiClient,
+  cookie: string,
+  orgId: string,
+  eventId?: string,
+): Promise<IssueCountsDtoOutput | null> {
+  return unlessForbidden(
+    'reports',
+    await issuesControllerCounts({
+      ...signedIn(client, cookie),
+      path: { orgId },
+      query: eventId ? { eventId } : {},
     }),
   );
 }

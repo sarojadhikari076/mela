@@ -130,6 +130,25 @@ for (const theme of ['dark', 'light'] as const) {
       await expectAccessible(page);
     });
 
+    test('reporting a problem, with its errors, and the report it opens', async ({ page }) => {
+      await page.goto(`${STOREFRONT}/e/riverside-festival-2027/help`);
+      await expect(page.getByRole('heading', { name: 'Report a problem' })).toBeVisible();
+      await expectAccessible(page);
+
+      await page.getByRole('button', { name: 'Send report' }).click();
+      await expect(page.getByText('Choose what this is about')).toBeVisible();
+      await expectAccessible(page);
+
+      // Safety turns the emergency note into an alert, which must still read clearly.
+      await page.getByText('Safety concern', { exact: true }).click();
+      await expect(page.getByRole('alert').filter({ hasText: 'call 999' })).toBeVisible();
+      await expectAccessible(page);
+
+      await page.goto(`${STOREFRONT}/issues/IR-ZZZZZZ`);
+      await expect(page.getByRole('heading', { name: 'We can’t open this report' })).toBeVisible();
+      await expectAccessible(page);
+    });
+
     test('Find My Tickets and a missing page', async ({ page }) => {
       await page.goto(`${STOREFRONT}/find-tickets`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
