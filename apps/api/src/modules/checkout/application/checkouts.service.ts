@@ -27,11 +27,7 @@ import { EventsService } from '../../events/index.js';
 import { HOLD_DURATION_MS, HoldsService, PAYMENT_EXTENSION_MS } from '../../inventory/index.js';
 import { OrdersRepository, signOrder } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
-import {
-  PaymentAccountsRepository,
-  PaymentGateway,
-  PayoutAccountsService,
-} from '../../payments/index.js';
+import { PaymentAccountsRepository, PaymentGateway, payoutStatus } from '../../payments/index.js';
 import { PromoCodeNotValidError, PromoRedemptionsService } from '../../promotions/index.js';
 import {
   AgeNotConfirmedError,
@@ -65,7 +61,6 @@ export class CheckoutsService {
     private readonly holds: HoldsService,
     private readonly organizations: OrganizationsService,
     private readonly orders: OrdersRepository,
-    private readonly payouts: PayoutAccountsService,
     private readonly accounts: PaymentAccountsRepository,
     private readonly gateway: PaymentGateway,
     private readonly completion: CheckoutCompletion,
@@ -214,6 +209,12 @@ export class CheckoutsService {
       }
 
       const basket = await this.baskets.resolve(eventId, lines);
+
+      // Refused before any hold, so a buyer never fills in details for a sale that can't finish.
+      if (basket.lines.some(({ unitPriceMinor }) => unitPriceMinor > 0)) {
+        await this.chargeableAccount(organizationId);
+      }
+
       const { vatRateBp } = await this.organizations.vatSettings();
       const id = randomUUID();
       const isNew = await this.checkouts.create({
@@ -388,6 +389,17 @@ export class CheckoutsService {
     });
   }
 
+  /** Publishing checked this once, and Stripe can restrict an account after that (doc 16). */
+  private async chargeableAccount(organizationId: string) {
+    const account = await this.accounts.findByOrganization(organizationId);
+
+    if (!account || payoutStatus(account) !== 'ACTIVE') {
+      throw new PaymentsUnavailableError();
+    }
+
+    return account;
+  }
+
   private publishableKey(): string {
     try {
       return this.gateway.publishableKey;
@@ -420,12 +432,7 @@ export class CheckoutsService {
         };
       }
 
-      const account = await this.accounts.findByOrganization(organizationId);
-
-      // Publishing checked this once, and Stripe can restrict an account after that (doc 16).
-      if (!account || !(await this.payouts.isActive())) {
-        throw new PaymentsUnavailableError();
-      }
+      const account = await this.chargeableAccount(organizationId);
 
       // Asked first, so a server with no key refuses before anything changes.
       const publishableKey = this.publishableKey();

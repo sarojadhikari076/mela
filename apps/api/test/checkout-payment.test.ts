@@ -285,6 +285,41 @@ describe('paying for a checkout', () => {
       expect(stripe.payments.has(intentOf(started))).toBe(false);
     });
 
+    it('refuses a paid checkout up front, before holding anything', async () => {
+      const ticket = await addTicket();
+      const before = await stock(ticket);
+
+      await prisma.paymentAccount.update({
+        where: { organizationId },
+        data: { chargesEnabled: false },
+      });
+
+      const body: unknown = (
+        await http()
+          .post('/v1/checkouts')
+          .send({
+            eventSlug: event.slug,
+            clientKey: randomUUID(),
+            lines: [{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] }],
+          })
+          .expect(409)
+      ).body;
+
+      expect(body).toMatchObject({ code: 'PAYMENTS_UNAVAILABLE' });
+      expect((await stock(ticket)).held).toBe(before.held);
+    });
+
+    it('still lets free tickets through while payments are off', async () => {
+      const free = await addTicket({ kind: 'FREE', priceMinor: 0 });
+
+      await prisma.paymentAccount.update({
+        where: { organizationId },
+        data: { chargesEnabled: false },
+      });
+
+      await checkout(free, 1);
+    });
+
     it('says nobody was charged when Stripe refuses the payment', async () => {
       const started = await checkout(await addTicket());
       const createPayment = vi
