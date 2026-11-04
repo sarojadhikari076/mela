@@ -17,7 +17,7 @@ import {
 import { formatMoney } from '@ticketpulse/i18n';
 import type { Route } from 'next';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi, readCheckoutToken } from '../../lib/browser-api';
 import { Problem } from '../problem';
@@ -85,6 +85,16 @@ export function CheckoutFlow() {
   const endHold = useCallback(() => {
     setHasEnded(true);
   }, []);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownStep = useRef(step);
+
+  // Keyboard and screen reader users start the new step at its top, not on a button that's gone.
+  useEffect(() => {
+    if (shownStep.current !== step) {
+      shownStep.current = step;
+      heading.current?.focus();
+    }
+  }, [step]);
 
   useEffect(() => {
     const saved = readCheckoutToken(id);
@@ -238,7 +248,9 @@ export function CheckoutFlow() {
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="flex min-w-0 flex-col gap-6 max-lg:order-2">
-            <h1 className="text-2xl sm:text-3xl">{isPaymentStep ? 'Payment' : 'Your details'}</h1>
+            <h1 ref={heading} className="text-2xl outline-none sm:text-3xl" tabIndex={-1}>
+              {isPaymentStep ? 'Payment' : 'Your details'}
+            </h1>
             {paymentError && <Problem message={paymentError} />}
             {isPaymentStep ? (
               <>

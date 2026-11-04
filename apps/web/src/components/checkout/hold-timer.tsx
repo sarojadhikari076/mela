@@ -32,14 +32,26 @@ export function HoldTimer({ expiresAt, onEnd }: { expiresAt: string; onEnd: () =
   const isEnding = left < WARNING_MS;
 
   return (
-    <p
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium tabular-nums ${
-        isEnding ? 'bg-danger text-danger-foreground' : 'bg-default text-foreground'
-      }`}
-      role="timer"
-    >
-      <Clock aria-hidden className="size-3.5" />
-      Tickets held for {clock}
-    </p>
+    <>
+      <p
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium tabular-nums ${
+          isEnding ? 'bg-danger text-danger-foreground' : 'bg-default text-foreground'
+        }`}
+        role="timer"
+      >
+        <Clock aria-hidden className="size-3.5" />
+        {/* Said in words too, because colour alone doesn't tell everyone (doc 04). */}
+        {isEnding && 'Almost out of time. '}Tickets held for {clock}
+      </p>
+      {/*
+        A timer is never read out by itself, so a screen reader hears once when time is short.
+        WCAG 2.2.1 lets a hold stay fixed, because it's what keeps tickets fair, but it must warn.
+      */}
+      <p aria-live="assertive" className="sr-only">
+        {isEnding && left > 0
+          ? 'Under 2 minutes left to finish, then your tickets are released.'
+          : ''}
+      </p>
+    </>
   );
 }

@@ -128,7 +128,7 @@ flowchart LR
 
 **Goal:** a complete, polished purchase and aftercare experience.
 
-- [ ] Final checkout design: attendee details and accessibility (questions, promo codes and attendee details are done)
+- [x] Final checkout design: attendee details and accessibility (axe passes WCAG 2.2 AA on every buyer page in both themes, and a keyboard alone finishes a checkout. Phase 8's VoiceOver audit still applies)
 - [x] PDF tickets, polished emails, add to calendar
 - [x] Find My Tickets by email code
 - [x] Order search, order timeline, attendee editing, with an attendee list and CSV downloads

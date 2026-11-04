@@ -22,6 +22,7 @@ export function CheckoutSteps({ current }: { current: CheckoutStep }) {
           >
             {index > 0 && <span aria-hidden className="h-px w-4 bg-border sm:w-8" />}
             <span
+              aria-hidden
               className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
                 isCurrent
                   ? 'bg-accent text-accent-foreground'
@@ -30,11 +31,15 @@ export function CheckoutSteps({ current }: { current: CheckoutStep }) {
                     : 'border border-border text-muted'
               }`}
             >
-              {isDone ? <Check aria-label="Done" className="size-3.5" /> : index + 1}
+              {isDone ? <Check className="size-3.5" /> : index + 1}
             </span>
             <span
-              className={`${isCurrent ? 'font-medium' : 'text-muted'} ${isCurrent ? '' : 'max-sm:hidden'}`}
+              className={`${isCurrent ? 'font-medium' : 'text-muted'} ${isCurrent ? '' : 'max-sm:sr-only'}`}
             >
+              <span className="sr-only">
+                Step {index + 1} of {STEPS.length}
+                {isDone ? ', done' : ''}:{' '}
+              </span>
               {step}
             </span>
           </li>

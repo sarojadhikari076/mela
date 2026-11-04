@@ -43,6 +43,7 @@ function QuantityStepper({
       <Button
         isIconOnly
         aria-label={`One fewer ${name}`}
+        className="size-11"
         isDisabled={count === 0}
         variant="tertiary"
         onPress={() => {
@@ -51,16 +52,14 @@ function QuantityStepper({
       >
         <Minus aria-hidden />
       </Button>
-      <span
-        aria-label={`${name} quantity`}
-        aria-live="polite"
-        className="w-8 text-center font-semibold tabular-nums"
-      >
+      <span aria-live="polite" className="w-8 text-center font-semibold tabular-nums">
+        <span className="sr-only">{name}: </span>
         {count}
       </span>
       <Button
         isIconOnly
         aria-label={`One more ${name}`}
+        className="size-11"
         isDisabled={!canAdd}
         variant="tertiary"
         onPress={() => {

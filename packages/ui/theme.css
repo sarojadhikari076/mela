@@ -81,10 +81,12 @@
 }
 
 /*
- * Our only changes to the preset, each a measured contrast fix for text (doc 14, decisions 149 and
- * 163). Fields keep the preset's look: no border, and their own fill.
+ * Our only changes to the preset, each a measured contrast fix for text (doc 14, decisions 149, 163
+ * and 262). Fields keep the preset's look: no border, and their own fill. The light fixes skip
+ * `.dark`, because `:root` and `.dark` weigh the same and the later one wins: dark pages once got
+ * light grey text at 3.5:1.
  */
-:root {
+:root:not(.dark) {
   --muted: oklch(51% 0 27.99);
   --warning: oklch(0.53 0.11 78.94);
   --field-placeholder: oklch(51% 0 27.99);
