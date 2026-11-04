@@ -32,6 +32,7 @@ const PAYOUT_NAMES: Record<PayoutStatus, string> = {
   ACTION_NEEDED: 'needing details',
   IN_REVIEW: 'in review',
   ACTIVE: 'active',
+  DISCONNECTED: 'disconnected',
 };
 
 function payoutName(values: AuditEntry['before']): string {

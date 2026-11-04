@@ -43,7 +43,9 @@ export class PayoutAccountsService {
     const name = await this.accounts.organizationName(organizationId);
     const account = await this.accounts.findByOrganization(organizationId);
     const stripeAccountId =
-      account?.stripeAccountId ?? (await this.connect(organizationId, name, email));
+      account && !account.disconnectedAt
+        ? account.stripeAccountId
+        : await this.connect(organizationId, name, email, account !== null);
     const settings = `${this.env.get('DASHBOARD_URL')}/settings`;
 
     return {
@@ -54,12 +56,27 @@ export class PayoutAccountsService {
     };
   }
 
-  private async connect(organizationId: string, name: string, email: string): Promise<string> {
+  /**
+   * A disconnected organisation gets a new account in place of the old one. Parallel clicks can
+   * each make one at Stripe, and only the first is kept, so the rest are never used.
+   */
+  private async connect(
+    organizationId: string,
+    name: string,
+    email: string,
+    isReconnecting: boolean,
+  ): Promise<string> {
     const stripeAccountId = await this.gateway.createAccount({ organizationId, name, email });
 
-    await this.accounts.create(organizationId, name, stripeAccountId);
+    if (isReconnecting) {
+      await this.accounts.reconnect(organizationId, name, stripeAccountId);
+    } else {
+      await this.accounts.create(organizationId, name, stripeAccountId);
+    }
 
-    return stripeAccountId;
+    const kept = await this.accounts.findByOrganization(organizationId);
+
+    return kept?.stripeAccountId ?? stripeAccountId;
   }
 
   /** For the return from Stripe, which can arrive before the webhook, or locally with none. */
@@ -69,6 +86,11 @@ export class PayoutAccountsService {
 
     if (!account) {
       throw new PayoutAccountNotFoundError();
+    }
+
+    // Stripe won't show a closed account, and its last state is final.
+    if (account.disconnectedAt) {
+      return this.current();
     }
 
     await this.accounts.applyState(

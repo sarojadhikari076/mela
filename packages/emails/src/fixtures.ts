@@ -300,4 +300,12 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       before: 'IN_REVIEW',
       after: 'ACTIVE',
     }),
+  'payouts-disconnected': () =>
+    renderPayoutsChangedEmail({
+      site: PREVIEW_SITE,
+      name: 'Alex',
+      organizationName: 'Riverside Events',
+      before: 'ACTIVE',
+      after: 'DISCONNECTED',
+    }),
 };

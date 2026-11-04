@@ -52,6 +52,7 @@ export const PAYOUT_LABELS: Record<PayoutStatus, string> = {
   ACTION_NEEDED: 'Action needed',
   IN_REVIEW: 'In review',
   ACTIVE: 'Active',
+  DISCONNECTED: 'Disconnected',
 };
 
 export const PAYOUT_COLORS: Record<PayoutStatus, ChipColor> = {
@@ -59,6 +60,7 @@ export const PAYOUT_COLORS: Record<PayoutStatus, ChipColor> = {
   ACTION_NEEDED: 'danger',
   IN_REVIEW: 'warning',
   ACTIVE: 'success',
+  DISCONNECTED: 'danger',
 };
 
 /** Each entry reads as a sentence: "Suspended Riverside Events". */

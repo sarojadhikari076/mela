@@ -4,7 +4,14 @@ import { z } from 'zod';
 export const PAYOUT_READER_ROLES = ['owner', 'admin', 'finance'] as const;
 export const PAYOUT_EDITOR_ROLES = ['owner'] as const;
 
-export const PAYOUT_STATUSES = ['NOT_CONNECTED', 'ACTION_NEEDED', 'IN_REVIEW', 'ACTIVE'] as const;
+export const PAYOUT_STATUSES = [
+  'NOT_CONNECTED',
+  'ACTION_NEEDED',
+  'IN_REVIEW',
+  'ACTIVE',
+  /** Closed by the organiser, or TicketPulse disconnected. Connecting again makes a new account. */
+  'DISCONNECTED',
+] as const;
 
 export const payoutAccountSchema = z.object({
   status: z.enum(PAYOUT_STATUSES),

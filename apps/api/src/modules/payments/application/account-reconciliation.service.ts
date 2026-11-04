@@ -49,6 +49,11 @@ export class AccountReconciliation {
       return false;
     }
 
+    // Stripe refuses to show an account that's gone, and nothing it says can bring it back.
+    if (account.disconnectedAt) {
+      return true;
+    }
+
     const state = await this.gateway.retrieveAccount(stripeAccountId);
     const name = await this.accounts.organizationName(account.organizationId);
 
@@ -60,6 +65,25 @@ export class AccountReconciliation {
     if (state.chargesEnabled && this.walletDomain && account.walletDomain !== this.walletDomain) {
       await this.registerWalletDomain(stripeAccountId, this.walletDomain);
     }
+
+    return true;
+  }
+
+  /** Final for this account. The organisation connects a new one from Settings. */
+  async disconnect(stripeAccountId: string, at: Date): Promise<boolean> {
+    const account = await this.accounts.findByStripeAccount(stripeAccountId);
+
+    if (!account) {
+      return false;
+    }
+
+    const name = await this.accounts.organizationName(account.organizationId);
+
+    await this.cls.run(async () => {
+      this.audit.enter(SYSTEM_ACTOR);
+      await this.accounts.disconnect(stripeAccountId, name, at);
+    });
+    this.logger.warn({ stripeAccountId }, 'A connected account left Stripe or TicketPulse');
 
     return true;
   }

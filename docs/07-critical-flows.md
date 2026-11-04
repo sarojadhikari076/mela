@@ -139,7 +139,7 @@ await stripe.paymentIntents.create(
 - Organisers manage their own disputes, supported by evidence export from TicketPulse.
 - Webhooks use a Connect endpoint and carry the `account` id. The handler must verify it matches the expected organization.
 
-Accounts are created with `dashboard: 'full'`, GB as the country, GBP as the currency, and Stripe collecting fees and carrying losses, with `card_payments` requested. An account is Active only when `card_payments` and `stripe_balance.payouts` are both active. Thin `v2.core.account` events carry no data, so the worker fetches the account each time. Publishing anything paid needs an Active account. Checkout must check again, because an account can be restricted after publishing.
+Accounts are created with `dashboard: 'full'`, GB as the country, GBP as the currency, and Stripe collecting fees and carrying losses, with `card_payments` requested. An account is Active only when `card_payments` and `stripe_balance.payouts` are both active. Thin `v2.core.account` events carry no data, so the worker fetches the account each time. Publishing anything paid needs an Active account. Checkout checks again when a paid checkout is created and before payment, because an account can be restricted after publishing. An account closed by the organiser, or one that removes TicketPulse, reads Disconnected for good, and connecting again makes a new account (doc 14, decision 277).
 
 Confirm these settings against real Stripe, and Stripe Tax requirements, during Phase 1.
 

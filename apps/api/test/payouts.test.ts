@@ -43,10 +43,13 @@ class FakeAccounts extends FakeStripe {
 
   /** The pause lets parallel callers all see no account yet, as they would with real Stripe. */
   override async createAccount(account: { organizationId: string; name: string; email: string }) {
+    const earlier = this.created.filter((each) => each.organizationId === account.organizationId);
+
     this.created.push(account);
     await setTimeout(50);
 
-    return `acct_${account.organizationId}`;
+    // A second account for the same organisation is a reconnection, which Stripe numbers apart.
+    return `acct_${account.organizationId}${earlier.length > 0 ? `_${String(this.created.length)}` : ''}`;
   }
 
   override retrieveAccount() {
@@ -70,6 +73,50 @@ function signedEvent(type: string, accountId: string | null, id = `evt_${randomU
     created: '2027-01-01T00:00:00.000Z',
     livemode: false,
     ...(accountId && { context: accountId }),
+  });
+
+  return {
+    id,
+    payload,
+    signature: Stripe.webhooks.generateTestHeaderString({ payload, secret: WEBHOOK_SECRET }),
+  };
+}
+
+/** v1 Connect events are snapshots, carrying the account at the top level. */
+function signedSnapshot(type: string, accountId: string, id = `evt_${randomUUID()}`) {
+  const payload = JSON.stringify({
+    id,
+    object: 'event',
+    type,
+    account: accountId,
+    api_version: '2026-10-28.endive',
+    created: 1,
+    livemode: false,
+    pending_webhooks: 1,
+    request: null,
+    data: { object: { id: 'ca_platform', object: 'application' } },
+  });
+
+  return {
+    id,
+    payload,
+    signature: Stripe.webhooks.generateTestHeaderString({ payload, secret: WEBHOOK_SECRET }),
+  };
+}
+
+/** Accounts v2 names the account as the event's related object, with no context. */
+function signedRelated(type: string, accountId: string, id = `evt_${randomUUID()}`) {
+  const payload = JSON.stringify({
+    id,
+    object: 'v2.core.event',
+    type,
+    created: '2027-01-01T00:00:00.000Z',
+    livemode: false,
+    related_object: {
+      id: accountId,
+      type: 'v2.core.account',
+      url: `/v2/core/accounts/${accountId}`,
+    },
   });
 
   return {
@@ -311,6 +358,98 @@ describe('Stripe payouts', () => {
       await processor.process(event.id);
 
       expect(await asOwner('get', '').expect(200)).toMatchObject({ body: { status: 'ACTIVE' } });
+    });
+
+    it('reads the account from the related object when there is no context', async () => {
+      const event = signedRelated(REQUIREMENTS_UPDATED, stripeAccountId());
+
+      stripe.state = ACTIVE;
+      await send(event).expect(204);
+      await processor.process(event.id);
+
+      expect(await asOwner('get', '').expect(200)).toMatchObject({ body: { status: 'ACTIVE' } });
+    });
+
+    describe('when the organiser leaves Stripe', () => {
+      const notices = () =>
+        prisma.outboxEvent.count({
+          where: {
+            topic: 'team.notice',
+            payload: { path: ['organizationId'], equals: organizationId },
+          },
+        });
+
+      it.each([
+        ['the account is closed', () => signedRelated('v2.core.account.closed', stripeAccountId())],
+        [
+          'they disconnect TicketPulse',
+          () => signedSnapshot('account.application.deauthorized', stripeAccountId()),
+        ],
+      ])('reads Disconnected when %s, once, however often it arrives', async (_name, make) => {
+        stripe.state = ACTIVE;
+        await asOwner('post', '/refresh').expect(200);
+
+        const before = await notices();
+        const event = make();
+
+        await send(event).expect(204);
+        await processor.process(event.id);
+        await processor.process(event.id);
+
+        const again = make();
+
+        await send(again).expect(204);
+        await processor.process(again.id);
+
+        expect(await asOwner('get', '').expect(200)).toMatchObject({
+          body: { status: 'DISCONNECTED' },
+        });
+        expect(
+          (await auditActions()).filter(([action]) => action === 'PAYOUTS_STATUS_CHANGED'),
+        ).toHaveLength(2);
+        expect(await notices()).toBe(before + 1);
+        expect(
+          await prisma.webhookEvent.findFirst({ where: { providerEventId: event.id } }),
+        ).toEqual(expect.objectContaining({ status: 'PROCESSED' }));
+      });
+
+      it('stays disconnected when a late account event arrives', async () => {
+        const closed = signedRelated('v2.core.account.closed', stripeAccountId());
+
+        await send(closed).expect(204);
+        await processor.process(closed.id);
+
+        const late = signedEvent(REQUIREMENTS_UPDATED, stripeAccountId());
+
+        stripe.state = ACTIVE;
+        await send(late).expect(204);
+        await processor.process(late.id);
+        await asOwner('post', '/refresh').expect(200);
+
+        expect(await asOwner('get', '').expect(200)).toMatchObject({
+          body: { status: 'DISCONNECTED' },
+        });
+      });
+
+      it('connects a new Stripe account on the next onboarding link', async () => {
+        const closed = signedRelated('v2.core.account.closed', stripeAccountId());
+
+        await send(closed).expect(204);
+        await processor.process(closed.id);
+        stripe.created = [];
+
+        const link = await asOwner('post', '/onboarding-link').expect(200);
+        const account = await prisma.paymentAccount.findUniqueOrThrow({
+          where: { organizationId },
+        });
+
+        expect(stripe.created).toHaveLength(1);
+        expect((link.body as { url: string }).url).toContain(account.stripeAccountId);
+        expect(account).toMatchObject({ disconnectedAt: null, chargesEnabled: false });
+        expect(await asOwner('get', '').expect(200)).toMatchObject({
+          body: { status: 'ACTION_NEEDED' },
+        });
+      });
     });
 
     it.each([

@@ -28,7 +28,7 @@ const EXPIRED = 'That Stripe link has expired. Choose Continue with Stripe for a
 
 const STATUS: Record<
   PayoutStatus,
-  { label: string; color: 'default' | 'warning' | 'success'; description: string }
+  { label: string; color: 'default' | 'warning' | 'success' | 'danger'; description: string }
 > = {
   NOT_CONNECTED: {
     label: 'Not connected',
@@ -51,10 +51,17 @@ const STATUS: Record<
     color: 'success',
     description: "You can sell paid tickets. Buyers' payments go to your Stripe account.",
   },
+  DISCONNECTED: {
+    label: 'Disconnected',
+    color: 'danger',
+    description:
+      "The Stripe account was closed or disconnected from TicketPulse, so paid tickets can't be sold. Connecting again sets up a new account. Earlier orders stay with the old one.",
+  },
 };
 
 const ACTION_LABELS: Partial<Record<PayoutStatus, string>> = {
   NOT_CONNECTED: 'Connect Stripe',
+  DISCONNECTED: 'Connect Stripe again',
   ACTION_NEEDED: 'Continue with Stripe',
 };
 

@@ -15,6 +15,8 @@ const ACCOUNT_EVENTS = new Set([
   'v2.core.account[configuration.merchant].updated',
   'v2.core.account[configuration.merchant].capability_status_updated',
 ]);
+/** The organiser closed the account, or (v1, for accounts with a dashboard) removed TicketPulse. */
+const DISCONNECT_EVENTS = new Set(['v2.core.account.closed', 'account.application.deauthorized']);
 
 /**
  * Thin events say only that something changed. The account is always fetched, so an event arriving
@@ -55,15 +57,24 @@ export class StripeWebhookProcessor {
       return;
     }
 
-    const handled =
-      event.accountId && ACCOUNT_EVENTS.has(event.eventType)
-        ? await this.reconciliation.refresh(event.accountId)
-        : false;
+    const handled = event.accountId
+      ? await this.onAccount(event.eventType, event.accountId)
+      : false;
 
     await this.webhooks.finish(
       providerEventId,
       handled ? 'PROCESSED' : 'IGNORED',
       this.clock.now(),
     );
+  }
+
+  private onAccount(eventType: string, stripeAccountId: string): Promise<boolean> {
+    if (DISCONNECT_EVENTS.has(eventType)) {
+      return this.reconciliation.disconnect(stripeAccountId, this.clock.now());
+    }
+
+    return ACCOUNT_EVENTS.has(eventType)
+      ? this.reconciliation.refresh(stripeAccountId)
+      : Promise.resolve(false);
   }
 }

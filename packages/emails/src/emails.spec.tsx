@@ -363,6 +363,7 @@ describe('team emails', () => {
     ['ACTIVE', 'Payouts are active for Riverside Events'],
     ['ACTION_NEEDED', 'Stripe needs something from Riverside Events'],
     ['IN_REVIEW', 'Payouts for Riverside Events are in review'],
+    ['DISCONNECTED', "Riverside Events can't take payments any more"],
   ] as const)('has a subject for payouts that are %s', async (after, subject) => {
     const email = await renderPayoutsChangedEmail({
       site,

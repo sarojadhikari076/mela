@@ -10,6 +10,9 @@ model PaymentAccount {
   detailsDue      Boolean  @default(true) @map("details_due")
   // The storefront's domain, once Stripe has it on this account, so Apple Pay and Google Pay show.
   walletDomain    String?  @map("wallet_domain")
+  // Set when the organiser closes the account or disconnects TicketPulse. Nothing revives it, and
+  // the next onboarding link connects a new account in its place.
+  disconnectedAt  DateTime? @map("disconnected_at") @db.Timestamptz
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
 

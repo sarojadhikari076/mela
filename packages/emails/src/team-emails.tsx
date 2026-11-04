@@ -188,13 +188,73 @@ export function renderPublishFailedEmail({
   );
 }
 
-export type PayoutState = 'NOT_CONNECTED' | 'IN_REVIEW' | 'ACTION_NEEDED' | 'ACTIVE';
+export type PayoutState =
+  'NOT_CONNECTED' | 'IN_REVIEW' | 'ACTION_NEEDED' | 'ACTIVE' | 'DISCONNECTED';
 
 const PAYOUTS: Record<PayoutState, string> = {
   NOT_CONNECTED: 'Not connected',
   IN_REVIEW: 'In review',
   ACTION_NEEDED: 'Action needed',
   ACTIVE: 'Active',
+  DISCONNECTED: 'Disconnected',
+};
+
+type PayoutCopy = {
+  subject: (organization: string) => string;
+  heading: string;
+  body: (name: string, organization: string) => string;
+  callout: { tone: 'neutral' | 'success' | 'warning' | 'danger'; title?: string; body: string };
+  action: string;
+};
+
+const IN_REVIEW_COPY: PayoutCopy = {
+  subject: (organization) => `Payouts for ${organization} are in review`,
+  heading: 'Stripe is reviewing your account',
+  body: (name, organization) =>
+    `Hi ${name}, Stripe is looking at the details for ${organization}. This usually takes a day or two.`,
+  callout: {
+    tone: 'neutral',
+    body: 'Stripe is checking your details. Nothing to do yet: we’ll email when it changes.',
+  },
+  action: 'Open Payouts',
+};
+
+/** One entry per status the account can move to, so a new status can't be half worded. */
+const PAYOUT_COPY: Record<PayoutState, PayoutCopy> = {
+  ACTIVE: {
+    subject: (organization) => `Payouts are active for ${organization}`,
+    heading: 'You’re ready to be paid',
+    body: (name, organization) =>
+      `Hi ${name}, Stripe has approved ${organization}. Ticket money now reaches your bank account on Stripe's payout schedule.`,
+    callout: { tone: 'success', body: 'Published events with paid tickets can take payments.' },
+    action: 'Open Payouts',
+  },
+  ACTION_NEEDED: {
+    subject: (organization) => `Stripe needs something from ${organization}`,
+    heading: 'Stripe needs a few details',
+    body: (name, organization) =>
+      `Hi ${name}, Stripe asked for more information about ${organization} before it can keep paying you.`,
+    callout: {
+      tone: 'warning',
+      title: 'Sales may stop',
+      body: 'Until Stripe has what it asked for, it can pause payments or payouts. Only the owner can finish it.',
+    },
+    action: 'Finish with Stripe',
+  },
+  DISCONNECTED: {
+    subject: (organization) => `${organization} can't take payments any more`,
+    heading: 'Your Stripe account is disconnected',
+    body: (name, organization) =>
+      `Hi ${name}, the Stripe account for ${organization} was closed or disconnected from TicketPulse. Paid tickets can't be sold until the owner connects Stripe again.`,
+    callout: {
+      tone: 'danger',
+      title: 'Paid sales have stopped',
+      body: 'Free tickets still work. Refunds for earlier orders go through the old account, so contact Stripe if it was closed.',
+    },
+    action: 'Connect Stripe again',
+  },
+  IN_REVIEW: IN_REVIEW_COPY,
+  NOT_CONNECTED: IN_REVIEW_COPY,
 };
 
 export function renderPayoutsChangedEmail({
@@ -210,33 +270,14 @@ export function renderPayoutsChangedEmail({
   before: PayoutState;
   after: PayoutState;
 }): Promise<RenderedEmail> {
-  const url = `${site.dashboardUrl}/settings?tab=payouts`;
-  const isActive = after === 'ACTIVE';
-  const needsAction = after === 'ACTION_NEEDED';
+  const copy = PAYOUT_COPY[after];
 
   return renderEmail(
-    isActive
-      ? `Payouts are active for ${organizationName}`
-      : needsAction
-        ? `Stripe needs something from ${organizationName}`
-        : `Payouts for ${organizationName} are in review`,
+    copy.subject(organizationName),
     <NoticeEmail
-      action={{ label: needsAction ? 'Finish with Stripe' : 'Open Payouts', url }}
+      action={{ label: copy.action, url: `${site.dashboardUrl}/settings?tab=payouts` }}
       audience="organiser"
-      callout={
-        isActive
-          ? { tone: 'success', body: 'Published events with paid tickets can take payments.' }
-          : needsAction
-            ? {
-                tone: 'warning',
-                title: 'Sales may stop',
-                body: 'Until Stripe has what it asked for, it can pause payments or payouts. Only the owner can finish it.',
-              }
-            : {
-                tone: 'neutral',
-                body: 'Stripe is checking your details. Nothing to do yet: we’ll email when it changes.',
-              }
-      }
+      callout={copy.callout}
       details={[
         { label: 'Organisation', value: organizationName },
         { label: 'Was', value: PAYOUTS[before] },
@@ -244,20 +285,8 @@ export function renderPayoutsChangedEmail({
       ]}
       eyebrow="Payouts"
       footer={`Sent to the owner and finance at ${organizationName} whenever Stripe changes your payout status.`}
-      heading={
-        isActive
-          ? 'You’re ready to be paid'
-          : needsAction
-            ? 'Stripe needs a few details'
-            : 'Stripe is reviewing your account'
-      }
-      paragraphs={[
-        isActive
-          ? `Hi ${name}, Stripe has approved ${organizationName}. Ticket money now reaches your bank account on Stripe's payout schedule.`
-          : needsAction
-            ? `Hi ${name}, Stripe asked for more information about ${organizationName} before it can keep paying you.`
-            : `Hi ${name}, Stripe is looking at the details for ${organizationName}. This usually takes a day or two.`,
-      ]}
+      heading={copy.heading}
+      paragraphs={[copy.body(name, organizationName)]}
       preview={`Payouts for ${organizationName}: ${PAYOUTS[after]}.`}
       site={site}
     />,

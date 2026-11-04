@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import Stripe from 'stripe';
+import { z } from 'zod';
 
 import { EnvService } from '../../../core/config/env.service.js';
 import {
@@ -26,6 +27,9 @@ const SUCCEEDED = 'succeeded';
 const PROCESSING = 'processing';
 /** Requirements Stripe will act on, as opposed to ones that are only coming up one day. */
 const DUE_STATUSES = new Set(['currently_due', 'past_due']);
+
+/** Accounts v2 events about an account name it as their related object. */
+const relatedAccountSchema = z.object({ type: z.literal('v2.core.account'), id: z.string() });
 
 type AccountFields = Pick<Stripe.V2.Core.Account, 'configuration' | 'requirements'>;
 
@@ -315,14 +319,23 @@ export class StripeGateway extends PaymentGateway {
         };
       }
 
-      const { id, type, context } = this.stripe.parseEventNotification(
+      const notification = this.stripe.parseEventNotification(
         rawBody,
         signature,
         this.accountWebhookSecret ?? this.webhookSecret,
       );
+      const { id, type, context } = notification;
+      const related = relatedAccountSchema.safeParse(
+        'related_object' in notification ? notification.related_object : null,
+      );
 
-      // Account events arrive on the platform's endpoint, with the account as their context.
-      return { id, type, accountId: context?.toString() ?? null, objectId: null };
+      // Account events name the account as their context, or as the object they're about.
+      return {
+        id,
+        type,
+        accountId: context?.toString() ?? (related.success ? related.data.id : null),
+        objectId: null,
+      };
     } catch (error) {
       if (error instanceof Stripe.errors.StripeSignatureVerificationError) {
         throw new WebhookSignatureInvalidError();

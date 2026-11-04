@@ -11,6 +11,19 @@ describe('payout status', () => {
     [{ chargesEnabled: false, payoutsEnabled: true, detailsDue: true }, 'ACTION_NEEDED'],
     [{ chargesEnabled: true, payoutsEnabled: true, detailsDue: false }, 'ACTIVE'],
     [{ chargesEnabled: true, payoutsEnabled: true, detailsDue: true }, 'ACTIVE'],
+    [
+      {
+        chargesEnabled: true,
+        payoutsEnabled: true,
+        detailsDue: false,
+        disconnectedAt: new Date(0),
+      },
+      'DISCONNECTED',
+    ],
+    [
+      { chargesEnabled: true, payoutsEnabled: true, detailsDue: false, disconnectedAt: null },
+      'ACTIVE',
+    ],
   ])('reads %j as %s', (state, status) => {
     expect(payoutStatus(state)).toBe(status);
   });
