@@ -2,6 +2,11 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { loadEnvFile } from 'node:process';
 
+import {
+  contentSecurityPolicy,
+  originsOf,
+  securityHeaders,
+} from '@ticketpulse/ui/content-security-policy';
 import type { NextConfig } from 'next';
 
 // Local settings live in one file at the repository root. Hosts set real environment variables.
@@ -10,6 +15,12 @@ const rootEnvFile = path.resolve(process.cwd(), '../../.env');
 if (existsSync(rootEnvFile)) {
   loadEnvFile(rootEnvFile);
 }
+
+// No nonce, because the service worker serves a cached shell when there's no signal.
+const policy = contentSecurityPolicy({
+  connect: originsOf(process.env.API_URL),
+  isDevelopment: process.env.NODE_ENV === 'development',
+});
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -20,9 +31,7 @@ const nextConfig: NextConfig = {
       {
         source: '/(.*)',
         headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'Referrer-Policy', value: 'no-referrer' },
+          ...securityHeaders(policy, { referrerPolicy: 'no-referrer' }),
           // The camera is the point of this app, and nothing else is needed.
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' },
         ],

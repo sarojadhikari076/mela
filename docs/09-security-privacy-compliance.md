@@ -49,7 +49,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 **HTTP**
 
 - Allow-listed CORS origins.
-- Helmet headers, HSTS, and a nonce-based CSP. Stripe's required domains are allow-listed.
+- Helmet headers and HSTS on the API. Every Next.js app sends a CSP from `@ticketpulse/ui/content-security-policy`: nonce-based on the dashboard, and on the storefront and door app, whose pages are cached, inline scripts are allowed while everything else stays locked down. Stripe's required domains are allow-listed on the storefront (doc 14, decision 280).
 - CSRF protection for cookie-authenticated mutations, via Origin checks.
 - Global rate limit per route, by session or address, with tighter limits on auth, lookup, promo, checkout and invitations (doc 14, decision 189).
 - Body size limits.

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Archivo, Inter } from 'next/font/google';
+import { headers } from 'next/headers';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 
@@ -19,7 +20,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Set by `proxy.ts`, so the theme script runs under the page's policy.
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
+
   return (
     <html
       lang="en-GB"
@@ -27,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body className="bg-background text-foreground">
-        <ThemeProvider disableTransitionOnChange attribute="class">
+        <ThemeProvider disableTransitionOnChange attribute="class" nonce={nonce}>
           {children}
         </ThemeProvider>
       </body>
