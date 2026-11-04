@@ -200,8 +200,17 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 **Discovery**
 
 - [ ] Public homepage, browse, filters, search
-- [ ] Event listing opt-in, moderation queue
+- [ ] Event listing opt-in, moderation queue (the review queue is built: staff approve each published event before TicketPulse lists it, by decision 274. Opting out isn't)
 - [x] Structured data, sitemaps, Open Graph images
+
+**Platform admin** (doc 03, built ahead of this phase at the owner's request)
+
+- [x] Organisation, event, person and order search across the platform
+- [x] Approve events for discovery
+- [x] Suspend an organisation, take down an event, disable an account, reset someone's 2FA, every action in the platform log
+- [x] Platform revenue and health metrics, with queues and failures for whoever is on call
+- [ ] View as organiser, read-only and audited
+- [ ] Email the organiser when they're suspended or an event is taken down
 
 **AI assistant**
 

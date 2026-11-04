@@ -441,6 +441,8 @@ export const ATTENTION_KINDS = [
 export const attentionItemSchema = z.object({
   kind: z.enum(ATTENTION_KINDS),
   eventId: z.uuid(),
+  /** Its web address, which the dashboard links to. */
+  eventSlug: z.string(),
   eventName: z.string(),
   /** Null when it's about the whole event. */
   ticketTypeId: z.uuid().nullable(),

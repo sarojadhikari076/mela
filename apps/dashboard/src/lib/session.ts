@@ -210,8 +210,9 @@ export async function getSidebarEvents(organizationId: string): Promise<SidebarE
     dir: 'asc',
   });
 
-  return items.map(({ id, name, status, startsAt, timezone, coverImageUrl }) => ({
+  return items.map(({ id, slug, name, status, startsAt, timezone, coverImageUrl }) => ({
     id,
+    slug,
     name,
     status,
     startsAt,

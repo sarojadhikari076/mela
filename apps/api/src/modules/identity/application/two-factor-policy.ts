@@ -20,11 +20,37 @@ export class TwoFactorPolicy {
     this.enforced = env.get('TWO_FACTOR_REQUIRED') === 'on';
   }
 
-  async describe(user: SessionUser): Promise<Pick<CurrentUser, 'hasPassword' | 'twoFactor'>> {
+  async describe(
+    user: SessionUser,
+  ): Promise<Pick<CurrentUser, 'hasPassword' | 'twoFactor' | 'platformRole'>> {
+    const [hasPassword, access] = await Promise.all([
+      this.users.hasPassword(user.id),
+      this.users.platformAccess(user.id),
+    ]);
+
     return {
-      hasPassword: await this.users.hasPassword(user.id),
+      hasPassword,
       twoFactor: { enabled: user.twoFactorEnabled === true, enforced: this.enforced },
+      platformRole: access?.role ?? null,
     };
+  }
+
+  /**
+   * TicketPulse staff can see every organisation, so they need 2FA wherever owners do, whatever
+   * their own organisations. Doc 14, decision 270.
+   */
+  async assertForPlatform(user: SessionUser): Promise<void> {
+    const twoFactor = { enabled: user.twoFactorEnabled === true, enforced: this.enforced };
+
+    if (!twoFactor.enforced || twoFactor.enabled) {
+      return;
+    }
+
+    if (
+      needsTwoFactor({ hasPassword: await this.users.hasPassword(user.id), twoFactor }, 'owner')
+    ) {
+      throw new TwoFactorRequiredError();
+    }
   }
 
   /** Cheap for almost everyone: only a privileged role without 2FA costs a query. */

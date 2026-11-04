@@ -1,0 +1,137 @@
+import {
+  platformControllerAuditLog,
+  platformControllerDescribeSystem,
+  platformControllerOrders,
+  platformControllerOverview,
+  platformEventsControllerList,
+  platformOrganizationsControllerFind,
+  platformOrganizationsControllerList,
+  platformUsersControllerFind,
+  platformUsersControllerList,
+} from '@ticketpulse/api-client';
+import {
+  platformAuditListSchema,
+  platformEventListSchema,
+  platformOrderListSchema,
+  platformOrganizationDetailSchema,
+  platformOrganizationListSchema,
+  platformOverviewSchema,
+  platformSystemSchema,
+  platformUserDetailSchema,
+  platformUserListSchema,
+  type ListPlatformAuditQuery,
+  type ListPlatformEventsQuery,
+  type ListPlatformOrdersQuery,
+  type ListPlatformOrganizationsQuery,
+  type ListPlatformUsersQuery,
+} from '@ticketpulse/contracts';
+import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
+import type { z } from 'zod';
+
+import { getApiClient } from './api';
+
+const REQUEST_TIMEOUT_MS = 10_000;
+
+async function signedIn() {
+  return {
+    client: getApiClient(),
+    cache: 'no-store' as const,
+    headers: { cookie: (await headers()).get('cookie') ?? '' },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  };
+}
+
+/**
+ * Parsed with the shared schema, which also gives nullable strings back their type. A 404 is a
+ * missing record, or someone who isn't staff, and both show Not found. Anything else is an error.
+ */
+async function read<Schema extends z.ZodType>(
+  schema: Schema,
+  what: string,
+  request: Promise<{ data?: unknown; response?: Response }>,
+): Promise<z.output<Schema>> {
+  const { data, response } = await request;
+
+  if (response?.status === 404) {
+    notFound();
+  }
+
+  if (!response?.ok || data === undefined) {
+    throw new Error(`Could not load ${what}: ${String(response?.status ?? 'no response')}`);
+  }
+
+  return schema.parse(data);
+}
+
+export async function getPlatformOverview() {
+  return read(
+    platformOverviewSchema,
+    'the platform overview',
+    platformControllerOverview(await signedIn()),
+  );
+}
+
+export async function getPlatformOrganizations(query: ListPlatformOrganizationsQuery) {
+  return read(
+    platformOrganizationListSchema,
+    'organisations',
+    platformOrganizationsControllerList({ ...(await signedIn()), query }),
+  );
+}
+
+export async function getPlatformOrganization(id: string) {
+  return read(
+    platformOrganizationDetailSchema,
+    'the organisation',
+    platformOrganizationsControllerFind({ ...(await signedIn()), path: { id } }),
+  );
+}
+
+export async function getPlatformEvents(query: ListPlatformEventsQuery) {
+  return read(
+    platformEventListSchema,
+    'events',
+    platformEventsControllerList({ ...(await signedIn()), query }),
+  );
+}
+
+export async function getPlatformUsers(query: ListPlatformUsersQuery) {
+  return read(
+    platformUserListSchema,
+    'people',
+    platformUsersControllerList({ ...(await signedIn()), query }),
+  );
+}
+
+export async function getPlatformUser(id: string) {
+  return read(
+    platformUserDetailSchema,
+    'the person',
+    platformUsersControllerFind({ ...(await signedIn()), path: { id } }),
+  );
+}
+
+export async function getPlatformOrders(query: ListPlatformOrdersQuery) {
+  return read(
+    platformOrderListSchema,
+    'orders',
+    platformControllerOrders({ ...(await signedIn()), query }),
+  );
+}
+
+export async function getPlatformAuditLog(query: ListPlatformAuditQuery) {
+  return read(
+    platformAuditListSchema,
+    'the platform log',
+    platformControllerAuditLog({ ...(await signedIn()), query }),
+  );
+}
+
+export async function getPlatformSystem() {
+  return read(
+    platformSystemSchema,
+    'the system report',
+    platformControllerDescribeSystem(await signedIn()),
+  );
+}

@@ -37,7 +37,7 @@ import {
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { AllowWhileSuspended, RequireRole } from '../../../core/authorization/policy.js';
 import { parseVersion } from '../../../core/http/if-match.js';
 import { IssuesService } from '../application/issues.service.js';
 
@@ -97,6 +97,7 @@ export class IssuesController {
     return this.issues.assignees(issueId);
   }
 
+  @AllowWhileSuspended()
   @Patch('issues/:issueId')
   @RequireRole(...ISSUE_ROLES)
   @ApiHeader({ name: 'If-Match', required: true })
@@ -110,6 +111,7 @@ export class IssuesController {
     return this.issues.update(issueId, parseVersion(ifMatch), input);
   }
 
+  @AllowWhileSuspended()
   @Post('issues/:issueId/messages')
   @RequireRole(...ISSUE_ROLES)
   @HttpCode(OK)

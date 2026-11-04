@@ -13,6 +13,8 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { eventHref } from '../../lib/navigation';
+
 import { ActionLink } from '../../components/action-link';
 import { ButtonLink } from '../../components/button-link';
 import { Kpi, KpiGroup } from '../../components/charts/kpi';
@@ -60,7 +62,7 @@ function UpcomingEvent({ event, now }: { event: EventView; now: number }) {
     <li>
       <NextLink
         className="group flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus"
-        href={`/events/${event.id}` as Route}
+        href={eventHref(event)}
       >
         <EventArtwork
           className="size-12 shrink-0 rounded-md !p-0 [&>span]:hidden"
@@ -233,7 +235,7 @@ export default async function DashboardPage({
                       <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
                       <NextLink
                         className="flex min-w-0 flex-col hover:underline"
-                        href={`/events/${item.eventId}/tickets` as Route}
+                        href={eventHref({ slug: item.eventSlug }, '/tickets')}
                       >
                         <span className="truncate text-sm font-medium">
                           {item.ticketName ?? item.eventName}

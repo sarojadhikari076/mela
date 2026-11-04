@@ -135,14 +135,14 @@ function SalesFigures({ sales, available }: { sales: SalesState; available: numb
 
 function RecentOrders({
   sales,
-  eventId,
+  eventSlug,
   timeZone,
 }: {
   sales: TicketSales;
-  eventId: string;
+  eventSlug: string;
   timeZone: string;
 }) {
-  const ordersHref = `/events/${eventId}/orders` as Route;
+  const ordersHref = `/events/${eventSlug}/orders` as Route;
 
   return (
     <Section action={<ActionLink href={ordersHref}>All orders</ActionLink>} title="Latest orders">
@@ -177,6 +177,7 @@ function RecentOrders({
 export function TicketDetailsDrawer({
   organizationId,
   eventId,
+  eventSlug,
   timeZone,
   ticket,
   category,
@@ -189,6 +190,8 @@ export function TicketDetailsDrawer({
 }: {
   organizationId: string;
   eventId: string;
+  /** For links to the event's other pages. */
+  eventSlug: string;
   timeZone: string;
   ticket: BoardTicket;
   category: CategoryView;
@@ -292,7 +295,7 @@ export function TicketDetailsDrawer({
         </Section>
 
         {sales !== 'loading' && sales && (
-          <RecentOrders eventId={eventId} sales={sales} timeZone={timeZone} />
+          <RecentOrders eventSlug={eventSlug} sales={sales} timeZone={timeZone} />
         )}
       </DrawerBody>
       {canEdit && (

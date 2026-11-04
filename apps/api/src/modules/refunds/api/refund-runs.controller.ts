@@ -17,7 +17,7 @@ import {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { AllowWhileSuspended, RequireRole } from '../../../core/authorization/policy.js';
 import { RefundRunsService } from '../application/refund-runs.service.js';
 
 class RefundRunDto extends createZodDto(refundRunSchema) {}
@@ -29,6 +29,8 @@ class RefundRunProblemDto extends createZodDto(problemSchema) {}
 @ApiUnauthorizedResponse({ type: RefundRunProblemDto.Output })
 @ApiForbiddenResponse({ type: RefundRunProblemDto.Output })
 @ApiNotFoundResponse({ type: RefundRunProblemDto.Output })
+// Buyers' money and paid entry don't wait on a suspension. Decision 272.
+@AllowWhileSuspended()
 @Controller('organizations/:orgId/events/:eventId/refund-run')
 export class RefundRunsController {
   constructor(private readonly runs: RefundRunsService) {}

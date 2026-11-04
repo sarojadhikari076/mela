@@ -1,11 +1,16 @@
 'use client';
 
 import { Plus } from '@gravity-ui/icons';
-import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { eventFromPath, eventNavItems, isActive, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
+import {
+  eventFromPath,
+  eventHref,
+  eventNavItems,
+  isActive,
+  SIDEBAR_EVENT_COOKIE,
+} from '../../lib/navigation';
 import type { SidebarEvent } from '../../lib/sidebar-event';
 import { EventPicker } from './event-picker';
 import { SidebarLink } from './sidebar-link';
@@ -31,8 +36,12 @@ export function EventNav({
   const { isCollapsed, onNavigate } = useSidebar();
   const inAddress = eventFromPath(pathname);
   const [remembered, setRemembered] = useState(defaultEventId);
-  const eventId = inAddress?.id ?? remembered;
-  const selected = events.find(({ id }) => id === eventId);
+  // The address names the event by its web address. The cookie remembers it by id, which never changes.
+  const selected = inAddress
+    ? events.find(({ slug }) => slug === inAddress.slug)
+    : events.find(({ id }) => id === remembered);
+  const eventSlug = inAddress?.slug ?? selected?.slug;
+  const eventId = selected?.id;
   // An archived event stays reachable by its address, without crowding the list.
   const choices = events.filter(({ id, status }) => status !== 'ARCHIVED' || id === eventId);
 
@@ -43,12 +52,18 @@ export function EventNav({
   }, [eventId]);
 
   function choose(id: string) {
+    const event = events.find((candidate) => candidate.id === id);
+
+    if (!event) {
+      return;
+    }
+
     setRemembered(id);
     onNavigate?.();
     // Comparing tickets across events means staying on Tickets, not going back to the overview.
     const page = inAddress?.rest.split('/').slice(0, 2).join('/') ?? '';
 
-    router.push(`/events/${id}${page}` as Route);
+    router.push(eventHref(event, page));
   }
 
   if (events.length === 0 && !inAddress) {
@@ -70,9 +85,9 @@ export function EventNav({
         selected={selected}
         onChoose={choose}
       />
-      {eventId && (
+      {eventSlug && (
         <div className="flex flex-col gap-0.5">
-          {eventNavItems(eventId, canEditEvents).map(({ href, label, icon }, index) => (
+          {eventNavItems(eventSlug, canEditEvents).map(({ href, label, icon }, index) => (
             <SidebarLink
               key={href}
               href={href}

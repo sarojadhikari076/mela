@@ -39,33 +39,46 @@ enum RefundPolicy {
   @@map("refund_policy")
 }
 
+// Whether TicketPulse lists a published event on its own pages. Its link works either way.
+enum EventDiscovery {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("event_discovery")
+}
+
 model Event {
-  id                  String        @id @default(uuid(7)) @db.Uuid
-  organizationId      String        @map("organization_id") @db.Uuid
+  id                  String         @id @default(uuid(7)) @db.Uuid
+  organizationId      String         @map("organization_id") @db.Uuid
   name                String
   // Unique across the platform, because public pages live at /e/<slug>.
-  slug                String        @unique
-  status              EventStatus   @default(DRAFT)
+  slug                String         @unique
+  status              EventStatus    @default(DRAFT)
   // A draft with a time set is "scheduled". It stays a draft until the job publishes it.
-  publishAt           DateTime?     @map("publish_at") @db.Timestamptz
-  publishFailedAt     DateTime?     @map("publish_failed_at") @db.Timestamptz
-  eventType           EventType     @default(OTHER) @map("event_type")
-  summary             String        @default("")
+  publishAt           DateTime?      @map("publish_at") @db.Timestamptz
+  publishFailedAt     DateTime?      @map("publish_failed_at") @db.Timestamptz
+  eventType           EventType      @default(OTHER) @map("event_type")
+  summary             String         @default("")
   description         String
-  venueName           String        @map("venue_name")
-  venueAddress        String        @map("venue_address")
+  venueName           String         @map("venue_name")
+  venueAddress        String         @map("venue_address")
   city                String
   timezone            String
-  minimumAge          Int?          @map("minimum_age")
-  refundPolicy        RefundPolicy? @map("refund_policy")
-  refundPolicyDetails String        @default("") @map("refund_policy_details")
-  feeMode             FeeMode       @default(PASS_ON) @map("fee_mode")
-  coverImageId        String?       @map("cover_image_id") @db.Uuid
-  logoImageId         String?       @map("logo_image_id") @db.Uuid
+  minimumAge          Int?           @map("minimum_age")
+  refundPolicy        RefundPolicy?  @map("refund_policy")
+  refundPolicyDetails String         @default("") @map("refund_policy_details")
+  feeMode             FeeMode        @default(PASS_ON) @map("fee_mode")
+  discovery           EventDiscovery @default(PENDING)
+  // Taken down by TicketPulse: its page and sales stop until it's restored.
+  takenDownAt         DateTime?      @map("taken_down_at") @db.Timestamptz
+  takedownReason      String?        @map("takedown_reason")
+  coverImageId        String?        @map("cover_image_id") @db.Uuid
+  logoImageId         String?        @map("logo_image_id") @db.Uuid
   // Moves on with every edit, for If-Match. See docs/08-api-design.md.
-  version             Int           @default(1)
-  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  version             Int            @default(1)
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 
   organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   occurrences  Occurrence[]

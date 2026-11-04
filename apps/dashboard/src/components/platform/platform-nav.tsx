@@ -1,0 +1,47 @@
+'use client';
+
+import { ArrowLeft } from '@gravity-ui/icons';
+import { Chip } from '@heroui/react';
+import { usePathname } from 'next/navigation';
+
+import { isActive } from '../../lib/navigation';
+import { PLATFORM_NAV } from '../../lib/platform-labels';
+import { SidebarLink } from '../shell/sidebar-link';
+import { useSidebar } from '../shell/sidebar-state';
+
+/** The console's own sections, and the way back to the organiser dashboard. */
+export function PlatformNav({ reviewCount }: { reviewCount: number }) {
+  const pathname = usePathname();
+  const { isCollapsed } = useSidebar();
+
+  return (
+    <nav aria-label="Platform" className="flex flex-col gap-5">
+      <div className="flex flex-col gap-0.5">
+        {!isCollapsed && <p className="px-2.5 pb-1 text-xs font-medium text-muted">Platform</p>}
+        {PLATFORM_NAV.map(({ href, label, icon, isExact }) => (
+          <SidebarLink
+            key={href}
+            href={href}
+            icon={icon}
+            isCurrent={isActive(href, pathname, isExact)}
+            label={label}
+            trailing={
+              label === 'Events' && reviewCount > 0 ? (
+                <Chip
+                  aria-label={`${String(reviewCount)} to review`}
+                  className="ml-auto tabular-nums"
+                  color="warning"
+                  size="sm"
+                  variant="soft"
+                >
+                  {reviewCount}
+                </Chip>
+              ) : undefined
+            }
+          />
+        ))}
+      </div>
+      <SidebarLink href="/" icon={ArrowLeft} isCurrent={false} label="Organiser dashboard" />
+    </nav>
+  );
+}

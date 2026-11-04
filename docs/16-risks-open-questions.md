@@ -85,6 +85,9 @@
 | Which docs stay out of the public repo, such as pricing and partner details? | Saroj | Before the repo goes public |
 | Which reply-to address should buyer emails carry? Organisations have no support email yet, so replies go to TicketPulse's sending address | Saroj | Release gate |
 | What must the email footer say about the company? UK business email needs the company's name, number and registered office once the company exists | Solicitor | Release gate |
+| Should suspending an organisation or taking down an event email its owner, and say who to contact? Today they only see it in the dashboard | Owner | Before real organisers |
+| How long is the platform log kept, and may support notes hold personal data? Both outlive the organisation they describe | Solicitor | Release gate |
+| Who at TicketPulse holds platform roles, and how is identity checked before a 2FA reset? The console asks for the reason, and nothing checks it | Owner | Before real organisers |
 
 ## Reviewing this page
 

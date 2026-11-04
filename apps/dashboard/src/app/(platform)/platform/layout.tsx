@@ -1,0 +1,74 @@
+import { Chip, ToastProvider } from '@heroui/react';
+import { Logo } from '@ticketpulse/ui';
+import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { notFound, redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
+
+import { PlatformNav } from '../../../components/platform/platform-nav';
+import { MobileNav } from '../../../components/shell/mobile-nav';
+import { DesktopSidebar, SidebarToggle } from '../../../components/shell/sidebar';
+import { SidebarBrand } from '../../../components/shell/sidebar-brand';
+import { SidebarProvider } from '../../../components/shell/sidebar-state';
+import { UserMenu } from '../../../components/user-menu';
+import { SIDEBAR_COOKIE } from '../../../lib/navigation';
+import { getPlatformEvents } from '../../../lib/platform';
+import { PLATFORM_ROLE_LABELS } from '../../../lib/platform-labels';
+import { getCurrentUser } from '../../../lib/session';
+
+export const metadata: Metadata = { title: 'Platform · TicketPulse', robots: { index: false } };
+
+/**
+ * TicketPulse's own back office, for its staff, outside any organisation. Anyone else gets Not
+ * found, as the API answers them, so the console's address tells an outsider nothing.
+ */
+export default async function PlatformLayout({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect('/sign-in');
+  }
+
+  if (!user.platformRole) {
+    notFound();
+  }
+
+  const [cookieStore, review] = await Promise.all([
+    cookies(),
+    getPlatformEvents({ page: 1, pageSize: 1, status: 'PUBLISHED', discovery: 'PENDING' }).catch(
+      () => null,
+    ),
+  ]);
+  const navigation = <PlatformNav reviewCount={review?.total ?? 0} />;
+
+  return (
+    <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
+      <div className="flex h-dvh overflow-hidden">
+        <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
+            <div className="flex items-center gap-2 lg:hidden">
+              <MobileNav>{navigation}</MobileNav>
+              <Logo />
+            </div>
+            <SidebarToggle />
+            <Chip color="danger" size="sm" variant="soft">
+              {PLATFORM_ROLE_LABELS[user.platformRole]}
+            </Chip>
+            <span className="hidden text-sm text-muted md:inline">
+              Everything here is across every organisation, and every change is logged.
+            </span>
+            <div className="ml-auto flex items-center gap-2">
+              <UserMenu email={user.email} name={user.name} platformRole={user.platformRole} />
+            </div>
+          </header>
+
+          <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
+        </div>
+
+        <ToastProvider />
+      </div>
+    </SidebarProvider>
+  );
+}

@@ -187,7 +187,7 @@ test('the command palette finds events by name or place', async ({ page }) => {
   await search.fill('bath');
   await page.getByRole('option', { name: /Moonlight Jazz Night/ }).click();
 
-  await expect(page).toHaveURL(/\/events\/[\da-f-]+$/);
+  await expect(page).toHaveURL(/\/events\/[\da-z-]+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Moonlight Jazz Night' })).toBeVisible();
 });
 

@@ -1,0 +1,167 @@
+import { Alert, Chip } from '@heroui/react';
+import {
+  formatCount,
+  formatDate,
+  formatDateTime,
+  formatLongDate,
+  formatMoney,
+  formatPlural,
+} from '@ticketpulse/i18n';
+import type { Metadata, Route } from 'next';
+import NextLink from 'next/link';
+
+import { Kpi, KpiGroup } from '../../../../../components/charts/kpi';
+import { Panel } from '../../../../../components/panel';
+import { NoteForm, OrganizationActions } from '../../../../../components/platform/platform-actions';
+import { AuditSentence } from '../../../../../components/platform/platform-tables';
+import { PlatformEventsList } from '../../../../../components/platform/platform-events-list';
+import { PageHeader } from '../../../../../components/shell/page-header';
+import { ROLE_LABELS } from '../../../../../lib/roles';
+import { getPlatformOrganization } from '../../../../../lib/platform';
+import { PAYOUT_LABELS } from '../../../../../lib/platform-labels';
+import { getCurrentUser } from '../../../../../lib/session';
+
+export const metadata: Metadata = { title: 'Organisation · Platform · TicketPulse' };
+
+const LONDON = { timeZone: 'Europe/London' };
+
+export default async function PlatformOrganizationPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const [detail, user] = await Promise.all([getPlatformOrganization(id), getCurrentUser()]);
+  const { organization, members, events, notes, history } = detail;
+  const isAdmin = user?.platformRole === 'ADMIN';
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        actions={
+          isAdmin && (
+            <OrganizationActions
+              id={organization.id}
+              isSuspended={organization.suspendedAt !== null}
+              name={organization.name}
+            />
+          )
+        }
+        description={`${organization.slug} · joined ${formatDate(organization.createdAt)}`}
+        title={organization.name}
+      />
+
+      {organization.suspendedAt && (
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>
+              Suspended on {formatDateTime(organization.suspendedAt, LONDON)}
+            </Alert.Title>
+            <Alert.Description>
+              “{organization.suspendedReason}” Nothing sells, and the team can only read, refund and
+              scan.
+            </Alert.Description>
+          </Alert.Content>
+        </Alert>
+      )}
+
+      <KpiGroup columns={4}>
+        <Kpi
+          detail={`${formatCount(organization.orders)} orders, all time`}
+          label="Buyers paid"
+          value={formatMoney(organization.gross)}
+        />
+        <Kpi detail="All time" label="Our fees" value={formatMoney(organization.platformFee)} />
+        <Kpi
+          detail={`${formatCount(organization.eventCount)} in all`}
+          label="Events on sale"
+          value={formatCount(organization.publishedEventCount)}
+        />
+        <Kpi
+          detail={organization.vatNumber ? `VAT ${organization.vatNumber}` : 'Not VAT registered'}
+          label="Payouts"
+          value={PAYOUT_LABELS[organization.payouts]}
+        />
+      </KpiGroup>
+
+      <Panel description={`${formatCount(events.length)} shown, newest first`} title="Events">
+        <PlatformEventsList
+          canAct={isAdmin}
+          events={events.map((event) => ({
+            ...event,
+            when: formatLongDate(event.startsAt, LONDON),
+          }))}
+          webUrl={process.env.WEB_URL ?? ''}
+        />
+      </Panel>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel description={formatPlural(members.length, 'person', 'people')} title="Team">
+          <ul className="flex flex-col divide-y divide-separator">
+            {members.map((member) => (
+              <li key={member.userId} className="flex items-center gap-3 py-2.5 text-sm">
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <NextLink
+                    className="truncate font-medium hover:underline"
+                    href={`/platform/users/${member.userId}` as Route}
+                  >
+                    {member.name}
+                  </NextLink>
+                  <span className="truncate text-xs text-muted">{member.email}</span>
+                </span>
+                {!member.twoFactorEnabled && (
+                  <span className="text-xs text-muted">No two-step</span>
+                )}
+                <Chip size="sm" variant="soft">
+                  {ROLE_LABELS[member.role]}
+                </Chip>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
+        <Panel description="Only TicketPulse staff see these" title="Support notes">
+          <div className="flex flex-col gap-4">
+            <NoteForm organizationId={organization.id} />
+            {notes.length > 0 && (
+              <ul className="flex flex-col gap-3">
+                {notes.map((note) => (
+                  <li
+                    key={note.id}
+                    className="flex flex-col gap-0.5 border-l-2 border-separator pl-3 text-sm"
+                  >
+                    <span className="whitespace-pre-wrap">{note.body}</span>
+                    <span className="text-xs text-muted">
+                      {note.authorName}, {formatDateTime(note.createdAt, LONDON)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Panel>
+      </div>
+
+      <Panel description="What TicketPulse staff changed here, and on its events" title="History">
+        {history.length === 0 ? (
+          <p className="text-sm text-muted">Nothing yet.</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-separator">
+            {history.map((entry) => (
+              <li
+                key={entry.id}
+                className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2.5 text-sm"
+              >
+                <AuditSentence entry={entry} />
+                <span className="text-xs text-muted">
+                  {entry.actorName}, {formatDateTime(entry.createdAt, LONDON)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </div>
+  );
+}

@@ -379,7 +379,7 @@ export function TicketDrawer({
             {optionGroups.length === 0 ? (
               <Paragraph size="sm" className="text-muted">
                 No options yet. Add sizes, access needs and other questions on the{' '}
-                <TextLink href={`/events/${event.id}/options` as Route}>Options page</TextLink>.
+                <TextLink href={`/events/${event.slug}/options` as Route}>Options page</TextLink>.
               </Paragraph>
             ) : (
               <FormMultiSelectField

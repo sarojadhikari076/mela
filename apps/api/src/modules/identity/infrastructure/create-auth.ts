@@ -120,6 +120,25 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     socialProviders: socialProviders(env),
     // Each runs after Better Auth's write commits, and only queues an email. Decision 257.
     databaseHooks: {
+      // TicketPulse staff can disable an account. Its sessions are removed then, and this stops
+      // any new one, whichever way they sign in. Decision 273.
+      session: {
+        create: {
+          before: async ({ userId }) => {
+            const user = await prisma.user.findUnique({
+              where: { id: userId },
+              select: { disabledAt: true },
+            });
+
+            if (user?.disabledAt) {
+              throw new APIError('FORBIDDEN', {
+                code: 'ACCOUNT_DISABLED',
+                message: 'This account is disabled. Contact TicketPulse support.',
+              });
+            }
+          },
+        },
+      },
       user: {
         create: {
           after: (user) => queueAccountEmail(prisma, USER_SIGNED_UP_TOPIC, { userId: user.id }),

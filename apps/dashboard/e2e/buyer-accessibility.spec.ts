@@ -140,7 +140,10 @@ for (const theme of ['dark', 'light'] as const) {
       await expectAccessible(page);
 
       // Safety turns the emergency note into an alert, which must still read clearly.
-      await page.getByText('Safety concern', { exact: true }).click();
+      await page.getByRole('button', { name: /What’s it about/ }).click();
+      await page.getByRole('option', { name: /^Safety concern/ }).click();
+      // axe would measure the list while it fades out.
+      await expect(page.getByRole('listbox')).toBeHidden();
       await expect(page.getByRole('alert').filter({ hasText: 'call 999' })).toBeVisible();
       await expectAccessible(page);
 

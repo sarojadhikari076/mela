@@ -171,7 +171,7 @@ Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that i
 | `discovery` | Public listing, search, moderation |
 | `assistant` | AI features |
 | `audit` | Audit log |
-| `platform-admin` | Back-office tooling |
+| `platform-admin` | TicketPulse's back office under `/v1/platform`: overview, organisations, events, people, orders, the platform log, support notes and system health. Reads across every table through its own read model, and changes things only through the owning module (decision 271). The console is `/platform` in the dashboard |
 
 ### Module structure
 

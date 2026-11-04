@@ -62,7 +62,7 @@ export function DuplicateEventDialog({
 
     toast.success(`${result.data.name} is ready as a draft`);
     onClose();
-    router.push(`/events/${result.data.id}`);
+    router.push(`/events/${result.data.slug}`);
     router.refresh();
   }
 

@@ -1,16 +1,29 @@
 // Owned by the identity module. Better Auth reads and writes these tables, so the
 // field names must match its schema. Database names stay snake_case through @map.
 
+// Staff of TicketPulse itself, not of any organisation. Granted by another platform admin, or by
+// `pnpm platform:grant`. Doc 14, decision 270.
+enum PlatformRole {
+  ADMIN
+  SUPPORT
+
+  @@map("platform_role")
+}
+
 model User {
-  id               String   @id @default(uuid(7)) @db.Uuid
+  id               String        @id @default(uuid(7)) @db.Uuid
   name             String
-  email            String   @unique
-  emailVerified    Boolean  @default(false) @map("email_verified")
+  email            String        @unique
+  emailVerified    Boolean       @default(false) @map("email_verified")
   image            String?
   // Better Auth's two-factor plugin keeps this in step with a verified `TwoFactor` row.
-  twoFactorEnabled Boolean  @default(false) @map("two_factor_enabled")
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  twoFactorEnabled Boolean       @default(false) @map("two_factor_enabled")
+  platformRole     PlatformRole? @map("platform_role")
+  // A disabled account can't sign in, and its sessions were removed when it was disabled.
+  disabledAt       DateTime?     @map("disabled_at") @db.Timestamptz
+  disabledReason   String?       @map("disabled_reason")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 
   sessions    Session[]
   accounts    Account[]

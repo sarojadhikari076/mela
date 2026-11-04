@@ -18,7 +18,11 @@ import { TextLink } from '../text-link';
 
 const SMALL_UP = 'hidden sm:table-cell';
 
-export function EventRevenueTable({ rows }: { rows: (EventSales & { name: string })[] }) {
+export function EventRevenueTable({
+  rows,
+}: {
+  rows: (EventSales & { name: string; slug: string | null })[];
+}) {
   return (
     <TableRoot>
       <TableScrollContainer>
@@ -31,15 +35,19 @@ export function EventRevenueTable({ rows }: { rows: (EventSales & { name: string
             <TableColumn className="text-end">You receive</TableColumn>
           </TableHeader>
           <TableBody>
-            {rows.map(({ eventId, name, orders, items, gross, organiserReceives }) => (
+            {rows.map(({ eventId, slug, name, orders, items, gross, organiserReceives }) => (
               <TableRow key={eventId} id={eventId}>
                 <TableCell>
-                  <TextLink
-                    className="font-medium no-underline hover:underline"
-                    href={`/events/${eventId}` as Route}
-                  >
-                    {name}
-                  </TextLink>
+                  {slug ? (
+                    <TextLink
+                      className="font-medium no-underline hover:underline"
+                      href={`/events/${slug}` as Route}
+                    >
+                      {name}
+                    </TextLink>
+                  ) : (
+                    <span className="font-medium">{name}</span>
+                  )}
                 </TableCell>
                 <TableCell className={`text-end tabular-nums ${SMALL_UP}`}>
                   {formatCount(orders)}

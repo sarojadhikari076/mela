@@ -53,3 +53,9 @@ export class OrganizationSlugTakenError extends DomainError {
   readonly status = 409;
   readonly title = 'That web address is already taken';
 }
+
+export class OrganizationSuspendedError extends DomainError {
+  readonly code = 'ORGANIZATION_SUSPENDED';
+  readonly status = 403;
+  readonly title = 'TicketPulse has suspended this organisation, so it can only read and refund';
+}

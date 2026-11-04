@@ -1,6 +1,7 @@
 import {
   ForbiddenException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
   type CanActivate,
   type ExecutionContext,
@@ -9,17 +10,26 @@ import { Reflector } from '@nestjs/core';
 import { z } from 'zod';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
-import { POLICY_KEY, type Policy } from '../../../core/authorization/policy.js';
+import { POLICY_KEY, SUSPENSION_KEY, type Policy } from '../../../core/authorization/policy.js';
 import { EventNotAssignedError } from '../../../core/tenancy/event-scope.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { TwoFactorPolicy, type SessionUser } from '../../identity/index.js';
-import { OrganizationNotFoundError } from '../domain/organization-errors.js';
+import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
+import {
+  OrganizationNotFoundError,
+  OrganizationSuspendedError,
+} from '../domain/organization-errors.js';
 import { EventStaffRepository } from '../infrastructure/event-staff.repository.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 
+const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+
 const organizationIdSchema = z.uuid();
 
+/** Requests that change nothing, which a suspended organisation can still make. */
+const READS = new Set(['GET', 'HEAD']);
+
 type AuthorizedRequest = {
+  method: string;
   params: { orgId?: string; eventId?: string };
   ip?: string;
   user?: (SessionUser & { name: string; email: string }) | null;
@@ -38,6 +48,7 @@ export class PolicyGuard implements CanActivate {
     private readonly tenant: TenantContext,
     private readonly audit: AuditLog,
     private readonly twoFactor: TwoFactorPolicy,
+    private readonly users: UserDirectory,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -68,28 +79,62 @@ export class PolicyGuard implements CanActivate {
       return true;
     }
 
-    await this.authorizeMember(request.params, request.user, policy.roles);
+    if (policy.kind === 'platform') {
+      await this.authorizeStaff(request.user, policy.roles);
+
+      return true;
+    }
+
+    const access = await this.authorizeMember(request.params, request.user, policy.roles);
+    const allowedWhileSuspended = this.reflector.getAllAndOverride<boolean | undefined>(
+      SUSPENSION_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
+    if (access.isSuspended && !READS.has(request.method) && !allowedWhileSuspended) {
+      throw new OrganizationSuspendedError();
+    }
 
     return true;
+  }
+
+  /**
+   * TicketPulse staff. Anyone else gets a 404, as for an organisation they're not in, so the
+   * console's existence tells an outsider nothing. Doc 14, decision 270.
+   */
+  private async authorizeStaff(user: SessionUser, roles: readonly string[]): Promise<void> {
+    const access = await this.users.platformAccess(user.id);
+
+    if (!access?.role || access.isDisabled) {
+      throw new NotFoundException();
+    }
+
+    if (!roles.includes(access.role)) {
+      throw new ForbiddenException();
+    }
+
+    await this.twoFactor.assertForPlatform(user);
   }
 
   private async authorizeMember(
     { orgId: organizationId, eventId }: AuthorizedRequest['params'],
     user: SessionUser,
     roles: readonly string[],
-  ): Promise<void> {
+  ): Promise<{ isSuspended: boolean }> {
     const userId = user.id;
 
     if (!organizationIdSchema.safeParse(organizationId).success || !organizationId) {
       throw new OrganizationNotFoundError();
     }
 
-    const role = await this.organizations.findRole(organizationId, userId);
+    const access = await this.organizations.findAccess(organizationId, userId);
 
     // An outsider learns nothing: to them, another tenant's organization doesn't exist.
-    if (!role) {
+    if (!access) {
       throw new OrganizationNotFoundError();
     }
+
+    const { role, isSuspended } = access;
 
     if (!roles.includes(role)) {
       throw new ForbiddenException();
@@ -107,9 +152,13 @@ export class PolicyGuard implements CanActivate {
 
       this.tenant.enterEventScope(eventIds);
 
-      if (eventId !== undefined && !eventIds.includes(eventId)) {
+      // An event's address, which only reading an event accepts, is held to the same list by the
+      // tenant client's event scope, as every query is.
+      if (eventId !== undefined && UUID.test(eventId) && !eventIds.includes(eventId)) {
         throw new EventNotAssignedError();
       }
     }
+
+    return { isSuspended };
   }
 }

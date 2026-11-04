@@ -2,7 +2,7 @@ import type { EventView } from '@ticketpulse/contracts';
 
 export type SidebarEvent = Pick<
   EventView,
-  'id' | 'name' | 'status' | 'startsAt' | 'coverImageUrl'
+  'id' | 'slug' | 'name' | 'status' | 'startsAt' | 'coverImageUrl'
 > & {
   startsLabel: string;
 };

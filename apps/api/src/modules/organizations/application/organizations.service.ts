@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@ticketpulse/db';
 import { canGrantRole, canManageMember } from '@ticketpulse/contracts';
 import type {
   OrganizationRole,
@@ -155,5 +156,14 @@ export class OrganizationsService {
     const { skip, take } = pageWindow(query);
 
     return toPage(matching.slice(skip, skip + take), matching.length, query);
+  }
+
+  /** TicketPulse staff only. See `OrganizationsRepository.setSuspension`. */
+  setSuspension(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    reason: string | null,
+  ) {
+    return this.organizations.setSuspension(transaction, organizationId, reason);
   }
 }

@@ -272,8 +272,35 @@ describe('events', () => {
     expect(problemSchema.parse(response.body).code).toBe('VERSION_REQUIRED');
   });
 
-  it('treats a malformed event id as missing', async () => {
-    await get(owner, `${eventsPath()}/not-a-uuid`).expect(404);
+  it('treats a malformed event id or address as missing', async () => {
+    await get(owner, `${eventsPath()}/not-a-real-event`).expect(404);
+    await get(owner, `${eventsPath()}/Not%20An%20Address`).expect(404);
+  });
+
+  it('finds an event by its web address, as the dashboard links to it', async () => {
+    const event = await createEvent({ ...details, name: 'Found By Address' });
+
+    const found = eventSchema.parse(
+      (await get(owner, `${eventsPath()}/${event.slug}`).expect(200)).body,
+    );
+
+    expect(found.id).toBe(event.id);
+  });
+
+  it('never gives an event the address of a dashboard page', async () => {
+    const event = await createEvent({ ...details, name: 'New' });
+
+    expect(event.slug).toMatch(/^new-[a-z0-9]+$/);
+  });
+
+  it('keeps door staff to their own events by address too', async () => {
+    const event = await createEvent({ ...details, name: 'Door Staff Address' });
+    const member = await createAccount(app);
+
+    await addMember(app, organizationId, member, 'door_staff');
+    await get(member, `${eventsPath()}/${event.slug}`).expect(404);
+    await assignToEvent(app, organizationId, event.id, member);
+    await get(member, `${eventsPath()}/${event.slug}`).expect(200);
   });
 
   describe('across tenants', () => {
@@ -284,6 +311,10 @@ describe('events', () => {
       const read = await get(otherOwner, path).expect(404);
 
       expect(problemSchema.parse(read.body).code).toBe('EVENT_NOT_FOUND');
+
+      const { slug } = eventSchema.parse((await get(owner, `${eventsPath()}/${id}`)).body);
+
+      await get(otherOwner, `${eventsPath(otherOrganizationId)}/${slug}`).expect(404);
 
       await request(app.getHttpServer())
         .patch(path)

@@ -2,15 +2,18 @@
 // organization plugin, so the field names must match its schema.
 
 model Organization {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  name      String
-  slug      String   @unique
-  logo      String?
-  metadata  String?
+  id              String    @id @default(uuid(7)) @db.Uuid
+  name            String
+  slug            String    @unique
+  logo            String?
+  metadata        String?
   // Null means not registered. Rates are basis points, and each order keeps the rate it used.
-  vatNumber String?  @map("vat_number")
-  vatRateBp Int      @default(0) @map("vat_rate_bp")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  vatNumber       String?   @map("vat_number")
+  vatRateBp       Int       @default(0) @map("vat_rate_bp")
+  // Set by TicketPulse. A suspended organisation sells nothing and can only read and refund.
+  suspendedAt     DateTime? @map("suspended_at") @db.Timestamptz
+  suspendedReason String?   @map("suspended_reason")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
   members        Member[]
   invitations    Invitation[]

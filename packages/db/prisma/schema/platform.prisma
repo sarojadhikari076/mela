@@ -1,0 +1,35 @@
+// Owned by the platform-admin module. TicketPulse's own back office, across every organisation.
+
+// Append-only, like audit_log: a trigger refuses every change after insert, and there are no
+// foreign keys, because history must outlive what it describes.
+model PlatformAuditEntry {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  action      String
+  actorId     String   @map("actor_id") @db.Uuid
+  actorName   String   @map("actor_name")
+  actorEmail  String   @map("actor_email")
+  targetType  String   @map("target_type")
+  targetId    String   @map("target_id")
+  targetLabel String   @map("target_label")
+  reason      String?
+  details     Json?
+  ip          String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([id(sort: Desc)])
+  @@index([targetId])
+  @@map("platform_audit_entry")
+}
+
+// What support knows about an organisation, which its own team never sees.
+model PlatformNote {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  authorId       String   @map("author_id") @db.Uuid
+  authorName     String   @map("author_name")
+  body           String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([organizationId, id(sort: Desc)])
+  @@map("platform_note")
+}

@@ -95,10 +95,12 @@ function ConfirmDialog({
 export function RefundRunPanel({
   organizationId,
   eventId,
+  eventSlug,
   eventName,
 }: {
   organizationId: string;
   eventId: string;
+  eventSlug: string;
   eventName: string;
 }) {
   const router = useRouter();
@@ -270,7 +272,7 @@ export function RefundRunPanel({
               <li key={orderId} className="flex flex-wrap justify-between gap-x-4">
                 <span className="min-w-0">
                   <TextLink
-                    href={{ pathname: `/events/${eventId}/orders`, query: { order: orderId } }}
+                    href={{ pathname: `/events/${eventSlug}/orders`, query: { order: orderId } }}
                   >
                     {code}
                   </TextLink>{' '}

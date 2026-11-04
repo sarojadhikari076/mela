@@ -17,6 +17,7 @@ import { IdentityModule } from './modules/identity/index.js';
 import { InventoryModule } from './modules/inventory/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
+import { PlatformAdminModule } from './modules/platform-admin/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
 import { GuestsModule } from './modules/guests/index.js';
 import { IssuesModule } from './modules/issues/index.js';
@@ -44,6 +45,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     IssuesModule,
     RefundsModule,
     AuditModule,
+    PlatformAdminModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: SessionThrottlerGuard },

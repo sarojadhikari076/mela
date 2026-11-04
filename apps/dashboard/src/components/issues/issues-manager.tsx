@@ -9,7 +9,7 @@ export type IssueRow = IssueSummary & { when: string };
 import { formatCount } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { DataGrid, type DataColumn } from '../data/data-grid';
 import { ListPage } from '../data/list-page';
@@ -34,7 +34,10 @@ export function IssuesManager({
   eventFilter,
   showEvent,
   isFiltered,
+  header,
 }: {
+  /** The page's header, inside the list so the table takes only the height left over. */
+  header?: ReactNode;
   organizationId: string;
   /** Set on an event's own page, where the team can log items for it. */
   eventId: string | null;
@@ -132,6 +135,7 @@ export function IssuesManager({
 
   return (
     <ListPage aria-label="Issues">
+      {header}
       {page.total === 0 && !isFiltered ? (
         <EmptyState action={logButton} icon={Flag} size="lg" title="Nothing to deal with">
           Lost property and problems that attendees report from the event page appear here, with a

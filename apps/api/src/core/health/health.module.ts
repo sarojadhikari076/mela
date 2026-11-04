@@ -9,5 +9,6 @@ import { HealthService } from './health.service.js';
   imports: [BullModule.registerQueue({ name: HEARTBEAT_QUEUE })],
   controllers: [HealthController],
   providers: [HealthService],
+  exports: [HealthService],
 })
 export class HealthModule {}

@@ -149,14 +149,14 @@ export function FollowIssue() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         <p className="text-sm text-muted">
           <Link className="underline underline-offset-4" href={`/e/${issue.eventSlug}` as Route}>
             {issue.eventName}
           </Link>{' '}
           · {issue.organiserName}
         </p>
-        <h1 className="text-2xl sm:text-3xl">{issue.summary}</h1>
+        <h1 className="text-2xl leading-tight sm:text-3xl">{issue.summary}</h1>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Chip color={STATUS_COLORS[issue.status]} size="sm" variant="soft">
             {ISSUE_STATUS_LABELS[issue.status]}

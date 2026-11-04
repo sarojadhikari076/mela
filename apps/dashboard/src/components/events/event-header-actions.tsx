@@ -107,7 +107,7 @@ export function EventHeaderActions({
       {canEdit && isEditable && !pathname.endsWith('/settings') && (
         <NextLink
           className={buttonVariants({ variant: 'secondary' })}
-          href={`/events/${event.id}/settings` as Route}
+          href={`/events/${event.slug}/settings` as Route}
         >
           <Pencil aria-hidden />
           Edit event
@@ -116,7 +116,7 @@ export function EventHeaderActions({
       <NextLink
         // Tabs reach the tickets on a phone, so a draft's header keeps to one row there.
         className={`${buttonVariants({ variant: canPublish ? 'secondary' : 'primary' })} ${canPublish ? 'max-sm:hidden' : ''}`}
-        href={`/events/${event.id}/tickets` as Route}
+        href={`/events/${event.slug}/tickets` as Route}
       >
         <Ticket aria-hidden />
         Manage tickets

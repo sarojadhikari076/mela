@@ -20,7 +20,7 @@ import {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { AllowWhileSuspended, RequireRole } from '../../../core/authorization/policy.js';
 import { CHECKIN_LIMIT } from '../../../core/rate-limit/rate-limit.module.js';
 import { CheckinService } from '../application/checkin.service.js';
 import { ManifestService } from '../application/manifest.service.js';
@@ -39,6 +39,8 @@ class SyncResultDto extends createZodDto(syncResultSchema) {}
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
 @Throttle(CHECKIN_LIMIT)
+// Buyers' money and paid entry don't wait on a suspension. Decision 272.
+@AllowWhileSuspended()
 @Controller('organizations/:orgId/events/:eventId/checkin')
 export class CheckinController {
   constructor(

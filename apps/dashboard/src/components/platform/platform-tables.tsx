@@ -1,0 +1,487 @@
+'use client';
+
+import { Briefcase, Calendar, ClockArrowRotateLeft, Persons, Receipt } from '@gravity-ui/icons';
+import { Chip } from '@heroui/react';
+import type {
+  Page,
+  PlatformAuditEntry,
+  PlatformEvent,
+  PlatformOrder,
+  PlatformOrganization,
+  PlatformUser,
+} from '@ticketpulse/contracts';
+import { formatCount, formatMoney } from '@ticketpulse/i18n';
+import { EmptyState } from '@ticketpulse/ui';
+import type { Route } from 'next';
+import NextLink from 'next/link';
+
+import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from '../orders/order-labels';
+import {
+  DISCOVERY_COLORS,
+  DISCOVERY_LABELS,
+  PAYOUT_COLORS,
+  PAYOUT_LABELS,
+  PLATFORM_ACTION_LABELS,
+  PLATFORM_ROLE_LABELS,
+} from '../../lib/platform-labels';
+import { DataGrid, type DataColumn } from '../data/data-grid';
+import { EventActions } from './platform-actions';
+
+/** Times are formatted on the server, because Node and browsers name time zones differently. */
+type Dated<Row> = Row & { when: string };
+
+const LINK = 'font-medium hover:underline';
+
+function Empty({ icon, title }: { icon: typeof Briefcase; title: string }) {
+  return (
+    <EmptyState isPlain icon={icon} size="sm" title={title}>
+      Try another search, or clear the filters.
+    </EmptyState>
+  );
+}
+
+export function OrganizationsTable({ page }: { page: Page<Dated<PlatformOrganization>> }) {
+  const columns: DataColumn<Dated<PlatformOrganization>>[] = [
+    {
+      id: 'name',
+      header: 'Organisation',
+      isRowHeader: true,
+      cell: ({ id, name, slug, suspendedAt }) => (
+        <span className="flex flex-col whitespace-normal">
+          <span className="flex flex-wrap items-center gap-2">
+            <NextLink className={LINK} href={`/platform/organizations/${id}` as Route}>
+              {name}
+            </NextLink>
+            {suspendedAt && (
+              <Chip color="danger" size="sm" variant="soft">
+                Suspended
+              </Chip>
+            )}
+          </span>
+          <span className="text-xs text-muted">{slug}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'owner',
+      header: 'Owner',
+      from: 'lg',
+      cell: ({ ownerName, ownerEmail }) =>
+        ownerName ? (
+          <span className="flex flex-col whitespace-normal">
+            <span>{ownerName}</span>
+            <span className="text-xs break-all text-muted">{ownerEmail}</span>
+          </span>
+        ) : (
+          <span className="text-muted">Nobody</span>
+        ),
+    },
+    {
+      id: 'payouts',
+      header: 'Payouts',
+      from: 'md',
+      cell: ({ payouts }) => (
+        <Chip className="whitespace-nowrap" color={PAYOUT_COLORS[payouts]} size="sm" variant="soft">
+          {PAYOUT_LABELS[payouts]}
+        </Chip>
+      ),
+    },
+    {
+      id: 'events',
+      header: 'Events',
+      align: 'end',
+      from: 'md',
+      cell: ({ eventCount, publishedEventCount }) => (
+        <span className="tabular-nums">
+          {formatCount(publishedEventCount)}
+          <span className="text-muted"> of {formatCount(eventCount)}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'gross',
+      header: 'Buyers paid',
+      align: 'end',
+      cell: ({ gross, orders }) => (
+        <span className="flex flex-col items-end tabular-nums">
+          <span>{formatMoney(gross)}</span>
+          <span className="text-xs text-muted">{formatCount(orders)} orders</span>
+        </span>
+      ),
+    },
+    {
+      id: 'fee',
+      header: 'Our fees',
+      align: 'end',
+      from: 'sm',
+      cell: ({ platformFee }) => <span className="tabular-nums">{formatMoney(platformFee)}</span>,
+    },
+    {
+      id: 'joined',
+      header: 'Joined',
+      from: 'lg',
+      cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
+    },
+  ];
+
+  return (
+    <DataGrid
+      columns={columns}
+      empty={<Empty icon={Briefcase} title="No organisations match" />}
+      getRowId={({ id }) => id}
+      label="Organisations"
+      page={page}
+      rowHref={({ id }) => `/platform/organizations/${id}`}
+    />
+  );
+}
+
+/** Each event, with its listing, takedown and the organiser who runs it. */
+export function eventColumns({
+  canAct,
+  showOrganization,
+  webUrl,
+}: {
+  canAct: boolean;
+  showOrganization: boolean;
+  webUrl: string;
+}): DataColumn<Dated<PlatformEvent>>[] {
+  return [
+    {
+      id: 'name',
+      header: 'Event',
+      isRowHeader: true,
+      cell: ({ name, city, venueName, takenDownAt, takedownReason }) => (
+        <span className="flex flex-col whitespace-normal">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{name}</span>
+            {takenDownAt && (
+              <Chip color="danger" size="sm" variant="soft">
+                Taken down
+              </Chip>
+            )}
+          </span>
+          <span className="text-xs text-muted">
+            {takenDownAt ? takedownReason : [venueName, city].filter(Boolean).join(', ')}
+          </span>
+        </span>
+      ),
+    },
+    ...(showOrganization
+      ? [
+          {
+            id: 'organization',
+            header: 'Organisation',
+            from: 'lg' as const,
+            cell: ({ organizationId, organizationName }: PlatformEvent) => (
+              <NextLink
+                className="whitespace-normal hover:underline"
+                href={`/platform/organizations/${organizationId}` as Route}
+              >
+                {organizationName}
+              </NextLink>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'status',
+      header: 'Status',
+      from: 'md',
+      cell: ({ status }) => <span className="capitalize">{status.toLowerCase()}</span>,
+    },
+    {
+      id: 'discovery',
+      header: 'Listing',
+      cell: ({ discovery }) => (
+        <Chip
+          className="whitespace-nowrap"
+          color={DISCOVERY_COLORS[discovery]}
+          size="sm"
+          variant="soft"
+        >
+          {DISCOVERY_LABELS[discovery]}
+        </Chip>
+      ),
+    },
+    {
+      id: 'starts',
+      header: 'Starts',
+      from: 'sm',
+      cell: ({ when }) => <span className="whitespace-nowrap">{when}</span>,
+    },
+    {
+      id: 'gross',
+      header: 'Buyers paid',
+      align: 'end',
+      from: 'md',
+      cell: ({ gross }) => <span className="tabular-nums">{formatMoney(gross)}</span>,
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      isHeaderHidden: true,
+      align: 'end',
+      cell: (event) => <EventActions canAct={canAct} event={event} webUrl={webUrl} />,
+    },
+  ];
+}
+
+export function EventsTable({
+  page,
+  canAct,
+  webUrl,
+}: {
+  page: Page<Dated<PlatformEvent>>;
+  canAct: boolean;
+  webUrl: string;
+}) {
+  return (
+    <DataGrid
+      columns={eventColumns({ canAct, showOrganization: true, webUrl })}
+      empty={<Empty icon={Calendar} title="No events match" />}
+      getRowId={({ id }) => id}
+      label="Events"
+      page={page}
+    />
+  );
+}
+
+export function UsersTable({ page }: { page: Page<Dated<PlatformUser>> }) {
+  const columns: DataColumn<Dated<PlatformUser>>[] = [
+    {
+      id: 'name',
+      header: 'Person',
+      isRowHeader: true,
+      cell: ({ id, name, email, platformRole, disabledAt }) => (
+        <span className="flex flex-col whitespace-normal">
+          <span className="flex flex-wrap items-center gap-2">
+            <NextLink className={LINK} href={`/platform/users/${id}` as Route}>
+              {name}
+            </NextLink>
+            {platformRole && (
+              <Chip color="accent" size="sm" variant="soft">
+                {PLATFORM_ROLE_LABELS[platformRole]}
+              </Chip>
+            )}
+            {disabledAt && (
+              <Chip color="danger" size="sm" variant="soft">
+                Disabled
+              </Chip>
+            )}
+          </span>
+          <span className="text-xs break-all text-muted">{email}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'methods',
+      header: 'Signs in with',
+      from: 'md',
+      cell: ({ signInMethods, twoFactorEnabled }) => (
+        <span className="flex flex-col">
+          <span className="capitalize">{signInMethods.join(', ') || 'Nothing yet'}</span>
+          <span className="text-xs text-muted">
+            {twoFactorEnabled ? 'Two-step on' : 'Two-step off'}
+          </span>
+        </span>
+      ),
+    },
+    {
+      id: 'organizations',
+      header: 'Organisations',
+      align: 'end',
+      from: 'sm',
+      cell: ({ organizations }) => (
+        <span className="tabular-nums">{formatCount(organizations)}</span>
+      ),
+    },
+    {
+      id: 'joined',
+      header: 'Last sign-in',
+      from: 'lg',
+      cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
+    },
+  ];
+
+  return (
+    <DataGrid
+      columns={columns}
+      empty={<Empty icon={Persons} title="Nobody matches" />}
+      getRowId={({ id }) => id}
+      label="People"
+      page={page}
+      rowHref={({ id }) => `/platform/users/${id}`}
+    />
+  );
+}
+
+export function OrdersTable({ page }: { page: Page<Dated<PlatformOrder>> }) {
+  const columns: DataColumn<Dated<PlatformOrder>>[] = [
+    {
+      id: 'code',
+      header: 'Order',
+      isRowHeader: true,
+      cell: ({ code, kind }) => (
+        <span className="flex items-center gap-2">
+          <span className="font-mono font-medium">{code}</span>
+          {kind === 'GUEST' && (
+            <Chip size="sm" variant="soft">
+              Guest
+            </Chip>
+          )}
+        </span>
+      ),
+    },
+    {
+      id: 'buyer',
+      header: 'Buyer',
+      cell: ({ buyerName, buyerEmail }) => (
+        <span className="flex flex-col whitespace-normal">
+          <span>{buyerName}</span>
+          <span className="text-xs break-all text-muted">{buyerEmail}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'event',
+      header: 'Event',
+      from: 'md',
+      cell: ({ eventName, organizationId, organizationName }) => (
+        <span className="flex flex-col whitespace-normal">
+          <span>{eventName}</span>
+          <NextLink
+            className="text-xs text-muted hover:underline"
+            href={`/platform/organizations/${organizationId}` as Route}
+          >
+            {organizationName}
+          </NextLink>
+        </span>
+      ),
+    },
+    {
+      id: 'total',
+      header: 'Total',
+      align: 'end',
+      cell: ({ total, platformFee }) => (
+        <span className="flex flex-col items-end tabular-nums">
+          <span>{formatMoney(total)}</span>
+          <span className="text-xs text-muted">{formatMoney(platformFee)} fee</span>
+        </span>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      from: 'sm',
+      cell: ({ status }) => (
+        <Chip color={ORDER_STATUS_COLORS[status]} size="sm" variant="soft">
+          {ORDER_STATUS_LABELS[status]}
+        </Chip>
+      ),
+    },
+    {
+      id: 'stripe',
+      header: 'Stripe payment',
+      from: 'lg',
+      cell: ({ stripePaymentIntentId }) =>
+        stripePaymentIntentId ? (
+          <span className="font-mono text-xs break-all">{stripePaymentIntentId}</span>
+        ) : (
+          <span className="text-muted">Free</span>
+        ),
+    },
+    {
+      id: 'paid',
+      header: 'Paid',
+      from: 'lg',
+      cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
+    },
+  ];
+
+  return (
+    <DataGrid
+      columns={columns}
+      empty={<Empty icon={Receipt} title="No orders match" />}
+      getRowId={({ id }) => id}
+      label="Orders"
+      page={page}
+    />
+  );
+}
+
+export function AuditTable({ page }: { page: Page<Dated<PlatformAuditEntry>> }) {
+  const columns: DataColumn<Dated<PlatformAuditEntry>>[] = [
+    {
+      id: 'what',
+      header: 'What happened',
+      isRowHeader: true,
+      cell: (entry) => <AuditSentence entry={entry} />,
+    },
+    {
+      id: 'who',
+      header: 'Who',
+      from: 'md',
+      cell: ({ actorName, actorEmail }) => (
+        <span className="flex flex-col whitespace-normal">
+          <span>{actorName}</span>
+          <span className="text-xs break-all text-muted">{actorEmail}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'when',
+      header: 'When',
+      from: 'sm',
+      cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
+    },
+  ];
+
+  return (
+    <DataGrid
+      columns={columns}
+      empty={<Empty icon={ClockArrowRotateLeft} title="Nothing matches" />}
+      getRowId={({ id }) => id}
+      label="Platform log"
+      page={page}
+    />
+  );
+}
+
+/** "Suspended Riverside Events", with the reason and any details under it. */
+export function AuditSentence({ entry }: { entry: PlatformAuditEntry }) {
+  const href =
+    entry.targetType === 'ORGANIZATION'
+      ? `/platform/organizations/${entry.targetId}`
+      : entry.targetType === 'USER'
+        ? `/platform/users/${entry.targetId}`
+        : null;
+  const details = Object.entries(entry.details ?? {}).filter(([key]) => key !== 'organizationId');
+
+  return (
+    <span className="flex flex-col whitespace-normal">
+      <span>
+        {PLATFORM_ACTION_LABELS[entry.action]}{' '}
+        {href ? (
+          <NextLink className={LINK} href={href as Route}>
+            {entry.targetLabel}
+          </NextLink>
+        ) : (
+          <span className="font-medium">{entry.targetLabel}</span>
+        )}
+      </span>
+      {entry.reason && <span className="text-sm text-muted">“{entry.reason}”</span>}
+      {details.length > 0 && (
+        <span className="text-xs text-muted">
+          {details.map(([key, value]) => `${humanize(key)}: ${value}`).join(' · ')}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function humanize(key: string): string {
+  const words = key.replace(/([A-Z])/g, ' $1').toLowerCase();
+
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

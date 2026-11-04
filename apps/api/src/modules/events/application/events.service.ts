@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@ticketpulse/db';
 import { toSlug } from '@ticketpulse/contracts';
 import type {
   EventAction,
@@ -25,6 +26,10 @@ import { EventsRepository, type EventCopy } from '../infrastructure/events.repos
 
 const SLUG_MAX_LENGTH = 80;
 const SLUG_ATTEMPTS = 3;
+/** The dashboard's own pages under /events, which an event's address there would hide. */
+const RESERVED_SLUGS = new Set(['new']);
+/** A slug as `toSlug` makes it. Anything else can't be an event's address. */
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const UNIQUE_VIOLATION = 'P2002';
 
 function isUniqueViolation(error: unknown): boolean {
@@ -49,7 +54,9 @@ export class EventsService {
   async withFreeSlug<Result>(name: string, work: (slug: string) => Promise<Result>) {
     const base = toSlug(name, SLUG_MAX_LENGTH) || 'event';
 
-    for (let attempt = 0; attempt < SLUG_ATTEMPTS; attempt += 1) {
+    const first = RESERVED_SLUGS.has(base) ? 1 : 0;
+
+    for (let attempt = first; attempt < SLUG_ATTEMPTS + first; attempt += 1) {
       const slug = attempt === 0 ? base : `${base}-${randomBytes(3).toString('hex')}`;
 
       try {
@@ -72,8 +79,13 @@ export class EventsService {
     return this.events.listPublished(limit);
   }
 
-  async find(id: string): Promise<EventView> {
-    const event = z.uuid().safeParse(id).success ? await this.events.find(id) : null;
+  /** By id, or by its web address, which the dashboard uses in its own URLs. */
+  async find(idOrSlug: string): Promise<EventView> {
+    const event = z.uuid().safeParse(idOrSlug).success
+      ? await this.events.find(idOrSlug)
+      : SLUG_PATTERN.test(idOrSlug) && idOrSlug.length <= SLUG_MAX_LENGTH
+        ? await this.events.findBySlug(idOrSlug)
+        : null;
 
     if (!event) {
       throw new EventNotFoundError();
@@ -187,5 +199,19 @@ export class EventsService {
     }
 
     return this.events.setArtwork(id, input);
+  }
+
+  /** TicketPulse's decision on listing an event. See `EventsRepository.setDiscovery`. */
+  setDiscovery(
+    transaction: Prisma.TransactionClient,
+    id: string,
+    discovery: 'APPROVED' | 'REJECTED',
+  ) {
+    return this.events.setDiscovery(transaction, id, discovery);
+  }
+
+  /** Takes an event down with a reason, or restores it with null. */
+  setTakedown(transaction: Prisma.TransactionClient, id: string, reason: string | null) {
+    return this.events.setTakedown(transaction, id, reason);
   }
 }

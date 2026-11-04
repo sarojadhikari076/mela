@@ -6,15 +6,16 @@ import type { Route } from 'next';
 import { READINESS_LABELS } from '../../lib/event-status';
 import { ActionLink } from '../action-link';
 
-const settingsTab = (tab: string) => (eventId: string) => `/events/${eventId}/settings?tab=${tab}`;
+const settingsTab = (tab: string) => (eventSlug: string) =>
+  `/events/${eventSlug}/settings?tab=${tab}`;
 
-const LINKS: Record<EventReadinessCheck, (eventId: string) => string> = {
+const LINKS: Record<EventReadinessCheck, (eventSlug: string) => string> = {
   DESCRIPTION: settingsTab('details'),
   SUMMARY: settingsTab('details'),
   NOT_ENDED: settingsTab('schedule'),
   REFUND_POLICY: settingsTab('rules'),
   COVER_IMAGE: settingsTab('images'),
-  SELLABLE_TICKET: (eventId) => `/events/${eventId}/tickets`,
+  SELLABLE_TICKET: (eventSlug) => `/events/${eventSlug}/tickets`,
   PAYOUTS: () => '/settings?tab=payouts',
 };
 
@@ -60,7 +61,7 @@ export function SetupChecklist({
               {!isDone && (
                 <ActionLink
                   aria-label={READINESS_LABELS[check]}
-                  href={LINKS[check](event.id) as Route}
+                  href={LINKS[check](event.slug) as Route}
                 >
                   Open
                 </ActionLink>

@@ -43,7 +43,8 @@ async function report(page: Page, { summary, email }: { summary: string; email: 
   await expect(page.getByText('Choose what this is about')).toBeVisible();
   await expect(page.getByText('Say in a few words what happened')).toBeVisible();
 
-  await page.getByText('Lost something', { exact: true }).click();
+  await page.getByRole('button', { name: /What’s it about/ }).click();
+  await page.getByRole('option', { name: /^Lost something/ }).click();
   await page.getByLabel('What happened?').fill(summary);
   await page.getByLabel('What did you lose?').fill('Green metal water bottle');
   await page.getByLabel('Where?').fill('By the main stage bar');

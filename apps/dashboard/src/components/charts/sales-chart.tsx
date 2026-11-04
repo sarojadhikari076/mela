@@ -24,33 +24,42 @@ const money = (amountMinor: number) => ({ amountMinor, currency: CURRENCY });
 
 const count = (value: number) => formatCount(value);
 
+/** The platform console adds its own revenue, and has no items to count. */
+type ChartPoint = Pick<SalesPoint, 'date' | 'orders' | 'gross'> & {
+  items?: number;
+  platformFee?: { amountMinor: number };
+};
+
 const METRICS = {
   gross: {
     label: 'Revenue',
-    read: ({ gross }: SalesPoint) => gross.amountMinor,
+    read: ({ gross }: ChartPoint) => gross.amountMinor,
     format: (value: number) => formatMoney(money(value)),
     tick: (value: number) => formatMoneyCompact(money(value)),
   },
   orders: {
     label: 'Orders',
-    read: ({ orders }: SalesPoint) => orders,
+    read: ({ orders }: ChartPoint) => orders,
     format: count,
     tick: count,
   },
   items: {
     label: 'Sold',
-    read: ({ items }: SalesPoint) => items,
+    read: ({ items }: ChartPoint) => items ?? 0,
     format: count,
     tick: count,
+  },
+  platformFee: {
+    label: 'Our fees',
+    read: ({ platformFee }: ChartPoint) => platformFee?.amountMinor ?? 0,
+    format: (value: number) => formatMoney(money(value)),
+    tick: (value: number) => formatMoneyCompact(money(value)),
   },
 };
 
 type Metric = keyof typeof METRICS;
 
-const METRIC_OPTIONS = (Object.keys(METRICS) as Metric[]).map((id) => ({
-  id,
-  label: METRICS[id].label,
-}));
+const ORGANISER_METRICS: Metric[] = ['gross', 'orders', 'items'];
 
 /** A calendar date has no time, so it's read at noon UTC, where no timezone can move it. */
 const dayLabel = (date: string) => formatDayMonth(`${date}T12:00:00.000Z`, { timeZone: 'UTC' });
@@ -88,7 +97,13 @@ const useIsMounted = () =>
     () => false,
   );
 
-export function SalesChart({ points }: { points: readonly SalesPoint[] }) {
+export function SalesChart({
+  points,
+  measures = ORGANISER_METRICS,
+}: {
+  points: readonly ChartPoint[];
+  measures?: readonly Metric[];
+}) {
   const [metric, setMetric] = useState<Metric>('gross');
   const gradientId = useId();
   const isMounted = useIsMounted();
@@ -99,7 +114,7 @@ export function SalesChart({ points }: { points: readonly SalesPoint[] }) {
     <div className="flex flex-col gap-3">
       <Segmented
         label="Measure"
-        options={METRIC_OPTIONS}
+        options={measures.map((id) => ({ id, label: METRICS[id].label }))}
         value={metric}
         onChange={(next) => {
           setMetric(next as Metric);

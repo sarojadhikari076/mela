@@ -170,6 +170,10 @@ export const eventSchema = z.object({
   startsAt: z.iso.datetime(),
   endsAt: z.iso.datetime(),
   version: z.number().int(),
+  /** Whether TicketPulse lists it on its own pages, once published. Its link works either way. */
+  discovery: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
+  /** Set when TicketPulse has taken it down, which stops its page and its sales. */
+  takedown: z.object({ at: z.iso.datetime(), reason: z.string() }).nullable(),
 });
 
 export const eventReadinessCheckSchema = z.object({

@@ -56,7 +56,7 @@ export type EventRow = EventView & {
   sales: EventSales | null;
 };
 
-const eventHref = ({ id }: EventRow) => `/events/${id}`;
+const eventHref = ({ slug }: EventRow) => `/events/${slug}`;
 
 function StatusChip({ event }: { event: EventView }) {
   const { label, color } = eventStatusChip(event);
@@ -80,7 +80,7 @@ function EventMenu({ event, canEdit }: { event: EventRow; canEdit: boolean }) {
         <DropdownMenu
           aria-label={`${event.name} actions`}
           onAction={(key) => {
-            router.push(`/events/${event.id}/${String(key)}` as Route);
+            router.push(`/events/${event.slug}/${String(key)}` as Route);
           }}
         >
           {canEdit ? (

@@ -245,7 +245,7 @@ export function EventForm({
 
     onSaved?.();
     // The list behind the drawer and the sidebar both need to know about it.
-    router.push(`/events/${result.data.id}`);
+    router.push(`/events/${result.data.slug}`);
     router.refresh();
   }
 

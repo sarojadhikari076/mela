@@ -4,11 +4,12 @@ import { CircleCheck, PaperPlane, TriangleExclamation } from '@gravity-ui/icons'
 import {
   Button,
   buttonVariants,
+  Description,
   FieldError,
   Form,
   Label,
-  Radio,
-  RadioGroup,
+  ListBox,
+  Select,
   Spinner,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -171,14 +172,19 @@ export function ReportIssueForm({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted">{eventName}</p>
-        <h1 className="text-2xl sm:text-3xl">Report a problem</h1>
+      <header className="flex flex-col gap-3">
+        <Link
+          className="self-start text-sm text-muted underline-offset-4 hover:underline"
+          href={`/e/${slug}` as Route}
+        >
+          {eventName}
+        </Link>
+        <h1 className="text-2xl leading-tight sm:text-3xl">Report a problem</h1>
         <p className="text-muted">
           Lost property, something you found, or a problem at the event. It goes to {organiserName},
           who runs it.
         </p>
-      </div>
+      </header>
 
       <EmergencyNote isProminent={isUrgent} />
 
@@ -200,36 +206,38 @@ export function ReportIssueForm({
           control={control}
           name="kind"
           render={({ field, fieldState }) => (
-            <RadioGroup
+            <Select
+              fullWidth
               isInvalid={fieldState.invalid}
               isRequired
               name={field.name}
+              placeholder="Choose one"
               validationBehavior="aria"
               value={kind ?? null}
+              onBlur={field.onBlur}
               onChange={field.onChange}
             >
               <Label>What’s it about?</Label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {ISSUE_KINDS.map((value) => (
-                  <Radio
-                    key={value}
-                    className="rounded-lg border border-border bg-surface p-3 data-[selected=true]:border-accent"
-                    value={value}
-                  >
-                    <Radio.Content>
-                      <Radio.Control>
-                        <Radio.Indicator />
-                      </Radio.Control>
-                      <span className="flex flex-col">
-                        <span className="font-medium">{ISSUE_KIND_LABELS[value]}</span>
-                        <span className="text-sm text-muted">{KIND_HINTS[value]}</span>
-                      </span>
-                    </Radio.Content>
-                  </Radio>
-                ))}
-              </div>
+              <Select.Trigger ref={field.ref}>
+                <Select.Value />
+                <Select.Indicator />
+              </Select.Trigger>
+              {kind && !fieldState.invalid && <Description>{KIND_HINTS[kind]}</Description>}
               <FieldError>{fieldState.error?.message}</FieldError>
-            </RadioGroup>
+              <Select.Popover>
+                <ListBox>
+                  {ISSUE_KINDS.map((value) => (
+                    <ListBox.Item key={value} id={value} textValue={ISSUE_KIND_LABELS[value]}>
+                      <span className="flex flex-col">
+                        <Label>{ISSUE_KIND_LABELS[value]}</Label>
+                        <Description>{KIND_HINTS[value]}</Description>
+                      </span>
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
           )}
         />
 

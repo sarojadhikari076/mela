@@ -1,0 +1,138 @@
+import { Alert, Chip } from '@heroui/react';
+import { formatDate, formatDateTime } from '@ticketpulse/i18n';
+import type { Metadata, Route } from 'next';
+import NextLink from 'next/link';
+
+import { Panel } from '../../../../../components/panel';
+import {
+  PlatformRoleSelect,
+  UserActions,
+} from '../../../../../components/platform/platform-actions';
+import { AuditSentence } from '../../../../../components/platform/platform-tables';
+import { PageHeader } from '../../../../../components/shell/page-header';
+import { getPlatformUser } from '../../../../../lib/platform';
+import { PLATFORM_ROLE_LABELS } from '../../../../../lib/platform-labels';
+import { ROLE_LABELS } from '../../../../../lib/roles';
+import { getCurrentUser } from '../../../../../lib/session';
+
+export const metadata: Metadata = { title: 'Person · Platform · TicketPulse' };
+
+const LONDON = { timeZone: 'Europe/London' };
+
+export default async function PlatformUserPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [detail, me] = await Promise.all([getPlatformUser(id), getCurrentUser()]);
+  const { user, memberships, history, activeSessions } = detail;
+  const isAdmin = me?.platformRole === 'ADMIN';
+  const isSelf = me?.id === user.id;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        actions={<UserActions isAdmin={isAdmin} isSelf={isSelf} user={user} />}
+        description={`${user.email} · joined ${formatDate(user.createdAt)}`}
+        title={user.name}
+      />
+
+      {user.disabledAt && (
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>Disabled on {formatDateTime(user.disabledAt, LONDON)}</Alert.Title>
+            <Alert.Description>“{user.disabledReason}” They can’t sign in.</Alert.Description>
+          </Alert.Content>
+        </Alert>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="Account">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-muted">Signs in with</dt>
+              <dd className="capitalize">{user.signInMethods.join(', ') || 'Nothing yet'}</dd>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-muted">Two-step verification</dt>
+              <dd>{user.twoFactorEnabled ? 'On' : 'Off'}</dd>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-muted">Last signed in</dt>
+              <dd>{user.lastSignInAt ? formatDateTime(user.lastSignInAt, LONDON) : 'Never'}</dd>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-muted">Signed in now</dt>
+              <dd>
+                {activeSessions === 1
+                  ? '1 browser or device'
+                  : `${String(activeSessions)} browsers or devices`}
+              </dd>
+            </div>
+          </dl>
+        </Panel>
+
+        <Panel
+          description={
+            isSelf
+              ? 'Another admin changes your own access.'
+              : 'Who on TicketPulse’s own team can open this console'
+          }
+          title="TicketPulse staff"
+        >
+          {isAdmin ? (
+            <PlatformRoleSelect isDisabled={isSelf} user={user} />
+          ) : (
+            <p className="text-sm">
+              {user.platformRole ? PLATFORM_ROLE_LABELS[user.platformRole] : 'No platform access'}
+            </p>
+          )}
+        </Panel>
+      </div>
+
+      <Panel description="Where they work, and their role there" title="Organisations">
+        {memberships.length === 0 ? (
+          <p className="text-sm text-muted">In no organisation.</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-separator">
+            {memberships.map((membership) => (
+              <li
+                key={membership.organizationId}
+                className="flex items-center gap-3 py-2.5 text-sm"
+              >
+                <NextLink
+                  className="min-w-0 flex-1 truncate font-medium hover:underline"
+                  href={`/platform/organizations/${membership.organizationId}` as Route}
+                >
+                  {membership.organizationName}
+                </NextLink>
+                <span className="text-xs text-muted">since {formatDate(membership.joinedAt)}</span>
+                <Chip size="sm" variant="soft">
+                  {ROLE_LABELS[membership.role]}
+                </Chip>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
+      <Panel description="What TicketPulse staff changed on this account" title="History">
+        {history.length === 0 ? (
+          <p className="text-sm text-muted">Nothing yet.</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-separator">
+            {history.map((entry) => (
+              <li
+                key={entry.id}
+                className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2.5 text-sm"
+              >
+                <AuditSentence entry={entry} />
+                <span className="text-xs text-muted">
+                  {entry.actorName}, {formatDateTime(entry.createdAt, LONDON)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </div>
+  );
+}

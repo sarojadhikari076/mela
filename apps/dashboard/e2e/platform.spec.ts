@@ -1,0 +1,169 @@
+import type { APIRequestContext } from '@playwright/test';
+
+import { expect, FINANCE, signIn, STORAGE_STATE, test, type Page } from './support';
+
+const API = 'http://localhost:4000/v1';
+const DASHBOARD = 'http://localhost:3001';
+
+/** Seeded by `pnpm db:seed`: another organiser, so nothing here touches Riverside's data. */
+const HARBOUR = { name: 'Harbour Sound Co.', event: 'Harbour Lights Weekender' };
+
+/** Puts Harbour back as seeded, so a test that failed halfway can't fail the next one. */
+async function resetHarbour(request: APIRequestContext) {
+  const headers = { origin: DASHBOARD };
+  const organizations = (await (
+    await request.get(`${API}/platform/organizations?q=harbour-sound`)
+  ).json()) as { items: { id: string }[] };
+  const events = (await (
+    await request.get(`${API}/platform/events?q=harbour-lights-weekender`)
+  ).json()) as { items: { id: string }[] };
+
+  for (const { id } of organizations.items) {
+    await request.post(`${API}/platform/organizations/${id}/reinstate`, { headers });
+  }
+
+  for (const { id } of events.items) {
+    await request.post(`${API}/platform/events/${id}/restore`, { headers });
+  }
+}
+
+/** Opens a row's "⋯" menu, trying again if the first press came before the page hydrated. */
+async function openEventMenu(page: Page) {
+  await expect(async () => {
+    await page.getByRole('button', { name: `${HARBOUR.event} actions` }).click();
+    await expect(page.getByRole('menu')).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+}
+
+async function openHarbour(page: Page) {
+  await page.goto('/platform/organizations?q=harbour');
+  const href = await page.getByRole('link', { name: HARBOUR.name }).getAttribute('href');
+
+  await page.goto(href ?? '');
+  // The first visit compiles the page in development.
+  await expect(page.getByRole('heading', { level: 1, name: HARBOUR.name })).toBeVisible({
+    timeout: 20_000,
+  });
+}
+
+test.describe('the platform console, as a platform admin', () => {
+  test.use({ storageState: STORAGE_STATE });
+
+  test.beforeEach(async ({ page }) => {
+    await resetHarbour(page.request);
+  });
+
+  test('opens from the account menu, with the overview and every section', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    await page.getByRole('menuitem', { name: 'Platform console' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Platform overview' })).toBeVisible();
+    await expect(page.getByText('Our fees').first()).toBeVisible();
+
+    const sections = page.getByRole('navigation', { name: 'Platform' });
+
+    for (const [link, heading] of [
+      ['Organisations', 'Organisations'],
+      ['Events', 'Events'],
+      ['People', 'People'],
+      ['Orders', 'Orders'],
+      ['Platform log', 'Platform log'],
+      ['System', 'System'],
+    ] as const) {
+      await sections.getByRole('link', { name: link }).click();
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible({
+        timeout: 20_000,
+      });
+    }
+
+    await expect(page.getByRole('table')).toContainText('heartbeat');
+  });
+
+  test('suspends an organisation, which stops its event page, and reinstates it', async ({
+    page,
+  }) => {
+    await openHarbour(page);
+
+    await page.getByRole('button', { name: 'Suspend' }).click();
+    await page.getByRole('button', { name: 'Suspend', exact: true }).last().click();
+    await expect(page.getByText('Say why, in at least 10 characters')).toBeVisible();
+
+    await page.getByLabel('Why?').fill('E2E check: suspending and reinstating');
+    await page.getByRole('button', { name: 'Suspend', exact: true }).last().click();
+    await expect(page.getByText(/Suspended on/)).toBeVisible();
+    await expect(page.getByText('E2E check: suspending and reinstating').first()).toBeVisible();
+
+    // Buyers can't reach or buy it. The cached page itself catches up within a minute.
+    const publicEvent = await page.request.get(`${API}/public/events/harbour-lights-weekender`);
+
+    expect(publicEvent.status()).toBe(404);
+
+    await page.getByRole('button', { name: 'Reinstate' }).click();
+    await page.getByRole('button', { name: 'Reinstate', exact: true }).last().click();
+    await expect(page.getByText(/Suspended on/)).toBeHidden();
+    await expect(page.getByText(/^Reinstated/).first()).toBeVisible();
+  });
+
+  test('keeps a support note on an organisation', async ({ page }) => {
+    const note = `E2E note ${String(Date.now())}`;
+
+    await openHarbour(page);
+    await page.getByLabel('Add a note').fill(note);
+    await page.getByRole('button', { name: 'Save note' }).click();
+    await expect(page.getByText(note)).toBeVisible();
+  });
+
+  test('takes an event down and restores it', async ({ page }) => {
+    await page.goto('/platform/events?q=harbour+lights');
+    await openEventMenu(page);
+    await page.getByRole('menuitem', { name: 'Take down' }).click();
+    await page.getByLabel('Why?').fill('E2E check: taking down and restoring');
+    await page.getByRole('button', { name: 'Take down', exact: true }).last().click();
+
+    await expect(page.getByRole('row', { name: new RegExp(HARBOUR.event) })).toContainText(
+      'Taken down',
+    );
+
+    await openEventMenu(page);
+    await page.getByRole('menuitem', { name: 'Restore' }).click();
+    await page.getByRole('button', { name: 'Restore', exact: true }).last().click();
+
+    await expect(page.getByRole('row', { name: new RegExp(HARBOUR.event) })).not.toContainText(
+      'Taken down',
+    );
+  });
+
+  test('every change is in the platform log', async ({ page }) => {
+    await page.goto('/platform/audit-log?target=EVENT');
+    await expect(
+      page.getByRole('row', { name: /Restored Harbour Lights Weekender/ }).first(),
+    ).toBeVisible();
+  });
+
+  test('shows a person, and won’t let you change your own access', async ({ page }) => {
+    await page.goto('/platform/users?q=admin%40ticketpulse.com');
+    await page.getByRole('link', { name: 'Admin', exact: true }).click();
+
+    await expect(page.getByText('Another admin changes your own access.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Disable account' })).toBeHidden();
+    await expect(page.getByText('Riverside Events')).toBeVisible();
+  });
+});
+
+test.describe('the platform console, as an organiser', () => {
+  test('is not found, and the account menu doesn’t offer it', async ({ page }) => {
+    await signIn(page, FINANCE);
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Platform console' })).toBeHidden();
+    await page.keyboard.press('Escape');
+
+    await page.goto('/platform');
+    await expect(page.getByRole('heading', { name: 'Platform overview' })).toBeHidden();
+    await expect(
+      page
+        .getByRole('heading', { name: 'We can’t find that page' })
+        .or(page.getByRole('heading', { name: "We can't find that page" })),
+    ).toBeVisible();
+  });
+});

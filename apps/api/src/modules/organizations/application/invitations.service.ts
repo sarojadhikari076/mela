@@ -169,11 +169,12 @@ export class InvitationsService {
       throw new InvitationUnavailableError();
     }
 
-    return {
-      id: record.organizationId,
-      name: record.organizationName,
-      slug: (await this.organizations.findById(record.organizationId))?.slug ?? '',
-      role: record.role,
-    };
+    const membership = await this.organizations.findMembership(record.organizationId, user.id);
+
+    if (!membership) {
+      throw new InvitationUnavailableError();
+    }
+
+    return membership;
   }
 }

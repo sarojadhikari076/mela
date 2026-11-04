@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@ticketpulse/db';
 import {
   organizationRoleSchema,
   vatSettingsSchema,
@@ -21,6 +22,37 @@ export type MemberRecord = { id: string; userId: string; role: OrganizationRole;
 
 function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
+}
+
+const ORGANIZATION_WITH_SUSPENSION = {
+  id: true,
+  name: true,
+  slug: true,
+  suspendedAt: true,
+  suspendedReason: true,
+} as const;
+
+function toMembership(
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+    suspendedAt: Date | null;
+    suspendedReason: string | null;
+  },
+  role: string,
+): Membership {
+  const { id, name, slug, suspendedAt, suspendedReason } = organization;
+
+  return {
+    id,
+    name,
+    slug,
+    role: organizationRoleSchema.parse(role),
+    suspension: suspendedAt
+      ? { at: suspendedAt.toISOString(), reason: suspendedReason ?? '' }
+      : null,
+  };
 }
 
 function auditedVat({ vatNumber, vatRateBp }: { vatNumber: string | null; vatRateBp: number }) {
@@ -59,17 +91,69 @@ export class OrganizationsRepository {
     return member && organizationRoleSchema.parse(member.role);
   }
 
+  /** The role, and whether TicketPulse has suspended the organisation, for the policy guard. */
+  async findAccess(
+    organizationId: string,
+    userId: string,
+  ): Promise<{ role: OrganizationRole; isSuspended: boolean } | null> {
+    const member = await this.prisma.member.findUnique({
+      where: { organizationId_userId: { organizationId, userId } },
+      select: { role: true, organization: { select: { suspendedAt: true } } },
+    });
+
+    return (
+      member && {
+        role: organizationRoleSchema.parse(member.role),
+        isSuspended: member.organization.suspendedAt !== null,
+      }
+    );
+  }
+
   async listMemberships(userId: string): Promise<Membership[]> {
     const members = await this.prisma.member.findMany({
       where: { userId },
       orderBy: { createdAt: 'asc' },
-      select: { role: true, organization: { select: { id: true, name: true, slug: true } } },
+      select: { role: true, organization: { select: ORGANIZATION_WITH_SUSPENSION } },
     });
 
-    return members.map(({ role, organization }) => ({
-      ...organization,
-      role: organizationRoleSchema.parse(role),
-    }));
+    return members.map(({ role, organization }) => toMembership(organization, role));
+  }
+
+  async findMembership(organizationId: string, userId: string): Promise<Membership | null> {
+    const member = await this.prisma.member.findUnique({
+      where: { organizationId_userId: { organizationId, userId } },
+      select: { role: true, organization: { select: ORGANIZATION_WITH_SUSPENSION } },
+    });
+
+    return member && toMembership(member.organization, member.role);
+  }
+
+  /**
+   * For TicketPulse staff: a reason suspends, and null reinstates. In their transaction, so the
+   * platform log is written with it. Null if there's no such organisation.
+   */
+  async setSuspension(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    reason: string | null,
+  ): Promise<{ name: string; wasSuspended: boolean } | null> {
+    const organization = await transaction.organization.findUnique({
+      where: { id: organizationId },
+      select: { name: true, suspendedAt: true },
+    });
+
+    if (!organization) {
+      return null;
+    }
+
+    await transaction.organization.update({
+      where: { id: organizationId },
+      data: reason
+        ? { suspendedAt: organization.suspendedAt ?? new Date(), suspendedReason: reason }
+        : { suspendedAt: null, suspendedReason: null },
+    });
+
+    return { name: organization.name, wasSuspended: organization.suspendedAt !== null };
   }
 
   findById(organizationId: string): Promise<Organization | null> {

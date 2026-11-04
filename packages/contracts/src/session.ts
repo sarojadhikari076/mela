@@ -12,6 +12,8 @@ export const currentUserSchema = z.object({
   hasPassword: z.boolean(),
   /** `enforced` is off only on machines that set TWO_FACTOR_REQUIRED=off, such as local ones. */
   twoFactor: z.object({ enabled: z.boolean(), enforced: z.boolean() }),
+  /** TicketPulse staff, who can open the platform console. Null for everyone else. */
+  platformRole: z.enum(['ADMIN', 'SUPPORT']).nullable(),
 });
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;

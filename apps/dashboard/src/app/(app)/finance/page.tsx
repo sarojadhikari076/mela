@@ -70,9 +70,13 @@ export default async function FinancePage({
     sort: 'startsAt',
     dir: 'desc',
   });
-  const names = new Map(events.map(({ id, name }) => [id, name]));
+  const byId = new Map(events.map((event) => [event.id, event]));
   const rows = byEvent.items
-    .map((row) => ({ ...row, name: names.get(row.eventId) ?? 'Archived event' }))
+    .map((row) => {
+      const event = byId.get(row.eventId);
+
+      return { ...row, name: event?.name ?? 'Archived event', slug: event?.slug ?? null };
+    })
     .sort((first, second) => second.gross.amountMinor - first.gross.amountMinor);
   const period = describeRange(days);
   const platformFee = {

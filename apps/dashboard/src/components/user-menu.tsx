@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRightFromSquare, Gear, Persons, Shield } from '@gravity-ui/icons';
+import { ArrowRightFromSquare, Gear, Persons, Server, Shield } from '@gravity-ui/icons';
 import {
   AvatarFallback,
   AvatarRoot,
@@ -19,7 +19,7 @@ import { useRouter } from 'next/navigation';
 import { authClient, runAuthCall } from '../lib/auth-client';
 import { ROLE_LABELS } from '../lib/roles';
 import { ThemeSegment } from '@ticketpulse/ui';
-import type { OrganizationRole } from '@ticketpulse/contracts';
+import type { OrganizationRole, PlatformRole } from '@ticketpulse/contracts';
 
 function initials(name: string): string {
   return name
@@ -33,11 +33,14 @@ export function UserMenu({
   name,
   email,
   role,
+  platformRole,
 }: {
   name: string;
   email: string;
   /** Missing during setup, before there's an organisation. */
   role?: OrganizationRole;
+  /** TicketPulse staff, who can open the platform console from here. */
+  platformRole?: PlatformRole | null;
 }) {
   const router = useRouter();
 
@@ -62,6 +65,8 @@ export function UserMenu({
       router.push('/settings');
     } else if (key === 'security') {
       router.push('/security');
+    } else if (key === 'platform') {
+      router.push('/platform');
     }
   }
 
@@ -99,6 +104,14 @@ export function UserMenu({
               <DropdownItem id="settings" textValue="Settings">
                 <Gear aria-hidden />
                 <Label>Settings</Label>
+              </DropdownItem>
+            </DropdownSection>
+          ) : null}
+          {platformRole ? (
+            <DropdownSection>
+              <DropdownItem id="platform" textValue="Platform console">
+                <Server aria-hidden />
+                <Label>Platform console</Label>
               </DropdownItem>
             </DropdownSection>
           ) : null}

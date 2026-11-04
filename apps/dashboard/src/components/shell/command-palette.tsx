@@ -27,13 +27,12 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } fr
 import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
 import { browserApi } from '../../lib/browser-api';
-import { eventNavItems, NAV_ITEMS, type NavIcon } from '../../lib/navigation';
+import { eventFromPath, eventNavItems, NAV_ITEMS, type NavIcon } from '../../lib/navigation';
 import { useSidebar } from './sidebar-state';
 
 const subscribeToNothing = () => () => undefined;
 const EMPTY_ORDERS = { items: [], page: 1, pageSize: 1, total: 0 };
 
-const EVENT_PATH = /^\/events\/([\da-f-]{36})/;
 const COLLAPSE_SIDEBAR = 'action:sidebar';
 const NEW_EVENT_HREF: Route = '/events/new';
 /** An event's Overview also appears under Events, and ids must be unique in one list. */
@@ -187,13 +186,13 @@ export function CommandPalette({
   const results = query.trim().length < SEARCH_MIN_LENGTH ? null : found;
 
   const currentEvent = useMemo(() => {
-    const id = EVENT_PATH.exec(pathname)?.[1];
+    const slug = eventFromPath(pathname)?.slug;
 
-    return id ? events?.find((event) => event.id === id) : undefined;
+    return slug ? events?.find((event) => event.slug === slug) : undefined;
   }, [events, pathname]);
 
   const inThisEvent: CommandItem[] = currentEvent
-    ? eventNavItems(currentEvent.id, canEditEvents).map(({ href, label, icon }) => ({
+    ? eventNavItems(currentEvent.slug, canEditEvents).map(({ href, label, icon }) => ({
         id: `${HERE_PREFIX}${href}`,
         label,
         keywords: currentEvent.name,
@@ -202,8 +201,8 @@ export function CommandPalette({
     : [];
 
   const eventItems: CommandItem[] = (results?.events ?? events ?? []).map(
-    ({ id, name, city, venueName }) => ({
-      id: `/events/${id}`,
+    ({ slug, name, city, venueName }) => ({
+      id: `/events/${slug}`,
       label: name,
       keywords: `${city} ${venueName}`,
       detail: city,

@@ -57,7 +57,11 @@ export class AuditLog {
     return this.cls.get<AuditActor | undefined>(ACTOR)?.name ?? SYSTEM_ACTOR.name;
   }
 
-  /** Throws rather than recording nobody, so an action can never be anonymous. */
+  /** Who's acting now, or nobody outside a request. The platform log records them in full. */
+  get actor(): AuditActor | null {
+    return this.cls.get<AuditActor | undefined>(ACTOR) ?? null;
+  }
+
   /**
    * A download changes nothing, so it has no transaction of its own. Doc 09: every export of
    * personal data is recorded, with what it held and how many rows, never the rows themselves.

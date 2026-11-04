@@ -40,7 +40,7 @@ Live project state: @docs/STATUS.md
 - Check current library docs with Context7 before using a library API.
 - Write tests first for anything touching money, inventory, auth or tenancy.
 - Don't start the next feature until the current one is verified, unless the owner says so.
-- Test as the seeded account, `admin@ticketpulse.com` with `Admin@123`, so the owner sees the same data. Other roles use `manager@`, `finance@` and `door@ticketpulse.com` with the same password. New features add realistic data to `apps/api/src/seed.ts`, and `pnpm test:e2e` signs in as admin. Only journeys that need a brand-new user create one.
+- Test as the seeded account, `admin@ticketpulse.com` with `Admin@123`, so the owner sees the same data. Other roles use `manager@`, `finance@` and `door@ticketpulse.com` with the same password. Admin is also a platform admin, and `support@ticketpulse.com` is platform support, for the console at `/platform`. New features add realistic data to `apps/api/src/seed.ts`, and `pnpm test:e2e` signs in as admin. Only journeys that need a brand-new user create one.
 
 ## Every slice commit must update the docs
 

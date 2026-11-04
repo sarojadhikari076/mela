@@ -53,9 +53,11 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 
 ## Authorization
 
-Every route must declare a policy. `PolicyGuard` denies anything that does not, and a test fails if a route has none. Available today: `@Public()`, `@Authenticated()` and `@RequireRole()`, in `apps/api/src/core/authorization/policy.ts`. `@RequireRole()` with no roles means any member. The others below arrive with the features that need them.
+Every route must declare a policy. `PolicyGuard` denies anything that does not, and a test fails if a route has none. Available today: `@Public()`, `@Authenticated()`, `@RequireRole()` and `@RequirePlatformRole()`, with `@AllowWhileSuspended()` beside them, in `apps/api/src/core/authorization/policy.ts`. `@RequireRole()` with no roles means any member. The others below arrive with the features that need them.
 
 A user outside the organization gets 404 `ORGANIZATION_NOT_FOUND`, while a member with the wrong role gets 403 `FORBIDDEN`. `apps/api/test/authorization.test.ts` builds its tenant checks from the OpenAPI route list, so a new `:orgId` route is covered automatically.
+
+A member of a suspended organisation can make reads, and only the writes marked `@AllowWhileSuspended()`: refunds, cancelling orders, door scans and replies to attendees. Anything else is 403 `ORGANIZATION_SUSPENDED` (decision 272). `@RequirePlatformRole()` routes answer anyone who isn't TicketPulse staff with 404 (decision 270).
 
 Cookie-authenticated mutations must come from an allow-listed `Origin`, enforced by `OriginGuard`.
 
@@ -231,6 +233,34 @@ POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders
 ```
 
 Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then sends `signal` messages holding a list of `{ topic, eventId }`, at most one a second, and a `ping` every 25 seconds. A `ready` with `resync: true` means signals may have been missed. Topics are `orders`, `inventory`, `checkin`, `refunds` and `events`, and `LIVE_TOPIC_ROLES` in `packages/contracts` says who hears each. Door staff limited to some events only hear those. A signal never carries data: the screen asks its usual route again. The stream ends after 5 minutes so the guard runs again, and each user may hold 10 at once (429 after that). See doc 14, decisions 225 to 231.
+
+### Platform console
+
+```
+/v1/platform/overview                                 GET, staff
+/v1/platform/organizations                            GET, staff
+/v1/platform/organizations/:id                        GET, staff
+/v1/platform/organizations/:id/suspend                POST {reason}, admin
+/v1/platform/organizations/:id/reinstate              POST, admin
+/v1/platform/organizations/:id/notes                  POST {body}, staff
+/v1/platform/events                                   GET, staff
+/v1/platform/events/:id/discovery                     POST {decision, reason?}, admin
+/v1/platform/events/:id/take-down                     POST {reason}, admin
+/v1/platform/events/:id/restore                       POST, admin
+/v1/platform/users                                    GET, staff
+/v1/platform/users/:id                                GET, staff
+/v1/platform/users/:id/sign-out                       POST, staff
+/v1/platform/users/:id/disable                        POST {reason}, admin
+/v1/platform/users/:id/enable                         POST, admin
+/v1/platform/users/:id/reset-two-factor               POST {reason}, admin
+/v1/platform/users/:id/platform-role                  PUT {role}, admin, never your own
+/v1/platform/orders                                   GET, staff
+/v1/platform/audit-log                                GET, staff
+/v1/platform/system                                   GET, staff
+/v1/platform/system/queues/:name/retry                POST, admin
+```
+
+Across every organisation. Each change writes an append-only `platform_audit_entry` in its own transaction. `GET /v1/organizations/:orgId/events/:eventId` also takes an event's slug, which the dashboard's addresses use (decision 275).
 
 ### Inbound webhooks
 

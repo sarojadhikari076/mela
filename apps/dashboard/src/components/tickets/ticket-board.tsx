@@ -438,6 +438,7 @@ export function TicketBoard({
           canEdit={canEdit}
           category={panel.category}
           eventId={event.id}
+          eventSlug={event.slug}
           optionGroups={optionGroups}
           organizationId={organizationId}
           pools={pools}

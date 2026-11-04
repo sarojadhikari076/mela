@@ -64,6 +64,7 @@ export class AttentionService {
               {
                 kind,
                 eventId: event.id,
+                eventSlug: event.slug,
                 eventName: event.name,
                 ticketTypeId: ticket.id,
                 ticketName: ticket.name,
@@ -78,6 +79,7 @@ export class AttentionService {
     const failures = failed.map((event): AttentionItem => ({
       kind: 'PUBLISH_FAILED',
       eventId: event.id,
+      eventSlug: event.slug,
       eventName: event.name,
       ticketTypeId: null,
       ticketName: null,

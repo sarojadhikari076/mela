@@ -1,0 +1,79 @@
+import { EVENT_STATUSES, listPlatformEventsQuerySchema } from '@ticketpulse/contracts';
+import { formatLongDate } from '@ticketpulse/i18n';
+import type { Metadata } from 'next';
+
+import { ListPage } from '../../../../components/data/list-page';
+import { ListScope } from '../../../../components/data/list-scope';
+import { ListToolbar } from '../../../../components/data/list-toolbar';
+import { EventsTable } from '../../../../components/platform/platform-tables';
+import { PageHeader } from '../../../../components/shell/page-header';
+import { readListParams } from '../../../../lib/list-params';
+import { getPlatformEvents } from '../../../../lib/platform';
+import { DISCOVERY_LABELS } from '../../../../lib/platform-labels';
+import { getCurrentUser } from '../../../../lib/session';
+
+export const metadata: Metadata = { title: 'Events · Platform · TicketPulse' };
+
+const STATUS_LABELS = {
+  DRAFT: 'Draft',
+  PUBLISHED: 'Published',
+  CANCELLED: 'Cancelled',
+  ARCHIVED: 'Archived',
+};
+
+export default async function PlatformEventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = readListParams(listPlatformEventsQuerySchema, await searchParams);
+  const [page, user] = await Promise.all([getPlatformEvents(query), getCurrentUser()]);
+
+  return (
+    <ListPage>
+      <PageHeader
+        description="Published events wait for review before TicketPulse lists them. Their own links work either way."
+        title="Events"
+      />
+      <ListScope>
+        <ListToolbar
+          filters={[
+            {
+              param: 'discovery',
+              label: 'Filter by listing',
+              allLabel: 'Any listing',
+              options: (['PENDING', 'APPROVED', 'REJECTED'] as const).map((value) => ({
+                value,
+                label: DISCOVERY_LABELS[value],
+              })),
+            },
+            {
+              param: 'status',
+              label: 'Filter by status',
+              allLabel: 'Any status',
+              options: EVENT_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
+            },
+            {
+              param: 'takenDown',
+              label: 'Taken down',
+              allLabel: 'Taken down or not',
+              options: [{ value: 'yes', label: 'Taken down' }],
+            },
+          ]}
+          searchLabel="Search by name, address or place"
+        />
+        <EventsTable
+          canAct={user?.platformRole === 'ADMIN'}
+          page={{
+            ...page,
+            items: page.items.map((event) => ({
+              ...event,
+              when: formatLongDate(event.startsAt, { timeZone: 'Europe/London' }),
+            })),
+          }}
+          webUrl={process.env.WEB_URL ?? ''}
+        />
+      </ListScope>
+    </ListPage>
+  );
+}

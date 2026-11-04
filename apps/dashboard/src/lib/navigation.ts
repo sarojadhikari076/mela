@@ -69,8 +69,8 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Flat, for the command palette. */
 export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap(({ items }) => items);
 
-export function eventNavItems(eventId: string, canEditEvents: boolean): NavItem[] {
-  const base = `/events/${eventId}`;
+export function eventNavItems(eventSlug: string, canEditEvents: boolean): NavItem[] {
+  const base = `/events/${eventSlug}`;
   const items: NavItem[] = [
     { href: base as Route, label: 'Overview', icon: LayoutHeaderCellsLarge },
     { href: `${base}/tickets` as Route, label: 'Tickets', icon: Ticket },
@@ -89,13 +89,21 @@ export function eventNavItems(eventId: string, canEditEvents: boolean): NavItem[
   return items.filter(({ needsEventEditor }) => canEditEvents || !needsEventEditor);
 }
 
-const EVENT_PATH = /^\/events\/([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})(\/.*)?$/i;
+const EVENT_PATH = /^\/events\/([\da-z]+(?:-[\da-z]+)*)(\/.*)?$/;
+/** The dashboard's own pages under /events, which the API never gives as an event's address. */
+const EVENT_PAGES = new Set(['new']);
 
-/** Which event this address is inside, and which of its pages. */
-export function eventFromPath(pathname: string): { id: string; rest: string } | null {
+/** Which event this address is inside, by its web address, and which of its pages. */
+export function eventFromPath(pathname: string): { slug: string; rest: string } | null {
   const match = EVENT_PATH.exec(pathname);
+  const slug = match?.[1];
 
-  return match?.[1] ? { id: match[1], rest: match[2] ?? '' } : null;
+  return slug && !EVENT_PAGES.has(slug) ? { slug, rest: match[2] ?? '' } : null;
+}
+
+/** Where an event's page is in the dashboard. `page` is the part after it, such as `/orders`. */
+export function eventHref(event: { slug: string }, page = ''): Route {
+  return `/events/${event.slug}${page}` as Route;
 }
 
 export function isActive(href: string, pathname: string, isExact = false): boolean {

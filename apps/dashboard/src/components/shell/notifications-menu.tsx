@@ -95,7 +95,9 @@ export function NotificationsMenu({
                   <NextLink
                     key={`${item.kind}-${item.ticketTypeId ?? item.eventId}`}
                     className="flex items-start gap-3 rounded-xl px-2 py-2.5 outline-none transition-colors hover:bg-default focus-visible:ring-2 focus-visible:ring-focus"
-                    href={`/events/${item.eventId}${item.ticketTypeId ? '/tickets' : ''}` as Route}
+                    href={
+                      `/events/${item.eventSlug}${item.ticketTypeId ? '/tickets' : ''}` as Route
+                    }
                     onClick={() => {
                       setIsOpen(false);
                     }}

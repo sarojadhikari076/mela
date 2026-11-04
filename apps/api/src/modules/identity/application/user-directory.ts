@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { PlatformRole } from '@ticketpulse/contracts';
 
 import { PrismaService } from '../../../core/database/prisma.service.js';
 
@@ -30,6 +31,18 @@ export class UserDirectory {
     const user = await this.prisma.user.findUnique({ where: { id }, select: { createdAt: true } });
 
     return user?.createdAt ?? null;
+  }
+
+  /** Whether they're TicketPulse staff, and whether their account works at all. */
+  async platformAccess(
+    id: string,
+  ): Promise<{ role: PlatformRole | null; isDisabled: boolean } | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { platformRole: true, disabledAt: true },
+    });
+
+    return user && { role: user.platformRole, isDisabled: user.disabledAt !== null };
   }
 
   /** Better Auth keeps a password as an account whose provider is `credential`. */

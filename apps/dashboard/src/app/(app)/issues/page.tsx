@@ -44,22 +44,20 @@ export default async function IssuesPage({
   });
 
   return (
-    <>
-      <PageHeader title={TITLE} description={DESCRIPTION} />
-      <IssuesManager
-        showEvent
-        counts={counts}
-        eventFilter={{
-          param: 'eventId',
-          label: 'Filter by event',
-          allLabel: 'All events',
-          options: events.map(({ id, name }) => ({ value: id, label: name })),
-        }}
-        eventId={null}
-        isFiltered={Boolean(query.q ?? query.kind ?? query.eventId ?? params.status)}
-        organizationId={organization.id}
-        page={withWhen(issues)}
-      />
-    </>
+    <IssuesManager
+      showEvent
+      header={<PageHeader title={TITLE} description={DESCRIPTION} />}
+      counts={counts}
+      eventFilter={{
+        param: 'eventId',
+        label: 'Filter by event',
+        allLabel: 'All events',
+        options: events.map(({ id, name }) => ({ value: id, label: name })),
+      }}
+      eventId={null}
+      isFiltered={Boolean(query.q ?? query.kind ?? query.eventId ?? params.status)}
+      organizationId={organization.id}
+      page={withWhen(issues)}
+    />
   );
 }

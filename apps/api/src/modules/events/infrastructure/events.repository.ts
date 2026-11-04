@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { READINESS_LABELS } from '@ticketpulse/contracts';
+import type { Prisma } from '@ticketpulse/db';
 import type {
   EventAction,
   EventArtworkInput,
@@ -38,8 +39,16 @@ const SEARCHED_FIELDS = ['name', 'venueName', 'city'] as const;
 
 type EventRow = Omit<
   EventView,
-  'startsAt' | 'endsAt' | 'coverImageUrl' | 'logoImageUrl' | 'publishAt' | 'publishFailedAt'
+  | 'startsAt'
+  | 'endsAt'
+  | 'coverImageUrl'
+  | 'logoImageUrl'
+  | 'publishAt'
+  | 'publishFailedAt'
+  | 'takedown'
 > & {
+  takenDownAt: Date | null;
+  takedownReason: string | null;
   publishAt: Date | null;
   publishFailedAt: Date | null;
   coverImageId: string | null;
@@ -57,7 +66,7 @@ function toView({ occurrences, ...row }: EventRow, media: MediaService): EventVi
 
   const { id, name, slug, status, eventType, summary, description } = row;
   const { venueName, venueAddress, city, timezone, feeMode, version } = row;
-  const { minimumAge, refundPolicy, refundPolicyDetails } = row;
+  const { minimumAge, refundPolicy, refundPolicyDetails, discovery } = row;
 
   return {
     id,
@@ -82,8 +91,21 @@ function toView({ occurrences, ...row }: EventRow, media: MediaService): EventVi
     logoImageUrl: media.publicUrl(row.logoImageId),
     startsAt: occurrence.startsAt.toISOString(),
     endsAt: occurrence.endsAt.toISOString(),
+    discovery,
+    takedown: row.takenDownAt
+      ? { at: row.takenDownAt.toISOString(), reason: row.takedownReason ?? '' }
+      : null,
   };
 }
+
+/**
+ * What buyers can reach: not taken down by TicketPulse, from an organisation that isn't
+ * suspended. Doc 14, decision 272.
+ */
+const REACHABLE = {
+  takenDownAt: null,
+  organization: { suspendedAt: null },
+} satisfies Prisma.EventWhereInput;
 
 export type EventCopy = { name: string; slug: string; startsAt: Date; endsAt: Date };
 
@@ -161,7 +183,11 @@ export class EventsRepository {
   /** Public, so it spans organisers, and asks for nothing a card doesn't show. */
   async listUpcomingPublic(now: Date, limit: number): Promise<PublicEventCard[]> {
     const rows = await this.database.occurrence.findMany({
-      where: { endsAt: { gt: now }, event: { status: 'PUBLISHED' } },
+      // Only events TicketPulse has reviewed are listed. Their links work before that.
+      where: {
+        endsAt: { gt: now },
+        event: { status: 'PUBLISHED', discovery: 'APPROVED', ...REACHABLE },
+      },
       orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
       take: limit,
       include: { event: { include: { organization: { select: { name: true } } } } },
@@ -193,7 +219,7 @@ export class EventsRepository {
   /** Slugs are unique across the platform, so this is how a buyer's request finds its tenant. */
   findPublicBySlug(slug: string) {
     return this.database.event.findFirst({
-      where: { slug, status: { in: ['PUBLISHED', 'CANCELLED'] } },
+      where: { slug, status: { in: ['PUBLISHED', 'CANCELLED'] }, ...REACHABLE },
       select: { id: true, organizationId: true, organization: { select: { name: true } } },
     });
   }
@@ -201,6 +227,16 @@ export class EventsRepository {
   async find(id: string): Promise<EventView | null> {
     const row = await this.prisma.client.event.findUnique({
       where: { id },
+      include: WITH_OCCURRENCES,
+    });
+
+    return row && toView(row, this.media);
+  }
+
+  /** Scoped like `find`, so another organisation's address answers as missing. */
+  async findBySlug(slug: string): Promise<EventView | null> {
+    const row = await this.prisma.client.event.findUnique({
+      where: { slug },
       include: WITH_OCCURRENCES,
     });
 
@@ -482,5 +518,56 @@ export class EventsRepository {
     });
 
     return toView(row, this.media);
+  }
+
+  /**
+   * For TicketPulse staff, across organisations, in their transaction so the platform log is
+   * written with the change. Null if there's no such event.
+   */
+  async setDiscovery(
+    transaction: Prisma.TransactionClient,
+    id: string,
+    discovery: 'APPROVED' | 'REJECTED',
+  ): Promise<{ name: string; organizationId: string; slug: string } | null> {
+    const event = await transaction.event.findUnique({
+      where: { id },
+      select: { name: true, organizationId: true, slug: true },
+    });
+
+    if (event) {
+      await transaction.event.update({ where: { id }, data: { discovery } });
+    }
+
+    return event;
+  }
+
+  /** A reason takes it down, and null restores it. Returns what it was, or null if it's missing. */
+  async setTakedown(
+    transaction: Prisma.TransactionClient,
+    id: string,
+    reason: string | null,
+  ): Promise<{ name: string; organizationId: string; slug: string; wasDown: boolean } | null> {
+    const event = await transaction.event.findUnique({
+      where: { id },
+      select: { name: true, organizationId: true, slug: true, takenDownAt: true },
+    });
+
+    if (!event) {
+      return null;
+    }
+
+    await transaction.event.update({
+      where: { id },
+      data: reason
+        ? { takenDownAt: event.takenDownAt ?? new Date(), takedownReason: reason }
+        : { takenDownAt: null, takedownReason: null },
+    });
+
+    return {
+      name: event.name,
+      organizationId: event.organizationId,
+      slug: event.slug,
+      wasDown: event.takenDownAt !== null,
+    };
   }
 }
