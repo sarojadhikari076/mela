@@ -2,12 +2,18 @@ import type { INestApplication } from '@nestjs/common';
 import { currentUserSchema, problemSchema } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
 import { anyAddress } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+
+// Before the imports, because the environment is read as the app's modules load. This file proves
+// sign-in's limit, which is off for the rest of the suite.
+vi.hoisted(() => {
+  process.env.RATE_LIMITS = 'on';
+});
 
 // Each sign-in and sign-up comes from its own address, as across the suite, so another file using
 // up the loopback address's limit can't reach these.

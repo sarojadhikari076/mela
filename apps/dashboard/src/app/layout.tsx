@@ -5,6 +5,7 @@ import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 
 import './globals.css';
+import { HydrationMarker } from '@ticketpulse/ui';
 
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-sans' });
 const displayFont = Archivo({
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <ThemeProvider disableTransitionOnChange attribute="class" nonce={nonce}>
           {children}
         </ThemeProvider>
+        <HydrationMarker />
       </body>
     </html>
   );

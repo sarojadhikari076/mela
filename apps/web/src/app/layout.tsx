@@ -7,6 +7,7 @@ import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '../lib/site';
 import './globals.css';
+import { HydrationMarker } from '@ticketpulse/ui';
 
 const bodyFont = Space_Grotesk({ subsets: ['latin'], variable: '--font-sans' });
 const displayFont = Archivo({
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="flex flex-1 flex-col">{children}</div>
           <SiteFooter />
         </ThemeProvider>
+        <HydrationMarker />
       </body>
     </html>
   );

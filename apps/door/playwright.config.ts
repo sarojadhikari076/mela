@@ -1,10 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** Runs against the real stack, so `pnpm dev` must be running. See docs/11-engineering-standards.md. */
+/**
+ * Runs against the real stack. `pnpm test:e2e` starts production builds and runs files side by
+ * side, and `pnpm test:e2e:dev` runs one at a time against `pnpm dev`. See doc 11.
+ */
 export default defineConfig({
   testDir: 'e2e',
-  // Sign-in is rate limited per address, so these run one at a time.
-  workers: 1,
+  // One at a time against a dev server, which compiles pages as they're asked for. The production
+  // run sets more, because nothing compiles and rate limits are off locally (doc 14, decision 285).
+  workers: Number(process.env.E2E_WORKERS ?? 1),
+  // Generous, so a busy machine is slower rather than failing. A real problem still fails. The
+  // test's own limit is twice Playwright's default, so a few slow steps don't add up to a failure.
+  expect: { timeout: 10_000 },
+  timeout: 60_000,
   reporter: 'list',
   use: {
     ...devices['Pixel 7'],

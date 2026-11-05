@@ -203,9 +203,10 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       // signed in. Doc 14, decision 248.
       accountLinking: { disableImplicitLinking: true },
     },
-    // Better Auth only turns this on in production by default.
+    // On wherever ours are: everywhere deployed, and off locally, where every browser test signs in
+    // from one address. Better Auth's own default is production only.
     rateLimit: {
-      enabled: true,
+      enabled: env.get('RATE_LIMITS') === 'on',
       customStorage: createRateLimitStorage(redis),
       customRules: {
         '/sign-in/email': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },

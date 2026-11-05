@@ -17,7 +17,7 @@
     "boundaries": "turbo run boundaries",
     "test": "turbo run test",
     "test:integration": "turbo run test:integration",
-    "test:e2e": "pnpm --filter @ticketpulse/dashboard test:e2e && pnpm --filter @ticketpulse/door test:e2e",
+    "test:e2e": "bash scripts/e2e.sh",
     "check": "pnpm format:check && turbo run lint typecheck boundaries test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -34,7 +34,8 @@
     "openapi": "turbo run openapi",
     "emails:preview": "pnpm --filter @ticketpulse/emails preview",
     "prepare": "[ -n \"$CI\" ] || husky",
-    "platform:grant": "pnpm --filter @ticketpulse/api platform:grant"
+    "platform:grant": "pnpm --filter @ticketpulse/api platform:grant",
+    "test:e2e:dev": "pnpm --filter @ticketpulse/dashboard test:e2e && pnpm --filter @ticketpulse/door test:e2e"
   },
   "devDependencies": {
     "husky": "catalog:",

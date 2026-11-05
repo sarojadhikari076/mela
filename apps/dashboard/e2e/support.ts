@@ -1,7 +1,52 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
-/** Every test fails on an uncaught page error, such as a hydration mismatch. */
+/** Our own apps, which mark the page once React has hydrated it. Mailpit and Stripe don't. */
+const HYDRATED_ORIGINS = /^http:\/\/localhost:300[0-2]$/;
+
+/**
+ * Waits until React has hydrated and every streamed section has arrived. Typing into a form before
+ * hydration is lost, and a section still streaming exists twice for a moment: once hidden, waiting
+ * to be swapped in.
+ */
+export async function untilHydrated(page: Page): Promise<void> {
+  if (HYDRATED_ORIGINS.test(new URL(page.url()).origin)) {
+    // A section that was abandoned, as by Not found, leaves an empty one behind, so only waiting
+    // content counts.
+    await page.waitForFunction(
+      () =>
+        document.documentElement.dataset.hydrated === 'true' &&
+        [...document.querySelectorAll('div[hidden][id^="S:"]')].every((segment) =>
+          [...segment.children].every(({ tagName }) => tagName === 'TEMPLATE'),
+        ),
+    );
+  }
+}
+
+/**
+ * Every test fails on an uncaught page error, such as a hydration mismatch. Loading or reloading a
+ * page waits for hydration, so a test never acts before the page can respond.
+ */
 export const test = base.extend<{ noPageErrors: undefined }>({
+  page: async ({ page }, provide) => {
+    const goto = page.goto.bind(page);
+    const reload = page.reload.bind(page);
+
+    page.goto = async (...args) => {
+      const response = await goto(...args);
+
+      await untilHydrated(page);
+
+      return response;
+    };
+    page.reload = async (...args) => {
+      const response = await reload(...args);
+
+      await untilHydrated(page);
+
+      return response;
+    };
+    await provide(page);
+  },
   noPageErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];

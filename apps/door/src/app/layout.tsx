@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { ServiceWorker } from '../components/service-worker';
 import './globals.css';
+import { HydrationMarker } from '@ticketpulse/ui';
 
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col bg-black text-white">
         {children}
         <ServiceWorker />
+        <HydrationMarker />
       </body>
     </html>
   );

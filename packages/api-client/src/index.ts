@@ -88,7 +88,8 @@ export * from './generated/index.js';
 
 export type ApiClient = Client;
 
-const REQUEST_TIMEOUT_MS = 3_000;
+/** A stopped API refuses at once, so this only cuts off one that is stuck. Doc 14, decision 285. */
+const REQUEST_TIMEOUT_MS = 10_000;
 const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
 
 export function createApiClient({
