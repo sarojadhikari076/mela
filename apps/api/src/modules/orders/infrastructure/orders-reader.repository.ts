@@ -10,10 +10,10 @@ import type {
 } from '@ticketpulse/contracts';
 import { Prisma } from '@ticketpulse/db';
 
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { everyWord, pageWindow } from '../../../core/http/pagination.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { everyWord, pageWindow } from '#core/http/pagination.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 const WITH_ITEMS = {
   items: { orderBy: { id: 'asc' } },

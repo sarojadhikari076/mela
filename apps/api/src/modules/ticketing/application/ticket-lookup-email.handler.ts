@@ -2,10 +2,11 @@ import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { renderTicketLookupEmail } from '@ticketpulse/emails';
 import { z } from 'zod';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { EmailSender } from '../../../core/email/email-sender.js';
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
-import { Clock } from '../../../core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { Clock } from '#core/time/clock.js';
+
 import { OrdersRepository } from '../../orders/index.js';
 import { hashLookupCode, hashLookupEmail, newLookupCode } from '../domain/lookup-code.js';
 import { TicketLookupsRepository } from '../infrastructure/ticket-lookups.repository.js';

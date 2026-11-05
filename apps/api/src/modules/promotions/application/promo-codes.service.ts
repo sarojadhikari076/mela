@@ -12,11 +12,12 @@ import {
   type PromoCodeView,
 } from '@ticketpulse/contracts';
 
-import { toCsv } from '../../../core/http/csv.js';
-import { parseVersion } from '../../../core/http/if-match.js';
-import { toPage } from '../../../core/http/pagination.js';
-import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
-import { Clock } from '../../../core/time/clock.js';
+import { toCsv } from '#core/http/csv.js';
+import { parseVersion } from '#core/http/if-match.js';
+import { toPage } from '#core/http/pagination.js';
+import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { PromoBatchTooLargeError, PromoCodeNotFoundError } from '../domain/promo-errors.js';
 import { copyableCodes, promoState } from '../domain/promo-rules.js';

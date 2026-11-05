@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 type GateFields = { name: string; ticketTypeIds: string[] };
 type EventLabel = { id: string; name: string };

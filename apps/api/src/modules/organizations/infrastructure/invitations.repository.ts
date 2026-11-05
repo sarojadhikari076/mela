@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { invitableRoleSchema, type InvitableRole } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+
 import { InvitationAlreadyPendingError } from '../domain/organization-errors.js';
 
 const PENDING = 'pending';

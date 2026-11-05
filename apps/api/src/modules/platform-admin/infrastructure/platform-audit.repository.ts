@@ -11,9 +11,9 @@ import {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { everyWord, pageWindow, toPage } from '../../../core/http/pagination.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
 
 const SEARCHED_FIELDS = ['actorName', 'actorEmail', 'targetLabel', 'reason'] as const;
 const HISTORY_LIMIT = 50;

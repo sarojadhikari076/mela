@@ -1,7 +1,8 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
 
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+
 import { REFUND_CHANGED_TOPIC } from '../../payments/index.js';
 
 import { RefundSettlement } from './refund-settlement.service.js';

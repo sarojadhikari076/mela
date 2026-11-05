@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
-import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 export type NewGuestImport = Omit<Prisma.GuestImportUncheckedCreateInput, 'id' | 'createdAt'>;
 

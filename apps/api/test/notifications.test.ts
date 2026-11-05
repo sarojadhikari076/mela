@@ -4,13 +4,14 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { AuditLog, SYSTEM_ACTOR } from '../src/core/audit/audit-log.js';
-import { EnvService } from '../src/core/config/env.service.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
-import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
-import { TenantContext } from '../src/core/tenancy/tenant-context.js';
-import { Clock } from '../src/core/time/clock.js';
+import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
+import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../src/modules/events/index.js';
 import { AccountEmailHandler } from '../src/modules/identity/application/account-email.handler.js';
 import { UserDirectory } from '../src/modules/identity/index.js';

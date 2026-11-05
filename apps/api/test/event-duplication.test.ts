@@ -4,7 +4,8 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { EventCopyRepository } from '../src/modules/catalog/infrastructure/event-copy.repository.js';
 import { imageKey } from '../src/modules/media/domain/image-keys.js';
 import { ObjectStorage } from '../src/modules/media/infrastructure/object-storage.js';

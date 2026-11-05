@@ -3,7 +3,8 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { PASSWORD_CHANGED_TOPIC } from '../src/modules/identity/application/password-email.handler.js';
 
 import { anyAddress, createAccount, DASHBOARD_ORIGIN, type Account } from './support/accounts.js';

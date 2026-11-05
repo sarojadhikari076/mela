@@ -247,6 +247,36 @@ packages, then parent and then sibling imports, each block sorted and blank-line
 found one real mess a human had been reading past: a `type IssueRow` declaration sitting inside
 `issues-manager.tsx`'s import block.
 
+### Slice 3, done on 5 November 2026: `#core/*`, and one less dependency
+
+`@nestjs-cls/transactional` and its Prisma adapter are gone from `database.module.ts`, from
+`apps/api/package.json` and from the catalog. Nothing shipped used them. `nestjs-cls` itself stays,
+because `TenantContext` and `AuditLog` read its request store.
+
+`apps/api/test/transactions.test.ts` was the one caller, and it proved PgBouncer's behaviour
+through the plugin rather than through the style the API actually writes. It is rewritten with
+`prisma.$transaction` and a client passed by hand, so its five assertions — two services
+committing as one unit, a rollback, one backend connection per transaction, 200 parallel queries,
+and 25 writers serialised by an advisory lock — now prove the thing in production. Doc 05's version
+table called this the unit of work; it now says what the code does and why.
+
+`#core/*` replaces 493 deep relative imports across 216 files, including the integration tests'
+`../src/core/…`. It is a Node subpath import, not a bundler alias, and it needs four places to
+agree, which is worth writing down:
+
+| Reader | How it resolves `#core/foo.js` |
+|---|---|
+| Node, at runtime | `package.json` `imports`, whose `default` is `./dist/core/foo.js` |
+| TypeScript | `paths` in `tsconfig.json`, `./src/core/foo.ts`, with no `baseUrl` |
+| Vitest | `resolve.conditions: ['source', …]`, which picks the `source` branch of the same `imports` entry |
+| dependency-cruiser | the same `source` condition, in `conditionNames` |
+
+The cruiser is the one that matters and the one that nearly went wrong: with the default conditions
+it followed `imports` to `./dist`, found nothing, and reported 439 `#core/…` edges as unresolved
+while still passing. A rule can only judge a dependency it can see, so the graph was checked for
+unresolved local specifiers after the change, and there are none. `#modules/*` is still deliberately
+not aliased, so `module-public-surface` keeps working on paths.
+
 ### Still to do in Phase 2
 
 3. **Split the files over 300 lines**, each with a named target: the five dashboard drawers, `events.repository.ts`, `guests.service.ts`, `platform-read.repository.ts`, `checkouts.service.ts`, `orders.service.ts`. Leave the other 20 large files alone, per doc 11's "three similar lines beat a premature helper".

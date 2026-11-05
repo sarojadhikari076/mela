@@ -9,8 +9,9 @@ import {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Public } from '../../../core/authorization/policy.js';
-import { TICKET_LOOKUP_LIMIT } from '../../../core/rate-limit/rate-limit.module.js';
+import { Public } from '#core/authorization/policy.js';
+import { TICKET_LOOKUP_LIMIT } from '#core/rate-limit/rate-limit.module.js';
+
 import { TicketLookupService } from '../application/ticket-lookup.service.js';
 
 class RequestTicketLookupDto extends createZodDto(requestTicketLookupSchema) {}

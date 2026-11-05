@@ -45,7 +45,8 @@ import type {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { RequireRole } from '#core/authorization/policy.js';
+
 import { GuestsService } from '../application/guests.service.js';
 
 class GuestInputDto extends createZodDto(guestInputSchema) {}

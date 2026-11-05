@@ -2,13 +2,14 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 
-import { CoreModule } from './core/core.module.js';
-import { HealthModule } from './core/health/health.module.js';
-import { OriginGuard } from './core/http/origin.guard.js';
-import { ProblemDetailsFilter } from './core/http/problem-details.filter.js';
-import { LiveStreamModule } from './core/live/live.module.js';
-import { RateLimitModule } from './core/rate-limit/rate-limit.module.js';
-import { SessionThrottlerGuard } from './core/rate-limit/session-throttler.guard.js';
+import { CoreModule } from '#core/core.module.js';
+import { HealthModule } from '#core/health/health.module.js';
+import { OriginGuard } from '#core/http/origin.guard.js';
+import { ProblemDetailsFilter } from '#core/http/problem-details.filter.js';
+import { LiveStreamModule } from '#core/live/live.module.js';
+import { RateLimitModule } from '#core/rate-limit/rate-limit.module.js';
+import { SessionThrottlerGuard } from '#core/rate-limit/session-throttler.guard.js';
+
 import { AuditModule } from './modules/audit/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
 import { CheckinModule } from './modules/checkin/index.js';

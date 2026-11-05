@@ -20,7 +20,8 @@ import {
 import type { EventView, ImageUpload, ImageView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { RequireRole } from '#core/authorization/policy.js';
+
 import { EventsService } from '../application/events.service.js';
 
 class ImageUploadInputDto extends createZodDto(imageUploadInputSchema) {}

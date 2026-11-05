@@ -13,8 +13,9 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { EnvService } from '../src/core/config/env.service.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { OrdersRepository } from '../src/modules/orders/index.js';
 import { signTicket, TicketsRepository } from '../src/modules/ticketing/index.js';
 

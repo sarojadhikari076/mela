@@ -21,7 +21,8 @@ import {
 import type { EventReadiness, EventView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { RequireRole } from '#core/authorization/policy.js';
+
 import { EventDuplicationService } from '../application/event-duplication.service.js';
 import { EventLifecycleService } from '../application/event-lifecycle.service.js';
 

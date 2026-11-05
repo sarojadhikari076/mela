@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { Clock } from '../../../core/time/clock.js';
+import { Clock } from '#core/time/clock.js';
+
 import {
   PAYMENT_SUCCEEDED_TOPIC,
   REFUND_CHANGED_TOPIC,

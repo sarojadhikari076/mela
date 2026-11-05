@@ -10,10 +10,11 @@ import { Reflector } from '@nestjs/core';
 import { isEventScoped } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { POLICY_KEY, SUSPENSION_KEY, type Policy } from '../../../core/authorization/policy.js';
-import { EventNotAssignedError } from '../../../core/tenancy/event-scope.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { POLICY_KEY, SUSPENSION_KEY, type Policy } from '#core/authorization/policy.js';
+import { EventNotAssignedError } from '#core/tenancy/event-scope.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
 import {
   OrganizationNotFoundError,

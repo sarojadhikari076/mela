@@ -7,8 +7,9 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { parseEnv } from '../src/core/config/env.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { parseEnv } from '#core/config/env.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { StripeWebhookProcessor } from '../src/modules/payments/application/stripe-webhook.processor.js';
 import type { StripeAccountState } from '../src/modules/payments/domain/payout-status.js';
 

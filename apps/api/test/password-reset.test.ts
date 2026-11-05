@@ -3,10 +3,11 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { EnvService } from '../src/core/config/env.service.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
-import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
+import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+
 import {
   PASSWORD_CHANGED_TOPIC,
   PASSWORD_RESET_REQUESTED_TOPIC,

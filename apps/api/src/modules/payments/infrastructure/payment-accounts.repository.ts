@@ -2,8 +2,9 @@ import { Injectable } from '@nestjs/common';
 import type { PayoutStatus } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { writeTeamNotice } from '../../organizations/index.js';
 import {
   payoutStatus,

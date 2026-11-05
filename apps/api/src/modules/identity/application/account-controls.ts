@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { PlatformRole } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+
 import { TWO_FACTOR_CHANGED_TOPIC } from '../infrastructure/account-outbox.js';
 
 export type AccountTarget = { name: string; email: string };

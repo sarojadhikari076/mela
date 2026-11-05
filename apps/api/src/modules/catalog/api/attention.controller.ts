@@ -10,7 +10,8 @@ import { attentionListSchema, problemSchema } from '@ticketpulse/contracts';
 import type { AttentionList } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { RequireRole } from '#core/authorization/policy.js';
+
 import { AttentionService } from '../application/attention.service.js';
 
 class AttentionListDto extends createZodDto(attentionListSchema) {}

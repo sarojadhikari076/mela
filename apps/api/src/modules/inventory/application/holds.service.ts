@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { normalizeHoldItems, type HoldItem } from '../domain/hold-items.js';
 import { HoldsRepository } from '../infrastructure/holds.repository.js';
 

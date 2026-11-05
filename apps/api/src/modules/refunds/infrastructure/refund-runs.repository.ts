@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
-import { PrismaService } from '../../../core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 
 const LIVE = ['PAID', 'PARTIALLY_REFUNDED'] as const;
 const REPORT_LIMIT = 50_000;

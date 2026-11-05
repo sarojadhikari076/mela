@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 /** Also the answer to a wrong token, so a stranger can't learn that a checkout exists. */
 export class CheckoutNotFoundError extends DomainError {

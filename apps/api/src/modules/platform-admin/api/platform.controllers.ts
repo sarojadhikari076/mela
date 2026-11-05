@@ -56,7 +56,8 @@ import type {
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 
-import { RequirePlatformRole } from '../../../core/authorization/policy.js';
+import { RequirePlatformRole } from '#core/authorization/policy.js';
+
 import { PlatformActionsService } from '../application/platform-actions.service.js';
 import { PlatformReadService } from '../application/platform-read.service.js';
 import { PlatformSystemService } from '../application/platform-system.service.js';

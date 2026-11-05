@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
-import { PrismaService } from '../../../core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 
 const SWEEP_BATCH_SIZE = 50;
 

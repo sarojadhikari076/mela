@@ -2,7 +2,8 @@ import type { INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+
 import {
   ISSUE_REPORTED_TOPIC,
   ISSUE_REPORTER_UPDATE_TOPIC,

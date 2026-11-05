@@ -29,12 +29,10 @@ import {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Public, RequireRole } from '../../../core/authorization/policy.js';
-import { parseVersion } from '../../../core/http/if-match.js';
-import {
-  ORDER_EMAIL_LIMIT,
-  ORDER_LOOKUP_LIMIT,
-} from '../../../core/rate-limit/rate-limit.module.js';
+import { Public, RequireRole } from '#core/authorization/policy.js';
+import { parseVersion } from '#core/http/if-match.js';
+import { ORDER_EMAIL_LIMIT, ORDER_LOOKUP_LIMIT } from '#core/rate-limit/rate-limit.module.js';
+
 import { OrderTicketsService } from '../application/order-tickets.service.js';
 
 const TOKEN_HEADER = 'x-order-token';

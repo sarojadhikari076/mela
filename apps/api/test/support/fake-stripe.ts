@@ -1,7 +1,8 @@
 import { ConfigService } from '@nestjs/config';
 
-import { parseEnv } from '../../src/core/config/env.js';
-import { EnvService } from '../../src/core/config/env.service.js';
+import { parseEnv } from '#core/config/env.js';
+import { EnvService } from '#core/config/env.service.js';
+
 import { RefundRefusedError } from '../../src/modules/payments/domain/payment-errors.js';
 import type { StripeAccountState } from '../../src/modules/payments/domain/payout-status.js';
 import type {

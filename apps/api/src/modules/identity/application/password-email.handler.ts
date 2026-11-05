@@ -3,9 +3,10 @@ import { renderPasswordChangedEmail, renderPasswordResetEmail } from '@ticketpul
 import { symmetricDecrypt } from 'better-auth/crypto';
 import { z } from 'zod';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { EmailSender } from '../../../core/email/email-sender.js';
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
+import { EnvService } from '#core/config/env.service.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+
 import {
   PASSWORD_CHANGED_TOPIC,
   PASSWORD_RESET_REQUESTED_TOPIC,

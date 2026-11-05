@@ -31,7 +31,8 @@ import {
 import type { OptionGroupList, OptionGroupView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { RequireRole } from '#core/authorization/policy.js';
+
 import { OptionGroupsService } from '../application/option-groups.service.js';
 
 class OptionGroupInputDto extends createZodDto(optionGroupInputSchema) {}

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { RefundRunsRepository } from '../infrastructure/refund-runs.repository.js';
 
 /** What the bell asks: the caller's cancelled events that still owe buyers money. */

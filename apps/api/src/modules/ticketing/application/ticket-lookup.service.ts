@@ -5,10 +5,11 @@ import type {
   VerifyTicketLookup,
 } from '@ticketpulse/contracts';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
-import { Clock } from '../../../core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+import { Clock } from '#core/time/clock.js';
+
 import { OrdersRepository, signOrder } from '../../orders/index.js';
 import { hashLookupCode, hashLookupEmail } from '../domain/lookup-code.js';
 import { LookupCodeNotValidError } from '../domain/ticket-errors.js';

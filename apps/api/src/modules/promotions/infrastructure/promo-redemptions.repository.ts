@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
-import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { PromoCodeNotValidError } from '../domain/promo-errors.js';
 
 const LIVE: Prisma.EnumPromoRedemptionStatusFilter = { in: ['HELD', 'CONFIRMED'] };

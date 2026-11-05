@@ -10,9 +10,10 @@ import type {
 } from '@ticketpulse/contracts';
 import { canGrantRole, isUuid } from '@ticketpulse/contracts';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { UserDirectory } from '../../identity/index.js';
 import { invitationIdOf, verifyInvitation } from '../domain/invitation-token.js';
 import {

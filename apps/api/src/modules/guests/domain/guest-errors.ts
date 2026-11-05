@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class GuestNotFoundError extends DomainError {
   readonly code = 'GUEST_NOT_FOUND';

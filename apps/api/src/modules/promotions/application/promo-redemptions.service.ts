@@ -3,8 +3,9 @@ import { promoCodeTextSchema } from '@ticketpulse/contracts';
 import type { PromoDiscountType } from '@ticketpulse/contracts';
 import type { Discount } from '@ticketpulse/pricing';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { PromoCodeNotValidError } from '../domain/promo-errors.js';
 import {
   appliesTo,

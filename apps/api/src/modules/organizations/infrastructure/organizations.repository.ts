@@ -10,10 +10,11 @@ import {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+
 import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
 
 import { MEMBER_REMOVED_TOPIC, MEMBER_ROLE_CHANGED_TOPIC } from './team-notices.js';

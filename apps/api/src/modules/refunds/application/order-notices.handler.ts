@@ -5,13 +5,14 @@ import { formatMoney } from '@ticketpulse/i18n';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { EmailSender } from '../../../core/email/email-sender.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository, signOrder, type OrderRecord } from '../../orders/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';

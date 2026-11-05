@@ -10,7 +10,8 @@ import {
 import type { PublicAvailability, PublicEvent, PublicEventList } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Public } from '../../../core/authorization/policy.js';
+import { Public } from '#core/authorization/policy.js';
+
 import { PublicEventsService } from '../application/public-events.service.js';
 
 class PublicEventDto extends createZodDto(publicEventSchema) {}

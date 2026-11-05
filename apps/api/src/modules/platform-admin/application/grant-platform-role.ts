@@ -1,7 +1,8 @@
 import type { PlatformRole } from '@ticketpulse/contracts';
 import type { PrismaClient } from '@ticketpulse/db';
 
-import { SYSTEM_ACTOR } from '../../../core/audit/audit-log.js';
+import { SYSTEM_ACTOR } from '#core/audit/audit-log.js';
+
 import { ROLE_LABELS } from '../domain/platform-roles.js';
 
 export type GrantResult =

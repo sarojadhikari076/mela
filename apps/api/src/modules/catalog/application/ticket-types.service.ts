@@ -12,8 +12,9 @@ import type {
 } from '@ticketpulse/contracts';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 
-import { parseVersion } from '../../../core/http/if-match.js';
-import { Clock } from '../../../core/time/clock.js';
+import { parseVersion } from '#core/http/if-match.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { PoolsService, type PoolStock } from '../../inventory/index.js';
 import { MediaService } from '../../media/index.js';

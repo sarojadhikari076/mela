@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 /** The dashboard sends the person to Security when it sees this code. */
 export class TwoFactorRequiredError extends DomainError {

@@ -1,4 +1,4 @@
-import type { RedisService } from '../../../core/redis/redis.service.js';
+import type { RedisService } from '#core/redis/redis.service.js';
 
 const KEY_PREFIX = 'rate-limit:auth:';
 

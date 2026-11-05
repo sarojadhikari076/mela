@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { EVENT_SCOPED_ROLES, type EventScopedRole } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 
 const WITH_USER = {
   user: { select: { name: true, email: true } },

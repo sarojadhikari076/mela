@@ -27,8 +27,9 @@ import type {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Authenticated, Public, RequireRole } from '../../../core/authorization/policy.js';
-import { INVITATION_LIMIT } from '../../../core/rate-limit/rate-limit.module.js';
+import { Authenticated, Public, RequireRole } from '#core/authorization/policy.js';
+import { INVITATION_LIMIT } from '#core/rate-limit/rate-limit.module.js';
+
 import { InvitationsService } from '../application/invitations.service.js';
 
 class InviteMemberDto extends createZodDto(inviteMemberSchema) {}

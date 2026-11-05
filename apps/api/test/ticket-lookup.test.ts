@@ -6,11 +6,12 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { EnvService } from '../src/core/config/env.service.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import type { EmailSender } from '../src/core/email/email-sender.js';
-import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
-import { Clock } from '../src/core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import type { EmailSender } from '#core/email/email-sender.js';
+import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { Clock } from '#core/time/clock.js';
+
 import { OrdersRepository, signOrder } from '../src/modules/orders/index.js';
 import { TicketLookupEmailHandler } from '../src/modules/ticketing/application/ticket-lookup-email.handler.js';
 import { TICKET_LOOKUP_REQUESTED_TOPIC } from '../src/modules/ticketing/application/ticket-lookup.service.js';

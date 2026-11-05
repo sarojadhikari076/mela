@@ -2,10 +2,11 @@ import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { renderInvitationEmail } from '@ticketpulse/emails';
 import { z } from 'zod';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { EmailSender } from '../../../core/email/email-sender.js';
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
-import { Clock } from '../../../core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { Clock } from '#core/time/clock.js';
+
 import { UserDirectory } from '../../identity/index.js';
 import { signInvitation } from '../domain/invitation-token.js';
 import {

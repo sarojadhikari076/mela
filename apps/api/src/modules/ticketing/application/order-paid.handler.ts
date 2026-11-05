@@ -1,7 +1,8 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
 
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+
 import {
   ATTENDEE_EMAIL_REQUESTED_TOPIC,
   ORDER_EMAIL_REQUESTED_TOPIC,

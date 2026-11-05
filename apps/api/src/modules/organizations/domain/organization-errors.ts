@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class OrganizationNotFoundError extends DomainError {
   readonly code = 'ORGANIZATION_NOT_FOUND';

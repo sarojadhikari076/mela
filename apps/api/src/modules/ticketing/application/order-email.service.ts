@@ -17,10 +17,11 @@ import { formatDate, formatLongDate, formatMoney, formatTime } from '@ticketpuls
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { EmailSender, type EmailAttachment } from '../../../core/email/email-sender.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { EmailSender, type EmailAttachment } from '#core/email/email-sender.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository, signOrder, type OrderRecord } from '../../orders/index.js';
 import { startsIn } from '../domain/starts-in.js';

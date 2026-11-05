@@ -4,7 +4,8 @@ import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { AccountReconciliation } from '../src/modules/payments/application/account-reconciliation.service.js';
 
 import { createAccount, createOrganization } from './support/accounts.js';

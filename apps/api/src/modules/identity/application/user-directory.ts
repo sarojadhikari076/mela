@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { PlatformRole } from '@ticketpulse/contracts';
 
-import { PrismaService } from '../../../core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 
 export type UserSummary = { id: string; name: string; email: string };
 

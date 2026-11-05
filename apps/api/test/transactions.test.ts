@@ -2,25 +2,25 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable, type INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
-import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
+import type { Prisma } from '@ticketpulse/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CoreModule } from '../src/core/core.module.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { CoreModule } from '#core/core.module.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 
 function verificationRow(identifier: string) {
   return { identifier, value: 'test', expiresAt: new Date('2030-01-01T00:00:00Z') };
 }
 
+/**
+ * A second service writing inside someone else's transaction, which it can only do because the
+ * client is an argument. Every one of the API's 93 transactions threads it this way: there is no
+ * ambient context to forget to open, and a raw query goes through the same client as a model call.
+ */
 @Injectable()
 class AuditWriter {
-  constructor(
-    private readonly txHost: TransactionHost<TransactionalAdapterPrisma<PrismaService>>,
-  ) {}
-
-  async write(identifier: string): Promise<void> {
-    await this.txHost.tx.verification.create({ data: verificationRow(identifier) });
+  async write(transaction: Prisma.TransactionClient, identifier: string): Promise<void> {
+    await transaction.verification.create({ data: verificationRow(identifier) });
   }
 }
 
@@ -29,45 +29,48 @@ type WriteBothArgs = { thenFail: boolean };
 @Injectable()
 class UnitOfWork {
   constructor(
-    private readonly txHost: TransactionHost<TransactionalAdapterPrisma<PrismaService>>,
+    private readonly prisma: PrismaService,
     private readonly audit: AuditWriter,
   ) {}
 
-  /** Two services writing through the shared transaction context, the way checkout will. */
-  @Transactional()
+  /** Two services writing through one transaction, the way checkout does. */
   async writeBoth(identifier: string, options: WriteBothArgs): Promise<void> {
-    await this.txHost.tx.verification.create({ data: verificationRow(identifier) });
-    await this.audit.write(identifier);
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.verification.create({ data: verificationRow(identifier) });
+      await this.audit.write(transaction, identifier);
 
-    if (options.thenFail) {
-      throw new Error('fail after both writes');
-    }
+      if (options.thenFail) {
+        throw new Error('fail after both writes');
+      }
+    });
   }
 
-  @Transactional()
-  async backendIds(): Promise<number[]> {
-    const ids: number[] = [];
+  backendIds(): Promise<number[]> {
+    return this.prisma.$transaction(async (transaction) => {
+      const ids: number[] = [];
 
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const [row] = await this.txHost.tx.$queryRaw<
-        { pid: number }[]
-      >`SELECT pg_backend_pid() AS pid`;
-      ids.push(row?.pid ?? -1);
-    }
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const [row] = await transaction.$queryRaw<
+          { pid: number }[]
+        >`SELECT pg_backend_pid() AS pid`;
+        ids.push(row?.pid ?? -1);
+      }
 
-    return ids;
+      return ids;
+    });
   }
 
   /** A read-modify-write that is only correct if the advisory lock really serialises it. */
-  @Transactional()
   async incrementUnderLock(lockKey: number, identifier: string): Promise<void> {
-    await this.txHost.tx.$executeRaw`SELECT pg_advisory_xact_lock(${lockKey})`;
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(${lockKey})`;
 
-    const row = await this.txHost.tx.verification.findFirstOrThrow({ where: { identifier } });
+      const row = await transaction.verification.findFirstOrThrow({ where: { identifier } });
 
-    await this.txHost.tx.verification.update({
-      where: { id: row.id },
-      data: { value: String(Number(row.value) + 1) },
+      await transaction.verification.update({
+        where: { id: row.id },
+        data: { value: String(Number(row.value) + 1) },
+      });
     });
   }
 }

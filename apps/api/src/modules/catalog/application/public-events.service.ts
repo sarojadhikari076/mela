@@ -10,8 +10,9 @@ import type {
 } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 
 import { OptionGroupsService } from './option-groups.service.js';

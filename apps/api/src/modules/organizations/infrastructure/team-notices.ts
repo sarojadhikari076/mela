@@ -6,7 +6,7 @@ import {
 import type { Prisma } from '@ticketpulse/db';
 import { z } from 'zod';
 
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
 /** Something the people running an organisation should hear about, by email. */
 export const TEAM_NOTICE_TOPIC = 'team.notice';

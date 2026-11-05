@@ -19,7 +19,8 @@ import {
 import type { Refund, RefundQuote } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { AllowWhileSuspended, RequireRole } from '../../../core/authorization/policy.js';
+import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
+
 import { RefundsService } from '../application/refunds.service.js';
 
 class CreateRefundDto extends createZodDto(createRefundSchema) {}

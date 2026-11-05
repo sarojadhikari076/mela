@@ -62,7 +62,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Validation | Zod via nestjs-zod | 5.5 | One schema family, and it generates OpenAPI |
 | API client | @hey-api/openapi-ts | 0.99 | Generates the typed client from OpenAPI, and supports TypeScript 6 |
 | ORM | Prisma | 7.10 | Strong tooling, latest stable line |
-| Transactions | nestjs-cls, transactional plugin, Prisma adapter | 7 / 4 / 2 | Clean unit of work across services |
+| Request context | nestjs-cls | 7 | Holds the tenant and the actor for the length of a request |
 | Database | PostgreSQL | 18 locally | Staging must match. If Neon only offers 17 stably, change the Compose and test images to match |
 | Queue | BullMQ, @nestjs/bullmq, ioredis | 6.5 / 11.0 / 6.0 | Delayed jobs and retries, official Nest module. BullMQ 6 made ioredis an optional peer, so it's a direct dependency |
 | Cache and ephemeral state | Redis | 7+ | Queues, rate limits, live update pub/sub, waiting room |
@@ -195,7 +195,9 @@ modules/orders/
 
 Enforce these with dependency-cruiser, in `apps/api/.dependency-cruiser.cjs`. A rule that CI does not check will decay. Rule 2 is about tables, not imports, so dependency-cruiser can't see it. It needs its own check once two modules have repositories. See doc 16.
 
-**Pragmatic exception:** a purchase confirmation spans inventory, orders and payments in one transaction. These modules expose transaction-aware methods, using the shared transaction context, rather than pretending they are remote services.
+**Pragmatic exception:** a purchase confirmation spans inventory, orders and payments in one transaction. These modules expose transaction-aware methods, taking the transaction client as an argument, rather than pretending they are remote services.
+
+**How a transaction is written.** `prisma.$transaction(async (transaction) => …)`, with the client passed to every collaborator by hand. All 93 of them do this. There is no decorator and no ambient context: the client is visible at the call site, a raw query and a model call go through the same one, and nothing can silently run outside the transaction it looks like it is in. `apps/api/test/transactions.test.ts` proves the properties that matter against PgBouncer in transaction mode, through this style rather than through a library's.
 
 ### Communication between modules
 

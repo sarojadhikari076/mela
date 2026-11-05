@@ -9,14 +9,15 @@ import type {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { isForeignKeyViolation, isUniqueViolation } from '../../../core/database/prisma-errors.js';
-import { pageWindow } from '../../../core/http/pagination.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { isForeignKeyViolation, isUniqueViolation } from '#core/database/prisma-errors.js';
+import { pageWindow } from '#core/http/pagination.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
   type TenantTransaction,
-} from '../../../core/tenancy/tenant-prisma.service.js';
+} from '#core/tenancy/tenant-prisma.service.js';
+
 import { generateCodes } from '../domain/promo-batch.js';
 import {
   PromoBatchNotFoundError,

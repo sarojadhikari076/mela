@@ -2,15 +2,16 @@ import { ForbiddenException, NotFoundException, type ExecutionContext } from '@n
 import { Reflector } from '@nestjs/core';
 import { describe, expect, it } from 'vitest';
 
-import type { AuditLog } from '../../../core/audit/audit-log.js';
+import type { AuditLog } from '#core/audit/audit-log.js';
 import {
   AllowWhileSuspended,
   Authenticated,
   Public,
   RequirePlatformRole,
   RequireRole,
-} from '../../../core/authorization/policy.js';
-import type { TenantContext } from '../../../core/tenancy/tenant-context.js';
+} from '#core/authorization/policy.js';
+import type { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import type { TwoFactorPolicy, UserDirectory } from '../../identity/index.js';
 import { OrganizationSuspendedError } from '../domain/organization-errors.js';
 import type { EventStaffRepository } from '../infrastructure/event-staff.repository.js';

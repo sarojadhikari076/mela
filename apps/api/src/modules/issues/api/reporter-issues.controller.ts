@@ -12,11 +12,9 @@ import {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Public } from '../../../core/authorization/policy.js';
-import {
-  ISSUE_LINK_LIMIT,
-  ISSUE_REPORT_LIMIT,
-} from '../../../core/rate-limit/rate-limit.module.js';
+import { Public } from '#core/authorization/policy.js';
+import { ISSUE_LINK_LIMIT, ISSUE_REPORT_LIMIT } from '#core/rate-limit/rate-limit.module.js';
+
 import { ReporterIssuesService } from '../application/reporter-issues.service.js';
 
 const ISSUE_TOKEN = 'x-issue-token';

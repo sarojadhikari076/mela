@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 
-import { CoreModule } from './core/core.module.js';
-import { HeartbeatWorkerModule } from './core/heartbeat/heartbeat-worker.module.js';
-import { OutboxWorkerModule } from './core/outbox/outbox-worker.module.js';
+import { CoreModule } from '#core/core.module.js';
+import { HeartbeatWorkerModule } from '#core/heartbeat/heartbeat-worker.module.js';
+import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
+
 import { CatalogWorkerModule } from './modules/catalog/index.js';
 import { CheckoutWorkerModule } from './modules/checkout/index.js';
 import { IdentityWorkerModule } from './modules/identity/index.js';

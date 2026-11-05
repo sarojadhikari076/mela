@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class OrderVersionConflictError extends DomainError {
   readonly code = 'ORDER_VERSION_CONFLICT';

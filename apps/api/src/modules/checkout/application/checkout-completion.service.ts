@@ -1,11 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
-import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { HoldsService, InsufficientCapacityError } from '../../inventory/index.js';
 import { newOrderCode, OrdersRepository } from '../../orders/index.js';
 import { PaymentAccountsRepository, PaymentGateway } from '../../payments/index.js';

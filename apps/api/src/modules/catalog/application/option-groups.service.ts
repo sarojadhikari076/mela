@@ -6,7 +6,8 @@ import type {
   TicketStock,
 } from '@ticketpulse/contracts';
 
-import { parseVersion } from '../../../core/http/if-match.js';
+import { parseVersion } from '#core/http/if-match.js';
+
 import { EventsService } from '../../events/index.js';
 import { PoolsService, type PoolStock } from '../../inventory/index.js';
 import { OptionGroupNotFoundError } from '../domain/option-group-errors.js';

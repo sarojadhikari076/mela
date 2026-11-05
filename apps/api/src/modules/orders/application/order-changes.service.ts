@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import type { OrderDetail, UpdateOrderBuyer } from '@ticketpulse/contracts';
 import { isUuid } from '@ticketpulse/contracts';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import {
   OrderHasNoTicketsError,
   OrderNotFoundError,

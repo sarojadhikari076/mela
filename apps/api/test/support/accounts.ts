@@ -5,7 +5,7 @@ import type { OrganizationRole } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
-import { PrismaService } from '../../src/core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 
 export const DASHBOARD_ORIGIN = 'http://localhost:3001';
 

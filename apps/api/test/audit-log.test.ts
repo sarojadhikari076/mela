@@ -11,8 +11,8 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { AuditLog } from '../src/core/audit/audit-log.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 
 import {
   addMember,
@@ -218,7 +218,7 @@ describe('audit log', () => {
       const { tokenNonce } = await prisma.invitation.findUniqueOrThrow({ where: { id } });
       const { signInvitation } =
         await import('../src/modules/organizations/domain/invitation-token.js');
-      const { EnvService } = await import('../src/core/config/env.service.js');
+      const { EnvService } = await import('#core/config/env.service.js');
       const token = signInvitation(id, tokenNonce, app.get(EnvService).get('BETTER_AUTH_SECRET'));
 
       await send('post', joiner, '/v1/invitations/accept').send({ token }).expect(200);

@@ -13,13 +13,14 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { EnvService } from '../src/core/config/env.service.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
-import { LivePublisher } from '../src/core/live/live.publisher.js';
-import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
-import { TenantContext } from '../src/core/tenancy/tenant-context.js';
-import { Clock } from '../src/core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../src/modules/events/index.js';
 import { OrdersRepository } from '../src/modules/orders/index.js';
 import { OrderNoticesHandler } from '../src/modules/refunds/application/order-notices.handler.js';

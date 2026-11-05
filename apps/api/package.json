@@ -5,6 +5,12 @@
   "license": "UNLICENSED",
   "description": "NestJS modular monolith: one codebase, an HTTP process and a worker process.",
   "type": "module",
+  "imports": {
+    "#core/*.js": {
+      "source": "./src/core/*.ts",
+      "default": "./dist/core/*.js"
+    }
+  },
   "scripts": {
     "build": "bash build.sh",
     "dev": "tsc -p tsconfig.build.json && concurrently --kill-others --names build,http,worker \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch --env-file-if-exists=../../.env dist/main-http.js\" \"node --watch --env-file-if-exists=../../.env dist/main-worker.js\"",
@@ -23,8 +29,6 @@
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
     "@aws-sdk/s3-request-presigner": "catalog:",
-    "@nestjs-cls/transactional": "catalog:",
-    "@nestjs-cls/transactional-adapter-prisma": "catalog:",
     "@nestjs/bullmq": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
@@ -49,10 +53,10 @@
     "nestjs-cls": "catalog:",
     "nestjs-pino": "catalog:",
     "nestjs-zod": "catalog:",
+    "pdfkit": "catalog:",
     "pino": "catalog:",
     "pino-http": "catalog:",
     "prisma": "catalog:",
-    "pdfkit": "catalog:",
     "qrcode": "catalog:",
     "reflect-metadata": "catalog:",
     "resend": "catalog:",

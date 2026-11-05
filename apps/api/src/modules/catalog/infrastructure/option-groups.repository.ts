@@ -8,11 +8,12 @@ import type {
 import { MAX_OPTION_GROUPS_PER_EVENT, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
   type TenantTransaction,
-} from '../../../core/tenancy/tenant-prisma.service.js';
+} from '#core/tenancy/tenant-prisma.service.js';
+
 import { PoolsService } from '../../inventory/index.js';
 import {
   OptionChoiceNotInGroupError,

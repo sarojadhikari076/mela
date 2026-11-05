@@ -14,11 +14,12 @@ import {
   type UpdateIssue,
 } from '@ticketpulse/contracts';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { toPage } from '../../../core/http/pagination.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { toPage } from '#core/http/pagination.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { EventStaffRepository, OrganizationsService } from '../../organizations/index.js';
 import {

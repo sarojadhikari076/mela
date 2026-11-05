@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 
-import { EnvService } from '../../core/config/env.service.js';
-import { PrismaService } from '../../core/database/prisma.service.js';
-import { RedisService } from '../../core/redis/redis.service.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { RedisService } from '#core/redis/redis.service.js';
 
 import { SignInMethodsController } from './api/sign-in-methods.controller.js';
 import { AccountControls } from './application/account-controls.js';

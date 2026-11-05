@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class GateRequiredError extends DomainError {
   readonly code = 'GATE_REQUIRED';

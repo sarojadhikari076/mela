@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class ImageNotFoundError extends DomainError {
   readonly code = 'IMAGE_NOT_FOUND';

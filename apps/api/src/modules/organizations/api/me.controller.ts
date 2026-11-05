@@ -5,7 +5,8 @@ import { currentUserSchema, problemSchema } from '@ticketpulse/contracts';
 import type { CurrentUser } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Authenticated } from '../../../core/authorization/policy.js';
+import { Authenticated } from '#core/authorization/policy.js';
+
 import { TwoFactorPolicy, type SessionUser } from '../../identity/index.js';
 import { OrganizationsService } from '../application/organizations.service.js';
 

@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { PoolInput, PoolView } from '@ticketpulse/contracts';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
   type TenantTransaction,
-} from '../../../core/tenancy/tenant-prisma.service.js';
+} from '#core/tenancy/tenant-prisma.service.js';
+
 import {
   PoolCapacityTooLowError,
   PoolEditConflictError,

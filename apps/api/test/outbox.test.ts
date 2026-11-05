@@ -5,12 +5,12 @@ import { Test } from '@nestjs/testing';
 import type { Queue } from 'bullmq';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { CoreModule } from '../src/core/core.module.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import { OutboxRelay } from '../src/core/outbox/outbox-relay.service.js';
-import { OutboxWorkerModule } from '../src/core/outbox/outbox-worker.module.js';
-import { DOMAIN_EVENTS_QUEUE } from '../src/core/outbox/outbox.constants.js';
-import { writeOutboxEvent } from '../src/core/outbox/outbox.js';
+import { CoreModule } from '#core/core.module.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { OutboxRelay } from '#core/outbox/outbox-relay.service.js';
+import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
+import { DOMAIN_EVENTS_QUEUE } from '#core/outbox/outbox.constants.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
 describe('transactional outbox', () => {
   let app: INestApplicationContext;

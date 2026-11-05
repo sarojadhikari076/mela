@@ -6,7 +6,8 @@ import type {
   EventView,
 } from '@ticketpulse/contracts';
 
-import { Clock } from '../../../core/time/clock.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService, availableActions } from '../../events/index.js';
 import { PayoutAccountsService } from '../../payments/index.js';
 import {

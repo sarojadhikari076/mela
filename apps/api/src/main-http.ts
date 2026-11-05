@@ -3,9 +3,10 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
 
-import { EnvService } from './core/config/env.service.js';
-import { configureHttpApp } from './core/http/configure-http-app.js';
-import { createOpenApiDocument } from './core/http/openapi.js';
+import { EnvService } from '#core/config/env.service.js';
+import { configureHttpApp } from '#core/http/configure-http-app.js';
+import { createOpenApiDocument } from '#core/http/openapi.js';
+
 import { HttpAppModule } from './http-app.module.js';
 
 async function bootstrap(): Promise<void> {

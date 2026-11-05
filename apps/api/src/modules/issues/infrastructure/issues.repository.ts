@@ -8,12 +8,13 @@ import type {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { pageWindow } from '../../../core/http/pagination.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { pageWindow } from '#core/http/pagination.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
+
 import { newIssueReference } from '../domain/issue-access.js';
 
 /** The worker emails the reporter: a receipt, a reply, or the report resolved or closed. */

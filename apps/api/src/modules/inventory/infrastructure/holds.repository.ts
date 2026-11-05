@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
-import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+
 import { HoldAlreadyActiveError } from '../domain/hold-errors.js';
 import type { HoldItem } from '../domain/hold-items.js';
 import { InsufficientCapacityError, PoolNotInEventError } from '../domain/pool-errors.js';

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { Clock } from '../../../core/time/clock.js';
+import { Clock } from '#core/time/clock.js';
+
 import { PaymentAccountsRepository, PaymentGateway } from '../../payments/index.js';
 import { CheckoutsRepository, type OpenPayment } from '../infrastructure/checkouts.repository.js';
 

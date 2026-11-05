@@ -3,8 +3,8 @@ import { ClsService } from 'nestjs-cls';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { TenantContext } from '../src/core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '../src/core/tenancy/tenant-prisma.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 import { createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';

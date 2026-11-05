@@ -13,7 +13,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 
 import {
   addMember,

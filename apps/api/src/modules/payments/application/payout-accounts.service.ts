@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { OnboardingLink, PayoutAccount } from '@ticketpulse/contracts';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { EnvService } from '#core/config/env.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { PayoutAccountNotFoundError } from '../domain/payment-errors.js';
 import { payoutStatus } from '../domain/payout-status.js';
 import {

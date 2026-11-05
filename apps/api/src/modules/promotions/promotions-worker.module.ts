@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { OutboxWorkerModule } from '../../core/outbox/outbox-worker.module.js';
+import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 
 import { ReleaseExpiredPromosHandler } from './application/release-expired-promos.handler.js';
 import { PromoRedemptionsRepository } from './infrastructure/promo-redemptions.repository.js';

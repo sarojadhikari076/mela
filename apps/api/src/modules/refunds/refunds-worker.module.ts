@@ -1,8 +1,9 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 
-import { EmailSender } from '../../core/email/email-sender.js';
-import { OutboxWorkerModule } from '../../core/outbox/outbox-worker.module.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
+
 import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';

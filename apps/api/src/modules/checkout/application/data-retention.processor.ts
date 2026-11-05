@@ -2,7 +2,8 @@ import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { Queue } from 'bullmq';
 
-import { Clock } from '../../../core/time/clock.js';
+import { Clock } from '#core/time/clock.js';
+
 import { OrdersRepository } from '../../orders/index.js';
 import { CheckoutsRepository } from '../infrastructure/checkouts.repository.js';
 

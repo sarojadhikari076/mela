@@ -11,8 +11,9 @@ import {
 } from '@ticketpulse/emails';
 import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 
-import { EmailSender } from '../../../core/email/email-sender.js';
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+
 import { firstName, UserDirectory } from '../../identity/index.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 import {

@@ -11,7 +11,8 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
 
 import {

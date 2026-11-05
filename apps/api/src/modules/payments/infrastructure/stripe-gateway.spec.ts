@@ -1,7 +1,8 @@
 import Stripe from 'stripe';
 import { describe, expect, it } from 'vitest';
 
-import type { EnvService } from '../../../core/config/env.service.js';
+import type { EnvService } from '#core/config/env.service.js';
+
 import {
   PaymentsNotConfiguredError,
   WebhookSignatureInvalidError,

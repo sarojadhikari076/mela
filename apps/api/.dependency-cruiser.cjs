@@ -52,7 +52,13 @@ module.exports = {
     tsConfig: { fileName: 'tsconfig.json' },
     enhancedResolveOptions: {
       extensions: ['.ts', '.js'],
-      conditionNames: ['import', 'require', 'node', 'default', 'types'],
+      /**
+       * `source` comes first so `#core/*` resolves to the TypeScript rather than to the build
+       * output `package.json` points Node at. This graph is of the source: without it every
+       * `#core/…` edge would silently fail to resolve, and `core-stays-below-modules` would stop
+       * seeing the dependencies it exists to judge.
+       */
+      conditionNames: ['source', 'import', 'require', 'node', 'default', 'types'],
     },
   },
 };

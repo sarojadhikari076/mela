@@ -5,10 +5,11 @@ import { ClsService } from 'nestjs-cls';
 import type { App } from 'supertest/types.js';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import { DomainError } from '../src/core/errors/domain-error.js';
-import { TenantContext } from '../src/core/tenancy/tenant-context.js';
-import { Clock } from '../src/core/time/clock.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { DomainError } from '#core/errors/domain-error.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { HOLD_DURATION_MS, HoldsService } from '../src/modules/inventory/index.js';
 
 import { createAccount, createOrganization } from './support/accounts.js';

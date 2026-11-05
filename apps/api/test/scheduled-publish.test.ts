@@ -6,10 +6,11 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { AuditLog, SYSTEM_ACTOR } from '../src/core/audit/audit-log.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import { TenantContext } from '../src/core/tenancy/tenant-context.js';
-import { Clock } from '../src/core/time/clock.js';
+import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventLifecycleService } from '../src/modules/catalog/application/event-lifecycle.service.js';
 import { ScheduledPublisher } from '../src/modules/catalog/application/scheduled-publisher.js';
 import { EventsService } from '../src/modules/events/index.js';

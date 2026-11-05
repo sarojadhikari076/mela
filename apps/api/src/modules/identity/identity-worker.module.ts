@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
-import { EmailSender } from '../../core/email/email-sender.js';
-import { OutboxWorkerModule } from '../../core/outbox/outbox-worker.module.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 
 import { AccountEmailHandler } from './application/account-email.handler.js';
 import { PasswordEmailHandler } from './application/password-email.handler.js';

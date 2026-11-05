@@ -10,7 +10,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
 
-import { EnvService } from '../../../core/config/env.service.js';
+import { EnvService } from '#core/config/env.service.js';
 
 export const UPLOAD_EXPIRY_SECONDS = 5 * 60;
 

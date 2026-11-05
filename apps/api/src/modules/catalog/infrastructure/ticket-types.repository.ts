@@ -11,11 +11,12 @@ import type {
 import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
   type TenantTransaction,
-} from '../../../core/tenancy/tenant-prisma.service.js';
+} from '#core/tenancy/tenant-prisma.service.js';
+
 import { PoolsService } from '../../inventory/index.js';
 import {
   CategoryNotFoundError,

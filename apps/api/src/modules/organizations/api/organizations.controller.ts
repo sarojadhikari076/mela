@@ -35,7 +35,8 @@ import {
 import type { MemberList, MembershipList, Organization, VatSettings } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Authenticated, RequireRole } from '../../../core/authorization/policy.js';
+import { Authenticated, RequireRole } from '#core/authorization/policy.js';
+
 import { OrganizationsService } from '../application/organizations.service.js';
 
 class CreateOrganizationDto extends createZodDto(createOrganizationSchema) {}

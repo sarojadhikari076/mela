@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class PromoCodeNotFoundError extends DomainError {
   readonly code = 'PROMO_CODE_NOT_FOUND';

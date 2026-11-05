@@ -1,7 +1,7 @@
 import { symmetricEncrypt } from 'better-auth/crypto';
 
-import type { PrismaService } from '../../../core/database/prisma.service.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import type { PrismaService } from '#core/database/prisma.service.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
 export const PASSWORD_RESET_REQUESTED_TOPIC = 'password_reset.requested';
 export const PASSWORD_CHANGED_TOPIC = 'password.changed';

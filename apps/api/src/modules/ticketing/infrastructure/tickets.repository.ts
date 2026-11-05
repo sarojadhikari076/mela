@@ -5,8 +5,9 @@ import { lineAttendeeSchema } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 import { z } from 'zod';
 
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+
 import { OrdersRepository, type OrderRecord } from '../../orders/index.js';
 import { CURRENT_KEY_ID } from '../domain/ticket-credential.js';
 

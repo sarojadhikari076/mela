@@ -56,9 +56,10 @@ import type {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
-import { parseVersion } from '../../../core/http/if-match.js';
-import { ORDER_EMAIL_LIMIT } from '../../../core/rate-limit/rate-limit.module.js';
+import { RequireRole } from '#core/authorization/policy.js';
+import { parseVersion } from '#core/http/if-match.js';
+import { ORDER_EMAIL_LIMIT } from '#core/rate-limit/rate-limit.module.js';
+
 import { OrderChangesService } from '../application/order-changes.service.js';
 import { OrdersService } from '../application/orders.service.js';
 

@@ -7,8 +7,9 @@ import type {
 } from '@ticketpulse/contracts';
 import { ISSUE_ROLES, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { PoolsService } from '../../inventory/index.js';
 import { IssuesService } from '../../issues/index.js';

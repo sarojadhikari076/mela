@@ -17,9 +17,10 @@ import type {
 import { isUuid, toSlug } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
-import { parseVersion } from '../../../core/http/if-match.js';
-import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { parseVersion } from '#core/http/if-match.js';
+import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
+
 import { MediaService } from '../../media/index.js';
 import { EventNotFoundError } from '../domain/event-errors.js';
 import { EventsRepository, type EventCopy } from '../infrastructure/events.repository.js';

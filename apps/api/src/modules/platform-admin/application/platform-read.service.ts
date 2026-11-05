@@ -5,8 +5,9 @@ import type {
   PlatformUserDetail,
 } from '@ticketpulse/contracts';
 
-import { HealthService } from '../../../core/health/health.service.js';
-import { Clock } from '../../../core/time/clock.js';
+import { HealthService } from '#core/health/health.service.js';
+import { Clock } from '#core/time/clock.js';
+
 import { PlatformTargetNotFoundError } from '../domain/platform-errors.js';
 import { PlatformAuditRepository } from '../infrastructure/platform-audit.repository.js';
 import { PlatformReadRepository } from '../infrastructure/platform-read.repository.js';

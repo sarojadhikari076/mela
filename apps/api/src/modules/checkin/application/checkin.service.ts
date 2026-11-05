@@ -11,12 +11,13 @@ import type {
 import { admitsTicketType, chooseGate, gatesFor, isUuid } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { EnvService } from '../../../core/config/env.service.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository } from '../../orders/index.js';
 import { publicKeyFor, verifyTicket } from '../../ticketing/index.js';

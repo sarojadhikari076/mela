@@ -1,8 +1,8 @@
 import { Logger } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
-import type { PrismaService } from '../../../core/database/prisma.service.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import type { PrismaService } from '#core/database/prisma.service.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
 export const USER_SIGNED_UP_TOPIC = 'user.signed_up';
 export const TWO_FACTOR_CHANGED_TOPIC = 'user.two_factor_changed';

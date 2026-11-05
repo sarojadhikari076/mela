@@ -1,8 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
-import { AuditLog, SYSTEM_ACTOR } from '../../../core/audit/audit-log.js';
-import { EnvService } from '../../../core/config/env.service.js';
+import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
+import { EnvService } from '#core/config/env.service.js';
+
 import { walletDomain } from '../domain/wallet-domain.js';
 import { PaymentAccountsRepository } from '../infrastructure/payment-accounts.repository.js';
 import { PaymentGateway } from '../infrastructure/payment-gateway.js';

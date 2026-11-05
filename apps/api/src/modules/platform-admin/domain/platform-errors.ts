@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class PlatformTargetNotFoundError extends DomainError {
   readonly code = 'PLATFORM_TARGET_NOT_FOUND';

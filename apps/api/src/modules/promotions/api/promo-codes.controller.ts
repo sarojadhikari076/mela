@@ -46,7 +46,8 @@ import type {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { RequireRole } from '#core/authorization/policy.js';
+
 import { PromoCodesService } from '../application/promo-codes.service.js';
 
 class PromoCodeInputDto extends createZodDto(promoCodeInputSchema) {}

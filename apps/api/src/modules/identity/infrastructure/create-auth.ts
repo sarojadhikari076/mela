@@ -10,10 +10,10 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { organization, twoFactor } from 'better-auth/plugins';
 
-import type { EnvService } from '../../../core/config/env.service.js';
-import type { PrismaService } from '../../../core/database/prisma.service.js';
-import { CLIENT_ADDRESS_HEADER } from '../../../core/http/client-address.js';
-import type { RedisService } from '../../../core/redis/redis.service.js';
+import type { EnvService } from '#core/config/env.service.js';
+import type { PrismaService } from '#core/database/prisma.service.js';
+import { CLIENT_ADDRESS_HEADER } from '#core/http/client-address.js';
+import type { RedisService } from '#core/redis/redis.service.js';
 
 import {
   queueAccountEmail,

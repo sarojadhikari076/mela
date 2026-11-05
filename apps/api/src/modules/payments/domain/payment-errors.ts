@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class RefundRefusedError extends DomainError {
   readonly code = 'REFUND_REFUSED';

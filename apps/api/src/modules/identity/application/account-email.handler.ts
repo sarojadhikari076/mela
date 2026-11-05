@@ -7,8 +7,9 @@ import {
 import { formatDateTime, HOME_TIME_ZONE } from '@ticketpulse/i18n';
 import { z } from 'zod';
 
-import { EmailSender } from '../../../core/email/email-sender.js';
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+
 import {
   SIGN_IN_METHOD_CHANGED_TOPIC,
   SOCIAL_PROVIDERS,

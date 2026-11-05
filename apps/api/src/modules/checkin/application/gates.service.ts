@@ -7,7 +7,8 @@ import {
   MAX_GATES,
 } from '@ticketpulse/contracts';
 
-import { Clock } from '../../../core/time/clock.js';
+import { Clock } from '#core/time/clock.js';
+
 import { TicketTypesService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { EventStaffRepository } from '../../organizations/index.js';

@@ -3,7 +3,8 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
 
-import { Public } from '../../../core/authorization/policy.js';
+import { Public } from '#core/authorization/policy.js';
+
 import { WebhookSignatureInvalidError } from '../domain/payment-errors.js';
 import { PaymentGateway, type VerifiedWebhook } from '../infrastructure/payment-gateway.js';
 import { WebhookEventsRepository } from '../infrastructure/webhook-events.repository.js';

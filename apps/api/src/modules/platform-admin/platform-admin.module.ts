@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
-import { HealthModule } from '../../core/health/health.module.js';
+import { HealthModule } from '#core/health/health.module.js';
+
 import { EventsModule } from '../events/index.js';
 import { IdentityModule } from '../identity/index.js';
 import { OrganizationsModule } from '../organizations/index.js';

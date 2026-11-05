@@ -5,8 +5,9 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { RedisThrottlerStorage } from '../src/core/rate-limit/redis-throttler-storage.js';
-import type { RedisService } from '../src/core/redis/redis.service.js';
+import { RedisThrottlerStorage } from '#core/rate-limit/redis-throttler-storage.js';
+import type { RedisService } from '#core/redis/redis.service.js';
+
 import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
 
 import { createHttpApp } from './support/create-http-app.js';

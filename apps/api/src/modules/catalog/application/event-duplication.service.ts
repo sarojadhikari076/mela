@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { EventDuplicateInput, EventView } from '@ticketpulse/contracts';
 
-import { Clock } from '../../../core/time/clock.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { PoolsService } from '../../inventory/index.js';
 import { MediaService } from '../../media/index.js';

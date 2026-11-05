@@ -37,8 +37,9 @@ import {
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 
-import { AllowWhileSuspended, RequireRole } from '../../../core/authorization/policy.js';
-import { parseVersion } from '../../../core/http/if-match.js';
+import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
+import { parseVersion } from '#core/http/if-match.js';
+
 import { IssuesService } from '../application/issues.service.js';
 
 const OK = 200;

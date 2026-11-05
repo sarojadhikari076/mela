@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import Stripe from 'stripe';
 import { z } from 'zod';
 
-import { EnvService } from '../../../core/config/env.service.js';
+import { EnvService } from '#core/config/env.service.js';
+
 import {
   PaymentsNotConfiguredError,
   RefundRefusedError,

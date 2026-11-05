@@ -4,8 +4,9 @@ import { writeFileSync } from 'node:fs';
 
 import { NestFactory } from '@nestjs/core';
 
-import { applyApiPrefix } from './core/http/configure-http-app.js';
-import { createOpenApiDocument } from './core/http/openapi.js';
+import { applyApiPrefix } from '#core/http/configure-http-app.js';
+import { createOpenApiDocument } from '#core/http/openapi.js';
+
 import { HttpAppModule } from './http-app.module.js';
 
 const [outputPath] = process.argv.slice(2);

@@ -12,8 +12,9 @@ import type {
 import { canGrantRole, canManageMember, isUuid } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { pageWindow, toPage } from '../../../core/http/pagination.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { pageWindow, toPage } from '#core/http/pagination.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { UserDirectory } from '../../identity/index.js';
 import {
   MemberNotFoundError,

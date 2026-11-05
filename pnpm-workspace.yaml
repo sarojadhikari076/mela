@@ -67,8 +67,6 @@ catalog:
   '@nestjs/swagger': 11.4.7
   '@nestjs/testing': 11.2.8
   '@nestjs/throttler': 6.7.1
-  '@nestjs-cls/transactional': 4.0.2
-  '@nestjs-cls/transactional-adapter-prisma': 2.0.2
   nestjs-cls: 7.0.2
   nestjs-pino: 5.3.1
   nestjs-zod: 5.5.0

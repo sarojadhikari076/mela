@@ -17,7 +17,8 @@ import {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { AllowWhileSuspended, RequireRole } from '../../../core/authorization/policy.js';
+import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
+
 import { RefundRunsService } from '../application/refund-runs.service.js';
 
 class RefundRunDto extends createZodDto(refundRunSchema) {}

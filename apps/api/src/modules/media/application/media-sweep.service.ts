@@ -1,8 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { Clock } from '../../../core/time/clock.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { Clock } from '#core/time/clock.js';
+
 import { imageKey } from '../domain/image-keys.js';
 import { ObjectStorage } from '../infrastructure/object-storage.js';
 

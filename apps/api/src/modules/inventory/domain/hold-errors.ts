@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class HoldAlreadyActiveError extends DomainError {
   readonly code = 'HOLD_ALREADY_ACTIVE';

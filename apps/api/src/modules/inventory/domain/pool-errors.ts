@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class PoolNotFoundError extends DomainError {
   readonly code = 'POOL_NOT_FOUND';

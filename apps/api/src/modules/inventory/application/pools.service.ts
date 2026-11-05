@@ -2,8 +2,9 @@ import { Injectable } from '@nestjs/common';
 import type { PoolInput, PoolList, PoolView } from '@ticketpulse/contracts';
 import { isUuid } from '@ticketpulse/contracts';
 
-import { parseVersion } from '../../../core/http/if-match.js';
-import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
+import { parseVersion } from '#core/http/if-match.js';
+import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
+
 import { EventsService } from '../../events/index.js';
 import { PoolNotFoundError, PoolNotInEventError } from '../domain/pool-errors.js';
 import { PoolsRepository, type PoolStock } from '../infrastructure/pools.repository.js';

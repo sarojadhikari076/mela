@@ -23,7 +23,8 @@ import {
 import type { TicketBoardOrder, TicketTypeList, TicketTypeView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { RequireRole } from '#core/authorization/policy.js';
+
 import { TicketTypesService } from '../application/ticket-types.service.js';
 
 class TicketTypeInputDto extends createZodDto(ticketTypeInputSchema) {}

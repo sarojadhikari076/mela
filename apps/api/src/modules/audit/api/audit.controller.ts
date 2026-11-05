@@ -11,7 +11,8 @@ import { auditListSchema, listAuditQuerySchema, problemSchema } from '@ticketpul
 import type { AuditList } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { RequireRole } from '#core/authorization/policy.js';
+
 import { AuditRepository } from '../infrastructure/audit.repository.js';
 
 class AuditListDto extends createZodDto(auditListSchema) {}

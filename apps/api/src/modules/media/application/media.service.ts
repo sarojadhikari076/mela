@@ -4,9 +4,10 @@ import { Injectable } from '@nestjs/common';
 import type { ImageKind, ImageUpload, ImageUploadInput, ImageView } from '@ticketpulse/contracts';
 import { isUuid, MAX_IMAGE_BYTES } from '@ticketpulse/contracts';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
-import { Clock } from '../../../core/time/clock.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
+import { Clock } from '#core/time/clock.js';
+
 import { imageKey } from '../domain/image-keys.js';
 import { IMAGE_LIMITS } from '../domain/image-limits.js';
 import {

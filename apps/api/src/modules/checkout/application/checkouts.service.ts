@@ -13,10 +13,11 @@ import { isUuid, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { DomainError } from '../../../core/errors/domain-error.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { DomainError } from '#core/errors/domain-error.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import {
   BasketService,
   resolveOrderAnswers,

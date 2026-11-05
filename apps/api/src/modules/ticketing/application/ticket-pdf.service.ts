@@ -4,8 +4,9 @@ import { formatLongDate, formatTime } from '@ticketpulse/i18n';
 import { ClsService } from 'nestjs-cls';
 import sharp from 'sharp';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { EnvService } from '#core/config/env.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { EventsService } from '../../events/index.js';
 import type { OrderRecord } from '../../orders/index.js';
 import { signTicket } from '../domain/ticket-credential.js';

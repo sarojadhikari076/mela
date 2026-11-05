@@ -19,8 +19,9 @@ import {
 } from '@ticketpulse/contracts';
 import { Prisma } from '@ticketpulse/db';
 
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { everyWord, pageWindow, toPage } from '../../../core/http/pagination.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
+
 import { payoutStatus } from '../../payments/index.js';
 
 /** Only GBP is sold today (SUPPORTED_CURRENCIES), so platform totals are in pounds. */

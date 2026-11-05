@@ -8,10 +8,11 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
-import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
-import { TenantContext } from '../src/core/tenancy/tenant-context.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
+import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
 import { LatePaymentEmailHandler } from '../src/modules/checkout/application/late-payment-email.handler.js';
 import {

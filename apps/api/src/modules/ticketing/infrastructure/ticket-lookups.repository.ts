@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { PrismaService } from '../../../core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 
 export const MAX_LOOKUP_ATTEMPTS = 5;
 

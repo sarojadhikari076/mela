@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class EventNotFoundError extends DomainError {
   readonly code = 'EVENT_NOT_FOUND';

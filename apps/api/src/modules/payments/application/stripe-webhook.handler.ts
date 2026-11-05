@@ -1,7 +1,8 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
 
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+
 import { STRIPE_WEBHOOK_TOPIC } from '../infrastructure/webhook-events.repository.js';
 
 import { StripeWebhookProcessor } from './stripe-webhook.processor.js';

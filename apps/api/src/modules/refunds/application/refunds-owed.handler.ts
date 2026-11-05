@@ -2,8 +2,9 @@ import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+
 import { writeTeamNotice } from '../../organizations/index.js';
 import { RefundRunsRepository } from '../infrastructure/refund-runs.repository.js';
 

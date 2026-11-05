@@ -29,8 +29,9 @@ import {
 import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Public } from '../../../core/authorization/policy.js';
-import { CHECKOUT_LIMIT, PROMO_CODE_LIMIT } from '../../../core/rate-limit/rate-limit.module.js';
+import { Public } from '#core/authorization/policy.js';
+import { CHECKOUT_LIMIT, PROMO_CODE_LIMIT } from '#core/rate-limit/rate-limit.module.js';
+
 import { CheckoutsService } from '../application/checkouts.service.js';
 
 const TOKEN_HEADER = 'x-checkout-token';

@@ -9,12 +9,13 @@ import {
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { EnvService } from '../../../core/config/env.service.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { EventsService } from '../../events/index.js';
 import {
   ATTENDEE_EMAIL_REQUESTED_TOPIC,

@@ -13,9 +13,10 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
-import { TenantContext } from '../src/core/tenancy/tenant-context.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { ReleaseExpiredPromosHandler } from '../src/modules/promotions/application/release-expired-promos.handler.js';
 import { PromoRedemptionsService } from '../src/modules/promotions/index.js';
 import { PromoRedemptionsRepository } from '../src/modules/promotions/infrastructure/promo-redemptions.repository.js';

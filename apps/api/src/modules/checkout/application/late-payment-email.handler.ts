@@ -5,9 +5,10 @@ import { formatMoney } from '@ticketpulse/i18n';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
-import { EmailSender } from '../../../core/email/email-sender.js';
-import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { EmailSender } from '#core/email/email-sender.js';
+import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { EventsService } from '../../events/index.js';
 import { priceOf } from '../domain/checkout-price.js';
 import {

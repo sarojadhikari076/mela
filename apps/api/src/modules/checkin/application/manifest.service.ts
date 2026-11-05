@@ -2,8 +2,9 @@ import { Injectable } from '@nestjs/common';
 import type { Manifest, ManifestQuery } from '@ticketpulse/contracts';
 import { usableGates } from '@ticketpulse/contracts';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { Clock } from '../../../core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { publicKeyFor } from '../../ticketing/index.js';
 import { GatesRepository } from '../infrastructure/gates.repository.js';

@@ -1,6 +1,4 @@
 import { Global, Module } from '@nestjs/common';
-import { ClsPluginTransactional } from '@nestjs-cls/transactional';
-import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
 import { ClsModule } from 'nestjs-cls';
 
 import { PrismaService } from './prisma.service.js';
@@ -12,24 +10,17 @@ import { PrismaService } from './prisma.service.js';
 })
 class PrismaModule {}
 
-/** Provides Prisma, plus `@Transactional()` as the unit of work across services. */
+/**
+ * Provides Prisma, and the request-scoped store that `TenantContext` and `AuditLog` read.
+ *
+ * There is no transactional decorator: every transaction in the API is a `$transaction` whose
+ * client is passed to each collaborator by hand. That is explicit at the call site, it works the
+ * same for a raw query as for a model call, and `apps/api/test/transactions.test.ts` proves it
+ * against PgBouncer in transaction mode. Doc 18, Phase 2, removed the plugin that was wired here
+ * and never called.
+ */
 @Module({
-  imports: [
-    PrismaModule,
-    ClsModule.forRoot({
-      global: true,
-      middleware: { mount: true },
-      plugins: [
-        new ClsPluginTransactional({
-          imports: [PrismaModule],
-          adapter: new TransactionalAdapterPrisma({
-            prismaInjectionToken: PrismaService,
-            sqlFlavor: 'postgresql',
-          }),
-        }),
-      ],
-    }),
-  ],
+  imports: [PrismaModule, ClsModule.forRoot({ global: true, middleware: { mount: true } })],
   exports: [PrismaModule],
 })
 export class DatabaseModule {}

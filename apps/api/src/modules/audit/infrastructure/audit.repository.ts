@@ -6,8 +6,8 @@ import {
   type ListAuditQuery,
 } from '@ticketpulse/contracts';
 
-import { everyWord, pageWindow, toPage } from '../../../core/http/pagination.js';
-import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
+import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 const SEARCHED_FIELDS = ['actorName', 'actorEmail', 'targetLabel'] as const;
 

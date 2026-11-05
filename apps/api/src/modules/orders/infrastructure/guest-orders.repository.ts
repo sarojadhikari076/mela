@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import type { GuestUpdate, ListGuestsQuery } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { everyWord, pageWindow } from '../../../core/http/pagination.js';
-import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service.js';
-import { Clock } from '../../../core/time/clock.js';
+import { everyWord, pageWindow } from '#core/http/pagination.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
+import { Clock } from '#core/time/clock.js';
 
 const SEARCHED_FIELDS = ['code', 'email', 'firstName', 'lastName', 'guestNote'] as const;
 const EXPORT_LIMIT = 50_000;

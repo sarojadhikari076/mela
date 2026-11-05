@@ -6,9 +6,10 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { SYSTEM_ACTOR } from '../src/core/audit/audit-log.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import { Clock } from '../src/core/time/clock.js';
+import { SYSTEM_ACTOR } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { Clock } from '#core/time/clock.js';
+
 import { PaymentReconciliation } from '../src/modules/checkout/application/payment-reconciliation.service.js';
 import { AccountReconciliation } from '../src/modules/payments/application/account-reconciliation.service.js';
 

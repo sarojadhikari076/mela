@@ -2,7 +2,8 @@ import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { grantPlatformRole } from '../src/modules/platform-admin/application/grant-platform-role.js';
 
 import { createAccount, type Account } from './support/accounts.js';

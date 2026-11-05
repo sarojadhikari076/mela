@@ -3,9 +3,10 @@ import type { PlatformQueue, PlatformSystem } from '@ticketpulse/contracts';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { HealthService } from '../../../core/health/health.service.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { HealthService } from '#core/health/health.service.js';
+
 import { redactFailure } from '../domain/redact.js';
 
 /** BullMQ's default prefix. Every queue keeps a `meta` hash, which is how they're found. */

@@ -1,5 +1,10 @@
 {
   "extends": "@ticketpulse/config/tsconfig/nest.json",
-  "compilerOptions": { "noEmit": true },
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "#core/*.js": ["./src/core/*.ts"]
+    }
+  },
   "include": ["src", "test", "vitest.config.ts"]
 }

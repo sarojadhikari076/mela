@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 /** Says nothing about how many are left. See doc 14, decision 120. */
 export class TicketsUnavailableError extends DomainError {

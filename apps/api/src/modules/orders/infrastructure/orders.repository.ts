@@ -2,11 +2,11 @@ import { Injectable } from '@nestjs/common';
 import type { OrderEventType } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
-import { Clock } from '../../../core/time/clock.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+import { Clock } from '#core/time/clock.js';
 
 export const ORDER_PAID_TOPIC = 'order.paid';
 export const ORDER_EMAIL_REQUESTED_TOPIC = 'order.email_requested';

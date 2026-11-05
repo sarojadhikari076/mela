@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import type { ImageKind } from '@ticketpulse/contracts';
 import { MAX_IMAGES_PER_EVENT } from '@ticketpulse/contracts';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
   type TenantTransaction,
-} from '../../../core/tenancy/tenant-prisma.service.js';
+} from '#core/tenancy/tenant-prisma.service.js';
+
 import { TooManyImagesError } from '../domain/media-errors.js';
 
 export type MediaRecord = {

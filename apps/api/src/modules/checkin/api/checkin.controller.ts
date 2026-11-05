@@ -20,8 +20,9 @@ import {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { AllowWhileSuspended, RequireRole } from '../../../core/authorization/policy.js';
-import { CHECKIN_LIMIT } from '../../../core/rate-limit/rate-limit.module.js';
+import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
+import { CHECKIN_LIMIT } from '#core/rate-limit/rate-limit.module.js';
+
 import { CheckinService } from '../application/checkin.service.js';
 import { ManifestService } from '../application/manifest.service.js';
 

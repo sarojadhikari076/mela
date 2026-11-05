@@ -11,11 +11,12 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { EnvService } from '../src/core/config/env.service.js';
-import { PrismaService } from '../src/core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
-import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
-import { Clock } from '../src/core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
+import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
+import { Clock } from '#core/time/clock.js';
+
 import { UserDirectory } from '../src/modules/identity/index.js';
 import { InvitationEmailHandler } from '../src/modules/organizations/application/invitation-email.handler.js';
 import { signInvitation } from '../src/modules/organizations/domain/invitation-token.js';

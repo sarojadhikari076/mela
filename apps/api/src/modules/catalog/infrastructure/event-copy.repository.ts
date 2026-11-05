@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { CategoryView } from '@ticketpulse/contracts';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
   type TenantTransaction,
-} from '../../../core/tenancy/tenant-prisma.service.js';
+} from '#core/tenancy/tenant-prisma.service.js';
+
 import { EventsService } from '../../events/index.js';
 import { PoolsService, type PoolStock } from '../../inventory/index.js';
 import { MediaService, type ImageCopy } from '../../media/index.js';

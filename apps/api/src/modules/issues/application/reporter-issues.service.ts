@@ -9,11 +9,12 @@ import {
 } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 
-import { EnvService } from '../../../core/config/env.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
-import { Clock } from '../../../core/time/clock.js';
+import { EnvService } from '#core/config/env.service.js';
+import { LivePublisher } from '#core/live/live.publisher.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
+
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository, verifyOrder } from '../../orders/index.js';
 import { writeTeamNotice } from '../../organizations/index.js';

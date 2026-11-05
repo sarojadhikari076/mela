@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 /** Also what a wrong token gets, so a link can't be used to learn a reference exists. */
 export class IssueNotFoundError extends DomainError {

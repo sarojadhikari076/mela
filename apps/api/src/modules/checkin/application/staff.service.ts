@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { AssignStaff, EventStaffList } from '@ticketpulse/contracts';
 import { isUuid } from '@ticketpulse/contracts';
 
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
 import { EventsService } from '../../events/index.js';
 import { EventStaffRepository } from '../../organizations/index.js';
 import {

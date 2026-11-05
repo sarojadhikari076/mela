@@ -19,7 +19,8 @@ import {
 import type { OnboardingLink, PayoutAccount } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '../../../core/authorization/policy.js';
+import { RequireRole } from '#core/authorization/policy.js';
+
 import { PayoutAccountsService } from '../application/payout-accounts.service.js';
 
 class PayoutAccountDto extends createZodDto(payoutAccountSchema) {}

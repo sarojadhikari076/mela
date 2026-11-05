@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { needsTwoFactor, type CurrentUser, type OrganizationRole } from '@ticketpulse/contracts';
 
-import { EnvService } from '../../../core/config/env.service.js';
+import { EnvService } from '#core/config/env.service.js';
+
 import { TwoFactorRequiredError } from '../domain/identity-errors.js';
 
 import { UserDirectory } from './user-directory.js';

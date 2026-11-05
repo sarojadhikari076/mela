@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { DiscoveryDecision, PlatformNote, PlatformRole } from '@ticketpulse/contracts';
 
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
+import { AuditLog } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+
 import { EventsService } from '../../events/index.js';
 import { AccountControls } from '../../identity/index.js';
 import { OrganizationsService } from '../../organizations/index.js';

@@ -1,4 +1,4 @@
-import { DomainError } from '../../../core/errors/domain-error.js';
+import { DomainError } from '#core/errors/domain-error.js';
 
 export class TicketTypeNotFoundError extends DomainError {
   readonly code = 'TICKET_TYPE_NOT_FOUND';
