@@ -67,6 +67,8 @@ import {
 
 const ISSUE_PARAM = 'issue';
 const LONDON = 'Europe/London';
+
+const CONFLICT = 'Someone else changed this report. Close this and open it again.';
 const LINK_CANDIDATES = 50;
 
 type Assignee = { userId: string; name: string };
@@ -303,7 +305,7 @@ function Triage({
       issuesControllerUpdate({
         client: browserApi,
         path: { orgId: organizationId, issueId: issue.id },
-        headers: { 'If-Match': `"${String(issue.version)}"` },
+        headers: { 'If-Match': String(issue.version) },
         body: change,
       }),
     );
@@ -311,7 +313,7 @@ function Triage({
     setPending(null);
 
     if (!result.ok) {
-      setError(result.message);
+      setError(result.status === 409 ? CONFLICT : result.message);
       return;
     }
 

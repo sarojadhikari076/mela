@@ -213,6 +213,47 @@ test.describe('checkout', () => {
     await expect(page.getByRole('heading', { name: "We can't open this order" })).toBeVisible();
   });
 
+  test('a lost reply does not take a second hold', async ({ page }) => {
+    await page.goto(`${STOREFRONT}/e/moonlight-jazz-night`);
+
+    const keys: string[] = [];
+    // Held on an object, because a `let` only ever assigned inside the handler below reads to
+    // TypeScript as permanently null.
+    const first = { id: '' };
+
+    // The first attempt reaches the server, which creates the checkout and takes the hold, and then
+    // the reply is dropped, as a flaky mobile network does. The buyer presses Continue again. Both
+    // attempts must carry one key, so the second returns the first checkout instead of holding
+    // more of the same capacity.
+    await page.route('**/v1/checkouts', async (route) => {
+      keys.push((route.request().postDataJSON() as { clientKey: string }).clientKey);
+
+      if (first.id !== '') {
+        await route.continue();
+
+        return;
+      }
+
+      const reply = await route.fetch();
+
+      first.id = ((await reply.json()) as { id: string }).id;
+      await route.abort('connectionfailed');
+    });
+
+    const tickets = page.getByRole('region', { name: 'Tickets' });
+
+    await tickets.getByRole('button', { name: 'One more Free Pre-show Talk' }).click();
+    await tickets.getByRole('button', { name: 'Continue' }).click();
+    await expect(
+      page.getByText("We couldn't reach the server. Try again in a moment."),
+    ).toBeVisible({ timeout: 15_000 });
+
+    await tickets.getByRole('button', { name: 'Continue' }).click();
+    await expect(page).toHaveURL(new RegExp(`/checkout/${first.id}$`));
+    expect(keys).toHaveLength(2);
+    expect(keys[1]).toBe(keys[0]);
+  });
+
   test('the confirmation email links to the tickets', async ({ page, request }) => {
     const email = `buyer-${String(Date.now())}@example.com`;
 

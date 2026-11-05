@@ -394,12 +394,10 @@ export async function getEventSales(
   orgId: string,
   eventId: string,
 ): Promise<SalesSummaryDtoOutput | null> {
-  const { data } = await ordersControllerEventSales({
-    ...signedIn(client, cookie),
-    path: { orgId, eventId },
-  });
-
-  return data ?? null;
+  return unlessForbidden(
+    "this event's sales",
+    await ordersControllerEventSales({ ...signedIn(client, cookie), path: { orgId, eventId } }),
+  );
 }
 
 export async function getOrganizationSales(
@@ -407,9 +405,10 @@ export async function getOrganizationSales(
   cookie: string,
   orgId: string,
 ): Promise<SalesSummaryDtoOutput | null> {
-  const { data } = await ordersControllerSales({ ...signedIn(client, cookie), path: { orgId } });
-
-  return data ?? null;
+  return unlessForbidden(
+    'sales',
+    await ordersControllerSales({ ...signedIn(client, cookie), path: { orgId } }),
+  );
 }
 
 export async function getEventTrend(
@@ -419,13 +418,14 @@ export async function getEventTrend(
   eventId: string,
   days?: number,
 ): Promise<SalesTrendDtoOutput | null> {
-  const { data } = await ordersControllerEventTrend({
-    ...signedIn(client, cookie),
-    path: { orgId, eventId },
-    ...(days !== undefined && { query: { days } }),
-  });
-
-  return data ?? null;
+  return unlessForbidden(
+    "this event's sales over time",
+    await ordersControllerEventTrend({
+      ...signedIn(client, cookie),
+      path: { orgId, eventId },
+      ...(days !== undefined && { query: { days } }),
+    }),
+  );
 }
 
 export async function getOrganizationTrend(
@@ -434,13 +434,14 @@ export async function getOrganizationTrend(
   orgId: string,
   days?: number,
 ): Promise<SalesTrendDtoOutput | null> {
-  const { data } = await ordersControllerTrend({
-    ...signedIn(client, cookie),
-    path: { orgId },
-    ...(days !== undefined && { query: { days } }),
-  });
-
-  return data ?? null;
+  return unlessForbidden(
+    'sales over time',
+    await ordersControllerTrend({
+      ...signedIn(client, cookie),
+      path: { orgId },
+      ...(days !== undefined && { query: { days } }),
+    }),
+  );
 }
 
 export async function getSalesByEvent(
@@ -448,12 +449,10 @@ export async function getSalesByEvent(
   cookie: string,
   orgId: string,
 ): Promise<EventSalesListDtoOutput | null> {
-  const { data } = await ordersControllerSalesByEvent({
-    ...signedIn(client, cookie),
-    path: { orgId },
-  });
-
-  return data ?? null;
+  return unlessForbidden(
+    'sales by event',
+    await ordersControllerSalesByEvent({ ...signedIn(client, cookie), path: { orgId } }),
+  );
 }
 
 export async function getPayoutAccount(
@@ -461,9 +460,10 @@ export async function getPayoutAccount(
   cookie: string,
   orgId: string,
 ): Promise<PayoutAccountDtoOutput | null> {
-  const { data } = await stripeControllerCurrent({ ...signedIn(client, cookie), path: { orgId } });
-
-  return data ?? null;
+  return unlessForbidden(
+    'payouts',
+    await stripeControllerCurrent({ ...signedIn(client, cookie), path: { orgId } }),
+  );
 }
 
 export async function getVatSettings(

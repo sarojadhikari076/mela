@@ -84,7 +84,7 @@ export function CreateOrganizationForm() {
         name="slug"
         label="Web address"
         autoComplete="off"
-        description={`Your public page: ticketpulse.co.uk/o/${slug || 'your-name'}`}
+        description={`How you're identified on TicketPulse: ${slug || 'your-name'}`}
       />
 
       <Button fullWidth type="submit" isPending={formState.isSubmitting}>

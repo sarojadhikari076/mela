@@ -53,8 +53,13 @@ export default async function SettingsPage({
             <Fact layout="beside" label="Name">
               {organization?.name}
             </Fact>
-            <Fact layout="beside" label="Public page">
-              ticketpulse.co.uk/o/{organization?.slug}
+            {/*
+              The slug alone, not ticketpulse.co.uk/o/<slug>: doc 05 reserves that address for the
+              organiser profile, and until that page exists, showing it hands every organiser a
+              link that can't be opened.
+            */}
+            <Fact layout="beside" label="Web address">
+              {organization?.slug}
             </Fact>
             <Fact layout="beside" label="Your role">
               {organization && ORGANIZATION_ROLE_LABELS[organization.role]}

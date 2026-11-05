@@ -1,7 +1,7 @@
 'use client';
 
 import { Clock } from '@gravity-ui/icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const WARNING_MS = 2 * 60 * 1_000;
 const TICK_MS = 1_000;
@@ -9,6 +9,7 @@ const TICK_MS = 1_000;
 /** Only a display. The server releases the hold whatever this says. */
 export function HoldTimer({ expiresAt, onEnd }: { expiresAt: string; onEnd: () => void }) {
   const [now, setNow] = useState(() => Date.now());
+  const ended = useRef<string | null>(null);
   const left = new Date(expiresAt).getTime() - now;
 
   useEffect(() => {
@@ -21,11 +22,14 @@ export function HoldTimer({ expiresAt, onEnd }: { expiresAt: string; onEnd: () =
     };
   }, []);
 
+  // Once per hold, not once per second: `left` changes on every tick, so an unguarded call here
+  // asked again every second for as long as the buyer stayed on the page.
   useEffect(() => {
-    if (left <= 0) {
+    if (left <= 0 && ended.current !== expiresAt) {
+      ended.current = expiresAt;
       onEnd();
     }
-  }, [left, onEnd]);
+  }, [left, onEnd, expiresAt]);
 
   const seconds = Math.max(0, Math.ceil(left / TICK_MS));
   const clock = `${String(Math.floor(seconds / 60))}:${String(seconds % 60).padStart(2, '0')}`;

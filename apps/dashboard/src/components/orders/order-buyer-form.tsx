@@ -20,6 +20,8 @@ import { FormError } from '../form-error';
 
 type BuyerFields = z.input<typeof updateOrderBuyerSchema>;
 
+const CONFLICT = 'Someone else changed this order. Close this and open it again.';
+
 /** A fix to who bought this. The tickets, prices and answers stay exactly as they were. */
 export function OrderBuyerForm({
   organizationId,
@@ -61,7 +63,9 @@ export function OrderBuyerForm({
     );
 
     if (!result.ok) {
-      setProblem(result.message);
+      // The version went out of date while this was open, so saving would write over whoever got
+      // there first. The API refuses it, and this says so instead of showing its bare words.
+      setProblem(result.status === 409 ? CONFLICT : result.message);
       return;
     }
 

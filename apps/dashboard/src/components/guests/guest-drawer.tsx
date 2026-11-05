@@ -27,6 +27,8 @@ import { SideDrawer } from '../side-drawer';
 
 const FORM_ID = 'guest-form';
 
+const CONFLICT = 'Someone else changed this guest. Close this and open it again.';
+
 const QUANTITIES = Array.from({ length: GUEST_MAX_QUANTITY }, (_, index) => {
   const value = String(index + 1);
 
@@ -118,7 +120,9 @@ export function GuestDrawer({
     );
 
     if (!result.ok) {
-      setProblem(result.message);
+      // Only an edit sends a version, so only an edit can conflict. Saying so beats the API's own
+      // words, which a guest list's own test script promises.
+      setProblem(result.status === 409 ? CONFLICT : result.message);
       return;
     }
 

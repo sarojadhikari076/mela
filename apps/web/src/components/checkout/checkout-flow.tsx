@@ -21,7 +21,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi, readCheckoutToken } from '../../lib/browser-api';
 import { Problem } from '../problem';
-import { CheckoutClosed, CheckoutConfirmed, ConfirmingPayment } from './checkout-states';
+import {
+  CheckoutClosed,
+  CheckoutConfirmed,
+  CheckoutUnreachable,
+  ConfirmingPayment,
+} from './checkout-states';
 import { CheckoutSteps } from './checkout-steps';
 import { DetailsForm } from './details-form';
 import { HoldTimer } from './hold-timer';
@@ -77,14 +82,29 @@ export function CheckoutFlow() {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [checkout, setCheckout] = useState<CheckoutView | null>(null);
   const [isMissing, setIsMissing] = useState(false);
-  const [hasEnded, setHasEnded] = useState(false);
+  const [isUnreachable, setIsUnreachable] = useState(false);
   const [step, setStep] = useState<'details' | 'payment'>('details');
   const [payment, setPayment] = useState<CheckoutPayment | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
+  // The countdown is only a display, and a phone's clock can run fast, so reaching zero asks the
+  // server rather than concluding. Doc 07: the hold ends when the server says it has. Before this,
+  // a fast clock shut a buyer out of a live hold with no way back.
   const endHold = useCallback(() => {
-    setHasEnded(true);
-  }, []);
+    void (async () => {
+      const result = await attempt(() =>
+        checkoutsControllerFind({
+          client: browserApi,
+          path: { id },
+          headers: { 'x-checkout-token': readCheckoutToken(id) ?? '' },
+        }),
+      );
+
+      if (result.ok && result.data) {
+        setCheckout(checkoutSchema.parse(result.data));
+      }
+    })();
+  }, [id]);
   const heading = useRef<HTMLHeadingElement>(null);
   const shownStep = useRef(step);
 
@@ -107,18 +127,33 @@ export function CheckoutFlow() {
       return;
     }
 
-    void checkoutsControllerFind({
-      client: browserApi,
-      path: { id },
-      headers: { 'x-checkout-token': saved },
-    })
-      .then(({ data }) => {
-        setCheckout(data ? checkoutSchema.parse(data) : null);
-        setIsMissing(!data);
-      })
-      .catch(() => {
+    void (async () => {
+      const result = await attempt(() =>
+        checkoutsControllerFind({
+          client: browserApi,
+          path: { id },
+          headers: { 'x-checkout-token': saved },
+        }),
+      );
+
+      if (result.ok) {
+        setCheckout(result.data ? checkoutSchema.parse(result.data) : null);
+        setIsMissing(!result.data);
+
+        return;
+      }
+
+      // Only the server refusing means this link is wrong. No reply at all, or a 5xx, says nothing
+      // about the checkout, and telling a buyer their link can't be opened sent them back to the
+      // event to start again when their hold was still perfectly good.
+      if (result.status !== null && result.status < 500) {
         setIsMissing(true);
-      });
+
+        return;
+      }
+
+      setIsUnreachable(true);
+    })();
   }, [id]);
 
   if (token === null || isMissing) {
@@ -129,6 +164,10 @@ export function CheckoutFlow() {
         title="This checkout can't be opened here"
       />
     );
+  }
+
+  if (isUnreachable) {
+    return <CheckoutUnreachable />;
   }
 
   if (token === undefined || !checkout) {
@@ -153,7 +192,7 @@ export function CheckoutFlow() {
     return <ConfirmingPayment id={id} token={token} onDone={setCheckout} />;
   }
 
-  if (hasEnded || checkout.status === 'EXPIRED') {
+  if (checkout.status === 'EXPIRED') {
     return (
       <CheckoutClosed
         hint="Holds last a short time so tickets stay fair for everyone. You haven't been charged."
@@ -193,14 +232,22 @@ export function CheckoutFlow() {
     if (started.orderCode === null) {
       setPayment(started);
       setStep('payment');
+    } else {
+      // A free order is already placed, and its code is in this very reply. The confirmation is
+      // shown from that, never from the read below: when that read failed, a buyer who already
+      // owned tickets was put back on the details form and then told they hadn't been charged.
+      setCheckout({ ...saved, status: 'COMPLETED', orderCode: started.orderCode });
     }
 
-    // Starting payment extends the hold, and a free order has just finished.
+    // Starting payment extends the hold, so the new expiry is read back. A failure here leaves the
+    // state as it is, because what we already hold is newer than anything this could restore.
     const finished = await attempt(() =>
       checkoutsControllerFind({ client: browserApi, path: { id }, headers }),
     );
 
-    setCheckout(finished.ok && finished.data ? checkoutSchema.parse(finished.data) : saved);
+    if (finished.ok && finished.data) {
+      setCheckout(checkoutSchema.parse(finished.data));
+    }
   }
 
   /** Stripe's payment has been replaced for the new price, so the form needs the new one. */

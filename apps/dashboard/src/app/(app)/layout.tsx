@@ -87,7 +87,7 @@ export default async function AppLayout({
 
   return (
     <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
-      <LiveProvider organizationId={active.id}>
+      <LiveProvider events={events} organizationId={active.id}>
         <div className="flex h-dvh overflow-hidden">
           <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>
 

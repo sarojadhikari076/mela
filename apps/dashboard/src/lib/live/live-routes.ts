@@ -32,9 +32,20 @@ const EVENT_PAGES: Record<string, readonly LiveTopic[]> = {
   '/issues': ['issues', 'events'],
 };
 
-const EVENT_PATH = /^\/events\/([0-9a-f-]{36})(\/[a-z-]+)?$/;
+/**
+ * Event pages are addressed by the event's web address, not its id (decision 275). This matched a
+ * 36-character id until that change, so from then until this fix no event page matched at all and
+ * none of them updated live. `new` is the reserved address for creating one, and it is a form, so
+ * it stays out by decision 230.
+ */
+const EVENT_PATH = /^\/events\/(?!new$)([a-z\d][a-z\d-]*)(\/[a-z-]+)?$/;
 
-export function interestOf(pathname: string): Interest {
+/**
+ * What the open page cares about. `eventIdOf` turns the address in the URL into the id that signals
+ * carry; an event outside the newest 100 it knows resolves to null, which widens the interest to
+ * every event rather than dropping the page's updates.
+ */
+export function interestOf(pathname: string, eventIdOf: (slug: string) => string | null): Interest {
   const organizationTopics = ORGANIZATION_PAGES[pathname];
 
   if (organizationTopics) {
@@ -42,9 +53,10 @@ export function interestOf(pathname: string): Interest {
   }
 
   const match = EVENT_PATH.exec(pathname);
+  const slug = match?.[1];
   const eventTopics = match ? EVENT_PAGES[match[2] ?? ''] : undefined;
 
-  return match?.[1] && eventTopics ? { topics: eventTopics, eventId: match[1] } : NOTHING;
+  return slug && eventTopics ? { topics: eventTopics, eventId: eventIdOf(slug) } : NOTHING;
 }
 
 export function matters({ topics, eventId }: Interest, signal: LiveSignal): boolean {

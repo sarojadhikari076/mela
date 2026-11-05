@@ -21,6 +21,8 @@ import { FormError } from '../form-error';
 
 type Ticket = OrderDetail['tickets'][number];
 
+const CONFLICT = 'Someone else changed this order. Close this and open it again.';
+
 /** Who one ticket is for. A blank name goes back to the buyer. */
 export function OrderAttendeeForm({
   organizationId,
@@ -60,7 +62,8 @@ export function OrderAttendeeForm({
       );
 
       if (!saved.ok) {
-        setProblem(saved.message);
+        // Out of date since this opened, so saving would write over whoever got there first.
+        setProblem(saved.status === 409 ? CONFLICT : saved.message);
         return;
       }
 

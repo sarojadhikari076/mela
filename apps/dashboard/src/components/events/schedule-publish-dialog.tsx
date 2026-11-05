@@ -18,6 +18,10 @@ import { FormDialog } from '../tickets/form-dialog';
 
 const formSchema = z.object({ publishAt: z.string().min(1, 'Choose when to publish') });
 
+// Worded as the event's other lifecycle actions are, because this schedule hangs off the event's
+// version: if it moved, the page's event is stale and reloading is what fixes it.
+const CONFLICT = 'This event has changed. Reload the page and try again.';
+
 type FormValues = z.infer<typeof formSchema>;
 
 export function SchedulePublishDialog({
@@ -52,7 +56,7 @@ export function SchedulePublishDialog({
     );
 
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(result.status === 409 ? CONFLICT : result.message);
       return;
     }
 

@@ -59,7 +59,9 @@ Recorded here now and due in doc 14 when the slices land.
 
 ## Phase 0: defects
 
-Fix before the next owner test session. Each is small, isolated and on a path the owner is about to exercise.
+**Done on 5 November 2026**, all ten, and waiting for the owner's test. `pnpm check`, `pnpm test:integration` and `pnpm build` pass; the browser suite did not run, because the API process was down (see `STATUS.md`). Two regression tests came with the work: a lost-reply test in `storefront.spec.ts` and an event-page live-update test in `live.spec.ts`, neither yet executed.
+
+Each was small, isolated and on a path the owner is about to exercise.
 
 | # | Defect | Where | Severity |
 |---|---|---|---|

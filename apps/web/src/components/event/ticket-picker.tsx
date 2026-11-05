@@ -25,7 +25,9 @@ import { browserApi, saveCheckoutToken } from '../../lib/browser-api';
 import { Problem } from '../problem';
 import { OptionField } from './option-field';
 
-const UNREACHABLE = "We couldn't reach the server. Nothing has been reserved.";
+// It can't promise that nothing was reserved: the server may have taken the hold and lost the
+// reply. Trying again is safe, because the same client key returns the same checkout.
+const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
 
 function QuantityStepper({
   name,
@@ -218,8 +220,13 @@ export function TicketPicker({
         router.push(href);
       });
     } else {
+      // The key is kept on purpose. The server may have created the checkout and taken the hold
+      // before the reply was lost, which `attempt` reports as `status: null`, and a 5xx can leave
+      // the same doubt. Retrying under the same key returns that very checkout, because
+      // `findByClientKey` is unique per event. A fresh key would read as a second purchase and
+      // take a second hold on the same capacity, which is what this key exists to prevent. Every
+      // basket change above clears the key already, so a changed order still starts its own.
       setError(result.ok ? UNREACHABLE : result.message);
-      clientKey.current = null;
     }
 
     setIsSending(false);

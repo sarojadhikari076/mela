@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
-import { buttonVariants, Spinner } from '@heroui/react';
+import { Button, buttonVariants, Spinner } from '@heroui/react';
 import { checkoutsControllerConfirmPayment } from '@ticketpulse/api-client';
 import { checkoutSchema, type CheckoutView } from '@ticketpulse/contracts';
 import { formatPlural } from '@ticketpulse/i18n';
@@ -39,6 +39,34 @@ export function CheckoutClosed({
         title={title}
       >
         {hint}
+      </EmptyState>
+    </main>
+  );
+}
+
+/**
+ * The server couldn't be answered for, so nothing is known about this checkout. It says so and
+ * offers a retry, rather than sending the buyer back to the event as a broken link would: their
+ * tickets may well still be held, and starting again would cost them the hold they have.
+ */
+export function CheckoutUnreachable() {
+  return (
+    <main className="mx-auto w-full max-w-lg flex-1 px-4 py-16">
+      <EmptyState
+        action={
+          <Button
+            onPress={() => {
+              globalThis.location.reload();
+            }}
+          >
+            Try again
+          </Button>
+        }
+        icon={CircleXmark}
+        size="lg"
+        title="We couldn't reach the server"
+      >
+        Your checkout may still be waiting for you. Try again in a moment.
       </EmptyState>
     </main>
   );

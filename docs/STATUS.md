@@ -16,7 +16,11 @@ Don't create a GitHub repository, push or deploy.
 
 **Every check passed at the end of this session.** `pnpm check` and `pnpm build` pass. `pnpm test:integration` ran 806 of 806. `pnpm test:e2e` builds and starts production builds itself, so stop `pnpm dev` before it: the dashboard's 159 browser tests passed on 3 workers in 3.4 minutes, and the door app's 6 passed. That run made 3,927 API calls, against 5,838 before the refactoring, and 3,480 of them from the dashboard's server, against 5,460.
 
-**Next for Claude:** a ten-part audit of the whole codebase ran on 5 November 2026, and its findings and phased plan are in `docs/18-codebase-hardening-plan.md`. Start at that doc's Phase 0, the ten defects, then Phase 1, the guardrails. The owner settled four decisions for it: guardrails before the restructure, hybrid TanStack Query, adopt CASL, and the event page's JavaScript budget raised to 200 KB and enforced. None of the plan is implemented yet.
+**Next for Claude:** a ten-part audit of the whole codebase ran on 5 November 2026, and its findings and phased plan are in `docs/18-codebase-hardening-plan.md`. The owner settled four decisions for it: guardrails before the restructure, hybrid TanStack Query, adopt CASL, and the event page's JavaScript budget raised to 200 KB and enforced.
+
+**Phase 0 of that plan, the ten defects, is done** and waits for the owner's test (see "Phase 0 defect fixes" below). `pnpm check` (314 unit tests), `pnpm test:integration` (806 of 806) and `pnpm build` all pass. **The browser suite has not been run on these changes**, because the API process was down at the time (see "Known problems"), so the two new browser tests in `live.spec.ts` and `storefront.spec.ts` have never executed. Run `pnpm test:e2e` with `pnpm dev` stopped before the owner tests.
+
+**Next is Phase 1 of doc 18, the guardrails**: 17 lint rules and 6 TypeScript flags that go in at zero violations today, the boundary configs for the three Next apps and `packages/`, the table-ownership and route-coverage tests, `eslint --max-warnings 0` in lint-staged, and commitlint. Doc 18 lists each with its measured violation count.
 
 The earlier refactoring pass is done, in four slices (decisions 286 to 288). Two things it found are left: the event page's JavaScript is 308 KB against doc 11's 150 KB budget, which needs the owner's decision (doc 16), and the event layout's readiness call reloads every ticket's stock on each event page. If the owner decides to work on the budget, start with loading the ticket picker after first paint. Otherwise continue with the owner's test feedback.
 
@@ -33,6 +37,19 @@ Items move here once the owner has tested them.
 - **The door app**, at http://localhost:3002, tested by the owner on 3 November 2026: scanning, offline scans and sync, gates, sign-out and installing.
 
 ## Built, waiting for the owner to test
+
+**Phase 0 defect fixes.** Needs `pnpm dev` restarted. Nothing to seed. Ten defects from the audit in doc 18, each verified by `pnpm check`, `pnpm test:integration` and `pnpm build`, and none of them by a browser yet.
+
+1. On an event page, add a ticket and choose Continue with the API stopped. The message reads "We couldn't reach the server. Try again in a moment." and no longer claims nothing was reserved, because it can't know that. Start the API, choose Continue again: you reach the checkout you already had, not a second one. This was the worst of the ten: a dropped reply used to take a second hold on the same capacity.
+2. Take a free ticket on Moonlight Jazz Night. "You're going!" shows from the reply that places the order, so a slow or failed follow-up read can no longer put you back on the details form and then tell you that you haven't been charged.
+3. Leave a checkout until the timer reaches zero. It asks the server whether the hold really went, rather than deciding from your device's clock. A phone running fast no longer shuts you out of a live hold.
+4. Open a checkout link with the API stopped. It says the server couldn't be reached and offers Try again, instead of saying the link can't be opened here, which sent buyers back to the event to start again.
+5. In the dashboard, open an event's Orders, then buy a free ticket in another window. The row arrives by itself. Every one of an event's own pages had been left out of live updates since event URLs moved to web addresses, so none of them updated. Check the event's overview, Attendees, Guest list and Door too.
+6. Edit a guest, a buyer, a ticket holder, a promo code, a report or a scheduled publish in two tabs and save the second. Each now says someone else changed it, which three of the test scripts below already promised.
+7. Open Finance as `finance@ticketpulse.com` with the API stopped. It shows the error page inside the shell, not "Your role can't see sales". Six reads used to report any server failure as a permission refusal.
+8. With a screen reader on, trigger any form error on the storefront or the dashboard. It is announced as it appears.
+9. Open Settings. Organisation shows "Web address" with just the address, not `ticketpulse.co.uk/o/<slug>`, which was a link that could not be opened because that page isn't built.
+10. Nothing to see for the tenth: one migration no longer needs PostgreSQL 18, so a first deploy to Neon on 17 would not stop partway.
 
 **Sign in as `admin@ticketpulse.com` with `Admin@123`.** It owns Riverside Events, with three seeded events. `manager@`, `finance@` and `door@ticketpulse.com` use the same password, to see each role. Run `pnpm db:seed` if they're missing. Browser tests run as admin and remove their `E2E` events at the end of each run, so the list stays as seeded.
 
@@ -581,6 +598,10 @@ These passed in a browser, including at phone width and with the API unreachable
 These passed in this session, including in a browser, and from a clean clone. The API image also ran its HTTP, worker and migration roles against the local services.
 
 ## Known problems
+
+- **`pnpm check`, `pnpm build` and `pnpm test:integration` kill a running `pnpm dev`.** `apps/api`'s build starts with `rm -rf dist`, so the `node --watch dist/main-http.js` the dev stack runs loses its entry point and stops listening. It happened on 5 November 2026: the API served nothing on port 4000 while every Next.js app stayed up, so pages rendered their "couldn't reach the server" states and the browser suite's sign-in failed. Touching `apps/api/dist/main-http.js` did **not** bring it back that time, and the wedged process had to be stopped by hand. **Stop `pnpm dev` before running any of those three commands.** A build that writes into a new directory and swaps it, or a dev script that doesn't share `dist` with the build, would remove the hazard for good.
+- **The two new browser tests have never run.** `live.spec.ts`'s event-page test and `storefront.spec.ts`'s lost-reply test were written with the Phase 0 fixes and could not execute, because the API was down as above. Run `pnpm test:e2e` with `pnpm dev` stopped.
+- **The integration suite proves migrations on PostgreSQL 18 only.** `apps/api/test/support/global-setup.ts` uses `postgres:18.6-alpine`, which is why a backfill that called `uuidv7()`, an 18-only function, passed every run while it would have stopped a first deploy on 17. Doc 18's Phase 1 proposes a check over migration SQL for functions newer than the lowest supported version.
 
 - **The platform console has no "view as organiser".** Doc 03's read-only, audited view is still to come. Staff see an organisation's figures, team and events, not its dashboard.
 - **Suspended organisers and taken-down events aren't emailed.** They see a banner or a notice in the dashboard, with the reason. Who to contact is an open question (doc 16).

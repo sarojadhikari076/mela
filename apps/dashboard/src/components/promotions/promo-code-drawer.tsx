@@ -52,6 +52,7 @@ import { FormSwitch } from '../form-switch';
 import { SideDrawer } from '../side-drawer';
 
 const FORM_ID = 'promo-code-form';
+const CONFLICT = 'Someone else changed this code. Close this and open it again.';
 const LIMIT = /^([1-9][0-9]{0,6})?$/;
 const LIMIT_MESSAGE = 'Enter a whole number, or leave it empty for no limit';
 const WHOLE_NUMBER = /^[1-9][0-9]*$/;
@@ -233,7 +234,8 @@ export function PromoCodeDrawer({
       onClose();
       router.refresh();
     } else if (!result.ok) {
-      setProblem(result.message);
+      // Only an edit sends a version, so only an edit can conflict.
+      setProblem(result.status === 409 ? CONFLICT : result.message);
     }
   }
 

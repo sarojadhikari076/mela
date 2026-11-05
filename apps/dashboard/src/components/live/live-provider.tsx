@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useEffectEvent,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -56,13 +57,17 @@ export function useLiveSignal(matches: (signal: LiveSignal) => boolean, onChange
  */
 export function LiveProvider({
   organizationId,
+  events,
   children,
 }: {
   organizationId: string;
+  /** The addresses in event URLs, against the ids that signals carry. The layout already has it. */
+  events: readonly { id: string; slug: string }[];
   children: ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const eventIds = useMemo(() => new Map(events.map(({ slug, id }) => [slug, id])), [events]);
   const [status, setStatus] = useState<LiveStatus>('connecting');
   const listeners = useRef(new Set<Listener>());
   const [context] = useState<Pick<LiveContext, 'listen'>>(() => ({
@@ -106,7 +111,7 @@ export function LiveProvider({
     }
 
     const signals = message.kind === 'signals' ? message.signals : null;
-    const interest = interestOf(pathname);
+    const interest = interestOf(pathname, (slug) => eventIds.get(slug) ?? null);
 
     listeners.current.forEach((listener) => {
       listener(signals);
