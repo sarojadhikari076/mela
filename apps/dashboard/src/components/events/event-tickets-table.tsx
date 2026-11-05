@@ -30,7 +30,9 @@ function priceOf({ kind, buyerPays }: TicketTypeView): string {
   return kind === 'FREE' ? 'Free' : formatMoney(buyerPays);
 }
 
-function StateChip({ ticket }: { ticket: TicketTypeView }) {
+export type StateChipProps = { ticket: TicketTypeView };
+
+function StateChip({ ticket }: StateChipProps) {
   return (
     <Chip color={TICKET_SALES_STATE_COLORS[ticket.salesState]} size="sm" variant="soft">
       {TICKET_SALES_STATE_LABELS[ticket.salesState]}
@@ -38,8 +40,10 @@ function StateChip({ ticket }: { ticket: TicketTypeView }) {
   );
 }
 
+export type StockProps = { ticket: TicketTypeView };
+
 /** `available` is the only stock figure that's true of one ticket when pools are shared. */
-function Stock({ ticket: { stock, name } }: { ticket: TicketTypeView }) {
+function Stock({ ticket: { stock, name } }: StockProps) {
   const { capacity, available } = stock;
   const used = capacity > 0 ? ((capacity - available) / capacity) * 100 : 0;
 
@@ -59,16 +63,14 @@ function Stock({ ticket: { stock, name } }: { ticket: TicketTypeView }) {
   );
 }
 
-export function EventTicketsTable({
-  categories,
-  tickets,
-  soldByTicket,
-}: {
+export type EventTicketsTableProps = {
   categories: CategoryView[];
   tickets: TicketTypeView[];
   /** Missing for a role that can't see orders, which hides the column. */
   soldByTicket: ReadonlyMap<string, number> | null;
-}) {
+};
+
+export function EventTicketsTable({ categories, tickets, soldByTicket }: EventTicketsTableProps) {
   // A heading with nothing under it is only noise on an overview.
   const groups = categories
     .map((category) => ({

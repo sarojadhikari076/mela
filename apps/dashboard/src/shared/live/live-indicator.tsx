@@ -3,6 +3,7 @@
 import { Tooltip } from '@heroui/react';
 
 import type { LiveStatus } from '../../lib/browser/live-connection';
+
 import { useLiveStatus } from './live-provider';
 
 const COPY: Record<LiveStatus, { label: string; detail: string; dot: string }> = {

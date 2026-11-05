@@ -13,8 +13,23 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { describeCountdown, requestTime } from '../../lib/event-summary';
+import {
+  ATTENTION_ICONS,
+  attentionHref,
+  attentionTitle,
+  describeAttention,
+} from '../../lib/labels/attention-labels';
 import { eventHref } from '../../lib/navigation';
-
+import { describeRange, rangeLabel, readSalesRange } from '../../lib/sales-range';
+import {
+  getActiveMembership,
+  getAttention,
+  getCurrentUser,
+  getEventDirectory,
+  getOrganizationOrders,
+  getOrganizationTrend,
+} from '../../lib/server/session';
 import { ActionLink } from '../../shared/action-link';
 import { ButtonLink } from '../../shared/button-link';
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
@@ -27,22 +42,6 @@ import { EventArtwork } from '../../shared/event-artwork';
 import { HoverPrefetchLink } from '../../shared/hover-prefetch-link';
 import { Panel } from '../../shared/panel';
 import { PageHeader } from '../../shared/shell/page-header';
-import {
-  ATTENTION_ICONS,
-  attentionHref,
-  attentionTitle,
-  describeAttention,
-} from '../../lib/labels/attention-labels';
-import { describeCountdown, requestTime } from '../../lib/event-summary';
-import { describeRange, rangeLabel, readSalesRange } from '../../lib/sales-range';
-import {
-  getActiveMembership,
-  getAttention,
-  getCurrentUser,
-  getEventDirectory,
-  getOrganizationOrders,
-  getOrganizationTrend,
-} from '../../lib/server/session';
 
 const WEEK = 7;
 const RECENT_ORDERS = 5;
@@ -60,7 +59,9 @@ function salesSentence({ totals, previous }: SalesTrend): string {
   return change ? `${sold}, ${change.isUp ? 'up' : 'down'} ${change.percent}` : sold;
 }
 
-function UpcomingEvent({ event, now }: { event: EventView; now: number }) {
+export type UpcomingEventProps = { event: EventView; now: number };
+
+function UpcomingEvent({ event, now }: UpcomingEventProps) {
   const { label, value } = describeCountdown(event, now);
 
   return (
@@ -90,11 +91,11 @@ function UpcomingEvent({ event, now }: { event: EventView; now: number }) {
   );
 }
 
-export default async function DashboardPage({
-  searchParams,
-}: {
+export type DashboardPageProps = {
   searchParams: Promise<{ days?: string | string[] }>;
-}) {
+};
+
+export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const [user, organization] = await Promise.all([getCurrentUser(), getActiveMembership()]);
 
   if (!organization) {

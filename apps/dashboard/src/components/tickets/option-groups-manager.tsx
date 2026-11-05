@@ -34,6 +34,7 @@ import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/labels/ticket-labels';
+
 import { OptionGroupDrawer } from './option-group-drawer';
 
 const IN_USE = 'Some of this option is sold or held, so it can’t be removed.';
@@ -59,7 +60,9 @@ function askedOn(group: OptionGroupView, ticketNames: ReadonlyMap<string, string
   return names.length === 0 ? 'Not on any ticket yet' : `On ${names.join(', ')}`;
 }
 
-function AddOptionMenu({ onPick }: { onPick: (preset?: OptionGroupPreset) => void }) {
+export type AddOptionMenuProps = { onPick: (preset?: OptionGroupPreset) => void };
+
+function AddOptionMenu({ onPick }: AddOptionMenuProps) {
   return (
     <DropdownRoot>
       <Button variant="secondary">
@@ -90,19 +93,15 @@ function AddOptionMenu({ onPick }: { onPick: (preset?: OptionGroupPreset) => voi
   );
 }
 
-function OptionRow({
-  group,
-  ticketNames,
-  canEdit,
-  onEdit,
-  onRemove,
-}: {
+export type OptionRowProps = {
   group: OptionGroupView;
   ticketNames: ReadonlyMap<string, string>;
   canEdit: boolean;
   onEdit: () => void;
   onRemove: () => void;
-}) {
+};
+
+function OptionRow({ group, ticketNames, canEdit, onEdit, onRemove }: OptionRowProps) {
   const { name, description, type, scope, isRequired, isSensitive, choices } = group;
 
   return (
@@ -166,15 +165,13 @@ function OptionRow({
   );
 }
 
-function RemoveDialog({
-  group,
-  onCancel,
-  onConfirm,
-}: {
+export type RemoveDialogProps = {
   group: OptionGroupView;
   onCancel: () => void;
   onConfirm: () => void;
-}) {
+};
+
+function RemoveDialog({ group, onCancel, onConfirm }: RemoveDialogProps) {
   const count = group.ticketTypeIds.length;
 
   return (
@@ -216,20 +213,22 @@ function RemoveDialog({
 
 type Panel = { group?: OptionGroupView; preset?: OptionGroupPreset };
 
-export function OptionGroupsManager({
-  organizationId,
-  eventId,
-  groups,
-  ticketNames,
-  canEdit,
-}: {
+export type OptionGroupsManagerProps = {
   organizationId: string;
   eventId: string;
   groups: OptionGroupView[];
   /** Ticket names by id, to say where each option is asked. */
   ticketNames: Record<string, string>;
   canEdit: boolean;
-}) {
+};
+
+export function OptionGroupsManager({
+  organizationId,
+  eventId,
+  groups,
+  ticketNames,
+  canEdit,
+}: OptionGroupsManagerProps) {
   const router = useRouter();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [removing, setRemoving] = useState<OptionGroupView | null>(null);

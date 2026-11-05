@@ -8,11 +8,13 @@ const SERIES = [
   { key: 'left', label: 'Left', fill: 'bg-default' },
 ] as const;
 
+export type CapacityBarsProps = { rows: CapacityRow[] };
+
 /**
  * One bar per limit, because pools can overlap and stacking them would count sales twice. Plain
  * HTML, so it's there on first paint and every number can be read without hovering.
  */
-export function CapacityBars({ rows }: { rows: CapacityRow[] }) {
+export function CapacityBars({ rows }: CapacityBarsProps) {
   return (
     <div className="flex flex-col gap-5">
       <ul className="flex flex-col gap-4">

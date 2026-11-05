@@ -43,13 +43,14 @@ import {
   platformUsersControllerSetRole,
   platformUsersControllerSignOut,
 } from '@ticketpulse/api-client';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 import type { PlatformEvent, PlatformRole, PlatformUser } from '@ticketpulse/contracts';
 import { PLATFORM_ROLE_LABELS } from '@ticketpulse/contracts';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+
 import { ReasonDialog } from './reason-dialog';
 
 const UNREACHABLE = "We couldn't reach the server, so nothing changed. Try again in a moment.";
@@ -71,15 +72,13 @@ function useDone() {
   };
 }
 
-export function OrganizationActions({
-  id,
-  name,
-  isSuspended,
-}: {
+export type OrganizationActionsProps = {
   id: string;
   name: string;
   isSuspended: boolean;
-}) {
+};
+
+export function OrganizationActions({ id, name, isSuspended }: OrganizationActionsProps) {
   const done = useDone();
   const [isAsking, setIsAsking] = useState(false);
   const path = { id };
@@ -159,7 +158,9 @@ export function OrganizationActions({
   );
 }
 
-export function NoteForm({ organizationId }: { organizationId: string }) {
+export type NoteFormProps = { organizationId: string };
+
+export function NoteForm({ organizationId }: NoteFormProps) {
   const done = useDone();
   const [body, setBody] = useState('');
   const [isBusy, setIsBusy] = useState(false);
@@ -217,17 +218,15 @@ export function NoteForm({ organizationId }: { organizationId: string }) {
 
 type EventDialog = 'reject' | 'take-down' | 'restore' | null;
 
-/** Listing decisions and takedowns, from a row's "⋯" menu. Support can only open the page. */
-export function EventActions({
-  event,
-  canAct,
-  webUrl,
-}: {
+export type EventActionsProps = {
   event: PlatformEvent;
   canAct: boolean;
   /** The storefront's address, which only the server knows. */
   webUrl: string;
-}) {
+};
+
+/** Listing decisions and takedowns, from a row's "⋯" menu. Support can only open the page. */
+export function EventActions({ event, canAct, webUrl }: EventActionsProps) {
   const done = useDone();
   const [dialog, setDialog] = useState<EventDialog>(null);
   const path = { id: event.id };
@@ -379,16 +378,14 @@ type UserDialog = 'sign-out' | 'disable' | 'enable' | 'reset-two-factor' | null;
 
 const NO_ROLE = 'none';
 
-/** Support can sign someone out. Everything else is for admins, and never on yourself. */
-export function UserActions({
-  user,
-  isAdmin,
-  isSelf,
-}: {
+export type UserActionsProps = {
   user: PlatformUser;
   isAdmin: boolean;
   isSelf: boolean;
-}) {
+};
+
+/** Support can sign someone out. Everything else is for admins, and never on yourself. */
+export function UserActions({ user, isAdmin, isSelf }: UserActionsProps) {
   const done = useDone();
   const [dialog, setDialog] = useState<UserDialog>(null);
   const path = { id: user.id };
@@ -531,14 +528,13 @@ export function UserActions({
   );
 }
 
-/** Who on TicketPulse's own team can open the console, and what they can do there. */
-export function PlatformRoleSelect({
-  user,
-  isDisabled,
-}: {
+export type PlatformRoleSelectProps = {
   user: PlatformUser;
   isDisabled: boolean;
-}) {
+};
+
+/** Who on TicketPulse's own team can open the console, and what they can do there. */
+export function PlatformRoleSelect({ user, isDisabled }: PlatformRoleSelectProps) {
   const done = useDone();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -603,7 +599,9 @@ export function PlatformRoleSelect({
   );
 }
 
-export function RetryQueueButton({ name, failed }: { name: string; failed: number }) {
+export type RetryQueueButtonProps = { name: string; failed: number };
+
+export function RetryQueueButton({ name, failed }: RetryQueueButtonProps) {
   const done = useDone();
   const [isBusy, setIsBusy] = useState(false);
 

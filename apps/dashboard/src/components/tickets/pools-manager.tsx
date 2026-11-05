@@ -15,25 +15,22 @@ import {
   TableRow,
   TableScrollContainer,
 } from '@heroui/react';
-import { formatCount } from '@ticketpulse/i18n';
 import type { PoolView } from '@ticketpulse/contracts';
+import { formatCount } from '@ticketpulse/i18n';
 import { useState } from 'react';
 
 import { PoolDialog } from './pool-dialog';
 
 const NUMBER = 'text-end tabular-nums';
 
-export function PoolsManager({
-  organizationId,
-  eventId,
-  pools,
-  canEdit,
-}: {
+export type PoolsManagerProps = {
   organizationId: string;
   eventId: string;
   pools: PoolView[];
   canEdit: boolean;
-}) {
+};
+
+export function PoolsManager({ organizationId, eventId, pools, canEdit }: PoolsManagerProps) {
   const [dialog, setDialog] = useState<{ pool?: PoolView } | null>(null);
 
   return (

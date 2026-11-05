@@ -17,8 +17,10 @@ import { RetryQueueButton } from './platform-actions';
 
 const COUNT = 'text-end tabular-nums';
 
+export type QueueTableProps = { queues: PlatformQueue[]; isAdmin: boolean };
+
 /** Every queue with its timers and job counts. Only platform admins get Retry. */
-export function QueueTable({ queues, isAdmin }: { queues: PlatformQueue[]; isAdmin: boolean }) {
+export function QueueTable({ queues, isAdmin }: QueueTableProps) {
   return (
     <TableRoot>
       <TableScrollContainer>

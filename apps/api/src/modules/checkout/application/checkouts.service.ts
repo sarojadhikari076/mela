@@ -29,6 +29,8 @@ import { OrdersRepository, signOrder } from '../../orders/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import { PaymentAccountsRepository, PaymentGateway, payoutStatus } from '../../payments/index.js';
 import { PromoCodeNotValidError, PromoRedemptionsService } from '../../promotions/index.js';
+import { parseItemAnswers, parseOrderAnswers } from '../domain/checkout-answers.js';
+import { parseAttendees, resolveAttendees } from '../domain/checkout-attendees.js';
 import {
   AgeNotConfirmedError,
   CheckoutClosedError,
@@ -38,15 +40,14 @@ import {
   PaymentsUnavailableError,
 } from '../domain/checkout-errors.js';
 import { priceOf } from '../domain/checkout-price.js';
-import { parseItemAnswers, parseOrderAnswers } from '../domain/checkout-answers.js';
-import { parseAttendees, resolveAttendees } from '../domain/checkout-attendees.js';
 import { signCheckout, verifyCheckout } from '../domain/checkout-token.js';
-import { CheckoutCompletion } from './checkout-completion.service.js';
 import {
   CheckoutsRepository,
   NO_PROMO,
   type CheckoutRecord,
 } from '../infrastructure/checkouts.repository.js';
+
+import { CheckoutCompletion } from './checkout-completion.service.js';
 
 const NOT_CHARGED = "You haven't been charged. Try again shortly.";
 

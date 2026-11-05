@@ -7,11 +7,12 @@ import type {
 } from '@ticketpulse/contracts';
 import { CATEGORY_STARTERS } from '@ticketpulse/contracts';
 
-import { requireUuid } from './require-uuid.js';
 import { parseVersion } from '../../../core/http/if-match.js';
 import { EventsService } from '../../events/index.js';
 import { CategoryNotFoundError } from '../domain/ticket-type-errors.js';
 import { TicketCategoriesRepository } from '../infrastructure/ticket-categories.repository.js';
+
+import { requireUuid } from './require-uuid.js';
 
 @Injectable()
 export class TicketCategoriesService {

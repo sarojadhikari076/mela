@@ -17,8 +17,8 @@ import {
 import type { Prisma } from '@ticketpulse/db';
 import { PRICING_VERSION } from '@ticketpulse/pricing';
 
-import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { AuditLog } from '../../../core/audit/audit-log.js';
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { toCsv } from '../../../core/http/csv.js';
 import { parseVersion } from '../../../core/http/if-match.js';
@@ -81,6 +81,8 @@ function toView(record: GuestOrderRecord): GuestView {
   };
 }
 
+type InsertArgs = { sendEmail: boolean; guestImportId: string | null };
+
 /**
  * Doc 07: a guest is an order nobody paid for. It takes its places like a sale, through the same
  * conditional update, and its tickets come from the same code, so the door can't tell them apart.
@@ -141,7 +143,7 @@ export class GuestsService {
     transaction: Prisma.TransactionClient,
     event: EventView,
     { ticket, quantity, ...guest }: NewGuest,
-    extra: { sendEmail: boolean; guestImportId: string | null },
+    extra: InsertArgs,
   ): Promise<string> {
     const { organizationId } = this.tenant;
 

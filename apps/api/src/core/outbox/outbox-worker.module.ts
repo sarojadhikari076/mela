@@ -3,9 +3,9 @@ import { Module } from '@nestjs/common';
 
 import { DomainEventRegistry } from './domain-event-registry.js';
 import { DomainEventsProcessor } from './domain-events.processor.js';
-import { DOMAIN_EVENTS_QUEUE, OUTBOX_RELAY_QUEUE } from './outbox.constants.js';
 import { OutboxRelayProcessor } from './outbox-relay.processor.js';
 import { OutboxRelay } from './outbox-relay.service.js';
+import { DOMAIN_EVENTS_QUEUE, OUTBOX_RELAY_QUEUE } from './outbox.constants.js';
 
 @Module({
   imports: [

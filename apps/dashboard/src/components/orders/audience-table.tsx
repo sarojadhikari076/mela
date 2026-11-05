@@ -53,7 +53,9 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   },
 ];
 
-export function AudienceTable({ page }: { page: Page<AudienceRow> }) {
+export type AudienceTableProps = { page: Page<AudienceRow> };
+
+export function AudienceTable({ page }: AudienceTableProps) {
   return (
     <DataGrid
       columns={COLUMNS}

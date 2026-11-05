@@ -11,6 +11,10 @@ const REACHABLE: Prisma.OrderWhereInput = {
   OR: [{ paymentIntentId: { not: null } }, { totalMinor: 0 }],
 };
 
+type IsDoneArgs = { id: string; eventId: string; attempt: number };
+
+type NextArgs = { id: string; eventId: string; attempt: number };
+
 /** Raw orders read here always name the event, which belongs to the caller or the worker's run. */
 @Injectable()
 export class RefundRunsRepository {
@@ -29,7 +33,7 @@ export class RefundRunsRepository {
   }
 
   /** Nothing this attempt has tried, and nothing already on its way. */
-  next(run: { id: string; eventId: string; attempt: number }, take: number) {
+  next(run: NextArgs, take: number) {
     return this.prisma.order.findMany({
       where: {
         ...this.owed(run.eventId),
@@ -44,7 +48,7 @@ export class RefundRunsRepository {
     });
   }
 
-  async isDone(run: { id: string; eventId: string; attempt: number }): Promise<boolean> {
+  async isDone(run: IsDoneArgs): Promise<boolean> {
     const [left, pending] = await Promise.all([
       this.next(run, 1),
       this.prisma.refund.count({ where: { eventId: run.eventId, status: 'PENDING' } }),

@@ -31,6 +31,15 @@ import { SideDrawer } from '../../shared/side-drawer';
 
 const FORM_ID = 'gate-form';
 
+export type GateDrawerProps = {
+  organizationId: string;
+  eventId: string;
+  gate: GateView | null;
+  tickets: MultiSelectOption[];
+  onClose: () => void;
+  onSaved: () => void;
+};
+
 /** Adds a gate, or changes one. Leaving tickets empty lets every ticket through it. */
 export function GateDrawer({
   organizationId,
@@ -39,14 +48,7 @@ export function GateDrawer({
   tickets,
   onClose,
   onSaved,
-}: {
-  organizationId: string;
-  eventId: string;
-  gate: GateView | null;
-  tickets: MultiSelectOption[];
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+}: GateDrawerProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,

@@ -31,18 +31,15 @@ const ICONS = { good: CircleCheckFill, warn: TriangleExclamationFill, bad: Circl
 
 export const isAdmitted = ({ outcome }: ScanResult) => outcome === 'ADMITTED';
 
-/** Readable at arm's length. Status is in words and an icon too, so colour never says it alone. */
-export function ScanResultScreen({
-  result,
-  isOffline,
-  timeZone,
-  onDone,
-}: {
+export type ScanResultScreenProps = {
   result: ScanResult;
   isOffline: boolean;
   timeZone: string;
   onDone: () => void;
-}) {
+};
+
+/** Readable at arm's length. Status is in words and an icon too, so colour never says it alone. */
+export function ScanResultScreen({ result, isOffline, timeZone, onDone }: ScanResultScreenProps) {
   const { title, tone } = SCREENS[result.outcome];
   const Icon = ICONS[tone];
   const { ticket, firstAdmission, otherEventName, allowedGateNames } = result;

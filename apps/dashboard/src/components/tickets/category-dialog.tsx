@@ -15,22 +15,24 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 import { FormDialog } from '../../shared/forms/form-dialog';
+import { FormError } from '../../shared/forms/form-error';
 
 const CONFLICT = 'Someone else changed this category. Close this and open it again.';
+
+export type CategoryDialogProps = {
+  organizationId: string;
+  eventId: string;
+  category?: CategoryView;
+  onClose: () => void;
+};
 
 export function CategoryDialog({
   organizationId,
   eventId,
   category,
   onClose,
-}: {
-  organizationId: string;
-  eventId: string;
-  category?: CategoryView;
-  onClose: () => void;
-}) {
+}: CategoryDialogProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<CategoryInput>({

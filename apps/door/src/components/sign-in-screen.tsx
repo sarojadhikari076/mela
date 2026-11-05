@@ -26,14 +26,13 @@ const AUTOCOMPLETE = {
   code: 'one-time-code',
 } as const;
 
-/** The same account as the dashboard. Someone has to have put you on an event to see it here. */
-export function SignInScreen({
-  reason,
-  onSignIn,
-}: {
+export type SignInScreenProps = {
   reason: string | null;
   onSignIn: (email: string, password: string, code?: string) => Promise<SignInResult>;
-}) {
+};
+
+/** The same account as the dashboard. Someone has to have put you on an event to see it here. */
+export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
   const [problem, setProblem] = useState<string | null>(reason);
   const [needsCode, setNeedsCode] = useState(false);
   const { control, handleSubmit, formState } = useForm<

@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@ticketpulse/db';
 import type {
   EventAction,
   EventArtworkInput,
@@ -16,6 +15,7 @@ import type {
   ListEventsQuery,
 } from '@ticketpulse/contracts';
 import { isUuid, toSlug } from '@ticketpulse/contracts';
+import type { Prisma } from '@ticketpulse/db';
 
 import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { parseVersion } from '../../../core/http/if-match.js';
@@ -30,6 +30,8 @@ const SLUG_ATTEMPTS = 3;
 const RESERVED_SLUGS = new Set(['new']);
 /** A slug as `toSlug` makes it. Anything else can't be an event's address. */
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+type SetCopiedArtworkArgs = { coverImageId: string | null; logoImageId: string | null };
 
 @Injectable()
 export class EventsService {
@@ -127,7 +129,7 @@ export class EventsService {
   setCopiedArtwork(
     transaction: TenantTransaction,
     id: string,
-    artwork: { coverImageId: string | null; logoImageId: string | null },
+    artwork: SetCopiedArtworkArgs,
   ): Promise<void> {
     return this.events.setCopiedArtwork(transaction, id, artwork);
   }

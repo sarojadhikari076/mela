@@ -16,6 +16,7 @@ import {
 } from '../domain/event-lifecycle-errors.js';
 import { checkReadiness } from '../domain/publish-readiness.js';
 import { isValidPublishTime } from '../domain/publish-schedule.js';
+
 import { TicketTypesService } from './ticket-types.service.js';
 
 /** Here rather than in `events`, because the rules need tickets and `events` can't see them. */

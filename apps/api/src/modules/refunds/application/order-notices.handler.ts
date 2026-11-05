@@ -7,8 +7,8 @@ import { z } from 'zod';
 
 import { EnvService } from '../../../core/config/env.service.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { EmailSender } from '../../../core/email/email-sender.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
@@ -16,6 +16,7 @@ import { EventsService } from '../../events/index.js';
 import { OrdersRepository, signOrder, type OrderRecord } from '../../orders/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
 import { RefundsRepository } from '../infrastructure/refunds.repository.js';
+
 import { ORDER_REFUNDED_TOPIC } from './refund-settlement.service.js';
 import { ORDER_CANCELLED_TOPIC } from './refunds.service.js';
 
@@ -23,6 +24,20 @@ const EVENT_CANCELLED = 'EVENT_CANCELLED';
 
 const refundedSchema = z.object({ refundId: z.uuid() });
 const cancelledSchema = z.object({ orderId: z.uuid() });
+
+type TellHoldersArgs = { eventName: string; organiserName: string };
+
+type SendArgs = {
+  tag: string;
+  subject: string;
+  eyebrow: string;
+  heading: string;
+  paragraphs: string[];
+  highlight?: { label: string; value: string };
+  hasTickets: boolean;
+  /** Null for every ticket on the order. */
+  voidedTicketIds: readonly string[] | null;
+};
 
 /** Tells the buyer. Each email is marked as sent, so a repeated event doesn't send it twice. */
 @Injectable()
@@ -57,22 +72,7 @@ export class OrderNoticesHandler implements OnModuleInit {
 
   private async send(
     order: OrderRecord,
-    {
-      tag,
-      hasTickets,
-      voidedTicketIds,
-      ...notice
-    }: {
-      tag: string;
-      subject: string;
-      eyebrow: string;
-      heading: string;
-      paragraphs: string[];
-      highlight?: { label: string; value: string };
-      hasTickets: boolean;
-      /** Null for every ticket on the order. */
-      voidedTicketIds: readonly string[] | null;
-    },
+    { tag, hasTickets, voidedTicketIds, ...notice }: SendArgs,
   ): Promise<void> {
     const { name: eventName } = await this.eventOf(order);
     const organiserName = await this.events.organiserName(order.eventId);
@@ -100,7 +100,7 @@ export class OrderNoticesHandler implements OnModuleInit {
   private async tellHolders(
     order: OrderRecord,
     voidedTicketIds: readonly string[] | null,
-    { eventName, organiserName }: { eventName: string; organiserName: string },
+    { eventName, organiserName }: TellHoldersArgs,
   ): Promise<void> {
     const voided = (await this.tickets.listForOrder(order.id)).filter(
       ({ id, attendeeEmail, attendeeEmailSentAt }) =>

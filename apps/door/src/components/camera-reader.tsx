@@ -13,14 +13,13 @@ const CAMERA_PROBLEMS: Record<string, string> = {
 };
 const CAMERA_FAILED = 'The camera wouldn’t start. Reload, or use Search.';
 
-/** Reads QR codes from the back camera, until `isPaused` while a result is on screen. */
-export function CameraReader({
-  isPaused,
-  onCode,
-}: {
+export type CameraReaderProps = {
   isPaused: boolean;
   onCode: (code: string) => void;
-}) {
+};
+
+/** Reads QR codes from the back camera, until `isPaused` while a result is on screen. */
+export function CameraReader({ isPaused, onCode }: CameraReaderProps) {
   const video = useRef<HTMLVideoElement>(null);
   const paused = useRef(isPaused);
   const latestOnCode = useRef(onCode);

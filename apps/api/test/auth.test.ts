@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
+
 import { anyAddress } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 

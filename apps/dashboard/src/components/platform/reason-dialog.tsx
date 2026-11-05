@@ -23,6 +23,19 @@ import { FormError } from '../../shared/forms/form-error';
 
 const REASON_MIN_LENGTH = 10;
 
+export type ReasonDialogProps = {
+  title: string;
+  body: string;
+  confirm: string;
+  reasonLabel?: string;
+  reasonHint?: string;
+  /** Approving needs no reason. Everything that takes something away does. */
+  isReasonOptional?: boolean;
+  tone?: 'danger' | 'accent';
+  onConfirm: (reason: string) => Promise<string | null>;
+  onClose: () => void;
+};
+
 /**
  * Asks why before a serious staff action, because the reason goes in the platform log and, for a
  * suspension or takedown, in front of the organiser. `onConfirm` resolves to what went wrong, or
@@ -38,18 +51,7 @@ export function ReasonDialog({
   tone = 'danger',
   onConfirm,
   onClose,
-}: {
-  title: string;
-  body: string;
-  confirm: string;
-  reasonLabel?: string;
-  reasonHint?: string;
-  /** Approving needs no reason. Everything that takes something away does. */
-  isReasonOptional?: boolean;
-  tone?: 'danger' | 'accent';
-  onConfirm: (reason: string) => Promise<string | null>;
-  onClose: () => void;
-}) {
+}: ReasonDialogProps) {
   const [reason, setReason] = useState('');
   const [isTouched, setIsTouched] = useState(false);
   const [isBusy, setIsBusy] = useState(false);

@@ -1,9 +1,9 @@
 import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier/flat';
 import importX from 'eslint-plugin-import-x';
 import playwright from 'eslint-plugin-playwright';
 import unicorn from 'eslint-plugin-unicorn';
-import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -36,6 +36,23 @@ const CHECKED_STANDARDS = {
       selector: 'TSAsExpression > TSUnknownKeyword',
       message: 'A cast through `unknown` defeats the checker. Narrow it, or parse it with Zod.',
     },
+    /**
+     * An argument shape written in the parameter list has no name, so nothing can refer to it and
+     * the next caller writes it out again. Phase 2 named all 422 of these: a component's gets
+     * `<Name>Props` and anything else `<Name>Args`, declared above the function it belongs to.
+     */
+    {
+      selector: 'TSParameterProperty > Identifier > TSTypeAnnotation > TSTypeLiteral',
+      message:
+        'Name this shape above the class: `type <Thing>Args = { … }`, then use the name here.',
+    },
+    {
+      selector:
+        ':matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression, TSDeclareFunction, TSFunctionType, TSMethodSignature, MethodDefinition, TSEmptyBodyFunctionExpression) > :matches(Identifier, ObjectPattern, ArrayPattern, AssignmentPattern, RestElement) > TSTypeAnnotation > TSTypeLiteral',
+      message:
+        'Name this shape above the function: `type <Name>Props = { … }` for a component, ' +
+        '`type <Name>Args = { … }` otherwise, then use the name here.',
+    },
   ],
   // Pino is the only logger (doc 10). A stray console line reaches no log aggregator.
   'no-console': 'error',
@@ -61,6 +78,22 @@ const CHECKED_STANDARDS = {
    */
   'import-x/extensions': ['error', 'always', { ignorePackages: true }],
   'import-x/no-duplicates': 'error',
+  /**
+   * The order the repository already wrote by hand: Node's own modules, then everything from
+   * `node_modules` including our `@ticketpulse/*` packages, then relative imports, each block
+   * sorted and separated by a blank line. It is entirely auto-fixable, which is why it is an error
+   * rather than a ratchet: Phase 2's folder moves rewrote 500 relative paths, and a rule that
+   * sorts them means a move can never leave a file's imports in the order the old paths happened
+   * to fall in.
+   */
+  'import-x/order': [
+    'error',
+    {
+      groups: ['builtin', 'external', 'parent', 'sibling', 'index'],
+      'newlines-between': 'always',
+      alphabetize: { order: 'asc', caseInsensitive: true },
+    },
+  ],
   'unicorn/prefer-node-protocol': 'error',
   /**
    * Every one of the 844 source files is already kebab-case, so this only has to keep it that way.
@@ -93,8 +126,10 @@ export const base = defineConfig(
     files: TEST_FILES,
     rules: {
       // A fake collaborator is built by casting a partial object into the real shape. That is the
-      // point of a test double, and the 49 of them here are all in this position.
-      'no-restricted-syntax': 'off',
+      // point of a test double, and the 49 of them here are all in this position. The named-shape
+      // selectors are not relaxed here, so they are repeated without the two cast rules: a test
+      // helper's argument shape is named like any other, and several are now shared because of it.
+      'no-restricted-syntax': ['error', ...CHECKED_STANDARDS['no-restricted-syntax'].slice(3)],
     },
   },
   {

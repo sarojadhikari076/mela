@@ -44,7 +44,9 @@ import { SideDrawer } from '../../shared/side-drawer';
 /** Still loading, or the figures themselves, or null for a role that can't read sales. */
 type SalesState = TicketSales | null | 'loading';
 
-function Figure({ label, value }: { label: string; value: ReactNode }) {
+export type FigureProps = { label: string; value: ReactNode };
+
+function Figure({ label, value }: FigureProps) {
   return (
     <div className="flex flex-col gap-0.5 rounded-lg bg-default/50 p-3">
       <span className="text-xs text-muted">{label}</span>
@@ -53,15 +55,13 @@ function Figure({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-function Section({
-  title,
-  action,
-  children,
-}: {
+export type SectionProps = {
   title: string;
   action?: ReactNode;
   children: ReactNode;
-}) {
+};
+
+function Section({ title, action, children }: SectionProps) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
@@ -75,8 +75,10 @@ function Section({
   );
 }
 
+export type StockProps = { ticket: BoardTicket };
+
 /** Stock is the tightest limit, which other tickets can share, so sold counts stay with orders. */
-function Stock({ ticket: { name, stock, poolIds } }: { ticket: BoardTicket }) {
+function Stock({ ticket: { name, stock, poolIds } }: StockProps) {
   const taken = stock.sold + stock.held;
 
   return (
@@ -100,7 +102,9 @@ function Stock({ ticket: { name, stock, poolIds } }: { ticket: BoardTicket }) {
   );
 }
 
-function SalesFigures({ sales, available }: { sales: SalesState; available: number }) {
+export type SalesFiguresProps = { sales: SalesState; available: number };
+
+function SalesFigures({ sales, available }: SalesFiguresProps) {
   if (sales === 'loading') {
     return (
       <div className="grid grid-cols-2 gap-2" data-testid="ticket-sales-loading">
@@ -125,15 +129,13 @@ function SalesFigures({ sales, available }: { sales: SalesState; available: numb
   );
 }
 
-function RecentOrders({
-  sales,
-  eventSlug,
-  timeZone,
-}: {
+export type RecentOrdersProps = {
   sales: TicketSales;
   eventSlug: string;
   timeZone: string;
-}) {
+};
+
+function RecentOrders({ sales, eventSlug, timeZone }: RecentOrdersProps) {
   const ordersHref = `/events/${eventSlug}/orders` as Route;
 
   return (
@@ -165,6 +167,22 @@ function RecentOrders({
   );
 }
 
+export type TicketDetailsDrawerProps = {
+  organizationId: string;
+  eventId: string;
+  /** For links to the event's other pages. */
+  eventSlug: string;
+  timeZone: string;
+  ticket: BoardTicket;
+  category: CategoryView;
+  tickets: readonly BoardTicket[];
+  pools: readonly PoolView[];
+  optionGroups: readonly OptionGroupView[];
+  canEdit: boolean;
+  onEdit: () => void;
+  onClose: () => void;
+};
+
 /** What a ticket has done and how it's set up. Changing it is one step further, in the editor. */
 export function TicketDetailsDrawer({
   organizationId,
@@ -179,21 +197,7 @@ export function TicketDetailsDrawer({
   canEdit,
   onEdit,
   onClose,
-}: {
-  organizationId: string;
-  eventId: string;
-  /** For links to the event's other pages. */
-  eventSlug: string;
-  timeZone: string;
-  ticket: BoardTicket;
-  category: CategoryView;
-  tickets: readonly BoardTicket[];
-  pools: readonly PoolView[];
-  optionGroups: readonly OptionGroupView[];
-  canEdit: boolean;
-  onEdit: () => void;
-  onClose: () => void;
-}) {
+}: TicketDetailsDrawerProps) {
   const [sales, setSales] = useState<SalesState>('loading');
   const { id: ticketTypeId, name, price, buyerPays, organiserReceives, stock } = ticket;
 

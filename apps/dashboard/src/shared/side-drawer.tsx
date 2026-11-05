@@ -10,20 +10,16 @@ const WIDTHS = {
   lg: 'sm:w-[36rem] sm:max-w-[36rem]',
 };
 
-/** A panel that opens on top of the page from the right, for as long as it's rendered. */
-export function SideDrawer({
-  label,
-  width,
-  className = '',
-  onClose,
-  children,
-}: {
+export type SideDrawerProps = {
   label: string;
   width: keyof typeof WIDTHS;
   className?: string;
   onClose: () => void;
   children: ReactNode;
-}) {
+};
+
+/** A panel that opens on top of the page from the right, for as long as it's rendered. */
+export function SideDrawer({ label, width, className = '', onClose, children }: SideDrawerProps) {
   return (
     <DrawerRoot>
       <DrawerBackdrop

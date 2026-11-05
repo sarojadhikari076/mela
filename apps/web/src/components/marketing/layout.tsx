@@ -7,19 +7,20 @@ import type { ReactNode } from 'react';
 import { toScriptJson } from '../../lib/event-structured-data';
 import { dashboardUrl } from '../../lib/site';
 
-/** The marketing pages' column. Wider than the event pages, because they lay things side by side. */
-export function Container({
-  children,
-  className = '',
-}: {
+export type ContainerProps = {
   children: ReactNode;
   className?: string;
-}) {
+};
+
+/** The marketing pages' column. Wider than the event pages, because they lay things side by side. */
+export function Container({ children, className = '' }: ContainerProps) {
   return <div className={`mx-auto w-full max-w-5xl px-4 sm:px-8 ${className}`}>{children}</div>;
 }
 
+export type EyebrowProps = { children: ReactNode; index?: string };
+
 /** A small label above a heading, numbered where a page reads as a sequence. */
-export function Eyebrow({ children, index }: { children: ReactNode; index?: string }) {
+export function Eyebrow({ children, index }: EyebrowProps) {
   return (
     <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted uppercase">
       {index && <span className="font-mono text-accent tabular-nums">{index}</span>}
@@ -28,19 +29,15 @@ export function Eyebrow({ children, index }: { children: ReactNode; index?: stri
   );
 }
 
-export function SectionHeading({
-  eyebrow,
-  index,
-  title,
-  children,
-  id,
-}: {
+export type SectionHeadingProps = {
   eyebrow: string;
   index?: string;
   title: ReactNode;
   children?: ReactNode;
   id?: string;
-}) {
+};
+
+export function SectionHeading({ eyebrow, index, title, children, id }: SectionHeadingProps) {
   return (
     <header className="flex max-w-2xl flex-col gap-4">
       <Eyebrow index={index}>{eyebrow}</Eyebrow>
@@ -52,8 +49,10 @@ export function SectionHeading({
   );
 }
 
+export type StartLinkProps = { children?: ReactNode };
+
 /** Sign-up lives on the dashboard, so this is a plain link, not a client-side route. */
-export function StartLink({ children = 'Start selling, free' }: { children?: ReactNode }) {
+export function StartLink({ children = 'Start selling, free' }: StartLinkProps) {
   return (
     <a className={buttonVariants({ size: 'lg' })} href={dashboardUrl()}>
       {children}
@@ -62,7 +61,9 @@ export function StartLink({ children = 'Start selling, free' }: { children?: Rea
   );
 }
 
-export function SecondaryLink({ href, children }: { href: Route; children: ReactNode }) {
+export type SecondaryLinkProps = { href: Route; children: ReactNode };
+
+export function SecondaryLink({ href, children }: SecondaryLinkProps) {
   return (
     <Link className={buttonVariants({ size: 'lg', variant: 'tertiary' })} href={href}>
       {children}
@@ -70,8 +71,10 @@ export function SecondaryLink({ href, children }: { href: Route; children: React
   );
 }
 
+export type ClosingCallProps = { title: ReactNode; children: ReactNode };
+
 /** Ends every marketing page, so the next step is always one click away. */
-export function ClosingCall({ title, children }: { title: ReactNode; children: ReactNode }) {
+export function ClosingCall({ title, children }: ClosingCallProps) {
   return (
     <section aria-labelledby="closing-title" className="border-t border-separator">
       <Container className="flex flex-col items-start gap-6 py-20 sm:py-28">
@@ -91,8 +94,10 @@ export function ClosingCall({ title, children }: { title: ReactNode; children: R
   );
 }
 
+export type FaqProps = { items: readonly { question: string; answer: string }[] };
+
 /** Native `<details>`, so answers work with no JavaScript and are found by the browser's search. */
-export function Faq({ items }: { items: readonly { question: string; answer: string }[] }) {
+export function Faq({ items }: FaqProps) {
   return (
     <div className="divide-y divide-separator border-y border-separator">
       {items.map(({ question, answer }) => (
@@ -113,12 +118,12 @@ export function Faq({ items }: { items: readonly { question: string; answer: str
   );
 }
 
-/** For search engines, from the same list the page shows, so they can't disagree. */
-export function FaqStructuredData({
-  items,
-}: {
+export type FaqStructuredDataProps = {
   items: readonly { question: string; answer: string }[];
-}) {
+};
+
+/** For search engines, from the same list the page shows, so they can't disagree. */
+export function FaqStructuredData({ items }: FaqStructuredDataProps) {
   const data = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

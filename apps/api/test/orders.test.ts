@@ -17,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { OrdersRepository } from '../src/modules/orders/index.js';
+
 import {
   addMember,
   assignToEvent,
@@ -36,6 +37,17 @@ const details = {
   timezone: 'Europe/London',
   startsAt: '2030-07-02T15:00:00.000Z',
   endsAt: '2030-07-04T22:00:00.000Z',
+};
+
+/** The fields a test varies on a seeded order; everything else comes from the default row. */
+type SeededOrder = {
+  eventId?: string;
+  organizationId?: string;
+  firstName?: string;
+  email?: string;
+  totalMinor?: number;
+  status?: OrderStatus;
+  paidAt?: Date;
 };
 
 describe('orders in the dashboard', () => {
@@ -66,17 +78,7 @@ describe('orders in the dashboard', () => {
     return body.id;
   };
 
-  async function addOrder(
-    change: {
-      eventId?: string;
-      organizationId?: string;
-      firstName?: string;
-      email?: string;
-      totalMinor?: number;
-      status?: OrderStatus;
-      paidAt?: Date;
-    } = {},
-  ) {
+  async function addOrder(change: SeededOrder = {}) {
     const code = `TP-${randomUUID().slice(0, 6).toUpperCase()}`;
     const checkoutId = randomUUID();
     const order = await prisma.order.create({

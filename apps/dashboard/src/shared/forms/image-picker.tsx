@@ -12,15 +12,13 @@ import { ImageUploadError } from '../../lib/browser/upload-image';
 const UNREACHABLE = "We couldn't save that. Check your connection and try again.";
 const LIMITS = `JPEG, PNG or WebP, up to ${String(MAX_IMAGE_BYTES / (1024 * 1024))} MB`;
 
-function PickButton({
-  children,
-  isDisabled,
-  onFile,
-}: {
+export type PickButtonProps = {
   children: ReactNode;
   isDisabled: boolean;
   onFile: (file: File) => void;
-}) {
+};
+
+function PickButton({ children, isDisabled, onFile }: PickButtonProps) {
   return (
     <FileTrigger
       acceptedFileTypes={[...IMAGE_CONTENT_TYPES]}
@@ -40,6 +38,16 @@ function PickButton({
   );
 }
 
+export type ImagePickerProps = {
+  label: string;
+  description: string;
+  imageUrl: string | null;
+  /** The preview's height. It follows the image's use, such as a square for a logo. */
+  previewClassName?: string;
+  onFile: (file: File) => Promise<void>;
+  onRemove: () => Promise<void>;
+};
+
 /**
  * One image, by dragging or choosing a file. `onFile` and `onRemove` do the saving, and this shows
  * how that went. Follows the layout of HeroUI Pro's Drop Zone.
@@ -51,15 +59,7 @@ export function ImagePicker({
   previewClassName = 'h-32',
   onFile,
   onRemove,
-}: {
-  label: string;
-  description: string;
-  imageUrl: string | null;
-  /** The preview's height. It follows the image's use, such as a square for a logo. */
-  previewClassName?: string;
-  onFile: (file: File) => Promise<void>;
-  onRemove: () => Promise<void>;
-}) {
+}: ImagePickerProps) {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

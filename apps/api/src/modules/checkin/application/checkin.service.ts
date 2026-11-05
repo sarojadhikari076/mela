@@ -27,6 +27,7 @@ import {
 } from '../domain/checkin-errors.js';
 import { GatesRepository } from '../infrastructure/gates.repository.js';
 import { LIVE_ADMISSION, ScansRepository } from '../infrastructure/scans.repository.js';
+
 import { DoorEventsService } from './door-events.service.js';
 
 type DoorTicket = NonNullable<Awaited<ReturnType<ScansRepository['findTicket']>>>;

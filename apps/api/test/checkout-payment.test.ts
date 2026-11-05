@@ -2,26 +2,26 @@ import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
 import { createdCheckoutSchema, type CreatedCheckout } from '@ticketpulse/contracts';
+import { ClsService } from 'nestjs-cls';
 import Stripe from 'stripe';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ClsService } from 'nestjs-cls';
-
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
 import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
 import { TenantContext } from '../src/core/tenancy/tenant-context.js';
+import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
 import { LatePaymentEmailHandler } from '../src/modules/checkout/application/late-payment-email.handler.js';
 import {
   CheckoutsRepository,
   LATE_PAYMENT_REFUNDED_TOPIC,
 } from '../src/modules/checkout/infrastructure/checkouts.repository.js';
 import { EventsService } from '../src/modules/events/index.js';
-import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
 import { HoldsService } from '../src/modules/inventory/index.js';
 import { StripeWebhookProcessor } from '../src/modules/payments/application/stripe-webhook.processor.js';
+
 import {
   createAccount,
   createOrganization,

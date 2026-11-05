@@ -9,29 +9,34 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { FormDialog } from '../../shared/forms/form-dialog';
 import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField } from '../../shared/forms/form-select-field';
-import { FormDialog } from '../../shared/forms/form-dialog';
+
 import { roleOptions } from './role-field';
+
+export type ChangeRoleDialogProps = {
+  organizationId: string;
+  actorRole: OrganizationRole;
+  member: Member;
+  onClose: () => void;
+};
+
+type RoleFormValues = { role: InvitableRole };
 
 export function ChangeRoleDialog({
   organizationId,
   actorRole,
   member,
   onClose,
-}: {
-  organizationId: string;
-  actorRole: OrganizationRole;
-  member: Member;
-  onClose: () => void;
-}) {
+}: ChangeRoleDialogProps) {
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
-  const { control, handleSubmit, formState } = useForm<{ role: InvitableRole }>({
+  const { control, handleSubmit, formState } = useForm<RoleFormValues>({
     defaultValues: { role: member.role as InvitableRole },
   });
 
-  async function save({ role }: { role: InvitableRole }) {
+  async function save({ role }: RoleFormValues) {
     setProblem(null);
 
     const result = await attempt(() =>

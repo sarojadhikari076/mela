@@ -33,17 +33,14 @@ import { FormError } from '../../shared/forms/form-error';
 
 const LIVE_STATUSES = new Set(['PAID', 'PARTIALLY_REFUNDED']);
 
-function CancelDialog({
-  organizationId,
-  order,
-  onClose,
-  onDone,
-}: {
+export type CancelDialogProps = {
   organizationId: string;
   order: OrderDetail;
   onClose: () => void;
   onDone: () => void;
-}) {
+};
+
+function CancelDialog({ organizationId, order, onClose, onDone }: CancelDialogProps) {
   const [returnToSale, setReturnToSale] = useState(false);
   const [overrideScanned, setOverrideScanned] = useState(false);
   const hasUsedTickets = order.tickets.some(({ admittedAt }) => admittedAt !== null);
@@ -131,6 +128,15 @@ function CancelDialog({
   );
 }
 
+export type OrderActionsProps = {
+  organizationId: string;
+  order: OrderDetail;
+  canRefund: boolean;
+  onRefund: () => void;
+  onEdit: () => void;
+  onChanged: () => void;
+};
+
 /** At the top of an order, so nobody scrolls past its details to act on it. */
 export function OrderActions({
   organizationId,
@@ -139,14 +145,7 @@ export function OrderActions({
   onRefund,
   onEdit,
   onChanged,
-}: {
-  organizationId: string;
-  order: OrderDetail;
-  canRefund: boolean;
-  onRefund: () => void;
-  onEdit: () => void;
-  onChanged: () => void;
-}) {
+}: OrderActionsProps) {
   const [isCancelling, setIsCancelling] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);

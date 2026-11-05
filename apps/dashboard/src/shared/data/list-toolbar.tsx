@@ -50,8 +50,10 @@ function FilterSelect({ param, label, allLabel, options }: ListFilter) {
   );
 }
 
+export type ListSearchProps = { label: string };
+
 /** Typing waits for a pause, so a word isn't one server render per letter. */
-function ListSearch({ label }: { label: string }) {
+function ListSearch({ label }: ListSearchProps) {
   const { params, change } = useList();
   const current = params.get('q') ?? '';
   const [text, setText] = useState(current);
@@ -90,16 +92,14 @@ function ListSearch({ label }: { label: string }) {
   );
 }
 
-/** One row above the list, with filters on the left and the page's own actions on the right. */
-export function ListToolbar({
-  searchLabel,
-  filters = [],
-  children,
-}: {
+export type ListToolbarProps = {
   searchLabel?: string;
   filters?: readonly ListFilter[];
   children?: ReactNode;
-}) {
+};
+
+/** One row above the list, with filters on the left and the page's own actions on the right. */
+export function ListToolbar({ searchLabel, filters = [], children }: ListToolbarProps) {
   const { params, change } = useList();
   const isFiltered = filters.some(({ param }) => params.has(param)) || params.has('q');
 

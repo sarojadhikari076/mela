@@ -1,4 +1,3 @@
-import { Throttle } from '@nestjs/throttler';
 import {
   Body,
   Controller,
@@ -20,6 +19,7 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
   ORDER_EDITOR_ROLES,
   orderTicketsSchema,

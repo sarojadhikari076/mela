@@ -8,6 +8,8 @@ export type GrantResult =
   | { status: 'GRANTED' | 'UNCHANGED'; before: PlatformRole | null }
   | { status: 'NO_ACCOUNT' | 'DISABLED' };
 
+type GrantPlatformRoleArgs = { email: string; role: PlatformRole; operator: string };
+
 /**
  * How TicketPulse gets its first platform admin, which the console can't make because only an
  * admin may grant roles. Whoever can run this already reaches the database, so it adds no power,
@@ -15,7 +17,7 @@ export type GrantResult =
  */
 export async function grantPlatformRole(
   prisma: PrismaClient,
-  { email, role, operator }: { email: string; role: PlatformRole; operator: string },
+  { email, role, operator }: GrantPlatformRoleArgs,
 ): Promise<GrantResult> {
   return prisma.$transaction(async (transaction) => {
     const user = await transaction.user.findFirst({

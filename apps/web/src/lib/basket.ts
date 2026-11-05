@@ -44,13 +44,15 @@ function fitAddOns(basket: Basket, addOns: PublicAddOn[], tickets: PublicTicket[
   return fitted;
 }
 
+type ChangeQuantityArgs = { addOns: PublicAddOn[]; tickets: PublicTicket[] };
+
 /** Stepping up from nothing goes straight to the minimum, and down from it back to nothing. */
 export function changeQuantity(
   basket: Basket,
   ticket: PublicTicket,
   direction: 1 | -1,
   limit: number,
-  { addOns, tickets }: { addOns: PublicAddOn[]; tickets: PublicTicket[] },
+  { addOns, tickets }: ChangeQuantityArgs,
 ): Basket {
   const items = basket[ticket.id] ?? [];
   const target =

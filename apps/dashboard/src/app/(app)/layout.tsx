@@ -6,6 +6,17 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { requestTime } from '../../lib/event-summary';
+import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
+import { signInReturningHere } from '../../lib/server/return-path';
+import {
+  getActiveMembership,
+  getBell,
+  getCurrentUser,
+  getMemberships,
+  getSidebarEvents,
+} from '../../lib/server/session';
+import { chooseSidebarEvent } from '../../lib/sidebar-event';
 import { LiveIndicator } from '../../shared/live/live-indicator';
 import { LiveProvider } from '../../shared/live/live-provider';
 import { CommandPalette } from '../../shared/shell/command-palette';
@@ -17,17 +28,11 @@ import { DesktopSidebar, SidebarToggle } from '../../shared/shell/sidebar';
 import { SidebarBrand } from '../../shared/shell/sidebar-brand';
 import { SidebarProvider } from '../../shared/shell/sidebar-state';
 import { UserMenu } from '../../shared/shell/user-menu';
-import { requestTime } from '../../lib/event-summary';
-import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
-import { chooseSidebarEvent } from '../../lib/sidebar-event';
-import {
-  getActiveMembership,
-  getBell,
-  getCurrentUser,
-  getMemberships,
-  getSidebarEvents,
-} from '../../lib/server/session';
-import { signInReturningHere } from '../../lib/server/return-path';
+
+export type AppLayoutProps = {
+  children: ReactNode;
+  crumbs: ReactNode;
+};
 
 /**
  * Everything in this group needs a session. The API is what enforces it.
@@ -35,13 +40,7 @@ import { signInReturningHere } from '../../lib/server/return-path';
  * `crumbs` is a parallel route, so it renders on the server from the URL. The event's name is there
  * on first paint, with nothing to fill in after hydration.
  */
-export default async function AppLayout({
-  children,
-  crumbs,
-}: {
-  children: ReactNode;
-  crumbs: ReactNode;
-}) {
+export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
   const user = await getCurrentUser();
 
   if (!user) {

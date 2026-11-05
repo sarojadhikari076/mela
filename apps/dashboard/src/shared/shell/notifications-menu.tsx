@@ -39,14 +39,13 @@ function describeIssues({ urgent, needsReply }: IssueCounts): string | null {
   return parts.length > 0 ? parts.join(', ') : null;
 }
 
-export function NotificationsMenu({
-  items,
-  issues,
-}: {
+export type NotificationsMenuProps = {
   items: AttentionItem[];
   /** Null for a role that doesn't work reports. */
   issues: IssueCounts | null;
-}) {
+};
+
+export function NotificationsMenu({ items, issues }: NotificationsMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const issueLine = issues && describeIssues(issues);
   const count = items.length + (issueLine ? 1 : 0);

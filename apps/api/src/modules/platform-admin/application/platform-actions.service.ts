@@ -13,6 +13,7 @@ import {
 } from '../domain/platform-errors.js';
 import { ROLE_LABELS } from '../domain/platform-roles.js';
 import { PlatformAuditRepository } from '../infrastructure/platform-audit.repository.js';
+
 import { PlatformSystemService } from './platform-system.service.js';
 
 /**
@@ -250,6 +251,8 @@ function found<Target>(target: Target | null): Target {
   return target;
 }
 
-function label({ name, email }: { name: string; email: string }): string {
+type LabelArgs = { name: string; email: string };
+
+function label({ name, email }: LabelArgs): string {
   return `${name} (${email})`;
 }

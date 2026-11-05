@@ -9,6 +9,7 @@ import { PrismaService } from '../src/core/database/prisma.service.js';
 import { TenantContext } from '../src/core/tenancy/tenant-context.js';
 import { EventEditConflictError } from '../src/modules/events/domain/event-errors.js';
 import { EventsRepository } from '../src/modules/events/infrastructure/events.repository.js';
+
 import {
   addMember,
   createAccount,

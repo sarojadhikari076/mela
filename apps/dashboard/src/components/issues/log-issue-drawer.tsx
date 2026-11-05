@@ -28,23 +28,21 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { SideDrawer } from '../../shared/side-drawer';
+
 import { ISSUE_KIND_LABELS } from './issue-labels';
 
 const FORM_ID = 'log-issue-form';
 const KIND_OPTIONS = ISSUE_KINDS.map((value) => ({ value, label: ISSUE_KIND_LABELS[value] }));
 
-/** Something handed in at the information point, or anything the team notices itself. */
-export function LogIssueDrawer({
-  organizationId,
-  eventId,
-  onClose,
-  onSaved,
-}: {
+export type LogIssueDrawerProps = {
   organizationId: string;
   eventId: string;
   onClose: () => void;
   onSaved: (issueId: string) => void;
-}) {
+};
+
+/** Something handed in at the information point, or anything the team notices itself. */
+export function LogIssueDrawer({ organizationId, eventId, onClose, onSaved }: LogIssueDrawerProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,

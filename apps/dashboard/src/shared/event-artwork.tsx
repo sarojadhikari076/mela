@@ -1,17 +1,14 @@
 import { artworkGradient } from '@ticketpulse/ui';
 import Image from 'next/image';
 
-export function EventArtwork({
-  id,
-  name,
-  imageUrl,
-  className,
-}: {
+export type EventArtworkProps = {
   id: string;
   name: string;
   imageUrl: string | null;
   className?: string;
-}) {
+};
+
+export function EventArtwork({ id, name, imageUrl, className }: EventArtworkProps) {
   // Already re-encoded and sized by the API, so Next has nothing to add.
   if (imageUrl) {
     return (

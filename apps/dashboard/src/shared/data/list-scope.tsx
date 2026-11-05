@@ -13,11 +13,13 @@ type ListScopeValue = {
 
 const ListContext = createContext<ListScopeValue | null>(null);
 
+export type ListScopeProps = { children: ReactNode };
+
 /**
  * A list's search, filters, sort and page live in its address, so a view can be shared and the back
  * button works. The server renders each change, and the old rows stay and dim until it arrives.
  */
-export function ListScope({ children }: { children: ReactNode }) {
+export function ListScope({ children }: ListScopeProps) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();

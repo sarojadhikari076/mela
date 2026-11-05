@@ -26,8 +26,9 @@ import { OrdersRepository, signOrder, type OrderRecord } from '../../orders/inde
 import { startsIn } from '../domain/starts-in.js';
 import { signTicket } from '../domain/ticket-credential.js';
 import { renderTicketQr } from '../infrastructure/ticket-qr.js';
-import { TicketPdfService } from './ticket-pdf.service.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
+
+import { TicketPdfService } from './ticket-pdf.service.js';
 
 /** Enough to get a group in. Beyond this, a mail client would clip the message. */
 const MAX_TICKETS_IN_EMAIL = 20;

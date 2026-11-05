@@ -6,9 +6,21 @@ import { EventPage, EventTicketList } from '@ticketpulse/ui';
 import { useState } from 'react';
 
 import { buildEventPage } from '../../lib/event-preview';
+
 import { EventForm, toFormValues, type EventFormValues } from './event-form';
 
 type Pane = 'edit' | 'preview';
+
+export type EventPreviewWorkspaceProps = {
+  organizationId: string;
+  event: EventView;
+  categories: CategoryView[];
+  tickets: TicketTypeView[];
+  canEdit: boolean;
+  organiser: string;
+  /** Formatted on the server, because browsers name timezones differently. */
+  savedWhen: string;
+};
 
 export function EventPreviewWorkspace({
   organizationId,
@@ -18,16 +30,7 @@ export function EventPreviewWorkspace({
   canEdit,
   savedWhen,
   organiser,
-}: {
-  organizationId: string;
-  event: EventView;
-  categories: CategoryView[];
-  tickets: TicketTypeView[];
-  canEdit: boolean;
-  organiser: string;
-  /** Formatted on the server, because browsers name timezones differently. */
-  savedWhen: string;
-}) {
+}: EventPreviewWorkspaceProps) {
   const saved = toFormValues(event);
   const [values, setValues] = useState<EventFormValues>(saved);
   const [pane, setPane] = useState<Pane>('preview');

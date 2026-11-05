@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { EventsModule } from '../events/index.js';
+
 import { OrdersController } from './api/orders.controller.js';
 import { OrderChangesService } from './application/order-changes.service.js';
 import { OrdersService } from './application/orders.service.js';

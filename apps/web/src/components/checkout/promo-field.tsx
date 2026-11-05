@@ -14,16 +14,14 @@ import { browserApi } from '../../lib/browser-api';
 
 const UNREACHABLE = "We couldn't reach the server. Try that again.";
 
-/** Beside the summary on every step, so a buyer never has to go back to use a code. */
-export function PromoField({
-  checkout,
-  token,
-  onChange,
-}: {
+export type PromoFieldProps = {
   checkout: CheckoutView;
   token: string;
   onChange: (checkout: CheckoutView) => Promise<void>;
-}) {
+};
+
+/** Beside the summary on every step, so a buyer never has to go back to use a code. */
+export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);

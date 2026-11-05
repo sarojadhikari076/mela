@@ -24,6 +24,7 @@ import {
   IssuesRepository,
 } from '../src/modules/issues/infrastructure/issues.repository.js';
 import { signOrder } from '../src/modules/orders/index.js';
+
 import {
   addMember,
   anyAddress,

@@ -1,18 +1,16 @@
-import { Button as EmailButton, Column, Hr, Link, Row, Section, Text } from 'react-email';
 import type { CSSProperties, ReactNode } from 'react';
+import { Button as EmailButton, Column, Hr, Link, Row, Section, Text } from 'react-email';
 
 import { CARD_PADDING, CLASS, COLORS, FONTS, text } from './theme.js';
 
-/** A run of the card, padded at the sides. `isFirst` and `isLast` pad the top and bottom too. */
-export function Block({
-  isFirst = false,
-  isLast = false,
-  children,
-}: {
+export type BlockProps = {
   isFirst?: boolean;
   isLast?: boolean;
   children: ReactNode;
-}) {
+};
+
+/** A run of the card, padded at the sides. `isFirst` and `isLast` pad the top and bottom too. */
+export function Block({ isFirst = false, isLast = false, children }: BlockProps) {
   return (
     <Section
       className="tp-pad"
@@ -25,18 +23,19 @@ export function Block({
   );
 }
 
-/** A small red line over a heading, saying what kind of email this is. */
-export function Eyebrow({
-  children,
-  color = COLORS.accent,
-}: {
+export type EyebrowProps = {
   children: ReactNode;
   color?: string;
-}) {
+};
+
+/** A small red line over a heading, saying what kind of email this is. */
+export function Eyebrow({ children, color = COLORS.accent }: EyebrowProps) {
   return <Text style={{ ...text.label, color, marginBottom: '10px' }}>{children}</Text>;
 }
 
-export function Heading({ children }: { children: ReactNode }) {
+export type HeadingProps = { children: ReactNode };
+
+export function Heading({ children }: HeadingProps) {
   return (
     <Text className={CLASS.ink} style={text.heading}>
       {children}
@@ -44,15 +43,13 @@ export function Heading({ children }: { children: ReactNode }) {
   );
 }
 
-export function Paragraph({
-  children,
-  isMuted = false,
-  style,
-}: {
+export type ParagraphProps = {
   children: ReactNode;
   isMuted?: boolean;
   style?: CSSProperties;
-}) {
+};
+
+export function Paragraph({ children, isMuted = false, style }: ParagraphProps) {
   return (
     <Text
       className={isMuted ? CLASS.muted : CLASS.ink}
@@ -63,7 +60,9 @@ export function Paragraph({
   );
 }
 
-export function SectionTitle({ children, detail }: { children: ReactNode; detail?: ReactNode }) {
+export type SectionTitleProps = { children: ReactNode; detail?: ReactNode };
+
+export function SectionTitle({ children, detail }: SectionTitleProps) {
   return (
     <>
       <Text className={CLASS.ink} style={text.title}>
@@ -78,7 +77,9 @@ export function SectionTitle({ children, detail }: { children: ReactNode; detail
   );
 }
 
-export function Divider({ spacing = '28px' }: { spacing?: string }) {
+export type DividerProps = { spacing?: string };
+
+export function Divider({ spacing = '28px' }: DividerProps) {
   return (
     <Hr
       className={CLASS.rule}
@@ -87,16 +88,14 @@ export function Divider({ spacing = '28px' }: { spacing?: string }) {
   );
 }
 
-/** One primary action per email, as on every screen (doc 04). 48px tall, for a thumb. */
-export function Button({
-  href,
-  children,
-  variant = 'primary',
-}: {
+export type ButtonProps = {
   href: string;
   children: ReactNode;
   variant?: 'primary' | 'secondary';
-}) {
+};
+
+/** One primary action per email, as on every screen (doc 04). 48px tall, for a thumb. */
+export function Button({ href, children, variant = 'primary' }: ButtonProps) {
   const isPrimary = variant === 'primary';
 
   return (
@@ -123,18 +122,19 @@ export function Button({
   );
 }
 
-export function Actions({ children }: { children: ReactNode }) {
+export type ActionsProps = { children: ReactNode };
+
+export function Actions({ children }: ActionsProps) {
   return <Section style={{ marginTop: '24px' }}>{children}</Section>;
 }
 
-/** A plain link for the line under a button, for a client that hides buttons. */
-export function FallbackLink({
-  href,
-  label = 'Or open this link',
-}: {
+export type FallbackLinkProps = {
   href: string;
   label?: string;
-}) {
+};
+
+/** A plain link for the line under a button, for a client that hides buttons. */
+export function FallbackLink({ href, label = 'Or open this link' }: FallbackLinkProps) {
   return (
     <Text className={CLASS.muted} style={{ ...text.small, fontSize: '13px', marginTop: '16px' }}>
       {label}:{' '}
@@ -148,7 +148,9 @@ export function FallbackLink({
   );
 }
 
-export function TextLink({ href, children }: { href: string; children: ReactNode }) {
+export type TextLinkProps = { href: string; children: ReactNode };
+
+export function TextLink({ href, children }: TextLinkProps) {
   return (
     <Link
       className={CLASS.ink}
@@ -167,16 +169,14 @@ const TONES = {
   danger: COLORS.danger,
 };
 
-/** A panel with a coloured edge. Red is the action colour, so a warning is amber, not red. */
-export function Callout({
-  tone = 'neutral',
-  title,
-  children,
-}: {
+export type CalloutProps = {
   tone?: keyof typeof TONES;
   title?: ReactNode;
   children: ReactNode;
-}) {
+};
+
+/** A panel with a coloured edge. Red is the action colour, so a warning is amber, not red. */
+export function Callout({ tone = 'neutral', title, children }: CalloutProps) {
   return (
     <Section
       className={CLASS.panel}
@@ -205,8 +205,10 @@ export function Callout({
 
 export type DetailRow = { label: string; value: ReactNode };
 
+export type DetailsProps = { rows: readonly DetailRow[] };
+
 /** Labels and values side by side, for facts like a role or a time. */
-export function Details({ rows }: { rows: readonly DetailRow[] }) {
+export function Details({ rows }: DetailsProps) {
   return (
     <Section
       className={CLASS.rule}
@@ -237,8 +239,10 @@ export function Details({ rows }: { rows: readonly DetailRow[] }) {
   );
 }
 
+export type StepsProps = { steps: readonly { title: string; detail: ReactNode }[] };
+
 /** Numbered steps, for what to do next. Numbers are text, so they read without images. */
-export function Steps({ steps }: { steps: readonly { title: string; detail: ReactNode }[] }) {
+export function Steps({ steps }: StepsProps) {
   return (
     <Section style={{ marginTop: '12px' }}>
       {steps.map(({ title, detail }, index) => (
@@ -276,8 +280,10 @@ export function Steps({ steps }: { steps: readonly { title: string; detail: Reac
   );
 }
 
+export type CodeBoxProps = { code: string; caption: ReactNode };
+
 /** A one-time code, large and spaced so it reads at a glance, and selectable as text. */
-export function CodeBox({ code, caption }: { code: string; caption: ReactNode }) {
+export function CodeBox({ code, caption }: CodeBoxProps) {
   return (
     <Section
       className={CLASS.panel}

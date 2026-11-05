@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { DomainError } from '../errors/domain-error.js';
+
 import { ProblemDetailsFilter } from './problem-details.filter.js';
 
 class SoldOutError extends DomainError {

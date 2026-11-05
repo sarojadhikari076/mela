@@ -40,16 +40,7 @@ const STICKY_HEADER = 'sticky top-0 z-10 bg-surface-secondary';
  * `ListPage` it fills the height left over: rows scroll under a fixed header, and the footer stays
  * in view on the table's own surface.
  */
-export function DataGrid<Row>({
-  label,
-  columns,
-  page,
-  getRowId,
-  rowHref,
-  onRowAction,
-  defaultSort,
-  empty,
-}: {
+export type DataGridProps<Row> = {
   label: string;
   columns: readonly DataColumn<Row>[];
   page: Page<Row>;
@@ -60,7 +51,18 @@ export function DataGrid<Row>({
   onRowAction?: (row: Row) => void;
   defaultSort?: { column: string; direction: 'asc' | 'desc' };
   empty: ReactNode;
-}) {
+};
+
+export function DataGrid<Row>({
+  label,
+  columns,
+  page,
+  getRowId,
+  rowHref,
+  onRowAction,
+  defaultSort,
+  empty,
+}: DataGridProps<Row>) {
   const router = useRouter();
   const { params, isPending, change } = useList();
   const sorted = params.get('sort') ?? defaultSort?.column;
@@ -140,8 +142,10 @@ export function DataGrid<Row>({
 
 const SKELETON_ROWS = 8;
 
+export type DataGridSkeletonProps = { rows?: number };
+
 /** Shaped like the real table, so nothing jumps when it arrives. */
-export function DataGridSkeleton({ rows = SKELETON_ROWS }: { rows?: number }) {
+export function DataGridSkeleton({ rows = SKELETON_ROWS }: DataGridSkeletonProps) {
   return (
     <div aria-hidden className="flex flex-col gap-px overflow-hidden rounded-lg bg-surface p-1">
       <Skeleton className="h-9 w-full rounded-md" />

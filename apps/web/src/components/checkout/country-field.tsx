@@ -14,14 +14,16 @@ const COUNTRIES = [
     .toSorted((first, second) => first.name.localeCompare(second.name, 'en-GB')),
 ];
 
+export type CountryFieldProps<Values extends FieldValues> = {
+  control: Control<Values>;
+  name: FieldPath<Values>;
+};
+
 /** Autocomplete rather than Select, because nobody should scroll past 249 countries. */
 export function CountryField<Values extends FieldValues>({
   control,
   name,
-}: {
-  control: Control<Values>;
-  name: FieldPath<Values>;
-}) {
+}: CountryFieldProps<Values>) {
   const { contains } = useFilter({ sensitivity: 'base' });
 
   return (

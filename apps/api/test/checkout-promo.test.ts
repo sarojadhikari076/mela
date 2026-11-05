@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
+
 import {
   connectPayouts,
   createAccount,
@@ -51,6 +52,8 @@ const buyer = {
 
 type Ticket = { id: string };
 
+type HeldCheckout = { token: string };
+
 describe('promo codes at checkout', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
@@ -65,7 +68,7 @@ describe('promo codes at checkout', () => {
   const as = (path: string) =>
     http().post(path).set('Cookie', owner.cookie).set('Origin', DASHBOARD_ORIGIN);
   const orgPath = () => `/v1/organizations/${organizationId}`;
-  const withToken = (call: request.Test, { token }: { token: string }) =>
+  const withToken = (call: request.Test, { token }: HeldCheckout) =>
     call.set('x-checkout-token', token);
 
   async function addTicket(change: object = {}): Promise<Ticket> {

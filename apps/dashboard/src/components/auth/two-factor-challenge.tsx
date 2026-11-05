@@ -17,8 +17,10 @@ import { TextLink } from '../../shared/text-link';
 
 const TIMED_OUT = 'Your sign-in timed out. Sign in again.';
 
+export type TwoFactorChallengeProps = { next: Route };
+
 /** The second step of signing in. Better Auth holds the half-finished sign-in in a cookie. */
-export function TwoFactorChallenge({ next }: { next: Route }) {
+export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
   const router = useRouter();
   const [mode, setMode] = useState<'app' | 'backup'>('app');
   const [code, setCode] = useState('');

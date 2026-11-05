@@ -28,8 +28,8 @@ import { z } from 'zod';
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { toCsv } from '../../../core/http/csv.js';
-import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { toPage } from '../../../core/http/pagination.js';
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrderNotFoundError } from '../domain/order-errors.js';
@@ -81,7 +81,9 @@ function toSummary(row: SummaryRow): OrderSummary {
   };
 }
 
-const toAnswer = ({ question, answer }: { question: string; answer: string }) => ({
+type ToAnswerArgs = { question: string; answer: string };
+
+const toAnswer = ({ question, answer }: ToAnswerArgs) => ({
   question,
   answer,
 });

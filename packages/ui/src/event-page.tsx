@@ -58,7 +58,9 @@ function PlainImage({ src, isPriority = false }: EventImageProps) {
   );
 }
 
-function TicketRow({ ticket }: { ticket: EventPageTicket }) {
+export type TicketRowProps = { ticket: EventPageTicket };
+
+function TicketRow({ ticket }: TicketRowProps) {
   const { name, description, price, note, availability, quantity, options } = ticket;
   const isUnavailable = availability !== null;
 
@@ -93,14 +95,13 @@ function TicketRow({ ticket }: { ticket: EventPageTicket }) {
   );
 }
 
-/** The buyer's list of tickets. It's separate because the storefront streams it in live. */
-export function EventTicketList({
-  sections,
-  footer,
-}: {
+export type EventTicketListProps = {
   sections: EventPageSection[];
   footer?: ReactNode;
-}) {
+};
+
+/** The buyer's list of tickets. It's separate because the storefront streams it in live. */
+export function EventTicketList({ sections, footer }: EventTicketListProps) {
   return (
     <div className="flex flex-col gap-8">
       {sections.map(({ title, tickets }) => (
@@ -118,6 +119,14 @@ export function EventTicketList({
   );
 }
 
+export type EventPageProps = {
+  content: EventPageContent;
+  fromPrice: ReactNode;
+  /** Passed in so the storefront can stream live availability into a static page. */
+  tickets: ReactNode;
+  Image?: ComponentType<EventImageProps>;
+};
+
 /**
  * What a buyer sees of an event, given text that's already worked out. Holds no data of its own,
  * so the dashboard's preview and the storefront can't show different things. One column, so tickets
@@ -130,13 +139,7 @@ export function EventPage({
   fromPrice,
   tickets,
   Image = PlainImage,
-}: {
-  content: EventPageContent;
-  fromPrice: ReactNode;
-  /** Passed in so the storefront can stream live availability into a static page. */
-  tickets: ReactNode;
-  Image?: ComponentType<EventImageProps>;
-}) {
+}: EventPageProps) {
   return (
     <article className="@container relative isolate overflow-hidden bg-background text-foreground">
       {coverImageUrl && (

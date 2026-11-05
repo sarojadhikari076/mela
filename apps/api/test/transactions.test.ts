@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
-import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
 import { Injectable, type INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
+import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { CoreModule } from '../src/core/core.module.js';
@@ -24,6 +24,8 @@ class AuditWriter {
   }
 }
 
+type WriteBothArgs = { thenFail: boolean };
+
 @Injectable()
 class UnitOfWork {
   constructor(
@@ -33,7 +35,7 @@ class UnitOfWork {
 
   /** Two services writing through the shared transaction context, the way checkout will. */
   @Transactional()
-  async writeBoth(identifier: string, options: { thenFail: boolean }): Promise<void> {
+  async writeBoth(identifier: string, options: WriteBothArgs): Promise<void> {
     await this.txHost.tx.verification.create({ data: verificationRow(identifier) });
     await this.audit.write(identifier);
 

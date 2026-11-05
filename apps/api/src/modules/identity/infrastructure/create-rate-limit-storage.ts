@@ -2,6 +2,9 @@ import type { RedisService } from '../../../core/redis/redis.service.js';
 
 const KEY_PREFIX = 'rate-limit:auth:';
 
+/** How many attempts Better Auth allows, and over how many seconds. */
+type RateLimitWindow = { window: number; max: number };
+
 /**
  * Redis storage for Better Auth's rate limiter, so limits hold across API replicas. The count,
  * the expiry and the time left run as one transaction: a crash can't leave a key that never
@@ -9,7 +12,7 @@ const KEY_PREFIX = 'rate-limit:auth:';
  */
 export function createRateLimitStorage(redis: RedisService) {
   return {
-    async consume(key: string, { window, max }: { window: number; max: number }) {
+    async consume(key: string, { window, max }: RateLimitWindow) {
       const redisKey = `${KEY_PREFIX}${key}`;
       const results = await redis
         .multi()

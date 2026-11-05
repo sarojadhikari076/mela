@@ -1,5 +1,7 @@
+export type LogoProps = { markOnly?: boolean };
+
 /** A provisional wordmark until the brand identity is decided. See doc 16. */
-export function Logo({ markOnly = false }: { markOnly?: boolean }) {
+export function Logo({ markOnly = false }: LogoProps) {
   return (
     <span className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight">
       <svg

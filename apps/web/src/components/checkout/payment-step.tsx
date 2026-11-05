@@ -59,17 +59,14 @@ type Buyer = Pick<
   | 'country'
 >;
 
-function PaymentForm({
-  buyer,
-  returnUrl,
-  total,
-  onPaid,
-}: {
+export type PaymentFormProps = {
   buyer: Buyer;
   returnUrl: string;
   total: string;
   onPaid: () => void;
-}) {
+};
+
+function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
   const stripe = useStripe();
   const elements = useElements();
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +107,7 @@ function PaymentForm({
     await confirm();
   }
 
-  function pay(event: { preventDefault: () => void }) {
+  function pay(event: Submission) {
     event.preventDefault();
     void confirm();
   }
@@ -157,19 +154,24 @@ function PaymentForm({
   );
 }
 
+export type PaymentStepProps = {
+  payment: CheckoutPayment;
+  buyer: Buyer;
+  returnUrl: string;
+  total: string;
+  onPaid: () => void;
+};
+
+/** All a submit handler needs from the form event, so no renderer's event type leaks in here. */
+type Submission = { preventDefault: () => void };
+
 export function PaymentStep({
   payment: { publishableKey, stripeAccountId, clientSecret },
   buyer,
   returnUrl,
   total,
   onPaid,
-}: {
-  payment: CheckoutPayment;
-  buyer: Buyer;
-  returnUrl: string;
-  total: string;
-  onPaid: () => void;
-}) {
+}: PaymentStepProps) {
   const { resolvedTheme } = useTheme();
 
   if (!publishableKey || !stripeAccountId || !clientSecret) {

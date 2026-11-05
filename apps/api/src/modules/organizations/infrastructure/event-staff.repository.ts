@@ -19,16 +19,26 @@ type EventStaffRow = {
   gateIds: string[];
 };
 
+type EventStaffCreateArgs = { data: EventStaffRow };
+
+type AssignEventCreatorArgs = {
+  eventStaff: { create: (args: EventStaffCreateArgs) => PromiseLike<unknown> };
+};
+
 /**
  * Gives the person who creates an event its first assignment, inside the creating transaction, so
  * an event manager never makes an event they can't see. Doc 14, decision 282.
  */
 export async function assignEventCreator(
-  transaction: { eventStaff: { create: (args: { data: EventStaffRow }) => PromiseLike<unknown> } },
+  transaction: AssignEventCreatorArgs,
   assignment: Omit<EventStaffRow, 'gateIds'>,
 ): Promise<void> {
   await transaction.eventStaff.create({ data: { ...assignment, gateIds: [] } });
 }
+
+type RemoveArgs = { id: string; name: string };
+
+type AssignArgs = { id: string; name: string };
 
 /**
  * Who works which event: event managers and door staff, with door staff's gates. Read by the
@@ -91,7 +101,7 @@ export class EventStaffRepository {
 
   async assign(
     organizationId: string,
-    event: { id: string; name: string },
+    event: AssignArgs,
     userId: string,
     gateIds: readonly string[],
   ): Promise<void> {
@@ -114,11 +124,7 @@ export class EventStaffRepository {
     });
   }
 
-  async remove(
-    organizationId: string,
-    event: { id: string; name: string },
-    userId: string,
-  ): Promise<void> {
+  async remove(organizationId: string, event: RemoveArgs, userId: string): Promise<void> {
     await this.prisma.$transaction(async (transaction) => {
       const row = await transaction.eventStaff.findFirst({
         where: { organizationId, eventId: event.id, userId },

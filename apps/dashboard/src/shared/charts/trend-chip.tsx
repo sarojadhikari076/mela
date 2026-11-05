@@ -12,17 +12,15 @@ export function describeChange(current: number, previous: number) {
   return { isUp: change >= 0, percent: formatPercent(Math.abs(change)) };
 }
 
-/** Carries its direction in an arrow and in words, so colour isn't doing it alone. */
-export function TrendChip({
-  current,
-  previous,
-  period,
-}: {
+export type TrendChipProps = {
   current: number;
   previous: number;
   /** How the screen reader's sentence ends, such as "the previous 30 days". */
   period: string;
-}) {
+};
+
+/** Carries its direction in an arrow and in words, so colour isn't doing it alone. */
+export function TrendChip({ current, previous, period }: TrendChipProps) {
   const change = describeChange(current, previous);
 
   if (!change) {

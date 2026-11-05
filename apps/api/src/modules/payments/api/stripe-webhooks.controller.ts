@@ -1,6 +1,6 @@
-import { SkipThrottle } from '@nestjs/throttler';
 import { Controller, Headers, HttpCode, Post, Req, type RawBodyRequest } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
 
 import { Public } from '../../../core/authorization/policy.js';

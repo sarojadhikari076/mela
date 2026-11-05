@@ -12,9 +12,9 @@ import type {
 } from '@ticketpulse/contracts';
 import { ORDER_STATUS_LABELS, PLATFORM_ROLE_LABELS } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
+import { EmptyState } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
-import { EmptyState } from '@ticketpulse/ui';
 
 import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 import {
@@ -25,6 +25,7 @@ import {
   PLATFORM_ACTION_LABELS,
 } from '../../lib/labels/platform-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
+
 import { EventActions } from './platform-actions';
 
 /** Times are formatted on the server, because Node and browsers name time zones differently. */
@@ -32,7 +33,9 @@ type Dated<Row> = Row & { when: string };
 
 const LINK = 'font-medium hover:underline';
 
-function Empty({ icon, title }: { icon: typeof Briefcase; title: string }) {
+export type EmptyProps = { icon: typeof Briefcase; title: string };
+
+function Empty({ icon, title }: EmptyProps) {
   return (
     <EmptyState isPlain icon={icon} size="sm" title={title}>
       Try another search, or clear the filters.
@@ -40,7 +43,9 @@ function Empty({ icon, title }: { icon: typeof Briefcase; title: string }) {
   );
 }
 
-export function OrganizationsTable({ page }: { page: Page<Dated<PlatformOrganization>> }) {
+export type OrganizationsTableProps = { page: Page<Dated<PlatformOrganization>> };
+
+export function OrganizationsTable({ page }: OrganizationsTableProps) {
   const columns: DataColumn<Dated<PlatformOrganization>>[] = [
     {
       id: 'name',
@@ -136,16 +141,18 @@ export function OrganizationsTable({ page }: { page: Page<Dated<PlatformOrganiza
   );
 }
 
+type EventColumnsArgs = {
+  canAct: boolean;
+  showOrganization: boolean;
+  webUrl: string;
+};
+
 /** Each event, with its listing, takedown and the organiser who runs it. */
 export function eventColumns({
   canAct,
   showOrganization,
   webUrl,
-}: {
-  canAct: boolean;
-  showOrganization: boolean;
-  webUrl: string;
-}): DataColumn<Dated<PlatformEvent>>[] {
+}: EventColumnsArgs): DataColumn<Dated<PlatformEvent>>[] {
   return [
     {
       id: 'name',
@@ -227,15 +234,13 @@ export function eventColumns({
   ];
 }
 
-export function EventsTable({
-  page,
-  canAct,
-  webUrl,
-}: {
+export type EventsTableProps = {
   page: Page<Dated<PlatformEvent>>;
   canAct: boolean;
   webUrl: string;
-}) {
+};
+
+export function EventsTable({ page, canAct, webUrl }: EventsTableProps) {
   return (
     <DataGrid
       columns={eventColumns({ canAct, showOrganization: true, webUrl })}
@@ -247,7 +252,9 @@ export function EventsTable({
   );
 }
 
-export function UsersTable({ page }: { page: Page<Dated<PlatformUser>> }) {
+export type UsersTableProps = { page: Page<Dated<PlatformUser>> };
+
+export function UsersTable({ page }: UsersTableProps) {
   const columns: DataColumn<Dated<PlatformUser>>[] = [
     {
       id: 'name',
@@ -316,7 +323,9 @@ export function UsersTable({ page }: { page: Page<Dated<PlatformUser>> }) {
   );
 }
 
-export function OrdersTable({ page }: { page: Page<Dated<PlatformOrder>> }) {
+export type OrdersTableProps = { page: Page<Dated<PlatformOrder>> };
+
+export function OrdersTable({ page }: OrdersTableProps) {
   const columns: DataColumn<Dated<PlatformOrder>>[] = [
     {
       id: 'code',
@@ -410,7 +419,9 @@ export function OrdersTable({ page }: { page: Page<Dated<PlatformOrder>> }) {
   );
 }
 
-export function AuditTable({ page }: { page: Page<Dated<PlatformAuditEntry>> }) {
+export type AuditTableProps = { page: Page<Dated<PlatformAuditEntry>> };
+
+export function AuditTable({ page }: AuditTableProps) {
   const columns: DataColumn<Dated<PlatformAuditEntry>>[] = [
     {
       id: 'what',
@@ -448,8 +459,10 @@ export function AuditTable({ page }: { page: Page<Dated<PlatformAuditEntry>> }) 
   );
 }
 
+export type AuditSentenceProps = { entry: PlatformAuditEntry };
+
 /** "Suspended Riverside Events", with the reason and any details under it. */
-export function AuditSentence({ entry }: { entry: PlatformAuditEntry }) {
+export function AuditSentence({ entry }: AuditSentenceProps) {
   const href =
     entry.targetType === 'ORGANIZATION'
       ? `/platform/organizations/${entry.targetId}`

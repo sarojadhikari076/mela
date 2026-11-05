@@ -21,6 +21,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi, readCheckoutToken } from '../../lib/browser-api';
 import { Problem } from '../problem';
+
 import {
   CheckoutClosed,
   CheckoutConfirmed,
@@ -55,7 +56,9 @@ export function CheckoutSkeleton() {
   );
 }
 
-function BuyerRecap({ checkout, onEdit }: { checkout: CheckoutView; onEdit: () => void }) {
+export type BuyerRecapProps = { checkout: CheckoutView; onEdit: () => void };
+
+function BuyerRecap({ checkout, onEdit }: BuyerRecapProps) {
   const { firstName, lastName, email, phone } = checkout;
 
   return (

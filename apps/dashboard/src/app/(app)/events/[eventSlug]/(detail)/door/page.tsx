@@ -2,22 +2,18 @@ import { DOOR_MANAGER_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { DoorManager } from '../../../../../../components/door/door-manager';
-import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
+import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 import {
   getCheckinStats,
   getEventStaff,
   getGates,
   getTicketTypes,
 } from '../../../../../../lib/server/session';
-import { requireEvent } from '../../../../../../lib/server/event-route';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
 export const metadata: Metadata = { title: 'Door · TicketPulse' };
 
-export default async function EventDoorPage({
-  params,
-}: {
-  params: Promise<{ eventSlug: string }>;
-}) {
+export default async function EventDoorPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/door');
   const eventId = event.id;

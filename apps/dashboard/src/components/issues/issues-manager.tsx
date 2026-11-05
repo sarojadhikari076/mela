@@ -3,9 +3,6 @@
 import { Flag, Plus } from '@gravity-ui/icons';
 import { Button, Chip } from '@heroui/react';
 import type { IssueCounts, IssueList, IssueSummary } from '@ticketpulse/contracts';
-
-/** Formatted on the server, because Node and browsers name time zones differently. */
-export type IssueRow = IssueSummary & { when: string };
 import { formatCount } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
@@ -15,6 +12,7 @@ import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { ListPage } from '../../shared/data/list-page';
 import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar, type ListFilter } from '../../shared/data/list-toolbar';
+
 import { IssueDrawer, useOpenIssue } from './issue-drawer';
 import {
   ISSUE_KIND_FILTER,
@@ -24,6 +22,22 @@ import {
   ISSUE_STATUS_LABELS,
 } from './issue-labels';
 import { LogIssueDrawer } from './log-issue-drawer';
+
+/** Formatted on the server, because Node and browsers name time zones differently. */
+export type IssueRow = IssueSummary & { when: string };
+
+export type IssuesManagerProps = {
+  /** The page's header, inside the list so the table takes only the height left over. */
+  header?: ReactNode;
+  organizationId: string;
+  /** Set on an event's own page, where the team can log items for it. */
+  eventId: string | null;
+  page: Omit<IssueList, 'items'> & { items: IssueRow[] };
+  counts: IssueCounts;
+  eventFilter?: ListFilter;
+  showEvent: boolean;
+  isFiltered: boolean;
+};
 
 /** The inbox, across the organisation or for one event. A row opens the report's drawer. */
 export function IssuesManager({
@@ -35,18 +49,7 @@ export function IssuesManager({
   showEvent,
   isFiltered,
   header,
-}: {
-  /** The page's header, inside the list so the table takes only the height left over. */
-  header?: ReactNode;
-  organizationId: string;
-  /** Set on an event's own page, where the team can log items for it. */
-  eventId: string | null;
-  page: Omit<IssueList, 'items'> & { items: IssueRow[] };
-  counts: IssueCounts;
-  eventFilter?: ListFilter;
-  showEvent: boolean;
-  isFiltered: boolean;
-}) {
+}: IssuesManagerProps) {
   const router = useRouter();
   const { issueId, open, close } = useOpenIssue();
   const [isLogging, setIsLogging] = useState(false);

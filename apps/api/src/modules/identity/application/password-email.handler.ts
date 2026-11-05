@@ -11,6 +11,7 @@ import {
   PASSWORD_RESET_REQUESTED_TOPIC,
   RESET_LINK_MINUTES,
 } from '../infrastructure/password-outbox.js';
+
 import { firstName } from './first-name.js';
 import { UserDirectory } from './user-directory.js';
 

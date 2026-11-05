@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 
 import { isActive, NAV_GROUPS, type NavGroup } from '../../lib/navigation';
 import type { SidebarEvent } from '../../lib/sidebar-event';
+
 import { EventNav } from './event-nav';
 import { SidebarLink } from './sidebar-link';
 import { useSidebar } from './sidebar-state';
@@ -28,16 +29,14 @@ function GroupLinks({ label, items }: NavGroup) {
   );
 }
 
-/** The main navigation, shared by the sidebar and the phone drawer. */
-export function NavLinks({
-  canEditEvents,
-  events,
-  defaultEventId,
-}: {
+export type NavLinksProps = {
   canEditEvents: boolean;
   events: SidebarEvent[];
   defaultEventId: string | null;
-}) {
+};
+
+/** The main navigation, shared by the sidebar and the phone drawer. */
+export function NavLinks({ canEditEvents, events, defaultEventId }: NavLinksProps) {
   const { isCollapsed } = useSidebar();
   const [workspace, ...rest] = NAV_GROUPS;
 

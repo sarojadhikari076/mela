@@ -9,6 +9,7 @@ import {
   WebhookSignatureInvalidError,
 } from '../domain/payment-errors.js';
 import type { StripeAccountState } from '../domain/payout-status.js';
+
 import {
   PaymentGateway,
   type NewPayment,

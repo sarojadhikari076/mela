@@ -58,17 +58,19 @@ const SCHEDULE = 'SCHEDULE';
 
 const MENU_ORDER: readonly MenuAction[] = ['UNPUBLISH', 'ARCHIVE', 'CANCEL'];
 
+export type EventHeaderActionsProps = {
+  organizationId: string;
+  event: EventView;
+  canEdit: boolean;
+  readiness: EventReadiness;
+};
+
 export function EventHeaderActions({
   organizationId,
   event,
   canEdit,
   readiness,
-}: {
-  organizationId: string;
-  event: EventView;
-  canEdit: boolean;
-  readiness: EventReadiness;
-}) {
+}: EventHeaderActionsProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [isPublishing, setIsPublishing] = useState(false);

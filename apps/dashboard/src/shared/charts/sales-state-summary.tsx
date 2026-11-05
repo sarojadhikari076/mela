@@ -7,8 +7,10 @@ import {
   TICKET_SALES_STATE_LABELS,
 } from '../../lib/labels/ticket-labels';
 
+export type SalesStateSummaryProps = { counts: SalesStateCount[] };
+
 /** Each state named and counted, so nothing depends on its colour. */
-export function SalesStateSummary({ counts }: { counts: SalesStateCount[] }) {
+export function SalesStateSummary({ counts }: SalesStateSummaryProps) {
   return (
     <ul className="flex flex-col divide-y divide-separator">
       {counts.map(({ state, count }) => (

@@ -15,8 +15,12 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { PrismaService } from '../src/core/database/prisma.service.js';
 import { EnvService } from '../src/core/config/env.service.js';
+import { PrismaService } from '../src/core/database/prisma.service.js';
+import { Clock } from '../src/core/time/clock.js';
+import { MediaSweep } from '../src/modules/media/application/media-sweep.service.js';
+import { ObjectStorage } from '../src/modules/media/infrastructure/object-storage.js';
+
 import {
   addMember,
   createAccount,
@@ -24,9 +28,6 @@ import {
   DASHBOARD_ORIGIN,
   type Account,
 } from './support/accounts.js';
-import { Clock } from '../src/core/time/clock.js';
-import { MediaSweep } from '../src/modules/media/application/media-sweep.service.js';
-import { ObjectStorage } from '../src/modules/media/infrastructure/object-storage.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { photo } from './support/images.js';
 
@@ -40,6 +41,9 @@ const eventDetails = {
   startsAt: '2030-07-02T15:00:00.000Z',
   endsAt: '2030-07-04T22:00:00.000Z',
 };
+
+/** What the API hands back for a browser to PUT the file to storage with. */
+type SignedUpload = { uploadUrl: string; uploadHeaders: Record<string, string> };
 
 describe('event images', () => {
   let app: INestApplication<App>;
@@ -79,10 +83,8 @@ describe('event images', () => {
     return imageUploadSchema.parse(response.body);
   }
 
-  const putFile = (
-    { uploadUrl, uploadHeaders }: { uploadUrl: string; uploadHeaders: Record<string, string> },
-    file: Buffer,
-  ) => fetch(uploadUrl, { method: 'PUT', headers: uploadHeaders, body: new Uint8Array(file) });
+  const putFile = ({ uploadUrl, uploadHeaders }: SignedUpload, file: Buffer) =>
+    fetch(uploadUrl, { method: 'PUT', headers: uploadHeaders, body: new Uint8Array(file) });
 
   const complete = (id: string, event = eventId) =>
     send('post', owner, `${eventPath(event)}/images/${id}/complete`).send();

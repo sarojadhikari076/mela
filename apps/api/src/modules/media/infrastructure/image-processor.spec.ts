@@ -2,6 +2,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
 import { InvalidImageError } from '../domain/media-errors.js';
+
 import { reencodeImage } from './image-processor.js';
 
 const LIMITS = { maxWidth: 800, maxHeight: 800 };

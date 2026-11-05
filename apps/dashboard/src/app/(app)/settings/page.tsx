@@ -1,4 +1,3 @@
-import { Fact } from '../../../shared/fact';
 import { CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
 import { getApiClient, getReadiness } from '@ticketpulse/api-client';
 import {
@@ -11,16 +10,17 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 
-import { Panel } from '../../../shared/panel';
 import { PayoutsCard } from '../../../components/settings/payouts-card';
-import { PageHeader } from '../../../shared/shell/page-header';
-import { UrlTabs } from '../../../shared/url-tabs';
 import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
 import {
   getActiveMembership,
   getOrganizationPayouts,
   getOrganizationVat,
 } from '../../../lib/server/session';
+import { Fact } from '../../../shared/fact';
+import { Panel } from '../../../shared/panel';
+import { PageHeader } from '../../../shared/shell/page-header';
+import { UrlTabs } from '../../../shared/url-tabs';
 
 export const metadata: Metadata = { title: 'Settings · TicketPulse' };
 
@@ -32,11 +32,11 @@ async function LiveSystemStatus() {
   return <SystemStatus readiness={await getReadiness(getApiClient())} />;
 }
 
-export default async function SettingsPage({
-  searchParams,
-}: {
+export type SettingsPageProps = {
   searchParams: Promise<{ stripe?: string }>;
-}) {
+};
+
+export default async function SettingsPage({ searchParams }: SettingsPageProps) {
   const { stripe } = await searchParams;
   const organization = await getActiveMembership();
   const vat = organization && (await getOrganizationVat(organization.id));

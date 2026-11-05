@@ -7,14 +7,13 @@ const COLUMNS = {
   5: 'lg:grid-cols-5',
 };
 
-/** Figures that belong together share one divided card, two by two on a phone (doc 04). */
-export function KpiGroup({
-  columns,
-  children,
-}: {
+export type KpiGroupProps = {
   columns: keyof typeof COLUMNS;
   children: ReactNode;
-}) {
+};
+
+/** Figures that belong together share one divided card, two by two on a phone (doc 04). */
+export function KpiGroup({ columns, children }: KpiGroupProps) {
   return (
     <Card className="overflow-hidden p-0">
       <dl
@@ -26,20 +25,16 @@ export function KpiGroup({
   );
 }
 
-export function Kpi({
-  label,
-  value,
-  detail,
-  trend,
-  children,
-}: {
+export type KpiProps = {
   label: string;
   value: string;
   detail?: ReactNode;
   trend?: ReactNode;
   /** A sparkline or meter, under the figure. */
   children?: ReactNode;
-}) {
+};
+
+export function Kpi({ label, value, detail, trend, children }: KpiProps) {
   return (
     <div className="flex min-w-0 flex-col gap-1 p-5">
       <dt className="text-sm text-muted">{label}</dt>

@@ -24,11 +24,15 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import type { MultiSelectOption } from '../../shared/forms/form-multi-select-field';
 import { Panel } from '../../shared/panel';
-import { ConfirmDialog } from '../../shared/confirm-dialog';
+
 import { GateDrawer } from './gate-drawer';
 import { StaffDrawer } from './staff-drawer';
+
+/** Anyone on the event's team, when all that matters is which role they hold. */
+type RoleHolder = { role: EventScopedRole };
 
 type Editing =
   | { kind: 'gate'; gate: GateView | null }
@@ -43,7 +47,9 @@ function namesOf(ids: readonly string[], options: readonly MultiSelectOption[], 
   return names.length === 0 ? none : names.join(', ');
 }
 
-function Arrivals({ stats, gates }: { stats: CheckinStats; gates: GateView[] }) {
+export type ArrivalsProps = { stats: CheckinStats; gates: GateView[] };
+
+function Arrivals({ stats, gates }: ArrivalsProps) {
   return (
     <div className="flex flex-col gap-4">
       <ProgressBar
@@ -81,6 +87,18 @@ function Arrivals({ stats, gates }: { stats: CheckinStats; gates: GateView[] }) 
   );
 }
 
+export type DoorManagerProps = {
+  organizationId: string;
+  eventId: string;
+  gates: GateView[];
+  staff: EventStaffList | null;
+  stats: CheckinStats;
+  tickets: MultiSelectOption[];
+  canManage: boolean;
+  canAssignManagers: boolean;
+  doorUrl: string;
+};
+
 /** The door, from the office: where people come in, who lets them, and how many are in. */
 export function DoorManager({
   organizationId,
@@ -92,23 +110,12 @@ export function DoorManager({
   canManage,
   canAssignManagers,
   doorUrl,
-}: {
-  organizationId: string;
-  eventId: string;
-  gates: GateView[];
-  staff: EventStaffList | null;
-  stats: CheckinStats;
-  tickets: MultiSelectOption[];
-  canManage: boolean;
-  canAssignManagers: boolean;
-  doorUrl: string;
-}) {
+}: DoorManagerProps) {
   const router = useRouter();
   const [editing, setEditing] = useState<Editing>(null);
   const gateOptions = gates.map(({ id, name }) => ({ value: id, label: name }));
   const path = { orgId: organizationId, eventId };
-  const canChange = (person: { role: EventScopedRole }) =>
-    person.role === 'door_staff' || canAssignManagers;
+  const canChange = (person: RoleHolder) => person.role === 'door_staff' || canAssignManagers;
 
   function saved() {
     setEditing(null);

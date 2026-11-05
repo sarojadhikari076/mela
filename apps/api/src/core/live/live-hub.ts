@@ -4,6 +4,7 @@ import type { Redis } from 'ioredis';
 
 import { DomainError } from '../errors/domain-error.js';
 import { RedisService } from '../redis/redis.service.js';
+
 import { liveChannel } from './live.publisher.js';
 
 /** Null means signals may have been missed, so every screen should catch up. */

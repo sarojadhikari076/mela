@@ -26,7 +26,9 @@ type Step =
 /** Groups of four, as authenticator apps expect a typed key. */
 const spaced = (secret: string) => secret.match(/.{1,4}/g)?.join(' ') ?? secret;
 
-function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
+export type BackupCodesProps = { codes: string[]; onDone: () => void };
+
+function BackupCodes({ codes, onDone }: BackupCodesProps) {
   const text = codes.join('\n');
 
   return (
@@ -73,17 +75,14 @@ function BackupCodes({ codes, onDone }: { codes: string[]; onDone: () => void })
   );
 }
 
-function PasswordStep({
-  submitLabel,
-  danger,
-  onCancel,
-  onSubmit,
-}: {
+export type PasswordStepProps = {
   submitLabel: string;
   danger?: boolean;
   onCancel: () => void;
   onSubmit: (password: string) => Promise<string | null>;
-}) {
+};
+
+function PasswordStep({ submitLabel, danger, onCancel, onSubmit }: PasswordStepProps) {
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<ConfirmPasswordInput>({
     resolver: zodResolver(confirmPasswordSchema),
@@ -130,13 +129,12 @@ function PasswordStep({
   );
 }
 
-function ScanStep({
-  step,
-  onVerified,
-}: {
+export type ScanStepProps = {
   step: Extract<Step, { kind: 'scan' }>;
   onVerified: () => void;
-}) {
+};
+
+function ScanStep({ step, onVerified }: ScanStepProps) {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -222,16 +220,14 @@ function ScanStep({
   );
 }
 
-export function TwoFactorPanel({
-  isEnabled,
-  hasPassword,
-  isRequired,
-}: {
+export type TwoFactorPanelProps = {
   isEnabled: boolean;
   hasPassword: boolean;
   /** A role this person holds needs it, so turning it off locks them out of that organisation. */
   isRequired: boolean;
-}) {
+};
+
+export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactorPanelProps) {
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: 'idle' });
   const cancel = () => {

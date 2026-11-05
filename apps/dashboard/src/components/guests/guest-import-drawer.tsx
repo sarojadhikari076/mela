@@ -28,8 +28,8 @@ import {
 } from '@ticketpulse/contracts';
 import { formatCount } from '@ticketpulse/i18n';
 import { useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
@@ -37,6 +37,7 @@ import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 import { SideDrawer } from '../../shared/side-drawer';
+
 import type { GuestTicket } from './guest-drawer';
 
 const CSV_TYPES = ['text/csv', 'text/plain', 'application/vnd.ms-excel'];
@@ -56,7 +57,9 @@ type Upload = { name: string; text: string };
 const plural = (count: number, one: string, many: string) =>
   `${formatCount(count)} ${count === 1 ? one : many}`;
 
-function Summary({ preview }: { preview: GuestImportPreview }) {
+export type SummaryProps = { preview: GuestImportPreview };
+
+function Summary({ preview }: SummaryProps) {
   const short = preview.capacity.filter(({ needed, available }) => needed > available);
 
   return (
@@ -97,7 +100,9 @@ function Summary({ preview }: { preview: GuestImportPreview }) {
   );
 }
 
-function Rows({ rows }: { rows: GuestImportRow[] }) {
+export type RowsProps = { rows: GuestImportRow[] };
+
+function Rows({ rows }: RowsProps) {
   return (
     <Table className="max-h-[50vh]">
       <Table.ScrollContainer className="overflow-auto">
@@ -147,6 +152,14 @@ function Rows({ rows }: { rows: GuestImportRow[] }) {
   );
 }
 
+export type GuestImportDrawerProps = {
+  organizationId: string;
+  eventId: string;
+  tickets: GuestTicket[];
+  onClose: () => void;
+  onSaved: () => void;
+};
+
 /**
  * Upload, check, then confirm. The server reads the file each time, so what's shown is exactly
  * what it would do, and the confirm checks it all again.
@@ -157,13 +170,7 @@ export function GuestImportDrawer({
   tickets,
   onClose,
   onSaved,
-}: {
-  organizationId: string;
-  eventId: string;
-  tickets: GuestTicket[];
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+}: GuestImportDrawerProps) {
   const path = { orgId: organizationId, eventId };
   const { control, getValues } = useForm<Choices>({
     defaultValues: { ticketTypeId: tickets[0]?.id ?? '', sendEmail: false },

@@ -4,6 +4,7 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
+
 import { createHttpApp } from './support/create-http-app.js';
 
 // Before the imports, because the environment is read as the app's modules load.

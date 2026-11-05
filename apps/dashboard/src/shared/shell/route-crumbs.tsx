@@ -2,6 +2,7 @@ import type { Route } from 'next';
 
 import { eventFromPath } from '../../lib/navigation';
 import { getActiveMembership, getEvent } from '../../lib/server/session';
+
 import { PageBreadcrumbs } from './page-breadcrumbs';
 
 const LABELS: Record<string, string> = {
@@ -24,12 +25,14 @@ const LABELS: Record<string, string> = {
   settings: 'Settings',
 };
 
+export type RouteCrumbsProps = { segments: string[] };
+
 /**
  * The URL says where you are, and only an event needs a lookup. The `@crumbs` slot names each
  * section rather than using one catch-all at its root, which would claim every URL in the app,
  * sign-in included, and turn them into 404s.
  */
-export async function RouteCrumbs({ segments }: { segments: string[] }) {
+export async function RouteCrumbs({ segments }: RouteCrumbsProps) {
   const organization = await getActiveMembership();
 
   const items = await Promise.all(

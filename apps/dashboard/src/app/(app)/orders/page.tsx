@@ -3,31 +3,31 @@ import { listOrganizationOrdersQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { ListPage } from '../../../shared/data/list-page';
-import { ListScope } from '../../../shared/data/list-scope';
-import { ListToolbar } from '../../../shared/data/list-toolbar';
-import { ORDER_STATUS_FILTER } from '../../../lib/labels/order-labels';
 import { OrdersDownload, OrdersTable } from '../../../components/orders/orders-table';
-import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
-import { PageHeader } from '../../../shared/shell/page-header';
-import { readListParams } from '../../../lib/list-params';
+import { ORDER_STATUS_FILTER } from '../../../lib/labels/order-labels';
+import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { canReadHealthAnswers, canRefundOrders } from '../../../lib/roles';
 import {
   getActiveMembership,
   getEventOptions,
   getOrganizationOrders,
 } from '../../../lib/server/session';
+import { ListPage } from '../../../shared/data/list-page';
+import { ListScope } from '../../../shared/data/list-scope';
+import { ListToolbar } from '../../../shared/data/list-toolbar';
+import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
+import { PageHeader } from '../../../shared/shell/page-header';
 
 export const metadata: Metadata = { title: 'Orders · TicketPulse' };
 
 const TITLE = 'Orders';
 const DESCRIPTION = 'Every order across your events.';
 
-export default async function OrdersPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export type OrdersPageProps = {
+  searchParams: Promise<ListQuery>;
+};
+
+export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   const organization = await getActiveMembership();
   const query = readListParams(listOrganizationOrdersQuerySchema, await searchParams);
   const orders = organization && (await getOrganizationOrders(organization.id, query));

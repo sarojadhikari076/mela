@@ -13,12 +13,12 @@ import { TenantContext } from '../src/core/tenancy/tenant-context.js';
 import { Clock } from '../src/core/time/clock.js';
 import { EventsService } from '../src/modules/events/index.js';
 import { AccountEmailHandler } from '../src/modules/identity/application/account-email.handler.js';
+import { UserDirectory } from '../src/modules/identity/index.js';
 import {
   SIGN_IN_METHOD_CHANGED_TOPIC,
   TWO_FACTOR_CHANGED_TOPIC,
   USER_SIGNED_UP_TOPIC,
 } from '../src/modules/identity/infrastructure/account-outbox.js';
-import { UserDirectory } from '../src/modules/identity/index.js';
 import { OrdersRepository } from '../src/modules/orders/index.js';
 import { TeamNoticesHandler } from '../src/modules/organizations/application/team-notices.handler.js';
 import { OrganizationsRepository } from '../src/modules/organizations/infrastructure/organizations.repository.js';
@@ -32,6 +32,7 @@ import { EventReminders } from '../src/modules/ticketing/application/event-remin
 import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
 import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
 import { TicketsRepository } from '../src/modules/ticketing/index.js';
+
 import {
   addMember,
   anyAddress,
@@ -64,6 +65,8 @@ const NO_REGISTRY = { on: () => undefined } as unknown as DomainEventRegistry;
 /** Team emails open through the switch page, so the right organisation is active (decision 284). */
 const switchPath = (organizationId: string, path: string) =>
   `/switch?org=${organizationId}&amp;to=${encodeURIComponent(path)}`;
+
+type SeededEvent = { id: string; ticketTypeId: string };
 
 describe('notification emails', () => {
   let app: INestApplication<App>;
@@ -434,11 +437,7 @@ describe('notification emails', () => {
     }
 
     /** A guest is a paid order with no Stripe, which is all a reminder needs. */
-    async function orderFor(
-      event: { id: string; ticketTypeId: string },
-      guestEmail: string,
-      paidHoursAgo: number,
-    ) {
+    async function orderFor(event: SeededEvent, guestEmail: string, paidHoursAgo: number) {
       const guest = await api(
         'post',
         `/v1/organizations/${organizationId}/events/${event.id}/guests`,

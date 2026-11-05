@@ -19,6 +19,7 @@ import type { EventAction, EventView } from '@ticketpulse/contracts';
 import { useState } from 'react';
 
 import { FormError } from '../../shared/forms/form-error';
+
 import { runEventAction } from './event-lifecycle';
 
 type ConfirmedAction = Exclude<EventAction, 'PUBLISH'>;
@@ -47,19 +48,21 @@ const COPY: Record<
   },
 };
 
+export type EventActionDialogProps = {
+  organizationId: string;
+  event: EventView;
+  action: ConfirmedAction;
+  onClose: () => void;
+  onDone: () => void;
+};
+
 export function EventActionDialog({
   organizationId,
   event,
   action,
   onClose,
   onDone,
-}: {
-  organizationId: string;
-  event: EventView;
-  action: ConfirmedAction;
-  onClose: () => void;
-  onDone: () => void;
-}) {
+}: EventActionDialogProps) {
   const { title, body, confirm, status } = COPY[action];
   const [typedName, setTypedName] = useState('');
   const [isBusy, setIsBusy] = useState(false);

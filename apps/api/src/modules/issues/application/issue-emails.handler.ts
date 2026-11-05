@@ -21,6 +21,8 @@ const updateSchema = z.object({
   messageId: z.uuid().nullable(),
 });
 
+type LinkArgs = { id: string; reference: string; linkVersion: number };
+
 /**
  * Emails the reporter. The link is signed again each time, so no email needs a stored secret.
  * Delivery is at least once, so a repeat sends the same email, which says nothing new.
@@ -92,7 +94,7 @@ export class IssueEmailsHandler implements OnModuleInit {
     });
   }
 
-  private link(issue: { id: string; reference: string; linkVersion: number }): string {
+  private link(issue: LinkArgs): string {
     const token = signIssue(issue.id, issue.linkVersion, this.env.get('TICKET_SIGNING_SECRET'));
 
     return `${this.email.site.webUrl}/issues/${issue.reference}#${token}`;

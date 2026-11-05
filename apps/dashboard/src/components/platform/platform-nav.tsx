@@ -4,13 +4,15 @@ import { ArrowLeft } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
 import { usePathname } from 'next/navigation';
 
-import { isActive } from '../../lib/navigation';
 import { PLATFORM_NAV } from '../../lib/labels/platform-labels';
+import { isActive } from '../../lib/navigation';
 import { SidebarLink } from '../../shared/shell/sidebar-link';
 import { useSidebar } from '../../shared/shell/sidebar-state';
 
+export type PlatformNavProps = { reviewCount: number };
+
 /** The console's own sections, and the way back to the organiser dashboard. */
-export function PlatformNav({ reviewCount }: { reviewCount: number }) {
+export function PlatformNav({ reviewCount }: PlatformNavProps) {
   const pathname = usePathname();
   const { isCollapsed } = useSidebar();
 

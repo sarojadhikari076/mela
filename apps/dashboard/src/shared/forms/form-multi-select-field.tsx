@@ -13,6 +13,15 @@ import { Controller, type Control, type FieldPath, type FieldValues } from 'reac
 
 export type MultiSelectOption = { value: string; label: string; detail?: string };
 
+export type FormMultiSelectFieldProps<Values extends FieldValues> = {
+  control: Control<Values>;
+  name: FieldPath<Values>;
+  label: string;
+  placeholder: string;
+  description?: string;
+  options: readonly MultiSelectOption[];
+};
+
 /** Picks several things from a list that can be long, in the space of one field. */
 export function FormMultiSelectField<Values extends FieldValues>({
   control,
@@ -21,14 +30,7 @@ export function FormMultiSelectField<Values extends FieldValues>({
   placeholder,
   description,
   options,
-}: {
-  control: Control<Values>;
-  name: FieldPath<Values>;
-  label: string;
-  placeholder: string;
-  description?: string;
-  options: readonly MultiSelectOption[];
-}) {
+}: FormMultiSelectFieldProps<Values>) {
   const { contains } = useFilter({ sensitivity: 'base' });
 
   return (

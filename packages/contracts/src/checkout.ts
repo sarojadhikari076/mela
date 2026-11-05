@@ -65,9 +65,10 @@ const attendeeFields = {
 /** Who a ticket is for. Both can be blank, and then it's the buyer's. */
 export const ticketAttendeeSchema = z.strictObject(attendeeFields);
 
+type AttendeeSendCheck = { email: string; sendTicket: boolean };
+
 const needsEmailToSend = {
-  check: ({ email, sendTicket }: { email: string; sendTicket: boolean }) =>
-    !sendTicket || email !== '',
+  check: ({ email, sendTicket }: AttendeeSendCheck) => !sendTicket || email !== '',
   params: { path: ['email'], message: 'Add their email to send them this ticket' },
 };
 

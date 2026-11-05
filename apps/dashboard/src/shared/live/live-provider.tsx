@@ -51,20 +51,18 @@ export function useLiveSignal(matches: (signal: LiveSignal) => boolean, onChange
   useEffect(() => listen(handle), [listen]);
 }
 
-/**
- * Keeps the open page current. Server components are read again with `router.refresh()`, which
- * keeps what's typed and what's open. A hidden tab waits until it's shown.
- */
-export function LiveProvider({
-  organizationId,
-  events,
-  children,
-}: {
+export type LiveProviderProps = {
   organizationId: string;
   /** The addresses in event URLs, against the ids that signals carry. The layout already has it. */
   events: readonly { id: string; slug: string }[];
   children: ReactNode;
-}) {
+};
+
+/**
+ * Keeps the open page current. Server components are read again with `router.refresh()`, which
+ * keeps what's typed and what's open. A hidden tab waits until it's shown.
+ */
+export function LiveProvider({ organizationId, events, children }: LiveProviderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const eventIds = useMemo(() => new Map(events.map(({ slug, id }) => [slug, id])), [events]);

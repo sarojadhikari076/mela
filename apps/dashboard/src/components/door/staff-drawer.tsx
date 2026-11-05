@@ -12,11 +12,11 @@ import {
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, doorControllerAssign } from '@ticketpulse/api-client';
+import type { EventStaffList, EventStaffView } from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
-import type { EventStaffList, EventStaffView } from '@ticketpulse/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormError } from '../../shared/forms/form-error';
@@ -36,6 +36,16 @@ const fieldsSchema = z.object({
 
 type Fields = z.infer<typeof fieldsSchema>;
 
+export type StaffDrawerProps = {
+  organizationId: string;
+  eventId: string;
+  person: EventStaffView | null;
+  candidates: EventStaffList['candidates'];
+  gates: MultiSelectOption[];
+  onClose: () => void;
+  onSaved: () => void;
+};
+
 /** Puts an event manager on this event, or a door staff member at chosen gates or any. */
 export function StaffDrawer({
   organizationId,
@@ -45,15 +55,7 @@ export function StaffDrawer({
   gates,
   onClose,
   onSaved,
-}: {
-  organizationId: string;
-  eventId: string;
-  person: EventStaffView | null;
-  candidates: EventStaffList['candidates'];
-  gates: MultiSelectOption[];
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+}: StaffDrawerProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,

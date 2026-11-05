@@ -107,6 +107,8 @@ export function toDetail(record: IssueRecord): IssueDetail {
   };
 }
 
+type LineArgs = { userId: string; name: string };
+
 /** The organiser's side: the inbox, triage and replies. Doc 14, decisions 264 to 269. */
 @Injectable()
 export class IssuesService {
@@ -370,11 +372,7 @@ export class IssuesService {
     return { userId: this.tenant.member.userId, name: this.audit.actorName };
   }
 
-  private line(
-    actor: { userId: string; name: string },
-    body: string,
-    isInternal: boolean,
-  ): NewMessage {
+  private line(actor: LineArgs, body: string, isInternal: boolean): NewMessage {
     return {
       authorType: 'SYSTEM',
       authorId: actor.userId,

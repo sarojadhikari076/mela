@@ -1,4 +1,3 @@
-import { CLIENT_ADDRESS_HEADER } from '../../../core/http/client-address.js';
 import {
   AUTH_BASE_PATH,
   PASSWORD_MAX_LENGTH,
@@ -13,7 +12,9 @@ import { organization, twoFactor } from 'better-auth/plugins';
 
 import type { EnvService } from '../../../core/config/env.service.js';
 import type { PrismaService } from '../../../core/database/prisma.service.js';
+import { CLIENT_ADDRESS_HEADER } from '../../../core/http/client-address.js';
 import type { RedisService } from '../../../core/redis/redis.service.js';
+
 import {
   queueAccountEmail,
   SIGN_IN_METHOD_CHANGED_TOPIC,
@@ -43,6 +44,9 @@ function isSocialProvider(providerId: string): providerId is (typeof SOCIAL_PROV
 }
 
 /** Apple only sends a name the first time, and not always then. */
+/** Apple sends a name only on the first sign-in, and the email can be a relay address. */
+type AppleProfile = { name?: string; email?: unknown };
+
 function fallbackName(email: unknown): string {
   return typeof email === 'string' ? (email.split('@')[0] ?? '') : '';
 }
@@ -77,7 +81,7 @@ export function socialProviders(env: EnvService) {
           clientId: appleId,
           // Made at boot and good for 180 days, so the API must restart within that. Doc 16.
           clientSecret: appleClientSecret({ clientId: appleId, teamId, keyId, privateKey }),
-          mapProfileToUser: ({ name, email }: { name?: string; email?: unknown }) =>
+          mapProfileToUser: ({ name, email }: AppleProfile) =>
             name ? {} : { name: fallbackName(email) },
         },
       }),

@@ -29,6 +29,7 @@ import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { eventFromPath, eventNavItems, NAV_ITEMS, type NavIcon } from '../../lib/navigation';
+
 import { useSidebar } from './sidebar-state';
 
 const isMacPlatform = () => /Mac/.test(navigator.platform);
@@ -51,7 +52,9 @@ type CommandItem = {
   icon: NavIcon;
 };
 
-function CommandSection({ title, items }: { title: string; items: CommandItem[] }) {
+export type CommandSectionProps = { title: string; items: CommandItem[] };
+
+function CommandSection({ title, items }: CommandSectionProps) {
   if (items.length === 0) {
     return null;
   }
@@ -70,7 +73,9 @@ function CommandSection({ title, items }: { title: string; items: CommandItem[] 
   );
 }
 
-function Hint({ keys, children }: { keys: string; children: ReactNode }) {
+export type HintProps = { keys: string; children: ReactNode };
+
+function Hint({ keys, children }: HintProps) {
   return (
     <span className="flex items-center gap-1.5">
       <KbdRoot>
@@ -81,16 +86,18 @@ function Hint({ keys, children }: { keys: string; children: ReactNode }) {
   );
 }
 
+export type CommandPaletteProps = {
+  organizationId: string;
+  canEditEvents: boolean;
+  canReadOrders: boolean;
+};
+
 /** Jumps to events, orders, pages and actions. Past two letters, it asks the server. */
 export function CommandPalette({
   organizationId,
   canEditEvents,
   canReadOrders,
-}: {
-  organizationId: string;
-  canEditEvents: boolean;
-  canReadOrders: boolean;
-}) {
+}: CommandPaletteProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { isCollapsed, toggle } = useSidebar();

@@ -43,6 +43,7 @@ import { useState } from 'react';
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { uploadImage } from '../../lib/browser/upload-image';
 import {
   OPTION_SCOPE_BADGES,
   OPTION_TYPE_BADGES,
@@ -51,7 +52,6 @@ import {
   TICKET_VISIBILITY_LABELS,
 } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
-import { uploadImage } from '../../lib/browser/upload-image';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormError } from '../../shared/forms/form-error';
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
@@ -61,6 +61,7 @@ import { FormSwitch } from '../../shared/forms/form-switch';
 import { ImagePicker } from '../../shared/forms/image-picker';
 import { SideDrawer } from '../../shared/side-drawer';
 import { TextLink } from '../../shared/text-link';
+
 import { ticketFormSchema, toFormValues, toInput, type TicketFormValues } from './ticket-form';
 
 const CURRENCY = 'GBP';
@@ -70,15 +71,13 @@ const CAPACITY_TOO_LOW = "You can't go below the number already sold or held.";
 
 const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
 
-function QuotePreview({
-  kind,
-  price,
-  feeMode,
-}: {
+export type QuotePreviewProps = {
   kind: TicketKind;
   price: string;
   feeMode: EventView['feeMode'];
-}) {
+};
+
+function QuotePreview({ kind, price, feeMode }: QuotePreviewProps) {
   const amount = kind === 'FREE' ? 0 : parseAmount(price);
 
   if (amount === null || amount > MAX_PRICE_MINOR) {
@@ -114,6 +113,17 @@ function hasAdvancedError(errors: FieldErrors<TicketFormValues>): boolean {
   return ADVANCED_FIELDS.some((field) => field in errors);
 }
 
+export type TicketDrawerProps = {
+  organizationId: string;
+  event: EventView;
+  category: CategoryView;
+  pools: PoolView[];
+  optionGroups: OptionGroupView[];
+  ticketTypes: BoardTicket[];
+  ticket?: BoardTicket;
+  onClose: () => void;
+};
+
 export function TicketDrawer({
   organizationId,
   event,
@@ -123,16 +133,7 @@ export function TicketDrawer({
   ticketTypes,
   ticket,
   onClose,
-}: {
-  organizationId: string;
-  event: EventView;
-  category: CategoryView;
-  pools: PoolView[];
-  optionGroups: OptionGroupView[];
-  ticketTypes: BoardTicket[];
-  ticket?: BoardTicket;
-  onClose: () => void;
-}) {
+}: TicketDrawerProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);

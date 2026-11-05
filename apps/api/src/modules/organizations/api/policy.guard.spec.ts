@@ -15,6 +15,7 @@ import type { TwoFactorPolicy, UserDirectory } from '../../identity/index.js';
 import { OrganizationSuspendedError } from '../domain/organization-errors.js';
 import type { EventStaffRepository } from '../infrastructure/event-staff.repository.js';
 import type { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
+
 import { PolicyGuard } from './policy.guard.js';
 
 const ORG_ID = '019a3f0e-0000-7000-8000-000000000001';
@@ -66,15 +67,17 @@ function contextFor(handler: keyof Routes, method = 'GET'): ExecutionContext {
   } as unknown as ExecutionContext;
 }
 
+type GuardForArgs = {
+  platformRole?: 'ADMIN' | 'SUPPORT' | null;
+  isDisabled?: boolean;
+  isSuspended?: boolean;
+};
+
 function guardFor({
   platformRole = null,
   isDisabled = false,
   isSuspended = false,
-}: {
-  platformRole?: 'ADMIN' | 'SUPPORT' | null;
-  isDisabled?: boolean;
-  isSuspended?: boolean;
-} = {}) {
+}: GuardForArgs = {}) {
   return new PolicyGuard(
     new Reflector(),
     {

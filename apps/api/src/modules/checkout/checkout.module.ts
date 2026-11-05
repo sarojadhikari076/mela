@@ -7,6 +7,7 @@ import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
 import { PaymentsModule } from '../payments/index.js';
 import { PromotionsModule } from '../promotions/index.js';
+
 import { CheckoutsController } from './api/checkouts.controller.js';
 import { CheckoutCompletion } from './application/checkout-completion.service.js';
 import { CheckoutsService } from './application/checkouts.service.js';

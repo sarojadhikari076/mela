@@ -19,6 +19,8 @@ export type MediaRecord = {
 
 const FIELDS = { id: true, kind: true, status: true, width: true, height: true } as const;
 
+type MarkReadyArgs = { width: number; height: number };
+
 @Injectable()
 export class MediaRepository {
   constructor(
@@ -72,7 +74,7 @@ export class MediaRepository {
     }
   }
 
-  markReady(id: string, size: { width: number; height: number }): Promise<MediaRecord> {
+  markReady(id: string, size: MarkReadyArgs): Promise<MediaRecord> {
     return this.prisma.client.media.update({
       where: { id },
       data: { ...size, status: 'READY' },

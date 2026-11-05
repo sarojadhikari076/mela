@@ -1,11 +1,12 @@
-import type { EnvService } from '../../../core/config/env.service.js';
 import Stripe from 'stripe';
 import { describe, expect, it } from 'vitest';
 
+import type { EnvService } from '../../../core/config/env.service.js';
 import {
   PaymentsNotConfiguredError,
   WebhookSignatureInvalidError,
 } from '../domain/payment-errors.js';
+
 import { StripeGateway, toAccountState } from './stripe-gateway.js';
 
 const SECRET = 'whsec_unit_test';

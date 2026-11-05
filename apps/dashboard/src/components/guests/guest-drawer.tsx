@@ -51,6 +51,15 @@ type FormValues = z.input<typeof formSchema>;
 
 export type GuestTicket = { id: string; name: string };
 
+export type GuestDrawerProps = {
+  organizationId: string;
+  eventId: string;
+  guest: GuestView | null;
+  tickets: GuestTicket[];
+  onClose: () => void;
+  onSaved: () => void;
+};
+
 /**
  * Adds a guest, or changes one's name, email and note. A different ticket or number of tickets
  * is a new guest, so places given away always match tickets issued.
@@ -62,14 +71,7 @@ export function GuestDrawer({
   tickets,
   onClose,
   onSaved,
-}: {
-  organizationId: string;
-  eventId: string;
-  guest: GuestView | null;
-  tickets: GuestTicket[];
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+}: GuestDrawerProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,

@@ -8,6 +8,7 @@ import { InventoryWorkerModule } from '../inventory/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
 import { PromotionsWorkerModule } from '../promotions/index.js';
+
 import { CheckoutCompletion } from './application/checkout-completion.service.js';
 import {
   DATA_RETENTION_QUEUE,

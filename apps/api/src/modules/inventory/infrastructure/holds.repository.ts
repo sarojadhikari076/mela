@@ -5,8 +5,8 @@ import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
-import type { HoldItem } from '../domain/hold-items.js';
 import { HoldAlreadyActiveError } from '../domain/hold-errors.js';
+import type { HoldItem } from '../domain/hold-items.js';
 import { InsufficientCapacityError, PoolNotInEventError } from '../domain/pool-errors.js';
 
 const EXPIRY_BATCH_SIZE = 500;
@@ -35,6 +35,14 @@ async function returnCapacity(
   }
 }
 
+type PlaceArgs = {
+  organizationId: string;
+  eventId: string;
+  checkoutId: string;
+  items: HoldItem[];
+  expiresAt: Date;
+};
+
 /**
  * Atomic SQL rather than the query API, as doc 06 asks for capacity updates. Raw queries skip
  * the tenant client, so each one names the organization itself. The sweeper is the exception:
@@ -47,13 +55,7 @@ export class HoldsRepository {
     private readonly live: LivePublisher,
   ) {}
 
-  async place(input: {
-    organizationId: string;
-    eventId: string;
-    checkoutId: string;
-    items: HoldItem[];
-    expiresAt: Date;
-  }): Promise<void> {
+  async place(input: PlaceArgs): Promise<void> {
     const { organizationId, eventId, checkoutId, items, expiresAt } = input;
 
     try {

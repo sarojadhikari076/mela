@@ -32,19 +32,21 @@ const ROLES: Record<TeamRole, { article: string; can: string }> = {
   },
 };
 
+type RenderInvitationEmailArgs = {
+  site: EmailSite;
+  organizationName: string;
+  inviterName: string;
+  role: TeamRole;
+  url: string;
+};
+
 export function renderInvitationEmail({
   site,
   organizationName,
   inviterName,
   role,
   url,
-}: {
-  site: EmailSite;
-  organizationName: string;
-  inviterName: string;
-  role: TeamRole;
-  url: string;
-}): Promise<RenderedEmail> {
+}: RenderInvitationEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
     `Join ${organizationName} on TicketPulse`,
     <NoticeEmail
@@ -68,6 +70,15 @@ export function renderInvitationEmail({
   );
 }
 
+type RenderRoleChangedEmailArgs = {
+  site: EmailSite;
+  name: string;
+  organizationName: string;
+  before: TeamRole;
+  after: TeamRole;
+  changedBy: string;
+};
+
 export function renderRoleChangedEmail({
   site,
   name,
@@ -75,14 +86,7 @@ export function renderRoleChangedEmail({
   before,
   after,
   changedBy,
-}: {
-  site: EmailSite;
-  name: string;
-  organizationName: string;
-  before: TeamRole;
-  after: TeamRole;
-  changedBy: string;
-}): Promise<RenderedEmail> {
+}: RenderRoleChangedEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
     `Your role at ${organizationName} is now ${ORGANIZATION_ROLE_LABELS[after]}`,
     <NoticeEmail
@@ -106,17 +110,19 @@ export function renderRoleChangedEmail({
   );
 }
 
+type RenderRemovedFromTeamEmailArgs = {
+  site: EmailSite;
+  name: string;
+  organizationName: string;
+  removedBy: string;
+};
+
 export function renderRemovedFromTeamEmail({
   site,
   name,
   organizationName,
   removedBy,
-}: {
-  site: EmailSite;
-  name: string;
-  organizationName: string;
-  removedBy: string;
-}): Promise<RenderedEmail> {
+}: RenderRemovedFromTeamEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
     `You’ve been removed from ${organizationName}`,
     <NoticeEmail
@@ -137,15 +143,7 @@ export function renderRemovedFromTeamEmail({
   );
 }
 
-export function renderPublishFailedEmail({
-  site,
-  name,
-  organizationName,
-  eventName,
-  scheduledFor,
-  missing,
-  url,
-}: {
+type RenderPublishFailedEmailArgs = {
   site: EmailSite;
   name: string;
   organizationName: string;
@@ -154,7 +152,17 @@ export function renderPublishFailedEmail({
   /** What was left to do, in words. */
   missing: string[];
   url: string;
-}): Promise<RenderedEmail> {
+};
+
+export function renderPublishFailedEmail({
+  site,
+  name,
+  organizationName,
+  eventName,
+  scheduledFor,
+  missing,
+  url,
+}: RenderPublishFailedEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
     `${eventName} didn’t go on sale`,
     <NoticeEmail
@@ -186,15 +194,7 @@ export function renderPublishFailedEmail({
   );
 }
 
-export function renderRefundsOwedEmail({
-  site,
-  name,
-  organizationName,
-  eventName,
-  orders,
-  amount,
-  url,
-}: {
+type RenderRefundsOwedEmailArgs = {
   site: EmailSite;
   name: string;
   organizationName: string;
@@ -203,7 +203,17 @@ export function renderRefundsOwedEmail({
   /** Already formatted, such as £1,240.00. */
   amount: string;
   url: string;
-}): Promise<RenderedEmail> {
+};
+
+export function renderRefundsOwedEmail({
+  site,
+  name,
+  organizationName,
+  eventName,
+  orders,
+  amount,
+  url,
+}: RenderRefundsOwedEmailArgs): Promise<RenderedEmail> {
   const buyers = orders === 1 ? '1 buyer is' : `${orders.toLocaleString('en-GB')} buyers are`;
 
   return renderEmail(
@@ -303,14 +313,7 @@ const PAYOUT_COPY: Record<PayoutState, PayoutCopy> = {
   NOT_CONNECTED: IN_REVIEW_COPY,
 };
 
-export function renderPayoutsChangedEmail({
-  site,
-  name,
-  organizationName,
-  before,
-  after,
-  url,
-}: {
+type RenderPayoutsChangedEmailArgs = {
   site: EmailSite;
   name: string;
   organizationName: string;
@@ -318,7 +321,16 @@ export function renderPayoutsChangedEmail({
   after: PayoutState;
   /** Settings' Payouts tab, in this organisation. */
   url: string;
-}): Promise<RenderedEmail> {
+};
+
+export function renderPayoutsChangedEmail({
+  site,
+  name,
+  organizationName,
+  before,
+  after,
+  url,
+}: RenderPayoutsChangedEmailArgs): Promise<RenderedEmail> {
   const copy = PAYOUT_COPY[after];
 
   return renderEmail(

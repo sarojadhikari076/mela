@@ -30,6 +30,8 @@ const statusWhere = (status: ListGuestsQuery['status']): Prisma.OrderWhereInput 
       ? { status: { not: 'CANCELLED' } }
       : { status: 'CANCELLED' };
 
+type UpdateArgs = { organizationId: string; eventId: string; id: string; version: number };
+
 /** The orders behind a guest list. They're orders, so this module owns the table they live in. */
 @Injectable()
 export class GuestOrdersRepository {
@@ -92,7 +94,7 @@ export class GuestOrdersRepository {
    */
   async update(
     transaction: Prisma.TransactionClient,
-    where: { organizationId: string; eventId: string; id: string; version: number },
+    where: UpdateArgs,
     { firstName, lastName, email, note }: GuestUpdate,
   ): Promise<boolean> {
     const { count } = await transaction.order.updateMany({

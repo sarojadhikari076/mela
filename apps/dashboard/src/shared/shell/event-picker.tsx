@@ -2,6 +2,7 @@
 
 import type { SidebarEvent } from '../../lib/sidebar-event';
 import { EventArtwork } from '../event-artwork';
+
 import { SidebarPicker, type SidebarPickerItem } from './sidebar-picker';
 
 function toItem(event: SidebarEvent): SidebarPickerItem {
@@ -20,17 +21,14 @@ function toItem(event: SidebarEvent): SidebarPickerItem {
   };
 }
 
-export function EventPicker({
-  events,
-  selected,
-  isCollapsed,
-  onChoose,
-}: {
+export type EventPickerProps = {
   events: SidebarEvent[];
   selected: SidebarEvent | undefined;
   isCollapsed: boolean;
   onChoose: (eventId: string) => void;
-}) {
+};
+
+export function EventPicker({ events, selected, isCollapsed, onChoose }: EventPickerProps) {
   return (
     <SidebarPicker
       isCollapsed={isCollapsed}

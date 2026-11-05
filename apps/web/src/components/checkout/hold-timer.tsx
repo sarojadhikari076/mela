@@ -6,8 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 const WARNING_MS = 2 * 60 * 1_000;
 const TICK_MS = 1_000;
 
+export type HoldTimerProps = { expiresAt: string; onEnd: () => void };
+
 /** Only a display. The server releases the hold whatever this says. */
-export function HoldTimer({ expiresAt, onEnd }: { expiresAt: string; onEnd: () => void }) {
+export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
   const [now, setNow] = useState(() => Date.now());
   const ended = useRef<string | null>(null);
   const left = new Date(expiresAt).getTime() - now;

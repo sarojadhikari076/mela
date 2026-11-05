@@ -87,13 +87,12 @@ function ChartTooltip({ active, payload, metric }: TooltipBody & { metric: Metri
   );
 }
 
-export function SalesChart({
-  points,
-  measures = ORGANISER_METRICS,
-}: {
+export type SalesChartProps = {
   points: readonly ChartPoint[];
   measures?: readonly Metric[];
-}) {
+};
+
+export function SalesChart({ points, measures = ORGANISER_METRICS }: SalesChartProps) {
   const [metric, setMetric] = useState<Metric>('gross');
   const gradientId = useId();
   // Recharts measures itself in the browser, so the server keeps its space with a placeholder.

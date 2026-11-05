@@ -9,18 +9,20 @@ import { useState } from 'react';
 import { clearPublishSchedule } from './event-lifecycle';
 import { SchedulePublishDialog } from './schedule-publish-dialog';
 
-export function PublishScheduleNotice({
-  organizationId,
-  event,
-  publishesAt,
-  isReady,
-}: {
+export type PublishScheduleNoticeProps = {
   organizationId: string;
   event: EventView;
   /** Formatted on the server, because browsers name timezones differently. */
   publishesAt: string | null;
   isReady: boolean;
-}) {
+};
+
+export function PublishScheduleNotice({
+  organizationId,
+  event,
+  publishesAt,
+  isReady,
+}: PublishScheduleNoticeProps) {
   const router = useRouter();
   const [isScheduling, setIsScheduling] = useState(false);
   const [isClearing, setIsClearing] = useState(false);

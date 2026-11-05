@@ -2,21 +2,15 @@ import { listIssuesQuerySchema } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { IssuesManager } from '../../../../../../components/issues/issues-manager';
-import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { withWhen } from '../../../../../../lib/issue-rows';
 import { readListParams } from '../../../../../../lib/list-params';
+import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getIssueCounts, getIssues } from '../../../../../../lib/server/session';
-import { requireEvent } from '../../../../../../lib/server/event-route';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
 export const metadata: Metadata = { title: 'Issues · TicketPulse' };
 
-export default async function EventIssuesPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ eventSlug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function EventIssuesPage({ params, searchParams }: EventListRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/issues');
   const eventId = event.id;

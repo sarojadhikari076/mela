@@ -1,12 +1,12 @@
 'use client';
 
+import { doorControllerEvents, organizationsControllerList } from '@ticketpulse/api-client';
 import {
   CHECKIN_ROLES,
   doorEventListSchema,
   membershipListSchema,
   type DoorEvent,
 } from '@ticketpulse/contracts';
-import { doorControllerEvents, organizationsControllerList } from '@ticketpulse/api-client';
 import { useCallback, useEffect, useState } from 'react';
 
 import { authClient, runAuthCall, signInWithPassword } from './auth-client';

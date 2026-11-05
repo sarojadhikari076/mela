@@ -157,10 +157,10 @@ The native-JSX restriction and the tests-as-guardrails.
 
 | Rule | Violations today | Note |
 |---|---|---|
-| Inline parameter object types | 419 | Blocks every component extraction, so it leads Phase 2 |
+| Inline parameter object types | 419, measured again at 422 | **Done** in Phase 2, slice 2, and now an error |
 | Native semantic JSX (`p`, headings, `dl`, `ul`) | 372 | Allow-list the justified cases; the target is the 43 typography ones |
 | `jsx-no-leaked-render` | 304 | Use the default, not the ternary-only option |
-| `import-x/order` | 110 | Entirely auto-fixable |
+| `import-x/order` | 110 | **Done** in Phase 2, slice 2, and now an error |
 | `max-lines-per-function` | 108 | |
 | `max-lines` at 300 | 43 files | |
 | `complexity` | 41 | |
@@ -199,8 +199,56 @@ Adopt alongside: knip 6.44.1, `prettier-plugin-tailwindcss` 0.8.1, `@commitlint/
 
 With the rules in place, the moves they describe.
 
-1. **Named prop types everywhere**, replacing 419 inline parameter literals. Three dashboard components independently redeclare the same shape.
-2. **Dashboard folders**: promote `components/{data,live,charts,shell}` to `shared/`, move `tickets/form-dialog.tsx`, `team/confirm-dialog.tsx` and `orders/order-labels.ts`, split `lib/` into server-only, browser-only, labels and pure helpers. Cross-feature violations fall from 46 to 2.
+### Slice 1, done on 5 November 2026: the dashboard's folders
+
+`components/{charts,data,live,shell}` and the 22 single-file components that sat loose beside the
+areas are now one `src/shared/` layer, with the form fields under `shared/forms/`. Ten of those
+loose files turned out to belong to a single area, so they moved into it, which added `audit`,
+`settings` and `organizations` as areas and put the user menu in the shell. `components/` now holds
+nothing but areas, so the boundary config no longer has to name two shapes of shared code: six
+rules became five, and all of them are errors at zero.
+
+`lib/` splits by what a module needs to run, as the plan asked: `server/` for the reads that use
+`next/headers`, `browser/` for code that touches `window`, `labels/` for the label and copy maps,
+and pure helpers at the top. Two files were mixtures and split: `invitation-link.ts` became
+`lib/auth-params.ts` plus `lib/browser/fragment-token.ts`, and `event-route.ts` moved into
+`server/` when a new rule caught it reading the session. Two rules are new and both passed at once:
+a pure helper may not import `server/` or `browser/`, and those two may not import each other.
+
+Doc 05 now carries the four-layer table, so the next session does not have to read the config to
+learn the shape.
+
+### Slice 2, done on 5 November 2026: named shapes
+
+All 422 inline parameter object types are gone, measured with the TypeScript parser rather than a
+grep: a component's shape is `<Name>Props` and anything else's is `<Name>Args`, declared above the
+function it belongs to and above its doc comment. 400 were mechanical. The 22 that were not each
+needed a decision: four generic components take their type parameter with them
+(`DataGridProps<Row>`), and the rest were local helpers, a structural description of a foreign
+client, or a callback's profile shape, which are now named where they are declared.
+
+A `no-restricted-syntax` selector holds the line, including inside function types, where five of
+the 22 were. It is **not** relaxed for tests: a test helper's argument shape is named like any
+other, and naming them is what showed that several were shared.
+
+Naming the shapes made four duplicates visible, and all four are now one declaration:
+
+| Was | Now |
+|---|---|
+| Next's error-boundary contract, written out in 3 `error.tsx` and 2 `global-error.tsx` | `ErrorBoundaryProps` and `GlobalErrorProps` in `packages/ui` |
+| `Record<string, string \| string[] \| undefined>` in 17 route files | `ListQuery`, exported from the `lib/list-params.ts` that already parsed it |
+| `{ params: Promise<{ eventSlug: string }> }` in 13 event routes | `EventRouteProps` and `EventListRouteProps`, beside `requireEvent` |
+| A form's values declared twice in one dialog, once for `useForm` and once for its submit handler | One `RoleFormValues` |
+
+`import-x/order` came with this slice rather than waiting as a ratchet, because the folder move
+rewrote about 500 relative paths and left them in the order the old ones happened to fall in. It
+is entirely auto-fixable: Node's modules, then everything from `node_modules` including our own
+packages, then parent and then sibling imports, each block sorted and blank-line separated. It
+found one real mess a human had been reading past: a `type IssueRow` declaration sitting inside
+`issues-manager.tsx`'s import block.
+
+### Still to do in Phase 2
+
 3. **Split the files over 300 lines**, each with a named target: the five dashboard drawers, `events.repository.ts`, `guests.service.ts`, `platform-read.repository.ts`, `checkouts.service.ts`, `orders.service.ts`. Leave the other 20 large files alone, per doc 11's "three similar lines beat a premature helper".
 4. **`seed.ts`**, 1,871 lines and 46 model accessors, becomes per-area seed files. It writes `pool.sold` and `promo_code.used` directly, bypassing the services, which explains both unexplained seeded figures in `STATUS.md`.
 5. **Move orchestration out of `infrastructure/`**, which is 31.6% of module lines and holds 59 of 93 `$transaction` calls while also writing audit entries, outbox events, team notices and live signals. `checkout-completion.service.ts` is the model to copy.

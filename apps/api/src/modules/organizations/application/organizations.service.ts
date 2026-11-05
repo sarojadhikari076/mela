@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@ticketpulse/db';
 import type {
   OrganizationRole,
   CreateOrganizationInput,
@@ -11,6 +10,7 @@ import type {
   VatSettings,
 } from '@ticketpulse/contracts';
 import { canGrantRole, canManageMember, isUuid } from '@ticketpulse/contracts';
+import type { Prisma } from '@ticketpulse/db';
 
 import { pageWindow, toPage } from '../../../core/http/pagination.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';

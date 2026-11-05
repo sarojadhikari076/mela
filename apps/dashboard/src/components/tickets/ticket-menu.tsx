@@ -15,16 +15,14 @@ import type { CategoryView } from '@ticketpulse/contracts';
 
 import type { BoardTicket } from '../../lib/ticket-timing';
 
-/** A key of `move:<category id>` moves the ticket there. */
-export function TicketMenu({
-  ticket,
-  otherCategories,
-  onAction,
-}: {
+export type TicketMenuProps = {
   ticket: BoardTicket;
   otherCategories: readonly CategoryView[];
   onAction: (key: string | number) => void;
-}) {
+};
+
+/** A key of `move:<category id>` moves the ticket there. */
+export function TicketMenu({ ticket, otherCategories, onAction }: TicketMenuProps) {
   return (
     <DropdownRoot>
       <Button isIconOnly aria-label={`${ticket.name} actions`} size="sm" variant="ghost">

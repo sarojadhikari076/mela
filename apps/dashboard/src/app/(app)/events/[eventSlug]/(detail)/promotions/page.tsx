@@ -2,24 +2,18 @@ import { EVENT_EDITOR_ROLES, listPromoCodesQuerySchema } from '@ticketpulse/cont
 import type { Metadata } from 'next';
 
 import { PromoCodesManager } from '../../../../../../components/promotions/promo-codes-manager';
-import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { readListParams } from '../../../../../../lib/list-params';
+import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import {
   getPromoBatches,
   getPromoCodes,
   getTicketTypes,
 } from '../../../../../../lib/server/session';
-import { requireEvent } from '../../../../../../lib/server/event-route';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
 export const metadata: Metadata = { title: 'Promotions · TicketPulse' };
 
-export default async function EventPromotionsPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ eventSlug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function EventPromotionsPage({ params, searchParams }: EventListRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/promotions');
   const eventId = event.id;

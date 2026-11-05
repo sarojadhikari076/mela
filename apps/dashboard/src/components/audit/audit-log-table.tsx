@@ -43,7 +43,9 @@ const COLUMNS: DataColumn<AuditRow>[] = [
   },
 ];
 
-export function AuditLogTable({ page, isFiltered }: { page: Page<AuditRow>; isFiltered: boolean }) {
+export type AuditLogTableProps = { page: Page<AuditRow>; isFiltered: boolean };
+
+export function AuditLogTable({ page, isFiltered }: AuditLogTableProps) {
   return (
     <DataGrid
       columns={COLUMNS}

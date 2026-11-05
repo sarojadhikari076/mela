@@ -6,12 +6,12 @@ import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
 import { calculatePrice, PRICING_VERSION, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import sharp from 'sharp';
 
+import { hashPassword } from './modules/identity/infrastructure/password.js';
 import { imageKey } from './modules/media/domain/image-keys.js';
 import {
   CACHE_FOREVER,
   createStorageClient,
 } from './modules/media/infrastructure/object-storage.js';
-import { hashPassword } from './modules/identity/infrastructure/password.js';
 
 /**
  * The shared test data for local development: run it with `pnpm db:seed`. It's safe to repeat,
@@ -449,9 +449,11 @@ function assertLocalDevelopment(databaseUrl: string | undefined): string {
   return databaseUrl;
 }
 
+type SeedUserArgs = { name: string; email: string };
+
 async function seedUser(
   prisma: PrismaClient,
-  { name, email }: { name: string; email: string },
+  { name, email }: SeedUserArgs,
   password: string,
 ): Promise<string> {
   const { id } = await prisma.user.upsert({
@@ -477,15 +479,13 @@ async function seedUser(
 
 type Transaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
 
+type SeedCatalogArgs = { eventId: string; organizationId: string };
+
 /**
  * Lays out a seeded event's board. It only runs once per event, when the event's first category
  * is missing, so anything changed by hand in the dashboard survives the next `pnpm dev`.
  */
-async function seedCatalog(
-  transaction: Transaction,
-  scope: { eventId: string; organizationId: string },
-  seed: SeedEvent,
-) {
+async function seedCatalog(transaction: Transaction, scope: SeedCatalogArgs, seed: SeedEvent) {
   const { eventId } = scope;
   const legacyTickets = await transaction.ticketType.findMany({ where: { eventId } });
   const legacyCategories = await transaction.ticketCategory.findMany({ where: { eventId } });
@@ -575,10 +575,12 @@ async function seedCatalog(
   });
 }
 
+type SeedOptionsArgs = { eventId: string; organizationId: string };
+
 /** Runs apart from the board, because events seeded before options existed have one already. */
 async function seedOptions(
   transaction: Transaction,
-  scope: { eventId: string; organizationId: string },
+  scope: SeedOptionsArgs,
   options: SeedOption[],
 ) {
   const { eventId } = scope;
@@ -662,8 +664,15 @@ async function createBuckets(storage: S3Client): Promise<void> {
   }
 }
 
+type SeedImageArgs = {
+  prisma: PrismaClient;
+  storage: S3Client;
+  organizationId: string;
+  eventId: string;
+};
+
 async function seedImage(
-  context: { prisma: PrismaClient; storage: S3Client; organizationId: string; eventId: string },
+  context: SeedImageArgs,
   kind: 'EVENT_COVER' | 'EVENT_LOGO' | 'TICKET_IMAGE',
   art: SeedArt,
   [width, height]: [number, number],
@@ -720,9 +729,11 @@ async function seedArtwork(
   }
 }
 
+type SeedAddedTicketsArgs = { eventId: string; organizationId: string };
+
 async function seedAddedTickets(
   transaction: Transaction,
-  scope: { eventId: string; organizationId: string },
+  scope: SeedAddedTicketsArgs,
   seed: SeedEvent,
 ) {
   for (const {
@@ -1071,12 +1082,10 @@ async function seedInvitation(prisma: PrismaClient, organizationId: string, invi
   });
 }
 
+type SeedAuditLogArgs = { id: string; name: string; email: string };
+
 /** A little history, so the audit log isn't empty. Skipped once anything has been recorded. */
-async function seedAuditLog(
-  prisma: PrismaClient,
-  organizationId: string,
-  actor: { id: string; name: string; email: string },
-) {
+async function seedAuditLog(prisma: PrismaClient, organizationId: string, actor: SeedAuditLogArgs) {
   if (await prisma.auditLog.findFirst({ where: { organizationId } })) {
     return;
   }

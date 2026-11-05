@@ -186,19 +186,21 @@ function toFormValues(group?: OptionGroupView, preset?: OptionGroupPreset): Opti
   };
 }
 
+export type OptionGroupDrawerProps = {
+  organizationId: string;
+  eventId: string;
+  group?: OptionGroupView;
+  preset?: OptionGroupPreset;
+  onClose: () => void;
+};
+
 export function OptionGroupDrawer({
   organizationId,
   eventId,
   group,
   preset,
   onClose,
-}: {
-  organizationId: string;
-  eventId: string;
-  group?: OptionGroupView;
-  preset?: OptionGroupPreset;
-  onClose: () => void;
-}) {
+}: OptionGroupDrawerProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<OptionFormValues>({

@@ -3,31 +3,25 @@ import { listAttendeesQuerySchema } from '@ticketpulse/contracts';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 
-import { ListPage } from '../../../../../../shared/data/list-page';
-import { ListScope } from '../../../../../../shared/data/list-scope';
-import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import {
   AttendeesDownload,
   AttendeesTable,
 } from '../../../../../../components/orders/attendees-table';
-import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { readListParams } from '../../../../../../lib/list-params';
 import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
+import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getAttendees } from '../../../../../../lib/server/session';
-import { requireEvent } from '../../../../../../lib/server/event-route';
+import { ListPage } from '../../../../../../shared/data/list-page';
+import { ListScope } from '../../../../../../shared/data/list-scope';
+import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
 export const metadata: Metadata = { title: 'Attendees · TicketPulse' };
 
 const TITLE = 'Attendees';
 const DESCRIPTION = 'Everyone with a ticket to this event.';
 
-export default async function EventAttendeesPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ eventSlug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function EventAttendeesPage({ params, searchParams }: EventListRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/attendees');
   const eventId = event.id;

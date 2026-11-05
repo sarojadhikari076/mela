@@ -7,6 +7,7 @@ import { Focusable } from 'react-aria-components';
 
 import type { NavIcon } from '../../lib/navigation';
 import { HoverPrefetchLink } from '../hover-prefetch-link';
+
 import { useSidebar } from './sidebar-state';
 
 /** Every row in the sidebar shares this, so current, hover and focus states always match. */
@@ -15,14 +16,7 @@ export const SIDEBAR_ROW =
 
 export const SIDEBAR_ROW_CURRENT = 'bg-default font-medium';
 
-export function SidebarLink({
-  href,
-  label,
-  icon: Icon,
-  isCurrent,
-  trailing,
-  prefetchOnHover = false,
-}: {
+export type SidebarLinkProps = {
   href: ComponentProps<typeof NextLink>['href'];
   label: string;
   icon?: NavIcon;
@@ -30,7 +24,16 @@ export function SidebarLink({
   trailing?: ReactNode;
   /** For an event's pages, whose header costs API calls to prefetch. See `HoverPrefetchLink`. */
   prefetchOnHover?: boolean;
-}) {
+};
+
+export function SidebarLink({
+  href,
+  label,
+  icon: Icon,
+  isCurrent,
+  trailing,
+  prefetchOnHover = false,
+}: SidebarLinkProps) {
   const { isCollapsed, onNavigate } = useSidebar();
   const Anchor = prefetchOnHover ? HoverPrefetchLink : NextLink;
 

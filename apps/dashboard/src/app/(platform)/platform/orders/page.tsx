@@ -2,23 +2,23 @@ import { listPlatformOrdersQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
+import { OrdersTable } from '../../../../components/platform/platform-tables';
+import { ORDER_STATUS_FILTER } from '../../../../lib/labels/order-labels';
+import { readListParams, type ListQuery } from '../../../../lib/list-params';
+import { getPlatformOrders } from '../../../../lib/server/platform';
 import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
-import { ORDER_STATUS_FILTER } from '../../../../lib/labels/order-labels';
-import { OrdersTable } from '../../../../components/platform/platform-tables';
 import { PageHeader } from '../../../../shared/shell/page-header';
-import { readListParams } from '../../../../lib/list-params';
-import { getPlatformOrders } from '../../../../lib/server/platform';
 
 export const metadata: Metadata = { title: 'Orders · Platform · TicketPulse' };
 
+export type PlatformOrdersPageProps = {
+  searchParams: Promise<ListQuery>;
+};
+
 /** For a buyer who writes to TicketPulse rather than the organiser. */
-export default async function PlatformOrdersPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function PlatformOrdersPage({ searchParams }: PlatformOrdersPageProps) {
   const query = readListParams(listPlatformOrdersQuerySchema, await searchParams);
   const page = await getPlatformOrders(query);
 

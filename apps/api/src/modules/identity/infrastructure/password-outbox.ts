@@ -9,6 +9,8 @@ export const PASSWORD_CHANGED_TOPIC = 'password.changed';
 /** Better Auth's default, halved. Long enough to find the email, short enough to be little use later. */
 export const RESET_LINK_MINUTES = 30;
 
+type QueueResetEmailArgs = { userId: string; token: string };
+
 /**
  * Better Auth stores only a hash of the token, so the outbox and Redis mustn't hold it readable
  * either. The worker decrypts it with the same secret to build the link.
@@ -16,7 +18,7 @@ export const RESET_LINK_MINUTES = 30;
 export async function queueResetEmail(
   prisma: PrismaService,
   secret: string,
-  { userId, token }: { userId: string; token: string },
+  { userId, token }: QueueResetEmailArgs,
 ): Promise<void> {
   const encryptedToken = await symmetricEncrypt({ key: secret, data: token });
 

@@ -9,6 +9,7 @@ import { useCallback, useRef, useState } from 'react';
 import { arrivals } from '../lib/door-state';
 import { useDoorEvent, type ScanAnswer, type ScanInput } from '../lib/use-door-event';
 import type { ScannableEvent } from '../lib/use-session';
+
 import { CameraReader } from './camera-reader';
 import { GuestSearch } from './guest-search';
 import { signalScan } from './scan-feedback';
@@ -30,19 +31,21 @@ const TABS = [
 
 type Shown = { result: ScanResult; isOffline: boolean };
 
+export type ScannerScreenProps = {
+  event: ScannableEvent;
+  gateId: string | null;
+  actorName: string;
+  onBack: () => void;
+  onSessionEnded: () => void;
+};
+
 export function ScannerScreen({
   event,
   gateId,
   actorName,
   onBack,
   onSessionEnded,
-}: {
-  event: ScannableEvent;
-  gateId: string | null;
-  actorName: string;
-  onBack: () => void;
-  onSessionEnded: () => void;
-}) {
+}: ScannerScreenProps) {
   const door = useDoorEvent({
     organizationId: event.organizationId,
     eventId: event.id,

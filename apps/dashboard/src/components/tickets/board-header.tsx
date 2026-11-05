@@ -13,7 +13,9 @@ const FEE_NOTES: Record<EventView['feeMode'], string> = {
   ABSORB: "TicketPulse's fee comes out of your price, so buyers pay exactly what you set.",
 };
 
-export function FeeInfo({ feeMode }: { feeMode: EventView['feeMode'] }) {
+export type FeeInfoProps = { feeMode: EventView['feeMode'] };
+
+export function FeeInfo({ feeMode }: FeeInfoProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -36,7 +38,9 @@ export function FeeInfo({ feeMode }: { feeMode: EventView['feeMode'] }) {
   );
 }
 
-export function BoardSummary({ tickets }: { tickets: BoardTicket[] }) {
+export type BoardSummaryProps = { tickets: BoardTicket[] };
+
+export function BoardSummary({ tickets }: BoardSummaryProps) {
   const counts = new Map<TicketSalesState, number>();
 
   for (const { salesState } of tickets) {

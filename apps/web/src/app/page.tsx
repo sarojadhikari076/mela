@@ -13,7 +13,9 @@ import { getUpcomingEvents } from '../lib/public-events';
 
 const CARD_SKELETONS = 3;
 
-function EventCard({ event }: { event: PublicEventCard }) {
+export type EventCardProps = { event: PublicEventCard };
+
+function EventCard({ event }: EventCardProps) {
   const { slug, name, startsAt, timezone: timeZone, venueName, city, coverImageUrl } = event;
 
   return (

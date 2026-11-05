@@ -7,6 +7,7 @@ import {
 } from '../components/event.js';
 import { EmailLayout, type EmailSite } from '../components/layout.js';
 import { CLASS, COLORS } from '../components/theme.js';
+
 import { GoodToKnow, TicketList } from './order-email.js';
 
 export type AttendeeEmailProps = EventFacts & {

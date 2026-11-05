@@ -23,12 +23,12 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import {
   EVENT_TYPE_LABELS,
   FEE_MODE_LABELS,
   REFUND_POLICY_LABELS,
 } from '../../lib/labels/event-status';
-import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-field';
@@ -178,8 +178,10 @@ function firstProblem(errors: FieldErrors<EventFormValues>): keyof EventFormValu
   return (Object.keys(FIELD_TABS) as (keyof EventFormValues)[]).find((field) => field in errors);
 }
 
+export type TabCardProps = { title: string; children: ReactNode };
+
 /** One tab's fields, on a card, at a width that's comfortable to read. */
-function TabCard({ title, children }: { title: string; children: ReactNode }) {
+function TabCard({ title, children }: TabCardProps) {
   return (
     <Card className="gap-5 p-5">
       <Paragraph size="sm" className="text-muted">
@@ -190,15 +192,7 @@ function TabCard({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function EventForm({
-  organizationId,
-  event,
-  canEdit = true,
-  layout = 'page',
-  images,
-  onSaved,
-  onValuesChange,
-}: {
+export type EventFormProps = {
   organizationId: string;
   event?: EventView;
   canEdit?: boolean;
@@ -209,7 +203,17 @@ export function EventForm({
   onSaved?: () => void;
   /** Called as they type, for anything showing the event before it's saved. */
   onValuesChange?: (values: EventFormValues) => void;
-}) {
+};
+
+export function EventForm({
+  organizationId,
+  event,
+  canEdit = true,
+  layout = 'page',
+  images,
+  onSaved,
+  onValuesChange,
+}: EventFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [version, setVersion] = useState(event?.version);

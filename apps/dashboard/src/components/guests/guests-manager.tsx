@@ -23,13 +23,14 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
 import { ListPage } from '../../shared/data/list-page';
 import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar } from '../../shared/data/list-toolbar';
 import { OrderDrawer, useOpenOrder } from '../orders/order-drawer';
-import { ConfirmDialog } from '../../shared/confirm-dialog';
+
 import { GuestDrawer, type GuestTicket } from './guest-drawer';
 import { GuestImportDrawer } from './guest-import-drawer';
 
@@ -45,6 +46,19 @@ const STATUS_FILTER = {
   options: GUEST_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
 };
 
+export type GuestsManagerProps = {
+  organizationId: string;
+  eventId: string;
+  page: GuestList;
+  tickets: GuestTicket[];
+  canEdit: boolean;
+  canReadHealth: boolean;
+  canRefund: boolean;
+  /** Guests can still be added: the event hasn't ended, or been cancelled or archived. */
+  isOpen: boolean;
+  isFiltered: boolean;
+};
+
 /** The guest list for one event. Every guest is a real order, so a row opens the order drawer. */
 export function GuestsManager({
   organizationId,
@@ -56,18 +70,7 @@ export function GuestsManager({
   canRefund,
   isOpen,
   isFiltered,
-}: {
-  organizationId: string;
-  eventId: string;
-  page: GuestList;
-  tickets: GuestTicket[];
-  canEdit: boolean;
-  canReadHealth: boolean;
-  canRefund: boolean;
-  /** Guests can still be added: the event hasn't ended, or been cancelled or archived. */
-  isOpen: boolean;
-  isFiltered: boolean;
-}) {
+}: GuestsManagerProps) {
   const router = useRouter();
   const { orderId, open, close } = useOpenOrder();
   const [editing, setEditing] = useState<{ guest: GuestView | null } | null>(null);

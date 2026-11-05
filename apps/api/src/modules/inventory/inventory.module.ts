@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { EventsModule } from '../events/index.js';
+
 import { PoolsController } from './api/pools.controller.js';
 import { HoldsService } from './application/holds.service.js';
 import { PoolsService } from './application/pools.service.js';

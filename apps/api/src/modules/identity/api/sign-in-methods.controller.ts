@@ -3,8 +3,8 @@ import { ApiTags } from '@nestjs/swagger';
 import { signInMethodsSchema, type SignInMethods } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { EnvService } from '../../../core/config/env.service.js';
 import { Public } from '../../../core/authorization/policy.js';
+import { EnvService } from '../../../core/config/env.service.js';
 
 class SignInMethodsDto extends createZodDto(signInMethodsSchema) {}
 

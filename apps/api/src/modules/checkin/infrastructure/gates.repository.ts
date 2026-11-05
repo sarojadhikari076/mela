@@ -7,6 +7,8 @@ import { TenantPrismaService } from '../../../core/tenancy/tenant-prisma.service
 type GateFields = { name: string; ticketTypeIds: string[] };
 type EventLabel = { id: string; name: string };
 
+type ArchiveArgs = { id: string; name: string };
+
 /** Through the tenant client, so door staff only ever reach their own events' gates. */
 @Injectable()
 export class GatesRepository {
@@ -63,7 +65,7 @@ export class GatesRepository {
     });
   }
 
-  async archive(event: EventLabel, gate: { id: string; name: string }, now: Date): Promise<void> {
+  async archive(event: EventLabel, gate: ArchiveArgs, now: Date): Promise<void> {
     await this.prisma.client.$transaction(async (transaction) => {
       await transaction.gate.update({ where: { id: gate.id }, data: { archivedAt: now } });
       await this.audit.record(transaction, {

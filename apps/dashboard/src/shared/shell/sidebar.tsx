@@ -17,7 +17,9 @@ import { useSidebar } from './sidebar-state';
 const EXPANDED_WIDTH = 'w-60';
 const COLLAPSED_WIDTH = 'w-14';
 
-export function DesktopSidebar({ header, children }: { header: ReactNode; children: ReactNode }) {
+export type DesktopSidebarProps = { header: ReactNode; children: ReactNode };
+
+export function DesktopSidebar({ header, children }: DesktopSidebarProps) {
   const { isCollapsed } = useSidebar();
 
   return (

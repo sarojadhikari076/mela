@@ -1,5 +1,6 @@
-import { isUuid } from '@ticketpulse/contracts';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+
+import { isUuid } from '@ticketpulse/contracts';
 
 function signature(id: string, nonce: string, secret: string): Buffer {
   return createHmac('sha256', secret).update(`invitation:${id}:${nonce}`).digest();

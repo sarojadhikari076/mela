@@ -49,16 +49,14 @@ export type OrderEmailProps = EventFacts & {
   isGuest?: boolean;
 };
 
-/** The tickets, then what to know before going. Shared by every email that carries tickets. */
-export function TicketList({
-  tickets,
-  ticketsLeftOut,
-  leftOutNote,
-}: {
+export type TicketListProps = {
   tickets: readonly EmailTicket[];
   ticketsLeftOut: number;
   leftOutNote: React.ReactNode;
-}) {
+};
+
+/** The tickets, then what to know before going. Shared by every email that carries tickets. */
+export function TicketList({ tickets, ticketsLeftOut, leftOutNote }: TicketListProps) {
   const count = tickets.length + ticketsLeftOut;
 
   return (
@@ -78,13 +76,12 @@ export function TicketList({
   );
 }
 
-export function GoodToKnow({
-  minimumAge,
-  refundPolicy,
-}: {
+export type GoodToKnowProps = {
   minimumAge: number | null;
   refundPolicy: React.ReactNode | null;
-}) {
+};
+
+export function GoodToKnow({ minimumAge, refundPolicy }: GoodToKnowProps) {
   return (
     <Details
       rows={[

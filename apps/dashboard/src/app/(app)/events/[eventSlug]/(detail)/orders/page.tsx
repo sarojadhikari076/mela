@@ -4,29 +4,23 @@ import { formatDateTime } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 
+import { OrdersDownload, OrdersTable } from '../../../../../../components/orders/orders-table';
+import { ORDER_STATUS_FILTER } from '../../../../../../lib/labels/order-labels';
+import { readListParams } from '../../../../../../lib/list-params';
+import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
+import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
+import { getOrders } from '../../../../../../lib/server/session';
 import { ListPage } from '../../../../../../shared/data/list-page';
 import { ListScope } from '../../../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
-import { ORDER_STATUS_FILTER } from '../../../../../../lib/labels/order-labels';
-import { OrdersDownload, OrdersTable } from '../../../../../../components/orders/orders-table';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
-import { readListParams } from '../../../../../../lib/list-params';
-import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
-import { getOrders } from '../../../../../../lib/server/session';
-import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Orders · TicketPulse' };
 
 const TITLE = 'Orders';
 const DESCRIPTION = 'Everyone who has bought from this event.';
 
-export default async function EventOrdersPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ eventSlug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function EventOrdersPage({ params, searchParams }: EventListRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/orders');
   const eventId = event.id;

@@ -3,19 +3,21 @@ import { Chip } from '@heroui/react';
 import { formatCount, formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
+import { QueueTable } from '../../../../components/platform/queue-table';
+import { describeBytes, describeDuration } from '../../../../lib/labels/platform-labels';
+import { getPlatformSystem } from '../../../../lib/server/platform';
+import { getCurrentUser } from '../../../../lib/server/session';
 import { Kpi, KpiGroup } from '../../../../shared/charts/kpi';
 import { Panel } from '../../../../shared/panel';
-import { QueueTable } from '../../../../components/platform/queue-table';
 import { PageHeader } from '../../../../shared/shell/page-header';
-import { getPlatformSystem } from '../../../../lib/server/platform';
-import { describeBytes, describeDuration } from '../../../../lib/labels/platform-labels';
-import { getCurrentUser } from '../../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'System · Platform · TicketPulse' };
 
 const LONDON = { timeZone: 'Europe/London' };
 
-function Status({ isUp, up, down }: { isUp: boolean; up: string; down: string }) {
+export type StatusProps = { isUp: boolean; up: string; down: string };
+
+function Status({ isUp, up, down }: StatusProps) {
   return (
     <span className="flex items-center gap-1.5">
       {isUp ? (
@@ -28,7 +30,9 @@ function Status({ isUp, up, down }: { isUp: boolean; up: string; down: string })
   );
 }
 
-function OnOff({ isOn }: { isOn: boolean }) {
+export type OnOffProps = { isOn: boolean };
+
+function OnOff({ isOn }: OnOffProps) {
   return (
     <Chip color={isOn ? 'success' : 'default'} size="sm" variant="soft">
       {isOn ? 'On' : 'Off'}

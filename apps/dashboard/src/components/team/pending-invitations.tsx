@@ -7,22 +7,21 @@ import {
   invitationsControllerResend,
   invitationsControllerRevoke,
 } from '@ticketpulse/api-client';
+import type { InvitationView } from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 import { formatDate } from '@ticketpulse/i18n';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { InvitationView } from '@ticketpulse/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 
-export function PendingInvitations({
-  organizationId,
-  invitations,
-}: {
+export type PendingInvitationsProps = {
   organizationId: string;
   invitations: InvitationView[];
-}) {
+};
+
+export function PendingInvitations({ organizationId, invitations }: PendingInvitationsProps) {
   const router = useRouter();
   const [revoking, setRevoking] = useState<InvitationView | null>(null);
 

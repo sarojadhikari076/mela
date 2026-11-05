@@ -29,6 +29,7 @@ import { OrderEmailService } from '../src/modules/ticketing/application/order-em
 import { OrderPaidHandler } from '../src/modules/ticketing/application/order-paid.handler.js';
 import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
 import { signTicket, TicketsRepository } from '../src/modules/ticketing/index.js';
+
 import {
   addMember,
   assignToEvent,

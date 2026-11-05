@@ -1,6 +1,6 @@
-import { SkipThrottle } from '@nestjs/throttler';
 import { Controller, Get, Header, Param } from '@nestjs/common';
 import { ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import {
   problemSchema,
   publicAvailabilitySchema,

@@ -11,21 +11,20 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
+
 import { OrderSummary } from './order-summary';
 
 const CONFIRM_EVERY_MS = 2_000;
 const CONFIRM_ATTEMPTS = 15;
 
-/** A checkout that can't go on, and the way back to the event. */
-export function CheckoutClosed({
-  slug,
-  title,
-  hint,
-}: {
+export type CheckoutClosedProps = {
   slug: string;
   title: string;
   hint: string;
-}) {
+};
+
+/** A checkout that can't go on, and the way back to the event. */
+export function CheckoutClosed({ slug, title, hint }: CheckoutClosedProps) {
   return (
     <main className="mx-auto w-full max-w-lg flex-1 px-4 py-16">
       <EmptyState
@@ -72,7 +71,9 @@ export function CheckoutUnreachable() {
   );
 }
 
-export function CheckoutConfirmed({ checkout }: { checkout: CheckoutView }) {
+export type CheckoutConfirmedProps = { checkout: CheckoutView };
+
+export function CheckoutConfirmed({ checkout }: CheckoutConfirmedProps) {
   const count = checkout.lines.reduce((sum, { quantity }) => sum + quantity, 0);
 
   return (
@@ -99,19 +100,17 @@ export function CheckoutConfirmed({ checkout }: { checkout: CheckoutView }) {
   );
 }
 
+export type ConfirmingPaymentProps = {
+  id: string;
+  token: string;
+  onDone: (checkout: CheckoutView) => void;
+};
+
 /**
  * Stripe's redirect proves nothing, so this asks the API, which asks Stripe. A slow bank or a late
  * webhook is normal, so it waits before saying anything has gone wrong.
  */
-export function ConfirmingPayment({
-  id,
-  token,
-  onDone,
-}: {
-  id: string;
-  token: string;
-  onDone: (checkout: CheckoutView) => void;
-}) {
+export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps) {
   const [hasGivenUp, setHasGivenUp] = useState(false);
 
   useEffect(() => {

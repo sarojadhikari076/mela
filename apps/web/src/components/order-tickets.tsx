@@ -18,8 +18,10 @@ import { browserApi } from '../lib/browser-api';
 const REFRESH_MS = 2_000;
 const MAX_REFRESHES = 30;
 
+export type TicketCodeProps = { credential: string; name: string };
+
 /** Dark on white whatever the theme, because scanners need the contrast. */
-function TicketCode({ credential, name }: { credential: string; name: string }) {
+function TicketCode({ credential, name }: TicketCodeProps) {
   const [svg, setSvg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,18 +45,20 @@ function TicketCode({ credential, name }: { credential: string; name: string }) 
   );
 }
 
+export type TicketStubProps = {
+  order: OrderTickets;
+  ticket: OrderTickets['tickets'][number];
+  position: number;
+  total: number;
+};
+
 /** The signature motif from doc 04: a stub with notches, on issued tickets only. */
 function TicketStub({
   order: { eventName, startsAt, timezone: timeZone, venueName, city },
   ticket: { name, manualCode, credential, holderName },
   position,
   total,
-}: {
-  order: OrderTickets;
-  ticket: OrderTickets['tickets'][number];
-  position: number;
-  total: number;
-}) {
+}: TicketStubProps) {
   return (
     <li className="rise-in break-inside-avoid">
       <article
@@ -137,7 +141,9 @@ async function downloadPdf(code: string) {
   }, 10_000);
 }
 
-function OrderActions({ order }: { order: OrderTickets }) {
+export type OrderActionsProps = { order: OrderTickets };
+
+function OrderActions({ order }: OrderActionsProps) {
   const calendar = calendarEventOf(order, window.location.href);
   const place = [order.venueName, order.venueAddress, order.city].join(', ');
   const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(toIcs(calendar))}`;

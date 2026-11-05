@@ -17,8 +17,10 @@ import { useCallback, useState, type ReactNode } from 'react';
 
 import { ExpandedSidebarScope } from './sidebar-state';
 
+export type MobileNavProps = { children: ReactNode };
+
 /** The same navigation as the desktop sidebar, always with its labels. */
-export function MobileNav({ children }: { children: ReactNode }) {
+export function MobileNav({ children }: MobileNavProps) {
   const [isOpen, setIsOpen] = useState(false);
   const close = useCallback(() => {
     setIsOpen(false);

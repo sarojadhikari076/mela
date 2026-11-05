@@ -18,11 +18,11 @@ import { TextLink } from '../../shared/text-link';
 
 const SMALL_UP = 'hidden sm:table-cell';
 
-export function EventRevenueTable({
-  rows,
-}: {
+export type EventRevenueTableProps = {
   rows: (EventSales & { name: string; slug: string | null })[];
-}) {
+};
+
+export function EventRevenueTable({ rows }: EventRevenueTableProps) {
   return (
     <TableRoot>
       <TableScrollContainer>

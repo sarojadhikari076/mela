@@ -1,3 +1,4 @@
+import { HydrationMarker } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 import { Archivo, Inter } from 'next/font/google';
 import { headers } from 'next/headers';
@@ -5,7 +6,6 @@ import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 
 import './globals.css';
-import { HydrationMarker } from '@ticketpulse/ui';
 
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-sans' });
 const displayFont = Archivo({
@@ -21,7 +21,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
+export type RootLayoutProps = { children: ReactNode };
+
+export default async function RootLayout({ children }: RootLayoutProps) {
   // Set by `proxy.ts`, so the theme script runs under the page's policy.
   const nonce = (await headers()).get('x-nonce') ?? undefined;
 

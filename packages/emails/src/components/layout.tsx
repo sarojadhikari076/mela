@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   Body,
   Column,
@@ -11,7 +12,6 @@ import {
   Section,
   Text,
 } from 'react-email';
-import type { ReactNode } from 'react';
 
 import { CLASS, COLORS, DARK_MODE_CSS, FONT_STYLESHEET, FONTS, text } from './theme.js';
 
@@ -37,7 +37,9 @@ const FOOTER_LINKS: Record<EmailAudience, { label: string; path: string; isDashb
   ],
 };
 
-function Wordmark({ site, isLarge = false }: { site: EmailSite; isLarge?: boolean }) {
+export type WordmarkProps = { site: EmailSite; isLarge?: boolean };
+
+function Wordmark({ site, isLarge = false }: WordmarkProps) {
   const size = isLarge ? 28 : 20;
 
   return (
@@ -73,6 +75,19 @@ function Wordmark({ site, isLarge = false }: { site: EmailSite; isLarge?: boolea
   );
 }
 
+export type EmailLayoutProps = {
+  /** The line inbox lists show after the subject. */
+  preview: string;
+  site: EmailSite;
+  audience: EmailAudience;
+  /** Shown at the header's right, such as an order code. */
+  label?: string;
+  hero?: ReactNode;
+  /** Why this person got it, and who to ask. */
+  footer: ReactNode;
+  children: ReactNode;
+};
+
 /**
  * Every email's frame: the dark Stage header with the red rule, an optional dark hero that runs
  * on from it, one card, and a footer that says who sent it and why. The page stays light, because
@@ -86,18 +101,7 @@ export function EmailLayout({
   hero,
   footer,
   children,
-}: {
-  /** The line inbox lists show after the subject. */
-  preview: string;
-  site: EmailSite;
-  audience: EmailAudience;
-  /** Shown at the header's right, such as an order code. */
-  label?: string;
-  hero?: ReactNode;
-  /** Why this person got it, and who to ask. */
-  footer: ReactNode;
-  children: ReactNode;
-}) {
+}: EmailLayoutProps) {
   const links = FOOTER_LINKS[audience];
 
   return (

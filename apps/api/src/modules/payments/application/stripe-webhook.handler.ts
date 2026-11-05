@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
 import { STRIPE_WEBHOOK_TOPIC } from '../infrastructure/webhook-events.repository.js';
+
 import { StripeWebhookProcessor } from './stripe-webhook.processor.js';
 
 const payloadSchema = z.object({ providerEventId: z.string().min(1) });

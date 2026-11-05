@@ -2,21 +2,23 @@ import { listPlatformOrganizationsQuerySchema } from '@ticketpulse/contracts';
 import { formatDate } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
+import { OrganizationsTable } from '../../../../components/platform/platform-tables';
+import { readListParams, type ListQuery } from '../../../../lib/list-params';
+import { getPlatformOrganizations } from '../../../../lib/server/platform';
 import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
-import { OrganizationsTable } from '../../../../components/platform/platform-tables';
 import { PageHeader } from '../../../../shared/shell/page-header';
-import { readListParams } from '../../../../lib/list-params';
-import { getPlatformOrganizations } from '../../../../lib/server/platform';
 
 export const metadata: Metadata = { title: 'Organisations · Platform · TicketPulse' };
 
+export type PlatformOrganizationsPageProps = {
+  searchParams: Promise<ListQuery>;
+};
+
 export default async function PlatformOrganizationsPage({
   searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}: PlatformOrganizationsPageProps) {
   const query = readListParams(listPlatformOrganizationsQuerySchema, await searchParams);
   const page = await getPlatformOrganizations(query);
 

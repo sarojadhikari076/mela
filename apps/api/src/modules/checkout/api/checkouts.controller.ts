@@ -16,6 +16,7 @@ import {
   ApiTags,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
   applyPromoCodeSchema,
   checkoutDetailsSchema,
@@ -26,7 +27,6 @@ import {
   problemSchema,
 } from '@ticketpulse/contracts';
 import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@ticketpulse/contracts';
-import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '../../../core/authorization/policy.js';

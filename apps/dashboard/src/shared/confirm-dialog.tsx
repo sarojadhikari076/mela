@@ -16,20 +16,16 @@ import { useState } from 'react';
 
 import { FormError } from './forms/form-error';
 
-/** `onConfirm` resolves to what went wrong, or null when it worked. */
-export function ConfirmDialog({
-  title,
-  body,
-  confirm,
-  onConfirm,
-  onClose,
-}: {
+export type ConfirmDialogProps = {
   title: string;
   body: string;
   confirm: string;
   onConfirm: () => Promise<string | null>;
   onClose: () => void;
-}) {
+};
+
+/** `onConfirm` resolves to what went wrong, or null when it worked. */
+export function ConfirmDialog({ title, body, confirm, onConfirm, onClose }: ConfirmDialogProps) {
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 

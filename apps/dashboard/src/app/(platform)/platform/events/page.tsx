@@ -2,15 +2,15 @@ import { EVENT_STATUSES, listPlatformEventsQuerySchema } from '@ticketpulse/cont
 import { formatLongDate } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
+import { EventsTable } from '../../../../components/platform/platform-tables';
+import { DISCOVERY_LABELS } from '../../../../lib/labels/platform-labels';
+import { readListParams, type ListQuery } from '../../../../lib/list-params';
+import { getPlatformEvents } from '../../../../lib/server/platform';
+import { getCurrentUser } from '../../../../lib/server/session';
 import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
-import { EventsTable } from '../../../../components/platform/platform-tables';
 import { PageHeader } from '../../../../shared/shell/page-header';
-import { readListParams } from '../../../../lib/list-params';
-import { getPlatformEvents } from '../../../../lib/server/platform';
-import { DISCOVERY_LABELS } from '../../../../lib/labels/platform-labels';
-import { getCurrentUser } from '../../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Events · Platform · TicketPulse' };
 
@@ -21,11 +21,11 @@ const STATUS_LABELS = {
   ARCHIVED: 'Archived',
 };
 
-export default async function PlatformEventsPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export type PlatformEventsPageProps = {
+  searchParams: Promise<ListQuery>;
+};
+
+export default async function PlatformEventsPage({ searchParams }: PlatformEventsPageProps) {
   const query = readListParams(listPlatformEventsQuerySchema, await searchParams);
   const [page, user] = await Promise.all([getPlatformEvents(query), getCurrentUser()]);
 

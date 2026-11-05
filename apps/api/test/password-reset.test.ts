@@ -13,6 +13,7 @@ import {
   PasswordEmailHandler,
 } from '../src/modules/identity/application/password-email.handler.js';
 import { UserDirectory } from '../src/modules/identity/index.js';
+
 import { anyAddress, createAccount, DASHBOARD_ORIGIN, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { EMAIL_SITE } from './support/email-site.js';

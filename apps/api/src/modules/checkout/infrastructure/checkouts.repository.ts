@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { CheckoutDetails } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
-import type { OrderAnswer } from '../../catalog/index.js';
 
-import type { LineAttendee } from '../domain/checkout-attendees.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
+import type { OrderAnswer } from '../../catalog/index.js';
+import type { LineAttendee } from '../domain/checkout-attendees.js';
 
 const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
 

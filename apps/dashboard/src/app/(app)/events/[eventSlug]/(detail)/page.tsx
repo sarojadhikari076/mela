@@ -5,6 +5,36 @@ import { formatCount, formatDateTime, formatMoney, formatPercent } from '@ticket
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata, Route } from 'next';
 
+import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
+import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
+import { SetupChecklist } from '../../../../../components/events/setup-checklist';
+import { RefundRunPanel } from '../../../../../components/orders/refund-run-panel';
+import {
+  capacityRows,
+  comingUp,
+  countSalesStates,
+  describeCountdown,
+  headlineCapacity,
+  requestTime,
+} from '../../../../../lib/event-summary';
+import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/labels/attention-labels';
+import {
+  EVENT_TYPE_LABELS,
+  FEE_MODE_LABELS,
+  REFUND_POLICY_LABELS,
+} from '../../../../../lib/labels/event-status';
+import { canRefundOrders } from '../../../../../lib/roles';
+import { describeRange, readSalesRange } from '../../../../../lib/sales-range';
+import { requireEvent, type EventRouteProps } from '../../../../../lib/server/event-route';
+import {
+  getAttention,
+  getCategories,
+  getEventReadiness,
+  getEventSales,
+  getEventTrend,
+  getPools,
+  getTicketTypes,
+} from '../../../../../lib/server/session';
 import { ActionLink } from '../../../../../shared/action-link';
 import { ButtonLink } from '../../../../../shared/button-link';
 import { CapacityBars } from '../../../../../shared/charts/capacity-bars';
@@ -15,49 +45,17 @@ import { SalesStateSummary } from '../../../../../shared/charts/sales-state-summ
 import { Sparkline } from '../../../../../shared/charts/sparkline';
 import { TicketSalesBars } from '../../../../../shared/charts/ticket-sales-bars';
 import { ListScope } from '../../../../../shared/data/list-scope';
-import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
-import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
-import { SetupChecklist } from '../../../../../components/events/setup-checklist';
 import { Fact } from '../../../../../shared/fact';
-import { RefundRunPanel } from '../../../../../components/orders/refund-run-panel';
 import { Panel } from '../../../../../shared/panel';
 import { TextLink } from '../../../../../shared/text-link';
-import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/labels/attention-labels';
-import {
-  capacityRows,
-  comingUp,
-  countSalesStates,
-  describeCountdown,
-  headlineCapacity,
-  requestTime,
-} from '../../../../../lib/event-summary';
-import {
-  EVENT_TYPE_LABELS,
-  FEE_MODE_LABELS,
-  REFUND_POLICY_LABELS,
-} from '../../../../../lib/labels/event-status';
-import { canRefundOrders } from '../../../../../lib/roles';
-import { describeRange, readSalesRange } from '../../../../../lib/sales-range';
-import {
-  getAttention,
-  getCategories,
-  getEventReadiness,
-  getEventSales,
-  getEventTrend,
-  getPools,
-  getTicketTypes,
-} from '../../../../../lib/server/session';
-import { requireEvent } from '../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Event · TicketPulse' };
 
-export default async function EventPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ eventSlug: string }>;
+export type EventPageProps = EventRouteProps & {
   searchParams: Promise<{ days?: string | string[] }>;
-}) {
+};
+
+export default async function EventPage({ params, searchParams }: EventPageProps) {
   const { eventSlug } = await params;
   const days = readSalesRange((await searchParams).days);
   const { organization, event } = await requireEvent(eventSlug, '');

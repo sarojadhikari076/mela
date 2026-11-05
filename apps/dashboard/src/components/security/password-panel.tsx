@@ -19,7 +19,9 @@ import { Panel } from '../../shared/panel';
 
 const EMPTY: ChangePasswordInput = { currentPassword: '', password: '', confirmPassword: '' };
 
-function ChangePasswordForm({ onDone }: { onDone: () => void }) {
+export type ChangePasswordFormProps = { onDone: () => void };
+
+function ChangePasswordForm({ onDone }: ChangePasswordFormProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState, setFocus } = useForm<ChangePasswordInput>({
@@ -102,8 +104,10 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
   );
 }
 
+export type AddPasswordProps = { email: string };
+
 /** Someone who only uses Google or Apple proves they own the address, as a reset does. */
-function AddPassword({ email }: { email: string }) {
+function AddPassword({ email }: AddPasswordProps) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -160,7 +164,9 @@ function AddPassword({ email }: { email: string }) {
   );
 }
 
-export function PasswordPanel({ email, hasPassword }: { email: string; hasPassword: boolean }) {
+export type PasswordPanelProps = { email: string; hasPassword: boolean };
+
+export function PasswordPanel({ email, hasPassword }: PasswordPanelProps) {
   const [isChanging, setIsChanging] = useState(false);
 
   return (

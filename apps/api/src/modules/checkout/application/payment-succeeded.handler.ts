@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
 import { PAYMENT_SUCCEEDED_TOPIC } from '../../payments/index.js';
+
 import { CheckoutCompletion } from './checkout-completion.service.js';
 
 const payloadSchema = z.object({ accountId: z.string(), paymentIntentId: z.string() });

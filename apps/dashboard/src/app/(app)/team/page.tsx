@@ -5,16 +5,16 @@ import {
 } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
+import { InviteButton } from '../../../components/team/invite-button';
+import { MembersTable } from '../../../components/team/members-table';
+import { PendingInvitations } from '../../../components/team/pending-invitations';
+import { readListParams, type ListQuery } from '../../../lib/list-params';
+import { getActiveMembership, getInvitations, getMembers } from '../../../lib/server/session';
 import { ListPage } from '../../../shared/data/list-page';
 import { ListScope } from '../../../shared/data/list-scope';
 import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
-import { InviteButton } from '../../../components/team/invite-button';
-import { MembersTable } from '../../../components/team/members-table';
-import { PendingInvitations } from '../../../components/team/pending-invitations';
-import { readListParams } from '../../../lib/list-params';
-import { getActiveMembership, getInvitations, getMembers } from '../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Team · TicketPulse' };
 
@@ -28,11 +28,11 @@ const ROLE_FILTER = {
   options: ORGANIZATION_ROLES.map((value) => ({ value, label: ORGANIZATION_ROLE_LABELS[value] })),
 };
 
-export default async function TeamPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export type TeamPageProps = {
+  searchParams: Promise<ListQuery>;
+};
+
+export default async function TeamPage({ searchParams }: TeamPageProps) {
   const organization = await getActiveMembership();
   const query = readListParams(listMembersQuerySchema, await searchParams);
   const [members, invitations] = organization

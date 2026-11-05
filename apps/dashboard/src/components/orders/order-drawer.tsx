@@ -22,16 +22,17 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { useLiveSignal } from '../../shared/live/live-provider';
-import { SideDrawer } from '../../shared/side-drawer';
-import { OrderActions } from './order-actions';
-import { OrderAttendeeForm } from './order-attendee-form';
-import { OrderBuyerForm } from './order-buyer-form';
 import {
   ORDER_STATUS_COLORS,
   REFUND_REASON_LABELS,
   REFUND_STATUS_LABELS,
 } from '../../lib/labels/order-labels';
+import { useLiveSignal } from '../../shared/live/live-provider';
+import { SideDrawer } from '../../shared/side-drawer';
+
+import { OrderActions } from './order-actions';
+import { OrderAttendeeForm } from './order-attendee-form';
+import { OrderBuyerForm } from './order-buyer-form';
 import { OrderRefundForm } from './order-refund-form';
 import { OrderTimeline } from './order-timeline';
 
@@ -73,15 +74,13 @@ export function useOpenOrder() {
   };
 }
 
-function Section({
-  title,
-  action,
-  children,
-}: {
+export type SectionProps = {
   title: string;
   action?: ReactNode;
   children: ReactNode;
-}) {
+};
+
+function Section({ title, action, children }: SectionProps) {
   return (
     <section className="flex flex-col gap-2 border-t border-separator pt-4">
       <div className="flex items-center justify-between gap-3">
@@ -93,7 +92,9 @@ function Section({
   );
 }
 
-function Row({ label, value, isStrong }: { label: string; value: string; isStrong?: boolean }) {
+export type RowProps = { label: string; value: string; isStrong?: boolean };
+
+function Row({ label, value, isStrong }: RowProps) {
   return (
     <div className={`flex justify-between gap-4 text-sm ${isStrong ? 'font-semibold' : ''}`}>
       <dt className={isStrong ? '' : 'text-muted'}>{label}</dt>
@@ -102,7 +103,9 @@ function Row({ label, value, isStrong }: { label: string; value: string; isStron
   );
 }
 
-function Answers({ answers }: { answers: Answer[] }) {
+export type AnswersProps = { answers: Answer[] };
+
+function Answers({ answers }: AnswersProps) {
   return (
     <dl className="flex flex-col gap-2">
       {answers.map(({ question, answer }) => (
@@ -115,15 +118,13 @@ function Answers({ answers }: { answers: Answer[] }) {
   );
 }
 
-function OrderDetails({
-  order,
-  health,
-  onEditTicket,
-}: {
+export type OrderDetailsProps = {
   order: OrderDetail;
   health: Answer[];
   onEditTicket: (ticketId: string) => void;
-}) {
+};
+
+function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps) {
   const { address, phone, tickets, items, answers } = order;
 
   return (
@@ -330,6 +331,14 @@ const VIEW_TITLES: Record<Exclude<View, 'details'>, string> = {
   attendee: 'Ticket holder',
 };
 
+export type OrderDrawerProps = {
+  organizationId: string;
+  orderId: string;
+  canReadHealth: boolean;
+  canRefund: boolean;
+  onClose: () => void;
+};
+
 /** Everything about one order, over the list it was opened from. */
 export function OrderDrawer({
   organizationId,
@@ -337,13 +346,7 @@ export function OrderDrawer({
   canReadHealth,
   canRefund,
   onClose,
-}: {
-  organizationId: string;
-  orderId: string;
-  canReadHealth: boolean;
-  canRefund: boolean;
-  onClose: () => void;
-}) {
+}: OrderDrawerProps) {
   const router = useRouter();
   const [view, setView] = useState<View>('details');
   const [ticketId, setTicketId] = useState<string | null>(null);

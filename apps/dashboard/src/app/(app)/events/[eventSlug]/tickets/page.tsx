@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 
 import { EventTabs } from '../../../../../components/events/event-tabs';
 import { TicketBoard } from '../../../../../components/tickets/ticket-board';
+import { requireEvent, type EventRouteProps } from '../../../../../lib/server/event-route';
 import {
   getCategories,
   getOptionGroups,
@@ -10,15 +11,10 @@ import {
   getTicketTypes,
 } from '../../../../../lib/server/session';
 import { toBoardTickets } from '../../../../../lib/ticket-timing';
-import { requireEvent } from '../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Tickets · TicketPulse' };
 
-export default async function EventTicketsPage({
-  params,
-}: {
-  params: Promise<{ eventSlug: string }>;
-}) {
+export default async function EventTicketsPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/tickets');
   const eventId = event.id;

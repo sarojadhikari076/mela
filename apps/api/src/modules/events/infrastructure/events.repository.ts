@@ -2,7 +2,6 @@ import { randomUUIDv7 } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 import { isEventScoped, READINESS_LABELS } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
 import type {
   EventAction,
   EventArtworkInput,
@@ -13,17 +12,18 @@ import type {
   ListEventsQuery,
   PublicEventCard,
 } from '@ticketpulse/contracts';
+import type { Prisma } from '@ticketpulse/db';
 
+import { AuditLog } from '../../../core/audit/audit-log.js';
+import { PrismaService } from '../../../core/database/prisma.service.js';
 import { everyWord, pageWindow, toPage } from '../../../core/http/pagination.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
+import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import {
   TenantPrismaService,
   type TenantTransaction,
 } from '../../../core/tenancy/tenant-prisma.service.js';
-import { AuditLog } from '../../../core/audit/audit-log.js';
-import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
-import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { MediaService } from '../../media/index.js';
 import { assignEventCreator, writeTeamNotice } from '../../organizations/index.js';
 import {
@@ -114,6 +114,8 @@ export type EventCopy = { name: string; slug: string; startsAt: Date; endsAt: Da
 function detailsOf({ startsAt: _startsAt, endsAt: _endsAt, ...details }: EventInput) {
   return details;
 }
+
+type SetCopiedArtworkArgs = { coverImageId: string | null; logoImageId: string | null };
 
 @Injectable()
 export class EventsRepository {
@@ -543,7 +545,7 @@ export class EventsRepository {
   async setCopiedArtwork(
     transaction: TenantTransaction,
     id: string,
-    data: { coverImageId: string | null; logoImageId: string | null },
+    data: SetCopiedArtworkArgs,
   ): Promise<void> {
     await transaction.event.update({ where: { id }, data });
   }

@@ -5,8 +5,8 @@ import { Queue, QueueEvents, type Job } from 'bullmq';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CoreModule } from '../src/core/core.module.js';
-import { HEARTBEAT_KEY, HEARTBEAT_QUEUE } from '../src/core/heartbeat/heartbeat.constants.js';
 import { HeartbeatWorkerModule } from '../src/core/heartbeat/heartbeat-worker.module.js';
+import { HEARTBEAT_KEY, HEARTBEAT_QUEUE } from '../src/core/heartbeat/heartbeat.constants.js';
 
 const TEST_QUEUE = 'phase-0-proof';
 

@@ -6,14 +6,13 @@ import { useState } from 'react';
 
 import { downloadCsv } from '../../lib/browser/download';
 
-/** For a toolbar. Saves whatever the list's filters currently match. */
-export function DownloadButton({
-  fileName,
-  request,
-}: {
+export type DownloadButtonProps = {
   fileName: string;
   request: Parameters<typeof downloadCsv>[1];
-}) {
+};
+
+/** For a toolbar. Saves whatever the list's filters currently match. */
+export function DownloadButton({ fileName, request }: DownloadButtonProps) {
   const [isBusy, setIsBusy] = useState(false);
 
   async function download() {

@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { LivePublisher } from '../src/core/live/live.publisher.js';
+
 import {
   addMember,
   assignToEvent,

@@ -5,17 +5,19 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { EventsBrowser } from '../../../components/events/events-browser';
+import { EVENTS_VIEW_COOKIE } from '../../../lib/event-view';
+import { readListParams, type ListQuery } from '../../../lib/list-params';
+import { getActiveMembership, getEvents, getSalesByEvent } from '../../../lib/server/session';
 import { ListPage } from '../../../shared/data/list-page';
 import { ListScope } from '../../../shared/data/list-scope';
 import { PageHeader } from '../../../shared/shell/page-header';
-import { EVENTS_VIEW_COOKIE } from '../../../lib/event-view';
-import { readListParams } from '../../../lib/list-params';
-import { getActiveMembership, getEvents, getSalesByEvent } from '../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Events · TicketPulse' };
 
+type DatePartArgs = { startsAt: string; timezone: string };
+
 function datePart(
-  { startsAt, timezone }: { startsAt: string; timezone: string },
+  { startsAt, timezone }: DatePartArgs,
   option: Intl.DateTimeFormatOptions,
 ): string {
   return new Intl.DateTimeFormat('en-GB', { ...option, timeZone: timezone }).format(
@@ -23,11 +25,11 @@ function datePart(
   );
 }
 
-export default async function EventsPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export type EventsPageProps = {
+  searchParams: Promise<ListQuery>;
+};
+
+export default async function EventsPage({ searchParams }: EventsPageProps) {
   const organization = await getActiveMembership();
 
   if (!organization) {

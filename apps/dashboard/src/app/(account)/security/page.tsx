@@ -1,24 +1,24 @@
+import { Heading, Paragraph } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
 import { needsTwoFactor, TWO_FACTOR_ROLES } from '@ticketpulse/contracts';
-import { Heading, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { BackLink } from '../../../shared/action-link';
-import { FormError } from '../../../shared/forms/form-error';
 import { ConnectedAccountsPanel } from '../../../components/security/connected-accounts-panel';
 import { PasswordPanel } from '../../../components/security/password-panel';
 import { TwoFactorPanel } from '../../../components/security/two-factor-panel';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { getCurrentUser, getMemberships } from '../../../lib/server/session';
+import { BackLink } from '../../../shared/action-link';
+import { FormError } from '../../../shared/forms/form-error';
 
 export const metadata: Metadata = { title: 'Security · TicketPulse' };
 
-export default async function SecurityPage({
-  searchParams,
-}: {
+export type SecurityPageProps = {
   searchParams: Promise<{ error?: string }>;
-}) {
+};
+
+export default async function SecurityPage({ searchParams }: SecurityPageProps) {
   const [user, memberships, methods, { error }] = await Promise.all([
     getCurrentUser(),
     getMemberships(),

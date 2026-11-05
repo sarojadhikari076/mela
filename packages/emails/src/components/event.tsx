@@ -121,6 +121,12 @@ export type EmailTicket = {
 
 const QR_SIZE = 184;
 
+export type TicketStubProps = {
+  ticket: EmailTicket;
+  position: number;
+  count: number;
+};
+
 /**
  * The ticket stub, doc 04's motif, kept for issued tickets. The QR code sits on white in every
  * theme, so a scanner always has contrast, and the door code stays text, so an email with images
@@ -130,11 +136,7 @@ export function TicketStub({
   ticket: { name, code, imageId, holderName },
   position,
   count,
-}: {
-  ticket: EmailTicket;
-  position: number;
-  count: number;
-}) {
+}: TicketStubProps) {
   return (
     <Section
       className={CLASS.rule}
@@ -205,17 +207,14 @@ export function TicketStub({
 
 export type ReceiptLine = { name: string; quantity: number; choices: string[]; total: string };
 
-function ReceiptRow({
-  label,
-  detail,
-  value,
-  isStrong = false,
-}: {
+export type ReceiptRowProps = {
   label: string;
   detail?: string;
   value: string;
   isStrong?: boolean;
-}) {
+};
+
+function ReceiptRow({ label, detail, value, isStrong = false }: ReceiptRowProps) {
   const weight = isStrong ? { fontWeight: 700 } : {};
 
   return (
@@ -247,18 +246,15 @@ function ReceiptRow({
   );
 }
 
-/** A receipt: each line, the fee, then the total with any VAT it includes. */
-export function Receipt({
-  lines,
-  bookingFee,
-  total,
-  vat,
-}: {
+export type ReceiptProps = {
   lines: readonly ReceiptLine[];
   bookingFee: string | null;
   total: string;
   vat: string | null;
-}) {
+};
+
+/** A receipt: each line, the fee, then the total with any VAT it includes. */
+export function Receipt({ lines, bookingFee, total, vat }: ReceiptProps) {
   return (
     <Section
       className={CLASS.panel}

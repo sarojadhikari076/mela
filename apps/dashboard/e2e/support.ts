@@ -141,7 +141,9 @@ export async function openEvent(page: Page, name: string) {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-export async function signIn(page: Page, { email, password }: { email: string; password: string }) {
+type SignInArgs = { email: string; password: string };
+
+export async function signIn(page: Page, { email, password }: SignInArgs) {
   await page.goto('/sign-in');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password').fill(password);

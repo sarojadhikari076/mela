@@ -74,6 +74,36 @@ export type ReporterUpdate = {
   messageId: string | null;
 };
 
+/** Enough of a new report to reply about it, which is all its caller needs. */
+type CreatedIssue = { id: string; reference: string };
+
+type AddMessagesArgs = {
+  organizationId: string;
+  eventId: string;
+  issueId: string;
+  messages: NewMessage[];
+};
+
+type AddReporterMessageArgs = { id: string; organizationId: string; eventId: string };
+
+type RelinkArgs = {
+  organizationId: string;
+  id: string;
+  before: string | null;
+  after: string | null;
+};
+
+type ChangeArgs = {
+  id: string;
+  version: number | null;
+  change: IssueChange;
+  /** A report to link to, or null to unlink. Undefined leaves the link alone. */
+  link?: string | null;
+  messages: NewMessage[];
+  /** Which of `messages` the reporter is emailed, if any. */
+  reporterUpdate: { update: ReporterUpdate['update']; messageIndex: number | null } | null;
+};
+
 /**
  * Reads go through the tenant client, which limits door staff to their events. Writes that also
  * queue an email are one plain transaction, filtered by organisation by hand, because the outbox
@@ -170,11 +200,8 @@ export class IssuesRepository {
    */
   async create(
     issue: NewIssue,
-    afterWrite: (
-      transaction: Prisma.TransactionClient,
-      created: { id: string; reference: string },
-    ) => Promise<void>,
-  ): Promise<{ id: string; reference: string }> {
+    afterWrite: (transaction: Prisma.TransactionClient, created: CreatedIssue) => Promise<void>,
+  ): Promise<CreatedIssue> {
     for (let attempt = 1; ; attempt += 1) {
       try {
         return await this.database.$transaction(async (transaction) => {
@@ -211,16 +238,7 @@ export class IssuesRepository {
     link,
     messages,
     reporterUpdate,
-  }: {
-    id: string;
-    version: number | null;
-    change: IssueChange;
-    /** A report to link to, or null to unlink. Undefined leaves the link alone. */
-    link?: string | null;
-    messages: NewMessage[];
-    /** Which of `messages` the reporter is emailed, if any. */
-    reporterUpdate: { update: ReporterUpdate['update']; messageIndex: number | null } | null;
-  }): Promise<boolean> {
+  }: ChangeArgs): Promise<boolean> {
     const { organizationId, eventScope } = this.tenant;
 
     return this.database.$transaction(async (transaction) => {
@@ -283,12 +301,7 @@ export class IssuesRepository {
   /** Links point both ways, so whatever either side pointed at before lets go. */
   private async relink(
     transaction: Prisma.TransactionClient,
-    {
-      organizationId,
-      id,
-      before,
-      after,
-    }: { organizationId: string; id: string; before: string | null; after: string | null },
+    { organizationId, id, before, after }: RelinkArgs,
   ): Promise<void> {
     const loose = { relatedIssueId: null, version: { increment: 1 } };
 
@@ -310,7 +323,7 @@ export class IssuesRepository {
 
   /** The reporter's own reply, which the tenant isn't known for until the link is checked. */
   async addReporterMessage(
-    issue: { id: string; organizationId: string; eventId: string },
+    issue: AddReporterMessageArgs,
     body: string,
     authorName: string,
     status: IssueStatus,
@@ -351,12 +364,7 @@ export class IssuesRepository {
 
   private async addMessages(
     transaction: Prisma.TransactionClient,
-    {
-      organizationId,
-      eventId,
-      issueId,
-      messages,
-    }: { organizationId: string; eventId: string; issueId: string; messages: NewMessage[] },
+    { organizationId, eventId, issueId, messages }: AddMessagesArgs,
   ): Promise<string[]> {
     const ids: string[] = [];
 

@@ -2,20 +2,14 @@
 
 import { ArrowRotateRight, House } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
-import { StatusScreen } from '@ticketpulse/ui';
+import { StatusScreen, type ErrorBoundaryProps } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { startTransition, useEffect } from 'react';
 
 import { ButtonLink } from '../../shared/button-link';
 
 /** Inside the shell, so the sidebar stays and a broken page never strands anyone. */
-export default function AppError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function AppError({ error, reset }: ErrorBoundaryProps) {
   const router = useRouter();
 
   useEffect(() => {

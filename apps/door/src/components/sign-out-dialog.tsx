@@ -11,16 +11,14 @@ import {
   Button,
 } from '@heroui/react';
 
-/** Signing out wipes the phone, so anything unsent would be lost. It says so first. */
-export function SignOutDialog({
-  unsent,
-  onConfirm,
-  onClose,
-}: {
+export type SignOutDialogProps = {
   unsent: number;
   onConfirm: () => void;
   onClose: () => void;
-}) {
+};
+
+/** Signing out wipes the phone, so anything unsent would be lost. It says so first. */
+export function SignOutDialog({ unsent, onConfirm, onClose }: SignOutDialogProps) {
   return (
     <AlertDialogBackdrop
       isOpen

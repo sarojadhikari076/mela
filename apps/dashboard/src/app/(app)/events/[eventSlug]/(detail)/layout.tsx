@@ -3,13 +3,13 @@ import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { ReactNode } from 'react';
 
-import { EventTabs } from '../../../../../components/events/event-tabs';
-import { EventArtwork } from '../../../../../shared/event-artwork';
 import { EventHeaderActions } from '../../../../../components/events/event-header-actions';
-import { PageHeader } from '../../../../../shared/shell/page-header';
+import { EventTabs } from '../../../../../components/events/event-tabs';
 import { eventStatusChip } from '../../../../../lib/labels/event-status';
-import { requireEvent } from '../../../../../lib/server/event-route';
+import { requireEvent, type EventRouteProps } from '../../../../../lib/server/event-route';
 import { getEventReadiness } from '../../../../../lib/server/session';
+import { EventArtwork } from '../../../../../shared/event-artwork';
+import { PageHeader } from '../../../../../shared/shell/page-header';
 
 /** Whether TicketPulse lists it on its own pages. Its link works either way. */
 const LISTING = {
@@ -18,13 +18,9 @@ const LISTING = {
   REJECTED: { label: 'Not listed on TicketPulse', color: 'default' },
 } as const;
 
-export default async function EventLayout({
-  params,
-  children,
-}: {
-  params: Promise<{ eventSlug: string }>;
-  children: ReactNode;
-}) {
+export type EventLayoutProps = EventRouteProps & { children: ReactNode };
+
+export default async function EventLayout({ params, children }: EventLayoutProps) {
   const { eventSlug } = await params;
   // Each page moves an old link by id on to the address, keeping its own part of the path.
   const { organization, event } = await requireEvent(eventSlug);

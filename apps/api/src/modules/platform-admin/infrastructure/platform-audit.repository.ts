@@ -133,16 +133,13 @@ export class PlatformAuditRepository {
   }
 }
 
-function toNote({
-  id,
-  authorName,
-  body,
-  createdAt,
-}: {
+type ToNoteArgs = {
   id: string;
   authorName: string;
   body: string;
   createdAt: Date;
-}): PlatformNote {
+};
+
+function toNote({ id, authorName, body, createdAt }: ToNoteArgs): PlatformNote {
   return platformNoteSchema.parse({ id, authorName, body, createdAt: createdAt.toISOString() });
 }

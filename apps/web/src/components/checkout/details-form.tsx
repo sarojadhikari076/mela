@@ -28,6 +28,7 @@ import { Controller, useForm, type Control } from 'react-hook-form';
 import { browserApi } from '../../lib/browser-api';
 import { OptionField } from '../option-field';
 import { Problem } from '../problem';
+
 import { CountryField } from './country-field';
 
 const UNREACHABLE = "We couldn't reach the server. Your details haven't been saved.";
@@ -60,17 +61,14 @@ function ticketPlaces({ lines }: CheckoutView): TicketPlace[] {
     );
 }
 
-function AttendeeField({
-  control,
-  name,
-  label,
-  type = 'text',
-}: {
+export type AttendeeFieldProps = {
   control: Control<CheckoutDetails>;
   name: `attendees.${number}.name` | `attendees.${number}.email`;
   label: string;
   type?: ComponentProps<typeof TextField>['type'];
-}) {
+};
+
+function AttendeeField({ control, name, label, type = 'text' }: AttendeeFieldProps) {
   return (
     <Controller
       control={control}
@@ -95,15 +93,13 @@ function AttendeeField({
   );
 }
 
-function AttendeeFields({
-  control,
-  index,
-  label,
-}: {
+export type AttendeeFieldsProps = {
   control: Control<CheckoutDetails>;
   index: number;
   label: string;
-}) {
+};
+
+function AttendeeFields({ control, index, label }: AttendeeFieldsProps) {
   return (
     <div className="flex flex-col gap-3" role="group" aria-label={label}>
       <p className="text-sm font-medium">{label}</p>
@@ -134,7 +130,9 @@ function AttendeeFields({
   );
 }
 
-function FormSection({ title, children }: { title: string; children: ReactNode }) {
+export type FormSectionProps = { title: string; children: ReactNode };
+
+function FormSection({ title, children }: FormSectionProps) {
   return (
     <fieldset className="flex flex-col gap-4">
       <legend className="pb-1 text-base font-semibold">{title}</legend>
@@ -143,19 +141,21 @@ function FormSection({ title, children }: { title: string; children: ReactNode }
   );
 }
 
+export type DetailsFormProps = {
+  checkout: CheckoutView;
+  isFree: boolean;
+  token: string;
+  onSaved: (checkout: CheckoutView) => Promise<void>;
+  onPromoRemoved: () => Promise<void>;
+};
+
 export function DetailsForm({
   checkout,
   isFree,
   token,
   onSaved,
   onPromoRemoved,
-}: {
-  checkout: CheckoutView;
-  isFree: boolean;
-  token: string;
-  onSaved: (checkout: CheckoutView) => Promise<void>;
-  onPromoRemoved: () => Promise<void>;
-}) {
+}: DetailsFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const { questions } = checkout;

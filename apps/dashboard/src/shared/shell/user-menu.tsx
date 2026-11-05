@@ -14,12 +14,12 @@ import {
   Label,
   toast,
 } from '@heroui/react';
-import { useRouter } from 'next/navigation';
-
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
 import type { OrganizationRole, PlatformRole } from '@ticketpulse/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 import { ThemeSegment } from '@ticketpulse/ui';
+import { useRouter } from 'next/navigation';
+
+import { authClient, runAuthCall } from '../../lib/browser/auth-client';
 
 function initials(name: string): string {
   return name
@@ -29,19 +29,16 @@ function initials(name: string): string {
     .join('');
 }
 
-export function UserMenu({
-  name,
-  email,
-  role,
-  platformRole,
-}: {
+export type UserMenuProps = {
   name: string;
   email: string;
   /** Missing during setup, before there's an organisation. */
   role?: OrganizationRole;
   /** TicketPulse staff, who can open the platform console from here. */
   platformRole?: PlatformRole | null;
-}) {
+};
+
+export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
   const router = useRouter();
 
   async function signOut() {

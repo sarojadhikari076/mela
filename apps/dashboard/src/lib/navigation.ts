@@ -101,8 +101,10 @@ export function eventFromPath(pathname: string): { slug: string; rest: string } 
   return slug && !EVENT_PAGES.has(slug) ? { slug, rest: match[2] ?? '' } : null;
 }
 
+type EventHrefArgs = { slug: string };
+
 /** Where an event's page is in the dashboard. `page` is the part after it, such as `/orders`. */
-export function eventHref(event: { slug: string }, page = ''): Route {
+export function eventHref(event: EventHrefArgs, page = ''): Route {
   return `/events/${event.slug}${page}` as Route;
 }
 

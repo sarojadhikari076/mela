@@ -54,10 +54,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { Fact } from '../../shared/fact';
-import { NO_SELECTION } from '../../shared/forms/form-select-field';
 import { FormError } from '../../shared/forms/form-error';
+import { NO_SELECTION } from '../../shared/forms/form-select-field';
 import { useLiveSignal } from '../../shared/live/live-provider';
 import { SideDrawer } from '../../shared/side-drawer';
+
 import {
   ISSUE_KIND_LABELS,
   ISSUE_SOURCE_LABELS,
@@ -104,7 +105,9 @@ export function useOpenIssue() {
   };
 }
 
-function Thread({ issue }: { issue: IssueDetail }) {
+export type ThreadProps = { issue: IssueDetail };
+
+function Thread({ issue }: ThreadProps) {
   if (issue.messages.length === 0) {
     return <p className="text-sm text-muted">Nothing yet.</p>;
   }
@@ -145,15 +148,13 @@ function Thread({ issue }: { issue: IssueDetail }) {
   );
 }
 
-function Composer({
-  issue,
-  organizationId,
-  onSaved,
-}: {
+export type ComposerProps = {
   issue: IssueDetail;
   organizationId: string;
   onSaved: (issue: IssueDetail) => void;
-}) {
+};
+
+function Composer({ issue, organizationId, onSaved }: ComposerProps) {
   const canReply = issue.source !== 'STAFF' && issue.status !== 'CLOSED';
   const [mode, setMode] = useState<'reply' | 'note'>(canReply ? 'reply' : 'note');
   const [body, setBody] = useState('');
@@ -281,19 +282,15 @@ const ACTION_ICONS: Record<IssueStatus, typeof CircleCheck> = {
   CLOSED: Xmark,
 };
 
-function Triage({
-  issue,
-  organizationId,
-  assignees,
-  candidates,
-  onChange,
-}: {
+export type TriageProps = {
   issue: IssueDetail;
   organizationId: string;
   assignees: Assignee[];
   candidates: IssueSummary[];
   onChange: (issue: IssueDetail) => void;
-}) {
+};
+
+function Triage({ issue, organizationId, assignees, candidates, onChange }: TriageProps) {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -440,18 +437,15 @@ function Triage({
   );
 }
 
-export function IssueDrawer({
-  organizationId,
-  issueId,
-  onOpen,
-  onClose,
-}: {
+export type IssueDrawerProps = {
   organizationId: string;
   issueId: string;
   /** Opens another report, such as the one this is matched with. */
   onOpen: (issueId: string) => void;
   onClose: () => void;
-}) {
+};
+
+export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueDrawerProps) {
   const router = useRouter();
   const [issue, setIssue] = useState<IssueDetail | null>(null);
   const [assignees, setAssignees] = useState<Assignee[]>([]);

@@ -16,6 +16,18 @@ function quoted(text: string): string {
   return trimmed.length > QUOTE_MAX ? `${trimmed.slice(0, QUOTE_MAX).trimEnd()}…` : trimmed;
 }
 
+type RenderIssueReceivedEmailArgs = {
+  site: EmailSite;
+  name: string;
+  reference: string;
+  kindLabel: string;
+  summary: string;
+  eventName: string;
+  organiserName: string;
+  isUrgent: boolean;
+  url: string;
+};
+
 export function renderIssueReceivedEmail({
   site,
   name,
@@ -26,17 +38,7 @@ export function renderIssueReceivedEmail({
   organiserName,
   isUrgent,
   url,
-}: {
-  site: EmailSite;
-  name: string;
-  reference: string;
-  kindLabel: string;
-  summary: string;
-  eventName: string;
-  organiserName: string;
-  isUrgent: boolean;
-  url: string;
-}): Promise<RenderedEmail> {
+}: RenderIssueReceivedEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
     `We’ve passed your report to ${organiserName}`,
     <NoticeEmail
@@ -91,16 +93,7 @@ const UPDATE: Record<IssueUpdateKind, { subject: string; heading: string; lead: 
   },
 };
 
-export function renderIssueUpdateEmail({
-  site,
-  name,
-  reference,
-  eventName,
-  organiserName,
-  update,
-  message,
-  url,
-}: {
+type RenderIssueUpdateEmailArgs = {
   site: EmailSite;
   name: string;
   reference: string;
@@ -110,7 +103,18 @@ export function renderIssueUpdateEmail({
   /** The team's reply, if they wrote one. */
   message: string | null;
   url: string;
-}): Promise<RenderedEmail> {
+};
+
+export function renderIssueUpdateEmail({
+  site,
+  name,
+  reference,
+  eventName,
+  organiserName,
+  update,
+  message,
+  url,
+}: RenderIssueUpdateEmailArgs): Promise<RenderedEmail> {
   const { subject, heading, lead } = UPDATE[update];
 
   return renderEmail(
@@ -143,6 +147,18 @@ export function renderIssueUpdateEmail({
   );
 }
 
+type RenderUrgentIssueEmailArgs = {
+  site: EmailSite;
+  name: string;
+  organizationName: string;
+  reference: string;
+  kindLabel: string;
+  summary: string;
+  location: string;
+  eventName: string;
+  url: string;
+};
+
 export function renderUrgentIssueEmail({
   site,
   name,
@@ -153,17 +169,7 @@ export function renderUrgentIssueEmail({
   location,
   eventName,
   url,
-}: {
-  site: EmailSite;
-  name: string;
-  organizationName: string;
-  reference: string;
-  kindLabel: string;
-  summary: string;
-  location: string;
-  eventName: string;
-  url: string;
-}): Promise<RenderedEmail> {
+}: RenderUrgentIssueEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
     `Urgent report at ${eventName}`,
     <NoticeEmail

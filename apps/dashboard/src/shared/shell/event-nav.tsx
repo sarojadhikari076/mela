@@ -12,25 +12,24 @@ import {
   SIDEBAR_EVENT_COOKIE,
 } from '../../lib/navigation';
 import type { SidebarEvent } from '../../lib/sidebar-event';
+
 import { EventPicker } from './event-picker';
 import { SidebarLink } from './sidebar-link';
 import { useSidebar } from './sidebar-state';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
+export type EventNavProps = {
+  events: SidebarEvent[];
+  defaultEventId: string | null;
+  canEditEvents: boolean;
+};
+
 /**
  * One event's pages, always in reach. The picker shows the event in the address, or the one you were
  * last in, so leaving for Orders or Finance doesn't take its navigation away.
  */
-export function EventNav({
-  events,
-  defaultEventId,
-  canEditEvents,
-}: {
-  events: SidebarEvent[];
-  defaultEventId: string | null;
-  canEditEvents: boolean;
-}) {
+export function EventNav({ events, defaultEventId, canEditEvents }: EventNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { isCollapsed, onNavigate } = useSidebar();

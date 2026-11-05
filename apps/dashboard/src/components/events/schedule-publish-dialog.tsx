@@ -13,8 +13,8 @@ import { z } from 'zod';
 import { browserApi } from '../../lib/browser/browser-api';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../../shared/forms/date-time-field';
-import { FormError } from '../../shared/forms/form-error';
 import { FormDialog } from '../../shared/forms/form-dialog';
+import { FormError } from '../../shared/forms/form-error';
 
 const formSchema = z.object({ publishAt: z.string().min(1, 'Choose when to publish') });
 
@@ -24,15 +24,17 @@ const CONFLICT = 'This event has changed. Reload the page and try again.';
 
 type FormValues = z.infer<typeof formSchema>;
 
+export type SchedulePublishDialogProps = {
+  organizationId: string;
+  event: EventView;
+  onClose: () => void;
+};
+
 export function SchedulePublishDialog({
   organizationId,
   event,
   onClose,
-}: {
-  organizationId: string;
-  event: EventView;
-  onClose: () => void;
-}) {
+}: SchedulePublishDialogProps) {
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<FormValues>({

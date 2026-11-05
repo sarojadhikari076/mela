@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@ticketpulse/db';
 import {
   organizationRoleSchema,
   vatSettingsSchema,
@@ -9,12 +8,14 @@ import {
   type OrganizationRole,
   type VatSettings,
 } from '@ticketpulse/contracts';
+import type { Prisma } from '@ticketpulse/db';
 
-import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { AuditLog } from '../../../core/audit/audit-log.js';
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
+
 import { MEMBER_REMOVED_TOPIC, MEMBER_ROLE_CHANGED_TOPIC } from './team-notices.js';
 
 export type MemberRecord = { id: string; userId: string; role: OrganizationRole; joinedAt: Date };
@@ -27,16 +28,15 @@ const ORGANIZATION_WITH_SUSPENSION = {
   suspendedReason: true,
 } as const;
 
-function toMembership(
-  organization: {
-    id: string;
-    name: string;
-    slug: string;
-    suspendedAt: Date | null;
-    suspendedReason: string | null;
-  },
-  role: string,
-): Membership {
+type ToMembershipArgs = {
+  id: string;
+  name: string;
+  slug: string;
+  suspendedAt: Date | null;
+  suspendedReason: string | null;
+};
+
+function toMembership(organization: ToMembershipArgs, role: string): Membership {
   const { id, name, slug, suspendedAt, suspendedReason } = organization;
 
   return {
@@ -50,7 +50,9 @@ function toMembership(
   };
 }
 
-function auditedVat({ vatNumber, vatRateBp }: { vatNumber: string | null; vatRateBp: number }) {
+type AuditedVatArgs = { vatNumber: string | null; vatRateBp: number };
+
+function auditedVat({ vatNumber, vatRateBp }: AuditedVatArgs) {
   return { vatNumber: vatNumber ?? 'Not registered', vatRateBp: String(vatRateBp) };
 }
 

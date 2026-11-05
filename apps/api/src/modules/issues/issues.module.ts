@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { EventsModule } from '../events/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
+
 import { IssuesController } from './api/issues.controller.js';
 import { ReporterIssuesController } from './api/reporter-issues.controller.js';
 import { IssuesService } from './application/issues.service.js';

@@ -14,17 +14,20 @@ import { EmptyState } from '@ticketpulse/ui';
 import type { MouseEvent } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
 import { useList } from '../../shared/data/list-scope';
+
 import { OrderDrawer, useOpenOrder } from './order-drawer';
-import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 
 /** Formatted on the server, because browsers name timezones differently. */
 export type OrderRow = OrderSummary & { when: string };
 
+export type OrderLinkProps = { order: OrderRow; onOpen: (id: string) => void };
+
 /** A real link, so an order can open in a new tab. A plain click opens the drawer here. */
-function OrderLink({ order, onOpen }: { order: OrderRow; onOpen: (id: string) => void }) {
+function OrderLink({ order, onOpen }: OrderLinkProps) {
   function open(event: MouseEvent) {
     if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
       event.preventDefault();
@@ -88,14 +91,13 @@ const COLUMNS: DataColumn<OrderRow>[] = [
   },
 ];
 
-/** Everything the filters match, not only this page, to match what the toolbar says. */
-export function OrdersDownload({
-  organizationId,
-  eventId,
-}: {
+export type OrdersDownloadProps = {
   organizationId: string;
   eventId?: string;
-}) {
+};
+
+/** Everything the filters match, not only this page, to match what the toolbar says. */
+export function OrdersDownload({ organizationId, eventId }: OrdersDownloadProps) {
   const { params } = useList();
 
   return (
@@ -124,14 +126,7 @@ const EVENT_COLUMN: DataColumn<OrderRow> = {
   cell: ({ eventName }) => eventName,
 };
 
-export function OrdersTable({
-  page,
-  showEvent = false,
-  isFiltered,
-  organizationId,
-  canReadHealth,
-  canRefund,
-}: {
+export type OrdersTableProps = {
   page: Page<OrderRow>;
   /** On the organisation's list, where orders come from many events. */
   showEvent?: boolean;
@@ -139,7 +134,16 @@ export function OrdersTable({
   organizationId: string;
   canReadHealth: boolean;
   canRefund: boolean;
-}) {
+};
+
+export function OrdersTable({
+  page,
+  showEvent = false,
+  isFiltered,
+  organizationId,
+  canReadHealth,
+  canRefund,
+}: OrdersTableProps) {
   const { orderId, open, close } = useOpenOrder();
   const [buyer, ...rest] = COLUMNS as [DataColumn<OrderRow>, ...DataColumn<OrderRow>[]];
   const code: DataColumn<OrderRow> = {

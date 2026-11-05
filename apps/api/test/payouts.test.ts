@@ -11,6 +11,7 @@ import { parseEnv } from '../src/core/config/env.js';
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { StripeWebhookProcessor } from '../src/modules/payments/application/stripe-webhook.processor.js';
 import type { StripeAccountState } from '../src/modules/payments/domain/payout-status.js';
+
 import {
   addMember,
   createAccount,
@@ -35,6 +36,10 @@ const NEEDS_DETAILS: StripeAccountState = {
   detailsDue: true,
 };
 
+type CreateOnboardingLinkArgs = { returnUrl: string; refreshUrl: string };
+
+type CreateAccountArgs = { organizationId: string; name: string; email: string };
+
 /** Adds account creation to the shared stand-in. */
 class FakeAccounts extends FakeStripe {
   created: { organizationId: string; name: string; email: string }[] = [];
@@ -42,7 +47,7 @@ class FakeAccounts extends FakeStripe {
   isDown = false;
 
   /** The pause lets parallel callers all see no account yet, as they would with real Stripe. */
-  override async createAccount(account: { organizationId: string; name: string; email: string }) {
+  override async createAccount(account: CreateAccountArgs) {
     const earlier = this.created.filter((each) => each.organizationId === account.organizationId);
 
     this.created.push(account);
@@ -56,10 +61,7 @@ class FakeAccounts extends FakeStripe {
     return this.isDown ? Promise.reject(new Error('Stripe is down')) : Promise.resolve(this.state);
   }
 
-  override createOnboardingLink(
-    accountId: string,
-    urls: { returnUrl: string; refreshUrl: string },
-  ) {
+  override createOnboardingLink(accountId: string, urls: CreateOnboardingLinkArgs) {
     this.links.push({ accountId, ...urls });
     return Promise.resolve(`https://connect.stripe.test/${accountId}/${String(this.links.length)}`);
   }
@@ -126,6 +128,8 @@ function signedRelated(type: string, accountId: string, id = `evt_${randomUUID()
   };
 }
 
+type SignedWebhook = { payload: string; signature: string };
+
 describe('Stripe payouts', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
@@ -140,7 +144,7 @@ describe('Stripe payouts', () => {
       [method](`/v1/organizations/${organizationId}/stripe${path}`)
       .set('Cookie', account.cookie)
       .set('Origin', DASHBOARD_ORIGIN);
-  const send = ({ payload, signature }: { payload: string; signature: string }) =>
+  const send = ({ payload, signature }: SignedWebhook) =>
     http()
       .post('/v1/webhooks/stripe')
       .set('stripe-signature', signature)

@@ -16,6 +16,14 @@ const OUTCOME_NOTES: Record<string, string> = {
 
 const count = (value: number) => value.toLocaleString('en-GB');
 
+export type StatsPanelProps = {
+  state: DoorState;
+  serverStats: CheckinStats | null;
+  timeZone: string;
+  lastSyncAt: string | null;
+  onDismissConflicts: () => void;
+};
+
 /**
  * Who's in. The server's figure counts every door, and is only as fresh as the last sync. With no
  * signal, this phone's own count stands in.
@@ -26,13 +34,7 @@ export function StatsPanel({
   timeZone,
   lastSyncAt,
   onDismissConflicts,
-}: {
-  state: DoorState;
-  serverStats: CheckinStats | null;
-  timeZone: string;
-  lastSyncAt: string | null;
-  onDismissConflicts: () => void;
-}) {
+}: StatsPanelProps) {
   const local = arrivals(state);
   const admitted = Math.max(serverStats?.admitted ?? 0, local.admitted);
   const total = serverStats?.total ?? local.total;

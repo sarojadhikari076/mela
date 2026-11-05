@@ -3,15 +3,17 @@ import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
 import type { Metadata, Route } from 'next';
 
 import { SignUpForm } from '../../../components/auth/sign-up-form';
+import { nextPage, nextQuery, type AuthParams } from '../../../lib/auth-params';
+import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { FormError } from '../../../shared/forms/form-error';
 import { SocialSignIn } from '../../../shared/social-sign-in';
 import { TextLink } from '../../../shared/text-link';
-import { providerErrorMessage } from '../../../lib/labels/auth-messages';
-import { nextPage, nextQuery, type AuthParams } from '../../../lib/auth-params';
 
 export const metadata: Metadata = { title: 'Create your account · TicketPulse' };
 
-export default async function SignUpPage({ searchParams }: { searchParams: Promise<AuthParams> }) {
+export type SignUpPageProps = { searchParams: Promise<AuthParams> };
+
+export default async function SignUpPage({ searchParams }: SignUpPageProps) {
   const params = await searchParams;
   const next = nextPage(params);
   const providerError = providerErrorMessage(params.error);

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service.js';
+
 import { EVENT_SCOPED_FIELDS, EventNotAssignedError } from './event-scope.js';
 import { TenantContext } from './tenant-context.js';
 

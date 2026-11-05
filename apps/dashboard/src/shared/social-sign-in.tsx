@@ -5,8 +5,9 @@ import type { SignInMethods, SocialProvider } from '@ticketpulse/contracts';
 import type { Route } from 'next';
 import { useState } from 'react';
 
-import { authClient, runAuthCall } from '../lib/browser/auth-client';
 import { nextQuery } from '../lib/auth-params';
+import { authClient, runAuthCall } from '../lib/browser/auth-client';
+
 import { FormError } from './forms/form-error';
 
 /** Google's mark in its own colours, which its guidelines ask for. */
@@ -46,19 +47,17 @@ const MARKS: Record<SocialProvider, () => React.JSX.Element> = {
   apple: AppleMark,
 };
 
+export type SocialSignInProps = {
+  methods: SignInMethods;
+  next: Route;
+  verb?: string;
+};
+
 /**
  * Sends the browser to the provider, through the API. It comes back to `next` signed in, or to
  * the sign-in page with `?error=`. Both are absolute, because the API is on another origin.
  */
-export function SocialSignIn({
-  methods,
-  next,
-  verb = 'Continue',
-}: {
-  methods: SignInMethods;
-  next: Route;
-  verb?: string;
-}) {
+export function SocialSignIn({ methods, next, verb = 'Continue' }: SocialSignInProps) {
   const [pending, setPending] = useState<SocialProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
   const providers = (['google', 'apple'] as const).filter((provider) => methods[provider]);

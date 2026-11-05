@@ -17,6 +17,18 @@ export type SidebarPickerAction = {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 };
 
+export type SidebarPickerProps = {
+  /** Says what's chosen, for a screen reader or a collapsed rail. */
+  label: string;
+  /** Plural, as in "Search events". */
+  noun: string;
+  items: SidebarPickerItem[];
+  selected: SidebarPickerItem | undefined;
+  isCollapsed: boolean;
+  action?: SidebarPickerAction;
+  onChoose: (id: string) => void;
+};
+
 /**
  * The sidebar's one kind of switcher, for organisations and events. A field that shows what you're
  * in, and opens a searchable list, because someone running a season can have dozens of either. On
@@ -30,17 +42,7 @@ export function SidebarPicker({
   isCollapsed,
   action,
   onChoose,
-}: {
-  /** Says what's chosen, for a screen reader or a collapsed rail. */
-  label: string;
-  /** Plural, as in "Search events". */
-  noun: string;
-  items: SidebarPickerItem[];
-  selected: SidebarPickerItem | undefined;
-  isCollapsed: boolean;
-  action?: SidebarPickerAction;
-  onChoose: (id: string) => void;
-}) {
+}: SidebarPickerProps) {
   const { contains } = useFilter({ sensitivity: 'base' });
 
   return (

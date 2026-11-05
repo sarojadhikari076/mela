@@ -28,14 +28,15 @@ import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
-import { EVENT_STATUS_LABELS, eventStatusChip } from '../../lib/labels/event-status';
 import { EVENTS_VIEW_COOKIE, type EventsView } from '../../lib/event-view';
+import { EVENT_STATUS_LABELS, eventStatusChip } from '../../lib/labels/event-status';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { ListPagination } from '../../shared/data/list-pagination';
 import { useList } from '../../shared/data/list-scope';
 import { ListToolbar } from '../../shared/data/list-toolbar';
-import { HoverPrefetchLink } from '../../shared/hover-prefetch-link';
 import { EventArtwork } from '../../shared/event-artwork';
+import { HoverPrefetchLink } from '../../shared/hover-prefetch-link';
+
 import { CreateEventDrawer } from './create-event-drawer';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
@@ -58,7 +59,9 @@ export type EventRow = EventView & {
 
 const eventHref = ({ slug }: EventRow) => `/events/${slug}`;
 
-function StatusChip({ event }: { event: EventView }) {
+export type StatusChipProps = { event: EventView };
+
+function StatusChip({ event }: StatusChipProps) {
   const { label, color } = eventStatusChip(event);
 
   return (
@@ -68,7 +71,9 @@ function StatusChip({ event }: { event: EventView }) {
   );
 }
 
-function EventMenu({ event, canEdit }: { event: EventRow; canEdit: boolean }) {
+export type EventMenuProps = { event: EventRow; canEdit: boolean };
+
+function EventMenu({ event, canEdit }: EventMenuProps) {
   const router = useRouter();
 
   return (
@@ -103,7 +108,9 @@ function EventMenu({ event, canEdit }: { event: EventRow; canEdit: boolean }) {
   );
 }
 
-function SalesLine({ sales }: { sales: EventSales | null }) {
+export type SalesLineProps = { sales: EventSales | null };
+
+function SalesLine({ sales }: SalesLineProps) {
   return (
     <p className="text-sm text-muted tabular-nums">
       {sales ? (
@@ -118,15 +125,13 @@ function SalesLine({ sales }: { sales: EventSales | null }) {
   );
 }
 
-function EventCard({
-  event,
-  canEdit,
-  showSales,
-}: {
+export type EventCardProps = {
   event: EventRow;
   canEdit: boolean;
   showSales: boolean;
-}) {
+};
+
+function EventCard({ event, canEdit, showSales }: EventCardProps) {
   const { id, name, venueName, city, dayLabel, monthLabel, startsLabel, coverImageUrl } = event;
 
   return (
@@ -176,13 +181,12 @@ const VIEW_OPTIONS = [
   { id: 'table', label: 'Table view', icon: ListUl },
 ];
 
-function ViewToggle({
-  view,
-  onChange,
-}: {
+export type ViewToggleProps = {
   view: EventsView;
   onChange: (next: EventsView) => void;
-}) {
+};
+
+function ViewToggle({ view, onChange }: ViewToggleProps) {
   return (
     <Segmented
       label="View"
@@ -196,6 +200,15 @@ function ViewToggle({
   );
 }
 
+export type EventsBrowserProps = {
+  organizationId: string;
+  page: Page<EventRow>;
+  canEdit: boolean;
+  defaultView: EventsView;
+  isFiltered: boolean;
+  showSales: boolean;
+};
+
 export function EventsBrowser({
   organizationId,
   page,
@@ -203,14 +216,7 @@ export function EventsBrowser({
   defaultView,
   isFiltered,
   showSales,
-}: {
-  organizationId: string;
-  page: Page<EventRow>;
-  canEdit: boolean;
-  defaultView: EventsView;
-  isFiltered: boolean;
-  showSales: boolean;
-}) {
+}: EventsBrowserProps) {
   const { isPending } = useList();
   const [view, setView] = useState(defaultView);
   const [isCreating, setIsCreating] = useState(false);

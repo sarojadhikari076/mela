@@ -5,8 +5,10 @@ import type { ReactNode } from 'react';
 
 import stage from './stage.jpg';
 
+export type AuthShellProps = { children: ReactNode };
+
 /** The two-column frame of every page someone reaches before or instead of the dashboard. */
-export function AuthShell({ children }: { children: ReactNode }) {
+export function AuthShell({ children }: AuthShellProps) {
   return (
     <main className="grid min-h-dvh lg:grid-cols-2">
       {/* The artwork stays dark in both themes, so its text is always white. */}

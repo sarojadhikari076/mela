@@ -1,6 +1,6 @@
-import { Throttle } from '@nestjs/throttler';
 import { Body, Controller, Get, Header, Headers, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiConflictResponse, ApiHeader, ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
   problemSchema,
   reportedIssueSchema,

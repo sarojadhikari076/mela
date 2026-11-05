@@ -15,9 +15,13 @@ import { OrdersRepository, signOrder } from '../src/modules/orders/index.js';
 import { TicketLookupEmailHandler } from '../src/modules/ticketing/application/ticket-lookup-email.handler.js';
 import { TICKET_LOOKUP_REQUESTED_TOPIC } from '../src/modules/ticketing/application/ticket-lookup.service.js';
 import { TicketLookupsRepository } from '../src/modules/ticketing/infrastructure/ticket-lookups.repository.js';
+
 import { connectPayouts, createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { EMAIL_SITE } from './support/email-site.js';
+
+/** Only the parts of a queued email these tests read. */
+type SentEmail = { to: string; subject: string };
 
 describe('find my tickets', () => {
   let app: INestApplication<App>;
@@ -26,7 +30,7 @@ describe('find my tickets', () => {
   let secret: string;
   let eventId: string;
   let organizationId: string;
-  const send = vi.fn<(email: { to: string; subject: string }) => Promise<void>>();
+  const send = vi.fn<(email: SentEmail) => Promise<void>>();
 
   const http = () => request(app.getHttpServer());
   const ask = (email: string) => http().post('/v1/ticket-lookups').send({ email });

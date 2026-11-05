@@ -1,4 +1,3 @@
-import { EventImage } from '../../../components/event-image';
 import { CircleQuestion, CircleXmark, Ticket } from '@gravity-ui/icons';
 import { buttonVariants, Skeleton } from '@heroui/react';
 import type { PublicEvent } from '@ticketpulse/contracts';
@@ -9,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { TicketPicker } from '../../../components/event/ticket-picker';
+import { EventImage } from '../../../components/event-image';
 import { eventStructuredData, toScriptJson } from '../../../lib/event-structured-data';
 import {
   displayPrice,
@@ -56,13 +56,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function FromPrice({ slug }: { slug: string }) {
+export type FromPriceProps = { slug: string };
+
+async function FromPrice({ slug }: FromPriceProps) {
   const price = displayPrice((await getAvailability(slug))?.fromPrice ?? null);
 
   return price && <p>{price === 'Free' ? price : `From ${price}, all fees included`}</p>;
 }
 
-async function LiveTickets({ event }: { event: PublicEvent }) {
+export type LiveTicketsProps = { event: PublicEvent };
+
+async function LiveTickets({ event }: LiveTicketsProps) {
   const { slug, timezone: timeZone } = event;
   const availability = await getAvailability(slug);
 

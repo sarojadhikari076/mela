@@ -44,15 +44,13 @@ const STATUS_HINTS: Record<ReporterIssue['status'], string> = {
   CLOSED: 'The team closed this, so it can’t take replies.',
 };
 
-function Reply({
-  reference,
-  token,
-  onSent,
-}: {
+export type ReplyProps = {
   reference: string;
   token: string;
   onSent: (issue: ReporterIssue) => void;
-}) {
+};
+
+function Reply({ reference, token, onSent }: ReplyProps) {
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState, reset } = useForm<ReporterMessageInput>({
     resolver: zodResolver(reporterMessageInputSchema),

@@ -130,15 +130,7 @@ type FormValues = z.infer<typeof singleSchema>;
 
 const limitOf = (text: string) => (text === '' ? null : Number(text));
 
-export function PromoCodeDrawer({
-  organizationId,
-  eventId,
-  timezone,
-  tickets,
-  promoCode,
-  isBatch = false,
-  onClose,
-}: {
+export type PromoCodeDrawerProps = {
   organizationId: string;
   eventId: string;
   timezone: string;
@@ -147,7 +139,17 @@ export function PromoCodeDrawer({
   /** Generates many codes on these terms, in place of one the organiser names. */
   isBatch?: boolean;
   onClose: () => void;
-}) {
+};
+
+export function PromoCodeDrawer({
+  organizationId,
+  eventId,
+  timezone,
+  tickets,
+  promoCode,
+  isBatch = false,
+  onClose,
+}: PromoCodeDrawerProps) {
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const [generated, setGenerated] = useState<PromoBatchResult | null>(null);

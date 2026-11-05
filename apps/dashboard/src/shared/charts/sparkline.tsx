@@ -2,8 +2,10 @@ const WIDTH = 100;
 const HEIGHT = 32;
 const TOP_MARGIN = 2;
 
+export type SparklineProps = { values: readonly number[] };
+
 /** A shape, not a reading, so it's plain SVG drawn on the server with nothing to hydrate. */
-export function Sparkline({ values }: { values: readonly number[] }) {
+export function Sparkline({ values }: SparklineProps) {
   if (values.length < 2) {
     return null;
   }

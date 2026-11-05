@@ -11,25 +11,25 @@ import {
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
+import { NoteForm, OrganizationActions } from '../../../../../components/platform/platform-actions';
+import { PlatformEventsList } from '../../../../../components/platform/platform-events-list';
+import { AuditSentence } from '../../../../../components/platform/platform-tables';
+import { PAYOUT_LABELS } from '../../../../../lib/labels/platform-labels';
+import { getPlatformOrganization } from '../../../../../lib/server/platform';
+import { getCurrentUser } from '../../../../../lib/server/session';
 import { Kpi, KpiGroup } from '../../../../../shared/charts/kpi';
 import { Panel } from '../../../../../shared/panel';
-import { NoteForm, OrganizationActions } from '../../../../../components/platform/platform-actions';
-import { AuditSentence } from '../../../../../components/platform/platform-tables';
-import { PlatformEventsList } from '../../../../../components/platform/platform-events-list';
 import { PageHeader } from '../../../../../shared/shell/page-header';
-import { getPlatformOrganization } from '../../../../../lib/server/platform';
-import { PAYOUT_LABELS } from '../../../../../lib/labels/platform-labels';
-import { getCurrentUser } from '../../../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Organisation · Platform · TicketPulse' };
 
 const LONDON = { timeZone: 'Europe/London' };
 
-export default async function PlatformOrganizationPage({
-  params,
-}: {
+export type PlatformOrganizationPageProps = {
   params: Promise<{ id: string }>;
-}) {
+};
+
+export default async function PlatformOrganizationPage({ params }: PlatformOrganizationPageProps) {
   const { id } = await params;
   const [detail, user] = await Promise.all([getPlatformOrganization(id), getCurrentUser()]);
   const { organization, members, events, notes, history } = detail;

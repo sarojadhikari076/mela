@@ -6,7 +6,6 @@ import type {
   TicketStock,
 } from '@ticketpulse/contracts';
 
-import { requireUuid } from './require-uuid.js';
 import { parseVersion } from '../../../core/http/if-match.js';
 import { EventsService } from '../../events/index.js';
 import { PoolsService, type PoolStock } from '../../inventory/index.js';
@@ -15,6 +14,8 @@ import {
   OptionGroupsRepository,
   type OptionGroupRecord,
 } from '../infrastructure/option-groups.repository.js';
+
+import { requireUuid } from './require-uuid.js';
 
 function stockOfChoice(
   poolId: string | null,

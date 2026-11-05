@@ -65,19 +65,21 @@ const ACTION_LABELS: Partial<Record<PayoutStatus, string>> = {
   ACTION_NEEDED: 'Continue with Stripe',
 };
 
+export type PayoutsCardProps = {
+  organizationId: string;
+  payouts: PayoutAccount;
+  canEdit: boolean;
+  hasReturned: boolean;
+  hasExpired: boolean;
+};
+
 export function PayoutsCard({
   organizationId,
   payouts: { status, detailsDue, isAvailable },
   canEdit,
   hasReturned,
   hasExpired,
-}: {
-  organizationId: string;
-  payouts: PayoutAccount;
-  canEdit: boolean;
-  hasReturned: boolean;
-  hasExpired: boolean;
-}) {
+}: PayoutsCardProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(hasExpired ? EXPIRED : null);
   const [isOpening, setIsOpening] = useState(false);

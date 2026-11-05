@@ -22,7 +22,9 @@ function Toolbar() {
   );
 }
 
-function Kpis({ count = 4 }: { count?: number }) {
+export type KpisProps = { count?: number };
+
+function Kpis({ count = 4 }: KpisProps) {
   return (
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg lg:grid-cols-4">
       {Array.from({ length: count }, (_, index) => (
@@ -36,7 +38,9 @@ function Kpis({ count = 4 }: { count?: number }) {
   );
 }
 
-function Panel({ className = '' }: { className?: string }) {
+export type PanelProps = { className?: string };
+
+function Panel({ className = '' }: PanelProps) {
   return (
     <div className={`flex flex-col gap-4 rounded-lg bg-surface p-5 ${className}`}>
       <Skeleton className="h-5 w-32 rounded-md" />
@@ -45,8 +49,10 @@ function Panel({ className = '' }: { className?: string }) {
   );
 }
 
+export type PageProps = { children: React.ReactNode };
+
 /** Shares a boundary's semantics, so a screen reader hears one "Loading" and no placeholders. */
-function Page({ children }: { children: React.ReactNode }) {
+function Page({ children }: PageProps) {
   return (
     <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-6" role="status">
       {children}
@@ -54,7 +60,9 @@ function Page({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ListPageSkeleton({ hasHeader = true }: { hasHeader?: boolean }) {
+export type ListPageSkeletonProps = { hasHeader?: boolean };
+
+export function ListPageSkeleton({ hasHeader = true }: ListPageSkeletonProps) {
   return (
     <Page>
       {hasHeader && <Header />}

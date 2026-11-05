@@ -1,7 +1,15 @@
 import type { Route } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
+import type { ListQuery } from '../list-params';
+
 import { getActiveMembership, getEvent } from './session';
+
+/** Every page and layout under /events/[eventSlug] is handed this. */
+export type EventRouteProps = { params: Promise<{ eventSlug: string }> };
+
+/** The same, for one with a filtered, sorted, paged list on it. */
+export type EventListRouteProps = EventRouteProps & { searchParams: Promise<ListQuery> };
 
 /** An event's web address, or its id from a link made before addresses were used. */
 const EVENT_PARAM = /^[\da-z]+(?:-[\da-z]+)*$/;

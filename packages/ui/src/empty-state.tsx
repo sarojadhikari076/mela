@@ -7,6 +7,17 @@ const SIZES = {
   lg: 'gap-5 px-6 py-20',
 };
 
+export type EmptyStateProps = {
+  icon?: ComponentType<SVGProps<SVGSVGElement>>;
+  title: string;
+  /** One or two sentences. */
+  children?: ReactNode;
+  action?: ReactNode;
+  size?: keyof typeof SIZES;
+  isPlain?: boolean;
+  headingLevel?: 'h2' | 'h3';
+};
+
 /**
  * Says what's missing and what to do about it. One action at most, and an icon only where it says
  * something the title doesn't. Bordered on a bare page, plain inside a card.
@@ -19,16 +30,7 @@ export function EmptyState({
   size = 'md',
   isPlain = false,
   headingLevel: Heading = 'h2',
-}: {
-  icon?: ComponentType<SVGProps<SVGSVGElement>>;
-  title: string;
-  /** One or two sentences. */
-  children?: ReactNode;
-  action?: ReactNode;
-  size?: keyof typeof SIZES;
-  isPlain?: boolean;
-  headingLevel?: 'h2' | 'h3';
-}) {
+}: EmptyStateProps) {
   return (
     <EmptyStateRoot
       className={`flex flex-col items-center text-center text-foreground ${SIZES[size]} ${

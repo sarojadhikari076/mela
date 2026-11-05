@@ -19,16 +19,14 @@ const LAYOUTS = {
   },
 } as const;
 
-/** One labelled value in a `<dl>`, such as an event's start or a report's contact details. */
-export function Fact({
-  label,
-  layout = 'stacked',
-  children,
-}: {
+export type FactProps = {
   label: string;
   layout?: keyof typeof LAYOUTS;
   children: ReactNode;
-}) {
+};
+
+/** One labelled value in a `<dl>`, such as an event's start or a report's contact details. */
+export function Fact({ label, layout = 'stacked', children }: FactProps) {
   const classes = LAYOUTS[layout];
 
   return (

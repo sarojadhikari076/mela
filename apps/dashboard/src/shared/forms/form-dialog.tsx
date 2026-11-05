@@ -11,15 +11,13 @@ import {
 } from '@heroui/react';
 import type { ReactNode } from 'react';
 
-export function FormDialog({
-  title,
-  onClose,
-  children,
-}: {
+export type FormDialogProps = {
   title: string;
   onClose: () => void;
   children: ReactNode;
-}) {
+};
+
+export function FormDialog({ title, onClose, children }: FormDialogProps) {
   return (
     <ModalBackdrop
       isOpen

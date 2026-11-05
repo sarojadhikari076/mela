@@ -3,15 +3,17 @@ import { Logo } from '@ticketpulse/ui';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { UserMenu } from '../../shared/shell/user-menu';
-import { getCurrentUser } from '../../lib/server/session';
 import { signInReturningHere } from '../../lib/server/return-path';
+import { getCurrentUser } from '../../lib/server/session';
+import { UserMenu } from '../../shared/shell/user-menu';
+
+export type AccountLayoutProps = { children: ReactNode };
 
 /**
  * The person's own account, outside the organisation's shell, so someone who must set up 2FA
  * first can reach it.
  */
-export default async function AccountLayout({ children }: { children: ReactNode }) {
+export default async function AccountLayout({ children }: AccountLayoutProps) {
   const user = await getCurrentUser();
 
   if (!user) {

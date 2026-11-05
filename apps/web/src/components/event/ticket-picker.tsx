@@ -22,24 +22,21 @@ import {
   type ItemAnswers,
 } from '../../lib/basket';
 import { browserApi, saveCheckoutToken } from '../../lib/browser-api';
-import { Problem } from '../problem';
 import { OptionField } from '../option-field';
+import { Problem } from '../problem';
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.
 const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
 
-function QuantityStepper({
-  name,
-  count,
-  canAdd,
-  onChange,
-}: {
+export type QuantityStepperProps = {
   name: string;
   count: number;
   canAdd: boolean;
   onChange: (direction: 1 | -1) => void;
-}) {
+};
+
+function QuantityStepper({ name, count, canAdd, onChange }: QuantityStepperProps) {
   return (
     <div className="flex items-center gap-1">
       <Button
@@ -74,18 +71,15 @@ function QuantityStepper({
   );
 }
 
-/** What's asked about each item, so two of the same ticket can have different answers. */
-function ItemOptions({
-  ticket,
-  items,
-  showMissing,
-  onChange,
-}: {
+export type ItemOptionsProps = {
   ticket: PublicTicket;
   items: ItemAnswers[];
   showMissing: boolean;
   onChange: (index: number, optionId: string, answer: Answer) => void;
-}) {
+};
+
+/** What's asked about each item, so two of the same ticket can have different answers. */
+function ItemOptions({ ticket, items, showMissing, onChange }: ItemOptionsProps) {
   return (
     <div className="flex flex-col gap-4">
       {items.map((item, index) => (
@@ -124,6 +118,15 @@ function ItemOptions({
   );
 }
 
+export type TicketPickerProps = {
+  eventSlug: string;
+  fromPrice: string | null;
+  sections: EventPageSection[];
+  tickets: PublicTicket[];
+  addOns: PublicAddOn[];
+  addOnRows: EventPageTicket[];
+};
+
 /** Prices stay the API's. This only says what the buyer wants, and the hold decides the truth. */
 export function TicketPicker({
   eventSlug,
@@ -132,14 +135,7 @@ export function TicketPicker({
   tickets,
   addOns,
   addOnRows,
-}: {
-  eventSlug: string;
-  fromPrice: string | null;
-  sections: EventPageSection[];
-  tickets: PublicTicket[];
-  addOns: PublicAddOn[];
-  addOnRows: EventPageTicket[];
-}) {
+}: TicketPickerProps) {
   const router = useRouter();
   const [basket, setBasket] = useState<Basket>({});
   const [error, setError] = useState<string | null>(null);

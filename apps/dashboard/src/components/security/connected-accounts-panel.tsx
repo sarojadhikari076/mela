@@ -12,11 +12,13 @@ import { AppleMark, GoogleMark, PROVIDER_LABELS } from '../../shared/social-sign
 
 const MARKS = { google: GoogleMark, apple: AppleMark } as const;
 
+export type ConnectedAccountsPanelProps = { methods: SignInMethods };
+
 /**
  * Google and Apple never join an existing account by themselves (decision 248), so this is where
  * someone with a password adds them. Linking needs the same email address on both sides.
  */
-export function ConnectedAccountsPanel({ methods }: { methods: SignInMethods }) {
+export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps) {
   const providers = SOCIAL_PROVIDERS.filter((provider) => methods[provider]);
   /** Provider to Better Auth's account id, which unlinking needs. */
   const [linked, setLinked] = useState<Map<string, string> | null>(null);

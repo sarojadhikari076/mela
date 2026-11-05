@@ -9,8 +9,8 @@ import type {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { isForeignKeyViolation, isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { AuditLog } from '../../../core/audit/audit-log.js';
+import { isForeignKeyViolation, isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { pageWindow } from '../../../core/http/pagination.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import {

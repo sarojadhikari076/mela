@@ -26,7 +26,9 @@ export function useUrlTab(tabs: readonly UrlTab[], fallback: string) {
   return [selected, select] as const;
 }
 
-export function TabList({ label, tabs }: { label: string; tabs: readonly UrlTab[] }) {
+export type TabListProps = { label: string; tabs: readonly UrlTab[] };
+
+export function TabList({ label, tabs }: TabListProps) {
   return (
     <Tabs.ListContainer className="w-fit max-w-full">
       <Tabs.List aria-label={label}>
@@ -42,16 +44,14 @@ export function TabList({ label, tabs }: { label: string; tabs: readonly UrlTab[
   );
 }
 
-/** Separate concerns on one page, with only the open tab's content on screen. */
-export function UrlTabs({
-  label,
-  tabs,
-  fallback,
-}: {
+export type UrlTabsProps = {
   label: string;
   tabs: readonly (UrlTab & { content: ReactNode })[];
   fallback: string;
-}) {
+};
+
+/** Separate concerns on one page, with only the open tab's content on screen. */
+export function UrlTabs({ label, tabs, fallback }: UrlTabsProps) {
   const [selected, select] = useUrlTab(tabs, fallback);
 
   return (

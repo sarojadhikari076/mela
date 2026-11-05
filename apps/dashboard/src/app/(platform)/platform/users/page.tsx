@@ -2,21 +2,21 @@ import { listPlatformUsersQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
+import { UsersTable } from '../../../../components/platform/platform-tables';
+import { readListParams, type ListQuery } from '../../../../lib/list-params';
+import { getPlatformUsers } from '../../../../lib/server/platform';
 import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
-import { UsersTable } from '../../../../components/platform/platform-tables';
 import { PageHeader } from '../../../../shared/shell/page-header';
-import { readListParams } from '../../../../lib/list-params';
-import { getPlatformUsers } from '../../../../lib/server/platform';
 
 export const metadata: Metadata = { title: 'People · Platform · TicketPulse' };
 
-export default async function PlatformUsersPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export type PlatformUsersPageProps = {
+  searchParams: Promise<ListQuery>;
+};
+
+export default async function PlatformUsersPage({ searchParams }: PlatformUsersPageProps) {
   const query = readListParams(listPlatformUsersQuerySchema, await searchParams);
   const page = await getPlatformUsers(query);
 

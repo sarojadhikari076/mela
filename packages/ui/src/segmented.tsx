@@ -25,21 +25,17 @@ const SEGMENT =
 const INDICATOR =
   'absolute inset-0 -z-10 rounded-[inherit] bg-segment shadow-surface transition-[translate,width,height] duration-250 ease-(--ease-out-fluid) motion-reduce:transition-none';
 
-/** HeroUI's Segment is a Pro component, so this is our own version of it. See doc 04. */
-export function Segmented({
-  label,
-  options,
-  value,
-  onChange,
-  size = 'sm',
-}: {
+export type SegmentedProps = {
   label: string;
   options: readonly SegmentedOption[];
   /** Null draws nothing as chosen, for a value the server can't know yet. */
   value: string | null;
   onChange: (id: string) => void;
   size?: keyof typeof SIZES;
-}) {
+};
+
+/** HeroUI's Segment is a Pro component, so this is our own version of it. See doc 04. */
+export function Segmented({ label, options, value, onChange, size = 'sm' }: SegmentedProps) {
   return (
     <ToggleButtonGroup
       disallowEmptySelection

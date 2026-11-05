@@ -24,11 +24,14 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
+
 import { Problem } from './problem';
 
 const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
 
-function Submit({ isPending, label }: { isPending: boolean; label: string }) {
+export type SubmitProps = { isPending: boolean; label: string };
+
+function Submit({ isPending, label }: SubmitProps) {
   return (
     <Button fullWidth isPending={isPending} size="lg" type="submit">
       {({ isPending: pending }) => (
@@ -41,7 +44,9 @@ function Submit({ isPending, label }: { isPending: boolean; label: string }) {
   );
 }
 
-function EmailStep({ onSent }: { onSent: (email: string) => void }) {
+export type EmailStepProps = { onSent: (email: string) => void };
+
+function EmailStep({ onSent }: EmailStepProps) {
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<RequestTicketLookup>({
     resolver: zodResolver(requestTicketLookupSchema),
@@ -96,15 +101,13 @@ function EmailStep({ onSent }: { onSent: (email: string) => void }) {
   );
 }
 
-function CodeStep({
-  email,
-  onFound,
-  onBack,
-}: {
+export type CodeStepProps = {
   email: string;
   onFound: (result: TicketLookupResult) => void;
   onBack: () => void;
-}) {
+};
+
+function CodeStep({ email, onFound, onBack }: CodeStepProps) {
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<VerifyTicketLookup>({
     resolver: zodResolver(verifyTicketLookupSchema),

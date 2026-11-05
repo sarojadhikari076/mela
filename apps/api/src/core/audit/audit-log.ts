@@ -25,18 +25,30 @@ export type AuditRecord = {
 
 export type ExportKind = 'orders' | 'attendees' | 'guests' | 'sales';
 
+/** The row as it reaches the database: what happened, plus who did it and from where. */
+type AuditCreateArgs = {
+  data: AuditRecord & {
+    actorId: string;
+    actorName: string;
+    actorEmail: string;
+    ip: string | null;
+  };
+};
+
 /** Met by Prisma's own transaction client and by the tenant client's. */
 type AuditTransaction = {
   auditLog: {
-    create: (args: {
-      data: AuditRecord & {
-        actorId: string;
-        actorName: string;
-        actorEmail: string;
-        ip: string | null;
-      };
-    }) => PromiseLike<unknown>;
+    create: (args: AuditCreateArgs) => PromiseLike<unknown>;
   };
+};
+
+type RecordExportArgs = {
+  organizationId: string;
+  kind: ExportKind;
+  /** The event's id, or the organisation's for a download across every event. */
+  scopeId: string;
+  scopeLabel: string;
+  rows: number;
 };
 
 /**
@@ -68,20 +80,7 @@ export class AuditLog {
    */
   async recordExport(
     database: AuditTransaction,
-    {
-      organizationId,
-      kind,
-      scopeId,
-      scopeLabel,
-      rows,
-    }: {
-      organizationId: string;
-      kind: ExportKind;
-      /** The event's id, or the organisation's for a download across every event. */
-      scopeId: string;
-      scopeLabel: string;
-      rows: number;
-    },
+    { organizationId, kind, scopeId, scopeLabel, rows }: RecordExportArgs,
   ): Promise<void> {
     await this.record(database, {
       organizationId,

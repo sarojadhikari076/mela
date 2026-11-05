@@ -9,6 +9,7 @@ import { Clock } from '../../../core/time/clock.js';
 import { OrdersRepository } from '../../orders/index.js';
 import { hashLookupCode, hashLookupEmail, newLookupCode } from '../domain/lookup-code.js';
 import { TicketLookupsRepository } from '../infrastructure/ticket-lookups.repository.js';
+
 import { TICKET_LOOKUP_REQUESTED_TOPIC } from './ticket-lookup.service.js';
 
 export const LOOKUP_CODE_MINUTES = 15;

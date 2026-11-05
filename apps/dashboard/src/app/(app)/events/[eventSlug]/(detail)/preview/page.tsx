@@ -3,18 +3,14 @@ import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
 import { EventPreviewWorkspace } from '../../../../../../components/events/event-preview-workspace';
+import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 import { getCategories, getTicketTypes } from '../../../../../../lib/server/session';
-import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Preview · TicketPulse' };
 
 const EDITABLE_STATUSES = new Set(['DRAFT', 'PUBLISHED']);
 
-export default async function EventPreviewPage({
-  params,
-}: {
-  params: Promise<{ eventSlug: string }>;
-}) {
+export default async function EventPreviewPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/preview');
   const eventId = event.id;

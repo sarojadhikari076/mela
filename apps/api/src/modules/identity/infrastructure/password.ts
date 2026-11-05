@@ -9,12 +9,14 @@ export function hashPassword(password: string): Promise<string> {
   return hash(password, options);
 }
 
+type VerifyPasswordArgs = {
+  hash: string;
+  password: string;
+};
+
 export function verifyPassword({
   hash: storedHash,
   password,
-}: {
-  hash: string;
-  password: string;
-}): Promise<boolean> {
+}: VerifyPasswordArgs): Promise<boolean> {
   return verify(storedHash, password);
 }

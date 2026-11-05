@@ -1,12 +1,13 @@
-import { SkipThrottle } from '@nestjs/throttler';
 import { Controller, Get, Res } from '@nestjs/common';
 import { ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import { livenessSchema, readinessSchema } from '@ticketpulse/contracts';
 import type { Liveness, Readiness } from '@ticketpulse/contracts';
 import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '../authorization/policy.js';
+
 import { HealthService } from './health.service.js';
 
 class LivenessDto extends createZodDto(livenessSchema) {}

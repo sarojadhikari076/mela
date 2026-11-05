@@ -90,16 +90,14 @@ export type ApiClient = Client;
 const REQUEST_TIMEOUT_MS = 10_000;
 const UNREACHABLE = "We couldn't reach the server. Nothing has changed.";
 
-export function createApiClient({
-  baseUrl,
-  fetch,
-  credentials,
-}: {
+type CreateApiClientArgs = {
   baseUrl: string;
   fetch?: typeof globalThis.fetch;
   /** The browser needs `include` to send the session cookie to the API's origin. */
   credentials?: RequestCredentials;
-}): ApiClient {
+};
+
+export function createApiClient({ baseUrl, fetch, credentials }: CreateApiClientArgs): ApiClient {
   return createClient(
     createConfig({ baseUrl, ...(fetch && { fetch }), ...(credentials && { credentials }) }),
   );

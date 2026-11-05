@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { EventForm } from '../../../../components/events/event-form';
-import { PageHeader } from '../../../../shared/shell/page-header';
 import { getActiveMembership } from '../../../../lib/server/session';
+import { PageHeader } from '../../../../shared/shell/page-header';
 
 export const metadata: Metadata = { title: 'Create event · TicketPulse' };
 

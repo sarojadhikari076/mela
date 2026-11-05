@@ -1,18 +1,12 @@
 'use client';
 
 import { Button, buttonVariants } from '@heroui/react';
-import { StatusScreen } from '@ticketpulse/ui';
+import { StatusScreen, type ErrorBoundaryProps } from '@ticketpulse/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { startTransition, useEffect } from 'react';
 
-export default function ErrorPage({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function ErrorPage({ error, reset }: ErrorBoundaryProps) {
   const router = useRouter();
 
   useEffect(() => {

@@ -15,6 +15,7 @@ import {
   TWO_FACTOR_CHANGED_TOPIC,
   USER_SIGNED_UP_TOPIC,
 } from '../infrastructure/account-outbox.js';
+
 import { firstName } from './first-name.js';
 import { UserDirectory } from './user-directory.js';
 

@@ -1,4 +1,3 @@
-import { Throttle } from '@nestjs/throttler';
 import {
   Body,
   Controller,
@@ -21,6 +20,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import {
   attendeeListSchema,
   audienceListSchema,

@@ -36,8 +36,8 @@ import { Segmented } from '@ticketpulse/ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 import { REFUND_REASON_LABELS } from '../../lib/labels/order-labels';
+import { FormError } from '../../shared/forms/form-error';
 
 const ADMISSION = 'ADMISSION';
 const QUOTE_DELAY_MS = 250;
@@ -49,17 +49,14 @@ const KINDS = [
 
 type Kind = (typeof KINDS)[number]['id'];
 
-function SwitchRow({
-  label,
-  description,
-  isSelected,
-  onChange,
-}: {
+export type SwitchRowProps = {
   label: string;
   description: string;
   isSelected: boolean;
   onChange: (isSelected: boolean) => void;
-}) {
+};
+
+function SwitchRow({ label, description, isSelected, onChange }: SwitchRowProps) {
   return (
     <Switch isSelected={isSelected} onChange={onChange}>
       <Switch.Content>
@@ -73,18 +70,15 @@ function SwitchRow({
   );
 }
 
-/** Every figure here comes from the server, which is what makes "Refund £x" true. */
-export function OrderRefundForm({
-  organizationId,
-  order,
-  onDone,
-  onBack,
-}: {
+export type OrderRefundFormProps = {
   organizationId: string;
   order: OrderDetail;
   onDone: () => void;
   onBack: () => void;
-}) {
+};
+
+/** Every figure here comes from the server, which is what makes "Refund £x" true. */
+export function OrderRefundForm({ organizationId, order, onDone, onBack }: OrderRefundFormProps) {
   const [kind, setKind] = useState<Kind>('FULL');
   const [ticketIds, setTicketIds] = useState<string[]>([]);
   const [addOns, setAddOns] = useState<Record<string, string>>({});

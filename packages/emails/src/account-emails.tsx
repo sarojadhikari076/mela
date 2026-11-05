@@ -8,24 +8,28 @@ import { WelcomeEmail } from './templates/welcome-email.js';
 const SECURITY_FOOTER =
   'We send this whenever something changes how you sign in, so you’d know if it wasn’t you.';
 
-export function renderWelcomeEmail(props: {
+type RenderWelcomeEmailArgs = {
   site: EmailSite;
   name: string;
-}): Promise<RenderedEmail> {
+};
+
+export function renderWelcomeEmail(props: RenderWelcomeEmailArgs): Promise<RenderedEmail> {
   return renderEmail('Welcome to TicketPulse', <WelcomeEmail {...props} />);
 }
+
+type RenderPasswordResetEmailArgs = {
+  site: EmailSite;
+  name: string;
+  url: string;
+  minutes: number;
+};
 
 export function renderPasswordResetEmail({
   site,
   name,
   url,
   minutes,
-}: {
-  site: EmailSite;
-  name: string;
-  url: string;
-  minutes: number;
-}): Promise<RenderedEmail> {
+}: RenderPasswordResetEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
     'Reset your TicketPulse password',
     <NoticeEmail
@@ -48,15 +52,17 @@ export function renderPasswordResetEmail({
   );
 }
 
+type RenderPasswordChangedEmailArgs = {
+  site: EmailSite;
+  name: string;
+  resetUrl: string;
+};
+
 export function renderPasswordChangedEmail({
   site,
   name,
   resetUrl,
-}: {
-  site: EmailSite;
-  name: string;
-  resetUrl: string;
-}): Promise<RenderedEmail> {
+}: RenderPasswordChangedEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
     'Your TicketPulse password was changed',
     <NoticeEmail
@@ -79,18 +85,20 @@ export function renderPasswordChangedEmail({
   );
 }
 
-export function renderTwoFactorChangedEmail({
-  site,
-  name,
-  isEnabled,
-  when,
-}: {
+type RenderTwoFactorChangedEmailArgs = {
   site: EmailSite;
   name: string;
   isEnabled: boolean;
   /** When it happened, in words. */
   when: string;
-}): Promise<RenderedEmail> {
+};
+
+export function renderTwoFactorChangedEmail({
+  site,
+  name,
+  isEnabled,
+  when,
+}: RenderTwoFactorChangedEmailArgs): Promise<RenderedEmail> {
   const state = isEnabled ? 'turned on' : 'turned off';
 
   return renderEmail(
@@ -131,19 +139,21 @@ export function renderTwoFactorChangedEmail({
 
 const PROVIDERS = { google: 'Google', apple: 'Apple' } as const;
 
+type RenderSignInMethodEmailArgs = {
+  site: EmailSite;
+  name: string;
+  provider: keyof typeof PROVIDERS;
+  isConnected: boolean;
+  when: string;
+};
+
 export function renderSignInMethodEmail({
   site,
   name,
   provider,
   isConnected,
   when,
-}: {
-  site: EmailSite;
-  name: string;
-  provider: keyof typeof PROVIDERS;
-  isConnected: boolean;
-  when: string;
-}): Promise<RenderedEmail> {
+}: RenderSignInMethodEmailArgs): Promise<RenderedEmail> {
   const providerName = PROVIDERS[provider];
 
   return renderEmail(

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
-import type { Discount } from '@ticketpulse/pricing';
 import type { PromoDiscountType, PromoState } from '@ticketpulse/contracts';
+import type { Discount } from '@ticketpulse/pricing';
 
 export type PromoFacts = {
   isActive: boolean;

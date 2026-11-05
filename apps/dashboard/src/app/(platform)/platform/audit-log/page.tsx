@@ -2,21 +2,21 @@ import { listPlatformAuditQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
+import { AuditTable } from '../../../../components/platform/platform-tables';
+import { readListParams, type ListQuery } from '../../../../lib/list-params';
+import { getPlatformAuditLog } from '../../../../lib/server/platform';
 import { ListPage } from '../../../../shared/data/list-page';
 import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
-import { AuditTable } from '../../../../components/platform/platform-tables';
 import { PageHeader } from '../../../../shared/shell/page-header';
-import { readListParams } from '../../../../lib/list-params';
-import { getPlatformAuditLog } from '../../../../lib/server/platform';
 
 export const metadata: Metadata = { title: 'Platform log · TicketPulse' };
 
-export default async function PlatformAuditPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export type PlatformAuditPageProps = {
+  searchParams: Promise<ListQuery>;
+};
+
+export default async function PlatformAuditPage({ searchParams }: PlatformAuditPageProps) {
   const query = readListParams(listPlatformAuditQuerySchema, await searchParams);
   const page = await getPlatformAuditLog(query);
 

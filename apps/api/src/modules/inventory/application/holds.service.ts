@@ -10,6 +10,12 @@ import { HoldsRepository } from '../infrastructure/holds.repository.js';
 export const HOLD_DURATION_MS = 15 * 60 * 1_000;
 export const PAYMENT_EXTENSION_MS = 10 * 60 * 1_000;
 
+type PlaceArgs = {
+  eventId: string;
+  checkoutId: string;
+  items: readonly HoldItem[];
+};
+
 /** A promise that capacity is reserved for a checkout. See docs/07-critical-flows.md. */
 @Injectable()
 export class HoldsService {
@@ -20,11 +26,7 @@ export class HoldsService {
   ) {}
 
   /** Every pool in the basket is held, or none are. */
-  async place(input: {
-    eventId: string;
-    checkoutId: string;
-    items: readonly HoldItem[];
-  }): Promise<{ expiresAt: Date }> {
+  async place(input: PlaceArgs): Promise<{ expiresAt: Date }> {
     const items = normalizeHoldItems(input.items);
     const expiresAt = new Date(this.clock.now().getTime() + HOLD_DURATION_MS);
 

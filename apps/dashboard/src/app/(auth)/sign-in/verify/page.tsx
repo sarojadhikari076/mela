@@ -6,7 +6,9 @@ import { nextPage, type AuthParams } from '../../../../lib/auth-params';
 
 export const metadata: Metadata = { title: 'Two-step verification · TicketPulse' };
 
-export default async function VerifyPage({ searchParams }: { searchParams: Promise<AuthParams> }) {
+export type VerifyPageProps = { searchParams: Promise<AuthParams> };
+
+export default async function VerifyPage({ searchParams }: VerifyPageProps) {
   const next = nextPage(await searchParams);
 
   return (

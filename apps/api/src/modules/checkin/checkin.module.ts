@@ -4,6 +4,7 @@ import { CatalogModule } from '../catalog/index.js';
 import { EventsModule } from '../events/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { OrganizationsModule } from '../organizations/index.js';
+
 import { CheckinController } from './api/checkin.controller.js';
 import { DoorController } from './api/door.controller.js';
 import { CheckinService } from './application/checkin.service.js';

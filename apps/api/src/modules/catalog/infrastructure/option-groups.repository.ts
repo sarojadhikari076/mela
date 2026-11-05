@@ -84,6 +84,8 @@ function columnsOf({ name, description, type, scope, isRequired, isSensitive }: 
   return { name, description, type, scope, isRequired, isSensitive };
 }
 
+type WriteChoicesArgs = { id: string; eventId: string; name: string };
+
 @Injectable()
 export class OptionGroupsRepository {
   constructor(
@@ -139,7 +141,7 @@ export class OptionGroupsRepository {
   /** Choices the form left out are removed. Ids are checked, or stock could move between groups. */
   private async writeChoices(
     transaction: TenantTransaction,
-    group: { id: string; eventId: string; name: string },
+    group: WriteChoicesArgs,
     choices: OptionChoiceInput[],
     existing: { id: string; poolId: string | null }[],
   ): Promise<void> {

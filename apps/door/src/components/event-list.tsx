@@ -7,20 +7,16 @@ import { Logo } from '@ticketpulse/ui';
 
 import type { DoorUser, ScannableEvent } from '../lib/use-session';
 
-/** Live events this person may scan. Door staff only see the ones they've been put on. */
-export function EventList({
-  user,
-  events,
-  problem,
-  onChoose,
-  onSignOut,
-}: {
+export type EventListProps = {
   user: DoorUser;
   events: ScannableEvent[] | null;
   problem: string | null;
   onChoose: (event: ScannableEvent) => void;
   onSignOut: () => void;
-}) {
+};
+
+/** Live events this person may scan. Door staff only see the ones they've been put on. */
+export function EventList({ user, events, problem, onChoose, onSignOut }: EventListProps) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4">
       <header className="flex items-center justify-between gap-4 pt-2">

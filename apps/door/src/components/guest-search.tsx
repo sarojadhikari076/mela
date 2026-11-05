@@ -8,23 +8,19 @@ import { liveAdmission, searchTickets, type DoorState } from '../lib/door-state'
 
 const MIN_SEARCH_LENGTH = 2;
 
-/**
- * Searches what's on the phone, so it works with no signal. Letting someone in goes through the
- * same scan as the camera. Undo needs signal, because other doors need to hear about it.
- */
-export function GuestSearch({
-  state,
-  timeZone,
-  isBusy,
-  onAdmit,
-  onUndo,
-}: {
+export type GuestSearchProps = {
   state: DoorState;
   timeZone: string;
   isBusy: boolean;
   onAdmit: (ticketId: string) => void;
   onUndo: (ticketId: string) => void;
-}) {
+};
+
+/**
+ * Searches what's on the phone, so it works with no signal. Letting someone in goes through the
+ * same scan as the camera. Undo needs signal, because other doors need to hear about it.
+ */
+export function GuestSearch({ state, timeZone, isBusy, onAdmit, onUndo }: GuestSearchProps) {
   const [query, setQuery] = useState('');
   const found = query.trim().length < MIN_SEARCH_LENGTH ? null : searchTickets(state, query);
 

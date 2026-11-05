@@ -7,6 +7,7 @@ import { Button, Chip, Heading, Tooltip } from '@heroui/react';
 import type { KeyboardEvent, ReactNode } from 'react';
 
 import type { BoardTicket } from '../../lib/ticket-timing';
+
 import type { Column } from './board-columns';
 import { TicketCard } from './ticket-card';
 
@@ -19,19 +20,21 @@ export const REVEAL_ON_CARD =
 const REVEAL_ON_COLUMN =
   'pointer-fine:opacity-0 pointer-fine:group-hover/column:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:group-focus-within/column:opacity-100 transition-opacity';
 
+export type SortableCardProps = {
+  ticket: BoardTicket;
+  isDragDisabled: boolean;
+  menu: ReactNode;
+  onHandleKeyDown: (event: KeyboardEvent) => void;
+  onOpen: () => void;
+};
+
 export function SortableCard({
   ticket,
   isDragDisabled,
   menu,
   onHandleKeyDown,
   onOpen,
-}: {
-  ticket: BoardTicket;
-  isDragDisabled: boolean;
-  menu: ReactNode;
-  onHandleKeyDown: (event: KeyboardEvent) => void;
-  onOpen: () => void;
-}) {
+}: SortableCardProps) {
   const {
     attributes,
     listeners,
@@ -83,6 +86,16 @@ export function SortableCard({
   );
 }
 
+export type SortableColumnProps = {
+  column: Column;
+  isDragDisabled: boolean;
+  canEdit: boolean;
+  children: ReactNode;
+  menu: ReactNode;
+  onAdd: () => void;
+  onHandleKeyDown: (event: KeyboardEvent) => void;
+};
+
 export function SortableColumn({
   column,
   isDragDisabled,
@@ -91,15 +104,7 @@ export function SortableColumn({
   menu,
   onAdd,
   onHandleKeyDown,
-}: {
-  column: Column;
-  isDragDisabled: boolean;
-  canEdit: boolean;
-  children: ReactNode;
-  menu: ReactNode;
-  onAdd: () => void;
-  onHandleKeyDown: (event: KeyboardEvent) => void;
-}) {
+}: SortableColumnProps) {
   const { category, tickets } = column;
   const {
     attributes,

@@ -5,18 +5,17 @@ import type { PlatformEvent } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 
 import { DISCOVERY_COLORS, DISCOVERY_LABELS } from '../../lib/labels/platform-labels';
+
 import { EventActions } from './platform-actions';
 
-/** One organisation's events, on its page, each with the same actions as the Events list. */
-export function PlatformEventsList({
-  events,
-  canAct,
-  webUrl,
-}: {
+export type PlatformEventsListProps = {
   events: (PlatformEvent & { when: string })[];
   canAct: boolean;
   webUrl: string;
-}) {
+};
+
+/** One organisation's events, on its page, each with the same actions as the Events list. */
+export function PlatformEventsList({ events, canAct, webUrl }: PlatformEventsListProps) {
   if (events.length === 0) {
     return <p className="text-sm text-muted">No events yet.</p>;
   }

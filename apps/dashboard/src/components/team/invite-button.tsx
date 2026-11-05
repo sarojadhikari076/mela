@@ -7,13 +7,12 @@ import { useState } from 'react';
 
 import { InviteDialog } from './invite-dialog';
 
-export function InviteButton({
-  organizationId,
-  actorRole,
-}: {
+export type InviteButtonProps = {
   organizationId: string;
   actorRole: OrganizationRole;
-}) {
+};
+
+export function InviteButton({ organizationId, actorRole }: InviteButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (

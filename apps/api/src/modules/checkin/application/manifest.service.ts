@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import type { Manifest, ManifestQuery } from '@ticketpulse/contracts';
+import { usableGates } from '@ticketpulse/contracts';
 
 import { EnvService } from '../../../core/config/env.service.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { publicKeyFor } from '../../ticketing/index.js';
-import { usableGates } from '@ticketpulse/contracts';
 import { GatesRepository } from '../infrastructure/gates.repository.js';
 import { ScansRepository } from '../infrastructure/scans.repository.js';
-import { toGateView } from './gates.service.js';
+
 import { DoorEventsService } from './door-events.service.js';
+import { toGateView } from './gates.service.js';
 
 /**
  * Rows written in the last moments may not have committed when this reads, so each cursor steps

@@ -1,4 +1,3 @@
-import { LivePublisher } from '../src/core/live/live.publisher.js';
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
@@ -9,26 +8,28 @@ import {
   refundRunSchema,
   type OrderDetail,
 } from '@ticketpulse/contracts';
+import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { ClsService } from 'nestjs-cls';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EnvService } from '../src/core/config/env.service.js';
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import type { EmailSender, OutgoingEmail } from '../src/core/email/email-sender.js';
+import { LivePublisher } from '../src/core/live/live.publisher.js';
 import type { DomainEventRegistry } from '../src/core/outbox/domain-event-registry.js';
 import { TenantContext } from '../src/core/tenancy/tenant-context.js';
 import { Clock } from '../src/core/time/clock.js';
 import { EventsService } from '../src/modules/events/index.js';
+import { OrdersRepository } from '../src/modules/orders/index.js';
 import { OrderNoticesHandler } from '../src/modules/refunds/application/order-notices.handler.js';
-import { RefundsOwedHandler } from '../src/modules/refunds/application/refunds-owed.handler.js';
-import { RefundRunsRepository } from '../src/modules/refunds/infrastructure/refund-runs.repository.js';
 import { RefundRunsService } from '../src/modules/refunds/application/refund-runs.service.js';
 import { RefundSettlement } from '../src/modules/refunds/application/refund-settlement.service.js';
+import { RefundsOwedHandler } from '../src/modules/refunds/application/refunds-owed.handler.js';
+import { RefundRunsRepository } from '../src/modules/refunds/infrastructure/refund-runs.repository.js';
 import { RefundsRepository } from '../src/modules/refunds/infrastructure/refunds.repository.js';
 import { signTicket, TicketsRepository } from '../src/modules/ticketing/index.js';
-import { OrdersRepository } from '../src/modules/orders/index.js';
+
 import {
   addMember,
   assignToEvent,
@@ -39,8 +40,8 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { FakeStripe } from './support/fake-stripe.js';
 import { EMAIL_SITE } from './support/email-site.js';
+import { FakeStripe } from './support/fake-stripe.js';
 
 const details = {
   name: 'Refund Festival',
@@ -68,6 +69,8 @@ const buyer = {
   attendees: [],
 };
 const TICKET_PRICE = 2000;
+
+type TicketRef = { id: string };
 
 describe('refunds and cancelling', () => {
   let app: INestApplication<App>;
@@ -123,7 +126,7 @@ describe('refunds and cancelling', () => {
   }
 
   /** A real purchase through the fake Stripe, ending with issued tickets. */
-  async function buy(ticket: { id: string }, quantity: number) {
+  async function buy(ticket: TicketRef, quantity: number) {
     const created = await http()
       .post('/v1/checkouts')
       .send({

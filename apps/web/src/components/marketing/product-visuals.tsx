@@ -4,22 +4,19 @@ import type { ReactNode } from 'react';
 
 import { gbp } from './gbp';
 
+export type FrameProps = {
+  title: string;
+  aside?: ReactNode;
+  children: ReactNode;
+  className?: string;
+};
+
 /**
  * Drawn from the product's own parts rather than screenshots, so they're sharp at any size, follow
  * the theme, weigh nothing, and every figure comes from the code that charges it.
  */
 
-function Frame({
-  title,
-  aside,
-  children,
-  className = '',
-}: {
-  title: string;
-  aside?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
+function Frame({ title, aside, children, className = '' }: FrameProps) {
   return (
     <figure
       className={`overflow-hidden rounded-xl border border-separator bg-surface text-surface-foreground ${className}`}
@@ -64,8 +61,10 @@ const ORDERS = [
   { code: 'TP-6TB1QC', name: 'Liam Walsh', items: 'VIP Weekend', pence: 22590, when: '1m ago' },
 ];
 
+export type LiveOrdersVisualProps = { className?: string };
+
 /** New rows arrive one after another, as they do on the dashboard's Orders page. */
-export function LiveOrdersVisual({ className = '' }: { className?: string }) {
+export function LiveOrdersVisual({ className = '' }: LiveOrdersVisualProps) {
   return (
     <Frame aside={<LiveDot />} className={className} title="Orders">
       <ol className="divide-y divide-separator">
@@ -94,8 +93,10 @@ const POOLS = [
   { name: 'Parking', sold: 402, held: 3, capacity: 900 },
 ];
 
+export type CapacityVisualProps = { className?: string };
+
 /** Shared pools: many tickets draw on one limit, and the bars show sold, held and left. */
-export function CapacityVisual({ className = '' }: { className?: string }) {
+export function CapacityVisual({ className = '' }: CapacityVisualProps) {
   return (
     <Frame
       aside={<span className="text-xs text-muted">3 shared limits</span>}
@@ -144,14 +145,13 @@ export function CapacityVisual({ className = '' }: { className?: string }) {
   );
 }
 
-/** What a buyer sees, what the organiser receives, and our fee, for one real price. */
-export function FeeVisual({
-  priceMinor = 2_000,
-  className = '',
-}: {
+export type FeeVisualProps = {
   priceMinor?: number;
   className?: string;
-}) {
+};
+
+/** What a buyer sees, what the organiser receives, and our fee, for one real price. */
+export function FeeVisual({ priceMinor = 2_000, className = '' }: FeeVisualProps) {
   const passOn = quoteTicket(priceMinor, 'PASS_ON', STANDARD_FEE_SCHEDULE);
   const fee = passOn.buyerPaysMinor - passOn.organiserReceivesMinor;
 
@@ -181,8 +181,10 @@ export function FeeVisual({
   );
 }
 
+export type DoorVisualProps = { className?: string };
+
 /** The scanner's full-screen answer, on a phone with no signal. */
-export function DoorVisual({ className = '' }: { className?: string }) {
+export function DoorVisual({ className = '' }: DoorVisualProps) {
   return (
     <figure
       aria-label="The door app admitting a ticket with no signal"
@@ -209,8 +211,10 @@ export function DoorVisual({ className = '' }: { className?: string }) {
 /** Hourly sales, as the dashboard's chart draws them. Made-up figures, shaped like an on-sale. */
 const HOURS = [4, 6, 5, 9, 31, 88, 64, 42, 30, 26, 35, 22];
 
+export type SalesPulseVisualProps = { className?: string };
+
 /** The event overview's figures, which move by themselves while tickets sell. */
-export function SalesPulseVisual({ className = '' }: { className?: string }) {
+export function SalesPulseVisual({ className = '' }: SalesPulseVisualProps) {
   const peak = Math.max(...HOURS);
 
   return (
@@ -256,8 +260,10 @@ const PLAN = [
   { label: '1 May', pence: 2_475 },
 ];
 
+export type PaymentPlanVisualProps = { className?: string };
+
 /** How the payment plan choice is meant to look at checkout (doc 04): a real choice, every date. */
-export function PaymentPlanVisual({ className = '' }: { className?: string }) {
+export function PaymentPlanVisual({ className = '' }: PaymentPlanVisualProps) {
   const total = PLAN.reduce((sum, { pence }) => sum + pence, 0);
 
   return (

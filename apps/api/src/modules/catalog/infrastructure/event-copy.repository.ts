@@ -12,6 +12,7 @@ import { PoolsService, type PoolStock } from '../../inventory/index.js';
 import { MediaService, type ImageCopy } from '../../media/index.js';
 import { PromoCodesService, type PromoCodeRecord } from '../../promotions/index.js';
 import { shiftDate } from '../domain/event-copy.js';
+
 import type { OptionGroupRecord } from './option-groups.repository.js';
 import type { TicketTypeRecord } from './ticket-types.repository.js';
 
@@ -45,6 +46,11 @@ function replaceId(ids: ReadonlyMap<string, string>, id: string): string {
 
   return replacement;
 }
+
+type CopyTicketsArgs = {
+  categories: ReadonlyMap<string, string>;
+  imageOf: (id: string | null) => string | null;
+};
 
 @Injectable()
 export class EventCopyRepository {
@@ -124,10 +130,7 @@ export class EventCopyRepository {
     transaction: TenantTransaction,
     eventId: string,
     { tickets, shiftMs }: EventCopyJob,
-    {
-      categories,
-      imageOf,
-    }: { categories: ReadonlyMap<string, string>; imageOf: (id: string | null) => string | null },
+    { categories, imageOf }: CopyTicketsArgs,
   ) {
     const copies = new Map<string, string>();
 

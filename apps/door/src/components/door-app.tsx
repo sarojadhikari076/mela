@@ -4,6 +4,7 @@ import { Spinner } from '@heroui/react';
 import { useState } from 'react';
 
 import { unsentScans, useSession, type ScannableEvent } from '../lib/use-session';
+
 import { EventList } from './event-list';
 import { GatePicker } from './gate-picker';
 import { ScannerScreen } from './scanner-screen';

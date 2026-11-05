@@ -29,10 +29,9 @@ function message(ticketId: string, keyId: string): Buffer {
   return Buffer.from(`${VERSION}.${ticketId}.${keyId}`);
 }
 
-export function signTicket(
-  secret: string,
-  { eventId, ticketId, keyId }: { eventId: string; ticketId: string; keyId: string },
-): string {
+type SignTicketArgs = { eventId: string; ticketId: string; keyId: string };
+
+export function signTicket(secret: string, { eventId, ticketId, keyId }: SignTicketArgs): string {
   const signature = sign(null, message(ticketId, keyId), privateKeyFor(secret, eventId, keyId));
 
   return `${VERSION}.${ticketId}.${keyId}.${signature.toString('base64url')}`;

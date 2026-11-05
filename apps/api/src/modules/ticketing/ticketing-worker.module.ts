@@ -5,6 +5,7 @@ import { EmailSender } from '../../core/email/email-sender.js';
 import { OutboxWorkerModule } from '../../core/outbox/outbox-worker.module.js';
 import { EventsWorkerModule } from '../events/index.js';
 import { OrdersWorkerModule } from '../orders/index.js';
+
 import {
   EVENT_REMINDERS_QUEUE,
   EventRemindersProcessor,

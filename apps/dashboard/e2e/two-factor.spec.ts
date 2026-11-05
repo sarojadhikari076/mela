@@ -1,4 +1,5 @@
 import { secretFrom, totpCode } from '../../api/test/support/totp';
+
 import { expect, test, type Page } from './support';
 
 const PASSWORD = 'e2e-only-test-password';

@@ -31,8 +31,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
-import { useLiveSignal, useLiveStatus } from '../../shared/live/live-provider';
 import { FormError } from '../../shared/forms/form-error';
+import { useLiveSignal, useLiveStatus } from '../../shared/live/live-provider';
 import { Panel } from '../../shared/panel';
 import { TextLink } from '../../shared/text-link';
 
@@ -42,17 +42,14 @@ const LIVE_POLL_MS = 15_000;
 
 const orders = (count: number) => formatPlural(count, 'order');
 
-function ConfirmDialog({
-  run,
-  isBusy,
-  onClose,
-  onConfirm,
-}: {
+export type ConfirmDialogProps = {
   run: RefundRun;
   isBusy: boolean;
   onClose: () => void;
   onConfirm: () => void;
-}) {
+};
+
+function ConfirmDialog({ run, isBusy, onClose, onConfirm }: ConfirmDialogProps) {
   const amount = formatMoney(run.remaining);
 
   return (
@@ -91,18 +88,20 @@ function ConfirmDialog({
   );
 }
 
+export type RefundRunPanelProps = {
+  organizationId: string;
+  eventId: string;
+  eventSlug: string;
+  eventName: string;
+};
+
 /** A cancelled event's refunds, started by someone allowed to move the money. Doc 07. */
 export function RefundRunPanel({
   organizationId,
   eventId,
   eventSlug,
   eventName,
-}: {
-  organizationId: string;
-  eventId: string;
-  eventSlug: string;
-  eventName: string;
-}) {
+}: RefundRunPanelProps) {
   const router = useRouter();
   const [run, setRun] = useState<RefundRun | null>(null);
   const [pollCount, setPollCount] = useState(0);

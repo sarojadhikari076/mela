@@ -26,9 +26,11 @@ function isAccepted(type: string): type is ImageContentType {
 
 const failure = (error: unknown) => new ImageUploadError(problemMessage(error, UNREACHABLE));
 
+type UploadImageArgs = { orgId: string; eventId: string };
+
 /** The file goes straight to storage, then the API checks it and makes it public. */
 export async function uploadImage(
-  path: { orgId: string; eventId: string },
+  path: UploadImageArgs,
   kind: ImageKind,
   file: File,
 ): Promise<ImageView> {

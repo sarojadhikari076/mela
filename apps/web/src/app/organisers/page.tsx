@@ -53,6 +53,16 @@ const FACTS = [
   { value: '12 hrs', label: 'of scanning at the door with no signal' },
 ];
 
+export type FeatureRowProps = {
+  index: string;
+  eyebrow: string;
+  title: ReactNode;
+  children: ReactNode;
+  visual: ReactNode;
+  link?: ReactNode;
+  flip?: boolean;
+};
+
 function FeatureRow({
   index,
   eyebrow,
@@ -61,15 +71,7 @@ function FeatureRow({
   visual,
   link,
   flip = false,
-}: {
-  index: string;
-  eyebrow: string;
-  title: ReactNode;
-  children: ReactNode;
-  visual: ReactNode;
-  link?: ReactNode;
-  flip?: boolean;
-}) {
+}: FeatureRowProps) {
   return (
     <section className="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20">
       <div className={`flex flex-col gap-5 ${flip ? 'lg:order-2' : ''}`}>

@@ -4,6 +4,15 @@ import { InputOTP, Label } from '@heroui/react';
 
 const DIGITS_ONLY = '^\\d+$';
 
+export type CodeInputProps = {
+  value: string;
+  onChange: (value: string) => void;
+  onComplete?: (value: string) => void;
+  error?: string | null;
+  isDisabled?: boolean;
+  label?: string;
+};
+
 /** Six digits from an authenticator app. Pasting `123 456` works, as apps often show it. */
 export function CodeInput({
   value,
@@ -12,14 +21,7 @@ export function CodeInput({
   error,
   isDisabled,
   label = 'Code from your authenticator app',
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  onComplete?: (value: string) => void;
-  error?: string | null;
-  isDisabled?: boolean;
-  label?: string;
-}) {
+}: CodeInputProps) {
   return (
     <div className="flex flex-col gap-2">
       <Label id="code-label">{label}</Label>

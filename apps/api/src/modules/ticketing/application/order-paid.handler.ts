@@ -9,6 +9,7 @@ import {
   OrdersRepository,
 } from '../../orders/index.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
+
 import { OrderEmailService } from './order-email.service.js';
 
 const payloadSchema = z.object({ orderId: z.uuid() });

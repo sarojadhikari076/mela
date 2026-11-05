@@ -1,5 +1,14 @@
 import type { ReactNode } from 'react';
 
+export type StatusScreenProps = {
+  code: string;
+  title: string;
+  children: ReactNode;
+  actions: ReactNode;
+  /** False inside the dashboard's shell, where the sidebar stays. */
+  isFullPage?: boolean;
+};
+
 /**
  * A whole page that says something went wrong, used for 400, 403, 404 and 500. The code is there
  * for support and search, so the sentence carries the meaning and the code stays quiet.
@@ -10,14 +19,7 @@ export function StatusScreen({
   children,
   actions,
   isFullPage = true,
-}: {
-  code: string;
-  title: string;
-  children: ReactNode;
-  actions: ReactNode;
-  /** False inside the dashboard's shell, where the sidebar stays. */
-  isFullPage?: boolean;
-}) {
+}: StatusScreenProps) {
   return (
     <main
       className={`mx-auto flex w-full max-w-lg flex-col justify-center gap-6 px-4 ${

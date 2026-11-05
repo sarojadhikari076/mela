@@ -7,11 +7,11 @@ import {
   invitationsControllerAccept,
   invitationsControllerPreview,
 } from '@ticketpulse/api-client';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 import type { InvitationPreview } from '@ticketpulse/contracts';
 import { useBrowserValue } from '@ticketpulse/ui';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
 import { browserApi } from '../../lib/browser/browser-api';
@@ -30,7 +30,9 @@ const CLOSED_MESSAGES = {
 
 type Loaded = { token: string; invitation: InvitationPreview };
 
-function Message({ title, body }: { title: string; body: string }) {
+export type MessageProps = { title: string; body: string };
+
+function Message({ title, body }: MessageProps) {
   return (
     <div className="flex flex-col gap-3">
       <Heading level={1} className="text-2xl">
@@ -44,7 +46,9 @@ function Message({ title, body }: { title: string; body: string }) {
   );
 }
 
-export function InvitationPanel({ signedInEmail }: { signedInEmail: string | null }) {
+export type InvitationPanelProps = { signedInEmail: string | null };
+
+export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [isGone, setIsGone] = useState(false);

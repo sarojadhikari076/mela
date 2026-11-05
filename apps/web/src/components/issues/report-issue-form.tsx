@@ -45,8 +45,10 @@ const KIND_HINTS: Record<ReportIssue['kind'], string> = {
   OTHER: 'Anything else the organiser should know.',
 };
 
+export type EmergencyNoteProps = { isProminent: boolean };
+
 /** Always on screen for safety, because the form is no help in an emergency. */
-function EmergencyNote({ isProminent }: { isProminent: boolean }) {
+function EmergencyNote({ isProminent }: EmergencyNoteProps) {
   return (
     <div
       className={`flex gap-3 rounded-lg p-4 text-sm ${
@@ -63,7 +65,9 @@ function EmergencyNote({ isProminent }: { isProminent: boolean }) {
   );
 }
 
-function Sent({ reference, slug }: { reference: string; slug: string }) {
+export type SentProps = { reference: string; slug: string };
+
+function Sent({ reference, slug }: SentProps) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -95,17 +99,19 @@ function Sent({ reference, slug }: { reference: string; slug: string }) {
   );
 }
 
+export type ReportIssueFormProps = {
+  slug: string;
+  eventName: string;
+  organiserName: string;
+  orderCode: string | undefined;
+};
+
 export function ReportIssueForm({
   slug,
   eventName,
   organiserName,
   orderCode,
-}: {
-  slug: string;
-  eventName: string;
-  organiserName: string;
-  orderCode: string | undefined;
-}) {
+}: ReportIssueFormProps) {
   const [orderToken, setOrderToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);

@@ -9,6 +9,7 @@ import { EmptyState } from '@ticketpulse/ui';
 import { browserApi } from '../../lib/browser/browser-api';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
+
 import { OrderDrawer, useOpenOrder } from './order-drawer';
 
 const COLUMNS: DataColumn<Attendee>[] = [
@@ -51,13 +52,12 @@ const COLUMNS: DataColumn<Attendee>[] = [
   },
 ];
 
-export function AttendeesDownload({
-  organizationId,
-  eventId,
-}: {
+export type AttendeesDownloadProps = {
   organizationId: string;
   eventId: string;
-}) {
+};
+
+export function AttendeesDownload({ organizationId, eventId }: AttendeesDownloadProps) {
   return (
     <DownloadButton
       fileName="attendees"
@@ -72,6 +72,14 @@ export function AttendeesDownload({
   );
 }
 
+export type AttendeesTableProps = {
+  page: Page<Attendee>;
+  organizationId: string;
+  canReadHealth: boolean;
+  canRefund: boolean;
+  isFiltered: boolean;
+};
+
 /** Each row is one way in. Choosing one opens the order it came from. */
 export function AttendeesTable({
   page,
@@ -79,13 +87,7 @@ export function AttendeesTable({
   canReadHealth,
   canRefund,
   isFiltered,
-}: {
-  page: Page<Attendee>;
-  organizationId: string;
-  canReadHealth: boolean;
-  canRefund: boolean;
-  isFiltered: boolean;
-}) {
+}: AttendeesTableProps) {
   const { orderId, open, close } = useOpenOrder();
 
   return (

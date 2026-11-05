@@ -5,16 +5,12 @@ import { redirect } from 'next/navigation';
 
 import { EventForm } from '../../../../../../components/events/event-form';
 import { EventImages } from '../../../../../../components/events/event-images';
-import { requireEvent } from '../../../../../../lib/server/event-route';
+import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Event settings · TicketPulse' };
 
 /** Everything about an event that isn't a ticket, split up so nothing is a long scroll. */
-export default async function EventSettingsPage({
-  params,
-}: {
-  params: Promise<{ eventSlug: string }>;
-}) {
+export default async function EventSettingsPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/settings');
 

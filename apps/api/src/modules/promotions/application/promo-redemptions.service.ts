@@ -25,6 +25,23 @@ export type AppliedPromo = {
   ticketTypeIds: string[];
 };
 
+type ApplyArgs = {
+  eventId: string;
+  checkoutId: string;
+  code: string;
+  currency: string;
+  /** Empty until the buyer gets there. `rebind` checks their limit once they do. */
+  email: string;
+  ticketTypeIds: string[];
+};
+
+type CheckArgs = {
+  eventId: string;
+  code: string;
+  currency: string;
+  ticketTypeIds: string[];
+};
+
 /**
  * A promise that a code's use is reserved for a checkout, like a hold is for capacity. Checkout
  * applies `discount` to `ticketTypeIds` through `calculatePrice`.
@@ -39,12 +56,7 @@ export class PromoRedemptionsService {
   ) {}
 
   /** Everything that needs no use taken, so a bad code changes nothing. */
-  async check(input: {
-    eventId: string;
-    code: string;
-    currency: string;
-    ticketTypeIds: string[];
-  }): Promise<AppliedPromo> {
+  async check(input: CheckArgs): Promise<AppliedPromo> {
     const text = promoCodeTextSchema.safeParse(input.code);
     const record = text.success ? await this.codes.findByCode(input.eventId, text.data) : null;
     const ticketTypeIds = record ? appliesTo(record.ticketTypeIds, input.ticketTypeIds) : [];
@@ -70,15 +82,7 @@ export class PromoRedemptionsService {
     };
   }
 
-  async apply(input: {
-    eventId: string;
-    checkoutId: string;
-    code: string;
-    currency: string;
-    /** Empty until the buyer gets there. `rebind` checks their limit once they do. */
-    email: string;
-    ticketTypeIds: string[];
-  }): Promise<AppliedPromo> {
+  async apply(input: ApplyArgs): Promise<AppliedPromo> {
     const { organizationId } = this.tenant;
     const applied = await this.check(input);
     const { checkoutId, eventId, email } = input;

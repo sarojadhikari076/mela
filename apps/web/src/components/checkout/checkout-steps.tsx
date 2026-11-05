@@ -4,8 +4,10 @@ const STEPS = ['Tickets', 'Your details', 'Payment'] as const;
 
 export type CheckoutStep = (typeof STEPS)[number];
 
+export type CheckoutStepsProps = { current: CheckoutStep };
+
 /** Doc 04's three short steps, so a buyer can see how little is left. */
-export function CheckoutSteps({ current }: { current: CheckoutStep }) {
+export function CheckoutSteps({ current }: CheckoutStepsProps) {
   const position = STEPS.indexOf(current);
 
   return (

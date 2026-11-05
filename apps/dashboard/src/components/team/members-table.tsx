@@ -24,19 +24,18 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
-import { ChangeRoleDialog } from './change-role-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
-export function MembersTable({
-  organizationId,
-  page,
-  actorRole,
-}: {
+import { ChangeRoleDialog } from './change-role-dialog';
+
+export type MembersTableProps = {
   organizationId: string;
   page: Page<Member>;
   actorRole: OrganizationRole;
-}) {
+};
+
+export function MembersTable({ organizationId, page, actorRole }: MembersTableProps) {
   const router = useRouter();
   const [changing, setChanging] = useState<Member | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);

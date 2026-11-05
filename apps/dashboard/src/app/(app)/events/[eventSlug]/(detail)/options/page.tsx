@@ -2,16 +2,12 @@ import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { OptionGroupsManager } from '../../../../../../components/tickets/option-groups-manager';
+import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 import { getOptionGroups, getTicketTypes } from '../../../../../../lib/server/session';
-import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Options · TicketPulse' };
 
-export default async function EventOptionsPage({
-  params,
-}: {
-  params: Promise<{ eventSlug: string }>;
-}) {
+export default async function EventOptionsPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/options');
   const eventId = event.id;

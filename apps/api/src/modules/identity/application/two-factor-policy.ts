@@ -3,6 +3,7 @@ import { needsTwoFactor, type CurrentUser, type OrganizationRole } from '@ticket
 
 import { EnvService } from '../../../core/config/env.service.js';
 import { TwoFactorRequiredError } from '../domain/identity-errors.js';
+
 import { UserDirectory } from './user-directory.js';
 
 /** Better Auth adds this to the session's user once its two-factor plugin is on. */

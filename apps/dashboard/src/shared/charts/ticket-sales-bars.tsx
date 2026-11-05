@@ -3,8 +3,10 @@ import { formatCount, formatMoney } from '@ticketpulse/i18n';
 
 const SHOWN = 6;
 
+export type TicketSalesBarsProps = { tickets: SalesSummary['byTicket'] };
+
 /** What's earning the money, largest first, with every figure in words. */
-export function TicketSalesBars({ tickets }: { tickets: SalesSummary['byTicket'] }) {
+export function TicketSalesBars({ tickets }: TicketSalesBarsProps) {
   const ranked = [...tickets]
     .sort((first, second) => second.revenue.amountMinor - first.revenue.amountMinor)
     .slice(0, SHOWN);

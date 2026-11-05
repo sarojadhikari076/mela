@@ -49,7 +49,9 @@ const selection = (change: Partial<RefundSelection>): RefundSelection => ({
   ...change,
 });
 
-const choose = (change: { ticketIds?: string[]; includeFees?: boolean; quantity?: number }) =>
+type ChooseArgs = { ticketIds?: string[]; includeFees?: boolean; quantity?: number };
+
+const choose = (change: ChooseArgs) =>
   selection({
     kind: 'ITEMS',
     ticketIds: change.ticketIds ?? [],

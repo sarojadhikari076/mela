@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Clock } from '../../../core/time/clock.js';
 import { PaymentAccountsRepository, PaymentGateway } from '../../payments/index.js';
 import { CheckoutsRepository, type OpenPayment } from '../infrastructure/checkouts.repository.js';
+
 import { CheckoutCompletion } from './checkout-completion.service.js';
 
 const MINUTE_MS = 60_000;

@@ -7,16 +7,17 @@ import { signInSchema, type SignInInput } from '@ticketpulse/contracts';
 import { FormTextField } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-
-import { nextQuery } from '../../lib/auth-params';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { nextQuery } from '../../lib/auth-params';
 import { authClient, runAuthCallFor } from '../../lib/browser/auth-client';
 import { FormError } from '../../shared/forms/form-error';
 import { TextLink } from '../../shared/text-link';
 
-export function SignInForm({ next = '/' }: { next?: Route }) {
+export type SignInFormProps = { next?: Route };
+
+export function SignInForm({ next = '/' }: SignInFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<SignInInput>({

@@ -42,6 +42,7 @@ import { useMemo, useState } from 'react';
 import { browserApi } from '../../lib/browser/browser-api';
 import { TICKET_SALES_STATE_LABELS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
+
 import { detectCollisions, type Column } from './board-columns';
 import { BoardSummary, FeeInfo } from './board-header';
 import { REVEAL_ON_CARD, SortableCard, SortableColumn } from './board-sortable';
@@ -66,6 +67,16 @@ const STARTER_LABELS: Record<CategoryStarter, string> = {
   CONFERENCE: 'Conference',
 };
 
+export type TicketBoardProps = {
+  organizationId: string;
+  event: EventView;
+  categories: CategoryView[];
+  pools: PoolView[];
+  optionGroups: OptionGroupView[];
+  ticketTypes: BoardTicket[];
+  canEdit: boolean;
+};
+
 export function TicketBoard({
   organizationId,
   event,
@@ -74,15 +85,7 @@ export function TicketBoard({
   optionGroups,
   ticketTypes,
   canEdit,
-}: {
-  organizationId: string;
-  event: EventView;
-  categories: CategoryView[];
-  pools: PoolView[];
-  optionGroups: OptionGroupView[];
-  ticketTypes: BoardTicket[];
-  canEdit: boolean;
-}) {
+}: TicketBoardProps) {
   const router = useRouter();
   const path = { orgId: organizationId, eventId: event.id };
   const moves = useBoardMoves(path, categories, ticketTypes);

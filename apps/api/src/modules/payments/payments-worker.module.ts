@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 
 import { OutboxWorkerModule } from '../../core/outbox/outbox-worker.module.js';
+
 import {
   ACCOUNT_RECONCILIATION_QUEUE,
   AccountReconciliationProcessor,

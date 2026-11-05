@@ -3,17 +3,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EnvService } from '../config/env.service.js';
 import type { PrismaService } from '../database/prisma.service.js';
+
 import { HealthService } from './health.service.js';
 
 const env = { get: () => 'test-release' } as unknown as EnvService;
 
+type HealthServiceArgs = {
+  query?: () => Promise<unknown>;
+  redisGet?: () => Promise<string | null>;
+};
+
 function healthService({
   query = () => Promise.resolve([{ '?column?': 1 }]),
   redisGet = () => Promise.resolve(null),
-}: {
-  query?: () => Promise<unknown>;
-  redisGet?: () => Promise<string | null>;
-}): HealthService {
+}: HealthServiceArgs): HealthService {
   const prisma = { $queryRaw: query } as unknown as PrismaService;
   const queue = {
     getBackend: () => ({ client: Promise.resolve({ get: redisGet }) }),

@@ -7,7 +7,9 @@ import { useState } from 'react';
 
 import { EventImage } from '../event-image';
 
-function EventHeading({ checkout: { eventName, event } }: { checkout: CheckoutView }) {
+export type EventHeadingProps = { checkout: CheckoutView };
+
+function EventHeading({ checkout: { eventName, event } }: EventHeadingProps) {
   const { startsAt, timezone: timeZone, venueName, city, coverImageUrl } = event;
 
   return (
@@ -30,7 +32,9 @@ function EventHeading({ checkout: { eventName, event } }: { checkout: CheckoutVi
   );
 }
 
-function Lines({ checkout }: { checkout: CheckoutView }) {
+export type LinesProps = { checkout: CheckoutView };
+
+function Lines({ checkout }: LinesProps) {
   return (
     <>
       <ul className="flex flex-col gap-2 border-t border-separator pt-3">
@@ -68,8 +72,10 @@ function Lines({ checkout }: { checkout: CheckoutView }) {
   );
 }
 
+export type OrderSummaryProps = { checkout: CheckoutView };
+
 /** Always in view on a wide screen, and one tap away on a phone, with the total always showing. */
-export function OrderSummary({ checkout }: { checkout: CheckoutView }) {
+export function OrderSummary({ checkout }: OrderSummaryProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (

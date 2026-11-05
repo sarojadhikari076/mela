@@ -42,21 +42,17 @@ function choiceLabel({ name, priceChange, isAvailable = true }: Question['choice
   return `${name}${price}${isAvailable ? '' : ' (sold out)'}`;
 }
 
-/** One question: a list to pick from, boxes to tick, or a place to type. */
-export function OptionField({
-  question,
-  context,
-  answer,
-  error,
-  onChange,
-}: {
+export type OptionFieldProps = {
   question: Question;
   /** Tells apart the same question asked about two tickets, for a screen reader. */
   context?: string;
   answer: Answer;
   error?: string | undefined;
   onChange: (answer: Answer) => void;
-}) {
+};
+
+/** One question: a list to pick from, boxes to tick, or a place to type. */
+export function OptionField({ question, context, answer, error, onChange }: OptionFieldProps) {
   const { name, description, type, isRequired, isSensitive, choices } = question;
   const title = `${name}${isRequired ? '' : ' (optional)'}`;
   const accessibleName = context ? `${name} for ${context}` : name;

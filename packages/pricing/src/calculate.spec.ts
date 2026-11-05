@@ -112,12 +112,15 @@ describe('quoteTicket', () => {
   });
 });
 
+type PriceInput = {
+  lines: { unitPriceMinor: number; quantity: number }[];
+  feeMode: FeeMode;
+  vatRateBp?: number;
+};
+
 describe('calculatePrice', () => {
-  const price = (input: {
-    lines: { unitPriceMinor: number; quantity: number }[];
-    feeMode: FeeMode;
-    vatRateBp?: number;
-  }) => calculatePrice({ currency: 'GBP', feeSchedule: schedule, vatRateBp: 0, ...input });
+  const price = (input: PriceInput) =>
+    calculatePrice({ currency: 'GBP', feeSchedule: schedule, vatRateBp: 0, ...input });
 
   it('records what produced the result, so an order can explain itself for years', () => {
     expect(

@@ -13,7 +13,9 @@ import { useForm } from 'react-hook-form';
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
 import { FormError } from '../../shared/forms/form-error';
 
-export function SignUpForm({ next = '/' }: { next?: Route }) {
+export type SignUpFormProps = { next?: Route };
+
+export function SignUpForm({ next = '/' }: SignUpFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<SignUpInput>({

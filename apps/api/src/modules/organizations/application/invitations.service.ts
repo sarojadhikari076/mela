@@ -34,6 +34,8 @@ const STATES: Record<string, InvitationState> = { revoked: 'REVOKED', accepted: 
 
 const newNonce = () => randomBytes(NONCE_BYTES).toString('base64url');
 
+type AcceptArgs = { id: string; email: string };
+
 @Injectable()
 export class InvitationsService {
   constructor(
@@ -147,7 +149,7 @@ export class InvitationsService {
     };
   }
 
-  async accept(token: string, user: { id: string; email: string }): Promise<Membership> {
+  async accept(token: string, user: AcceptArgs): Promise<Membership> {
     const record = await this.fromToken(token);
 
     if (record.email !== user.email.toLowerCase()) {

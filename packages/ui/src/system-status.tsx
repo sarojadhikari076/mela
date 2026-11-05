@@ -18,7 +18,9 @@ function summarise(readiness: Readiness | null) {
   return { label: 'All systems running', color: 'success' } as const;
 }
 
-function StatusRow({ label, value }: { label: string; value: string }) {
+export type StatusRowProps = { label: string; value: string };
+
+function StatusRow({ label, value }: StatusRowProps) {
   return (
     <div className="flex items-baseline justify-between gap-6 py-2">
       <dt className="text-muted">{label}</dt>
@@ -27,7 +29,9 @@ function StatusRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function SystemStatus({ readiness }: { readiness: Readiness | null }) {
+export type SystemStatusProps = { readiness: Readiness | null };
+
+export function SystemStatus({ readiness }: SystemStatusProps) {
   const { label, color } = summarise(readiness);
 
   return (

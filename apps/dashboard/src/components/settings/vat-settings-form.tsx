@@ -83,15 +83,13 @@ function vatExample(vatRateBp: string): string {
   return `Your prices include VAT, so a ${display(EXAMPLE_PRICE_MINOR)} ticket contains ${display(vatMinor)} of it. Reports show that figure, and each order keeps the rate it was sold at.`;
 }
 
-export function VatSettingsForm({
-  organizationId,
-  settings,
-  canEdit,
-}: {
+export type VatSettingsFormProps = {
   organizationId: string;
   settings: VatSettings;
   canEdit: boolean;
-}) {
+};
+
+export function VatSettingsForm({ organizationId, settings, canEdit }: VatSettingsFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState, reset } = useForm<VatFormValues>({

@@ -5,6 +5,7 @@ import { EventsWorkerModule } from '../events/index.js';
 import { InventoryWorkerModule } from '../inventory/index.js';
 import { MediaModule } from '../media/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
+
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
 import {
   PUBLISH_SCHEDULED_QUEUE,

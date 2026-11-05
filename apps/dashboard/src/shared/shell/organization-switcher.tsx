@@ -2,11 +2,12 @@
 
 import { Plus } from '@gravity-ui/icons';
 import { toast } from '@heroui/react';
-import { useRouter } from 'next/navigation';
 import type { Membership } from '@ticketpulse/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
+import { useRouter } from 'next/navigation';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+
 import { SidebarPicker, type SidebarPickerItem } from './sidebar-picker';
 import { useSidebar } from './sidebar-state';
 
@@ -28,13 +29,12 @@ function toItem({ id, name, role }: Membership): SidebarPickerItem {
   };
 }
 
-export function OrganizationSwitcher({
-  organizations,
-  activeId,
-}: {
+export type OrganizationSwitcherProps = {
   organizations: Membership[];
   activeId: string;
-}) {
+};
+
+export function OrganizationSwitcher({ organizations, activeId }: OrganizationSwitcherProps) {
   const router = useRouter();
   const { isCollapsed, onNavigate } = useSidebar();
   const active = organizations.find(({ id }) => id === activeId);

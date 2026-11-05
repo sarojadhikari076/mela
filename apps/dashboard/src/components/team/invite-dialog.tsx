@@ -15,20 +15,19 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { FormDialog } from '../../shared/forms/form-dialog';
 import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField } from '../../shared/forms/form-select-field';
-import { FormDialog } from '../../shared/forms/form-dialog';
+
 import { roleOptions } from './role-field';
 
-export function InviteDialog({
-  organizationId,
-  actorRole,
-  onClose,
-}: {
+export type InviteDialogProps = {
   organizationId: string;
   actorRole: OrganizationRole;
   onClose: () => void;
-}) {
+};
+
+export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialogProps) {
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<InviteMemberInput>({

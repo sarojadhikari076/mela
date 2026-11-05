@@ -40,12 +40,13 @@ import {
   PROMO_STATE_COLORS,
   PROMO_STATE_LABELS,
 } from '../../lib/labels/promo-labels';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
 import { ListPage } from '../../shared/data/list-page';
 import { ListScope, useList } from '../../shared/data/list-scope';
 import { ListToolbar } from '../../shared/data/list-toolbar';
-import { ConfirmDialog } from '../../shared/confirm-dialog';
+
 import { PromoCodeDrawer } from './promo-code-drawer';
 
 const STATE_FILTER = {
@@ -61,16 +62,14 @@ function appliesTo(code: PromoCodeView, tickets: TicketTypeView[]): string {
   return names.length === 0 ? 'Every ticket' : names.join(', ');
 }
 
-/** Inside the list's scope, because what it acts on is whatever the filters show. */
-function ListActions({
-  organizationId,
-  eventId,
-  canEdit,
-}: {
+export type ListActionsProps = {
   organizationId: string;
   eventId: string;
   canEdit: boolean;
-}) {
+};
+
+/** Inside the list's scope, because what it acts on is whatever the filters show. */
+function ListActions({ organizationId, eventId, canEdit }: ListActionsProps) {
   const router = useRouter();
   const { params } = useList();
   const [isBusy, setIsBusy] = useState(false);
@@ -144,6 +143,17 @@ function ListActions({
   );
 }
 
+export type PromoCodesManagerProps = {
+  organizationId: string;
+  eventId: string;
+  timezone: string;
+  page: Page<PromoCodeView>;
+  batches: PromoBatchList['items'];
+  tickets: TicketTypeView[];
+  canEdit: boolean;
+  isFiltered: boolean;
+};
+
 export function PromoCodesManager({
   organizationId,
   eventId,
@@ -153,16 +163,7 @@ export function PromoCodesManager({
   tickets,
   canEdit,
   isFiltered,
-}: {
-  organizationId: string;
-  eventId: string;
-  timezone: string;
-  page: Page<PromoCodeView>;
-  batches: PromoBatchList['items'];
-  tickets: TicketTypeView[];
-  canEdit: boolean;
-  isFiltered: boolean;
-}) {
+}: PromoCodesManagerProps) {
   const router = useRouter();
   const [editing, setEditing] = useState<{ promoCode?: PromoCodeView; isBatch?: boolean } | null>(
     null,

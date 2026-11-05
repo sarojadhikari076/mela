@@ -2,8 +2,8 @@ import { Heading, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 
 import { CreateOrganizationForm } from '../../../../components/organizations/create-organization-form';
-import { TextLink } from '../../../../shared/text-link';
 import { getMemberships } from '../../../../lib/server/session';
+import { TextLink } from '../../../../shared/text-link';
 
 export const metadata: Metadata = { title: 'Create your organisation · TicketPulse' };
 

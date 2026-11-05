@@ -28,13 +28,12 @@ const SidebarContext = createContext<SidebarState>({
 
 export const useSidebar = () => use(SidebarContext);
 
-export function SidebarProvider({
-  defaultCollapsed,
-  children,
-}: {
+export type SidebarProviderProps = {
   defaultCollapsed: boolean;
   children: ReactNode;
-}) {
+};
+
+export function SidebarProvider({ defaultCollapsed, children }: SidebarProviderProps) {
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
 
   const toggle = useCallback(() => {
@@ -65,14 +64,13 @@ export function SidebarProvider({
   return <SidebarContext value={value}>{children}</SidebarContext>;
 }
 
-/** The phone drawer always shows labels, whatever the desktop sidebar is doing. */
-export function ExpandedSidebarScope({
-  onNavigate,
-  children,
-}: {
+export type ExpandedSidebarScopeProps = {
   onNavigate: () => void;
   children: ReactNode;
-}) {
+};
+
+/** The phone drawer always shows labels, whatever the desktop sidebar is doing. */
+export function ExpandedSidebarScope({ onNavigate, children }: ExpandedSidebarScopeProps) {
   const value = useMemo(
     () => ({ isCollapsed: false, toggle: () => undefined, onNavigate }),
     [onNavigate],

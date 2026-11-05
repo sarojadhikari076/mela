@@ -19,6 +19,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { TenantContext } from '../src/core/tenancy/tenant-context.js';
 import { HoldsService } from '../src/modules/inventory/index.js';
+
 import {
   addMember,
   assignToEvent,

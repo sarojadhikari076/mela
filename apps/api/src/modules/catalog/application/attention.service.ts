@@ -17,6 +17,7 @@ import { attentionKindFor } from '../domain/attention.js';
 import { resolveSalesStates } from '../domain/sales-state.js';
 import { OptionGroupsRepository } from '../infrastructure/option-groups.repository.js';
 import { TicketTypesRepository } from '../infrastructure/ticket-types.repository.js';
+
 import { stockOf } from './ticket-types.service.js';
 
 const EVENTS_CHECKED = 50;

@@ -1,9 +1,13 @@
 import type { z } from 'zod';
 
-type RawParams = Record<string, string | string[] | undefined>;
+/**
+ * A page's query string as Next.js hands it over. A repeated parameter arrives as an array, which
+ * is why nothing reads one of these directly: `readListParams` narrows it against the API's schema.
+ */
+export type ListQuery = Record<string, string | string[] | undefined>;
 
 /** Repeating a parameter in an address makes an array, and only the first one counts. */
-const single = (params: RawParams) =>
+const single = (params: ListQuery) =>
   Object.fromEntries(
     Object.entries(params).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]),
   );
@@ -14,7 +18,7 @@ const single = (params: RawParams) =>
  */
 export function readListParams<Schema extends z.ZodType<object>>(
   schema: Schema,
-  params: RawParams,
+  params: ListQuery,
 ): z.output<Schema> {
   const values = single(params);
   const parsed = schema.safeParse(values);

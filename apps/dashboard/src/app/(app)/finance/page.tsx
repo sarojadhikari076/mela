@@ -2,16 +2,8 @@ import { CreditCard } from '@gravity-ui/icons';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { Kpi, KpiGroup } from '../../../shared/charts/kpi';
-import { RangeTabs } from '../../../shared/charts/range-tabs';
-import { SalesChart } from '../../../shared/charts/sales-chart';
-import { TrendChip } from '../../../shared/charts/trend-chip';
-import { ListScope } from '../../../shared/data/list-scope';
 import { EventRevenueTable } from '../../../components/orders/event-revenue-table';
 import { FinanceDownload } from '../../../components/orders/finance-download';
-import { Panel } from '../../../shared/panel';
-import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
-import { PageHeader } from '../../../shared/shell/page-header';
 import { describeRange, readSalesRange } from '../../../lib/sales-range';
 import {
   getActiveMembership,
@@ -20,17 +12,25 @@ import {
   getOrganizationTrend,
   getSalesByEvent,
 } from '../../../lib/server/session';
+import { Kpi, KpiGroup } from '../../../shared/charts/kpi';
+import { RangeTabs } from '../../../shared/charts/range-tabs';
+import { SalesChart } from '../../../shared/charts/sales-chart';
+import { TrendChip } from '../../../shared/charts/trend-chip';
+import { ListScope } from '../../../shared/data/list-scope';
+import { Panel } from '../../../shared/panel';
+import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
+import { PageHeader } from '../../../shared/shell/page-header';
 
 export const metadata: Metadata = { title: 'Finance · TicketPulse' };
 
 const TITLE = 'Finance';
 const DESCRIPTION = 'Track sales, fees and what reaches your bank.';
 
-export default async function FinancePage({
-  searchParams,
-}: {
+export type FinancePageProps = {
   searchParams: Promise<{ days?: string | string[] }>;
-}) {
+};
+
+export default async function FinancePage({ searchParams }: FinancePageProps) {
   const organization = await getActiveMembership();
   const days = readSalesRange((await searchParams).days);
   const [sales, trend, byEvent] = organization

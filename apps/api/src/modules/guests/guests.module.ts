@@ -5,6 +5,7 @@ import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
 import { OrdersModule } from '../orders/index.js';
 import { TicketingModule } from '../ticketing/index.js';
+
 import { GuestsController } from './api/guests.controller.js';
 import { GuestsService } from './application/guests.service.js';
 import { GuestImportsRepository } from './infrastructure/guest-imports.repository.js';

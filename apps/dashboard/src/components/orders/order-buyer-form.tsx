@@ -22,18 +22,15 @@ type BuyerFields = z.input<typeof updateOrderBuyerSchema>;
 
 const CONFLICT = 'Someone else changed this order. Close this and open it again.';
 
-/** A fix to who bought this. The tickets, prices and answers stay exactly as they were. */
-export function OrderBuyerForm({
-  organizationId,
-  order,
-  onDone,
-  onBack,
-}: {
+export type OrderBuyerFormProps = {
   organizationId: string;
   order: OrderDetail;
   onDone: (order: OrderDetail) => void;
   onBack: () => void;
-}) {
+};
+
+/** A fix to who bought this. The tickets, prices and answers stay exactly as they were. */
+export function OrderBuyerForm({ organizationId, order, onDone, onBack }: OrderBuyerFormProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,

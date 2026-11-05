@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { DomainEventRegistry } from '../../../core/outbox/domain-event-registry.js';
 import { REFUND_CHANGED_TOPIC } from '../../payments/index.js';
+
 import { RefundSettlement } from './refund-settlement.service.js';
 
 const payloadSchema = z.object({ accountId: z.string(), stripeRefundId: z.string() });

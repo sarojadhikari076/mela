@@ -6,8 +6,10 @@ import { usePathname } from 'next/navigation';
 
 import { eventNavItems } from '../../lib/navigation';
 
+export type EventTabsProps = { eventId: string; canEdit: boolean };
+
 /** The sidebar does this job on a wide screen. A phone would need to open the drawer first. */
-export function EventTabs({ eventId, canEdit }: { eventId: string; canEdit: boolean }) {
+export function EventTabs({ eventId, canEdit }: EventTabsProps) {
   const pathname = usePathname();
   const tabs = eventNavItems(eventId, canEdit);
 

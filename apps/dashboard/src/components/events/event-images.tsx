@@ -13,13 +13,12 @@ type ArtworkKind = 'EVENT_COVER' | 'EVENT_LOGO';
 
 const UNREACHABLE = "We couldn't save that. Check your connection and try again.";
 
-export function EventImages({
-  organizationId,
-  event,
-}: {
+export type EventImagesProps = {
   organizationId: string;
   event: EventView;
-}) {
+};
+
+export function EventImages({ organizationId, event }: EventImagesProps) {
   const router = useRouter();
   const path = { orgId: organizationId, eventId: event.id };
 

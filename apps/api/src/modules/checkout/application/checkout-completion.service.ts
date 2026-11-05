@@ -10,8 +10,8 @@ import { HoldsService, InsufficientCapacityError } from '../../inventory/index.j
 import { newOrderCode, OrdersRepository } from '../../orders/index.js';
 import { PaymentAccountsRepository, PaymentGateway } from '../../payments/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
-import { parseAttendees } from '../domain/checkout-attendees.js';
 import { parseItemAnswers, parseOrderAnswers, toOrderAnswer } from '../domain/checkout-answers.js';
+import { parseAttendees } from '../domain/checkout-attendees.js';
 import { priceOf } from '../domain/checkout-price.js';
 import {
   CheckoutsRepository,

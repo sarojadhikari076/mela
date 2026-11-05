@@ -32,8 +32,10 @@ async function linkFrom(page: Page, email: string, subject: string): Promise<str
   return link;
 }
 
+type ReportArgs = { summary: string; email: string };
+
 /** From the event page, as an attendee would. Returns the reference shown. */
-async function report(page: Page, { summary, email }: { summary: string; email: string }) {
+async function report(page: Page, { summary, email }: ReportArgs) {
   await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
   await page.getByRole('link', { name: 'Report a problem' }).click();
   await expect(page.getByRole('heading', { name: 'Report a problem' })).toBeVisible();

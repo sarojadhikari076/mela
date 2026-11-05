@@ -5,6 +5,7 @@ import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository } from '../../orders/index.js';
+
 import { OrderEmailService } from './order-email.service.js';
 
 const HOUR_MS = 3_600_000;

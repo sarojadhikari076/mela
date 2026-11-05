@@ -5,6 +5,7 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
+
 import {
   addMember,
   anyAddress,

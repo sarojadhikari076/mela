@@ -19,14 +19,13 @@ const LINKS: Record<EventReadinessCheck, (eventSlug: string) => string> = {
   PAYOUTS: () => '/settings?tab=payouts',
 };
 
-/** Follows the API's checks, so this can never disagree with what publishing will accept. */
-export function SetupChecklist({
-  event,
-  readiness: { checks, isReady },
-}: {
+export type SetupChecklistProps = {
   event: EventView;
   readiness: EventReadiness;
-}) {
+};
+
+/** Follows the API's checks, so this can never disagree with what publishing will accept. */
+export function SetupChecklist({ event, readiness: { checks, isReady } }: SetupChecklistProps) {
   const required = checks.filter(({ isRequired }) => isRequired);
   const done = required.filter(({ isDone }) => isDone).length;
 

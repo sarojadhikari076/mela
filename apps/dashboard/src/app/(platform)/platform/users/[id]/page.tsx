@@ -8,21 +8,23 @@ import { formatDate, formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
-import { Panel } from '../../../../../shared/panel';
 import {
   PlatformRoleSelect,
   UserActions,
 } from '../../../../../components/platform/platform-actions';
 import { AuditSentence } from '../../../../../components/platform/platform-tables';
-import { PageHeader } from '../../../../../shared/shell/page-header';
 import { getPlatformUser } from '../../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../../lib/server/session';
+import { Panel } from '../../../../../shared/panel';
+import { PageHeader } from '../../../../../shared/shell/page-header';
 
 export const metadata: Metadata = { title: 'Person · Platform · TicketPulse' };
 
 const LONDON = { timeZone: 'Europe/London' };
 
-export default async function PlatformUserPage({ params }: { params: Promise<{ id: string }> }) {
+export type PlatformUserPageProps = { params: Promise<{ id: string }> };
+
+export default async function PlatformUserPage({ params }: PlatformUserPageProps) {
   const { id } = await params;
   const [detail, me] = await Promise.all([getPlatformUser(id), getCurrentUser()]);
   const { user, memberships, history, activeSessions } = detail;

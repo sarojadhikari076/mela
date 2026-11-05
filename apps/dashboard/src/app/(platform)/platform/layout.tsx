@@ -7,23 +7,25 @@ import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { PlatformNav } from '../../../components/platform/platform-nav';
+import { SIDEBAR_COOKIE } from '../../../lib/navigation';
+import { getPlatformEvents } from '../../../lib/server/platform';
+import { signInReturningHere } from '../../../lib/server/return-path';
+import { getCurrentUser } from '../../../lib/server/session';
 import { MobileNav } from '../../../shared/shell/mobile-nav';
 import { DesktopSidebar, SidebarToggle } from '../../../shared/shell/sidebar';
 import { SidebarBrand } from '../../../shared/shell/sidebar-brand';
 import { SidebarProvider } from '../../../shared/shell/sidebar-state';
 import { UserMenu } from '../../../shared/shell/user-menu';
-import { SIDEBAR_COOKIE } from '../../../lib/navigation';
-import { getPlatformEvents } from '../../../lib/server/platform';
-import { getCurrentUser } from '../../../lib/server/session';
-import { signInReturningHere } from '../../../lib/server/return-path';
 
 export const metadata: Metadata = { title: 'Platform · TicketPulse', robots: { index: false } };
+
+export type PlatformLayoutProps = { children: ReactNode };
 
 /**
  * TicketPulse's own back office, for its staff, outside any organisation. Anyone else gets Not
  * found, as the API answers them, so the console's address tells an outsider nothing.
  */
-export default async function PlatformLayout({ children }: { children: ReactNode }) {
+export default async function PlatformLayout({ children }: PlatformLayoutProps) {
   const user = await getCurrentUser();
 
   if (!user) {

@@ -6,13 +6,14 @@ import { ClsService } from 'nestjs-cls';
 
 import { AuditLog, SYSTEM_ACTOR } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
-import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { toCsv } from '../../../core/http/csv.js';
+import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { EventNotCancelledError, RefundRunNotRetryableError } from '../domain/refund-errors.js';
 import { RefundRunsRepository } from '../infrastructure/refund-runs.repository.js';
+
 import { RefundsService } from './refunds.service.js';
 
 const BATCH_SIZE = 20;
@@ -39,6 +40,8 @@ function keyFor(runId: string, attempt: number, orderId: string): string {
 }
 
 type Run = NonNullable<Awaited<ReturnType<RefundRunsRepository['find']>>>;
+
+type RefundOneArgs = { id: string; totalMinor: number };
 
 /**
  * Doc 07's bulk refund. A person starts it, because cancelling an event doesn't need the role that
@@ -187,7 +190,7 @@ export class RefundRunsService {
     ]);
   }
 
-  private async refundOne(run: Run, order: { id: string; totalMinor: number }): Promise<void> {
+  private async refundOne(run: Run, order: RefundOneArgs): Promise<void> {
     if (order.totalMinor === 0) {
       await this.refunds.cancel(order.id, { returnToSale: false, overrideScanned: true });
       return;

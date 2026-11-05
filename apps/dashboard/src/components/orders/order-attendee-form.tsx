@@ -23,6 +23,14 @@ type Ticket = OrderDetail['tickets'][number];
 
 const CONFLICT = 'Someone else changed this order. Close this and open it again.';
 
+export type OrderAttendeeFormProps = {
+  organizationId: string;
+  order: OrderDetail;
+  ticket: Ticket;
+  onDone: () => void;
+  onBack: () => void;
+};
+
 /** Who one ticket is for. A blank name goes back to the buyer. */
 export function OrderAttendeeForm({
   organizationId,
@@ -30,13 +38,7 @@ export function OrderAttendeeForm({
   ticket,
   onDone,
   onBack,
-}: {
-  organizationId: string;
-  order: OrderDetail;
-  ticket: Ticket;
-  onDone: () => void;
-  onBack: () => void;
-}) {
+}: OrderAttendeeFormProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,

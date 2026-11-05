@@ -40,15 +40,17 @@ export function renderEventReminderEmail(props: EventReminderEmailProps): Promis
   );
 }
 
+type RenderTicketLookupEmailArgs = {
+  site: EmailSite;
+  code: string;
+  minutes: number;
+};
+
 export function renderTicketLookupEmail({
   site,
   code,
   minutes,
-}: {
-  site: EmailSite;
-  code: string;
-  minutes: number;
-}): Promise<RenderedEmail> {
+}: RenderTicketLookupEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
     `${code} is your TicketPulse code`,
     <NoticeEmail
@@ -64,6 +66,15 @@ export function renderTicketLookupEmail({
   );
 }
 
+type RenderLatePaymentRefundEmailArgs = {
+  site: EmailSite;
+  firstName: string;
+  eventName: string;
+  organiserName: string;
+  amount: string;
+  eventUrl: string;
+};
+
 /** Paid after the hold ran out, when the last places had gone to someone else. */
 export function renderLatePaymentRefundEmail({
   site,
@@ -72,14 +83,7 @@ export function renderLatePaymentRefundEmail({
   organiserName,
   amount,
   eventUrl,
-}: {
-  site: EmailSite;
-  firstName: string;
-  eventName: string;
-  organiserName: string;
-  amount: string;
-  eventUrl: string;
-}): Promise<RenderedEmail> {
+}: RenderLatePaymentRefundEmailArgs): Promise<RenderedEmail> {
   return renderOrderNoticeEmail({
     site,
     subject: `We’ve refunded your ${amount} for ${eventName}`,
@@ -99,6 +103,15 @@ export function renderLatePaymentRefundEmail({
   });
 }
 
+type RenderTicketHolderRefundEmailArgs = {
+  site: EmailSite;
+  holderName: string;
+  buyerName: string;
+  eventName: string;
+  organiserName: string;
+  ticketCount: number;
+};
+
 /** For someone the buyer named, whose own ticket was refunded. */
 export function renderTicketHolderRefundEmail({
   site,
@@ -107,14 +120,7 @@ export function renderTicketHolderRefundEmail({
   eventName,
   organiserName,
   ticketCount,
-}: {
-  site: EmailSite;
-  holderName: string;
-  buyerName: string;
-  eventName: string;
-  organiserName: string;
-  ticketCount: number;
-}): Promise<RenderedEmail> {
+}: RenderTicketHolderRefundEmailArgs): Promise<RenderedEmail> {
   const tickets = ticketCount === 1 ? 'Your ticket' : `${String(ticketCount)} of your tickets`;
 
   return renderOrderNoticeEmail({

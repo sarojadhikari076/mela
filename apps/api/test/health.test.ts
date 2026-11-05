@@ -5,6 +5,7 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createOpenApiDocument } from '../src/core/http/openapi.js';
+
 import { createHttpApp } from './support/create-http-app.js';
 
 describe('health and HTTP conventions', () => {

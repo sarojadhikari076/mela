@@ -1,3 +1,5 @@
+import type { Locator, Page } from '@playwright/test';
+
 import {
   expect,
   test,
@@ -7,7 +9,6 @@ import {
   openEvent,
   STORAGE_STATE,
 } from './support';
-import type { Locator, Page } from '@playwright/test';
 
 test.use({ storageState: STORAGE_STATE });
 

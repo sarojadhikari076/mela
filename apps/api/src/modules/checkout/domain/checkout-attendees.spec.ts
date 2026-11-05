@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { AttendeeNotValidError } from './checkout-errors.js';
 import { resolveAttendees } from './checkout-attendees.js';
+import { AttendeeNotValidError } from './checkout-errors.js';
 
 const ticket = { id: '019a0000-0000-7000-8000-000000000001', itemType: 'ADMISSION', quantity: 2 };
 const addOn = { id: '019a0000-0000-7000-8000-000000000002', itemType: 'ADD_ON', quantity: 1 };

@@ -15,8 +15,8 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { suggestCopyName, suggestCopyStart } from '../../lib/event-copy';
 import { wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../../shared/forms/date-time-field';
-import { FormError } from '../../shared/forms/form-error';
 import { FormDialog } from '../../shared/forms/form-dialog';
+import { FormError } from '../../shared/forms/form-error';
 
 const formSchema = eventDuplicateSchema.extend({
   startsAt: z.string().min(1, 'Choose when the event starts'),
@@ -24,15 +24,17 @@ const formSchema = eventDuplicateSchema.extend({
 
 type FormValues = z.infer<typeof formSchema>;
 
+export type DuplicateEventDialogProps = {
+  organizationId: string;
+  event: EventView;
+  onClose: () => void;
+};
+
 export function DuplicateEventDialog({
   organizationId,
   event,
   onClose,
-}: {
-  organizationId: string;
-  event: EventView;
-  onClose: () => void;
-}) {
+}: DuplicateEventDialogProps) {
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<FormValues>({

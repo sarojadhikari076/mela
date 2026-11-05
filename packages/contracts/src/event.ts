@@ -33,14 +33,16 @@ export const REFUND_POLICY_LABELS: Record<(typeof REFUND_POLICIES)[number], stri
   CUSTOM: 'My own policy',
 };
 
+type DescribeRefundPolicyArgs = {
+  refundPolicy: (typeof REFUND_POLICIES)[number] | null;
+  refundPolicyDetails: string;
+};
+
 /** In the buyer's words: the organiser's own text, or what the standard choice means. */
 export function describeRefundPolicy({
   refundPolicy,
   refundPolicyDetails,
-}: {
-  refundPolicy: (typeof REFUND_POLICIES)[number] | null;
-  refundPolicyDetails: string;
-}): string {
+}: DescribeRefundPolicyArgs): string {
   if (refundPolicy === null) {
     return 'Ask the organiser';
   }
@@ -93,13 +95,13 @@ const CUSTOM_REFUND_NEEDS_DETAILS = {
   message: 'Describe your refund policy',
 };
 
-const hasCustomDetails = ({
-  refundPolicy,
-  refundPolicyDetails,
-}: {
+type HasCustomDetailsArgs = {
   refundPolicy: (typeof REFUND_POLICIES)[number] | null;
   refundPolicyDetails: string;
-}) => refundPolicy !== 'CUSTOM' || refundPolicyDetails.length > 0;
+};
+
+const hasCustomDetails = ({ refundPolicy, refundPolicyDetails }: HasCustomDetailsArgs) =>
+  refundPolicy !== 'CUSTOM' || refundPolicyDetails.length > 0;
 
 export const eventDetailsSchema = z.strictObject({
   name: requiredText('Enter the event name', EVENT_NAME_MAX_LENGTH),

@@ -15,7 +15,9 @@ import type { BoardTicket } from '../../lib/ticket-timing';
 
 const count = (value: number) => value.toLocaleString('en-GB');
 
-function PriceLine({ ticket }: { ticket: BoardTicket }) {
+export type PriceLineProps = { ticket: BoardTicket };
+
+function PriceLine({ ticket }: PriceLineProps) {
   const { kind, price, buyerPays } = ticket;
 
   if (kind === 'FREE') {
@@ -37,7 +39,9 @@ function PriceLine({ ticket }: { ticket: BoardTicket }) {
   );
 }
 
-function StockMeter({ ticket: { name, stock } }: { ticket: BoardTicket }) {
+export type StockMeterProps = { ticket: BoardTicket };
+
+function StockMeter({ ticket: { name, stock } }: StockMeterProps) {
   const taken = stock.sold + stock.held;
 
   return (
@@ -60,22 +64,19 @@ function StockMeter({ ticket: { name, stock } }: { ticket: BoardTicket }) {
   );
 }
 
-/**
- * Only the facts an organiser scans for. Everything else is one click away in the editor. On the
- * board it sits flat in its column, with a line between tickets, and only lifts off while dragged.
- */
-export function TicketCard({
-  ticket,
-  controls,
-  isOverlay = false,
-  onOpen,
-}: {
+export type TicketCardProps = {
   ticket: BoardTicket;
   controls?: ReactNode;
   isOverlay?: boolean;
   /** The whole card is the target, while the title stays the one thing a keyboard stops on. */
   onOpen?: () => void;
-}) {
+};
+
+/**
+ * Only the facts an organiser scans for. Everything else is one click away in the editor. On the
+ * board it sits flat in its column, with a line between tickets, and only lifts off while dragged.
+ */
+export function TicketCard({ ticket, controls, isOverlay = false, onOpen }: TicketCardProps) {
   const { name, itemType, saleMode, salesState, visibility, minimumAge, timing, entry } = ticket;
   const optionCount = ticket.optionGroupIds.length;
   const Icon = TICKET_ITEM_TYPE_ICONS[itemType];

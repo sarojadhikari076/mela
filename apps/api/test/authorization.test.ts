@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { POLICY_KEY } from '../src/core/authorization/policy.js';
 import { createOpenApiDocument } from '../src/core/http/openapi.js';
+
 import {
   createAccount,
   createOrganization,
@@ -22,6 +23,8 @@ type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
 const HTTP_METHODS: HttpMethod[] = ['get', 'post', 'put', 'patch', 'delete'];
 
 /** Built from the live route list, so a new tenant route is covered without touching this file. */
+type RouteUnderTest = { method: HttpMethod; path: string };
+
 describe('authorization across every route', () => {
   let app: INestApplication<App>;
   let tenantRoutes: { method: HttpMethod; path: string }[];
@@ -46,7 +49,7 @@ describe('authorization across every route', () => {
     await app.close();
   });
 
-  const send = ({ method, path }: { method: HttpMethod; path: string }) =>
+  const send = ({ method, path }: RouteUnderTest) =>
     request(app.getHttpServer())
       [method](path.replace('{orgId}', organizationId).replace(/\{\w+\}/g, randomUUID()))
       .set('Origin', DASHBOARD_ORIGIN);

@@ -14,16 +14,14 @@ const MARKERS: Record<OrderEventTone, string> = {
   danger: 'bg-danger',
 };
 
-/** Read-only history, newest first. A list, as HeroUI Pro's Timeline is, with its rail for show. */
-export function OrderTimeline({
-  events,
-  currency,
-  timeZone,
-}: {
+export type OrderTimelineProps = {
   events: OrderEvent[];
   currency: string;
   timeZone: string;
-}) {
+};
+
+/** Read-only history, newest first. A list, as HeroUI Pro's Timeline is, with its rail for show. */
+export function OrderTimeline({ events, currency, timeZone }: OrderTimelineProps) {
   return (
     <ol aria-label="Order timeline" className="flex flex-col">
       {events.map((event, index) => {

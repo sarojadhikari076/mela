@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 
 import { EventsWorkerModule } from '../events/index.js';
+
 import { EXPIRE_HOLDS_QUEUE, ExpireHoldsProcessor } from './application/expire-holds.processor.js';
 import { HoldsService } from './application/holds.service.js';
 import { PoolsService } from './application/pools.service.js';

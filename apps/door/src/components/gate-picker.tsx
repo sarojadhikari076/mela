@@ -5,16 +5,14 @@ import { Button } from '@heroui/react';
 
 import type { ScannableEvent } from '../lib/use-session';
 
-/** Every scan names its gate, so the person at it chooses once, before they start. */
-export function GatePicker({
-  event,
-  onChoose,
-  onBack,
-}: {
+export type GatePickerProps = {
   event: ScannableEvent;
   onChoose: (gateId: string) => void;
   onBack: () => void;
-}) {
+};
+
+/** Every scan names its gate, so the person at it chooses once, before they start. */
+export function GatePicker({ event, onChoose, onBack }: GatePickerProps) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4">
       <header className="flex items-center gap-3 pt-2">

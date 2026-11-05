@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { EventsModule } from '../events/index.js';
+
 import { PromoCodesController } from './api/promo-codes.controller.js';
 import { PromoCodesService } from './application/promo-codes.service.js';
 import { PromoRedemptionsService } from './application/promo-redemptions.service.js';

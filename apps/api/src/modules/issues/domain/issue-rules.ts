@@ -41,11 +41,10 @@ export function statusAfterTeamReply(status: IssueStatus): IssueStatus {
   return status === 'OPEN' ? 'IN_PROGRESS' : status;
 }
 
+type IsTakingReportsArgs = { status: string; endsAt: string | Date };
+
 /** Decision 265: a draft takes no reports, and a past event stops after 30 days. */
-export function isTakingReports(
-  event: { status: string; endsAt: string | Date },
-  now: Date,
-): boolean {
+export function isTakingReports(event: IsTakingReportsArgs, now: Date): boolean {
   const ended = new Date(event.endsAt).getTime();
 
   return (

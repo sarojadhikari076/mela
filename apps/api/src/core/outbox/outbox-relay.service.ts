@@ -4,6 +4,7 @@ import { Queue } from 'bullmq';
 
 import { PrismaService } from '../database/prisma.service.js';
 import { Clock } from '../time/clock.js';
+
 import { DOMAIN_EVENTS_QUEUE, OUTBOX_BATCH_SIZE } from './outbox.constants.js';
 
 const RETRY_ATTEMPTS = 5;

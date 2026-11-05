@@ -21,18 +21,21 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import type { BoardTicket } from '../../lib/ticket-timing';
+
 import { focusHandle, toColumns, type Column } from './board-columns';
 
 const UNSAVED = "We couldn't save that, so it's back where it was.";
 
 type Dragged = { type: 'card'; ticket: BoardTicket } | { type: 'column'; column: Column } | null;
 
+type UseBoardMovesArgs = { orgId: string; eventId: string };
+
 /**
  * Everything about moving things on the board: dragging, the keyboard and the "Move to" menu, each
  * shown straight away, then saved in order, and put back if the server refuses.
  */
 export function useBoardMoves(
-  path: { orgId: string; eventId: string },
+  path: UseBoardMovesArgs,
   categories: CategoryView[],
   ticketTypes: BoardTicket[],
 ) {

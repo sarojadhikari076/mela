@@ -2,27 +2,27 @@ import { listIssuesQuerySchema } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { IssuesManager } from '../../../components/issues/issues-manager';
-import { ForbiddenSection } from '../../../shared/shell/empty-section';
-import { PageHeader } from '../../../shared/shell/page-header';
 import { withWhen } from '../../../lib/issue-rows';
-import { readListParams } from '../../../lib/list-params';
+import { readListParams, type ListQuery } from '../../../lib/list-params';
 import {
   getActiveMembership,
   getEventOptions,
   getIssueCounts,
   getIssues,
 } from '../../../lib/server/session';
+import { ForbiddenSection } from '../../../shared/shell/empty-section';
+import { PageHeader } from '../../../shared/shell/page-header';
 
 export const metadata: Metadata = { title: 'Issues · TicketPulse' };
 
 const TITLE = 'Issues';
 const DESCRIPTION = 'Lost property and problems that attendees report, across your events.';
 
-export default async function IssuesPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export type IssuesPageProps = {
+  searchParams: Promise<ListQuery>;
+};
+
+export default async function IssuesPage({ searchParams }: IssuesPageProps) {
   const organization = await getActiveMembership();
   const params = await searchParams;
   const query = readListParams(listIssuesQuerySchema, params);

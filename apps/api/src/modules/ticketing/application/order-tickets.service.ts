@@ -22,9 +22,10 @@ import {
   OrderVersionConflictError,
   verifyOrder,
 } from '../../orders/index.js';
-import { OrderNotFoundError, TicketNotSendableError } from '../domain/ticket-errors.js';
 import { signTicket } from '../domain/ticket-credential.js';
+import { OrderNotFoundError, TicketNotSendableError } from '../domain/ticket-errors.js';
 import { ticketCount, TicketsRepository } from '../infrastructure/tickets.repository.js';
+
 import { TicketPdfService } from './ticket-pdf.service.js';
 
 @Injectable()

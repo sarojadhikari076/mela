@@ -12,7 +12,6 @@ import type {
 } from '@ticketpulse/contracts';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 
-import { requireUuid } from './require-uuid.js';
 import { parseVersion } from '../../../core/http/if-match.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
@@ -35,6 +34,8 @@ import {
   TicketTypesRepository,
   type TicketTypeRecord,
 } from '../infrastructure/ticket-types.repository.js';
+
+import { requireUuid } from './require-uuid.js';
 
 const NO_STOCK: TicketStock = { capacity: 0, sold: 0, held: 0, available: 0 };
 

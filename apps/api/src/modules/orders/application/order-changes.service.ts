@@ -16,6 +16,7 @@ import {
   ORDER_EMAIL_REQUESTED_TOPIC,
   OrdersRepository,
 } from '../infrastructure/orders.repository.js';
+
 import { OrdersService } from './orders.service.js';
 
 const SENDABLE = ['PAID', 'PARTIALLY_REFUNDED'];

@@ -2,24 +2,18 @@ import { GUEST_EDITOR_ROLES, listGuestsQuerySchema } from '@ticketpulse/contract
 import type { Metadata } from 'next';
 
 import { GuestsManager } from '../../../../../../components/guests/guests-manager';
-import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { requestTime } from '../../../../../../lib/event-summary';
 import { readListParams } from '../../../../../../lib/list-params';
 import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
+import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getGuests, getTicketTypes } from '../../../../../../lib/server/session';
-import { requireEvent } from '../../../../../../lib/server/event-route';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
 export const metadata: Metadata = { title: 'Guest list · TicketPulse' };
 
 const CLOSED = new Set(['CANCELLED', 'ARCHIVED']);
 
-export default async function EventGuestsPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ eventSlug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function EventGuestsPage({ params, searchParams }: EventListRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/guests');
   const eventId = event.id;

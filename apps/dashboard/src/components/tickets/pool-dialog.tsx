@@ -12,8 +12,8 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 import { FormDialog } from '../../shared/forms/form-dialog';
+import { FormError } from '../../shared/forms/form-error';
 
 const CONFLICT = 'Someone else changed this pool. Close this and open it again.';
 
@@ -31,17 +31,14 @@ const poolFormSchema = z.object({
 
 type PoolFormValues = z.infer<typeof poolFormSchema>;
 
-export function PoolDialog({
-  organizationId,
-  eventId,
-  pool,
-  onClose,
-}: {
+export type PoolDialogProps = {
   organizationId: string;
   eventId: string;
   pool?: PoolView;
   onClose: () => void;
-}) {
+};
+
+export function PoolDialog({ organizationId, eventId, pool, onClose }: PoolDialogProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState, setError } = useForm<PoolFormValues>({

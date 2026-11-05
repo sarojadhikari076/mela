@@ -72,6 +72,13 @@ function deviceId(): string {
   }
 }
 
+type UseDoorEventArgs = {
+  organizationId: string;
+  eventId: string;
+  actorName: string;
+  onSessionEnded: () => void;
+};
+
 /**
  * One event on this phone: what it knows, and what it hasn't sent. Every change goes through one
  * queue of promises, so a scan and a sync can't overwrite each other's state.
@@ -81,12 +88,7 @@ export function useDoorEvent({
   eventId,
   actorName,
   onSessionEnded,
-}: {
-  organizationId: string;
-  eventId: string;
-  actorName: string;
-  onSessionEnded: () => void;
-}) {
+}: UseDoorEventArgs) {
   const vaultName = `event:${organizationId}:${eventId}`;
   const [state, setState] = useState<DoorState | null>(null);
   const [status, setStatus] = useState<EventStatus>('loading');

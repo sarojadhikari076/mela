@@ -5,14 +5,14 @@ import { HeartbeatWorkerModule } from './core/heartbeat/heartbeat-worker.module.
 import { OutboxWorkerModule } from './core/outbox/outbox-worker.module.js';
 import { CatalogWorkerModule } from './modules/catalog/index.js';
 import { CheckoutWorkerModule } from './modules/checkout/index.js';
+import { IdentityWorkerModule } from './modules/identity/index.js';
 import { InventoryWorkerModule } from './modules/inventory/index.js';
+import { IssuesWorkerModule } from './modules/issues/index.js';
 import { MediaWorkerModule } from './modules/media/index.js';
 import { OrganizationsWorkerModule } from './modules/organizations/index.js';
 import { PaymentsWorkerModule } from './modules/payments/index.js';
 import { PromotionsWorkerModule } from './modules/promotions/index.js';
-import { IssuesWorkerModule } from './modules/issues/index.js';
 import { RefundsWorkerModule } from './modules/refunds/index.js';
-import { IdentityWorkerModule } from './modules/identity/index.js';
 import { TicketingWorkerModule } from './modules/ticketing/index.js';
 
 @Module({

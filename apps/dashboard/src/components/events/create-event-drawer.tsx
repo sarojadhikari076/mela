@@ -2,17 +2,17 @@
 
 import { DrawerBody, DrawerCloseTrigger, DrawerHeader, DrawerHeading } from '@heroui/react';
 
-import { EventForm } from './event-form';
 import { SideDrawer } from '../../shared/side-drawer';
 
-/** Starts an event from wherever the organiser already is. Editing has its own Settings page. */
-export function CreateEventDrawer({
-  organizationId,
-  onClose,
-}: {
+import { EventForm } from './event-form';
+
+export type CreateEventDrawerProps = {
   organizationId: string;
   onClose: () => void;
-}) {
+};
+
+/** Starts an event from wherever the organiser already is. Editing has its own Settings page. */
+export function CreateEventDrawer({ organizationId, onClose }: CreateEventDrawerProps) {
   return (
     <SideDrawer label="Create event" width="lg" onClose={onClose}>
       <DrawerCloseTrigger />

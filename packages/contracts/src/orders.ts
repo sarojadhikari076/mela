@@ -103,7 +103,9 @@ const AMOUNT_NEEDED = {
   path: ['amountMinor'],
   message: 'Enter an amount to refund',
 };
-const hasAmount = ({ kind, amountMinor }: { kind: string; amountMinor?: number | undefined }) =>
+type HasAmountArgs = { kind: string; amountMinor?: number | undefined };
+
+const hasAmount = ({ kind, amountMinor }: HasAmountArgs) =>
   kind !== 'AMOUNT' || amountMinor !== undefined;
 
 export const refundSelectionSchema = refundSelectionShape.refine(hasAmount, AMOUNT_NEEDED);
