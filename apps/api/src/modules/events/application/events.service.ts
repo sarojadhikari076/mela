@@ -24,6 +24,9 @@ import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
 import { MediaService } from '../../media/index.js';
 import { EventNotFoundError } from '../domain/event-errors.js';
 import { EventsRepository, type EventCopy } from '../infrastructure/events.repository.js';
+import { PublicEventsRepository } from '../infrastructure/public-events.repository.js';
+
+import { EventTransitions } from './event-transitions.service.js';
 
 const SLUG_MAX_LENGTH = 80;
 const SLUG_ATTEMPTS = 3;
@@ -38,6 +41,8 @@ type SetCopiedArtworkArgs = { coverImageId: string | null; logoImageId: string |
 export class EventsService {
   constructor(
     private readonly events: EventsRepository,
+    private readonly public_: PublicEventsRepository,
+    private readonly transitions: EventTransitions,
     private readonly media: MediaService,
   ) {}
 
@@ -93,16 +98,16 @@ export class EventsService {
   }
 
   listUpcomingPublic(now: Date, limit: number): Promise<PublicEventCard[]> {
-    return this.events.listUpcomingPublic(now, limit);
+    return this.public_.listUpcoming(now, limit);
   }
 
   organiserName(id: string): Promise<string> {
-    return this.events.organiserName(id);
+    return this.public_.organiserName(id);
   }
 
   /** Drafts and archived events answer like events that don't exist. */
   async findPublicBySlug(slug: string) {
-    const event = await this.events.findPublicBySlug(slug);
+    const event = await this.public_.findBySlug(slug);
 
     if (!event) {
       throw new EventNotFoundError();
@@ -116,7 +121,7 @@ export class EventsService {
       throw new EventNotFoundError();
     }
 
-    return this.events.update(id, parseVersion(ifMatch), input);
+    return this.transitions.update(id, parseVersion(ifMatch), input);
   }
 
   artworkIds(id: string) {
@@ -137,7 +142,7 @@ export class EventsService {
 
   /** The lifecycle rules live in `catalog`, which can see tickets. See its EventLifecycleService. */
   transition(id: string, ifMatch: string | undefined, action: EventAction): Promise<EventView> {
-    return this.events.transition(id, parseVersion(ifMatch), action);
+    return this.transitions.transition(id, parseVersion(ifMatch), action);
   }
 
   setPublishSchedule(
@@ -145,14 +150,14 @@ export class EventsService {
     ifMatch: string | undefined,
     publishAt: Date | null,
   ): Promise<EventView> {
-    return this.events.setPublishSchedule(id, parseVersion(ifMatch), publishAt);
+    return this.transitions.setPublishSchedule(id, parseVersion(ifMatch), publishAt);
   }
 
   listDuePublishes(
     now: Date,
     limit: number,
   ): Promise<{ id: string; organizationId: string; version: number }[]> {
-    return this.events.listDuePublishes(now, limit);
+    return this.public_.listDuePublishes(now, limit);
   }
 
   listStartingBetween(
@@ -160,7 +165,7 @@ export class EventsService {
     to: Date,
     limit: number,
   ): Promise<{ id: string; organizationId: string }[]> {
-    return this.events.listStartingBetween(from, to, limit);
+    return this.public_.listStartingBetween(from, to, limit);
   }
 
   markPublishFailed(
@@ -169,7 +174,7 @@ export class EventsService {
     now: Date,
     missing: readonly EventReadinessCheck[],
   ): Promise<void> {
-    return this.events.markPublishFailed(id, version, now, missing);
+    return this.transitions.markPublishFailed(id, version, now, missing);
   }
 
   listPublishFailed(limit: number): Promise<EventView[]> {
@@ -199,17 +204,17 @@ export class EventsService {
     return this.events.setArtwork(id, input);
   }
 
-  /** TicketPulse's decision on listing an event. See `EventsRepository.setDiscovery`. */
+  /** TicketPulse's decision on listing an event. See `PublicEventsRepository.setDiscovery`. */
   setDiscovery(
     transaction: Prisma.TransactionClient,
     id: string,
     discovery: 'APPROVED' | 'REJECTED',
   ) {
-    return this.events.setDiscovery(transaction, id, discovery);
+    return this.public_.setDiscovery(transaction, id, discovery);
   }
 
   /** Takes an event down with a reason, or restores it with null. */
   setTakedown(transaction: Prisma.TransactionClient, id: string, reason: string | null) {
-    return this.events.setTakedown(transaction, id, reason);
+    return this.public_.setTakedown(transaction, id, reason);
   }
 }

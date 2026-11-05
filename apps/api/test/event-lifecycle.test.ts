@@ -8,8 +8,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
+import { EventTransitions } from '../src/modules/events/application/event-transitions.service.js';
 import { EventEditConflictError } from '../src/modules/events/domain/event-errors.js';
-import { EventsRepository } from '../src/modules/events/infrastructure/events.repository.js';
 
 import {
   addMember,
@@ -381,7 +381,7 @@ describe('event lifecycle', () => {
       const attempt = app.get(ClsService).run(async () => {
         app.get(TenantContext).enter(otherOrganizationId);
 
-        return app.get(EventsRepository).transition(event.id, event.version, 'PUBLISH');
+        return app.get(EventTransitions).transition(event.id, event.version, 'PUBLISH');
       });
 
       await expect(attempt).rejects.toBeInstanceOf(EventEditConflictError);
