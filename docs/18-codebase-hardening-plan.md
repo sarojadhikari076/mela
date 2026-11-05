@@ -338,6 +338,28 @@ prop shape but render differently, `section` with an `aria-label` against `field
 `legend`. The storefront's markup is the correct one for a group of fields, so folding them means
 changing how the dashboard's drawers look, which is the owner's call rather than a refactor's.
 
+### Slice 6, done on 5 November 2026: `seed.ts`
+
+1,881 lines become a 112-line entry point and 15 files under `apps/api/src/seed/`, one per area, in
+the order `seed()` runs them. The entry point stays at `src/seed.ts`, so `dist/seed.js` is still
+what `pnpm db:seed`, the image and the docs name. The biggest file left is `event-data.ts` at 394
+lines, which is the seeded events themselves: data, not logic. Each module exports only what the
+others use — 26 names went back to being private once the split made it visible which were which.
+Proven by running `pnpm db:seed` against the local database.
+
+The split also settled two "cause not found" entries in `STATUS.md`, and both are now written where
+the code is:
+
+- **Riverside reads 1,239 sold against a seeded 1,240.** `seedOrders` writes orders straight to the
+  tables to add up to `pool.sold` from `event-data.ts`, rather than buying them through checkout. An
+  order cancelled by hand afterwards decrements the pool, while `seedOrders` sees orders already
+  there and leaves them alone. Seeding through the real services is Phase 5 work and needs the
+  Stripe test account in open question 4.
+- **Two seeded tickets show as on sale rather than paused.** `seedEvent` returns early for an event
+  that already has its first category, so `seedCatalog` never runs again and a status changed on
+  screen stays changed. That early return is deliberate — a second seed must not overwrite an
+  organiser's own choices — so the behaviour stays and the reason is now a doc comment.
+
 ### Still to do in Phase 2
 
 3. **Split the files over 300 lines**, each with a named target: the five dashboard drawers, `events.repository.ts`, `guests.service.ts`, `platform-read.repository.ts`, `checkouts.service.ts`, `orders.service.ts`. Leave the other 20 large files alone, per doc 11's "three similar lines beat a premature helper".
