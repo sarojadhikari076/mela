@@ -19,11 +19,11 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { browserApi } from '../../lib/browser-api';
-import { FormError } from '../form-error';
-import { FormSelectField } from '../form-select-field';
-import { FormSwitch } from '../form-switch';
-import { SideDrawer } from '../side-drawer';
+import { browserApi } from '../../lib/browser/browser-api';
+import { FormError } from '../../shared/forms/form-error';
+import { FormSelectField } from '../../shared/forms/form-select-field';
+import { FormSwitch } from '../../shared/forms/form-switch';
+import { SideDrawer } from '../../shared/side-drawer';
 
 const FORM_ID = 'guest-form';
 

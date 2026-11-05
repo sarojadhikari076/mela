@@ -15,24 +15,24 @@ import { redirect } from 'next/navigation';
 
 import { eventHref } from '../../lib/navigation';
 
-import { ActionLink } from '../../components/action-link';
-import { ButtonLink } from '../../components/button-link';
-import { Kpi, KpiGroup } from '../../components/charts/kpi';
-import { RangeTabs } from '../../components/charts/range-tabs';
-import { SalesChart } from '../../components/charts/sales-chart';
-import { Sparkline } from '../../components/charts/sparkline';
-import { describeChange, TrendChip } from '../../components/charts/trend-chip';
-import { ListScope } from '../../components/data/list-scope';
-import { EventArtwork } from '../../components/event-artwork';
-import { HoverPrefetchLink } from '../../components/hover-prefetch-link';
-import { Panel } from '../../components/panel';
-import { PageHeader } from '../../components/shell/page-header';
+import { ActionLink } from '../../shared/action-link';
+import { ButtonLink } from '../../shared/button-link';
+import { Kpi, KpiGroup } from '../../shared/charts/kpi';
+import { RangeTabs } from '../../shared/charts/range-tabs';
+import { SalesChart } from '../../shared/charts/sales-chart';
+import { Sparkline } from '../../shared/charts/sparkline';
+import { describeChange, TrendChip } from '../../shared/charts/trend-chip';
+import { ListScope } from '../../shared/data/list-scope';
+import { EventArtwork } from '../../shared/event-artwork';
+import { HoverPrefetchLink } from '../../shared/hover-prefetch-link';
+import { Panel } from '../../shared/panel';
+import { PageHeader } from '../../shared/shell/page-header';
 import {
   ATTENTION_ICONS,
   attentionHref,
   attentionTitle,
   describeAttention,
-} from '../../lib/attention-labels';
+} from '../../lib/labels/attention-labels';
 import { describeCountdown, requestTime } from '../../lib/event-summary';
 import { describeRange, rangeLabel, readSalesRange } from '../../lib/sales-range';
 import {
@@ -42,7 +42,7 @@ import {
   getEventDirectory,
   getOrganizationOrders,
   getOrganizationTrend,
-} from '../../lib/session';
+} from '../../lib/server/session';
 
 const WEEK = 7;
 const RECENT_ORDERS = 5;

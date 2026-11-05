@@ -5,7 +5,7 @@ import { Button, Paragraph, Tooltip } from '@heroui/react';
 import type { EventView, TicketSalesState } from '@ticketpulse/contracts';
 import { useState } from 'react';
 
-import { TICKET_SALES_STATE_LABELS } from '../../lib/ticket-labels';
+import { TICKET_SALES_STATE_LABELS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 
 const FEE_NOTES: Record<EventView['feeMode'], string> = {

@@ -18,11 +18,14 @@ import { z } from 'zod';
 import type { EventStaffList, EventStaffView } from '@ticketpulse/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 
-import { browserApi } from '../../lib/browser-api';
-import { FormError } from '../form-error';
-import { FormMultiSelectField, type MultiSelectOption } from '../form-multi-select-field';
-import { FormSelectField } from '../form-select-field';
-import { SideDrawer } from '../side-drawer';
+import { browserApi } from '../../lib/browser/browser-api';
+import { FormError } from '../../shared/forms/form-error';
+import {
+  FormMultiSelectField,
+  type MultiSelectOption,
+} from '../../shared/forms/form-multi-select-field';
+import { FormSelectField } from '../../shared/forms/form-select-field';
+import { SideDrawer } from '../../shared/side-drawer';
 
 const FORM_ID = 'staff-form';
 

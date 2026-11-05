@@ -16,15 +16,15 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 import { EmptyState } from '@ticketpulse/ui';
 
-import { ORDER_STATUS_COLORS } from '../../lib/order-labels';
+import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 import {
   DISCOVERY_COLORS,
   DISCOVERY_LABELS,
   PAYOUT_COLORS,
   PAYOUT_LABELS,
   PLATFORM_ACTION_LABELS,
-} from '../../lib/platform-labels';
-import { DataGrid, type DataColumn } from '../data/data-grid';
+} from '../../lib/labels/platform-labels';
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { EventActions } from './platform-actions';
 
 /** Times are formatted on the server, because Node and browsers name time zones differently. */

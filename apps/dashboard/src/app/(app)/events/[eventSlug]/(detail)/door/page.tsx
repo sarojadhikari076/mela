@@ -2,14 +2,14 @@ import { DOOR_MANAGER_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { DoorManager } from '../../../../../../components/door/door-manager';
-import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import {
   getCheckinStats,
   getEventStaff,
   getGates,
   getTicketTypes,
-} from '../../../../../../lib/session';
-import { requireEvent } from '../../../../../../lib/event-route';
+} from '../../../../../../lib/server/session';
+import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Door · TicketPulse' };
 

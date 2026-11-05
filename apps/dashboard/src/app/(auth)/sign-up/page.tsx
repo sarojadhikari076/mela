@@ -2,12 +2,12 @@ import { Heading, Paragraph } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
 import type { Metadata, Route } from 'next';
 
-import { SignUpForm } from '../../../components/sign-up-form';
-import { FormError } from '../../../components/form-error';
-import { SocialSignIn } from '../../../components/social-sign-in';
-import { TextLink } from '../../../components/text-link';
-import { providerErrorMessage } from '../../../lib/auth-messages';
-import { nextPage, nextQuery, type AuthParams } from '../../../lib/invitation-link';
+import { SignUpForm } from '../../../components/auth/sign-up-form';
+import { FormError } from '../../../shared/forms/form-error';
+import { SocialSignIn } from '../../../shared/social-sign-in';
+import { TextLink } from '../../../shared/text-link';
+import { providerErrorMessage } from '../../../lib/labels/auth-messages';
+import { nextPage, nextQuery, type AuthParams } from '../../../lib/auth-params';
 
 export const metadata: Metadata = { title: 'Create your account · TicketPulse' };
 

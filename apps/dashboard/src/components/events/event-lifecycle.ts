@@ -8,7 +8,7 @@ import {
 } from '@ticketpulse/api-client';
 import type { EventAction, EventView } from '@ticketpulse/contracts';
 
-import { browserApi } from '../../lib/browser-api';
+import { browserApi } from '../../lib/browser/browser-api';
 
 const REQUESTS = {
   PUBLISH: eventLifecycleControllerPublish,

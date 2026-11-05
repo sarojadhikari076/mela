@@ -3,18 +3,18 @@ import { listAttendeesQuerySchema } from '@ticketpulse/contracts';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 
-import { ListPage } from '../../../../../../components/data/list-page';
-import { ListScope } from '../../../../../../components/data/list-scope';
-import { ListToolbar } from '../../../../../../components/data/list-toolbar';
+import { ListPage } from '../../../../../../shared/data/list-page';
+import { ListScope } from '../../../../../../shared/data/list-scope';
+import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import {
   AttendeesDownload,
   AttendeesTable,
 } from '../../../../../../components/orders/attendees-table';
-import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { readListParams } from '../../../../../../lib/list-params';
 import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
-import { getAttendees } from '../../../../../../lib/session';
-import { requireEvent } from '../../../../../../lib/event-route';
+import { getAttendees } from '../../../../../../lib/server/session';
+import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Attendees · TicketPulse' };
 

@@ -6,17 +6,17 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { LiveIndicator } from '../../components/live/live-indicator';
-import { LiveProvider } from '../../components/live/live-provider';
-import { CommandPalette } from '../../components/shell/command-palette';
-import { MobileNav } from '../../components/shell/mobile-nav';
-import { NavLinks } from '../../components/shell/nav-links';
-import { NotificationsMenu } from '../../components/shell/notifications-menu';
-import { OrganizationSwitcher } from '../../components/shell/organization-switcher';
-import { DesktopSidebar, SidebarToggle } from '../../components/shell/sidebar';
-import { SidebarBrand } from '../../components/shell/sidebar-brand';
-import { SidebarProvider } from '../../components/shell/sidebar-state';
-import { UserMenu } from '../../components/user-menu';
+import { LiveIndicator } from '../../shared/live/live-indicator';
+import { LiveProvider } from '../../shared/live/live-provider';
+import { CommandPalette } from '../../shared/shell/command-palette';
+import { MobileNav } from '../../shared/shell/mobile-nav';
+import { NavLinks } from '../../shared/shell/nav-links';
+import { NotificationsMenu } from '../../shared/shell/notifications-menu';
+import { OrganizationSwitcher } from '../../shared/shell/organization-switcher';
+import { DesktopSidebar, SidebarToggle } from '../../shared/shell/sidebar';
+import { SidebarBrand } from '../../shared/shell/sidebar-brand';
+import { SidebarProvider } from '../../shared/shell/sidebar-state';
+import { UserMenu } from '../../shared/shell/user-menu';
 import { requestTime } from '../../lib/event-summary';
 import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
 import { chooseSidebarEvent } from '../../lib/sidebar-event';
@@ -26,8 +26,8 @@ import {
   getCurrentUser,
   getMemberships,
   getSidebarEvents,
-} from '../../lib/session';
-import { signInReturningHere } from '../../lib/return-path';
+} from '../../lib/server/session';
+import { signInReturningHere } from '../../lib/server/return-path';
 
 /**
  * Everything in this group needs a session. The API is what enforces it.

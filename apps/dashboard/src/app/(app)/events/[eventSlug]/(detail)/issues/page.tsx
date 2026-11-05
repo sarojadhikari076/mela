@@ -2,11 +2,11 @@ import { listIssuesQuerySchema } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { IssuesManager } from '../../../../../../components/issues/issues-manager';
-import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { withWhen } from '../../../../../../lib/issue-rows';
 import { readListParams } from '../../../../../../lib/list-params';
-import { getIssueCounts, getIssues } from '../../../../../../lib/session';
-import { requireEvent } from '../../../../../../lib/event-route';
+import { getIssueCounts, getIssues } from '../../../../../../lib/server/session';
+import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Issues · TicketPulse' };
 

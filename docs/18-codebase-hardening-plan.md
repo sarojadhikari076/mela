@@ -67,7 +67,7 @@ Each was small, isolated and on a path the owner is about to exercise.
 |---|---|---|---|
 | 0.1 | A lost reply to `POST /checkouts` discards the idempotency key, so a retry takes a second hold on the same capacity | `apps/web/src/components/event/ticket-picker.tsx` | **Critical**, inventory |
 | 0.2 | A free order's success is discarded for a follow-up read; if that read fails the buyer owns tickets and is shown the details form, then told they have not been charged | `apps/web/src/components/checkout/checkout-flow.tsx` | **High**, buyer trust |
-| 0.3 | Live updates are dead on every dashboard event page: the route matcher expects a 36-character id, and event URLs became slugs | `apps/dashboard/src/lib/live/live-routes.ts` | **High**, silent regression |
+| 0.3 | Live updates are dead on every dashboard event page: the route matcher expects a 36-character id, and event URLs became slugs | `apps/dashboard/src/lib/live-routes.ts` | **High**, silent regression |
 | 0.4 | One migration calls `uuidv7()` at 8 sites, a PostgreSQL 18 built-in, while a sibling backfill uses `gen_random_uuid()` | `packages/db/prisma/migrations/20261102200000_order_timeline` | **Critical** at first deploy |
 | 0.5 | The hold timer treats the browser clock as authoritative and locks a buyer out of a live hold | `apps/web/src/components/checkout` | High |
 | 0.6 | Three buyer pages tell the buyer their link is broken when the API is unreachable, and the error boundary asserts "You haven't been charged" when that can be false | `apps/web` | High |

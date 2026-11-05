@@ -3,13 +3,13 @@ import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
-import { Kpi, KpiGroup } from '../../../components/charts/kpi';
-import { SalesChart } from '../../../components/charts/sales-chart';
-import { TrendChip } from '../../../components/charts/trend-chip';
-import { Panel } from '../../../components/panel';
-import { PageHeader } from '../../../components/shell/page-header';
-import { getPlatformOverview } from '../../../lib/platform';
-import { ATTENTION } from '../../../lib/platform-labels';
+import { Kpi, KpiGroup } from '../../../shared/charts/kpi';
+import { SalesChart } from '../../../shared/charts/sales-chart';
+import { TrendChip } from '../../../shared/charts/trend-chip';
+import { Panel } from '../../../shared/panel';
+import { PageHeader } from '../../../shared/shell/page-header';
+import { getPlatformOverview } from '../../../lib/server/platform';
+import { ATTENTION } from '../../../lib/labels/platform-labels';
 
 const PERIOD = 'the 30 days before';
 

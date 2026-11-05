@@ -9,12 +9,12 @@ import {
 import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
 import type { Metadata } from 'next';
 
-import { SignInForm } from '../../../components/sign-in-form';
-import { FormError } from '../../../components/form-error';
-import { SocialSignIn } from '../../../components/social-sign-in';
-import { TextLink } from '../../../components/text-link';
-import { providerErrorMessage } from '../../../lib/auth-messages';
-import { nextPage, type AuthParams } from '../../../lib/invitation-link';
+import { SignInForm } from '../../../components/auth/sign-in-form';
+import { FormError } from '../../../shared/forms/form-error';
+import { SocialSignIn } from '../../../shared/social-sign-in';
+import { TextLink } from '../../../shared/text-link';
+import { providerErrorMessage } from '../../../lib/labels/auth-messages';
+import { nextPage, type AuthParams } from '../../../lib/auth-params';
 
 export const metadata: Metadata = { title: 'Sign in · TicketPulse' };
 

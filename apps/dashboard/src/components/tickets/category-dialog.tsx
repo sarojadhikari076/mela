@@ -14,9 +14,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { browserApi } from '../../lib/browser-api';
-import { FormError } from '../form-error';
-import { FormDialog } from '../form-dialog';
+import { browserApi } from '../../lib/browser/browser-api';
+import { FormError } from '../../shared/forms/form-error';
+import { FormDialog } from '../../shared/forms/form-dialog';
 
 const CONFLICT = 'Someone else changed this category. Close this and open it again.';
 

@@ -1,4 +1,4 @@
-import { EventCardsSkeleton } from '../../../components/skeletons';
+import { EventCardsSkeleton } from '../../../shared/skeletons';
 
 export default function Loading() {
   return <EventCardsSkeleton />;

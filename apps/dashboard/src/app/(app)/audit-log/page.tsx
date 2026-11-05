@@ -2,15 +2,15 @@ import { AUDIT_CATEGORIES, listAuditQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { AuditLogTable } from '../../../components/audit-log-table';
-import { ListPage } from '../../../components/data/list-page';
-import { ListScope } from '../../../components/data/list-scope';
-import { ListToolbar } from '../../../components/data/list-toolbar';
-import { ForbiddenSection } from '../../../components/shell/empty-section';
-import { PageHeader } from '../../../components/shell/page-header';
-import { AUDIT_CATEGORY_LABELS } from '../../../lib/audit-labels';
+import { AuditLogTable } from '../../../components/audit/audit-log-table';
+import { ListPage } from '../../../shared/data/list-page';
+import { ListScope } from '../../../shared/data/list-scope';
+import { ListToolbar } from '../../../shared/data/list-toolbar';
+import { ForbiddenSection } from '../../../shared/shell/empty-section';
+import { PageHeader } from '../../../shared/shell/page-header';
+import { AUDIT_CATEGORY_LABELS } from '../../../lib/labels/audit-labels';
 import { readListParams } from '../../../lib/list-params';
-import { getActiveMembership, getAuditLog } from '../../../lib/session';
+import { getActiveMembership, getAuditLog } from '../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Audit log · TicketPulse' };
 

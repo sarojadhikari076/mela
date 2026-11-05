@@ -15,8 +15,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
-import { browserApi } from '../../lib/browser-api';
-import { FormError } from '../form-error';
+import { browserApi } from '../../lib/browser/browser-api';
+import { FormError } from '../../shared/forms/form-error';
 
 type BuyerFields = z.input<typeof updateOrderBuyerSchema>;
 

@@ -2,16 +2,16 @@ import { CreditCard } from '@gravity-ui/icons';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { Kpi, KpiGroup } from '../../../components/charts/kpi';
-import { RangeTabs } from '../../../components/charts/range-tabs';
-import { SalesChart } from '../../../components/charts/sales-chart';
-import { TrendChip } from '../../../components/charts/trend-chip';
-import { ListScope } from '../../../components/data/list-scope';
+import { Kpi, KpiGroup } from '../../../shared/charts/kpi';
+import { RangeTabs } from '../../../shared/charts/range-tabs';
+import { SalesChart } from '../../../shared/charts/sales-chart';
+import { TrendChip } from '../../../shared/charts/trend-chip';
+import { ListScope } from '../../../shared/data/list-scope';
 import { EventRevenueTable } from '../../../components/orders/event-revenue-table';
 import { FinanceDownload } from '../../../components/orders/finance-download';
-import { Panel } from '../../../components/panel';
-import { EmptySection, ForbiddenSection } from '../../../components/shell/empty-section';
-import { PageHeader } from '../../../components/shell/page-header';
+import { Panel } from '../../../shared/panel';
+import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
+import { PageHeader } from '../../../shared/shell/page-header';
 import { describeRange, readSalesRange } from '../../../lib/sales-range';
 import {
   getActiveMembership,
@@ -19,7 +19,7 @@ import {
   getOrganizationSales,
   getOrganizationTrend,
   getSalesByEvent,
-} from '../../../lib/session';
+} from '../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Finance · TicketPulse' };
 

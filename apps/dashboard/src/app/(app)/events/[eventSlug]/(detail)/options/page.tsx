@@ -2,8 +2,8 @@ import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { OptionGroupsManager } from '../../../../../../components/tickets/option-groups-manager';
-import { getOptionGroups, getTicketTypes } from '../../../../../../lib/session';
-import { requireEvent } from '../../../../../../lib/event-route';
+import { getOptionGroups, getTicketTypes } from '../../../../../../lib/server/session';
+import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Options · TicketPulse' };
 

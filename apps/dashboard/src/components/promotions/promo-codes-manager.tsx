@@ -34,14 +34,18 @@ import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import { describeDiscount, PROMO_STATE_COLORS, PROMO_STATE_LABELS } from '../../lib/promo-labels';
-import { DataGrid, type DataColumn } from '../data/data-grid';
-import { DownloadButton } from '../data/download-button';
-import { ListPage } from '../data/list-page';
-import { ListScope, useList } from '../data/list-scope';
-import { ListToolbar } from '../data/list-toolbar';
-import { ConfirmDialog } from '../confirm-dialog';
+import { browserApi } from '../../lib/browser/browser-api';
+import {
+  describeDiscount,
+  PROMO_STATE_COLORS,
+  PROMO_STATE_LABELS,
+} from '../../lib/labels/promo-labels';
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
+import { DownloadButton } from '../../shared/data/download-button';
+import { ListPage } from '../../shared/data/list-page';
+import { ListScope, useList } from '../../shared/data/list-scope';
+import { ListToolbar } from '../../shared/data/list-toolbar';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { PromoCodeDrawer } from './promo-code-drawer';
 
 const STATE_FILTER = {

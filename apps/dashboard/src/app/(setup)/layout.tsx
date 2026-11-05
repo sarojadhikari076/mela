@@ -3,9 +3,9 @@ import { Logo } from '@ticketpulse/ui';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { UserMenu } from '../../components/user-menu';
-import { getCurrentUser } from '../../lib/session';
-import { signInReturningHere } from '../../lib/return-path';
+import { UserMenu } from '../../shared/shell/user-menu';
+import { getCurrentUser } from '../../lib/server/session';
+import { signInReturningHere } from '../../lib/server/return-path';
 
 /** Steps a signed-in user completes outside the main shell. */
 export default async function SetupLayout({ children }: { children: ReactNode }) {

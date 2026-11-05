@@ -3,14 +3,14 @@ import { listAudienceQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { ListPage } from '../../../components/data/list-page';
-import { ListScope } from '../../../components/data/list-scope';
-import { ListToolbar } from '../../../components/data/list-toolbar';
+import { ListPage } from '../../../shared/data/list-page';
+import { ListScope } from '../../../shared/data/list-scope';
+import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { AudienceTable } from '../../../components/orders/audience-table';
-import { EmptySection, ForbiddenSection } from '../../../components/shell/empty-section';
-import { PageHeader } from '../../../components/shell/page-header';
+import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
+import { PageHeader } from '../../../shared/shell/page-header';
 import { readListParams } from '../../../lib/list-params';
-import { getActiveMembership, getAudience } from '../../../lib/session';
+import { getActiveMembership, getAudience } from '../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Audience · TicketPulse' };
 

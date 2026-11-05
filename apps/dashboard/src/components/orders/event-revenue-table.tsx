@@ -14,7 +14,7 @@ import type { EventSales } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import type { Route } from 'next';
 
-import { TextLink } from '../text-link';
+import { TextLink } from '../../shared/text-link';
 
 const SMALL_UP = 'hidden sm:table-cell';
 

@@ -2,12 +2,12 @@ import { GUEST_EDITOR_ROLES, listGuestsQuerySchema } from '@ticketpulse/contract
 import type { Metadata } from 'next';
 
 import { GuestsManager } from '../../../../../../components/guests/guests-manager';
-import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { requestTime } from '../../../../../../lib/event-summary';
 import { readListParams } from '../../../../../../lib/list-params';
 import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
-import { getGuests, getTicketTypes } from '../../../../../../lib/session';
-import { requireEvent } from '../../../../../../lib/event-route';
+import { getGuests, getTicketTypes } from '../../../../../../lib/server/session';
+import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Guest list · TicketPulse' };
 

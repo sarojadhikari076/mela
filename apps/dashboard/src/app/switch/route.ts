@@ -1,7 +1,7 @@
 import { safeReturnPath } from '@ticketpulse/contracts';
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { nextQuery } from '../../lib/invitation-link';
+import { nextQuery } from '../../lib/auth-params';
 
 /**
  * Where links in team emails land. Makes the email's organisation active, then opens the page, so

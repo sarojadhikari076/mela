@@ -13,12 +13,12 @@ import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import type { MouseEvent } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import { DataGrid, type DataColumn } from '../data/data-grid';
-import { DownloadButton } from '../data/download-button';
-import { useList } from '../data/list-scope';
+import { browserApi } from '../../lib/browser/browser-api';
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
+import { DownloadButton } from '../../shared/data/download-button';
+import { useList } from '../../shared/data/list-scope';
 import { OrderDrawer, useOpenOrder } from './order-drawer';
-import { ORDER_STATUS_COLORS } from '../../lib/order-labels';
+import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 
 /** Formatted on the server, because browsers name timezones differently. */
 export type OrderRow = OrderSummary & { when: string };

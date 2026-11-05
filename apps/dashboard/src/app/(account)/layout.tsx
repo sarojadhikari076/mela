@@ -3,9 +3,9 @@ import { Logo } from '@ticketpulse/ui';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { UserMenu } from '../../components/user-menu';
-import { getCurrentUser } from '../../lib/session';
-import { signInReturningHere } from '../../lib/return-path';
+import { UserMenu } from '../../shared/shell/user-menu';
+import { getCurrentUser } from '../../lib/server/session';
+import { signInReturningHere } from '../../lib/server/return-path';
 
 /**
  * The person's own account, outside the organisation's shell, so someone who must set up 2FA

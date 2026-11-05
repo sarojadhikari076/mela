@@ -8,7 +8,7 @@ import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import type { EventPageContent, EventPageSection } from '@ticketpulse/ui';
 
-import { REFUND_POLICY_LABELS } from './event-status';
+import { REFUND_POLICY_LABELS } from './labels/event-status';
 import { wallClockToInstant } from './event-times';
 
 type PreviewValues = Pick<

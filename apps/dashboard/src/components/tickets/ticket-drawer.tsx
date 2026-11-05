@@ -42,25 +42,25 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
-import { browserApi } from '../../lib/browser-api';
+import { browserApi } from '../../lib/browser/browser-api';
 import {
   OPTION_SCOPE_BADGES,
   OPTION_TYPE_BADGES,
   TICKET_ITEM_TYPE_LABELS,
   TICKET_KIND_LABELS,
   TICKET_VISIBILITY_LABELS,
-} from '../../lib/ticket-labels';
+} from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
-import { uploadImage } from '../../lib/upload-image';
-import { DateTimeField } from '../date-time-field';
-import { FormError } from '../form-error';
-import { FormMultiSelectField } from '../form-multi-select-field';
-import { FormSection } from '../form-section';
-import { FormSelectField, NO_SELECTION } from '../form-select-field';
-import { FormSwitch } from '../form-switch';
-import { ImagePicker } from '../image-picker';
-import { SideDrawer } from '../side-drawer';
-import { TextLink } from '../text-link';
+import { uploadImage } from '../../lib/browser/upload-image';
+import { DateTimeField } from '../../shared/forms/date-time-field';
+import { FormError } from '../../shared/forms/form-error';
+import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
+import { FormSection } from '../../shared/forms/form-section';
+import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-field';
+import { FormSwitch } from '../../shared/forms/form-switch';
+import { ImagePicker } from '../../shared/forms/image-picker';
+import { SideDrawer } from '../../shared/side-drawer';
+import { TextLink } from '../../shared/text-link';
 import { ticketFormSchema, toFormValues, toInput, type TicketFormValues } from './ticket-form';
 
 const CURRENCY = 'GBP';

@@ -48,8 +48,8 @@ import { useState } from 'react';
 import type { PlatformEvent, PlatformRole, PlatformUser } from '@ticketpulse/contracts';
 import { PLATFORM_ROLE_LABELS } from '@ticketpulse/contracts';
 
-import { browserApi } from '../../lib/browser-api';
-import { ConfirmDialog } from '../confirm-dialog';
+import { browserApi } from '../../lib/browser/browser-api';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { ReasonDialog } from './reason-dialog';
 
 const UNREACHABLE = "We couldn't reach the server, so nothing changed. Try again in a moment.";

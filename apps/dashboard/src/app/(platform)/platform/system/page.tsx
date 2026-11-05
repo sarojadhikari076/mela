@@ -3,13 +3,13 @@ import { Chip } from '@heroui/react';
 import { formatCount, formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { Kpi, KpiGroup } from '../../../../components/charts/kpi';
-import { Panel } from '../../../../components/panel';
+import { Kpi, KpiGroup } from '../../../../shared/charts/kpi';
+import { Panel } from '../../../../shared/panel';
 import { QueueTable } from '../../../../components/platform/queue-table';
-import { PageHeader } from '../../../../components/shell/page-header';
-import { getPlatformSystem } from '../../../../lib/platform';
-import { describeBytes, describeDuration } from '../../../../lib/platform-labels';
-import { getCurrentUser } from '../../../../lib/session';
+import { PageHeader } from '../../../../shared/shell/page-header';
+import { getPlatformSystem } from '../../../../lib/server/platform';
+import { describeBytes, describeDuration } from '../../../../lib/labels/platform-labels';
+import { getCurrentUser } from '../../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'System · Platform · TicketPulse' };
 

@@ -4,16 +4,16 @@ import { formatDateTime } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 
-import { ListPage } from '../../../../../../components/data/list-page';
-import { ListScope } from '../../../../../../components/data/list-scope';
-import { ListToolbar } from '../../../../../../components/data/list-toolbar';
-import { ORDER_STATUS_FILTER } from '../../../../../../lib/order-labels';
+import { ListPage } from '../../../../../../shared/data/list-page';
+import { ListScope } from '../../../../../../shared/data/list-scope';
+import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
+import { ORDER_STATUS_FILTER } from '../../../../../../lib/labels/order-labels';
 import { OrdersDownload, OrdersTable } from '../../../../../../components/orders/orders-table';
-import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { readListParams } from '../../../../../../lib/list-params';
 import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
-import { getOrders } from '../../../../../../lib/session';
-import { requireEvent } from '../../../../../../lib/event-route';
+import { getOrders } from '../../../../../../lib/server/session';
+import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Orders · TicketPulse' };
 

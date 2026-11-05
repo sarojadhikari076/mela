@@ -2,10 +2,14 @@ import { EVENT_EDITOR_ROLES, listPromoCodesQuerySchema } from '@ticketpulse/cont
 import type { Metadata } from 'next';
 
 import { PromoCodesManager } from '../../../../../../components/promotions/promo-codes-manager';
-import { ForbiddenSection } from '../../../../../../components/shell/empty-section';
+import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 import { readListParams } from '../../../../../../lib/list-params';
-import { getPromoBatches, getPromoCodes, getTicketTypes } from '../../../../../../lib/session';
-import { requireEvent } from '../../../../../../lib/event-route';
+import {
+  getPromoBatches,
+  getPromoCodes,
+  getTicketTypes,
+} from '../../../../../../lib/server/session';
+import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Promotions · TicketPulse' };
 

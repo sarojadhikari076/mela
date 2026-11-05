@@ -1,4 +1,4 @@
-import { Fact } from '../../../components/fact';
+import { Fact } from '../../../shared/fact';
 import { CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
 import { getApiClient, getReadiness } from '@ticketpulse/api-client';
 import {
@@ -11,16 +11,16 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 
-import { Panel } from '../../../components/panel';
-import { PayoutsCard } from '../../../components/payouts-card';
-import { PageHeader } from '../../../components/shell/page-header';
-import { UrlTabs } from '../../../components/url-tabs';
-import { VatSettingsForm } from '../../../components/vat-settings-form';
+import { Panel } from '../../../shared/panel';
+import { PayoutsCard } from '../../../components/settings/payouts-card';
+import { PageHeader } from '../../../shared/shell/page-header';
+import { UrlTabs } from '../../../shared/url-tabs';
+import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
 import {
   getActiveMembership,
   getOrganizationPayouts,
   getOrganizationVat,
-} from '../../../lib/session';
+} from '../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Settings · TicketPulse' };
 

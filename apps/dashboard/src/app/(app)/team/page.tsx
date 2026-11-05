@@ -5,16 +5,16 @@ import {
 } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
-import { ListPage } from '../../../components/data/list-page';
-import { ListScope } from '../../../components/data/list-scope';
-import { ListToolbar } from '../../../components/data/list-toolbar';
-import { ForbiddenSection } from '../../../components/shell/empty-section';
-import { PageHeader } from '../../../components/shell/page-header';
+import { ListPage } from '../../../shared/data/list-page';
+import { ListScope } from '../../../shared/data/list-scope';
+import { ListToolbar } from '../../../shared/data/list-toolbar';
+import { ForbiddenSection } from '../../../shared/shell/empty-section';
+import { PageHeader } from '../../../shared/shell/page-header';
 import { InviteButton } from '../../../components/team/invite-button';
 import { MembersTable } from '../../../components/team/members-table';
 import { PendingInvitations } from '../../../components/team/pending-invitations';
 import { readListParams } from '../../../lib/list-params';
-import { getActiveMembership, getInvitations, getMembers } from '../../../lib/session';
+import { getActiveMembership, getInvitations, getMembers } from '../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Team · TicketPulse' };
 

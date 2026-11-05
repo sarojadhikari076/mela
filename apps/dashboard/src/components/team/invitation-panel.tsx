@@ -13,12 +13,12 @@ import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 import type { InvitationPreview } from '@ticketpulse/contracts';
 import { useBrowserValue } from '@ticketpulse/ui';
 
-import { authClient, runAuthCall } from '../../lib/auth-client';
-import { browserApi } from '../../lib/browser-api';
-import { clearInvitationToken, takeInvitationToken } from '../../lib/invitation-link';
-import { ButtonLink } from '../button-link';
-import { FormError } from '../form-error';
-import { TextLink } from '../text-link';
+import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { browserApi } from '../../lib/browser/browser-api';
+import { clearInvitationToken, takeInvitationToken } from '../../lib/browser/fragment-token';
+import { ButtonLink } from '../../shared/button-link';
+import { FormError } from '../../shared/forms/form-error';
+import { TextLink } from '../../shared/text-link';
 
 const UNREACHABLE = "We couldn't reach the server. Check your connection and try again.";
 

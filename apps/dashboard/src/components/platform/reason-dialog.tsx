@@ -19,7 +19,7 @@ import {
 } from '@heroui/react';
 import { useState } from 'react';
 
-import { FormError } from '../form-error';
+import { FormError } from '../../shared/forms/form-error';
 
 const REASON_MIN_LENGTH = 10;
 

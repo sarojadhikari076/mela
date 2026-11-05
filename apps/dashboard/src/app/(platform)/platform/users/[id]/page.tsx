@@ -8,15 +8,15 @@ import { formatDate, formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
-import { Panel } from '../../../../../components/panel';
+import { Panel } from '../../../../../shared/panel';
 import {
   PlatformRoleSelect,
   UserActions,
 } from '../../../../../components/platform/platform-actions';
 import { AuditSentence } from '../../../../../components/platform/platform-tables';
-import { PageHeader } from '../../../../../components/shell/page-header';
-import { getPlatformUser } from '../../../../../lib/platform';
-import { getCurrentUser } from '../../../../../lib/session';
+import { PageHeader } from '../../../../../shared/shell/page-header';
+import { getPlatformUser } from '../../../../../lib/server/platform';
+import { getCurrentUser } from '../../../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Person · Platform · TicketPulse' };
 

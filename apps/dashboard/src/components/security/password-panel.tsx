@@ -13,9 +13,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCall } from '../../lib/auth-client';
-import { FormError } from '../form-error';
-import { Panel } from '../panel';
+import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { FormError } from '../../shared/forms/form-error';
+import { Panel } from '../../shared/panel';
 
 const EMPTY: ChangePasswordInput = { currentPassword: '', password: '', confirmPassword: '' };
 

@@ -23,10 +23,10 @@ import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import { DataGrid, type DataColumn } from '../data/data-grid';
+import { browserApi } from '../../lib/browser/browser-api';
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { ChangeRoleDialog } from './change-role-dialog';
-import { ConfirmDialog } from '../confirm-dialog';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 
 export function MembersTable({
   organizationId,

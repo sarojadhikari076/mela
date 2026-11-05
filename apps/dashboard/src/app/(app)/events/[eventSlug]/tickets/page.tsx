@@ -1,16 +1,16 @@
 import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
-import { EventTabs } from '../../../../../components/event-tabs';
+import { EventTabs } from '../../../../../components/events/event-tabs';
 import { TicketBoard } from '../../../../../components/tickets/ticket-board';
 import {
   getCategories,
   getOptionGroups,
   getPools,
   getTicketTypes,
-} from '../../../../../lib/session';
+} from '../../../../../lib/server/session';
 import { toBoardTickets } from '../../../../../lib/ticket-timing';
-import { requireEvent } from '../../../../../lib/event-route';
+import { requireEvent } from '../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Tickets · TicketPulse' };
 

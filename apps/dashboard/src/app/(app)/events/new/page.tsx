@@ -2,9 +2,9 @@ import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { EventForm } from '../../../../components/event-form';
-import { PageHeader } from '../../../../components/shell/page-header';
-import { getActiveMembership } from '../../../../lib/session';
+import { EventForm } from '../../../../components/events/event-form';
+import { PageHeader } from '../../../../shared/shell/page-header';
+import { getActiveMembership } from '../../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Create event · TicketPulse' };
 

@@ -10,11 +10,11 @@ import QRCode from 'qrcode';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCall, runAuthCallFor } from '../../lib/auth-client';
-import { saveBlob } from '../../lib/download';
-import { CodeInput } from '../code-input';
-import { FormError } from '../form-error';
-import { Panel } from '../panel';
+import { authClient, runAuthCall, runAuthCallFor } from '../../lib/browser/auth-client';
+import { saveBlob } from '../../lib/browser/download';
+import { CodeInput } from '../../shared/forms/code-input';
+import { FormError } from '../../shared/forms/form-error';
+import { Panel } from '../../shared/panel';
 
 type Step =
   | { kind: 'idle' }

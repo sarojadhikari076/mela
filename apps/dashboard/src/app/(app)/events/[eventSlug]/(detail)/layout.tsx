@@ -3,13 +3,13 @@ import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { ReactNode } from 'react';
 
-import { EventTabs } from '../../../../../components/event-tabs';
-import { EventArtwork } from '../../../../../components/event-artwork';
+import { EventTabs } from '../../../../../components/events/event-tabs';
+import { EventArtwork } from '../../../../../shared/event-artwork';
 import { EventHeaderActions } from '../../../../../components/events/event-header-actions';
-import { PageHeader } from '../../../../../components/shell/page-header';
-import { eventStatusChip } from '../../../../../lib/event-status';
-import { requireEvent } from '../../../../../lib/event-route';
-import { getEventReadiness } from '../../../../../lib/session';
+import { PageHeader } from '../../../../../shared/shell/page-header';
+import { eventStatusChip } from '../../../../../lib/labels/event-status';
+import { requireEvent } from '../../../../../lib/server/event-route';
+import { getEventReadiness } from '../../../../../lib/server/session';
 
 /** Whether TicketPulse lists it on its own pages. Its link works either way. */
 const LISTING = {

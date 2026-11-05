@@ -41,15 +41,15 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-import { browserApi } from '../../lib/browser-api';
-import { downloadCsv } from '../../lib/download';
+import { browserApi } from '../../lib/browser/browser-api';
+import { downloadCsv } from '../../lib/browser/download';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
-import { DateTimeField } from '../date-time-field';
-import { FormError } from '../form-error';
-import { FormMultiSelectField } from '../form-multi-select-field';
-import { FormSelectField } from '../form-select-field';
-import { FormSwitch } from '../form-switch';
-import { SideDrawer } from '../side-drawer';
+import { DateTimeField } from '../../shared/forms/date-time-field';
+import { FormError } from '../../shared/forms/form-error';
+import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
+import { FormSelectField } from '../../shared/forms/form-select-field';
+import { FormSwitch } from '../../shared/forms/form-switch';
+import { SideDrawer } from '../../shared/side-drawer';
 
 const FORM_ID = 'promo-code-form';
 const CONFLICT = 'Someone else changed this code. Close this and open it again.';

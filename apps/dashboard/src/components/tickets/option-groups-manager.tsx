@@ -32,8 +32,8 @@ import { formatMoney } from '@ticketpulse/i18n';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/ticket-labels';
+import { browserApi } from '../../lib/browser/browser-api';
+import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/labels/ticket-labels';
 import { OptionGroupDrawer } from './option-group-drawer';
 
 const IN_USE = 'Some of this option is sold or held, so it can’t be removed.';

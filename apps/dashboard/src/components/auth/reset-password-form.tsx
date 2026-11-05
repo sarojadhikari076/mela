@@ -13,10 +13,10 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCallFor } from '../../lib/auth-client';
-import { takeFragmentToken } from '../../lib/invitation-link';
-import { FormError } from '../form-error';
-import { TextLink } from '../text-link';
+import { authClient, runAuthCallFor } from '../../lib/browser/auth-client';
+import { takeFragmentToken } from '../../lib/browser/fragment-token';
+import { FormError } from '../../shared/forms/form-error';
+import { TextLink } from '../../shared/text-link';
 
 const TOKEN_KEY = 'password-reset-token';
 const EXPIRED = 'This link has expired or been used. Ask for a new one, and use the newest email.';

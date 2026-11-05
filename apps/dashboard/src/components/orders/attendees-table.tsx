@@ -6,9 +6,9 @@ import { ordersControllerExportAttendees } from '@ticketpulse/api-client';
 import type { Attendee, Page } from '@ticketpulse/contracts';
 import { EmptyState } from '@ticketpulse/ui';
 
-import { browserApi } from '../../lib/browser-api';
-import { DataGrid, type DataColumn } from '../data/data-grid';
-import { DownloadButton } from '../data/download-button';
+import { browserApi } from '../../lib/browser/browser-api';
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
+import { DownloadButton } from '../../shared/data/download-button';
 import { OrderDrawer, useOpenOrder } from './order-drawer';
 
 const COLUMNS: DataColumn<Attendee>[] = [

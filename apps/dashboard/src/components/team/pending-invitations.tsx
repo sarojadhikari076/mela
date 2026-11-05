@@ -13,8 +13,8 @@ import { useState } from 'react';
 import type { InvitationView } from '@ticketpulse/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 
-import { browserApi } from '../../lib/browser-api';
-import { ConfirmDialog } from '../confirm-dialog';
+import { browserApi } from '../../lib/browser/browser-api';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 
 export function PendingInvitations({
   organizationId,

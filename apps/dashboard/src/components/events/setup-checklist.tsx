@@ -3,8 +3,8 @@ import { Card, Heading, Paragraph } from '@heroui/react';
 import type { EventReadiness, EventReadinessCheck, EventView } from '@ticketpulse/contracts';
 import type { Route } from 'next';
 
-import { READINESS_LABELS } from '../../lib/event-status';
-import { ActionLink } from '../action-link';
+import { READINESS_LABELS } from '../../lib/labels/event-status';
+import { ActionLink } from '../../shared/action-link';
 
 const settingsTab = (tab: string) => (eventSlug: string) =>
   `/events/${eventSlug}/settings?tab=${tab}`;

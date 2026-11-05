@@ -6,7 +6,7 @@ import { StatusScreen } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { startTransition, useEffect } from 'react';
 
-import { ButtonLink } from '../../components/button-link';
+import { ButtonLink } from '../../shared/button-link';
 
 /** Inside the shell, so the sidebar stays and a broken page never strands anyone. */
 export default function AppError({

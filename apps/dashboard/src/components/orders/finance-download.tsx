@@ -2,8 +2,8 @@
 
 import { ordersControllerExportSalesByEvent } from '@ticketpulse/api-client';
 
-import { browserApi } from '../../lib/browser-api';
-import { DownloadButton } from '../data/download-button';
+import { browserApi } from '../../lib/browser/browser-api';
+import { DownloadButton } from '../../shared/data/download-button';
 
 /** Every event's takings, fees and what the organiser receives, for an accountant. */
 export function FinanceDownload({ organizationId }: { organizationId: string }) {

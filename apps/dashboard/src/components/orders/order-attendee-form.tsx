@@ -16,8 +16,8 @@ import { FormTextField } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { browserApi } from '../../lib/browser-api';
-import { FormError } from '../form-error';
+import { browserApi } from '../../lib/browser/browser-api';
+import { FormError } from '../../shared/forms/form-error';
 
 type Ticket = OrderDetail['tickets'][number];
 

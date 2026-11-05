@@ -39,8 +39,8 @@ import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import { TICKET_SALES_STATE_LABELS } from '../../lib/ticket-labels';
+import { browserApi } from '../../lib/browser/browser-api';
+import { TICKET_SALES_STATE_LABELS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { detectCollisions, type Column } from './board-columns';
 import { BoardSummary, FeeInfo } from './board-header';

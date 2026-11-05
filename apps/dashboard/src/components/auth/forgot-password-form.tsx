@@ -17,8 +17,8 @@ import { FormTextField } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCall } from '../../lib/auth-client';
-import { FormError } from '../form-error';
+import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { FormError } from '../../shared/forms/form-error';
 
 /** Says the same for every address, so it can't be used to find out who has an account. */
 export function ForgotPasswordForm() {

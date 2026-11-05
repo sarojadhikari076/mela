@@ -29,12 +29,12 @@ import { formatCount, formatMoney, formatPlural } from '@ticketpulse/i18n';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import { downloadCsv } from '../../lib/download';
-import { useLiveSignal, useLiveStatus } from '../live/live-provider';
-import { FormError } from '../form-error';
-import { Panel } from '../panel';
-import { TextLink } from '../text-link';
+import { browserApi } from '../../lib/browser/browser-api';
+import { downloadCsv } from '../../lib/browser/download';
+import { useLiveSignal, useLiveStatus } from '../../shared/live/live-provider';
+import { FormError } from '../../shared/forms/form-error';
+import { Panel } from '../../shared/panel';
+import { TextLink } from '../../shared/text-link';
 
 const POLL_MS = 3_000;
 /** While live, progress comes as it happens, and this only covers a lost signal. */

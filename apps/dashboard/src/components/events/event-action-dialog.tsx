@@ -18,7 +18,7 @@ import {
 import type { EventAction, EventView } from '@ticketpulse/contracts';
 import { useState } from 'react';
 
-import { FormError } from '../form-error';
+import { FormError } from '../../shared/forms/form-error';
 import { runEventAction } from './event-lifecycle';
 
 type ConfirmedAction = Exclude<EventAction, 'PUBLISH'>;

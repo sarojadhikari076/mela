@@ -5,7 +5,7 @@ import type { AudienceMember, Page } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 
-import { DataGrid, type DataColumn } from '../data/data-grid';
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 /** Formatted on the server, because browsers name timezones differently. */
 export type AudienceRow = AudienceMember & { when: string };

@@ -1,7 +1,7 @@
 import { contentSecurityPolicy, originsOf } from '@ticketpulse/ui/content-security-policy';
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { RETURN_PATH_HEADER } from './lib/return-path';
+import { RETURN_PATH_HEADER } from './lib/server/return-path';
 
 /**
  * Every dashboard page renders per request behind sign-in, so each gets its own nonce, and only

@@ -5,9 +5,9 @@ import { Chip } from '@heroui/react';
 import { usePathname } from 'next/navigation';
 
 import { isActive } from '../../lib/navigation';
-import { PLATFORM_NAV } from '../../lib/platform-labels';
-import { SidebarLink } from '../shell/sidebar-link';
-import { useSidebar } from '../shell/sidebar-state';
+import { PLATFORM_NAV } from '../../lib/labels/platform-labels';
+import { SidebarLink } from '../../shared/shell/sidebar-link';
+import { useSidebar } from '../../shared/shell/sidebar-state';
 
 /** The console's own sections, and the way back to the organiser dashboard. */
 export function PlatformNav({ reviewCount }: { reviewCount: number }) {

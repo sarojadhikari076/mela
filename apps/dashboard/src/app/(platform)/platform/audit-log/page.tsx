@@ -2,13 +2,13 @@ import { listPlatformAuditQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { ListPage } from '../../../../components/data/list-page';
-import { ListScope } from '../../../../components/data/list-scope';
-import { ListToolbar } from '../../../../components/data/list-toolbar';
+import { ListPage } from '../../../../shared/data/list-page';
+import { ListScope } from '../../../../shared/data/list-scope';
+import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { AuditTable } from '../../../../components/platform/platform-tables';
-import { PageHeader } from '../../../../components/shell/page-header';
+import { PageHeader } from '../../../../shared/shell/page-header';
 import { readListParams } from '../../../../lib/list-params';
-import { getPlatformAuditLog } from '../../../../lib/platform';
+import { getPlatformAuditLog } from '../../../../lib/server/platform';
 
 export const metadata: Metadata = { title: 'Platform log · TicketPulse' };
 

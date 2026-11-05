@@ -19,7 +19,7 @@ import {
 import type { CategoryView } from '@ticketpulse/contracts';
 import { useRef, useState, type KeyboardEvent } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
+import { browserApi } from '../../lib/browser/browser-api';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { focusHandle, toColumns, type Column } from './board-columns';
 

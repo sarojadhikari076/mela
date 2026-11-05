@@ -11,10 +11,10 @@ import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
-import { DataGrid, type DataColumn } from '../data/data-grid';
-import { ListPage } from '../data/list-page';
-import { ListScope } from '../data/list-scope';
-import { ListToolbar, type ListFilter } from '../data/list-toolbar';
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
+import { ListPage } from '../../shared/data/list-page';
+import { ListScope } from '../../shared/data/list-scope';
+import { ListToolbar, type ListFilter } from '../../shared/data/list-toolbar';
 import { IssueDrawer, useOpenIssue } from './issue-drawer';
 import {
   ISSUE_KIND_FILTER,

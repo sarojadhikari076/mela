@@ -5,24 +5,24 @@ import { formatCount, formatDateTime, formatMoney, formatPercent } from '@ticket
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata, Route } from 'next';
 
-import { ActionLink } from '../../../../../components/action-link';
-import { ButtonLink } from '../../../../../components/button-link';
-import { CapacityBars } from '../../../../../components/charts/capacity-bars';
-import { Kpi, KpiGroup } from '../../../../../components/charts/kpi';
-import { RangeTabs } from '../../../../../components/charts/range-tabs';
-import { SalesChart } from '../../../../../components/charts/sales-chart';
-import { SalesStateSummary } from '../../../../../components/charts/sales-state-summary';
-import { Sparkline } from '../../../../../components/charts/sparkline';
-import { TicketSalesBars } from '../../../../../components/charts/ticket-sales-bars';
-import { ListScope } from '../../../../../components/data/list-scope';
+import { ActionLink } from '../../../../../shared/action-link';
+import { ButtonLink } from '../../../../../shared/button-link';
+import { CapacityBars } from '../../../../../shared/charts/capacity-bars';
+import { Kpi, KpiGroup } from '../../../../../shared/charts/kpi';
+import { RangeTabs } from '../../../../../shared/charts/range-tabs';
+import { SalesChart } from '../../../../../shared/charts/sales-chart';
+import { SalesStateSummary } from '../../../../../shared/charts/sales-state-summary';
+import { Sparkline } from '../../../../../shared/charts/sparkline';
+import { TicketSalesBars } from '../../../../../shared/charts/ticket-sales-bars';
+import { ListScope } from '../../../../../shared/data/list-scope';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
 import { SetupChecklist } from '../../../../../components/events/setup-checklist';
-import { Fact } from '../../../../../components/fact';
+import { Fact } from '../../../../../shared/fact';
 import { RefundRunPanel } from '../../../../../components/orders/refund-run-panel';
-import { Panel } from '../../../../../components/panel';
-import { TextLink } from '../../../../../components/text-link';
-import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/attention-labels';
+import { Panel } from '../../../../../shared/panel';
+import { TextLink } from '../../../../../shared/text-link';
+import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/labels/attention-labels';
 import {
   capacityRows,
   comingUp,
@@ -35,7 +35,7 @@ import {
   EVENT_TYPE_LABELS,
   FEE_MODE_LABELS,
   REFUND_POLICY_LABELS,
-} from '../../../../../lib/event-status';
+} from '../../../../../lib/labels/event-status';
 import { canRefundOrders } from '../../../../../lib/roles';
 import { describeRange, readSalesRange } from '../../../../../lib/sales-range';
 import {
@@ -46,8 +46,8 @@ import {
   getEventTrend,
   getPools,
   getTicketTypes,
-} from '../../../../../lib/session';
-import { requireEvent } from '../../../../../lib/event-route';
+} from '../../../../../lib/server/session';
+import { requireEvent } from '../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Event · TicketPulse' };
 

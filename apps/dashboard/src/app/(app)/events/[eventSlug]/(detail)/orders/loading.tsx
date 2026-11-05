@@ -1,4 +1,4 @@
-import { ListPageSkeleton } from '../../../../../../components/skeletons';
+import { ListPageSkeleton } from '../../../../../../shared/skeletons';
 
 export default function Loading() {
   return <ListPageSkeleton hasHeader={false} />;

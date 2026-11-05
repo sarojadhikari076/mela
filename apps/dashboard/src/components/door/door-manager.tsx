@@ -23,10 +23,10 @@ import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import type { MultiSelectOption } from '../form-multi-select-field';
-import { Panel } from '../panel';
-import { ConfirmDialog } from '../confirm-dialog';
+import { browserApi } from '../../lib/browser/browser-api';
+import type { MultiSelectOption } from '../../shared/forms/form-multi-select-field';
+import { Panel } from '../../shared/panel';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { GateDrawer } from './gate-drawer';
 import { StaffDrawer } from './staff-drawer';
 

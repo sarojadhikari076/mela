@@ -10,7 +10,7 @@ import {
   TICKET_SALES_STATE_COLORS,
   TICKET_SALES_STATE_LABELS,
   TICKET_VISIBILITY_BADGES,
-} from '../../lib/ticket-labels';
+} from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 
 const count = (value: number) => value.toLocaleString('en-GB');

@@ -5,9 +5,9 @@ import { eventImagesControllerSetArtwork, problemMessage } from '@ticketpulse/ap
 import type { EventView } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 
-import { browserApi } from '../../lib/browser-api';
-import { ImageUploadError, uploadImage } from '../../lib/upload-image';
-import { ImagePicker } from '../image-picker';
+import { browserApi } from '../../lib/browser/browser-api';
+import { ImageUploadError, uploadImage } from '../../lib/browser/upload-image';
+import { ImagePicker } from '../../shared/forms/image-picker';
 
 type ArtworkKind = 'EVENT_COVER' | 'EVENT_LOGO';
 

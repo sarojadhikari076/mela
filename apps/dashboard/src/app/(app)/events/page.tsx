@@ -5,12 +5,12 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { EventsBrowser } from '../../../components/events/events-browser';
-import { ListPage } from '../../../components/data/list-page';
-import { ListScope } from '../../../components/data/list-scope';
-import { PageHeader } from '../../../components/shell/page-header';
+import { ListPage } from '../../../shared/data/list-page';
+import { ListScope } from '../../../shared/data/list-scope';
+import { PageHeader } from '../../../shared/shell/page-header';
 import { EVENTS_VIEW_COOKIE } from '../../../lib/event-view';
 import { readListParams } from '../../../lib/list-params';
-import { getActiveMembership, getEvents, getSalesByEvent } from '../../../lib/session';
+import { getActiveMembership, getEvents, getSalesByEvent } from '../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Events · TicketPulse' };
 

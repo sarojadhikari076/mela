@@ -3,9 +3,9 @@ import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { EventForm } from '../../../../../../components/event-form';
+import { EventForm } from '../../../../../../components/events/event-form';
 import { EventImages } from '../../../../../../components/events/event-images';
-import { requireEvent } from '../../../../../../lib/event-route';
+import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Event settings · TicketPulse' };
 

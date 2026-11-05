@@ -14,7 +14,10 @@ import {
 import type { CategoryView, TicketTypeView } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 
-import { TICKET_SALES_STATE_COLORS, TICKET_SALES_STATE_LABELS } from '../../lib/ticket-labels';
+import {
+  TICKET_SALES_STATE_COLORS,
+  TICKET_SALES_STATE_LABELS,
+} from '../../lib/labels/ticket-labels';
 
 const WIDE_ONLY = 'hidden lg:table-cell';
 const SMALL_UP = 'hidden sm:table-cell';

@@ -27,19 +27,19 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
+import { browserApi } from '../../lib/browser/browser-api';
 import {
   TICKET_ITEM_TYPE_LABELS,
   TICKET_KIND_LABELS,
   TICKET_SALES_STATE_COLORS,
   TICKET_SALES_STATE_LABELS,
   TICKET_VISIBILITY_LABELS,
-} from '../../lib/ticket-labels';
+} from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
-import { ActionLink } from '../action-link';
-import { Sparkline } from '../charts/sparkline';
-import { Fact } from '../fact';
-import { SideDrawer } from '../side-drawer';
+import { ActionLink } from '../../shared/action-link';
+import { Sparkline } from '../../shared/charts/sparkline';
+import { Fact } from '../../shared/fact';
+import { SideDrawer } from '../../shared/side-drawer';
 
 /** Still loading, or the figures themselves, or null for a role that can't read sales. */
 type SalesState = TicketSales | null | 'loading';

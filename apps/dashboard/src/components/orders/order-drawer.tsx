@@ -21,9 +21,9 @@ import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import { useLiveSignal } from '../live/live-provider';
-import { SideDrawer } from '../side-drawer';
+import { browserApi } from '../../lib/browser/browser-api';
+import { useLiveSignal } from '../../shared/live/live-provider';
+import { SideDrawer } from '../../shared/side-drawer';
 import { OrderActions } from './order-actions';
 import { OrderAttendeeForm } from './order-attendee-form';
 import { OrderBuyerForm } from './order-buyer-form';
@@ -31,7 +31,7 @@ import {
   ORDER_STATUS_COLORS,
   REFUND_REASON_LABELS,
   REFUND_STATUS_LABELS,
-} from '../../lib/order-labels';
+} from '../../lib/labels/order-labels';
 import { OrderRefundForm } from './order-refund-form';
 import { OrderTimeline } from './order-timeline';
 

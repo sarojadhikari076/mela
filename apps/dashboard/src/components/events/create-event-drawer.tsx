@@ -2,8 +2,8 @@
 
 import { DrawerBody, DrawerCloseTrigger, DrawerHeader, DrawerHeading } from '@heroui/react';
 
-import { EventForm } from '../event-form';
-import { SideDrawer } from '../side-drawer';
+import { EventForm } from './event-form';
+import { SideDrawer } from '../../shared/side-drawer';
 
 /** Starts an event from wherever the organiser already is. Editing has its own Settings page. */
 export function CreateEventDrawer({

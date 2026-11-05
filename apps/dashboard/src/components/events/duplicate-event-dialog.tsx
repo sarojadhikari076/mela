@@ -11,12 +11,12 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { browserApi } from '../../lib/browser-api';
+import { browserApi } from '../../lib/browser/browser-api';
 import { suggestCopyName, suggestCopyStart } from '../../lib/event-copy';
 import { wallClockToInstant } from '../../lib/event-times';
-import { DateTimeField } from '../date-time-field';
-import { FormError } from '../form-error';
-import { FormDialog } from '../form-dialog';
+import { DateTimeField } from '../../shared/forms/date-time-field';
+import { FormError } from '../../shared/forms/form-error';
+import { FormDialog } from '../../shared/forms/form-dialog';
 
 const formSchema = eventDuplicateSchema.extend({
   startsAt: z.string().min(1, 'Choose when the event starts'),

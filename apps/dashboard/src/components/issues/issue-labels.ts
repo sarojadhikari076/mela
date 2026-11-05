@@ -5,7 +5,7 @@ import {
   type IssueStatus,
 } from '@ticketpulse/contracts';
 
-import type { ListFilter } from '../data/list-toolbar';
+import type { ListFilter } from '../../shared/data/list-toolbar';
 
 export { ISSUE_KIND_LABELS, ISSUE_STATUS_LABELS };
 

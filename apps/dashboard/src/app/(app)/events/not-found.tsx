@@ -1,4 +1,4 @@
-import { EmptySection } from '../../../components/shell/empty-section';
+import { EmptySection } from '../../../shared/shell/empty-section';
 
 export default function EventNotFound() {
   return (

@@ -5,10 +5,10 @@ import { Button, Chip, Spinner, toast } from '@heroui/react';
 import { SOCIAL_PROVIDERS, type SignInMethods, type SocialProvider } from '@ticketpulse/contracts';
 import { useEffect, useState } from 'react';
 
-import { authClient, runAuthCall, runAuthCallFor } from '../../lib/auth-client';
-import { FormError } from '../form-error';
-import { Panel } from '../panel';
-import { AppleMark, GoogleMark, PROVIDER_LABELS } from '../social-sign-in';
+import { authClient, runAuthCall, runAuthCallFor } from '../../lib/browser/auth-client';
+import { FormError } from '../../shared/forms/form-error';
+import { Panel } from '../../shared/panel';
+import { AppleMark, GoogleMark, PROVIDER_LABELS } from '../../shared/social-sign-in';
 
 const MARKS = { google: GoogleMark, apple: AppleMark } as const;
 

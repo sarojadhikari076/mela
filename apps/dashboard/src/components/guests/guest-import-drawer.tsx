@@ -31,12 +31,12 @@ import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';
 
-import { browserApi } from '../../lib/browser-api';
-import { downloadCsv } from '../../lib/download';
-import { FormError } from '../form-error';
-import { FormSelectField } from '../form-select-field';
-import { FormSwitch } from '../form-switch';
-import { SideDrawer } from '../side-drawer';
+import { browserApi } from '../../lib/browser/browser-api';
+import { downloadCsv } from '../../lib/browser/download';
+import { FormError } from '../../shared/forms/form-error';
+import { FormSelectField } from '../../shared/forms/form-select-field';
+import { FormSwitch } from '../../shared/forms/form-switch';
+import { SideDrawer } from '../../shared/side-drawer';
 import type { GuestTicket } from './guest-drawer';
 
 const CSV_TYPES = ['text/csv', 'text/plain', 'application/vnd.ms-excel'];

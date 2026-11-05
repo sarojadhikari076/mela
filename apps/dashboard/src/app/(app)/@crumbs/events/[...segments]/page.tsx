@@ -1,4 +1,4 @@
-import { RouteCrumbs } from '../../../../../components/shell/route-crumbs';
+import { RouteCrumbs } from '../../../../../shared/shell/route-crumbs';
 
 export default async function EventCrumbs({ params }: { params: Promise<{ segments: string[] }> }) {
   const { segments } = await params;

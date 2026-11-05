@@ -237,11 +237,24 @@ Edits appear within a minute. An internal revalidation endpoint can make that se
 ### Data access
 
 - Server components call the API using the generated client.
-- Dashboard pages are server components that read through `apps/dashboard/src/lib/session.ts`. Client components call the same generated client through `attempt`, which turns a reply into success or the API's own words.
+- Dashboard pages are server components that read through `apps/dashboard/src/lib/server/session.ts`. Client components call the same generated client through `attempt`, which turns a reply into success or the API's own words.
 - Every server render, prefetch and refresh of a dashboard page pays for its layouts, so the shell is kept to three calls: `GET /v1/me` with memberships, the bell's attention reply with issue counts, and one list of the newest 100 events, which `getEventDirectory` shares with the page. Reads that a layout and its page share are wrapped in React's `cache`. Long lists of event links use `HoverPrefetchLink`, so they prefetch when someone points at one rather than all at once (decision 286).
 - Dashboard and storefront forms use HeroUI components, wired to React Hook Form and the shared Zod schemas. Text fields are `FormTextField` from `packages/ui`, so both apps show hints and errors the same way. Plain HTML is only for layout elements HeroUI doesn't provide, such as `main` and `header`, and for five cases a HeroUI component can't serve, each with a comment saying why: the ticket board's drag handles, because dnd-kit's pointer listeners need the element; a ticket card's whole-card target; the door's full-screen scan result; the Orders table's links, which open the drawer on a plain click and a new tab on a modifier click; and the report form's hidden trap field. Links styled as buttons use HeroUI's `buttonVariants` on an anchor, as HeroUI recommends.
 - Sign-in calls go straight from the browser to Better Auth on the API, using `NEXT_PUBLIC_API_URL`, which `next.config.ts` derives from `API_URL`. Server components forward the session cookie to `GET /v1/me`, so the API decides who is signed in. Google and Apple go through the API too: the dashboard asks Better Auth for the provider's address, the provider returns to `/v1/auth/callback/:provider` on the API, and the API sends the browser back to the dashboard signed in. The dashboard's 2FA QR code is drawn in the browser with `qrcode`.
 - Next.js server actions are not used for business logic. All logic stays in the API, so the future mobile app and public API get identical behaviour.
+
+### How the dashboard is laid out
+
+Four layers, each allowed to import only the ones below it, enforced by `apps/dashboard/.dependency-cruiser.cjs`.
+
+| Layer | Holds | Rule |
+|---|---|---|
+| `src/app/` | Next.js routes | Nothing imports a route |
+| `src/components/<area>/` | One folder per domain area: events, orders, tickets, guests, issues, promotions, team, door, security, settings, audit, organizations, platform, auth | An area never reaches into another area. The one exception, with its reason in the config, is the guest list opening the order drawer, because a guest is an order |
+| `src/shared/` | The cross-area layer: `charts/`, `data/`, `live/`, `shell/`, `forms/`, and the single-file components several areas use | Knows no area, so nothing here may import `components/` |
+| `src/lib/` | Helpers with no renderer: pure ones at the top, with `server/` for reads that need `next/headers`, `browser/` for code that touches `window`, and `labels/` for the label and copy maps | A pure helper may not import `server/` or `browser/`, and those two may not import each other |
+
+The storefront and the door app have the same idea in a smaller shape, with their own configs. Doc 18 records what Phase 2 moved to get here.
 
 ### Tenant routing
 

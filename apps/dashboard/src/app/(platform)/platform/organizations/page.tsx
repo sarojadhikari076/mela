@@ -2,13 +2,13 @@ import { listPlatformOrganizationsQuerySchema } from '@ticketpulse/contracts';
 import { formatDate } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { ListPage } from '../../../../components/data/list-page';
-import { ListScope } from '../../../../components/data/list-scope';
-import { ListToolbar } from '../../../../components/data/list-toolbar';
+import { ListPage } from '../../../../shared/data/list-page';
+import { ListScope } from '../../../../shared/data/list-scope';
+import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { OrganizationsTable } from '../../../../components/platform/platform-tables';
-import { PageHeader } from '../../../../components/shell/page-header';
+import { PageHeader } from '../../../../shared/shell/page-header';
 import { readListParams } from '../../../../lib/list-params';
-import { getPlatformOrganizations } from '../../../../lib/platform';
+import { getPlatformOrganizations } from '../../../../lib/server/platform';
 
 export const metadata: Metadata = { title: 'Organisations · Platform · TicketPulse' };
 

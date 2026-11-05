@@ -28,14 +28,14 @@ import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
-import { EVENT_STATUS_LABELS, eventStatusChip } from '../../lib/event-status';
+import { EVENT_STATUS_LABELS, eventStatusChip } from '../../lib/labels/event-status';
 import { EVENTS_VIEW_COOKIE, type EventsView } from '../../lib/event-view';
-import { DataGrid, type DataColumn } from '../data/data-grid';
-import { ListPagination } from '../data/list-pagination';
-import { useList } from '../data/list-scope';
-import { ListToolbar } from '../data/list-toolbar';
-import { HoverPrefetchLink } from '../hover-prefetch-link';
-import { EventArtwork } from '../event-artwork';
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
+import { ListPagination } from '../../shared/data/list-pagination';
+import { useList } from '../../shared/data/list-scope';
+import { ListToolbar } from '../../shared/data/list-toolbar';
+import { HoverPrefetchLink } from '../../shared/hover-prefetch-link';
+import { EventArtwork } from '../../shared/event-artwork';
 import { CreateEventDrawer } from './create-event-drawer';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;

@@ -3,8 +3,8 @@ import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
 import { EventPreviewWorkspace } from '../../../../../../components/events/event-preview-workspace';
-import { getCategories, getTicketTypes } from '../../../../../../lib/session';
-import { requireEvent } from '../../../../../../lib/event-route';
+import { getCategories, getTicketTypes } from '../../../../../../lib/server/session';
+import { requireEvent } from '../../../../../../lib/server/event-route';
 
 export const metadata: Metadata = { title: 'Preview · TicketPulse' };
 

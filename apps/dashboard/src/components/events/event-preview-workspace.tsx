@@ -6,7 +6,7 @@ import { EventPage, EventTicketList } from '@ticketpulse/ui';
 import { useState } from 'react';
 
 import { buildEventPage } from '../../lib/event-preview';
-import { EventForm, toFormValues, type EventFormValues } from '../event-form';
+import { EventForm, toFormValues, type EventFormValues } from './event-form';
 
 type Pane = 'edit' | 'preview';
 

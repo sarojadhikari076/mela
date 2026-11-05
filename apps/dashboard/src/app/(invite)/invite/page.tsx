@@ -2,7 +2,7 @@ import { Logo } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 
 import { InvitationPanel } from '../../../components/team/invitation-panel';
-import { getCurrentUser } from '../../../lib/session';
+import { getCurrentUser } from '../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Your invitation · TicketPulse' };
 

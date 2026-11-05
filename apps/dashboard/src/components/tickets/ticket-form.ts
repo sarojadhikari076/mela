@@ -16,7 +16,7 @@ import { z } from 'zod';
 
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import type { BoardTicket } from '../../lib/ticket-timing';
-import { NO_SELECTION } from '../form-select-field';
+import { NO_SELECTION } from '../../shared/forms/form-select-field';
 
 const CURRENCY = 'GBP';
 

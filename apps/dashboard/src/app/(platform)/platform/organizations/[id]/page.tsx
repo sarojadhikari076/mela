@@ -11,15 +11,15 @@ import {
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
-import { Kpi, KpiGroup } from '../../../../../components/charts/kpi';
-import { Panel } from '../../../../../components/panel';
+import { Kpi, KpiGroup } from '../../../../../shared/charts/kpi';
+import { Panel } from '../../../../../shared/panel';
 import { NoteForm, OrganizationActions } from '../../../../../components/platform/platform-actions';
 import { AuditSentence } from '../../../../../components/platform/platform-tables';
 import { PlatformEventsList } from '../../../../../components/platform/platform-events-list';
-import { PageHeader } from '../../../../../components/shell/page-header';
-import { getPlatformOrganization } from '../../../../../lib/platform';
-import { PAYOUT_LABELS } from '../../../../../lib/platform-labels';
-import { getCurrentUser } from '../../../../../lib/session';
+import { PageHeader } from '../../../../../shared/shell/page-header';
+import { getPlatformOrganization } from '../../../../../lib/server/platform';
+import { PAYOUT_LABELS } from '../../../../../lib/labels/platform-labels';
+import { getCurrentUser } from '../../../../../lib/server/session';
 
 export const metadata: Metadata = { title: 'Organisation · Platform · TicketPulse' };
 

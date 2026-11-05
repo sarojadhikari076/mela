@@ -4,7 +4,7 @@ import { Chip } from '@heroui/react';
 import type { PlatformEvent } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 
-import { DISCOVERY_COLORS, DISCOVERY_LABELS } from '../../lib/platform-labels';
+import { DISCOVERY_COLORS, DISCOVERY_LABELS } from '../../lib/labels/platform-labels';
 import { EventActions } from './platform-actions';
 
 /** One organisation's events, on its page, each with the same actions as the Events list. */

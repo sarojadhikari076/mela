@@ -2,7 +2,7 @@ import { Heading, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 
 import { ForgotPasswordForm } from '../../../components/auth/forgot-password-form';
-import { TextLink } from '../../../components/text-link';
+import { TextLink } from '../../../shared/text-link';
 
 export const metadata: Metadata = { title: 'Forgot your password · TicketPulse' };
 

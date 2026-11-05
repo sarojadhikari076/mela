@@ -1,8 +1,8 @@
 import { Heading, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 
-import { TwoFactorChallenge } from '../../../../components/two-factor-challenge';
-import { nextPage, type AuthParams } from '../../../../lib/invitation-link';
+import { TwoFactorChallenge } from '../../../../components/auth/two-factor-challenge';
+import { nextPage, type AuthParams } from '../../../../lib/auth-params';
 
 export const metadata: Metadata = { title: 'Two-step verification · TicketPulse' };
 

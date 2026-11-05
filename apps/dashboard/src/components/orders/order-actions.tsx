@@ -27,9 +27,9 @@ import {
 import type { OrderDetail } from '@ticketpulse/contracts';
 import { useState } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import { saveBlob } from '../../lib/download';
-import { FormError } from '../form-error';
+import { browserApi } from '../../lib/browser/browser-api';
+import { saveBlob } from '../../lib/browser/download';
+import { FormError } from '../../shared/forms/form-error';
 
 const LIVE_STATUSES = new Set(['PAID', 'PARTIALLY_REFUNDED']);
 

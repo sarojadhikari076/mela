@@ -52,12 +52,12 @@ import NextLink from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { browserApi } from '../../lib/browser-api';
-import { Fact } from '../fact';
-import { NO_SELECTION } from '../form-select-field';
-import { FormError } from '../form-error';
-import { useLiveSignal } from '../live/live-provider';
-import { SideDrawer } from '../side-drawer';
+import { browserApi } from '../../lib/browser/browser-api';
+import { Fact } from '../../shared/fact';
+import { NO_SELECTION } from '../../shared/forms/form-select-field';
+import { FormError } from '../../shared/forms/form-error';
+import { useLiveSignal } from '../../shared/live/live-provider';
+import { SideDrawer } from '../../shared/side-drawer';
 import {
   ISSUE_KIND_LABELS,
   ISSUE_SOURCE_LABELS,

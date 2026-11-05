@@ -2,14 +2,14 @@ import { listPlatformOrdersQuerySchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
-import { ListPage } from '../../../../components/data/list-page';
-import { ListScope } from '../../../../components/data/list-scope';
-import { ListToolbar } from '../../../../components/data/list-toolbar';
-import { ORDER_STATUS_FILTER } from '../../../../lib/order-labels';
+import { ListPage } from '../../../../shared/data/list-page';
+import { ListScope } from '../../../../shared/data/list-scope';
+import { ListToolbar } from '../../../../shared/data/list-toolbar';
+import { ORDER_STATUS_FILTER } from '../../../../lib/labels/order-labels';
 import { OrdersTable } from '../../../../components/platform/platform-tables';
-import { PageHeader } from '../../../../components/shell/page-header';
+import { PageHeader } from '../../../../shared/shell/page-header';
 import { readListParams } from '../../../../lib/list-params';
-import { getPlatformOrders } from '../../../../lib/platform';
+import { getPlatformOrders } from '../../../../lib/server/platform';
 
 export const metadata: Metadata = { title: 'Orders · Platform · TicketPulse' };
 
