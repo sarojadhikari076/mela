@@ -1,12 +1,21 @@
-/** An amount of money. `amountMinor` is an integer in the currency's smallest unit, such as pence. */
-export type Money = {
+/**
+ * An amount of money. `amountMinor` is an integer in the currency's smallest unit, such as pence.
+ *
+ * The currency is a type parameter so a caller that knows which one it has keeps that knowledge:
+ * `inCurrency('GBP')` makes `Money<'GBP'>`, which satisfies the `moneySchema` shape the API
+ * answers with, where the currency is one of `SUPPORTED_CURRENCIES` rather than any string.
+ */
+export type Money<Currency extends string = string> = {
   readonly amountMinor: number;
-  readonly currency: string;
+  readonly currency: Currency;
 };
 
 const ISO_4217_CODE = /^[A-Z]{3}$/;
 
-export function money(amountMinor: number, currency: string): Money {
+export function money<Currency extends string>(
+  amountMinor: number,
+  currency: Currency,
+): Money<Currency> {
   if (!Number.isSafeInteger(amountMinor)) {
     throw new RangeError(`Money must be a safe integer of minor units, got ${amountMinor}`);
   }
@@ -15,6 +24,18 @@ export function money(amountMinor: number, currency: string): Money {
   }
 
   return { amountMinor, currency };
+}
+
+/**
+ * A maker for a run of amounts in one currency, which is how a row of minor units out of the
+ * database reads: the currency is decided once, then each column becomes `Money`. `bigint` is
+ * accepted because that is what a SQL `SUM` returns, and `money` then refuses anything that has
+ * lost precision on the way to a number rather than quietly reporting a wrong total.
+ */
+export function inCurrency<Currency extends string>(
+  currency: Currency,
+): (amountMinor: number | bigint) => Money<Currency> {
+  return (amountMinor) => money(Number(amountMinor), currency);
 }
 
 export function addMoney(a: Money, b: Money): Money {

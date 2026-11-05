@@ -9,7 +9,7 @@ import {
 } from '@ticketpulse/api-client';
 import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 import type { InvitationPreview } from '@ticketpulse/contracts';
-import { useBrowserValue } from '@ticketpulse/ui';
+import { Problem, useBrowserValue } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -17,7 +17,6 @@ import { authClient, runAuthCall } from '../../lib/browser/auth-client';
 import { browserApi } from '../../lib/browser/browser-api';
 import { clearInvitationToken, takeInvitationToken } from '../../lib/browser/fragment-token';
 import { ButtonLink } from '../../shared/button-link';
-import { FormError } from '../../shared/forms/form-error';
 import { TextLink } from '../../shared/text-link';
 
 const UNREACHABLE = "We couldn't reach the server. Check your connection and try again.";
@@ -115,7 +114,7 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
 
   if (!loaded) {
     return problem ? (
-      <FormError message={problem} />
+      <Problem message={problem} />
     ) : (
       <Spinner aria-label="Loading your invitation" />
     );
@@ -142,7 +141,7 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
         </Paragraph>
       </div>
 
-      {problem && <FormError message={problem} />}
+      {problem && <Problem message={problem} />}
 
       {isRightAccount && (
         <Button

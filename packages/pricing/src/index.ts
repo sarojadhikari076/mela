@@ -1,4 +1,4 @@
-export { addMoney, money, type Money } from './money.js';
+export { addMoney, inCurrency, money, type Money } from './money.js';
 export {
   calculatePrice,
   discountPerTicket,

@@ -17,12 +17,11 @@ import {
   doorControllerUpdateGate,
 } from '@ticketpulse/api-client';
 import { gateInputSchema, type GateInput, type GateView } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 import {
   FormMultiSelectField,
   type MultiSelectOption,
@@ -95,7 +94,7 @@ export function GateDrawer({
             options={tickets}
             placeholder="Every ticket"
           />
-          {problem && <FormError message={problem} />}
+          {problem && <Problem message={problem} />}
         </Form>
       </DrawerBody>
       <DrawerFooter>

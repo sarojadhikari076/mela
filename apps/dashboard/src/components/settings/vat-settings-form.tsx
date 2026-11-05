@@ -12,14 +12,13 @@ import {
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 import { calculatePrice, money, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 
@@ -139,7 +138,7 @@ export function VatSettingsForm({ organizationId, settings, canEdit }: VatSettin
       validationBehavior="aria"
       onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}
     >
-      {formError && <FormError message={formError} />}
+      {formError && <Problem message={formError} />}
       <FormSwitch
         control={control}
         name="isRegistered"

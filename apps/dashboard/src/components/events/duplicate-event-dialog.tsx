@@ -5,7 +5,7 @@ import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, eventLifecycleControllerDuplicate } from '@ticketpulse/api-client';
 import { eventDuplicateSchema, type EventView } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -16,7 +16,6 @@ import { suggestCopyName, suggestCopyStart } from '../../lib/event-copy';
 import { wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormDialog } from '../../shared/forms/form-dialog';
-import { FormError } from '../../shared/forms/form-error';
 
 const formSchema = eventDuplicateSchema.extend({
   startsAt: z.string().min(1, 'Choose when the event starts'),
@@ -86,7 +85,7 @@ export function DuplicateEventDialog({
           label="Starts"
           description="The end time and all ticket sales dates move by the same amount."
         />
-        {problem && <FormError message={problem} />}
+        {problem && <Problem message={problem} />}
         <Button fullWidth type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>

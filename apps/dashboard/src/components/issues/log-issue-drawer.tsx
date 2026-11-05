@@ -20,12 +20,11 @@ import {
   type LogIssue,
   type LogIssueInput,
 } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { SideDrawer } from '../../shared/side-drawer';
 
@@ -98,7 +97,7 @@ export function LogIssueDrawer({ organizationId, eventId, onClose, onSaved }: Lo
           <FormTextField control={control} label="Item" name="item" />
           <FormTextField control={control} label="Where" name="location" />
           <FormTextField multiline control={control} label="Details" name="details" />
-          {problem && <FormError message={problem} />}
+          {problem && <Problem message={problem} />}
         </Form>
       </DrawerBody>
       <DrawerFooter>

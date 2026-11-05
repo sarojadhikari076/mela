@@ -10,6 +10,7 @@ import type {
   CreatedCheckout,
 } from '@ticketpulse/contracts';
 import { isUuid, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import { inCurrency } from '@ticketpulse/pricing';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
@@ -87,7 +88,7 @@ export class CheckoutsService {
     const { addressLine1, addressLine2, city, postcode, country } = record;
     const currency = z.enum(SUPPORTED_CURRENCIES).parse(record.currency);
     const price = priceOf(record);
-    const money = (amountMinor: number) => ({ amountMinor, currency });
+    const money = inCurrency(currency);
     const hasLapsed = record.status === 'OPEN' && record.expiresAt <= this.clock.now();
     const answers = parseOrderAnswers(record.orderAnswers);
 

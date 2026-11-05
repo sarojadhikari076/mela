@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { addMoney, money } from './money.js';
+import { addMoney, inCurrency, money } from './money.js';
 
 const safeAmount = fc.integer({ min: -1_000_000_000, max: 1_000_000_000 });
 
@@ -54,5 +54,22 @@ describe('addMoney', () => {
         expect(Number.isSafeInteger(amountMinor)).toBe(true);
       }),
     );
+  });
+});
+
+describe('inCurrency', () => {
+  it('makes every amount in the currency it was given', () => {
+    const gbp = inCurrency('GBP');
+
+    expect(gbp(2_065)).toEqual({ amountMinor: 2_065, currency: 'GBP' });
+    expect(gbp(0)).toEqual({ amountMinor: 0, currency: 'GBP' });
+  });
+
+  it("takes a SQL sum's bigint", () => {
+    expect(inCurrency('GBP')(4_130n)).toEqual({ amountMinor: 4_130, currency: 'GBP' });
+  });
+
+  it('refuses a total too large to be a number, rather than reporting a wrong one', () => {
+    expect(() => inCurrency('GBP')(2n ** 60n)).toThrow(RangeError);
   });
 });

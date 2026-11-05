@@ -35,7 +35,7 @@ import {
 } from '@ticketpulse/contracts';
 import { formatCount, formatPlural } from '@ticketpulse/i18n';
 import { formatAmount, parseAmount } from '@ticketpulse/pricing';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -45,7 +45,6 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../../shared/forms/date-time-field';
-import { FormError } from '../../shared/forms/form-error';
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
@@ -272,7 +271,7 @@ export function PromoCodeDrawer({
             Download them to print or mail merge. You can find them again any time under{' '}
             {generated.name} in Promotions.
           </Paragraph>
-          {problem && <FormError message={problem} />}
+          {problem && <Problem message={problem} />}
         </DrawerBody>
         <DrawerFooter className="flex-col items-stretch">
           <Button fullWidth isPending={isDownloading} onPress={() => void download(generated.name)}>
@@ -393,7 +392,7 @@ export function PromoCodeDrawer({
         </Form>
       </DrawerBody>
       <DrawerFooter className="flex-col items-stretch">
-        {problem && <FormError message={problem} />}
+        {problem && <Problem message={problem} />}
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>

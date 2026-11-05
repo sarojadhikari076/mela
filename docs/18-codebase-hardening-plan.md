@@ -299,6 +299,45 @@ in how it described itself.
 `ZodResponse` stays everywhere, as the plan says: it is the only thing that fails compilation when
 a handler's return type drifts from the schema it claims. The 24 controllers are 166 lines shorter.
 
+### Slice 5, done on 5 November 2026: one home for the duplicates
+
+Three of the four the audit named are now one declaration each.
+
+- **`Problem`** in `packages/ui` replaces `apps/web`'s `problem.tsx` and the dashboard's
+  `form-error.tsx`, which were the same component under two names, down to the `role="alert"` and
+  the comment explaining it. The dashboard's 41 call sites now read `<Problem message={problem} />`,
+  which several of them already called their variable, and the name ties to the RFC 9457 problem
+  the API answers with.
+- **`inCurrency`** in `packages/pricing` replaces six hand-written `money` closures in the API,
+  which doc 11 already forbade: "money through a `Money` type from `packages/pricing`". `Money` is
+  now a type parameter over its currency, so `inCurrency('GBP')` keeps the literal the API's
+  `moneySchema` asks for rather than widening it to `string`. Two of the six took a `bigint`
+  straight from a SQL `SUM` and called `Number()` on it with no check; `money` refuses anything
+  that lost precision on the way, so a total too large to be a number now throws instead of being
+  quietly wrong. Three new tests cover it.
+- **`authFailureMessage`, `runAuthCallFor` and `runAuthCallWith`** in `packages/contracts`, beside
+  the auth schemas, replace the copies in the dashboard and the door app, which had already
+  drifted. The message maps stay in each app, because the wording is deliberately different: one
+  is read at a desk, the other at a gate where the usual trouble is signal.
+
+**The palette is not a duplicate, and the audit was wrong about it.** Measured: the hex in
+`packages/emails/src/components/theme.ts` and in `apps/web/src/lib/stripe-appearance.ts` share six
+values — the accent, its foreground, the danger red, and the ink, muted and inverse-ink greys — and
+then diverge, with 8 values only in the emails palette and 5 only in Stripe's. They are not
+transcriptions of named HeroUI tokens either: the emails palette has its own names and deliberately
+darkens muted text to pass AA on white, and Stripe's has a field-and-edge pair with no token behind
+it. `packages/ui/theme.css` is a generated vendor block, not a hand-kept source to derive from.
+
+So the only real duplication is six brand constants, and a single home for them needs a new leaf
+package, because the boundary rules rightly stop `packages/emails` importing `packages/ui` (it
+would put HeroUI in the API's image through the email templates). That is a decision for the brand
+work the owner still has open, not for this phase. Doc 16 carries it.
+
+`FormSection` is a near-miss worth naming: the dashboard's and the storefront's share a name and a
+prop shape but render differently, `section` with an `aria-label` against `fieldset` with a
+`legend`. The storefront's markup is the correct one for a group of fields, so folding them means
+changing how the dashboard's drawers look, which is the owner's call rather than a refactor's.
+
 ### Still to do in Phase 2
 
 3. **Split the files over 300 lines**, each with a named target: the five dashboard drawers, `events.repository.ts`, `guests.service.ts`, `platform-read.repository.ts`, `checkouts.service.ts`, `orders.service.ts`. Leave the other 20 large files alone, per doc 11's "three similar lines beat a premature helper".

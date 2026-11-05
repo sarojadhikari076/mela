@@ -21,13 +21,12 @@ import {
   type CheckoutDetails,
   type CheckoutView,
 } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Controller, useForm, type Control } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { OptionField } from '../option-field';
-import { Problem } from '../problem';
 
 import { CountryField } from './country-field';
 

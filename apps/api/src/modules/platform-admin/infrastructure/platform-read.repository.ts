@@ -18,6 +18,7 @@ import {
   type PlatformUserList,
 } from '@ticketpulse/contracts';
 import { Prisma } from '@ticketpulse/db';
+import { inCurrency } from '@ticketpulse/pricing';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
@@ -36,10 +37,10 @@ const COUNTED = Prisma.sql`o.kind = 'SALE' AND o.status IN ('PAID', 'PARTIALLY_R
 const GROSS = Prisma.sql`(o.total_minor - o.refunded_minor)`;
 const FEE = Prisma.sql`(o.platform_fee_minor - o.platform_fee_refunded_minor)`;
 
-const money = (amountMinor: number | bigint | null) => ({
-  amountMinor: Number(amountMinor ?? 0),
-  currency: CURRENCY as 'GBP',
-});
+const inPounds = inCurrency(CURRENCY);
+
+/** A SQL `SUM` over no rows is null, and the console shows that as nothing taken rather than a gap. */
+const money = (amountMinor: number | bigint | null) => inPounds(amountMinor ?? 0);
 
 type SalesRow = { key: string; orders: bigint; gross: bigint | null; fee: bigint | null };
 type Sales = {

@@ -25,11 +25,11 @@ import {
   refundsControllerCancel,
 } from '@ticketpulse/api-client';
 import type { OrderDetail } from '@ticketpulse/contracts';
+import { Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { saveBlob } from '../../lib/browser/download';
-import { FormError } from '../../shared/forms/form-error';
 
 const LIVE_STATUSES = new Set(['PAID', 'PARTIALLY_REFUNDED']);
 
@@ -112,7 +112,7 @@ function CancelDialog({ organizationId, order, onClose, onDone }: CancelDialogPr
               </Switch.Content>
               <Description>Leave off if you’d rather keep them out of sale.</Description>
             </Switch>
-            {problem && <FormError message={problem} />}
+            {problem && <Problem message={problem} />}
           </AlertDialogBody>
           <AlertDialogFooter>
             <Button variant="tertiary" onPress={onClose}>

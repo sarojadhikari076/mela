@@ -7,12 +7,12 @@ import {
   Paragraph,
 } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
+import { Problem } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 
 import { SignInForm } from '../../../components/auth/sign-in-form';
 import { nextPage, type AuthParams } from '../../../lib/auth-params';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
-import { FormError } from '../../../shared/forms/form-error';
 import { SocialSignIn } from '../../../shared/social-sign-in';
 import { TextLink } from '../../../shared/text-link';
 
@@ -46,7 +46,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           </AlertContent>
         </AlertRoot>
       )}
-      {providerError && <FormError message={providerError} />}
+      {providerError && <Problem message={providerError} />}
       <SocialSignIn methods={methods} next={next} />
       <SignInForm next={next} />
 

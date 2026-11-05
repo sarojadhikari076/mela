@@ -17,7 +17,7 @@ import {
   type ReporterMessageInput,
 } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
-import { EmptyState, FormTextField } from '@ticketpulse/ui';
+import { EmptyState, FormTextField, Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -25,7 +25,6 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
-import { Problem } from '../problem';
 
 /** UK-first (doc 00). Reporters have no saved timezone, and the event's isn't sent to them. */
 const LONDON = 'Europe/London';

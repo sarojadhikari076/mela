@@ -19,13 +19,12 @@ import {
   verifyTicketLookupSchema,
 } from '@ticketpulse/contracts';
 import { formatLongDate, formatTime } from '@ticketpulse/i18n';
+import { Problem } from '@ticketpulse/ui';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
-
-import { Problem } from './problem';
 
 const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
 

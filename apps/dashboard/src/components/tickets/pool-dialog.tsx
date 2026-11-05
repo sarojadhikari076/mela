@@ -5,7 +5,7 @@ import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, poolsControllerCreate, poolsControllerUpdate } from '@ticketpulse/api-client';
 import { MAX_POOL_CAPACITY, type PoolView } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -13,7 +13,6 @@ import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormDialog } from '../../shared/forms/form-dialog';
-import { FormError } from '../../shared/forms/form-error';
 
 const CONFLICT = 'Someone else changed this pool. Close this and open it again.';
 
@@ -84,7 +83,7 @@ export function PoolDialog({ organizationId, eventId, pool, onClose }: PoolDialo
         validationBehavior="aria"
         onSubmit={(event) => void handleSubmit(save)(event)}
       >
-        {formError && <FormError message={formError} />}
+        {formError && <Problem message={formError} />}
         <FormTextField
           control={control}
           name="name"

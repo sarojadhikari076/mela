@@ -12,12 +12,11 @@ import {
   type OrderDetail,
   type TicketAttendee,
 } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 
 type Ticket = OrderDetail['tickets'][number];
 
@@ -106,7 +105,7 @@ export function OrderAttendeeForm({
         name="email"
         type="email"
       />
-      {problem && <FormError message={problem} />}
+      {problem && <Problem message={problem} />}
       <div className="flex flex-wrap gap-2">
         <Button isPending={isSubmitting} type="submit">
           Save

@@ -16,7 +16,7 @@ import {
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
@@ -30,7 +30,6 @@ import {
   REFUND_POLICY_LABELS,
 } from '../../lib/labels/event-status';
 import { DateTimeField } from '../../shared/forms/date-time-field';
-import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-field';
 import { TimezoneField } from '../../shared/forms/timezone-field';
 import { TabList, useUrlTab, type UrlTab } from '../../shared/url-tabs';
@@ -378,7 +377,7 @@ export function EventForm({
     </>
   );
 
-  const problem = formError && <FormError message={formError} />;
+  const problem = formError && <Problem message={formError} />;
   const saveLabel = event ? 'Save changes' : 'Create event';
   const saveButton = (className: string) => (
     <Button className={className} type="submit" isPending={formState.isSubmitting}>

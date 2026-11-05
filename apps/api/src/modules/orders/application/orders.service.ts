@@ -23,6 +23,7 @@ import type {
   SensitiveAnswers,
   TicketSales,
 } from '@ticketpulse/contracts';
+import { inCurrency } from '@ticketpulse/pricing';
 import { z } from 'zod';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -60,10 +61,7 @@ const currencySchema = z.enum(SUPPORTED_CURRENCIES);
 const addOnRefundsSchema = z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int() }));
 
 /** One currency for now, so summing across orders is safe. See doc 16 before adding another. */
-const money = (amountMinor: number | bigint) => ({
-  amountMinor: Number(amountMinor),
-  currency: CURRENCY,
-});
+const money = inCurrency(CURRENCY);
 
 function toSummary(row: SummaryRow): OrderSummary {
   const { id, code, status, firstName, lastName, email, totalMinor, paidAt, items } = row;

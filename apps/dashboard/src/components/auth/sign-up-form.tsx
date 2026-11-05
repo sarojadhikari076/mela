@@ -4,14 +4,13 @@ import { PersonPlus } from '@gravity-ui/icons';
 import { Button, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpInput } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
-import { FormError } from '../../shared/forms/form-error';
 
 export type SignUpFormProps = { next?: Route };
 
@@ -45,7 +44,7 @@ export function SignUpForm({ next = '/' }: SignUpFormProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(signUp)(event)}
     >
-      {formError && <FormError message={formError} />}
+      {formError && <Problem message={formError} />}
 
       <FormTextField control={control} name="name" label="Your name" autoComplete="name" />
       <FormTextField

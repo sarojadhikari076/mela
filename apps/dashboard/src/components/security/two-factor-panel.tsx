@@ -4,7 +4,7 @@ import { ArrowDownToLine, Copy, Key, ShieldCheck, TrashBin } from '@gravity-ui/i
 import { Button, Chip, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { confirmPasswordSchema, type ConfirmPasswordInput } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import { useState } from 'react';
@@ -13,7 +13,6 @@ import { useForm } from 'react-hook-form';
 import { authClient, runAuthCall, runAuthCallFor } from '../../lib/browser/auth-client';
 import { saveBlob } from '../../lib/browser/download';
 import { CodeInput } from '../../shared/forms/code-input';
-import { FormError } from '../../shared/forms/form-error';
 import { Panel } from '../../shared/panel';
 
 type Step =
@@ -99,7 +98,7 @@ function PasswordStep({ submitLabel, danger, onCancel, onSubmit }: PasswordStepP
         })(event)
       }
     >
-      {error && <FormError message={error} />}
+      {error && <Problem message={error} />}
       <FormTextField
         autoComplete="current-password"
         control={control}

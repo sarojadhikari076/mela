@@ -14,12 +14,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, doorControllerAssign } from '@ticketpulse/api-client';
 import type { EventStaffList, EventStaffView } from '@ticketpulse/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
+import { Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 import {
   FormMultiSelectField,
   type MultiSelectOption,
@@ -123,7 +123,7 @@ export function StaffDrawer({
               placeholder="Any gate"
             />
           )}
-          {problem && <FormError message={problem} />}
+          {problem && <Problem message={problem} />}
         </Form>
       </DrawerBody>
       <DrawerFooter>

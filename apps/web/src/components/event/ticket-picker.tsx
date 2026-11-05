@@ -5,7 +5,12 @@ import { Button, Spinner, buttonVariants } from '@heroui/react';
 import { attempt, checkoutsControllerCreate } from '@ticketpulse/api-client';
 import type { PublicAddOn, PublicTicket } from '@ticketpulse/contracts';
 import { formatMoney, formatPlural } from '@ticketpulse/i18n';
-import { EventTicketList, type EventPageSection, type EventPageTicket } from '@ticketpulse/ui';
+import {
+  type EventPageSection,
+  type EventPageTicket,
+  EventTicketList,
+  Problem,
+} from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
@@ -23,7 +28,6 @@ import {
 } from '../../lib/basket';
 import { browserApi, saveCheckoutToken } from '../../lib/browser-api';
 import { OptionField } from '../option-field';
-import { Problem } from '../problem';
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.

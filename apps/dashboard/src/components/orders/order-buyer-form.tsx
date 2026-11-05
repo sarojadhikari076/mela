@@ -10,13 +10,12 @@ import {
   type UpdateOrderBuyer,
   updateOrderBuyerSchema,
 } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 
 type BuyerFields = z.input<typeof updateOrderBuyerSchema>;
 
@@ -129,7 +128,7 @@ export function OrderBuyerForm({ organizationId, order, onDone, onBack }: OrderB
           name="country"
         />
       </div>
-      {problem && <FormError message={problem} />}
+      {problem && <Problem message={problem} />}
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onPress={onBack}>
           Back

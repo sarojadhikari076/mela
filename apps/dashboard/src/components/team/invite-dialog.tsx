@@ -9,14 +9,13 @@ import {
   type InviteMemberInput,
   type OrganizationRole,
 } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormDialog } from '../../shared/forms/form-dialog';
-import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 
 import { roleOptions } from './role-field';
@@ -77,7 +76,7 @@ export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialo
           label="Role"
           options={roleOptions(actorRole)}
         />
-        {problem && <FormError message={problem} />}
+        {problem && <Problem message={problem} />}
         <Button fullWidth type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>

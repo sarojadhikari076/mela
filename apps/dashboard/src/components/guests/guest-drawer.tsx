@@ -14,13 +14,12 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, guestsControllerCreate, guestsControllerUpdate } from '@ticketpulse/api-client';
 import { GUEST_MAX_QUANTITY, guestUpdateSchema, type GuestView } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 import { SideDrawer } from '../../shared/side-drawer';
@@ -199,7 +198,7 @@ export function GuestDrawer({
               name="sendEmail"
             />
           )}
-          {problem && <FormError message={problem} />}
+          {problem && <Problem message={problem} />}
         </Form>
       </DrawerBody>
       <DrawerFooter>

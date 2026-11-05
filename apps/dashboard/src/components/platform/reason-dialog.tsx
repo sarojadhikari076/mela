@@ -17,9 +17,8 @@ import {
   TextArea,
   TextField,
 } from '@heroui/react';
+import { Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
-
-import { FormError } from '../../shared/forms/form-error';
 
 const REASON_MIN_LENGTH = 10;
 
@@ -111,7 +110,7 @@ export function ReasonDialog({
               {reasonHint && !(isTouched && isTooShort) && <Description>{reasonHint}</Description>}
               <FieldError>Say why, in at least {REASON_MIN_LENGTH} characters</FieldError>
             </TextField>
-            {problem && <FormError message={problem} />}
+            {problem && <Problem message={problem} />}
           </AlertDialogBody>
           <AlertDialogFooter>
             <Button slot="close" variant="tertiary">

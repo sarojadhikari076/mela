@@ -8,6 +8,7 @@ import type {
 } from '@ticketpulse/contracts';
 import { isUuid, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import type { Prisma, Refund } from '@ticketpulse/db';
+import { inCurrency } from '@ticketpulse/pricing';
 import { z } from 'zod';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -115,10 +116,7 @@ export class RefundsService {
 
       return { quote: quoteRefund(toQuoteOrder(order), selection), currency: order.currency };
     }, TRANSACTION_OPTIONS);
-    const money = (amountMinor: number) => ({
-      amountMinor,
-      currency: currencySchema.parse(currency),
-    });
+    const money = inCurrency(currencySchema.parse(currency));
 
     return { amount: money(quote.amountMinor), maximum: money(quote.maximumMinor) };
   }

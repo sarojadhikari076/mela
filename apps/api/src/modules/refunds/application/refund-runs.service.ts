@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { Injectable, Logger } from '@nestjs/common';
 import { SUPPORTED_CURRENCIES, type RefundRun } from '@ticketpulse/contracts';
+import { inCurrency } from '@ticketpulse/pricing';
 import { ClsService } from 'nestjs-cls';
 
 import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
@@ -23,7 +24,7 @@ const TIME_BUDGET_MS = 25_000;
 const MINOR_UNITS = 100;
 const LIVE_ORDERS = new Set(['PAID', 'PARTIALLY_REFUNDED']);
 
-const money = (amountMinor: number) => ({ amountMinor, currency: SUPPORTED_CURRENCIES[0] });
+const money = inCurrency(SUPPORTED_CURRENCIES[0]);
 
 /** The same order in the same attempt gets the same key, so a crash can't refund it twice. */
 function keyFor(runId: string, attempt: number, orderId: string): string {

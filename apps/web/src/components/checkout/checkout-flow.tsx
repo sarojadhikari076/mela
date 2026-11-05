@@ -15,12 +15,12 @@ import {
   type CheckoutView,
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
+import { Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi, readCheckoutToken } from '../../lib/browser-api';
-import { Problem } from '../problem';
 
 import {
   CheckoutClosed,

@@ -5,6 +5,7 @@ import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, eventLifecycleControllerSchedule } from '@ticketpulse/api-client';
 import type { EventView } from '@ticketpulse/contracts';
+import { Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -14,7 +15,6 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormDialog } from '../../shared/forms/form-dialog';
-import { FormError } from '../../shared/forms/form-error';
 
 const formSchema = z.object({ publishAt: z.string().min(1, 'Choose when to publish') });
 
@@ -80,7 +80,7 @@ export function SchedulePublishDialog({
           it here.
         </Paragraph>
         <DateTimeField control={control} name="publishAt" label="Publish at" />
-        {problem && <FormError message={problem} />}
+        {problem && <Problem message={problem} />}
         <Button fullWidth type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>

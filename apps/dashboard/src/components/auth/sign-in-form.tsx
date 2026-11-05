@@ -4,7 +4,7 @@ import { ArrowRightToSquare } from '@gravity-ui/icons';
 import { Button, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signInSchema, type SignInInput } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -12,7 +12,6 @@ import { useForm } from 'react-hook-form';
 
 import { nextQuery } from '../../lib/auth-params';
 import { authClient, runAuthCallFor } from '../../lib/browser/auth-client';
-import { FormError } from '../../shared/forms/form-error';
 import { TextLink } from '../../shared/text-link';
 
 export type SignInFormProps = { next?: Route };
@@ -53,7 +52,7 @@ export function SignInForm({ next = '/' }: SignInFormProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(signIn)(event)}
     >
-      {formError && <FormError message={formError} />}
+      {formError && <Problem message={formError} />}
 
       <FormTextField
         control={control}

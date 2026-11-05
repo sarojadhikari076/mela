@@ -73,6 +73,7 @@
 | Which real event is the alpha? | Saroj | Phase 2 |
 | When does the design partner's 2028 on-sale begin? | Saroj, with the organiser | Before M3 |
 | Brand identity and logo. The dashboard uses a provisional ticket wordmark and an Unsplash concert photo until then | Saroj | Phase 0 |
+| Where the brand's six hex constants live. `packages/emails` and the storefront's Stripe appearance each hold their own hex, because neither medium can read `packages/ui/theme.css`, and they share the accent, its foreground, the danger red and three greys. One home for those means a new leaf package, since `packages/emails` may not import `packages/ui` without putting HeroUI in the API's image. Worth doing with the brand change, not before. Doc 18, Phase 2, slice 5 has the measurements | Saroj + Claude | With the brand work |
 | Do payment plans require a credit licence in our specific form? | Solicitor | Before Phase 5 goes live |
 | Does collecting health-related answers need more controls, and is 30 days after the event the right retention period? See decision 082 | Solicitor | Before M3 |
 | Are the refund policy options and the wording "You must refund everyone if you cancel" right for UK consumer law, including the "No refunds" option? | Solicitor | Before M3 |

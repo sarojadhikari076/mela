@@ -3,10 +3,10 @@
 import { Link as LinkIcon, TrashBin } from '@gravity-ui/icons';
 import { Button, Chip, Spinner, toast } from '@heroui/react';
 import { SOCIAL_PROVIDERS, type SignInMethods, type SocialProvider } from '@ticketpulse/contracts';
+import { Problem } from '@ticketpulse/ui';
 import { useEffect, useState } from 'react';
 
 import { authClient, runAuthCall, runAuthCallFor } from '../../lib/browser/auth-client';
-import { FormError } from '../../shared/forms/form-error';
 import { Panel } from '../../shared/panel';
 import { AppleMark, GoogleMark, PROVIDER_LABELS } from '../../shared/social-sign-in';
 
@@ -90,7 +90,7 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
       description="Sign in with these as well as, or instead of, your password."
       title="Connected accounts"
     >
-      {error && <FormError message={error} />}
+      {error && <Problem message={error} />}
       <ul className="flex flex-col divide-y divide-separator">
         {providers.map((provider) => {
           const Mark = MARKS[provider];

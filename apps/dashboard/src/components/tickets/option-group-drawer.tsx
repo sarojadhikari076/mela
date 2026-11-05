@@ -36,7 +36,7 @@ import {
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 import { formatAmount, money, parseAmount } from '@ticketpulse/pricing';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -44,7 +44,6 @@ import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { OPTION_SCOPE_LABELS, OPTION_TYPE_LABELS } from '../../lib/labels/ticket-labels';
-import { FormError } from '../../shared/forms/form-error';
 import { FormSection } from '../../shared/forms/form-section';
 import { FormSwitch } from '../../shared/forms/form-switch';
 import { SideDrawer } from '../../shared/side-drawer';
@@ -433,7 +432,7 @@ export function OptionGroupDrawer({
         {/* Beside the button, because a long list can scroll the top of the form out of view. */}
         {footerError && (
           <div role="alert">
-            <FormError message={footerError} />
+            <Problem message={footerError} />
           </div>
         )}
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>

@@ -27,13 +27,13 @@ import {
   type GuestImportRow,
 } from '@ticketpulse/contracts';
 import { formatCount } from '@ticketpulse/i18n';
+import { Problem } from '@ticketpulse/ui';
 import { useEffect, useState } from 'react';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
-import { FormError } from '../../shared/forms/form-error';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 import { SideDrawer } from '../../shared/side-drawer';
@@ -362,14 +362,14 @@ export function GuestImportDrawer({
             Checking the file
           </div>
         )}
-        {preview?.fileProblem && <FormError message={preview.fileProblem} />}
+        {preview?.fileProblem && <Problem message={preview.fileProblem} />}
         {preview && !preview.fileProblem && !isChecking && (
           <>
             <Summary preview={preview} />
             <Rows rows={preview.rows} />
           </>
         )}
-        {problem && <FormError message={problem} />}
+        {problem && <Problem message={problem} />}
       </DrawerBody>
       <DrawerFooter>
         <Button variant="tertiary" onPress={onClose}>

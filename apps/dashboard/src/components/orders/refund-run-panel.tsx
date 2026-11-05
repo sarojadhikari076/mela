@@ -26,12 +26,12 @@ import {
 } from '@ticketpulse/api-client';
 import { refundRunSchema, type RefundRun } from '@ticketpulse/contracts';
 import { formatCount, formatMoney, formatPlural } from '@ticketpulse/i18n';
+import { Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
-import { FormError } from '../../shared/forms/form-error';
 import { useLiveSignal, useLiveStatus } from '../../shared/live/live-provider';
 import { Panel } from '../../shared/panel';
 import { TextLink } from '../../shared/text-link';
@@ -206,7 +206,7 @@ export function RefundRunPanel({
   }
 
   if (!run) {
-    return problem ? <FormError message={problem} /> : <Skeleton className="h-28 rounded-lg" />;
+    return problem ? <Problem message={problem} /> : <Skeleton className="h-28 rounded-lg" />;
   }
 
   const isIdle = run.status === 'NOT_STARTED';
@@ -290,7 +290,7 @@ export function RefundRunPanel({
         </p>
       )}
 
-      {problem && <FormError message={problem} />}
+      {problem && <Problem message={problem} />}
 
       {isIdle && run.remainingOrders > 0 && (
         <div>

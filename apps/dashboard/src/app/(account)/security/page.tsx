@@ -1,6 +1,7 @@
 import { Heading, Paragraph } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
 import { needsTwoFactor, TWO_FACTOR_ROLES } from '@ticketpulse/contracts';
+import { Problem } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -10,7 +11,6 @@ import { TwoFactorPanel } from '../../../components/security/two-factor-panel';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { getCurrentUser, getMemberships } from '../../../lib/server/session';
 import { BackLink } from '../../../shared/action-link';
-import { FormError } from '../../../shared/forms/form-error';
 
 export const metadata: Metadata = { title: 'Security · TicketPulse' };
 
@@ -50,13 +50,13 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
       </div>
 
       {blocked.length > 0 && (
-        <FormError
+        <Problem
           message={`Set up two-step verification to carry on. Your role at ${blocked
             .map(({ name }) => name)
             .join(' and ')} needs it, because it can move money or change the team.`}
         />
       )}
-      {providerError && <FormError message={providerError} />}
+      {providerError && <Problem message={providerError} />}
 
       <PasswordPanel email={user.email} hasPassword={user.hasPassword} />
       <TwoFactorPanel

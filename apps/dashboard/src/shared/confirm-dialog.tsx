@@ -12,9 +12,8 @@ import {
   Button,
   Paragraph,
 } from '@heroui/react';
+import { Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
-
-import { FormError } from './forms/form-error';
 
 export type ConfirmDialogProps = {
   title: string;
@@ -59,7 +58,7 @@ export function ConfirmDialog({ title, body, confirm, onConfirm, onClose }: Conf
           </AlertDialogHeader>
           <AlertDialogBody className="flex flex-col gap-3">
             <Paragraph size="sm">{body}</Paragraph>
-            {problem && <FormError message={problem} />}
+            {problem && <Problem message={problem} />}
           </AlertDialogBody>
           <AlertDialogFooter>
             <Button slot="close" variant="tertiary">

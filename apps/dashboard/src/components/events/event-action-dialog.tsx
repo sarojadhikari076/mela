@@ -16,9 +16,8 @@ import {
   TextField,
 } from '@heroui/react';
 import type { EventAction, EventView } from '@ticketpulse/contracts';
+import { Problem } from '@ticketpulse/ui';
 import { useState } from 'react';
-
-import { FormError } from '../../shared/forms/form-error';
 
 import { runEventAction } from './event-lifecycle';
 
@@ -109,7 +108,7 @@ export function EventActionDialog({
                 <Input />
               </TextField>
             )}
-            {problem && <FormError message={problem} />}
+            {problem && <Problem message={problem} />}
           </AlertDialogBody>
           <AlertDialogFooter>
             <Button slot="close" variant="tertiary">

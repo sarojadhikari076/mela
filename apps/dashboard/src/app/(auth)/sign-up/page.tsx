@@ -1,11 +1,11 @@
 import { Heading, Paragraph } from '@heroui/react';
 import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
+import { Problem } from '@ticketpulse/ui';
 import type { Metadata, Route } from 'next';
 
 import { SignUpForm } from '../../../components/auth/sign-up-form';
 import { nextPage, nextQuery, type AuthParams } from '../../../lib/auth-params';
 import { providerErrorMessage } from '../../../lib/labels/auth-messages';
-import { FormError } from '../../../shared/forms/form-error';
 import { SocialSignIn } from '../../../shared/social-sign-in';
 import { TextLink } from '../../../shared/text-link';
 
@@ -28,7 +28,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
         <Paragraph>Set up events and start selling tickets.</Paragraph>
       </div>
 
-      {providerError && <FormError message={providerError} />}
+      {providerError && <Problem message={providerError} />}
       <SocialSignIn methods={methods} next={next} verb="Sign up" />
       <SignUpForm next={next} />
 

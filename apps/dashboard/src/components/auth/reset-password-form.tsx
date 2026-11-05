@@ -8,14 +8,13 @@ import {
   resetPasswordSchema,
   type ResetPasswordInput,
 } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { authClient, runAuthCallFor } from '../../lib/browser/auth-client';
 import { takeFragmentToken } from '../../lib/browser/fragment-token';
-import { FormError } from '../../shared/forms/form-error';
 import { TextLink } from '../../shared/text-link';
 
 const TOKEN_KEY = 'password-reset-token';
@@ -78,7 +77,7 @@ export function ResetPasswordForm() {
   if (token === null || formError === EXPIRED) {
     return (
       <div className="flex flex-col gap-4">
-        <FormError
+        <Problem
           message={
             token === null
               ? "This link isn't complete. Open it from the email again, or ask for a new one."
@@ -97,7 +96,7 @@ export function ResetPasswordForm() {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(reset)(event)}
     >
-      {formError && <FormError message={formError} />}
+      {formError && <Problem message={formError} />}
       <FormTextField
         autoComplete="new-password"
         control={control}

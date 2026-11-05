@@ -4,7 +4,7 @@ import { ArrowRightToSquare, Key } from '@gravity-ui/icons';
 import { Button, Checkbox, Form, Label, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { backupCodeSchema, type BackupCodeInput } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -12,7 +12,6 @@ import { useForm } from 'react-hook-form';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
 import { CodeInput } from '../../shared/forms/code-input';
-import { FormError } from '../../shared/forms/form-error';
 import { TextLink } from '../../shared/text-link';
 
 const TIMED_OUT = 'Your sign-in timed out. Sign in again.';
@@ -80,7 +79,7 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
           )(event)
         }
       >
-        {error && <FormError message={error} />}
+        {error && <Problem message={error} />}
         <FormTextField
           autoComplete="one-time-code"
           control={backup.control}
@@ -118,7 +117,7 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
       }}
     >
       {timedOut ? (
-        <FormError message={error} />
+        <Problem message={error} />
       ) : (
         <CodeInput
           error={error}

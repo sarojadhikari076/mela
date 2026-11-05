@@ -14,6 +14,7 @@ import {
   type OrderEmailProps,
 } from '@ticketpulse/emails';
 import { formatDate, formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
+import { inCurrency } from '@ticketpulse/pricing';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
@@ -86,7 +87,7 @@ export class OrderEmailService {
     const site = this.email.site;
     const { timezone: timeZone, venueName, venueAddress, city } = event;
     const currency = z.enum(SUPPORTED_CURRENCIES).parse(order.currency);
-    const money = (amountMinor: number) => ({ amountMinor, currency });
+    const money = inCurrency(currency);
     const shown = tickets.slice(0, MAX_TICKETS_IN_EMAIL);
     const place = [venueName, venueAddress, city].filter((part) => part !== '').join(', ');
 

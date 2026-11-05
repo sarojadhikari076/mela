@@ -9,14 +9,13 @@ import {
   ticketCategoriesControllerUpdate,
 } from '@ticketpulse/api-client';
 import { categoryInputSchema, type CategoryInput, type CategoryView } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormDialog } from '../../shared/forms/form-dialog';
-import { FormError } from '../../shared/forms/form-error';
 
 const CONFLICT = 'Someone else changed this category. Close this and open it again.';
 
@@ -73,7 +72,7 @@ export function CategoryDialog({
         validationBehavior="aria"
         onSubmit={(event) => void handleSubmit(save)(event)}
       >
-        {formError && <FormError message={formError} />}
+        {formError && <Problem message={formError} />}
         <FormTextField
           control={control}
           name="name"

@@ -17,11 +17,11 @@ import {
   stripeControllerRefresh,
 } from '@ticketpulse/api-client';
 import type { PayoutAccount, PayoutStatus } from '@ticketpulse/contracts';
+import { Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 
 const STRIPE_UNREACHABLE = "We couldn't reach Stripe. Try again in a moment.";
 const EXPIRED = 'That Stripe link has expired. Choose Continue with Stripe for a new one.';
@@ -140,7 +140,7 @@ export function PayoutsCard({
         </Chip>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-4">
-        {error && <FormError message={error} />}
+        {error && <Problem message={error} />}
         <Paragraph size="sm">{description}</Paragraph>
         {status === 'ACTIVE' && detailsDue && (
           <Paragraph size="sm">

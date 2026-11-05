@@ -47,6 +47,7 @@ import {
   type UpdateIssue,
 } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
+import { Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -54,7 +55,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { Fact } from '../../shared/fact';
-import { FormError } from '../../shared/forms/form-error';
 import { NO_SELECTION } from '../../shared/forms/form-select-field';
 import { useLiveSignal } from '../../shared/live/live-provider';
 import { SideDrawer } from '../../shared/side-drawer';
@@ -233,7 +233,7 @@ function Composer({ issue, organizationId, onSaved }: ComposerProps) {
           ))}
         </RadioGroup>
       )}
-      {error && <FormError message={error} />}
+      {error && <Problem message={error} />}
       <TextField
         fullWidth
         isInvalid={Boolean(error)}
@@ -321,7 +321,7 @@ function Triage({ issue, organizationId, assignees, candidates, onChange }: Tria
 
   return (
     <div className="flex flex-col gap-4">
-      {error && <FormError message={error} />}
+      {error && <Problem message={error} />}
       <div className="flex flex-wrap gap-2">
         {STATUS_ACTIONS[issue.status].map(({ to, label }) => {
           const Icon = ACTION_ICONS[to];

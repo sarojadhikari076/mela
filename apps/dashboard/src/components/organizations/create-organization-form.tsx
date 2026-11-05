@@ -10,14 +10,13 @@ import {
   toSlug,
   type CreateOrganizationInput,
 } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormError } from '../../shared/forms/form-error';
 
 export function CreateOrganizationForm() {
   const router = useRouter();
@@ -63,7 +62,7 @@ export function CreateOrganizationForm() {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(create)(event)}
     >
-      {formError && <FormError message={formError} />}
+      {formError && <Problem message={formError} />}
 
       <FormTextField
         control={control}

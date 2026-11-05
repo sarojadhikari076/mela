@@ -2,13 +2,12 @@
 
 import { Button, Separator, Spinner } from '@heroui/react';
 import type { SignInMethods, SocialProvider } from '@ticketpulse/contracts';
+import { Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useState } from 'react';
 
 import { nextQuery } from '../lib/auth-params';
 import { authClient, runAuthCall } from '../lib/browser/auth-client';
-
-import { FormError } from './forms/form-error';
 
 /** Google's mark in its own colours, which its guidelines ask for. */
 export function GoogleMark() {
@@ -89,7 +88,7 @@ export function SocialSignIn({ methods, next, verb = 'Continue' }: SocialSignInP
 
   return (
     <div className="flex flex-col gap-4">
-      {error && <FormError message={error} />}
+      {error && <Problem message={error} />}
       <div className="flex flex-col gap-2">
         {providers.map((provider) => {
           const Mark = MARKS[provider];

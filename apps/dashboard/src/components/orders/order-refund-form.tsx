@@ -32,12 +32,11 @@ import {
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 import { parseAmount } from '@ticketpulse/pricing';
-import { Segmented } from '@ticketpulse/ui';
+import { Problem, Segmented } from '@ticketpulse/ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { REFUND_REASON_LABELS } from '../../lib/labels/order-labels';
-import { FormError } from '../../shared/forms/form-error';
 
 const ADMISSION = 'ADMISSION';
 const QUOTE_DELAY_MS = 250;
@@ -315,8 +314,8 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
         <dt>Buyer gets back</dt>
         <dd className="tabular-nums">{amount ?? '—'}</dd>
       </dl>
-      {shownProblem && <FormError message={shownProblem} />}
-      {problem && <FormError message={problem} />}
+      {shownProblem && <Problem message={shownProblem} />}
+      {problem && <Problem message={problem} />}
 
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onPress={onBack}>

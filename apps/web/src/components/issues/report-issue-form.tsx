@@ -24,14 +24,13 @@ import {
   type ReportIssue,
   type ReportIssueInput,
 } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
-import { Problem } from '../problem';
 
 const UNREACHABLE = "We couldn't reach the server, so nothing was sent. Try again in a moment.";
 

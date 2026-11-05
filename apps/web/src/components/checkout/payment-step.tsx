@@ -11,11 +11,11 @@ import {
 } from '@stripe/react-stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import type { CheckoutPayment, CheckoutView } from '@ticketpulse/contracts';
+import { Problem } from '@ticketpulse/ui';
 import { useTheme } from 'next-themes';
 import { useState } from 'react';
 
 import { stripeAppearance } from '../../lib/stripe-appearance';
-import { Problem } from '../problem';
 
 /** Shows nothing on a device without them, or until the domain is registered with Stripe. */
 const EXPRESS_METHODS = {

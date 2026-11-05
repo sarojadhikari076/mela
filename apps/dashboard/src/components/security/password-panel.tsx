@@ -8,13 +8,12 @@ import {
   PASSWORD_MIN_LENGTH,
   type ChangePasswordInput,
 } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
-import { FormError } from '../../shared/forms/form-error';
 import { Panel } from '../../shared/panel';
 
 const EMPTY: ChangePasswordInput = { currentPassword: '', password: '', confirmPassword: '' };
@@ -60,7 +59,7 @@ function ChangePasswordForm({ onDone }: ChangePasswordFormProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(save)(event)}
     >
-      {error && <FormError message={error} />}
+      {error && <Problem message={error} />}
       <FormTextField
         autoComplete="current-password"
         control={control}
@@ -141,7 +140,7 @@ function AddPassword({ email }: AddPasswordProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {error && <FormError message={error} />}
+      {error && <Problem message={error} />}
       <Paragraph size="sm">
         You sign in with Google or Apple, so there’s no password yet. Add one to sign in without
         them. We email a link to {email} first, to check it’s you.

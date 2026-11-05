@@ -36,7 +36,7 @@ import {
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 import { money, parseAmount, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import { FormTextField } from '@ticketpulse/ui';
+import { FormTextField, Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -53,7 +53,6 @@ import {
 } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { DateTimeField } from '../../shared/forms/date-time-field';
-import { FormError } from '../../shared/forms/form-error';
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
 import { FormSection } from '../../shared/forms/form-section';
 import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-field';
@@ -428,7 +427,7 @@ export function TicketDrawer({
         {/* Beside the button, because a long form can scroll its top out of view. */}
         {formError && (
           <div role="alert">
-            <FormError message={formError} />
+            <Problem message={formError} />
           </div>
         )}
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
