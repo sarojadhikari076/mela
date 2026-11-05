@@ -96,7 +96,11 @@ test('asking for an address with no account says the same, and sends nothing', a
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(page.getByText('Check your email')).toBeVisible();
 
-  // Long enough for the worker to have sent it, had there been anything to send.
+  // Long enough for the worker to have sent it, had there been anything to send. Doc 11 forbids
+  // real sleeps, and this is the one case the rule cannot cover: the claim is that no email
+  // exists, and there is no event that signals the absence of one. Waiting for a fixed period and
+  // then finding nothing is the only way to show it.
+  // eslint-disable-next-line playwright/no-wait-for-timeout -- proving a negative needs a wait
   await page.waitForTimeout(3000);
 
   const search = await page.request.get(
@@ -162,7 +166,7 @@ test('a signed-in person changes their password on Security', async ({ page, bro
     );
     const { messages } = (await search.json()) as { messages: unknown[] };
 
-    expect(messages.length).toBe(1);
+    expect(messages).toHaveLength(1);
   }).toPass({ timeout: 20_000 });
 
   await page.getByRole('button', { name: 'Account menu' }).click();

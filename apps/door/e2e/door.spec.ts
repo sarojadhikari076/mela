@@ -106,6 +106,9 @@ test('a ticket let in elsewhere while this phone had no signal is flagged after 
   const other = await context.browser()?.newContext();
   const admin = await other?.newPage();
 
+  // Narrowing the optionals Playwright's API returns, not a branch in what is being tested: both
+  // are always present here, and the throw turns a broken fixture into a clear failure.
+  // eslint-disable-next-line playwright/no-conditional-in-test -- narrowing the fixture
   if (!other || !admin) {
     throw new Error('No second browser context');
   }

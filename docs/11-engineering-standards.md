@@ -4,6 +4,8 @@
 
 - TypeScript `strict`, plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `noUncheckedSideEffectImports`, `allowUnreachableCode: false` and `erasableSyntaxOnly`, which is off only for `apps/api`, where NestJS needs constructor parameter properties.
 - No `any` without a written reason, and no cast through `unknown` either. Both are lint errors in shipped code, relaxed in test files where a double is built by casting a partial object. The one exception in `apps/api` carries its reason above it.
+- **Relative imports name the file that will exist at runtime, so they end in `.js`,** in `apps/api` and in every package. All of them compile with `tsc` under `nodenext`, which never rewrites a specifier. The three Next.js apps are bundled instead and use no extension. `import-x/extensions` enforces both directions, so the question does not have to be asked again.
+- File and directory names are kebab-case, except Next.js route conventions: `[eventSlug]`, `(app)` and `@crumbs` are the framework's to name, not ours.
 - Business rules live in `domain/`, as plain functions and objects that are testable without NestJS.
 - Name things using the glossary in doc 00.
 - Prefer explicit code to clever abstractions. Three similar lines beat a premature helper.
@@ -17,7 +19,7 @@
 ## Git
 
 - One branch only: `main`. No feature branches and no pull requests.
-- Conventional Commits: `feat(checkout): add promo code validation`.
+- Conventional Commits: `feat(checkout): add promo code validation`. Enforced by commitlint in a `commit-msg` hook. `subject-case` is off, because it cannot tell prose written in Sentence case from a subject that opens with a proper noun, and HeroUI, Prisma, Stripe and PostgreSQL all start subjects here.
 - Build one vertical slice, then commit it locally. Repeat until the full feature flow is complete.
 - Each commit leaves the app building and its tests passing.
 - Nothing is pushed before the release gate in doc 12. After that, push only when the full feature flow is complete and the owner has tested it.

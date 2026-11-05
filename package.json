@@ -40,6 +40,8 @@
   },
   "//lint-staged": "Configured in lint-staged.config.mjs, which needs a function to group files by workspace.",
   "devDependencies": {
+    "@commitlint/cli": "catalog:",
+    "@commitlint/config-conventional": "catalog:",
     "husky": "catalog:",
     "lint-staged": "catalog:",
     "prettier": "catalog:",

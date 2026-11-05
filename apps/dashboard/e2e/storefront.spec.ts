@@ -228,6 +228,8 @@ test.describe('checkout', () => {
     await page.route('**/v1/checkouts', async (route) => {
       keys.push((route.request().postDataJSON() as { clientKey: string }).clientKey);
 
+      // The interceptor deciding which of the two calls it is looking at. The test itself runs
+      // straight through either way.
       if (first.id !== '') {
         await route.continue();
 
@@ -272,6 +274,9 @@ test.describe('checkout', () => {
       const { messages } = (await search.json()) as { messages: { ID: string }[] };
       const id = messages[0]?.ID;
 
+      // Polling for an email that has not arrived yet, inside a helper `toPass` retries. The test
+      // asserts unconditionally on what this returns.
+      // eslint-disable-next-line playwright/no-conditional-in-test -- polling helper
       if (!id) {
         return '';
       }

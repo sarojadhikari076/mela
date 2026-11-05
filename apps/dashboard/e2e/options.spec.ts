@@ -108,12 +108,16 @@ test('the editor explains the rules before anything is saved', async ({ page }) 
   await expect(drawer.getByRole('alert')).toBeInViewport();
 
   await choice.getByLabel('Extra cost (£)').fill('10');
+  // React Aria puts the real input behind the styled control, so Playwright reads the thing it
+  // must click as covered. Forcing it is how HeroUI's switches and radios are driven in tests.
+  // eslint-disable-next-line playwright/no-force-option -- React Aria's hidden input
   await drawer.getByRole('switch', { name: 'Required' }).click({ force: true });
   await drawer.getByRole('button', { name: 'Add option' }).click();
   await expect(drawer.getByRole('alert')).toContainText(
     'A required option needs a choice with no extra cost',
   );
 
+  // eslint-disable-next-line playwright/no-force-option -- React Aria's hidden input, as above
   await drawer.getByRole('radio', { name: 'Buyers type an answer' }).click({ force: true });
   await expect(drawer.getByRole('group', { name: 'Choice 1' })).toBeHidden();
   await drawer.getByRole('button', { name: 'Add option' }).click();

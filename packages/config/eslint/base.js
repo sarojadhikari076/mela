@@ -1,5 +1,8 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
+import importX from 'eslint-plugin-import-x';
+import playwright from 'eslint-plugin-playwright';
+import unicorn from 'eslint-plugin-unicorn';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
@@ -49,6 +52,25 @@ const CHECKED_STANDARDS = {
   '@typescript-eslint/method-signature-style': ['error', 'property'],
   '@typescript-eslint/prefer-readonly': 'error',
   '@typescript-eslint/require-array-sort-compare': ['error', { ignoreStringArrays: true }],
+  /**
+   * The written answer to "why do imports end in .js?". Everything here compiles with `tsc` under
+   * `nodenext`, which never rewrites a specifier, so a relative import has to name the file that
+   * will exist at runtime. All 1,218 in `apps/api` and all 260 across the packages already do.
+   * The three Next.js apps are bundled instead, and `eslint/next.js` reverses this for them.
+   */
+  'import-x/extensions': ['error', 'always', { ignorePackages: true }],
+  'import-x/no-duplicates': 'error',
+  'unicorn/prefer-node-protocol': 'error',
+  /**
+   * Every one of the 844 source files is already kebab-case, so this only has to keep it that way.
+   * The ignored shapes are Next.js route conventions, where the folder name is not ours to choose:
+   * `[eventSlug]` is the name the param arrives under in code, `(app)` groups routes without
+   * appearing in the URL, and `@crumbs` is a parallel route slot.
+   */
+  'unicorn/filename-case': [
+    'error',
+    { case: 'kebabCase', ignore: [/^\[.+\]$/u, /^\(.+\)$/u, /^@.+$/u] },
+  ],
 };
 
 export const base = defineConfig(
@@ -59,6 +81,7 @@ export const base = defineConfig(
     languageOptions: {
       parserOptions: { projectService: true },
     },
+    plugins: { 'import-x': importX, unicorn },
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
@@ -72,6 +95,24 @@ export const base = defineConfig(
       // point of a test double, and the 49 of them here are all in this position.
       'no-restricted-syntax': 'off',
     },
+  },
+  {
+    // Playwright's own mistakes: a test with no assertion, a conditional that makes a pass
+    // meaningless, `page.$` where a locator belongs, and a focused test left behind.
+    files: ['**/e2e/**/*.{ts,tsx}'],
+    extends: [playwright.configs['flat/recommended']],
+    rules: {
+      // Several tests assert only through a helper, which the rule cannot see into.
+      'playwright/expect-expect': [
+        'warn',
+        { assertFunctionNames: ['expectAccessible', 'expectAgainstRightEdge', 'expectOrder'] },
+      ],
+    },
+  },
+  {
+    // A teardown tidies up after a run. It is not a test and has nothing to assert.
+    files: ['**/e2e/**/*.teardown.ts', '**/e2e/**/*.setup.ts'],
+    rules: { 'playwright/expect-expect': 'off' },
   },
   {
     // Repository scripts are command-line tools, and printing where they put their output is the

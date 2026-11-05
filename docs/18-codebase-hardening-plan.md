@@ -110,11 +110,25 @@ And `apps/api/build.sh` replaces `rm -rf dist && tsc`: the new output is compile
 
 `scripts/check-migrations.sh`, wired into `pnpm check` and CI, fails when a migration uses SQL newer than PostgreSQL 17, which is the floor until Neon's version is settled. It is the guardrail for Phase 0's fourth defect: the integration suite replays every migration, but against `postgres:18.6`, so a backfill calling an 18-only function passed every run and would have stopped a first deploy on 17. The check is text, so it catches a difference in vocabulary and not one in behaviour; replaying the chain against the floor version is what would prove the rest, once the floor is known.
 
+### Slice 1c, done on 5 November 2026
+
+Five ESLint plugins and commitlint, all in the catalog, installed with no peer conflict under `strictPeerDependencies`. `eslint-plugin-unicorn` is pinned at 65.0.1, because 70 and above need ESLint 10.4 and decision 034 holds ESLint at 9.
+
+- **`import-x/extensions`** is the written answer to the `.js` question, and it enforces both directions: `always` in the base preset, because `apps/api` and every package compile with `tsc` under `nodenext`, which never rewrites a specifier; `never` in the Next preset, because those three apps are bundled. Measured first, and the convention turned out to be exactly consistent already: 1,218 extensioned imports in the API and 260 across the packages, 326 bare ones in the three apps, and the single counter-example was a line inside a doc comment in Prisma's generated code.
+- **`import-x/no-duplicates`**, zero violations.
+- **`unicorn/filename-case`** at kebab-case, which all 844 files already are, ignoring Next.js route shapes: `[eventSlug]` is the name the param arrives under in code, `(app)` groups routes without appearing in a URL, and `@crumbs` is a parallel route slot. Without those exemptions it demanded `[event-slug]`, which would rename the param to something unusable.
+- **`unicorn/prefer-node-protocol`**, zero violations.
+- **`eslint-plugin-react-hooks` 7.1.1 and `eslint-plugin-jsx-a11y`** in a new `eslint/react` preset for `packages/ui` and `packages/emails`. Both hold React components and had no React or accessibility linting whatsoever, so a bad hook dependency or an unlabelled control in the one place every app reuses was checked nowhere. The three Next apps already get both through `eslint-config-next`, so they are untouched. Note for anyone wiring this again: the plugin's `configs['recommended-latest']` is the eslintrc shape, whose `plugins` is an array that flat config refuses; the flat one is under `configs.flat`.
+- **`eslint-plugin-playwright`** on `e2e/**`, which found the most interesting things in this slice. A real `page.waitForTimeout(3000)`, against doc 11's "never use real sleeps": it stays, because the claim is that no email exists and there is no event that signals the absence of one, which is the one case the rule cannot cover. Two forced clicks on HeroUI switches and radios, where React Aria's hidden input defeats Playwright's actionability check. Two conditionals, one narrowing Playwright's optional fixtures and one in a Mailpit polling helper. Each now carries its reason. `expect-expect` needed the repo's three assertion helpers named, and is off for setup and teardown files, which have nothing to assert.
+- **commitlint** in a `commit-msg` hook. All 99 commits pass. `body-max-line-length` is off, because a body sometimes quotes a rule name or a path that will not wrap, and `subject-case` is off, because it cannot tell prose in Sentence case from a subject opening with a proper noun; one existing commit starting "HeroUI components in place of…" tripped it while being correctly written.
+
+The whole repository now lints with zero errors and zero warnings across 21 tasks.
+
+`@vitest/eslint-plugin` is deliberately not added: its peers are `vitest` and `@typescript-eslint/eslint-plugin`, which would pull test tooling and a bundled sub-package into `packages/config` to lint test files that the Playwright plugin and the base rules already cover.
+
 ### Still to do in Phase 1
 
-The rules needing a new plugin: `import-x/no-cycle`, `import-x/no-duplicates`, `import-x/extensions` (the written answer to the `.js` question), `unicorn/filename-case` and `prefer-node-protocol`, the native-JSX restriction, `@vitest/eslint-plugin` and `eslint-plugin-playwright` for test files, and `react-hooks` plus `jsx-a11y` in the base preset so `packages/ui` is covered at all. Pin `eslint-plugin-unicorn` at 65.0.1: 70 and above need ESLint 10.4 and would fail the install.
-
-Then commitlint, the boundary configs below, and the tests-as-guardrails.
+The native-JSX restriction, the boundary configs below, and the tests-as-guardrails.
 
 ### Ratcheted, with a baseline
 

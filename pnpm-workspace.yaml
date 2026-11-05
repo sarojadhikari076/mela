@@ -119,6 +119,17 @@ catalog:
   typescript-eslint: 8.72.1
   eslint-config-next: 16.4.3
   eslint-config-prettier: 10.1.8
+  # Held at 65: unicorn 70 and above need ESLint 10.4, and decision 034 holds ESLint at 9.
+  eslint-plugin-unicorn: 65.0.1
+  eslint-plugin-import-x: 4.17.1
+  eslint-import-resolver-node: 0.3.9
+  eslint-plugin-playwright: 2.12.2
+  # The three Next.js apps get these through eslint-config-next. They are listed here for
+  # packages/ui and packages/emails, which hold React components and had no React linting at all.
+  eslint-plugin-react-hooks: 7.1.1
+  eslint-plugin-jsx-a11y: 6.10.2
+  '@commitlint/cli': 21.2.4
+  '@commitlint/config-conventional': 21.2.4
   globals: 17.13.0
   prettier: 3.9.10
   dependency-cruiser: 18.7.0

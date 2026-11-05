@@ -1,3 +1,3 @@
-import { base } from '@ticketpulse/config/eslint/base';
+import { react } from '@ticketpulse/config/eslint/react';
 
-export default base;
+export default react;
