@@ -1,4 +1,4 @@
-import { EventImage } from '../../../components/event/event-image';
+import { EventImage } from '../../../components/event-image';
 import { CircleQuestion, CircleXmark, Ticket } from '@gravity-ui/icons';
 import { buttonVariants, Skeleton } from '@heroui/react';
 import type { PublicEvent } from '@ticketpulse/contracts';

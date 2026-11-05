@@ -14,7 +14,7 @@ import type { InvitationView } from '@ticketpulse/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 
 import { browserApi } from '../../lib/browser-api';
-import { ConfirmDialog } from './confirm-dialog';
+import { ConfirmDialog } from '../confirm-dialog';
 
 export function PendingInvitations({
   organizationId,

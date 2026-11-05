@@ -26,7 +26,7 @@ import { useState } from 'react';
 import { browserApi } from '../../lib/browser-api';
 import { DataGrid, type DataColumn } from '../data/data-grid';
 import { ChangeRoleDialog } from './change-role-dialog';
-import { ConfirmDialog } from './confirm-dialog';
+import { ConfirmDialog } from '../confirm-dialog';
 
 export function MembersTable({
   organizationId,

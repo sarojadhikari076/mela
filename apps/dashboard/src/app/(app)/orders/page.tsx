@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { ListPage } from '../../../components/data/list-page';
 import { ListScope } from '../../../components/data/list-scope';
 import { ListToolbar } from '../../../components/data/list-toolbar';
-import { ORDER_STATUS_FILTER } from '../../../components/orders/order-labels';
+import { ORDER_STATUS_FILTER } from '../../../lib/order-labels';
 import { OrdersDownload, OrdersTable } from '../../../components/orders/orders-table';
 import { EmptySection, ForbiddenSection } from '../../../components/shell/empty-section';
 import { PageHeader } from '../../../components/shell/page-header';

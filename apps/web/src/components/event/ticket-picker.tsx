@@ -23,7 +23,7 @@ import {
 } from '../../lib/basket';
 import { browserApi, saveCheckoutToken } from '../../lib/browser-api';
 import { Problem } from '../problem';
-import { OptionField } from './option-field';
+import { OptionField } from '../option-field';
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.

@@ -5,7 +5,7 @@ import type { CheckoutView } from '@ticketpulse/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
 import { useState } from 'react';
 
-import { EventImage } from '../event/event-image';
+import { EventImage } from '../event-image';
 
 function EventHeading({ checkout: { eventName, event } }: { checkout: CheckoutView }) {
   const { startsAt, timezone: timeZone, venueName, city, coverImageUrl } = event;

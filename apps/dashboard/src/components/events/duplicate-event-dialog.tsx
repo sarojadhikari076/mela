@@ -16,7 +16,7 @@ import { suggestCopyName, suggestCopyStart } from '../../lib/event-copy';
 import { wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
-import { FormDialog } from '../tickets/form-dialog';
+import { FormDialog } from '../form-dialog';
 
 const formSchema = eventDuplicateSchema.extend({
   startsAt: z.string().min(1, 'Choose when the event starts'),

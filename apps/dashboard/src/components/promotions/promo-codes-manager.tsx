@@ -41,7 +41,7 @@ import { DownloadButton } from '../data/download-button';
 import { ListPage } from '../data/list-page';
 import { ListScope, useList } from '../data/list-scope';
 import { ListToolbar } from '../data/list-toolbar';
-import { ConfirmDialog } from '../team/confirm-dialog';
+import { ConfirmDialog } from '../confirm-dialog';
 import { PromoCodeDrawer } from './promo-code-drawer';
 
 const STATE_FILTER = {

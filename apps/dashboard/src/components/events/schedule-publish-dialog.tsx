@@ -14,7 +14,7 @@ import { browserApi } from '../../lib/browser-api';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
-import { FormDialog } from '../tickets/form-dialog';
+import { FormDialog } from '../form-dialog';
 
 const formSchema = z.object({ publishAt: z.string().min(1, 'Choose when to publish') });
 

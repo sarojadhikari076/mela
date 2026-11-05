@@ -27,7 +27,11 @@ import { SideDrawer } from '../side-drawer';
 import { OrderActions } from './order-actions';
 import { OrderAttendeeForm } from './order-attendee-form';
 import { OrderBuyerForm } from './order-buyer-form';
-import { ORDER_STATUS_COLORS, REFUND_REASON_LABELS, REFUND_STATUS_LABELS } from './order-labels';
+import {
+  ORDER_STATUS_COLORS,
+  REFUND_REASON_LABELS,
+  REFUND_STATUS_LABELS,
+} from '../../lib/order-labels';
 import { OrderRefundForm } from './order-refund-form';
 import { OrderTimeline } from './order-timeline';
 

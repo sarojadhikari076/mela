@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "boundaries": "depcruise src --config .dependency-cruiser.cjs"
   },
   "dependencies": {
     "@gravity-ui/icons": "catalog:",
@@ -39,6 +40,7 @@
     "@types/qrcode": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "dependency-cruiser": "catalog:",
     "eslint": "catalog:",
     "qrcode": "catalog:",
     "tailwindcss": "catalog:",

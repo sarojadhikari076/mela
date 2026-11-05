@@ -37,7 +37,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
-import { REFUND_REASON_LABELS } from './order-labels';
+import { REFUND_REASON_LABELS } from '../../lib/order-labels';
 
 const ADMISSION = 'ADMISSION';
 const QUOTE_DELAY_MS = 250;

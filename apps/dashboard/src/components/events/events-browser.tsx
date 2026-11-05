@@ -35,7 +35,7 @@ import { ListPagination } from '../data/list-pagination';
 import { useList } from '../data/list-scope';
 import { ListToolbar } from '../data/list-toolbar';
 import { HoverPrefetchLink } from '../hover-prefetch-link';
-import { EventArtwork } from './event-artwork';
+import { EventArtwork } from '../event-artwork';
 import { CreateEventDrawer } from './create-event-drawer';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;

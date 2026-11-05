@@ -16,7 +16,7 @@ import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
-import { FormDialog } from './form-dialog';
+import { FormDialog } from '../form-dialog';
 
 const CONFLICT = 'Someone else changed this category. Close this and open it again.';
 

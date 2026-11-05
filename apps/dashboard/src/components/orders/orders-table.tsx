@@ -18,7 +18,7 @@ import { DataGrid, type DataColumn } from '../data/data-grid';
 import { DownloadButton } from '../data/download-button';
 import { useList } from '../data/list-scope';
 import { OrderDrawer, useOpenOrder } from './order-drawer';
-import { ORDER_STATUS_COLORS } from './order-labels';
+import { ORDER_STATUS_COLORS } from '../../lib/order-labels';
 
 /** Formatted on the server, because browsers name timezones differently. */
 export type OrderRow = OrderSummary & { when: string };

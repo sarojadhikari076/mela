@@ -13,7 +13,7 @@ import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
-import { FormDialog } from './form-dialog';
+import { FormDialog } from '../form-dialog';
 
 const CONFLICT = 'Someone else changed this pool. Close this and open it again.';
 

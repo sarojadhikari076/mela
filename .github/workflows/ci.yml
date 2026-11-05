@@ -26,6 +26,8 @@ jobs:
       - run: pnpm format:check
       - name: Fail if a migration needs a newer PostgreSQL than we deploy on
         run: pnpm check:migrations
+      - name: Fail if a package imports in the wrong direction
+        run: pnpm boundaries
       - run: pnpm turbo run lint typecheck boundaries test build
       - run: pnpm turbo run test:integration
       - name: Fail if the API changed without regenerating its contract

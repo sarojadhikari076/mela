@@ -13,7 +13,7 @@ import {
 import { MAX_ANSWER_LENGTH, type OptionGroupType } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 
-import type { Answer } from '../../lib/basket';
+import type { Answer } from '../lib/basket';
 
 /** Choosing this clears an optional question, because a list can't otherwise be unset. */
 const NO_ANSWER = 'no-answer';

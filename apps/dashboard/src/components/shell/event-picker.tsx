@@ -1,7 +1,7 @@
 'use client';
 
 import type { SidebarEvent } from '../../lib/sidebar-event';
-import { EventArtwork } from '../events/event-artwork';
+import { EventArtwork } from '../event-artwork';
 import { SidebarPicker, type SidebarPickerItem } from './sidebar-picker';
 
 function toItem(event: SidebarEvent): SidebarPickerItem {

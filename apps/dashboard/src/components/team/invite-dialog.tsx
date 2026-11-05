@@ -17,7 +17,7 @@ import { useForm } from 'react-hook-form';
 import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
 import { FormSelectField } from '../form-select-field';
-import { FormDialog } from '../tickets/form-dialog';
+import { FormDialog } from '../form-dialog';
 import { roleOptions } from './role-field';
 
 export function InviteDialog({

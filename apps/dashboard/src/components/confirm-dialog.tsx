@@ -14,7 +14,7 @@ import {
 } from '@heroui/react';
 import { useState } from 'react';
 
-import { FormError } from '../form-error';
+import { FormError } from './form-error';
 
 /** `onConfirm` resolves to what went wrong, or null when it worked. */
 export function ConfirmDialog({

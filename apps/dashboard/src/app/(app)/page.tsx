@@ -23,7 +23,7 @@ import { SalesChart } from '../../components/charts/sales-chart';
 import { Sparkline } from '../../components/charts/sparkline';
 import { describeChange, TrendChip } from '../../components/charts/trend-chip';
 import { ListScope } from '../../components/data/list-scope';
-import { EventArtwork } from '../../components/events/event-artwork';
+import { EventArtwork } from '../../components/event-artwork';
 import { HoverPrefetchLink } from '../../components/hover-prefetch-link';
 import { Panel } from '../../components/panel';
 import { PageHeader } from '../../components/shell/page-header';

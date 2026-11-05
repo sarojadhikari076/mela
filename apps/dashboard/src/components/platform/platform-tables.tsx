@@ -16,7 +16,7 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 import { EmptyState } from '@ticketpulse/ui';
 
-import { ORDER_STATUS_COLORS } from '../orders/order-labels';
+import { ORDER_STATUS_COLORS } from '../../lib/order-labels';
 import {
   DISCOVERY_COLORS,
   DISCOVERY_LABELS,

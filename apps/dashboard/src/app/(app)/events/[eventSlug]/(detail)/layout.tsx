@@ -4,7 +4,7 @@ import { formatDateTime } from '@ticketpulse/i18n';
 import type { ReactNode } from 'react';
 
 import { EventTabs } from '../../../../../components/event-tabs';
-import { EventArtwork } from '../../../../../components/events/event-artwork';
+import { EventArtwork } from '../../../../../components/event-artwork';
 import { EventHeaderActions } from '../../../../../components/events/event-header-actions';
 import { PageHeader } from '../../../../../components/shell/page-header';
 import { eventStatusChip } from '../../../../../lib/event-status';

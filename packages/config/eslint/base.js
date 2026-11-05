@@ -4,6 +4,7 @@ import importX from 'eslint-plugin-import-x';
 import playwright from 'eslint-plugin-playwright';
 import unicorn from 'eslint-plugin-unicorn';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 /**
@@ -130,6 +131,13 @@ export const base = defineConfig(
   {
     files: ['**/*.{js,mjs,cjs}'],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    // dependency-cruiser reads its config with `require`, so these stay CommonJS and need
+    // `module` and `require` to exist. Only the API's preset supplied Node's globals before, which
+    // is why its config linted and the three frontends' new ones did not.
+    files: ['**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
   },
   prettier,
 );

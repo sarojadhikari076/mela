@@ -126,9 +126,32 @@ The whole repository now lints with zero errors and zero warnings across 21 task
 
 `@vitest/eslint-plugin` is deliberately not added: its peers are `vitest` and `@typescript-eslint/eslint-plugin`, which would pull test tooling and a bundled sub-package into `packages/config` to lint test files that the Playwright plugin and the base rules already cover.
 
+### Slice 2, done on 5 November 2026: the boundary configs
+
+dependency-cruiser now guards all four apps and the package graph, and **every rule is an error at zero violations**. It was already a dependency of `apps/api` and already ran through `turbo run boundaries`, so this added one devDependency per app, one config each, and one root config.
+
+**The dashboard.** The report measured 46 cross-area imports against a target structure. Treating `components/{data,live,charts,shell}` as the cross-area layer, which is what they already are, took that to 11 without moving anything. Four files then explained all 11, and moving them took it to zero:
+
+| Moved | From | To | Why |
+|---|---|---|---|
+| `event-artwork.tsx` | `components/events/` | `components/` | 33 lines of presentation, used by two routes, the shell's event picker and the events browser |
+| `form-dialog.tsx` | `components/tickets/` | `components/` | A generic dialog shell with no area knowledge, used by tickets, team and events |
+| `confirm-dialog.tsx` | `components/team/` | `components/` | Generic, used by promotions, platform, guests, door and team |
+| `order-labels.ts` | `components/orders/` | `lib/` | Label maps and one formatter, no JSX, joining the five `*-labels.ts` files already there |
+
+One cross-area import is left and is correct: the guest list opens the order drawer, because doc 05 says a guest is an order. It is an exception in the config with that reason, not a warning.
+
+**The storefront.** Two components sat inside the event area while the checkout used them too: `event-image.tsx` and `option-field.tsx` moved up to `components/`. Zero after that. Its extra rule is the valuable one: non-negotiable 2 says the server calculates every price, so `components/checkout` and `components/event` may not import `packages/pricing` at all. The marketing area still may, because its calculator and figures are illustrations, and that is exactly where all four of its pricing imports are.
+
+**The door app.** Clean from the start. Its two rules guard what matters at a gate: only `lib/vault.ts` may open the local database, so there is one encrypted way in and out, and the scan and verify rules may not import the API client, so what a scan decides never depends on having signal.
+
+**The package graph.** The root config encodes doc 05's direction: `contracts`, `pricing` and `db` are leaves, `ui` and `emails` reach no server, no app imports another app, and no frontend imports `apps/api`. Zero violations.
+
+Two things worth knowing for anyone editing these. A workspace import is reported by its bare specifier, `@ticketpulse/pricing`, not by a path, because pnpm links it and `doNotFollow` stops the cruise at the link. An earlier version of the root config matched only paths, so it passed while not one rule had ever fired; the matcher now covers all three spellings and was proven by making a rule fire on a real edge. And cruising whole workspaces needed an 8 GB heap, while scoping to `apps/*/src packages/*/src` covers the same graph in 744 modules with no special heap.
+
 ### Still to do in Phase 1
 
-The native-JSX restriction, the boundary configs below, and the tests-as-guardrails.
+The native-JSX restriction and the tests-as-guardrails.
 
 ### Ratcheted, with a baseline
 

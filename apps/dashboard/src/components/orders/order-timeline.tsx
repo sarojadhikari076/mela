@@ -1,7 +1,7 @@
 import type { OrderEvent } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 
-import { describeOrderEvent, ORDER_EVENT_TONES, type OrderEventTone } from './order-labels';
+import { describeOrderEvent, ORDER_EVENT_TONES, type OrderEventTone } from '../../lib/order-labels';
 
 const MARKERS: Record<OrderEventTone, string> = {
   default: 'bg-muted',

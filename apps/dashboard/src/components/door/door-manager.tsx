@@ -26,7 +26,7 @@ import { useState } from 'react';
 import { browserApi } from '../../lib/browser-api';
 import type { MultiSelectOption } from '../form-multi-select-field';
 import { Panel } from '../panel';
-import { ConfirmDialog } from '../team/confirm-dialog';
+import { ConfirmDialog } from '../confirm-dialog';
 import { GateDrawer } from './gate-drawer';
 import { StaffDrawer } from './staff-drawer';
 

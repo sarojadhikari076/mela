@@ -29,7 +29,7 @@ import { ListPage } from '../data/list-page';
 import { ListScope } from '../data/list-scope';
 import { ListToolbar } from '../data/list-toolbar';
 import { OrderDrawer, useOpenOrder } from '../orders/order-drawer';
-import { ConfirmDialog } from '../team/confirm-dialog';
+import { ConfirmDialog } from '../confirm-dialog';
 import { GuestDrawer, type GuestTicket } from './guest-drawer';
 import { GuestImportDrawer } from './guest-import-drawer';
 

@@ -11,7 +11,8 @@
     "start": "next start --port 3001",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "boundaries": "depcruise src --config .dependency-cruiser.cjs"
   },
   "dependencies": {
     "@dnd-kit/core": "catalog:",
@@ -47,6 +48,7 @@
     "@types/qrcode": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "dependency-cruiser": "catalog:",
     "eslint": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:"

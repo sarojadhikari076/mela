@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start --port 3000",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc"
+    "typecheck": "next typegen && tsc",
+    "boundaries": "depcruise src --config .dependency-cruiser.cjs"
   },
   "dependencies": {
     "@gravity-ui/icons": "catalog:",
@@ -33,12 +34,13 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/qrcode": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@ticketpulse/config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/qrcode": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "dependency-cruiser": "catalog:",
     "eslint": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:"
