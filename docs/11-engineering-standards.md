@@ -2,7 +2,8 @@
 
 ## Code
 
-- TypeScript `strict`, plus `noUncheckedIndexedAccess`. No `any` without a written reason.
+- TypeScript `strict`, plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `noUncheckedSideEffectImports`, `allowUnreachableCode: false` and `erasableSyntaxOnly`, which is off only for `apps/api`, where NestJS needs constructor parameter properties.
+- No `any` without a written reason, and no cast through `unknown` either. Both are lint errors in shipped code, relaxed in test files where a double is built by casting a partial object. The one exception in `apps/api` carries its reason above it.
 - Business rules live in `domain/`, as plain functions and objects that are testable without NestJS.
 - Name things using the glossary in doc 00.
 - Prefer explicit code to clever abstractions. Three similar lines beat a premature helper.
@@ -78,16 +79,18 @@ Use a fake clock for all time-based logic. Never use real sleeps in tests.
 
 ## Performance budgets
 
-Enforced in CI with Lighthouse CI.
+To be enforced in CI with Lighthouse CI 0.16.0, which does not exist yet: doc 18's Phase 1 adds it, landing at today's 308 KB as a non-regression gate and tightening to the budget below as the event page comes down. **How a budget is measured is part of the budget:** the JavaScript figures are the gzipped first-load JavaScript Next.js reports for the route, on a production build.
 
 | Budget | Limit |
 |---|---|
-| Event page JS, first load | 150 KB gzip |
+| Event page JS, first load | 200 KB gzip |
 | Checkout JS, excluding Stripe | 200 KB gzip |
 | LCP on mid-range mobile | 2.0s |
 | API query count per request | Investigated above 10 |
 
-Last measured on 5 November 2026, before Lighthouse CI exists, on production builds on the laptop with Lighthouse's mobile settings: a 412 by 823 phone, four times slower CPU, 150ms latency and 1.6Mbps. Riverside Festival 2027's event page loads 308 KB of JavaScript, gzipped: React DOM 71, Next.js 44, HeroUI and React Aria about 115, and the rest is the page. LCP is 1.68s, from the cover, and CLS is 0.02. The JavaScript budget isn't met, because React and Next.js alone are about 115 KB. See doc 16.
+Last measured on 5 November 2026 on production builds on the laptop with Lighthouse's mobile settings: a 412 by 823 phone, four times slower CPU, 150ms latency and 1.6Mbps. Riverside Festival 2027's event page loads 308 KB of JavaScript, gzipped: React DOM 71, Next.js 44, HeroUI and React Aria about 115, and the rest is the page. LCP is 1.68s, from the cover, and CLS is 0.02.
+
+The event page's budget was 150 KB until 5 November 2026, when the owner raised it to 200 KB. React and Next.js alone are about 115 KB, so 150 KB meant the most visible page in the product could not use HeroUI at all, which contradicts decision 041. The budget is now a number this stack can meet, and doc 18's Phase 6 lists the work to reach it: 108 KB to find, starting from one bundle-analyzer run, because 78 KB of today's total is unattributed.
 
 ## Dependencies
 

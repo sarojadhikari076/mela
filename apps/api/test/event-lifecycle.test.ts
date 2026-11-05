@@ -249,7 +249,9 @@ describe('event lifecycle', () => {
         act(event.id, 'publish', event.version),
       ]);
 
-      expect(results.map(({ status }) => status).sort()).toEqual([200, 409]);
+      expect(results.map(({ status }) => status).sort((first, second) => first - second)).toEqual([
+        200, 409,
+      ]);
 
       const stored = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
 

@@ -20,6 +20,8 @@ export const TEST_STORAGE = {
 };
 
 declare module 'vitest' {
+  // Augmenting another package's types needs declaration merging, which only an interface does.
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- module augmentation
   export interface ProvidedContext {
     databaseUrl: string;
     redisUrl: string;

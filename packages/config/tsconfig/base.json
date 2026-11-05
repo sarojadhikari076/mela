@@ -11,6 +11,16 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
+    "noUncheckedSideEffectImports": true,
+
+    // No enums, namespaces or constructor parameter properties, so every file here is still valid
+    // once the type annotations are stripped. NestJS needs parameter properties, so
+    // `tsconfig/nest.json` turns this off; nothing else in the repository used them.
+    "erasableSyntaxOnly": true,
 
     "verbatimModuleSyntax": true,
     "isolatedModules": true,

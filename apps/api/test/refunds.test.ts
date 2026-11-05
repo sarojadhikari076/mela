@@ -346,7 +346,9 @@ describe('refunds and cancelling', () => {
       refund(order.id, { kind: 'AMOUNT', amountMinor: order.totalMinor }),
     ]);
 
-    expect(results.map(({ status }) => status).sort()).toEqual([201, 422]);
+    expect(results.map(({ status }) => status).sort((first, second) => first - second)).toEqual([
+      201, 422,
+    ]);
     await expect(read(order.id)).resolves.toMatchObject({
       refunded: { amountMinor: order.totalMinor },
     });
@@ -1160,8 +1162,12 @@ describe('refunds and cancelling', () => {
       await advance();
       await advance();
 
-      expect(stripe.refundRequests.map(({ amountMinor }) => amountMinor).sort()).toEqual(
-        [first.totalMinor, second.totalMinor - 500].sort(),
+      expect(
+        stripe.refundRequests
+          .map(({ amountMinor }) => amountMinor)
+          .sort((first, second) => first - second),
+      ).toEqual(
+        [first.totalMinor, second.totalMinor - 500].sort((first, second) => first - second),
       );
       await expect(read(first.id)).resolves.toMatchObject({ status: 'REFUNDED' });
       await expect(read(second.id)).resolves.toMatchObject({ status: 'REFUNDED' });

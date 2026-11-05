@@ -37,13 +37,11 @@
     "platform:grant": "pnpm --filter @ticketpulse/api platform:grant",
     "test:e2e:dev": "pnpm --filter @ticketpulse/dashboard test:e2e && pnpm --filter @ticketpulse/door test:e2e"
   },
+  "//lint-staged": "Configured in lint-staged.config.mjs, which needs a function to group files by workspace.",
   "devDependencies": {
     "husky": "catalog:",
     "lint-staged": "catalog:",
     "prettier": "catalog:",
     "turbo": "catalog:"
-  },
-  "lint-staged": {
-    "*": "prettier --write --ignore-unknown"
   }
 }

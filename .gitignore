@@ -4,6 +4,9 @@ node_modules/
 
 # Build output
 dist/
+# Left behind only if apps/api/build.sh is interrupted part way through its swap.
+dist.next/
+dist.old/
 build/
 .next/
 out/

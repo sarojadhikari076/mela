@@ -332,7 +332,9 @@ describe('capacity pools and ticket types', () => {
         send('patch', owner, path, 1).send(ticket({ name: 'Two' })),
       ]);
 
-      expect(responses.map(({ status }) => status).sort()).toEqual([200, 409]);
+      expect(responses.map(({ status }) => status).sort((first, second) => first - second)).toEqual(
+        [200, 409],
+      );
     });
 
     it('keeps its version and pools when a new pool is rejected', async () => {

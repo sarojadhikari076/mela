@@ -94,7 +94,9 @@ describe('organizations', () => {
     const body = { name: 'Race', slug: `race-${organization.id}` };
     const responses = await Promise.all([post(owner, body), post(owner, body)]);
 
-    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+    expect(responses.map(({ status }) => status).sort((first, second) => first - second)).toEqual([
+      201, 409,
+    ]);
   });
 
   it('refuses a cookie-authenticated mutation from an unknown origin', async () => {

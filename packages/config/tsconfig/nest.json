@@ -3,6 +3,11 @@
   "extends": "./base.json",
   "compilerOptions": {
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true
+    "emitDecoratorMetadata": true,
+
+    // NestJS injects through constructor parameter properties, which `erasableSyntaxOnly` forbids:
+    // 507 of them across 114 providers. They are correct here, and decorator metadata rules out
+    // Node's type stripping for this app anyway, so the flag buys nothing and costs a rewrite.
+    "erasableSyntaxOnly": false
   }
 }

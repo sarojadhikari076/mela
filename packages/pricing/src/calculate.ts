@@ -8,13 +8,13 @@ const BASIS_POINTS = 10_000;
 
 export type FeeMode = 'ABSORB' | 'PASS_ON';
 
-export interface FeeSchedule {
+export type FeeSchedule = {
   /** A percentage of the ticket price, in basis points. 150 is 1.5%. */
   readonly percentBp: number;
   readonly fixedMinor: number;
   /** The most one ticket can be charged. */
   readonly capMinor: number;
-}
+};
 
 /** The Standard plan from docs/01-product-vision.md: 1.5% + 35p per paid ticket, capped at £5. */
 export const STANDARD_FEE_SCHEDULE: FeeSchedule = { percentBp: 150, fixedMinor: 35, capMinor: 500 };
@@ -24,28 +24,28 @@ export type Discount =
   | { readonly type: 'PERCENT'; readonly percentBp: number }
   | { readonly type: 'FIXED'; readonly amountMinor: number };
 
-export interface PriceLine {
+export type PriceLine = {
   readonly unitPriceMinor: number;
   readonly quantity: number;
   readonly discount?: Discount;
-}
+};
 
-export interface PriceInput {
+export type PriceInput = {
   readonly lines: readonly PriceLine[];
   readonly currency: string;
   readonly feeMode: FeeMode;
   readonly feeSchedule: FeeSchedule;
   readonly vatRateBp: number;
-}
+};
 
-export interface PricedLine extends PriceLine {
+export type PricedLine = {
   readonly subtotalMinor: number;
   readonly discountMinor: number;
   readonly buyerFeeMinor: number;
   readonly platformFeeMinor: number;
-}
+} & PriceLine;
 
-export interface PriceResult {
+export type PriceResult = {
   readonly pricingVersion: number;
   readonly currency: string;
   readonly feeMode: FeeMode;
@@ -56,12 +56,12 @@ export interface PriceResult {
   readonly platformFeeMinor: number;
   readonly vatMinor: number;
   readonly totalMinor: number;
-}
+};
 
-export interface TicketQuote {
+export type TicketQuote = {
   readonly buyerPaysMinor: number;
   readonly organiserReceivesMinor: number;
-}
+};
 
 /** Integer division, rounding half up, so no step ever touches a fraction of a minor unit. */
 function divideRounded(numerator: number, denominator: number): number {

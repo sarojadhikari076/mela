@@ -125,7 +125,9 @@ describe('team invitations', () => {
         send('post', owner, invitationsPath()).send({ email, role: 'finance' }),
       ]);
 
-      expect(results.map(({ status }) => status).sort()).toEqual([201, 409]);
+      expect(results.map(({ status }) => status).sort((first, second) => first - second)).toEqual([
+        201, 409,
+      ]);
     });
 
     it('refuses someone already on the team', async () => {
@@ -309,7 +311,9 @@ describe('team invitations', () => {
       const token = await tokenFor(id);
       const results = await Promise.all([accept(invited, token), accept(invited, token)]);
 
-      expect(results.map(({ status }) => status).sort()).toEqual([200, 409]);
+      expect(results.map(({ status }) => status).sort((first, second) => first - second)).toEqual([
+        200, 409,
+      ]);
       expect(await prisma.member.count({ where: { organizationId, userId: invited.id } })).toBe(1);
     });
   });

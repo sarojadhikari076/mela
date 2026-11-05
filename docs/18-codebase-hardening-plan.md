@@ -80,13 +80,37 @@ Each was small, isolated and on a path the owner is about to exercise.
 
 ## Phase 1: guardrails
 
-The enforcement layer, before any structural move. 17 rules go in as errors at zero violations today.
+The enforcement layer, before any structural move.
 
-### Free now, zero violations
+### Slice 1, done on 5 November 2026
 
-`switch-exhaustiveness-check`, `consistent-type-imports`, `prefer-readonly`, `max-depth`, `import-x/extensions` (the written answer to the `.js` question), `unicorn/filename-case`, native `button`/`input`/`select`/`textarea` JSX, `require-array-sort-compare`, `prefer-node-protocol`.
+In `packages/config`, so every workspace inherits them. Nine rules and six TypeScript flags, all as errors:
 
-TypeScript flags at zero violations: `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, `noUncheckedSideEffectImports`. And `erasableSyntaxOnly`, which is zero in all three Next apps and all six packages: set it in the base config and switch it off in `tsconfig/nest.json`, where Nest's 507 parameter properties need it.
+`switch-exhaustiveness-check` (which protects doc 06's state machines), `consistent-type-imports`, `consistent-type-definitions`, `method-signature-style`, `prefer-readonly`, `require-array-sort-compare`, `max-depth`, `no-console`, and `no-restricted-syntax` banning `as any` and `as unknown as` in shipped code.
+
+TypeScript: `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, `noUncheckedSideEffectImports`, and `erasableSyntaxOnly` in the base config, off in `tsconfig/nest.json` where Nest's 507 parameter properties need it. All six measured zero errors across all 20 projects.
+
+What the new rules actually found, against a report that predicted zero:
+
+| Finding | Where | Outcome |
+|---|---|---|
+| 9 interface declarations | `pricing` 7, `emails` 1, `door` 1 | Converted to type aliases |
+| 9 numeric `.sort()` calls with no comparator | `apps/api/test` | Given an explicit comparator. Each sorted status codes or money amounts as strings, which happened to be safe for comparing multisets but stated the wrong intent |
+| 1 `as unknown as` in shipped code | `session-throttler.guard.ts` | Kept, with its reason written above it: `@nestjs/throttler` types the parameter as `Record<string, unknown>` while passing an Express request, and no narrowing bridges the two |
+| 1 interface needing declaration merging | `test/support/global-setup.ts` | Disabled with its reason: augmenting another package's types needs an interface |
+| 6 `console` calls | 2 error boundaries, 3 CLI entry points, 1 demo script | Allowed by scope, not by weakening the rule: an error boundary runs in a browser with no pino and is where Sentry goes at the release gate, and a command-line program printing its result is the job |
+
+Also in this slice: `lint-staged.config.mjs` replaces the inline config and runs `eslint --max-warnings 0` **per workspace**, grouping staged files by the workspace that owns them, because each has its own flat config bound to its own `tsconfig` and there is no root config to fall back on. Warnings stay allowed repository-wide, so the ratcheted rules in slice 3 can carry a falling count instead of needing a flag day, while nothing you touch may add one.
+
+The hook earned its keep immediately by refusing this slice's own commit: `packages/config`, the package that defines every other workspace's rules, had no `eslint.config.js` and no `lint` script, so it had never been linted at all. It now has both, and the grouping skips any workspace that still cannot lint itself rather than failing the commit.
+
+And `apps/api/build.sh` replaces `rm -rf dist && tsc`: the new output is compiled beside the old one and moved into place in a single rename, so a build can no longer leave `dist` missing under a running `node --watch`. That failure cost a browser-test run on 5 November 2026.
+
+### Still to do in Phase 1
+
+The rules needing a new plugin: `import-x/no-cycle`, `import-x/no-duplicates`, `import-x/extensions` (the written answer to the `.js` question), `unicorn/filename-case` and `prefer-node-protocol`, the native-JSX restriction, `@vitest/eslint-plugin` and `eslint-plugin-playwright` for test files, and `react-hooks` plus `jsx-a11y` in the base preset so `packages/ui` is covered at all. Pin `eslint-plugin-unicorn` at 65.0.1: 70 and above need ESLint 10.4 and would fail the install.
+
+Then commitlint, the boundary configs below, and the tests-as-guardrails.
 
 ### Ratcheted, with a baseline
 

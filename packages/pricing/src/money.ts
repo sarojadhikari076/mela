@@ -1,8 +1,8 @@
 /** An amount of money. `amountMinor` is an integer in the currency's smallest unit, such as pence. */
-export interface Money {
+export type Money = {
   readonly amountMinor: number;
   readonly currency: string;
-}
+};
 
 const ISO_4217_CODE = /^[A-Z]{3}$/;
 

@@ -5,6 +5,9 @@
   "license": "UNLICENSED",
   "description": "Shared TypeScript, ESLint and test configuration.",
   "type": "module",
+  "scripts": {
+    "lint": "eslint ."
+  },
   "exports": {
     "./tsconfig/*.json": "./tsconfig/*.json",
     "./eslint/base": "./eslint/base.js",

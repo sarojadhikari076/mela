@@ -262,7 +262,9 @@ describe('events', () => {
     const { id } = await createEvent();
     const responses = await Promise.all([update(owner, id, '1'), update(owner, id, '1')]);
 
-    expect(responses.map(({ status }) => status).sort()).toEqual([200, 409]);
+    expect(responses.map(({ status }) => status).sort((first, second) => first - second)).toEqual([
+      200, 409,
+    ]);
   });
 
   it('requires If-Match on an edit', async () => {

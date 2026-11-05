@@ -5,10 +5,10 @@ const KEY_ID = 'device';
 
 type Sealed = { iv: Uint8Array<ArrayBuffer>; data: ArrayBuffer };
 
-interface DoorDatabase extends DBSchema {
+type DoorDatabase = {
   keys: { key: string; value: CryptoKey };
   sealed: { key: string; value: Sealed };
-}
+} & DBSchema;
 
 let database: Promise<IDBPDatabase<DoorDatabase>> | null = null;
 let deviceKey: Promise<CryptoKey> | null = null;
