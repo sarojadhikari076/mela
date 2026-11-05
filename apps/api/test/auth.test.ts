@@ -6,7 +6,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '../src/core/database/prisma.service.js';
 import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
+import { anyAddress } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+
+// Each sign-in and sign-up comes from its own address, as across the suite, so another file using
+// up the loopback address's limit can't reach these.
 
 const UUID_V7 = /^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
 
@@ -38,6 +42,7 @@ describe('Better Auth inside NestJS', () => {
   it('signs up through the mounted handler and stores a UUIDv7 user', async () => {
     const response = await request(app.getHttpServer())
       .post('/v1/auth/sign-up/email')
+      .set('X-Forwarded-For', anyAddress())
       .send(credentials)
       .expect(200);
 
@@ -49,6 +54,7 @@ describe('Better Auth inside NestJS', () => {
   it('rejects the wrong password', async () => {
     await request(app.getHttpServer())
       .post('/v1/auth/sign-in/email')
+      .set('X-Forwarded-For', anyAddress())
       .send({ email: credentials.email, password: 'wrong-password' })
       .expect(401);
   });
@@ -56,6 +62,7 @@ describe('Better Auth inside NestJS', () => {
   it('signs in and issues an HttpOnly session cookie', async () => {
     const response = await request(app.getHttpServer())
       .post('/v1/auth/sign-in/email')
+      .set('X-Forwarded-For', anyAddress())
       .send({ email: credentials.email, password: credentials.password })
       .expect(200);
 
@@ -86,6 +93,7 @@ describe('Better Auth inside NestJS', () => {
   it('rejects a password below the minimum length', async () => {
     await request(app.getHttpServer())
       .post('/v1/auth/sign-up/email')
+      .set('X-Forwarded-For', anyAddress())
       .send({ ...credentials, email: 'short@example.com', password: 'a'.repeat(11) })
       .expect(422);
   });
@@ -93,6 +101,7 @@ describe('Better Auth inside NestJS', () => {
   it('rejects a name the shared schema refuses', async () => {
     const response = await request(app.getHttpServer())
       .post('/v1/auth/sign-up/email')
+      .set('X-Forwarded-For', anyAddress())
       .send({ ...credentials, email: 'long@example.com', name: 'a'.repeat(101) })
       .expect(422);
 
@@ -102,6 +111,7 @@ describe('Better Auth inside NestJS', () => {
   it('refuses a second account with the same email', async () => {
     const response = await request(app.getHttpServer())
       .post('/v1/auth/sign-up/email')
+      .set('X-Forwarded-For', anyAddress())
       .send(credentials)
       .expect(422);
 

@@ -254,7 +254,11 @@ describe('door staff and gates', () => {
     });
 
     const audit = await prisma.auditLog.findFirst({
-      where: { organizationId, action: 'EVENT_STAFF_ASSIGNED' },
+      where: {
+        organizationId,
+        action: 'EVENT_STAFF_ASSIGNED',
+        after: { path: ['person'], equals: door.email },
+      },
     });
 
     expect(audit?.after).toMatchObject({ person: door.email });
