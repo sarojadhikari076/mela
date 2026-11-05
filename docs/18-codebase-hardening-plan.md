@@ -360,15 +360,44 @@ the code is:
   screen stays changed. That early return is deliberate — a second seed must not overwrite an
   organiser's own choices — so the behaviour stays and the reason is now a doc comment.
 
+### Slice 7, done on 5 November 2026: two more of the named splits
+
+`orders.service.ts`, 486 lines, split where it was already two subjects: a new `SalesService` holds
+what Home, an event's overview and Finance read, and `OrdersService` keeps what is about particular
+orders and the people on them. Both are under 300.
+
+`checkouts.service.ts`, 509 lines, split three ways with the flow untouched. The 78-line buyer's
+view is `toCheckoutView` in `domain/`, pure and typed structurally like `priceOf`, so it can be
+checked with no database or renderer. `CheckoutAccess` holds the one answer to "may this request
+touch this checkout, and is it still open?", and owns the signed token that is the whole of a
+buyer's authority. `CheckoutPayments` takes the payment step, including the free-order path and the
+`assertChargeable` guard the hardening pass added. Phase 5 is still expected to replace the flow
+itself with a state machine; this moved only what was never part of it.
+
 ### Still to do in Phase 2
 
-3. **Split the files over 300 lines**, each with a named target: the five dashboard drawers, `events.repository.ts`, `guests.service.ts`, `platform-read.repository.ts`, `checkouts.service.ts`, `orders.service.ts`. Leave the other 20 large files alone, per doc 11's "three similar lines beat a premature helper".
-4. **`seed.ts`**, 1,871 lines and 46 model accessors, becomes per-area seed files. It writes `pool.sold` and `promo_code.used` directly, bypassing the services, which explains both unexplained seeded figures in `STATUS.md`.
-5. **Move orchestration out of `infrastructure/`**, which is 31.6% of module lines and holds 59 of 93 `$transaction` calls while also writing audit entries, outbox events, team notices and live signals. `checkout-completion.service.ts` is the model to copy.
-6. **Delete `@nestjs-cls/transactional`**, wired in `database.module.ts` and used zero times, and correct doc 05's claim that it is the unit of work. All 93 transactions thread the client by hand, which is explicit and raw-SQL-friendly: keep that style.
-7. **The DTO ceremony**: 208 `createZodDto` classes for 150 distinct schemas, with `problemSchema` wrapped 24 times under 23 names. One shared `ProblemDto` and a composite response decorator deletes about 500 lines. Keep `ZodResponse`, which is the only thing that fails compilation when a handler's return type drifts.
-8. **Node subpath imports** (`#core/*`) for the `../../../core/...` paths in 100+ files. Deliberately not `#modules/*`, so dependency-cruiser's public-surface rule keeps working.
-9. **One home for the duplicates**: `AuthFailure`/`failureMessage`/`runAuthCall` are byte-identical in two apps; `form-error.tsx` and `problem.tsx` are the same component under two names; the Netflix palette is in three files; the API defines a local `money()` three times and never imports `packages/pricing`, contradicting doc 11.
+Three pieces are left, in this order.
+
+1. **`guests.service.ts`** (571) and **`platform-read.repository.ts`** (551), the last two of the
+   five files item 3 names. The seams are measured: in guests, `confirmImport`, `preview`,
+   `template` and `exportCsv` are the CSV flow, and `insert`, `withCodeRetry`, `issue` and
+   `guestTicket` are the 92 lines both flows share, so they want a writer of their own. In
+   platform-read, `overview`, `counts`, `attentionCounts` and `withSales` are the figures, and the
+   rest is a directory of organisations, events, people and orders: three files, not two.
+2. **The five dashboard drawers**: `issue-drawer.tsx` (650), `order-drawer.tsx` (502),
+   `option-group-drawer.tsx` (454), `ticket-drawer.tsx` (450), `promo-code-drawer.tsx` (406). Each
+   is a shell plus sections, and the order drawer's shell is the one the guest list opens, which is
+   the exception named in the dashboard's boundary config.
+3. **The rest of item 5**, orchestration out of `infrastructure/`. The `events` module is done and
+   is the worked example: `application/event-transitions.service.ts` owns the transaction, writes
+   the audit entry inside it, and publishes the live signal after the commit. 16 modules still have
+   repositories that write audit entries, outbox events, team notices or live signals; a grep for
+   those four in `*/infrastructure/*` lists them. The money modules go last, as the sequence says.
+
+Item 4 (`seed.ts`), item 6 (`@nestjs-cls/transactional`), item 7 (the DTO ceremony), item 8
+(`#core/*`) and item 9 (the duplicates) are done, as are items 1 and 2 and the first two thirds of
+item 3. Doc 11's "three similar lines beat a premature helper" still governs the other 20 large
+files: leave them alone.
 
 ## Phase 3: CASL
 
