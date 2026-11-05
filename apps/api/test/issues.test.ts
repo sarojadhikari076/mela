@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
 import {
+  attentionListSchema,
   issueCountsSchema,
   issueDetailSchema,
   issueListSchema,
@@ -360,6 +361,20 @@ describe('attendee issue reports', () => {
 
       expect(counts.urgent).toBeGreaterThan(0);
       expect(counts.needsReply).toBeGreaterThan(0);
+    });
+
+    it('puts the counts in the bell, for the roles that work reports and their events', async () => {
+      await reported({ ...lost, kind: 'SAFETY', summary: 'Gate four is crushing' });
+
+      const bell = async (account: Account) =>
+        attentionListSchema.parse((await get(`${orgPath()}/attention`, account).expect(200)).body)
+          .issues;
+
+      expect((await bell(owner))?.urgent).toBeGreaterThan(0);
+      expect((await bell(door))?.urgent).toBeGreaterThan(0);
+      // Door staff on no event, and finance, who don't work reports.
+      expect(await bell(otherDoor)).toEqual({ active: 0, open: 0, urgent: 0, needsReply: 0 });
+      expect(await bell(finance)).toBeNull();
     });
 
     it('lets owners, managers and assigned door staff work reports, and not finance', async () => {

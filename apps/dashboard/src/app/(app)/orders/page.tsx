@@ -12,13 +12,12 @@ import { EmptySection, ForbiddenSection } from '../../../components/shell/empty-
 import { PageHeader } from '../../../components/shell/page-header';
 import { readListParams } from '../../../lib/list-params';
 import { canReadHealthAnswers, canRefundOrders } from '../../../lib/roles';
-import { getActiveMembership, getEvents, getOrganizationOrders } from '../../../lib/session';
+import { getActiveMembership, getEventOptions, getOrganizationOrders } from '../../../lib/session';
 
 export const metadata: Metadata = { title: 'Orders · TicketPulse' };
 
 const TITLE = 'Orders';
 const DESCRIPTION = 'Every order across your events.';
-const EVENT_FILTER_LIMIT = 100;
 
 export default async function OrdersPage({
   searchParams,
@@ -53,17 +52,12 @@ export default async function OrdersPage({
     );
   }
 
-  const { items: events } = await getEvents(organization.id, {
-    page: 1,
-    pageSize: EVENT_FILTER_LIMIT,
-    sort: 'name',
-    dir: 'asc',
-  });
+  const options = await getEventOptions(organization.id);
   const eventFilter = {
     param: 'eventId',
     label: 'Filter by event',
     allLabel: 'All events',
-    options: events.map(({ id, name }) => ({ value: id, label: name })),
+    options,
   };
 
   return (

@@ -25,7 +25,6 @@ import type { EventSales, EventView, Page } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import { EmptyState, Segmented } from '@ticketpulse/ui';
 import type { Route } from 'next';
-import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
@@ -35,6 +34,7 @@ import { DataGrid, type DataColumn } from '../data/data-grid';
 import { ListPagination } from '../data/list-pagination';
 import { useList } from '../data/list-scope';
 import { ListToolbar } from '../data/list-toolbar';
+import { HoverPrefetchLink } from '../hover-prefetch-link';
 import { EventArtwork } from './event-artwork';
 import { CreateEventDrawer } from './create-event-drawer';
 
@@ -149,12 +149,12 @@ function EventCard({
       <div className="flex flex-col gap-3 p-4">
         <div className="flex min-w-0 flex-col gap-1">
           {/* The whole card is the target, while this stays the one thing a keyboard stops on. */}
-          <NextLink
+          <HoverPrefetchLink
             className="truncate font-semibold outline-none after:absolute after:inset-0 focus-visible:underline"
             href={eventHref(event) as Route}
           >
             {name}
-          </NextLink>
+          </HoverPrefetchLink>
           <p className="truncate text-sm text-muted">{startsLabel}</p>
           <p className="truncate text-sm text-muted">
             {venueName}, {city}
@@ -250,7 +250,7 @@ export function EventsBrowser({
       isRowHeader: true,
       allowsSorting: true,
       cell: (event) => (
-        <NextLink
+        <HoverPrefetchLink
           className="flex items-center gap-3 font-medium outline-none hover:underline focus-visible:underline"
           href={eventHref(event) as Route}
         >
@@ -261,7 +261,7 @@ export function EventsBrowser({
             name={event.name}
           />
           {event.name}
-        </NextLink>
+        </HoverPrefetchLink>
       ),
     },
     {

@@ -40,6 +40,7 @@ export function EventRevenueTable({
                 <TableCell>
                   {slug ? (
                     <TextLink
+                      prefetchOnHover
                       className="font-medium no-underline hover:underline"
                       href={`/events/${slug}` as Route}
                     >

@@ -90,6 +90,7 @@ export function EventNav({
           {eventNavItems(eventSlug, canEditEvents).map(({ href, label, icon }, index) => (
             <SidebarLink
               key={href}
+              prefetchOnHover
               href={href}
               icon={icon}
               isCurrent={isActive(href, pathname, index === 0)}

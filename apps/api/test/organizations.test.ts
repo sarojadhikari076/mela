@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import {
+  currentUserSchema,
   memberListSchema,
   membershipListSchema,
   organizationSchema,
@@ -57,6 +58,21 @@ describe('organizations', () => {
     const response = await get(outsider, '/v1/organizations').expect(200);
 
     expect(membershipListSchema.parse(response.body).items).toEqual([]);
+  });
+
+  it('returns the memberships with who you are, so the dashboard needs one call', async () => {
+    const member = await createAccount(app);
+    const outsider = await createAccount(app);
+
+    await addMember(app, organization.id, member, 'finance');
+
+    const mine = currentUserSchema.parse((await get(member, '/v1/me').expect(200)).body);
+    const theirs = currentUserSchema.parse((await get(outsider, '/v1/me').expect(200)).body);
+
+    expect(mine.memberships).toEqual([
+      expect.objectContaining({ id: organization.id, role: 'finance', suspension: null }),
+    ]);
+    expect(theirs.memberships).toEqual([]);
   });
 
   it('rejects an invalid slug, listing the field', async () => {

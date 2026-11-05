@@ -18,7 +18,6 @@ import {
   publicEventsControllerAvailability,
   publicEventsControllerFind,
   publicEventsControllerList,
-  organizationsControllerList,
   organizationsControllerMembers,
   ordersControllerAudience,
   ordersControllerEventSales,
@@ -64,7 +63,6 @@ import type {
   IssueListDtoOutput,
   IssuesControllerListData,
   GuestListDtoOutput,
-  MembershipListDtoOutput,
   OptionGroupListDtoOutput,
   PoolListDtoOutput,
   PromoBatchListDtoOutput,
@@ -183,15 +181,6 @@ export async function getCurrentUser(
   const reply = await meControllerMe(signedIn(client, cookie));
 
   return reply.response?.status === 401 ? null : required('the current user', reply);
-}
-
-export async function listMemberships(
-  client: ApiClient,
-  cookie: string,
-): Promise<MembershipListDtoOutput['items']> {
-  const reply = await organizationsControllerList(signedIn(client, cookie));
-
-  return required('organizations', reply).items;
 }
 
 export async function listPromoBatches(
@@ -549,14 +538,15 @@ export async function listPools(
   return required('capacity pools', reply).items;
 }
 
+/** The bell: alerts, and the reports waiting for a role that works them. */
 export async function listAttention(
   client: ApiClient,
   cookie: string,
   orgId: string,
-): Promise<AttentionListDtoOutput['items']> {
+): Promise<AttentionListDtoOutput> {
   const reply = await attentionControllerList({ ...signedIn(client, cookie), path: { orgId } });
 
-  return required('alerts', reply).items;
+  return required('alerts', reply);
 }
 
 export async function listCategories(

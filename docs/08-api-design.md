@@ -36,6 +36,7 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 | Health | `/health/live` and `/health/ready` sit outside `/v1`. Readiness returns 503 with the same body when a dependency is down |
 | Sign-in | Better Auth owns `/v1/auth/*`, so those routes are not in the OpenAPI document. That includes Google and Apple, at `/v1/auth/sign-in/social` and `/v1/auth/callback/:provider`, two-step verification at `/v1/auth/two-factor/*`, and forgotten passwords at `/v1/auth/request-password-reset` and `/v1/auth/reset-password`, which answer the same whether or not the address has an account, and changing a password while signed in at `/v1/auth/change-password`, which always signs out other sessions. Its organization routes are closed except `set-active`, because the organizations module owns those rules. `GET /v1/sign-in-methods` is public, and says which providers have credentials |
 | Two-step verification | An owner, admin or finance member who signs in with a password and hasn't set it up gets 403 `TWO_FACTOR_REQUIRED` on every organisation route, unless `TWO_FACTOR_REQUIRED=off`. `GET /v1/me` returns `hasPassword` and `twoFactor`, and `needsTwoFactor` in `packages/contracts` decides it for both sides |
+| Who's signed in | `GET /v1/me` returns the person, their active organisation and every membership with its role and any suspension, so a dashboard page needs one call for all of it (decision 286). `GET /v1/organizations` lists the same memberships on their own |
 
 ## Example error
 
@@ -127,7 +128,7 @@ POST /v1/me/orders/:code/plan/pay
 /v1/organizations/:orgId/invitations/:invitationId/resend
 /v1/invitations/preview
 /v1/invitations/accept
-/v1/organizations/:orgId/attention
+/v1/organizations/:orgId/attention                 GET, the bell: alerts, and attendee report counts for roles that work reports
 /v1/organizations/:orgId/orders
 /v1/organizations/:orgId/audience
 /v1/organizations/:orgId/sales

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { TWO_FACTOR_ROLES } from './auth.js';
-import type { OrganizationRole } from './organization.js';
+import { membershipSchema, type OrganizationRole } from './organization.js';
 
 export const currentUserSchema = z.object({
   id: z.uuid(),
@@ -14,6 +14,11 @@ export const currentUserSchema = z.object({
   twoFactor: z.object({ enabled: z.boolean(), enforced: z.boolean() }),
   /** TicketPulse staff, who can open the platform console. Null for everyone else. */
   platformRole: z.enum(['ADMIN', 'SUPPORT']).nullable(),
+  /**
+   * Every organisation the person belongs to, with their role. Here rather than a second call,
+   * because each dashboard page needs both (decision 286).
+   */
+  memberships: z.array(membershipSchema),
 });
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;

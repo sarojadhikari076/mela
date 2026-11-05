@@ -8,7 +8,6 @@ import {
   listCategories,
   listEvents,
   listMembers,
-  listMemberships,
   listOptionGroups,
   listPools,
   listPromoBatches,
@@ -69,12 +68,15 @@ async function getCookie(): Promise<string> {
   return (await headers()).get('cookie') ?? '';
 }
 
-/** Asks the API, so a revoked session stops working straight away. Cached per request. */
+/**
+ * Asks the API, so a revoked session stops working straight away. Cached per request. It carries
+ * the memberships too, because every page needs both (doc 14, decision 286).
+ */
 export const getCurrentUser = cache(async () =>
   fetchCurrentUser(getApiClient(), await getCookie()),
 );
 
-export const getMemberships = cache(async () => listMemberships(getApiClient(), await getCookie()));
+export const getMemberships = cache(async () => (await getCurrentUser())?.memberships ?? []);
 
 /** The session's choice, or the first organization if that's unset or no longer valid. */
 export const getActiveMembership = cache(async () => {
@@ -199,26 +201,43 @@ export async function getEvents(organizationId: string, query: ListEventsQuery) 
   return eventListSchema.parse(events);
 }
 
-const SIDEBAR_EVENT_LIMIT = 100;
+const EVENT_DIRECTORY_LIMIT = 100;
+
+/**
+ * The newest events by start date, archived ones left out. The sidebar, the event filters and
+ * Finance's names all read this one list, so a page asks for it once (doc 14, decision 286).
+ */
+export const getEventDirectory = cache(async (organizationId: string) => {
+  const { items } = await getEvents(organizationId, {
+    page: 1,
+    pageSize: EVENT_DIRECTORY_LIMIT,
+    sort: 'startsAt',
+    dir: 'desc',
+  });
+
+  return items;
+});
+
+/** The directory as filter options, by name. */
+export async function getEventOptions(organizationId: string) {
+  return (await getEventDirectory(organizationId))
+    .map(({ id, name }) => ({ value: id, label: name }))
+    .toSorted((first, second) => first.label.localeCompare(second.label, 'en-GB'));
+}
 
 /** Enough for the sidebar's picker. Formatted here, because browsers name timezones differently. */
 export async function getSidebarEvents(organizationId: string): Promise<SidebarEvent[]> {
-  const { items } = await getEvents(organizationId, {
-    page: 1,
-    pageSize: SIDEBAR_EVENT_LIMIT,
-    sort: 'startsAt',
-    dir: 'asc',
-  });
-
-  return items.map(({ id, slug, name, status, startsAt, timezone, coverImageUrl }) => ({
-    id,
-    slug,
-    name,
-    status,
-    startsAt,
-    startsLabel: formatLongDate(startsAt, { timeZone: timezone }),
-    coverImageUrl,
-  }));
+  return (await getEventDirectory(organizationId))
+    .toSorted((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
+    .map(({ id, slug, name, status, startsAt, timezone, coverImageUrl }) => ({
+      id,
+      slug,
+      name,
+      status,
+      startsAt,
+      startsLabel: formatLongDate(startsAt, { timeZone: timezone }),
+      coverImageUrl,
+    }));
 }
 
 /** Cached, because the layout and the page both need it. */
@@ -297,11 +316,16 @@ export async function getOptionGroups(organizationId: string, eventId: string) {
   return listOptionGroups(getApiClient(), await getCookie(), organizationId, eventId);
 }
 
-export async function getAttention(organizationId: string) {
-  const items = await listAttention(getApiClient(), await getCookie(), organizationId);
+/** The bell, which the shell and some pages share, so it's asked for once a request. */
+export const getBell = cache(async (organizationId: string) => {
+  const bell = await listAttention(getApiClient(), await getCookie(), organizationId);
 
   // The generated client types a plain nullable string as unknown.
-  return attentionListSchema.parse({ items }).items;
+  return attentionListSchema.parse(bell);
+});
+
+export async function getAttention(organizationId: string) {
+  return (await getBell(organizationId)).items;
 }
 
 export async function getCategories(organizationId: string, eventId: string) {

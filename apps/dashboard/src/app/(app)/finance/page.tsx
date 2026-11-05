@@ -15,7 +15,7 @@ import { PageHeader } from '../../../components/shell/page-header';
 import { describeRange, readSalesRange } from '../../../lib/sales-range';
 import {
   getActiveMembership,
-  getEvents,
+  getEventDirectory,
   getOrganizationSales,
   getOrganizationTrend,
   getSalesByEvent,
@@ -25,7 +25,6 @@ export const metadata: Metadata = { title: 'Finance · TicketPulse' };
 
 const TITLE = 'Finance';
 const DESCRIPTION = 'Track sales, fees and what reaches your bank.';
-const EVENT_LOOKUP_LIMIT = 100;
 
 export default async function FinancePage({
   searchParams,
@@ -64,12 +63,7 @@ export default async function FinancePage({
     );
   }
 
-  const { items: events } = await getEvents(organization.id, {
-    page: 1,
-    pageSize: EVENT_LOOKUP_LIMIT,
-    sort: 'startsAt',
-    dir: 'desc',
-  });
+  const events = await getEventDirectory(organization.id);
   const byId = new Map(events.map((event) => [event.id, event]));
   const rows = byEvent.items
     .map((row) => {

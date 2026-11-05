@@ -12228,105 +12228,6 @@
         ],
         "additionalProperties": false
       },
-      "ProblemDto_Output": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "format": "uri"
-          },
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "code": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "requestId": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code"
-        ],
-        "additionalProperties": false
-      },
-      "CurrentUserDto_Output": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "name": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-          },
-          "activeOrganizationId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "nullable": true
-          },
-          "hasPassword": {
-            "type": "boolean"
-          },
-          "twoFactor": {
-            "type": "object",
-            "properties": {
-              "enabled": {
-                "type": "boolean"
-              },
-              "enforced": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "enabled",
-              "enforced"
-            ],
-            "additionalProperties": false
-          },
-          "platformRole": {
-            "type": "string",
-            "enum": [
-              "ADMIN",
-              "SUPPORT",
-              null
-            ],
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "email",
-          "activeOrganizationId",
-          "hasPassword",
-          "twoFactor",
-          "platformRole"
-        ],
-        "additionalProperties": false
-      },
       "SignInMethodsDto_Output": {
         "type": "object",
         "properties": {
@@ -12620,6 +12521,162 @@
           "slug",
           "role",
           "suspension"
+        ],
+        "additionalProperties": false
+      },
+      "ProblemDto_Output": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "CurrentUserDto_Output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "activeOrganizationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "twoFactor": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "enforced": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "enforced"
+            ],
+            "additionalProperties": false
+          },
+          "platformRole": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "SUPPORT",
+              null
+            ],
+            "nullable": true
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin",
+                    "event_manager",
+                    "finance",
+                    "door_staff"
+                  ]
+                },
+                "suspension": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "reason"
+                  ],
+                  "additionalProperties": false,
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug",
+                "role",
+                "suspension"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "activeOrganizationId",
+          "hasPassword",
+          "twoFactor",
+          "platformRole",
+          "memberships"
         ],
         "additionalProperties": false
       },
@@ -14668,10 +14725,44 @@
               ],
               "additionalProperties": false
             }
+          },
+          "issues": {
+            "type": "object",
+            "properties": {
+              "active": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "open": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "urgent": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "needsReply": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "active",
+              "open",
+              "urgent",
+              "needsReply"
+            ],
+            "additionalProperties": false,
+            "nullable": true
           }
         },
         "required": [
-          "items"
+          "items",
+          "issues"
         ],
         "additionalProperties": false
       },
@@ -17114,7 +17205,7 @@
         ],
         "additionalProperties": false
       },
-      "RefundRunProblemDto_Output": {
+      "IssueProblemDto_Output": {
         "type": "object",
         "properties": {
           "type": {
@@ -17151,385 +17242,176 @@
         ],
         "additionalProperties": false
       },
-      "RefundRunDto_Output": {
+      "IssueListDto_Output": {
         "type": "object",
         "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "NOT_STARTED",
-              "RUNNING",
-              "FINISHED"
-            ]
-          },
-          "remainingOrders": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "remaining": {
-            "type": "object",
-            "properties": {
-              "amountMinor": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "currency": {
-                "type": "string",
-                "enum": [
-                  "GBP"
-                ]
-              }
-            },
-            "required": [
-              "amountMinor",
-              "currency"
-            ],
-            "additionalProperties": false
-          },
-          "refundedOrders": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "refunded": {
-            "type": "object",
-            "properties": {
-              "amountMinor": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "currency": {
-                "type": "string",
-                "enum": [
-                  "GBP"
-                ]
-              }
-            },
-            "required": [
-              "amountMinor",
-              "currency"
-            ],
-            "additionalProperties": false
-          },
-          "inProgressOrders": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "failures": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "orderId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "code": {
-                  "type": "string"
-                },
-                "buyerName": {
-                  "type": "string"
-                },
-                "amount": {
-                  "type": "object",
-                  "properties": {
-                    "amountMinor": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    "currency": {
-                      "type": "string",
-                      "enum": [
-                        "GBP"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "amountMinor",
-                    "currency"
-                  ],
-                  "additionalProperties": false
-                },
-                "reason": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "orderId",
-                "code",
-                "buyerName",
-                "amount",
-                "reason"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "manualOrders": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "status",
-          "remainingOrders",
-          "remaining",
-          "refundedOrders",
-          "refunded",
-          "inProgressOrders",
-          "failures",
-          "manualOrders"
-        ],
-        "additionalProperties": false
-      },
-      "RefundProblemDto_Output": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "format": "uri"
-          },
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "code": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "requestId": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code"
-        ],
-        "additionalProperties": false
-      },
-      "RefundSelectionDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "FULL",
-              "ITEMS",
-              "AMOUNT"
-            ]
-          },
-          "ticketIds": {
-            "default": [],
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
           "items": {
-            "default": [],
-            "maxItems": 50,
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "orderItemId": {
+                "id": {
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
-                "quantity": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                }
-              },
-              "required": [
-                "orderItemId",
-                "quantity"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "includeFees": {
-            "default": false,
-            "type": "boolean"
-          },
-          "returnToSale": {
-            "default": false,
-            "type": "boolean"
-          },
-          "amountMinor": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "RefundQuoteDto_Output": {
-        "type": "object",
-        "properties": {
-          "amount": {
-            "type": "object",
-            "properties": {
-              "amountMinor": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "currency": {
-                "type": "string",
-                "enum": [
-                  "GBP"
-                ]
-              }
-            },
-            "required": [
-              "amountMinor",
-              "currency"
-            ],
-            "additionalProperties": false
-          },
-          "maximum": {
-            "type": "object",
-            "properties": {
-              "amountMinor": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "currency": {
-                "type": "string",
-                "enum": [
-                  "GBP"
-                ]
-              }
-            },
-            "required": [
-              "amountMinor",
-              "currency"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "amount",
-          "maximum"
-        ],
-        "additionalProperties": false
-      },
-      "CreateRefundDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "FULL",
-              "ITEMS",
-              "AMOUNT"
-            ]
-          },
-          "ticketIds": {
-            "default": [],
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
-          },
-          "items": {
-            "default": [],
-            "maxItems": 50,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "orderItemId": {
+                "reference": {
+                  "type": "string"
+                },
+                "eventId": {
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
-                "quantity": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
+                "eventName": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "LOST_ITEM",
+                    "FOUND_ITEM",
+                    "SAFETY",
+                    "ACCESSIBILITY",
+                    "TICKETS_ENTRY",
+                    "FACILITIES",
+                    "OTHER"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "OPEN",
+                    "IN_PROGRESS",
+                    "RESOLVED",
+                    "CLOSED"
+                  ]
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "NORMAL",
+                    "URGENT"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "BUYER",
+                    "PUBLIC",
+                    "STAFF"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "item": {
+                  "type": "string"
+                },
+                "reporterName": {
+                  "type": "string"
+                },
+                "assigneeId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "nullable": true
+                },
+                "assigneeName": {
+                  "type": "string"
+                },
+                "needsReply": {
+                  "type": "boolean"
+                },
+                "lastActivityAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 }
               },
               "required": [
-                "orderItemId",
-                "quantity"
+                "id",
+                "reference",
+                "eventId",
+                "eventName",
+                "kind",
+                "status",
+                "priority",
+                "source",
+                "summary",
+                "item",
+                "reporterName",
+                "assigneeId",
+                "assigneeName",
+                "needsReply",
+                "lastActivityAt",
+                "createdAt"
               ],
               "additionalProperties": false
             }
           },
-          "includeFees": {
-            "default": false,
-            "type": "boolean"
-          },
-          "returnToSale": {
-            "default": false,
-            "type": "boolean"
-          },
-          "amountMinor": {
+          "page": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "clientKey": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          "pageSize": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "REQUESTED_BY_CUSTOMER",
-              "DUPLICATE",
-              "FRAUDULENT",
-              "EVENT_CHANGED",
-              "EVENT_CANCELLED",
-              "OTHER"
-            ]
-          },
-          "overrideScanned": {
-            "default": false,
-            "type": "boolean"
+          "total": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           }
         },
         "required": [
-          "kind",
-          "clientKey",
-          "reason"
+          "items",
+          "page",
+          "pageSize",
+          "total"
         ],
         "additionalProperties": false
       },
-      "RefundDto_Output": {
+      "IssueCountsDto_Output": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "open": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "urgent": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "needsReply": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "active",
+          "open",
+          "urgent",
+          "needsReply"
+        ],
+        "additionalProperties": false
+      },
+      "IssueDetailDto_Output": {
         "type": "object",
         "properties": {
           "id": {
@@ -17537,98 +17419,583 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "status": {
+          "reference": {
+            "type": "string"
+          },
+          "eventId": {
             "type": "string",
-            "enum": [
-              "PENDING",
-              "SUCCEEDED",
-              "FAILED"
-            ]
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "eventName": {
+            "type": "string"
           },
           "kind": {
             "type": "string",
             "enum": [
-              "FULL",
-              "ITEMS",
-              "AMOUNT"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "REQUESTED_BY_CUSTOMER",
-              "DUPLICATE",
-              "FRAUDULENT",
-              "EVENT_CHANGED",
-              "EVENT_CANCELLED",
+              "LOST_ITEM",
+              "FOUND_ITEM",
+              "SAFETY",
+              "ACCESSIBILITY",
+              "TICKETS_ENTRY",
+              "FACILITIES",
               "OTHER"
             ]
           },
-          "amount": {
-            "type": "object",
-            "properties": {
-              "amountMinor": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "currency": {
-                "type": "string",
-                "enum": [
-                  "GBP"
-                ]
-              }
-            },
-            "required": [
-              "amountMinor",
-              "currency"
-            ],
-            "additionalProperties": false
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED"
+            ]
           },
-          "includeFees": {
-            "type": "boolean"
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "URGENT"
+            ]
           },
-          "actorName": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "BUYER",
+              "PUBLIC",
+              "STAFF"
+            ]
+          },
+          "summary": {
             "type": "string"
           },
-          "failureReason": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "item": {
+            "type": "string"
+          },
+          "reporterName": {
+            "type": "string"
+          },
+          "assigneeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
+          },
+          "assigneeName": {
+            "type": "string"
+          },
+          "needsReply": {
+            "type": "boolean"
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
           "createdAt": {
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "details": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "when": {
+            "type": "string"
+          },
+          "reporterEmail": {
+            "type": "string"
+          },
+          "reporterPhone": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
+          },
+          "orderCode": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "related": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "reference": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "LOST_ITEM",
+                  "FOUND_ITEM",
+                  "SAFETY",
+                  "ACCESSIBILITY",
+                  "TICKETS_ENTRY",
+                  "FACILITIES",
+                  "OTHER"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "reference",
+              "kind",
+              "summary"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "nullable": true
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "authorType": {
+                  "type": "string",
+                  "enum": [
+                    "REPORTER",
+                    "STAFF",
+                    "SYSTEM"
+                  ]
+                },
+                "authorName": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "isInternal": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "id",
+                "authorType",
+                "authorName",
+                "body",
+                "isInternal",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           }
         },
         "required": [
           "id",
-          "status",
+          "reference",
+          "eventId",
+          "eventName",
           "kind",
-          "reason",
-          "amount",
-          "includeFees",
-          "actorName",
-          "failureReason",
-          "createdAt"
+          "status",
+          "priority",
+          "source",
+          "summary",
+          "item",
+          "reporterName",
+          "assigneeId",
+          "assigneeName",
+          "needsReply",
+          "lastActivityAt",
+          "createdAt",
+          "details",
+          "location",
+          "when",
+          "reporterEmail",
+          "reporterPhone",
+          "orderId",
+          "orderCode",
+          "related",
+          "resolvedAt",
+          "messages",
+          "version"
         ],
         "additionalProperties": false
       },
-      "CancelOrderDto": {
+      "IssueAssigneesDto_Output": {
         "type": "object",
         "properties": {
-          "returnToSale": {
-            "type": "boolean"
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin",
+                    "event_manager",
+                    "finance",
+                    "door_staff"
+                  ]
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateIssueDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED"
+            ]
           },
-          "overrideScanned": {
+          "priority": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "URGENT"
+            ]
+          },
+          "assigneeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
+          },
+          "relatedIssueId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "IssueMessageInputDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "isInternal": {
             "default": false,
             "type": "boolean"
           }
         },
         "required": [
-          "returnToSale"
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "LogIssueDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LOST_ITEM",
+              "FOUND_ITEM",
+              "SAFETY",
+              "ACCESSIBILITY",
+              "TICKETS_ENTRY",
+              "FACILITIES",
+              "OTHER"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "details": {
+            "default": "",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "item": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "location": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "kind",
+          "summary"
+        ],
+        "additionalProperties": false
+      },
+      "ReportIssueDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LOST_ITEM",
+              "FOUND_ITEM",
+              "SAFETY",
+              "ACCESSIBILITY",
+              "TICKETS_ENTRY",
+              "FACILITIES",
+              "OTHER"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "details": {
+            "default": "",
+            "type": "string",
+            "maxLength": 4000
+          },
+          "item": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "location": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "when": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "orderCode": {
+            "type": "string",
+            "pattern": "^TP-[A-Z2-9]{6}$"
+          },
+          "website": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "kind",
+          "summary",
+          "name",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "ReportedIssueDto_Output": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference"
+        ],
+        "additionalProperties": false
+      },
+      "ReporterIssueDto_Output": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "LOST_ITEM",
+              "FOUND_ITEM",
+              "SAFETY",
+              "ACCESSIBILITY",
+              "TICKETS_ENTRY",
+              "FACILITIES",
+              "OTHER"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "RESOLVED",
+              "CLOSED"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "eventName": {
+            "type": "string"
+          },
+          "eventSlug": {
+            "type": "string"
+          },
+          "organiserName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "canReply": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "authorType": {
+                  "type": "string",
+                  "enum": [
+                    "REPORTER",
+                    "STAFF",
+                    "SYSTEM"
+                  ]
+                },
+                "authorName": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "id",
+                "authorType",
+                "authorName",
+                "body",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "reference",
+          "kind",
+          "status",
+          "summary",
+          "details",
+          "item",
+          "location",
+          "eventName",
+          "eventSlug",
+          "organiserName",
+          "createdAt",
+          "canReply",
+          "messages"
+        ],
+        "additionalProperties": false
+      },
+      "ReporterMessageInputDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "body"
         ],
         "additionalProperties": false
       },
@@ -19437,6 +19804,524 @@
         },
         "required": [
           "items"
+        ],
+        "additionalProperties": false
+      },
+      "RefundRunProblemDto_Output": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "RefundRunDto_Output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "RUNNING",
+              "FINISHED"
+            ]
+          },
+          "remainingOrders": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "remaining": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "refundedOrders": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "refunded": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "inProgressOrders": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "buyerName": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "orderId",
+                "code",
+                "buyerName",
+                "amount",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "manualOrders": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "status",
+          "remainingOrders",
+          "remaining",
+          "refundedOrders",
+          "refunded",
+          "inProgressOrders",
+          "failures",
+          "manualOrders"
+        ],
+        "additionalProperties": false
+      },
+      "RefundProblemDto_Output": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "RefundSelectionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "ITEMS",
+              "AMOUNT"
+            ]
+          },
+          "ticketIds": {
+            "default": [],
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "items": {
+            "default": [],
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "orderItemId",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "includeFees": {
+            "default": false,
+            "type": "boolean"
+          },
+          "returnToSale": {
+            "default": false,
+            "type": "boolean"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "RefundQuoteDto_Output": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "maximum": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "amount",
+          "maximum"
+        ],
+        "additionalProperties": false
+      },
+      "CreateRefundDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "ITEMS",
+              "AMOUNT"
+            ]
+          },
+          "ticketIds": {
+            "default": [],
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "items": {
+            "default": [],
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "orderItemId",
+                "quantity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "includeFees": {
+            "default": false,
+            "type": "boolean"
+          },
+          "returnToSale": {
+            "default": false,
+            "type": "boolean"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "clientKey": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "REQUESTED_BY_CUSTOMER",
+              "DUPLICATE",
+              "FRAUDULENT",
+              "EVENT_CHANGED",
+              "EVENT_CANCELLED",
+              "OTHER"
+            ]
+          },
+          "overrideScanned": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "clientKey",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "RefundDto_Output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "SUCCEEDED",
+              "FAILED"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "FULL",
+              "ITEMS",
+              "AMOUNT"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "REQUESTED_BY_CUSTOMER",
+              "DUPLICATE",
+              "FRAUDULENT",
+              "EVENT_CHANGED",
+              "EVENT_CANCELLED",
+              "OTHER"
+            ]
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amountMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency"
+            ],
+            "additionalProperties": false
+          },
+          "includeFees": {
+            "type": "boolean"
+          },
+          "actorName": {
+            "type": "string"
+          },
+          "failureReason": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "kind",
+          "reason",
+          "amount",
+          "includeFees",
+          "actorName",
+          "failureReason",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "CancelOrderDto": {
+        "type": "object",
+        "properties": {
+          "returnToSale": {
+            "type": "boolean"
+          },
+          "overrideScanned": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "returnToSale"
         ],
         "additionalProperties": false
       },
@@ -22610,800 +23495,6 @@
           "lastName",
           "email",
           "note"
-        ],
-        "additionalProperties": false
-      },
-      "IssueProblemDto_Output": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "format": "uri"
-          },
-          "title": {
-            "type": "string"
-          },
-          "status": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "code": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "requestId": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object",
-            "additionalProperties": {}
-          }
-        },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code"
-        ],
-        "additionalProperties": false
-      },
-      "IssueListDto_Output": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "reference": {
-                  "type": "string"
-                },
-                "eventId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "eventName": {
-                  "type": "string"
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "LOST_ITEM",
-                    "FOUND_ITEM",
-                    "SAFETY",
-                    "ACCESSIBILITY",
-                    "TICKETS_ENTRY",
-                    "FACILITIES",
-                    "OTHER"
-                  ]
-                },
-                "status": {
-                  "type": "string",
-                  "enum": [
-                    "OPEN",
-                    "IN_PROGRESS",
-                    "RESOLVED",
-                    "CLOSED"
-                  ]
-                },
-                "priority": {
-                  "type": "string",
-                  "enum": [
-                    "NORMAL",
-                    "URGENT"
-                  ]
-                },
-                "source": {
-                  "type": "string",
-                  "enum": [
-                    "BUYER",
-                    "PUBLIC",
-                    "STAFF"
-                  ]
-                },
-                "summary": {
-                  "type": "string"
-                },
-                "item": {
-                  "type": "string"
-                },
-                "reporterName": {
-                  "type": "string"
-                },
-                "assigneeId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "nullable": true
-                },
-                "assigneeName": {
-                  "type": "string"
-                },
-                "needsReply": {
-                  "type": "boolean"
-                },
-                "lastActivityAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                },
-                "createdAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                }
-              },
-              "required": [
-                "id",
-                "reference",
-                "eventId",
-                "eventName",
-                "kind",
-                "status",
-                "priority",
-                "source",
-                "summary",
-                "item",
-                "reporterName",
-                "assigneeId",
-                "assigneeName",
-                "needsReply",
-                "lastActivityAt",
-                "createdAt"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "page": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "pageSize": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "total": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
-        "additionalProperties": false
-      },
-      "IssueCountsDto_Output": {
-        "type": "object",
-        "properties": {
-          "active": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "open": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "urgent": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "needsReply": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "active",
-          "open",
-          "urgent",
-          "needsReply"
-        ],
-        "additionalProperties": false
-      },
-      "IssueDetailDto_Output": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "reference": {
-            "type": "string"
-          },
-          "eventId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "eventName": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "LOST_ITEM",
-              "FOUND_ITEM",
-              "SAFETY",
-              "ACCESSIBILITY",
-              "TICKETS_ENTRY",
-              "FACILITIES",
-              "OTHER"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "OPEN",
-              "IN_PROGRESS",
-              "RESOLVED",
-              "CLOSED"
-            ]
-          },
-          "priority": {
-            "type": "string",
-            "enum": [
-              "NORMAL",
-              "URGENT"
-            ]
-          },
-          "source": {
-            "type": "string",
-            "enum": [
-              "BUYER",
-              "PUBLIC",
-              "STAFF"
-            ]
-          },
-          "summary": {
-            "type": "string"
-          },
-          "item": {
-            "type": "string"
-          },
-          "reporterName": {
-            "type": "string"
-          },
-          "assigneeId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "nullable": true
-          },
-          "assigneeName": {
-            "type": "string"
-          },
-          "needsReply": {
-            "type": "boolean"
-          },
-          "lastActivityAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "details": {
-            "type": "string"
-          },
-          "location": {
-            "type": "string"
-          },
-          "when": {
-            "type": "string"
-          },
-          "reporterEmail": {
-            "type": "string"
-          },
-          "reporterPhone": {
-            "type": "string"
-          },
-          "orderId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "nullable": true
-          },
-          "orderCode": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "related": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "reference": {
-                "type": "string"
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "LOST_ITEM",
-                  "FOUND_ITEM",
-                  "SAFETY",
-                  "ACCESSIBILITY",
-                  "TICKETS_ENTRY",
-                  "FACILITIES",
-                  "OTHER"
-                ]
-              },
-              "summary": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "id",
-              "reference",
-              "kind",
-              "summary"
-            ],
-            "additionalProperties": false,
-            "nullable": true
-          },
-          "resolvedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "nullable": true
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "authorType": {
-                  "type": "string",
-                  "enum": [
-                    "REPORTER",
-                    "STAFF",
-                    "SYSTEM"
-                  ]
-                },
-                "authorName": {
-                  "type": "string"
-                },
-                "body": {
-                  "type": "string"
-                },
-                "isInternal": {
-                  "type": "boolean"
-                },
-                "createdAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                }
-              },
-              "required": [
-                "id",
-                "authorType",
-                "authorName",
-                "body",
-                "isInternal",
-                "createdAt"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "version": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "id",
-          "reference",
-          "eventId",
-          "eventName",
-          "kind",
-          "status",
-          "priority",
-          "source",
-          "summary",
-          "item",
-          "reporterName",
-          "assigneeId",
-          "assigneeName",
-          "needsReply",
-          "lastActivityAt",
-          "createdAt",
-          "details",
-          "location",
-          "when",
-          "reporterEmail",
-          "reporterPhone",
-          "orderId",
-          "orderCode",
-          "related",
-          "resolvedAt",
-          "messages",
-          "version"
-        ],
-        "additionalProperties": false
-      },
-      "IssueAssigneesDto_Output": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "userId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "role": {
-                  "type": "string",
-                  "enum": [
-                    "owner",
-                    "admin",
-                    "event_manager",
-                    "finance",
-                    "door_staff"
-                  ]
-                }
-              },
-              "required": [
-                "userId",
-                "name",
-                "role"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "additionalProperties": false
-      },
-      "UpdateIssueDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "OPEN",
-              "IN_PROGRESS",
-              "RESOLVED",
-              "CLOSED"
-            ]
-          },
-          "priority": {
-            "type": "string",
-            "enum": [
-              "NORMAL",
-              "URGENT"
-            ]
-          },
-          "assigneeId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "nullable": true
-          },
-          "relatedIssueId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "IssueMessageInputDto": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4000
-          },
-          "isInternal": {
-            "default": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "body"
-        ],
-        "additionalProperties": false
-      },
-      "LogIssueDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "LOST_ITEM",
-              "FOUND_ITEM",
-              "SAFETY",
-              "ACCESSIBILITY",
-              "TICKETS_ENTRY",
-              "FACILITIES",
-              "OTHER"
-            ]
-          },
-          "summary": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "details": {
-            "default": "",
-            "type": "string",
-            "maxLength": 4000
-          },
-          "item": {
-            "default": "",
-            "type": "string",
-            "maxLength": 200
-          },
-          "location": {
-            "default": "",
-            "type": "string",
-            "maxLength": 200
-          }
-        },
-        "required": [
-          "kind",
-          "summary"
-        ],
-        "additionalProperties": false
-      },
-      "ReportIssueDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "LOST_ITEM",
-              "FOUND_ITEM",
-              "SAFETY",
-              "ACCESSIBILITY",
-              "TICKETS_ENTRY",
-              "FACILITIES",
-              "OTHER"
-            ]
-          },
-          "summary": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "details": {
-            "default": "",
-            "type": "string",
-            "maxLength": 4000
-          },
-          "item": {
-            "default": "",
-            "type": "string",
-            "maxLength": 200
-          },
-          "location": {
-            "default": "",
-            "type": "string",
-            "maxLength": 200
-          },
-          "when": {
-            "default": "",
-            "type": "string",
-            "maxLength": 200
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100
-          },
-          "email": {
-            "type": "string"
-          },
-          "phone": {
-            "anyOf": [
-              {
-                "type": "string",
-                "const": ""
-              },
-              {
-                "type": "string"
-              }
-            ]
-          },
-          "orderCode": {
-            "type": "string",
-            "pattern": "^TP-[A-Z2-9]{6}$"
-          },
-          "website": {
-            "default": "",
-            "type": "string",
-            "maxLength": 200
-          }
-        },
-        "required": [
-          "kind",
-          "summary",
-          "name",
-          "email"
-        ],
-        "additionalProperties": false
-      },
-      "ReportedIssueDto_Output": {
-        "type": "object",
-        "properties": {
-          "reference": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "reference"
-        ],
-        "additionalProperties": false
-      },
-      "ReporterIssueDto_Output": {
-        "type": "object",
-        "properties": {
-          "reference": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "LOST_ITEM",
-              "FOUND_ITEM",
-              "SAFETY",
-              "ACCESSIBILITY",
-              "TICKETS_ENTRY",
-              "FACILITIES",
-              "OTHER"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "OPEN",
-              "IN_PROGRESS",
-              "RESOLVED",
-              "CLOSED"
-            ]
-          },
-          "summary": {
-            "type": "string"
-          },
-          "details": {
-            "type": "string"
-          },
-          "item": {
-            "type": "string"
-          },
-          "location": {
-            "type": "string"
-          },
-          "eventName": {
-            "type": "string"
-          },
-          "eventSlug": {
-            "type": "string"
-          },
-          "organiserName": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "canReply": {
-            "type": "boolean"
-          },
-          "messages": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "authorType": {
-                  "type": "string",
-                  "enum": [
-                    "REPORTER",
-                    "STAFF",
-                    "SYSTEM"
-                  ]
-                },
-                "authorName": {
-                  "type": "string"
-                },
-                "body": {
-                  "type": "string"
-                },
-                "createdAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                }
-              },
-              "required": [
-                "id",
-                "authorType",
-                "authorName",
-                "body",
-                "createdAt"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "reference",
-          "kind",
-          "status",
-          "summary",
-          "details",
-          "item",
-          "location",
-          "eventName",
-          "eventSlug",
-          "organiserName",
-          "createdAt",
-          "canReply",
-          "messages"
-        ],
-        "additionalProperties": false
-      },
-      "ReporterMessageInputDto": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 4000
-          }
-        },
-        "required": [
-          "body"
         ],
         "additionalProperties": false
       },

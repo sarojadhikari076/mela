@@ -1,11 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import type { AttentionItem, AttentionKind, AttentionList } from '@ticketpulse/contracts';
+import type {
+  AttentionItem,
+  AttentionKind,
+  AttentionList,
+  IssueCounts,
+} from '@ticketpulse/contracts';
+import { ISSUE_ROLES, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 
+import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { Clock } from '../../../core/time/clock.js';
-import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
-
 import { EventsService } from '../../events/index.js';
 import { PoolsService } from '../../inventory/index.js';
+import { IssuesService } from '../../issues/index.js';
 import { RefundsOwed } from '../../refunds/index.js';
 import { attentionKindFor } from '../domain/attention.js';
 import { resolveSalesStates } from '../domain/sales-state.js';
@@ -43,10 +49,26 @@ export class AttentionService {
     private readonly optionGroups: OptionGroupsRepository,
     private readonly pools: PoolsService,
     private readonly refundsOwed: RefundsOwed,
+    private readonly issues: IssuesService,
+    private readonly tenant: TenantContext,
     private readonly clock: Clock,
   ) {}
 
+  /** What the bell shows: these alerts, and the reports waiting for anyone who works them. */
   async list(): Promise<AttentionList> {
+    const [items, issues] = await Promise.all([this.alerts(), this.issueCounts()]);
+
+    return { items, issues };
+  }
+
+  /** Null for a role that doesn't work reports, such as finance (decision 267). */
+  private issueCounts(): Promise<IssueCounts> | null {
+    const { role } = this.tenant.member;
+
+    return ISSUE_ROLES.some((allowed) => allowed === role) ? this.issues.counts(undefined) : null;
+  }
+
+  private async alerts(): Promise<AttentionItem[]> {
     const [events, failed, owed] = await Promise.all([
       this.events.listPublished(EVENTS_CHECKED),
       this.events.listPublishFailed(EVENTS_CHECKED),
@@ -102,11 +124,9 @@ export class AttentionService {
     }));
     const refunds = await this.refundsOwedItems(owed);
 
-    return {
-      items: [...refunds, ...failures, ...items]
-        .toSorted((a, b) => URGENCY[a.kind] - URGENCY[b.kind])
-        .slice(0, MOST_ITEMS),
-    };
+    return [...refunds, ...failures, ...items]
+      .toSorted((a, b) => URGENCY[a.kind] - URGENCY[b.kind])
+      .slice(0, MOST_ITEMS);
   }
 
   /** Rarely more than one or two, because only cancelled events that still owe are listed. */

@@ -17,5 +17,7 @@ import { IssuesRepository } from './infrastructure/issues.repository.js';
   imports: [EventsModule, OrdersModule, OrganizationsModule],
   controllers: [IssuesController, ReporterIssuesController],
   providers: [IssuesRepository, IssuesService, ReporterIssuesService],
+  // The bell shows how many reports wait, beside catalog's alerts (decision 286).
+  exports: [IssuesService],
 })
 export class IssuesModule {}

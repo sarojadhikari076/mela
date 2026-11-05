@@ -6,13 +6,17 @@ import { ForbiddenSection } from '../../../components/shell/empty-section';
 import { PageHeader } from '../../../components/shell/page-header';
 import { withWhen } from '../../../lib/issue-rows';
 import { readListParams } from '../../../lib/list-params';
-import { getActiveMembership, getEvents, getIssueCounts, getIssues } from '../../../lib/session';
+import {
+  getActiveMembership,
+  getEventOptions,
+  getIssueCounts,
+  getIssues,
+} from '../../../lib/session';
 
 export const metadata: Metadata = { title: 'Issues · TicketPulse' };
 
 const TITLE = 'Issues';
 const DESCRIPTION = 'Lost property and problems that attendees report, across your events.';
-const EVENT_FILTER_LIMIT = 100;
 
 export default async function IssuesPage({
   searchParams,
@@ -36,12 +40,7 @@ export default async function IssuesPage({
     );
   }
 
-  const { items: events } = await getEvents(organization.id, {
-    page: 1,
-    pageSize: EVENT_FILTER_LIMIT,
-    sort: 'name',
-    dir: 'asc',
-  });
+  const options = await getEventOptions(organization.id);
 
   return (
     <IssuesManager
@@ -52,7 +51,7 @@ export default async function IssuesPage({
         param: 'eventId',
         label: 'Filter by event',
         allLabel: 'All events',
-        options: events.map(({ id, name }) => ({ value: id, label: name })),
+        options,
       }}
       eventId={null}
       isFiltered={Boolean(query.q ?? query.kind ?? query.eventId ?? params.status)}

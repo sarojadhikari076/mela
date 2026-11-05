@@ -24,6 +24,7 @@ import { Sparkline } from '../../components/charts/sparkline';
 import { describeChange, TrendChip } from '../../components/charts/trend-chip';
 import { ListScope } from '../../components/data/list-scope';
 import { EventArtwork } from '../../components/events/event-artwork';
+import { HoverPrefetchLink } from '../../components/hover-prefetch-link';
 import { Panel } from '../../components/panel';
 import { PageHeader } from '../../components/shell/page-header';
 import {
@@ -38,14 +39,13 @@ import {
   getActiveMembership,
   getAttention,
   getCurrentUser,
-  getEvents,
+  getEventDirectory,
   getOrganizationOrders,
   getOrganizationTrend,
 } from '../../lib/session';
 
 const WEEK = 7;
 const RECENT_ORDERS = 5;
-const UPCOMING_LOOKAHEAD = 20;
 const UPCOMING_SHOWN = 3;
 
 /** Doc 04's five-second answer: how are sales, in one sentence. */
@@ -65,7 +65,7 @@ function UpcomingEvent({ event, now }: { event: EventView; now: number }) {
 
   return (
     <li>
-      <NextLink
+      <HoverPrefetchLink
         className="group flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus"
         href={eventHref(event)}
       >
@@ -85,7 +85,7 @@ function UpcomingEvent({ event, now }: { event: EventView; now: number }) {
           <span className="block">{label}</span>
           <span className="block font-medium text-foreground tabular-nums">{value}</span>
         </span>
-      </NextLink>
+      </HoverPrefetchLink>
     </li>
   );
 }
@@ -111,18 +111,13 @@ export default async function DashboardPage({
       sort: 'paidAt',
       dir: 'desc',
     }),
-    getEvents(organization.id, {
-      page: 1,
-      pageSize: UPCOMING_LOOKAHEAD,
-      status: 'PUBLISHED',
-      sort: 'startsAt',
-      dir: 'asc',
-    }),
+    getEventDirectory(organization.id),
     getAttention(organization.id).catch(() => []),
   ]);
   const now = requestTime();
-  const upcoming = events.items
-    .filter(({ endsAt }) => Date.parse(endsAt) > now)
+  const upcoming = events
+    .filter(({ status, endsAt }) => status === 'PUBLISHED' && Date.parse(endsAt) > now)
+    .toSorted((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
     .slice(0, UPCOMING_SHOWN);
   const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
   const firstName = user?.name.split(/\s+/)[0] ?? '';
@@ -238,7 +233,7 @@ export default async function DashboardPage({
                       className="flex items-start gap-3"
                     >
                       <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
-                      <NextLink
+                      <HoverPrefetchLink
                         className="flex min-w-0 flex-col hover:underline"
                         href={attentionHref(item)}
                       >
@@ -246,7 +241,7 @@ export default async function DashboardPage({
                         <span className="truncate text-xs text-muted">
                           {describeAttention(item)} · {item.eventName}
                         </span>
-                      </NextLink>
+                      </HoverPrefetchLink>
                     </li>
                   );
                 })}

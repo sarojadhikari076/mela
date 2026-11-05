@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { EventsModule } from '../events/index.js';
 import { InventoryModule } from '../inventory/index.js';
+import { IssuesModule } from '../issues/index.js';
 import { MediaModule } from '../media/index.js';
 import { PaymentsModule } from '../payments/index.js';
 import { RefundsModule } from '../refunds/index.js';
@@ -30,6 +31,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
   imports: [
     EventsModule,
     InventoryModule,
+    IssuesModule,
     MediaModule,
     PaymentsModule,
     PromotionsModule,
