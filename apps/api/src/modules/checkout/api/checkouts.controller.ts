@@ -26,6 +26,7 @@ import { Public } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { CHECKOUT_LIMIT, PROMO_CODE_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
+import { CheckoutPayments } from '../application/checkout-payments.service.js';
 import { CheckoutsService } from '../application/checkouts.service.js';
 
 const TOKEN_HEADER = 'x-checkout-token';
@@ -42,7 +43,10 @@ class CheckoutPaymentDto extends createZodDto(checkoutPaymentSchema) {}
 @ApiProblems('notFound', 'conflict', 'unprocessable')
 @Controller('checkouts')
 export class CheckoutsController {
-  constructor(private readonly checkouts: CheckoutsService) {}
+  constructor(
+    private readonly checkouts: CheckoutsService,
+    private readonly payments: CheckoutPayments,
+  ) {}
 
   @Post()
   @Public()
@@ -109,7 +113,7 @@ export class CheckoutsController {
     @Param('id') id: string,
     @Headers(TOKEN_HEADER) token: string | undefined,
   ): Promise<CheckoutPayment> {
-    return this.checkouts.startPayment(id, token);
+    return this.payments.startPayment(id, token);
   }
 
   @Post(':id/payment/confirm')
@@ -121,7 +125,7 @@ export class CheckoutsController {
     @Param('id') id: string,
     @Headers(TOKEN_HEADER) token: string | undefined,
   ): Promise<CheckoutView> {
-    return this.checkouts.confirmPayment(id, token);
+    return this.payments.confirmPayment(id, token);
   }
 
   @Delete(':id')

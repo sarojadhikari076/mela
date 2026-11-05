@@ -5,6 +5,7 @@ import { EventsModule } from '../events/index.js';
 import { OrdersController } from './api/orders.controller.js';
 import { OrderChangesService } from './application/order-changes.service.js';
 import { OrdersService } from './application/orders.service.js';
+import { SalesService } from './application/sales.service.js';
 import { GuestOrdersRepository } from './infrastructure/guest-orders.repository.js';
 import { OrdersReaderRepository } from './infrastructure/orders-reader.repository.js';
 import { OrdersRepository } from './infrastructure/orders.repository.js';
@@ -18,6 +19,7 @@ import { OrdersRepository } from './infrastructure/orders.repository.js';
     OrdersReaderRepository,
     OrdersRepository,
     OrdersService,
+    SalesService,
   ],
   exports: [GuestOrdersRepository, OrdersRepository],
 })

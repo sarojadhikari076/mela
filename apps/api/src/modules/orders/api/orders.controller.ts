@@ -53,6 +53,7 @@ import { ORDER_EMAIL_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
 import { OrderChangesService } from '../application/order-changes.service.js';
 import { OrdersService } from '../application/orders.service.js';
+import { SalesService } from '../application/sales.service.js';
 
 class ListOrdersQueryDto extends createZodDto(listOrdersQuerySchema) {}
 class ListOrganizationOrdersQueryDto extends createZodDto(listOrganizationOrdersQuerySchema) {}
@@ -79,6 +80,7 @@ class UpdateOrderBuyerDto extends createZodDto(updateOrderBuyerSchema) {}
 export class OrdersController {
   constructor(
     private readonly orders: OrdersService,
+    private readonly figures: SalesService,
     private readonly changes: OrderChangesService,
   ) {}
 
@@ -86,21 +88,21 @@ export class OrdersController {
   @RequireRole(...ORDER_READER_ROLES)
   @ZodResponse({ type: SalesSummaryDto })
   sales(): Promise<SalesSummary> {
-    return this.orders.sales(null);
+    return this.figures.sales(null);
   }
 
   @Get('sales/trend')
   @RequireRole(...ORDER_READER_ROLES)
   @ZodResponse({ type: SalesTrendDto })
   trend(@Query() query: SalesTrendQueryDto): Promise<SalesTrend> {
-    return this.orders.trend(null, undefined, query);
+    return this.figures.trend(null, undefined, query);
   }
 
   @Get('sales/events')
   @RequireRole(...ORDER_READER_ROLES)
   @ZodResponse({ type: EventSalesListDto })
   salesByEvent(): Promise<EventSalesList> {
-    return this.orders.salesByEvent();
+    return this.figures.salesByEvent();
   }
 
   @Get('sales/events/export')
@@ -109,7 +111,7 @@ export class OrdersController {
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })
   exportSalesByEvent(): Promise<string> {
-    return this.orders.exportSalesByEvent();
+    return this.figures.exportSalesByEvent();
   }
 
   @Get('orders')
@@ -123,14 +125,14 @@ export class OrdersController {
   @RequireRole(...ORDER_READER_ROLES)
   @ZodResponse({ type: AudienceListDto })
   audience(@Query() query: ListAudienceQueryDto): Promise<AudienceList> {
-    return this.orders.audience(query);
+    return this.figures.audience(query);
   }
 
   @Get('events/:eventId/sales')
   @RequireRole(...ORDER_READER_ROLES)
   @ZodResponse({ type: SalesSummaryDto })
   eventSales(@Param('eventId') eventId: string): Promise<SalesSummary> {
-    return this.orders.eventSales(eventId);
+    return this.figures.eventSales(eventId);
   }
 
   @Get('events/:eventId/sales/trend')
@@ -140,7 +142,7 @@ export class OrdersController {
     @Param('eventId') eventId: string,
     @Query() query: SalesTrendQueryDto,
   ): Promise<SalesTrend> {
-    return this.orders.eventTrend(eventId, query);
+    return this.figures.eventTrend(eventId, query);
   }
 
   @Get('events/:eventId/ticket-types/:ticketTypeId/sales')
@@ -150,7 +152,7 @@ export class OrdersController {
     @Param('eventId') eventId: string,
     @Param('ticketTypeId') ticketTypeId: string,
   ): Promise<TicketSales> {
-    return this.orders.ticketSales(eventId, ticketTypeId);
+    return this.figures.ticketSales(eventId, ticketTypeId);
   }
 
   @Get('events/:eventId/orders')
