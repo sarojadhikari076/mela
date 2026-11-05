@@ -384,6 +384,7 @@ describe('team emails', () => {
   ] as const)('has a subject for payouts that are %s', async (after, subject) => {
     const email = await renderPayoutsChangedEmail({
       site,
+      url: `${site.dashboardUrl}/settings?tab=payouts`,
       name: 'Alex',
       organizationName: 'Riverside Events',
       before: 'NOT_CONNECTED',

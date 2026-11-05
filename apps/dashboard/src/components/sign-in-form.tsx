@@ -6,6 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { signInSchema, type SignInInput } from '@ticketpulse/contracts';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
+
+import { nextQuery } from '../lib/invitation-link';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -35,7 +37,7 @@ export function SignInForm({ next = '/' }: { next?: Route }) {
 
     // The password was right, and the account has 2FA, so there's no session until the code.
     if ('twoFactorRedirect' in result.data && result.data.twoFactorRedirect) {
-      router.push(next === '/' ? '/sign-in/verify' : '/sign-in/verify?next=invite');
+      router.push(`/sign-in/verify${nextQuery(next)}` as Route);
       return;
     }
 

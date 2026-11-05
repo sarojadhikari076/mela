@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import { UserMenu } from '../../components/user-menu';
 import { getCurrentUser } from '../../lib/session';
+import { signInReturningHere } from '../../lib/return-path';
 
 /**
  * The person's own account, outside the organisation's shell, so someone who must set up 2FA
@@ -14,7 +15,7 @@ export default async function AccountLayout({ children }: { children: ReactNode 
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect('/sign-in');
+    redirect(await signInReturningHere());
   }
 
   return (

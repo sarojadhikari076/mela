@@ -61,6 +61,10 @@ const details = {
 
 const NO_REGISTRY = { on: () => undefined } as unknown as DomainEventRegistry;
 
+/** Team emails open through the switch page, so the right organisation is active (decision 284). */
+const switchPath = (organizationId: string, path: string) =>
+  `/switch?org=${organizationId}&amp;to=${encodeURIComponent(path)}`;
+
 describe('notification emails', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
@@ -288,7 +292,7 @@ describe('notification emails', () => {
 
       expect(recipients()).toEqual([owner.email, admin.email, manager.email, door.email].sort());
       expect(sent[0]?.subject).toBe('Unready Festival didn’t go on sale');
-      expect(sent[0]?.html).toContain(`/events/${id}`);
+      expect(sent[0]?.html).toContain(switchPath(organizationId, `/events/${id}`));
     });
 
     it('emails the people who run events about an urgent report, and not finance', async () => {
@@ -319,7 +323,7 @@ describe('notification emails', () => {
       expect(recipients()).toContain(manager.email);
       expect(recipients()).not.toContain(finance.email);
       expect(sent[0]?.subject).toBe('Urgent report at Urgent Festival');
-      expect(sent[0]?.html).toContain('/issues?issue=');
+      expect(sent[0]?.html).toContain(switchPath(organizationId, '/issues?issue='));
     });
 
     it('emails the owner and finance when Stripe changes the payout status, and not otherwise', async () => {
@@ -365,7 +369,9 @@ describe('notification emails', () => {
 
       expect(recipients()).toEqual([owner.email, admin.email, finance.email].sort());
       expect(sent[0]?.subject).toBe('Riverside Festival 2030 is cancelled: £61.95 to refund');
-      expect(sent[0]?.html).toContain('/events/riverside-festival-2030');
+      expect(sent[0]?.html).toContain(
+        switchPath(organizationId, '/events/riverside-festival-2030'),
+      );
     });
   });
 

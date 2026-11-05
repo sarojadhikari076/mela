@@ -1,5 +1,5 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import type { OrganizationRole } from '@ticketpulse/contracts';
+import { switchLink, type OrganizationRole } from '@ticketpulse/contracts';
 import {
   renderPayoutsChangedEmail,
   renderPublishFailedEmail,
@@ -76,6 +76,11 @@ export class TeamNoticesHandler implements OnModuleInit {
     }
   }
 
+  /** Opens in the notice's organisation, so someone on two teams doesn't land on Not found. */
+  private link({ organizationId }: TeamNotice, path: string): string {
+    return switchLink(this.email.site.dashboardUrl, organizationId, path);
+  }
+
   /** One email per kind, tagged so Mailpit and Resend can find each. */
   private async render(
     notice: TeamNotice,
@@ -97,7 +102,7 @@ export class TeamNoticesHandler implements OnModuleInit {
             summary: notice.summary,
             location: notice.location,
             eventName: notice.eventName,
-            url: `${site.dashboardUrl}/issues?issue=${notice.issueId}`,
+            url: this.link(notice, `/issues?issue=${notice.issueId}`),
           })),
         };
       case 'PUBLISH_FAILED':
@@ -110,7 +115,7 @@ export class TeamNoticesHandler implements OnModuleInit {
             eventName: notice.eventName,
             scheduledFor: formatDateTime(notice.scheduledFor, { timeZone: notice.timezone }),
             missing: notice.missing,
-            url: `${site.dashboardUrl}/events/${notice.eventId}`,
+            url: this.link(notice, `/events/${notice.eventId}`),
           })),
         };
       case 'REFUNDS_OWED':
@@ -123,7 +128,7 @@ export class TeamNoticesHandler implements OnModuleInit {
             eventName: notice.eventName,
             orders: notice.orders,
             amount: formatMoney({ amountMinor: notice.amountMinor, currency: notice.currency }),
-            url: `${site.dashboardUrl}/events/${notice.eventSlug}`,
+            url: this.link(notice, `/events/${notice.eventSlug}`),
           })),
         };
       case 'PAYOUTS_CHANGED':
@@ -135,6 +140,7 @@ export class TeamNoticesHandler implements OnModuleInit {
             organizationName,
             before: notice.before,
             after: notice.after,
+            url: this.link(notice, '/settings?tab=payouts'),
           })),
         };
     }

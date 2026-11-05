@@ -5,13 +5,14 @@ import type { ReactNode } from 'react';
 
 import { UserMenu } from '../../components/user-menu';
 import { getCurrentUser } from '../../lib/session';
+import { signInReturningHere } from '../../lib/return-path';
 
 /** Steps a signed-in user completes outside the main shell. */
 export default async function SetupLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect('/sign-in');
+    redirect(await signInReturningHere());
   }
 
   return (

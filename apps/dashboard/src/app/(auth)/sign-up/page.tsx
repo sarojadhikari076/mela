@@ -1,6 +1,6 @@
 import { Heading, Paragraph } from '@heroui/react';
 import { getSignInMethods } from '@ticketpulse/api-client';
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 
 import { SignUpForm } from '../../../components/sign-up-form';
 import { FormError } from '../../../components/form-error';
@@ -8,7 +8,7 @@ import { SocialSignIn } from '../../../components/social-sign-in';
 import { TextLink } from '../../../components/text-link';
 import { getApiClient } from '../../../lib/api';
 import { providerErrorMessage } from '../../../lib/auth-messages';
-import { nextPage, type AuthParams } from '../../../lib/invitation-link';
+import { nextPage, nextQuery, type AuthParams } from '../../../lib/invitation-link';
 
 export const metadata: Metadata = { title: 'Create your account · TicketPulse' };
 
@@ -33,7 +33,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
 
       <Paragraph size="sm">
         Already have an account?{' '}
-        <TextLink href={next === '/' ? '/sign-in' : '/sign-in?next=invite'}>Sign in</TextLink>
+        <TextLink href={`/sign-in${nextQuery(next)}` as Route}>Sign in</TextLink>
       </Paragraph>
     </div>
   );

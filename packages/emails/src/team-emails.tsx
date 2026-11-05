@@ -311,19 +311,22 @@ export function renderPayoutsChangedEmail({
   organizationName,
   before,
   after,
+  url,
 }: {
   site: EmailSite;
   name: string;
   organizationName: string;
   before: PayoutState;
   after: PayoutState;
+  /** Settings' Payouts tab, in this organisation. */
+  url: string;
 }): Promise<RenderedEmail> {
   const copy = PAYOUT_COPY[after];
 
   return renderEmail(
     copy.subject(organizationName),
     <NoticeEmail
-      action={{ label: copy.action, url: `${site.dashboardUrl}/settings?tab=payouts` }}
+      action={{ label: copy.action, url }}
       audience="organiser"
       callout={copy.callout}
       details={[

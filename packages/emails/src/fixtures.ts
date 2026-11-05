@@ -288,6 +288,7 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
   'payouts-action-needed': () =>
     renderPayoutsChangedEmail({
       site: PREVIEW_SITE,
+      url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
       name: 'Alex',
       organizationName: 'Riverside Events',
       before: 'ACTIVE',
@@ -296,6 +297,7 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
   'payouts-active': () =>
     renderPayoutsChangedEmail({
       site: PREVIEW_SITE,
+      url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
       name: 'Alex',
       organizationName: 'Riverside Events',
       before: 'IN_REVIEW',
@@ -314,6 +316,7 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
   'payouts-disconnected': () =>
     renderPayoutsChangedEmail({
       site: PREVIEW_SITE,
+      url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
       name: 'Alex',
       organizationName: 'Riverside Events',
       before: 'ACTIVE',

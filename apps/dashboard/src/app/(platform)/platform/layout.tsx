@@ -15,6 +15,7 @@ import { SIDEBAR_COOKIE } from '../../../lib/navigation';
 import { getPlatformEvents } from '../../../lib/platform';
 import { PLATFORM_ROLE_LABELS } from '../../../lib/platform-labels';
 import { getCurrentUser } from '../../../lib/session';
+import { signInReturningHere } from '../../../lib/return-path';
 
 export const metadata: Metadata = { title: 'Platform · TicketPulse', robots: { index: false } };
 
@@ -26,7 +27,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect('/sign-in');
+    redirect(await signInReturningHere());
   }
 
   if (!user.platformRole) {

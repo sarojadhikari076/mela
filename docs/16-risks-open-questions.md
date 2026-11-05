@@ -17,7 +17,7 @@
 | Legal misstep | Medium | High | Solicitor review before M3 |
 | Organisers don't switch | High | High | Talk to organisers early, and start with the design partner |
 | Discovery has no supply | High | Medium | Lead with organiser-branded pages |
-| The seed file holds a weak shared test password, and the repository goes public later | Low | Low | The seed refuses to run except in development against a local database. Check this again before the first push |
+| The seed file holds a weak shared test password, and the repository goes public later | Low | Low | The seed refuses to run except in development against a local database. Checked before the first push: a gitleaks scan of the whole history found no secrets, and CI scans the full history on every push |
 | Rate limits count everyone as one client if the API can't see the real IP behind the host's proxy | High at the release gate | High | `TRUSTED_PROXIES` decides it for Express and Better Auth together (decision 279), and with nothing set no forwarded address is believed. Set it for the host's proxy chain at the release gate, and prove on staging that two phones get separate sign-in limits |
 | Anyone can check whether an email has an account, because sign-up says it's taken | Medium | Low | Accepted until email verification exists, when sign-up can answer the same way in both cases. Rate limited in the meantime |
 | Solo operator unavailable on an event day | Medium | High | Runbooks, alerts, self-service, event-day cover plan |
@@ -45,7 +45,6 @@
 | The marketing pages state the fee hypothesis from doc 01 as a price, and promise payment plans | Medium | Medium | Payment plans say Coming soon. The owner confirms the fee, the 1% plan fee and every claim on `/pricing` before the site is public, and the solicitor reviews them with the terms |
 | Emails land in spam once real mail goes out, so buyers miss their tickets | Medium | High | Set up SPF, DKIM and DMARC for the sending domain with Resend at the release gate, send from a subdomain such as `mail.`, and check every email in Gmail, Outlook and Apple Mail with `pnpm emails:preview --send` against a real inbox before launch |
 | A notice to several team members is sent again to the first ones if a later send fails, because the outbox retries the whole handler | Low | Low | Rare, and a repeated notice is harmless. Fan out to one job per person if it's ever seen |
-| Email links to the dashboard open in the person's active organisation, so someone on two teams can follow a publish-failed link into the wrong one and see Not found | Medium | Low | Carry the organisation in the link, and switch to it on arrival, before real organisers have several teams |
 
 ## Assumptions to validate
 

@@ -6,6 +6,7 @@ import type { Route } from 'next';
 import { useState } from 'react';
 
 import { authClient, runAuthCall } from '../lib/auth-client';
+import { nextQuery } from '../lib/invitation-link';
 import { FormError } from './form-error';
 
 /** Google's mark in its own colours, which its guidelines ask for. */
@@ -71,7 +72,7 @@ export function SocialSignIn({
     setPending(provider);
 
     const { origin } = window.location;
-    const back = next === '/' ? '' : '?next=invite';
+    const back = nextQuery(next);
     const failure = await runAuthCall(() =>
       authClient.signIn.social({
         provider,

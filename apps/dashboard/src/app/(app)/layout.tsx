@@ -33,6 +33,7 @@ import {
   getMemberships,
   getSidebarEvents,
 } from '../../lib/session';
+import { signInReturningHere } from '../../lib/return-path';
 
 /**
  * Everything in this group needs a session. The API is what enforces it.
@@ -50,7 +51,7 @@ export default async function AppLayout({
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect('/sign-in');
+    redirect(await signInReturningHere());
   }
 
   const [memberships, active, cookieStore] = await Promise.all([

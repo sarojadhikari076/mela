@@ -1,6 +1,8 @@
 import { contentSecurityPolicy, originsOf } from '@ticketpulse/ui/content-security-policy';
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { RETURN_PATH_HEADER } from './lib/return-path';
+
 /**
  * Every dashboard page renders per request behind sign-in, so each gets its own nonce, and only
  * scripts carrying it run. Next.js adds it to its own scripts, and the root layout passes it to
@@ -18,6 +20,8 @@ export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
 
   headers.set('x-nonce', nonce);
+  // Lets a signed-out visitor come back to the page they asked for, after signing in.
+  headers.set(RETURN_PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
   headers.set('Content-Security-Policy', policy);
 
   const response = NextResponse.next({ request: { headers } });
