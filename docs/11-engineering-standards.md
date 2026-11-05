@@ -87,6 +87,8 @@ Enforced in CI with Lighthouse CI.
 | LCP on mid-range mobile | 2.0s |
 | API query count per request | Investigated above 10 |
 
+Last measured on 5 November 2026, before Lighthouse CI exists, on production builds on the laptop with Lighthouse's mobile settings: a 412 by 823 phone, four times slower CPU, 150ms latency and 1.6Mbps. Riverside Festival 2027's event page loads 308 KB of JavaScript, gzipped: React DOM 71, Next.js 44, HeroUI and React Aria about 115, and the rest is the page. LCP is 1.68s, from the cover, and CLS is 0.02. The JavaScript budget isn't met, because React and Next.js alone are about 115 KB. See doc 16.
+
 ## Dependencies
 
 Each new dependency must justify itself. Check maintenance, size, licence, security and whether it fits the tested version set. Follow the version policy in doc 05: no overrides, forced installs or pre-release versions.

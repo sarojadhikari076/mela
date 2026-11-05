@@ -1,3 +1,4 @@
+import { EventImage } from '../../../components/event/event-image';
 import { CircleQuestion, CircleXmark, Ticket } from '@gravity-ui/icons';
 import { buttonVariants, Skeleton } from '@heroui/react';
 import type { PublicEvent } from '@ticketpulse/contracts';
@@ -148,6 +149,7 @@ export default async function PublicEventPage({ params }: Props) {
   return (
     <main className="w-full pb-24">
       <EventPage
+        Image={EventImage}
         content={toPageContent(event)}
         fromPrice={
           <Suspense fallback={<Skeleton className="h-6 w-48 rounded-md" />}>

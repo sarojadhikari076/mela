@@ -12,6 +12,7 @@ export { useBrowserValue, useIsBrowser } from './use-browser-value.js';
 export {
   EventPage,
   EventTicketList,
+  type EventImageProps,
   type EventPageContent,
   type EventPageSection,
   type EventPageTicket,

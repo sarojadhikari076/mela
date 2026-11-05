@@ -29,8 +29,34 @@ const policy = contentSecurityPolicy({
   isDevelopment: process.env.NODE_ENV === 'development',
 });
 
+/**
+ * Covers are stored once, at full size, so Next.js resizes them for each screen. Only our own
+ * storage is allowed. Local storage runs on localhost, which Next.js refuses to fetch unless told,
+ * so that's allowed only when the storage itself is local (doc 14, decision 288).
+ */
+function storageImages(publicUrl: string | undefined): NextConfig['images'] {
+  if (!publicUrl) {
+    return { unoptimized: true };
+  }
+
+  const { protocol, hostname, port, pathname } = new URL(publicUrl);
+
+  return {
+    remotePatterns: [
+      {
+        protocol: protocol === 'https:' ? 'https' : 'http',
+        hostname,
+        port,
+        pathname: `${pathname.replace(/\/$/, '')}/**`,
+      },
+    ],
+    dangerouslyAllowLocalIP: ['localhost', '127.0.0.1', '[::1]'].includes(hostname),
+  };
+}
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  images: storageImages(process.env.STORAGE_PUBLIC_URL),
   env: { NEXT_PUBLIC_API_URL: process.env.API_URL ?? '' },
   partialPrefetching: true,
   poweredByHeader: false,

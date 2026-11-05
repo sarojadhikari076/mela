@@ -5,6 +5,7 @@
   "license": "UNLICENSED",
   "description": "Zod schemas shared by the API and its clients.",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

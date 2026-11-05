@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { moneySchema, OPTION_GROUP_TYPES } from './catalog.js';
 import { COUNTRY_CODES } from './countries.js';
+import { MAX_ANSWER_LENGTH } from './limits.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { PROMO_CODE_MAX_LENGTH } from './promotion.js';
 
@@ -9,7 +10,6 @@ const MAX_LINES = 20;
 const MAX_LINE_QUANTITY = 50;
 const MAX_CHOICES_PER_LINE = 20;
 const MAX_ORDER_QUESTIONS = 50;
-export const MAX_ANSWER_LENGTH = 500;
 export const BUYER_NAME_MAX_LENGTH = 100;
 export const ADDRESS_LINE_MAX_LENGTH = 200;
 export const POSTCODE_MAX_LENGTH = 12;

@@ -228,6 +228,7 @@ Event pages use Next.js Cache Components with partial prerendering.
 | Part of the page | Strategy |
 |---|---|
 | Hero, description, lineup, FAQs | Cached for a minute, tagged `event:<slug>` (decision 118) |
+| Cover, logo and listing images | `next/image`, resized for each screen from the stored copy (decision 288) |
 | Live availability and prices | Dynamic, streamed inside Suspense |
 | Checkout | Fully dynamic, client-driven |
 

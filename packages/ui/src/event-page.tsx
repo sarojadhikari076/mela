@@ -1,5 +1,5 @@
 import { Link } from '@heroui/react';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 export type EventPageTicket = {
   id: string;
@@ -33,6 +33,30 @@ export type EventPageContent = {
   /** Quick actions under the title, such as adding it to a calendar. */
   links?: { label: string; href: string }[];
 };
+
+/** One of the page's images. It fills its box, which sets the size and shape. */
+export type EventImageProps = {
+  src: string;
+  /** How wide it shows, as for `<img sizes>`, so a resizing image can fetch no more than that. */
+  sizes: string;
+  /** The page's largest image, worth fetching before anything else. */
+  isPriority?: boolean;
+};
+
+/**
+ * The image the dashboard's preview uses. The storefront passes one that resizes for each screen,
+ * which needs its own app's image settings (doc 14, decision 288).
+ */
+function PlainImage({ src, isPriority = false }: EventImageProps) {
+  return (
+    <img
+      alt=""
+      className="absolute inset-0 size-full object-cover"
+      fetchPriority={isPriority ? 'high' : 'auto'}
+      src={src}
+    />
+  );
+}
 
 function TicketRow({ ticket }: { ticket: EventPageTicket }) {
   const { name, description, price, note, availability, quantity, options } = ticket;
@@ -105,33 +129,36 @@ export function EventPage({
   content: { when, venue, address, facts, links = [] },
   fromPrice,
   tickets,
+  Image = PlainImage,
 }: {
   content: EventPageContent;
   fromPrice: ReactNode;
   /** Passed in so the storefront can stream live availability into a static page. */
   tickets: ReactNode;
+  Image?: ComponentType<EventImageProps>;
 }) {
   return (
     <article className="@container relative isolate overflow-hidden bg-background text-foreground">
       {coverImageUrl && (
-        // The artwork brings the colour, blurred behind the top of the page (doc 04).
-        <img
-          alt=""
+        // The artwork brings the colour, blurred behind the top of the page (doc 04). Blurred this
+        // much, a thumbnail looks the same as the full image, at a fraction of the bytes.
+        <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] w-full scale-110 object-cover opacity-30 blur-[64px] [mask-image:linear-gradient(to_bottom,black,transparent)] dark:opacity-50"
-          src={coverImageUrl}
-        />
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] scale-110 opacity-30 blur-[64px] [mask-image:linear-gradient(to_bottom,black,transparent)] dark:opacity-50"
+        >
+          <Image sizes="64px" src={coverImageUrl} />
+        </div>
       )}
 
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-6 sm:px-8 sm:py-10">
         {coverImageUrl ? (
-          // A plain image, because the two apps can't share one Next image configuration.
-          <img
-            alt=""
-            className="aspect-[5/2] max-h-96 w-full rounded-lg object-cover"
-            fetchPriority="high"
-            src={coverImageUrl}
-          />
+          <div className="relative aspect-[5/2] max-h-96 w-full overflow-hidden rounded-lg">
+            <Image
+              isPriority
+              sizes="(min-width: 64rem) 60rem, calc(100vw - 2rem)"
+              src={coverImageUrl}
+            />
+          </div>
         ) : null}
 
         <header className="flex flex-col gap-4">
@@ -146,7 +173,9 @@ export function EventPage({
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <div className="flex items-center gap-2">
               {logoImageUrl && (
-                <img alt="" className="size-7 rounded-full object-cover" src={logoImageUrl} />
+                <span className="relative size-7 shrink-0 overflow-hidden rounded-full">
+                  <Image sizes="28px" src={logoImageUrl} />
+                </span>
               )}
               <p className="text-sm">By {organiser}</p>
             </div>

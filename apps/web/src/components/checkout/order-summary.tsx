@@ -5,16 +5,20 @@ import type { CheckoutView } from '@ticketpulse/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
 import { useState } from 'react';
 
+import { EventImage } from '../event/event-image';
+
 function EventHeading({ checkout: { eventName, event } }: { checkout: CheckoutView }) {
   const { startsAt, timezone: timeZone, venueName, city, coverImageUrl } = event;
 
   return (
     <div className="flex items-center gap-3">
       {coverImageUrl && (
-        <img alt="" className="size-14 shrink-0 rounded-md object-cover" src={coverImageUrl} />
+        <span className="relative size-14 shrink-0 overflow-hidden rounded-md">
+          <EventImage sizes="56px" src={coverImageUrl} />
+        </span>
       )}
       <div className="flex min-w-0 flex-col">
-        <p className="font-semibold break-words">{eventName}</p>
+        <p className="font-semibold wrap-break-word">{eventName}</p>
         <p className="text-sm text-muted">
           {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })}
         </p>

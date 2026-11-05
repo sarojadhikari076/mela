@@ -4,7 +4,9 @@ import type { PublicEventCard } from '@ticketpulse/contracts';
 import { formatLongDate } from '@ticketpulse/i18n';
 import { artworkGradient, EmptyState } from '@ticketpulse/ui';
 import type { Route } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { Suspense } from 'react';
 
 import { getUpcomingEvents } from '../lib/public-events';
@@ -21,13 +23,15 @@ function EventCard({ event }: { event: PublicEventCard }) {
         href={`/e/${slug}` as Route}
       >
         <div
-          className="aspect-[2/1] overflow-hidden rounded-lg"
+          className="relative aspect-[2/1] overflow-hidden rounded-lg"
           style={coverImageUrl ? undefined : { backgroundImage: artworkGradient(event.id) }}
         >
           {coverImageUrl && (
-            <img
+            <Image
+              fill
               alt=""
-              className="size-full object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none"
+              className="object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none"
+              sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
               src={coverImageUrl}
             />
           )}
@@ -45,6 +49,10 @@ function EventCard({ event }: { event: PublicEventCard }) {
 }
 
 async function UpcomingEvents() {
+  // Made on request, from the minute-long cache of events. Built ahead, the list was whatever the
+  // build saw, which with no API is nothing on sale, until a visit a minute later refreshed it.
+  await connection();
+
   const events = await getUpcomingEvents();
 
   if (events.length === 0) {
@@ -74,7 +82,7 @@ function EventsSkeleton() {
     >
       {Array.from({ length: CARD_SKELETONS }, (_, index) => (
         <div key={index} className="flex flex-col gap-3">
-          <Skeleton className="aspect-[2/1] rounded-lg" />
+          <Skeleton className="aspect-2/1 rounded-lg" />
           <Skeleton className="h-5 w-3/4 rounded-md" />
           <Skeleton className="h-4 w-1/2 rounded-md" />
         </div>

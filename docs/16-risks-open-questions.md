@@ -6,6 +6,7 @@
 |---|---|---|---|
 | AI builds faster than the owner can verify | High | High | Finish verifying each feature before starting the next, and use the cut list in doc 12 |
 | Broken code reaches `main` with no PR gate | Medium | High | Local hooks, AI review, owner testing before push, and staging before production |
+| The event page's JavaScript is twice doc 11's 150 KB budget, at 308 KB gzipped, so it can load slowly on poor signal. React and Next.js are about 115 KB, and HeroUI and React Aria about 115 | High | Medium | LCP is still 1.68s on a slow phone, because the page renders on the server and the JavaScript isn't needed to see it. Options: load the ticket picker after first paint, use fewer HeroUI pieces on the buyer's pages, or raise the budget to what the chosen stack allows. The owner decides before launch |
 | The only copy of the code is on one machine until the release gate | Medium | Critical | Back up the machine with Time Machine, and keep a regular `git bundle` copy of the repository in private cloud storage |
 | An owner loses their phone and their backup codes, and can't sign in | Medium | High | Backup codes are shown once with copy and download. There's no support reset yet, so one needs building before real organisers, with identity checks, because it's the obvious way to take over an account |
 | Apple sign-in stops working when its client secret passes 180 days | Low | Medium | Every deploy restarts the API, which makes a new one. Add an alert at the release gate if the API has been up 150 days |
@@ -61,6 +62,8 @@
 
 | Question | Owner | Needed by |
 |---|---|---|
+| Vercel charges for image optimisation beyond the plan's allowance, and every event cover goes through it. Is Pro's allowance enough, or should the storefront use a Cloudflare image loader in front of R2? | Owner | Release gate |
+| Should the event page's JavaScript budget stay at 150 KB, which this stack can't meet, or change? | Owner | Before launch |
 | How long should attendee reports be kept after an event? They hold contact details and can hold health or safety information. Until decided, nothing deletes them | Owner, with the solicitor | Before real events |
 | Final licence for the public repo | Saroj | Phase 0 |
 | Does Prisma behave on Neon's real pooled endpoint? It passes behind PgBouncer in transaction mode locally | Claude + Saroj | Release gate |
