@@ -7,6 +7,7 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { isEventScoped } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
@@ -146,8 +147,8 @@ export class PolicyGuard implements CanActivate {
     this.tenant.enter(organizationId);
     this.tenant.enterMember({ userId, role });
 
-    // Doc 03: door staff work the events they're assigned to, and no others.
-    if (role === 'door_staff') {
+    // Doc 03: event managers and door staff work the events they're assigned to, and no others.
+    if (isEventScoped(role)) {
       const eventIds = await this.eventStaff.eventIdsFor(organizationId, userId);
 
       this.tenant.enterEventScope(eventIds);

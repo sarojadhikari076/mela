@@ -19,6 +19,7 @@ import { PrismaService } from '../src/core/database/prisma.service.js';
 import { OrdersRepository } from '../src/modules/orders/index.js';
 import {
   addMember,
+  assignToEvent,
   createAccount,
   createOrganization,
   DASHBOARD_ORIGIN,
@@ -537,6 +538,11 @@ describe('orders in the dashboard', () => {
       const member = await createAccount(app);
 
       await addMember(app, organizationId, member, role);
+
+      if (role === 'event_manager') {
+        await assignToEvent(app, organizationId, eventId, member);
+      }
+
       await get(`/events/${eventId}/orders`, member).expect(status);
       await get(`/events/${eventId}/sales`, member).expect(status);
       await get('/sales', member).expect(status);
@@ -791,6 +797,10 @@ describe('orders in the dashboard', () => {
 
       if (role !== 'owner') {
         await addMember(app, organizationId, member, role);
+      }
+
+      if (role === 'event_manager') {
+        await assignToEvent(app, organizationId, eventId, member);
       }
 
       await get(`/orders/${order.id}/sensitive-answers`, member).expect(status);

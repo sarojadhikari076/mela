@@ -43,9 +43,18 @@ export class TenantContext {
     return member;
   }
 
-  /** Door staff only see the events they're assigned to. See doc 03. */
+  /** Event managers and door staff only see the events they're assigned to. See doc 03. */
   enterEventScope(eventIds: readonly string[]): void {
     this.cls.set(EVENT_SCOPE, eventIds);
+  }
+
+  /** For an event this request is creating, which its creator manages from the start. */
+  widenEventScope(eventId: string): void {
+    const scope = this.eventScope;
+
+    if (scope !== null) {
+      this.cls.set(EVENT_SCOPE, [...scope, eventId]);
+    }
   }
 
   /** Null means every event in the organization. */

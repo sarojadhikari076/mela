@@ -13,6 +13,18 @@ export const ORGANIZATION_ROLES = [
 
 export const organizationRoleSchema = z.enum(ORGANIZATION_ROLES);
 
+/**
+ * Doc 03: these roles work only the events they're assigned to. Everyone else sees every event.
+ * Owners and admins assign event managers, and anyone who manages an event assigns door staff.
+ */
+export const EVENT_SCOPED_ROLES = ['event_manager', 'door_staff'] as const;
+
+export type EventScopedRole = (typeof EVENT_SCOPED_ROLES)[number];
+
+export function isEventScoped(role: (typeof ORGANIZATION_ROLES)[number]): role is EventScopedRole {
+  return (EVENT_SCOPED_ROLES as readonly string[]).includes(role);
+}
+
 export const ORGANIZATION_NAME_MAX_LENGTH = 100;
 export const ORGANIZATION_SLUG_MIN_LENGTH = 3;
 export const ORGANIZATION_SLUG_MAX_LENGTH = 60;

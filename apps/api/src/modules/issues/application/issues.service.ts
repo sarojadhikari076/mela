@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   ISSUE_PRIORITIES,
   ISSUE_ROLES,
+  isEventScoped,
   type IssueCounts,
   type IssueDetail,
   type IssueList,
@@ -142,14 +143,14 @@ export class IssuesService {
     return toDetail(await this.record(id));
   }
 
-  /** Who can be given this report: anyone who works issues, and door staff on its event. */
+  /** Who can be given this report: anyone who works issues, if they're on its event. */
   async assignees(id: string) {
     const { eventId } = await this.record(id);
     const team = await this.organizations.listTeam(ISSUE_ROLES);
-    const doorStaff = new Set(
+    const onEvent = new Set(
       await Promise.all(
         team
-          .filter(({ role }) => role === 'door_staff')
+          .filter(({ role }) => isEventScoped(role))
           .map(async ({ userId }) =>
             (await this.eventStaff.eventIdsFor(this.tenant.organizationId, userId)).includes(
               eventId,
@@ -161,7 +162,7 @@ export class IssuesService {
     );
 
     return {
-      items: team.filter(({ role, userId }) => role !== 'door_staff' || doorStaff.has(userId)),
+      items: team.filter(({ role, userId }) => !isEventScoped(role) || onEvent.has(userId)),
     };
   }
 
@@ -388,7 +389,7 @@ export class IssuesService {
     const works =
       member &&
       ISSUE_ROLES.some((role) => role === member.role) &&
-      (member.role !== 'door_staff' ||
+      (!isEventScoped(member.role) ||
         (await this.eventStaff.eventIdsFor(this.tenant.organizationId, userId)).includes(eventId));
 
     if (!member || !works) {

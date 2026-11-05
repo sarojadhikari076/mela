@@ -39,5 +39,13 @@ export class TicketNotForEventError extends DomainError {
 export class NotDoorStaffError extends DomainError {
   readonly code = 'NOT_DOOR_STAFF';
   readonly status = 422;
-  readonly title = 'Only door staff are assigned to an event. Everyone else can already see it.';
+  readonly title =
+    'Only event managers and door staff are assigned to an event. Everyone else can already see it.';
+}
+
+/** An event manager could otherwise hand themselves, or a colleague, any event. */
+export class ManagerAssignmentRefusedError extends DomainError {
+  readonly code = 'MANAGER_ASSIGNMENT_REFUSED';
+  readonly status = 403;
+  readonly title = 'Only an owner or admin can choose who manages an event';
 }

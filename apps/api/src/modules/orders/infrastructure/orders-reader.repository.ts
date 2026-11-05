@@ -190,12 +190,23 @@ export class OrdersReaderRepository {
     });
   }
 
+  /**
+   * Raw SQL skips the tenant client, so this repeats its two limits: the organisation, and the
+   * events the member is assigned to, for event managers and door staff.
+   */
   private counted(eventId: string | null): Prisma.Sql {
     const statuses = Prisma.join(COUNTED_STATUSES.map((status) => Prisma.sql`${status}`));
     const event = eventId === null ? Prisma.empty : Prisma.sql`AND o.event_id = ${eventId}::uuid`;
+    const scope = this.tenant.eventScope;
+    const assigned =
+      scope === null
+        ? Prisma.empty
+        : scope.length === 0
+          ? Prisma.sql`AND false`
+          : Prisma.sql`AND o.event_id IN (${Prisma.join(scope.map((id) => Prisma.sql`${id}::uuid`))})`;
 
     return Prisma.sql`o.organization_id = ${this.tenant.organizationId}::uuid
-      AND o.kind = 'SALE' AND o.status::text IN (${statuses}) ${event}`;
+      AND o.kind = 'SALE' AND o.status::text IN (${statuses}) ${event} ${assigned}`;
   }
 
   async sales(eventId: string | null) {

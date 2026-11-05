@@ -14,10 +14,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, doorControllerAssign } from '@ticketpulse/api-client';
 import type { EventStaffList, EventStaffView } from '@ticketpulse/contracts';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser-api';
+import { ROLE_LABELS } from '../../lib/roles';
 import { FormError } from '../form-error';
 import { FormMultiSelectField, type MultiSelectOption } from '../form-multi-select-field';
 import { FormSelectField } from '../form-select-field';
@@ -32,7 +33,7 @@ const fieldsSchema = z.object({
 
 type Fields = z.infer<typeof fieldsSchema>;
 
-/** Puts a door staff member on this event, at chosen gates or any. */
+/** Puts an event manager on this event, or a door staff member at chosen gates or any. */
 export function StaffDrawer({
   organizationId,
   eventId,
@@ -60,6 +61,11 @@ export function StaffDrawer({
     defaultValues: { userId: person?.userId ?? '', gateIds: person?.gateIds ?? [] },
   });
 
+  const chosen = useWatch({ control, name: 'userId' });
+  // Gates only limit door staff. Managers run the whole event.
+  const isDoorStaff =
+    (person ?? candidates.find(({ userId }) => userId === chosen))?.role !== 'event_manager';
+
   const save = handleSubmit(async ({ userId, gateIds }) => {
     setProblem(null);
 
@@ -67,7 +73,7 @@ export function StaffDrawer({
       doorControllerAssign({
         client: browserApi,
         path: { orgId: organizationId, eventId, userId },
-        body: { gateIds },
+        body: { gateIds: isDoorStaff ? gateIds : [] },
       }),
     );
 
@@ -76,11 +82,11 @@ export function StaffDrawer({
       return;
     }
 
-    toast.success(person ? 'Gates saved' : 'Added to the door');
+    toast.success(person ? 'Gates saved' : 'Added to this event');
     onSaved();
   });
 
-  const title = person ? `Gates for ${person.name}` : 'Add door staff';
+  const title = person ? `Gates for ${person.name}` : 'Add to this event';
 
   return (
     <SideDrawer label={title} width="sm" onClose={onClose}>
@@ -93,16 +99,16 @@ export function StaffDrawer({
           {!person && (
             <FormSelectField
               control={control}
-              description="Invite someone as door staff in Team to see them here."
+              description="Invite someone as an event manager or door staff in Team to see them here."
               label="Who"
               name="userId"
-              options={candidates.map(({ userId, name, email }) => ({
+              options={candidates.map(({ userId, name, email, role }) => ({
                 value: userId,
-                label: `${name} (${email})`,
+                label: `${name} (${email}), ${ROLE_LABELS[role]}`,
               }))}
             />
           )}
-          {gates.length > 0 && (
+          {gates.length > 0 && isDoorStaff && (
             <FormMultiSelectField
               control={control}
               description="Leave this empty to let them scan at any gate."
@@ -120,7 +126,7 @@ export function StaffDrawer({
           Cancel
         </Button>
         <Button form={FORM_ID} isPending={isSubmitting} type="submit">
-          {person ? 'Save' : 'Add to the door'}
+          {person ? 'Save' : 'Add to this event'}
         </Button>
       </DrawerFooter>
     </SideDrawer>

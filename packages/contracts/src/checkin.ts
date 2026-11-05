@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { EVENT_SCOPED_ROLES } from './organization.js';
+
 /** Finance has no reason to be at the door. Door staff read nothing else about an order. */
 export const CHECKIN_ROLES = ['owner', 'admin', 'event_manager', 'door_staff'] as const;
 
@@ -48,6 +50,8 @@ export const eventStaffSchema = z.object({
   userId: z.uuid(),
   name: z.string(),
   email: z.string(),
+  role: z.enum(EVENT_SCOPED_ROLES),
+  /** Door staff only. Event managers can always use any gate. */
   gateIds: z.array(z.uuid()),
   assignedByName: z.string(),
   assignedAt: z.iso.datetime(),
@@ -55,8 +59,15 @@ export const eventStaffSchema = z.object({
 
 export const eventStaffListSchema = z.object({
   items: z.array(eventStaffSchema),
-  /** Door staff in the organisation, for choosing who to add. */
-  candidates: z.array(z.object({ userId: z.uuid(), name: z.string(), email: z.string() })),
+  /** Door staff and event managers in the organisation, for choosing who to add. */
+  candidates: z.array(
+    z.object({
+      userId: z.uuid(),
+      name: z.string(),
+      email: z.string(),
+      role: z.enum(EVENT_SCOPED_ROLES),
+    }),
+  ),
 });
 
 /** An event someone may scan, with the gates they may scan at. */

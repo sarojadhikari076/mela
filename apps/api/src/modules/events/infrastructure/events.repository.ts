@@ -1,5 +1,7 @@
+import { randomUUIDv7 } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
-import { READINESS_LABELS } from '@ticketpulse/contracts';
+import { isEventScoped, READINESS_LABELS } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 import type {
   EventAction,
@@ -23,7 +25,7 @@ import { PrismaService } from '../../../core/database/prisma.service.js';
 import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { MediaService } from '../../media/index.js';
-import { writeTeamNotice } from '../../organizations/index.js';
+import { assignEventCreator, writeTeamNotice } from '../../organizations/index.js';
 import {
   EventEditConflictError,
   EventNotEditableError,
@@ -125,19 +127,53 @@ export class EventsRepository {
   ) {}
 
   async create(input: EventInput, slug: string): Promise<EventView> {
-    const row = await this.prisma.client.event.create({
-      data: {
-        ...detailsOf(input),
-        organizationId: this.tenant.organizationId,
-        slug,
-        occurrences: {
-          create: { startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt) },
+    const id = this.newEventId();
+    const row = await this.prisma.client.$transaction(async (transaction) => {
+      const created = await transaction.event.create({
+        data: {
+          ...detailsOf(input),
+          id,
+          organizationId: this.tenant.organizationId,
+          slug,
+          occurrences: {
+            create: { startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt) },
+          },
         },
-      },
-      include: WITH_OCCURRENCES,
+        include: WITH_OCCURRENCES,
+      });
+
+      await this.assignCreator(transaction, id);
+
+      return created;
     });
 
     return toView(row, this.media);
+  }
+
+  /**
+   * Made here rather than by the database, so an event manager's scope can include the event before
+   * it's written, which the tenant client checks.
+   */
+  private newEventId(): string {
+    const id = randomUUIDv7();
+
+    this.tenant.widenEventScope(id);
+
+    return id;
+  }
+
+  /** Event managers manage what they create, so they never make an event they can't see. */
+  private async assignCreator(transaction: TenantTransaction, eventId: string): Promise<void> {
+    const { role, userId } = this.tenant.member;
+
+    if (isEventScoped(role)) {
+      await assignEventCreator(transaction, {
+        organizationId: this.tenant.organizationId,
+        eventId,
+        userId,
+        assignedByName: this.audit.actorName,
+      });
+    }
   }
 
   /** Reads through occurrences, because that's where the start date a list sorts by lives. */
@@ -479,6 +515,7 @@ export class EventsRepository {
     const { timezone, minimumAge, refundPolicy, refundPolicyDetails, feeMode } = source;
     const { id } = await transaction.event.create({
       data: {
+        id: this.newEventId(),
         organizationId: this.tenant.organizationId,
         name,
         slug,
@@ -497,6 +534,8 @@ export class EventsRepository {
       },
       select: { id: true },
     });
+
+    await this.assignCreator(transaction, id);
 
     return id;
   }

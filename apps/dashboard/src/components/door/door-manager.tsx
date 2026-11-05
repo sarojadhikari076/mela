@@ -11,6 +11,7 @@ import {
 import { Button, Chip, ProgressBar, Label } from '@heroui/react';
 import { attempt, doorControllerArchiveGate, doorControllerRemove } from '@ticketpulse/api-client';
 import type {
+  EventScopedRole,
   CheckinStats,
   EventStaffList,
   EventStaffView,
@@ -22,6 +23,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
+import { ROLE_LABELS } from '../../lib/roles';
 import type { MultiSelectOption } from '../form-multi-select-field';
 import { Panel } from '../panel';
 import { ConfirmDialog } from '../team/confirm-dialog';
@@ -88,6 +90,7 @@ export function DoorManager({
   stats,
   tickets,
   canManage,
+  canAssignManagers,
   doorUrl,
 }: {
   organizationId: string;
@@ -97,12 +100,15 @@ export function DoorManager({
   stats: CheckinStats;
   tickets: MultiSelectOption[];
   canManage: boolean;
+  canAssignManagers: boolean;
   doorUrl: string;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Editing>(null);
   const gateOptions = gates.map(({ id, name }) => ({ value: id, label: name }));
   const path = { orgId: organizationId, eventId };
+  const canChange = (person: { role: EventScopedRole }) =>
+    person.role === 'door_staff' || canAssignManagers;
 
   function saved() {
     setEditing(null);
@@ -206,15 +212,15 @@ export function DoorManager({
               }}
             >
               <Plus aria-hidden />
-              Add door staff
+              Add someone
             </Button>
           }
-          description="Door staff only see the events they're added to. Owners, admins and event managers can scan any event."
-          title="Door staff"
+          description="Event managers and door staff only see the events they're added to. Owners, admins and finance see every event."
+          title="Event team"
         >
           {staff.items.length === 0 ? (
             <EmptyState icon={Persons} size="sm" title="Nobody yet">
-              Add door staff so they can sign in to the scanner for this event.
+              Add an event manager to run this event, or door staff to scan at it.
             </EmptyState>
           ) : (
             <ul className="flex flex-col divide-y divide-separator">
@@ -226,9 +232,11 @@ export function DoorManager({
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
                     <Chip size="sm" variant="soft">
-                      {namesOf(person.gateIds, gateOptions, 'Any gate')}
+                      {person.role === 'door_staff'
+                        ? namesOf(person.gateIds, gateOptions, 'Any gate')
+                        : ROLE_LABELS[person.role]}
                     </Chip>
-                    {gates.length > 0 && (
+                    {person.role === 'door_staff' && gates.length > 0 && (
                       <Button
                         aria-label={`Change gates for ${person.name}`}
                         isIconOnly
@@ -241,17 +249,19 @@ export function DoorManager({
                         <Pencil aria-hidden />
                       </Button>
                     )}
-                    <Button
-                      aria-label={`Take ${person.name} off the door`}
-                      isIconOnly
-                      size="sm"
-                      variant="ghost"
-                      onPress={() => {
-                        setEditing({ kind: 'remove-staff', person });
-                      }}
-                    >
-                      <TrashBin aria-hidden />
-                    </Button>
+                    {canChange(person) && (
+                      <Button
+                        aria-label={`Take ${person.name} off this event`}
+                        isIconOnly
+                        size="sm"
+                        variant="ghost"
+                        onPress={() => {
+                          setEditing({ kind: 'remove-staff', person });
+                        }}
+                      >
+                        <TrashBin aria-hidden />
+                      </Button>
+                    )}
                   </span>
                 </li>
               ))}
@@ -275,7 +285,9 @@ export function DoorManager({
       {editing?.kind === 'staff' && staff && (
         <StaffDrawer
           candidates={staff.candidates.filter(
-            ({ userId }) => !staff.items.some((person) => person.userId === userId),
+            (candidate) =>
+              canChange(candidate) &&
+              !staff.items.some((person) => person.userId === candidate.userId),
           )}
           eventId={eventId}
           gates={gateOptions}
@@ -313,9 +325,13 @@ export function DoorManager({
       )}
       {editing?.kind === 'remove-staff' && (
         <ConfirmDialog
-          body="They stop seeing this event in the scanner the next time it checks in, which it does every 30 seconds when it has signal."
-          confirm="Take off the door"
-          title={`Take ${editing.person.name} off the door?`}
+          body={
+            editing.person.role === 'door_staff'
+              ? 'They stop seeing this event in the scanner the next time it checks in, which it does every 30 seconds when it has signal.'
+              : 'They stop seeing this event, its orders and its sales on their next page load.'
+          }
+          confirm="Take off this event"
+          title={`Take ${editing.person.name} off this event?`}
           onClose={() => {
             setEditing(null);
           }}

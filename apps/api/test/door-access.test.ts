@@ -195,6 +195,13 @@ describe('door staff and gates', () => {
     festival = await createEvent('Gate Festival');
     other = await createEvent('Not Your Night');
 
+    // Managers work their assigned events (doc 03), and this one runs both doors.
+    for (const event of [festival, other]) {
+      await send('put', `${orgPath()}/events/${event.id}/staff/${manager.id}`).send({
+        gateIds: [],
+      });
+    }
+
     const category = await prisma.ticketCategory.findFirstOrThrow({
       where: { eventId: festival.id },
     });

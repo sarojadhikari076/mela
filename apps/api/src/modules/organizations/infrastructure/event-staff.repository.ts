@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { EVENT_SCOPED_ROLES, type EventScopedRole } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
-
-const DOOR_STAFF = 'door_staff';
 
 const WITH_USER = {
   user: { select: { name: true, email: true } },
@@ -12,7 +11,29 @@ const WITH_USER = {
 
 export type EventStaffRecord = Prisma.EventStaffGetPayload<{ include: typeof WITH_USER }>;
 
-/** Who works which event's doors. Read by the policy guard on every door staff request. */
+type EventStaffRow = {
+  organizationId: string;
+  eventId: string;
+  userId: string;
+  assignedByName: string;
+  gateIds: string[];
+};
+
+/**
+ * Gives the person who creates an event its first assignment, inside the creating transaction, so
+ * an event manager never makes an event they can't see. Doc 14, decision 282.
+ */
+export async function assignEventCreator(
+  transaction: { eventStaff: { create: (args: { data: EventStaffRow }) => PromiseLike<unknown> } },
+  assignment: Omit<EventStaffRow, 'gateIds'>,
+): Promise<void> {
+  await transaction.eventStaff.create({ data: { ...assignment, gateIds: [] } });
+}
+
+/**
+ * Who works which event: event managers and door staff, with door staff's gates. Read by the
+ * policy guard on every request from either role.
+ */
 @Injectable()
 export class EventStaffRepository {
   constructor(
@@ -47,19 +68,25 @@ export class EventStaffRepository {
     });
   }
 
-  /** Only door staff need an assignment. Everyone else already sees every event. */
-  doorStaff(organizationId: string) {
-    return this.prisma.member.findMany({
-      where: { organizationId, role: DOOR_STAFF },
-      select: { userId: true, user: { select: { name: true, email: true } } },
+  /** Only these roles need an assignment. Everyone else already sees every event. */
+  async assignable(organizationId: string) {
+    const members = await this.prisma.member.findMany({
+      where: { organizationId, role: { in: [...EVENT_SCOPED_ROLES] } },
+      select: { userId: true, role: true, user: { select: { name: true, email: true } } },
       orderBy: { createdAt: 'asc' },
     });
+
+    return members.map(({ role, ...member }) => ({ ...member, role: role as EventScopedRole }));
   }
 
-  async isDoorStaff(organizationId: string, userId: string): Promise<boolean> {
-    return (
-      (await this.prisma.member.count({ where: { organizationId, userId, role: DOOR_STAFF } })) > 0
-    );
+  /** Their role if it's one that's assigned to events, and null for anyone else. */
+  async scopedRoleOf(organizationId: string, userId: string): Promise<EventScopedRole | null> {
+    const member = await this.prisma.member.findFirst({
+      where: { organizationId, userId, role: { in: [...EVENT_SCOPED_ROLES] } },
+      select: { role: true },
+    });
+
+    return (member?.role as EventScopedRole | undefined) ?? null;
   }
 
   async assign(

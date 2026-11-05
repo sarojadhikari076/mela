@@ -161,6 +161,7 @@ describe('guest lists', () => {
     pass = await addTicket('Weekend Pass', 100);
     crew = await addTicket('Crew', 3);
     await assignToEvent(app, organizationId, event.id, door);
+    await assignToEvent(app, organizationId, event.id, manager);
 
     handler = new OrderPaidHandler(
       { on: () => undefined } as unknown as DomainEventRegistry,

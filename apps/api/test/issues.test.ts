@@ -157,6 +157,7 @@ describe('attendee issue reports', () => {
     slug = created.slug;
     await prisma.event.update({ where: { id: eventId }, data: { status: 'PUBLISHED' } });
     await assignToEvent(app, organizationId, eventId, door);
+    await assignToEvent(app, organizationId, eventId, manager);
   });
 
   beforeEach(() => {

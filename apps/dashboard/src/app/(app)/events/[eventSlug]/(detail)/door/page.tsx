@@ -23,6 +23,8 @@ export default async function EventDoorPage({
   const eventId = event.id;
 
   const canManage = DOOR_MANAGER_ROLES.some((role) => role === organization.role);
+  // Only they choose who manages an event, so a manager can't hand themselves more (doc 03).
+  const canAssignManagers = organization.role === 'owner' || organization.role === 'admin';
   const [gates, staff, stats, tickets] = await Promise.all([
     getGates(organization.id, eventId),
     canManage ? getEventStaff(organization.id, eventId) : null,
@@ -42,6 +44,7 @@ export default async function EventDoorPage({
 
   return (
     <DoorManager
+      canAssignManagers={canAssignManagers}
       canManage={canManage}
       doorUrl={process.env.DOOR_URL ?? ''}
       eventId={event.id}

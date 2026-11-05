@@ -1230,6 +1230,28 @@ async function seedDoor(prisma: PrismaClient, organizationId: string) {
   });
 }
 
+/**
+ * Eve manages Riverside and Community Picnic, and not Moonlight, so signing in as her shows that
+ * an event manager sees only their own events (doc 03). Added once, and never reset.
+ */
+async function seedEventManagers(prisma: PrismaClient, organizationId: string) {
+  const eve = await prisma.user.findUniqueOrThrow({ where: { email: 'manager@ticketpulse.com' } });
+  const events = await prisma.event.findMany({
+    where: { slug: { in: ['riverside-festival-2027', 'community-picnic'] } },
+    select: { id: true },
+  });
+
+  await prisma.eventStaff.createMany({
+    data: events.map(({ id }) => ({
+      organizationId,
+      eventId: id,
+      userId: eve.id,
+      assignedByName: 'Admin',
+    })),
+    skipDuplicates: true,
+  });
+}
+
 /** Runs on its own, so a database seeded before attendee details gets some too. */
 async function seedAttendees(prisma: PrismaClient, slug: string) {
   const { id: eventId } = await prisma.event.findUniqueOrThrow({ where: { slug } });
@@ -1827,6 +1849,7 @@ async function seed(prisma: PrismaClient): Promise<void> {
   await seedOrderAnswers(prisma, organization.id, 'riverside-festival-2027');
   await seedAttendees(prisma, 'riverside-festival-2027');
   await seedDoor(prisma, organization.id);
+  await seedEventManagers(prisma, organization.id);
   await seedGuests(prisma, organization.id);
   await seedIssues(prisma, organization.id);
   await seedAuditLog(prisma, organization.id, inviter);

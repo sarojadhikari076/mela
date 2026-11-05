@@ -1,4 +1,5 @@
 export {
+  assignEventCreator,
   EventStaffRepository,
   type EventStaffRecord,
 } from './infrastructure/event-staff.repository.js';

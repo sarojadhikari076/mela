@@ -18,6 +18,14 @@ if (!outputPath) {
 const app = await NestFactory.create(HttpAppModule, { preview: true, logger: false });
 
 applyApiPrefix(app);
-writeFileSync(outputPath, `${JSON.stringify(createOpenApiDocument(app), null, 2)}\n`);
+
+const document = createOpenApiDocument(app);
+
+// Sorted, so the file only changes when the API does, not when modules import in another order.
+document.paths = Object.fromEntries(
+  Object.entries(document.paths).sort(([a], [b]) => a.localeCompare(b)),
+);
+
+writeFileSync(outputPath, `${JSON.stringify(document, null, 2)}\n`);
 
 process.exit(0);

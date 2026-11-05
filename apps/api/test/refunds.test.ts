@@ -31,6 +31,7 @@ import { signTicket, TicketsRepository } from '../src/modules/ticketing/index.js
 import { OrdersRepository } from '../src/modules/orders/index.js';
 import {
   addMember,
+  assignToEvent,
   connectPayouts,
   createAccount,
   createOrganization,
@@ -189,6 +190,7 @@ describe('refunds and cancelling', () => {
     await connectPayouts(app, organizationId);
 
     event = (await post(`${orgPath()}/events`).send(details).expect(201)).body as typeof event;
+    await assignToEvent(app, organizationId, event.id, manager);
 
     const category = await post(`${orgPath()}/events/${event.id}/ticket-categories`)
       .send({ name: 'General', description: '' })

@@ -5,10 +5,20 @@ import { z } from 'zod';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { EventsService } from '../../events/index.js';
 import { EventStaffRepository } from '../../organizations/index.js';
-import { GateNotFoundError, NotDoorStaffError } from '../domain/checkin-errors.js';
+import {
+  GateNotFoundError,
+  ManagerAssignmentRefusedError,
+  NotDoorStaffError,
+} from '../domain/checkin-errors.js';
 import { GatesRepository } from '../infrastructure/gates.repository.js';
 
-/** Doc 03: door staff only see events someone has put them on, at the gates chosen for them. */
+/** Who chooses event managers: the roles that see every event anyway. */
+const MANAGER_ASSIGNERS = new Set(['owner', 'admin']);
+
+/**
+ * Doc 03: event managers and door staff only see the events someone has put them on, and door
+ * staff only the gates chosen for them.
+ */
 @Injectable()
 export class StaffService {
   constructor(
@@ -22,33 +32,55 @@ export class StaffService {
     await this.events.find(eventId);
 
     const organizationId = this.tenant.organizationId;
-    const [rows, doorStaff] = await Promise.all([
+    const [rows, assignable] = await Promise.all([
       this.staff.list(organizationId, eventId),
-      this.staff.doorStaff(organizationId),
+      this.staff.assignable(organizationId),
     ]);
+    const roles = new Map(assignable.map(({ userId, role }) => [userId, role]));
 
     return {
-      items: rows.map(({ userId, user, gateIds, assignedByName, createdAt }) => ({
-        userId,
-        name: user.name,
-        email: user.email,
-        gateIds,
-        assignedByName,
-        assignedAt: createdAt.toISOString(),
-      })),
-      candidates: doorStaff.map(({ userId, user }) => ({ userId, ...user })),
+      // Someone whose role changed since is no longer scoped, so their row means nothing.
+      items: rows.flatMap(({ userId, user, gateIds, assignedByName, createdAt }) => {
+        const role = roles.get(userId);
+
+        return role
+          ? [
+              {
+                userId,
+                name: user.name,
+                email: user.email,
+                role,
+                gateIds,
+                assignedByName,
+                assignedAt: createdAt.toISOString(),
+              },
+            ]
+          : [];
+      }),
+      candidates: assignable.map(({ userId, user, role }) => ({ userId, ...user, role })),
     };
   }
 
   async assign(eventId: string, userId: string, { gateIds }: AssignStaff): Promise<EventStaffList> {
     const event = await this.events.find(eventId);
     const organizationId = this.tenant.organizationId;
+    const role = z.uuid().safeParse(userId).success
+      ? await this.staff.scopedRoleOf(organizationId, userId)
+      : null;
 
-    if (
-      !z.uuid().safeParse(userId).success ||
-      !(await this.staff.isDoorStaff(organizationId, userId))
-    ) {
+    if (!role) {
       throw new NotDoorStaffError();
+    }
+
+    if (role === 'event_manager') {
+      if (!MANAGER_ASSIGNERS.has(this.tenant.member.role)) {
+        throw new ManagerAssignmentRefusedError();
+      }
+
+      // Managers run the whole event, so gates don't apply to them.
+      await this.staff.assign(organizationId, event, userId, []);
+
+      return this.list(eventId);
     }
 
     const open = await this.gates.list(eventId);
@@ -65,8 +97,17 @@ export class StaffService {
   async remove(eventId: string, userId: string): Promise<EventStaffList> {
     const event = await this.events.find(eventId);
 
+    const organizationId = this.tenant.organizationId;
+
     if (z.uuid().safeParse(userId).success) {
-      await this.staff.remove(this.tenant.organizationId, event, userId);
+      if (
+        (await this.staff.scopedRoleOf(organizationId, userId)) === 'event_manager' &&
+        !MANAGER_ASSIGNERS.has(this.tenant.member.role)
+      ) {
+        throw new ManagerAssignmentRefusedError();
+      }
+
+      await this.staff.remove(organizationId, event, userId);
     }
 
     return this.list(eventId);

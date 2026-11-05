@@ -117,7 +117,7 @@ flowchart LR
 - [x] Promo codes with atomic limits, entered by buyers at any step of checkout, and bulk generation
 - [x] Fee modes and VAT settings (checkout stores the rate on each order when it arrives)
 - [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
-- [x] Team invites and roles, with door staff limited to the events and gates they're assigned (event managers limited to assigned events is still to come)
+- [x] Team invites and roles, with event managers limited to the events they're assigned, and door staff to their events and gates
 - [x] Setup checklist
 - [x] Duplicate event
 - [x] Audit log (team changes and event lifecycle. Refunds, exports, impersonation and payout changes join it as they're built)
