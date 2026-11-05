@@ -66,12 +66,12 @@ Run these from the repository root.
 |---|---|
 | `pnpm install` | Installs everything. A peer conflict fails the install on purpose |
 | `pnpm dev` | Starts services, applies migrations and runs every app in watch mode |
-| `pnpm check` | Formatting, lint, types, module boundaries and unit tests |
+| `pnpm check` | Formatting, migration SQL, lint, types, module boundaries and unit tests. **Stop `pnpm dev` first:** it rebuilds `apps/api`, and a running dev stack shares that output |
 | `pnpm test` | Unit tests |
-| `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker |
+| `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker, and `pnpm dev` stopped |
 | `pnpm test:e2e` | Playwright tests in a real browser, for the dashboard and the door app, against production builds it starts itself, 3 files at a time. About 5 minutes plus the build. Needs Docker, and `pnpm dev` stopped. First run on a machine: `pnpm --filter @ticketpulse/dashboard exec playwright install chromium` |
 | `pnpm test:e2e:dev` | The same tests one at a time against a running `pnpm dev`. Slower, but needs no build. Pass a spec's path to run one file |
-| `pnpm build` | Builds every package and app |
+| `pnpm build` | Builds every package and app. Needs `pnpm dev` stopped, for the reason above |
 | `pnpm format` | Formats the repository |
 | `pnpm db:seed` | Adds the shared local test accounts and data. Safe to repeat, and `pnpm dev` runs it. Refuses anything but a local development database |
 | `pnpm platform:grant <email> <ADMIN\|SUPPORT>` | Gives an existing account a platform role, and logs it. How a new deployment gets its first admin. Inside the API image: `node dist/grant-platform-role.js` |

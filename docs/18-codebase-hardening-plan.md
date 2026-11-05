@@ -106,6 +106,10 @@ The hook earned its keep immediately by refusing this slice's own commit: `packa
 
 And `apps/api/build.sh` replaces `rm -rf dist && tsc`: the new output is compiled beside the old one and moved into place in a single rename, so a build can no longer leave `dist` missing under a running `node --watch`. That failure cost a browser-test run on 5 November 2026.
 
+### Slice 1b, done on 5 November 2026
+
+`scripts/check-migrations.sh`, wired into `pnpm check` and CI, fails when a migration uses SQL newer than PostgreSQL 17, which is the floor until Neon's version is settled. It is the guardrail for Phase 0's fourth defect: the integration suite replays every migration, but against `postgres:18.6`, so a backfill calling an 18-only function passed every run and would have stopped a first deploy on 17. The check is text, so it catches a difference in vocabulary and not one in behaviour; replaying the chain against the floor version is what would prove the rest, once the floor is known.
+
 ### Still to do in Phase 1
 
 The rules needing a new plugin: `import-x/no-cycle`, `import-x/no-duplicates`, `import-x/extensions` (the written answer to the `.js` question), `unicorn/filename-case` and `prefer-node-protocol`, the native-JSX restriction, `@vitest/eslint-plugin` and `eslint-plugin-playwright` for test files, and `react-hooks` plus `jsx-a11y` in the base preset so `packages/ui` is covered at all. Pin `eslint-plugin-unicorn` at 65.0.1: 70 and above need ESLint 10.4 and would fail the install.

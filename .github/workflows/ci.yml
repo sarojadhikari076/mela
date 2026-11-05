@@ -24,6 +24,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - name: Fail if a migration needs a newer PostgreSQL than we deploy on
+        run: pnpm check:migrations
       - run: pnpm turbo run lint typecheck boundaries test build
       - run: pnpm turbo run test:integration
       - name: Fail if the API changed without regenerating its contract
