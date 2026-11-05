@@ -49,7 +49,7 @@ import { formatDateTime } from '@ticketpulse/i18n';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
 import { NO_SELECTION } from '../form-select-field';
@@ -162,11 +162,21 @@ function Composer({
   const canReply = issue.source !== 'STAFF' && issue.status !== 'CLOSED';
   const [mode, setMode] = useState<'reply' | 'note'>(canReply ? 'reply' : 'note');
   const [body, setBody] = useState('');
+  // What's in the box now, which a reply can't read from its own render: the live update can show a
+  // sent note before its request returns, and anything typed by then must survive the clear below.
+  const latest = useRef('');
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const isNote = mode === 'note' || !canReply;
 
+  const write = (text: string) => {
+    latest.current = text;
+    setBody(text);
+  };
+
   async function send() {
+    const body = latest.current;
+
     if (!body.trim()) {
       setError('Write a message');
       return;
@@ -190,7 +200,11 @@ function Composer({
       return;
     }
 
-    setBody('');
+    // Only what was sent is cleared. Someone may have started the next message already.
+    if (latest.current === body) {
+      write('');
+    }
+
     toast.success(isNote ? 'Note added' : `Reply emailed to ${issue.reporterName}`);
     onSaved(issueDetailSchema.parse(result.data));
   }
@@ -229,7 +243,7 @@ function Composer({
         isInvalid={Boolean(error)}
         maxLength={ISSUE_TEXT_MAX}
         value={body}
-        onChange={setBody}
+        onChange={write}
       >
         <Label>{isNote ? 'Note' : 'Reply'}</Label>
         <TextArea rows={4} />
