@@ -1,12 +1,17 @@
 import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
 
 import { getUpcomingEvents } from '../lib/public-events';
 import { siteUrl } from '../lib/site';
 
 /** Only what's on sale. A sitemap with past events tells crawlers to keep visiting them. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Made on request, from the minute-long cache of events. Built ahead, it was fixed at whatever the
+  // build saw, which with no API was no events at all, for good.
+  await connection();
+
   const base = siteUrl();
-  // The build has no API to ask, and an empty sitemap is better than a failed one.
+  // An empty sitemap is better than a failed one if the API is briefly away.
   const events = await getUpcomingEvents().catch(() => []);
 
   return [
