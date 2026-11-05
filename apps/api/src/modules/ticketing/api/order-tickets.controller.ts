@@ -13,7 +13,6 @@ import {
 import {
   ApiCookieAuth,
   ApiHeader,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
   ApiProduces,
@@ -23,7 +22,6 @@ import { Throttle } from '@nestjs/throttler';
 import {
   ORDER_EDITOR_ROLES,
   orderTicketsSchema,
-  problemSchema,
   ticketAttendeeSchema,
   type OrderTickets,
 } from '@ticketpulse/contracts';
@@ -31,6 +29,7 @@ import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public, RequireRole } from '#core/authorization/policy.js';
 import { parseVersion } from '#core/http/if-match.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_EMAIL_LIMIT, ORDER_LOOKUP_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
 import { OrderTicketsService } from '../application/order-tickets.service.js';
@@ -44,11 +43,10 @@ function asPdf(pdf: Buffer, code: string): StreamableFile {
 
 class OrderTicketsDto extends createZodDto(orderTicketsSchema) {}
 class TicketAttendeeDto extends createZodDto(ticketAttendeeSchema) {}
-class OrderProblemDto extends createZodDto(problemSchema) {}
 
 /** Public, because guests have no accounts. The signed token proves the order is theirs. */
 @ApiTags('Orders')
-@ApiNotFoundResponse({ type: OrderProblemDto.Output })
+@ApiProblems('notFound')
 @Throttle(ORDER_LOOKUP_LIMIT)
 @Controller('orders')
 export class OrderTicketsController {
@@ -83,7 +81,7 @@ export class OrderTicketsController {
 @ApiTags('Orders')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiNotFoundResponse({ type: OrderProblemDto.Output })
+@ApiProblems('notFound')
 @Controller('organizations/:orgId/orders')
 export class OrganizationOrderTicketsController {
   constructor(private readonly orderTickets: OrderTicketsService) {}

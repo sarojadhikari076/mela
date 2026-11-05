@@ -1,42 +1,31 @@
 import { Body, Controller, HttpCode, Param, Post, Put } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiParam,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   EVENT_EDITOR_ROLES,
   eventArtworkInputSchema,
-  eventSchema,
   imageSchema,
   imageUploadInputSchema,
   imageUploadSchema,
-  problemSchema,
 } from '@ticketpulse/contracts';
 import type { EventView, ImageUpload, ImageView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { EventsService } from '../application/events.service.js';
+
+import { EventDto } from './event.dto.js';
 
 class ImageUploadInputDto extends createZodDto(imageUploadInputSchema) {}
 class ImageUploadDto extends createZodDto(imageUploadSchema) {}
 class ImageDto extends createZodDto(imageSchema) {}
 class EventArtworkInputDto extends createZodDto(eventArtworkInputSchema) {}
-class EventArtworkDto extends createZodDto(eventSchema) {}
-class EventImageProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Events')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: EventImageProblemDto.Output })
-@ApiForbiddenResponse({ type: EventImageProblemDto.Output })
-@ApiNotFoundResponse({ type: EventImageProblemDto.Output })
+@ApiProblems('unauthorized', 'forbidden', 'notFound')
 @Controller('organizations/:orgId/events/:eventId')
 export class EventImagesController {
   constructor(private readonly events: EventsService) {}
@@ -55,7 +44,7 @@ export class EventImagesController {
   @HttpCode(200)
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ type: ImageDto })
-  @ApiConflictResponse({ type: EventImageProblemDto.Output })
+  @ApiProblems('conflict')
   complete(
     @Param('eventId') eventId: string,
     @Param('imageId') imageId: string,
@@ -65,7 +54,7 @@ export class EventImagesController {
 
   @Put('artwork')
   @RequireRole(...EVENT_EDITOR_ROLES)
-  @ZodResponse({ type: EventArtworkDto })
+  @ZodResponse({ type: EventDto })
   setArtwork(
     @Param('eventId') eventId: string,
     @Body() body: EventArtworkInputDto,

@@ -1,8 +1,7 @@
 import { Body, Controller, Get, Header, Headers, HttpCode, Param, Post } from '@nestjs/common';
-import { ApiConflictResponse, ApiHeader, ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
-  problemSchema,
   reportedIssueSchema,
   reporterIssueSchema,
   reporterMessageInputSchema,
@@ -13,6 +12,7 @@ import {
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 import { ISSUE_LINK_LIMIT, ISSUE_REPORT_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
 import { ReporterIssuesService } from '../application/reporter-issues.service.js';
@@ -25,11 +25,10 @@ class ReportIssueDto extends createZodDto(reportIssueSchema) {}
 class ReportedIssueDto extends createZodDto(reportedIssueSchema) {}
 class ReporterIssueDto extends createZodDto(reporterIssueSchema) {}
 class ReporterMessageInputDto extends createZodDto(reporterMessageInputSchema) {}
-class IssueProblemDto extends createZodDto(problemSchema) {}
 
 /** Public, because reporters have no accounts. Doc 14, decisions 265 and 266. */
 @ApiTags('Issues')
-@ApiNotFoundResponse({ type: IssueProblemDto.Output })
+@ApiProblems('notFound')
 @Controller()
 export class ReporterIssuesController {
   constructor(private readonly issues: ReporterIssuesService) {}
@@ -38,7 +37,7 @@ export class ReporterIssuesController {
   @Public()
   @Throttle(ISSUE_REPORT_LIMIT)
   @ApiHeader({ name: ORDER_TOKEN, required: false })
-  @ApiConflictResponse({ type: IssueProblemDto.Output })
+  @ApiProblems('conflict')
   @ZodResponse({ status: 201, type: ReportedIssueDto })
   report(
     @Param('slug') slug: string,
@@ -67,7 +66,7 @@ export class ReporterIssuesController {
   @HttpCode(OK)
   @Header('Cache-Control', 'no-store')
   @ApiHeader({ name: ISSUE_TOKEN, required: true })
-  @ApiConflictResponse({ type: IssueProblemDto.Output })
+  @ApiProblems('conflict')
   @ZodResponse({ status: OK, type: ReporterIssueDto })
   reply(
     @Param('reference') reference: string,

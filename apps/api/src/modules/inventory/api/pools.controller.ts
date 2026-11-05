@@ -1,39 +1,27 @@
 import { Body, Controller, Get, Headers, Param, Patch, Post } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiHeader,
-  ApiNotFoundResponse,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   EVENT_EDITOR_ROLES,
   poolInputSchema,
   poolListSchema,
   poolSchema,
-  problemSchema,
 } from '@ticketpulse/contracts';
 import type { PoolList, PoolView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { PoolsService } from '../application/pools.service.js';
 
 class PoolInputDto extends createZodDto(poolInputSchema) {}
 class PoolDto extends createZodDto(poolSchema) {}
 class PoolListDto extends createZodDto(poolListSchema) {}
-class PoolProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Inventory')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: PoolProblemDto.Output })
-@ApiNotFoundResponse({ type: PoolProblemDto.Output })
+@ApiProblems('unauthorized', 'notFound')
 @Controller('organizations/:orgId/events/:eventId/pools')
 export class PoolsController {
   constructor(private readonly pools: PoolsService) {}
@@ -48,7 +36,7 @@ export class PoolsController {
   @Post()
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: PoolDto })
-  @ApiForbiddenResponse({ type: PoolProblemDto.Output })
+  @ApiProblems('forbidden')
   create(@Param('eventId') eventId: string, @Body() body: PoolInputDto): Promise<PoolView> {
     return this.pools.create(eventId, body);
   }
@@ -57,9 +45,7 @@ export class PoolsController {
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: PoolDto })
-  @ApiForbiddenResponse({ type: PoolProblemDto.Output })
-  @ApiConflictResponse({ type: PoolProblemDto.Output })
-  @ApiResponse({ status: 428, type: PoolProblemDto.Output })
+  @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
   update(
     @Param('eventId') eventId: string,
     @Param('poolId') poolId: string,

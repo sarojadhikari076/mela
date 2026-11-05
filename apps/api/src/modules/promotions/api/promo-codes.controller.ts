@@ -12,24 +12,18 @@ import {
   Query,
 } from '@nestjs/common';
 import {
-  ApiConflictResponse,
   ApiCookieAuth,
-  ApiForbiddenResponse,
   ApiHeader,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
   ApiProduces,
-  ApiResponse,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import {
   EVENT_EDITOR_ROLES,
   exportPromoCodesQuerySchema,
   listPromoCodesQuerySchema,
   ORGANIZATION_ROLES,
-  problemSchema,
   promoBatchInputSchema,
   promoBatchListSchema,
   promoBatchResultSchema,
@@ -47,6 +41,7 @@ import type {
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { PromoCodesService } from '../application/promo-codes.service.js';
 
@@ -59,7 +54,6 @@ class PromoBatchInputDto extends createZodDto(promoBatchInputSchema) {}
 class PromoBatchResultDto extends createZodDto(promoBatchResultSchema) {}
 class PromoBatchListDto extends createZodDto(promoBatchListSchema) {}
 class PromoBatchStatusDto extends createZodDto(promoBatchStatusSchema) {}
-class PromoProblemDto extends createZodDto(problemSchema) {}
 
 /** A code is worth money to anyone who reads it, and the door has no use for them. */
 const CAN_READ_CODES = ORGANIZATION_ROLES.filter((role) => role !== 'door_staff');
@@ -67,9 +61,7 @@ const CAN_READ_CODES = ORGANIZATION_ROLES.filter((role) => role !== 'door_staff'
 @ApiTags('Promotions')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: PromoProblemDto.Output })
-@ApiForbiddenResponse({ type: PromoProblemDto.Output })
-@ApiNotFoundResponse({ type: PromoProblemDto.Output })
+@ApiProblems('unauthorized', 'forbidden', 'notFound')
 @Controller('organizations/:orgId/events/:eventId/promo-codes')
 export class PromoCodesController {
   constructor(private readonly codes: PromoCodesService) {}
@@ -106,7 +98,7 @@ export class PromoCodesController {
   @Post('batches')
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: PromoBatchResultDto })
-  @ApiConflictResponse({ type: PromoProblemDto.Output })
+  @ApiProblems('conflict')
   generate(
     @Param('eventId') eventId: string,
     @Body() body: PromoBatchInputDto,
@@ -127,7 +119,7 @@ export class PromoCodesController {
   @Post()
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: PromoCodeDto })
-  @ApiConflictResponse({ type: PromoProblemDto.Output })
+  @ApiProblems('conflict')
   create(
     @Param('eventId') eventId: string,
     @Body() body: PromoCodeInputDto,
@@ -139,8 +131,7 @@ export class PromoCodesController {
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: PromoCodeDto })
-  @ApiConflictResponse({ type: PromoProblemDto.Output })
-  @ApiResponse({ status: 428, type: PromoProblemDto.Output })
+  @ApiProblems('conflict', 'preconditionRequired')
   update(
     @Param('eventId') eventId: string,
     @Param('promoCodeId') promoCodeId: string,
@@ -153,7 +144,7 @@ export class PromoCodesController {
   @Delete(':promoCodeId')
   @RequireRole(...EVENT_EDITOR_ROLES)
   @HttpCode(204)
-  @ApiConflictResponse({ type: PromoProblemDto.Output })
+  @ApiProblems('conflict')
   remove(
     @Param('eventId') eventId: string,
     @Param('promoCodeId') promoCodeId: string,

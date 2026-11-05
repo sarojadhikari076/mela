@@ -1,18 +1,7 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiHeader,
-  ApiNotFoundResponse,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   EVENT_EDITOR_ROLES,
-  problemSchema,
   ticketBoardOrderSchema,
   ticketMoveSchema,
   ticketStatusInputSchema,
@@ -24,6 +13,7 @@ import type { TicketBoardOrder, TicketTypeList, TicketTypeView } from '@ticketpu
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { TicketTypesService } from '../application/ticket-types.service.js';
 
@@ -33,13 +23,11 @@ class TicketTypeListDto extends createZodDto(ticketTypeListSchema) {}
 class TicketMoveDto extends createZodDto(ticketMoveSchema) {}
 class TicketBoardOrderDto extends createZodDto(ticketBoardOrderSchema) {}
 class TicketStatusInputDto extends createZodDto(ticketStatusInputSchema) {}
-class TicketTypeProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Catalog')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: TicketTypeProblemDto.Output })
-@ApiNotFoundResponse({ type: TicketTypeProblemDto.Output })
+@ApiProblems('unauthorized', 'notFound')
 @Controller('organizations/:orgId/events/:eventId/ticket-types')
 export class TicketTypesController {
   constructor(private readonly ticketTypes: TicketTypesService) {}
@@ -54,7 +42,7 @@ export class TicketTypesController {
   @Post()
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: TicketTypeDto })
-  @ApiForbiddenResponse({ type: TicketTypeProblemDto.Output })
+  @ApiProblems('forbidden')
   create(
     @Param('eventId') eventId: string,
     @Body() body: TicketTypeInputDto,
@@ -66,9 +54,7 @@ export class TicketTypesController {
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: TicketTypeDto })
-  @ApiForbiddenResponse({ type: TicketTypeProblemDto.Output })
-  @ApiConflictResponse({ type: TicketTypeProblemDto.Output })
-  @ApiResponse({ status: 428, type: TicketTypeProblemDto.Output })
+  @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
   update(
     @Param('eventId') eventId: string,
     @Param('ticketTypeId') ticketTypeId: string,
@@ -82,7 +68,7 @@ export class TicketTypesController {
   @HttpCode(200)
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ type: TicketBoardOrderDto })
-  @ApiForbiddenResponse({ type: TicketTypeProblemDto.Output })
+  @ApiProblems('forbidden')
   move(
     @Param('eventId') eventId: string,
     @Param('ticketTypeId') ticketTypeId: string,
@@ -95,7 +81,7 @@ export class TicketTypesController {
   @HttpCode(200)
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ type: TicketTypeDto })
-  @ApiForbiddenResponse({ type: TicketTypeProblemDto.Output })
+  @ApiProblems('forbidden')
   setStatus(
     @Param('eventId') eventId: string,
     @Param('ticketTypeId') ticketTypeId: string,
@@ -107,7 +93,7 @@ export class TicketTypesController {
   @Post(':ticketTypeId/duplicate')
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: TicketTypeDto })
-  @ApiForbiddenResponse({ type: TicketTypeProblemDto.Output })
+  @ApiProblems('forbidden')
   duplicate(
     @Param('eventId') eventId: string,
     @Param('ticketTypeId') ticketTypeId: string,

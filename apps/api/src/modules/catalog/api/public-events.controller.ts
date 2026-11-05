@@ -1,8 +1,7 @@
 import { Controller, Get, Header, Param } from '@nestjs/common';
-import { ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
+import { ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import {
-  problemSchema,
   publicAvailabilitySchema,
   publicEventListSchema,
   publicEventSchema,
@@ -11,19 +10,19 @@ import type { PublicAvailability, PublicEvent, PublicEventList } from '@ticketpu
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { PublicEventsService } from '../application/public-events.service.js';
 
 class PublicEventDto extends createZodDto(publicEventSchema) {}
 class PublicEventListDto extends createZodDto(publicEventListSchema) {}
 class PublicAvailabilityDto extends createZodDto(publicAvailabilitySchema) {}
-class PublicProblemDto extends createZodDto(problemSchema) {}
 
 /** Doc 08: a few seconds at the CDN, so an on-sale rush doesn't reach the database for each view. */
 const AVAILABILITY_CACHE = 'public, max-age=3';
 
 @ApiTags('Public')
-@ApiNotFoundResponse({ type: PublicProblemDto.Output })
+@ApiProblems('notFound')
 /** Read by the Next server for everyone at once, so counting by address would stop them all. */
 @SkipThrottle()
 @Controller('public/events')

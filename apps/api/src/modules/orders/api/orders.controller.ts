@@ -10,16 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import {
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiParam,
-  ApiProduces,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   attendeeListSchema,
@@ -34,7 +25,6 @@ import {
   ORDER_READER_ROLES,
   orderDetailSchema,
   orderListSchema,
-  problemSchema,
   salesSummarySchema,
   salesTrendQuerySchema,
   salesTrendSchema,
@@ -58,6 +48,7 @@ import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireRole } from '#core/authorization/policy.js';
 import { parseVersion } from '#core/http/if-match.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_EMAIL_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
 import { OrderChangesService } from '../application/order-changes.service.js';
@@ -79,14 +70,11 @@ class TicketSalesDto extends createZodDto(ticketSalesSchema) {}
 class EventSalesListDto extends createZodDto(eventSalesListSchema) {}
 class AudienceListDto extends createZodDto(audienceListSchema) {}
 class UpdateOrderBuyerDto extends createZodDto(updateOrderBuyerSchema) {}
-class OrderProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Orders')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: OrderProblemDto.Output })
-@ApiForbiddenResponse({ type: OrderProblemDto.Output })
-@ApiNotFoundResponse({ type: OrderProblemDto.Output })
+@ApiProblems('unauthorized', 'forbidden', 'notFound')
 @Controller('organizations/:orgId')
 export class OrdersController {
   constructor(

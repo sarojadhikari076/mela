@@ -1,35 +1,19 @@
 import { Controller, Get, Header, HttpCode, Param, Post } from '@nestjs/common';
-import {
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiParam,
-  ApiProduces,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import {
-  ORDER_REFUND_ROLES,
-  problemSchema,
-  refundRunSchema,
-  type RefundRun,
-} from '@ticketpulse/contracts';
+import { ApiCookieAuth, ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
+import { ORDER_REFUND_ROLES, refundRunSchema, type RefundRun } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { RefundRunsService } from '../application/refund-runs.service.js';
 
 class RefundRunDto extends createZodDto(refundRunSchema) {}
-class RefundRunProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Orders')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: RefundRunProblemDto.Output })
-@ApiForbiddenResponse({ type: RefundRunProblemDto.Output })
-@ApiNotFoundResponse({ type: RefundRunProblemDto.Output })
+@ApiProblems('unauthorized', 'forbidden', 'notFound')
 // Buyers' money and paid entry don't wait on a suspension. Decision 272.
 @AllowWhileSuspended()
 @Controller('organizations/:orgId/events/:eventId/refund-run')

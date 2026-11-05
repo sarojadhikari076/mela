@@ -1,4 +1,5 @@
 import {
+  applyDecorators,
   Body,
   Controller,
   Get,
@@ -10,13 +11,7 @@ import {
   Query,
   type PipeTransform,
 } from '@nestjs/common';
-import {
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import {
   discoveryDecisionSchema,
   isUuid,
@@ -39,7 +34,6 @@ import {
   platformSystemSchema,
   platformUserDetailSchema,
   platformUserListSchema,
-  problemSchema,
 } from '@ticketpulse/contracts';
 import type {
   PlatformAuditList,
@@ -57,6 +51,7 @@ import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 
 import { RequirePlatformRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { PlatformActionsService } from '../application/platform-actions.service.js';
 import { PlatformReadService } from '../application/platform-read.service.js';
@@ -65,7 +60,6 @@ import { PlatformTargetNotFoundError } from '../domain/platform-errors.js';
 import { PlatformAuditRepository } from '../infrastructure/platform-audit.repository.js';
 import { PlatformReadRepository } from '../infrastructure/platform-read.repository.js';
 
-class PlatformProblemDto extends createZodDto(problemSchema) {}
 class PlatformOverviewDto extends createZodDto(platformOverviewSchema) {}
 class PlatformOrganizationListDto extends createZodDto(platformOrganizationListSchema) {}
 class PlatformOrganizationDetailDto extends createZodDto(platformOrganizationDetailSchema) {}
@@ -108,14 +102,13 @@ const QUEUE_NAME = /^[\w.-]{1,100}$/;
  * Every route needs platform staff. Support reads, and only admins change things. Anyone else is
  * told the route doesn't exist. Doc 14, decision 270.
  */
-const PlatformRoutes = (tag: string) => (target: object) => {
-  ApiTags(tag)(target as never);
-  ApiCookieAuth()(target as never);
-  ApiUnauthorizedResponse({ type: PlatformProblemDto.Output })(target as never);
-  ApiForbiddenResponse({ type: PlatformProblemDto.Output })(target as never);
-  ApiNotFoundResponse({ type: PlatformProblemDto.Output })(target as never);
-  RequirePlatformRole()(target as never);
-};
+const PlatformRoutes = (tag: string): ClassDecorator =>
+  applyDecorators(
+    ApiTags(tag),
+    ApiCookieAuth(),
+    ApiProblems('unauthorized', 'forbidden', 'notFound'),
+    RequirePlatformRole(),
+  );
 
 @PlatformRoutes('Platform')
 @Controller('platform')

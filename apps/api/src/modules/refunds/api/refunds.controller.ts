@@ -1,17 +1,9 @@
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
-import {
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiParam,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   cancelOrderSchema,
   createRefundSchema,
   ORDER_REFUND_ROLES,
-  problemSchema,
   refundQuoteSchema,
   refundSchema,
   refundSelectionSchema,
@@ -20,6 +12,7 @@ import type { Refund, RefundQuote } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { RefundsService } from '../application/refunds.service.js';
 
@@ -28,14 +21,11 @@ class RefundSelectionDto extends createZodDto(refundSelectionSchema) {}
 class CancelOrderDto extends createZodDto(cancelOrderSchema) {}
 class RefundDto extends createZodDto(refundSchema) {}
 class RefundQuoteDto extends createZodDto(refundQuoteSchema) {}
-class RefundProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Orders')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: RefundProblemDto.Output })
-@ApiForbiddenResponse({ type: RefundProblemDto.Output })
-@ApiNotFoundResponse({ type: RefundProblemDto.Output })
+@ApiProblems('unauthorized', 'forbidden', 'notFound')
 // Buyers' money and paid entry don't wait on a suspension. Decision 272.
 @AllowWhileSuspended()
 @Controller('organizations/:orgId/orders/:orderId')

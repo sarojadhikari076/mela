@@ -9,13 +9,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiHeader,
-  ApiNotFoundResponse,
-  ApiTags,
-  ApiUnprocessableEntityResponse,
-} from '@nestjs/swagger';
+import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   applyPromoCodeSchema,
@@ -24,12 +18,12 @@ import {
   checkoutSchema,
   createCheckoutSchema,
   createdCheckoutSchema,
-  problemSchema,
 } from '@ticketpulse/contracts';
 import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 import { CHECKOUT_LIMIT, PROMO_CODE_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
 import { CheckoutsService } from '../application/checkouts.service.js';
@@ -42,13 +36,10 @@ class CheckoutDto extends createZodDto(checkoutSchema) {}
 class CheckoutDetailsDto extends createZodDto(checkoutDetailsSchema) {}
 class ApplyPromoCodeDto extends createZodDto(applyPromoCodeSchema) {}
 class CheckoutPaymentDto extends createZodDto(checkoutPaymentSchema) {}
-class CheckoutProblemDto extends createZodDto(problemSchema) {}
 
 /** Public, because buyers have no accounts. Every route but `create` needs the signed token. */
 @ApiTags('Checkout')
-@ApiConflictResponse({ type: CheckoutProblemDto.Output })
-@ApiNotFoundResponse({ type: CheckoutProblemDto.Output })
-@ApiUnprocessableEntityResponse({ type: CheckoutProblemDto.Output })
+@ApiProblems('notFound', 'conflict', 'unprocessable')
 @Controller('checkouts')
 export class CheckoutsController {
   constructor(private readonly checkouts: CheckoutsService) {}

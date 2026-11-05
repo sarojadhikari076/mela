@@ -10,15 +10,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiParam,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import {
   createOrganizationSchema,
@@ -26,7 +18,6 @@ import {
   memberListSchema,
   membershipListSchema,
   organizationSchema,
-  problemSchema,
   updateMemberRoleSchema,
   VAT_EDITOR_ROLES,
   VAT_READER_ROLES,
@@ -36,6 +27,7 @@ import type { MemberList, MembershipList, Organization, VatSettings } from '@tic
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Authenticated, RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { OrganizationsService } from '../application/organizations.service.js';
 
@@ -46,11 +38,10 @@ class MemberListDto extends createZodDto(memberListSchema) {}
 class ListMembersQueryDto extends createZodDto(listMembersQuerySchema) {}
 class UpdateMemberRoleDto extends createZodDto(updateMemberRoleSchema) {}
 class VatSettingsDto extends createZodDto(vatSettingsSchema) {}
-class OrganizationProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Organizations')
 @ApiCookieAuth()
-@ApiUnauthorizedResponse({ type: OrganizationProblemDto.Output })
+@ApiProblems('unauthorized')
 @Controller('organizations')
 export class OrganizationsController {
   constructor(private readonly organizations: OrganizationsService) {}
@@ -65,7 +56,7 @@ export class OrganizationsController {
   @Post()
   @Authenticated()
   @ZodResponse({ status: 201, type: OrganizationDto })
-  @ApiConflictResponse({ type: OrganizationProblemDto.Output })
+  @ApiProblems('conflict')
   create(
     @Body() body: CreateOrganizationDto,
     @Session() { user }: UserSession,
@@ -77,7 +68,7 @@ export class OrganizationsController {
   @RequireRole()
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: OrganizationDto })
-  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  @ApiProblems('notFound')
   current(): Promise<Organization> {
     return this.organizations.current();
   }
@@ -86,8 +77,7 @@ export class OrganizationsController {
   @RequireRole(...VAT_READER_ROLES)
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: VatSettingsDto })
-  @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
-  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  @ApiProblems('forbidden', 'notFound')
   vatSettings(): Promise<VatSettings> {
     return this.organizations.vatSettings();
   }
@@ -96,8 +86,7 @@ export class OrganizationsController {
   @RequireRole(...VAT_EDITOR_ROLES)
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: VatSettingsDto })
-  @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
-  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  @ApiProblems('forbidden', 'notFound')
   setVatSettings(@Body() body: VatSettingsDto): Promise<VatSettings> {
     return this.organizations.setVatSettings(body);
   }
@@ -106,8 +95,7 @@ export class OrganizationsController {
   @RequireRole('owner', 'admin')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: MemberListDto })
-  @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
-  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  @ApiProblems('forbidden', 'notFound')
   members(@Query() query: ListMembersQueryDto): Promise<MemberList> {
     return this.organizations.listMembers(query);
   }
@@ -116,8 +104,7 @@ export class OrganizationsController {
   @RequireRole('owner', 'admin')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
-  @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
-  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  @ApiProblems('forbidden', 'notFound')
   changeRole(
     @Param('memberId') memberId: string,
     @Body() body: UpdateMemberRoleDto,
@@ -130,8 +117,7 @@ export class OrganizationsController {
   @RequireRole('owner', 'admin')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
-  @ApiForbiddenResponse({ type: OrganizationProblemDto.Output })
-  @ApiNotFoundResponse({ type: OrganizationProblemDto.Output })
+  @ApiProblems('forbidden', 'notFound')
   removeMember(
     @Param('memberId') memberId: string,
     @Session() { user }: UserSession,

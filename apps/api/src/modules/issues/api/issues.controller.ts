@@ -9,16 +9,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiHeader,
-  ApiNotFoundResponse,
-  ApiParam,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   ISSUE_ROLES,
   issueCountsSchema,
@@ -28,7 +19,6 @@ import {
   listIssuesQuerySchema,
   logIssueSchema,
   organizationRoleSchema,
-  problemSchema,
   updateIssueSchema,
   type IssueCounts,
   type IssueDetail,
@@ -39,6 +29,7 @@ import { z } from 'zod';
 
 import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
 import { parseVersion } from '#core/http/if-match.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { IssuesService } from '../application/issues.service.js';
 
@@ -57,15 +48,12 @@ class IssueAssigneesDto extends createZodDto(
     items: z.array(z.object({ userId: z.uuid(), name: z.string(), role: organizationRoleSchema })),
   }),
 ) {}
-class IssueProblemDto extends createZodDto(problemSchema) {}
 
 /** The organiser's inbox. Doc 14, decision 267: finance doesn't work reports. */
 @ApiTags('Issues')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: IssueProblemDto.Output })
-@ApiForbiddenResponse({ type: IssueProblemDto.Output })
-@ApiNotFoundResponse({ type: IssueProblemDto.Output })
+@ApiProblems('unauthorized', 'forbidden', 'notFound')
 @Controller('organizations/:orgId')
 export class IssuesController {
   constructor(private readonly issues: IssuesService) {}
@@ -102,7 +90,7 @@ export class IssuesController {
   @Patch('issues/:issueId')
   @RequireRole(...ISSUE_ROLES)
   @ApiHeader({ name: 'If-Match', required: true })
-  @ApiConflictResponse({ type: IssueProblemDto.Output })
+  @ApiProblems('conflict')
   @ZodResponse({ type: IssueDetailDto })
   update(
     @Param('issueId') issueId: string,
@@ -116,7 +104,7 @@ export class IssuesController {
   @Post('issues/:issueId/messages')
   @RequireRole(...ISSUE_ROLES)
   @HttpCode(OK)
-  @ApiConflictResponse({ type: IssueProblemDto.Output })
+  @ApiProblems('conflict')
   @ZodResponse({ status: OK, type: IssueDetailDto })
   addMessage(
     @Param('issueId') issueId: string,

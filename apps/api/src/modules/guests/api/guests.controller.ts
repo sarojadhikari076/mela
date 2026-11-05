@@ -11,17 +11,12 @@ import {
   Query,
 } from '@nestjs/common';
 import {
-  ApiConflictResponse,
   ApiCookieAuth,
-  ApiForbiddenResponse,
   ApiHeader,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
   ApiProduces,
-  ApiResponse,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import {
   confirmGuestImportSchema,
@@ -35,7 +30,6 @@ import {
   guestSchema,
   guestUpdateSchema,
   listGuestsQuerySchema,
-  problemSchema,
 } from '@ticketpulse/contracts';
 import type {
   GuestImportPreview,
@@ -46,6 +40,7 @@ import type {
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { GuestsService } from '../application/guests.service.js';
 
@@ -58,14 +53,11 @@ class GuestImportRequestDto extends createZodDto(guestImportRequestSchema) {}
 class ConfirmGuestImportDto extends createZodDto(confirmGuestImportSchema) {}
 class GuestImportPreviewDto extends createZodDto(guestImportPreviewSchema) {}
 class GuestImportResultDto extends createZodDto(guestImportResultSchema) {}
-class GuestProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Guests')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: GuestProblemDto.Output })
-@ApiForbiddenResponse({ type: GuestProblemDto.Output })
-@ApiNotFoundResponse({ type: GuestProblemDto.Output })
+@ApiProblems('unauthorized', 'forbidden', 'notFound')
 @Controller('organizations/:orgId/events/:eventId/guests')
 export class GuestsController {
   constructor(private readonly guests: GuestsService) {}
@@ -98,7 +90,7 @@ export class GuestsController {
   @Post()
   @RequireRole(...GUEST_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: GuestDto })
-  @ApiConflictResponse({ type: GuestProblemDto.Output })
+  @ApiProblems('conflict')
   create(@Param('eventId') eventId: string, @Body() body: GuestInputDto): Promise<GuestView> {
     return this.guests.add(eventId, body);
   }
@@ -107,7 +99,7 @@ export class GuestsController {
   @RequireRole(...GUEST_EDITOR_ROLES)
   @HttpCode(200)
   @ZodResponse({ type: GuestImportPreviewDto })
-  @ApiConflictResponse({ type: GuestProblemDto.Output })
+  @ApiProblems('conflict')
   preview(
     @Param('eventId') eventId: string,
     @Body() body: GuestImportRequestDto,
@@ -118,8 +110,7 @@ export class GuestsController {
   @Post('imports')
   @RequireRole(...GUEST_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: GuestImportResultDto })
-  @ApiConflictResponse({ type: GuestProblemDto.Output })
-  @ApiResponse({ status: 422, type: GuestProblemDto.Output })
+  @ApiProblems('conflict', 'unprocessable')
   confirmImport(
     @Param('eventId') eventId: string,
     @Body() body: ConfirmGuestImportDto,
@@ -131,8 +122,7 @@ export class GuestsController {
   @RequireRole(...GUEST_EDITOR_ROLES)
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: GuestDto })
-  @ApiConflictResponse({ type: GuestProblemDto.Output })
-  @ApiResponse({ status: 428, type: GuestProblemDto.Output })
+  @ApiProblems('conflict', 'preconditionRequired')
   update(
     @Param('eventId') eventId: string,
     @Param('guestId') guestId: string,
@@ -145,7 +135,7 @@ export class GuestsController {
   @Post(':guestId/revoke')
   @RequireRole(...GUEST_EDITOR_ROLES)
   @HttpCode(204)
-  @ApiConflictResponse({ type: GuestProblemDto.Output })
+  @ApiProblems('conflict')
   revoke(@Param('eventId') eventId: string, @Param('guestId') guestId: string): Promise<void> {
     return this.guests.revoke(eventId, guestId);
   }

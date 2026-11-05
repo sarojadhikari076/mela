@@ -1,13 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiNotFoundResponse,
-  ApiParam,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import {
@@ -17,7 +9,6 @@ import {
   invitationTokenSchema,
   inviteMemberSchema,
   membershipSchema,
-  problemSchema,
 } from '@ticketpulse/contracts';
 import type {
   InvitationList,
@@ -28,6 +19,7 @@ import type {
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Authenticated, Public, RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 import { INVITATION_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
 import { InvitationsService } from '../application/invitations.service.js';
@@ -38,7 +30,6 @@ class InvitationListDto extends createZodDto(invitationListSchema) {}
 class InvitationTokenDto extends createZodDto(invitationTokenSchema) {}
 class InvitationPreviewDto extends createZodDto(invitationPreviewSchema) {}
 class AcceptedMembershipDto extends createZodDto(membershipSchema) {}
-class InvitationProblemDto extends createZodDto(problemSchema) {}
 
 const OK = 200;
 
@@ -52,9 +43,7 @@ export class InvitationsController {
   @RequireRole('owner', 'admin')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: InvitationListDto })
-  @ApiUnauthorizedResponse({ type: InvitationProblemDto.Output })
-  @ApiForbiddenResponse({ type: InvitationProblemDto.Output })
-  @ApiNotFoundResponse({ type: InvitationProblemDto.Output })
+  @ApiProblems('unauthorized', 'forbidden', 'notFound')
   async list(): Promise<InvitationList> {
     return { items: await this.invitations.listPending() };
   }
@@ -64,10 +53,7 @@ export class InvitationsController {
   @RequireRole('owner', 'admin')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ status: 201, type: InvitationDto })
-  @ApiUnauthorizedResponse({ type: InvitationProblemDto.Output })
-  @ApiForbiddenResponse({ type: InvitationProblemDto.Output })
-  @ApiNotFoundResponse({ type: InvitationProblemDto.Output })
-  @ApiConflictResponse({ type: InvitationProblemDto.Output })
+  @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict')
   invite(@Body() body: InviteMemberDto, @Session() { user }: UserSession): Promise<InvitationView> {
     return this.invitations.invite(body, user.id);
   }
@@ -77,9 +63,7 @@ export class InvitationsController {
   @RequireRole('owner', 'admin')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
-  @ApiUnauthorizedResponse({ type: InvitationProblemDto.Output })
-  @ApiForbiddenResponse({ type: InvitationProblemDto.Output })
-  @ApiNotFoundResponse({ type: InvitationProblemDto.Output })
+  @ApiProblems('unauthorized', 'forbidden', 'notFound')
   resend(@Param('invitationId') invitationId: string): Promise<void> {
     return this.invitations.resend(invitationId);
   }
@@ -88,9 +72,7 @@ export class InvitationsController {
   @RequireRole('owner', 'admin')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
-  @ApiUnauthorizedResponse({ type: InvitationProblemDto.Output })
-  @ApiForbiddenResponse({ type: InvitationProblemDto.Output })
-  @ApiNotFoundResponse({ type: InvitationProblemDto.Output })
+  @ApiProblems('unauthorized', 'forbidden', 'notFound')
   revoke(@Param('invitationId') invitationId: string): Promise<void> {
     return this.invitations.revoke(invitationId);
   }
@@ -100,7 +82,7 @@ export class InvitationsController {
   @Public()
   @HttpCode(OK)
   @ZodResponse({ status: OK, type: InvitationPreviewDto })
-  @ApiNotFoundResponse({ type: InvitationProblemDto.Output })
+  @ApiProblems('notFound')
   preview(@Body() { token }: InvitationTokenDto): Promise<InvitationPreview> {
     return this.invitations.preview(token);
   }
@@ -110,10 +92,7 @@ export class InvitationsController {
   @Authenticated()
   @HttpCode(OK)
   @ZodResponse({ status: OK, type: AcceptedMembershipDto })
-  @ApiUnauthorizedResponse({ type: InvitationProblemDto.Output })
-  @ApiForbiddenResponse({ type: InvitationProblemDto.Output })
-  @ApiNotFoundResponse({ type: InvitationProblemDto.Output })
-  @ApiConflictResponse({ type: InvitationProblemDto.Output })
+  @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict')
   accept(
     @Body() { token }: InvitationTokenDto,
     @Session() { user }: UserSession,

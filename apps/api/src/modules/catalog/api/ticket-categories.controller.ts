@@ -10,18 +10,7 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiHeader,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiHeader, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   categoryInputSchema,
   categoryListSchema,
@@ -29,12 +18,12 @@ import {
   categorySchema,
   categoryStarterSchema,
   EVENT_EDITOR_ROLES,
-  problemSchema,
 } from '@ticketpulse/contracts';
 import type { CategoryList, CategoryView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { TicketCategoriesService } from '../application/ticket-categories.service.js';
 
@@ -43,13 +32,11 @@ class CategoryDto extends createZodDto(categorySchema) {}
 class CategoryListDto extends createZodDto(categoryListSchema) {}
 class CategoryOrderDto extends createZodDto(categoryOrderSchema) {}
 class CategoryStarterDto extends createZodDto(categoryStarterSchema) {}
-class CategoryProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Catalog')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: CategoryProblemDto.Output })
-@ApiNotFoundResponse({ type: CategoryProblemDto.Output })
+@ApiProblems('unauthorized', 'notFound')
 @Controller('organizations/:orgId/events/:eventId/ticket-categories')
 export class TicketCategoriesController {
   constructor(private readonly categories: TicketCategoriesService) {}
@@ -64,7 +51,7 @@ export class TicketCategoriesController {
   @Post()
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: CategoryDto })
-  @ApiForbiddenResponse({ type: CategoryProblemDto.Output })
+  @ApiProblems('forbidden')
   create(@Param('eventId') eventId: string, @Body() body: CategoryInputDto): Promise<CategoryView> {
     return this.categories.create(eventId, body);
   }
@@ -72,7 +59,7 @@ export class TicketCategoriesController {
   @Post('starter')
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: CategoryListDto })
-  @ApiForbiddenResponse({ type: CategoryProblemDto.Output })
+  @ApiProblems('forbidden')
   addStarter(
     @Param('eventId') eventId: string,
     @Body() { starter }: CategoryStarterDto,
@@ -83,7 +70,7 @@ export class TicketCategoriesController {
   @Put('order')
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ type: CategoryListDto })
-  @ApiForbiddenResponse({ type: CategoryProblemDto.Output })
+  @ApiProblems('forbidden')
   reorder(
     @Param('eventId') eventId: string,
     @Body() { categoryIds }: CategoryOrderDto,
@@ -95,9 +82,7 @@ export class TicketCategoriesController {
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: CategoryDto })
-  @ApiForbiddenResponse({ type: CategoryProblemDto.Output })
-  @ApiConflictResponse({ type: CategoryProblemDto.Output })
-  @ApiResponse({ status: 428, type: CategoryProblemDto.Output })
+  @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
   update(
     @Param('eventId') eventId: string,
     @Param('categoryId') categoryId: string,
@@ -111,8 +96,7 @@ export class TicketCategoriesController {
   @HttpCode(204)
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ApiNoContentResponse()
-  @ApiForbiddenResponse({ type: CategoryProblemDto.Output })
-  @ApiConflictResponse({ type: CategoryProblemDto.Output })
+  @ApiProblems('forbidden', 'conflict')
   remove(
     @Param('eventId') eventId: string,
     @Param('categoryId') categoryId: string,

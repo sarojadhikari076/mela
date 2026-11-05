@@ -1,41 +1,29 @@
 import { Body, Controller, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
-import {
-  ApiConflictResponse,
-  ApiCookieAuth,
-  ApiForbiddenResponse,
-  ApiHeader,
-  ApiNotFoundResponse,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   EVENT_EDITOR_ROLES,
   eventInputSchema,
   eventListSchema,
-  eventSchema,
   listEventsQuerySchema,
-  problemSchema,
 } from '@ticketpulse/contracts';
 import type { EventList, EventView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireRole } from '#core/authorization/policy.js';
+import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { EventsService } from '../application/events.service.js';
 
+import { EventDto } from './event.dto.js';
+
 class EventInputDto extends createZodDto(eventInputSchema) {}
-class EventDto extends createZodDto(eventSchema) {}
 class EventListDto extends createZodDto(eventListSchema) {}
 class ListEventsQueryDto extends createZodDto(listEventsQuerySchema) {}
-class EventProblemDto extends createZodDto(problemSchema) {}
 
 @ApiTags('Events')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
-@ApiUnauthorizedResponse({ type: EventProblemDto.Output })
-@ApiNotFoundResponse({ type: EventProblemDto.Output })
+@ApiProblems('unauthorized', 'notFound')
 @Controller('organizations/:orgId/events')
 export class EventsController {
   constructor(private readonly events: EventsService) {}
@@ -50,7 +38,7 @@ export class EventsController {
   @Post()
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ZodResponse({ status: 201, type: EventDto })
-  @ApiForbiddenResponse({ type: EventProblemDto.Output })
+  @ApiProblems('forbidden')
   create(@Body() body: EventInputDto): Promise<EventView> {
     return this.events.create(body);
   }
@@ -66,9 +54,7 @@ export class EventsController {
   @RequireRole(...EVENT_EDITOR_ROLES)
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: EventDto })
-  @ApiForbiddenResponse({ type: EventProblemDto.Output })
-  @ApiConflictResponse({ type: EventProblemDto.Output })
-  @ApiResponse({ status: 428, type: EventProblemDto.Output })
+  @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
   update(
     @Param('eventId') eventId: string,
     @Headers('if-match') ifMatch: string | undefined,

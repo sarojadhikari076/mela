@@ -277,6 +277,28 @@ while still passing. A rule can only judge a dependency it can see, so the graph
 unresolved local specifiers after the change, and there are none. `#modules/*` is still deliberately
 not aliased, so `module-public-surface` keeps working on paths.
 
+### Slice 4, done on 5 November 2026: the DTO ceremony
+
+`createZodDto` calls go from 208 to 185, and the generated OpenAPI from 157 schemas to 134, with
+the same 134 paths and the same 585 responses. Nothing about the API changed: the duplicates were
+in how it described itself.
+
+- **One `ProblemDto`**, in `core/http/problem-responses.ts`, replaces 24 wrappers of
+  `problemSchema` under 24 names. A reader of the OpenAPI file had 24 identical error schemas to
+  tell apart; now there is one.
+- **`@ApiProblems('unauthorized', 'forbidden', …)`** replaces 133 `@Api…Response({ type:
+  XProblemDto.Output })` decorators. It takes the failures a controller or route can answer with,
+  in HTTP order, and it covers 428 as `preconditionRequired`, which `@nestjs/swagger` has no named
+  decorator for and which eight controllers had written out as a raw `@ApiResponse`.
+  `platform.controllers.ts` had hand-rolled its own class decorator calling three of them with
+  `target as never`; it is now `applyDecorators` with `ApiProblems`.
+- **One `EventDto`**, owned by `events/api/event.dto.ts` and exported from that module's index,
+  replaces three wrappers of `eventSchema` in two modules. `catalog` takes it through the index, so
+  `module-public-surface` still holds.
+
+`ZodResponse` stays everywhere, as the plan says: it is the only thing that fails compilation when
+a handler's return type drifts from the schema it claims. The 24 controllers are 166 lines shorter.
+
 ### Still to do in Phase 2
 
 3. **Split the files over 300 lines**, each with a named target: the five dashboard drawers, `events.repository.ts`, `guests.service.ts`, `platform-read.repository.ts`, `checkouts.service.ts`, `orders.service.ts`. Leave the other 20 large files alone, per doc 11's "three similar lines beat a premature helper".
