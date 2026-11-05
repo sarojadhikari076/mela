@@ -1,0 +1,242 @@
+# 18. Codebase Hardening Plan
+
+The plan for the pre-launch quality pass the owner asked for on 5 November 2026: make the codebase one a senior engineer would respect on inspection, and add the guardrails that keep it that way.
+
+It comes from a ten-part audit of every line of `apps/` and `packages/`, held in full outside the repository. The findings are summarised here; this doc is the one that survives.
+
+**Read this with:** doc 11 for the standards it enforces, doc 14 for the decisions it implements, doc 16 for the risks it closes, and `STATUS.md` for where the work has reached.
+
+## What the audit found
+
+The owner judged the code by browsing it and listed ten complaints. Measured over the 844 hand-written source files, they split three ways.
+
+| # | Complaint | Verdict | Evidence |
+|---|---|---|---|
+| 1 | Large files mixing components, types and logic | **Right** | 17 API files and 5 dashboard files over 300 lines; `seed.ts` is 1,871 |
+| 2 | Poor folder and file architecture | **Right, and smaller than it looks** | 46 cross-feature imports in the dashboard, 29 of them into `components/data`; `lib/` is 29 flat files mixing four kinds. Promoting four folders and moving three files takes it to 2 |
+| 3 | Popular libraries not used | **Partly right** | CASL and TanStack Query are now adopted (decisions below). Biome, dinero.js, tRPC, `@nestjs/schedule` and `sonner` are rejected with reasons |
+| 4 | Inline types in function arguments | **Right, and worse than stated** | 419 inline parameter object types. Not one named prop type exists in 128 dashboard components |
+| 5 | Vanilla HTML where a component exists | **Mostly wrong** | Zero native `button`, `input`, `select`, `textarea`, `a`, `label`, `table` or `img` in any app. HeroUI 3 ships no list, description-list or timeline component, so `dl` and `ul` are correct. The real gap is 38 paragraphs and 4 headings bypassing wrappers the same code uses 77 and 24 times elsewhere |
+| 6 | Very basic UI/UX | **Wrong as a verdict, right as a pointer** | Shell, skeletons and copy are above template quality. But 38 of 50 dashboard page directories have no `loading.tsx`, the app has 2 `error.tsx` for 50 pages and 1 Suspense boundary, and none of bulk actions, inline editing, saved views or undo exists, all four promised by doc 04 |
+| 7 | Over-tested some things, under-tested others | **Right, on the wrong axis** | The imbalance is between layers. `domain/` has 2,730 spec lines for 2,400 code lines; `application/` (10,090 lines) and `infrastructure/` (7,836) have none. 373 of their 489 public methods are never named in a test. There are no component tests for 30,753 lines of frontend |
+| 8 | `.js` in API imports | **Wrong** | `nodenext` plus `tsc`, which never rewrites specifiers, means naming the emitted file is the only form that both type-checks and runs. All 1,218 are correct and stay |
+| 9 | Missing flows in implemented features | **Right** | Entry windows are editable and never enforced; the VAT rate is stored and never applied to an order; an organisation can never be renamed; the dashboard advertises a public organiser page that does not exist; there are no legal pages |
+| 10 | Stale comments, dead code, duplicates | **Splits** | Dead code: almost none, one unused icon. Stale comments: none, and all 38 decision numbers cited in code resolve. Stale **docs**: severe, doc 08 lists 27 endpoints that do not exist. Duplicates: real, 205 clones, 131 of them integration-test setup |
+
+### The honest summary
+
+Most prose rules in doc 11 are already obeyed. Measured at zero: `as any`, `as unknown as` outside tests, `console.*`, `process.env` outside the API's config, hard-coded `'GBP'` or `'Europe/London'` in the API, import cycles, deep package imports, `@ts-ignore`, TODO markers. There are 2 `eslint-disable` comments and 1 `any` in 844 files.
+
+So the problem is not that the rules are broken. It is that **nothing checks them**, and the parts of the architecture that no tool watches have quietly decayed. That is what this plan fixes.
+
+## What must not be broken
+
+The audit named these as the work's strongest parts. Any slice that would weaken one needs a decision in doc 14 first.
+
+- The oversell guard: `pool_not_oversold` plus the conditional `UPDATE`, with pools locked in id order. Decision 004 holds exactly as written.
+- `TenantPrismaService` fails closed on an unknown model, an unknown operation and a missing tenant, and the forged-`organizationId`-on-create case is tested.
+- 107 `DomainError` subclasses behind one RFC 9457 filter, with zero raw Nest exceptions thrown from services.
+- Nine idempotency invariants enforced by unique and partial-unique indexes rather than by code.
+- All 40 raw SQL sites parameterised, with the single `Prisma.raw` narrowed to `ASC`/`DESC`.
+- The audit log is append-only by trigger, written in the action's own transaction.
+- `apps/api/test/authorization.test.ts` already walks the live route list and asserts every controller method declares a policy, and derives tenant-isolation tests from the OpenAPI paths. Doc 11's must-have tests 6 and 7 are done.
+- Test assertions are on behaviour, not implementation: they re-read the database, count outbox rows, parse responses through the real Zod contracts and assert PII absence by stringifying payloads. Zero `any` in any test file.
+- Storefront caching, metadata and SEO are complete and correct against doc 05 and decision 118.
+- The door app's crypto: a non-extractable AES-GCM key and Ed25519 verification with public keys only.
+
+## Decisions the owner made for this plan
+
+Recorded here now and due in doc 14 when the slices land.
+
+| Decision | Choice | Note |
+|---|---|---|
+| Sequencing | Guardrails first, then the deep restructure in small slices | The 165 browser tests and 806 integration tests are the safety net |
+| Dashboard data fetching | Hybrid TanStack Query | Server components keep first paint; query hooks serve drawers, live tables and optimistic mutations |
+| Authorization | Adopt CASL | Chosen over a typed permission map. The honest gain is one source of truth, not conditions: see the risk below |
+| Event page JS budget | Raised from 150 KB to 200 KB gzipped, and enforced | Doc 11's budget table and its measurement method both need editing |
+
+**Recorded risk on CASL.** No rule in force today uses conditions: authorization is role-set membership plus a tenant scope. The event-id scope cannot move into CASL, because it needs a per-request database read, it would pull the Mongo matcher back into the bundle, and it still would not scope the raw sales queries from decision 282. So the scope stays in `TenantContext`, and `AllowWhileSuspended` and the 2FA assertion stay as their own branches in the guard. The payoff is deleting `apps/dashboard/src/lib/roles.ts`, folding 14 of the 19 role constants into one table, and giving the UI and the API one source. `nest-casl` cannot be used at all: its peers require `@nestjs/graphql` and `@nestjs/apollo`, and `strictPeerDependencies` is on.
+
+## Phase 0: defects
+
+Fix before the next owner test session. Each is small, isolated and on a path the owner is about to exercise.
+
+| # | Defect | Where | Severity |
+|---|---|---|---|
+| 0.1 | A lost reply to `POST /checkouts` discards the idempotency key, so a retry takes a second hold on the same capacity | `apps/web/src/components/event/ticket-picker.tsx` | **Critical**, inventory |
+| 0.2 | A free order's success is discarded for a follow-up read; if that read fails the buyer owns tickets and is shown the details form, then told they have not been charged | `apps/web/src/components/checkout/checkout-flow.tsx` | **High**, buyer trust |
+| 0.3 | Live updates are dead on every dashboard event page: the route matcher expects a 36-character id, and event URLs became slugs | `apps/dashboard/src/lib/live/live-routes.ts` | **High**, silent regression |
+| 0.4 | One migration calls `uuidv7()` at 8 sites, a PostgreSQL 18 built-in, while a sibling backfill uses `gen_random_uuid()` | `packages/db/prisma/migrations/20261102200000_order_timeline` | **Critical** at first deploy |
+| 0.5 | The hold timer treats the browser clock as authoritative and locks a buyer out of a live hold | `apps/web/src/components/checkout` | High |
+| 0.6 | Three buyer pages tell the buyer their link is broken when the API is unreachable, and the error boundary asserts "You haven't been charged" when that can be false | `apps/web` | High |
+| 0.7 | 5 of 11 forms that send `If-Match` have no 409 handling, so three "someone changed it" messages promised in `STATUS.md` do not exist | dashboard drawers and forms | Medium |
+| 0.8 | `Problem`, the shared error surface for ten `attempt` sites, has no `role="alert"` | `apps/web/src/components/problem.tsx` | Medium, accessibility |
+| 0.9 | Six `api-client` wrappers use `data ?? null`, so a 500 or a 403 silently becomes "no sales" | `packages/api-client/src/index.ts` | Medium |
+| 0.10 | The dashboard advertises `ticketpulse.co.uk/o/<slug>` in two places; no such route exists | settings page, create-organisation form | Medium, user-facing |
+
+0.1, 0.2, 0.5 and 0.6 are all symptoms of one cause: the checkout is not a state machine. It has nine state variables and a seven-branch early-return ladder, with the authoritative `checkout.status` shadowed by three local booleans. Phase 5 replaces it; Phase 0 fixes the defects where they are.
+
+## Phase 1: guardrails
+
+The enforcement layer, before any structural move. 17 rules go in as errors at zero violations today.
+
+### Free now, zero violations
+
+`switch-exhaustiveness-check`, `consistent-type-imports`, `prefer-readonly`, `max-depth`, `import-x/extensions` (the written answer to the `.js` question), `unicorn/filename-case`, native `button`/`input`/`select`/`textarea` JSX, `require-array-sort-compare`, `prefer-node-protocol`.
+
+TypeScript flags at zero violations: `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, `noUncheckedSideEffectImports`. And `erasableSyntaxOnly`, which is zero in all three Next apps and all six packages: set it in the base config and switch it off in `tsconfig/nest.json`, where Nest's 507 parameter properties need it.
+
+### Ratcheted, with a baseline
+
+| Rule | Violations today | Note |
+|---|---|---|
+| Inline parameter object types | 419 | Blocks every component extraction, so it leads Phase 2 |
+| Native semantic JSX (`p`, headings, `dl`, `ul`) | 372 | Allow-list the justified cases; the target is the 43 typography ones |
+| `jsx-no-leaked-render` | 304 | Use the default, not the ternary-only option |
+| `import-x/order` | 110 | Entirely auto-fixable |
+| `max-lines-per-function` | 108 | |
+| `max-lines` at 300 | 43 files | |
+| `complexity` | 41 | |
+| `naming-convention` | 35 | |
+| `max-params` | 52 | Exclude Nest constructors, which are 50 of them |
+
+### Rejected, with reasons
+
+`explicit-module-boundary-types` (506 violations, no bug class), strict `strict-boolean-expressions` (447), `noPropertyAccessFromIndexSignature` (134, route params only). The **relaxed** boolean form is 40 violations and keeps the one real bug class, truthiness on nullable numbers, which matters for zero quantities and zero prices: adopt that instead.
+
+Biome is rejected: its type-aware rule set is a subset of `strictTypeChecked`, which is what produces this repo's zero-`any` result, and its Tailwind sorting is still nursery.
+
+### Boundaries
+
+`dependency-cruiser` runs only in `apps/api`, with four rules. Add configs for the three Next apps and `packages/`: `no-server-in-client`, `no-browser-in-server`, `no-cross-feature`, `shared-is-leaf`, `lib-has-no-react`.
+
+Close the two rules nothing checks:
+
+- **Boundary rule 2**, a module's repositories touch only its own tables, has decayed to 7 foreign tables across 24 call sites in 5 modules. The refunds module now writes `order.status`, `order.refunded_minor` and `order_item.refunded_quantity`, so orders no longer owns its own state machine. Enforce with a test over a per-module `MODULE_TABLES` map, seeded with today's 24 sites as an explicit shrinking allow-list.
+- **Route response coverage**: 125 of 162 API routes carry `@ZodResponse`. Allow-list the 37 gaps and shrink to zero.
+- **Page states**: 38 of 50 dashboard page directories have no `loading.tsx`. Same pattern.
+
+### Hooks and CI
+
+The pre-commit hook already runs lint, types, boundaries, affected tests and gitleaks. Two gaps: add `eslint --max-warnings 0` to lint-staged, which is the flag that makes every ratchet real, and add commitlint, which doc 11 requires and nothing enforces, though all 96 commits already comply.
+
+CI gains sharded e2e, knip, jscpd and a budget job. For the budget use **Lighthouse CI 0.16.0**, which doc 11 already names and which covers LCP in the same run; Next 16 writes no `app-build-manifest.json` to parse, so a byte-summing gate is not available. Land it at 308 KB as a non-regression gate and tighten to 200 KB when the page gets there.
+
+### Version constraints
+
+`eslint-plugin-unicorn` must be pinned at 65.0.1, because 70 and above need ESLint 10.4 and would fail the install. Add `eslint-plugin-import-x` 4.17.1, since `eslint-plugin-import` reaches only the Next apps. `packages/ui` currently gets no `react-hooks` or `jsx-a11y` linting at all, a real hole in the shared component package. Any path alias must use `paths` with no `baseUrl`, which TypeScript 6 deprecates.
+
+Adopt alongside: knip 6.44.1, `prettier-plugin-tailwindcss` 0.8.1, `@commitlint/cli` 21.2.4, `eslint-plugin-perfectionist` 5.13.0. Already present through `eslint-config-next` 16.4.3 and needing nothing: `eslint-plugin-react-hooks` 7.1.1 and `jsx-a11y`.
+
+## Phase 2: structure
+
+With the rules in place, the moves they describe.
+
+1. **Named prop types everywhere**, replacing 419 inline parameter literals. Three dashboard components independently redeclare the same shape.
+2. **Dashboard folders**: promote `components/{data,live,charts,shell}` to `shared/`, move `tickets/form-dialog.tsx`, `team/confirm-dialog.tsx` and `orders/order-labels.ts`, split `lib/` into server-only, browser-only, labels and pure helpers. Cross-feature violations fall from 46 to 2.
+3. **Split the files over 300 lines**, each with a named target: the five dashboard drawers, `events.repository.ts`, `guests.service.ts`, `platform-read.repository.ts`, `checkouts.service.ts`, `orders.service.ts`. Leave the other 20 large files alone, per doc 11's "three similar lines beat a premature helper".
+4. **`seed.ts`**, 1,871 lines and 46 model accessors, becomes per-area seed files. It writes `pool.sold` and `promo_code.used` directly, bypassing the services, which explains both unexplained seeded figures in `STATUS.md`.
+5. **Move orchestration out of `infrastructure/`**, which is 31.6% of module lines and holds 59 of 93 `$transaction` calls while also writing audit entries, outbox events, team notices and live signals. `checkout-completion.service.ts` is the model to copy.
+6. **Delete `@nestjs-cls/transactional`**, wired in `database.module.ts` and used zero times, and correct doc 05's claim that it is the unit of work. All 93 transactions thread the client by hand, which is explicit and raw-SQL-friendly: keep that style.
+7. **The DTO ceremony**: 208 `createZodDto` classes for 150 distinct schemas, with `problemSchema` wrapped 24 times under 23 names. One shared `ProblemDto` and a composite response decorator deletes about 500 lines. Keep `ZodResponse`, which is the only thing that fails compilation when a handler's return type drifts.
+8. **Node subpath imports** (`#core/*`) for the `../../../core/...` paths in 100+ files. Deliberately not `#modules/*`, so dependency-cruiser's public-surface rule keeps working.
+9. **One home for the duplicates**: `AuthFailure`/`failureMessage`/`runAuthCall` are byte-identical in two apps; `form-error.tsx` and `problem.tsx` are the same component under two names; the Netflix palette is in three files; the API defines a local `money()` three times and never imports `packages/pricing`, contradicting doc 11.
+
+## Phase 3: CASL
+
+Four commits, with a dual-check period before the 19 role constants are deleted.
+
+`@casl/ability` 7.1.1 and `@casl/react` 7.1.0. Use `Ability`, not `createMongoAbility`, so `@ucast/mongo2js` tree-shakes out. The ability definition and a `GRANTS` table go in `packages/contracts`, typed so that adding a role is a compile error; the factory that hydrates it from a membership goes in `organizations/application`, so `core/` never imports a module. `RequireRole(...)` becomes `RequireAbility(action, subject)`. Deny-by-default survives untouched, because the guard's "no metadata means forbidden" line does not change. Skip `@casl/prisma`: `accessibleBy` reintroduces the forgettable-filter failure mode that the client extension exists to prevent.
+
+The route-coverage test is a copy of the existing authorization test and starts at zero routes, so coverage is preserved by construction.
+
+## Phase 4: TanStack Query
+
+TanStack Query 5.106.1, one drawer per commit. About 35 of the 66 `attempt` sites and roughly 20 of the 51 `router.refresh()` calls move; the rest stay, as does `attempt` in `apps/web` and `apps/door` and for the server wrappers' 403/404 semantics.
+
+The generated key from the Hey API plugin is `[{_id, baseUrl, path}]` and is **not** hierarchical, so prefix invalidation does not work. Use a `LiveTopic` to operation-id map driving `invalidateQueries({ predicate })`. That lets `useLiveSignal` be deleted. The 51 refresh calls across 40 files make a natural ratchet.
+
+Not for the checkout: single-owner, sequential, no shared cache. Only its two hand-rolled polling loops would benefit.
+
+## Phase 5: tests
+
+Target about 1,560 tests, with integration deliberately held flat near 800, because with real Postgres and a transactional outbox that is where this product's risk lives.
+
+1. **Fix the latent order-dependence first.** `HoldsRepository.expireDue` is a global unscoped sweep, correct for production, called in tests with a clock mocked 16 minutes forward while 43 other files run in parallel on one database. `RefundSettlement.sweep()` and `RefundRunsService.advance()` are likewise global. `refunds.test.ts`, 1,352 lines, reassigns its file-level fixtures mid-file and hides must-have test 8 inside itself.
+2. **Shared factories.** 131 of 205 clones are integration-test setup, with 14 files sharing one identical 14-line block and the ticket-type payload repeated 20 times. `test/support` already exists. This deletes about 900 lines and 21 casts.
+3. **The two missing must-haves**: an out-of-order *payment* webhook, and seats for the oversell test when seating exists. Mark seats and instalments as blocked on their features in doc 11, so future sessions stop rediscovering it.
+4. **Unit-test the layers that have none**, starting with the named high-risk gaps: `exportSalesByEvent` (the Finance download), `sensitiveAnswers` (health-data gating), `owedOnCancelledEvents`, `markRefunded`, the 12 destructive platform actions, `spendAttempt` (the brute-force lockout), and `checkin`, which is 1,316 lines with no unit specs and no test that its server rules agree with `gate-rules.ts`.
+5. **Component tests**: Vitest 5 browser mode with `playwright()` from `@vitest/browser-playwright`, plus msw. `apps/web` has no test tooling of its own today; its tests live in the dashboard's e2e folder.
+6. **Trim the over-tested**: `catalog/domain` is 7 specs and 142 tests on badges and checklists, a third of the unit layer. The 17 exact copy assertions in `emails.spec.tsx` should not survive the copy review that `STATUS.md` still asks for.
+7. Per-glob coverage thresholds on the money, inventory, auth and tenancy modules only.
+
+## Phase 6: bundle
+
+Target 200 KB gzipped on the event page, from 308 KB.
+
+Step zero is one `@next/bundle-analyzer` run, because 78 KB of the 308 is unattributed in doc 11 and the generated API client is only 2.9 KB gzipped. Then, by expected saving: `optimizePackageImports`, unset in all three apps while `@heroui/react` 3.2.7 does publish per-component subpaths; `sideEffects: false` on `ui`, `i18n`, `pricing` and `api-client`, which decision 288 did only for `contracts`; and `next/dynamic` on `OptionField`, the sole importer of four HeroUI form components on that page and needed only for baskets with options.
+
+Honest estimate: those three reach 215 to 240 KB. Getting under 200 KB probably needs whatever step zero finds. Doc 16's "defer the ticket picker" is the weakest lever, because its HTML is already server-rendered, so it moves the reported number rather than what a buyer downloads; it is also the only change touching the path to a purchase, so it wants its own owner test.
+
+Doc 11 must state the measurement method, which it currently does not.
+
+## Phase 7: launch gaps
+
+From the product audit, the items that block an organiser or a buyer. The long "Known problems" list in `STATUS.md` already covers the rest.
+
+1. Legal pages and acceptance at checkout: no terms, privacy or cookies route exists in the storefront, and there is no UK GDPR export or erasure mechanism.
+2. Hold limits per buyer and device, which doc 07 says must exist before release. Only a 20-per-minute limit per address exists, and there is no bot check.
+3. Apply the stored VAT rate to orders. Doing this after real sales is a migration risk.
+4. Entry windows: enforce them at the door or remove the fields. They are editable and never read.
+5. Stop advertising the organiser page that does not exist, and add a route to rename an organisation, whose name is on every email, PDF and event page and is currently permanent.
+6. Four platform-staff actions email nobody: suspend, take down, disable an account, reset 2FA. This contradicts decision 257's stated reason for account emails.
+7. Discovery has moderation but no organiser opt-in, so staff approval alone lists a private event on the home page and in the sitemap.
+8. Wire Sentry, a dependency in three apps and imported nowhere. `apps/door` lacks it entirely, on the hardest app to debug.
+9. Give `apps/door` an `error.tsx` and `global-error.tsx`; it has neither while both other apps have both.
+10. Outbox rows are never deleted. `ticket_lookup.requested` payloads hold buyer email addresses permanently, and reset-token ciphertext outlives its 30-minute window. Pass the email hash instead, and add a batched delete to the existing daily retention job.
+11. Five tables carry a denormalised `organization_id` or `event_id` with no foreign key to the parent, while 11 sibling tables have the composite key doc 06 mandates. Every copy is correct today, so the backfill is empty and now is the moment.
+12. `occurrence` has no index on `starts_at`, so the public front page scans every occurrence on the platform.
+
+## Doc corrections
+
+The audit found the docs drifted further than the code. These are doc-only edits and make a safe first commit.
+
+- **Doc 08** lists 27 `/v1` endpoints that do not exist, omits 4 that do, duplicates 3 lines, and lists a superseded lookup route 72 lines above its live replacement. It also documents `Idempotency-Key` as required when no route reads it; the property holds through `clientKey` and deterministic Stripe keys.
+- **Doc 05** presents 23 modules when 17 exist, and leaves 5 of the 6 unbuilt ones unmarked although the same doc marks two correctly. Its repo layout puts the seed in `packages/db` when it is correctly in `apps/api`. Its claim that plain HTML appears only for layout and five commented exceptions is wrong: the four code exceptions check out, the 43 typography ones are not among them.
+- **Doc 11** promises Storybook, Lighthouse CI, `docs/runbooks/` and an OpenAPI diff contract test; none exists, and the Lighthouse sentence contradicts itself two lines later. Its `Money` rule is not what the code does. Its budget table needs the new 200 KB figure and a measurement method.
+- **Doc 06** documents four `OrderStatus` values and a `RESERVED` state that do not exist, and omits `EventDiscovery` entirely.
+- **README** omits `apps/door` and still credits `apps/web` with the scanner, as does `apps/web/package.json`.
+- Two `STATUS.md` claims are stale in the code's favour: the event page does have add-to-calendar, and the refund policy is shown before purchase.
+
+## Rejected, with reasons
+
+Keep these in mind so they are not reopened without new evidence.
+
+| Candidate | Verdict | Reason |
+|---|---|---|
+| Biome 2 | Reject | Type-aware rules are a subset of `strictTypeChecked`; Tailwind sorting is nursery; no `eslint-config-next` equivalent |
+| `nest-casl` | Impossible | Peers require `@nestjs/graphql` and `@nestjs/apollo` under `strictPeerDependencies` |
+| `@casl/prisma` | Reject | Reintroduces the forgettable-filter failure mode the tenant extension prevents |
+| tRPC, oRPC, ts-rest | Reject | Doc 08 chose OpenAPI for the public API and mobile; ts-rest drops built-in Zod in v4 |
+| dinero.js 2.0.2 | Reject | 220 lines of own code with 14 property-test blocks and explicit half-up rounding tied to doc 07. Add only an `allocate` helper, about 15 lines, which fixes the refund-by-amount gap |
+| `@nestjs/schedule` | Reject | The 6 BullMQ scheduler sites are cluster-safe; cron would fire per replica |
+| `erasableSyntaxOnly` in the API, Node type stripping | Blocked permanently | 478 parameter properties across 114 injectable classes, with `emitDecoratorMetadata` on |
+| `rewriteRelativeImportExtensions` | Reject | It would work, but it is pure churn: the `.js` specifiers are correct |
+| `sonner`, `cmdk` | Reject | HeroUI ships `toast`, used at 18 sites; the palette is HeroUI plus React Aria by decision 047 |
+| `size-limit` for the budget | Reject in favour of Lighthouse CI | Doc 11 already names LHCI and it covers LCP in the same run |
+
+## Open questions for the owner
+
+1. Does the `reporting` module start now? It would break the two worst edges in `catalog`, where cross-module reads concentrate.
+2. Should `outbox_event` gain an `organization_id`? Three repositories inject both the tenant client and the raw client solely because the extension refuses that table. The alternative is a pass-through allow-list in the extension.
+3. Should a `@BuyerToken` decorator exist, so the route-coverage test can tell a deliberately public buyer route from a forgotten one?
+4. Is a real Stripe test-mode account in the seed, behind a key guard, acceptable? It is the only way to get a card payment into the browser tests.
+5. Are Storybook and Lighthouse CI still intended at Phase 8, or dropped? Doc 11 currently promises both.
+6. How should planned endpoints and modules be marked in docs 05 and 08, so a reader can tell intent from reality?
+7. Should the 17 exact email-subject assertions survive the copy review that `STATUS.md` still asks for?
+
+## Sequence
+
+Phase 0, then 1, then the rest in order, with one exception: the doc corrections can land first, since they carry no risk.
+
+Phase 2's `TenantPrismaService` change is the riskiest single commit in the plan and gets its own. The money modules go last in Phase 3. In Phase 6, the ticket-picker deferral is the only change touching a buyer's path to a purchase and needs its own owner test.

@@ -16,7 +16,9 @@ Don't create a GitHub repository, push or deploy.
 
 **Every check passed at the end of this session.** `pnpm check` and `pnpm build` pass. `pnpm test:integration` ran 806 of 806. `pnpm test:e2e` builds and starts production builds itself, so stop `pnpm dev` before it: the dashboard's 159 browser tests passed on 3 workers in 3.4 minutes, and the door app's 6 passed. That run made 3,927 API calls, against 5,838 before the refactoring, and 3,480 of them from the dashboard's server, against 5,460.
 
-**Next for Claude:** the refactoring pass the owner asked for is done, in four slices (decisions 286 to 288). Two things it found are left: the event page's JavaScript is 308 KB against doc 11's 150 KB budget, which needs the owner's decision (doc 16), and the event layout's readiness call reloads every ticket's stock on each event page. If the owner decides to work on the budget, start with loading the ticket picker after first paint. Otherwise continue with the owner's test feedback.
+**Next for Claude:** a ten-part audit of the whole codebase ran on 5 November 2026, and its findings and phased plan are in `docs/18-codebase-hardening-plan.md`. Start at that doc's Phase 0, the ten defects, then Phase 1, the guardrails. The owner settled four decisions for it: guardrails before the restructure, hybrid TanStack Query, adopt CASL, and the event page's JavaScript budget raised to 200 KB and enforced. None of the plan is implemented yet.
+
+The earlier refactoring pass is done, in four slices (decisions 286 to 288). Two things it found are left: the event page's JavaScript is 308 KB against doc 11's 150 KB budget, which needs the owner's decision (doc 16), and the event layout's readiness call reloads every ticket's stock on each event page. If the owner decides to work on the budget, start with loading the ticket picker after first paint. Otherwise continue with the owner's test feedback.
 
 The owner tests "Refactoring pass" first, because it touches every app and changes the door app's look, then "Platform console", then "Attendee issue reports", then "Exports in the audit log", "Checkout accessibility" and "Changing a password"
 
