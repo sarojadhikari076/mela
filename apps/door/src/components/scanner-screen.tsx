@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowLeft, ChartColumn, CloudSlash, Magnifier, QrCode } from '@gravity-ui/icons';
+import { Button, Chip, Tabs } from '@heroui/react';
 import type { ScanResult } from '@ticketpulse/contracts';
 import { formatTime } from '@ticketpulse/i18n';
 import { useCallback, useRef, useState } from 'react';
@@ -104,21 +105,37 @@ export function ScannerScreen({
         <p className="text-lg">
           You’ve been taken off {event.name}, so its tickets have been removed from this phone.
         </p>
-        <button className="underline" type="button" onClick={onBack}>
+        <Button variant="secondary" onPress={onBack}>
           Choose another event
-        </button>
+        </Button>
       </main>
     );
   }
 
   const counts = state && arrivals(state);
+  const needsSignal =
+    status === 'unavailable' && !state ? (
+      <p className="flex flex-1 items-center justify-center p-6 text-center text-lg">
+        This phone needs signal once, to fetch the tickets for {event.name}. After that it can scan
+        without it.
+      </p>
+    ) : null;
+  const gettingList = (
+    <p className="flex flex-1 items-center justify-center p-6">Getting the guest list…</p>
+  );
 
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex items-center gap-2 p-3">
-        <button aria-label="Choose another event" className="p-2" type="button" onClick={onBack}>
+        <Button
+          isIconOnly
+          aria-label="Choose another event"
+          size="lg"
+          variant="ghost"
+          onPress={onBack}
+        >
           <ArrowLeft aria-hidden className="size-6" />
-        </button>
+        </Button>
         <div className="flex min-w-0 flex-1 flex-col">
           <h1 className="truncate font-semibold">{event.name}</h1>
           {gateName && <p className="truncate text-sm text-neutral-300">{gateName}</p>}
@@ -155,60 +172,71 @@ export function ScannerScreen({
         </p>
       )}
 
-      {status === 'unavailable' && !state ? (
-        <p className="flex flex-1 items-center justify-center p-6 text-center text-lg">
-          This phone needs signal once, to fetch the tickets for {event.name}. After that it can
-          scan without it.
-        </p>
-      ) : tab === 'scan' ? (
-        <CameraReader isPaused={shown !== null || isChecking} onCode={read} />
-      ) : !state ? (
-        <p className="flex flex-1 items-center justify-center p-6">Getting the guest list…</p>
-      ) : tab === 'search' ? (
-        <GuestSearch
-          isBusy={isChecking}
-          state={state}
-          timeZone={event.timezone}
-          onAdmit={(ticketId) => void check({ ticketId })}
-          onUndo={(ticketId) =>
-            void door.undo(ticketId).then((failure) => {
-              setProblem(failure);
-            })
-          }
-        />
-      ) : (
-        <StatsPanel
-          lastSyncAt={door.lastSyncAt}
-          serverStats={door.serverStats}
-          state={state}
-          timeZone={event.timezone}
-          onDismissConflicts={() => void door.dismissConflicts()}
-        />
-      )}
+      <Tabs
+        className="flex min-h-0 flex-1 flex-col gap-0"
+        selectedKey={tab}
+        onSelectionChange={(key) => {
+          const chosen = TABS.find(({ id }) => id === key);
 
-      <nav aria-label="Scanner" className="grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            aria-current={tab === id ? 'page' : undefined}
-            className={`flex min-h-16 items-center justify-center gap-2 text-lg font-semibold ${
-              tab === id ? 'bg-white text-black' : 'bg-neutral-900 text-white'
-            }`}
-            type="button"
-            onClick={() => {
-              setTab(id);
-            }}
-          >
-            <Icon aria-hidden />
-            {label}
-            {id === 'stats' && state && state.conflicts.length > 0 && (
-              <span className="rounded-full bg-amber-500 px-2 text-sm text-black">
-                {state.conflicts.length}
-              </span>
-            )}
-          </button>
-        ))}
-      </nav>
+          if (chosen) {
+            setTab(chosen.id);
+          }
+        }}
+      >
+        <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="scan">
+          {needsSignal ?? <CameraReader isPaused={shown !== null || isChecking} onCode={read} />}
+        </Tabs.Panel>
+        <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="search">
+          {needsSignal ??
+            (state ? (
+              <GuestSearch
+                isBusy={isChecking}
+                state={state}
+                timeZone={event.timezone}
+                onAdmit={(ticketId) => void check({ ticketId })}
+                onUndo={(ticketId) =>
+                  void door.undo(ticketId).then((failure) => {
+                    setProblem(failure);
+                  })
+                }
+              />
+            ) : (
+              gettingList
+            ))}
+        </Tabs.Panel>
+        <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="stats">
+          {needsSignal ??
+            (state ? (
+              <StatsPanel
+                lastSyncAt={door.lastSyncAt}
+                serverStats={door.serverStats}
+                state={state}
+                timeZone={event.timezone}
+                onDismissConflicts={() => void door.dismissConflicts()}
+              />
+            ) : (
+              gettingList
+            ))}
+        </Tabs.Panel>
+
+        {/* At the bottom, where a thumb reaches them, and big enough for gloves. */}
+        <Tabs.ListContainer className="pb-[env(safe-area-inset-bottom)]">
+          <Tabs.List aria-label="Scanner" className="w-full">
+            {TABS.map(({ id, label, icon: Icon }) => (
+              <Tabs.Tab key={id} className="h-16 flex-1 gap-2 text-lg font-semibold" id={id}>
+                <Icon aria-hidden />
+                {label}
+                {id === 'stats' && state && state.conflicts.length > 0 && (
+                  <Chip color="warning" size="sm">
+                    {state.conflicts.length}
+                  </Chip>
+                )}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs.ListContainer>
+      </Tabs>
 
       {shown && (
         <ScanResultScreen

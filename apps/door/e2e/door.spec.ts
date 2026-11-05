@@ -64,7 +64,7 @@ test('with no signal it checks tickets itself, then sends them when signal retur
   await showTicket(page, null);
 
   // Search works from the list on the phone.
-  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('tab', { name: 'Search' }).click();
   await page.getByLabel('Name, door code or order code').fill(second.manualCode);
   await page
     .getByRole('listitem')
@@ -74,7 +74,7 @@ test('with no signal it checks tickets itself, then sends them when signal retur
   await expect(resultOf(page)).toContainText('Let them in');
   await expect(resultOf(page)).toBeHidden({ timeout: 5000 });
 
-  await page.getByRole('button', { name: 'Stats' }).click();
+  await page.getByRole('tab', { name: 'Stats' }).click();
   await expect(page.getByText('2 scans are waiting for signal.')).toBeVisible();
 
   await context.setOffline(false);
@@ -83,7 +83,7 @@ test('with no signal it checks tickets itself, then sends them when signal retur
   });
 
   // The server agrees: both are in.
-  await page.getByRole('button', { name: 'Scan' }).click();
+  await page.getByRole('tab', { name: 'Scan' }).click();
   await showTicket(page, first.credential);
   await expect(resultOf(page)).toContainText('Already used', { timeout: 15_000 });
 });
@@ -134,7 +134,7 @@ test('a ticket let in elsewhere while this phone had no signal is flagged after 
   await other.close();
 
   await context.setOffline(false);
-  await page.getByRole('button', { name: 'Stats' }).click();
+  await page.getByRole('tab', { name: 'Stats' }).click();
   await expect(page.getByRole('heading', { name: 'Check these' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(name)).toBeVisible();
   await expect(page.getByText(/was already in/)).toBeVisible();

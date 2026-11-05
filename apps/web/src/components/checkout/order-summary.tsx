@@ -1,5 +1,9 @@
+'use client';
+
+import { Disclosure } from '@heroui/react';
 import type { CheckoutView } from '@ticketpulse/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
+import { useState } from 'react';
 
 function EventHeading({ checkout: { eventName, event } }: { checkout: CheckoutView }) {
   const { startsAt, timezone: timeZone, venueName, city, coverImageUrl } = event;
@@ -62,21 +66,31 @@ function Lines({ checkout }: { checkout: CheckoutView }) {
 
 /** Always in view on a wide screen, and one tap away on a phone, with the total always showing. */
 export function OrderSummary({ checkout }: { checkout: CheckoutView }) {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
     <>
-      <details className="group rounded-lg border border-border bg-surface lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-semibold">
-          <span className="text-sm font-medium">
-            <span className="group-open:hidden">Show order summary</span>
-            <span className="hidden group-open:inline">Hide order summary</span>
-          </span>
-          <span className="tabular-nums">{formatMoney(checkout.total)}</span>
-        </summary>
-        <div className="flex flex-col gap-3 px-4 pb-4">
-          <EventHeading checkout={checkout} />
-          <Lines checkout={checkout} />
-        </div>
-      </details>
+      <Disclosure
+        className="rounded-lg border border-border bg-surface lg:hidden"
+        isExpanded={isOpen}
+        onExpandedChange={setIsOpen}
+      >
+        <Disclosure.Heading>
+          <Disclosure.Trigger className="flex w-full items-center justify-between gap-4 p-4 font-semibold">
+            <span className="flex items-center gap-2 text-sm font-medium">
+              {isOpen ? 'Hide order summary' : 'Show order summary'}
+              <Disclosure.Indicator />
+            </span>
+            <span className="tabular-nums">{formatMoney(checkout.total)}</span>
+          </Disclosure.Trigger>
+        </Disclosure.Heading>
+        <Disclosure.Content>
+          <Disclosure.Body className="flex flex-col gap-3 px-4 pb-4">
+            <EventHeading checkout={checkout} />
+            <Lines checkout={checkout} />
+          </Disclosure.Body>
+        </Disclosure.Content>
+      </Disclosure>
 
       <section
         aria-label="Order summary"

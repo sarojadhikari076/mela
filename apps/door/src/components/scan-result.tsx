@@ -47,6 +47,8 @@ export function ScanResultScreen({
   const Icon = ICONS[tone];
   const { ticket, firstAdmission, otherEventName, allowedGateNames } = result;
 
+  // The whole screen is the colour of the answer, and a tap anywhere dismisses it, so it's a plain
+  // button rather than a HeroUI one restyled out of recognition.
   return (
     <button
       className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-6 text-center text-white ${BACKGROUNDS[tone]}`}

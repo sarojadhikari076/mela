@@ -100,6 +100,7 @@ export function TicketCard({
         )}
         <Card.Title className="min-w-0 flex-1 text-sm leading-5 break-words">
           {onOpen ? (
+            // Plain, because it's the card's whole-card target and must look like the title.
             <button
               className="text-left outline-none after:absolute after:inset-0 hover:underline focus-visible:underline"
               type="button"

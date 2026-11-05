@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 
 import { Kpi, KpiGroup } from '../../../../components/charts/kpi';
 import { Panel } from '../../../../components/panel';
-import { RetryQueueButton } from '../../../../components/platform/platform-actions';
+import { QueueTable } from '../../../../components/platform/queue-table';
 import { PageHeader } from '../../../../components/shell/page-header';
 import { getPlatformSystem } from '../../../../lib/platform';
 import { describeBytes, describeDuration } from '../../../../lib/platform-labels';
@@ -145,61 +145,7 @@ export default async function PlatformSystemPage() {
         description="Every BullMQ queue the API and worker use, found in Redis"
         title="Background queues"
       >
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <caption className="sr-only">Background queues</caption>
-            <thead className="text-left text-xs text-muted">
-              <tr className="border-b border-separator">
-                <th className="py-2 pr-4 font-medium" scope="col">
-                  Queue
-                </th>
-                <th className="py-2 pr-4 font-medium" scope="col">
-                  Runs
-                </th>
-                <th className="py-2 pr-4 text-end font-medium" scope="col">
-                  Waiting
-                </th>
-                <th className="py-2 pr-4 text-end font-medium" scope="col">
-                  Active
-                </th>
-                <th className="py-2 pr-4 text-end font-medium" scope="col">
-                  Delayed
-                </th>
-                <th className="py-2 pr-4 text-end font-medium" scope="col">
-                  Failed
-                </th>
-                <th className="py-2 text-end font-medium" scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-separator">
-              {queues.map((queue) => (
-                <tr key={queue.name}>
-                  <th className="py-2 pr-4 text-left font-mono font-normal" scope="row">
-                    {queue.name}
-                  </th>
-                  <td className="py-2 pr-4 text-muted">
-                    {queue.repeatable
-                      .map(({ name, every }) => `${name} every ${every}`)
-                      .join(', ') || 'When asked'}
-                  </td>
-                  <td className="py-2 pr-4 text-end tabular-nums">{formatCount(queue.waiting)}</td>
-                  <td className="py-2 pr-4 text-end tabular-nums">{formatCount(queue.active)}</td>
-                  <td className="py-2 pr-4 text-end tabular-nums">{formatCount(queue.delayed)}</td>
-                  <td
-                    className={`py-2 pr-4 text-end tabular-nums ${queue.failed > 0 ? 'text-danger' : ''}`}
-                  >
-                    {formatCount(queue.failed)}
-                  </td>
-                  <td className="py-2 text-end">
-                    {isAdmin && <RetryQueueButton failed={queue.failed} name={queue.name} />}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <QueueTable isAdmin={isAdmin} queues={queues} />
       </Panel>
 
       <Panel description="Keys are removed from each reason" title="Recent failures">

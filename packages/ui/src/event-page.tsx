@@ -1,3 +1,4 @@
+import { Link } from '@heroui/react';
 import type { ReactNode } from 'react';
 
 export type EventPageTicket = {
@@ -150,7 +151,7 @@ export function EventPage({
               <p className="text-sm">By {organiser}</p>
             </div>
             {links.map(({ label, href }) => (
-              <a
+              <Link
                 key={label}
                 className="text-sm underline underline-offset-4 hover:no-underline"
                 href={href}
@@ -158,7 +159,7 @@ export function EventPage({
                 target="_blank"
               >
                 {label}
-              </a>
+              </Link>
             ))}
           </div>
           <div className="min-h-6 font-semibold">{fromPrice}</div>

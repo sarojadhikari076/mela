@@ -62,6 +62,7 @@ export function SortableCard({
           // Above the card's whole-card target, so pressing these doesn't open the ticket.
           <div className="relative z-10 -my-1.5 -mr-1.5 flex shrink-0 items-center">
             {!isDragDisabled && (
+              // Plain, because dnd-kit's pointer listeners need the element React Aria's press handling would take.
               <button
                 ref={setActivatorNodeRef}
                 aria-label={`Reorder ${ticket.name}`}
@@ -124,6 +125,7 @@ export function SortableColumn({
         <Chip size="sm">{tickets.length}</Chip>
         <div className="ml-auto flex shrink-0 items-center">
           {!isDragDisabled && (
+            // Plain, because dnd-kit's pointer listeners need the element React Aria's press handling would take.
             <button
               ref={setActivatorNodeRef}
               aria-label={`Reorder ${category.name}`}

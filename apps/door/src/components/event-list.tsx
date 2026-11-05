@@ -50,10 +50,12 @@ export function EventList({
         <ul className="flex flex-col gap-3">
           {events.map((event) => (
             <li key={event.id}>
-              <button
-                className="flex min-h-20 w-full items-center justify-between gap-3 rounded-xl bg-neutral-900 p-4 text-left"
-                type="button"
-                onClick={() => {
+              <Button
+                fullWidth
+                className="h-auto min-h-20 justify-between gap-3 p-4 text-left whitespace-normal"
+                size="lg"
+                variant="secondary"
+                onPress={() => {
                   onChoose(event);
                 }}
               >
@@ -66,7 +68,7 @@ export function EventList({
                   <span className="text-xs text-neutral-400">{event.organizationName}</span>
                 </span>
                 <ChevronRight aria-hidden className="shrink-0" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

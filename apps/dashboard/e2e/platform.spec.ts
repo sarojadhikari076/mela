@@ -77,7 +77,7 @@ test.describe('the platform console, as a platform admin', () => {
       });
     }
 
-    await expect(page.getByRole('table')).toContainText('heartbeat');
+    await expect(page.getByRole('grid', { name: 'Background queues' })).toContainText('heartbeat');
   });
 
   test('suspends an organisation, which stops its event page, and reinstates it', async ({

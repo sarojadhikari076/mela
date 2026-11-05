@@ -1,6 +1,7 @@
+import { Link } from '@heroui/react';
 import { Logo } from '@ticketpulse/ui';
 import type { Route } from 'next';
-import Link from 'next/link';
+import NextLink from 'next/link';
 
 import { dashboardUrl } from '../lib/site';
 
@@ -44,9 +45,12 @@ export function SiteFooter() {
             <ul className="flex flex-col gap-2">
               {links.map(({ href, label }) => (
                 <li key={href}>
-                  <Link className="text-muted transition-colors hover:text-foreground" href={href}>
+                  <NextLink
+                    className="text-muted transition-colors hover:text-foreground"
+                    href={href}
+                  >
                     {label}
-                  </Link>
+                  </NextLink>
                 </li>
               ))}
             </ul>
@@ -58,20 +62,20 @@ export function SiteFooter() {
           </h2>
           <ul className="flex flex-col gap-2">
             <li>
-              <a
+              <Link
                 className="text-muted transition-colors hover:text-foreground"
                 href={dashboardUrl('/sign-in')}
               >
                 Organiser sign in
-              </a>
+              </Link>
             </li>
             <li>
-              <a
+              <Link
                 className="text-muted transition-colors hover:text-foreground"
                 href={dashboardUrl()}
               >
                 Start selling
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>

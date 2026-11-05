@@ -8,7 +8,7 @@ import {
   Plus,
   TrashBin,
 } from '@gravity-ui/icons';
-import { Button, Chip, ProgressBar, Label } from '@heroui/react';
+import { Button, Chip, Label, Link, ProgressBar } from '@heroui/react';
 import { attempt, doorControllerArchiveGate, doorControllerRemove } from '@ticketpulse/api-client';
 import type {
   EventScopedRole,
@@ -120,7 +120,7 @@ export function DoorManager({
       <Panel
         action={
           doorUrl && (
-            <a
+            <Link
               className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
               href={doorUrl}
               rel="noreferrer"
@@ -128,7 +128,7 @@ export function DoorManager({
             >
               <ArrowUpRightFromSquare aria-hidden />
               Open the scanner
-            </a>
+            </Link>
           )
         }
         description="Live, from every scanner that's online."

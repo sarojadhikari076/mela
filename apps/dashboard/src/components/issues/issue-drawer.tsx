@@ -17,6 +17,7 @@ import {
   DrawerHeader,
   DrawerHeading,
   Label,
+  Link,
   ListBox,
   Radio,
   RadioGroup,
@@ -47,7 +48,7 @@ import {
 } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Route } from 'next';
-import Link from 'next/link';
+import NextLink from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -588,19 +589,13 @@ export function IssueDrawer({
                     </span>
                   </Fact>
                   <Fact label="Contact">
-                    <a
-                      className="underline underline-offset-4 break-all"
-                      href={`mailto:${issue.reporterEmail}`}
-                    >
+                    <Link className="break-all" href={`mailto:${issue.reporterEmail}`}>
                       {issue.reporterEmail}
-                    </a>
+                    </Link>
                     {issue.reporterPhone && (
-                      <a
-                        className="block underline underline-offset-4"
-                        href={`tel:${issue.reporterPhone}`}
-                      >
+                      <Link className="block" href={`tel:${issue.reporterPhone}`}>
                         {issue.reporterPhone}
-                      </a>
+                      </Link>
                     )}
                   </Fact>
                 </>
@@ -611,21 +606,22 @@ export function IssueDrawer({
               <Fact label="Reported">{formatDateTime(issue.createdAt, { timeZone: LONDON })}</Fact>
               {issue.orderId && issue.orderCode && (
                 <Fact label="Order">
-                  <Link
+                  <NextLink
                     className="inline-flex items-center gap-1 underline underline-offset-4"
                     href={`/orders?order=${issue.orderId}` as Route}
                   >
                     <Receipt aria-hidden className="size-3.5" />
                     {issue.orderCode}
-                  </Link>
+                  </NextLink>
                 </Fact>
               )}
               {issue.related && (
                 <Fact label="Matched with">
-                  <button
-                    className="inline-flex items-center gap-1 text-left underline underline-offset-4"
-                    type="button"
-                    onClick={() => {
+                  <Button
+                    className="-ms-2 text-start whitespace-normal"
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => {
                       if (issue.related) {
                         onOpen(issue.related.id);
                       }
@@ -633,7 +629,7 @@ export function IssueDrawer({
                   >
                     <LinkIcon aria-hidden className="size-3.5" />
                     {issue.related.reference}: {issue.related.summary}
-                  </button>
+                  </Button>
                 </Fact>
               )}
               {issue.details && (

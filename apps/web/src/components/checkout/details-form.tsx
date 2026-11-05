@@ -256,16 +256,17 @@ export function DetailsForm({
             control={control}
             description={
               suggestion ? (
-                <button
-                  className="text-left underline underline-offset-2"
-                  type="button"
-                  onClick={() => {
+                <Button
+                  className="-ms-2 text-start whitespace-normal"
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => {
                     setValue('email', suggestion, { shouldValidate: true });
                     setSuggestion(null);
                   }}
                 >
                   Did you mean {suggestion}?
-                </button>
+                </Button>
               ) : (
                 'Your tickets go here.'
               )

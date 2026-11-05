@@ -1,6 +1,7 @@
 export { artworkGradient } from './artwork.js';
 export { EmptyState } from './empty-state.js';
 export { FormTextField, type FormTextFieldProps } from './form-text-field.js';
+export { GlobalErrorDocument } from './global-error-document.js';
 export { HydrationMarker } from './hydration-marker.js';
 export { Logo } from './logo.js';
 export { Segmented, type SegmentedOption } from './segmented.js';

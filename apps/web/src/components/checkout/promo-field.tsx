@@ -1,7 +1,7 @@
 'use client';
 
 import { Tag, Xmark } from '@gravity-ui/icons';
-import { Button, FieldError, Input, Label, Spinner, TextField } from '@heroui/react';
+import { Button, FieldError, Form, Input, Label, Spinner, TextField } from '@heroui/react';
 import {
   attempt,
   checkoutsControllerApplyPromoCode,
@@ -97,7 +97,7 @@ export function PromoField({
   }
 
   return (
-    <form method="post" onSubmit={apply}>
+    <Form method="post" onSubmit={apply}>
       <TextField
         fullWidth
         autoFocus
@@ -129,6 +129,6 @@ export function PromoField({
         </div>
         <FieldError>{error}</FieldError>
       </TextField>
-    </form>
+    </Form>
   );
 }

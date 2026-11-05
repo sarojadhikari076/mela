@@ -1,5 +1,5 @@
 import { ChartAreaStacked, Ticket } from '@gravity-ui/icons';
-import { Alert } from '@heroui/react';
+import { Alert, Link } from '@heroui/react';
 import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import { formatCount, formatDateTime, formatMoney, formatPercent } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
@@ -326,14 +326,14 @@ export default async function EventPage({
               </Fact>
               <Fact label="Web address">
                 {event.status === 'PUBLISHED' || event.status === 'CANCELLED' ? (
-                  <a
+                  <Link
                     className="break-all underline decoration-muted/50 hover:decoration-current"
                     href={`${process.env.WEB_URL ?? ''}/e/${event.slug}`}
                     rel="noreferrer"
                     target="_blank"
                   >
                     /e/{event.slug}
-                  </a>
+                  </Link>
                 ) : (
                   <span className="break-all">/e/{event.slug}</span>
                 )}

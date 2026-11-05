@@ -8,6 +8,7 @@ import {
   DrawerCloseTrigger,
   DrawerHeader,
   DrawerHeading,
+  Link,
   Skeleton,
 } from '@heroui/react';
 import {
@@ -143,9 +144,9 @@ function OrderDetails({
       >
         <div className="flex flex-col text-sm">
           <span className="font-medium">{order.buyerName}</span>
-          <a className="break-all hover:underline" href={`mailto:${order.email}`}>
+          <Link className="break-all" href={`mailto:${order.email}`}>
             {order.email}
-          </a>
+          </Link>
           {phone && <span>{phone}</span>}
           {address.length > 0 && (
             <address className="pt-1 text-muted not-italic">{address.join(', ')}</address>

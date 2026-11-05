@@ -1,14 +1,14 @@
 'use client';
 
 import { ArrowDownToLine, Calendar, CircleExclamation, MapPin, Printer } from '@gravity-ui/icons';
-import { Button, buttonVariants, Skeleton, Spinner } from '@heroui/react';
+import { Button, buttonVariants, Link, Skeleton, Spinner } from '@heroui/react';
 import { orderTicketsControllerFind, orderTicketsControllerPdf } from '@ticketpulse/api-client';
 import { googleCalendarUrl, orderTicketsSchema, toIcs } from '@ticketpulse/contracts';
 import type { CalendarEvent, OrderTickets } from '@ticketpulse/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Route } from 'next';
-import Link from 'next/link';
+import NextLink from 'next/link';
 import { useParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
@@ -225,9 +225,9 @@ export function OrderTicketsView() {
     return (
       <EmptyState
         action={
-          <Link className={buttonVariants()} href="/find-tickets">
+          <NextLink className={buttonVariants()} href="/find-tickets">
             Find my tickets
-          </Link>
+          </NextLink>
         }
         icon={CircleExclamation}
         size="lg"
@@ -318,16 +318,16 @@ export function OrderTicketsView() {
           )}
         </dl>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <Link className="underline underline-offset-4" href={`/e/${eventSlug}` as Route}>
+          <NextLink className="underline underline-offset-4" href={`/e/${eventSlug}` as Route}>
             About this event
-          </Link>
+          </NextLink>
           {/* The order's token rides in the fragment, so the report is linked to this order. */}
-          <a
+          <Link
             className="underline underline-offset-4"
             href={`/e/${eventSlug}/help?order=${order.code}${typeof window === 'undefined' ? '' : window.location.hash}`}
           >
             Lost something, or a problem? Report it
-          </a>
+          </Link>
         </div>
       </footer>
     </div>
