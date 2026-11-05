@@ -24,6 +24,7 @@ import {
   type ReportIssue,
   type ReportIssueInput,
 } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -31,7 +32,6 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { Problem } from '../problem';
-import { IssueField } from './issue-field';
 
 const UNREACHABLE = "We couldn't reach the server, so nothing was sent. Try again in a moment.";
 
@@ -241,7 +241,8 @@ export function ReportIssueForm({
           )}
         />
 
-        <IssueField
+        <FormTextField
+          autoComplete="off"
           isRequired
           control={control}
           description="A few words, such as “Lost a blue rucksack”."
@@ -249,27 +250,35 @@ export function ReportIssueForm({
           name="summary"
         />
         {isItem && (
-          <IssueField
+          <FormTextField
+            autoComplete="off"
+            isRequired={false}
             control={control}
             description="Colour, brand, anything inside it. Leave out card numbers."
             label={kind === 'FOUND_ITEM' ? 'What did you find?' : 'What did you lose?'}
             name="item"
           />
         )}
-        <IssueField
+        <FormTextField
+          autoComplete="off"
+          isRequired={false}
           control={control}
           label="Where?"
           description="Such as “By the main stage bar”."
           name="location"
         />
-        <IssueField
+        <FormTextField
+          autoComplete="off"
+          isRequired={false}
           control={control}
           label="When?"
           description="Such as “About 9pm on Saturday”."
           name="when"
         />
-        <IssueField
+        <FormTextField
+          isRequired={false}
           multiline
+          rows={4}
           control={control}
           description="Anything else that would help. Don’t include passwords or card details."
           label="More details"
@@ -278,14 +287,14 @@ export function ReportIssueForm({
 
         <fieldset className="flex flex-col gap-4 border-t border-separator pt-5">
           <legend className="pb-2 font-medium">How we reach you</legend>
-          <IssueField
+          <FormTextField
             isRequired
             autoComplete="name"
             control={control}
             label="Your name"
             name="name"
           />
-          <IssueField
+          <FormTextField
             isRequired
             autoComplete="email"
             control={control}
@@ -294,7 +303,8 @@ export function ReportIssueForm({
             name="email"
             type="email"
           />
-          <IssueField
+          <FormTextField
+            isRequired={false}
             autoComplete="tel"
             control={control}
             description="Optional, for something the team needs to sort quickly."

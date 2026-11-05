@@ -8,6 +8,7 @@ import type {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { pageWindow } from '../../../core/http/pagination.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
@@ -72,10 +73,6 @@ export type ReporterUpdate = {
   update: 'REPLY' | 'RESOLVED' | 'CLOSED';
   messageId: string | null;
 };
-
-function isUniqueViolation(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
-}
 
 /**
  * Reads go through the tenant client, which limits door staff to their events. Writes that also

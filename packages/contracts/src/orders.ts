@@ -10,6 +10,7 @@ import {
   UK_POSTCODE_PATTERN,
 } from './checkout.js';
 import { COUNTRY_CODES } from './countries.js';
+import { ORDER_STATUSES } from './order-status.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 /** Orders hold names and emails, and the door only needs to find a ticket (doc 03). */
@@ -24,7 +25,6 @@ export const ORDER_REFUND_ROLES = ['owner', 'admin', 'finance'] as const;
 /** Looking after a buyer: their details, their email and a copy of their tickets. */
 export const ORDER_EDITOR_ROLES = ['owner', 'admin', 'event_manager', 'finance'] as const;
 
-export const ORDER_STATUSES = ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'CANCELLED'] as const;
 /** A guest is an order nobody paid for, so it never counts as a sale (doc 14). */
 export const ORDER_KINDS = ['SALE', 'GUEST'] as const;
 export const ORDER_SORTS = ['paidAt', 'total', 'code', 'buyer'] as const;

@@ -15,11 +15,12 @@ import {
 } from '@heroui/react';
 import { attempt, ordersControllerTicketSales } from '@ticketpulse/api-client';
 import {
-  ticketSalesSchema,
   type CategoryView,
   type OptionGroupView,
+  ORDER_STATUS_LABELS,
   type PoolView,
   type TicketSales,
+  ticketSalesSchema,
 } from '@ticketpulse/contracts';
 import { formatCount, formatLongDate, formatMoney } from '@ticketpulse/i18n';
 import type { Route } from 'next';
@@ -37,7 +38,7 @@ import {
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { ActionLink } from '../action-link';
 import { Sparkline } from '../charts/sparkline';
-import { ORDER_STATUS_LABELS } from '../orders/order-labels';
+import { Fact } from '../fact';
 import { SideDrawer } from '../side-drawer';
 
 /** Still loading, or the figures themselves, or null for a role that can't read sales. */
@@ -71,15 +72,6 @@ function Section({
       </div>
       {children}
     </section>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-6">
-      <dt className="shrink-0 text-sm text-muted">{label}</dt>
-      <dd className="text-right text-sm break-words">{children}</dd>
-    </div>
   );
 }
 
@@ -262,12 +254,20 @@ export function TicketDetailsDrawer({
 
         <Section title="Price">
           <dl className="flex flex-col gap-2">
-            <Fact label="How buyers pay">{TICKET_KIND_LABELS[ticket.kind]}</Fact>
+            <Fact layout="apart" label="How buyers pay">
+              {TICKET_KIND_LABELS[ticket.kind]}
+            </Fact>
             {ticket.kind !== 'FREE' && (
               <>
-                <Fact label="Ticket price">{formatMoney(price)}</Fact>
-                <Fact label="Buyers pay">{formatMoney(buyerPays)}</Fact>
-                <Fact label="You receive">{formatMoney(organiserReceives)}</Fact>
+                <Fact layout="apart" label="Ticket price">
+                  {formatMoney(price)}
+                </Fact>
+                <Fact layout="apart" label="Buyers pay">
+                  {formatMoney(buyerPays)}
+                </Fact>
+                <Fact layout="apart" label="You receive">
+                  {formatMoney(organiserReceives)}
+                </Fact>
               </>
             )}
           </dl>
@@ -275,21 +275,49 @@ export function TicketDetailsDrawer({
 
         <Section title="Details">
           <dl className="flex flex-col gap-2">
-            <Fact label="Type">{TICKET_ITEM_TYPE_LABELS[ticket.itemType]}</Fact>
-            <Fact label="Who can see it">{TICKET_VISIBILITY_LABELS[ticket.visibility]}</Fact>
-            <Fact label="Per order">
+            <Fact layout="apart" label="Type">
+              {TICKET_ITEM_TYPE_LABELS[ticket.itemType]}
+            </Fact>
+            <Fact layout="apart" label="Who can see it">
+              {TICKET_VISIBILITY_LABELS[ticket.visibility]}
+            </Fact>
+            <Fact layout="apart" label="Per order">
               {ticket.minPerOrder} to {ticket.maxPerOrder}
             </Fact>
             {ticket.minimumAge !== null && (
-              <Fact label="Minimum age">{ticket.minimumAge} and over</Fact>
+              <Fact layout="apart" label="Minimum age">
+                {ticket.minimumAge} and over
+              </Fact>
             )}
-            {ticket.saleMode === 'ADD_ON' && <Fact label="Sold">Only with another ticket</Fact>}
-            {releaseAfter && <Fact label="Release after">{releaseAfter}</Fact>}
-            {ticket.timing && <Fact label="Sales">{ticket.timing}</Fact>}
-            {ticket.entry && <Fact label="Entry">{ticket.entry}</Fact>}
-            {poolNames.length > 0 && <Fact label="Shared capacity">{poolNames.join(', ')}</Fact>}
+            {ticket.saleMode === 'ADD_ON' && (
+              <Fact layout="apart" label="Sold">
+                Only with another ticket
+              </Fact>
+            )}
+            {releaseAfter && (
+              <Fact layout="apart" label="Release after">
+                {releaseAfter}
+              </Fact>
+            )}
+            {ticket.timing && (
+              <Fact layout="apart" label="Sales">
+                {ticket.timing}
+              </Fact>
+            )}
+            {ticket.entry && (
+              <Fact layout="apart" label="Entry">
+                {ticket.entry}
+              </Fact>
+            )}
+            {poolNames.length > 0 && (
+              <Fact layout="apart" label="Shared capacity">
+                {poolNames.join(', ')}
+              </Fact>
+            )}
             {optionNames.length > 0 && (
-              <Fact label="Buyers are asked">{optionNames.join(', ')}</Fact>
+              <Fact layout="apart" label="Buyers are asked">
+                {optionNames.join(', ')}
+              </Fact>
             )}
           </dl>
         </Section>

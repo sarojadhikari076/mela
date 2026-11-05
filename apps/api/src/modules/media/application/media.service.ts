@@ -2,8 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 import type { ImageKind, ImageUpload, ImageUploadInput, ImageView } from '@ticketpulse/contracts';
-import { MAX_IMAGE_BYTES } from '@ticketpulse/contracts';
-import { z } from 'zod';
+import { isUuid, MAX_IMAGE_BYTES } from '@ticketpulse/contracts';
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
@@ -109,7 +108,7 @@ export class MediaService {
 
   /** Safe to repeat, so a browser that lost the response can simply ask again. */
   async complete(eventId: string, id: string): Promise<ImageView> {
-    const record = z.uuid().safeParse(id).success ? await this.media.find(id, eventId) : null;
+    const record = isUuid(id) ? await this.media.find(id, eventId) : null;
 
     if (!record) {
       throw new ImageNotFoundError();

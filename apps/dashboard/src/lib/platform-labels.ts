@@ -12,7 +12,6 @@ import type {
   PayoutStatus,
   PlatformAction,
   PlatformAttentionKind,
-  PlatformRole,
 } from '@ticketpulse/contracts';
 import type { Route } from 'next';
 
@@ -29,11 +28,6 @@ export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?
   { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
   { href: '/platform/system', label: 'System', icon: Server },
 ];
-
-export const PLATFORM_ROLE_LABELS: Record<PlatformRole, string> = {
-  ADMIN: 'Platform admin',
-  SUPPORT: 'Support',
-};
 
 export const DISCOVERY_LABELS: Record<EventDiscovery, string> = {
   PENDING: 'In review',

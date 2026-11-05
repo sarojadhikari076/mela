@@ -31,6 +31,7 @@
     "@ticketpulse/i18n": "workspace:*",
     "next-themes": "catalog:",
     "react-aria-components": "catalog:",
+    "react-hook-form": "catalog:",
     "tailwindcss": "catalog:"
   },
   "peerDependencies": {

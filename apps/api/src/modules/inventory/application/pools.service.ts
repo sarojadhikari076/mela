@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { PoolInput, PoolList, PoolView } from '@ticketpulse/contracts';
-import { z } from 'zod';
+import { isUuid } from '@ticketpulse/contracts';
 
 import { parseVersion } from '../../../core/http/if-match.js';
 import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
@@ -35,7 +35,7 @@ export class PoolsService {
   ): Promise<PoolView> {
     await this.events.find(eventId);
 
-    if (!z.uuid().safeParse(poolId).success) {
+    if (!isUuid(poolId)) {
       throw new PoolNotFoundError();
     }
 

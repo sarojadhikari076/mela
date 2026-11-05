@@ -17,7 +17,7 @@ import {
   type ReporterMessageInput,
 } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import { EmptyState, FormTextField } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -26,7 +26,6 @@ import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { Problem } from '../problem';
-import { IssueField } from './issue-field';
 
 /** UK-first (doc 00). Reporters have no saved timezone, and the event's isn't sent to them. */
 const LONDON = 'Europe/London';
@@ -89,7 +88,14 @@ function Reply({
       onSubmit={(event) => void handleSubmit(send)(event)}
     >
       {error && <Problem message={error} />}
-      <IssueField multiline control={control} label="Add a reply" name="body" />
+      <FormTextField
+        isRequired={false}
+        multiline
+        rows={4}
+        control={control}
+        label="Add a reply"
+        name="body"
+      />
       <Button className="self-start" isPending={formState.isSubmitting} type="submit">
         {({ isPending }) => (
           <>

@@ -1,34 +1,32 @@
+import { ORGANIZATION_ROLE_LABELS, type OrganizationRole } from '@ticketpulse/contracts';
+
 import type { EmailSite } from './components/layout.js';
 import { renderEmail, type RenderedEmail } from './render.js';
 import { NoticeEmail } from './templates/notice-email.js';
 
 /** Emails to the people who run an organisation, about their team, events and payouts. */
 
-export type TeamRole = 'owner' | 'admin' | 'event_manager' | 'finance' | 'door_staff';
+export type TeamRole = OrganizationRole;
 
-const ROLES: Record<TeamRole, { name: string; article: string; can: string }> = {
+/** What a role is called comes from contracts, so the dashboard and emails always agree. */
+const ROLES: Record<TeamRole, { article: string; can: string }> = {
   owner: {
-    name: 'Owner',
     article: 'the owner',
     can: 'Everything, including payouts and the team.',
   },
   admin: {
-    name: 'Admin',
     article: 'an admin',
     can: 'Everything except payouts, including the team.',
   },
   event_manager: {
-    name: 'Event manager',
     article: 'an event manager',
     can: 'Creates and edits events, tickets and promotions, and reads orders.',
   },
   finance: {
-    name: 'Finance',
     article: 'finance',
     can: 'Reads events and orders, and handles refunds and finance.',
   },
   door_staff: {
-    name: 'Door staff',
     article: 'door staff',
     can: 'Scans tickets at the events and gates they’re given.',
   },
@@ -55,7 +53,7 @@ export function renderInvitationEmail({
       details={[
         { label: 'Organisation', value: organizationName },
         { label: 'Invited by', value: inviterName },
-        { label: 'Your role', value: ROLES[role].name },
+        { label: 'Your role', value: ORGANIZATION_ROLE_LABELS[role] },
         { label: 'What it can do', value: ROLES[role].can },
       ]}
       eyebrow="Team invitation"
@@ -86,13 +84,13 @@ export function renderRoleChangedEmail({
   changedBy: string;
 }): Promise<RenderedEmail> {
   return renderEmail(
-    `Your role at ${organizationName} is now ${ROLES[after].name}`,
+    `Your role at ${organizationName} is now ${ORGANIZATION_ROLE_LABELS[after]}`,
     <NoticeEmail
       action={{ label: 'Open the dashboard', url: site.dashboardUrl }}
       audience="organiser"
       details={[
-        { label: 'Was', value: ROLES[before].name },
-        { label: 'Now', value: ROLES[after].name },
+        { label: 'Was', value: ORGANIZATION_ROLE_LABELS[before] },
+        { label: 'Now', value: ORGANIZATION_ROLE_LABELS[after] },
         { label: 'What it can do', value: ROLES[after].can },
         { label: 'Changed by', value: changedBy },
       ]}

@@ -12,12 +12,12 @@ import {
   type OrderDetail,
   type TicketAttendee,
 } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
-import { FormTextField } from '../form-text-field';
 
 type Ticket = OrderDetail['tickets'][number];
 

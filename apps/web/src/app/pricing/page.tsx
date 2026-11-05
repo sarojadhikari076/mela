@@ -1,9 +1,9 @@
 import { Check } from '@gravity-ui/icons';
-import { formatMoney } from '@ticketpulse/i18n';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import type { Metadata } from 'next';
 
 import { FeeCalculator } from '../../components/marketing/fee-calculator';
+import { gbp } from '../../components/marketing/gbp';
 import {
   ClosingCall,
   Container,
@@ -14,7 +14,6 @@ import {
   StartLink,
 } from '../../components/marketing/layout';
 
-const gbp = (amountMinor: number) => formatMoney({ amountMinor, currency: 'GBP' });
 const { percentBp, fixedMinor, capMinor } = STANDARD_FEE_SCHEDULE;
 const FEE = `${String(percentBp / 100)}% + ${String(fixedMinor)}p`;
 const CAP = gbp(capMinor);

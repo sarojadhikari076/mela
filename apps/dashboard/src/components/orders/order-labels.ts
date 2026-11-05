@@ -5,15 +5,13 @@ import type {
   Refund,
   RefundReason,
 } from '@ticketpulse/contracts';
-import { ORDER_STATUSES, REFUND_REASONS, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import {
+  ORDER_STATUS_LABELS,
+  ORDER_STATUSES,
+  REFUND_REASONS,
+  SUPPORTED_CURRENCIES,
+} from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
-
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  PAID: 'Paid',
-  PARTIALLY_REFUNDED: 'Partly refunded',
-  REFUNDED: 'Refunded',
-  CANCELLED: 'Cancelled',
-};
 
 export const ORDER_STATUS_COLORS: Record<
   OrderStatus,

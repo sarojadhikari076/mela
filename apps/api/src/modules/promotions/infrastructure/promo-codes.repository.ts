@@ -9,6 +9,7 @@ import type {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
+import { isForeignKeyViolation, isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { pageWindow } from '../../../core/http/pagination.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
@@ -29,8 +30,6 @@ import {
 } from '../domain/promo-errors.js';
 
 const WITH_TICKETS = { tickets: { select: { ticketTypeId: true } } } as const;
-const UNIQUE_VIOLATION = 'P2002';
-const FOREIGN_KEY_VIOLATION = 'P2003';
 const WITHIN_LIMIT_CONSTRAINT = 'promo_code_uses_within_limit';
 /** Eight random characters rarely clash, so this only covers a very unlucky run. */
 const GENERATION_ATTEMPTS = 3;
@@ -128,13 +127,11 @@ function stateFilter(
 }
 
 function translate(error: unknown): unknown {
-  const code = (error as { code?: string } | null)?.code;
-
-  if (code === UNIQUE_VIOLATION) {
+  if (isUniqueViolation(error)) {
     return new PromoCodeTakenError();
   }
 
-  if (code === FOREIGN_KEY_VIOLATION) {
+  if (isForeignKeyViolation(error)) {
     return new PromoTicketNotInEventError();
   }
 

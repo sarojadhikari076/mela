@@ -20,13 +20,13 @@ import {
   type LogIssue,
   type LogIssueInput,
 } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
 import { FormSelectField } from '../form-select-field';
-import { FormTextField } from '../form-text-field';
 import { SideDrawer } from '../side-drawer';
 import { ISSUE_KIND_LABELS } from './issue-labels';
 

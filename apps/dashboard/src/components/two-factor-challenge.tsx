@@ -4,6 +4,7 @@ import { ArrowRightToSquare, Key } from '@gravity-ui/icons';
 import { Button, Checkbox, Form, Label, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { backupCodeSchema, type BackupCodeInput } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -12,7 +13,6 @@ import { useForm } from 'react-hook-form';
 import { authClient, runAuthCall } from '../lib/auth-client';
 import { CodeInput } from './code-input';
 import { FormError } from './form-error';
-import { FormTextField } from './form-text-field';
 import { TextLink } from './text-link';
 
 const TIMED_OUT = 'Your sign-in timed out. Sign in again.';

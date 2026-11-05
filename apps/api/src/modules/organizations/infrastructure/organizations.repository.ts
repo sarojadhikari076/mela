@@ -10,19 +10,14 @@ import {
   type VatSettings,
 } from '@ticketpulse/contracts';
 
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
 import { MEMBER_REMOVED_TOPIC, MEMBER_ROLE_CHANGED_TOPIC } from './team-notices.js';
 
-const UNIQUE_VIOLATION = 'P2002';
-
 export type MemberRecord = { id: string; userId: string; role: OrganizationRole; joinedAt: Date };
-
-function isUniqueViolation(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
-}
 
 const ORGANIZATION_WITH_SUSPENSION = {
   id: true,

@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
-import { canGrantRole } from '@ticketpulse/contracts';
 import type {
   InvitationPreview,
   InvitationState,
@@ -9,7 +8,7 @@ import type {
   InviteMemberInput,
   Membership,
 } from '@ticketpulse/contracts';
-import { z } from 'zod';
+import { canGrantRole, isUuid } from '@ticketpulse/contracts';
 
 import { EnvService } from '../../../core/config/env.service.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
@@ -104,7 +103,7 @@ export class InvitationsService {
 
   async resend(id: string): Promise<void> {
     const renewed =
-      z.uuid().safeParse(id).success &&
+      isUuid(id) &&
       (await this.invitations.renew(this.tenant.organizationId, id, newNonce(), this.expiry()));
 
     if (!renewed) {
@@ -113,9 +112,7 @@ export class InvitationsService {
   }
 
   async revoke(id: string): Promise<void> {
-    const revoked =
-      z.uuid().safeParse(id).success &&
-      (await this.invitations.revoke(this.tenant.organizationId, id));
+    const revoked = isUuid(id) && (await this.invitations.revoke(this.tenant.organizationId, id));
 
     if (!revoked) {
       throw new InvitationNotFoundError();

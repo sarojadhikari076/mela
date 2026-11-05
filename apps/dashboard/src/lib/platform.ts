@@ -1,4 +1,5 @@
 import {
+  getApiClient,
   platformControllerAuditLog,
   platformControllerDescribeSystem,
   platformControllerOrders,
@@ -28,8 +29,6 @@ import {
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { z } from 'zod';
-
-import { getApiClient } from './api';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 

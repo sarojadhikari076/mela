@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
@@ -9,17 +10,12 @@ import { HoldAlreadyActiveError } from '../domain/hold-errors.js';
 import { InsufficientCapacityError, PoolNotInEventError } from '../domain/pool-errors.js';
 
 const EXPIRY_BATCH_SIZE = 500;
-const UNIQUE_VIOLATION = 'P2002';
 
 /** Waiting for a pooled connection is normal in an on-sale rush, so failing fast would be wrong. */
 const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
 
 type ReleasedHold = { checkoutId: string; poolId: string; quantity: number };
 type ExpiredHold = ReleasedHold & { organizationId: string; eventId: string };
-
-function isUniqueViolation(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
-}
 
 /** Returns capacity in pool id order, the same order holds take it. */
 async function returnCapacity(

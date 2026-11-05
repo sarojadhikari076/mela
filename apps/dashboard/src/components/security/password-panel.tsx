@@ -8,13 +8,13 @@ import {
   PASSWORD_MIN_LENGTH,
   type ChangePasswordInput,
 } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { authClient, runAuthCall } from '../../lib/auth-client';
 import { FormError } from '../form-error';
-import { FormTextField } from '../form-text-field';
 import { Panel } from '../panel';
 
 const EMPTY: ChangePasswordInput = { currentPassword: '', password: '', confirmPassword: '' };

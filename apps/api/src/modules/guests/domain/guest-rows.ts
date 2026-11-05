@@ -2,6 +2,8 @@ import {
   GUEST_IMPORT_MAX_ROWS,
   GUEST_MAX_QUANTITY,
   guestUpdateSchema,
+  splitName,
+  startsLikeFormula,
   type GuestImportRow,
 } from '@ticketpulse/contracts';
 
@@ -41,8 +43,6 @@ const HEADERS: Record<string, Field> = {
 };
 
 const TICKET_NAMES_SHOWN = 5;
-/** What our own downloads escape with an apostrophe (decision 188). */
-const FORMULA_START = /^[=+\-@\t\r]/;
 
 const squash = (text: string) => text.toLowerCase().replace(/[^a-z]/g, '');
 
@@ -60,7 +60,7 @@ export function guestKey({ firstName, lastName, email }: ListedGuest): string {
 function unescape(value: string): string {
   const trimmed = value.trim();
 
-  return trimmed.startsWith("'") && FORMULA_START.test(trimmed.slice(1))
+  return trimmed.startsWith("'") && startsLikeFormula(trimmed.slice(1))
     ? trimmed.slice(1)
     : trimmed;
 }
@@ -81,12 +81,6 @@ function mapHeaders(header: readonly string[]): Map<Field, number> | string {
   }
 
   return columns;
-}
-
-function splitName(fullName: string): { firstName: string; lastName: string } {
-  const [firstName = '', ...rest] = fullName.split(/\s+/);
-
-  return { firstName, lastName: rest.join(' ') };
 }
 
 function readQuantity(raw: string, problems: string[]): number {

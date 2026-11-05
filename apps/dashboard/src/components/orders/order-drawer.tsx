@@ -15,7 +15,7 @@ import {
   ordersControllerFind,
   ordersControllerSensitiveAnswers,
 } from '@ticketpulse/api-client';
-import { orderDetailSchema, type OrderDetail } from '@ticketpulse/contracts';
+import { ORDER_STATUS_LABELS, type OrderDetail, orderDetailSchema } from '@ticketpulse/contracts';
 import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -26,12 +26,7 @@ import { SideDrawer } from '../side-drawer';
 import { OrderActions } from './order-actions';
 import { OrderAttendeeForm } from './order-attendee-form';
 import { OrderBuyerForm } from './order-buyer-form';
-import {
-  ORDER_STATUS_COLORS,
-  ORDER_STATUS_LABELS,
-  REFUND_REASON_LABELS,
-  REFUND_STATUS_LABELS,
-} from './order-labels';
+import { ORDER_STATUS_COLORS, REFUND_REASON_LABELS, REFUND_STATUS_LABELS } from './order-labels';
 import { OrderRefundForm } from './order-refund-form';
 import { OrderTimeline } from './order-timeline';
 

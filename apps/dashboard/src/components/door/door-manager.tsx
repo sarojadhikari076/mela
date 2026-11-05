@@ -17,13 +17,13 @@ import type {
   EventStaffView,
   GateView,
 } from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 import { formatCount } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
-import { ROLE_LABELS } from '../../lib/roles';
 import type { MultiSelectOption } from '../form-multi-select-field';
 import { Panel } from '../panel';
 import { ConfirmDialog } from '../team/confirm-dialog';
@@ -234,7 +234,7 @@ export function DoorManager({
                     <Chip size="sm" variant="soft">
                       {person.role === 'door_staff'
                         ? namesOf(person.gateIds, gateOptions, 'Any gate')
-                        : ROLE_LABELS[person.role]}
+                        : ORGANIZATION_ROLE_LABELS[person.role]}
                     </Chip>
                     {person.role === 'door_staff' && gates.length > 0 && (
                       <Button

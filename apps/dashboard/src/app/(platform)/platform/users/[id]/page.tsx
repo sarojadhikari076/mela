@@ -1,4 +1,9 @@
 import { Alert, Chip } from '@heroui/react';
+import {
+  NO_PLATFORM_ACCESS_LABEL,
+  ORGANIZATION_ROLE_LABELS,
+  PLATFORM_ROLE_LABELS,
+} from '@ticketpulse/contracts';
 import { formatDate, formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
@@ -11,8 +16,6 @@ import {
 import { AuditSentence } from '../../../../../components/platform/platform-tables';
 import { PageHeader } from '../../../../../components/shell/page-header';
 import { getPlatformUser } from '../../../../../lib/platform';
-import { PLATFORM_ROLE_LABELS } from '../../../../../lib/platform-labels';
-import { ROLE_LABELS } from '../../../../../lib/roles';
 import { getCurrentUser } from '../../../../../lib/session';
 
 export const metadata: Metadata = { title: 'Person · Platform · TicketPulse' };
@@ -82,7 +85,9 @@ export default async function PlatformUserPage({ params }: { params: Promise<{ i
             <PlatformRoleSelect isDisabled={isSelf} user={user} />
           ) : (
             <p className="text-sm">
-              {user.platformRole ? PLATFORM_ROLE_LABELS[user.platformRole] : 'No platform access'}
+              {user.platformRole
+                ? PLATFORM_ROLE_LABELS[user.platformRole]
+                : NO_PLATFORM_ACCESS_LABEL}
             </p>
           )}
         </Panel>
@@ -106,7 +111,7 @@ export default async function PlatformUserPage({ params }: { params: Promise<{ i
                 </NextLink>
                 <span className="text-xs text-muted">since {formatDate(membership.joinedAt)}</span>
                 <Chip size="sm" variant="soft">
-                  {ROLE_LABELS[membership.role]}
+                  {ORGANIZATION_ROLE_LABELS[membership.role]}
                 </Chip>
               </li>
             ))}

@@ -13,6 +13,15 @@ export const ORGANIZATION_ROLES = [
 
 export const organizationRoleSchema = z.enum(ORGANIZATION_ROLES);
 
+/** How every app names a role, in the dashboard and in team emails alike. */
+export const ORGANIZATION_ROLE_LABELS: Record<(typeof ORGANIZATION_ROLES)[number], string> = {
+  owner: 'Owner',
+  admin: 'Admin',
+  event_manager: 'Event manager',
+  finance: 'Finance',
+  door_staff: 'Door staff',
+};
+
 /**
  * Doc 03: these roles work only the events they're assigned to. Everyone else sees every event.
  * Owners and admins assign event managers, and anyone who manages an event assigns door staff.

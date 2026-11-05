@@ -12,13 +12,13 @@ import {
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, doorControllerAssign } from '@ticketpulse/api-client';
-import type { EventStaffList, EventStaffView } from '@ticketpulse/contracts';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
+import type { EventStaffList, EventStaffView } from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 
 import { browserApi } from '../../lib/browser-api';
-import { ROLE_LABELS } from '../../lib/roles';
 import { FormError } from '../form-error';
 import { FormMultiSelectField, type MultiSelectOption } from '../form-multi-select-field';
 import { FormSelectField } from '../form-select-field';
@@ -104,7 +104,7 @@ export function StaffDrawer({
               name="userId"
               options={candidates.map(({ userId, name, email, role }) => ({
                 value: userId,
-                label: `${name} (${email}), ${ROLE_LABELS[role]}`,
+                label: `${name} (${email}), ${ORGANIZATION_ROLE_LABELS[role]}`,
               }))}
             />
           )}

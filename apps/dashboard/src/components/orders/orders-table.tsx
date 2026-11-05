@@ -3,7 +3,12 @@
 import { Receipt } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
 import { ordersControllerExportOrders } from '@ticketpulse/api-client';
-import { ORDER_STATUSES, type OrderSummary, type Page } from '@ticketpulse/contracts';
+import {
+  ORDER_STATUS_LABELS,
+  ORDER_STATUSES,
+  type OrderSummary,
+  type Page,
+} from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import type { MouseEvent } from 'react';
@@ -13,7 +18,7 @@ import { DataGrid, type DataColumn } from '../data/data-grid';
 import { DownloadButton } from '../data/download-button';
 import { useList } from '../data/list-scope';
 import { OrderDrawer, useOpenOrder } from './order-drawer';
-import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from './order-labels';
+import { ORDER_STATUS_COLORS } from './order-labels';
 
 /** Formatted on the server, because browsers name timezones differently. */
 export type OrderRow = OrderSummary & { when: string };

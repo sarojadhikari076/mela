@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { moneySchema } from './catalog.js';
 import { EVENT_STATUSES } from './event.js';
 import { readinessSchema } from './health.js';
-import { ORDER_STATUSES } from './orders.js';
+import { ORDER_STATUSES } from './order-status.js';
 import { ORGANIZATION_ROLES } from './organization.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 import { PAYOUT_STATUSES } from './payments.js';
@@ -14,6 +14,14 @@ import { PAYOUT_STATUSES } from './payments.js';
  */
 export const PLATFORM_ROLES = ['ADMIN', 'SUPPORT'] as const;
 export const platformRoleSchema = z.enum(PLATFORM_ROLES);
+
+/** How the console and the platform log name each role. */
+export const PLATFORM_ROLE_LABELS: Record<(typeof PLATFORM_ROLES)[number], string> = {
+  ADMIN: 'Platform admin',
+  SUPPORT: 'Support',
+};
+
+export const NO_PLATFORM_ACCESS_LABEL = 'No platform access';
 
 export const EVENT_DISCOVERY_STATES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
 

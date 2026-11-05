@@ -1,4 +1,5 @@
 import { Alert, Chip } from '@heroui/react';
+import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 import {
   formatCount,
   formatDate,
@@ -16,7 +17,6 @@ import { NoteForm, OrganizationActions } from '../../../../../components/platfor
 import { AuditSentence } from '../../../../../components/platform/platform-tables';
 import { PlatformEventsList } from '../../../../../components/platform/platform-events-list';
 import { PageHeader } from '../../../../../components/shell/page-header';
-import { ROLE_LABELS } from '../../../../../lib/roles';
 import { getPlatformOrganization } from '../../../../../lib/platform';
 import { PAYOUT_LABELS } from '../../../../../lib/platform-labels';
 import { getCurrentUser } from '../../../../../lib/session';
@@ -114,7 +114,7 @@ export default async function PlatformOrganizationPage({
                   <span className="text-xs text-muted">No two-step</span>
                 )}
                 <Chip size="sm" variant="soft">
-                  {ROLE_LABELS[member.role]}
+                  {ORGANIZATION_ROLE_LABELS[member.role]}
                 </Chip>
               </li>
             ))}

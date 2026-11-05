@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { OrderDetail, UpdateOrderBuyer } from '@ticketpulse/contracts';
-import { z } from 'zod';
+import { isUuid } from '@ticketpulse/contracts';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
@@ -35,7 +35,7 @@ export class OrderChangesService {
   private find(id: string) {
     return this.prisma.order.findFirst({
       where: {
-        id: z.uuid().safeParse(id).success ? id : undefined,
+        id: isUuid(id) ? id : undefined,
         organizationId: this.tenant.organizationId,
       },
     });

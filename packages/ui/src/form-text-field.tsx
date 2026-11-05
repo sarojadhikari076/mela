@@ -1,23 +1,32 @@
 'use client';
 
 import { Description, FieldError, Input, Label, TextArea, TextField } from '@heroui/react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
-type FormTextFieldProps<Values extends FieldValues> = {
+export type FormTextFieldProps<Values extends FieldValues> = {
   control: Control<Values>;
   name: FieldPath<Values>;
   label: string;
-  description?: string;
+  /** Shown under the field until there's a problem, then the problem takes its place. */
+  description?: ReactNode;
   type?: ComponentProps<typeof TextField>['type'];
   autoComplete?: string;
-  onValueChange?: (value: string) => void;
-  multiline?: boolean;
+  /** Most fields are required, so a field says when it isn't. */
   isRequired?: boolean;
   isDisabled?: boolean;
+  /** A text area rather than one line. */
+  multiline?: boolean;
+  rows?: number;
+  onValueChange?: (value: string) => void;
+  /** Called with what was typed, such as to suggest a fix for an email address. */
+  onBlur?: (value: string) => void;
 };
 
-/** A HeroUI text field wired to React Hook Form, showing the schema's message on error. */
+/**
+ * A HeroUI text field wired to React Hook Form, showing the shared schema's message on error. Every
+ * form in the dashboard and the storefront uses this one.
+ */
 export function FormTextField<Values extends FieldValues>({
   control,
   name,
@@ -25,10 +34,12 @@ export function FormTextField<Values extends FieldValues>({
   description,
   type = 'text',
   autoComplete,
-  onValueChange,
-  multiline = false,
   isRequired = true,
   isDisabled,
+  multiline = false,
+  rows = 5,
+  onValueChange,
+  onBlur,
 }: FormTextFieldProps<Values>) {
   return (
     <Controller
@@ -37,22 +48,25 @@ export function FormTextField<Values extends FieldValues>({
       render={({ field, fieldState }) => (
         <TextField
           fullWidth
-          isRequired={isRequired}
           isDisabled={isDisabled}
-          validationBehavior="aria"
-          type={type}
+          isInvalid={fieldState.invalid}
+          isRequired={isRequired}
           name={field.name}
+          type={type}
+          validationBehavior="aria"
           value={field.value}
+          onBlur={() => {
+            field.onBlur();
+            onBlur?.(String(field.value));
+          }}
           onChange={(value) => {
             field.onChange(value);
             onValueChange?.(value);
           }}
-          onBlur={field.onBlur}
-          isInvalid={fieldState.invalid}
         >
           <Label>{label}</Label>
           {multiline ? (
-            <TextArea ref={field.ref} rows={5} />
+            <TextArea ref={field.ref} rows={rows} />
           ) : (
             <Input ref={field.ref} autoComplete={autoComplete} />
           )}

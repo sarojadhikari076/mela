@@ -1,6 +1,5 @@
+import { isUuid } from '@ticketpulse/contracts';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-
-import { z } from 'zod';
 
 function signature(id: string, nonce: string, secret: string): Buffer {
   return createHmac('sha256', secret).update(`invitation:${id}:${nonce}`).digest();
@@ -17,7 +16,7 @@ export function signInvitation(id: string, nonce: string, secret: string): strin
 export function invitationIdOf(token: string): string | null {
   const [id] = token.split('.');
 
-  return z.uuid().safeParse(id).success ? (id ?? null) : null;
+  return isUuid(id) ? (id ?? null) : null;
 }
 
 export function verifyInvitation(token: string, nonce: string, secret: string): boolean {

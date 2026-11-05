@@ -1,23 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { CATEGORY_STARTERS } from '@ticketpulse/contracts';
 import type {
   CategoryInput,
   CategoryList,
   CategoryStarter,
   CategoryView,
 } from '@ticketpulse/contracts';
-import { z } from 'zod';
+import { CATEGORY_STARTERS } from '@ticketpulse/contracts';
 
+import { requireUuid } from './require-uuid.js';
 import { parseVersion } from '../../../core/http/if-match.js';
 import { EventsService } from '../../events/index.js';
 import { CategoryNotFoundError } from '../domain/ticket-type-errors.js';
 import { TicketCategoriesRepository } from '../infrastructure/ticket-categories.repository.js';
-
-function requireUuid(id: string): void {
-  if (!z.uuid().safeParse(id).success) {
-    throw new CategoryNotFoundError();
-  }
-}
 
 @Injectable()
 export class TicketCategoriesService {
@@ -63,7 +57,7 @@ export class TicketCategoriesService {
   ): Promise<CategoryView> {
     await this.events.find(eventId);
 
-    requireUuid(categoryId);
+    requireUuid(categoryId, () => new CategoryNotFoundError());
 
     return this.categories.update(categoryId, eventId, parseVersion(ifMatch), input);
   }
@@ -71,7 +65,7 @@ export class TicketCategoriesService {
   async remove(eventId: string, categoryId: string): Promise<void> {
     await this.events.find(eventId);
 
-    requireUuid(categoryId);
+    requireUuid(categoryId, () => new CategoryNotFoundError());
     await this.categories.remove(categoryId, eventId);
   }
 

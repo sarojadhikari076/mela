@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { Injectable, Logger } from '@nestjs/common';
-import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import type {
   CheckoutDetails,
   CheckoutPayment,
@@ -10,6 +9,7 @@ import type {
   CreateCheckoutInput,
   CreatedCheckout,
 } from '@ticketpulse/contracts';
+import { isUuid, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 
@@ -177,7 +177,7 @@ export class CheckoutsService {
     token: string | undefined,
     work: (record: CheckoutRecord) => Promise<Result>,
   ): Promise<Result> {
-    const record = z.uuid().safeParse(id).success ? await this.checkouts.find(id) : null;
+    const record = isUuid(id) ? await this.checkouts.find(id) : null;
 
     if (!record || !token || !verifyCheckout(id, token, this.secret)) {
       throw new CheckoutNotFoundError();

@@ -4,26 +4,21 @@ import { Button, Form, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, ordersControllerUpdateBuyer } from '@ticketpulse/api-client';
 import {
-  orderDetailSchema,
-  updateOrderBuyerSchema,
   type OrderDetail,
+  orderDetailSchema,
+  splitName,
   type UpdateOrderBuyer,
+  updateOrderBuyerSchema,
 } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
-import { FormTextField } from '../form-text-field';
 
 type BuyerFields = z.input<typeof updateOrderBuyerSchema>;
-
-function splitName({ buyerName }: OrderDetail) {
-  const [firstName = '', ...rest] = buyerName.split(' ');
-
-  return { firstName, lastName: rest.join(' ') };
-}
 
 /** A fix to who bought this. The tickets, prices and answers stay exactly as they were. */
 export function OrderBuyerForm({
@@ -45,7 +40,7 @@ export function OrderBuyerForm({
   } = useForm<BuyerFields, unknown, UpdateOrderBuyer>({
     resolver: zodResolver(updateOrderBuyerSchema),
     defaultValues: {
-      ...splitName(order),
+      ...splitName(order.buyerName),
       email: order.email,
       phone: order.phone,
       ...order.addressFields,

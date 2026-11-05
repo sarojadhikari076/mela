@@ -6,7 +6,7 @@ import type {
   RefundQuote,
   RefundSelection,
 } from '@ticketpulse/contracts';
-import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import { isUuid, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import type { Prisma, Refund } from '@ticketpulse/db';
 import { z } from 'zod';
 
@@ -67,7 +67,7 @@ export class RefundsService {
   ) {}
 
   private async lock(transaction: Prisma.TransactionClient, id: string) {
-    const order = z.uuid().safeParse(id).success
+    const order = isUuid(id)
       ? await this.orders.lock(transaction, this.tenant.organizationId, id)
       : null;
 

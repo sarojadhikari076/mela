@@ -35,6 +35,7 @@ import {
 } from '@ticketpulse/contracts';
 import { formatCount, formatPlural } from '@ticketpulse/i18n';
 import { formatAmount, parseAmount } from '@ticketpulse/pricing';
+import { FormTextField } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -48,7 +49,6 @@ import { FormError } from '../form-error';
 import { FormMultiSelectField } from '../form-multi-select-field';
 import { FormSelectField } from '../form-select-field';
 import { FormSwitch } from '../form-switch';
-import { FormTextField } from '../form-text-field';
 import { SideDrawer } from '../side-drawer';
 
 const FORM_ID = 'promo-code-form';

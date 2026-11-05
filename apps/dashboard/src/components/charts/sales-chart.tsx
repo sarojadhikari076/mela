@@ -3,8 +3,8 @@
 import { Skeleton } from '@heroui/react';
 import type { SalesPoint } from '@ticketpulse/contracts';
 import { formatCount, formatDayMonth, formatMoney, formatMoneyCompact } from '@ticketpulse/i18n';
-import { Segmented } from '@ticketpulse/ui';
-import { useId, useState, useSyncExternalStore } from 'react';
+import { Segmented, useIsBrowser } from '@ticketpulse/ui';
+import { useId, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -87,16 +87,6 @@ function ChartTooltip({ active, payload, metric }: TooltipBody & { metric: Metri
   );
 }
 
-const subscribeToNothing = () => () => undefined;
-
-/** Recharts measures itself in the browser, so the server keeps its space with a placeholder. */
-const useIsMounted = () =>
-  useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
-
 export function SalesChart({
   points,
   measures = ORGANISER_METRICS,
@@ -106,7 +96,8 @@ export function SalesChart({
 }) {
   const [metric, setMetric] = useState<Metric>('gross');
   const gradientId = useId();
-  const isMounted = useIsMounted();
+  // Recharts measures itself in the browser, so the server keeps its space with a placeholder.
+  const isMounted = useIsBrowser();
   const { read, tick, label } = METRICS[metric];
   const data = points.map((point) => ({ date: point.date, value: read(point) }));
 

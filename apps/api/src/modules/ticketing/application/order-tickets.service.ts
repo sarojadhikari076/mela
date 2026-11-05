@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import {
   describeRefundPolicy,
-  SUPPORTED_CURRENCIES,
+  isUuid,
   type OrderTickets,
+  SUPPORTED_CURRENCIES,
   type TicketAttendee,
 } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
@@ -65,7 +66,7 @@ export class OrderTicketsService {
 
   /** For an organiser helping a buyer. It holds working QR codes, so it goes in the audit log. */
   async pdfForOrganizer(orderId: string): Promise<Buffer> {
-    const order = z.uuid().safeParse(orderId).success ? await this.orders.find(orderId) : null;
+    const order = isUuid(orderId) ? await this.orders.find(orderId) : null;
 
     if (order?.organizationId !== this.tenant.organizationId) {
       throw new OrderNotFoundError();

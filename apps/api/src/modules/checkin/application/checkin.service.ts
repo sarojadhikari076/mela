@@ -8,8 +8,8 @@ import type {
   SyncResult,
   SyncScans,
 } from '@ticketpulse/contracts';
+import { admitsTicketType, chooseGate, gatesFor, isUuid } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
-import { z } from 'zod';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { EnvService } from '../../../core/config/env.service.js';
@@ -25,7 +25,6 @@ import {
   GateNotFoundError,
   GateRequiredError,
 } from '../domain/checkin-errors.js';
-import { admitsTicketType, chooseGate, gatesFor } from '@ticketpulse/contracts';
 import { GatesRepository } from '../infrastructure/gates.repository.js';
 import { LIVE_ADMISSION, ScansRepository } from '../infrastructure/scans.repository.js';
 import { DoorEventsService } from './door-events.service.js';
@@ -97,7 +96,7 @@ export class CheckinService {
   private async ticketFromCredential(credential: string): Promise<DoorTicket | null> {
     const [, ticketId, keyId] = credential.split('.');
 
-    if (!ticketId || !keyId || !z.uuid().safeParse(ticketId).success) {
+    if (!ticketId || !keyId || !isUuid(ticketId)) {
       return null;
     }
 

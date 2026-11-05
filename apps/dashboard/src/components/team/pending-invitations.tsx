@@ -7,13 +7,13 @@ import {
   invitationsControllerResend,
   invitationsControllerRevoke,
 } from '@ticketpulse/api-client';
-import type { InvitationView } from '@ticketpulse/contracts';
 import { formatDate } from '@ticketpulse/i18n';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { InvitationView } from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 
 import { browserApi } from '../../lib/browser-api';
-import { ROLE_LABELS } from '../../lib/roles';
 import { ConfirmDialog } from './confirm-dialog';
 
 export function PendingInvitations({
@@ -77,7 +77,7 @@ export function PendingInvitations({
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="truncate text-sm font-medium">{invitation.email}</span>
                 <span className="text-xs text-muted">
-                  {ROLE_LABELS[invitation.role]} · Invited by {invitation.invitedBy}
+                  {ORGANIZATION_ROLE_LABELS[invitation.role]} · Invited by {invitation.invitedBy}
                   {invitation.state === 'PENDING' &&
                     ` · Expires ${formatDate(invitation.expiresAt)}`}
                 </span>

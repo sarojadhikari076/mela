@@ -7,14 +7,15 @@ import {
   invitationsControllerAccept,
   invitationsControllerPreview,
 } from '@ticketpulse/api-client';
-import type { InvitationPreview } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
+import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
+import type { InvitationPreview } from '@ticketpulse/contracts';
+import { useBrowserValue } from '@ticketpulse/ui';
 
 import { authClient, runAuthCall } from '../../lib/auth-client';
 import { browserApi } from '../../lib/browser-api';
 import { clearInvitationToken, takeInvitationToken } from '../../lib/invitation-link';
-import { ROLE_LABELS } from '../../lib/roles';
 import { ButtonLink } from '../button-link';
 import { FormError } from '../form-error';
 import { TextLink } from '../text-link';
@@ -26,9 +27,6 @@ const CLOSED_MESSAGES = {
   REVOKED: 'This invitation was withdrawn. Ask your organisation’s owner if you still need access.',
   ACCEPTED: 'This invitation has already been used.',
 } as const;
-
-const noSubscription = () => () => undefined;
-const notOnTheServer = () => undefined;
 
 type Loaded = { token: string; invitation: InvitationPreview };
 
@@ -51,7 +49,7 @@ export function InvitationPanel({ signedInEmail }: { signedInEmail: string | nul
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [isGone, setIsGone] = useState(false);
   // Undefined until the browser takes over, because the server can't see a fragment.
-  const token = useSyncExternalStore(noSubscription, takeInvitationToken, notOnTheServer);
+  const token = useBrowserValue(takeInvitationToken, undefined);
   const [isJoining, setIsJoining] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -136,7 +134,7 @@ export function InvitationPanel({ signedInEmail }: { signedInEmail: string | nul
         </Heading>
         <Paragraph>
           {invitation.inviterName} invited {invitation.email} to join as{' '}
-          {ROLE_LABELS[invitation.role]}.
+          {ORGANIZATION_ROLE_LABELS[invitation.role]}.
         </Paragraph>
       </div>
 

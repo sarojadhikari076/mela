@@ -13,12 +13,12 @@ import {
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { forgotPasswordSchema, type ForgotPasswordInput } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { authClient, runAuthCall } from '../../lib/auth-client';
 import { FormError } from '../form-error';
-import { FormTextField } from '../form-text-field';
 
 /** Says the same for every address, so it can't be used to find out who has an account. */
 export function ForgotPasswordForm() {

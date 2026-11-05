@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { MAX_GATES, type GateInput, type GateList, type GateView } from '@ticketpulse/contracts';
-import { z } from 'zod';
+import {
+  type GateInput,
+  type GateList,
+  type GateView,
+  isUuid,
+  MAX_GATES,
+} from '@ticketpulse/contracts';
 
 import { Clock } from '../../../core/time/clock.js';
 import { TicketTypesService } from '../../catalog/index.js';
@@ -71,7 +76,7 @@ export class GatesService {
   }
 
   private async findOpen(eventId: string, id: string) {
-    const gate = z.uuid().safeParse(id).success ? await this.gates.find(eventId, id) : null;
+    const gate = isUuid(id) ? await this.gates.find(eventId, id) : null;
 
     if (!gate || gate.archivedAt) {
       throw new GateNotFoundError();

@@ -4,6 +4,7 @@ import { ArrowDownToLine, Copy, Key, ShieldCheck, TrashBin } from '@gravity-ui/i
 import { Button, Chip, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { confirmPasswordSchema, type ConfirmPasswordInput } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import { useState } from 'react';
@@ -13,7 +14,6 @@ import { authClient, runAuthCall, runAuthCallFor } from '../../lib/auth-client';
 import { saveBlob } from '../../lib/download';
 import { CodeInput } from '../code-input';
 import { FormError } from '../form-error';
-import { FormTextField } from '../form-text-field';
 import { Panel } from '../panel';
 
 type Step =

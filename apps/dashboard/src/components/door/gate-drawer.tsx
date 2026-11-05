@@ -17,13 +17,13 @@ import {
   doorControllerUpdateGate,
 } from '@ticketpulse/api-client';
 import { gateInputSchema, type GateInput, type GateView } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
 import { FormMultiSelectField, type MultiSelectOption } from '../form-multi-select-field';
-import { FormTextField } from '../form-text-field';
 import { SideDrawer } from '../side-drawer';
 
 const FORM_ID = 'gate-form';

@@ -1,7 +1,6 @@
 'use client';
 
 import { FieldError, Input, Label, TextField } from '@heroui/react';
-import { formatMoney } from '@ticketpulse/i18n';
 import {
   parseAmount,
   quoteTicket,
@@ -11,6 +10,8 @@ import {
 import { Segmented } from '@ticketpulse/ui';
 import { useState } from 'react';
 
+import { gbp } from './gbp';
+
 const MAX_PRICE_MINOR = 1_000_000;
 const MAX_TICKETS = 1_000_000;
 
@@ -19,7 +20,6 @@ const MODES = [
   { id: 'ABSORB', label: 'Taken from price' },
 ] as const satisfies readonly { id: FeeMode; label: string }[];
 
-const gbp = (amountMinor: number) => formatMoney({ amountMinor, currency: 'GBP' });
 /** Two places, because 3.25% and 3% are different promises. */
 const share = new Intl.NumberFormat('en-GB', { style: 'percent', maximumFractionDigits: 2 });
 

@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import {
-  promoCodeInputSchema,
   type ExportPromoCodesQuery,
+  isUuid,
   type ListPromoCodesQuery,
   type PromoBatchInput,
   type PromoBatchList,
   type PromoBatchResult,
   type PromoCodeInput,
+  promoCodeInputSchema,
   type PromoCodeList,
   type PromoCodeView,
 } from '@ticketpulse/contracts';
-import { z } from 'zod';
 
 import { toCsv } from '../../../core/http/csv.js';
 import { parseVersion } from '../../../core/http/if-match.js';
@@ -122,7 +122,7 @@ export class PromoCodesService {
   ): Promise<PromoCodeView> {
     await this.events.find(eventId);
 
-    if (!z.uuid().safeParse(id).success) {
+    if (!isUuid(id)) {
       throw new PromoCodeNotFoundError();
     }
 
@@ -132,7 +132,7 @@ export class PromoCodesService {
   async remove(eventId: string, id: string): Promise<void> {
     await this.events.find(eventId);
 
-    if (!z.uuid().safeParse(id).success) {
+    if (!isUuid(id)) {
       throw new PromoCodeNotFoundError();
     }
 

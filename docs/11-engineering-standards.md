@@ -6,6 +6,7 @@
 - Business rules live in `domain/`, as plain functions and objects that are testable without NestJS.
 - Name things using the glossary in doc 00.
 - Prefer explicit code to clever abstractions. Three similar lines beat a premature helper.
+- When the same thing is written twice in different places, it has one home: pure rules and the words shown for an enum in `packages/contracts` (such as `isUuid`, `fullName`, `startsLikeFormula` and the role and order status labels), components and hooks in `packages/ui` (such as `FormTextField` and `useBrowserValue`), and API infrastructure in `apps/api/src/core` (such as `isUniqueViolation`). Copy that only looks alike, such as the door app's and the dashboard's sign-in messages, stays apart (decision 287).
 - Errors are typed domain errors, mapped to problem responses in one place.
 - No hard-coded business values: no event names, currencies or fee rates in code.
 - Logs never include card data, tokens or personal data.

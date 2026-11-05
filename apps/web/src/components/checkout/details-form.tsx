@@ -4,7 +4,6 @@ import { ArrowRight, Person } from '@gravity-ui/icons';
 import {
   Button,
   Checkbox,
-  Description,
   FieldError,
   Form,
   Input,
@@ -22,6 +21,7 @@ import {
   type CheckoutDetails,
   type CheckoutView,
 } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Controller, useForm, type Control } from 'react-hook-form';
 
@@ -33,11 +33,6 @@ import { CountryField } from './country-field';
 const UNREACHABLE = "We couldn't reach the server. Your details haven't been saved.";
 const PROMO_REMOVED =
   "That promo code can't be used with this email address, so it's been removed. Your details are saved, and you can carry on.";
-
-type TextDetail = Exclude<
-  keyof CheckoutDetails,
-  'ageConfirmed' | 'answers' | 'attendees' | 'country'
->;
 
 const ADMISSION = 'ADMISSION';
 
@@ -136,54 +131,6 @@ function AttendeeFields({
         )}
       />
     </div>
-  );
-}
-
-function Field({
-  control,
-  name,
-  label,
-  type = 'text',
-  autoComplete,
-  isRequired = true,
-  description,
-  onBlur,
-}: {
-  control: Control<CheckoutDetails>;
-  name: TextDetail;
-  label: string;
-  type?: ComponentProps<typeof TextField>['type'];
-  autoComplete: string;
-  isRequired?: boolean;
-  description?: ReactNode;
-  onBlur?: (value: string) => void;
-}) {
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field, fieldState }) => (
-        <TextField
-          fullWidth
-          isInvalid={fieldState.invalid}
-          isRequired={isRequired}
-          name={field.name}
-          type={type}
-          validationBehavior="aria"
-          value={field.value}
-          onBlur={() => {
-            field.onBlur();
-            onBlur?.(field.value);
-          }}
-          onChange={field.onChange}
-        >
-          <Label>{label}</Label>
-          <Input ref={field.ref} autoComplete={autoComplete} />
-          {description && !fieldState.invalid && <Description>{description}</Description>}
-          <FieldError>{fieldState.error?.message}</FieldError>
-        </TextField>
-      )}
-    />
   );
 }
 
@@ -292,9 +239,19 @@ export function DetailsForm({
 
       <FormSection title="Who's going">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field autoComplete="given-name" control={control} label="First name" name="firstName" />
-          <Field autoComplete="family-name" control={control} label="Last name" name="lastName" />
-          <Field
+          <FormTextField
+            autoComplete="given-name"
+            control={control}
+            label="First name"
+            name="firstName"
+          />
+          <FormTextField
+            autoComplete="family-name"
+            control={control}
+            label="Last name"
+            name="lastName"
+          />
+          <FormTextField
             autoComplete="email"
             control={control}
             description={
@@ -320,7 +277,7 @@ export function DetailsForm({
               setSuggestion(suggestEmail(email));
             }}
           />
-          <Field
+          <FormTextField
             autoComplete="tel"
             control={control}
             description="Only used if something changes on the day."
@@ -361,8 +318,13 @@ export function DetailsForm({
 
       <FormSection title="Billing address">
         <CountryField control={control} name="country" />
-        <Field autoComplete="address-line1" control={control} label="Address" name="addressLine1" />
-        <Field
+        <FormTextField
+          autoComplete="address-line1"
+          control={control}
+          label="Address"
+          name="addressLine1"
+        />
+        <FormTextField
           autoComplete="address-line2"
           control={control}
           isRequired={false}
@@ -370,8 +332,18 @@ export function DetailsForm({
           name="addressLine2"
         />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field autoComplete="address-level2" control={control} label="Town or city" name="city" />
-          <Field autoComplete="postal-code" control={control} label="Postcode" name="postcode" />
+          <FormTextField
+            autoComplete="address-level2"
+            control={control}
+            label="Town or city"
+            name="city"
+          />
+          <FormTextField
+            autoComplete="postal-code"
+            control={control}
+            label="Postcode"
+            name="postcode"
+          />
         </div>
       </FormSection>
 

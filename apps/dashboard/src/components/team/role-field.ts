@@ -1,6 +1,9 @@
-import { INVITABLE_ROLES, canGrantRole, type OrganizationRole } from '@ticketpulse/contracts';
-
-import { ROLE_LABELS } from '../../lib/roles';
+import {
+  canGrantRole,
+  INVITABLE_ROLES,
+  ORGANIZATION_ROLE_LABELS,
+  type OrganizationRole,
+} from '@ticketpulse/contracts';
 
 const ROLE_HINTS = {
   admin: 'Everything, including the team',
@@ -13,6 +16,6 @@ const ROLE_HINTS = {
 export function roleOptions(actor: OrganizationRole) {
   return INVITABLE_ROLES.filter((role) => canGrantRole(actor, role)).map((value) => ({
     value,
-    label: `${ROLE_LABELS[value]}: ${ROLE_HINTS[value]}`,
+    label: `${ORGANIZATION_ROLE_LABELS[value]}: ${ROLE_HINTS[value]}`,
   }));
 }

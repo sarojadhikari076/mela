@@ -43,12 +43,12 @@ import {
   platformUsersControllerSetRole,
   platformUsersControllerSignOut,
 } from '@ticketpulse/api-client';
-import type { PlatformEvent, PlatformRole, PlatformUser } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { PlatformEvent, PlatformRole, PlatformUser } from '@ticketpulse/contracts';
+import { PLATFORM_ROLE_LABELS } from '@ticketpulse/contracts';
 
 import { browserApi } from '../../lib/browser-api';
-import { PLATFORM_ROLE_LABELS } from '../../lib/platform-labels';
 import { ConfirmDialog } from '../team/confirm-dialog';
 import { ReasonDialog } from './reason-dialog';
 

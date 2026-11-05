@@ -10,7 +10,6 @@ import {
   DrawerHeader,
   DrawerHeading,
   Form,
-  Heading,
   Label,
   Paragraph,
   Radio,
@@ -37,9 +36,10 @@ import {
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 import { money, parseAmount, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
+import { FormTextField } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Controller, useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
@@ -55,9 +55,9 @@ import { uploadImage } from '../../lib/upload-image';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
 import { FormMultiSelectField } from '../form-multi-select-field';
+import { FormSection } from '../form-section';
 import { FormSelectField, NO_SELECTION } from '../form-select-field';
 import { FormSwitch } from '../form-switch';
-import { FormTextField } from '../form-text-field';
 import { ImagePicker } from '../image-picker';
 import { SideDrawer } from '../side-drawer';
 import { TextLink } from '../text-link';
@@ -96,17 +96,6 @@ function QuotePreview({
       {kind === 'DONATION' ? 'At the minimum, buyers pay' : 'Buyers pay'} {display(buyerPaysMinor)}.
       You receive {display(organiserReceivesMinor)}, before Stripe&apos;s processing fee.
     </Paragraph>
-  );
-}
-
-function FormSection({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="flex flex-col gap-4">
-      <Heading level={3} className="text-sm font-semibold">
-        {title}
-      </Heading>
-      {children}
-    </section>
   );
 }
 

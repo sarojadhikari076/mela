@@ -2,9 +2,9 @@
 
 import { Display, Moon, Sun } from '@gravity-ui/icons';
 import { useTheme } from 'next-themes';
-import { useSyncExternalStore } from 'react';
 
 import { Segmented } from './segmented.js';
+import { useIsBrowser } from './use-browser-value.js';
 
 const THEMES = [
   { id: 'system', label: 'System', icon: Display },
@@ -12,18 +12,9 @@ const THEMES = [
   { id: 'dark', label: 'Dark', icon: Moon },
 ];
 
-const subscribeToNothing = () => () => undefined;
-
-/** The saved theme is only known in the browser, so the server draws no selection. */
-const useIsBrowser = () =>
-  useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
-
 export function ThemeSegment() {
   const { theme, setTheme } = useTheme();
+  // The saved theme is only known in the browser, so the server draws no selection.
   const isBrowser = useIsBrowser();
 
   return (

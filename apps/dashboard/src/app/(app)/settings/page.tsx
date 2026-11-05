@@ -1,18 +1,21 @@
+import { Fact } from '../../../components/fact';
 import { CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
-import { getReadiness } from '@ticketpulse/api-client';
-import { PAYOUT_EDITOR_ROLES, VAT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { getApiClient, getReadiness } from '@ticketpulse/api-client';
+import {
+  ORGANIZATION_ROLE_LABELS,
+  PAYOUT_EDITOR_ROLES,
+  VAT_EDITOR_ROLES,
+} from '@ticketpulse/contracts';
 import { SystemStatus, SystemStatusSkeleton } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { Suspense, type ReactNode } from 'react';
+import { Suspense } from 'react';
 
 import { Panel } from '../../../components/panel';
 import { PayoutsCard } from '../../../components/payouts-card';
 import { PageHeader } from '../../../components/shell/page-header';
 import { UrlTabs } from '../../../components/url-tabs';
 import { VatSettingsForm } from '../../../components/vat-settings-form';
-import { getApiClient } from '../../../lib/api';
-import { ROLE_LABELS } from '../../../lib/roles';
 import {
   getActiveMembership,
   getOrganizationPayouts,
@@ -27,15 +30,6 @@ async function LiveSystemStatus() {
   await connection();
 
   return <SystemStatus readiness={await getReadiness(getApiClient())} />;
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-6">
-      <dt className="text-sm text-muted sm:w-48 sm:shrink-0">{label}</dt>
-      <dd className="min-w-0 text-sm font-medium break-words">{children}</dd>
-    </div>
-  );
 }
 
 export default async function SettingsPage({
@@ -56,9 +50,15 @@ export default async function SettingsPage({
       content: (
         <Panel className="max-w-3xl" title="Organisation">
           <dl className="flex flex-col gap-4">
-            <Fact label="Name">{organization?.name}</Fact>
-            <Fact label="Public page">ticketpulse.co.uk/o/{organization?.slug}</Fact>
-            <Fact label="Your role">{organization && ROLE_LABELS[organization.role]}</Fact>
+            <Fact layout="beside" label="Name">
+              {organization?.name}
+            </Fact>
+            <Fact layout="beside" label="Public page">
+              ticketpulse.co.uk/o/{organization?.slug}
+            </Fact>
+            <Fact layout="beside" label="Your role">
+              {organization && ORGANIZATION_ROLE_LABELS[organization.role]}
+            </Fact>
           </dl>
         </Panel>
       ),

@@ -52,6 +52,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
+import { Fact } from '../fact';
 import { NO_SELECTION } from '../form-select-field';
 import { FormError } from '../form-error';
 import { useLiveSignal } from '../live/live-provider';
@@ -98,15 +99,6 @@ export function useOpenIssue() {
       go(null);
     }, [go]),
   };
-}
-
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-sm break-words">{children}</dd>
-    </div>
-  );
 }
 
 function Thread({ issue }: { issue: IssueDetail }) {

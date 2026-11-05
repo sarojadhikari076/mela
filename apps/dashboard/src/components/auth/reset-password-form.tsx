@@ -8,6 +8,7 @@ import {
   resetPasswordSchema,
   type ResetPasswordInput,
 } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -15,7 +16,6 @@ import { useForm } from 'react-hook-form';
 import { authClient, runAuthCallFor } from '../../lib/auth-client';
 import { takeFragmentToken } from '../../lib/invitation-link';
 import { FormError } from '../form-error';
-import { FormTextField } from '../form-text-field';
 import { TextLink } from '../text-link';
 
 const TOKEN_KEY = 'password-reset-token';

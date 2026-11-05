@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { invitableRoleSchema, type InvitableRole } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { writeOutboxEvent } from '../../../core/outbox/outbox.js';
 import { InvitationAlreadyPendingError } from '../domain/organization-errors.js';
 
-const UNIQUE_VIOLATION = 'P2002';
 const PENDING = 'pending';
 
 export const INVITATION_SENT_TOPIC = 'invitation.sent';
@@ -86,7 +86,7 @@ export class InvitationsRepository {
       });
     } catch (error) {
       // A database rule allows one pending invitation per address, even for two parallel requests.
-      if ((error as { code?: string } | null)?.code === UNIQUE_VIOLATION) {
+      if (isUniqueViolation(error)) {
         throw new InvitationAlreadyPendingError();
       }
 

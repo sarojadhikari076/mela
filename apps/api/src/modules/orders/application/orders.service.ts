@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { DEFAULT_TIMEZONE, SUPPORTED_CURRENCIES, TICKET_SALES_DAYS } from '@ticketpulse/contracts';
+import {
+  DEFAULT_TIMEZONE,
+  isUuid,
+  SUPPORTED_CURRENCIES,
+  TICKET_SALES_DAYS,
+} from '@ticketpulse/contracts';
 import type {
   AttendeeList,
   AudienceList,
@@ -230,7 +235,7 @@ export class OrdersService {
   }
 
   async find(id: string): Promise<OrderDetail> {
-    const order = z.uuid().safeParse(id).success ? await this.orders.find(id) : null;
+    const order = isUuid(id) ? await this.orders.find(id) : null;
 
     if (!order) {
       throw new OrderNotFoundError();
@@ -346,7 +351,7 @@ export class OrdersService {
   }
 
   async ticketSales(eventId: string, ticketTypeId: string): Promise<TicketSales> {
-    if (!z.uuid().safeParse(ticketTypeId).success) {
+    if (!isUuid(ticketTypeId)) {
       throw new OrderNotFoundError();
     }
 

@@ -10,19 +10,19 @@ import type {
   PlatformOrganization,
   PlatformUser,
 } from '@ticketpulse/contracts';
+import { ORDER_STATUS_LABELS, PLATFORM_ROLE_LABELS } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
+import { EmptyState } from '@ticketpulse/ui';
 
-import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from '../orders/order-labels';
+import { ORDER_STATUS_COLORS } from '../orders/order-labels';
 import {
   DISCOVERY_COLORS,
   DISCOVERY_LABELS,
   PAYOUT_COLORS,
   PAYOUT_LABELS,
   PLATFORM_ACTION_LABELS,
-  PLATFORM_ROLE_LABELS,
 } from '../../lib/platform-labels';
 import { DataGrid, type DataColumn } from '../data/data-grid';
 import { EventActions } from './platform-actions';

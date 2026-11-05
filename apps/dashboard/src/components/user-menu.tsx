@@ -17,9 +17,9 @@ import {
 import { useRouter } from 'next/navigation';
 
 import { authClient, runAuthCall } from '../lib/auth-client';
-import { ROLE_LABELS } from '../lib/roles';
-import { ThemeSegment } from '@ticketpulse/ui';
 import type { OrganizationRole, PlatformRole } from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
+import { ThemeSegment } from '@ticketpulse/ui';
 
 function initials(name: string): string {
   return name
@@ -85,7 +85,7 @@ export function UserMenu({
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex min-w-0 items-center justify-between gap-2">
               <span className="truncate text-sm font-medium">{name}</span>
-              {role && <Chip size="sm">{ROLE_LABELS[role]}</Chip>}
+              {role && <Chip size="sm">{ORGANIZATION_ROLE_LABELS[role]}</Chip>}
             </div>
             <span className="truncate text-xs text-muted">{email}</span>
           </div>

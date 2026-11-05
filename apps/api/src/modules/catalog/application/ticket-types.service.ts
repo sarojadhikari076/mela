@@ -11,8 +11,8 @@ import type {
   TicketTypeView,
 } from '@ticketpulse/contracts';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import { z } from 'zod';
 
+import { requireUuid } from './require-uuid.js';
 import { parseVersion } from '../../../core/http/if-match.js';
 import { Clock } from '../../../core/time/clock.js';
 import { EventsService } from '../../events/index.js';
@@ -116,12 +116,6 @@ function toView(
     buyerPays: { amountMinor: quote.buyerPaysMinor, currency },
     organiserReceives: { amountMinor: quote.organiserReceivesMinor, currency },
   };
-}
-
-function requireUuid(id: string): void {
-  if (!z.uuid().safeParse(id).success) {
-    throw new TicketTypeNotFoundError();
-  }
 }
 
 @Injectable()
@@ -260,7 +254,7 @@ export class TicketTypesService {
   ): Promise<TicketTypeView> {
     const event = await this.events.find(eventId);
 
-    requireUuid(ticketTypeId);
+    requireUuid(ticketTypeId, () => new TicketTypeNotFoundError());
 
     const version = parseVersion(ifMatch);
     const existing = await this.ticketTypes.find(ticketTypeId, eventId);
@@ -292,7 +286,7 @@ export class TicketTypesService {
   ): Promise<TicketTypeView> {
     const event = await this.events.find(eventId);
 
-    requireUuid(ticketTypeId);
+    requireUuid(ticketTypeId, () => new TicketTypeNotFoundError());
     await this.ticketTypes.setStatus(ticketTypeId, eventId, status);
 
     return this.view(event, ticketTypeId);
@@ -302,7 +296,7 @@ export class TicketTypesService {
   async duplicate(eventId: string, ticketTypeId: string): Promise<TicketTypeView> {
     const event = await this.events.find(eventId);
 
-    requireUuid(ticketTypeId);
+    requireUuid(ticketTypeId, () => new TicketTypeNotFoundError());
 
     const view = await this.view(event, ticketTypeId);
     const { id } = await this.ticketTypes.create(
@@ -345,7 +339,7 @@ export class TicketTypesService {
   ): Promise<TicketBoardOrder> {
     await this.events.find(eventId);
 
-    requireUuid(ticketTypeId);
+    requireUuid(ticketTypeId, () => new TicketTypeNotFoundError());
     await this.ticketTypes.move(ticketTypeId, eventId, categoryId, beforeTicketTypeId);
 
     return this.ticketTypes.boardOrder(eventId);

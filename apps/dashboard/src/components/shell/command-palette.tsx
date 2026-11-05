@@ -21,16 +21,17 @@ import {
 } from '@heroui/react';
 import { eventsControllerList, ordersControllerListAll } from '@ticketpulse/api-client';
 import { orderListSchema, type EventView, type OrderSummary } from '@ticketpulse/contracts';
+import { useBrowserValue } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
 import { browserApi } from '../../lib/browser-api';
 import { eventFromPath, eventNavItems, NAV_ITEMS, type NavIcon } from '../../lib/navigation';
 import { useSidebar } from './sidebar-state';
 
-const subscribeToNothing = () => () => undefined;
+const isMacPlatform = () => /Mac/.test(navigator.platform);
 const EMPTY_ORDERS = { items: [], page: 1, pageSize: 1, total: 0 };
 
 const COLLAPSE_SIDEBAR = 'action:sidebar';
@@ -99,11 +100,7 @@ export function CommandPalette({
   const [found, setFound] = useState<{ events: EventView[]; orders: OrderSummary[] } | null>(null);
   const { contains } = useFilter({ sensitivity: 'base' });
   // The server can't know the platform, so it renders the Mac label and the browser corrects it.
-  const isMac = useSyncExternalStore(
-    subscribeToNothing,
-    () => /Mac/.test(navigator.platform),
-    () => true,
-  );
+  const isMac = useBrowserValue(isMacPlatform, true);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

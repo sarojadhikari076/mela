@@ -16,7 +16,7 @@ import {
   guestsControllerExportGuests,
   guestsControllerRevoke,
 } from '@ticketpulse/api-client';
-import { GUEST_STATUSES, type GuestList, type GuestView } from '@ticketpulse/contracts';
+import { fullName, GUEST_STATUSES, type GuestList, type GuestView } from '@ticketpulse/contracts';
 import { formatCount } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
@@ -44,8 +44,6 @@ const STATUS_FILTER = {
   allLabel: 'Everyone',
   options: GUEST_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
 };
-
-const fullName = ({ firstName, lastName }: GuestView) => `${firstName} ${lastName}`.trim();
 
 /** The guest list for one event. Every guest is a real order, so a row opens the order drawer. */
 export function GuestsManager({

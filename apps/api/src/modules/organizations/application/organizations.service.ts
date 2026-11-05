@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
-import { canGrantRole, canManageMember } from '@ticketpulse/contracts';
 import type {
   OrganizationRole,
   CreateOrganizationInput,
@@ -11,8 +10,7 @@ import type {
   UpdateMemberRoleInput,
   VatSettings,
 } from '@ticketpulse/contracts';
-
-import { z } from 'zod';
+import { canGrantRole, canManageMember, isUuid } from '@ticketpulse/contracts';
 
 import { pageWindow, toPage } from '../../../core/http/pagination.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
@@ -63,7 +61,7 @@ export class OrganizationsService {
   /** Nobody can reach themselves through this: owners aren't managed, and admins can't manage admins. */
   private async manageable(memberId: string, actorId: string) {
     const { organizationId } = this.tenant;
-    const member = z.uuid().safeParse(memberId).success
+    const member = isUuid(memberId)
       ? await this.organizations.findMember(organizationId, memberId)
       : null;
 

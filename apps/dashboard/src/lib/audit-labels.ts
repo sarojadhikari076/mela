@@ -1,16 +1,15 @@
 import {
-  FEE_MODES,
-  organizationRoleSchema,
-  PAYOUT_STATUSES,
   type AuditCategory,
   type AuditEntry,
+  FEE_MODES,
+  ORGANIZATION_ROLE_LABELS,
+  organizationRoleSchema,
+  PAYOUT_STATUSES,
   type PayoutStatus,
 } from '@ticketpulse/contracts';
-
 import { formatMoney } from '@ticketpulse/i18n';
 
 import { EVENT_STATUS_LABELS, FEE_MODE_LABELS } from './event-status';
-import { ROLE_LABELS } from './roles';
 
 export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
   TEAM: 'Team',
@@ -24,7 +23,7 @@ export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
 function roleName(role: string | undefined): string {
   const known = organizationRoleSchema.safeParse(role);
 
-  return known.success ? ROLE_LABELS[known.data] : (role ?? 'unknown');
+  return known.success ? ORGANIZATION_ROLE_LABELS[known.data] : (role ?? 'unknown');
 }
 
 const PAYOUT_NAMES: Record<PayoutStatus, string> = {

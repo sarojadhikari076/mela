@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { PromoCodeNotValidError } from '../domain/promo-errors.js';
 
-const UNIQUE_VIOLATION = 'P2002';
 const LIVE: Prisma.EnumPromoRedemptionStatusFilter = { in: ['HELD', 'CONFIRMED'] };
 
 type Redemption = {
@@ -99,7 +99,7 @@ export class PromoRedemptionsRepository {
       return true;
     } catch (error) {
       // A parallel request for this checkout won, which is the same result.
-      if ((error as { code?: string } | null)?.code === UNIQUE_VIOLATION) {
+      if (isUniqueViolation(error)) {
         return false;
       }
 

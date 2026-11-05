@@ -10,7 +10,6 @@ import {
   DrawerHeading,
   FieldError,
   Form,
-  Heading,
   Label,
   Paragraph,
   Radio,
@@ -37,16 +36,17 @@ import {
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 import { formatAmount, money, parseAmount } from '@ticketpulse/pricing';
+import { FormTextField } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser-api';
 import { OPTION_SCOPE_LABELS, OPTION_TYPE_LABELS } from '../../lib/ticket-labels';
 import { FormError } from '../form-error';
+import { FormSection } from '../form-section';
 import { FormSwitch } from '../form-switch';
-import { FormTextField } from '../form-text-field';
 import { SideDrawer } from '../side-drawer';
 
 const CURRENCY = 'GBP';
@@ -184,17 +184,6 @@ function toFormValues(group?: OptionGroupView, preset?: OptionGroupPreset): Opti
       capacity: '',
     })),
   };
-}
-
-function FormSection({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="flex flex-col gap-4">
-      <Heading level={3} className="text-sm font-semibold">
-        {title}
-      </Heading>
-      {children}
-    </section>
-  );
 }
 
 export function OptionGroupDrawer({

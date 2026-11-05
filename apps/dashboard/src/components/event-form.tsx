@@ -16,6 +16,7 @@ import {
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
+import { FormTextField } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
@@ -27,7 +28,6 @@ import { instantToWallClock, wallClockToInstant } from '../lib/event-times';
 import { DateTimeField } from './date-time-field';
 import { FormError } from './form-error';
 import { FormSelectField, NO_SELECTION } from './form-select-field';
-import { FormTextField } from './form-text-field';
 import { TimezoneField } from './timezone-field';
 import { TabList, useUrlTab, type UrlTab } from './url-tabs';
 

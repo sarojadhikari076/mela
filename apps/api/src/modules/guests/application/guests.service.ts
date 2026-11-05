@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import {
-  GUEST_CSV_COLUMNS,
   type ConfirmGuestImport,
   type EventView,
+  fullName,
+  GUEST_CSV_COLUMNS,
   type GuestImportPreview,
   type GuestImportRequest,
   type GuestImportResult,
@@ -10,12 +11,13 @@ import {
   type GuestList,
   type GuestUpdate,
   type GuestView,
+  isUuid,
   type ListGuestsQuery,
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 import { PRICING_VERSION } from '@ticketpulse/pricing';
-import { z } from 'zod';
 
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { toCsv } from '../../../core/http/csv.js';
@@ -48,7 +50,6 @@ import {
 import { guestKey, readGuestRows } from '../domain/guest-rows.js';
 import { GuestImportsRepository } from '../infrastructure/guest-imports.repository.js';
 
-const UNIQUE_VIOLATION = 'P2002';
 const CODE_ATTEMPTS = 3;
 /** A large upload writes a few thousand rows in one transaction, so it gets longer than a sale. */
 const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 120_000 };
@@ -57,10 +58,6 @@ const CLOSED_STATUSES = new Set(['CANCELLED', 'ARCHIVED']);
 type NewGuest = Pick<GuestInput, 'firstName' | 'lastName' | 'email' | 'note' | 'quantity'> & {
   ticket: GuestTicketOption;
 };
-
-function isUniqueViolation(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
-}
 
 function toView(record: GuestOrderRecord): GuestView {
   const [item] = record.items;
@@ -83,9 +80,6 @@ function toView(record: GuestOrderRecord): GuestView {
     version: record.version,
   };
 }
-
-const fullName = ({ firstName, lastName }: { firstName: string; lastName: string }) =>
-  `${firstName} ${lastName}`.trim();
 
 /**
  * Doc 07: a guest is an order nobody paid for. It takes its places like a sale, through the same
@@ -133,7 +127,7 @@ export class GuestsService {
   }
 
   private async findOrThrow(eventId: string, id: string): Promise<GuestOrderRecord> {
-    const record = z.uuid().safeParse(id).success ? await this.guestOrders.find(eventId, id) : null;
+    const record = isUuid(id) ? await this.guestOrders.find(eventId, id) : null;
 
     if (!record) {
       throw new GuestNotFoundError();

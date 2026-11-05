@@ -1,13 +1,13 @@
 import { CircleCheckFill, Signal } from '@gravity-ui/icons';
-import { formatMoney } from '@ticketpulse/i18n';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import type { ReactNode } from 'react';
+
+import { gbp } from './gbp';
 
 /**
  * Drawn from the product's own parts rather than screenshots, so they're sharp at any size, follow
  * the theme, weigh nothing, and every figure comes from the code that charges it.
  */
-const gbp = (amountMinor: number) => formatMoney({ amountMinor, currency: 'GBP' });
 
 function Frame({
   title,

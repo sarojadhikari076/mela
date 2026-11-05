@@ -2,11 +2,11 @@
 
 import { Plus } from '@gravity-ui/icons';
 import { toast } from '@heroui/react';
-import type { Membership } from '@ticketpulse/contracts';
 import { useRouter } from 'next/navigation';
+import type { Membership } from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 
 import { authClient, runAuthCall } from '../../lib/auth-client';
-import { ROLE_LABELS } from '../../lib/roles';
 import { SidebarPicker, type SidebarPickerItem } from './sidebar-picker';
 import { useSidebar } from './sidebar-state';
 
@@ -16,7 +16,7 @@ function toItem({ id, name, role }: Membership): SidebarPickerItem {
   return {
     id,
     name,
-    detail: ROLE_LABELS[role],
+    detail: ORGANIZATION_ROLE_LABELS[role],
     thumbnail: (
       <span
         aria-hidden

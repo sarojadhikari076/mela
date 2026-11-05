@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { PrismaService } from '../../../core/database/prisma.service.js';
 import { LivePublisher } from '../../../core/live/live.publisher.js';
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
@@ -17,7 +18,6 @@ import {
   type CheckoutRecord,
 } from '../infrastructure/checkouts.repository.js';
 
-const UNIQUE_VIOLATION = 'P2002';
 const CODE_ATTEMPTS = 3;
 const SUCCEEDED = 'succeeded';
 /** Waiting for a pooled connection is normal in an on-sale rush (decision 061). */
@@ -27,10 +27,6 @@ type Payment = { paymentIntentId: string; stripeAccountId: string };
 
 /** What asking Stripe about a payment led to. Only `completed` and `refunded` changed anything. */
 export type PaymentOutcome = 'completed' | 'refunded' | 'unpaid' | 'ignored';
-
-function isUniqueViolation(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
-}
 
 /** Turns a checkout into an order. Doc 07: holds to sold, order and outbox in one transaction. */
 @Injectable()

@@ -1,4 +1,5 @@
 import { Chip, ToastProvider } from '@heroui/react';
+import { PLATFORM_ROLE_LABELS } from '@ticketpulse/contracts';
 import { Logo } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
@@ -13,7 +14,6 @@ import { SidebarProvider } from '../../../components/shell/sidebar-state';
 import { UserMenu } from '../../../components/user-menu';
 import { SIDEBAR_COOKIE } from '../../../lib/navigation';
 import { getPlatformEvents } from '../../../lib/platform';
-import { PLATFORM_ROLE_LABELS } from '../../../lib/platform-labels';
 import { getCurrentUser } from '../../../lib/session';
 import { signInReturningHere } from '../../../lib/return-path';
 

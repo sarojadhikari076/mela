@@ -19,6 +19,7 @@ import {
 } from '@nestjs/swagger';
 import {
   discoveryDecisionSchema,
+  isUuid,
   listPlatformAuditQuerySchema,
   listPlatformEventsQuerySchema,
   listPlatformOrdersQuerySchema,
@@ -92,7 +93,7 @@ class PlatformSessionsEndedDto extends createZodDto(z.object({ sessions: z.numbe
 @Injectable()
 class TargetIdPipe implements PipeTransform<string, string> {
   transform(value: string): string {
-    if (!z.uuid().safeParse(value).success) {
+    if (!isUuid(value)) {
       throw new PlatformTargetNotFoundError();
     }
 

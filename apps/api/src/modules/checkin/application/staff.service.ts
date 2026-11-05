@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { AssignStaff, EventStaffList } from '@ticketpulse/contracts';
-import { z } from 'zod';
+import { isUuid } from '@ticketpulse/contracts';
 
 import { TenantContext } from '../../../core/tenancy/tenant-context.js';
 import { EventsService } from '../../events/index.js';
@@ -64,9 +64,7 @@ export class StaffService {
   async assign(eventId: string, userId: string, { gateIds }: AssignStaff): Promise<EventStaffList> {
     const event = await this.events.find(eventId);
     const organizationId = this.tenant.organizationId;
-    const role = z.uuid().safeParse(userId).success
-      ? await this.staff.scopedRoleOf(organizationId, userId)
-      : null;
+    const role = isUuid(userId) ? await this.staff.scopedRoleOf(organizationId, userId) : null;
 
     if (!role) {
       throw new NotDoorStaffError();
@@ -99,7 +97,7 @@ export class StaffService {
 
     const organizationId = this.tenant.organizationId;
 
-    if (z.uuid().safeParse(userId).success) {
+    if (isUuid(userId)) {
       if (
         (await this.staff.scopedRoleOf(organizationId, userId)) === 'event_manager' &&
         !MANAGER_ASSIGNERS.has(this.tenant.member.role)

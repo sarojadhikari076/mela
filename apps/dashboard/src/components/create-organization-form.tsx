@@ -10,6 +10,7 @@ import {
   toSlug,
   type CreateOrganizationInput,
 } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -17,7 +18,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import { authClient, runAuthCall } from '../lib/auth-client';
 import { browserApi } from '../lib/browser-api';
 import { FormError } from './form-error';
-import { FormTextField } from './form-text-field';
 
 export function CreateOrganizationForm() {
   const router = useRouter();

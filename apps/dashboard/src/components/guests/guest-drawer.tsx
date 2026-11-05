@@ -14,6 +14,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, guestsControllerCreate, guestsControllerUpdate } from '@ticketpulse/api-client';
 import { GUEST_MAX_QUANTITY, guestUpdateSchema, type GuestView } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -22,7 +23,6 @@ import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
 import { FormSelectField } from '../form-select-field';
 import { FormSwitch } from '../form-switch';
-import { FormTextField } from '../form-text-field';
 import { SideDrawer } from '../side-drawer';
 
 const FORM_ID = 'guest-form';

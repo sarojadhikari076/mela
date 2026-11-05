@@ -1,4 +1,5 @@
 import {
+  getApiClient,
   getPublicAvailability,
   getPublicEvent as fetchPublicEvent,
   listPublicEvents,
@@ -21,8 +22,6 @@ import type { EventPageContent, EventPageSection, EventPageTicket } from '@ticke
 import { cacheLife, cacheTag } from 'next/cache';
 import { connection } from 'next/server';
 import { cache } from 'react';
-
-import { getApiClient } from './api';
 
 /**
  * A minute at most, so an edit shows soon without calling the API on every view. An unknown slug

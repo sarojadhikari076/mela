@@ -10,12 +10,13 @@ import {
 } from '@ticketpulse/api-client';
 import {
   LOOKUP_CODE_LENGTH,
-  requestTicketLookupSchema,
-  ticketLookupResultSchema,
-  verifyTicketLookupSchema,
+  ORDER_STATUS_LABELS,
   type RequestTicketLookup,
+  requestTicketLookupSchema,
   type TicketLookupResult,
+  ticketLookupResultSchema,
   type VerifyTicketLookup,
+  verifyTicketLookupSchema,
 } from '@ticketpulse/contracts';
 import { formatLongDate, formatTime } from '@ticketpulse/i18n';
 import Link from 'next/link';
@@ -26,12 +27,6 @@ import { browserApi } from '../lib/browser-api';
 import { Problem } from './problem';
 
 const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
-
-const STATUS_NOTES: Record<string, string> = {
-  PARTIALLY_REFUNDED: 'Partly refunded',
-  REFUNDED: 'Refunded',
-  CANCELLED: 'Cancelled',
-};
 
 function Submit({ isPending, label }: { isPending: boolean; label: string }) {
   return (
@@ -194,7 +189,7 @@ function Orders({ orders }: TicketLookupResult) {
             </span>
             <span className="text-xs text-muted">
               {code}
-              {STATUS_NOTES[status] && ` · ${STATUS_NOTES[status]}`}
+              {status !== 'PAID' && ` · ${ORDER_STATUS_LABELS[status]}`}
             </span>
           </Link>
         </li>

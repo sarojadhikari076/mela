@@ -105,6 +105,20 @@ export function createApiClient({
   );
 }
 
+/**
+ * For server code in the Next.js apps. `API_URL` is read on each call, so a build doesn't need to
+ * know where the API runs.
+ */
+export function getApiClient(): ApiClient {
+  const baseUrl = process.env.API_URL;
+
+  if (!baseUrl) {
+    throw new Error('API_URL is not set');
+  }
+
+  return createApiClient({ baseUrl });
+}
+
 type Reply<Data> = { data?: Data; response?: Response };
 
 /** What every signed-in read sends. Never cached, because it's one person's view of the data. */

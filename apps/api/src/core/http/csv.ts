@@ -1,9 +1,8 @@
-/** A leading =, +, - or @ makes a spreadsheet run a cell as a formula, and names can start so. */
-const FORMULA_START = /^[=+\-@\t\r]/;
+import { startsLikeFormula } from '@ticketpulse/contracts';
 
 export function toCsvCell(value: string | number): string {
   const text = String(value);
-  const safe = FORMULA_START.test(text) ? `'${text}` : text;
+  const safe = startsLikeFormula(text) ? `'${text}` : text;
 
   return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }

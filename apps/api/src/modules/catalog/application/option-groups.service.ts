@@ -5,8 +5,8 @@ import type {
   OptionGroupView,
   TicketStock,
 } from '@ticketpulse/contracts';
-import { z } from 'zod';
 
+import { requireUuid } from './require-uuid.js';
 import { parseVersion } from '../../../core/http/if-match.js';
 import { EventsService } from '../../events/index.js';
 import { PoolsService, type PoolStock } from '../../inventory/index.js';
@@ -53,12 +53,6 @@ function toView(record: OptionGroupRecord, stock: ReadonlyMap<string, PoolStock>
   };
 }
 
-function requireUuid(id: string): void {
-  if (!z.uuid().safeParse(id).success) {
-    throw new OptionGroupNotFoundError();
-  }
-}
-
 @Injectable()
 export class OptionGroupsService {
   constructor(
@@ -99,7 +93,7 @@ export class OptionGroupsService {
   ): Promise<OptionGroupView> {
     await this.events.find(eventId);
 
-    requireUuid(groupId);
+    requireUuid(groupId, () => new OptionGroupNotFoundError());
 
     return this.view(
       await this.optionGroups.update(groupId, eventId, parseVersion(ifMatch), input),
@@ -109,7 +103,7 @@ export class OptionGroupsService {
   async remove(eventId: string, groupId: string): Promise<void> {
     await this.events.find(eventId);
 
-    requireUuid(groupId);
+    requireUuid(groupId, () => new OptionGroupNotFoundError());
     await this.optionGroups.remove(groupId, eventId);
   }
 }

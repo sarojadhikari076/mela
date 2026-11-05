@@ -1,4 +1,8 @@
-import { listMembersQuerySchema, ORGANIZATION_ROLES } from '@ticketpulse/contracts';
+import {
+  listMembersQuerySchema,
+  ORGANIZATION_ROLE_LABELS,
+  ORGANIZATION_ROLES,
+} from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { ListPage } from '../../../components/data/list-page';
@@ -10,7 +14,6 @@ import { InviteButton } from '../../../components/team/invite-button';
 import { MembersTable } from '../../../components/team/members-table';
 import { PendingInvitations } from '../../../components/team/pending-invitations';
 import { readListParams } from '../../../lib/list-params';
-import { ROLE_LABELS } from '../../../lib/roles';
 import { getActiveMembership, getInvitations, getMembers } from '../../../lib/session';
 
 export const metadata: Metadata = { title: 'Team · TicketPulse' };
@@ -22,7 +25,7 @@ const ROLE_FILTER = {
   param: 'role',
   label: 'Filter by role',
   allLabel: 'All roles',
-  options: ORGANIZATION_ROLES.map((value) => ({ value, label: ROLE_LABELS[value] })),
+  options: ORGANIZATION_ROLES.map((value) => ({ value, label: ORGANIZATION_ROLE_LABELS[value] })),
 };
 
 export default async function TeamPage({

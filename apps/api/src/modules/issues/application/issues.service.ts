@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import {
+  isEventScoped,
   ISSUE_PRIORITIES,
   ISSUE_ROLES,
-  isEventScoped,
   type IssueCounts,
   type IssueDetail,
   type IssueList,
   type IssueMessageInput,
   type IssueSummary,
+  isUuid,
   type ListIssuesQuery,
   type LogIssue,
   type UpdateIssue,
 } from '@ticketpulse/contracts';
-import { z } from 'zod';
 
 import { AuditLog } from '../../../core/audit/audit-log.js';
 import { toPage } from '../../../core/http/pagination.js';
@@ -357,7 +357,7 @@ export class IssuesService {
   }
 
   private async record(id: string): Promise<IssueRecord> {
-    const issue = z.uuid().safeParse(id).success ? await this.issues.find(id) : null;
+    const issue = isUuid(id) ? await this.issues.find(id) : null;
 
     if (!issue) {
       throw new IssueNotFoundError();

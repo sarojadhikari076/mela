@@ -1,4 +1,4 @@
-import { getSignInMethods } from '@ticketpulse/api-client';
+import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
 import { needsTwoFactor, TWO_FACTOR_ROLES } from '@ticketpulse/contracts';
 import { Heading, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
@@ -9,7 +9,6 @@ import { FormError } from '../../../components/form-error';
 import { ConnectedAccountsPanel } from '../../../components/security/connected-accounts-panel';
 import { PasswordPanel } from '../../../components/security/password-panel';
 import { TwoFactorPanel } from '../../../components/security/two-factor-panel';
-import { getApiClient } from '../../../lib/api';
 import { providerErrorMessage } from '../../../lib/auth-messages';
 import { getCurrentUser, getMemberships } from '../../../lib/session';
 

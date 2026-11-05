@@ -15,6 +15,7 @@ import { attempt, organizationsControllerRemoveMember } from '@ticketpulse/api-c
 import {
   canManageMember,
   type Member,
+  ORGANIZATION_ROLE_LABELS,
   type OrganizationRole,
   type Page,
 } from '@ticketpulse/contracts';
@@ -23,7 +24,6 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
-import { ROLE_LABELS } from '../../lib/roles';
 import { DataGrid, type DataColumn } from '../data/data-grid';
 import { ChangeRoleDialog } from './change-role-dialog';
 import { ConfirmDialog } from './confirm-dialog';
@@ -77,7 +77,7 @@ export function MembersTable({
       header: 'Role',
       cell: ({ role }) => (
         <Chip className="whitespace-nowrap" size="sm">
-          {ROLE_LABELS[role]}
+          {ORGANIZATION_ROLE_LABELS[role]}
         </Chip>
       ),
     },

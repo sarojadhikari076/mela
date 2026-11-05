@@ -2,7 +2,6 @@ import { randomBytes } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
-import { toSlug } from '@ticketpulse/contracts';
 import type {
   EventAction,
   EventArtworkInput,
@@ -16,8 +15,9 @@ import type {
   ImageView,
   ListEventsQuery,
 } from '@ticketpulse/contracts';
-import { z } from 'zod';
+import { isUuid, toSlug } from '@ticketpulse/contracts';
 
+import { isUniqueViolation } from '../../../core/database/prisma-errors.js';
 import { parseVersion } from '../../../core/http/if-match.js';
 import type { TenantTransaction } from '../../../core/tenancy/tenant-prisma.service.js';
 import { MediaService } from '../../media/index.js';
@@ -30,11 +30,6 @@ const SLUG_ATTEMPTS = 3;
 const RESERVED_SLUGS = new Set(['new']);
 /** A slug as `toSlug` makes it. Anything else can't be an event's address. */
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const UNIQUE_VIOLATION = 'P2002';
-
-function isUniqueViolation(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === UNIQUE_VIOLATION;
-}
 
 @Injectable()
 export class EventsService {
@@ -81,7 +76,7 @@ export class EventsService {
 
   /** By id, or by its web address, which the dashboard uses in its own URLs. */
   async find(idOrSlug: string): Promise<EventView> {
-    const event = z.uuid().safeParse(idOrSlug).success
+    const event = isUuid(idOrSlug)
       ? await this.events.find(idOrSlug)
       : SLUG_PATTERN.test(idOrSlug) && idOrSlug.length <= SLUG_MAX_LENGTH
         ? await this.events.findBySlug(idOrSlug)
@@ -114,7 +109,7 @@ export class EventsService {
   }
 
   update(id: string, ifMatch: string | undefined, input: EventInput): Promise<EventView> {
-    if (!z.uuid().safeParse(id).success) {
+    if (!isUuid(id)) {
       throw new EventNotFoundError();
     }
 

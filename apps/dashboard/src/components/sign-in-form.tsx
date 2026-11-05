@@ -4,6 +4,7 @@ import { ArrowRightToSquare } from '@gravity-ui/icons';
 import { Button, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signInSchema, type SignInInput } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
@@ -13,7 +14,6 @@ import { useForm } from 'react-hook-form';
 
 import { authClient, runAuthCallFor } from '../lib/auth-client';
 import { FormError } from './form-error';
-import { FormTextField } from './form-text-field';
 import { TextLink } from './text-link';
 
 export function SignInForm({ next = '/' }: { next?: Route }) {

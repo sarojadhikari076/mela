@@ -4,7 +4,6 @@ import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
 import { formatCount, formatDateTime, formatMoney, formatPercent } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata, Route } from 'next';
-import type { ReactNode } from 'react';
 
 import { ActionLink } from '../../../../../components/action-link';
 import { ButtonLink } from '../../../../../components/button-link';
@@ -19,6 +18,7 @@ import { ListScope } from '../../../../../components/data/list-scope';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
 import { SetupChecklist } from '../../../../../components/events/setup-checklist';
+import { Fact } from '../../../../../components/fact';
 import { RefundRunPanel } from '../../../../../components/orders/refund-run-panel';
 import { Panel } from '../../../../../components/panel';
 import { TextLink } from '../../../../../components/text-link';
@@ -50,15 +50,6 @@ import {
 import { requireEvent } from '../../../../../lib/event-route';
 
 export const metadata: Metadata = { title: 'Event · TicketPulse' };
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
-  );
-}
 
 export default async function EventPage({
   params,

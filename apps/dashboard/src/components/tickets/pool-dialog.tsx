@@ -5,6 +5,7 @@ import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, poolsControllerCreate, poolsControllerUpdate } from '@ticketpulse/api-client';
 import { MAX_POOL_CAPACITY, type PoolView } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -12,7 +13,6 @@ import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser-api';
 import { FormError } from '../form-error';
-import { FormTextField } from '../form-text-field';
 import { FormDialog } from './form-dialog';
 
 const CONFLICT = 'Someone else changed this pool. Close this and open it again.';

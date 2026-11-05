@@ -5,6 +5,7 @@ import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, eventLifecycleControllerDuplicate } from '@ticketpulse/api-client';
 import { eventDuplicateSchema, type EventView } from '@ticketpulse/contracts';
+import { FormTextField } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -15,7 +16,6 @@ import { suggestCopyName, suggestCopyStart } from '../../lib/event-copy';
 import { wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../date-time-field';
 import { FormError } from '../form-error';
-import { FormTextField } from '../form-text-field';
 import { FormDialog } from '../tickets/form-dialog';
 
 const formSchema = eventDuplicateSchema.extend({

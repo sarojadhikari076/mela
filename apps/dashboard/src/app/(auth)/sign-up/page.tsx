@@ -1,12 +1,11 @@
 import { Heading, Paragraph } from '@heroui/react';
-import { getSignInMethods } from '@ticketpulse/api-client';
+import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
 import type { Metadata, Route } from 'next';
 
 import { SignUpForm } from '../../../components/sign-up-form';
 import { FormError } from '../../../components/form-error';
 import { SocialSignIn } from '../../../components/social-sign-in';
 import { TextLink } from '../../../components/text-link';
-import { getApiClient } from '../../../lib/api';
 import { providerErrorMessage } from '../../../lib/auth-messages';
 import { nextPage, nextQuery, type AuthParams } from '../../../lib/invitation-link';
 

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { moneySchema, OPTION_GROUP_TYPES } from './catalog.js';
 import { COUNTRY_CODES } from './countries.js';
+import { ORDER_STATUSES } from './order-status.js';
 import { PROMO_CODE_MAX_LENGTH } from './promotion.js';
 
 const MAX_LINES = 20;
@@ -156,7 +157,7 @@ export const ticketLookupResultSchema = z.object({
   orders: z.array(
     z.object({
       code: z.string(),
-      status: z.string(),
+      status: z.enum(ORDER_STATUSES),
       eventName: z.string(),
       startsAt: z.iso.datetime().nullable(),
       timezone: z.string(),
