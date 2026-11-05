@@ -24,6 +24,8 @@ import {
   DASHBOARD_ORIGIN,
   type Account,
 } from './support/accounts.js';
+import { Clock } from '../src/core/time/clock.js';
+import { MediaSweep } from '../src/modules/media/application/media-sweep.service.js';
 import { ObjectStorage } from '../src/modules/media/infrastructure/object-storage.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { photo } from './support/images.js';
@@ -379,6 +381,58 @@ describe('event images', () => {
 
         expect(problemSchema.parse(response.body).code).toBe('IMAGE_NOT_USABLE');
       }
+    });
+  });
+
+  describe('cleaning up', () => {
+    const DAY_MS = 24 * 60 * 60 * 1_000;
+    const prisma = () => app.get(PrismaService);
+    const storage = () => app.get(ObjectStorage, { strict: false });
+    const sweep = () => new MediaSweep(prisma(), storage(), app.get(Clock)).run();
+    const age = (id: string, days: number) =>
+      prisma().media.update({
+        where: { id },
+        data: { createdAt: new Date(Date.now() - days * DAY_MS) },
+      });
+    const isPublished = async (url: string) => (await fetch(url)).status === 200;
+
+    it('removes what nobody uses once it is old, and keeps everything else', async () => {
+      const used = await uploadImage();
+      const replaced = await uploadImage();
+      const recent = await uploadImage();
+      const file = await photo();
+      const unfinished = await requestUpload(file);
+
+      expect((await putFile(unfinished, file)).status).toBe(200);
+      await setArtwork('EVENT_COVER', used.id).expect(200);
+      await age(used.id, 400);
+      await age(replaced.id, 31);
+      await age(unfinished.id, 2);
+
+      await sweep();
+
+      const left = await prisma().media.findMany({
+        where: { id: { in: [used.id, replaced.id, recent.id, unfinished.id] } },
+        select: { id: true },
+      });
+
+      expect(left.map(({ id }) => id).sort()).toEqual([used.id, recent.id].sort());
+      expect(await isPublished(used.url)).toBe(true);
+      expect(await isPublished(recent.url)).toBe(true);
+      expect(await isPublished(replaced.url)).toBe(false);
+      expect(await storage().uploadSize(`${organizationId}/${unfinished.id}`)).toBeNull();
+    });
+
+    it('keeps an old image a ticket still shows', async () => {
+      const image = await uploadImage({ kind: 'TICKET_IMAGE' });
+
+      await send('post', owner, `${eventPath()}/ticket-types`)
+        .send(ticket({ imageId: image.id }))
+        .expect(201);
+      await age(image.id, 400);
+      await sweep();
+
+      expect(await prisma().media.count({ where: { id: image.id } })).toBe(1);
     });
   });
 

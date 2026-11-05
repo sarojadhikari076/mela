@@ -80,6 +80,7 @@ flowchart LR
 - Health endpoints: `/health/live` and `/health/ready`.
 - Graceful shutdown: stop new work, finish running requests and jobs.
 - Set `TRUSTED_PROXIES` for the host, so limits and the audit log see each client's own address: the number of proxies in front of the API (Railway's edge is usually `1`), or their address ranges. Leave it empty with nothing in front. Check it on staging by signing in wrongly from two networks: each gets its own limit (doc 14, decision 279).
+- Give the R2 uploads bucket a lifecycle rule that deletes objects after one day. The media sweep removes unfinished uploads itself, and this catches any it misses (doc 14, decision 283).
 - A new environment's first platform admin: sign up in its dashboard, then run `node dist/grant-platform-role.js <email> ADMIN` in the API image, with `GRANTED_BY` set to your name. It lands in the platform log (doc 14, decision 278).
 
 ## Observability

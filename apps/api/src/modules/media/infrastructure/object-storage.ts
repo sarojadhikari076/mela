@@ -112,6 +112,10 @@ export class ObjectStorage {
     await this.client.send(new DeleteObjectCommand({ Bucket: this.uploadsBucket, Key: key }));
   }
 
+  async removePublished(key: string): Promise<void> {
+    await this.client.send(new DeleteObjectCommand({ Bucket: this.publicBucket, Key: key }));
+  }
+
   /** Keeps the type and cache rules, which the file was published with. */
   async copyPublished(fromKey: string, toKey: string): Promise<void> {
     await this.client.send(

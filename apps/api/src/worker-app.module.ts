@@ -6,6 +6,7 @@ import { OutboxWorkerModule } from './core/outbox/outbox-worker.module.js';
 import { CatalogWorkerModule } from './modules/catalog/index.js';
 import { CheckoutWorkerModule } from './modules/checkout/index.js';
 import { InventoryWorkerModule } from './modules/inventory/index.js';
+import { MediaWorkerModule } from './modules/media/index.js';
 import { OrganizationsWorkerModule } from './modules/organizations/index.js';
 import { PaymentsWorkerModule } from './modules/payments/index.js';
 import { PromotionsWorkerModule } from './modules/promotions/index.js';
@@ -23,6 +24,7 @@ import { TicketingWorkerModule } from './modules/ticketing/index.js';
     CatalogWorkerModule,
     CheckoutWorkerModule,
     InventoryWorkerModule,
+    MediaWorkerModule,
     OrganizationsWorkerModule,
     PaymentsWorkerModule,
     PromotionsWorkerModule,
