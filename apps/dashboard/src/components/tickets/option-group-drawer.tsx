@@ -208,12 +208,8 @@ export function OptionGroupDrawer({
         </Form>
       </DrawerBody>
       <DrawerFooter className="flex-col items-stretch">
-        {/* Beside the button, because a long list can scroll the top of the form out of view. */}
-        {footerError && (
-          <div role="alert">
-            <Problem message={footerError} />
-          </div>
-        )}
+        {/* Beside the button, because a long list can scroll the top of the form out of view. `Problem` is the alert itself, so it needs no wrapper to announce it. */}
+        {footerError && <Problem message={footerError} />}
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>

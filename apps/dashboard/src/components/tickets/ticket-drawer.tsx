@@ -213,12 +213,8 @@ export function TicketDrawer({
         </Form>
       </DrawerBody>
       <DrawerFooter className="flex-col items-stretch">
-        {/* Beside the button, because a long form can scroll its top out of view. */}
-        {formError && (
-          <div role="alert">
-            <Problem message={formError} />
-          </div>
-        )}
+        {/* Beside the button, because a long form can scroll its top out of view. `Problem` is the alert itself, so it needs no wrapper to announce it. */}
+        {formError && <Problem message={formError} />}
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
             <>
