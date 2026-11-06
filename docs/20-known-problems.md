@@ -17,7 +17,7 @@ whole register, and it is not loaded into an AI session automatically.
 - **Phase 4's live tables are not moved.** The drawers and the polling read through the query cache; every page's table is still a server component that a live signal refreshes. Nothing is broken by that — it is decision 296's hybrid working as designed — but doc 18's `router.refresh()` ratchet has barely moved, 51 to 50, and will not until the tables do. Doc 18's open question 9 asks which ones are worth it.
 - **The public invitation page still reads with an effect.** It sits outside the app layout, so there is no query provider around it. Doc 18's open question 8.
 - **The platform console has no "view as organiser".** Doc 03's read-only, audited view is still to come. Staff see an organisation's figures, team and events, not its dashboard.
-- **Suspended organisers and taken-down events aren't emailed.** They see a banner or a notice in the dashboard, with the reason. Who to contact is an open question (doc 16).
+- **Suspended organisers and taken-down events aren't emailed,** and neither are accounts that are disabled or have their 2FA reset. They see a banner or a notice in the dashboard, with the reason. This is waiting on the owner, not on code: the email has to say who to contact, and there is no support address until there is a domain (doc 16). Doc 18's Phase 7, item 6.
 - **A suspended or taken-down event's page can take up to a minute to go,** because event pages are cached (decision 118). The API refuses it straight away, so nobody can start a checkout.
 - **The review queue includes suspended organisations' events,** so staff can decide on them before reinstating.
 - **Platform totals add every order as pounds,** because only GBP is sold (SUPPORTED_CURRENCIES). A second currency needs totals per currency.
@@ -80,6 +80,7 @@ whole register, and it is not loaded into an AI session automatically.
 - **Door staff are assigned per event, with no invite flow for it.** Invite them in Team, then add them on the event's Door page.
 - **There's no live attendance page beyond the Door page's figures,** and no report of conflicts across devices beyond the count and each order's timeline.
 - **Door staff see no health-related answers,** so nothing tells them someone needs a wheelchair space. See doc 16.
+- **Entry windows aren't enforced at the door.** A ticket's "Entry from" and "Entry until" are shown to buyers and in the dashboard, and the scanner admits a ticket whatever they say. The field's description says so now, so an organiser isn't misled, and gates are the working tool for keeping day-pass holders to their day. Doc 18, Phase 7, item 4 has what enforcing it needs.
 - **There are no attendance reports or gates.** Only the count at the top of the scanner. Both are Phase 4.
 - **A scanned ticket's PDF and QR still show as usable,** because a ticket page doesn't read scans.
 - **Editing a buyer's email doesn't withdraw links already sent,** and doesn't update the hash behind a promo code's per-customer limit.
