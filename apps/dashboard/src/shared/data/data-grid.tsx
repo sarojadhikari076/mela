@@ -73,7 +73,7 @@ export function DataGrid<Row>({
 
   return (
     <Table
-      className={`min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity ${isPending ? 'opacity-60' : ''}`}
+      className={`min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`}
     >
       <Table.ScrollContainer className="min-h-0 overflow-auto overscroll-contain">
         <Table.Content

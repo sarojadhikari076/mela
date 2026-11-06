@@ -24,7 +24,7 @@ export function DesktopSidebar({ header, children }: DesktopSidebarProps) {
 
   return (
     <aside
-      className={`hidden h-dvh shrink-0 flex-col border-r border-separator transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex ${isCollapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH}`}
+      className={`hidden h-dvh shrink-0 flex-col border-r border-separator transition-[width] duration-(--duration-base) ease-move motion-reduce:transition-none lg:flex ${isCollapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH}`}
       data-collapsed={isCollapsed}
     >
       {header}

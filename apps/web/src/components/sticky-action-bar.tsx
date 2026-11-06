@@ -55,7 +55,7 @@ export function StickyActionBar({ label, isCompactOnly = false, children }: Stic
       }`}
       role="region"
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-3 sm:px-8">
+      <div className="mx-auto flex w-full max-w-site flex-col gap-2 px-4 py-3 sm:px-8">
         {children}
       </div>
     </div>

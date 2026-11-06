@@ -27,7 +27,9 @@ export function KpiGroup({ columns, children }: KpiGroupProps) {
 
 export type KpiProps = {
   label: string;
-  value: string;
+  /** A string for a figure that only changes with the page, or `AnimatedNumber` for one that
+   * changes under the reader: a range they picked, or an order arriving while they watch. */
+  value: ReactNode;
   detail?: ReactNode;
   trend?: ReactNode;
   /** A sparkline or meter, under the figure. */

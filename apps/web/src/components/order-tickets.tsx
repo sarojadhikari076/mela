@@ -6,7 +6,7 @@ import { orderTicketsControllerFind, orderTicketsControllerPdf } from '@ticketpu
 import { googleCalendarUrl, orderTicketsSchema, toIcs } from '@ticketpulse/contracts';
 import type { CalendarEvent, OrderTickets } from '@ticketpulse/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import { arriveAfter, EmptyState } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { useParams } from 'next/navigation';
@@ -60,7 +60,9 @@ function TicketStub({
   total,
 }: TicketStubProps) {
   return (
-    <li className="rise-in break-inside-avoid">
+    // Doc 04: on success the ticket prints. One at a time, in the order they were bought, which
+    // is the one moment in the whole journey worth a long duration.
+    <li className="print-ticket break-inside-avoid" style={arriveAfter((position - 1) * 140)}>
       <article
         aria-label={`Ticket ${String(position)} of ${String(total)}: ${name}`}
         className="ticket-stub flex flex-col rounded-xl border border-border bg-surface [--stub-at:9.5rem]"

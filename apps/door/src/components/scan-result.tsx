@@ -48,7 +48,7 @@ export function ScanResultScreen({ result, isOffline, timeZone, onDone }: ScanRe
   // button rather than a HeroUI one restyled out of recognition.
   return (
     <button
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-6 text-center text-white ${BACKGROUNDS[tone]}`}
+      className={`punch-in fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-6 text-center text-white ${BACKGROUNDS[tone]}`}
       type="button"
       onClick={onDone}
     >

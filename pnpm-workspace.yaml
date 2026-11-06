@@ -55,6 +55,10 @@ catalog:
   '@dnd-kit/sortable': 10.0.0
   '@dnd-kit/utilities': 3.2.2
 
+  # 3D. Only the marketing hero's WebGL field imports it, in its own lazy chunk (decision 316).
+  three: 0.187.0
+  '@types/three': 0.187.0
+
   # Validation and contracts
   zod: 4.6.7
   # The plain `Ability` class only, so @ucast/mongo2js tree-shakes out (doc 18, Phase 3).

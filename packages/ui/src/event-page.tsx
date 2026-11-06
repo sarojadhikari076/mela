@@ -166,7 +166,7 @@ export function EventPage({
         />
       )}
 
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-6 sm:px-8 sm:py-10">
+      <div className="mx-auto flex w-full max-w-site flex-col gap-10 px-4 py-6 sm:px-8 sm:py-10">
         {coverImageUrl ? (
           <div className="relative aspect-[5/2] max-h-96 w-full overflow-hidden rounded-lg">
             <Image

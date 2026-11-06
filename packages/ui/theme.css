@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import '@heroui/styles';
 
+/* How everything moves, in one file for all three apps. See docs/04-ux-design-system.md. */
+@import './motion.css';
+
 /* Tailwind only scans the importing app, so point it at this package's compiled components. */
 @source './dist';
 
@@ -277,6 +280,15 @@
  * being able to name it. Filling the three in from `--radius` puts every corner on one ladder, and
  * `lg` is the card's own radius, because that is what a bordered box on a page is standing in for.
  */
+/*
+ * The storefront's one column width. The header, the footer, both heroes, the marketing pages,
+ * the event page, checkout and the sticky bar all take it, so everything on a page lines up and
+ * there is exactly one place to change how wide the site is.
+ */
+@theme {
+  --container-site: 72rem;
+}
+
 @theme inline {
   --radius-sm: var(--radius);
   --radius-md: calc(var(--radius) * 2);
@@ -313,20 +325,4 @@
       left / 51% 100% no-repeat,
     radial-gradient(circle var(--stub-radius) at 100% var(--stub-at, 50%), transparent 98%, black)
       right / 51% 100% no-repeat;
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-}
-
-/* One calm entrance for a page's main content. Motion must explain something (doc 04). */
-@utility rise-in {
-  animation: rise-in 240ms var(--ease-out, ease-out) both;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 }

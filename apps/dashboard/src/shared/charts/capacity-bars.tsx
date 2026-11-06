@@ -1,4 +1,5 @@
 import { formatCount, formatPercent } from '@ticketpulse/i18n';
+import { arriveAfter } from '@ticketpulse/ui';
 
 import type { CapacityRow } from '../../lib/event-summary';
 
@@ -18,7 +19,7 @@ export function CapacityBars({ rows }: CapacityBarsProps) {
   return (
     <div className="flex flex-col gap-5">
       <ul className="flex flex-col gap-4">
-        {rows.map((row) => (
+        {rows.map((row, position) => (
           <li key={row.id} className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="min-w-0 truncate font-medium">{row.name}</span>
@@ -35,8 +36,11 @@ export function CapacityBars({ rows }: CapacityBarsProps) {
               {SERIES.map(({ key, fill }) => (
                 <span
                   key={key}
-                  className={fill}
-                  style={{ width: `${String((row[key] / row.capacity) * 100)}%` }}
+                  className={`grow-right ${fill}`}
+                  style={{
+                    width: `${String((row[key] / row.capacity) * 100)}%`,
+                    ...arriveAfter(position * 60),
+                  }}
                 />
               ))}
             </div>

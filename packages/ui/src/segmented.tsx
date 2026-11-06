@@ -23,7 +23,7 @@ const SEGMENT =
 
 /** React Aria moves this between segments. Only what's listed here animates. */
 const INDICATOR =
-  'absolute inset-0 -z-10 rounded-[inherit] bg-segment shadow-surface transition-[translate,width,height] duration-250 ease-(--ease-out-fluid) motion-reduce:transition-none';
+  'absolute inset-0 -z-10 rounded-[inherit] bg-segment shadow-surface transition-[translate,width,height] duration-(--duration-slow) ease-(--ease-out-fluid) motion-reduce:transition-none';
 
 export type SegmentedProps = {
   label: string;

@@ -1,5 +1,6 @@
 import type { SalesSummary } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
+import { arriveAfter } from '@ticketpulse/ui';
 
 const SHOWN = 6;
 
@@ -14,7 +15,7 @@ export function TicketSalesBars({ tickets }: TicketSalesBarsProps) {
 
   return (
     <ul className="flex flex-col gap-4">
-      {ranked.map(({ ticketTypeId, name, sold, revenue }) => (
+      {ranked.map(({ ticketTypeId, name, sold, revenue }, position) => (
         <li key={ticketTypeId} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="min-w-0 truncate font-medium">{name}</span>
@@ -25,8 +26,11 @@ export function TicketSalesBars({ tickets }: TicketSalesBarsProps) {
           </div>
           <div aria-hidden className="h-2 overflow-hidden rounded-sm bg-default">
             <div
-              className="h-full rounded-sm bg-accent"
-              style={{ width: `${String((revenue.amountMinor / highest) * 100)}%` }}
+              className="grow-right h-full rounded-sm bg-accent"
+              style={{
+                width: `${String((revenue.amountMinor / highest) * 100)}%`,
+                ...arriveAfter(position * 60),
+              }}
             />
           </div>
         </li>

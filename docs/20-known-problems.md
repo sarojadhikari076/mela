@@ -9,6 +9,40 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **three.js is 130 KB gzip, in a chunk of its own.** Measured on 6 November 2026 from a
+  production `pnpm --filter @ticketpulse/web build`, by gzipping the emitted chunk: 540 KB raw,
+  **129.8 KB gzip** for three.js tree-shaken plus the scene. Nothing else is in it, no prerendered
+  page HTML references it, and no event-page or checkout chunk contains a byte of three.js, so
+  doc 11's two budgets are untouched. It is fetched only once a hero scrolls into view, which on a
+  phone means after the first screen. If it ever needs to come down, the renderer is most of it
+  and a hand-written WebGL2 path would remove nearly all of it, at the cost of a renderer to
+  maintain (doc 14, decision 316).
+
+- **Nothing automated proves the hero field draws.** `motion.spec.ts` checks the motion
+  vocabulary — every duration comes from the scale, every utility answers `prefers-reduced-motion`,
+  every keyframes is used — and that is all it can check. Whether WebGL produced the right pixels
+  is not something Playwright can usefully assert, so the field is verified by eye only, in the
+  browser pane, at 1280 and 1440 wide, in light and dark. A regression that blanks it would show
+  as the gradient, which is a complete hero, so nothing breaks loudly. The component throws rather
+  than swallowing in development, which is the thing most likely to catch it.
+
+- **Reduced motion was reasoned about, not switched on.** Every utility carries its own
+  `prefers-reduced-motion` guard and the spec fails the build without one, and the field renders a
+  single still frame when the query matches. But the OS setting was never actually turned on
+  against a running app in this session: that check is in doc 19 for the owner.
+
+- **Scroll-driven reveals are one month old as a baseline.** `animation-timeline: view()` became
+  Baseline in October 2026, with Firefox 159. Every `reveal` sits inside `@supports`, so an older
+  browser never applies the hidden starting state and simply shows the section with no animation,
+  which is the correct fallback rather than a bug. It does mean a visitor on Firefox 158 sees a
+  different page rhythm from everyone else, and nobody has looked at that.
+
+- **The dashboard's sales chart still does not animate.** Recharts is set to
+  `isAnimationActive={false}` in `sales-chart.tsx`, with no comment saying why, and it was left
+  alone rather than flipped: the bars either side of it now draw themselves, so the chart is the
+  one figure on the overview that appears all at once. Worth deciding either way, but turning on
+  an animation someone deliberately turned off is not a change to make without knowing the reason.
+
 - **`pnpm test:e2e` shares Mailpit with `pnpm dev`.** `.env.e2e` gives a run its own database,
   its own PgBouncer, Redis database 1 and its own buckets, but not its own mail: both deliver to
   the one Mailpit on 8025. It has never mattered, because every spec that reads email invents an

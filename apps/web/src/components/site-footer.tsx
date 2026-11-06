@@ -44,7 +44,7 @@ export function SiteFooter() {
       className="border-t border-separator print:hidden"
       style={{ paddingBottom: `var(${STICKY_BAR_HEIGHT}, 0px)` }}
     >
-      <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] sm:px-8">
+      <div className="mx-auto grid w-full max-w-site gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] sm:px-8">
         <div className="flex flex-col gap-3 text-sm text-muted">
           <Logo />
           <p className="max-w-xs text-pretty">

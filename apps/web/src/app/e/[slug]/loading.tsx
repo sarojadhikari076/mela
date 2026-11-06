@@ -5,7 +5,7 @@ export default function Loading() {
     <main
       aria-busy="true"
       aria-label="Loading"
-      className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 sm:px-8 sm:py-10"
+      className="mx-auto flex w-full max-w-site flex-col gap-8 px-4 py-6 sm:px-8 sm:py-10"
       role="status"
     >
       <Skeleton className="aspect-[5/2] max-h-96 w-full rounded-lg" />

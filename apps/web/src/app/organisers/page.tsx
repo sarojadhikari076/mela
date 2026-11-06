@@ -18,6 +18,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
+import { HeroSection } from '../../components/hero-section';
 import {
   ClosingCall,
   Container,
@@ -81,7 +82,7 @@ function FeatureRow({
         </div>
         {link}
       </div>
-      <div className={flip ? 'lg:order-1' : ''}>{visual}</div>
+      <div className={`reveal ${flip ? 'lg:order-1' : ''}`}>{visual}</div>
     </section>
   );
 }
@@ -154,36 +155,30 @@ const INCLUDED: readonly { icon: Icon; title: string; text: string }[] = [
 export default function OrganisersPage() {
   return (
     <main className="flex flex-1 flex-col">
-      <section className="relative overflow-hidden border-b border-separator">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 -top-40 h-[36rem] bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--accent)_28%,transparent),transparent_65%)]"
-        />
-        <Container className="relative grid items-center gap-14 py-16 sm:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <div className="flex flex-col items-start gap-7">
-            <Eyebrow>For festivals and independent events</Eyebrow>
-            <h1 className="text-5xl leading-[0.95] text-balance sm:text-7xl">
-              Sell out. Keep every fan.
-            </h1>
-            <p className="max-w-xl text-xl text-pretty text-muted">
-              Ticketing that handles the hard parts: honest all-in prices, capacity shared across
-              tickets, sales you watch as they happen, and a door app that keeps going when the
-              signal doesn&apos;t.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <StartLink />
-              <SecondaryLink href="/pricing">See pricing</SecondaryLink>
-            </div>
-            <p className="text-sm text-muted">
-              No contract and no monthly fee. Free events stay free.
-            </p>
+      <HeroSection>
+        <div className="flex flex-col items-start gap-7">
+          <Eyebrow>For festivals and independent events</Eyebrow>
+          <h1 className="text-5xl leading-[0.95] text-balance sm:text-7xl">
+            Sell out. Keep every fan.
+          </h1>
+          <p className="max-w-xl text-xl text-pretty text-muted">
+            Ticketing that handles the hard parts: honest all-in prices, capacity shared across
+            tickets, sales you watch as they happen, and a door app that keeps going when the signal
+            doesn&apos;t.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <StartLink />
+            <SecondaryLink href="/pricing">See pricing</SecondaryLink>
           </div>
-          <div className="relative">
-            <LiveOrdersVisual />
-            <CapacityVisual className="absolute -bottom-10 -left-6 hidden w-72 xl:block" />
-          </div>
-        </Container>
-      </section>
+          <p className="text-sm text-muted">
+            No contract and no monthly fee. Free events stay free.
+          </p>
+        </div>
+        <div className="relative">
+          <LiveOrdersVisual />
+          <CapacityVisual className="absolute -bottom-10 -left-6 hidden w-72 xl:block" />
+        </div>
+      </HeroSection>
 
       <section aria-label="TicketPulse in numbers" className="border-b border-separator">
         <Container>
@@ -191,7 +186,7 @@ export default function OrganisersPage() {
             {FACTS.map(({ value, label }, index) => (
               <div
                 key={value}
-                className={`flex flex-col gap-2 py-8 pr-6 ${index > 0 ? 'lg:border-l lg:border-separator lg:pl-8' : ''} ${index % 2 === 1 ? 'border-l border-separator pl-6 lg:pl-8' : ''} ${index > 1 ? 'border-t border-separator lg:border-t-0' : ''}`}
+                className={`reveal flex flex-col gap-2 py-8 pr-6 ${index > 0 ? 'lg:border-l lg:border-separator lg:pl-8' : ''} ${index % 2 === 1 ? 'border-l border-separator pl-6 lg:pl-8' : ''} ${index > 1 ? 'border-t border-separator lg:border-t-0' : ''}`}
               >
                 <dt className="order-2 text-sm text-pretty text-muted">{label}</dt>
                 <dd className="order-1 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
@@ -310,7 +305,7 @@ export default function OrganisersPage() {
           </SectionHeading>
           <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {INCLUDED.map(({ icon: ItemIcon, title, text }) => (
-              <li key={title} className="flex gap-4">
+              <li key={title} className="reveal flex gap-4">
                 <ItemIcon aria-hidden className="mt-1 size-5 shrink-0 text-accent" />
                 <div className="flex flex-col gap-1">
                   <h3 className="font-semibold">{title}</h3>
@@ -337,7 +332,7 @@ export default function OrganisersPage() {
               'No marketing in your buyers’ ticket emails',
               'Leave at any time, and take everything with you',
             ].map((line) => (
-              <li key={line} className="flex gap-3 border-b border-separator pb-5">
+              <li key={line} className="reveal flex gap-3 border-b border-separator pb-5">
                 <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />
                 {line}
               </li>

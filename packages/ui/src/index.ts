@@ -1,4 +1,5 @@
 export { artworkGradient } from './artwork.js';
+export { AnimatedNumber, type AnimatedNumberProps } from './animated-number.js';
 export { EmptyState } from './empty-state.js';
 export { FormTextField, type FormTextFieldProps } from './form-text-field.js';
 export {
@@ -14,6 +15,8 @@ export { Segmented, type SegmentedOption } from './segmented.js';
 export { StatusScreen } from './status-screen.js';
 export { SystemStatus, SystemStatusSkeleton } from './system-status.js';
 export { ThemeSegment } from './theme-segment.js';
+export { arriveAfter } from './motion.js';
+export { useReducedMotion } from './use-reduced-motion.js';
 export { useBrowserValue, useIsBrowser } from './use-browser-value.js';
 export {
   EventPage,

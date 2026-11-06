@@ -14,7 +14,7 @@ export type ContainerProps = {
 
 /** The marketing pages' column. Wider than the event pages, because they lay things side by side. */
 export function Container({ children, className = '' }: ContainerProps) {
-  return <div className={`mx-auto w-full max-w-5xl px-4 sm:px-8 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-site px-4 sm:px-8 ${className}`}>{children}</div>;
 }
 
 export type EyebrowProps = { children: ReactNode; index?: string };
@@ -37,9 +37,14 @@ export type SectionHeadingProps = {
   id?: string;
 };
 
+/**
+ * Every heading on every marketing page, which is why `reveal` lives here: one class, and each
+ * section arrives as it is scrolled to, on the browser's own scroll timeline. No observer, no
+ * state and nothing to hydrate, and a browser without scroll timelines simply shows the page.
+ */
 export function SectionHeading({ eyebrow, index, title, children, id }: SectionHeadingProps) {
   return (
-    <header className="flex max-w-2xl flex-col gap-4">
+    <header className="reveal flex max-w-2xl flex-col gap-4">
       <Eyebrow index={index}>{eyebrow}</Eyebrow>
       <h2 className="text-3xl leading-[1.05] text-balance hyphens-auto sm:text-4xl" id={id}>
         {title}
@@ -77,7 +82,7 @@ export type ClosingCallProps = { title: ReactNode; children: ReactNode };
 export function ClosingCall({ title, children }: ClosingCallProps) {
   return (
     <section aria-labelledby="closing-title" className="border-t border-separator">
-      <Container className="flex flex-col items-start gap-6 py-20 sm:py-28">
+      <Container className="reveal flex flex-col items-start gap-6 py-20 sm:py-28">
         <h2
           className="max-w-3xl text-4xl leading-[1.02] text-balance sm:text-6xl"
           id="closing-title"
@@ -106,7 +111,7 @@ export function Faq({ items }: FaqProps) {
             {question}
             <span
               aria-hidden
-              className="grid size-7 shrink-0 place-items-center rounded-full border border-separator text-muted transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
+              className="grid size-7 shrink-0 place-items-center rounded-full border border-separator text-muted transition-transform duration-(--duration-base) ease-move group-open:rotate-45 motion-reduce:transition-none"
             >
               +
             </span>

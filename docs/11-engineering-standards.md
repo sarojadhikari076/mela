@@ -138,6 +138,8 @@ To be enforced in CI with Lighthouse CI 0.16.0, which does not exist yet: doc 18
 |---|---|
 | Event page JS, first load | 200 KB gzip |
 | Checkout JS, excluding Stripe | 200 KB gzip |
+
+The hero field is the one deliberate exception to the spirit of these, and it is not an exception to them: three.js is 129.8 KB gzip in a chunk of its own, measured from a production build on 6 November 2026, loaded only once a storefront hero is on screen, and it reaches neither of the two pages above. Doc 20 has the method.
 | LCP on mid-range mobile | 2.0s |
 | API query count per request | Investigated above 10 |
 

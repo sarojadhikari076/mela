@@ -1,5 +1,6 @@
 import { CircleCheckFill, Signal } from '@gravity-ui/icons';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
+import { arriveAfter } from '@ticketpulse/ui';
 import type { ReactNode } from 'react';
 
 import { gbp } from './gbp';
@@ -71,8 +72,8 @@ export function LiveOrdersVisual({ className = '' }: LiveOrdersVisualProps) {
         {ORDERS.map(({ code, name, items, pence, when }, index) => (
           <li
             key={code}
-            className="grid animate-[marketing-row-in_600ms_ease-out_both] grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3 motion-reduce:animate-none"
-            style={{ animationDelay: `${String(300 + index * 180)}ms` }}
+            className="arrive grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-4 py-3"
+            style={arriveAfter(300 + index * 180)}
           >
             <span className="truncate text-sm font-medium">{name}</span>
             <span className="text-right text-sm font-semibold tabular-nums">{gbp(pence)}</span>
@@ -121,11 +122,11 @@ export function CapacityVisual({ className = '' }: CapacityVisualProps) {
                 role="img"
               >
                 <span
-                  className="bg-accent"
+                  className="grow-right bg-accent"
                   style={{ width: `${String((sold / capacity) * 100)}%` }}
                 />
                 <span
-                  className="bg-warning"
+                  className="grow-right bg-warning"
                   style={{ width: `${String((held / capacity) * 100)}%` }}
                 />
               </div>
@@ -237,8 +238,8 @@ export function SalesPulseVisual({ className = '' }: SalesPulseVisualProps) {
             <span
               // Bars are fixed, so their position is their identity.
               key={index}
-              className={`flex-1 rounded-t-sm ${index === 5 ? 'bg-accent' : 'bg-default'}`}
-              style={{ height: `${String((count / peak) * 100)}%` }}
+              className={`grow-up flex-1 rounded-t-sm ${index === 5 ? 'bg-accent' : 'bg-default'}`}
+              style={{ height: `${String((count / peak) * 100)}%`, ...arriveAfter(index * 45) }}
             />
           ))}
         </div>

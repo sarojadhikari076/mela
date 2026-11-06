@@ -170,7 +170,7 @@ export default async function PublicEventPage({ params }: Props) {
       {/* Storefront only, so the dashboard's preview doesn't offer it. Decision 265. */}
       <aside
         aria-label="Help at this event"
-        className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-8"
+        className="mx-auto flex w-full max-w-site flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-8"
       >
         <div className="flex flex-col gap-0.5">
           <h2 className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]">

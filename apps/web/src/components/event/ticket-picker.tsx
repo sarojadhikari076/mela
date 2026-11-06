@@ -6,6 +6,7 @@ import { attempt, checkoutsControllerCreate } from '@ticketpulse/api-client';
 import type { PublicAddOn, PublicTicket } from '@ticketpulse/contracts';
 import { formatMoney, formatPlural } from '@ticketpulse/i18n';
 import {
+  AnimatedNumber,
   type EventPageSection,
   type EventPageTicket,
   EventTicketList,
@@ -29,6 +30,8 @@ import {
 import { browserApi, deviceKey, saveCheckoutToken } from '../../lib/browser-api';
 import { OptionField } from '../option-field';
 import { StickyActionBar } from '../sticky-action-bar';
+
+const asPounds = (amountMinor: number) => formatMoney({ amountMinor, currency: 'GBP' });
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.
@@ -315,9 +318,11 @@ export function TicketPicker({
                   <span className="text-sm text-muted">
                     {formatPlural(count, hasAddOn ? 'item' : 'ticket')}
                   </span>
-                  <span className="font-semibold tabular-nums">
+                  {/* Doc 04: a quantity change rolls the total rather than swapping it, so the
+                      figure that moved is the one the buyer just changed. */}
+                  <span className="font-semibold">
                     {hasPricedChoice && 'From '}
-                    {formatMoney({ amountMinor: subtotal, currency: 'GBP' })}
+                    <AnimatedNumber format={asPounds} value={subtotal} />
                     <span className="text-sm font-normal text-muted"> all fees included</span>
                   </span>
                 </div>

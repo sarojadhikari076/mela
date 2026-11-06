@@ -3,6 +3,7 @@
 import { Disclosure } from '@heroui/react';
 import type { CheckoutView } from '@ticketpulse/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
+import { AnimatedNumber } from '@ticketpulse/ui';
 import { useState } from 'react';
 
 import { EventImage } from '../event-image';
@@ -66,7 +67,11 @@ function Lines({ checkout }: LinesProps) {
       </ul>
       <p className="flex items-baseline justify-between gap-4 border-t border-separator pt-3 text-lg font-semibold">
         <span>Total</span>
-        <span className="tabular-nums">{formatMoney(checkout.total)}</span>
+        {/* Rolls when a promo code lands or an extra is added, so the change is seen, not found. */}
+        <AnimatedNumber
+          format={(amountMinor) => formatMoney({ ...checkout.total, amountMinor })}
+          value={checkout.total.amountMinor}
+        />
       </p>
     </>
   );

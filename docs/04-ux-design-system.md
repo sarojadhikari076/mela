@@ -88,14 +88,74 @@ Run `pnpm emails:preview` to render every email to `packages/emails/preview/`, a
 
 ## Motion
 
-Motion must explain something. Use short durations of 150-250ms, and honour `prefers-reduced-motion`. Use React View Transitions for route changes.
+**Motion must explain something.** Every piece of movement in the three apps answers one question — what changed, where did it come from, or where did it go — and nothing moves to decorate. It lives in one file, `packages/ui/motion.css`, which `theme.css` imports, so all three apps move the same way (doc 14, decision 317).
 
-Moments worth investing in:
+**No animation library is installed, in any app.** CSS does the work: scroll-driven animations for reveals, `@starting-style` and transitions for states, and React's own `ViewTransition` for route changes when they land. The only JavaScript is `AnimatedNumber`, because the figures between two prices have to be made.
+
+### The scale
+
+Four durations and four easings. A screen that needs a fifth duration is a screen that needs rethinking.
+
+| Token | Length | For |
+|---|---|---|
+| `--duration-instant` | 70ms | A press, and anything a finger is still touching. Any slower reads as lag |
+| `--duration-fast` | 120ms | Hover, focus, a colour change |
+| `--duration-base` | 180ms | The default. Most things that move, move for this long |
+| `--duration-slow` | 260ms | Something arriving or leaving, where the distance needs the time |
+| `--duration-deliberate` | 460ms | The ticket printing, a bar drawing to a quantity, and a live figure changing by itself. Nothing else |
+
+| Easing | Curve | For |
+|---|---|---|
+| `ease-entrance` | Fast, then settling | Arriving, so the end position is what the eye reads |
+| `ease-exit` | Slow to commit, then gone | Leaving. Nobody needs to watch it go |
+| `ease-move` | Symmetric | Moving between two places it already had |
+| `ease-overshoot` | Past, then back | A thing with weight letting go: a press, and the door's answer |
+
+Durations are written `duration-(--duration-base)`, never `duration-200`. `motion.spec.ts` fails the build on a hand-written one, and on anything that moves without saying what happens when motion is reduced.
+
+### The utilities
+
+Each carries its own `prefers-reduced-motion` guard, so using one is always safe. There is deliberately no blanket `* { animation: none }`: React Aria waits for a dialog's exit animation before unmounting it, and cancelling every animation globally breaks that.
+
+| Utility | What it says |
+|---|---|
+| `rise-in` | A page's main content arriving |
+| `arrive` | A row or card arriving on load, in reading order. `arriveAfter(ms)` sets the stagger |
+| `reveal` | A section arriving as it is scrolled to, on the browser's own scroll timeline |
+| `grow-up`, `grow-right` | A bar drawing to its value |
+| `punch-in` | A decisive answer landing at once: the door's green or red |
+| `flash-accent` | A figure that just changed by itself, so a live update isn't missed |
+| `press`, `lift` | What a control owes a finger, and what a card owes a pointer |
+| `print-ticket` | The purchase is done and the ticket prints |
+| `drain-ring` | A hold draining away, timed by the browser from one duration |
+
+`reveal` is the one that needs care: everything sits inside `@supports (animation-timeline: view())`, so a browser without scroll timelines never applies the hidden starting state and simply shows the page. That is also what reduced motion gets.
+
+Moments worth investing in, all built:
 
 - Ticket selection: quantity changes roll the total smoothly.
-- Hold created: a timer appears calmly.
-- Purchase success: the ticket prints and tears off.
-- Scanner: instant full-screen green or red with distinct haptics and sound.
+- Hold created: the clock icon is a ring that drains as the hold does.
+- Purchase success: the ticket prints and tears off, one after another.
+- Scanner: instant full-screen green or red, overshooting, with distinct haptics and sound.
+
+### The storefront's hero and column
+
+Both front doors — `/` and `/organisers` — use one component, `HeroSection`: two columns, the
+field, and a height of **85svh**, so a visitor crossing between them feels one site rather than
+two. `svh` rather than `vh`, so a phone's address bar sliding away doesn't resize the hero under
+the reader, and the padding inside it is small on purpose: anything bigger would drive the height
+itself and the 85 would stop being true. The right-hand column is the product on `/organisers` and
+the soonest event, as a poster, on `/`.
+
+The storefront's column width is **one token**, `--container-site`, used by the header, the footer,
+both heroes, the marketing pages, the event page, checkout and the sticky bar. Everything on a page
+lines up, and there is one place to change how wide the site is.
+
+### The hero field
+
+The storefront's two heroes — `/` and `/organisers` — stand on a field of ticket stubs in three dimensions, filling with the brand colour as an event sells out and settling back for the next on-sale. It is the product's own claim rendered: shared capacity, filling live. Doc 14, decision 316 has the reasoning and the rules it keeps; `components/hero-field.tsx` has the code.
+
+It is a background, never the message: masked to the foot of the hero where nothing is read, quieter on a light page than a dark one, and leaning towards the pointer. Where it cannot or should not run — no WebGL, data saver, a weak device, or a visitor who never scrolls to it — the hero is the gradient it always was.
 
 ## Buyer experience
 
@@ -224,7 +284,7 @@ The organiser-facing pages live in `apps/web`, beside the storefront, so they sh
 - **Every number comes from the code.** Fees and examples call `quoteTicket` and `STANDARD_FEE_SCHEDULE` from `packages/pricing`, and the pricing calculator runs the same code checkout charges with.
 - **Only claim what's built and tested.** Payment plans say Coming soon. No customer logos, testimonials or competitor comparisons until real ones exist and the owner approves them.
 - **Rhythm:** a hero with one primary action, a row of four facts, numbered feature rows that alternate sides with a figure each, an "everything included" grid, then a closing call. Eyebrows are small, spaced capitals with a red number.
-- **Fast by default.** Pages are static, with no client JavaScript except the calculator and the theme control. Questions use `<details>`, and each FAQ is also published as `FAQPage` structured data.
+- **Fast by default.** Pages are static, with no client JavaScript except the calculator, the theme control and the hero field, which is a chunk of its own that loads only once the hero is on screen. Questions use `<details>`, and each FAQ is also published as `FAQPage` structured data.
 - **Headings:** `h1` and `h2` take Stage's display type. Small headings that are `h2` for structure, such as a plan card or a footer column, put the body type back with `font-sans normal-case`.
 
 ## Scanner experience

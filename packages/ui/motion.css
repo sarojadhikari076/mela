@@ -1,0 +1,255 @@
+/*
+ * The motion system, for all three apps. `theme.css` imports it, so one file decides how
+ * TicketPulse moves.
+ *
+ * Doc 04's rule is that motion must explain something. Every utility here answers one question —
+ * what changed, where did it come from, or where did it go — and nothing here decorates. The
+ * scale below is the whole vocabulary: a screen that needs a fifth duration is a screen that
+ * needs rethinking, not a sixth token.
+ *
+ * Each utility carries its own `prefers-reduced-motion` guard, so using one is always safe. There
+ * is deliberately no blanket `* { animation: none }` override: React Aria waits for a dialog's
+ * exit animation before unmounting it, and cancelling every animation globally breaks that.
+ */
+
+:root {
+  /* A press, and anything the finger is still touching. Any slower feels like lag. */
+  --duration-instant: 70ms;
+  /* Hover, focus, a colour change. */
+  --duration-fast: 120ms;
+  /* The default. Most things that move, move for this long. */
+  --duration-base: 180ms;
+  /* Something arriving on screen or leaving it, where the distance needs the time. */
+  --duration-slow: 260ms;
+  /*
+   * One long duration, for the one moment worth waiting for: a ticket printing after a purchase
+   * (doc 04). Nothing else may use it.
+   */
+  --duration-deliberate: 460ms;
+}
+
+@theme {
+  /* Arriving: fast at first, settling at the end, so the end position is what the eye reads. */
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Leaving: slow to commit, then gone, because nobody needs to watch it go. */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Moving between two places it already had. */
+  --ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+  /* A thing with weight letting go. Used on a press and on the door's answer, nowhere else. */
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------------------------------------------------------------- arriving */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/** One calm entrance for a page's main content. */
+@utility rise-in {
+  animation: rise-in var(--duration-slow) var(--ease-entrance) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/**
+ * A row, card or figure arriving on load, in the order it is read. Set `--arrive-delay` per item,
+ * so a list arrives as a list rather than all at once.
+ */
+@utility arrive {
+  animation: rise-in var(--duration-slow) var(--ease-entrance) both;
+  animation-delay: var(--arrive-delay, 0ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+/**
+ * A section revealing itself as it scrolls into view, on the browser's own scroll timeline: no
+ * observer, no hydration, nothing to run on the main thread. Each element has its own timeline, so
+ * a column of them staggers by itself.
+ *
+ * Everything sits inside `@supports`, which is what makes the fallback right: a browser without
+ * scroll timelines never applies the `from` state, so the content is simply there. The same is
+ * true when motion is reduced.
+ */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    @media not (prefers-reduced-motion: reduce) {
+      /* A view timeline maps the range below onto the whole animation, so this duration is
+       * never read. It stays a token anyway, so the file has one vocabulary and the spec
+       * below can insist on it. */
+      animation: reveal-in var(--duration-slow) var(--ease-entrance) both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 65%;
+    }
+  }
+}
+
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes grow-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/** A capacity bar filling to what has been sold. The horizontal twin of `grow-up`. */
+@utility grow-right {
+  transform-origin: left;
+  animation: grow-right var(--duration-deliberate) var(--ease-entrance) both;
+  animation-delay: var(--arrive-delay, 0ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/** A bar in a chart growing to its value. `--arrive-delay` walks along the series. */
+@utility grow-up {
+  transform-origin: bottom;
+  animation: grow-up var(--duration-slow) var(--ease-entrance) both;
+  animation-delay: var(--arrive-delay, 0ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------- answering */
+
+@keyframes punch-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+/**
+ * A decisive answer, arriving at once: the door app's green or red. It overshoots, because at a
+ * gate in the dark the gesture is the message and it has to land before the next person moves.
+ */
+@utility punch-in {
+  animation: punch-in var(--duration-base) var(--ease-overshoot) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes flash-accent {
+  50% {
+    background-color: color-mix(in oklch, var(--accent) 22%, transparent);
+  }
+}
+
+/** A figure that just changed by itself, so a live update isn't missed. One flash, then nothing. */
+@utility flash-accent {
+  animation: flash-accent var(--duration-deliberate) var(--ease-move) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* ----------------------------------------------------------------- touching */
+
+/**
+ * The feedback a button owes a finger. `[data-pressed]` is what React Aria sets, and `:active`
+ * covers the plain elements HeroUI has no component for.
+ */
+@utility press {
+  transition: transform var(--duration-instant) var(--ease-exit);
+
+  @media not (prefers-reduced-motion: reduce) {
+    &:is(:active, [data-pressed]) {
+      transform: scale(0.97);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/** A card that can be opened, answering the pointer. Never on touch, where there is no hover. */
+@utility lift {
+  transition:
+    transform var(--duration-base) var(--ease-move),
+    border-color var(--duration-fast) var(--ease-move);
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-0.125rem);
+    }
+  }
+}
+
+/* ------------------------------------------------------------- the ticket */
+
+@keyframes print-ticket {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-0.75rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+/**
+ * The purchase is done and the ticket prints (doc 04). The one place `--duration-deliberate` is
+ * spent, because this is the moment the buyer came for.
+ */
+@utility print-ticket {
+  animation: print-ticket var(--duration-deliberate) var(--ease-entrance) both;
+  animation-delay: var(--arrive-delay, 0ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------- the clock */
+
+@keyframes drain-ring {
+  to {
+    stroke-dashoffset: var(--ring-length);
+  }
+}
+
+/**
+ * A hold draining away. The browser owns the timing from one `animation-duration` and one
+ * negative `animation-delay`, so the ring is never a second out of step with the figures beside
+ * it and no frame of it costs anything. Reduced motion keeps the ring and stops the sweep: the
+ * number says the same thing in words.
+ */
+@utility drain-ring {
+  stroke-dasharray: var(--ring-length);
+  stroke-dashoffset: 0;
+  animation: drain-ring var(--ring-duration, 0ms) linear both;
+  animation-delay: var(--ring-delay, 0ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    stroke-dashoffset: var(--ring-elapsed, 0);
+  }
+}

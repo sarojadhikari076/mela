@@ -43,7 +43,7 @@ export function CheckoutSkeleton() {
     <main
       aria-busy="true"
       aria-label="Loading"
-      className="mx-auto grid w-full max-w-5xl flex-1 gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
+      className="mx-auto grid w-full max-w-site flex-1 gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
       role="status"
     >
       <div className="flex flex-col gap-6">
@@ -289,7 +289,7 @@ export function CheckoutFlow() {
   const isPaymentStep = step === 'payment' && payment?.clientSecret;
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+    <main className="mx-auto w-full max-w-site flex-1 px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CheckoutSteps current={isPaymentStep ? 'Payment' : 'Your details'} />
