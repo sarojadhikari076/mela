@@ -113,8 +113,12 @@ to answer, and one that was answered here:
 - **The event page's LCP is 4.72s against a 2.0s budget**, and the element is the cover image.
   This is the same question wearing different clothes: on a 1.6Mbps phone the image is behind
   311 KB of script.
-- **Which live tables move into the query cache** (doc 18's open question 9). Sized, not guessed
-  at: the recommendation is the event's Orders list and nothing else, because it is the only
-  table anybody watches while tickets sell. One word is enough to settle it.
+- **Which live tables move into the query cache** (doc 18's open question 9), and **whether
+  server-side hydration is introduced to do it**. Sized rather than guessed at: the
+  recommendation is the event's Orders list and nothing else, because it is the only table
+  anybody watches while tickets sell. The part that needs deciding is the cost — the dashboard
+  has no `prefetchQuery` or `HydrationBoundary` today, because every cached read so far starts
+  empty, so a table either gives up its first paint or that pattern gets built. Both are
+  defensible; neither should be chosen by a refactor.
 - **How planned endpoints and modules are marked** was answered here rather than asked: a
   `(planned)` marker naming the phase of doc 12 that builds it, in docs 05 and 08.

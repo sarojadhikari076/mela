@@ -600,6 +600,15 @@ else.** It is the only table anybody watches live, `LIVE_TOPIC_OPERATIONS` alrea
 Audience, Audit log, Finance and platform console tables should stay server components: nobody
 watches them, and they would lose their first paint for nothing.
 
+**The crux, which is why this was not simply done.** Losing the first paint is avoidable — the
+usual answer is `prefetchQuery` on the server with a `HydrationBoundary`, so the table arrives
+rendered and the cache takes over. **This codebase has neither**: Phase 4 landed query *options*
+and a provider, and every read so far has been a drawer or a poll that starts empty, where there
+is nothing to hydrate. So moving a table is not one page and one component after all; it is
+introducing server-side hydration as a pattern, on the screen an organiser watches while tickets
+sell, and that is a decision for doc 14 rather than a refactor. The two ways out —
+accept the lost first paint, or build the hydration — are a real choice, and it is the owner's.
+
 ## Phase 5: tests
 
 Target about 1,560 tests, with integration deliberately held flat near 800, because with real Postgres and a transactional outbox that is where this product's risk lives.
