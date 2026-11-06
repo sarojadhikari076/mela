@@ -22,6 +22,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
   `08e260e` until today: the tenant composite foreign keys made `organizationId` relation-managed
   on `OrderEvent` and the guests seed still passed it, and nothing else catches that (doc 20). It
   now has its own ports, so testing no longer stops for a run (decision 314).
+- **Another session shares this checkout** (6 November 2026: a marketing hero and motion helpers,
+  uncommitted). **Check `git status` and never `git add -A`.**
 - **Phase:** preparing for the release gate and a first real sale. The owner has opened the gate:
   deployment, a GitHub repository and live Stripe are the work now. The platform stack is doc 10's
   as decided (Vercel, Railway, Neon, R2, Cloudflare, Resend). **AWS and Terraform were considered
@@ -35,14 +37,15 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 **In progress:** the release gate's work plus doc 18's Phase 7 launch gaps. Done: tenant foreign
 keys, the `starts_at` index, outbox retention, Resend, Sentry, the door app's error screens, four
-legal pages, renaming an organisation, the deployment configuration, hold limits, listing as an
-opt-in, and VAT, which a test through the real checkout path proves.
+legal pages, renaming an organisation, the deployment configuration, hold limits, listing as
+an opt-in, the GDPR export, and VAT, which a test through the real checkout path proves.
 
 **Still to do, in order:**
 
-1. Doc 18's Phase 7's remainder: the bot check on checkout, entry windows enforced at the door or
-   removed, the four platform actions that email nobody (waiting on the owner for what they say),
-   and the self-service GDPR export and erasure.
+1. Doc 18's Phase 7's remainder: **self-service erasure** (doc 20 names the ten tables and the
+   guardrail to write with it), entry windows enforced at the door or removed, and two that wait
+   on the owner — the bot check, which needs Turnstile keys, and the four platform actions that
+   email nobody, which need a support address.
 2. The release gate itself (doc 12). The configuration is written, and
    `docs/runbooks/first-deployment.md` has every step in order. What is left needs the owner's
    accounts and a domain, plus the gate's three proofs: Prisma on Neon's pooled endpoint, the
@@ -74,6 +77,3 @@ Newest first. Keep the last three, a sentence or two each. `git log` is the full
 - A UI and UX pass. Organiser brand colours end to end: ten measured colours, a picker in
   Settings, and the colour on the dashboard, event pages, checkout, the preview and that
   organiser's emails. Also empty states, skeletons and paging on Finance.
-- Opened the release gate's work, keeping doc 10's stack after rejecting AWS on cost. Closed doc
-  18's Phase 7 items 5 and 8 to 12, wrote the four legal pages and eight runbooks, and set up the
-  deployment configuration. See the Next step above for what is left.
