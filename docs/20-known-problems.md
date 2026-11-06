@@ -18,7 +18,9 @@ whole register, and it is not loaded into an AI session automatically.
   the code. The brand picker now has a spec in `apps/dashboard/e2e/organizations.spec.ts` — it
   asks for the swatches by the `radio` role, which is exactly what the broken version had none of
   — but **it has never been run**, because the owner's `pnpm dev` holds port 3000. Every selector
-  in it was checked against the running dashboard by hand. The empty states, skeletons, the
+  in it was checked against the running dashboard by hand. It reads the current colour and puts
+  it back rather than assuming the seed's, so `pnpm test:e2e:dev` can run it against the owner's
+  own database without failing or leaving a colour behind. The empty states, skeletons, the
   sticky bar and Finance's paging are still untested.
 - **Changing the brand colour writes an audit entry per click.** Trying six colours in four
   seconds left six entries. Each one is a true settings change, so none is wrong, but a log read

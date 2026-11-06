@@ -1,3 +1,5 @@
+import { BRAND_COLORS, BRAND_COLOR_IDS, brandColorId } from '@ticketpulse/contracts';
+
 import {
   expect,
   test,
@@ -13,9 +15,6 @@ import {
 } from './support';
 
 const STOREFRONT = 'http://localhost:3000';
-
-/** What the seed gives Riverside Events, and what these tests put back. */
-const SEEDED_BRAND = 'RED';
 
 test.describe('as the owner', () => {
   test.use({ storageState: STORAGE_STATE });
@@ -62,25 +61,36 @@ test.describe('the brand colour', () => {
 
     await page.goto('/settings');
 
-    // Every colour is offered as a real radio, and the seeded one is the one chosen.
+    // Every colour is offered as a real radio.
     await expect(page.getByRole('radio')).toHaveCount(10);
-    await expect(page.getByRole('radio', { name: 'Red' })).toBeChecked();
-    await expect(root).toHaveAttribute('data-brand', SEEDED_BRAND);
 
-    await page.getByRole('radio', { name: 'Indigo' }).click();
+    // Whatever it is now, not whatever the seed gave it: `pnpm test:e2e:dev` runs this against
+    // the owner's own database, where they may have chosen a colour of their own.
+    const before = await root.getAttribute('data-brand');
+
+    expect(before).not.toBeNull();
+
+    // The next colour along, so this needs no branch on what the current one happens to be.
+    const current = brandColorId(before);
+    const other =
+      BRAND_COLOR_IDS[(BRAND_COLOR_IDS.indexOf(current) + 1) % BRAND_COLOR_IDS.length] ?? 'INDIGO';
+    const otherName = BRAND_COLORS[other].label;
+
+    await page.getByRole('radio', { name: otherName }).click();
 
     // It saves on the click, so the page it is on repaints without a reload.
-    await expect(page.getByText('Brand colour set to Indigo')).toBeVisible();
-    await expect(root).toHaveAttribute('data-brand', 'INDIGO');
+    await expect(page.getByText(`Brand colour set to ${otherName}`)).toBeVisible();
+    await expect(root).toHaveAttribute('data-brand', other);
 
     // And it is stored, not just held in the browser.
     await page.reload();
-    await expect(root).toHaveAttribute('data-brand', 'INDIGO');
-    await expect(page.getByRole('radio', { name: 'Indigo' })).toBeChecked();
+    await expect(root).toHaveAttribute('data-brand', other);
+    await expect(page.getByRole('radio', { name: otherName })).toBeChecked();
 
-    // Put the seed back, so nothing else in the run sees a colour it did not expect.
-    await page.getByRole('radio', { name: 'Red' }).click();
-    await expect(root).toHaveAttribute('data-brand', SEEDED_BRAND);
+    // Put it back, so nothing else in the run, and nobody's own database, sees a colour it did
+    // not expect.
+    await page.getByRole('radio', { name: BRAND_COLORS[current].label }).click();
+    await expect(root).toHaveAttribute('data-brand', current);
   });
 
   test("TicketPulse's own pages keep the house colour", async ({ page }) => {
@@ -94,8 +104,12 @@ test('a buyer sees the organiser colour on their event page', async ({ page }) =
   await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
 
   // On the page itself, not on the document, because the storefront is one site for every
-  // organiser (doc 20).
-  await expect(page.locator('article[data-brand]')).toHaveAttribute('data-brand', SEEDED_BRAND);
+  // organiser (doc 20). Which colour is the dashboard's test to make; this one is here so the
+  // attribute can't quietly stop being written at all.
+  await expect(page.locator('article[data-brand]')).toHaveAttribute(
+    'data-brand',
+    new RegExp(`^(${BRAND_COLOR_IDS.join('|')})$`),
+  );
 });
 
 test.describe('as finance', () => {
