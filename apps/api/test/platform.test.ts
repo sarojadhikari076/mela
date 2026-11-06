@@ -74,10 +74,11 @@ describe('platform console', () => {
       .send(body);
 
   /** Straight to published, because the lifecycle isn't what these tests are about. */
-  async function publishedEvent(name = details.name) {
+  async function publishedEvent(name = details.name, isListed = true) {
     const created = await send(organiser, 'post', `/organizations/${organizationId}/events`, {
       ...details,
       name,
+      isListed,
     }).expect(201);
     const { id, slug } = created.body as { id: string; slug: string };
 
@@ -217,6 +218,31 @@ describe('platform console', () => {
       }).expect(204);
 
       expect(await listed()).toBe(true);
+    });
+
+    it('never lists an event whose organiser did not ask, however it is approved', async () => {
+      const event = await publishedEvent('Private Wedding Reception', false);
+      const listed = async () =>
+        publicEventListSchema
+          .parse((await request(server()).get('/v1/public/events').expect(200)).body)
+          .items.some(({ id }) => id === event.id);
+
+      // Its own link sells tickets, which is the whole point of a private event.
+      await request(server()).get(`/v1/public/events/${event.slug}`).expect(200);
+
+      // It isn't in the review queue either, so staff are never put in front of it.
+      const pending = platformEventListSchema.parse(
+        (await get(admin, '/platform/events?discovery=PENDING&listed=yes').expect(200)).body,
+      );
+
+      expect(pending.items.map(({ id }) => id)).not.toContain(event.id);
+
+      // Approving it anyway still doesn't list it. Both sides have to agree.
+      await send(admin, 'post', `/platform/events/${event.id}/discovery`, {
+        decision: 'APPROVED',
+      }).expect(204);
+
+      expect(await listed()).toBe(false);
     });
 
     it('takes an event down and restores it', async () => {

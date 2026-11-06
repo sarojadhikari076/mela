@@ -134,7 +134,11 @@ describe('transactional outbox', () => {
       where: { id: row?.id ?? '' },
       data: { publishedAt: null, createdAt: longAgo },
     });
-    await retention().deletePublishedBefore(new Date());
+
+    // A week's cutoff, not `now`: other test files share this table, and a cutoff of now would
+    // delete rows they are in the middle of asserting on. Backdating this row is what makes the
+    // test about age rather than about the clock.
+    await retention().deletePublishedBefore(new Date(Date.now() - 7 * 24 * 60 * 60 * 1_000));
 
     expect(await findRow(key)).toBeDefined();
   });

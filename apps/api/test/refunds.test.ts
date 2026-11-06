@@ -133,6 +133,7 @@ describe('refunds and cancelling', () => {
       .send({
         eventSlug: event.slug,
         clientKey: randomUUID(),
+        deviceKey: randomUUID(),
         lines: [{ ticketTypeId: ticket.id, quantity, choiceIds: [] }],
       })
       .expect(201);

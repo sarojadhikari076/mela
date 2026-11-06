@@ -480,10 +480,22 @@ describe('Stripe payouts', () => {
 
 describe('Stripe keys', () => {
   it('refuses a live key outside production', () => {
-    const env = { ...process.env, STRIPE_SECRET_KEY: ['sk', 'live', 'example'].join('_') };
+    const env = {
+      ...process.env,
+      STRIPE_SECRET_KEY: ['sk', 'live', 'example'].join('_'),
+      // Production also refuses to boot without a way to send real email (decision 302).
+      RESEND_API_KEY: 're_example',
+    };
 
     expect(() => parseEnv({ ...env, NODE_ENV: 'development' })).toThrow('test key');
     expect(() => parseEnv({ ...env, NODE_ENV: 'staging' })).toThrow('test key');
     expect(() => parseEnv({ ...env, NODE_ENV: 'production' })).not.toThrow();
+  });
+
+  it('refuses production with no way to send email, because a buyer would get no ticket', () => {
+    const env = { ...process.env, NODE_ENV: 'production' };
+
+    expect(() => parseEnv(env)).toThrow('RESEND_API_KEY');
+    expect(() => parseEnv({ ...env, RESEND_API_KEY: 're_example' })).not.toThrow();
   });
 });

@@ -23,6 +23,7 @@ import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@ticketpuls
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';
+import { CLIENT_ADDRESS_HEADER } from '#core/http/client-address.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { CHECKOUT_LIMIT, PROMO_CODE_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
@@ -52,8 +53,12 @@ export class CheckoutsController {
   @Public()
   @Throttle(CHECKOUT_LIMIT)
   @ZodResponse({ status: 201, type: CreatedCheckoutDto })
-  create(@Body() body: CreateCheckoutDto): Promise<CreatedCheckout> {
-    return this.checkouts.create(body);
+  @ApiProblems('tooManyRequests')
+  create(
+    @Body() body: CreateCheckoutDto,
+    @Headers(CLIENT_ADDRESS_HEADER) clientAddress: string | undefined,
+  ): Promise<CreatedCheckout> {
+    return this.checkouts.create(body, clientAddress ?? '');
   }
 
   @Get(':id')

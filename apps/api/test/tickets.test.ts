@@ -125,6 +125,7 @@ describe('tickets', () => {
       .send({
         eventSlug: event.slug,
         clientKey: randomUUID(),
+        deviceKey: randomUUID(),
         lines: lines.map(({ ticket, quantity }) => ({
           ticketTypeId: ticket.id,
           quantity,
@@ -364,6 +365,7 @@ describe('tickets', () => {
         .send({
           eventSlug: event.slug,
           clientKey: randomUUID(),
+          deviceKey: randomUUID(),
           lines: [{ ticketTypeId: ticket.id, quantity, choiceIds: [] }],
         })
         .expect(201);

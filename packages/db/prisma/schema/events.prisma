@@ -69,6 +69,9 @@ model Event {
   refundPolicy        RefundPolicy?  @map("refund_policy")
   refundPolicyDetails String         @default("") @map("refund_policy_details")
   feeMode             FeeMode        @default(PASS_ON) @map("fee_mode")
+  // The organiser asking to be listed. Opt-in, because a private event published for a direct
+  // link must not appear on the home page just because staff approved it (doc 03).
+  isListed            Boolean        @default(false) @map("is_listed")
   discovery           EventDiscovery @default(PENDING)
   // Taken down by TicketPulse: its page and sales stop until it's restored.
   takenDownAt         DateTime?      @map("taken_down_at") @db.Timestamptz

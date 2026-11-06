@@ -26,7 +26,7 @@ import {
   type Basket,
   type ItemAnswers,
 } from '../../lib/basket';
-import { browserApi, saveCheckoutToken } from '../../lib/browser-api';
+import { browserApi, deviceKey, saveCheckoutToken } from '../../lib/browser-api';
 import { OptionField } from '../option-field';
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
@@ -206,7 +206,12 @@ export function TicketPicker({
       () =>
         checkoutsControllerCreate({
           client: browserApi,
-          body: { eventSlug, clientKey: key, lines: toLines(basket, selected) },
+          body: {
+            eventSlug,
+            clientKey: key,
+            deviceKey: deviceKey(),
+            lines: toLines(basket, selected),
+          },
         }),
       UNREACHABLE,
     );

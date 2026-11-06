@@ -9,8 +9,8 @@ under 80 lines.** Detail belongs elsewhere.
 | Everything broken, unfinished or waiting on the owner | `docs/20-known-problems.md` |
 | What to build next, with exit tests | `docs/12-roadmap-delivery-plan.md` |
 | The pre-launch quality pass | `docs/18-codebase-hardening-plan.md` |
+| What to do when something is wrong | `docs/runbooks/` |
 | Why something was decided | `docs/14-decision-log.md` |
-| What changed, and when | `git log` |
 
 ## Now
 
@@ -22,27 +22,26 @@ under 80 lines.** Detail belongs elsewhere.
   cookies can't span subdomains, and Apple sign-in and wallets can't work (doc 20).
 - **Doc 18:** Phases 0, 2 and 3 are complete, Phase 4 is done but for its live tables, Phase 7's
   items 8 to 12 are done. Phase 1 has two guardrails left, and Phases 5 and 6 are untouched.
-- **Build order:** backend and dashboard first, then the storefront, as end-to-end slices of API,
-  backend and UI. Use HeroUI components wherever one exists (doc 14, decisions 041 and 042).
+- **Build order:** end-to-end slices of API, backend and UI. Use HeroUI components wherever one
+  exists (doc 14, decisions 041 and 042).
 
 ## Next step
 
-**In progress, this session:** the release gate's work, in doc 12's order, plus doc 18's Phase 7
-launch gaps. Done so far: the tenant foreign keys and the `starts_at` index, outbox retention,
-Resend, Sentry on the servers, the door app's error screens, four legal pages with acceptance at
-checkout, and renaming an organisation. The VAT item turned out to be already built, and is now
-proven by a test through the real checkout path.
+**In progress, this session:** the release gate's work plus doc 18's Phase 7 launch gaps. Done:
+tenant foreign keys, the `starts_at` index, outbox retention, Resend, Sentry on the servers, the
+door app's error screens, four legal pages with acceptance at checkout, renaming an organisation,
+the deployment configuration, hold limits per device and address, and listing as an opt-in. VAT turned out to be built already, and is now proven by a test
+through the real checkout path.
 
 **Still to do, in order:**
 
-1. Doc 18's Phase 7's remainder: hold limits and a bot check, entry windows, the four platform
-   actions that email nobody, discovery opt-in, and the self-service GDPR export and erasure that
-   makes item 1 only half done.
-2. The release gate itself (doc 12). The configuration is written: `vercel.json` per app, the
-   Railway shape and the pre-deploy migration, and `docs/runbooks/first-deployment.md` has every
-   step in order. What is left needs the owner's accounts and a domain, and the three proofs the
-   gate asks for — Prisma on Neon's pooled endpoint, the oversell test against the deployed stack,
-   and image upload on R2.
+1. Doc 18's Phase 7's remainder: the bot check on checkout, entry windows enforced at the door or
+   removed, the four platform actions that email nobody (waiting on the owner for what they say),
+   and the self-service GDPR export and erasure.
+2. The release gate itself (doc 12). The configuration is written, and
+   `docs/runbooks/first-deployment.md` has every step in order. What is left needs the owner's
+   accounts and a domain, plus the gate's three proofs: Prisma on Neon's pooled endpoint, the
+   oversell test against the deployed stack, and image upload on R2.
 3. Phase 1's two guardrails: the native-JSX restriction and the three remaining
    tests-as-guardrails (repository table ownership, response contracts, route states).
 4. Phase 4's live tables, and Phase 6's 200 KB budget on the event page, now 308 KB.
@@ -68,11 +67,9 @@ end of doc 20, and a domain is the first of them.
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
-- Opened the release gate's work. Considered AWS with Terraform and rejected it on cost, keeping
-  doc 10's stack. Closed doc 18's Phase 7 items 8 to 12: the five tables' composite tenant keys and
-  the `occurrence` index, published outbox rows deleted after 7 days, Resend behind `EmailSender`
-  with a boot that fails in production without a key, Sentry on the servers only, and the door
-  app's two error screens.
+- Opened the release gate's work, keeping doc 10's stack after rejecting AWS on cost. Closed doc
+  18's Phase 7 items 5 and 8 to 12, wrote the four legal pages and eight runbooks, and set up the
+  deployment configuration. See the Next step above for what is left.
 - Finished Phase 2 by moving the last nine repositories' orchestration up a layer, money and
   inventory last. Did Phase 3: one `GRANTS` table in contracts behind `@RequireAbility`. Started
   Phase 4: a query cache the live stream keeps current, and four drawers on it.

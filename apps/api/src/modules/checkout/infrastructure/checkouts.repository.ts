@@ -42,6 +42,11 @@ function openPayment(startedBefore: Date): Prisma.CheckoutWhereInput {
   };
 }
 
+/** Who started a checkout, as far as a buyer with no account can be known. */
+export type CheckoutClient = { deviceKey: string; clientAddress: string };
+
+export type ActiveCheckoutCounts = { device: number; address: number };
+
 export const NO_PROMO: CheckoutPromo = {
   promoCodeId: null,
   promoCode: null,
@@ -85,6 +90,29 @@ export class CheckoutsRepository {
 
       return count > 0;
     });
+  }
+
+  /**
+   * Open checkouts whose time has not run out, which is what "holding capacity" means from a
+   * buyer's side. Counting these rather than hold rows heals itself: a lapsed checkout stops
+   * counting without anything having to remember to decrement it.
+   *
+   * Not scoped to an organisation on purpose. Hoarding across several organisers' events is still
+   * hoarding, and this read names no tenant's data.
+   */
+  async countActive(
+    { deviceKey, clientAddress }: CheckoutClient,
+    now: Date,
+  ): Promise<ActiveCheckoutCounts> {
+    const active = { status: 'OPEN', expiresAt: { gt: now } } as const;
+    const [device, address] = await Promise.all([
+      this.prisma.checkout.count({ where: { ...active, deviceKey } }),
+      clientAddress
+        ? this.prisma.checkout.count({ where: { ...active, clientAddress } })
+        : Promise.resolve(0),
+    ]);
+
+    return { device, address };
   }
 
   findByPaymentIntent(paymentIntentId: string): Promise<CheckoutRecord | null> {

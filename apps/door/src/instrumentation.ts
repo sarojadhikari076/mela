@@ -1,10 +1,26 @@
 import * as Sentry from '@sentry/nextjs';
 
-/** Next.js runs this once at server start. There is no edge runtime here, so none is registered. */
-export async function register(): Promise<void> {
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    await import('./sentry-server');
+/**
+ * Next.js runs this once when the server starts. There is no edge runtime in this app, so none is
+ * registered, and the init is inline rather than in a second module: one file is one thing to
+ * resolve, and `instrumentation.ts` is the only file that would ever import it.
+ *
+ * Server-side only, by decision 301: the browser SDK would add about 35 KB to a bundle already
+ * over doc 11's budget, and would need the content security policy opened to Sentry's ingest host.
+ *
+ * With no DSN it does nothing, which is how every local run behaves.
+ */
+export function register(): void {
+  if (process.env.NEXT_RUNTIME !== 'nodejs' || !process.env.SENTRY_DSN) {
+    return;
   }
+
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.NODE_ENV,
+    release: process.env.RELEASE ?? 'dev',
+    tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? '0.1'),
+  });
 }
 
 /** Catches what a server component, a route handler or a server action throws. */

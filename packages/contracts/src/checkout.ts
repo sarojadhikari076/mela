@@ -40,8 +40,18 @@ export const createCheckoutSchema = z.strictObject({
   eventSlug: z.string().min(1).max(200),
   /** Made by the browser once per attempt, so a double click returns the same checkout. */
   clientKey: z.uuid(),
+  /**
+   * Made once per browser and kept, so one device can't hold capacity for a crowd. A determined
+   * script can make a new one each time, which is what the address limit and the bot check are
+   * for; this stops the cheap version of hoarding (doc 07).
+   */
+  deviceKey: z.uuid(),
   lines: z.array(checkoutLineInputSchema).min(1).max(MAX_LINES),
 });
+
+/** How many checkouts one device, and one address, may hold at once. Doc 07. */
+export const MAX_ACTIVE_CHECKOUTS_PER_DEVICE = 3;
+export const MAX_ACTIVE_CHECKOUTS_PER_ADDRESS = 10;
 
 /** People type numbers with spaces and brackets, so those go before it's checked. */
 export const phoneSchema = z

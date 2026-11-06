@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
-import { createdCheckoutSchema, type CreatedCheckout } from '@ticketpulse/contracts';
+import { createdCheckoutSchema, problemSchema, type CreatedCheckout } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -115,8 +115,12 @@ describe('checkout', () => {
     return { event: published.body as Event, categoryId: newCategoryId };
   }
 
-  const start = (lines: object[], clientKey: string = randomUUID(), slug = event.slug) =>
-    http().post('/v1/checkouts').send({ eventSlug: slug, clientKey, lines });
+  const start = (
+    lines: object[],
+    clientKey: string = randomUUID(),
+    slug = event.slug,
+    deviceKey: string = randomUUID(),
+  ) => http().post('/v1/checkouts').send({ eventSlug: slug, clientKey, deviceKey, lines });
 
   const buy = (ticket: Ticket, quantity = 1, choiceIds: string[] = []) =>
     start([{ ticketTypeId: ticket.id, quantity, choiceIds }]);
@@ -159,6 +163,87 @@ describe('checkout', () => {
       total: { amountMinor: 4130, currency: 'GBP' },
     });
     expect((await stock(ticket)).held).toBe(2);
+  });
+
+  it('stops one device holding capacity for a crowd', async () => {
+    const ticket = await addTicket({ ownCapacity: 50 });
+    const device = randomUUID();
+    const hold = () =>
+      start(
+        [{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] }],
+        randomUUID(),
+        event.slug,
+        device,
+      );
+
+    // Three at once is the limit (doc 07). The fourth is refused in words a buyer can act on.
+    await hold().expect(201);
+    await hold().expect(201);
+    await hold().expect(201);
+
+    const refused = await hold().expect(429);
+
+    expect(problemSchema.parse(refused.body)).toMatchObject({
+      code: 'TOO_MANY_CHECKOUTS',
+      detail: 'Finish or leave one of your other checkouts, then try again.',
+    });
+
+    // Another device is unaffected, and so is a repeat of a checkout this device already has.
+    await start([{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] }]).expect(201);
+  });
+
+  it('lets a device start again once its earlier hold has lapsed', async () => {
+    const ticket = await addTicket({ ownCapacity: 50 });
+    const device = randomUUID();
+    const hold = () =>
+      start(
+        [{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] }],
+        randomUUID(),
+        event.slug,
+        device,
+      );
+
+    await hold().expect(201);
+    await hold().expect(201);
+    await hold().expect(201);
+    await hold().expect(429);
+
+    // A lapsed checkout stops counting by itself: nothing has to remember to decrement it.
+    await prisma.checkout.updateMany({
+      where: { deviceKey: device },
+      data: { expiresAt: new Date(Date.now() - 1_000) },
+    });
+
+    await hold().expect(201);
+  });
+
+  it('records the device and the address it was started from, for the hold limits', async () => {
+    const ticket = await addTicket();
+    const device = randomUUID();
+    const clientKey = randomUUID();
+
+    await http()
+      .post('/v1/checkouts')
+      // Trusted here because the test environment sets TRUSTED_PROXIES to loopback.
+      .set('X-Forwarded-For', '203.0.113.7')
+      .send({
+        eventSlug: event.slug,
+        clientKey,
+        deviceKey: device,
+        lines: [{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] }],
+      })
+      .expect(201);
+
+    const stored = await prisma.checkout.findFirstOrThrow({ where: { clientKey } });
+
+    expect(stored).toMatchObject({ deviceKey: device, clientAddress: '203.0.113.7' });
+
+    // The same query the address limit counts with, which is what the index serves.
+    await expect(
+      prisma.checkout.count({
+        where: { clientAddress: '203.0.113.7', status: 'OPEN', expiresAt: { gt: new Date() } },
+      }),
+    ).resolves.toBeGreaterThanOrEqual(1);
   });
 
   it('ignores any price a browser sends', async () => {

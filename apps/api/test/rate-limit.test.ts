@@ -36,7 +36,12 @@ describe('rate limits', () => {
 
   it('turns a buyer away after too many checkouts, in plain words', async () => {
     const buyer = address();
-    const body = { eventSlug: 'nothing', clientKey: randomUUID(), lines: [] };
+    const body = {
+      eventSlug: 'nothing',
+      clientKey: randomUUID(),
+      deviceKey: randomUUID(),
+      lines: [],
+    };
     const responses = [];
 
     for (let index = 0; index < 22; index += 1) {

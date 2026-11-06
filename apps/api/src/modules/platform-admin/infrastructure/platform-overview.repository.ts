@@ -123,7 +123,9 @@ export class PlatformOverviewRepository {
   async attentionCounts() {
     const [discovery, payouts, urgentIssues, failedRefunds, outbox] = await Promise.all([
       this.prisma.event.count({
-        where: { status: 'PUBLISHED', discovery: 'PENDING', takenDownAt: null },
+        // Only what an organiser has asked to be listed. Reviewing events nobody wants listed
+        // would be work for nothing, and would put staff in front of private events.
+        where: { status: 'PUBLISHED', isListed: true, discovery: 'PENDING', takenDownAt: null },
       }),
       this.prisma.paymentAccount.count({ where: { detailsDue: true } }),
       this.prisma.issue.count({

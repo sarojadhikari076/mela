@@ -1,14 +1,17 @@
 import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
-import type {
-  CheckoutDetails,
-  CheckoutView,
-  CreateCheckoutInput,
-  CreatedCheckout,
+import {
+  MAX_ACTIVE_CHECKOUTS_PER_ADDRESS,
+  MAX_ACTIVE_CHECKOUTS_PER_DEVICE,
+  type CheckoutDetails,
+  type CheckoutView,
+  type CreateCheckoutInput,
+  type CreatedCheckout,
 } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 
+import { EnvService } from '#core/config/env.service.js';
 import { DomainError } from '#core/errors/domain-error.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
@@ -28,10 +31,12 @@ import {
   AgeNotConfirmedError,
   CheckoutClosedError,
   PaymentInProgressError,
+  TooManyCheckoutsError,
 } from '../domain/checkout-errors.js';
 import {
   CheckoutsRepository,
   NO_PROMO,
+  type CheckoutClient,
   type CheckoutRecord,
 } from '../infrastructure/checkouts.repository.js';
 
@@ -55,10 +60,14 @@ export class CheckoutsService {
     private readonly gateway: PaymentGateway,
     private readonly promos: PromoRedemptionsService,
     private readonly tenant: TenantContext,
+    private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
 
-  async create({ eventSlug, clientKey, lines }: CreateCheckoutInput): Promise<CreatedCheckout> {
+  async create(
+    { eventSlug, clientKey, deviceKey, lines }: CreateCheckoutInput,
+    clientAddress: string,
+  ): Promise<CreatedCheckout> {
     const { id: eventId, organizationId } = await this.events.findPublicBySlug(eventSlug);
 
     return this.cls.run(async () => {
@@ -69,6 +78,8 @@ export class CheckoutsService {
       if (repeat) {
         return this.created(repeat);
       }
+
+      await this.assertNotHoarding({ deviceKey, clientAddress });
 
       const event = await this.events.find(eventId);
 
@@ -90,6 +101,8 @@ export class CheckoutsService {
         organizationId,
         eventId,
         clientKey,
+        deviceKey,
+        clientAddress,
         minimumAge: basket.minimumAge,
         currency: basket.currency,
         feeMode: event.feeMode,
@@ -115,6 +128,27 @@ export class CheckoutsService {
 
       return this.created(record);
     });
+  }
+
+  /**
+   * Doc 07: capacity must not be hoardable by one buyer, device or address. A repeat of the same
+   * `clientKey` never reaches here, so this only counts genuinely new checkouts.
+   *
+   * A script can mint a new device key per request, which is why the address limit is here too,
+   * and why doc 20 records the bot check as the remaining half of this.
+   */
+  private async assertNotHoarding(client: CheckoutClient): Promise<void> {
+    // Locally and in tests every request comes from one address, which is what `RATE_LIMITS=off`
+    // exists for. The device limit stays on everywhere, because a test is its own device.
+    const byAddress = this.env.get('RATE_LIMITS') === 'on';
+    const { device, address } = await this.checkouts.countActive(
+      { ...client, clientAddress: byAddress ? client.clientAddress : '' },
+      this.clock.now(),
+    );
+
+    if (device >= MAX_ACTIVE_CHECKOUTS_PER_DEVICE || address >= MAX_ACTIVE_CHECKOUTS_PER_ADDRESS) {
+      throw new TooManyCheckoutsError();
+    }
   }
 
   /** The inventory error carries how many are left, which buyers don't see (decision 120). */

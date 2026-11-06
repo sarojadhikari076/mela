@@ -126,6 +126,12 @@ export const eventDetailsSchema = z.strictObject({
   refundPolicyDetails: z.string().trim().max(REFUND_DETAILS_MAX_LENGTH).default(''),
   /** Left out, an edit keeps what's set and a new event passes the fee on (doc 14, decision 056). */
   feeMode: z.enum(FEE_MODES).optional(),
+  /**
+   * Whether the organiser wants the event listed on TicketPulse's own pages. Off by default: a
+   * private event sells through its link and must not appear on the home page. Staff still have
+   * to approve it, so this is permission to be considered, not a listing.
+   */
+  isListed: z.boolean().default(false),
 });
 
 const END_AFTER_START = { path: ['endsAt'], message: 'End the event after it starts' };
@@ -169,6 +175,8 @@ export const eventSchema = z.object({
   startsAt: z.iso.datetime(),
   endsAt: z.iso.datetime(),
   version: z.number().int(),
+  /** Whether the organiser has asked to be listed. Nothing is listed without it. */
+  isListed: z.boolean(),
   /** Whether TicketPulse lists it on its own pages, once published. Its link works either way. */
   discovery: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
   /** Set when TicketPulse has taken it down, which stops its page and its sales. */

@@ -54,6 +54,15 @@ export default async function PlatformEventsPage({ searchParams }: PlatformEvent
               options: EVENT_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
             },
             {
+              param: 'listed',
+              label: 'Filter by request',
+              allLabel: 'Asked or not',
+              options: [
+                { value: 'yes', label: 'Asked to be listed' },
+                { value: 'no', label: 'Not asked' },
+              ],
+            },
+            {
               param: 'takenDown',
               label: 'Taken down',
               allLabel: 'Taken down or not',

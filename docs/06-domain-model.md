@@ -124,7 +124,7 @@ Rates are stored in basis points. 20% VAT is `2000`.
 ### Checkout
 
 ```
-checkout       organization_id, event_id, client_key, status, first_name, last_name, email, age_confirmed,
+checkout       organization_id, event_id, client_key, device_key, client_address, status, first_name, last_name, email, age_confirmed,
                minimum_age, currency, fee_mode, vat_rate_bp, expires_at   UNIQUE(event_id, client_key)
 checkout_item  checkout_id, ticket_type_id, name, unit_price_minor, quantity, choice_ids, choice_names
 ```
