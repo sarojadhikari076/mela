@@ -1,0 +1,167 @@
+import { Ability, AbilityBuilder } from '@casl/ability';
+
+import { ORGANIZATION_ROLES, type OrganizationRole } from './organization.js';
+
+/**
+ * What a member may do, as one table the API and the dashboard both read. Doc 14, decision 290.
+ *
+ * `Ability`, not `createMongoAbility`: no rule here carries conditions, so the Mongo matcher is
+ * never needed and tree-shakes out of the dashboard bundle. A rule's scope is not expressed here
+ * either — an event manager's event list and the tenant boundary stay in `TenantContext`, where
+ * they can be read from the database per request (doc 18 records why).
+ */
+/**
+ * `write`, not CASL's `manage`: `manage` is a wildcard that matches every other action, so an
+ * event manager allowed to change an order would silently also be allowed to refund one.
+ */
+export const ABILITY_ACTIONS = ['read', 'write', 'refund'] as const;
+
+export type AbilityAction = (typeof ABILITY_ACTIONS)[number];
+
+/**
+ * The things a route acts on. Named for what a person would call them, not for a table: `Team`
+ * covers members and invitations, `Checkin` is the door's own work and `Door` is setting it up.
+ */
+export const ABILITY_SUBJECTS = [
+  'Attention',
+  'AuditEntry',
+  'Checkin',
+  'Door',
+  'Event',
+  'Guest',
+  'Inventory',
+  'Issue',
+  'LiveFeed',
+  'Order',
+  'Organization',
+  'PayoutAccount',
+  'PromoCode',
+  'SensitiveAnswer',
+  'Team',
+  'VatSettings',
+] as const;
+
+export type AbilitySubject = (typeof ABILITY_SUBJECTS)[number];
+
+export type AppAbility = Ability<[AbilityAction, AbilitySubject]>;
+
+type Grants = Readonly<Partial<Record<AbilityAction, readonly AbilitySubject[]>>>;
+
+/** Everything an owner or an admin can read. Neither is ever scoped to one event. */
+const READS_EVERYTHING = ABILITY_SUBJECTS;
+
+/**
+ * One line per role, so adding a role to `ORGANIZATION_ROLES` without deciding what it may do is
+ * a compile error. `Record`, not `Partial<Record>`, is what makes that true.
+ */
+export const GRANTS: Record<OrganizationRole, Grants> = {
+  owner: {
+    read: READS_EVERYTHING,
+    write: [
+      'Checkin',
+      'Door',
+      'Event',
+      'Guest',
+      'Inventory',
+      'Issue',
+      'Order',
+      'PayoutAccount',
+      'PromoCode',
+      'Team',
+      'VatSettings',
+    ],
+    refund: ['Order'],
+  },
+  admin: {
+    read: READS_EVERYTHING,
+    // Connecting and disconnecting Stripe stays with the owner alone.
+    write: [
+      'Checkin',
+      'Door',
+      'Event',
+      'Guest',
+      'Inventory',
+      'Issue',
+      'Order',
+      'PromoCode',
+      'Team',
+      'VatSettings',
+    ],
+    refund: ['Order'],
+  },
+  /** Doc 03: works only the events they're assigned to, which `TenantContext` enforces. */
+  event_manager: {
+    read: [
+      'Attention',
+      'Checkin',
+      'Event',
+      'Guest',
+      'Inventory',
+      'Issue',
+      'LiveFeed',
+      'Order',
+      'Organization',
+      'PromoCode',
+      'SensitiveAnswer',
+    ],
+    write: ['Checkin', 'Door', 'Event', 'Guest', 'Inventory', 'Issue', 'Order', 'PromoCode'],
+  },
+  /** Money and reports. Doc 14, decision 267: no reports to deal with, and no door. */
+  finance: {
+    read: [
+      'Attention',
+      'Event',
+      'Guest',
+      'Inventory',
+      'LiveFeed',
+      'Order',
+      'Organization',
+      'PayoutAccount',
+      'PromoCode',
+      'VatSettings',
+    ],
+    write: ['Order'],
+    refund: ['Order'],
+  },
+  /** The door, and the information point. Door staff see no sales and no money. */
+  door_staff: {
+    read: ['Attention', 'Checkin', 'Event', 'Issue', 'LiveFeed', 'Organization'],
+    write: ['Checkin', 'Issue'],
+  },
+};
+
+/** The same rules for every member of a role, built once per request on the API. */
+export function abilityFor(role: OrganizationRole): AppAbility {
+  const { can, build } = new AbilityBuilder<AppAbility>(Ability);
+
+  for (const [action, subjects] of Object.entries(GRANTS[role]) as [
+    AbilityAction,
+    readonly AbilitySubject[],
+  ][]) {
+    for (const subject of subjects) {
+      can(action, subject);
+    }
+  }
+
+  return build();
+}
+
+/**
+ * Which roles hold a grant. For the places that need the list rather than a yes or no: who can be
+ * given a report, and which of the team hears a live topic.
+ */
+export function rolesWith(
+  action: AbilityAction,
+  subject: AbilitySubject,
+): readonly OrganizationRole[] {
+  return ORGANIZATION_ROLES.filter((role) => (GRANTS[role][action] ?? []).includes(subject));
+}
+
+/** One yes or no, without building an ability. What a page uses to decide whether to show. */
+export function roleCan(
+  role: OrganizationRole,
+  action: AbilityAction,
+  subject: AbilitySubject,
+): boolean {
+  return (GRANTS[role][action] ?? []).includes(subject);
+}
