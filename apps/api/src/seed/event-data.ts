@@ -63,7 +63,23 @@ export type SeedEvent = {
   options?: SeedOption[];
 };
 
+/**
+ * Three events, one for each state a screen has to work in, so every one of them can be looked at
+ * without making data by hand:
+ *
+ * - **Riverside Festival 2027** is full. Published and most of the way through its on-sale, with
+ *   six categories, releases, add-ons, merchandise, options, 1,240 places sold, guests, promo
+ *   codes, gates, attendee reports and artwork. This is the one that fills a chart.
+ * - **Moonlight Jazz Night** is partial. Published, a small room, a handful of tickets and 40
+ *   places sold: enough to be real, little enough to read at a glance.
+ * - **Community Picnic** is empty. A draft with nothing set up, so the readiness checklist, the
+ *   ticket board's empty columns and "Add tickets" can all be seen as a new organiser sees them.
+ *
+ * `Lantern Rooms`, the owner's second organisation, is emptier still: it has no events at all.
+ */
 export const EVENTS: SeedEvent[] = [
+  // The full state. Everything a festival can have, and the only event with enough orders to read
+  // a chart from.
   {
     cover: ['#d9480f', '#5f3dc4'],
     logo: ['#e03131', '#f59f00'],
@@ -314,6 +330,8 @@ export const EVENTS: SeedEvent[] = [
       },
     ],
   },
+  // The partial state. A real event with a few tickets and modest sales, where every figure on a
+  // page can be checked by counting.
   {
     cover: ['#1c2541', '#6741d9'],
     name: 'Moonlight Jazz Night',
@@ -326,6 +344,9 @@ export const EVENTS: SeedEvent[] = [
     venueName: 'The Assembly Rooms',
     venueAddress: '12 Bennett Street',
     city: 'Bath',
+    // Published, because buyers and the door app need a second live event, and the browser suite
+    // used to rely on someone having published this one by hand in a shared database.
+    status: 'PUBLISHED',
     startsAt: '2027-03-12T19:30:00.000Z',
     endsAt: '2027-03-12T22:30:00.000Z',
     categories: ['Seats', 'Extras'],
@@ -362,6 +383,9 @@ export const EVENTS: SeedEvent[] = [
       },
     ],
   },
+  // The empty state: a draft with no capacity, no categories and no tickets, and no refund policy,
+  // so its checklist still has work to do. Leave it empty — it is the only place these screens can
+  // be seen with nothing in them.
   {
     name: 'Community Picnic',
     slug: 'community-picnic',
@@ -372,23 +396,8 @@ export const EVENTS: SeedEvent[] = [
     city: 'Bristol',
     startsAt: '2027-05-16T11:00:00.000Z',
     endsAt: '2027-05-16T16:00:00.000Z',
-    categories: ['Entry'],
-    pools: [{ name: 'General admission', capacity: 300 }],
-    tickets: [
-      {
-        name: 'Free Entry',
-        category: 'Entry',
-        kind: 'FREE',
-        priceMinor: 0,
-        pools: ['General admission'],
-      },
-      {
-        name: 'Pay What You Like',
-        category: 'Entry',
-        kind: 'DONATION',
-        priceMinor: 0,
-        pools: ['General admission'],
-      },
-    ],
+    categories: [],
+    pools: [],
+    tickets: [],
   },
 ];

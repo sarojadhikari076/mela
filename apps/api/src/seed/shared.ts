@@ -14,7 +14,11 @@ export const USERS = [
 /** Browser tests name their events with this, so each run can remove what it made. */
 export const TEST_SLUG_PREFIX = 'e2e-';
 
+/** The organisation every seeded event, order and role belongs to, and where a test run lands. */
 export const ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
+
+/** A second organisation the same owner belongs to, kept empty on purpose. See `organizations.ts`. */
+export const SECOND_ORGANIZATION = { name: 'Lantern Rooms', slug: 'lantern-rooms' };
 
 export const SEEDED_VAT = { vatNumber: 'GB123456789', vatRateBp: 2000 };
 

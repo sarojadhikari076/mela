@@ -5,6 +5,24 @@ import type { SeedEvent } from './event-data.js';
 import { TIMEZONE } from './shared.js';
 
 /**
+ * Whether this event's board has been laid out already. An event seeded with no catalogue at all,
+ * such as the empty Community Picnic, has nothing to lay out, so it counts as done.
+ */
+async function isLaidOut(
+  prisma: PrismaClient,
+  eventId: string,
+  firstCategory: string | undefined,
+): Promise<boolean> {
+  if (firstCategory === undefined) {
+    return true;
+  }
+
+  return (
+    (await prisma.ticketCategory.findFirst({ where: { eventId, name: firstCategory } })) !== null
+  );
+}
+
+/**
  * An event that already has its first category keeps the catalogue it has: only options and newly
  * added tickets are filled in. That is deliberate, so a second `pnpm db:seed` never overwrites
  * what an organiser changed on screen — and it is also why a seeded ticket that someone paused or
@@ -18,12 +36,7 @@ export async function seedEvent(prisma: PrismaClient, organizationId: string, se
   const { eventType, summary, minimumAge, refundPolicy } = seed;
   const lifecycleFields = { eventType, summary, minimumAge, refundPolicy };
 
-  if (
-    existing &&
-    (await prisma.ticketCategory.findFirst({
-      where: { eventId: existing.id, name: firstCategory },
-    }))
-  ) {
+  if (existing && (await isLaidOut(prisma, existing.id, firstCategory))) {
     await prisma.$transaction(async (transaction) => {
       // Fills in events seeded before these fields, and leaves anything the owner chose alone.
       if (existing.refundPolicy === null) {

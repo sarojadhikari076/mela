@@ -1,5 +1,10 @@
 import type { S3Client } from '@aws-sdk/client-s3';
-import { CreateBucketCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import {
+  CreateBucketCommand,
+  DeleteObjectsCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+} from '@aws-sdk/client-s3';
 import type { PrismaClient } from '@ticketpulse/db';
 import sharp from 'sharp';
 
@@ -33,6 +38,34 @@ export async function createBuckets(storage: S3Client): Promise<void> {
       }
     });
   }
+}
+
+/**
+ * Empties both buckets, so `pnpm db:reset` leaves no object behind whose row has just been dropped.
+ * Keys are made from a media id, so a reset would otherwise add another set on every run.
+ */
+export async function emptyBuckets(storage: S3Client): Promise<number> {
+  let removed = 0;
+
+  for (const Bucket of [UPLOADS_BUCKET, PUBLIC_BUCKET]) {
+    let ContinuationToken: string | undefined;
+
+    do {
+      const page = await storage
+        .send(new ListObjectsV2Command({ Bucket, ContinuationToken }))
+        .catch(() => undefined);
+      const keys = (page?.Contents ?? []).flatMap(({ Key }) => (Key ? [{ Key }] : []));
+
+      if (keys.length > 0) {
+        await storage.send(new DeleteObjectsCommand({ Bucket, Delete: { Objects: keys } }));
+        removed += keys.length;
+      }
+
+      ContinuationToken = page?.NextContinuationToken;
+    } while (ContinuationToken);
+  }
+
+  return removed;
 }
 
 type SeedImageArgs = {
