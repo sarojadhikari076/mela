@@ -52,7 +52,9 @@ first.
   for the platform console, six role accounts, and three Riverside events in a full, a partial and
   an empty state. Doc 19's table lists them, and doc 11 explains why each is there.
 - `pnpm db:reset` puts that database back to the seed and empties the storage buckets. Anything made
-  by hand goes with it, including an organisation connected to a real Stripe test account.
+  by hand goes with it, including an organisation connected to a real Stripe test account. It was
+  run on 6 November 2026, which cleared the test data of every earlier run and took the owner's
+  "New festival" and its real Stripe orders with it (doc 20).
 - `pnpm test:e2e` and `pnpm test:integration` never touch it. The browser suite creates and drops
   its own `ticketpulse_e2e` database for each run, with its own Redis database and buckets
   (`.env.e2e`), and the integration suite runs its own containers. `pnpm test:e2e:dev` is the one
