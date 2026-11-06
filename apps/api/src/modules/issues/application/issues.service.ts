@@ -2,13 +2,14 @@ import { Injectable } from '@nestjs/common';
 import {
   isEventScoped,
   ISSUE_PRIORITIES,
-  ISSUE_ROLES,
   type IssueCounts,
   type IssueDetail,
   type IssueList,
   type IssueMessageInput,
   type IssueSummary,
   isUuid,
+  roleCan,
+  rolesWith,
   type ListIssuesQuery,
   type LogIssue,
   type UpdateIssue,
@@ -158,7 +159,7 @@ export class IssuesService {
   /** Who can be given this report: anyone who works issues, if they're on its event. */
   async assignees(id: string) {
     const { eventId } = await this.record(id);
-    const team = await this.organizations.listTeam(ISSUE_ROLES);
+    const team = await this.organizations.listTeam(rolesWith('write', 'Issue'));
     const onEvent = new Set(
       await Promise.all(
         team
@@ -428,7 +429,7 @@ export class IssuesService {
     const member = await this.organizations.findTeamMember(userId);
     const works =
       member &&
-      ISSUE_ROLES.some((role) => role === member.role) &&
+      roleCan(member.role, 'write', 'Issue') &&
       (!isEventScoped(member.role) ||
         (await this.eventStaff.eventIdsFor(this.tenant.organizationId, userId)).includes(eventId));
 

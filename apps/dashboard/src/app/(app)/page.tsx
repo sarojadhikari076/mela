@@ -1,6 +1,5 @@
 import { Calendar, ChartAreaStacked, Receipt } from '@gravity-ui/icons';
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
-import type { EventView, SalesTrend } from '@ticketpulse/contracts';
+import { roleCan, type EventView, type SalesTrend } from '@ticketpulse/contracts';
 import {
   formatCount,
   formatDateTime,
@@ -120,7 +119,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     .filter(({ status, endsAt }) => status === 'PUBLISHED' && Date.parse(endsAt) > now)
     .toSorted((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
     .slice(0, UPCOMING_SHOWN);
-  const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
+  const canEdit = roleCan(organization.role, 'write', 'Event');
   const firstName = user?.name.split(/\s+/)[0] ?? '';
   const period = describeRange(days);
 

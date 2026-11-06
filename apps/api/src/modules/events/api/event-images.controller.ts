@@ -1,7 +1,6 @@
 import { Body, Controller, HttpCode, Param, Post, Put } from '@nestjs/common';
 import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
-  EVENT_EDITOR_ROLES,
   eventArtworkInputSchema,
   imageSchema,
   imageUploadInputSchema,
@@ -10,7 +9,7 @@ import {
 import type { EventView, ImageUpload, ImageView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { EventsService } from '../application/events.service.js';
@@ -31,7 +30,7 @@ export class EventImagesController {
   constructor(private readonly events: EventsService) {}
 
   @Post('images')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ status: 201, type: ImageUploadDto })
   prepareUpload(
     @Param('eventId') eventId: string,
@@ -42,7 +41,7 @@ export class EventImagesController {
 
   @Post('images/:imageId/complete')
   @HttpCode(200)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ type: ImageDto })
   @ApiProblems('conflict')
   complete(
@@ -53,7 +52,7 @@ export class EventImagesController {
   }
 
   @Put('artwork')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ type: EventDto })
   setArtwork(
     @Param('eventId') eventId: string,

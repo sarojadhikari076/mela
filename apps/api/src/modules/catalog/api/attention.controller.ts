@@ -4,7 +4,7 @@ import { attentionListSchema } from '@ticketpulse/contracts';
 import type { AttentionList } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { AttentionService } from '../application/attention.service.js';
@@ -20,7 +20,7 @@ export class AttentionController {
   constructor(private readonly attention: AttentionService) {}
 
   @Get()
-  @RequireRole()
+  @RequireAbility('read', 'Attention')
   @ZodResponse({ type: AttentionListDto })
   list(): Promise<AttentionList> {
     return this.attention.list();

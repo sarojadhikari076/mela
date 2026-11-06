@@ -2,12 +2,6 @@ import { z } from 'zod';
 
 import { EVENT_SCOPED_ROLES } from './organization.js';
 
-/** Finance has no reason to be at the door. Door staff read nothing else about an order. */
-export const CHECKIN_ROLES = ['owner', 'admin', 'event_manager', 'door_staff'] as const;
-
-/** Who sets up gates and decides who works them. */
-export const DOOR_MANAGER_ROLES = ['owner', 'admin', 'event_manager'] as const;
-
 export const SCAN_OUTCOMES = [
   'ADMITTED',
   'ALREADY_ADMITTED',

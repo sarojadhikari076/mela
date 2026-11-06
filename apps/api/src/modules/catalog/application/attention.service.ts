@@ -5,7 +5,7 @@ import type {
   AttentionList,
   IssueCounts,
 } from '@ticketpulse/contracts';
-import { ISSUE_ROLES, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import { roleCan, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
@@ -67,7 +67,7 @@ export class AttentionService {
   private issueCounts(): Promise<IssueCounts> | null {
     const { role } = this.tenant.member;
 
-    return ISSUE_ROLES.some((allowed) => allowed === role) ? this.issues.counts(undefined) : null;
+    return roleCan(role, 'read', 'Issue') ? this.issues.counts(undefined) : null;
   }
 
   private async alerts(): Promise<AttentionItem[]> {

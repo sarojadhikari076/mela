@@ -1,5 +1,5 @@
 import { Persons } from '@gravity-ui/icons';
-import { listAttendeesQuerySchema } from '@ticketpulse/contracts';
+import { listAttendeesQuerySchema, roleCan } from '@ticketpulse/contracts';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 
@@ -8,7 +8,6 @@ import {
   AttendeesTable,
 } from '../../../../../../components/orders/attendees-table';
 import { readListParams } from '../../../../../../lib/list-params';
-import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getAttendees } from '../../../../../../lib/server/session';
 import { ListPage } from '../../../../../../shared/data/list-page';
@@ -56,8 +55,8 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
           <AttendeesDownload eventId={event.id} organizationId={organization.id} />
         </ListToolbar>
         <AttendeesTable
-          canReadHealth={canReadHealthAnswers(organization.role)}
-          canRefund={canRefundOrders(organization.role)}
+          canReadHealth={roleCan(organization.role, 'read', 'SensitiveAnswer')}
+          canRefund={roleCan(organization.role, 'refund', 'Order')}
           isFiltered={isFiltered}
           organizationId={organization.id}
           page={attendees}

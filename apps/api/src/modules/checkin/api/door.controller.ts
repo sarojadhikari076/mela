@@ -2,8 +2,6 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from
 import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   assignStaffSchema,
-  CHECKIN_ROLES,
-  DOOR_MANAGER_ROLES,
   doorEventListSchema,
   eventStaffListSchema,
   gateInputSchema,
@@ -16,7 +14,7 @@ import {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 
 import { DoorEventsService } from '../application/door-events.service.js';
 import { GatesService } from '../application/gates.service.js';
@@ -43,28 +41,28 @@ export class DoorController {
 
   /** Door staff see only their own events here, with only their own gates. */
   @Get('checkin/events')
-  @RequireRole(...CHECKIN_ROLES)
+  @RequireAbility('read', 'Checkin')
   @ZodResponse({ type: DoorEventListDto })
   events(): Promise<DoorEventList> {
     return this.doorEvents.list();
   }
 
   @Get('events/:eventId/gates')
-  @RequireRole(...CHECKIN_ROLES)
+  @RequireAbility('read', 'Checkin')
   @ZodResponse({ type: GateListDto })
   listGates(@Param('eventId') eventId: string): Promise<GateList> {
     return this.gates.list(eventId);
   }
 
   @Post('events/:eventId/gates')
-  @RequireRole(...DOOR_MANAGER_ROLES)
+  @RequireAbility('write', 'Door')
   @ZodResponse({ type: GateDto, status: 201 })
   createGate(@Param('eventId') eventId: string, @Body() body: GateInputDto): Promise<GateView> {
     return this.gates.create(eventId, body);
   }
 
   @Patch('events/:eventId/gates/:gateId')
-  @RequireRole(...DOOR_MANAGER_ROLES)
+  @RequireAbility('write', 'Door')
   @ZodResponse({ type: GateDto })
   updateGate(
     @Param('eventId') eventId: string,
@@ -76,21 +74,21 @@ export class DoorController {
 
   /** Closes it. Scans that name it keep it, so it isn't deleted. */
   @Delete('events/:eventId/gates/:gateId')
-  @RequireRole(...DOOR_MANAGER_ROLES)
+  @RequireAbility('write', 'Door')
   @HttpCode(204)
   archiveGate(@Param('eventId') eventId: string, @Param('gateId') gateId: string): Promise<void> {
     return this.gates.archive(eventId, gateId);
   }
 
   @Get('events/:eventId/staff')
-  @RequireRole(...DOOR_MANAGER_ROLES)
+  @RequireAbility('write', 'Door')
   @ZodResponse({ type: EventStaffListDto })
   listStaff(@Param('eventId') eventId: string): Promise<EventStaffList> {
     return this.staff.list(eventId);
   }
 
   @Put('events/:eventId/staff/:userId')
-  @RequireRole(...DOOR_MANAGER_ROLES)
+  @RequireAbility('write', 'Door')
   @ZodResponse({ type: EventStaffListDto })
   assign(
     @Param('eventId') eventId: string,
@@ -101,7 +99,7 @@ export class DoorController {
   }
 
   @Delete('events/:eventId/staff/:userId')
-  @RequireRole(...DOOR_MANAGER_ROLES)
+  @RequireAbility('write', 'Door')
   @ZodResponse({ type: EventStaffListDto })
   remove(
     @Param('eventId') eventId: string,

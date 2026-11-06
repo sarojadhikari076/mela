@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
-  ISSUE_ROLES,
   issueCountsSchema,
   issueDetailSchema,
   issueListSchema,
@@ -27,7 +26,7 @@ import {
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 
-import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
+import { AllowWhileSuspended, RequireAbility } from '#core/authorization/policy.js';
 import { parseVersion } from '#core/http/if-match.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
@@ -59,28 +58,28 @@ export class IssuesController {
   constructor(private readonly issues: IssuesService) {}
 
   @Get('issues')
-  @RequireRole(...ISSUE_ROLES)
+  @RequireAbility('read', 'Issue')
   @ZodResponse({ type: IssueListDto })
   list(@Query() query: ListIssuesQueryDto): Promise<IssueList> {
     return this.issues.list(query);
   }
 
   @Get('issues/summary')
-  @RequireRole(...ISSUE_ROLES)
+  @RequireAbility('read', 'Issue')
   @ZodResponse({ type: IssueCountsDto })
   counts(@Query() { eventId }: IssueCountsQueryDto): Promise<IssueCounts> {
     return this.issues.counts(eventId);
   }
 
   @Get('issues/:issueId')
-  @RequireRole(...ISSUE_ROLES)
+  @RequireAbility('read', 'Issue')
   @ZodResponse({ type: IssueDetailDto })
   find(@Param('issueId') issueId: string): Promise<IssueDetail> {
     return this.issues.find(issueId);
   }
 
   @Get('issues/:issueId/assignees')
-  @RequireRole(...ISSUE_ROLES)
+  @RequireAbility('read', 'Issue')
   @ZodResponse({ type: IssueAssigneesDto })
   assignees(@Param('issueId') issueId: string) {
     return this.issues.assignees(issueId);
@@ -88,7 +87,7 @@ export class IssuesController {
 
   @AllowWhileSuspended()
   @Patch('issues/:issueId')
-  @RequireRole(...ISSUE_ROLES)
+  @RequireAbility('write', 'Issue')
   @ApiHeader({ name: 'If-Match', required: true })
   @ApiProblems('conflict')
   @ZodResponse({ type: IssueDetailDto })
@@ -102,7 +101,7 @@ export class IssuesController {
 
   @AllowWhileSuspended()
   @Post('issues/:issueId/messages')
-  @RequireRole(...ISSUE_ROLES)
+  @RequireAbility('write', 'Issue')
   @HttpCode(OK)
   @ApiProblems('conflict')
   @ZodResponse({ status: OK, type: IssueDetailDto })
@@ -115,7 +114,7 @@ export class IssuesController {
 
   /** An item handed in, or anything else the team notices itself. */
   @Post('events/:eventId/issues')
-  @RequireRole(...ISSUE_ROLES)
+  @RequireAbility('write', 'Issue')
   @ZodResponse({ status: 201, type: IssueDetailDto })
   log(@Param('eventId') eventId: string, @Body() input: LogIssueDto): Promise<IssueDetail> {
     return this.issues.log(eventId, input);

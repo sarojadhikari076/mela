@@ -2,7 +2,8 @@ import type { MessageEvent } from '@nestjs/common';
 import {
   LIVE_EVENT_READY,
   LIVE_EVENT_SIGNAL,
-  LIVE_TOPIC_ROLES,
+  LIVE_TOPIC_ABILITY,
+  roleCan,
   type LiveSignal,
   type OrganizationRole,
 } from '@ticketpulse/contracts';
@@ -32,7 +33,7 @@ export type LiveAudience = {
 };
 
 export function canHear({ role, eventScope }: LiveAudience, { topic, eventId }: LiveSignal) {
-  if (!LIVE_TOPIC_ROLES[topic].includes(role)) {
+  if (!roleCan(role, ...LIVE_TOPIC_ABILITY[topic])) {
     return false;
   }
 

@@ -1,15 +1,7 @@
 import { z } from 'zod';
 
 import { BUYER_NAME_MAX_LENGTH } from './checkout.js';
-import { EVENT_EDITOR_ROLES } from './event.js';
-import { ORDER_READER_ROLES } from './orders.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
-
-/** Guests are names and emails, like orders, so whoever reads orders reads the list. */
-export const GUEST_READER_ROLES = ORDER_READER_ROLES;
-
-/** Giving away places is an event decision, not a money one, so finance only reads. */
-export const GUEST_EDITOR_ROLES = EVENT_EDITOR_ROLES;
 
 /** Doc 03 keeps a guest's group small. A larger party is a few guests. */
 export const GUEST_MAX_QUANTITY = 10;

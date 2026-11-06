@@ -1,15 +1,10 @@
 import { Body, Controller, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
-import {
-  EVENT_EDITOR_ROLES,
-  eventInputSchema,
-  eventListSchema,
-  listEventsQuerySchema,
-} from '@ticketpulse/contracts';
+import { eventInputSchema, eventListSchema, listEventsQuerySchema } from '@ticketpulse/contracts';
 import type { EventList, EventView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { EventsService } from '../application/events.service.js';
@@ -29,14 +24,14 @@ export class EventsController {
   constructor(private readonly events: EventsService) {}
 
   @Get()
-  @RequireRole()
+  @RequireAbility('read', 'Event')
   @ZodResponse({ type: EventListDto })
   list(@Query() query: ListEventsQueryDto): Promise<EventList> {
     return this.events.list(query);
   }
 
   @Post()
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ status: 201, type: EventDto })
   @ApiProblems('forbidden')
   create(@Body() body: EventInputDto): Promise<EventView> {
@@ -44,14 +39,14 @@ export class EventsController {
   }
 
   @Get(':eventId')
-  @RequireRole()
+  @RequireAbility('read', 'Event')
   @ZodResponse({ type: EventDto })
   find(@Param('eventId') eventId: string): Promise<EventView> {
     return this.events.find(eventId);
   }
 
   @Patch(':eventId')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: EventDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')

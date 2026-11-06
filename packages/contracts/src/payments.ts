@@ -1,9 +1,5 @@
 import { z } from 'zod';
 
-/** Doc 03 keeps payouts with the owner. Stripe asks for the legal identity of whoever connects. */
-export const PAYOUT_READER_ROLES = ['owner', 'admin', 'finance'] as const;
-export const PAYOUT_EDITOR_ROLES = ['owner'] as const;
-
 export const PAYOUT_STATUSES = [
   'NOT_CONNECTED',
   'ACTION_NEEDED',

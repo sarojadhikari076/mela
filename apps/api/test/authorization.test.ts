@@ -2,12 +2,17 @@ import { randomUUID } from 'node:crypto';
 
 import type { INestApplication } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
-import { problemSchema } from '@ticketpulse/contracts';
+import {
+  ABILITY_ACTIONS,
+  ABILITY_SUBJECTS,
+  problemSchema,
+  rolesWith,
+} from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { POLICY_KEY } from '#core/authorization/policy.js';
+import { POLICY_KEY, type Policy } from '#core/authorization/policy.js';
 import { createOpenApiDocument } from '#core/http/openapi.js';
 
 import {
@@ -68,6 +73,47 @@ describe('authorization across every route', () => {
       method: 'post',
       path: '/v1/organizations/{orgId}/events/{eventId}/ticket-types',
     });
+  });
+
+  /** Every controller method, with the policy it declares, read from the live route list. */
+  function policies(): { route: string; policy: Policy | undefined }[] {
+    const reflector = app.get(Reflector);
+    const scanner = app.get(MetadataScanner);
+
+    return app
+      .get(DiscoveryService)
+      .getControllers()
+      .flatMap(({ instance, metatype }) => {
+        const controller = metatype as object;
+        const prototype = Object.getPrototypeOf(instance) as object;
+
+        return scanner.getAllMethodNames(prototype).map((name) => ({
+          route: `${(controller as { name: string }).name}.${name}`,
+          policy: reflector.getAllAndOverride<Policy | undefined>(POLICY_KEY, [
+            (prototype as Record<string, object>)[name] as () => void,
+            controller as new () => unknown,
+          ]),
+        }));
+      });
+  }
+
+  /**
+   * Doc 18's Phase 3 coverage test. Every tenant route names an action and a subject from the
+   * published lists, and at least one role holds that grant, so a route can't be left asking for
+   * something nobody can have — which would read as a 403 for everyone rather than as a mistake.
+   */
+  it('gives every tenant route a grant some role actually holds', () => {
+    const asked = policies().flatMap(({ route, policy }) =>
+      policy?.kind === 'organization' ? [{ route, ...policy }] : [],
+    );
+
+    expect(asked.length).toBeGreaterThan(100);
+
+    for (const { route, action, subject } of asked) {
+      expect([route, ABILITY_ACTIONS.includes(action)]).toEqual([route, true]);
+      expect([route, ABILITY_SUBJECTS.includes(subject)]).toEqual([route, true]);
+      expect([route, rolesWith(action, subject).length > 0]).toEqual([route, true]);
+    }
   });
 
   it('gives every controller method a policy', () => {

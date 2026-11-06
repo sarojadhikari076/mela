@@ -1,5 +1,5 @@
 import { Alert, Chip, Paragraph } from '@heroui/react';
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { roleCan } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { ReactNode } from 'react';
 
@@ -28,7 +28,7 @@ export default async function EventLayout({ params, children }: EventLayoutProps
   const readiness = await getEventReadiness(organization.id, event.id);
   const starts = formatDateTime(event.startsAt, { timeZone: event.timezone });
   const chip = eventStatusChip(event);
-  const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
+  const canEdit = roleCan(organization.role, 'write', 'Event');
 
   return (
     <div className="flex min-h-full flex-col gap-6 has-data-page-fill:h-full">

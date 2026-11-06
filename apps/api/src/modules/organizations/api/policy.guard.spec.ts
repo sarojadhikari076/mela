@@ -8,7 +8,7 @@ import {
   Authenticated,
   Public,
   RequirePlatformRole,
-  RequireRole,
+  RequireAbility,
 } from '#core/authorization/policy.js';
 import type { TenantContext } from '#core/tenancy/tenant-context.js';
 
@@ -46,12 +46,12 @@ class Routes {
     return undefined;
   }
 
-  @RequireRole()
+  @RequireAbility('read', 'Organization')
   member(): void {
     return undefined;
   }
 
-  @RequireRole()
+  @RequireAbility('read', 'Organization')
   @AllowWhileSuspended()
   refund(): void {
     return undefined;

@@ -7,7 +7,7 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { isEventScoped } from '@ticketpulse/contracts';
+import { abilityFor, isEventScoped } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -87,7 +87,7 @@ export class PolicyGuard implements CanActivate {
       return true;
     }
 
-    const access = await this.authorizeMember(request.params, request.user, policy.roles);
+    const access = await this.authorizeMember(request.params, request.user, policy);
     const allowedWhileSuspended = this.reflector.getAllAndOverride<boolean | undefined>(
       SUSPENSION_KEY,
       [context.getHandler(), context.getClass()],
@@ -121,7 +121,7 @@ export class PolicyGuard implements CanActivate {
   private async authorizeMember(
     { orgId: organizationId, eventId }: AuthorizedRequest['params'],
     user: SessionUser,
-    roles: readonly string[],
+    policy: Extract<Policy, { kind: 'organization' }>,
   ): Promise<{ isSuspended: boolean }> {
     const userId = user.id;
 
@@ -138,7 +138,7 @@ export class PolicyGuard implements CanActivate {
 
     const { role, isSuspended } = access;
 
-    if (!roles.includes(role)) {
+    if (!abilityFor(role).can(policy.action, policy.subject)) {
       throw new ForbiddenException();
     }
 

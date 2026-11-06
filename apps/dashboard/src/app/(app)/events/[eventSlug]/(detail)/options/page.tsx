@@ -1,4 +1,4 @@
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { roleCan } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { OptionGroupsManager } from '../../../../../../components/tickets/option-groups-manager';
@@ -23,7 +23,7 @@ export default async function EventOptionsPage({ params }: EventRouteProps) {
       eventId={event.id}
       groups={groups}
       ticketNames={Object.fromEntries(ticketTypes.map(({ id, name }) => [id, name]))}
-      canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
+      canEdit={roleCan(organization.role, 'write', 'Event')}
     />
   );
 }

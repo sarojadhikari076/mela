@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { FEE_MODES, OPTION_GROUP_TYPES } from './catalog.js';
-import type { OrganizationRole } from './organization.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 export const EVENT_STATUSES = ['DRAFT', 'PUBLISHED', 'CANCELLED', 'ARCHIVED'] as const;
@@ -61,8 +60,6 @@ export const EVENT_READINESS_CHECKS = [
   'SUMMARY',
   'COVER_IMAGE',
 ] as const;
-
-export const EVENT_EDITOR_ROLES: readonly OrganizationRole[] = ['owner', 'admin', 'event_manager'];
 
 export const DEFAULT_TIMEZONE = 'Europe/London';
 export const EVENT_NAME_MAX_LENGTH = 150;

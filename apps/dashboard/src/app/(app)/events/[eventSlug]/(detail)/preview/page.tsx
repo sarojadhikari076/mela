@@ -1,4 +1,4 @@
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { roleCan } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
@@ -24,9 +24,7 @@ export default async function EventPreviewPage({ params }: EventRouteProps) {
     <EventPreviewWorkspace
       // A publish or an edit elsewhere changes the version, so the form starts again from it.
       key={event.version}
-      canEdit={
-        EVENT_EDITOR_ROLES.includes(organization.role) && EDITABLE_STATUSES.has(event.status)
-      }
+      canEdit={roleCan(organization.role, 'write', 'Event') && EDITABLE_STATUSES.has(event.status)}
       categories={categories}
       event={event}
       organizationId={organization.id}

@@ -1,9 +1,6 @@
 import { z } from 'zod';
 
-import { CHECKIN_ROLES } from './checkin.js';
-import { ISSUE_ROLES } from './issues.js';
-import { ORDER_READER_ROLES } from './orders.js';
-import { ORGANIZATION_ROLES, type OrganizationRole } from './organization.js';
+import type { AbilityAction, AbilitySubject } from './ability.js';
 
 /**
  * What changed, never the change itself. A screen that hears one asks the API again through its
@@ -20,14 +17,18 @@ export const LIVE_TOPICS = [
 
 export type LiveTopic = (typeof LIVE_TOPICS)[number];
 
-/** Who hears each topic. Door staff see no sales, so they only hear the door and the event. */
-export const LIVE_TOPIC_ROLES: Record<LiveTopic, readonly OrganizationRole[]> = {
-  orders: ORDER_READER_ROLES,
-  inventory: ['owner', 'admin', 'event_manager', 'finance'],
-  checkin: CHECKIN_ROLES,
-  refunds: ORDER_READER_ROLES,
-  events: ORGANIZATION_ROLES,
-  issues: ISSUE_ROLES,
+/**
+ * What hearing each topic takes. Whoever may read the thing that changed may hear that it did, so
+ * the stream can't tell anyone more than their own routes would: door staff see no sales, so they
+ * only hear the door, the event and the reports they work.
+ */
+export const LIVE_TOPIC_ABILITY: Record<LiveTopic, readonly [AbilityAction, AbilitySubject]> = {
+  orders: ['read', 'Order'],
+  inventory: ['read', 'Inventory'],
+  checkin: ['read', 'Checkin'],
+  refunds: ['read', 'Order'],
+  events: ['read', 'Event'],
+  issues: ['read', 'Issue'],
 };
 
 export const liveSignalSchema = z.object({

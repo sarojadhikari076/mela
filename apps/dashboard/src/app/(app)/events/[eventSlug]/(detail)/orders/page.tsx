@@ -1,5 +1,5 @@
 import { Receipt } from '@gravity-ui/icons';
-import { listOrdersQuerySchema } from '@ticketpulse/contracts';
+import { listOrdersQuerySchema, roleCan } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
@@ -7,7 +7,6 @@ import type { Metadata } from 'next';
 import { OrdersDownload, OrdersTable } from '../../../../../../components/orders/orders-table';
 import { ORDER_STATUS_FILTER } from '../../../../../../lib/labels/order-labels';
 import { readListParams } from '../../../../../../lib/list-params';
-import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getOrders } from '../../../../../../lib/server/session';
 import { ListPage } from '../../../../../../shared/data/list-page';
@@ -55,8 +54,8 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
           <OrdersDownload eventId={event.id} organizationId={organization.id} />
         </ListToolbar>
         <OrdersTable
-          canReadHealth={canReadHealthAnswers(organization.role)}
-          canRefund={canRefundOrders(organization.role)}
+          canReadHealth={roleCan(organization.role, 'read', 'SensitiveAnswer')}
+          canRefund={roleCan(organization.role, 'refund', 'Order')}
           isFiltered={isFiltered}
           organizationId={organization.id}
           page={{

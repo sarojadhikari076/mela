@@ -13,18 +13,6 @@ import { COUNTRY_CODES } from './countries.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
-/** Orders hold names and emails, and the door only needs to find a ticket (doc 03). */
-export const ORDER_READER_ROLES = ['owner', 'admin', 'event_manager', 'finance'] as const;
-
-/** Health-related answers. Finance can read an order, and has no need of these (doc 09). */
-export const SENSITIVE_ANSWER_ROLES = ['owner', 'admin', 'event_manager'] as const;
-
-/** Doc 07. Moving money is a finance decision, so event managers can't. */
-export const ORDER_REFUND_ROLES = ['owner', 'admin', 'finance'] as const;
-
-/** Looking after a buyer: their details, their email and a copy of their tickets. */
-export const ORDER_EDITOR_ROLES = ['owner', 'admin', 'event_manager', 'finance'] as const;
-
 /** A guest is an order nobody paid for, so it never counts as a sale (doc 14). */
 export const ORDER_KINDS = ['SALE', 'GUEST'] as const;
 export const ORDER_SORTS = ['paidAt', 'total', 'code', 'buyer'] as const;

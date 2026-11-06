@@ -74,7 +74,7 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
   },
   admin: {
     read: READS_EVERYTHING,
-    // Connecting and disconnecting Stripe stays with the owner alone.
+    // Doc 03 keeps payouts with the owner: Stripe asks for the legal identity of whoever connects.
     write: [
       'Checkin',
       'Door',
@@ -89,7 +89,11 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
     ],
     refund: ['Order'],
   },
-  /** Doc 03: works only the events they're assigned to, which `TenantContext` enforces. */
+  /**
+   * Doc 03: works only the events they're assigned to, which `TenantContext` enforces. Doc 07:
+   * moving money is a finance decision, so an event manager who may change an order can't refund
+   * one. Doc 09: health-related answers reach the people who run the event and nobody else.
+   */
   event_manager: {
     read: [
       'Attention',
@@ -106,7 +110,11 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
     ],
     write: ['Checkin', 'Door', 'Event', 'Guest', 'Inventory', 'Issue', 'Order', 'PromoCode'],
   },
-  /** Money and reports. Doc 14, decision 267: no reports to deal with, and no door. */
+  /**
+   * Money and reports. Giving away places is an event decision, not a money one, so finance only
+   * reads guests. Doc 14, decision 267: no reports to deal with, and doc 03 keeps it away from the
+   * door. Health answers are not theirs to read (doc 09).
+   */
   finance: {
     read: [
       'Attention',
@@ -123,7 +131,10 @@ export const GRANTS: Record<OrganizationRole, Grants> = {
     write: ['Order'],
     refund: ['Order'],
   },
-  /** The door, and the information point. Door staff see no sales and no money. */
+  /**
+   * The door, and the information point. Door staff see no sales and no money: doc 03 says the
+   * door only needs to find a ticket, and decision 267 gives them the reports people bring there.
+   */
   door_staff: {
     read: ['Attention', 'Checkin', 'Event', 'Issue', 'LiveFeed', 'Organization'],
     write: ['Checkin', 'Issue'],

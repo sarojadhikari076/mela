@@ -1,7 +1,6 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
-  EVENT_EDITOR_ROLES,
   eventDuplicateSchema,
   eventReadinessSchema,
   eventScheduleSchema,
@@ -9,7 +8,7 @@ import {
 import type { EventReadiness, EventView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { EventDto } from '../../events/index.js';
@@ -34,7 +33,7 @@ export class EventLifecycleController {
   ) {}
 
   @Post('duplicate')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ status: 201, type: EventDto })
   @ApiProblems('forbidden')
   duplicate(
@@ -45,7 +44,7 @@ export class EventLifecycleController {
   }
 
   @Get('readiness')
-  @RequireRole()
+  @RequireAbility('read', 'Event')
   @ZodResponse({ type: EventReadinessDto })
   readiness(@Param('eventId') eventId: string): Promise<EventReadiness> {
     return this.lifecycle.readiness(eventId);
@@ -53,7 +52,7 @@ export class EventLifecycleController {
 
   @Post('publish')
   @HttpCode(OK)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being acted on' })
   @ZodResponse({ status: OK, type: EventDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
@@ -66,7 +65,7 @@ export class EventLifecycleController {
 
   @Post('publish-schedule')
   @HttpCode(OK)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being acted on' })
   @ZodResponse({ status: OK, type: EventDto })
   @ApiProblems('forbidden', 'conflict', 'unprocessable', 'preconditionRequired')
@@ -79,7 +78,7 @@ export class EventLifecycleController {
   }
 
   @Delete('publish-schedule')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being acted on' })
   @ZodResponse({ status: OK, type: EventDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
@@ -92,7 +91,7 @@ export class EventLifecycleController {
 
   @Post('unpublish')
   @HttpCode(OK)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being acted on' })
   @ZodResponse({ status: OK, type: EventDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
@@ -105,7 +104,7 @@ export class EventLifecycleController {
 
   @Post('cancel')
   @HttpCode(OK)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being acted on' })
   @ZodResponse({ status: OK, type: EventDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
@@ -118,7 +117,7 @@ export class EventLifecycleController {
 
   @Post('archive')
   @HttpCode(OK)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being acted on' })
   @ZodResponse({ status: OK, type: EventDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')

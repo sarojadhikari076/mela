@@ -1,15 +1,10 @@
 import { Body, Controller, Get, Headers, Param, Patch, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
-import {
-  EVENT_EDITOR_ROLES,
-  poolInputSchema,
-  poolListSchema,
-  poolSchema,
-} from '@ticketpulse/contracts';
+import { poolInputSchema, poolListSchema, poolSchema } from '@ticketpulse/contracts';
 import type { PoolList, PoolView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { PoolsService } from '../application/pools.service.js';
@@ -27,14 +22,14 @@ export class PoolsController {
   constructor(private readonly pools: PoolsService) {}
 
   @Get()
-  @RequireRole()
+  @RequireAbility('read', 'Event')
   @ZodResponse({ type: PoolListDto })
   list(@Param('eventId') eventId: string): Promise<PoolList> {
     return this.pools.list(eventId);
   }
 
   @Post()
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Inventory')
   @ZodResponse({ status: 201, type: PoolDto })
   @ApiProblems('forbidden')
   create(@Param('eventId') eventId: string, @Body() body: PoolInputDto): Promise<PoolView> {
@@ -42,7 +37,7 @@ export class PoolsController {
   }
 
   @Patch(':poolId')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Inventory')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: PoolDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')

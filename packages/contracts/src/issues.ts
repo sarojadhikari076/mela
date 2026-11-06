@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { phoneSchema } from './checkout.js';
-import type { OrganizationRole } from './organization.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 /**
@@ -23,14 +22,6 @@ export const ISSUE_SOURCES = ['BUYER', 'PUBLIC', 'STAFF'] as const;
 export const ISSUE_AUTHOR_TYPES = ['REPORTER', 'STAFF', 'SYSTEM'] as const;
 /** What a list shows when nobody picks a status: everything still to deal with. */
 export const ISSUE_STATUS_FILTERS = ['ACTIVE', ...ISSUE_STATUSES, 'ALL'] as const;
-
-/** Doc 14, decision 267: door staff run the information point, and finance has no need. */
-export const ISSUE_ROLES = [
-  'owner',
-  'admin',
-  'event_manager',
-  'door_staff',
-] as const satisfies readonly OrganizationRole[];
 
 /** The organiser's choices, in the order a person would think of them. */
 export const ISSUE_KIND_LABELS: Record<IssueKind, string> = {

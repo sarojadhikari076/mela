@@ -20,8 +20,6 @@ import {
 } from '@nestjs/swagger';
 import {
   confirmGuestImportSchema,
-  GUEST_EDITOR_ROLES,
-  GUEST_READER_ROLES,
   guestImportPreviewSchema,
   guestImportRequestSchema,
   guestImportResultSchema,
@@ -39,7 +37,7 @@ import type {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { GuestImportsService } from '../application/guest-imports.service.js';
@@ -67,14 +65,14 @@ export class GuestsController {
   ) {}
 
   @Get()
-  @RequireRole(...GUEST_READER_ROLES)
+  @RequireAbility('read', 'Guest')
   @ZodResponse({ type: GuestListDto })
   list(@Param('eventId') eventId: string, @Query() query: ListGuestsQueryDto): Promise<GuestList> {
     return this.guests.list(eventId, query);
   }
 
   @Get('export')
-  @RequireRole(...GUEST_READER_ROLES)
+  @RequireAbility('read', 'Guest')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })
@@ -83,7 +81,7 @@ export class GuestsController {
   }
 
   @Get('template')
-  @RequireRole(...GUEST_EDITOR_ROLES)
+  @RequireAbility('write', 'Guest')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })
@@ -92,7 +90,7 @@ export class GuestsController {
   }
 
   @Post()
-  @RequireRole(...GUEST_EDITOR_ROLES)
+  @RequireAbility('write', 'Guest')
   @ZodResponse({ status: 201, type: GuestDto })
   @ApiProblems('conflict')
   create(@Param('eventId') eventId: string, @Body() body: GuestInputDto): Promise<GuestView> {
@@ -100,7 +98,7 @@ export class GuestsController {
   }
 
   @Post('imports/preview')
-  @RequireRole(...GUEST_EDITOR_ROLES)
+  @RequireAbility('write', 'Guest')
   @HttpCode(200)
   @ZodResponse({ type: GuestImportPreviewDto })
   @ApiProblems('conflict')
@@ -112,7 +110,7 @@ export class GuestsController {
   }
 
   @Post('imports')
-  @RequireRole(...GUEST_EDITOR_ROLES)
+  @RequireAbility('write', 'Guest')
   @ZodResponse({ status: 201, type: GuestImportResultDto })
   @ApiProblems('conflict', 'unprocessable')
   confirmImport(
@@ -123,7 +121,7 @@ export class GuestsController {
   }
 
   @Patch(':guestId')
-  @RequireRole(...GUEST_EDITOR_ROLES)
+  @RequireAbility('write', 'Guest')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: GuestDto })
   @ApiProblems('conflict', 'preconditionRequired')
@@ -137,7 +135,7 @@ export class GuestsController {
   }
 
   @Post(':guestId/revoke')
-  @RequireRole(...GUEST_EDITOR_ROLES)
+  @RequireAbility('write', 'Guest')
   @HttpCode(204)
   @ApiProblems('conflict')
   revoke(@Param('eventId') eventId: string, @Param('guestId') guestId: string): Promise<void> {

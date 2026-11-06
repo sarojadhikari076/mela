@@ -3,7 +3,7 @@ import { ApiCookieAuth, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Observable } from 'rxjs';
 
-import { RequireRole } from '../authorization/policy.js';
+import { RequireAbility } from '../authorization/policy.js';
 import { LIVE_LIMIT } from '../rate-limit/rate-limit.module.js';
 import { TenantContext } from '../tenancy/tenant-context.js';
 
@@ -27,7 +27,7 @@ export class LiveController {
 
   /** Any member, with each signal filtered by `LIVE_TOPIC_ROLES` and their events. */
   @Sse()
-  @RequireRole()
+  @RequireAbility('read', 'LiveFeed')
   @ApiProduces('text/event-stream')
   stream(): Observable<MessageEvent> {
     // Read now, because the request's context is gone once the stream is running.

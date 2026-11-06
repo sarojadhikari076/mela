@@ -1,4 +1,4 @@
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { roleCan } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { PoolsManager } from '../../../../../../components/tickets/pools-manager';
@@ -17,7 +17,7 @@ export default async function EventCapacityPage({ params }: EventRouteProps) {
       organizationId={organization.id}
       eventId={event.id}
       pools={await getPools(organization.id, eventId)}
-      canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
+      canEdit={roleCan(organization.role, 'write', 'Event')}
     />
   );
 }

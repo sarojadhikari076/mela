@@ -1,7 +1,6 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
-  EVENT_EDITOR_ROLES,
   ticketBoardOrderSchema,
   ticketMoveSchema,
   ticketStatusInputSchema,
@@ -12,7 +11,7 @@ import {
 import type { TicketBoardOrder, TicketTypeList, TicketTypeView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { TicketTypesService } from '../application/ticket-types.service.js';
@@ -33,14 +32,14 @@ export class TicketTypesController {
   constructor(private readonly ticketTypes: TicketTypesService) {}
 
   @Get()
-  @RequireRole()
+  @RequireAbility('read', 'Event')
   @ZodResponse({ type: TicketTypeListDto })
   list(@Param('eventId') eventId: string): Promise<TicketTypeList> {
     return this.ticketTypes.list(eventId);
   }
 
   @Post()
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ status: 201, type: TicketTypeDto })
   @ApiProblems('forbidden')
   create(
@@ -51,7 +50,7 @@ export class TicketTypesController {
   }
 
   @Patch(':ticketTypeId')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: TicketTypeDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
@@ -66,7 +65,7 @@ export class TicketTypesController {
 
   @Post(':ticketTypeId/move')
   @HttpCode(200)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ type: TicketBoardOrderDto })
   @ApiProblems('forbidden')
   move(
@@ -79,7 +78,7 @@ export class TicketTypesController {
 
   @Post(':ticketTypeId/status')
   @HttpCode(200)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ type: TicketTypeDto })
   @ApiProblems('forbidden')
   setStatus(
@@ -91,7 +90,7 @@ export class TicketTypesController {
   }
 
   @Post(':ticketTypeId/duplicate')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ status: 201, type: TicketTypeDto })
   @ApiProblems('forbidden')
   duplicate(

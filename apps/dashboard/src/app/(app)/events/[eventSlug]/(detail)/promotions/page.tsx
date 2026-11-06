@@ -1,4 +1,4 @@
-import { EVENT_EDITOR_ROLES, listPromoCodesQuerySchema } from '@ticketpulse/contracts';
+import { listPromoCodesQuerySchema, roleCan } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { PromoCodesManager } from '../../../../../../components/promotions/promo-codes-manager';
@@ -38,7 +38,7 @@ export default async function EventPromotionsPage({ params, searchParams }: Even
   return (
     <PromoCodesManager
       batches={batches}
-      canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
+      canEdit={roleCan(organization.role, 'write', 'Event')}
       eventId={event.id}
       isFiltered={Boolean(query.q ?? query.state ?? query.batch)}
       organizationId={organization.id}

@@ -1,5 +1,5 @@
 import { Alert } from '@heroui/react';
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { roleCan } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -14,7 +14,7 @@ export default async function EventSettingsPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/settings');
 
-  if (!EVENT_EDITOR_ROLES.includes(organization.role)) {
+  if (!roleCan(organization.role, 'write', 'Event')) {
     redirect(`/events/${event.slug}`);
   }
 

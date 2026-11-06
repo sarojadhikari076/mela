@@ -20,10 +20,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
-  EVENT_EDITOR_ROLES,
   exportPromoCodesQuerySchema,
   listPromoCodesQuerySchema,
-  ORGANIZATION_ROLES,
   promoBatchInputSchema,
   promoBatchListSchema,
   promoBatchResultSchema,
@@ -40,7 +38,7 @@ import type {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { PromoCodesService } from '../application/promo-codes.service.js';
@@ -56,8 +54,6 @@ class PromoBatchListDto extends createZodDto(promoBatchListSchema) {}
 class PromoBatchStatusDto extends createZodDto(promoBatchStatusSchema) {}
 
 /** A code is worth money to anyone who reads it, and the door has no use for them. */
-const CAN_READ_CODES = ORGANIZATION_ROLES.filter((role) => role !== 'door_staff');
-
 @ApiTags('Promotions')
 @ApiCookieAuth()
 @ApiParam({ name: 'orgId', type: String })
@@ -67,7 +63,7 @@ export class PromoCodesController {
   constructor(private readonly codes: PromoCodesService) {}
 
   @Get()
-  @RequireRole(...CAN_READ_CODES)
+  @RequireAbility('read', 'PromoCode')
   @ZodResponse({ type: PromoCodeListDto })
   list(
     @Param('eventId') eventId: string,
@@ -77,7 +73,7 @@ export class PromoCodesController {
   }
 
   @Get('export')
-  @RequireRole(...CAN_READ_CODES)
+  @RequireAbility('read', 'PromoCode')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })
@@ -89,14 +85,14 @@ export class PromoCodesController {
   }
 
   @Get('batches')
-  @RequireRole(...CAN_READ_CODES)
+  @RequireAbility('read', 'PromoCode')
   @ZodResponse({ type: PromoBatchListDto })
   batches(@Param('eventId') eventId: string): Promise<PromoBatchList> {
     return this.codes.batches(eventId);
   }
 
   @Post('batches')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'PromoCode')
   @ZodResponse({ status: 201, type: PromoBatchResultDto })
   @ApiProblems('conflict')
   generate(
@@ -107,7 +103,7 @@ export class PromoCodesController {
   }
 
   @Patch('batches')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'PromoCode')
   @HttpCode(204)
   setBatchStatus(
     @Param('eventId') eventId: string,
@@ -117,7 +113,7 @@ export class PromoCodesController {
   }
 
   @Post()
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'PromoCode')
   @ZodResponse({ status: 201, type: PromoCodeDto })
   @ApiProblems('conflict')
   create(
@@ -128,7 +124,7 @@ export class PromoCodesController {
   }
 
   @Patch(':promoCodeId')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'PromoCode')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: PromoCodeDto })
   @ApiProblems('conflict', 'preconditionRequired')
@@ -142,7 +138,7 @@ export class PromoCodesController {
   }
 
   @Delete(':promoCodeId')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'PromoCode')
   @HttpCode(204)
   @ApiProblems('conflict')
   remove(

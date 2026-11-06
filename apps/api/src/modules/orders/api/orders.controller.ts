@@ -21,14 +21,11 @@ import {
   listAudienceQuerySchema,
   listOrdersQuerySchema,
   listOrganizationOrdersQuerySchema,
-  ORDER_EDITOR_ROLES,
-  ORDER_READER_ROLES,
   orderDetailSchema,
   orderListSchema,
   salesSummarySchema,
   salesTrendQuerySchema,
   salesTrendSchema,
-  SENSITIVE_ANSWER_ROLES,
   sensitiveAnswersSchema,
   ticketSalesSchema,
   updateOrderBuyerSchema,
@@ -46,7 +43,7 @@ import type {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { parseVersion } from '#core/http/if-match.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_EMAIL_LIMIT } from '#core/rate-limit/rate-limit.module.js';
@@ -85,28 +82,28 @@ export class OrdersController {
   ) {}
 
   @Get('sales')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: SalesSummaryDto })
   sales(): Promise<SalesSummary> {
     return this.figures.sales(null);
   }
 
   @Get('sales/trend')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: SalesTrendDto })
   trend(@Query() query: SalesTrendQueryDto): Promise<SalesTrend> {
     return this.figures.trend(null, undefined, query);
   }
 
   @Get('sales/events')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: EventSalesListDto })
   salesByEvent(): Promise<EventSalesList> {
     return this.figures.salesByEvent();
   }
 
   @Get('sales/events/export')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })
@@ -115,28 +112,28 @@ export class OrdersController {
   }
 
   @Get('orders')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: OrderListDto })
   listAll(@Query() query: ListOrganizationOrdersQueryDto): Promise<OrderList> {
     return this.orders.listAcrossEvents(query);
   }
 
   @Get('audience')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: AudienceListDto })
   audience(@Query() query: ListAudienceQueryDto): Promise<AudienceList> {
     return this.figures.audience(query);
   }
 
   @Get('events/:eventId/sales')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: SalesSummaryDto })
   eventSales(@Param('eventId') eventId: string): Promise<SalesSummary> {
     return this.figures.eventSales(eventId);
   }
 
   @Get('events/:eventId/sales/trend')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: SalesTrendDto })
   eventTrend(
     @Param('eventId') eventId: string,
@@ -146,7 +143,7 @@ export class OrdersController {
   }
 
   @Get('events/:eventId/ticket-types/:ticketTypeId/sales')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: TicketSalesDto })
   ticketSales(
     @Param('eventId') eventId: string,
@@ -156,14 +153,14 @@ export class OrdersController {
   }
 
   @Get('events/:eventId/orders')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: OrderListDto })
   list(@Param('eventId') eventId: string, @Query() query: ListOrdersQueryDto): Promise<OrderList> {
     return this.orders.list(eventId, query);
   }
 
   @Get('orders/export')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })
@@ -172,7 +169,7 @@ export class OrdersController {
   }
 
   @Get('events/:eventId/attendees')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: AttendeeListDto })
   attendees(
     @Param('eventId') eventId: string,
@@ -182,7 +179,7 @@ export class OrdersController {
   }
 
   @Get('events/:eventId/attendees/export')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })
@@ -191,14 +188,14 @@ export class OrdersController {
   }
 
   @Get('orders/:orderId')
-  @RequireRole(...ORDER_READER_ROLES)
+  @RequireAbility('read', 'Order')
   @ZodResponse({ type: OrderDetailDto })
   find(@Param('orderId') orderId: string): Promise<OrderDetail> {
     return this.orders.find(orderId);
   }
 
   @Patch('orders/:orderId')
-  @RequireRole(...ORDER_EDITOR_ROLES)
+  @RequireAbility('write', 'Order')
   @ZodResponse({ type: OrderDetailDto })
   updateBuyer(
     @Param('orderId') orderId: string,
@@ -210,7 +207,7 @@ export class OrdersController {
 
   /** Goes to the address on the order, so nobody can point a ticket at a stranger from here. */
   @Post('orders/:orderId/resend-email')
-  @RequireRole(...ORDER_EDITOR_ROLES)
+  @RequireAbility('write', 'Order')
   @Throttle(ORDER_EMAIL_LIMIT)
   @HttpCode(202)
   resendEmail(@Param('orderId') orderId: string): Promise<void> {
@@ -219,7 +216,7 @@ export class OrdersController {
 
   /** Its own route, so the policy on health-related answers is written on it. See doc 09. */
   @Get('orders/:orderId/sensitive-answers')
-  @RequireRole(...SENSITIVE_ANSWER_ROLES)
+  @RequireAbility('read', 'SensitiveAnswer')
   @ZodResponse({ type: SensitiveAnswersDto })
   sensitiveAnswers(@Param('orderId') orderId: string): Promise<SensitiveAnswers> {
     return this.orders.sensitiveAnswers(orderId);

@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
-  EVENT_EDITOR_ROLES,
   optionGroupInputSchema,
   optionGroupListSchema,
   optionGroupSchema,
@@ -19,7 +18,7 @@ import {
 import type { OptionGroupList, OptionGroupView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { OptionGroupsService } from '../application/option-groups.service.js';
@@ -37,14 +36,14 @@ export class OptionGroupsController {
   constructor(private readonly optionGroups: OptionGroupsService) {}
 
   @Get()
-  @RequireRole()
+  @RequireAbility('read', 'Event')
   @ZodResponse({ type: OptionGroupListDto })
   list(@Param('eventId') eventId: string): Promise<OptionGroupList> {
     return this.optionGroups.list(eventId);
   }
 
   @Post()
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ status: 201, type: OptionGroupDto })
   @ApiProblems('forbidden')
   create(
@@ -55,7 +54,7 @@ export class OptionGroupsController {
   }
 
   @Patch(':groupId')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: OptionGroupDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
@@ -70,7 +69,7 @@ export class OptionGroupsController {
 
   @Delete(':groupId')
   @HttpCode(204)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiNoContentResponse()
   @ApiProblems('forbidden', 'conflict')
   remove(@Param('eventId') eventId: string, @Param('groupId') groupId: string): Promise<void> {

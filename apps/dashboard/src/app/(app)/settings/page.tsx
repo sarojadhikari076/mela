@@ -1,10 +1,6 @@
 import { CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
 import { getApiClient, getReadiness } from '@ticketpulse/api-client';
-import {
-  ORGANIZATION_ROLE_LABELS,
-  PAYOUT_EDITOR_ROLES,
-  VAT_EDITOR_ROLES,
-} from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS, roleCan } from '@ticketpulse/contracts';
 import { SystemStatus, SystemStatusSkeleton } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
@@ -77,7 +73,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             content: (
               <div className="max-w-3xl">
                 <PayoutsCard
-                  canEdit={PAYOUT_EDITOR_ROLES.some((role) => role === organization.role)}
+                  canEdit={roleCan(organization.role, 'write', 'PayoutAccount')}
                   hasExpired={stripe === 'expired'}
                   hasReturned={stripe === 'returned'}
                   organizationId={organization.id}
@@ -97,7 +93,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             content: (
               <Panel className="max-w-3xl" title="VAT">
                 <VatSettingsForm
-                  canEdit={VAT_EDITOR_ROLES.some((role) => role === organization.role)}
+                  canEdit={roleCan(organization.role, 'write', 'VatSettings')}
                   organizationId={organization.id}
                   settings={vat}
                 />

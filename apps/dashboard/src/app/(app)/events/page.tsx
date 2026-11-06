@@ -1,4 +1,4 @@
-import { EVENT_EDITOR_ROLES, listEventsQuerySchema } from '@ticketpulse/contracts';
+import { listEventsQuerySchema, roleCan } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
@@ -49,7 +49,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
       <PageHeader title="Events" description="Create events and manage their tickets." />
       <ListScope>
         <EventsBrowser
-          canEdit={EVENT_EDITOR_ROLES.includes(organization.role)}
+          canEdit={roleCan(organization.role, 'write', 'Event')}
           defaultView={cookieStore.get(EVENTS_VIEW_COOKIE)?.value === 'table' ? 'table' : 'cards'}
           isFiltered={Boolean(query.q ?? query.status)}
           organizationId={organization.id}

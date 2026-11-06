@@ -20,14 +20,13 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
-  ORDER_EDITOR_ROLES,
   orderTicketsSchema,
   ticketAttendeeSchema,
   type OrderTickets,
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Public, RequireRole } from '#core/authorization/policy.js';
+import { Public, RequireAbility } from '#core/authorization/policy.js';
 import { parseVersion } from '#core/http/if-match.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { ORDER_EMAIL_LIMIT, ORDER_LOOKUP_LIMIT } from '#core/rate-limit/rate-limit.module.js';
@@ -87,7 +86,7 @@ export class OrganizationOrderTicketsController {
   constructor(private readonly orderTickets: OrderTicketsService) {}
 
   @Get(':orderId/tickets.pdf')
-  @RequireRole(...ORDER_EDITOR_ROLES)
+  @RequireAbility('write', 'Order')
   @Header('Cache-Control', 'no-store')
   @ApiProduces(PDF)
   @ApiOkResponse({ schema: { type: 'string', format: 'binary' } })
@@ -96,7 +95,7 @@ export class OrganizationOrderTicketsController {
   }
 
   @Patch(':orderId/tickets/:ticketId')
-  @RequireRole(...ORDER_EDITOR_ROLES)
+  @RequireAbility('write', 'Order')
   @HttpCode(204)
   updateAttendee(
     @Param('orderId') orderId: string,
@@ -109,7 +108,7 @@ export class OrganizationOrderTicketsController {
 
   /** Goes to the address saved on the ticket, so the change that set it is on record first. */
   @Post(':orderId/tickets/:ticketId/send')
-  @RequireRole(...ORDER_EDITOR_ROLES)
+  @RequireAbility('write', 'Order')
   @Throttle(ORDER_EMAIL_LIMIT)
   @HttpCode(202)
   sendToAttendee(

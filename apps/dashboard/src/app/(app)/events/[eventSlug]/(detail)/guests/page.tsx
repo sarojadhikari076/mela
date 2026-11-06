@@ -1,10 +1,9 @@
-import { GUEST_EDITOR_ROLES, listGuestsQuerySchema } from '@ticketpulse/contracts';
+import { listGuestsQuerySchema, roleCan } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { GuestsManager } from '../../../../../../components/guests/guests-manager';
 import { requestTime } from '../../../../../../lib/event-summary';
 import { readListParams } from '../../../../../../lib/list-params';
-import { canReadHealthAnswers, canRefundOrders } from '../../../../../../lib/roles';
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getGuests, getTicketTypes } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
@@ -37,9 +36,9 @@ export default async function EventGuestsPage({ params, searchParams }: EventLis
 
   return (
     <GuestsManager
-      canEdit={GUEST_EDITOR_ROLES.includes(organization.role)}
-      canReadHealth={canReadHealthAnswers(organization.role)}
-      canRefund={canRefundOrders(organization.role)}
+      canEdit={roleCan(organization.role, 'write', 'Guest')}
+      canReadHealth={roleCan(organization.role, 'read', 'SensitiveAnswer')}
+      canRefund={roleCan(organization.role, 'refund', 'Order')}
       eventId={event.id}
       isFiltered={Boolean(query.q ?? query.status)}
       isOpen={!CLOSED.has(event.status) && Date.parse(event.endsAt) > now}

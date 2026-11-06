@@ -1,4 +1,4 @@
-import { DOOR_MANAGER_ROLES } from '@ticketpulse/contracts';
+import { roleCan } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { DoorManager } from '../../../../../../components/door/door-manager';
@@ -18,7 +18,7 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
   const { organization, event } = await requireEvent(eventSlug, '/door');
   const eventId = event.id;
 
-  const canManage = DOOR_MANAGER_ROLES.some((role) => role === organization.role);
+  const canManage = roleCan(organization.role, 'write', 'Door');
   // Only they choose who manages an event, so a manager can't hand themselves more (doc 03).
   const canAssignManagers = organization.role === 'owner' || organization.role === 'admin';
   const [gates, staff, stats, tickets] = await Promise.all([

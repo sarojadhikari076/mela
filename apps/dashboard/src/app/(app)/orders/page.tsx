@@ -1,12 +1,11 @@
 import { Receipt } from '@gravity-ui/icons';
-import { listOrganizationOrdersQuerySchema } from '@ticketpulse/contracts';
+import { listOrganizationOrdersQuerySchema, roleCan } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
 import { OrdersDownload, OrdersTable } from '../../../components/orders/orders-table';
 import { ORDER_STATUS_FILTER } from '../../../lib/labels/order-labels';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
-import { canReadHealthAnswers, canRefundOrders } from '../../../lib/roles';
 import {
   getActiveMembership,
   getEventOptions,
@@ -73,8 +72,8 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
         </ListToolbar>
         <OrdersTable
           showEvent
-          canReadHealth={canReadHealthAnswers(organization.role)}
-          canRefund={canRefundOrders(organization.role)}
+          canReadHealth={roleCan(organization.role, 'read', 'SensitiveAnswer')}
+          canRefund={roleCan(organization.role, 'refund', 'Order')}
           isFiltered={isFiltered}
           organizationId={organization.id}
           page={{

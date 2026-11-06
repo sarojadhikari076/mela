@@ -1,9 +1,9 @@
 import { applyDecorators, SetMetadata } from '@nestjs/common';
 import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 import {
-  ORGANIZATION_ROLES,
   PLATFORM_ROLES,
-  type OrganizationRole,
+  type AbilityAction,
+  type AbilitySubject,
   type PlatformRole,
 } from '@ticketpulse/contracts';
 
@@ -13,7 +13,7 @@ export const SUSPENSION_KEY = 'ticketpulse:allowed-while-suspended';
 export type Policy =
   | { kind: 'public' }
   | { kind: 'authenticated' }
-  | { kind: 'organization'; roles: readonly OrganizationRole[] }
+  | { kind: 'organization'; action: AbilityAction; subject: AbilitySubject }
   | { kind: 'platform'; roles: readonly PlatformRole[] };
 
 /** Anyone may call this route. */
@@ -25,14 +25,15 @@ export const Authenticated = () =>
   SetMetadata(POLICY_KEY, { kind: 'authenticated' } satisfies Policy);
 
 /**
- * Only members of the `:orgId` organization holding one of these roles may call this route.
- * With no roles listed, any member may.
+ * Only a member of the `:orgId` organization whose role grants this action on this subject may
+ * call the route. The grants are the `GRANTS` table in `packages/contracts`, which the dashboard
+ * reads too, so a route and the button that calls it can't disagree (doc 14, decision 290).
+ *
+ * Which events a member may touch is not decided here. That is a per-request database read, so it
+ * stays in `TenantContext` and in the tenant client's event scope.
  */
-export const RequireRole = (...roles: OrganizationRole[]) =>
-  SetMetadata(POLICY_KEY, {
-    kind: 'organization',
-    roles: roles.length > 0 ? roles : ORGANIZATION_ROLES,
-  } satisfies Policy);
+export const RequireAbility = (action: AbilityAction, subject: AbilitySubject) =>
+  SetMetadata(POLICY_KEY, { kind: 'organization', action, subject } satisfies Policy);
 
 /**
  * Only TicketPulse's own staff with one of these roles may call this route. With no roles listed,

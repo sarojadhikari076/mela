@@ -1,4 +1,4 @@
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { roleCan } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 
 import { EventTabs } from '../../../../../components/events/event-tabs';
@@ -19,7 +19,7 @@ export default async function EventTicketsPage({ params }: EventRouteProps) {
   const { organization, event } = await requireEvent(eventSlug, '/tickets');
   const eventId = event.id;
 
-  const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
+  const canEdit = roleCan(organization.role, 'write', 'Event');
   const [categories, pools, optionGroups, ticketTypes] = await Promise.all([
     getCategories(organization.id, eventId),
     getPools(organization.id, eventId),

@@ -1,6 +1,6 @@
 import { TriangleExclamation } from '@gravity-ui/icons';
 import { ToastProvider } from '@heroui/react';
-import { EVENT_EDITOR_ROLES, needsTwoFactor, ORDER_READER_ROLES } from '@ticketpulse/contracts';
+import { needsTwoFactor, roleCan } from '@ticketpulse/contracts';
 import { Logo } from '@ticketpulse/ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -67,8 +67,8 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
     getBell(active.id).catch(() => ({ items: [], issues: null })),
     getSidebarEvents(active.id).catch(() => []),
   ]);
-  const canEditEvents = EVENT_EDITOR_ROLES.includes(active.role);
-  const canReadOrders = ORDER_READER_ROLES.some((role) => role === active.role);
+  const canEditEvents = roleCan(active.role, 'write', 'Event');
+  const canReadOrders = roleCan(active.role, 'read', 'Order');
   const navigation = (
     <div className="flex flex-col gap-4">
       <OrganizationSwitcher organizations={memberships} activeId={active.id} />

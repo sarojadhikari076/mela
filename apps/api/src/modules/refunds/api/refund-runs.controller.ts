@@ -1,9 +1,9 @@
 import { Controller, Get, Header, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
-import { ORDER_REFUND_ROLES, refundRunSchema, type RefundRun } from '@ticketpulse/contracts';
+import { refundRunSchema, type RefundRun } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
+import { AllowWhileSuspended, RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { RefundRunsService } from '../application/refund-runs.service.js';
@@ -21,14 +21,14 @@ export class RefundRunsController {
   constructor(private readonly runs: RefundRunsService) {}
 
   @Get()
-  @RequireRole(...ORDER_REFUND_ROLES)
+  @RequireAbility('refund', 'Order')
   @ZodResponse({ type: RefundRunDto })
   view(@Param('eventId') eventId: string): Promise<RefundRun> {
     return this.runs.view(eventId);
   }
 
   @Post()
-  @RequireRole(...ORDER_REFUND_ROLES)
+  @RequireAbility('refund', 'Order')
   @HttpCode(202)
   @ZodResponse({ status: 202, type: RefundRunDto })
   start(@Param('eventId') eventId: string): Promise<RefundRun> {
@@ -36,7 +36,7 @@ export class RefundRunsController {
   }
 
   @Post('retry')
-  @RequireRole(...ORDER_REFUND_ROLES)
+  @RequireAbility('refund', 'Order')
   @HttpCode(202)
   @ZodResponse({ status: 202, type: RefundRunDto })
   retry(@Param('eventId') eventId: string): Promise<RefundRun> {
@@ -44,7 +44,7 @@ export class RefundRunsController {
   }
 
   @Get('report')
-  @RequireRole(...ORDER_REFUND_ROLES)
+  @RequireAbility('refund', 'Order')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })

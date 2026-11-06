@@ -19,14 +19,12 @@ import {
   membershipListSchema,
   organizationSchema,
   updateMemberRoleSchema,
-  VAT_EDITOR_ROLES,
-  VAT_READER_ROLES,
   vatSettingsSchema,
 } from '@ticketpulse/contracts';
 import type { MemberList, MembershipList, Organization, VatSettings } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Authenticated, RequireRole } from '#core/authorization/policy.js';
+import { Authenticated, RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { OrganizationsService } from '../application/organizations.service.js';
@@ -65,7 +63,7 @@ export class OrganizationsController {
   }
 
   @Get(':orgId')
-  @RequireRole()
+  @RequireAbility('read', 'Organization')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: OrganizationDto })
   @ApiProblems('notFound')
@@ -74,7 +72,7 @@ export class OrganizationsController {
   }
 
   @Get(':orgId/vat')
-  @RequireRole(...VAT_READER_ROLES)
+  @RequireAbility('read', 'VatSettings')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: VatSettingsDto })
   @ApiProblems('forbidden', 'notFound')
@@ -83,7 +81,7 @@ export class OrganizationsController {
   }
 
   @Put(':orgId/vat')
-  @RequireRole(...VAT_EDITOR_ROLES)
+  @RequireAbility('write', 'VatSettings')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: VatSettingsDto })
   @ApiProblems('forbidden', 'notFound')
@@ -92,7 +90,7 @@ export class OrganizationsController {
   }
 
   @Get(':orgId/members')
-  @RequireRole('owner', 'admin')
+  @RequireAbility('write', 'Team')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: MemberListDto })
   @ApiProblems('forbidden', 'notFound')
@@ -101,7 +99,7 @@ export class OrganizationsController {
   }
 
   @Patch(':orgId/members/:memberId')
-  @RequireRole('owner', 'admin')
+  @RequireAbility('write', 'Team')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
   @ApiProblems('forbidden', 'notFound')
@@ -114,7 +112,7 @@ export class OrganizationsController {
   }
 
   @Delete(':orgId/members/:memberId')
-  @RequireRole('owner', 'admin')
+  @RequireAbility('write', 'Team')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
   @ApiProblems('forbidden', 'notFound')

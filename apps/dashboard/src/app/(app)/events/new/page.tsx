@@ -1,4 +1,4 @@
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { roleCan } from '@ticketpulse/contracts';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Create event · TicketPulse' };
 export default async function NewEventPage() {
   const organization = await getActiveMembership();
 
-  if (!organization || !EVENT_EDITOR_ROLES.includes(organization.role)) {
+  if (!organization || !roleCan(organization.role, 'write', 'Event')) {
     redirect('/events');
   }
 

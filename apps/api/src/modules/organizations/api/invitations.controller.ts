@@ -18,7 +18,7 @@ import type {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { Authenticated, Public, RequireRole } from '#core/authorization/policy.js';
+import { Authenticated, Public, RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 import { INVITATION_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
@@ -40,7 +40,7 @@ export class InvitationsController {
   constructor(private readonly invitations: InvitationsService) {}
 
   @Get('organizations/:orgId/invitations')
-  @RequireRole('owner', 'admin')
+  @RequireAbility('write', 'Team')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: InvitationListDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
@@ -50,7 +50,7 @@ export class InvitationsController {
 
   @Post('organizations/:orgId/invitations')
   @Throttle(INVITATION_LIMIT)
-  @RequireRole('owner', 'admin')
+  @RequireAbility('write', 'Team')
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ status: 201, type: InvitationDto })
   @ApiProblems('unauthorized', 'forbidden', 'notFound', 'conflict')
@@ -60,7 +60,7 @@ export class InvitationsController {
 
   @Post('organizations/:orgId/invitations/:invitationId/resend')
   @Throttle(INVITATION_LIMIT)
-  @RequireRole('owner', 'admin')
+  @RequireAbility('write', 'Team')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
@@ -69,7 +69,7 @@ export class InvitationsController {
   }
 
   @Delete('organizations/:orgId/invitations/:invitationId')
-  @RequireRole('owner', 'admin')
+  @RequireAbility('write', 'Team')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
   @ApiProblems('unauthorized', 'forbidden', 'notFound')

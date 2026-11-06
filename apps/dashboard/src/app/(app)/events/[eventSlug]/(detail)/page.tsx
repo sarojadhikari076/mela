@@ -1,6 +1,6 @@
 import { ChartAreaStacked, Ticket } from '@gravity-ui/icons';
 import { Alert, Link } from '@heroui/react';
-import { EVENT_EDITOR_ROLES } from '@ticketpulse/contracts';
+import { roleCan } from '@ticketpulse/contracts';
 import { formatCount, formatDateTime, formatMoney, formatPercent } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata, Route } from 'next';
@@ -23,7 +23,6 @@ import {
   FEE_MODE_LABELS,
   REFUND_POLICY_LABELS,
 } from '../../../../../lib/labels/event-status';
-import { canRefundOrders } from '../../../../../lib/roles';
 import { describeRange, readSalesRange } from '../../../../../lib/sales-range';
 import { requireEvent, type EventRouteProps } from '../../../../../lib/server/event-route';
 import {
@@ -83,8 +82,8 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const alerts = attention.filter(
     ({ eventId: id, ticketTypeId }) => id === event.id && ticketTypeId !== null,
   );
-  const canEdit = EVENT_EDITOR_ROLES.includes(organization.role);
-  const canRefund = canRefundOrders(organization.role);
+  const canEdit = roleCan(organization.role, 'write', 'Event');
+  const canRefund = roleCan(organization.role, 'refund', 'Order');
   const isEditable = event.status === 'DRAFT' || event.status === 'PUBLISHED';
   const soldByTicket = sales
     ? new Map(sales.byTicket.map(({ ticketTypeId, sold }) => [ticketTypeId, sold]))

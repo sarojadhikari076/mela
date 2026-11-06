@@ -2,10 +2,10 @@
 
 import { doorControllerEvents, organizationsControllerList } from '@ticketpulse/api-client';
 import {
-  CHECKIN_ROLES,
+  type DoorEvent,
   doorEventListSchema,
   membershipListSchema,
-  type DoorEvent,
+  roleCan,
 } from '@ticketpulse/contracts';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -57,7 +57,7 @@ async function loadEvents(): Promise<ScannableEvent[]> {
   const { data } = await organizationsControllerList({ client: browserApi, throwOnError: true });
   const memberships = membershipListSchema
     .parse(data)
-    .items.filter(({ role }) => CHECKIN_ROLES.some((allowed) => allowed === role));
+    .items.filter(({ role }) => roleCan(role, 'read', 'Checkin'));
   const lists = await Promise.all(
     memberships.map(async ({ id, name }) => {
       const reply = await doorControllerEvents({

@@ -119,10 +119,6 @@ export const invitationPreviewSchema = z.object({
   state: z.enum(INVITATION_STATES),
 });
 
-/** Finance reads these for reports. Changing them changes what's owed, so it stays with the top. */
-export const VAT_READER_ROLES = ['owner', 'admin', 'finance'] as const;
-export const VAT_EDITOR_ROLES = ['owner', 'admin'] as const;
-
 /** Standard, reduced and zero. Admission and most merchandise are standard rated in the UK. */
 export const VAT_RATES_BP = [2000, 500, 0] as const;
 

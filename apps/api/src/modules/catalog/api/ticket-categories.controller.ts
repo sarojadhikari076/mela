@@ -17,12 +17,11 @@ import {
   categoryOrderSchema,
   categorySchema,
   categoryStarterSchema,
-  EVENT_EDITOR_ROLES,
 } from '@ticketpulse/contracts';
 import type { CategoryList, CategoryView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { TicketCategoriesService } from '../application/ticket-categories.service.js';
@@ -42,14 +41,14 @@ export class TicketCategoriesController {
   constructor(private readonly categories: TicketCategoriesService) {}
 
   @Get()
-  @RequireRole()
+  @RequireAbility('read', 'Event')
   @ZodResponse({ type: CategoryListDto })
   list(@Param('eventId') eventId: string): Promise<CategoryList> {
     return this.categories.list(eventId);
   }
 
   @Post()
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ status: 201, type: CategoryDto })
   @ApiProblems('forbidden')
   create(@Param('eventId') eventId: string, @Body() body: CategoryInputDto): Promise<CategoryView> {
@@ -57,7 +56,7 @@ export class TicketCategoriesController {
   }
 
   @Post('starter')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ status: 201, type: CategoryListDto })
   @ApiProblems('forbidden')
   addStarter(
@@ -68,7 +67,7 @@ export class TicketCategoriesController {
   }
 
   @Put('order')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ZodResponse({ type: CategoryListDto })
   @ApiProblems('forbidden')
   reorder(
@@ -79,7 +78,7 @@ export class TicketCategoriesController {
   }
 
   @Patch(':categoryId')
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiHeader({ name: 'If-Match', required: true, description: 'The version being edited' })
   @ZodResponse({ type: CategoryDto })
   @ApiProblems('forbidden', 'conflict', 'preconditionRequired')
@@ -94,7 +93,7 @@ export class TicketCategoriesController {
 
   @Delete(':categoryId')
   @HttpCode(204)
-  @RequireRole(...EVENT_EDITOR_ROLES)
+  @RequireAbility('write', 'Event')
   @ApiNoContentResponse()
   @ApiProblems('forbidden', 'conflict')
   remove(

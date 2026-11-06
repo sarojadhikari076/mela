@@ -4,7 +4,7 @@ import { auditListSchema, listAuditQuerySchema } from '@ticketpulse/contracts';
 import type { AuditList } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireRole } from '#core/authorization/policy.js';
+import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { AuditRepository } from '../infrastructure/audit.repository.js';
@@ -22,7 +22,7 @@ export class AuditController {
   constructor(private readonly audit: AuditRepository) {}
 
   @Get()
-  @RequireRole('owner', 'admin')
+  @RequireAbility('read', 'AuditEntry')
   @ZodResponse({ type: AuditListDto })
   list(@Query() query: ListAuditQueryDto): Promise<AuditList> {
     return this.audit.list(query);

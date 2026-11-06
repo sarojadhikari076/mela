@@ -2,7 +2,6 @@ import { Body, Controller, Get, Header, HttpCode, Param, Post, Query } from '@ne
 import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
-  CHECKIN_ROLES,
   checkinSearchQuerySchema,
   checkinSearchSchema,
   checkinStatsSchema,
@@ -20,7 +19,7 @@ import {
 } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { AllowWhileSuspended, RequireRole } from '#core/authorization/policy.js';
+import { AllowWhileSuspended, RequireAbility } from '#core/authorization/policy.js';
 import { CHECKIN_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
 import { CheckinService } from '../application/checkin.service.js';
@@ -51,7 +50,7 @@ export class CheckinController {
 
   /** Names and door codes, so nothing in between may keep a copy. */
   @Get('manifest')
-  @RequireRole(...CHECKIN_ROLES)
+  @RequireAbility('read', 'Checkin')
   @Header('Cache-Control', 'no-store')
   @ZodResponse({ type: ManifestDto })
   manifest(@Param('eventId') eventId: string, @Query() query: ManifestQueryDto): Promise<Manifest> {
@@ -59,7 +58,7 @@ export class CheckinController {
   }
 
   @Post('sync')
-  @RequireRole(...CHECKIN_ROLES)
+  @RequireAbility('write', 'Checkin')
   @HttpCode(200)
   @ZodResponse({ type: SyncResultDto })
   sync(@Param('eventId') eventId: string, @Body() body: SyncScansDto): Promise<SyncResult> {
@@ -68,7 +67,7 @@ export class CheckinController {
 
   /** A turned-away ticket is a normal answer, so every scan of something readable is a 200. */
   @Post('scans')
-  @RequireRole(...CHECKIN_ROLES)
+  @RequireAbility('write', 'Checkin')
   @HttpCode(200)
   @ZodResponse({ type: ScanResultDto })
   scan(@Param('eventId') eventId: string, @Body() body: CreateScanDto): Promise<ScanResult> {
@@ -76,7 +75,7 @@ export class CheckinController {
   }
 
   @Get('search')
-  @RequireRole(...CHECKIN_ROLES)
+  @RequireAbility('read', 'Checkin')
   @ZodResponse({ type: CheckinSearchDto })
   search(
     @Param('eventId') eventId: string,
@@ -86,7 +85,7 @@ export class CheckinController {
   }
 
   @Get('stats')
-  @RequireRole(...CHECKIN_ROLES)
+  @RequireAbility('read', 'Checkin')
   @ZodResponse({ type: CheckinStatsDto })
   stats(@Param('eventId') eventId: string): Promise<CheckinStats> {
     return this.checkin.stats(eventId);
@@ -94,7 +93,7 @@ export class CheckinController {
 
   /** For a mistaken tap. The scan stays on record, marked as undone. */
   @Post('tickets/:ticketId/undo')
-  @RequireRole(...CHECKIN_ROLES)
+  @RequireAbility('write', 'Checkin')
   @HttpCode(204)
   undo(@Param('eventId') eventId: string, @Param('ticketId') ticketId: string): Promise<void> {
     return this.checkin.undo(eventId, ticketId);
