@@ -19,6 +19,10 @@
     "typecheck": "tsc",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@tanstack/react-query": "catalog:",
+    "@ticketpulse/contracts": "workspace:*"
+  },
   "devDependencies": {
     "@hey-api/openapi-ts": "catalog:",
     "@ticketpulse/config": "workspace:*",

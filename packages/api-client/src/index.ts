@@ -604,6 +604,14 @@ export async function listTicketTypes(
   return required('tickets', reply).items;
 }
 
+export {
+  EVERY_LIVE_OPERATION,
+  LIVE_TOPIC_OPERATIONS,
+  liveQueryIds,
+  operationOf,
+} from './live-queries.js';
+export * from './generated/@tanstack/react-query.gen.js';
+
 export type Attempt<Data> =
   | { ok: true; data: Data | undefined }
   | { ok: false; message: string; code: string | null; status: number | null };
@@ -613,6 +621,23 @@ export function problemMessage(problem: unknown, fallback: string = UNREACHABLE)
   const { detail, title } = (problem ?? {}) as { detail?: string; title?: string };
 
   return detail ?? title ?? fallback;
+}
+
+/**
+ * What a query's thrown error means, in the shape `attempt` gives a form. The generated query
+ * functions use `throwOnError`, so what reaches a hook is the API's problem body itself.
+ */
+export function problemOf(
+  error: unknown,
+  unreachable: string = UNREACHABLE,
+): { message: string; code: string | null; status: number | null } {
+  const { code, status } = (error ?? {}) as { code?: string; status?: number };
+
+  return {
+    message: problemMessage(error, unreachable),
+    code: code ?? null,
+    status: typeof status === 'number' ? status : null,
+  };
 }
 
 /**

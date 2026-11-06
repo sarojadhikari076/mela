@@ -1,5 +1,7 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
+import { EVERY_LIVE_OPERATION, liveQueryIds, operationOf } from '@ticketpulse/api-client';
 import type { LiveSignal } from '@ticketpulse/contracts';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -18,7 +20,8 @@ import { interestOf, matters } from '../../lib/live-routes';
 
 /**
  * The server sends a second's signals at once. Reading a busy page again takes several API calls,
- * so a page reads again at most this often, whatever an on-sale does.
+ * so a page reads again at most this often, whatever an on-sale does. Cached reads are dropped on
+ * the same beat, so a drawer and the page behind it never ask twice for one change.
  */
 const REFRESH_GAP_MS = 3_000;
 
@@ -65,6 +68,7 @@ export type LiveProviderProps = {
 export function LiveProvider({ organizationId, events, children }: LiveProviderProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const eventIds = useMemo(() => new Map(events.map(({ slug, id }) => [slug, id])), [events]);
   const [status, setStatus] = useState<LiveStatus>('connecting');
   const listeners = useRef(new Set<Listener>());
@@ -82,8 +86,34 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
   });
   const isStale = useRef(false);
+  /** What the signals heard since the last beat ask for, gathered so one beat answers them all. */
+  const pending = useRef({ operations: new Set<string>(), serverComponents: false });
 
-  const refreshSoon = useEffectEvent(() => {
+  /**
+   * Drops the cached reads the signals made stale, then reads the server components again. The
+   * cache goes first, so a part of the page that renders from both sees one change, not two.
+   */
+  const flush = useEffectEvent(() => {
+    const { operations, serverComponents } = pending.current;
+
+    pending.current = { operations: new Set(), serverComponents: false };
+
+    if (operations.size > 0) {
+      void queryClient.invalidateQueries({
+        predicate: ({ queryKey }) => {
+          const operation = operationOf(queryKey);
+
+          return operation !== null && operations.has(operation);
+        },
+      });
+    }
+
+    if (serverComponents) {
+      router.refresh();
+    }
+  });
+
+  const flushSoon = useEffectEvent(() => {
     if (document.visibilityState === 'hidden') {
       isStale.current = true;
       return;
@@ -98,7 +128,7 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
     refresh.current.timer = setTimeout(() => {
       refresh.current = { last: Date.now(), timer: undefined };
       isStale.current = false;
-      router.refresh();
+      flush();
     }, wait);
   });
 
@@ -110,13 +140,24 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
 
     const signals = message.kind === 'signals' ? message.signals : null;
     const interest = interestOf(pathname, (slug) => eventIds.get(slug) ?? null);
+    // Null means signals may have been missed, so everything a topic can change is suspect.
+    const stale =
+      signals === null ? EVERY_LIVE_OPERATION : liveQueryIds(signals.map((s) => s.topic));
+
+    for (const operation of stale) {
+      pending.current.operations.add(operation);
+    }
+
+    if (signals === null ? interest.topics.length > 0 : signals.some((s) => matters(interest, s))) {
+      pending.current.serverComponents = true;
+    }
 
     listeners.current.forEach((listener) => {
       listener(signals);
     });
 
-    if (signals === null ? interest.topics.length > 0 : signals.some((s) => matters(interest, s))) {
-      refreshSoon();
+    if (pending.current.operations.size > 0 || pending.current.serverComponents) {
+      flushSoon();
     }
   });
 
@@ -129,7 +170,7 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState === 'visible' && isStale.current) {
-        refreshSoon();
+        flushSoon();
       }
     };
 
@@ -140,7 +181,10 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
     };
   }, []);
 
-  // A change heard on another page doesn't carry over to this one, which loaded fresh.
+  /**
+   * A change heard on another page doesn't carry over to this one, which loaded fresh. Cached
+   * reads are not route-bound, so anything already pending for them still stands.
+   */
   useEffect(() => {
     isStale.current = false;
   }, [pathname]);
