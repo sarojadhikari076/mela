@@ -12,51 +12,50 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-- **Three dimensions, twice, and one motion system for all three apps.** Both storefront heroes
-  and all four auth pages stand on a field of ticket stubs filling as an event sells out (316,
-  318); a finished checkout throws a burst of stubs that settles and stops (321). Motion is one
-  stylesheet, four durations, **no animation library** (317). three.js is 130 KB gzip in one lazy
-  chunk both scenes share, absent from the door and in no initial payload (`scene-payload.spec.ts`).
-- **Phase 7: both buyer rights are built.** `/my-data` has two tabs. One downloads everything held
-  about an address; the other erases it — the name, address, phone, checkout answers and the name
-  on each ticket go, and the order keeps its code, totals, fees and payment (decision 319). Three
-  purposes now, hashed separately, so no code opens another's door (315). The guardrail is
-  `erasure.test.ts`: it erases a buyer, then reads every row of all ten tables. Doc 20 has the two
-  things it won't do.
-- **Entry windows are enforced at the door,** online and off: a day pass on the wrong day is
-  refused with `OUTSIDE_WINDOW`, judged on when the person arrived, by one rule the server and the
-  phone both run (320). Doc 18's Phase 7 is closed but for Turnstile keys and a support address.
-- **Phase:** preparing for the release gate and a first real sale. Deployment, a GitHub repository
-  and live Stripe are the work now, on doc 10's stack (Vercel, Railway, Neon, R2, Cloudflare,
-  Resend). **AWS and Terraform were rejected on cost**, 6 November 2026.
-- **Blocking everything:** no domain, so no buyer email, cross-subdomain cookies or wallets.
-- **Doc 18:** Phases 0, 2, 3, 7 complete but for Phase 7's two owner-blocked items; Phase 4 but
-  for its live tables. Phase 1 has two guardrails left, and Phases 5 and 6 are untouched.
+**Doc 18 is being taken end to end in one long session.** Phases 0, 1, 2, 3, 6 and 7 are
+complete; Phase 4's tables and most of Phase 5 are not. Every slice is committed on `main`.
+
+- **Phase 1 is finished.** Four guardrails that did not exist: module table ownership
+  (`apps/api/src/module-tables.spec.ts`), route response contracts, dashboard page states, and
+  the seed actually running against an empty database. Plus the native-JSX rule, the ratchets,
+  and knip, jscpd and Lighthouse CI in CI.
+- **Three real defects came out of writing them.** `refunds` and `ticketing` were writing
+  `order.status` and `order.version`, so orders did not own its own state machine; six operations
+  shipped in `openapi.json` with **no success response**, because documenting a route's errors
+  silently removes the one `@nestjs/swagger` infers; and 201 native `<p>`/`<h*>` tags set body
+  copy at a different line height from the 105 `Paragraph`/`Heading` beside them.
+- **Phase 6's honest finding is a negative one.** Two of doc 18's three levers make the event page
+  *bigger* (measured), the page is 311.3 KB against a 200 KB budget, and closing that gap means
+  the event page not using HeroUI — the owner's call, not a refactor's. Doc 11 has the numbers.
+  **Its LCP is 4.72s against a 2.0s budget**, not the 1.68s doc 11 used to record.
+- **Phase 7 is finished, both owner-blocked items built behind their settings.** Platform actions
+  email the person once `SUPPORT_EMAIL` exists; Turnstile guards checkout once its keys do.
+  Neither changes anything until then, and both are tested in the off position first.
 
 ## Next step
 
-**In progress:** the release gate's work plus doc 18's Phase 7 launch gaps. Done: tenant foreign
-keys, the `starts_at` index, outbox retention, Resend, Sentry, the door app's error screens, legal
-pages, renaming an organisation, the deployment configuration, hold limits, listing as an opt-in,
-the GDPR export **and erasure**, **entry windows at the door**, and VAT through the real checkout.
-
-**`pnpm test:e2e` has not run since the entry-window slice.** Run it first (doc 20).
+**In progress: doc 18's Phase 5 and Phase 4.** Done so far in Phase 5: the latent
+order-dependence (three files that drove a global sweep with a mocked clock now get a database
+cloned from a migrated template), doc 11's missing must-have 2 (`webhook-ordering.test.ts`), and
+the check-in ladder guardrail (`packages/contracts/src/scan-order.spec.ts`).
 
 **Still to do, in order:**
 
-1. Doc 18's Phase 7's remainder, both waiting on the owner: the bot check (Turnstile keys) and
-   four platform actions that email nobody (a support address).
-2. The release gate itself (doc 12). `docs/runbooks/first-deployment.md` has every step in order.
-   What is left needs the owner's accounts and a domain, plus the gate's three proofs: Prisma on
-   Neon's pooled endpoint, the oversell test deployed, and image upload on R2.
-3. Phase 1's two guardrails: the native-JSX restriction and the three remaining
-   tests-as-guardrails (repository table ownership, response contracts, route states).
-4. Phase 4's live tables, and Phase 6's 200 KB budget on the event page, now 308 KB.
+1. Phase 5's remainder: shared integration-test factories (jscpd is gated at 2.8% against a
+   measured 2.68%, most of it test setup), unit tests for `exportSalesByEvent`,
+   `sensitiveAnswers`, `owedOnCancelledEvents`, `markRefunded` and `spendAttempt`, component
+   tests, and per-glob coverage thresholds on money, inventory, auth and tenancy.
+2. Phase 4's live tables. Doc 18's open question 9 asks **which** ones, and it is unanswered.
+3. The doc corrections doc 18 lists: docs 05, 06, 08 and the README.
+4. The release gate (doc 12). `docs/runbooks/first-deployment.md` has every step. What is left
+   needs the owner's accounts and a domain.
 
-**For the owner:** doc 19 says what to test and how, and the things only you can do are at the end
-of doc 20, a domain first. **Ready to test now:** a day pass turned away at the door, on and off
-line; the burst behind a finished checkout; and erasure on `/my-data`, picking a buyer you don't
-mind losing.
+**`pnpm test:e2e` last ran at the start of this session: 169 passed, 1 failed, and that failure
+is fixed.** It has not run since. Run it before trusting the suite.
+
+**For the owner:** doc 19 says what to test. **Ready to test now:** every dashboard page's
+loading state, the typography pass across all three apps, and `/terms` as the one page
+deliberately left alone.
 
 ## Local data and test data
 
@@ -70,11 +69,11 @@ mind losing.
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
+- Took doc 18 end to end: Phase 1's four missing guardrails, its ratchets and CI jobs, Phase 6's
+  measurement and its negative result, Phase 7's two owner-blocked items built behind settings,
+  and the start of Phase 5. Eleven commits, eleven decisions (322 to 331).
 - Enforced entry windows at the door: an `OUTSIDE_WINDOW` outcome, one shared rule the server and
   an offline phone both run, the windows on the manifest, and a synced scan judged on when the
-  person arrived. Doc 18's Phase 7 item 4, closed.
+  person arrived.
 - Built the confirmation's celebration: a ballistic burst of ticket stubs that provably ends,
   2.8 KB on top of the hero's chunk, and a guardrail that caught three.js reaching a first load.
-- Built self-service erasure: a third lookup purpose, a pseudonym derived from the address, a
-  scrubber that takes a person out of free text without destroying the organiser's record, and a
-  guardrail that reads all ten tables. `/my-data` is two tabs now.

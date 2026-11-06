@@ -25,9 +25,6 @@ import { BotCheckFailedError } from '../domain/checkout-errors.js';
  */
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-/** Cloudflare's own origin, which the storefront's policy has to allow for the widget to run. */
-export const BOT_CHECK_ORIGIN = 'https://challenges.cloudflare.com';
-
 const verifySchema = z.object({
   success: z.boolean(),
   'error-codes': z.array(z.string()).optional(),
