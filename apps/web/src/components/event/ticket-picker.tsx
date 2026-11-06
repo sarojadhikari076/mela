@@ -13,6 +13,7 @@ import {
   Problem,
 } from '@ticketpulse/ui';
 import type { Route } from 'next';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
@@ -28,7 +29,13 @@ import {
   type ItemAnswers,
 } from '../../lib/basket';
 import { browserApi, deviceKey, saveCheckoutToken } from '../../lib/browser-api';
-import { OptionField } from '../option-field';
+/**
+ * The only thing on this page that needs HeroUI's `Select`, `ListBox`, `Checkbox` and
+ * `TextField`, and most baskets never show one: a question is asked per ticket type and most
+ * tickets have none. Split out so a buyer downloads those components when a ticket with options
+ * is actually in the basket (doc 18, Phase 6).
+ */
+const OptionField = dynamic(async () => (await import('../option-field')).OptionField);
 import { StickyActionBar } from '../sticky-action-bar';
 
 const asPounds = (amountMinor: number) => formatMoney({ amountMinor, currency: 'GBP' });

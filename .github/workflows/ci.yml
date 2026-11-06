@@ -131,8 +131,15 @@ jobs:
             sleep 1
           done
           curl -sf -o /dev/null http://localhost:4000/health/ready
-          pnpm exec lhci autorun --config=lighthouserc.cjs \
-            --collect.startServerCommand='pnpm --filter @ticketpulse/web exec next start --port 3000'
+          pnpm --filter @ticketpulse/web exec next start --port 3000 &
+          for _ in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/ && break; sleep 1; done
+          curl -sf -o /dev/null http://localhost:3000/
+      - name: Doc 11's byte budgets, measured the same way every time
+        run: |
+          node scripts/measure-page-js.mjs http://localhost:3000/e/riverside-festival-2027 --max 320
+          node scripts/measure-page-js.mjs http://localhost:3000/ --max 480
+      - name: Doc 11's timing budgets
+        run: pnpm exec lhci autorun --config=lighthouserc.cjs
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:

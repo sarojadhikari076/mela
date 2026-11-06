@@ -1,33 +1,32 @@
 /**
- * Doc 11's performance budgets, which nothing has ever enforced.
+ * Doc 11's timing budgets. The **byte** budgets are not here: see `scripts/measure-page-js.mjs`.
  *
- * **The method is part of the budget** (doc 11), and the one that page named is gone: Next.js 16
- * prints no byte column in its route table, so there is no "first-load JavaScript" figure to
- * read. Lighthouse's `resource-summary:script:size` replaces it — the script bytes a browser
- * actually pulls over the wire, already compressed — and the same run gives LCP, so one job
- * covers both numbers doc 11 asks for.
+ * Lighthouse's `resource-summary:script:size` was the obvious replacement for the method doc 11
+ * used to name — Next.js 16 prints no byte column any more — and it turned out not to be stable
+ * enough to gate on. It counts whatever the page fetched during the run, and Next.js prefetches
+ * the routes whose links are on screen, so one unchanged build of the event page measured
+ * 344.8 KB over 18 scripts and then 432.0 KB over 27. A budget cannot sit on a number that moves.
+ * `scripts/measure-page-js.mjs` counts the page's own first load instead and gives the same
+ * answer every time.
  *
- * **These are non-regression gates, not the targets.** Every figure below was measured on
- * 6 November 2026 from a production build of `apps/web` on `next start`, against the development
- * API and database, with Lighthouse's mobile throttling written out below. Setting a gate at a
- * target the product misses today would mean a red build on every commit, which teaches people to
- * ignore it. Doc 18's Phase 6 lowers these as it wins each piece back.
+ * So this file keeps what Lighthouse is good at and nothing else can give us: the timings and the
+ * category scores, on a simulated mid-range phone.
  *
- * | Page | Script | Total | LCP | Doc 11 asks for |
- * |---|---|---|---|---|
- * | Event page | 344.8 KB | 550.8 KB | 4.72s | 200 KB, 2.0s |
- * | Find my tickets | 344.5 KB | 583.9 KB | 3.31s | — |
- * | Home | 476.9 KB | 687.8 KB | 3.71s | — (three.js by decision 316) |
+ * **These are non-regression gates, not the targets.** Every figure was measured on 6 November
+ * 2026 from a production build of `apps/web` on `next start`, against the development API and
+ * database.
  *
- * Two things that measurement settled, and doc 20 records both. The home page really does pull
- * three.js — 132 KB more script than the event page, which is the hero field being on screen at
- * load — so "in no initial payload" is true in the sense that nothing preloads or blocks on it,
- * and false in the sense that a visitor to the front page downloads it. And the event page's LCP
- * is **4.72s against doc 11's 2.0s**, not the 1.68s doc 11 records: the element is the cover
- * image, and on a 1.6Mbps simulation it is behind 345 KB of script and 111 KB of fonts.
+ * | Page | First-load JS | LCP | Doc 11 asks for |
+ * |---|---|---|---|
+ * | Event page | 311.3 KB gzip | 4.72s | 200 KB, 2.0s |
+ * | Find my tickets | — | 3.31s | — |
+ * | Home | — | 3.71s | — (three.js by decision 316) |
+ *
+ * The event page's LCP is **4.72s against doc 11's 2.0s**, not the 1.68s doc 11 records. The
+ * element is the cover image, and on a 1.6Mbps simulation it is behind 311 KB of script and
+ * 111 KB of fonts. Setting the gate at the target would be red on every commit, which teaches
+ * people to ignore it, so it warns at 2.0s and fails only on a regression.
  */
-const KB = 1024;
-
 /** Lighthouse's mobile defaults, written out so an upgrade changing them is visible here. */
 const MOBILE = {
   formFactor: 'mobile',
@@ -74,8 +73,6 @@ module.exports = {
           matchingUrlPattern: '.*/e/.*',
           assertions: {
             ...shared,
-            'resource-summary:script:size': ['error', { maxNumericValue: 360 * KB }],
-            'resource-summary:total:size': ['error', { maxNumericValue: 600 * KB }],
             // Doc 11 asks for 2.0s and the page is at 4.72s, so this warns at the budget and
             // fails only on a regression. Phase 6 is where the two numbers meet.
             'largest-contentful-paint': ['warn', { maxNumericValue: 2000 }],
@@ -90,7 +87,6 @@ module.exports = {
             // where somebody types their email address to find an order has no business in a
             // search index. Off here rather than loosened everywhere.
             'categories:seo': 'off',
-            'resource-summary:script:size': ['error', { maxNumericValue: 360 * KB }],
             'largest-contentful-paint': ['error', { maxNumericValue: 4000 }],
           },
         },
@@ -98,8 +94,6 @@ module.exports = {
           matchingUrlPattern: 'http://localhost:3000/$',
           assertions: {
             ...shared,
-            // 476.9 KB measured, three.js being 132 KB of it (decision 316).
-            'resource-summary:script:size': ['error', { maxNumericValue: 500 * KB }],
             'largest-contentful-paint': ['error', { maxNumericValue: 4500 }],
           },
         },

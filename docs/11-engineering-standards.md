@@ -130,22 +130,56 @@ Use a fake clock for all time-based logic. Never use real sleeps in tests.
 
 ## Performance budgets
 
-To be enforced in CI with Lighthouse CI 0.16.0, which does not exist yet: doc 18's Phase 1 adds it, landing at today's 308 KB as a non-regression gate and tightening to the budget below as the event page comes down.
+Enforced in CI by two things, because no one tool does both well:
 
-**How a budget is measured is part of the budget**, and the method this page named is no longer available: Next.js 16's route table prints no byte column, so there is no "first-load JavaScript Next.js reports for the route" to read. Until Lighthouse CI lands, a figure must come from Lighthouse's own report on a production build, or from one `@next/bundle-analyzer` run, and the measurement must be stated beside the number. A change claiming an improvement without one is not measured.
+| What | How | Where |
+|---|---|---|
+| Bytes | `pnpm measure:js <url> --max <kb>` | `scripts/measure-page-js.mjs` |
+| Timings and scores | Lighthouse CI 0.15.1 on a simulated mid-range phone | `lighthouserc.cjs` |
 
-| Budget | Limit |
-|---|---|
-| Event page JS, first load | 200 KB gzip |
-| Checkout JS, excluding Stripe | 200 KB gzip |
+**How a budget is measured is part of the budget**, and the method this page used to name is gone:
+Next.js 16 prints no byte column in its route table, so there is no "first-load JavaScript Next.js
+reports for the route" to read. Lighthouse's `resource-summary:script:size` was tried as the
+replacement and is **not stable enough to gate on**: it counts whatever the page fetched during
+the run, and Next.js prefetches the routes whose links are on screen, so one unchanged build of
+the event page measured 344.8 KB over 18 scripts and then 432.0 KB over 27. `measure-page-js.mjs`
+counts the page's own first load — the scripts the document references plus the chunks it
+preloads, gzipped — and gives the same answer every time. A link's prefetch is the next page's
+weight, not this one's.
 
-The hero field is the one deliberate exception to the spirit of these, and it is not an exception to them: three.js is 129.8 KB gzip in a chunk of its own, measured from a production build on 6 November 2026, loaded only once a storefront hero is on screen, and it reaches neither of the two pages above. Doc 20 has the method.
-| LCP on mid-range mobile | 2.0s |
-| API query count per request | Investigated above 10 |
+`@lhci/cli` is pinned at **0.15.1, not the 0.16.0** this page used to name: 0.16.0 pulls
+`proxy-agent` 6.5.0 while `@puppeteer/browsers` wants `>=8.0.1`, and `strictPeerDependencies`
+fails that install rather than warning (doc 14, decision 326).
 
-Last measured on 5 November 2026 on production builds on the laptop with Lighthouse's mobile settings: a 412 by 823 phone, four times slower CPU, 150ms latency and 1.6Mbps. Riverside Festival 2027's event page loads 308 KB of JavaScript, gzipped: React DOM 71, Next.js 44, HeroUI and React Aria about 115, and the rest is the page. LCP is 1.68s, from the cover, and CLS is 0.02.
+| Budget | Limit | Measured, 6 November 2026 |
+|---|---|---|
+| Event page JS, first load | 200 KB gzip | **311.3 KB** |
+| Checkout JS, excluding Stripe | 200 KB gzip | Not measured: its URL needs a live checkout |
+| LCP on mid-range mobile | 2.0s | **4.72s** on the event page |
+| API query count per request | Investigated above 10 | |
 
-The event page's budget was 150 KB until 5 November 2026, when the owner raised it to 200 KB. React and Next.js alone are about 115 KB, so 150 KB meant the most visible page in the product could not use HeroUI at all, which contradicts decision 041. The budget is now a number this stack can meet, and doc 18's Phase 6 lists the work to reach it: 108 KB to find, starting from one bundle-analyzer run, because 78 KB of today's total is unattributed.
+The CI gates sit a little above those measurements, not at the budgets, so they catch a
+regression rather than failing on every commit. Doc 18's Phase 6 is the work to close the gap,
+and its honest finding is that **the gap is not closable by configuration**:
+
+- `optimizePackageImports` for `@heroui/react` and `@gravity-ui/icons` made the event page
+  **8 KB bigger**, not smaller.
+- `sideEffects: false` on `ui`, `i18n`, `pricing` and `api-client` made it **12 KB bigger**: it
+  split the page from 18 chunks into 24, and the per-chunk overhead cost more than the shaking
+  saved. Both were reverted, with the measurements kept so nobody tries them again.
+- Splitting `OptionField` out of the ticket picker with `next/dynamic` saved **7.5 KB**, and is
+  right anyway: it is the only thing on the page that needs HeroUI's `Select`, `ListBox`,
+  `Checkbox` and `TextField`, and most baskets never show a question.
+
+What is left is React, Next.js and the component library. React DOM alone is 71.9 KB gzip on that
+page and React Aria about 97 KB. **Reaching 200 KB means the event page not using HeroUI**, which
+is a product decision against decision 041 and not a refactor. The owner raised this budget from
+150 KB to 200 KB on 5 November 2026 for exactly that reason; it needs deciding again.
+
+The hero field is the one deliberate exception to the spirit of these, and it is not an exception
+to them: three.js is 129.8 KB gzip in a chunk of its own, and it reaches neither of the two pages
+above. It **is** downloaded on the storefront home page, where the hero is on screen at load —
+nothing preloads or blocks on it, and doc 20 has the method.
 
 ## Dependencies
 
