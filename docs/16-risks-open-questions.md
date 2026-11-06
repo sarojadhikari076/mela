@@ -98,3 +98,23 @@
 ## Reviewing this page
 
 Review risks at the end of every phase. When an assumption is settled, record the result here and write an ADR if it changes the design.
+
+## Decided in this session, and what is left for the owner
+
+Doc 18 was taken end to end on 6 November 2026. Three things came out of it that are the owner's
+to answer, and one that was answered here:
+
+- **The event page's JavaScript budget, again.** It is 311.3 KB against 200 KB, and doc 18's
+  Phase 6 measured that configuration cannot close the gap: two of its three levers make the page
+  *bigger*. What is left is React DOM and React Aria, so 200 KB means the event page not using
+  HeroUI — against decision 041. The budget was already raised once, from 150 KB, for this same
+  reason. **Either raise it to something this stack can meet, or decide the event page is built
+  differently from the rest of the product.**
+- **The event page's LCP is 4.72s against a 2.0s budget**, and the element is the cover image.
+  This is the same question wearing different clothes: on a 1.6Mbps phone the image is behind
+  311 KB of script.
+- **Which live tables move into the query cache** (doc 18's open question 9). Sized, not guessed
+  at: the recommendation is the event's Orders list and nothing else, because it is the only
+  table anybody watches while tickets sell. One word is enough to settle it.
+- **How planned endpoints and modules are marked** was answered here rather than asked: a
+  `(planned)` marker naming the phase of doc 12 that builds it, in docs 05 and 08.

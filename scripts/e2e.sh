@@ -112,11 +112,17 @@ export E2E_WORKERS="${E2E_WORKERS:-3}"
 
 # CI splits the suite across runners with E2E_SHARD=i/n. Playwright shards per file, and the two
 # apps are sharded separately so neither ends up on one runner while the other is split.
-SHARD=()
+#
+# A plain string, not an array: macOS ships bash 3.2, where `"${arr[@]}"` on an **empty** array
+# under `set -u` is an unbound variable and kills the script after every app has been built and
+# started. That cost a whole run on 6 November 2026.
+SHARD=""
 if [[ -n "${E2E_SHARD:-}" ]]; then
-  SHARD=(--shard="$E2E_SHARD")
+  SHARD="--shard=$E2E_SHARD"
   echo "Running shard $E2E_SHARD of each app's suite."
 fi
 
-pnpm --filter @ticketpulse/dashboard test:e2e "${SHARD[@]}" "$@"
-pnpm --filter @ticketpulse/door test:e2e "${SHARD[@]}"
+# shellcheck disable=SC2086 # deliberately unquoted: empty must expand to no argument at all
+pnpm --filter @ticketpulse/dashboard test:e2e $SHARD "$@"
+# shellcheck disable=SC2086 # same
+pnpm --filter @ticketpulse/door test:e2e $SHARD

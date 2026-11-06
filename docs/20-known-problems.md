@@ -9,6 +9,55 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **The event page's LCP is 4.72s against doc 11's 2.0s budget.** Measured on 6 November 2026
+  from a production build with Lighthouse's mobile throttling — a 412 by 823 phone, four times
+  slower CPU, 150ms latency and 1.6Mbps. Doc 11 used to record 1.68s, which does not reproduce.
+  The element is the cover image, and on that connection it is behind 311 KB of script and 111 KB
+  of fonts. The Lighthouse job warns at 2.0s and fails only on a regression, so this is visible
+  without being a red build every day.
+
+- **The event page is 311.3 KB of JavaScript against a 200 KB budget, and configuration cannot
+  close the gap.** Doc 18's Phase 6 measured all three of its levers: `optimizePackageImports`
+  for `@heroui/react` made it **8 KB bigger**, `sideEffects: false` on four workspace packages
+  made it **12 KB bigger** by splitting the page from 18 chunks into 24, and only `next/dynamic`
+  on `OptionField` helped, by 7.5 KB. What is left is React DOM at 71.9 KB gzip and React Aria at
+  about 97 KB, so reaching 200 KB means the event page not using HeroUI — against decision 041,
+  and the owner's call (doc 14, decisions 328 and 329).
+
+- **The storefront home page downloads three.js.** 132 KB more script than the event page,
+  because the hero field is on screen at load. Nothing preloads or blocks on it and it reaches
+  neither page doc 11 budgets, so the earlier entry below is true in the sense it was written —
+  but a visitor to the front page does download it, which that entry did not say.
+
+- **A row in the platform events table may lose its accessible name after a refresh.** The
+  browser suite found the event's row by `getByRole('row', { name })`, which resolved twice with
+  stale text after Take down and then stopped resolving at all, while the product had done the
+  right thing — the platform-log test in the same file passed. React Aria builds a row's name
+  from `aria-labelledby` pointing at its name cell, and `router.refresh()` rebuilds those ids.
+  **The spec now reads the row's own text instead, so the suite is green, and the underlying
+  question is unproven**: nobody has checked with a screen reader whether a real person loses the
+  row's name there. Worth ten minutes before launch.
+
+- **The bot check is built and switched off.** Cloudflare Turnstile guards checkout the moment
+  `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` exist, and until then the storefront loads no
+  script, the API asks for no token, and the content security policy does not mention Cloudflare
+  (decision 331). It has been proven both ways with Cloudflare's published always-passes test
+  key. What has **not** happened is a real key against real Cloudflare, which is the owner's step.
+
+- **Platform actions email nobody until `SUPPORT_EMAIL` exists.** Suspending an organisation,
+  taking an event down, disabling an account and resetting two-step verification each queue a
+  notice, and the handler drops it with a log line while there is no address to appeal to
+  (decision 330). It needs a domain first.
+
+- **`@lhci/cli` is pinned at 0.15.1, not the 0.16.0 doc 18 named.** 0.16.0 pulls `proxy-agent`
+  6.5.0 while `@puppeteer/browsers` wants `>=8.0.1`, and `strictPeerDependencies` fails that
+  install rather than warning. Revisit when Lighthouse CI updates its transitive dependency.
+
+- **CI's three new jobs have never run either.** knip, jscpd and the budget job are written and
+  their YAML parses; `actionlint` could not be run on this machine. The same is true of the whole
+  workflow, which the entry further down already records.
+
+
 - **three.js is 130 KB gzip, in a chunk of its own.** Measured on 6 November 2026 from clean
   production builds of all three apps, by gzipping the emitted chunks: **129.8 KB gzip** for
   three.js tree-shaken plus the scene, one chunk each in the storefront and the dashboard,

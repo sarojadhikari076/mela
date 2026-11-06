@@ -579,9 +579,53 @@ narrower, because the remaining ones are not reads:
 
 So the honest figure is: the drawers and the polling are done, the tables are not.
 
+**Sized on 6 November 2026, and left for the owner.** Open question 9 asks *which* tables, and it
+is the one question in this plan that genuinely needs them rather than a sensible default, so it
+has not been guessed at. What a session needs to know before answering:
+
+Every one of these pages is a server component that does five things before it renders a row:
+resolves the organisation and the event, which is where tenancy and the role check happen; reads
+the list parameters; fetches the page; answers the forbidden and empty cases; and formats each
+date in the **event's** timezone rather than the reader's. Moving the table into the cache moves
+the last three into the browser and gives up streaming the first paint of that section.
+
+What it buys is narrower than the `router.refresh()` ratchet suggests. The rest of each page is
+still server-rendered, so the refresh stays; what changes is that the rows update from the cache
+instead of waiting for it. That is worth real money on a table somebody is watching while tickets
+sell, and worth nothing on one they open twice a week.
+
+**The recommendation, if the owner wants one in a word: the event's Orders list, and nothing
+else.** It is the only table anybody watches live, `LIVE_TOPIC_OPERATIONS` already maps the
+`orders` topic to `ordersControllerList`, and the work is one page and one component. The
+Audience, Audit log, Finance and platform console tables should stay server components: nobody
+watches them, and they would lose their first paint for nothing.
+
 ## Phase 5: tests
 
 Target about 1,560 tests, with integration deliberately held flat near 800, because with real Postgres and a transactional outbox that is where this product's risk lives.
+
+**Items 1 and 3 are done, and part of 4.** On 6 November 2026:
+
+- **The order-dependence is fixed.** Three files drove a global sweep with a mocked clock on a
+  database shared with 48 others, and each now gets one of its own, cloned from a migrated
+  template in about a fifth of a second. Scoping the sweeps was rejected: a parameter only tests
+  pass makes the test prove something production never does, and the value of those tests is that
+  the sweep really is global. The suite is **870 tests in 47 seconds**, faster than 846 in 52.
+- **Must-have 2 is written.** `test/webhook-ordering.test.ts` covers the half that was missing:
+  the same event twice, two events for one payment processed newest-first, a payment arriving
+  after the buyer already finished, a refund event for a refund this side has not written yet, a
+  bad signature, and an event for an unknown account.
+- **The two blocked must-haves are marked as such in doc 11**, with what they wait on, so future
+  sessions stop rediscovering it: seats on Phase 6's seating, instalments on Phase 5's plans.
+- **`checkin`'s agreement with the door is tested.** `packages/contracts/src/scan-order.spec.ts`
+  reads both ladders and asserts they ask in the same order, which is where the difficulty is: a
+  void ticket at the wrong gate must read `VOID`, and a ticket outside its window must be refused
+  before it is admitted. The two ends differ in exactly one place and it is deliberate — the
+  server admits atomically and learns "already" from the write returning nothing, which is how a
+  race between two doors is settled; a phone has no race and looks first. `SCAN_ADMISSION_ORDER`
+  names both, and the spec asserts that this is the only difference.
+
+**Still to do: items 2, 5, 6, 7, and the rest of 4.**
 
 1. **Fix the latent order-dependence first.** `HoldsRepository.expireDue` is a global unscoped sweep, correct for production, called in tests with a clock mocked 16 minutes forward while 43 other files run in parallel on one database. `RefundSettlement.sweep()` and `RefundRunsService.advance()` are likewise global. `refunds.test.ts`, 1,352 lines, reassigns its file-level fixtures mid-file and hides must-have test 8 inside itself.
 2. **Shared factories.** 131 of 205 clones are integration-test setup, with 14 files sharing one identical 14-line block and the ticket-type payload repeated 20 times. `test/support` already exists. This deletes about 900 lines and 21 casts.
