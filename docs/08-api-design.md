@@ -180,6 +180,8 @@ PATCH /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId        who a ti
 POST  /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId/send   emails it to that person
 POST  /v1/ticket-lookups          public, always 202, emails a code if the address has orders
 POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders and their tokens
+POST  /v1/buyer-data              public, always 202, emails a code if the address is known at all
+POST  /v1/buyer-data/export       public, swaps a code for everything held about that address
 /v1/organizations/:orgId/orders/export
 /v1/organizations/:orgId/orders/:orderId
 /v1/organizations/:orgId/orders/:orderId/sensitive-answers

@@ -23,6 +23,7 @@ import { IssuesModule } from './modules/issues/index.js';
 import { OrganizationsModule } from './modules/organizations/index.js';
 import { PaymentsModule } from './modules/payments/index.js';
 import { PlatformAdminModule } from './modules/platform-admin/index.js';
+import { PrivacyModule } from './modules/privacy/index.js';
 import { PromotionsModule } from './modules/promotions/index.js';
 import { RefundsModule } from './modules/refunds/index.js';
 import { TicketingModule } from './modules/ticketing/index.js';
@@ -43,6 +44,7 @@ import { TicketingModule } from './modules/ticketing/index.js';
     PromotionsModule,
     CatalogModule,
     CheckoutModule,
+    PrivacyModule,
     TicketingModule,
     CheckinModule,
     GuestsModule,

@@ -1,20 +1,5 @@
 import { attempt } from '@ticketpulse/api-client';
-
-const REVOKE_DELAY_MS = 10_000;
-
-/** The file is fetched with the session cookie, so it can't simply be a link. */
-export function saveBlob(name: string, blob: Blob): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-
-  link.href = url;
-  link.download = name;
-  link.click();
-  // After the browser has picked the file up, which a click doesn't wait for.
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, REVOKE_DELAY_MS);
-}
+import { saveBlob } from '@ticketpulse/ui';
 
 const toFileName = (text: string) =>
   text
@@ -40,3 +25,5 @@ export async function downloadCsv(
 
   return null;
 }
+
+export { saveBlob };

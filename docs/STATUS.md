@@ -13,13 +13,15 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
+- **Phase 7: a buyer's right of access is built.** `/my-data` emails a code and downloads
+  everything held about an address — orders, items, answers including sensitive ones, tickets and
+  reports, minus an organiser's internal notes. The code carries its purpose, so a Find-my-tickets
+  code cannot open it (decision 315). **Erasure is the half still to do** (doc 20); Phase 7's
+  other two items wait on the owner, for Turnstile keys and a support address.
 - **`pnpm test:e2e` is green and runs beside `pnpm dev`.** It could not start at all from
-  `08e260e` to 6 November 2026: the tenant composite foreign keys made `organizationId`
-  relation-managed on `OrderEvent`, and the guests seed still passed it in a nested
-  `timeline.create`. Nothing caught that — `check`, `build`, the integration suite and `tsc` all
-  pass on it (doc 20). The two failures it then found were the never-run brand spec's own, not the
-  product's, and are fixed. It now has its own ports, so testing no longer stops for a run:
-  170 tests pass with a dev stack up, which keeps its PIDs and its data (decision 314).
+  `08e260e` until today: the tenant composite foreign keys made `organizationId` relation-managed
+  on `OrderEvent` and the guests seed still passed it, and nothing else catches that (doc 20). It
+  now has its own ports, so testing no longer stops for a run (decision 314).
 - **Phase:** preparing for the release gate and a first real sale. The owner has opened the gate:
   deployment, a GitHub repository and live Stripe are the work now. The platform stack is doc 10's
   as decided (Vercel, Railway, Neon, R2, Cloudflare, Resend). **AWS and Terraform were considered
@@ -66,9 +68,9 @@ of doc 20, a domain first.
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
-- Fixed the seed bug that had made `pnpm test:e2e` unrunnable since `08e260e`, then the two spec
-  failures the first run found. Gave the suite its own ports so it runs beside `pnpm dev`, tried
-  and reverted `API_DIST`, and removed the merged worktree that was failing `pnpm format:check`.
+- Fixed the seed bug that had made `pnpm test:e2e` unrunnable since `08e260e` and the two spec
+  failures the first run found, gave the suite its own ports so it runs beside `pnpm dev`, and
+  built Phase 7's right of access: a `privacy` module, `/my-data`, and a purpose-bound code.
 - A UI and UX pass. Organiser brand colours end to end: ten measured colours, a picker in
   Settings, and the colour on the dashboard, event pages, checkout, the preview and that
   organiser's emails. Also empty states, skeletons and paging on Finance.

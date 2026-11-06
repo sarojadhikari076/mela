@@ -107,7 +107,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 | DPIA | Complete one, particularly for dietary or accessibility questions |
 | Special category data | Warn organisers when collecting health-related answers, and restrict access. An option group's `is_sensitive` flag marks them, and the access and dietary presets set it. Only owners, admins and event managers can read the answers, through a route of their own (doc 14, decision 181). Finance can read an order and not these. They never appear on tickets or emails, door staff will see only what they need at the gate, they're left out of exports unless asked for, and they're deleted 30 days after the event ends (doc 14, decision 082). A daily job removes them, and closed checkouts after 30 days |
 | Attendee reports | An issue holds a reporter's contact details and what they wrote, which can be health or safety information. Only the organiser's owners, admins, event managers and the event's door staff read them, and finance can't. The form says who will read it, and that it isn't watched around the clock. Reports are refused for drafts and for events over 30 days past. Retention is an open question (doc 16) |
-| Rights requests | Self-service export and erasure tooling |
+| Rights requests | **Export is built**: `/my-data` on the storefront emails a code, and the file downloads in the browser. A buyer has no account, so the address is proved the same way finding tickets is, and the code carries its purpose so one cannot be spent as the other. Erasure is still by hand |
 | Erasure | Pseudonymise personal fields while keeping financial records as legally required |
 | Retention | Define per data type, and run a scheduled purge. A daily job removes health-related answers 30 days after the event, closed checkouts after 30 days, and published outbox events after 7 (doc 14, decision 300). The audit log and attendee reports have no rule yet, both waiting on the solicitor (doc 16) |
 | International transfers | Record the transfer mechanism per vendor |
@@ -152,8 +152,8 @@ checkout at the moment a buyer commits, and from the sitemap. The trading entity
 from `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS`, and until those are set the pages name no
 company, which UK law requires of a trading website (doc 20).
 
-Still missing: separate refund-policy guidance for organisers, and the self-service export and
-erasure tooling this page asks for below. Stripe's Connected Account Agreement is accepted during
+Still missing: separate refund-policy guidance for organisers, and self-service **erasure**.
+The export half is built, at `/my-data`. Stripe's Connected Account Agreement is accepted during
 Stripe's own onboarding. **Legal review** applies to all of it.
 
 Also consider public liability and professional indemnity or cyber insurance once real money is flowing, and form a limited company before taking fees.

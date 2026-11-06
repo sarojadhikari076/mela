@@ -148,21 +148,24 @@ export const answeredQuestionSchema = z.object({ question: z.string(), answer: z
 export const LOOKUP_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const LOOKUP_CODE_LENGTH = 6;
 
-const lookupEmailSchema = z
+/** Exported because a privacy request proves an address the same way a ticket lookup does. */
+export const lookupEmailSchema = z
   .string()
   .trim()
   .toLowerCase()
   .pipe(z.email('Enter an email address like you@example.com'));
 
+export const lookupCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .length(LOOKUP_CODE_LENGTH, `Enter the ${String(LOOKUP_CODE_LENGTH)} characters we emailed`);
+
 export const requestTicketLookupSchema = z.strictObject({ email: lookupEmailSchema });
 
 export const verifyTicketLookupSchema = z.strictObject({
   email: lookupEmailSchema,
-  code: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .length(LOOKUP_CODE_LENGTH, `Enter the ${String(LOOKUP_CODE_LENGTH)} characters we emailed`),
+  code: lookupCodeSchema,
 });
 
 export const ticketLookupResultSchema = z.object({

@@ -43,7 +43,7 @@ export class TicketLookupEmailHandler implements OnModuleInit {
     const { email } = payloadSchema.parse(payload);
     const now = this.clock.now();
     const secret = this.env.get('TICKET_SIGNING_SECRET');
-    const emailHash = hashLookupEmail(email, secret);
+    const emailHash = hashLookupEmail(email, secret, 'tickets');
     const existing = await this.lookups.find(emailHash);
 
     await this.lookups.deleteExpired(now);
@@ -59,7 +59,7 @@ export class TicketLookupEmailHandler implements OnModuleInit {
 
     await this.lookups.replace({
       emailHash,
-      codeHash: hashLookupCode(email, code, secret),
+      codeHash: hashLookupCode(email, code, secret, 'tickets'),
       expiresAt: new Date(now.getTime() + LOOKUP_CODE_MINUTES * MINUTE_MS),
       createdAt: now,
     });

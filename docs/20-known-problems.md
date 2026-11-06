@@ -9,6 +9,25 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **`pnpm test:e2e` shares Mailpit with `pnpm dev`.** `.env.e2e` gives a run its own database,
+  its own PgBouncer, Redis database 1 and its own buckets, but not its own mail: both deliver to
+  the one Mailpit on 8025. It has never mattered, because every spec that reads email invents an
+  address first (`e2e-${Date.now()}@example.com`). `my-data.spec.ts` is the first to read email
+  for a **seeded** address, and it failed on the first run by picking up a code the development
+  stack had sent to that same buyer minutes earlier. The spec now ignores anything sent before it
+  started, which is enough. The real fix, if another spec needs a seeded address, is a second
+  Mailpit for the run, in the same way `.env.e2e` already separates everything else.
+
+- **Erasure is still answered by hand.** The right of access is self-service now at `/my-data`,
+  but the right to be forgotten is not: there is no endpoint, and a request means someone editing
+  rows. Doc 09 asks for personal fields to be pseudonymised while financial records are kept,
+  which is the harder half, because a buyer's address and words are spread across `order`,
+  `order_item.attendees`, `order_answer`, `ticket`, `order_event.data`, `checkout`,
+  `checkout_item.attendees`, `issue`, `issue_message` and `user`. The export built in decision 315
+  reads most of that, so its repository is the map of where to look. The guardrail to write with
+  it is a test that erases a buyer and then asserts their address and name appear nowhere in any
+  of those rows, which cannot drift the way a hand-kept list would.
+
 - **A nested Prisma `create` can set a tenant column that the query engine rejects, and no check
   in the repository catches it.** `pnpm test:e2e` could not start at all between `08e260e` and
   6 November 2026: the seed died in `seedGuests` with "Unknown argument `organizationId`" and the

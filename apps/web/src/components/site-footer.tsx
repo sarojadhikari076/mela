@@ -13,6 +13,7 @@ const COLUMNS: readonly { title: string; links: readonly { href: Route; label: s
     links: [
       { href: '/', label: 'What’s on' },
       { href: '/find-tickets', label: 'Find my tickets' },
+      { href: '/my-data', label: 'Get a copy of your data' },
     ],
   },
   {

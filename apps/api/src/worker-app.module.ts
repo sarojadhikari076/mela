@@ -13,6 +13,7 @@ import { IssuesWorkerModule } from './modules/issues/index.js';
 import { MediaWorkerModule } from './modules/media/index.js';
 import { OrganizationsWorkerModule } from './modules/organizations/index.js';
 import { PaymentsWorkerModule } from './modules/payments/index.js';
+import { PrivacyWorkerModule } from './modules/privacy/index.js';
 import { PromotionsWorkerModule } from './modules/promotions/index.js';
 import { RefundsWorkerModule } from './modules/refunds/index.js';
 import { TicketingWorkerModule } from './modules/ticketing/index.js';
@@ -32,6 +33,7 @@ import { TicketingWorkerModule } from './modules/ticketing/index.js';
     OrganizationsWorkerModule,
     PaymentsWorkerModule,
     PromotionsWorkerModule,
+    PrivacyWorkerModule,
     TicketingWorkerModule,
     RefundsWorkerModule,
     IssuesWorkerModule,

@@ -109,6 +109,13 @@ const SECTIONS: readonly LegalSection[] = [
       text(
         'You can ask us for a copy of what we hold about you, ask us to correct it, ask us to delete it, ask us to restrict or stop using it, object to our using it, and ask for it in a portable form. Where we rely on consent, you can withdraw it at any time.',
       ),
+      text(
+        <>
+          You can get your copy straight away, without asking anyone:{' '}
+          <LegalLink href="/my-data">get a copy of your data</LegalLink>. We email a code to prove
+          the address is yours, then the file downloads in your browser.
+        </>,
+      ),
       text('There is no charge, and we answer within one month.'),
       text(
         'Where the organiser is the controller, we pass your request to them and help them answer it.',

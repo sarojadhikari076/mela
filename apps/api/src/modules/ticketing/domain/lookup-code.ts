@@ -10,11 +10,27 @@ export function newLookupCode(): string {
   ).join('');
 }
 
-export function hashLookupEmail(email: string, secret: string): string {
-  return createHmac('sha256', secret).update(`lookup-email:${email}`).digest('hex');
+/**
+ * What the code is for. It goes into both hashes, so one address can have a live code for each
+ * purpose as separate rows of `ticket_lookup` under its existing unique constraint, and a code
+ * emailed for one purpose can never be spent on the other.
+ */
+export const LOOKUP_PURPOSES = ['tickets', 'privacy'] as const;
+
+export type LookupPurpose = (typeof LOOKUP_PURPOSES)[number];
+
+export function hashLookupEmail(email: string, secret: string, purpose: LookupPurpose): string {
+  return createHmac('sha256', secret).update(`lookup-email:${purpose}:${email}`).digest('hex');
 }
 
 /** Tied to the address, so a code sent to one person proves nothing for another. */
-export function hashLookupCode(email: string, code: string, secret: string): string {
-  return createHmac('sha256', secret).update(`lookup-code:${email}:${code}`).digest('hex');
+export function hashLookupCode(
+  email: string,
+  code: string,
+  secret: string,
+  purpose: LookupPurpose,
+): string {
+  return createHmac('sha256', secret)
+    .update(`lookup-code:${purpose}:${email}:${code}`)
+    .digest('hex');
 }

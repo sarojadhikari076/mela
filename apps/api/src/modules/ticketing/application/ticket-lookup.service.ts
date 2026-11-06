@@ -8,12 +8,10 @@ import type {
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
-import { Clock } from '#core/time/clock.js';
 
 import { OrdersRepository, signOrder } from '../../orders/index.js';
-import { hashLookupCode, hashLookupEmail } from '../domain/lookup-code.js';
-import { LookupCodeNotValidError } from '../domain/ticket-errors.js';
-import { TicketLookupsRepository } from '../infrastructure/ticket-lookups.repository.js';
+
+import { LookupCodeVerifier } from './lookup-code-verifier.service.js';
 
 export const TICKET_LOOKUP_REQUESTED_TOPIC = 'ticket_lookup.requested';
 
@@ -22,10 +20,9 @@ export const TICKET_LOOKUP_REQUESTED_TOPIC = 'ticket_lookup.requested';
 export class TicketLookupService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly lookups: TicketLookupsRepository,
+    private readonly codes: LookupCodeVerifier,
     private readonly orders: OrdersRepository,
     private readonly env: EnvService,
-    private readonly clock: Clock,
   ) {}
 
   /** Answers the same for every address, so nobody can test who has bought what. */
@@ -35,24 +32,10 @@ export class TicketLookupService {
     );
   }
 
-  /** Every failure is the same error, so a guess learns nothing about the address or the code. */
   async verify({ email, code }: VerifyTicketLookup): Promise<TicketLookupResult> {
+    await this.codes.spend(email, code, 'tickets');
+
     const secret = this.env.get('TICKET_SIGNING_SECRET');
-    const emailHash = hashLookupEmail(email, secret);
-
-    if (!(await this.lookups.spendAttempt(emailHash, this.clock.now()))) {
-      throw new LookupCodeNotValidError();
-    }
-
-    const lookup = await this.lookups.find(emailHash);
-
-    if (
-      lookup?.codeHash !== hashLookupCode(email, code, secret) ||
-      !(await this.lookups.consume(lookup.id))
-    ) {
-      throw new LookupCodeNotValidError();
-    }
-
     const orders = await this.orders.listForBuyer(email);
 
     return {

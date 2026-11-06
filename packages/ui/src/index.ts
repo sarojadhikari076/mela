@@ -9,6 +9,7 @@ export {
 export { HydrationMarker } from './hydration-marker.js';
 export { Logo } from './logo.js';
 export { Problem, type ProblemProps } from './problem.js';
+export { saveBlob } from './save-blob.js';
 export { Segmented, type SegmentedOption } from './segmented.js';
 export { StatusScreen } from './status-screen.js';
 export { SystemStatus, SystemStatusSkeleton } from './system-status.js';
