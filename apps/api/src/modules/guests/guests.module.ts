@@ -7,6 +7,8 @@ import { OrdersModule } from '../orders/index.js';
 import { TicketingModule } from '../ticketing/index.js';
 
 import { GuestsController } from './api/guests.controller.js';
+import { GuestImportsService } from './application/guest-imports.service.js';
+import { GuestWriter } from './application/guest-writer.js';
 import { GuestsService } from './application/guests.service.js';
 import { GuestImportsRepository } from './infrastructure/guest-imports.repository.js';
 
@@ -17,6 +19,6 @@ import { GuestImportsRepository } from './infrastructure/guest-imports.repositor
 @Module({
   imports: [CatalogModule, EventsModule, InventoryModule, OrdersModule, TicketingModule],
   controllers: [GuestsController],
-  providers: [GuestImportsRepository, GuestsService],
+  providers: [GuestImportsRepository, GuestImportsService, GuestsService, GuestWriter],
 })
 export class GuestsModule {}

@@ -16,7 +16,9 @@ import { PlatformActionsService } from './application/platform-actions.service.j
 import { PlatformReadService } from './application/platform-read.service.js';
 import { PlatformSystemService } from './application/platform-system.service.js';
 import { PlatformAuditRepository } from './infrastructure/platform-audit.repository.js';
-import { PlatformReadRepository } from './infrastructure/platform-read.repository.js';
+import { PlatformOrganizationsRepository } from './infrastructure/platform-organizations.repository.js';
+import { PlatformOverviewRepository } from './infrastructure/platform-overview.repository.js';
+import { PlatformPeopleRepository } from './infrastructure/platform-people.repository.js';
 
 /** TicketPulse's back office: the routes under /v1/platform, for its own staff only. */
 @Module({
@@ -28,7 +30,9 @@ import { PlatformReadRepository } from './infrastructure/platform-read.repositor
     PlatformUsersController,
   ],
   providers: [
-    PlatformReadRepository,
+    PlatformOrganizationsRepository,
+    PlatformOverviewRepository,
+    PlatformPeopleRepository,
     PlatformAuditRepository,
     PlatformReadService,
     PlatformActionsService,

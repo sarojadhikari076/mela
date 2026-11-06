@@ -10,7 +10,9 @@ import { Clock } from '#core/time/clock.js';
 
 import { PlatformTargetNotFoundError } from '../domain/platform-errors.js';
 import { PlatformAuditRepository } from '../infrastructure/platform-audit.repository.js';
-import { PlatformReadRepository } from '../infrastructure/platform-read.repository.js';
+import { PlatformOrganizationsRepository } from '../infrastructure/platform-organizations.repository.js';
+import { PlatformOverviewRepository } from '../infrastructure/platform-overview.repository.js';
+import { PlatformPeopleRepository } from '../infrastructure/platform-people.repository.js';
 
 /** The outbox publishes every 5 seconds, so a queue this long means it has stopped. */
 const OUTBOX_BACKLOG = 100;
@@ -18,7 +20,9 @@ const OUTBOX_BACKLOG = 100;
 @Injectable()
 export class PlatformReadService {
   constructor(
-    private readonly read: PlatformReadRepository,
+    private readonly overviews: PlatformOverviewRepository,
+    private readonly organizations: PlatformOrganizationsRepository,
+    private readonly people: PlatformPeopleRepository,
     private readonly log: PlatformAuditRepository,
     private readonly health: HealthService,
     private readonly clock: Clock,
@@ -26,8 +30,8 @@ export class PlatformReadService {
 
   async overview(): Promise<PlatformOverview> {
     const [overview, counts, readiness] = await Promise.all([
-      this.read.overview(this.clock.now()),
-      this.read.attentionCounts(),
+      this.overviews.overview(this.clock.now()),
+      this.overviews.attentionCounts(),
       this.health.readiness(),
     ]);
     const attention: PlatformOverview['attention'] = [
@@ -46,7 +50,7 @@ export class PlatformReadService {
   }
 
   async organization(id: string): Promise<PlatformOrganizationDetail> {
-    const detail = await this.read.findOrganization(id);
+    const detail = await this.organizations.findOrganization(id);
 
     if (!detail) {
       throw new PlatformTargetNotFoundError();
@@ -62,7 +66,7 @@ export class PlatformReadService {
   }
 
   async user(id: string): Promise<PlatformUserDetail> {
-    const detail = await this.read.findUser(id, this.clock.now());
+    const detail = await this.people.findUser(id, this.clock.now());
 
     if (!detail) {
       throw new PlatformTargetNotFoundError();

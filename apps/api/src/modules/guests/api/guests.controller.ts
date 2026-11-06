@@ -42,6 +42,7 @@ import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { RequireRole } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
+import { GuestImportsService } from '../application/guest-imports.service.js';
 import { GuestsService } from '../application/guests.service.js';
 
 class GuestInputDto extends createZodDto(guestInputSchema) {}
@@ -60,7 +61,10 @@ class GuestImportResultDto extends createZodDto(guestImportResultSchema) {}
 @ApiProblems('unauthorized', 'forbidden', 'notFound')
 @Controller('organizations/:orgId/events/:eventId/guests')
 export class GuestsController {
-  constructor(private readonly guests: GuestsService) {}
+  constructor(
+    private readonly guests: GuestsService,
+    private readonly imports: GuestImportsService,
+  ) {}
 
   @Get()
   @RequireRole(...GUEST_READER_ROLES)
@@ -84,7 +88,7 @@ export class GuestsController {
   @ApiProduces('text/csv')
   @ApiOkResponse({ schema: { type: 'string' } })
   template(@Param('eventId') eventId: string): Promise<string> {
-    return this.guests.template(eventId);
+    return this.imports.template(eventId);
   }
 
   @Post()
@@ -104,7 +108,7 @@ export class GuestsController {
     @Param('eventId') eventId: string,
     @Body() body: GuestImportRequestDto,
   ): Promise<GuestImportPreview> {
-    return this.guests.preview(eventId, body);
+    return this.imports.preview(eventId, body);
   }
 
   @Post('imports')
@@ -115,7 +119,7 @@ export class GuestsController {
     @Param('eventId') eventId: string,
     @Body() body: ConfirmGuestImportDto,
   ): Promise<GuestImportResult> {
-    return this.guests.confirmImport(eventId, body);
+    return this.imports.confirmImport(eventId, body);
   }
 
   @Patch(':guestId')

@@ -58,7 +58,8 @@ import { PlatformReadService } from '../application/platform-read.service.js';
 import { PlatformSystemService } from '../application/platform-system.service.js';
 import { PlatformTargetNotFoundError } from '../domain/platform-errors.js';
 import { PlatformAuditRepository } from '../infrastructure/platform-audit.repository.js';
-import { PlatformReadRepository } from '../infrastructure/platform-read.repository.js';
+import { PlatformOrganizationsRepository } from '../infrastructure/platform-organizations.repository.js';
+import { PlatformPeopleRepository } from '../infrastructure/platform-people.repository.js';
 
 class PlatformOverviewDto extends createZodDto(platformOverviewSchema) {}
 class PlatformOrganizationListDto extends createZodDto(platformOrganizationListSchema) {}
@@ -115,7 +116,7 @@ const PlatformRoutes = (tag: string): ClassDecorator =>
 export class PlatformController {
   constructor(
     private readonly reads: PlatformReadService,
-    private readonly read: PlatformReadRepository,
+    private readonly people: PlatformPeopleRepository,
     private readonly log: PlatformAuditRepository,
     private readonly system: PlatformSystemService,
     private readonly actions: PlatformActionsService,
@@ -130,7 +131,7 @@ export class PlatformController {
   @Get('orders')
   @ZodResponse({ type: PlatformOrderListDto })
   orders(@Query() query: PlatformListOrdersQueryDto): Promise<PlatformOrderList> {
-    return this.read.listOrders(query);
+    return this.people.listOrders(query);
   }
 
   @Get('audit-log')
@@ -163,14 +164,14 @@ export class PlatformController {
 export class PlatformOrganizationsController {
   constructor(
     private readonly reads: PlatformReadService,
-    private readonly read: PlatformReadRepository,
+    private readonly organizations: PlatformOrganizationsRepository,
     private readonly actions: PlatformActionsService,
   ) {}
 
   @Get()
   @ZodResponse({ type: PlatformOrganizationListDto })
   list(@Query() query: PlatformListOrganizationsQueryDto): Promise<PlatformOrganizationList> {
-    return this.read.listOrganizations(query);
+    return this.organizations.listOrganizations(query);
   }
 
   @Get(':id')
@@ -211,14 +212,14 @@ export class PlatformOrganizationsController {
 @Controller('platform/events')
 export class PlatformEventsController {
   constructor(
-    private readonly read: PlatformReadRepository,
+    private readonly organizations: PlatformOrganizationsRepository,
     private readonly actions: PlatformActionsService,
   ) {}
 
   @Get()
   @ZodResponse({ type: PlatformEventListDto })
   list(@Query() query: PlatformListEventsQueryDto): Promise<PlatformEventList> {
-    return this.read.listEvents(query);
+    return this.organizations.listEvents(query);
   }
 
   @Post(':id/discovery')
@@ -254,14 +255,14 @@ export class PlatformEventsController {
 export class PlatformUsersController {
   constructor(
     private readonly reads: PlatformReadService,
-    private readonly read: PlatformReadRepository,
+    private readonly people: PlatformPeopleRepository,
     private readonly actions: PlatformActionsService,
   ) {}
 
   @Get()
   @ZodResponse({ type: PlatformUserListDto })
   list(@Query() query: PlatformListUsersQueryDto): Promise<PlatformUserList> {
-    return this.read.listUsers(query);
+    return this.people.listUsers(query);
   }
 
   @Get(':id')
