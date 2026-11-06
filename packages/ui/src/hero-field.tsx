@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import type { HeroField as Field } from './hero-field-scene';
+import type { HeroField as Field } from './hero-field-scene.js';
 
 /** The field is thousands of soft gradients, which a weak device should not be asked for. */
 const LEAST_MEMORY_GIB = 4;
@@ -31,6 +31,10 @@ function shouldDraw(): boolean {
  * The organisers' hero, in three dimensions (doc 14, decision 316). `hero-field-scene` holds the
  * three.js; this holds the rules about when a page is allowed to run it:
  *
+ * - **Only an app that wants it pays for it.** It is reached at `@ticketpulse/ui/hero-field`
+ *   rather than through the package's barrel, so three.js enters an app's build only where a
+ *   page actually asks for a field. On the barrel it was emitted into the door app's output too,
+ *   130 KB that an offline scanner at a gate can never use.
  * - **Nothing loads until it is on screen.** The scene and three.js are an `import()` behind an
  *   `IntersectionObserver`, so three.js is in a chunk of its own and a visitor who never reaches
  *   the hero never downloads it.
@@ -38,8 +42,9 @@ function shouldDraw(): boolean {
  *   the tab is hidden, so a background tab is not quietly spending a laptop's battery.
  * - **Less movement means a still.** Reduced motion renders one frame, holding the composition.
  *   The depth and the colour say what the field is for; the movement is what was asked about.
- * - **The gradient is the floor, not a placeholder.** No WebGL, data saver, a small screen or a
- *   failed import all leave the hero exactly as it was before any of this existed.
+ * - **Nothing is lost when it cannot run.** No WebGL, data saver, a weak device or a chunk that
+ *   never arrived all leave the page exactly as it would be without a field, because the field
+ *   is only ever a background: every page using one is complete before it draws.
  */
 export function HeroField() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -108,7 +113,7 @@ export function HeroField() {
         return;
       }
 
-      void import('./hero-field-scene')
+      void import('./hero-field-scene.js')
         .then(({ createHeroField }) => {
           if (isCancelled) {
             return;
@@ -175,17 +180,13 @@ export function HeroField() {
   return (
     <div ref={hostRef} aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {/*
-        The hero's original glow. It stays underneath and steps back once the field is drawing,
-        so the two never add up to more light than the page can carry.
-      */}
-      <div
-        className="absolute inset-x-0 -top-40 h-[36rem] bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--accent)_28%,transparent),transparent_65%)] transition-opacity duration-(--duration-deliberate) ease-move"
-        style={{ opacity: isDrawing ? 0.4 : 1 }}
-      />
-      {/*
-        Masked to a floor. The hero's words fill its top half and its bottom half is empty, so the
-        field fades in below them and dissolves at the horizon: the page gains a ground to stand
-        on, and nothing anyone has to read ever has a field behind it.
+        Masked to a floor: the field fades in across the lower part of whatever it sits behind and
+        dissolves at the horizon, so the page gains a ground to stand on and nothing anyone has to
+        read ever has a field behind it. It fades in rather than appearing, because it arrives
+        after the page is already complete.
+
+        Only the canvas. Whatever is behind it — the storefront hero's red glow, or nothing at all
+        on the sign-in page — belongs to the page that asks for a field, not to the field.
       */}
       <canvas
         ref={canvasRef}

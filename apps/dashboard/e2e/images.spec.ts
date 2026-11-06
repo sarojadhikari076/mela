@@ -7,7 +7,10 @@ import { expect, test, createEvent, STORAGE_STATE } from './support';
 test.use({ storageState: STORAGE_STATE });
 
 /** A real photo from the repository, which is large enough to show re-encoding works. */
-const PHOTO = path.resolve(import.meta.dirname, '../src/components/auth/stage.jpg');
+// A real photograph, because this spec checks that an upload is converted to WebP. It used to be
+// the sign-in page's artwork doing double duty; that page has no artwork now (decision 318), so
+// the file lives here, where its only job is to be uploaded.
+const PHOTO = path.resolve(import.meta.dirname, 'fixtures/photo.jpg');
 
 const fileInput = (picker: Locator) => picker.locator('input[type="file"]');
 

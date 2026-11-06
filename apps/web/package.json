@@ -31,7 +31,6 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "catalog:",
-    "three": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -41,7 +40,6 @@
     "@types/qrcode": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@types/three": "catalog:",
     "dependency-cruiser": "catalog:",
     "eslint": "catalog:",
     "tailwindcss": "catalog:",

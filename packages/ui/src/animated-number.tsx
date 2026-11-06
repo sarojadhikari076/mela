@@ -24,8 +24,13 @@ export type AnimatedNumberProps = {
  *    about a price, which is the one thing doc 00 will not have.
  * 2. **An interrupted roll carries on from where it is.** Pressing "+" three times quickly moves
  *    the figure once, smoothly, rather than restarting from the price before the first press.
- * 3. **Only the real figure is announced.** The frames in between are hidden from screen readers,
- *    so a total is read once and not thirty times.
+ * 3. **The figure appears once in the page.** This used to render the rolling value beside a
+ *    hidden copy of the real one, on the theory that a screen reader would otherwise announce
+ *    every frame. That theory was wrong: an element that is not a live region is not announced
+ *    when its text changes, so the copy bought nothing — and it cost a price that appeared twice
+ *    in the DOM, which copies twice, and which no test could ask for by its text. Worse, it made
+ *    `storefront.spec.ts` pass by accident: asking for the total matched one element only while
+ *    the roll was still in flight, so the suite was racing an animation without knowing it.
  */
 export function AnimatedNumber({ value, format, className = '' }: AnimatedNumberProps) {
   const isReduced = useReducedMotion();
@@ -61,10 +66,5 @@ export function AnimatedNumber({ value, format, className = '' }: AnimatedNumber
     };
   }, [value, isReduced]);
 
-  return (
-    <span className={`tabular-nums ${className}`}>
-      <span aria-hidden>{format(shown)}</span>
-      <span className="sr-only">{format(value)}</span>
-    </span>
-  );
+  return <span className={`tabular-nums ${className}`}>{format(shown)}</span>;
 }

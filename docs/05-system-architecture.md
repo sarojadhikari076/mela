@@ -59,7 +59,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Forms | React Hook Form + Zod | 7.91 / 4.6 | Same schema on client and server |
 | Charts | Recharts | 3.10 | For interactive time series. Static bars are plain HTML |
 | Motion | None. `packages/ui/motion.css` and two helpers | n/a | CSS covers everything the apps need and weighs nothing, so no animation library is installed in any app (decision 317) |
-| 3D | three.js | 0.187 | The hero field only, in `apps/web`, behind a dynamic import so it is a chunk of its own that no other page pays for (decision 316). No React Three Fiber and no drei: one mesh and one shader buy nothing from a component tree |
+| 3D | three.js | 0.187 | The hero field only, in `packages/ui`, reached at `@ticketpulse/ui/hero-field` and behind a dynamic import: a chunk of its own that only the storefront heroes and the auth pages pull in, and that none of them pays for until a field is on screen (decisions 316 and 318). No React Three Fiber and no drei: one mesh and one shader buy nothing from a component tree |
 | API | NestJS | 11.2 | Structured modules, dependency injection |
 | Validation | Zod via nestjs-zod | 5.5 | One schema family, and it generates OpenAPI |
 | API client | @hey-api/openapi-ts | 0.99 | Generates the typed client from OpenAPI, and supports TypeScript 6. Its `@tanstack/react-query` plugin generates query options, behind the `@ticketpulse/api-client/query` entry point so only the dashboard imports them |

@@ -42,7 +42,7 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
 | Dark mode | Public pages start dark, and a control in the header offers System, Light and Dark |
 | Dashboard | The Netflix preset with Inter. It follows the system's light or dark setting until the account menu's System, Light and Dark control says otherwise. Pages use the full width, with no centred column |
-| Sign-in and sign-up | Two columns on desktop: full-height artwork with one line of copy on the left, and the logo above a plain form on the right. Phones show only the form. The artwork stays dark in both themes |
+| Sign-in and sign-up | One centred column on the hero field: the logo above a plain form, with the page's own colour pooled under it so the words always have clean ground. The same shape at every width. TicketPulse red, never an organiser's colour, because there is no organiser yet (doc 14, decision 318) |
 
 **Avoid:** purple gradients, glassmorphism everywhere, generic hero illustrations, stock dashboard card grids, and icons in coloured circles.
 
@@ -161,9 +161,11 @@ lines up, and there is one place to change how wide the site is.
 
 ### The hero field
 
-The storefront's two heroes — `/` and `/organisers` — stand on a field of ticket stubs in three dimensions, filling with the brand colour as an event sells out and settling back for the next on-sale. It is the product's own claim rendered: shared capacity, filling live. Doc 14, decision 316 has the reasoning and the rules it keeps; `components/hero-field.tsx` has the code.
+The storefront's two heroes — `/` and `/organisers` — and the dashboard's sign-in, sign-up and password pages all stand on a field of ticket stubs in three dimensions, filling with the brand colour as an event sells out and settling back for the next on-sale. It is the product's own claim rendered: shared capacity, filling live. Doc 14, decisions 316 and 318 have the reasoning and the rules it keeps; `packages/ui/src/hero-field.tsx` has the code.
 
-It is a background, never the message: masked to the foot of the hero where nothing is read, quieter on a light page than a dark one, and leaning towards the pointer. Where it cannot or should not run — no WebGL, data saver, a weak device, or a visitor who never scrolls to it — the hero is the gradient it always was.
+It is a background, never the message: masked to the foot of whatever it sits behind, quieter on a light page than a dark one, and leaning towards the pointer. It is the canvas and nothing else, so each page brings its own ground — the storefront hero's red glow, or the pool of page colour under a centred auth form. Where it cannot or should not run — no WebGL, data saver, a weak device, or a visitor who never scrolls to it — every one of those pages is already complete without it.
+
+It is reached at `@ticketpulse/ui/hero-field`, not through the package's barrel, so three.js enters only the builds that ask for it. On the barrel it was emitted into the door app too: 130 KB an offline scanner at a gate can never use.
 
 ## Buyer experience
 

@@ -12,11 +12,11 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-- **A 3D hero, and one motion system for all three apps.** Both storefront heroes stand on a
-  WebGL field of ticket stubs filling as an event sells out (decision 316); `/` gained a second
-  column with the soonest event as a poster. Motion is one stylesheet, four durations, **no
-  animation library anywhere** (317). three.js is 130 KB gzip in a lazy chunk that reaches no
-  event page or checkout, so doc 11's budgets hold. Doc 04 has the vocabulary.
+- **A 3D hero, and one motion system for all three apps.** Both storefront heroes and all four
+  auth pages stand on a WebGL field of ticket stubs filling as an event sells out (decisions 316,
+  318 — the stage photograph is gone). Motion is one stylesheet, four durations, **no animation
+  library anywhere** (317). three.js is 130 KB gzip in a lazy chunk, absent from the door and in
+  no initial payload, so doc 11's budgets hold. Doc 04 has the vocabulary.
 - **Phase 7: a buyer's right of access is built.** `/my-data` emails a code and downloads
   everything held about an address — orders, items, answers including sensitive ones, tickets and
   reports, minus an organiser's notes. The code carries its purpose, so a Find-my-tickets code
@@ -24,7 +24,6 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
   wait on the owner, for Turnstile keys and a support address.
 - **`pnpm test:e2e` is green and runs beside `pnpm dev`,** on its own ports (decision 314). It
   could not start at all between `08e260e` and 6 November: a seed bug nothing else catches.
-- **Another session's work may be uncommitted here.** Check `git status`; never `git add -A`.
 - **Phase:** preparing for the release gate and a first real sale. The gate is open: deployment,
   a GitHub repository and live Stripe are the work now, on doc 10's stack (Vercel, Railway, Neon,
   R2, Cloudflare, Resend). **AWS and Terraform were rejected on cost**, 6 November 2026.
@@ -69,9 +68,10 @@ of doc 20, a domain first. **Ready to test now:** the hero field and the motion 
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
-- Built the 3D hero field and one motion system for all three apps: `motion.css`, a four-duration
-  scale in CSS and JS, `AnimatedNumber`, scroll reveals, a draining hold ring, printing tickets, a
-  sales chart that draws once, and `motion.spec.ts`, which fails the build on a stray duration.
+- Built the 3D hero field and one motion system for all three apps: `motion.css`, a duration
+  scale in CSS and JS, `AnimatedNumber`, scroll reveals, a draining hold ring, printing tickets,
+  a chart that draws once, and `motion.spec.ts`, which fails the build on a stray duration. Then
+  put the field behind the auth pages, retiring the stage photograph.
 - Fixed the seed bug that had made `pnpm test:e2e` unrunnable since `08e260e` and the two spec
   failures the first run found, gave the suite its own ports so it runs beside `pnpm dev`, and
   built Phase 7's right of access: a `privacy` module, `/my-data`, and a purpose-bound code.

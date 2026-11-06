@@ -9,14 +9,20 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
-- **three.js is 130 KB gzip, in a chunk of its own.** Measured on 6 November 2026 from a
-  production `pnpm --filter @ticketpulse/web build`, by gzipping the emitted chunk: 540 KB raw,
-  **129.8 KB gzip** for three.js tree-shaken plus the scene. Nothing else is in it, no prerendered
-  page HTML references it, and no event-page or checkout chunk contains a byte of three.js, so
-  doc 11's two budgets are untouched. It is fetched only once a hero scrolls into view, which on a
-  phone means after the first screen. If it ever needs to come down, the renderer is most of it
-  and a hand-written WebGL2 path would remove nearly all of it, at the cost of a renderer to
-  maintain (doc 14, decision 316).
+- **three.js is 130 KB gzip, in a chunk of its own.** Measured on 6 November 2026 from clean
+  production builds of all three apps, by gzipping the emitted chunks: **129.8 KB gzip** for
+  three.js tree-shaken plus the scene, one chunk each in the storefront and the dashboard,
+  **absent entirely from the door app**, and referenced by no prerendered output anywhere — so it
+  is in no initial payload and doc 11's two budgets are untouched. It is fetched only once a field
+  is on screen. If it ever needs to come down, the renderer is most of it and a hand-written
+  WebGL2 path would remove nearly all of it, at the cost of a renderer to maintain (doc 14,
+  decisions 316 and 318).
+
+- **The sign-in page's look is unproven on a phone.** The auth pages are a centred column on the
+  field now, checked at 1400 wide in dark and light. The narrow case is a plain centred form, as
+  it always was below `lg`, with the field behind it rather than nothing — but nobody has looked
+  at it on a real phone, where the form is taller relative to the window and the pool of page
+  colour under it may not reach the foot of a long sign-up form.
 
 - **Nothing automated proves the hero field draws.** `motion.spec.ts` checks the motion
   vocabulary — every duration comes from the scale, every utility answers `prefers-reduced-motion`,
@@ -25,6 +31,21 @@ whole register, and it is not loaded into an AI session automatically.
   browser pane, at 1280 and 1440 wide, in light and dark. A regression that blanks it would show
   as the gradient, which is a complete hero, so nothing breaks loudly. The component throws rather
   than swallowing in development, which is the thing most likely to catch it.
+
+- **A rolling figure shows an intermediate price for under half a second.** `AnimatedNumber`
+  renders the value it is on, once, so while a total rolls the DOM briefly holds a figure that is
+  neither the old price nor the new one. It always lands exactly on the new one, and the element
+  is not a live region, so nothing is announced; but anything reading the page by its text — a
+  browser extension, a scraper, a test without `reducedMotion` — can catch it mid-roll. That is
+  how `storefront.spec.ts` came to pass by racing the animation before this was found.
+
+- **The browser suite runs with reduced motion, so no test sees anything move.** Both Playwright
+  configs set `reducedMotion: 'reduce'`. It is the right setting for a suite that asserts
+  behaviour and not pixels — nothing waits on an animation and nothing races one — and it was
+  also necessary: with the field behind the auth pages, every spec signs in through a page
+  running a sixty-a-second WebGL loop, and the slowest spec (three sign-ins and a mailbox poll)
+  went past its minute. The honest cost is that the animated half of this work has no browser
+  coverage at all, on top of the field never having had any.
 
 - **Reduced motion was reasoned about, not switched on.** Every utility carries its own
   `prefers-reduced-motion` guard and the spec fails the build without one, and the field renders a

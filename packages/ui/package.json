@@ -11,6 +11,10 @@
       "default": "./dist/index.js"
     },
     "./theme.css": "./theme.css",
+    "./hero-field": {
+      "types": "./dist/hero-field.d.ts",
+      "default": "./dist/hero-field.js"
+    },
     "./content-security-policy": {
       "types": "./dist/content-security-policy.d.ts",
       "default": "./dist/content-security-policy.js"
@@ -32,7 +36,8 @@
     "next-themes": "catalog:",
     "react-aria-components": "catalog:",
     "react-hook-form": "catalog:",
-    "tailwindcss": "catalog:"
+    "tailwindcss": "catalog:",
+    "three": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:",
@@ -43,6 +48,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@types/three": "catalog:",
     "eslint": "catalog:",
     "fast-check": "catalog:",
     "react": "catalog:",

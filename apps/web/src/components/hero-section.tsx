@@ -1,6 +1,5 @@
+import { HeroField } from '@ticketpulse/ui/hero-field';
 import type { ReactNode } from 'react';
-
-import { HeroField } from './hero-field';
 
 export type HeroSectionProps = { children: ReactNode };
 
@@ -20,6 +19,13 @@ export type HeroSectionProps = { children: ReactNode };
 export function HeroSection({ children }: HeroSectionProps) {
   return (
     <section className="relative overflow-hidden border-b border-separator">
+      {/* The hero's red glow, which the field used to carry. It belongs to the storefront's hero,
+          not to every page that wants a field, and it is what the hero looks like with no field
+          at all. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 -top-40 h-[36rem] bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--accent)_28%,transparent),transparent_65%)]"
+      />
       <HeroField />
       <div className="relative mx-auto grid w-full max-w-site content-center items-center min-h-[85svh] gap-14 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         {children}
