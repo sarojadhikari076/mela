@@ -9,6 +9,13 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **One integration test fails on `main`, and has since 6 November 2026.** `apps/api/test/payouts.test.ts`,
+  "refuses a live key outside production", builds a production environment and expects it to parse.
+  Decision 302 then made `RESEND_API_KEY` required in production, so it now throws "Production must
+  send real email". The test is wrong, not the guard: add `RESEND_API_KEY: 're_test'` to the `env`
+  it builds. 816 of the suite's 817 tests pass. Found by the branding session, which touched
+  neither file, so it is left for whoever owns the Resend work.
+
 - **A popover in the storefront keeps the house red.** `data-brand` is set on the page's own
   element there, and HeroUI portals its popovers, drawers and toasts to `document.body`, which is
   outside it. So a select's chosen row inside the checkout's Details step is red on an organiser
