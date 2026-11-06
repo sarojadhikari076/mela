@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  ArrowRotateLeft,
-  CircleCheck,
-  Link as LinkIcon,
-  PaperPlane,
-  Receipt,
-  TriangleExclamation,
-  Xmark,
-} from '@gravity-ui/icons';
+import { Link as LinkIcon, Receipt } from '@gravity-ui/icons';
 import {
   Button,
   Chip,
@@ -16,46 +8,30 @@ import {
   DrawerCloseTrigger,
   DrawerHeader,
   DrawerHeading,
-  Label,
   Link,
-  ListBox,
-  Radio,
-  RadioGroup,
-  Select,
   Skeleton,
-  Spinner,
-  TextArea,
-  TextField,
-  toast,
 } from '@heroui/react';
 import {
   attempt,
-  issuesControllerAddMessage,
   issuesControllerAssignees,
   issuesControllerFind,
   issuesControllerList,
-  issuesControllerUpdate,
 } from '@ticketpulse/api-client';
 import {
-  ISSUE_TEXT_MAX,
+  ITEM_KINDS,
   issueDetailSchema,
   issueListSchema,
-  ITEM_KINDS,
   type IssueDetail,
-  type IssueStatus,
   type IssueSummary,
-  type UpdateIssue,
 } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
-import { Problem } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { Fact } from '../../shared/fact';
-import { NO_SELECTION } from '../../shared/forms/form-select-field';
 import { useLiveSignal } from '../../shared/live/live-provider';
 import { SideDrawer } from '../../shared/side-drawer';
 
@@ -65,14 +41,16 @@ import {
   ISSUE_STATUS_COLORS,
   ISSUE_STATUS_LABELS,
 } from './issue-labels';
+import { Composer, Thread } from './issue-thread';
+import { Triage } from './issue-triage';
 
 const ISSUE_PARAM = 'issue';
 const LONDON = 'Europe/London';
 
-const CONFLICT = 'Someone else changed this report. Close this and open it again.';
-const LINK_CANDIDATES = 50;
-
+/** Someone on the team a report can be given to. */
 type Assignee = { userId: string; name: string };
+
+const LINK_CANDIDATES = 50;
 
 /** The open report lives in the address, so the urgent email's link opens it. */
 export function useOpenIssue() {
@@ -103,338 +81,6 @@ export function useOpenIssue() {
       go(null);
     }, [go]),
   };
-}
-
-export type ThreadProps = { issue: IssueDetail };
-
-function Thread({ issue }: ThreadProps) {
-  if (issue.messages.length === 0) {
-    return <p className="text-sm text-muted">Nothing yet.</p>;
-  }
-
-  return (
-    <ol aria-label="Conversation" className="flex flex-col gap-3">
-      {issue.messages.map((message) =>
-        message.authorType === 'SYSTEM' ? (
-          <li key={message.id} className="text-xs text-muted">
-            {message.body} · {formatDateTime(message.createdAt, { timeZone: LONDON })}
-            {message.isInternal && ' · Team only'}
-          </li>
-        ) : (
-          <li
-            key={message.id}
-            className={`flex flex-col gap-1 rounded-lg p-3 ${
-              message.isInternal
-                ? 'border border-dashed border-warning bg-surface'
-                : message.authorType === 'REPORTER'
-                  ? 'bg-default'
-                  : 'border border-border bg-surface'
-            }`}
-          >
-            <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
-              <span className="font-medium text-foreground">{message.authorName}</span>
-              {message.authorType === 'REPORTER'
-                ? 'Reporter'
-                : message.isInternal
-                  ? 'Note for the team'
-                  : 'Reply'}
-              <span>· {formatDateTime(message.createdAt, { timeZone: LONDON })}</span>
-            </span>
-            <p className="text-sm whitespace-pre-line break-words">{message.body}</p>
-          </li>
-        ),
-      )}
-    </ol>
-  );
-}
-
-export type ComposerProps = {
-  issue: IssueDetail;
-  organizationId: string;
-  onSaved: (issue: IssueDetail) => void;
-};
-
-function Composer({ issue, organizationId, onSaved }: ComposerProps) {
-  const canReply = issue.source !== 'STAFF' && issue.status !== 'CLOSED';
-  const [mode, setMode] = useState<'reply' | 'note'>(canReply ? 'reply' : 'note');
-  const [body, setBody] = useState('');
-  // What's in the box now, which a reply can't read from its own render: the live update can show a
-  // sent note before its request returns, and anything typed by then must survive the clear below.
-  const latest = useRef('');
-  const [error, setError] = useState<string | null>(null);
-  const [isSending, setIsSending] = useState(false);
-  const isNote = mode === 'note' || !canReply;
-
-  const write = (text: string) => {
-    latest.current = text;
-    setBody(text);
-  };
-
-  async function send() {
-    const body = latest.current;
-
-    if (!body.trim()) {
-      setError('Write a message');
-      return;
-    }
-
-    setIsSending(true);
-    setError(null);
-
-    const result = await attempt(() =>
-      issuesControllerAddMessage({
-        client: browserApi,
-        path: { orgId: organizationId, issueId: issue.id },
-        body: { body, isInternal: isNote },
-      }),
-    );
-
-    setIsSending(false);
-
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-
-    // Only what was sent is cleared. Someone may have started the next message already.
-    if (latest.current === body) {
-      write('');
-    }
-
-    toast.success(isNote ? 'Note added' : `Reply emailed to ${issue.reporterName}`);
-    onSaved(issueDetailSchema.parse(result.data));
-  }
-
-  return (
-    <div className="flex flex-col gap-3">
-      {canReply && (
-        <RadioGroup
-          aria-label="Who sees it"
-          orientation="horizontal"
-          value={mode}
-          onChange={(value) => {
-            setMode(value === 'note' ? 'note' : 'reply');
-          }}
-        >
-          {(
-            [
-              ['reply', `Reply to ${issue.reporterName}`],
-              ['note', 'Note for the team'],
-            ] as const
-          ).map(([value, label]) => (
-            <Radio key={value} value={value}>
-              <Radio.Content>
-                <Radio.Control>
-                  <Radio.Indicator />
-                </Radio.Control>
-                {label}
-              </Radio.Content>
-            </Radio>
-          ))}
-        </RadioGroup>
-      )}
-      {error && <Problem message={error} />}
-      <TextField
-        fullWidth
-        isInvalid={Boolean(error)}
-        maxLength={ISSUE_TEXT_MAX}
-        value={body}
-        onChange={write}
-      >
-        <Label>{isNote ? 'Note' : 'Reply'}</Label>
-        <TextArea rows={4} />
-      </TextField>
-      <p className="text-xs text-muted">
-        {isNote
-          ? 'Only your team sees notes.'
-          : `${issue.reporterName} is emailed this, and sees it on their report.`}
-      </p>
-      <Button className="self-start" isPending={isSending} onPress={() => void send()}>
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <PaperPlane aria-hidden />}
-            {isNote ? 'Add note' : 'Send reply'}
-          </>
-        )}
-      </Button>
-    </div>
-  );
-}
-
-const STATUS_ACTIONS: Record<IssueStatus, { to: IssueStatus; label: string }[]> = {
-  OPEN: [
-    { to: 'IN_PROGRESS', label: 'Start' },
-    { to: 'RESOLVED', label: 'Resolve' },
-    { to: 'CLOSED', label: 'Close' },
-  ],
-  IN_PROGRESS: [
-    { to: 'RESOLVED', label: 'Resolve' },
-    { to: 'CLOSED', label: 'Close' },
-  ],
-  RESOLVED: [{ to: 'OPEN', label: 'Reopen' }],
-  CLOSED: [{ to: 'OPEN', label: 'Reopen' }],
-};
-
-const ACTION_ICONS: Record<IssueStatus, typeof CircleCheck> = {
-  OPEN: ArrowRotateLeft,
-  IN_PROGRESS: PaperPlane,
-  RESOLVED: CircleCheck,
-  CLOSED: Xmark,
-};
-
-export type TriageProps = {
-  issue: IssueDetail;
-  organizationId: string;
-  assignees: Assignee[];
-  candidates: IssueSummary[];
-  onChange: (issue: IssueDetail) => void;
-};
-
-function Triage({ issue, organizationId, assignees, candidates, onChange }: TriageProps) {
-  const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function update(change: UpdateIssue, key: string) {
-    setPending(key);
-    setError(null);
-
-    const result = await attempt(() =>
-      issuesControllerUpdate({
-        client: browserApi,
-        path: { orgId: organizationId, issueId: issue.id },
-        headers: { 'If-Match': String(issue.version) },
-        body: change,
-      }),
-    );
-
-    setPending(null);
-
-    if (!result.ok) {
-      setError(result.status === 409 ? CONFLICT : result.message);
-      return;
-    }
-
-    onChange(issueDetailSchema.parse(result.data));
-  }
-
-  const linkable = ITEM_KINDS.includes(issue.kind);
-
-  return (
-    <div className="flex flex-col gap-4">
-      {error && <Problem message={error} />}
-      <div className="flex flex-wrap gap-2">
-        {STATUS_ACTIONS[issue.status].map(({ to, label }) => {
-          const Icon = ACTION_ICONS[to];
-
-          return (
-            <Button
-              key={to}
-              isPending={pending === to}
-              size="sm"
-              variant={to === 'RESOLVED' ? 'primary' : 'secondary'}
-              onPress={() => void update({ status: to }, to)}
-            >
-              {({ isPending }) => (
-                <>
-                  {isPending ? <Spinner color="current" size="sm" /> : <Icon aria-hidden />}
-                  {label}
-                </>
-              )}
-            </Button>
-          );
-        })}
-        <Button
-          isPending={pending === 'priority'}
-          size="sm"
-          variant="ghost"
-          onPress={() =>
-            void update({ priority: issue.priority === 'URGENT' ? 'NORMAL' : 'URGENT' }, 'priority')
-          }
-        >
-          <TriangleExclamation aria-hidden />
-          {issue.priority === 'URGENT' ? 'Not urgent' : 'Mark urgent'}
-        </Button>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Select
-          fullWidth
-          isDisabled={pending !== null}
-          value={issue.assigneeId ?? NO_SELECTION}
-          onChange={(value) =>
-            void update({ assigneeId: value === NO_SELECTION ? null : String(value) }, 'assignee')
-          }
-        >
-          <Label>Assigned to</Label>
-          <Select.Trigger>
-            <Select.Value />
-            <Select.Indicator />
-          </Select.Trigger>
-          <Select.Popover>
-            <ListBox>
-              <ListBox.Item id={NO_SELECTION} textValue="Nobody">
-                Nobody
-                <ListBox.ItemIndicator />
-              </ListBox.Item>
-              {assignees.map(({ userId, name }) => (
-                <ListBox.Item key={userId} id={userId} textValue={name}>
-                  {name}
-                  <ListBox.ItemIndicator />
-                </ListBox.Item>
-              ))}
-            </ListBox>
-          </Select.Popover>
-        </Select>
-
-        {linkable && (
-          <Select
-            fullWidth
-            isDisabled={pending !== null}
-            value={issue.related?.id ?? NO_SELECTION}
-            onChange={(value) =>
-              void update({ relatedIssueId: value === NO_SELECTION ? null : String(value) }, 'link')
-            }
-          >
-            <Label>
-              {issue.kind === 'LOST_ITEM' ? 'Matches a found item' : 'Matches a lost report'}
-            </Label>
-            <Select.Trigger>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                <ListBox.Item id={NO_SELECTION} textValue="Not matched">
-                  Not matched
-                  <ListBox.ItemIndicator />
-                </ListBox.Item>
-                {[
-                  ...(issue.related && !candidates.some(({ id }) => id === issue.related?.id)
-                    ? [
-                        {
-                          id: issue.related.id,
-                          reference: issue.related.reference,
-                          summary: issue.related.summary,
-                        },
-                      ]
-                    : []),
-                  ...candidates,
-                ].map(({ id, reference, summary }) => (
-                  <ListBox.Item key={id} id={id} textValue={`${reference} ${summary}`}>
-                    <span className="flex flex-col">
-                      <span className="font-mono text-xs">{reference}</span>
-                      <span>{summary}</span>
-                    </span>
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
-        )}
-      </div>
-    </div>
-  );
 }
 
 export type IssueDrawerProps = {

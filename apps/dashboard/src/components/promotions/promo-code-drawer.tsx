@@ -23,10 +23,6 @@ import {
 } from '@ticketpulse/api-client';
 import {
   MAX_PROMO_BATCH,
-  PROMO_DISCOUNT_TYPES,
-  promoBatchNameSchema,
-  promoBatchPrefixSchema,
-  promoCodeTextSchema,
   type PromoBatchInput,
   type PromoBatchResult,
   type PromoCodeInput,
@@ -39,95 +35,22 @@ import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
-import { DateTimeField } from '../../shared/forms/date-time-field';
-import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
-import { FormSelectField } from '../../shared/forms/form-select-field';
-import { FormSwitch } from '../../shared/forms/form-switch';
 import { SideDrawer } from '../../shared/side-drawer';
 
-const FORM_ID = 'promo-code-form';
-const CONFLICT = 'Someone else changed this code. Close this and open it again.';
-const LIMIT = /^([1-9][0-9]{0,6})?$/;
-const LIMIT_MESSAGE = 'Enter a whole number, or leave it empty for no limit';
-const WHOLE_NUMBER = /^[1-9][0-9]*$/;
-const WHOLE_PERCENT_BP = 10_000;
-/** Most batches are handed out one to a person. */
-const DEFAULT_BATCH_USES = '1';
-
-const TYPE_LABELS = { PERCENT: 'Percentage off', FIXED: 'Fixed amount off each ticket' } as const;
-const TYPE_OPTIONS = PROMO_DISCOUNT_TYPES.map((value) => ({ value, label: TYPE_LABELS[value] }));
-
-const termsFields = {
-  discountType: z.enum(PROMO_DISCOUNT_TYPES),
-  value: z.string(),
-  ticketTypeIds: z.array(z.string()),
-  startsAt: z.string(),
-  endsAt: z.string(),
-  maxUses: z.string().regex(LIMIT, LIMIT_MESSAGE),
-  maxPerCustomer: z.string().regex(LIMIT, LIMIT_MESSAGE),
-  isActive: z.boolean(),
-};
-
-type TermsFields = z.infer<z.ZodObject<typeof termsFields>>;
-
-function checkTerms(
-  { discountType, value, startsAt, endsAt }: TermsFields,
-  context: z.RefinementCtx,
-): void {
-  const amount = parseAmount(value);
-
-  if (amount === null || amount <= 0) {
-    context.addIssue({ code: 'custom', path: ['value'], message: 'Enter an amount above zero' });
-  } else if (discountType === 'PERCENT' && amount > WHOLE_PERCENT_BP) {
-    context.addIssue({
-      code: 'custom',
-      path: ['value'],
-      message: 'A discount can’t be more than 100%',
-    });
-  }
-
-  if (startsAt && endsAt && endsAt <= startsAt) {
-    context.addIssue({
-      code: 'custom',
-      path: ['endsAt'],
-      message: 'End the code after it starts',
-    });
-  }
-}
-
-const singleSchema = z
-  .object({
-    code: promoCodeTextSchema,
-    batchName: z.string(),
-    prefix: z.string(),
-    quantity: z.string(),
-    ...termsFields,
-  })
-  .superRefine(checkTerms);
-
-const batchSchema = z
-  .object({
-    code: z.string(),
-    batchName: promoBatchNameSchema,
-    prefix: promoBatchPrefixSchema,
-    quantity: z
-      .string()
-      .regex(WHOLE_NUMBER, 'Enter a whole number')
-      .refine((text) => Number(text) <= MAX_PROMO_BATCH, {
-        message: `Generate up to ${formatCount(MAX_PROMO_BATCH)} at a time`,
-      }),
-    ...termsFields,
-  })
-  .superRefine(checkTerms);
-
-type FormValues = z.infer<typeof singleSchema>;
-
-const limitOf = (text: string) => (text === '' ? null : Number(text));
+import {
+  batchSchema,
+  CONFLICT,
+  DEFAULT_BATCH_USES,
+  FORM_ID,
+  limitOf,
+  singleSchema,
+  type FormValues,
+} from './promo-code-form';
+import { PromoCodeTerms } from './promo-code-terms';
 
 export type PromoCodeDrawerProps = {
   organizationId: string;
@@ -345,49 +268,12 @@ export function PromoCodeDrawer({
               isDisabled={isLocked}
             />
           )}
-          {!isLocked && (
-            <FormSelectField
-              control={control}
-              name="discountType"
-              label="Discount"
-              options={TYPE_OPTIONS}
-            />
-          )}
-          <FormTextField
+          <PromoCodeTerms
             control={control}
-            name="value"
-            label={discountType === 'PERCENT' ? 'Percentage off' : 'Amount off each ticket (£)'}
-            isDisabled={isLocked}
-          />
-          <FormMultiSelectField
-            control={control}
-            name="ticketTypeIds"
-            label="Applies to"
-            placeholder="Every ticket"
-            description="Choose none for every ticket."
-            options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
-          />
-          <DateTimeField control={control} name="startsAt" label="Starts" isRequired={false} />
-          <DateTimeField control={control} name="endsAt" label="Ends" isRequired={false} />
-          <FormTextField
-            control={control}
-            name="maxUses"
-            label={isBatch ? 'Uses of each code' : 'Total uses'}
-            description="One use is one order. Leave empty for no limit."
-            isRequired={false}
-          />
-          <FormTextField
-            control={control}
-            name="maxPerCustomer"
-            label="Uses per customer"
-            description="Counted by email address. Leave empty for no limit."
-            isRequired={false}
-          />
-          <FormSwitch
-            control={control}
-            name="isActive"
-            label="Active"
-            description="Pause a code to stop it working without losing it."
+            discountType={discountType}
+            isBatch={isBatch}
+            isLocked={isLocked}
+            tickets={tickets}
           />
         </Form>
       </DrawerBody>
