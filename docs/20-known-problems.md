@@ -223,6 +223,20 @@ whole register, and it is not loaded into an AI session automatically.
   which freed 2.2 GB; its branch is kept and fully merged, and the app re-checks a branch out if
   its session is ever resumed. The `.prettierignore` entry stays, because the next worktree would
   otherwise do the same thing.
+- **Two hold tests can fail together on a loaded machine.** `checkout.test.ts`'s "100 parallel
+  buyers of one ticket" and `checkout-payment.test.ts`'s "extends the hold once" failed as a pair
+  on 6 November 2026, in a run started straight after `pnpm check` had finished 45 turbo tasks.
+  Four runs either side of it passed 880 of 880, and each file passes alone. They are the two
+  most timing-sensitive tests in the suite, so load is the likely cause and it is **not proven**.
+  If it returns, that pair is where to look, and the thing to rule out first is a global sweep
+  from another file — `test/support/database.ts` explains which files have their own database and
+  why, and a fifth would be cheap to add.
+
+- **Running `pnpm test:integration` twice back to back can fail to start at all,** with "No test
+  files found" and `TypeError: code.charCodeAt is not a function` from Vite's module runner. It is
+  a startup race, not a test failure: the second run begins while the first is still releasing
+  its workers. Leave a moment between runs.
+
 - **`pnpm check` failed once with "[vitest-pool]: Worker forks emitted error",** on 5 November 2026, and passed unchanged on an immediate re-run. `turbo.json` runs 20 tasks at a time and eight are Vitest projects that fork their own workers, so a loaded machine can run out. A second apparent sighting the same day was something else entirely, a real lint error that killed its sibling tasks, and three consecutive runs after that passed 44 of 44. So it is rare rather than routine: if it returns, cap Vitest's workers or turbo's concurrency, with a measurement rather than a guess.
 - **`pnpm check`, `pnpm build` and `pnpm test:integration` restart a running `pnpm dev`'s API.** They used to wedge it: `apps/api`'s build began `rm -rf dist`, so the `node --watch dist/main-http.js` the dev stack runs lost its entry point and stopped listening, which happened on 5 November 2026 and cost a browser-test run. `build.sh` now compiles into `dist.next` and renames it into place, so the watcher sees one change and restarts cleanly instead of losing its entry point. What is left is a restart of the dev API and worker of about two seconds, which recovers on its own, and `pnpm test:e2e` causes the same during its build. Building the API somewhere else was tried and did not help: Node's `--watch` restarts on the new directory appearing under `apps/api/` regardless (doc 14, decision 314). Stopping `pnpm dev` first still avoids it.
 - **`pnpm test:e2e` used to refuse to start while anything held port 3000.** It now runs on 3100 to 3102 and 4100, from `.env.e2e`, so a `pnpm dev` can stay up through a run. Only a second browser run clashes, and the guard says so. If you do need to stop a dev stack left by another session, find it with `lsof -nP -iTCP:3000 -sTCP:LISTEN` and stop the `pnpm turbo run dev` process, not the Next.js ones, or the watcher restarts them.
