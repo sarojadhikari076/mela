@@ -1,0 +1,184 @@
+# First deployment
+
+The release gate in doc 12, in the order that works. Everything here is done once.
+
+Nothing in this file has ever been run. It is written from the code, the Dockerfile and each
+vendor's documentation, so expect to correct it as you go — and please correct it as you go.
+
+## Before you start: the things only you can do
+
+| | Why it blocks |
+|---|---|
+| A domain | Resend will not deliver to anyone but you until a domain is verified, so a real buyer gets no ticket. Cookies cannot span subdomains. Apple sign-in and wallets need HTTPS on a registered domain |
+| A decision on the trading entity | A UK trading website must name it, and the legal pages show nothing until `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS` are set |
+| Accounts: GitHub, Vercel, Railway, Neon, Cloudflare, Resend, Sentry, Stripe | Each step below needs one |
+| A password manager entry for every secret below | `TICKET_SIGNING_SECRET` especially: lose it and every ticket is void |
+
+## 1. The repository
+
+```bash
+gh repo create ticketpulse --private --source=. --remote=origin
+git push -u origin main
+```
+
+Private until the licence is decided (doc 14, decision 021). Decide which docs stay out of a public
+repository before making it public — doc 16 has that open question, and pricing and partner details
+are the obvious candidates.
+
+Watch the first CI run. It has never run anywhere: expect to fix it rather than to watch it pass.
+CodeQL does nothing until the repository is public, by design.
+
+## 2. The database
+
+Create a Neon project **on PostgreSQL 18 if it is offered**. If only 17 is, that is fine and already
+accounted for: `pnpm check:migrations` keeps every migration inside PostgreSQL 17's vocabulary, and
+doc 16 asks you to record which version you got.
+
+Two connection strings:
+
+- `DATABASE_URL` — the **pooled** endpoint. The app connects through it, and local PgBouncer in
+  transaction mode exists to be the same thing.
+- `DIRECT_DATABASE_URL` — the direct endpoint. Migrations cannot run through the pooler.
+
+Then prove it, which the release gate asks for:
+
+```bash
+DATABASE_URL=<neon pooled> DIRECT_DATABASE_URL=<neon direct> \
+  pnpm --filter @ticketpulse/api exec vitest run --project integration test/transactions.test.ts
+```
+
+That file is the one that proves interactive transactions, parallel queries and advisory locks
+behave behind a transaction-mode pooler. If it fails on Neon, stop and fix it before anything else:
+every sale depends on it.
+
+## 3. Redis
+
+A Railway Redis instance. One `REDIS_URL` for the API and the worker. BullMQ polls constantly, which
+is why this is a fixed-cost instance and not a per-request one.
+
+## 4. Object storage
+
+Two Cloudflare R2 buckets:
+
+| Bucket | Access | Rules |
+|---|---|---|
+| `STORAGE_UPLOADS_BUCKET` | Private | CORS allowing `PUT` from the dashboard's origin. A lifecycle rule deleting objects after one day |
+| `STORAGE_PUBLIC_BUCKET` | Public, served at `STORAGE_PUBLIC_URL` | None |
+
+`STORAGE_PUBLIC_URL` is baked into the storefront at **build time**, because it decides which image
+hosts Next.js may resize. Set it in Vercel before the first build, not after.
+
+Then prove image upload, which the release gate asks for: upload a cover from the dashboard, check
+a wrong size and a wrong type are both refused, check the uploads bucket is not publicly readable,
+and check the API image can run `sharp` (it has never been rebuilt with it).
+
+## 5. The API and the worker
+
+Two Railway services from the same image, built from `infra/docker/api.Dockerfile`:
+
+| Service | Start command |
+|---|---|
+| api | `node dist/main-http.js` (the image's default) |
+| worker | `node dist/main-worker.js` |
+
+Set the **pre-deploy command** on the api service only, so migrations run once before the new
+version rolls out:
+
+```bash
+cd /repo/packages/db && node_modules/.bin/prisma migrate deploy
+```
+
+Settings that matter and are easy to miss:
+
+- `TRUSTED_PROXIES=1` — Railway's edge is one hop. Leave it unset and every client in the world
+  shares one rate limit, including the sign-in limit.
+- `RATE_LIMITS` and `TWO_FACTOR_REQUIRED` — leave both unset. They default to on. Never set either
+  to `off` anywhere that is not a laptop.
+- `RESEND_API_KEY` — production refuses to boot without it.
+- `RELEASE` — the commit SHA. Railway exposes it as `RAILWAY_GIT_COMMIT_SHA`.
+- Health check path `/health/ready` on the api service. It answers 503 when the database or Redis is
+  down, and reports the worker's heartbeat without taking the API out of rotation, because the API
+  can still sell tickets while the worker restarts.
+
+Turn on Railway's "wait for CI" so a push that fails CI does not deploy.
+
+The full list of settings is in doc 10, and `apps/api/src/core/config/env.ts` is the authority: a
+missing one fails the boot with every problem named, rather than failing later on first use.
+
+## 6. The three Next.js apps
+
+Three Vercel projects from the same repository, each with its own root directory. Each app's
+`vercel.json` already holds the install command, the build command and the ignore step, so the only
+things to set are the root directory and the environment variables.
+
+| Project | Root directory | Needs |
+|---|---|---|
+| web (storefront) | `apps/web` | `API_URL`, `STORAGE_PUBLIC_URL`, `DASHBOARD_URL`, `LEGAL_*`, `SENTRY_DSN` |
+| dashboard | `apps/dashboard` | `API_URL`, `SENTRY_DSN` |
+| door | `apps/door` | `API_URL`, `SENTRY_DSN` |
+
+Turn on Vercel's Git integration check so a failing CI run blocks promotion to production.
+
+Then set the API's own `WEB_URL`, `DASHBOARD_URL` and `DOOR_URL` to the three real addresses. The
+API uses them for CORS, for sign-in redirects, and for every link in every email.
+
+## 7. Email
+
+In Resend: verify the sending domain, and send from a subdomain such as `mail.yourdomain`, so a
+bounce cannot hurt the main domain's reputation. Add SPF, DKIM and DMARC exactly as Resend gives
+them.
+
+Then send one of each email to a real inbox and read it in Gmail, Outlook and Apple Mail. None of
+them has ever been tried (doc 20), and they render differently.
+
+## 8. Stripe
+
+Switch to live mode and set `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY`. The env schema
+refuses a live key anywhere but production, on purpose.
+
+Two webhook endpoints, each with its own secret:
+
+| Endpoint | Events | Secret |
+|---|---|---|
+| Payments | `payment_intent.succeeded`, `charge.refunded`, `refund.*` | `STRIPE_WEBHOOK_SECRET` |
+| Connect / accounts | `v2.core.account[configuration.merchant].updated`, `v2.core.account.closed`, `account.application.deauthorized` | `STRIPE_ACCOUNT_WEBHOOK_SECRET` |
+
+The refund and disconnect events are the ones doc 20 flags as needing configuring at the gate. A
+missed webhook is not a lost sale — reconciliation finds it within 15 minutes — but it is slow, and
+the buyer is waiting.
+
+## 9. Error reporting
+
+One Sentry project, its DSN set on all five services. Only the servers report (decision 301), so a
+buyer's own JavaScript error is invisible; that is a known gap, not a misconfiguration.
+
+Then prove it: cause a 500 on staging and watch it arrive. An alert rule on new issues is what turns
+a missed webhook from a log line into something you hear about.
+
+## 10. The first platform admin
+
+Sign up in the deployed dashboard, then, in the api service's shell:
+
+```bash
+GRANTED_BY="your name" node dist/grant-platform-role.js you@yourdomain ADMIN
+```
+
+It writes a platform log entry naming the operator. There is no other way in, by design.
+
+## 11. The proofs the gate asks for
+
+- [ ] `test/transactions.test.ts` passes against Neon's pooled endpoint (step 2)
+- [ ] The oversell test passes against the deployed stack: `BUYERS=100 CAPACITY=1 pnpm load:oversell`
+      pointed at the deployed API. Exactly one sale, or stop
+- [ ] Image upload on R2 behaves (step 4)
+- [ ] A push to `main` deploys on its own
+- [ ] A stranger can buy a ticket on the live URL and gets the email
+
+## 12. Before the first real sale
+
+- [ ] Two phones on different networks each get their own sign-in rate limit, which proves
+      `TRUSTED_PROXIES`
+- [ ] The buyer's path has HTTPS end to end, so the wallet buttons can appear
+- [ ] You have read the legal pages and set `LEGAL_ENTITY_*`
+- [ ] A refund works, end to end, with real money
+- [ ] You know how to roll back ([bad-deployment.md](bad-deployment.md))

@@ -38,9 +38,11 @@ proven by a test through the real checkout path.
 1. Doc 18's Phase 7's remainder: hold limits and a bot check, entry windows, the four platform
    actions that email nobody, discovery opt-in, and the self-service GDPR export and erasure that
    makes item 1 only half done.
-2. The release gate itself (doc 12): the GitHub repository, the first push, CI, staging, and the
-   three proofs it asks for — Prisma on Neon's pooled endpoint, the oversell test on staging, and
-   image upload on R2.
+2. The release gate itself (doc 12). The configuration is written: `vercel.json` per app, the
+   Railway shape and the pre-deploy migration, and `docs/runbooks/first-deployment.md` has every
+   step in order. What is left needs the owner's accounts and a domain, and the three proofs the
+   gate asks for — Prisma on Neon's pooled endpoint, the oversell test against the deployed stack,
+   and image upload on R2.
 3. Phase 1's two guardrails: the native-JSX restriction and the three remaining
    tests-as-guardrails (repository table ownership, response contracts, route states).
 4. Phase 4's live tables, and Phase 6's 200 KB budget on the event page, now 308 KB.

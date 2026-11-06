@@ -26,6 +26,7 @@ pnpm dev
 | ------------------------ | -------------------------- |
 | Storefront               | http://localhost:3000      |
 | Dashboard                | http://localhost:3001      |
+| Door scanner             | http://localhost:3002      |
 | API                      | http://localhost:4000      |
 | API reference            | http://localhost:4000/docs |
 | Email inbox (Mailpit)    | http://localhost:8025      |
@@ -38,26 +39,29 @@ The ports are specific to this project, so they don't collide with a Postgres or
 
 ## Commands
 
-| Command                 | What it does                                                 |
-| ----------------------- | ------------------------------------------------------------ |
-| `pnpm dev`              | Starts everything for local development                      |
-| `pnpm check`            | Formatting, lint, types, module boundaries and unit tests    |
-| `pnpm test`             | Unit tests                                                   |
-| `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis |
-| `pnpm build`            | Builds every package and app                                 |
-| `pnpm format`           | Formats the repository                                       |
-| `pnpm db:migrate`       | Creates and applies a migration after a schema change        |
-| `pnpm db:studio`        | Opens Prisma Studio                                          |
-| `pnpm openapi`          | Regenerates the API contract after an endpoint changes       |
-| `pnpm services:down`    | Stops the local services                                     |
+| Command                 | What it does                                                   |
+| ----------------------- | -------------------------------------------------------------- |
+| `pnpm dev`              | Starts everything for local development                        |
+| `pnpm check`            | Formatting, lint, types, module boundaries and unit tests      |
+| `pnpm test`             | Unit tests                                                     |
+| `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis   |
+| `pnpm test:e2e`         | Playwright tests, on a throwaway database it creates and drops |
+| `pnpm db:reset`         | Puts the development database and its buckets back to the seed |
+| `pnpm build`            | Builds every package and app                                   |
+| `pnpm format`           | Formats the repository                                         |
+| `pnpm db:migrate`       | Creates and applies a migration after a schema change          |
+| `pnpm db:studio`        | Opens Prisma Studio                                            |
+| `pnpm openapi`          | Regenerates the API contract after an endpoint changes         |
+| `pnpm services:down`    | Stops the local services                                       |
 
 ## Repository layout
 
 ```
 apps/
   api/          NestJS: one codebase, run as an HTTP process and a worker process
-  web/          Storefront, discovery, buyer tickets, PWA scanner
+  web/          Storefront, discovery and buyer tickets
   dashboard/    Organiser dashboard and platform admin
+  door/         The door scanner, an installable web app that works without signal
 packages/
   api-client/   Typed client generated from the OpenAPI document
   config/       Shared TypeScript and ESLint configuration
@@ -69,6 +73,7 @@ packages/
   ui/           Theme, tokens and shared components
 infra/          Docker Compose and the API image
 docs/           The single source of truth for the project
+  runbooks/     What to do when something is wrong
 ```
 
 ## How work happens

@@ -33,6 +33,8 @@ Every doc is written so that a person or a Claude session can start from it with
 | 19 | Owner Test Guide | How to test every built feature, step by step |
 | 20 | Known Problems and Open Requests | Everything broken, unfinished, or waiting on the owner |
 
+`runbooks/` holds what to do when something is wrong, from the first deployment to a leaked secret.
+
 `STATUS.md` holds the live state of the build in under 80 lines, because every AI session loads it:
 what phase it's in and what comes next. Docs 19 and 20 hold the detail it points at.
 

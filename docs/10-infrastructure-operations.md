@@ -148,9 +148,15 @@ Alert on symptoms that need a person:
 
 ## Runbooks
 
-Create these in `docs/runbooks/`, written so a tired person can follow them:
+`docs/runbooks/` holds them, written so a tired person can follow them. Eight exist: first
+deployment, bad deployment, database restore, stuck queue, webhook backlog, Stripe outage, leaked
+secret and a big on-sale day. The database restore one carries the 72-hour ICO duty.
 
-Stripe outage, database restore, stuck queue, webhook backlog, bad deployment, leaked secret, security incident, personal data breach, big on-sale day, event-day support.
+Three are not written, because each needs a decision or a person who does not exist yet: a security
+incident, a personal data breach beyond that duty, and event-day support. Doc 16 tracks them.
+
+**None of them has been rehearsed.** `first-deployment.md` is written from the code and each
+vendor's documentation, not from having done it, so it expects to be corrected on the way through.
 
 ## On-sale day checklist
 
