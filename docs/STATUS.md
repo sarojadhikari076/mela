@@ -28,19 +28,16 @@ Phase 5 part done and Phase 4's tables left for the owner. 19 commits, decisions
   HeroUI, which is the owner's call. The byte budget is measured by `scripts/measure-page-js.mjs`
   now, because Lighthouse's metric counts link prefetches and would not hold still.
 - **Phase 7 is complete, both owner-blocked items built behind settings**: Turnstile guards
-  checkout once its keys exist, platform actions email once `SUPPORT_EMAIL` does. Neither changes
-  anything until then, and both are tested in the off position first.
-- **The browser suite caught a regression I introduced** — `Paragraph` does not inherit colour
-  like `<p>`, so the emergency note on `bg-danger` became unreadable. Four places, fixed and
-  re-verified.
+  checkout once its keys exist, platform actions email once `SUPPORT_EMAIL` does. Both are tested
+  in the off position first, which is every deployment today.
 
 ## Next step
 
-**Two things need the owner, and both are sized so a one-word reply settles them** (doc 16): the
-event page's JavaScript budget, raised once already for this same reason; and which live tables
-move into the query cache — the recommendation is the event's Orders list and nothing else, but
-the dashboard has no `prefetchQuery`/`HydrationBoundary`, so it means either losing a first paint
-or building that pattern.
+**Two things need the owner, both sized so a one-word reply settles them** (doc 16): the event
+page's JavaScript budget, raised once already for this same reason; and which live tables move
+into the query cache — the recommendation is the event's Orders list and nothing else, but the
+dashboard has no `prefetchQuery`/`HydrationBoundary`, so it means losing a first paint or
+building that pattern.
 
 **Still to do, in order:**
 
@@ -79,5 +76,4 @@ Newest first. Keep the last three, a sentence or two each. `git log` is the full
   corrections. 19 commits, decisions 322 to 331.
 - Enforced entry windows at the door: an `OUTSIDE_WINDOW` outcome, one shared rule the server and
   an offline phone both run, and a synced scan judged on when the person arrived.
-- Built the confirmation's celebration: a ballistic burst of ticket stubs that provably ends, and
-  a guardrail that caught three.js reaching a first load.
+- Built the confirmation's celebration: a burst of ticket stubs that provably ends.
