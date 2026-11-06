@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { AssignStaff, EventStaffList } from '@ticketpulse/contracts';
 import { isUuid } from '@ticketpulse/contracts';
 
+import { AuditLog } from '#core/audit/audit-log.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { EventsService } from '../../events/index.js';
@@ -20,6 +21,9 @@ const MANAGER_ASSIGNERS = new Set(['owner', 'admin']);
  * Doc 03: event managers and door staff only see the events someone has put them on, and door
  * staff only the gates chosen for them.
  */
+/** Only what an audit entry needs to name the event the assignment is on. */
+type AssignedEvent = { id: string; name: string };
+
 @Injectable()
 export class StaffService {
   constructor(
@@ -27,6 +31,7 @@ export class StaffService {
     private readonly gates: GatesRepository,
     private readonly events: EventsService,
     private readonly tenant: TenantContext,
+    private readonly audit: AuditLog,
   ) {}
 
   async list(eventId: string): Promise<EventStaffList> {
@@ -77,7 +82,7 @@ export class StaffService {
       }
 
       // Managers run the whole event, so gates don't apply to them.
-      await this.staff.assign(organizationId, event, userId, []);
+      await this.assignWithEntry(organizationId, event, userId, []);
 
       return this.list(eventId);
     }
@@ -88,9 +93,36 @@ export class StaffService {
       throw new GateNotFoundError();
     }
 
-    await this.staff.assign(organizationId, event, userId, [...new Set(gateIds)]);
+    await this.assignWithEntry(organizationId, event, userId, [...new Set(gateIds)]);
 
     return this.list(eventId);
+  }
+
+  /** The assignment and its audit entry, in one transaction, as doc 09 requires. */
+  private async assignWithEntry(
+    organizationId: string,
+    event: AssignedEvent,
+    userId: string,
+    gateIds: readonly string[],
+  ): Promise<void> {
+    await this.staff.inTransaction(async (transaction) => {
+      const email = await this.staff.assign(
+        transaction,
+        organizationId,
+        event.id,
+        userId,
+        gateIds,
+        this.audit.actorName,
+      );
+
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'EVENT_STAFF_ASSIGNED',
+        targetId: event.id,
+        targetLabel: event.name,
+        after: { person: email, gates: String(gateIds.length) },
+      });
+    });
   }
 
   async remove(eventId: string, userId: string): Promise<EventStaffList> {
@@ -106,7 +138,19 @@ export class StaffService {
         throw new ManagerAssignmentRefusedError();
       }
 
-      await this.staff.remove(organizationId, event, userId);
+      await this.staff.inTransaction(async (transaction) => {
+        const email = await this.staff.remove(transaction, organizationId, event.id, userId);
+
+        if (email !== null) {
+          await this.audit.record(transaction, {
+            organizationId,
+            action: 'EVENT_STAFF_REMOVED',
+            targetId: event.id,
+            targetLabel: event.name,
+            before: { person: email },
+          });
+        }
+      });
     }
 
     return this.list(eventId);

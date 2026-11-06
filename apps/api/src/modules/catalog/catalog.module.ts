@@ -16,6 +16,7 @@ import { TicketCategoriesController } from './api/ticket-categories.controller.j
 import { TicketTypesController } from './api/ticket-types.controller.js';
 import { AttentionService } from './application/attention.service.js';
 import { BasketService } from './application/basket.service.js';
+import { EventCopier } from './application/event-copier.service.js';
 import { EventDuplicationService } from './application/event-duplication.service.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
 import { OptionGroupsService } from './application/option-groups.service.js';
@@ -23,7 +24,6 @@ import { PublicEventsService } from './application/public-events.service.js';
 import { ScheduledPublisher } from './application/scheduled-publisher.js';
 import { TicketCategoriesService } from './application/ticket-categories.service.js';
 import { TicketTypesService } from './application/ticket-types.service.js';
-import { EventCopyRepository } from './infrastructure/event-copy.repository.js';
 import { OptionGroupsRepository } from './infrastructure/option-groups.repository.js';
 import { TicketCategoriesRepository } from './infrastructure/ticket-categories.repository.js';
 import { TicketTypesRepository } from './infrastructure/ticket-types.repository.js';
@@ -50,7 +50,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
   providers: [
     AttentionService,
     BasketService,
-    EventCopyRepository,
+    EventCopier,
     EventDuplicationService,
     EventLifecycleService,
     OptionGroupsRepository,

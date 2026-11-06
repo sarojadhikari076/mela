@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-import { EventCopyRepository } from '../src/modules/catalog/infrastructure/event-copy.repository.js';
+import { EventCopier } from '../src/modules/catalog/application/event-copier.service.js';
 import { imageKey } from '../src/modules/media/domain/image-keys.js';
 import { ObjectStorage } from '../src/modules/media/infrastructure/object-storage.js';
 
@@ -381,7 +381,7 @@ describe('duplicating an event', () => {
   it('leaves nothing behind if the copy fails halfway', async () => {
     const { eventId } = await buildSource();
     const before = await prisma.event.count({ where: { organizationId } });
-    const repository = app.get(EventCopyRepository, { strict: false });
+    const repository = app.get(EventCopier, { strict: false });
     const failing = vi
       .spyOn(repository as unknown as { copyOptions: () => Promise<void> }, 'copyOptions')
       .mockRejectedValueOnce(new Error('disk full'));

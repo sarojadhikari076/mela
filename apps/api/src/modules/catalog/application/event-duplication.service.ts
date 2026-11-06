@@ -9,17 +9,18 @@ import { MediaService } from '../../media/index.js';
 import { PromoCodesService } from '../../promotions/index.js';
 import { planCopy } from '../domain/event-copy.js';
 import { EventStartInPastError } from '../domain/event-lifecycle-errors.js';
-import { EventCopyRepository } from '../infrastructure/event-copy.repository.js';
 import { OptionGroupsRepository } from '../infrastructure/option-groups.repository.js';
 import { TicketCategoriesRepository } from '../infrastructure/ticket-categories.repository.js';
 import { TicketTypesRepository } from '../infrastructure/ticket-types.repository.js';
+
+import { EventCopier } from './event-copier.service.js';
 
 /** Here rather than in `events`, because a copy reaches tickets, options, pools and images. */
 @Injectable()
 export class EventDuplicationService {
   constructor(
     private readonly events: EventsService,
-    private readonly copies: EventCopyRepository,
+    private readonly copies: EventCopier,
     private readonly pools: PoolsService,
     private readonly media: MediaService,
     private readonly promotions: PromoCodesService,

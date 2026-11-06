@@ -7,6 +7,8 @@ import {
   MAX_GATES,
 } from '@ticketpulse/contracts';
 
+import { AuditLog } from '#core/audit/audit-log.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { TicketTypesService } from '../../catalog/index.js';
@@ -39,6 +41,8 @@ export class GatesService {
     private readonly events: EventsService,
     private readonly ticketTypes: TicketTypesService,
     private readonly staff: EventStaffRepository,
+    private readonly audit: AuditLog,
+    private readonly tenant: TenantContext,
     private readonly clock: Clock,
   ) {}
 
@@ -73,7 +77,21 @@ export class GatesService {
       throw new GateLimitError();
     }
 
-    return toGateView(await this.gates.create(event, fields, open.length));
+    const gate = await this.gates.inTransaction(async (transaction) => {
+      const created = await this.gates.create(transaction, eventId, fields, open.length);
+
+      await this.audit.record(transaction, {
+        organizationId: created.organizationId,
+        action: 'GATE_CREATED',
+        targetId: event.id,
+        targetLabel: event.name,
+        after: { name: created.name },
+      });
+
+      return created;
+    });
+
+    return toGateView(gate);
   }
 
   private async findOpen(eventId: string, id: string) {
@@ -93,7 +111,16 @@ export class GatesService {
 
     const { fields } = await this.checked(eventId, input, id);
 
-    await this.gates.update(event, id, fields);
+    await this.gates.inTransaction(async (transaction) => {
+      await this.gates.update(transaction, id, fields);
+      await this.audit.record(transaction, {
+        organizationId: this.tenant.organizationId,
+        action: 'GATE_CHANGED',
+        targetId: event.id,
+        targetLabel: event.name,
+        after: { name: fields.name },
+      });
+    });
 
     return toGateView(await this.findOpen(eventId, id));
   }
@@ -103,7 +130,16 @@ export class GatesService {
     const event = await this.events.find(eventId);
     const gate = await this.findOpen(eventId, id);
 
-    await this.gates.archive(event, gate, this.clock.now());
+    await this.gates.inTransaction(async (transaction) => {
+      await this.gates.archive(transaction, gate.id, this.clock.now());
+      await this.audit.record(transaction, {
+        organizationId: this.tenant.organizationId,
+        action: 'GATE_ARCHIVED',
+        targetId: event.id,
+        targetLabel: event.name,
+        before: { name: gate.name },
+      });
+    });
     await this.staff.dropGate(gate.organizationId, eventId, gate.id);
   }
 }

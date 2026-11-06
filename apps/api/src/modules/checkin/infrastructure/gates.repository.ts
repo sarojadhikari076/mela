@@ -1,22 +1,33 @@
 import { Injectable } from '@nestjs/common';
 
-import { AuditLog } from '#core/audit/audit-log.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
-import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
+import {
+  TenantPrismaService,
+  type TenantTransaction,
+} from '#core/tenancy/tenant-prisma.service.js';
 
-type GateFields = { name: string; ticketTypeIds: string[] };
-type EventLabel = { id: string; name: string };
+export type GateFields = { name: string; ticketTypeIds: string[] };
 
-type ArchiveArgs = { id: string; name: string };
-
-/** Through the tenant client, so door staff only ever reach their own events' gates. */
+/**
+ * Through the tenant client, so door staff only ever reach their own events' gates.
+ *
+ * Data access only: the writes take the caller's transaction, because each one is recorded in the
+ * audit log and that entry has to be written with the change (doc 09). `GatesService` owns the
+ * transaction and both halves of it.
+ */
 @Injectable()
 export class GatesRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
-    private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
   ) {}
+
+  /** The transaction every write here runs in, which the audit entry joins. */
+  inTransaction<Result>(
+    work: (transaction: TenantTransaction) => Promise<Result>,
+  ): Promise<Result> {
+    return this.prisma.client.$transaction(work);
+  }
 
   list(eventId: string, includeArchived = false) {
     return this.prisma.client.gate.findMany({
@@ -29,52 +40,22 @@ export class GatesRepository {
     return this.prisma.client.gate.findFirst({ where: { eventId, id } });
   }
 
-  create(event: EventLabel, fields: GateFields, position: number) {
-    return this.prisma.client.$transaction(async (transaction) => {
-      const gate = await transaction.gate.create({
-        data: {
-          organizationId: this.tenant.organizationId,
-          eventId: event.id,
-          ...fields,
-          position,
-        },
-      });
-
-      await this.audit.record(transaction, {
-        organizationId: gate.organizationId,
-        action: 'GATE_CREATED',
-        targetId: event.id,
-        targetLabel: event.name,
-        after: { name: gate.name },
-      });
-
-      return gate;
+  create(transaction: TenantTransaction, eventId: string, fields: GateFields, position: number) {
+    return transaction.gate.create({
+      data: {
+        organizationId: this.tenant.organizationId,
+        eventId,
+        ...fields,
+        position,
+      },
     });
   }
 
-  async update(event: EventLabel, id: string, fields: GateFields): Promise<void> {
-    await this.prisma.client.$transaction(async (transaction) => {
-      await transaction.gate.update({ where: { id }, data: fields });
-      await this.audit.record(transaction, {
-        organizationId: this.tenant.organizationId,
-        action: 'GATE_CHANGED',
-        targetId: event.id,
-        targetLabel: event.name,
-        after: { name: fields.name },
-      });
-    });
+  async update(transaction: TenantTransaction, id: string, fields: GateFields): Promise<void> {
+    await transaction.gate.update({ where: { id }, data: fields });
   }
 
-  async archive(event: EventLabel, gate: ArchiveArgs, now: Date): Promise<void> {
-    await this.prisma.client.$transaction(async (transaction) => {
-      await transaction.gate.update({ where: { id: gate.id }, data: { archivedAt: now } });
-      await this.audit.record(transaction, {
-        organizationId: this.tenant.organizationId,
-        action: 'GATE_ARCHIVED',
-        targetId: event.id,
-        targetLabel: event.name,
-        before: { name: gate.name },
-      });
-    });
+  async archive(transaction: TenantTransaction, id: string, now: Date): Promise<void> {
+    await transaction.gate.update({ where: { id }, data: { archivedAt: now } });
   }
 }

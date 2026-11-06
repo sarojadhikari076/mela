@@ -374,30 +374,72 @@ buyer's authority. `CheckoutPayments` takes the payment step, including the free
 `assertChargeable` guard the hardening pass added. Phase 5 is still expected to replace the flow
 itself with a state machine; this moved only what was never part of it.
 
+### Slice 8, done on 6 November 2026: the last two API splits, and the drawers
+
+`guests.service.ts` (571) became four files, with `GuestWriter` holding the 92 lines that adding
+one guest and importing a thousand both need, and `toGuestView` in `domain/`.
+`platform-read.repository.ts` (551) became four, split by subject: the shared SQL and money helper,
+the overview's figures, who sells and what they have on sale, and how support finds a person. Each
+platform controller now injects only the repository it reads. Checked line by line against the
+original: splitting the user select is where a regression could hide, and one did for a moment —
+the membership count behind "organisations" on a person's page — which is why that check is worth
+doing rather than trusting the diff.
+
+The five dashboard drawers became fifteen files, none over 300 lines. Each was a shell plus parts
+that only ever appear inside it: the issue drawer's conversation and triage, the order drawer's
+body, the two form drawers' schemas and their shared field groups, and the ticket drawer's three
+groups of decisions — price and places, sale rules, and the collapsed advanced section. The order
+drawer keeps its shell at the same path, so the one cross-area exception in the dashboard's
+boundary config still points at the right file.
+
+### Slice 9, done on 6 November 2026: orchestration out of four modules
+
+Item 5, for the four modules where the move is clean, with `checkout-completion.service.ts` as the
+model: the application service owns the `$transaction`, the repository takes it, and the audit
+entry is written inside it, which doc 09 requires and doc 18 lists among the things that must not
+be broken.
+
+| Module | What moved |
+|---|---|
+| `events` | Four writes to `application/event-transitions.service.ts` (slice 7) |
+| `checkin` | Three gate writes to `GatesService`; the repository is data access only |
+| `organizations` | `EventStaffRepository`'s two writes to `StaffService`, which also took `assignedByName` out of the repository: it is a column on the row, so it is passed in like the rest of the data |
+| `catalog` | `EventCopyRepository` was a use case wearing a repository's name — it drives five other modules' services inside one transaction — so it is now `application/event-copier.service.ts` and `EventCopier` |
+
+**Nine files still hold orchestration, and the reason is the same in each: the audit or outbox write
+sits inside a conditional `UPDATE` that enforces a business invariant.** Moving it means moving
+that transaction boundary up, and the audit payload is built from the Prisma row read inside it,
+so the repository has to hand back domain-shaped before-and-after values first. Measured:
+
+| File | Writes | Why it resists |
+|---|---|---|
+| `inventory/holds.repository.ts` | outbox 1, live 3 | The outbox write is inside the oversell guard's conditional `UPDATE`, which decision 004 fixes exactly as written |
+| `orders/orders.repository.ts` | outbox 1, live 2 | `order.paid` is written in the same transaction as the order, which is what stops a paid order with no ticket email |
+| `ticketing/tickets.repository.ts` | live 2 | Issuing and voiding tickets, in the order write path |
+| `checkout/checkouts.repository.ts` | outbox 1 | Inside the checkout's own transaction |
+| `issues/issues.repository.ts` | outbox 1 | Inside the reference-retry loop |
+| `promotions/promo-codes.repository.ts` | audit 5 | The audit entry's before and after come from `termsOf(row)`, and `used: 0` is in the same statement as the update |
+| `organizations/invitations.repository.ts` | audit 4, outbox 2 | Same shape |
+| `organizations/organizations.repository.ts` | audit 3, outbox 2 | Same shape |
+| `payments/payment-accounts.repository.ts` | audit 3, notice 1 | Same shape, plus a team notice |
+
+Three more files name the outbox and are correct where they are, because writing an event *is*
+what they do: `identity/account-outbox.ts`, `identity/password-outbox.ts` and
+`organizations/team-notices.ts`, along with `payments/webhook-events.repository.ts`, whose job is
+store-and-forward.
+
+The nine want one slice per module, with the money and inventory ones last, as the plan's sequence
+says — and they want the owner to have tested this batch first, because they touch the paths a sale
+goes through.
+
 ### Still to do in Phase 2
 
-Three pieces are left, in this order.
+One piece is left.
 
-1. **`guests.service.ts`** (571) and **`platform-read.repository.ts`** (551), the last two of the
-   five files item 3 names. The seams are measured: in guests, `confirmImport`, `preview`,
-   `template` and `exportCsv` are the CSV flow, and `insert`, `withCodeRetry`, `issue` and
-   `guestTicket` are the 92 lines both flows share, so they want a writer of their own. In
-   platform-read, `overview`, `counts`, `attentionCounts` and `withSales` are the figures, and the
-   rest is a directory of organisations, events, people and orders: three files, not two.
-2. **The five dashboard drawers**: `issue-drawer.tsx` (650), `order-drawer.tsx` (502),
-   `option-group-drawer.tsx` (454), `ticket-drawer.tsx` (450), `promo-code-drawer.tsx` (406). Each
-   is a shell plus sections, and the order drawer's shell is the one the guest list opens, which is
-   the exception named in the dashboard's boundary config.
-3. **The rest of item 5**, orchestration out of `infrastructure/`. The `events` module is done and
-   is the worked example: `application/event-transitions.service.ts` owns the transaction, writes
-   the audit entry inside it, and publishes the live signal after the commit. 16 modules still have
-   repositories that write audit entries, outbox events, team notices or live signals; a grep for
-   those four in `*/infrastructure/*` lists them. The money modules go last, as the sequence says.
-
-Item 4 (`seed.ts`), item 6 (`@nestjs-cls/transactional`), item 7 (the DTO ceremony), item 8
-(`#core/*`) and item 9 (the duplicates) are done, as are items 1 and 2 and the first two thirds of
-item 3. Doc 11's "three similar lines beat a premature helper" still governs the other 20 large
-files: leave them alone.
+**The nine files in the table above**, one slice per module, money and inventory last. Everything
+else in Phase 2 is done: items 1, 2, 3, 4, 6, 7, 8 and 9 in full, and item 5 for four modules.
+Doc 11's "three similar lines beat a premature helper" still governs the other 20 large files:
+leave them alone.
 
 ## Phase 3: CASL
 

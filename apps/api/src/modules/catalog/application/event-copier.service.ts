@@ -13,9 +13,8 @@ import { PoolsService, type PoolStock } from '../../inventory/index.js';
 import { MediaService, type ImageCopy } from '../../media/index.js';
 import { PromoCodesService, type PromoCodeRecord } from '../../promotions/index.js';
 import { shiftDate } from '../domain/event-copy.js';
-
-import type { OptionGroupRecord } from './option-groups.repository.js';
-import type { TicketTypeRecord } from './ticket-types.repository.js';
+import type { OptionGroupRecord } from '../infrastructure/option-groups.repository.js';
+import type { TicketTypeRecord } from '../infrastructure/ticket-types.repository.js';
 
 // One statement per row, so a large festival needs longer than the default 5 seconds.
 const COPY_TIMEOUT_MS = 30_000;
@@ -53,8 +52,13 @@ type CopyTicketsArgs = {
   imageOf: (id: string | null) => string | null;
 };
 
+/**
+ * Duplicating an event, which is a use case rather than a repository: it drives five other
+ * modules' services inside one transaction and records the audit entry with them. It used to sit
+ * in `infrastructure/`, which had it depending upwards on everything it calls.
+ */
 @Injectable()
-export class EventCopyRepository {
+export class EventCopier {
   constructor(
     private readonly prisma: TenantPrismaService,
     private readonly tenant: TenantContext,

@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { EVENT_SCOPED_ROLES, type EventScopedRole } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 
 const WITH_USER = {
@@ -36,20 +35,13 @@ export async function assignEventCreator(
   await transaction.eventStaff.create({ data: { ...assignment, gateIds: [] } });
 }
 
-type RemoveArgs = { id: string; name: string };
-
-type AssignArgs = { id: string; name: string };
-
 /**
  * Who works which event: event managers and door staff, with door staff's gates. Read by the
  * policy guard on every request from either role.
  */
 @Injectable()
 export class EventStaffRepository {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly audit: AuditLog,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async eventIdsFor(organizationId: string, userId: string): Promise<string[]> {
     const rows = await this.prisma.eventStaff.findMany({
@@ -99,51 +91,58 @@ export class EventStaffRepository {
     return (member?.role as EventScopedRole | undefined) ?? null;
   }
 
-  async assign(
-    organizationId: string,
-    event: AssignArgs,
-    userId: string,
-    gateIds: readonly string[],
-  ): Promise<void> {
-    await this.prisma.$transaction(async (transaction) => {
-      const data = { gateIds: [...gateIds], assignedByName: this.audit.actorName };
-      const { email } = await transaction.user.findUniqueOrThrow({ where: { id: userId } });
-
-      await transaction.eventStaff.upsert({
-        where: { eventId_userId: { eventId: event.id, userId } },
-        create: { organizationId, eventId: event.id, userId, ...data },
-        update: data,
-      });
-      await this.audit.record(transaction, {
-        organizationId,
-        action: 'EVENT_STAFF_ASSIGNED',
-        targetId: event.id,
-        targetLabel: event.name,
-        after: { person: email, gates: String(gateIds.length) },
-      });
-    });
+  /**
+   * The transaction an assignment and its audit entry share, because the entry has to be written
+   * with the change (doc 09). `StaffService` owns both halves.
+   */
+  inTransaction<Result>(work: (transaction: Prisma.TransactionClient) => Promise<Result>) {
+    return this.prisma.$transaction(work);
   }
 
-  async remove(organizationId: string, event: RemoveArgs, userId: string): Promise<void> {
-    await this.prisma.$transaction(async (transaction) => {
-      const row = await transaction.eventStaff.findFirst({
-        where: { organizationId, eventId: event.id, userId },
-        include: WITH_USER,
-      });
+  /**
+   * Returns the person's email, for the audit entry the caller writes beside this.
+   * `assignedByName` is a column on the row, so it is passed in like the rest of the data, as
+   * `assignEventCreator` already does.
+   */
+  async assign(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    eventId: string,
+    userId: string,
+    gateIds: readonly string[],
+    assignedByName: string,
+  ): Promise<string> {
+    const data = { gateIds: [...gateIds], assignedByName };
+    const { email } = await transaction.user.findUniqueOrThrow({ where: { id: userId } });
 
-      if (!row) {
-        return;
-      }
-
-      await transaction.eventStaff.delete({ where: { id: row.id } });
-      await this.audit.record(transaction, {
-        organizationId,
-        action: 'EVENT_STAFF_REMOVED',
-        targetId: event.id,
-        targetLabel: event.name,
-        before: { person: row.user.email },
-      });
+    await transaction.eventStaff.upsert({
+      where: { eventId_userId: { eventId, userId } },
+      create: { organizationId, eventId, userId, ...data },
+      update: data,
     });
+
+    return email;
+  }
+
+  /** Null when they were not assigned, so the caller records nothing. */
+  async remove(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    eventId: string,
+    userId: string,
+  ): Promise<string | null> {
+    const row = await transaction.eventStaff.findFirst({
+      where: { organizationId, eventId, userId },
+      include: WITH_USER,
+    });
+
+    if (!row) {
+      return null;
+    }
+
+    await transaction.eventStaff.delete({ where: { id: row.id } });
+
+    return row.user.email;
   }
 
   /** When a gate closes, nobody stays assigned to it. Anyone left with none can use any gate. */
