@@ -5,6 +5,8 @@ import { headers } from 'next/headers';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 
+import { requestBrandColor } from '../lib/server/brand';
+
 import './globals.css';
 
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-sans' });
@@ -26,11 +28,14 @@ export type RootLayoutProps = { children: ReactNode };
 export default async function RootLayout({ children }: RootLayoutProps) {
   // Set by `proxy.ts`, so the theme script runs under the page's policy.
   const nonce = (await headers()).get('x-nonce') ?? undefined;
+  // On the document, so HeroUI's popovers and dialogs, which portal to the body, are branded too.
+  const brand = await requestBrandColor();
 
   return (
     <html
       lang="en-GB"
       className={`${bodyFont.variable} ${displayFont.variable}`}
+      data-brand={brand}
       suppressHydrationWarning
     >
       <body className="bg-background text-foreground">
