@@ -9,6 +9,17 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **Nothing in the UI pass has a browser test, and two bugs reached the owner because of it.**
+  The brand picker rendered ten `<div>`s and no `input[type=radio]`, because HeroUI's `Radio` is
+  only the field wrapper and the swatches sat outside `Radio.Content`; clicking did nothing, and
+  `pnpm check`, `pnpm build` and 817 integration tests all passed anyway. Before that, the brand
+  scope sat on the dashboard shell, so every popover, dialog and toast stayed red, because HeroUI
+  portals them to `document.body`. Both were found by driving the running app, neither by reading
+  the code. `apps/dashboard/e2e/organizations.spec.ts` is where a brand-picker spec belongs: pick
+  a colour, assert `<html data-brand>` changes, assert it survives a reload, and assert the
+  storefront's event page carries the organiser's colour. The empty states, skeletons, the sticky
+  bar and Finance's paging are all untested too.
+
 
 - **A popover in the storefront keeps the house red.** `data-brand` is on the page's own element
   there, and HeroUI portals its popovers, drawers and toasts to `document.body`, which is outside

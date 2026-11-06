@@ -13,10 +13,11 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-- **A UI and UX pass and organiser brand colours are merged into main.** `pnpm check`, `pnpm build`
-  and `pnpm test:integration` all pass on the merged tree, and `pnpm dev` was restarted on
-  6 November 2026, so `organization.brand_color` is applied and seeded. **The browser suite has
-  not run on it: `pnpm test:e2e` is the next step,** then doc 19's "Brand colours".
+- **A UI and UX pass and organiser brand colours are merged into main.** `pnpm check`,
+  `pnpm build` and `pnpm test:integration` pass, and `pnpm dev` was restarted on 6 November 2026,
+  so `organization.brand_color` is applied and seeded. **None of it has a browser test, and two
+  bugs reached the owner because of that** (doc 20). **Next: a spec for the brand picker, then
+  `pnpm test:e2e`,** then doc 19's "Brand colours".
 - **Phase:** preparing for the release gate and a first real sale. The owner has opened the gate:
   deployment, a GitHub repository and live Stripe are the work now. The platform stack is doc 10's
   as decided (Vercel, Railway, Neon, R2, Cloudflare, Resend). **AWS and Terraform were considered
