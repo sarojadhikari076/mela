@@ -11,6 +11,8 @@ export const SCAN_OUTCOMES = [
   'WRONG_GATE',
   'NOT_VALID',
   'EVENT_CANCELLED',
+  /** A real ticket, but not for now: a day pass on the wrong day (doc 06's entry window). */
+  'OUTSIDE_WINDOW',
 ] as const;
 
 export const GATE_NAME_MAX_LENGTH = 60;
@@ -95,6 +97,12 @@ export const createScanSchema = z
     message: 'Send a credential or a ticket id',
   });
 
+/** On `OUTSIDE_WINDOW`, when the ticket does admit, so the door can say "come back at ten". */
+const entryWindowViewSchema = z.object({
+  from: orNull(z.iso.datetime()),
+  until: orNull(z.iso.datetime()),
+});
+
 const admissionSchema = z.object({
   at: z.iso.datetime(),
   byName: z.string(),
@@ -120,6 +128,8 @@ export const scanResultSchema = z.object({
   otherEventName: orNull(z.string()),
   /** Where this ticket can go in, on `WRONG_GATE`. */
   allowedGateNames: z.array(z.string()),
+  /** When this ticket does admit, on `OUTSIDE_WINDOW`. */
+  entryWindow: entryWindowViewSchema.nullable(),
 });
 
 export const checkinSearchQuerySchema = z.object({ q: z.string().trim().min(2).max(100) });
@@ -192,6 +202,11 @@ export const manifestSchema = z.object({
   keys: z.array(z.object({ keyId: z.string(), publicKey: z.string() })),
   /** Every gate, including closed ones, so old scans can name theirs. */
   gates: z.array(gateSchema),
+  /**
+   * Only the ticket types that have one, which is usually none of them, so this stays small. A
+   * phone with no signal has to refuse a day pass on the wrong day exactly as the server would.
+   */
+  entryWindows: z.array(entryWindowViewSchema.extend({ ticketTypeId: z.uuid() })),
   tickets: z.array(manifestTicketSchema),
   admissions: z.array(manifestAdmissionSchema),
 });

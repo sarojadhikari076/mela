@@ -97,7 +97,15 @@ describe('door staff and gates', () => {
     return event;
   }
 
-  async function addTicket(event: Event, categoryId: string, name: string) {
+  async function addTicket(
+    event: Event,
+    categoryId: string,
+    name: string,
+    window: { validFrom: string | null; validUntil: string | null } = {
+      validFrom: null,
+      validUntil: null,
+    },
+  ) {
     return (
       await send('post', `${orgPath()}/events/${event.id}/ticket-types`)
         .send({
@@ -114,8 +122,7 @@ describe('door staff and gates', () => {
           poolIds: [],
           salesStartsAt: null,
           salesEndsAt: null,
-          validFrom: null,
-          validUntil: null,
+          ...window,
           releaseAfterId: null,
           minPerOrder: 1,
           maxPerOrder: 10,
@@ -526,6 +533,132 @@ describe('door staff and gates', () => {
         },
       );
       await sync([]).expect(422);
+    });
+  });
+
+  /**
+   * Doc 06's entry window, enforced at last (doc 18's Phase 7 item 4). It is the only thing that
+   * turns a real, valid, unused ticket away, so each case is proved rather than assumed.
+   */
+  describe('entry windows', () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const ago = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
+    const ahead = (days: number) => new Date(Date.now() + days * DAY_MS).toISOString();
+
+    const mainGate = async () => (await doorEvents()).items[0]?.gates[0]?.id ?? '';
+
+    async function dayPass(name: string, validFrom: string | null, validUntil: string | null) {
+      const category = await prisma.ticketCategory.findFirstOrThrow({
+        where: { eventId: festival.id },
+      });
+
+      return addTicket(festival, category.id, name, { validFrom, validUntil });
+    }
+
+    it('turns a ticket away before its window opens, and says when it admits', async () => {
+      const from = ahead(2);
+      const until = ahead(3);
+      const pass = await dayPass('Saturday Pass', from, until);
+      const { credential, ticket } = await ticketFor(festival, pass.id);
+
+      expect(
+        (await scan(festival, { credential, gateId: await mainGate() }).expect(200)).body,
+      ).toMatchObject({
+        outcome: 'OUTSIDE_WINDOW',
+        entryWindow: { from, until },
+      });
+
+      // Nobody went in, and the attempt is on the record like any other refusal.
+      expect(
+        await prisma.scan.findMany({ where: { ticketId: ticket.id }, select: { result: true } }),
+      ).toEqual([{ result: 'OUTSIDE_WINDOW' }]);
+    });
+
+    it('turns a ticket away after its window closes', async () => {
+      const pass = await dayPass('Yesterday Pass', ago(3), ago(2));
+      const { credential } = await ticketFor(festival, pass.id);
+
+      expect(
+        (await scan(festival, { credential, gateId: await mainGate() }).expect(200)).body,
+      ).toMatchObject({ outcome: 'OUTSIDE_WINDOW' });
+    });
+
+    it('lets a ticket in inside its window, and one with no window at any time', async () => {
+      const pass = await dayPass('Today Pass', ago(1), ahead(1));
+      const inside = await ticketFor(festival, pass.id);
+      const gateId = await mainGate();
+
+      expect(
+        (await scan(festival, { credential: inside.credential, gateId }).expect(200)).body,
+      ).toMatchObject({ outcome: 'ADMITTED' });
+
+      const always = await ticketFor(festival, general.id);
+
+      expect(
+        (await scan(festival, { credential: always.credential, gateId }).expect(200)).body,
+      ).toMatchObject({ outcome: 'ADMITTED' });
+    });
+
+    /**
+     * The reason the window is judged on `scanned_at`. Someone walked in while their pass was
+     * good, on a phone with no signal; the sync happens after the window shut, and they are
+     * already inside. Judging it now would make the record say they were turned away.
+     */
+    it('judges a scan made offline by when the person arrived', async () => {
+      const pass = await dayPass('Closed Since Pass', ago(3), ago(1));
+      const { ticket } = await ticketFor(festival, pass.id);
+      const gateId = await mainGate();
+      const clientId = randomUUID();
+
+      const synced = await send('post', `${orgPath()}/events/${festival.id}/checkin/sync`)
+        .send({
+          deviceId: 'gate-phone-window',
+          scans: [
+            {
+              clientId,
+              ticketId: ticket.id,
+              gateId,
+              method: 'QR',
+              scannedAt: ago(2),
+            },
+          ],
+        })
+        .expect(200);
+
+      expect((synced.body as { results: { outcome: string }[] }).results[0]?.outcome).toBe(
+        'ADMITTED',
+      );
+    });
+
+    it('puts every window on the manifest, so a phone with no signal agrees', async () => {
+      const from = ahead(5);
+      const pass = await dayPass('Manifest Pass', from, null);
+      const manifest = manifestSchema.parse(
+        (await get(`${orgPath()}/events/${festival.id}/checkin/manifest`, door).expect(200)).body,
+      );
+
+      expect(manifest.entryWindows).toContainEqual({
+        ticketTypeId: pass.id,
+        from,
+        until: null,
+      });
+
+      // A delta carries them all too, or a phone could be left judging by an old one.
+      const delta = manifestSchema.parse(
+        (
+          await get(
+            `${orgPath()}/events/${festival.id}/checkin/manifest?since=${encodeURIComponent(manifest.cursor)}`,
+            door,
+          ).expect(200)
+        ).body,
+      );
+
+      expect(delta.isFull).toBe(false);
+      expect(delta.entryWindows).toEqual(manifest.entryWindows);
+      // Only the tickets that have one, so this stays small on a phone.
+      expect(
+        delta.entryWindows.every(({ from: start, until }) => start !== null || until !== null),
+      ).toBe(true);
     });
   });
 

@@ -8,7 +8,14 @@ import type {
   SyncResult,
   SyncScans,
 } from '@ticketpulse/contracts';
-import { admitsTicketType, chooseGate, gatesFor, isUuid } from '@ticketpulse/contracts';
+import {
+  admitsTicketType,
+  chooseGate,
+  entryWindowFor,
+  gatesFor,
+  isUuid,
+  isWithinEntryWindow,
+} from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -18,6 +25,7 @@ import { LivePublisher } from '#core/live/live.publisher.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
+import { TicketTypesService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository } from '../../orders/index.js';
 import { publicKeyFor, verifyTicket } from '../../ticketing/index.js';
@@ -55,6 +63,7 @@ const notValid: ScanResult = {
   firstAdmission: null,
   otherEventName: null,
   allowedGateNames: [],
+  entryWindow: null,
 };
 
 const holderOf = ({ attendeeName, order }: DoorTicket) =>
@@ -87,6 +96,7 @@ export class CheckinService {
     private readonly doorEvents: DoorEventsService,
     private readonly orders: OrdersRepository,
     private readonly events: EventsService,
+    private readonly ticketTypes: TicketTypesService,
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
     private readonly env: EnvService,
@@ -205,6 +215,7 @@ export class CheckinService {
       firstAdmission: null,
       otherEventName: null,
       allowedGateNames: [],
+      entryWindow: null,
     };
 
     if (ticket.eventId !== eventId) {
@@ -240,6 +251,24 @@ export class CheckinService {
       };
     }
 
+    const window = entryWindowFor(
+      await this.ticketTypes.entryWindows(eventId),
+      ticket.item.ticketTypeId,
+    );
+
+    // When the person arrived, not when the scan reached us, so a scan made with no signal is
+    // judged by the window it was really inside. Before admitting, so nobody goes in on the
+    // wrong day and nothing has to be undone.
+    if (!isWithinEntryWindow(window, context.scannedAt ?? this.clock.now())) {
+      await this.record(this.prisma, ticket, where, 'OUTSIDE_WINDOW', context.isOffline);
+
+      return {
+        ...base,
+        outcome: 'OUTSIDE_WINDOW',
+        entryWindow: { from: window?.from ?? null, until: window?.until ?? null },
+      };
+    }
+
     if (await this.admit(ticket, where)) {
       return { ...base, outcome: 'ADMITTED' };
     }
@@ -271,6 +300,7 @@ export class CheckinService {
       firstAdmission: earlier.result === 'ADMITTED' ? null : toAdmission(ticket.scans[0]),
       otherEventName: null,
       allowedGateNames: [],
+      entryWindow: null,
     };
   }
 

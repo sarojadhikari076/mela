@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  EntryWindow,
   EventView,
   TicketBoardOrder,
   TicketMove,
@@ -158,6 +159,14 @@ export class TicketTypesService {
         this.media.publicUrl(record.imageId),
       ),
     );
+  }
+
+  /**
+   * When each of an event's tickets admits someone. The door asks for this rather than reading
+   * `ticket_type` itself, which is another module's table (doc 11's boundary rule).
+   */
+  entryWindows(eventId: string): Promise<EntryWindow[]> {
+    return this.ticketTypes.entryWindows(eventId);
   }
 
   private async view(event: EventView, id: string): Promise<TicketTypeView> {

@@ -1,6 +1,8 @@
 import {
   admitsTicketType,
+  entryWindowFor,
   gatesFor,
+  isWithinEntryWindow,
   type Manifest,
   type ManifestAdmission,
   type ManifestTicket,
@@ -128,11 +130,13 @@ export const NOT_VALID: ScanResult = {
   firstAdmission: null,
   otherEventName: null,
   allowedGateNames: [],
+  entryWindow: null,
 };
 
 /**
  * Doc 07's offline path, by the same rules as the server: a real ticket, still valid, at a gate that
- * takes it, and not already in. A yes is queued, and the server has the last word when it syncs.
+ * takes it, inside its entry window, and not already in. A yes is queued, and the server has the
+ * last word when it syncs.
  */
 export function judgeOffline(
   state: DoorState,
@@ -151,6 +155,7 @@ export function judgeOffline(
     firstAdmission: null,
     otherEventName: null,
     allowedGateNames: [],
+    entryWindow: null,
   };
   const open = state.manifest.gates.filter(({ isArchived }) => !isArchived);
   const gate = open.find(({ id }) => id === scan.gateId);
@@ -169,6 +174,21 @@ export function judgeOffline(
         ...base,
         outcome: 'WRONG_GATE',
         allowedGateNames: gatesFor(open, ticket.ticketTypeId),
+      },
+      queued: null,
+    };
+  }
+
+  const window = entryWindowFor(state.manifest.entryWindows, ticket.ticketTypeId);
+
+  // The manifest carries the windows, so a day pass is refused on the wrong day with no signal
+  // exactly as it would be with one. Judged on when this scan happened, as the server judges it.
+  if (!isWithinEntryWindow(window, new Date(scan.scannedAt))) {
+    return {
+      result: {
+        ...base,
+        outcome: 'OUTSIDE_WINDOW',
+        entryWindow: { from: window?.from ?? null, until: window?.until ?? null },
       },
       queued: null,
     };

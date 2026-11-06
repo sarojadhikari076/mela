@@ -85,7 +85,7 @@ erDiagram
 | Sales state | Never stored | Worked out by `resolveSalesStates` in the catalog module, from the status, dates, stock, earlier releases and the event |
 | Own limit | A pool with `is_dedicated` | A ticket's own quantity. It's a normal pool, so holds and `pool_not_oversold` protect it |
 | Sales window | `sales_starts_at`, `sales_ends_at` | When it can be bought. Null means open-ended |
-| Entry window | `valid_from`, `valid_until` | When it admits someone, for day passes. Null means the whole event |
+| Entry window | `valid_from`, `valid_until` | When it admits someone, for day passes. Null means the whole event, which is nearly every ticket. Both ends count: "from 10am until 11pm" includes 10am and 11pm. The door refuses a ticket outside it with `OUTSIDE_WINDOW`, online and off, judged on when the person arrived (decision 320) |
 | Release | `release_after_id` | Goes on sale once the earlier ticket sells out, ends or is archived |
 | Option group | `option_group` | One thing to ask, attached to any number of tickets through `ticket_type_option_group`. Single choice, multiple choice or text, asked per item or per order, required or optional. `is_sensitive` marks answers that may be health data |
 | Choice | `option_choice` | One answer. `price_change_minor` is 0 or at least 50p, and never negative. `pool_id` points at a dedicated pool when the choice has stock, so holds and `pool_not_oversold` protect it like a ticket's own limit |

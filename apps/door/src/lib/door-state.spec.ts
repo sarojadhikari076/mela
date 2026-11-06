@@ -48,6 +48,7 @@ function manifest(change: Partial<Manifest> = {}): Manifest {
       { id: 'main', name: 'Main gate', ticketTypeIds: [], isArchived: false },
       { id: 'vip', name: 'VIP', ticketTypeIds: ['vip'], isArchived: false },
     ],
+    entryWindows: [],
     tickets: [ticket('1'), ticket('2'), ticket('3', { status: 'VOID' })],
     admissions: [],
     ...change,
@@ -182,6 +183,57 @@ describe('offline door rules', () => {
       'ALREADY_ADMITTED',
     );
     expect(arrivals(refreshed)).toEqual({ admitted: 1, total: 2 });
+  });
+
+  /**
+   * A day pass is the only kind of ticket this matters for, and a phone with no signal has to
+   * refuse one on the wrong day exactly as the server would, or the two answers disagree.
+   */
+  it('refuses a day pass outside its window, and lets it in inside', () => {
+    const windows = [
+      {
+        ticketTypeId: 'saturday',
+        from: '2030-07-03T09:00:00.000Z',
+        until: '2030-07-03T23:00:00.000Z',
+      },
+    ];
+    const state = applyManifest(
+      null,
+      manifest({ entryWindows: windows, tickets: [ticket('1', { ticketTypeId: 'saturday' })] }),
+      NOW,
+    );
+
+    // NOW is the day before it opens.
+    expect(judgeOffline(state, scanOf('1')).result).toMatchObject({
+      outcome: 'OUTSIDE_WINDOW',
+      entryWindow: { from: '2030-07-03T09:00:00.000Z', until: '2030-07-03T23:00:00.000Z' },
+    });
+    expect(judgeOffline(state, scanOf('1')).queued).toBeNull();
+
+    const inside = { ...scanOf('1'), scannedAt: '2030-07-03T10:00:00.000Z' };
+
+    expect(judgeOffline(state, inside).result.outcome).toBe('ADMITTED');
+
+    const after = { ...scanOf('1'), scannedAt: '2030-07-04T10:00:00.000Z' };
+
+    expect(judgeOffline(state, after).result.outcome).toBe('OUTSIDE_WINDOW');
+  });
+
+  /** Nearly every ticket has no window at all, and none of them may be turned away by this. */
+  it('leaves a ticket with no window alone', () => {
+    expect(judgeOffline(fresh(), scanOf('1')).result.outcome).toBe('ADMITTED');
+  });
+
+  /** A delta carries every window, so a phone cannot be left judging by an old one. */
+  it('takes the windows from a delta as well as a full manifest', () => {
+    const windows = [{ ticketTypeId: 'weekend', from: '2030-07-03T09:00:00.000Z', until: null }];
+    const delta = applyManifest(
+      fresh(),
+      manifest({ isFull: false, tickets: [], admissions: [], entryWindows: windows }),
+      NOW,
+    );
+
+    expect(judgeOffline(delta, scanOf('1')).result.outcome).toBe('OUTSIDE_WINDOW');
   });
 
   it('stops scanning offline after too long without the server, or after the event', () => {

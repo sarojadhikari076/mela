@@ -50,7 +50,7 @@ export function TicketAdvancedFields({
             name="validFrom"
             label="Entry from"
             isRequired={false}
-            description="For day passes. Shown on the ticket and in the dashboard. The scanner does not refuse a ticket outside its window yet, so use gates for that."
+            description="For day passes. Shown on the ticket, and enforced at the door: the scanner refuses this ticket outside its window, with or without signal."
           />
           <DateTimeField
             control={control}

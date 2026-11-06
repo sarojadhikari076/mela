@@ -19,6 +19,7 @@ const SCREENS: Record<ScanOutcome, { title: string; tone: Tone }> = {
   WRONG_GATE: { title: 'Wrong gate', tone: 'bad' },
   NOT_VALID: { title: 'Not a valid ticket', tone: 'bad' },
   EVENT_CANCELLED: { title: 'This event is cancelled', tone: 'bad' },
+  OUTSIDE_WINDOW: { title: 'Not for today', tone: 'bad' },
 };
 
 const BACKGROUNDS: Record<Tone, string> = {
@@ -42,7 +43,15 @@ export type ScanResultScreenProps = {
 export function ScanResultScreen({ result, isOffline, timeZone, onDone }: ScanResultScreenProps) {
   const { title, tone } = SCREENS[result.outcome];
   const Icon = ICONS[tone];
-  const { ticket, firstAdmission, otherEventName, allowedGateNames } = result;
+  const { ticket, firstAdmission, otherEventName, allowedGateNames, entryWindow } = result;
+  const when =
+    entryWindow &&
+    [
+      entryWindow.from && `from ${formatDateTime(entryWindow.from, { timeZone })}`,
+      entryWindow.until && `until ${formatDateTime(entryWindow.until, { timeZone })}`,
+    ]
+      .filter(Boolean)
+      .join(' ');
 
   // The whole screen is the colour of the answer, and a tap anywhere dismisses it, so it's a plain
   // button rather than a HeroUI one restyled out of recognition.
@@ -69,6 +78,7 @@ export function ScanResultScreen({ result, isOffline, timeZone, onDone }: ScanRe
           </span>
         )}
         {otherEventName && <span className="text-lg">This ticket is for {otherEventName}</span>}
+        {when && <span className="text-lg">This ticket admits {when}</span>}
         {allowedGateNames.length > 0 && (
           <span className="text-lg">Send them to {allowedGateNames.join(' or ')}</span>
         )}

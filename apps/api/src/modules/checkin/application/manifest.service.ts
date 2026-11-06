@@ -5,6 +5,7 @@ import { usableGates } from '@ticketpulse/contracts';
 import { EnvService } from '#core/config/env.service.js';
 import { Clock } from '#core/time/clock.js';
 
+import { TicketTypesService } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { publicKeyFor } from '../../ticketing/index.js';
 import { GatesRepository } from '../infrastructure/gates.repository.js';
@@ -28,6 +29,7 @@ export class ManifestService {
     private readonly scans: ScansRepository,
     private readonly gates: GatesRepository,
     private readonly events: EventsService,
+    private readonly ticketTypes: TicketTypesService,
     private readonly doorEvents: DoorEventsService,
     private readonly env: EnvService,
     private readonly clock: Clock,
@@ -38,12 +40,13 @@ export class ManifestService {
     const now = this.clock.now();
     const from = since === undefined ? undefined : new Date(since);
     const secret = this.env.get('TICKET_SIGNING_SECRET');
-    const [allGates, assigned, tickets, admissions, keyIds] = await Promise.all([
+    const [allGates, assigned, tickets, admissions, keyIds, entryWindows] = await Promise.all([
       this.gates.list(eventId, true),
       this.doorEvents.assignedGates(eventId),
       this.scans.manifestTickets(eventId, from),
       this.scans.manifestAdmissions(eventId, from),
       this.scans.keyIds(eventId),
+      this.ticketTypes.entryWindows(eventId),
     ]);
     const open = allGates.filter(({ archivedAt }) => archivedAt === null);
 
@@ -64,6 +67,9 @@ export class ManifestService {
       validUntil: new Date(Date.parse(event.endsAt) + VALID_AFTER_END_MS).toISOString(),
       keys: keyIds.map((keyId) => ({ keyId, publicKey: publicKeyFor(secret, eventId, keyId) })),
       gates: allGates.map(toGateView),
+      // Always in full, even in a delta: there are a handful at most, and a phone that missed a
+      // change to one would let a day pass in on the wrong day.
+      entryWindows,
       tickets: tickets.map(({ id, name, manualCode, status, attendeeName, order, item }) => ({
         id,
         ticketTypeId: item.ticketTypeId,

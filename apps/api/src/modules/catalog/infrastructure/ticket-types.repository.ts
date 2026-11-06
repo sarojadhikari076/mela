@@ -1,14 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import type {
-  TicketBoardOrder,
-  TicketItemType,
-  TicketKind,
-  TicketSaleMode,
-  TicketStatus,
-  TicketTypeInput,
-  TicketVisibility,
+import {
+  SUPPORTED_CURRENCIES,
+  type EntryWindow,
+  type TicketBoardOrder,
+  type TicketItemType,
+  type TicketKind,
+  type TicketSaleMode,
+  type TicketStatus,
+  type TicketTypeInput,
+  type TicketVisibility,
 } from '@ticketpulse/contracts';
-import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -154,6 +155,24 @@ export class TicketTypesRepository {
     });
 
     return rows.map(toRecord);
+  }
+
+  /**
+   * Just the windows, for the door. Only the tickets that have one, because nearly none do and
+   * this is read on every scan and put on every phone.
+   */
+  async entryWindows(eventId: string): Promise<EntryWindow[]> {
+    const rows = await this.prisma.client.ticketType.findMany({
+      where: { eventId, OR: [{ validFrom: { not: null } }, { validUntil: { not: null } }] },
+      select: { id: true, validFrom: true, validUntil: true },
+      orderBy: { id: 'asc' },
+    });
+
+    return rows.map(({ id, validFrom, validUntil }) => ({
+      ticketTypeId: id,
+      from: validFrom?.toISOString() ?? null,
+      until: validUntil?.toISOString() ?? null,
+    }));
   }
 
   async listForEvents(eventIds: string[]): Promise<TicketTypeRecord[]> {

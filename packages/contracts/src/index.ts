@@ -7,6 +7,7 @@ export * from './branding.js';
 export * from './calendar.js';
 export * from './catalog.js';
 export * from './checkin.js';
+export * from './entry-window.js';
 export * from './gate-rules.js';
 export * from './guests.js';
 export * from './checkout.js';
