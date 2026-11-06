@@ -9,11 +9,8 @@ import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
 import { firstName } from '../../identity/index.js';
 import { signIssue } from '../domain/issue-access.js';
-import {
-  ISSUE_REPORTED_TOPIC,
-  ISSUE_REPORTER_UPDATE_TOPIC,
-  IssuesRepository,
-} from '../infrastructure/issues.repository.js';
+import { ISSUE_REPORTED_TOPIC, ISSUE_REPORTER_UPDATE_TOPIC } from '../domain/issue-topics.js';
+import { IssuesRepository } from '../infrastructure/issues.repository.js';
 
 const reportedSchema = z.object({ issueId: z.uuid() });
 const updateSchema = z.object({

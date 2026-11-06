@@ -10,6 +10,8 @@ import {
 import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -30,7 +32,15 @@ import {
   startingPriority,
   statusAfterReporterReply,
 } from '../domain/issue-rules.js';
-import { ISSUE_REPORTED_TOPIC, IssuesRepository } from '../infrastructure/issues.repository.js';
+import { ISSUE_REPORTED_TOPIC } from '../domain/issue-topics.js';
+import {
+  type CreatedIssue,
+  IssuesRepository,
+  type NewMessage,
+} from '../infrastructure/issues.repository.js';
+
+/** A reference clashes about as often as a shuffled deck repeats, so a few tries is plenty. */
+const REFERENCE_ATTEMPTS = 5;
 
 /**
  * The reporter's side. Public, because people who lost something often hold no ticket, and their
@@ -41,6 +51,7 @@ export class ReporterIssuesService {
   private readonly logger = new Logger(ReporterIssuesService.name);
 
   constructor(
+    private readonly prisma: PrismaService,
     private readonly issues: IssuesRepository,
     private readonly events: EventsService,
     private readonly orders: OrdersRepository,
@@ -76,25 +87,32 @@ export class ReporterIssuesService {
 
       const orderId = await this.provenOrder(input.orderCode, orderToken, eventId);
       const priority = startingPriority(input.kind);
-      const created = await this.issues.create(
-        {
-          organizationId,
-          eventId,
-          orderId,
-          kind: input.kind,
-          priority,
-          source: orderId ? 'BUYER' : 'PUBLIC',
-          summary: input.summary,
-          details: input.details,
-          item: input.item,
-          location: input.location,
-          happenedWhen: input.when,
-          reporterName: input.name,
-          reporterEmail: input.email,
-          reporterPhone: input.phone,
-        },
-        async (transaction, { id, reference }) => {
-          await writeOutboxEvent(transaction, ISSUE_REPORTED_TOPIC, { issueId: id });
+      const issue = {
+        organizationId,
+        eventId,
+        orderId,
+        kind: input.kind,
+        priority,
+        source: orderId ? ('BUYER' as const) : ('PUBLIC' as const),
+        summary: input.summary,
+        details: input.details,
+        item: input.item,
+        location: input.location,
+        happenedWhen: input.when,
+        reporterName: input.name,
+        reporterEmail: input.email,
+        reporterPhone: input.phone,
+      };
+
+      /**
+       * The report, its receipt and any urgent notice are one transaction, so a crash can't leave
+       * a report nobody hears about.
+       */
+      const created = await this.withNewReference(async () =>
+        this.prisma.$transaction(async (transaction) => {
+          const row = await this.issues.create(transaction, issue, []);
+
+          await writeOutboxEvent(transaction, ISSUE_REPORTED_TOPIC, { issueId: row.id });
 
           if (priority === 'URGENT') {
             await writeTeamNotice(transaction, {
@@ -102,14 +120,16 @@ export class ReporterIssuesService {
               organizationId,
               eventId,
               eventName: event.name,
-              issueId: id,
-              reference,
+              issueId: row.id,
+              reference: row.reference,
               kindLabel: ISSUE_KIND_LABELS[input.kind],
               summary: input.summary,
               location: input.location,
             });
           }
-        },
+
+          return row;
+        }),
       );
 
       this.live.publish(organizationId, { topic: 'issues', eventId });
@@ -159,17 +179,51 @@ export class ReporterIssuesService {
     }
 
     const status = statusAfterReporterReply(issue.status);
+    const messages: NewMessage[] = [
+      {
+        authorType: 'REPORTER',
+        authorId: null,
+        authorName: issue.reporterName,
+        body,
+        isInternal: false,
+      },
+    ];
 
-    await this.issues.addReporterMessage(
-      issue,
-      body,
-      issue.reporterName,
-      status,
-      status !== issue.status ? `${issue.reporterName} replied, so this opened again` : null,
+    if (status !== issue.status) {
+      messages.push({
+        authorType: 'SYSTEM',
+        authorId: null,
+        authorName: 'TicketPulse',
+        body: `${issue.reporterName} replied, so this opened again`,
+        isInternal: false,
+      });
+    }
+
+    await this.prisma.$transaction((transaction) =>
+      this.issues.addReporterMessage(transaction, {
+        id: issue.id,
+        organizationId: issue.organizationId,
+        eventId: issue.eventId,
+        status,
+        messages,
+      }),
     );
     this.live.publish(issue.organizationId, { topic: 'issues', eventId: issue.eventId });
 
     return this.find(reference, token);
+  }
+
+  /** A taken reference is drawn again, which is the only reason a write of one is retried. */
+  private async withNewReference(write: () => Promise<CreatedIssue>): Promise<CreatedIssue> {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await write();
+      } catch (error) {
+        if (!isUniqueViolation(error) || attempt === REFERENCE_ATTEMPTS) {
+          throw error;
+        }
+      }
+    }
   }
 
   /** The same answer for a wrong reference and a wrong token, so neither can be guessed at. */

@@ -7,7 +7,7 @@ import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import {
   ISSUE_REPORTED_TOPIC,
   ISSUE_REPORTER_UPDATE_TOPIC,
-} from '../src/modules/issues/infrastructure/issues.repository.js';
+} from '../src/modules/issues/domain/issue-topics.js';
 import { TEAM_NOTICE_TOPIC } from '../src/modules/organizations/index.js';
 import { WorkerAppModule } from '../src/worker-app.module.js';
 

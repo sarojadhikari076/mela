@@ -15,8 +15,11 @@ import {
 } from '@ticketpulse/contracts';
 
 import { AuditLog } from '#core/audit/audit-log.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 import { toPage } from '#core/http/pagination.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -30,12 +33,17 @@ import {
   IssueTransitionError,
 } from '../domain/issue-errors.js';
 import { canLink, canMoveTo, statusAfterTeamReply, statusLine } from '../domain/issue-rules.js';
+import { ISSUE_REPORTER_UPDATE_TOPIC } from '../domain/issue-topics.js';
 import {
+  type CreatedIssue,
   IssuesRepository,
   type IssueChange,
   type IssueRecord,
   type NewMessage,
 } from '../infrastructure/issues.repository.js';
+
+/** A reference clashes about as often as a shuffled deck repeats, so three tries is plenty. */
+const REFERENCE_ATTEMPTS = 5;
 
 const PRIORITY_NAMES: Record<(typeof ISSUE_PRIORITIES)[number], string> = {
   NORMAL: 'normal',
@@ -114,6 +122,7 @@ type LineArgs = { userId: string; name: string };
 @Injectable()
 export class IssuesService {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly issues: IssuesRepository,
     private readonly events: EventsService,
     private readonly organizations: OrganizationsService,
@@ -173,37 +182,33 @@ export class IssuesService {
   async log(eventId: string, input: LogIssue): Promise<IssueDetail> {
     await this.events.find(eventId);
     const { name, userId } = this.actor();
-    const created = await this.issues.create(
+    const issue = {
+      organizationId: this.tenant.organizationId,
+      eventId,
+      orderId: null,
+      kind: input.kind,
+      priority: 'NORMAL' as const,
+      source: 'STAFF' as const,
+      summary: input.summary,
+      details: input.details,
+      item: input.item,
+      location: input.location,
+      happenedWhen: '',
+      reporterName: '',
+      reporterEmail: '',
+      reporterPhone: '',
+    };
+    const opening: NewMessage[] = [
       {
-        organizationId: this.tenant.organizationId,
-        eventId,
-        orderId: null,
-        kind: input.kind,
-        priority: 'NORMAL',
-        source: 'STAFF',
-        summary: input.summary,
-        details: input.details,
-        item: input.item,
-        location: input.location,
-        happenedWhen: '',
-        reporterName: '',
-        reporterEmail: '',
-        reporterPhone: '',
+        authorType: 'SYSTEM',
+        authorId: userId,
+        authorName: name,
+        body: `${name} logged this`,
+        isInternal: true,
       },
-      async (transaction, { id }) => {
-        await transaction.issueMessage.create({
-          data: {
-            organizationId: this.tenant.organizationId,
-            eventId,
-            issueId: id,
-            authorType: 'SYSTEM',
-            authorId: userId,
-            authorName: name,
-            body: `${name} logged this`,
-            isInternal: true,
-          },
-        });
-      },
+    ];
+    const created = await this.withNewReference(async () =>
+      this.prisma.$transaction((transaction) => this.issues.create(transaction, issue, opening)),
     );
 
     this.live.publish(this.tenant.organizationId, { topic: 'issues', eventId });
@@ -216,7 +221,7 @@ export class IssuesService {
     const actor = this.actor();
     const change: IssueChange = {};
     const messages: NewMessage[] = [];
-    let reporterUpdate: { update: 'RESOLVED' | 'CLOSED'; messageIndex: null } | null = null;
+    let reporterUpdate: 'RESOLVED' | 'CLOSED' | null = null;
 
     if (input.status !== undefined && input.status !== issue.status) {
       if (!canMoveTo(issue.status, input.status)) {
@@ -233,7 +238,7 @@ export class IssuesService {
       messages.push(this.line(actor, statusLine(input.status, actor.name), false));
 
       if (issue.source !== 'STAFF' && (input.status === 'RESOLVED' || input.status === 'CLOSED')) {
-        reporterUpdate = { update: input.status, messageIndex: null };
+        reporterUpdate = input.status;
       }
     }
 
@@ -291,16 +296,27 @@ export class IssuesService {
       return toDetail(issue);
     }
 
-    const changed = await this.issues.change({
-      id,
-      version: ifMatch,
-      change,
-      ...(link !== undefined && { link }),
-      messages,
-      reporterUpdate,
+    const written = await this.prisma.$transaction(async (transaction) => {
+      const ids = await this.issues.change(transaction, {
+        id,
+        version: ifMatch,
+        change,
+        ...(link !== undefined && { link }),
+        messages,
+      });
+
+      if (ids && reporterUpdate) {
+        await writeOutboxEvent(transaction, ISSUE_REPORTER_UPDATE_TOPIC, {
+          issueId: id,
+          update: reporterUpdate,
+          messageId: null,
+        });
+      }
+
+      return ids !== null;
     });
 
-    if (!changed) {
+    if (!written) {
       throw new IssueEditConflictError();
     }
 
@@ -339,18 +355,30 @@ export class IssuesService {
       messages.push(this.line(actor, statusLine(status, actor.name), false));
     }
 
-    const changed = await this.issues.change({
-      id,
-      version: null,
-      change: {
-        ...(status !== issue.status && { status }),
-        ...(!isInternal && { needsReply: false }),
-      },
-      messages,
-      reporterUpdate: isInternal ? null : { update: 'REPLY', messageIndex: 0 },
+    const written = await this.prisma.$transaction(async (transaction) => {
+      const ids = await this.issues.change(transaction, {
+        id,
+        version: null,
+        change: {
+          ...(status !== issue.status && { status }),
+          ...(!isInternal && { needsReply: false }),
+        },
+        messages,
+      });
+
+      if (ids && !isInternal) {
+        await writeOutboxEvent(transaction, ISSUE_REPORTER_UPDATE_TOPIC, {
+          issueId: id,
+          update: 'REPLY',
+          // The reply itself is the first message added, and the email quotes it.
+          messageId: ids[0] ?? null,
+        });
+      }
+
+      return ids !== null;
     });
 
-    if (!changed) {
+    if (!written) {
       throw new IssueNotFoundError();
     }
 
@@ -367,6 +395,19 @@ export class IssuesService {
     }
 
     return issue;
+  }
+
+  /** A taken reference is drawn again, which is the only reason a write of one is retried. */
+  private async withNewReference(write: () => Promise<CreatedIssue>): Promise<CreatedIssue> {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await write();
+      } catch (error) {
+        if (!isUniqueViolation(error) || attempt === REFERENCE_ATTEMPTS) {
+          throw error;
+        }
+      }
+    }
   }
 
   private actor() {

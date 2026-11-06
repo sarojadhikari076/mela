@@ -8,21 +8,14 @@ import type {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { pageWindow } from '#core/http/pagination.js';
-import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 import { newIssueReference } from '../domain/issue-access.js';
 
-/** The worker emails the reporter: a receipt, a reply, or the report resolved or closed. */
-export const ISSUE_REPORTED_TOPIC = 'issue.reported';
-export const ISSUE_REPORTER_UPDATE_TOPIC = 'issue.reporter_update';
-
 const ACTIVE: IssueStatus[] = ['OPEN', 'IN_PROGRESS'];
-const REFERENCE_ATTEMPTS = 5;
 
 const WITH_THREAD = {
   event: { select: { name: true, slug: true } },
@@ -76,7 +69,7 @@ export type ReporterUpdate = {
 };
 
 /** Enough of a new report to reply about it, which is all its caller needs. */
-type CreatedIssue = { id: string; reference: string };
+export type CreatedIssue = { id: string; reference: string };
 
 type AddMessagesArgs = {
   organizationId: string;
@@ -85,7 +78,13 @@ type AddMessagesArgs = {
   messages: NewMessage[];
 };
 
-type AddReporterMessageArgs = { id: string; organizationId: string; eventId: string };
+type ReporterMessageArgs = {
+  id: string;
+  organizationId: string;
+  eventId: string;
+  status: IssueStatus;
+  messages: NewMessage[];
+};
 
 type RelinkArgs = {
   organizationId: string;
@@ -101,14 +100,12 @@ type ChangeArgs = {
   /** A report to link to, or null to unlink. Undefined leaves the link alone. */
   link?: string | null;
   messages: NewMessage[];
-  /** Which of `messages` the reporter is emailed, if any. */
-  reporterUpdate: { update: ReporterUpdate['update']; messageIndex: number | null } | null;
 };
 
 /**
- * Reads go through the tenant client, which limits door staff to their events. Writes that also
- * queue an email are one plain transaction, filtered by organisation by hand, because the outbox
- * isn't a tenant table.
+ * Reads go through the tenant client, which limits door staff to their events. Writes take their
+ * caller's transaction and filter by organisation by hand, because the thread and the outbox row
+ * an issue change queues have to be saved or lost together.
  */
 @Injectable()
 export class IssuesRepository {
@@ -196,106 +193,80 @@ export class IssuesRepository {
   }
 
   /**
-   * One transaction for the report, its receipt and any urgent notice, so a crash can't leave a
-   * report nobody hears about. A reference that's taken is drawn again.
+   * The report and the thread it opens with. A reference that's taken raises a unique violation,
+   * which the caller answers by drawing another one.
    */
   async create(
+    transaction: Prisma.TransactionClient,
     issue: NewIssue,
-    afterWrite: (transaction: Prisma.TransactionClient, created: CreatedIssue) => Promise<void>,
+    messages: NewMessage[],
   ): Promise<CreatedIssue> {
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        return await this.database.$transaction(async (transaction) => {
-          const created = await transaction.issue.create({
-            data: {
-              ...issue,
-              reference: newIssueReference(),
-              needsReply: issue.source !== 'STAFF',
-            },
-            select: { id: true, reference: true },
-          });
+    const created = await transaction.issue.create({
+      data: {
+        ...issue,
+        reference: newIssueReference(),
+        needsReply: issue.source !== 'STAFF',
+      },
+      select: { id: true, reference: true },
+    });
 
-          await afterWrite(transaction, created);
+    await this.addMessages(transaction, {
+      organizationId: issue.organizationId,
+      eventId: issue.eventId,
+      issueId: created.id,
+      messages,
+    });
 
-          return created;
-        });
-      } catch (error) {
-        if (!isUniqueViolation(error) || attempt >= REFERENCE_ATTEMPTS) {
-          throw error;
-        }
-      }
-    }
+    return created;
   }
 
   /**
    * The version check and the write are one statement, so two people triaging at once can't both
-   * win. A link to another report changes both sides in the same transaction. Returns false when
-   * someone else got there first.
+   * win. A link to another report changes both sides in the same transaction. Returns the ids of
+   * the messages it added, or null when someone else got there first.
    */
-  async change({
-    id,
-    version,
-    change,
-    link,
-    messages,
-    reporterUpdate,
-  }: ChangeArgs): Promise<boolean> {
+  async change(
+    transaction: Prisma.TransactionClient,
+    { id, version, change, link, messages }: ChangeArgs,
+  ): Promise<string[] | null> {
     const { organizationId, eventScope } = this.tenant;
+    const current = await transaction.issue.findFirst({
+      where: { id, organizationId, ...(eventScope && { eventId: { in: [...eventScope] } }) },
+      select: { eventId: true, relatedIssueId: true },
+    });
 
-    return this.database.$transaction(async (transaction) => {
-      const current = await transaction.issue.findFirst({
-        where: { id, organizationId, ...(eventScope && { eventId: { in: [...eventScope] } }) },
-        select: { eventId: true, relatedIssueId: true },
-      });
+    if (!current) {
+      return null;
+    }
 
-      if (!current) {
-        return false;
-      }
+    const { count } = await transaction.issue.updateMany({
+      where: { id, organizationId, ...(version !== null && { version }) },
+      data: {
+        ...change,
+        ...(link !== undefined && { relatedIssueId: link }),
+        version: { increment: 1 },
+        lastActivityAt: new Date(),
+      },
+    });
 
-      const { count } = await transaction.issue.updateMany({
-        where: { id, organizationId, ...(version !== null && { version }) },
-        data: {
-          ...change,
-          ...(link !== undefined && { relatedIssueId: link }),
-          version: { increment: 1 },
-          lastActivityAt: new Date(),
-        },
-      });
+    if (count === 0) {
+      return null;
+    }
 
-      if (count === 0) {
-        return false;
-      }
-
-      if (link !== undefined && link !== current.relatedIssueId) {
-        await this.relink(transaction, {
-          organizationId,
-          id,
-          before: current.relatedIssueId,
-          after: link,
-        });
-      }
-
-      const created = await this.addMessages(transaction, {
+    if (link !== undefined && link !== current.relatedIssueId) {
+      await this.relink(transaction, {
         organizationId,
-        eventId: current.eventId,
-        issueId: id,
-        messages,
+        id,
+        before: current.relatedIssueId,
+        after: link,
       });
+    }
 
-      if (reporterUpdate) {
-        const messageId =
-          reporterUpdate.messageIndex === null
-            ? null
-            : (created[reporterUpdate.messageIndex] ?? null);
-
-        await writeOutboxEvent(transaction, ISSUE_REPORTER_UPDATE_TOPIC, {
-          issueId: id,
-          update: reporterUpdate.update,
-          messageId,
-        });
-      }
-
-      return true;
+    return this.addMessages(transaction, {
+      organizationId,
+      eventId: current.eventId,
+      issueId: id,
+      messages,
     });
   }
 
@@ -324,43 +295,20 @@ export class IssuesRepository {
 
   /** The reporter's own reply, which the tenant isn't known for until the link is checked. */
   async addReporterMessage(
-    issue: AddReporterMessageArgs,
-    body: string,
-    authorName: string,
-    status: IssueStatus,
-    reopenedLine: string | null,
+    transaction: Prisma.TransactionClient,
+    { id, organizationId, eventId, status, messages }: ReporterMessageArgs,
   ): Promise<void> {
-    await this.database.$transaction(async (transaction) => {
-      await transaction.issue.update({
-        where: { id: issue.id },
-        data: {
-          status,
-          ...(status !== 'RESOLVED' && { resolvedAt: null }),
-          needsReply: true,
-          version: { increment: 1 },
-          lastActivityAt: new Date(),
-        },
-      });
-      await this.addMessages(transaction, {
-        organizationId: issue.organizationId,
-        eventId: issue.eventId,
-        issueId: issue.id,
-        messages: [
-          { authorType: 'REPORTER', authorId: null, authorName, body, isInternal: false },
-          ...(reopenedLine
-            ? [
-                {
-                  authorType: 'SYSTEM' as const,
-                  authorId: null,
-                  authorName: 'TicketPulse',
-                  body: reopenedLine,
-                  isInternal: false,
-                },
-              ]
-            : []),
-        ],
-      });
+    await transaction.issue.update({
+      where: { id },
+      data: {
+        status,
+        ...(status !== 'RESOLVED' && { resolvedAt: null }),
+        needsReply: true,
+        version: { increment: 1 },
+        lastActivityAt: new Date(),
+      },
     });
+    await this.addMessages(transaction, { organizationId, eventId, issueId: id, messages });
   }
 
   private async addMessages(

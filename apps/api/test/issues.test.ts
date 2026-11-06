@@ -22,8 +22,8 @@ import { IssueEmailsHandler } from '../src/modules/issues/application/issue-emai
 import {
   ISSUE_REPORTED_TOPIC,
   ISSUE_REPORTER_UPDATE_TOPIC,
-  IssuesRepository,
-} from '../src/modules/issues/infrastructure/issues.repository.js';
+} from '../src/modules/issues/domain/issue-topics.js';
+import { IssuesRepository } from '../src/modules/issues/infrastructure/issues.repository.js';
 import { signOrder } from '../src/modules/orders/index.js';
 
 import {
