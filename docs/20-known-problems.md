@@ -15,10 +15,15 @@ whole register, and it is not loaded into an AI session automatically.
   `pnpm check`, `pnpm build` and 817 integration tests all passed anyway. Before that, the brand
   scope sat on the dashboard shell, so every popover, dialog and toast stayed red, because HeroUI
   portals them to `document.body`. Both were found by driving the running app, neither by reading
-  the code. `apps/dashboard/e2e/organizations.spec.ts` is where a brand-picker spec belongs: pick
-  a colour, assert `<html data-brand>` changes, assert it survives a reload, and assert the
-  storefront's event page carries the organiser's colour. The empty states, skeletons, the sticky
-  bar and Finance's paging are all untested too.
+  the code. The brand picker now has a spec in `apps/dashboard/e2e/organizations.spec.ts` — it
+  asks for the swatches by the `radio` role, which is exactly what the broken version had none of
+  — but **it has never been run**, because the owner's `pnpm dev` holds port 3000. Every selector
+  in it was checked against the running dashboard by hand. The empty states, skeletons, the
+  sticky bar and Finance's paging are still untested.
+- **Changing the brand colour writes an audit entry per click.** Trying six colours in four
+  seconds left six entries. Each one is a true settings change, so none is wrong, but a log read
+  for accountability now carries someone playing with a picker. Worth deciding whether to fold
+  runs of changes together, or leave it.
 
 
 - **A popover in the storefront keeps the house red.** `data-brand` is on the page's own element
