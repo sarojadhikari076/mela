@@ -9,7 +9,6 @@ import type {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '#core/audit/audit-log.js';
 import { isForeignKeyViolation, isUniqueViolation } from '#core/database/prisma-errors.js';
 import { pageWindow } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -20,11 +19,6 @@ import {
 
 import { generateCodes } from '../domain/promo-batch.js';
 import {
-  PromoBatchNotFoundError,
-  PromoCodeEditConflictError,
-  PromoCodeInUseError,
-  PromoCodeLockedError,
-  PromoCodeNotFoundError,
   PromoCodeTakenError,
   PromoLimitTooLowError,
   PromoTicketNotInEventError,
@@ -34,7 +28,6 @@ const WITH_TICKETS = { tickets: { select: { ticketTypeId: true } } } as const;
 const WITHIN_LIMIT_CONSTRAINT = 'promo_code_uses_within_limit';
 /** Eight random characters rarely clash, so this only covers a very unlucky run. */
 const GENERATION_ATTEMPTS = 3;
-const BATCH_TRANSACTION = { maxWait: 10_000, timeout: 30_000 };
 const EXPORT_LIMIT = 50_000;
 
 export type PromoCodeRecord = {
@@ -84,6 +77,14 @@ const toDate = (value: string | null) => (value === null ? null : new Date(value
 
 type PromoTerms = Omit<PromoCodeInput, 'code'>;
 
+type UpdateTermsArgs = {
+  id: string;
+  version: number;
+  input: PromoCodeInput;
+  /** True when the code, the discount type or the value moves, which used codes forbid. */
+  changesTerms: boolean;
+};
+
 function termsColumns(input: PromoTerms) {
   const { discountType, value, currency, maxUses, maxPerCustomer, isActive } = input;
 
@@ -127,7 +128,11 @@ function stateFilter(
   }
 }
 
-function translate(error: unknown): unknown {
+/**
+ * The three ways a promo write can fail in the database, as the errors the API answers with. Its
+ * caller owns the transaction, so it is the caller that catches and asks for the translation.
+ */
+export function asPromoWriteError(error: unknown): unknown {
   if (isUniqueViolation(error)) {
     return new PromoCodeTakenError();
   }
@@ -139,7 +144,11 @@ function translate(error: unknown): unknown {
   return String(error).includes(WITHIN_LIMIT_CONSTRAINT) ? new PromoLimitTooLowError() : error;
 }
 
-const termsOf = ({ discountType, value }: Pick<PromoCodeRecord, 'discountType' | 'value'>) => ({
+/** What an audit entry records about a code: the only two fields a report can't do without. */
+export const termsOf = ({
+  discountType,
+  value,
+}: Pick<PromoCodeRecord, 'discountType' | 'value'>) => ({
   discountType,
   value: String(value),
 });
@@ -149,7 +158,6 @@ export class PromoCodesRepository {
   constructor(
     private readonly prisma: TenantPrismaService,
     private readonly tenant: TenantContext,
-    private readonly audit: AuditLog,
   ) {}
 
   async list(eventId: string): Promise<PromoCodeRecord[]> {
@@ -259,7 +267,27 @@ export class PromoCodesRepository {
     }
   }
 
-  private async insert(
+  /** The row as it is inside a write's own transaction, so an audit entry can quote it. */
+  async findIn(
+    transaction: TenantTransaction,
+    eventId: string,
+    id: string,
+  ): Promise<PromoCodeRecord | null> {
+    const row = await transaction.promoCode.findFirst({
+      where: { id, eventId },
+      include: WITH_TICKETS,
+    });
+
+    return row && toRecord(row);
+  }
+
+  async rowIn(transaction: TenantTransaction, id: string): Promise<PromoCodeRecord> {
+    return toRecord(
+      await transaction.promoCode.findUniqueOrThrow({ where: { id }, include: WITH_TICKETS }),
+    );
+  }
+
+  async insert(
     transaction: TenantTransaction,
     eventId: string,
     input: PromoCodeInput,
@@ -273,190 +301,99 @@ export class PromoCodesRepository {
     return id;
   }
 
-  async create(eventId: string, input: PromoCodeInput): Promise<PromoCodeRecord> {
-    try {
-      return await this.prisma.client.$transaction(async (transaction) => {
-        const id = await this.insert(transaction, eventId, input);
-
-        await this.audit.record(transaction, {
-          organizationId: this.tenant.organizationId,
-          action: 'PROMO_CODE_CREATED',
-          targetId: id,
-          targetLabel: input.code,
-          after: termsOf({ ...input }),
-        });
-
-        return toRecord(
-          await transaction.promoCode.findUniqueOrThrow({
-            where: { id },
-            include: WITH_TICKETS,
-          }),
-        );
-      });
-    } catch (error) {
-      throw translate(error);
-    }
-  }
-
-  /** All of them or none. A clash with an existing code just means trying again for that one. */
-  async createBatch(eventId: string, input: PromoBatchInput): Promise<number> {
+  /**
+   * All of them or none. A clash with an existing code just means trying again for that one, and
+   * `skipDuplicates` is what makes a retry cheap: the codes already taken simply don't land.
+   */
+  async insertBatch(
+    transaction: TenantTransaction,
+    eventId: string,
+    input: PromoBatchInput,
+  ): Promise<number> {
     const { name, prefix, quantity, ticketTypeIds } = input;
     const { organizationId } = this.tenant;
+    const ids: string[] = [];
 
-    try {
-      return await this.prisma.client.$transaction(async (transaction) => {
-        const ids: string[] = [];
-
-        for (
-          let attempt = 0;
-          attempt < GENERATION_ATTEMPTS && ids.length < quantity;
-          attempt += 1
-        ) {
-          const rows = await transaction.promoCode.createManyAndReturn({
-            data: generateCodes(prefix, quantity - ids.length).map((code) => ({
-              ...termsColumns(input),
-              code,
-              batchName: name,
-              eventId,
-              organizationId,
-            })),
-            skipDuplicates: true,
-            select: { id: true },
-          });
-
-          ids.push(...rows.map(({ id }) => id));
-        }
-
-        if (ids.length < quantity) {
-          throw new PromoCodeTakenError();
-        }
-
-        if (ticketTypeIds.length > 0) {
-          await transaction.promoCodeTicket.createManyAndReturn({
-            data: ids.flatMap((promoCodeId) =>
-              ticketTypeIds.map((ticketTypeId) => ({
-                promoCodeId,
-                ticketTypeId,
-                eventId,
-                organizationId,
-              })),
-            ),
-          });
-        }
-
-        await this.audit.record(transaction, {
+    for (let attempt = 0; attempt < GENERATION_ATTEMPTS && ids.length < quantity; attempt += 1) {
+      const rows = await transaction.promoCode.createManyAndReturn({
+        data: generateCodes(prefix, quantity - ids.length).map((code) => ({
+          ...termsColumns(input),
+          code,
+          batchName: name,
+          eventId,
           organizationId,
-          action: 'PROMO_BATCH_GENERATED',
-          targetId: eventId,
-          targetLabel: name,
-          after: { ...termsOf(input), quantity: String(quantity) },
-        });
+        })),
+        skipDuplicates: true,
+        select: { id: true },
+      });
 
-        return ids.length;
-      }, BATCH_TRANSACTION);
-    } catch (error) {
-      throw translate(error);
+      ids.push(...rows.map(({ id }) => id));
     }
+
+    if (ids.length < quantity) {
+      throw new PromoCodeTakenError();
+    }
+
+    if (ticketTypeIds.length > 0) {
+      await transaction.promoCodeTicket.createManyAndReturn({
+        data: ids.flatMap((promoCodeId) =>
+          ticketTypeIds.map((ticketTypeId) => ({
+            promoCodeId,
+            ticketTypeId,
+            eventId,
+            organizationId,
+          })),
+        ),
+      });
+    }
+
+    return ids.length;
   }
 
   /** Stops a leaked batch in one go, and each code's use count stays as it was. */
-  async setBatchActive(eventId: string, name: string, isActive: boolean): Promise<void> {
-    await this.prisma.client.$transaction(async (transaction) => {
-      const { count } = await transaction.promoCode.updateMany({
-        where: { eventId, batchName: name },
-        data: { isActive, version: { increment: 1 } },
-      });
-
-      if (count === 0) {
-        throw new PromoBatchNotFoundError();
-      }
-
-      await this.audit.record(transaction, {
-        organizationId: this.tenant.organizationId,
-        action: isActive ? 'PROMO_BATCH_RESUMED' : 'PROMO_BATCH_PAUSED',
-        targetId: eventId,
-        targetLabel: name,
-      });
-    });
-  }
-
-  /** Used codes keep their terms, so reports can always say what a code really gave away. */
-  async update(
+  async setBatchActive(
+    transaction: TenantTransaction,
     eventId: string,
-    id: string,
-    version: number,
-    input: PromoCodeInput,
-  ): Promise<PromoCodeRecord> {
-    try {
-      return await this.prisma.client.$transaction(async (transaction) => {
-        const current = await transaction.promoCode.findFirst({ where: { id, eventId } });
+    name: string,
+    isActive: boolean,
+  ): Promise<number> {
+    const { count } = await transaction.promoCode.updateMany({
+      where: { eventId, batchName: name },
+      data: { isActive, version: { increment: 1 } },
+    });
 
-        if (!current) {
-          throw new PromoCodeNotFoundError();
-        }
-
-        const { code, discountType, value } = columnsOf(input);
-        const changesTerms =
-          code !== current.code || discountType !== current.discountType || value !== current.value;
-        const { count } = await transaction.promoCode.updateMany({
-          where: { id, eventId, version, ...(changesTerms && { used: 0 }) },
-          data: { ...columnsOf(input), version: { increment: 1 } },
-        });
-
-        if (count === 0) {
-          throw current.version === version && changesTerms
-            ? new PromoCodeLockedError()
-            : new PromoCodeEditConflictError();
-        }
-
-        await transaction.promoCodeTicket.deleteMany({ where: { promoCodeId: id } });
-        await this.linkTickets(transaction, eventId, id, input.ticketTypeIds);
-        await this.audit.record(transaction, {
-          organizationId: this.tenant.organizationId,
-          action: 'PROMO_CODE_CHANGED',
-          targetId: id,
-          targetLabel: code,
-          before: termsOf(current),
-          after: termsOf({ discountType, value }),
-        });
-
-        return toRecord(
-          await transaction.promoCode.findUniqueOrThrow({
-            where: { id },
-            include: WITH_TICKETS,
-          }),
-        );
-      });
-    } catch (error) {
-      throw translate(error);
-    }
+    return count;
   }
 
-  remove(eventId: string, id: string): Promise<void> {
-    return this.prisma.client.$transaction(async (transaction) => {
-      const current = await transaction.promoCode.findFirst({ where: { id, eventId } });
-
-      if (!current) {
-        throw new PromoCodeNotFoundError();
-      }
-
-      // `used` in the same statement, so a checkout can't take a use as this runs.
-      const { count } = await transaction.promoCode.deleteMany({
-        where: { id, eventId, used: 0 },
-      });
-
-      if (count === 0) {
-        throw new PromoCodeInUseError();
-      }
-
-      await this.audit.record(transaction, {
-        organizationId: this.tenant.organizationId,
-        action: 'PROMO_CODE_DELETED',
-        targetId: id,
-        targetLabel: current.code,
-        before: termsOf(current),
-      });
+  /**
+   * `used: 0` goes in the same statement as the version check when the terms change, so a code
+   * someone is spending right now keeps the terms it was spent on. Returns the rows it changed.
+   */
+  async updateTerms(
+    transaction: TenantTransaction,
+    eventId: string,
+    { id, version, input, changesTerms }: UpdateTermsArgs,
+  ): Promise<number> {
+    const { count } = await transaction.promoCode.updateMany({
+      where: { id, eventId, version, ...(changesTerms && { used: 0 }) },
+      data: { ...columnsOf(input), version: { increment: 1 } },
     });
+
+    if (count === 0) {
+      return 0;
+    }
+
+    await transaction.promoCodeTicket.deleteMany({ where: { promoCodeId: id } });
+    await this.linkTickets(transaction, eventId, id, input.ticketTypeIds);
+
+    return count;
+  }
+
+  /** `used` in the same statement, so a checkout can't take a use as this runs. */
+  async deleteUnused(transaction: TenantTransaction, eventId: string, id: string): Promise<number> {
+    const { count } = await transaction.promoCode.deleteMany({ where: { id, eventId, used: 0 } });
+
+    return count;
   }
 
   /** For duplicating an event. Uses start again, and dates have already moved. */

@@ -12,19 +12,35 @@ import {
   type PromoCodeView,
 } from '@ticketpulse/contracts';
 
+import { AuditLog } from '#core/audit/audit-log.js';
 import { toCsv } from '#core/http/csv.js';
 import { parseVersion } from '#core/http/if-match.js';
 import { toPage } from '#core/http/pagination.js';
-import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+import {
+  TenantPrismaService,
+  type TenantTransaction,
+} from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
-import { PromoBatchTooLargeError, PromoCodeNotFoundError } from '../domain/promo-errors.js';
-import { copyableCodes, promoState } from '../domain/promo-rules.js';
 import {
+  PromoBatchNotFoundError,
+  PromoBatchTooLargeError,
+  PromoCodeEditConflictError,
+  PromoCodeInUseError,
+  PromoCodeLockedError,
+  PromoCodeNotFoundError,
+} from '../domain/promo-errors.js';
+import { changesTerms, copyableCodes, promoState } from '../domain/promo-rules.js';
+import {
+  asPromoWriteError,
   PromoCodesRepository,
   type PromoCodeRecord,
+  termsOf,
 } from '../infrastructure/promo-codes.repository.js';
+
+const BATCH_TRANSACTION = { maxWait: 10_000, timeout: 30_000 };
 
 const MAX_CODES_PER_EVENT = 20_000;
 const BASIS_POINTS_PER_PERCENT = 100;
@@ -36,8 +52,11 @@ const shifted = (date: Date | null, byMs: number) =>
 @Injectable()
 export class PromoCodesService {
   constructor(
+    private readonly prisma: TenantPrismaService,
     private readonly codes: PromoCodesRepository,
     private readonly events: EventsService,
+    private readonly audit: AuditLog,
+    private readonly tenant: TenantContext,
     private readonly clock: Clock,
   ) {}
 
@@ -101,20 +120,66 @@ export class PromoCodesService {
       throw new PromoBatchTooLargeError();
     }
 
-    return { name: input.name, created: await this.codes.createBatch(eventId, input) };
+    const created = await this.write(async () =>
+      this.prisma.client.$transaction(async (transaction) => {
+        const count = await this.codes.insertBatch(transaction, eventId, input);
+
+        await this.audit.record(transaction, {
+          organizationId: this.tenant.organizationId,
+          action: 'PROMO_BATCH_GENERATED',
+          targetId: eventId,
+          targetLabel: input.name,
+          after: { ...termsOf(input), quantity: String(input.quantity) },
+        });
+
+        return count;
+      }, BATCH_TRANSACTION),
+    );
+
+    return { name: input.name, created };
   }
 
   async setBatchActive(eventId: string, name: string, isActive: boolean): Promise<void> {
     await this.events.find(eventId);
-    await this.codes.setBatchActive(eventId, name, isActive);
+    await this.prisma.client.$transaction(async (transaction) => {
+      const count = await this.codes.setBatchActive(transaction, eventId, name, isActive);
+
+      if (count === 0) {
+        throw new PromoBatchNotFoundError();
+      }
+
+      await this.audit.record(transaction, {
+        organizationId: this.tenant.organizationId,
+        action: isActive ? 'PROMO_BATCH_RESUMED' : 'PROMO_BATCH_PAUSED',
+        targetId: eventId,
+        targetLabel: name,
+      });
+    });
   }
 
   async create(eventId: string, input: PromoCodeInput): Promise<PromoCodeView> {
     await this.events.find(eventId);
 
-    return this.toView(await this.codes.create(eventId, input));
+    const record = await this.write(async () =>
+      this.prisma.client.$transaction(async (transaction) => {
+        const id = await this.codes.insert(transaction, eventId, input);
+
+        await this.audit.record(transaction, {
+          organizationId: this.tenant.organizationId,
+          action: 'PROMO_CODE_CREATED',
+          targetId: id,
+          targetLabel: input.code,
+          after: termsOf(input),
+        });
+
+        return this.codes.rowIn(transaction, id);
+      }),
+    );
+
+    return this.toView(record);
   }
 
+  /** Used codes keep their terms, so reports can always say what a code really gave away. */
   async update(
     eventId: string,
     id: string,
@@ -127,7 +192,43 @@ export class PromoCodesService {
       throw new PromoCodeNotFoundError();
     }
 
-    return this.toView(await this.codes.update(eventId, id, parseVersion(ifMatch), input));
+    const version = parseVersion(ifMatch);
+    const record = await this.write(async () =>
+      this.prisma.client.$transaction(async (transaction) => {
+        const before = await this.codes.findIn(transaction, eventId, id);
+
+        if (!before) {
+          throw new PromoCodeNotFoundError();
+        }
+
+        const locksTerms = changesTerms(before, input);
+        const count = await this.codes.updateTerms(transaction, eventId, {
+          id,
+          version,
+          input,
+          changesTerms: locksTerms,
+        });
+
+        if (count === 0) {
+          throw before.version === version && locksTerms
+            ? new PromoCodeLockedError()
+            : new PromoCodeEditConflictError();
+        }
+
+        await this.audit.record(transaction, {
+          organizationId: this.tenant.organizationId,
+          action: 'PROMO_CODE_CHANGED',
+          targetId: id,
+          targetLabel: input.code,
+          before: termsOf(before),
+          after: termsOf(input),
+        });
+
+        return this.codes.rowIn(transaction, id);
+      }),
+    );
+
+    return this.toView(record);
   }
 
   async remove(eventId: string, id: string): Promise<void> {
@@ -137,7 +238,34 @@ export class PromoCodesService {
       throw new PromoCodeNotFoundError();
     }
 
-    await this.codes.remove(eventId, id);
+    await this.prisma.client.$transaction(async (transaction) => {
+      const before = await this.codes.findIn(transaction, eventId, id);
+
+      if (!before) {
+        throw new PromoCodeNotFoundError();
+      }
+
+      if ((await this.codes.deleteUnused(transaction, eventId, id)) === 0) {
+        throw new PromoCodeInUseError();
+      }
+
+      await this.audit.record(transaction, {
+        organizationId: this.tenant.organizationId,
+        action: 'PROMO_CODE_DELETED',
+        targetId: id,
+        targetLabel: before.code,
+        before: termsOf(before),
+      });
+    });
+  }
+
+  /** A taken code, a ticket from another event and a limit below the uses already taken. */
+  private async write<T>(run: () => Promise<T>): Promise<T> {
+    try {
+      return await run();
+    } catch (error) {
+      throw asPromoWriteError(error);
+    }
   }
 
   listRecords(eventId: string): Promise<PromoCodeRecord[]> {

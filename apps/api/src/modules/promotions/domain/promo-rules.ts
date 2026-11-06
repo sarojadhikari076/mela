@@ -74,3 +74,17 @@ export function copyableCodes<Code extends { ticketTypeIds: string[] }>(
       : [{ ...code, ticketTypeIds }];
   });
 }
+
+export type PromoCodeTerms = { code: string; discountType: PromoDiscountType; value: number };
+
+/**
+ * What a code gives away. Changing any of it on a code someone has already spent would rewrite
+ * history, so a used code is locked to the terms it was spent on.
+ */
+export function changesTerms(before: PromoCodeTerms, after: PromoCodeTerms): boolean {
+  return (
+    before.code !== after.code ||
+    before.discountType !== after.discountType ||
+    before.value !== after.value
+  );
+}
