@@ -204,6 +204,28 @@ describe('find my tickets', () => {
     await verify(email, code).expect(422);
   });
 
+  /**
+   * `spendAttempt` counts **before** the code is compared, and its comment says that is so
+   * parallel guesses cannot share one attempt. Nothing tested the parallel half, which is the
+   * only half that needed a test: counting after comparing would let a script fire fifty guesses
+   * at once and spend one attempt, which is the whole of the lockout gone.
+   */
+  it('spends one attempt per guess even when they arrive at once', async () => {
+    const email = address();
+
+    await addOrder(email);
+    await handler.handle({ email });
+
+    const code = codeSentTo(email);
+    const wrong = code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA';
+
+    // Six at once against a limit of five. If attempts were counted after comparing, every one
+    // of these would read the same count and the right code would still work afterwards.
+    await Promise.all(Array.from({ length: 6 }, () => verify(email, wrong)));
+
+    await verify(email, code).expect(422);
+  });
+
   it('refuses an expired code, and one sent to someone else', async () => {
     const email = address();
     const other = address();

@@ -60,7 +60,9 @@ async function FeaturedEvent() {
         {/* The scrim stays dark in both themes, like the sign-in artwork, so the type on it is
             always white on dark and never has to be measured twice. */}
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t from-black/90 via-black/55 to-transparent p-5 pt-20 text-white">
-          <Heading level={2} className="text-2xl leading-[1.05] wrap-break-word">
+          {/* The scrim is dark in both themes, so this takes its white rather than the
+              theme's foreground, which would be near-black in light mode. */}
+          <Heading level={2} className="text-2xl leading-[1.05] wrap-break-word text-inherit">
             {name}
           </Heading>
           <Paragraph size="sm" className="text-white/80">

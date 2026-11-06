@@ -58,7 +58,9 @@ function EmergencyNote({ isProminent }: EmergencyNoteProps) {
       role={isProminent ? 'alert' : undefined}
     >
       <TriangleExclamation aria-hidden className="mt-0.5 size-4 shrink-0" />
-      <Paragraph>
+      {/* The box owns the colour and the size, and `Paragraph` would otherwise impose its own
+          `text-foreground` and `text-base` — which on the danger background fails contrast. */}
+      <Paragraph size="sm" className="text-inherit">
         <strong>If anyone is in danger, call 999 now</strong>, or tell a steward or security on
         site. Reports go to the organiser’s team, who aren’t watching around the clock.
       </Paragraph>

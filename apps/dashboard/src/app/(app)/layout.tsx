@@ -123,7 +123,8 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                   role="status"
                 >
                   <TriangleExclamation aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  <Paragraph>
+                  {/* The banner owns the colour and the size; see `report-issue-form.tsx`. */}
+                  <Paragraph size="sm" className="text-inherit">
                     <strong>TicketPulse has suspended {active.name}.</strong> “
                     {active.suspension.reason}” Nothing sells, and you can only read, refund and
                     scan until it’s lifted. Reply to TicketPulse support to sort it out.

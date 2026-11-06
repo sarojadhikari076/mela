@@ -47,14 +47,16 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-site gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] sm:px-8">
         <div className="flex flex-col gap-3 text-sm text-muted">
           <Logo />
-          <Paragraph className="max-w-xs text-pretty">
+          <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
             Tickets for festivals and independent events, with honest all-in prices.
           </Paragraph>
-          <Paragraph className="max-w-xs text-pretty">
+          <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
             Organisers sell their own tickets. TicketPulse issues them on their behalf.
           </Paragraph>
           {LEGAL.entityDetails && (
-            <Paragraph className="max-w-xs text-pretty">{LEGAL.entityDetails}</Paragraph>
+            <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
+              {LEGAL.entityDetails}
+            </Paragraph>
           )}
         </div>
         {COLUMNS.map(({ title, links }) => (

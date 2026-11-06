@@ -597,6 +597,54 @@ describe('orders in the dashboard', () => {
       expect(text).not.toContain(mine.code);
     });
 
+    /**
+     * Doc 18's Phase 5 named `exportSalesByEvent` — the Finance download — as a high-risk gap
+     * with no test. The risk is not the CSV: it is that the figures come back from SQL as
+     * `bigint` and are divided into pounds in JavaScript, which is the shape of bug that
+     * `inCurrency` was introduced to stop elsewhere (Phase 2, slice 5).
+     */
+    it('gives Finance every event, with the fee as the difference between the two totals', async () => {
+      await addOrder({ email: 'finance@example.com' });
+
+      const { text, headers } = await get('/sales/events/export').expect(200);
+      const [header, ...rows] = text.trim().split('\r\n');
+
+      expect(headers['content-type']).toContain('text/csv');
+      expect(header).toBe(
+        'Event,Orders,Items sold,Buyers paid,You receive,TicketPulse fee,Currency',
+      );
+
+      const riverside = rows.find((row) => row.startsWith('Riverside Festival'));
+      const [, , , gross, net, fee, currency] = (riverside ?? '').split(',');
+
+      expect(currency).toBe('GBP');
+      // Pounds with two decimals, and our fee is exactly what the organiser does not receive.
+      expect(gross).toMatch(/^\d+\.\d{2}$/);
+      expect(Number(fee).toFixed(2)).toBe((Number(gross) - Number(net)).toFixed(2));
+    });
+
+    it('keeps the Finance download to the roles that may read money', async () => {
+      const door = await createAccount(app);
+
+      await addMember(app, organizationId, door, 'door_staff');
+      await get('/sales/events/export', door).expect(403);
+    });
+
+    it('records a Finance download in the audit log, with its row count', async () => {
+      await addOrder({ email: 'audited-sales@example.com' });
+
+      const { text } = await get('/sales/events/export').expect(200);
+      const entry = await prisma.auditLog.findFirstOrThrow({
+        where: { organizationId, action: 'DATA_EXPORTED', targetLabel: 'every event' },
+        orderBy: { id: 'desc' },
+      });
+
+      expect(entry.after).toMatchObject({
+        export: 'sales',
+        rows: String(text.trim().split('\r\n').length - 1),
+      });
+    });
+
     it('records who downloaded what, and how many rows, never the rows', async () => {
       const order = await addOrder({ email: 'audited@example.com' });
       const { text } = await get(`/orders/export?eventId=${eventId}`).expect(200);
