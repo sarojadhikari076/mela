@@ -8,6 +8,7 @@ import {
   AccountReconciliationProcessor,
 } from './application/account-reconciliation.processor.js';
 import { AccountReconciliation } from './application/account-reconciliation.service.js';
+import { PayoutAccountWriter } from './application/payout-account-writer.service.js';
 import { PayoutAccountsService } from './application/payout-accounts.service.js';
 import { StripeWebhookHandler } from './application/stripe-webhook.handler.js';
 import { StripeWebhookProcessor } from './application/stripe-webhook.processor.js';
@@ -24,6 +25,7 @@ import { WebhookEventsRepository } from './infrastructure/webhook-events.reposit
     AccountReconciliationProcessor,
     PaymentAccountsRepository,
     PayoutAccountsService,
+    PayoutAccountWriter,
     StripeWebhookHandler,
     StripeWebhookProcessor,
     WebhookEventsRepository,

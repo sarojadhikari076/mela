@@ -28,7 +28,7 @@ import {
   MEMBER_ROLE_CHANGED_TOPIC,
   TEAM_NOTICE_TOPIC,
 } from '../src/modules/organizations/infrastructure/team-notices.js';
-import { PaymentAccountsRepository } from '../src/modules/payments/infrastructure/payment-accounts.repository.js';
+import { PayoutAccountWriter } from '../src/modules/payments/application/payout-account-writer.service.js';
 import { EventReminders } from '../src/modules/ticketing/application/event-reminders.service.js';
 import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
 import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
@@ -336,13 +336,13 @@ describe('notification emails', () => {
       const { stripeAccountId } = await prisma.paymentAccount.findUniqueOrThrow({
         where: { organizationId },
       });
-      const accounts = app.get(PaymentAccountsRepository, { strict: false });
+      const writer = app.get(PayoutAccountWriter, { strict: false });
       const needsDetails = { chargesEnabled: false, payoutsEnabled: false, detailsDue: true };
 
       await app.get(ClsService, { strict: false }).run(async () => {
         app.get(AuditLog, { strict: false }).enter(SYSTEM_ACTOR);
-        await accounts.applyState(stripeAccountId, 'Riverside Festival', needsDetails);
-        await accounts.applyState(stripeAccountId, 'Riverside Festival', needsDetails);
+        await writer.applyState(stripeAccountId, 'Riverside Festival', needsDetails);
+        await writer.applyState(stripeAccountId, 'Riverside Festival', needsDetails);
       });
 
       const rows = await queued(TEAM_NOTICE_TOPIC, 'organizationId', organizationId);

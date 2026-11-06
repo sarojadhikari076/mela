@@ -8,6 +8,8 @@ import { walletDomain } from '../domain/wallet-domain.js';
 import { PaymentAccountsRepository } from '../infrastructure/payment-accounts.repository.js';
 import { PaymentGateway } from '../infrastructure/payment-gateway.js';
 
+import { PayoutAccountWriter } from './payout-account-writer.service.js';
+
 /**
  * Stripe's word on a connected account, saved and recorded as TicketPulse. The webhook calls this
  * for one account, and the hourly run for all of them, so a missed webhook is caught within the hour.
@@ -21,6 +23,7 @@ export class AccountReconciliation {
     private readonly cls: ClsService,
     private readonly audit: AuditLog,
     private readonly accounts: PaymentAccountsRepository,
+    private readonly writer: PayoutAccountWriter,
     private readonly gateway: PaymentGateway,
     env: EnvService,
   ) {
@@ -60,7 +63,7 @@ export class AccountReconciliation {
 
     await this.cls.run(async () => {
       this.audit.enter(SYSTEM_ACTOR);
-      await this.accounts.applyState(stripeAccountId, name, state);
+      await this.writer.applyState(stripeAccountId, name, state);
     });
 
     if (state.chargesEnabled && this.walletDomain && account.walletDomain !== this.walletDomain) {
@@ -82,7 +85,7 @@ export class AccountReconciliation {
 
     await this.cls.run(async () => {
       this.audit.enter(SYSTEM_ACTOR);
-      await this.accounts.disconnect(stripeAccountId, name, at);
+      await this.writer.disconnect(stripeAccountId, name, at);
     });
     this.logger.warn({ stripeAccountId }, 'A connected account left Stripe or TicketPulse');
 

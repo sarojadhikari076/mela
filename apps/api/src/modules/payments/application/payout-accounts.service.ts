@@ -12,10 +12,13 @@ import {
 } from '../infrastructure/payment-accounts.repository.js';
 import { PaymentGateway } from '../infrastructure/payment-gateway.js';
 
+import { PayoutAccountWriter } from './payout-account-writer.service.js';
+
 @Injectable()
 export class PayoutAccountsService {
   constructor(
     private readonly accounts: PaymentAccountsRepository,
+    private readonly writer: PayoutAccountWriter,
     private readonly gateway: PaymentGateway,
     private readonly tenant: TenantContext,
     private readonly env: EnvService,
@@ -70,9 +73,9 @@ export class PayoutAccountsService {
     const stripeAccountId = await this.gateway.createAccount({ organizationId, name, email });
 
     if (isReconnecting) {
-      await this.accounts.reconnect(organizationId, name, stripeAccountId);
+      await this.writer.reconnect(organizationId, name, stripeAccountId);
     } else {
-      await this.accounts.create(organizationId, name, stripeAccountId);
+      await this.writer.connect(organizationId, name, stripeAccountId);
     }
 
     const kept = await this.accounts.findByOrganization(organizationId);
@@ -94,7 +97,7 @@ export class PayoutAccountsService {
       return this.current();
     }
 
-    await this.accounts.applyState(
+    await this.writer.applyState(
       account.stripeAccountId,
       await this.accounts.organizationName(organizationId),
       await this.gateway.retrieveAccount(account.stripeAccountId),
