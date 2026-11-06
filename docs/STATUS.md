@@ -14,37 +14,37 @@ under 80 lines.** Detail belongs elsewhere.
 
 ## Now
 
-- **Phase:** doc 18's hardening pass. Phase 0, Phase 2 and Phase 3 are complete; Phase 4's
-  groundwork, its four drawers and its polling are done. Phase 1 has two guardrails left.
-- **Feature work:** none in progress. Everything built is listed in doc 19, waiting for the owner.
+- **Phase:** preparing for the release gate and a first real sale. The owner has opened the gate:
+  deployment, a GitHub repository and live Stripe are the work now. The platform stack is doc 10's
+  as decided (Vercel, Railway, Neon, R2, Cloudflare, Resend). **AWS and Terraform were considered
+  and rejected on cost**, on 6 November 2026.
+- **Blocking everything:** there is no domain yet. Without one, Resend delivers no buyer email,
+  cookies can't span subdomains, and Apple sign-in and wallets can't work (doc 20).
+- **Doc 18:** Phases 0, 2 and 3 are complete, Phase 4 is done but for its live tables, Phase 7's
+  items 8 to 12 are done. Phase 1 has two guardrails left, and Phases 5 and 6 are untouched.
 - **Build order:** backend and dashboard first, then the storefront, as end-to-end slices of API,
   backend and UI. Use HeroUI components wherever one exists (doc 14, decisions 041 and 042).
-- **Everything stays on this machine** until the release gate in doc 12. No GitHub repository, no
-  push, no deploy.
 
 ## Next step
 
-**Nothing is waiting on Claude to verify.** Phase 2 to 4's work passes every check, the browser
-suite included.
+**In progress, this session:** the release gate's work, in doc 12's order, plus doc 18's Phase 7
+launch gaps. Done so far: the tenant foreign keys and the `starts_at` index, outbox retention,
+Resend, Sentry on the servers, and the door app's error screens.
 
-**For Claude, in order:**
+**Still to do, in order:**
 
-1. Phase 1's two remaining guardrails: the native-JSX restriction, and the four
-   tests-as-guardrails (route ability coverage, repository table ownership, response contracts,
-   route states). Route ability coverage is now done, inside `authorization.test.ts`. Doc 18 lists
-   each of the others with its measured violation count.
-2. Phase 4's live tables, the piece left in it. Doc 18's open question 9 asks which are worth
-   moving into the query cache, because each one trades a streamed first paint for a cached read.
-3. The event page's JavaScript is 308 KB against doc 11's 150 KB budget. The owner has raised the
-   budget to 200 KB and asked for it to be enforced (doc 18, Phase 6). Start with loading the
-   ticket picker after first paint.
+1. Doc 18's Phase 7 items 1 to 7: legal pages and acceptance at checkout, hold limits and a bot
+   check, the stored VAT rate applied to orders, entry windows, renaming an organisation, the four
+   platform actions that email nobody, and discovery opt-in.
+2. The release gate itself (doc 12): the GitHub repository, the first push, CI, staging, and the
+   three proofs it asks for — Prisma on Neon's pooled endpoint, the oversell test on staging, and
+   image upload on R2.
+3. Phase 1's two guardrails: the native-JSX restriction and the three remaining
+   tests-as-guardrails (repository table ownership, response contracts, route states).
+4. Phase 4's live tables, and Phase 6's 200 KB budget on the event page, now 308 KB.
 
-**Every check passes.** `pnpm check` 44 of 44 with 325 unit tests, `pnpm test:integration` 807 of
-807, `pnpm build` 16 of 16, and `pnpm test:e2e` 161 dashboard tests in 3.4 minutes plus 6 for the
-door app, with the development database reading the same counts before and after it.
-
-**For the owner:** doc 19 says what to test and how. Start with its first section: nothing an
-organiser can see should have changed in Phase 2 to 4, and that is the test.
+**For the owner:** doc 19 says what to test and how. The things only you can do are listed at the
+end of doc 20, and a domain is the first of them.
 
 ## Local data and test data
 
@@ -64,16 +64,14 @@ organiser can see should have changed in Phase 2 to 4, and that is the test.
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
+- Opened the release gate's work. Considered AWS with Terraform and rejected it on cost, keeping
+  doc 10's stack. Closed doc 18's Phase 7 items 8 to 12: the five tables' composite tenant keys and
+  the `occurrence` index, published outbox rows deleted after 7 days, Resend behind `EmailSender`
+  with a boot that fails in production without a key, Sentry on the servers only, and the door
+  app's two error screens.
 - Finished Phase 2 by moving the last nine repositories' orchestration up a layer, money and
-  inventory last, so no repository writes an audit entry, publishes an event or sends a live signal
-  any more. Did Phase 3: one `GRANTS` table in contracts behind `@RequireAbility`, with fifteen
-  role constants and `lib/roles.ts` deleted. Started Phase 4: a query cache the live stream keeps
-  current, and four drawers on it. Two things the plan hadn't foreseen: CASL's `manage` is a
-  wildcard that would have let event managers refund, and `z.string().nullable()` was published as
-  `string[]` for 28 fields, four of them on a buyer's checkout.
+  inventory last. Did Phase 3: one `GRANTS` table in contracts behind `@RequireAbility`. Started
+  Phase 4: a query cache the live stream keeps current, and four drawers on it.
 - Gave the browser suite its own throwaway database, Redis database and buckets, added
-  `pnpm db:reset`, reshaped the seed into a full, a partial and an empty event plus a second, empty
-  organisation, and split this file's test scripts and problem register into docs 19 and 20.
-- Phase 2, slices 8 and 9: `guests.service.ts` and `platform-read.repository.ts` split by subject,
-  the five dashboard drawers split into fifteen files, and orchestration moved out of
-  `infrastructure/` in four modules.
+  `pnpm db:reset`, reshaped the seed into a full, a partial and an empty event, and split this
+  file's test scripts and problem register into docs 19 and 20.

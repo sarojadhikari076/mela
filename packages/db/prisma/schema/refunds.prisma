@@ -28,7 +28,7 @@ enum RefundRunStatus {
 model RefundRun {
   id             String          @id @default(uuid(7)) @db.Uuid
   organizationId String          @map("organization_id") @db.Uuid
-  eventId        String          @unique @map("event_id") @db.Uuid
+  eventId        String          @map("event_id") @db.Uuid
   status         RefundRunStatus @default(RUNNING)
   // Goes up with each retry, so orders that failed are tried again.
   attempt        Int             @default(1)
@@ -37,7 +37,10 @@ model RefundRun {
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
 
   refunds Refund[]
+  event   Event    @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
+  // One run per event, and the pair is also what Event's side of the relation points at.
+  @@unique([eventId, organizationId])
   @@index([organizationId])
   @@index([status])
   @@map("refund_run")
@@ -70,8 +73,9 @@ model Refund {
   noticeSentAt   DateTime?    @map("notice_sent_at") @db.Timestamptz
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
 
-  order Order      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order Order      @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
   run   RefundRun? @relation(fields: [runId], references: [id], onDelete: Restrict)
+  event Event      @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@unique([orderId, clientKey])
   @@index([organizationId])

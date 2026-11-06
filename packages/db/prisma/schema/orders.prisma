@@ -83,6 +83,9 @@ model Order {
 
   issues Issue[]
 
+  // The target of the composite foreign keys on an order's answers, timeline and refunds, so a
+  // row can't point at an order in another organization. See doc 06.
+  @@unique([id, organizationId])
   @@index([organizationId, createdAt])
   @@index([eventId, paidAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, paidAt(sort: Desc), id(sort: Desc)])
@@ -138,8 +141,9 @@ model OrderAnswer {
   isSensitive    Boolean  @default(false) @map("is_sensitive")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  order Order      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order Order      @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
   item  OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  event Event      @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([orderId])
   @@index([orderItemId])
@@ -188,6 +192,8 @@ model IssuedTicket {
 
   @@unique([orderItemId, position])
   @@unique([eventId, manualCode])
+  // The target of the composite foreign key on a scan.
+  @@unique([id, organizationId])
   @@index([orderId])
   @@index([organizationId])
   @@index([eventId, updatedAt])
@@ -207,7 +213,7 @@ model OrderEvent {
   data           Json     @default("{}")
   occurredAt     DateTime @map("occurred_at") @db.Timestamptz
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order Order @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([orderId, occurredAt(sort: Desc)])
   @@index([organizationId])

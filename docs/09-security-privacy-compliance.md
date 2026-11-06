@@ -109,7 +109,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 | Attendee reports | An issue holds a reporter's contact details and what they wrote, which can be health or safety information. Only the organiser's owners, admins, event managers and the event's door staff read them, and finance can't. The form says who will read it, and that it isn't watched around the clock. Reports are refused for drafts and for events over 30 days past. Retention is an open question (doc 16) |
 | Rights requests | Self-service export and erasure tooling |
 | Erasure | Pseudonymise personal fields while keeping financial records as legally required |
-| Retention | Define per data type, and run a scheduled purge |
+| Retention | Define per data type, and run a scheduled purge. A daily job removes health-related answers 30 days after the event, closed checkouts after 30 days, and published outbox events after 7 (doc 14, decision 300). The audit log and attendee reports have no rule yet, both waiting on the solicitor (doc 16) |
 | International transfers | Record the transfer mechanism per vendor |
 | Breach response | 72-hour ICO process in the runbook |
 | Children | Under-age attendees need care. Buyers must be adults **Legal review** |

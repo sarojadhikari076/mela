@@ -1,6 +1,8 @@
-import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
+import { InjectQueue, Processor } from '@nestjs/bullmq';
 import type { OnApplicationBootstrap } from '@nestjs/common';
 import { Queue } from 'bullmq';
+
+import { ReportingWorkerHost } from '../queue/reporting-worker-host.js';
 
 import { OutboxRelay } from './outbox-relay.service.js';
 import {
@@ -10,7 +12,7 @@ import {
 } from './outbox.constants.js';
 
 @Processor(OUTBOX_RELAY_QUEUE)
-export class OutboxRelayProcessor extends WorkerHost implements OnApplicationBootstrap {
+export class OutboxRelayProcessor extends ReportingWorkerHost implements OnApplicationBootstrap {
   constructor(
     @InjectQueue(OUTBOX_RELAY_QUEUE) private readonly queue: Queue,
     private readonly relay: OutboxRelay,

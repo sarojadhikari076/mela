@@ -1,13 +1,15 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { Processor } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
+
+import { ReportingWorkerHost } from '../queue/reporting-worker-host.js';
 
 import { DomainEventRegistry } from './domain-event-registry.js';
 import { DOMAIN_EVENTS_QUEUE } from './outbox.constants.js';
 
 /** A handler that throws fails the job, so the queue retries it. */
 @Processor(DOMAIN_EVENTS_QUEUE)
-export class DomainEventsProcessor extends WorkerHost {
+export class DomainEventsProcessor extends ReportingWorkerHost {
   private readonly logger = new Logger(DomainEventsProcessor.name);
 
   constructor(private readonly registry: DomainEventRegistry) {

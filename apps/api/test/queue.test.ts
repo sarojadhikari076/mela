@@ -1,12 +1,17 @@
-import { BullModule, InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
+import { BullModule, InjectQueue, Processor } from '@nestjs/bullmq';
 import type { INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import * as Sentry from '@sentry/nestjs';
 import { Queue, QueueEvents, type Job } from 'bullmq';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CoreModule } from '#core/core.module.js';
 import { HeartbeatWorkerModule } from '#core/heartbeat/heartbeat-worker.module.js';
 import { HEARTBEAT_KEY, HEARTBEAT_QUEUE } from '#core/heartbeat/heartbeat.constants.js';
+import { ReportingWorkerHost } from '#core/queue/reporting-worker-host.js';
+
+// Kept real, so the processors are the ones the worker runs, with one call under observation.
+vi.mock('@sentry/nestjs', { spy: true });
 
 const TEST_QUEUE = 'phase-0-proof';
 
@@ -27,7 +32,7 @@ function createGate() {
 let gate = createGate();
 
 @Processor(TEST_QUEUE)
-class ProofProcessor extends WorkerHost {
+class ProofProcessor extends ReportingWorkerHost {
   async process(job: Job<ProofJob>): Promise<string> {
     const { data } = job;
 
@@ -124,6 +129,43 @@ describe('BullMQ jobs on real Redis', () => {
     const failed = await queue.getFailed();
 
     expect(failed.map(({ id }) => id)).toContain(job.id);
+  });
+
+  it('reports a job that has run out of retries, so a person hears about it', async () => {
+    const captured = vi.mocked(Sentry.captureException);
+
+    captured.mockClear();
+
+    const job = await queue.add(
+      'reported',
+      { behaviour: 'always-fail' },
+      { attempts: 2, backoff: { type: 'fixed', delay: 10 } },
+    );
+
+    await expect(job.waitUntilFinished(events)).rejects.toThrow('this job always fails');
+    await vi.waitFor(() => {
+      expect(captured).toHaveBeenCalledTimes(1);
+    });
+
+    expect(captured.mock.calls[0]?.[1]).toEqual({
+      tags: { job: 'reported', queue: TEST_QUEUE },
+    });
+  });
+
+  it('reports nothing for a job that fails once and then succeeds', async () => {
+    const captured = vi.mocked(Sentry.captureException);
+
+    captured.mockClear();
+
+    const job = await queue.add(
+      'recovered',
+      { behaviour: 'fail-times', times: 1 },
+      { attempts: 3, backoff: { type: 'fixed', delay: 10 } },
+    );
+
+    await expect(job.waitUntilFinished(events)).resolves.toBe('done');
+
+    expect(captured).not.toHaveBeenCalled();
   });
 
   it('holds a delayed job until its delay has passed', async () => {

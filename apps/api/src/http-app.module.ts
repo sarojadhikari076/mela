@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { SentryModule } from '@sentry/nestjs/setup';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 
 import { CoreModule } from '#core/core.module.js';
@@ -28,6 +29,8 @@ import { TicketingModule } from './modules/ticketing/index.js';
 
 @Module({
   imports: [
+    // First, so a report carries the request it came from. It does nothing without a DSN.
+    SentryModule.forRoot(),
     CoreModule,
     RateLimitModule,
     HealthModule,

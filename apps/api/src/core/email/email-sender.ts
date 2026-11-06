@@ -23,8 +23,18 @@ export type OutgoingEmail = {
 };
 
 const REQUEST_TIMEOUT_MS = 10_000;
+const RESEND_ENDPOINT = 'https://api.resend.com/emails';
+/** Resend accepts letters, numbers, underscores and dashes in a tag. Ours are kebab-case. */
+const TAG_NAME = 'kind';
 
-/** Delivers to Mailpit's inbox. A failure throws, so the job that called it is retried. */
+/**
+ * Delivers an email, to Mailpit locally and to Resend wherever a key is set. A failure throws, so
+ * the job that called it is retried.
+ *
+ * One class rather than two providers behind a token, because `EmailSender` is injected in eight
+ * modules and a factory in each would be ceremony for a choice that is made once at boot. See
+ * doc 14, decision 096.
+ */
 @Injectable()
 export class EmailSender {
   constructor(private readonly env: EnvService) {}
@@ -34,12 +44,62 @@ export class EmailSender {
     return { webUrl: this.env.get('WEB_URL'), dashboardUrl: this.env.get('DASHBOARD_URL') };
   }
 
-  async send({ to, subject, html, text, attachments = [], tag }: OutgoingEmail): Promise<void> {
+  async send(email: OutgoingEmail): Promise<void> {
+    const key = this.env.get('RESEND_API_KEY');
+
+    await (key ? this.sendWithResend(email, key) : this.sendToMailpit(email));
+  }
+
+  private async sendWithResend(
+    { to, subject, html, text, attachments = [], tag }: OutgoingEmail,
+    key: string,
+  ): Promise<void> {
+    const replyTo = this.env.get('EMAIL_REPLY_TO');
+
+    const response = await fetch(RESEND_ENDPOINT, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        from: `${this.env.get('EMAIL_FROM_NAME')} <${this.env.get('EMAIL_FROM')}>`,
+        to: [to],
+        subject,
+        html,
+        text,
+        ...(replyTo && { reply_to: replyTo }),
+        ...(tag && { tags: [{ name: TAG_NAME, value: tag }] }),
+        ...(attachments.length > 0 && {
+          attachments: attachments.map(({ filename, content, contentType, contentId }) => ({
+            filename,
+            content,
+            content_type: contentType,
+            ...(contentId && { content_id: contentId }),
+          })),
+        }),
+      }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      // Resend explains a refusal in the body, and an unverified domain is the likeliest reason.
+      throw new Error(
+        `Resend refused the email: ${String(response.status)} ${await body(response)}`,
+      );
+    }
+  }
+
+  private async sendToMailpit({
+    to,
+    subject,
+    html,
+    text,
+    attachments = [],
+    tag,
+  }: OutgoingEmail): Promise<void> {
     const response = await fetch(`${this.env.get('MAILPIT_URL')}/api/v1/send`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        From: { Email: this.env.get('EMAIL_FROM'), Name: 'TicketPulse' },
+        From: { Email: this.env.get('EMAIL_FROM'), Name: this.env.get('EMAIL_FROM_NAME') },
         To: [{ Email: to }],
         Subject: subject,
         HTML: html,
@@ -58,5 +118,14 @@ export class EmailSender {
     if (!response.ok) {
       throw new Error(`Email was refused: ${String(response.status)}`);
     }
+  }
+}
+
+/** A refusal we can't read is still worth reporting, so reading the body never throws. */
+async function body(response: Response): Promise<string> {
+  try {
+    return (await response.text()).slice(0, 500);
+  } catch {
+    return '';
   }
 }

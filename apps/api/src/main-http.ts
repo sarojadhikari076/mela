@@ -1,3 +1,5 @@
+// First, so Sentry wraps everything the process goes on to load.
+import './instrument.js';
 import 'reflect-metadata';
 
 import { NestFactory } from '@nestjs/core';

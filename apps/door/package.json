@@ -19,6 +19,7 @@
     "@gravity-ui/icons": "catalog:",
     "@heroui/react": "catalog:",
     "@hookform/resolvers": "catalog:",
+    "@sentry/nextjs": "catalog:",
     "@ticketpulse/api-client": "workspace:*",
     "@ticketpulse/contracts": "workspace:*",
     "@ticketpulse/i18n": "workspace:*",

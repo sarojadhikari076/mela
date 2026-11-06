@@ -1,6 +1,8 @@
-import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
+import { InjectQueue, Processor } from '@nestjs/bullmq';
 import type { OnApplicationBootstrap } from '@nestjs/common';
 import { Queue } from 'bullmq';
+
+import { ReportingWorkerHost } from '#core/queue/reporting-worker-host.js';
 
 import { HoldsService } from './holds.service.js';
 
@@ -10,7 +12,7 @@ const EXPIRE_HOLDS_SCHEDULER_ID = 'expire-holds';
 const EXPIRE_HOLDS_INTERVAL_MS = 30_000;
 
 @Processor(EXPIRE_HOLDS_QUEUE)
-export class ExpireHoldsProcessor extends WorkerHost implements OnApplicationBootstrap {
+export class ExpireHoldsProcessor extends ReportingWorkerHost implements OnApplicationBootstrap {
   constructor(
     @InjectQueue(EXPIRE_HOLDS_QUEUE) private readonly queue: Queue,
     private readonly holds: HoldsService,

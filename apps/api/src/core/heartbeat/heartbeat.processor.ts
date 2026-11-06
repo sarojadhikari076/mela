@@ -1,6 +1,8 @@
-import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
+import { InjectQueue, Processor } from '@nestjs/bullmq';
 import type { OnApplicationBootstrap } from '@nestjs/common';
 import { Queue } from 'bullmq';
+
+import { ReportingWorkerHost } from '../queue/reporting-worker-host.js';
 
 import {
   HEARTBEAT_INTERVAL_MS,
@@ -15,7 +17,7 @@ import {
  * proves the whole queue path: scheduler, Redis, worker and back.
  */
 @Processor(HEARTBEAT_QUEUE)
-export class HeartbeatProcessor extends WorkerHost implements OnApplicationBootstrap {
+export class HeartbeatProcessor extends ReportingWorkerHost implements OnApplicationBootstrap {
   constructor(@InjectQueue(HEARTBEAT_QUEUE) private readonly queue: Queue) {
     super();
   }

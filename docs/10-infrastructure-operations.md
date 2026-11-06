@@ -10,7 +10,7 @@
 | Redis | Railway Redis | BullMQ polls constantly, which suits a fixed-cost instance |
 | Object storage | Cloudflare R2 | No egress fees |
 | DNS, WAF, Turnstile | Cloudflare | Free plan is enough to start |
-| Email | Resend | Developer-friendly, with templates in code |
+| Email | Resend | Developer-friendly, with templates in code. SPF, DKIM and DMARC on a `mail.` subdomain, verified before the first real sale |
 
 Because the API ships as a Docker image, moving to Fly.io, AWS ECS or another host later is a deployment change, not a rewrite.
 
@@ -85,7 +85,30 @@ flowchart LR
 - The storefront resizes covers with `next/image`, which Vercel runs and bills beyond the plan's allowance. `STORAGE_PUBLIC_URL` must be set at build time, because it decides which images may be resized. Check the allowance, or switch to a Cloudflare image loader (doc 16).
 - A new environment's first platform admin: sign up in its dashboard, then run `node dist/grant-platform-role.js <email> ADMIN` in the API image, with `GRANTED_BY` set to your name. It lands in the platform log (doc 14, decision 278).
 
+## Settings each deployed service needs
+
+The API's own list is `apps/api/src/core/config/env.ts`, which fails the boot with every missing
+value named rather than failing later on first use. These are the ones a deployment has to set
+that local development does not.
+
+| Setting | Where | Note |
+|---|---|---|
+| `RESEND_API_KEY` | API, worker | Production refuses to boot without it (decision 302). Until the sending domain is verified, Resend delivers only to the account's own address |
+| `EMAIL_FROM`, `EMAIL_FROM_NAME` | API, worker | Send from a subdomain such as `mail.`, so a bounce can't hurt the main domain's reputation |
+| `EMAIL_REPLY_TO` | API, worker | Optional. Unset means replies go to whatever `EMAIL_FROM` accepts (doc 16) |
+| `SENTRY_DSN` | API, worker, all three Next apps | Error reporting is off without it. Servers only, by decision 301 |
+| `SENTRY_TRACES_SAMPLE_RATE` | the same | Defaults to 0.1 |
+| `RELEASE` | all | The commit the image or deployment was built from, so a report names a version |
+| `TRUSTED_PROXIES` | API | Railway's edge is usually `1`. Unset, every client shares one rate limit |
+| `RATE_LIMITS`, `TWO_FACTOR_REQUIRED` | API | On by default. Never set either to `off` in a deployed environment |
+| `STORAGE_*` | API, worker, storefront | The storefront bakes `STORAGE_PUBLIC_URL` in at build time |
+
 ## Observability
+
+Launch needs Sentry and the host's own logs, and nothing more. The table below is the target, not
+a release-gate requirement: standing up Loki, Tempo, Prometheus, Grafana and PostHog before the
+first sale would be a week of work that tells us nothing we can't see in Sentry and Railway while
+there is one organiser. Add each one when a question comes up that it answers.
 
 | Signal | Tool | Detail |
 |---|---|---|

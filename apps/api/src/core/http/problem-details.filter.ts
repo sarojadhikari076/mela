@@ -7,6 +7,7 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
+import * as Sentry from '@sentry/nestjs';
 import type { Problem } from '@ticketpulse/contracts';
 import type { Request, Response } from 'express';
 import { ZodValidationException } from 'nestjs-zod';
@@ -18,7 +19,13 @@ const PROBLEM_TYPE_BASE = 'https://ticketpulse.co.uk/errors';
 
 type ProblemBody = Omit<Problem, 'type' | 'requestId'>;
 
-/** The one place errors become RFC 9457 responses. See docs/08-api-design.md. */
+/**
+ * The one place errors become RFC 9457 responses. See docs/08-api-design.md.
+ *
+ * It reports to Sentry itself rather than letting `SentryGlobalFilter` do it, because two global
+ * filters would make the order between them decide what a client sees. A 4xx is the client being
+ * told something, so only a 5xx is reported.
+ */
 @Catch()
 export class ProblemDetailsFilter implements ExceptionFilter {
   private readonly logger = new Logger(ProblemDetailsFilter.name);
@@ -30,6 +37,9 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     if (body.status >= 500) {
       this.logger.error(exception);
+      // The path itself carries ids, which would make every error its own group, so the method
+      // and our own code are the tags and Sentry names the transaction from the route.
+      Sentry.captureException(exception, { tags: { method: request.method, code: body.code } });
     }
 
     const problem: Problem = {

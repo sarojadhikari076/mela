@@ -1,6 +1,8 @@
-import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
+import { InjectQueue, Processor } from '@nestjs/bullmq';
 import type { OnApplicationBootstrap } from '@nestjs/common';
 import { Queue } from 'bullmq';
+
+import { ReportingWorkerHost } from '#core/queue/reporting-worker-host.js';
 
 import { EventReminders } from './event-reminders.service.js';
 
@@ -10,7 +12,7 @@ const EVENT_REMINDERS_SCHEDULER_ID = 'event-reminders';
 const EVENT_REMINDERS_INTERVAL_MS = 15 * 60_000;
 
 @Processor(EVENT_REMINDERS_QUEUE)
-export class EventRemindersProcessor extends WorkerHost implements OnApplicationBootstrap {
+export class EventRemindersProcessor extends ReportingWorkerHost implements OnApplicationBootstrap {
   constructor(
     @InjectQueue(EVENT_REMINDERS_QUEUE) private readonly queue: Queue,
     private readonly reminders: EventReminders,

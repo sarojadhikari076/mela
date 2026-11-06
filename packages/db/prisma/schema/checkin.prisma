@@ -45,8 +45,10 @@ model Scan {
   scannedAt      DateTime  @map("scanned_at") @db.Timestamptz
   updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  ticket IssuedTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
-  gate   Gate?        @relation(fields: [gateId], references: [id], onDelete: Restrict)
+  ticket     IssuedTicket @relation(fields: [ticketId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  gate       Gate?        @relation(fields: [gateId], references: [id], onDelete: Restrict)
+  event      Event        @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  occurrence Occurrence   @relation(fields: [occurrenceId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
 
   @@index([ticketId])
   @@index([eventId, result])

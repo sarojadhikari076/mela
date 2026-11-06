@@ -582,11 +582,11 @@ From the product audit, the items that block an organiser or a buyer. The long "
 5. Stop advertising the organiser page that does not exist, and add a route to rename an organisation, whose name is on every email, PDF and event page and is currently permanent.
 6. Four platform-staff actions email nobody: suspend, take down, disable an account, reset 2FA. This contradicts decision 257's stated reason for account emails.
 7. Discovery has moderation but no organiser opt-in, so staff approval alone lists a private event on the home page and in the sitemap.
-8. Wire Sentry, a dependency in three apps and imported nowhere. `apps/door` lacks it entirely, on the hardest app to debug.
-9. Give `apps/door` an `error.tsx` and `global-error.tsx`; it has neither while both other apps have both.
-10. Outbox rows are never deleted. `ticket_lookup.requested` payloads hold buyer email addresses permanently, and reset-token ciphertext outlives its 30-minute window. Pass the email hash instead, and add a batched delete to the existing daily retention job.
-11. Five tables carry a denormalised `organization_id` or `event_id` with no foreign key to the parent, while 11 sibling tables have the composite key doc 06 mandates. Every copy is correct today, so the backfill is empty and now is the moment.
-12. `occurrence` has no index on `starts_at`, so the public front page scans every occurrence on the platform.
+8. **Done.** Sentry is wired on the servers only, by decision 301: `apps/api/src/instrument.ts` in both entry points, `SentryModule.forRoot()` in both app modules, a 5xx reported from `ProblemDetailsFilter`, every processor on `ReportingWorkerHost`, and `sentry.server.config.ts` plus `instrumentation.ts` in all three Next apps. `apps/door` has the dependency now. No browser SDK anywhere, and no source map upload yet.
+9. **Done.** `apps/door` has both, worded for someone holding a phone at a gate.
+10. **Done, differently.** A published row is deleted after 7 days, in batches, by the daily retention job. Passing the email hash instead cannot work: the handler has to email that address and ask whether it has orders. Decision 300 has the reasoning.
+11. **Done.** `order_answer`, `order_event`, `refund`, `refund_run` and `scan` now carry composite keys, and so do `issue`'s order and `scan`'s occurrence. The migration added the constraints against the seeded database with nothing to backfill, which is the proof every copy was correct. Decision 299.
+12. **Done**, in the same migration.
 
 ## Doc corrections
 

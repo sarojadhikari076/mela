@@ -2,19 +2,19 @@
 // here. Bank details and identity documents stay with Stripe.
 
 model PaymentAccount {
-  id              String   @id @default(uuid(7)) @db.Uuid
-  organizationId  String   @unique @map("organization_id") @db.Uuid
-  stripeAccountId String   @unique @map("stripe_account_id")
-  chargesEnabled  Boolean  @default(false) @map("charges_enabled")
-  payoutsEnabled  Boolean  @default(false) @map("payouts_enabled")
-  detailsDue      Boolean  @default(true) @map("details_due")
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @unique @map("organization_id") @db.Uuid
+  stripeAccountId String    @unique @map("stripe_account_id")
+  chargesEnabled  Boolean   @default(false) @map("charges_enabled")
+  payoutsEnabled  Boolean   @default(false) @map("payouts_enabled")
+  detailsDue      Boolean   @default(true) @map("details_due")
   // The storefront's domain, once Stripe has it on this account, so Apple Pay and Google Pay show.
-  walletDomain    String?  @map("wallet_domain")
+  walletDomain    String?   @map("wallet_domain")
   // Set when the organiser closes the account or disconnects TicketPulse. Nothing revives it, and
   // the next onboarding link connects a new account in its place.
   disconnectedAt  DateTime? @map("disconnected_at") @db.Timestamptz
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 

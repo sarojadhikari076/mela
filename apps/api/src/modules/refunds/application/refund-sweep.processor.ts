@@ -1,6 +1,8 @@
-import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
+import { InjectQueue, Processor } from '@nestjs/bullmq';
 import type { OnApplicationBootstrap } from '@nestjs/common';
 import { Queue } from 'bullmq';
+
+import { ReportingWorkerHost } from '#core/queue/reporting-worker-host.js';
 
 import { RefundSettlement } from './refund-settlement.service.js';
 
@@ -10,7 +12,7 @@ const SCHEDULER_ID = 'refund-sweep';
 const INTERVAL_MS = 60_000;
 
 @Processor(REFUND_SWEEP_QUEUE)
-export class RefundSweepProcessor extends WorkerHost implements OnApplicationBootstrap {
+export class RefundSweepProcessor extends ReportingWorkerHost implements OnApplicationBootstrap {
   constructor(
     @InjectQueue(REFUND_SWEEP_QUEUE) private readonly queue: Queue,
     private readonly settlement: RefundSettlement,

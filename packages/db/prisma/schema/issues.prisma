@@ -82,7 +82,7 @@ model Issue {
   updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 
   event     Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  order     Order?         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order     Order?         @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
   related   Issue?         @relation("RelatedIssue", fields: [relatedIssueId], references: [id], onDelete: SetNull)
   relatedTo Issue[]        @relation("RelatedIssue")
   messages  IssueMessage[]

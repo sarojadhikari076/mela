@@ -27,9 +27,15 @@ const envSchema = z
     STORAGE_PUBLIC_BUCKET: z.string().min(1),
     STORAGE_PUBLIC_URL: z.url(),
 
-    // Mailpit's send API locally. Resend replaces it at the release gate.
+    // Mailpit's send API locally. A Resend key replaces it wherever one is set, which every
+    // deployed environment has, because production refuses to boot without one.
     MAILPIT_URL: z.url().default('http://localhost:8025'),
+    RESEND_API_KEY: z.string().min(1).optional(),
     EMAIL_FROM: z.string().min(1).default('hello@ticketpulse.local'),
+    EMAIL_FROM_NAME: z.string().min(1).default('TicketPulse'),
+    // Where a buyer's reply goes. Organisations have no support address yet (doc 16), so unset
+    // means replies reach whatever EMAIL_FROM accepts.
+    EMAIL_REPLY_TO: z.string().min(1).optional(),
 
     // Optional, so the app runs without a Stripe account. Payouts say they're unavailable until set.
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
@@ -62,6 +68,12 @@ const envSchema = z
     TRUSTED_PROXIES: z.string().default(''),
 
     RELEASE: z.string().default('dev'),
+
+    // Error reporting is off until a DSN is set. `src/instrument.ts` reads these from the
+    // environment directly, because it runs before Nest exists; they are here to be documented
+    // and validated with everything else.
+    SENTRY_DSN: z.url().optional(),
+    SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).default(0.1),
   })
   .refine(
     ({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }) => !GOOGLE_CLIENT_ID === !GOOGLE_CLIENT_SECRET,
@@ -80,6 +92,10 @@ const envSchema = z
       message: 'Set all four APPLE_ values, or none',
     },
   )
+  .refine(({ NODE_ENV, RESEND_API_KEY }) => NODE_ENV !== 'production' || Boolean(RESEND_API_KEY), {
+    path: ['RESEND_API_KEY'],
+    message: 'Production must send real email: set RESEND_API_KEY, or buyers get no tickets',
+  })
   .refine(
     ({ NODE_ENV, STRIPE_SECRET_KEY }) =>
       NODE_ENV === 'production' || !STRIPE_SECRET_KEY || /^(sk|rk)_test_/.test(STRIPE_SECRET_KEY),

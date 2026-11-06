@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { SentryModule } from '@sentry/nestjs/setup';
 
 import { CoreModule } from '#core/core.module.js';
 import { HeartbeatWorkerModule } from '#core/heartbeat/heartbeat-worker.module.js';
@@ -18,6 +19,8 @@ import { TicketingWorkerModule } from './modules/ticketing/index.js';
 
 @Module({
   imports: [
+    // First, so a report carries the job it came from. It does nothing without a DSN.
+    SentryModule.forRoot(),
     CoreModule,
     HeartbeatWorkerModule,
     IdentityWorkerModule,

@@ -97,6 +97,10 @@ model Event {
   checkouts    Checkout[]
   orders       Order[]
   tickets      IssuedTicket[]
+  orderAnswers OrderAnswer[]
+  refunds      Refund[]
+  refundRun    RefundRun?
+  scans        Scan[]
 
   // The target of Occurrence's composite foreign key.
   @@unique([id, organizationId])
@@ -117,7 +121,13 @@ model Occurrence {
   // Including the organization means an occurrence can't point at another tenant's event.
   event Event @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Cascade)
 
+  scans Scan[]
+
+  // The target of the composite foreign key on a scan.
+  @@unique([id, eventId, organizationId])
   @@index([eventId])
   @@index([organizationId])
+  // The public front page lists what is coming up across the platform, ordered by this.
+  @@index([startsAt])
   @@map("occurrence")
 }

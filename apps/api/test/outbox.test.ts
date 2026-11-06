@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CoreModule } from '#core/core.module.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { OutboxRelay } from '#core/outbox/outbox-relay.service.js';
+import { OutboxRetention } from '#core/outbox/outbox-retention.service.js';
 import { OutboxWorkerModule } from '#core/outbox/outbox-worker.module.js';
 import { DOMAIN_EVENTS_QUEUE } from '#core/outbox/outbox.constants.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
@@ -18,6 +19,7 @@ describe('transactional outbox', () => {
 
   const db = () => app.get(PrismaService);
   const relay = () => app.get(OutboxRelay);
+  const retention = () => app.get(OutboxRetention);
 
   const write = (key: string) =>
     db().$transaction((transaction) => writeOutboxEvent(transaction, 'test.happened', { key }));
@@ -100,6 +102,41 @@ describe('transactional outbox', () => {
     while ((await relay().publishPending()) > 0);
 
     expect((await findRow(key))?.publishedAt).toBeInstanceOf(Date);
+  });
+
+  it('deletes a published event once it is past its retention period', async () => {
+    const key = randomUUID();
+
+    await write(key);
+    while ((await relay().publishPending()) > 0);
+
+    const row = await findRow(key);
+    const longAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1_000);
+
+    await db().outboxEvent.update({
+      where: { id: row?.id ?? '' },
+      data: { publishedAt: longAgo, createdAt: longAgo },
+    });
+    await retention().deletePublishedBefore(new Date(Date.now() - 7 * 24 * 60 * 60 * 1_000));
+
+    await expect(findRow(key)).resolves.toBeUndefined();
+  });
+
+  it('keeps an old event the relay has not published, because it is still work owed', async () => {
+    const key = randomUUID();
+    const longAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1_000);
+
+    await write(key);
+
+    const row = await findRow(key);
+
+    await db().outboxEvent.update({
+      where: { id: row?.id ?? '' },
+      data: { publishedAt: null, createdAt: longAgo },
+    });
+    await retention().deletePublishedBefore(new Date());
+
+    expect(await findRow(key)).toBeDefined();
   });
 
   it('uses the event id as the job id, so a repeat publish adds no second job', async () => {
