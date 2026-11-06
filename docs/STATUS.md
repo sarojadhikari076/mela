@@ -13,9 +13,10 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-- **A second session** did a UI and UX pass and built organiser brand colours, merged here from
-  `claude/ui-ux-custom-branding-dc1c70`. `pnpm check` and `pnpm build` pass; the browser suite has
-  not run on it. **Next: `pnpm test:e2e`, then the owner tests it** (doc 19, "Brand colours").
+- **A UI and UX pass and organiser brand colours are merged into main.** `pnpm check`, `pnpm build`
+  and `pnpm test:integration` all pass on the merged tree, and `pnpm dev` was restarted on
+  6 November 2026, so `organization.brand_color` is applied and seeded. **The browser suite has
+  not run on it: `pnpm test:e2e` is the next step,** then doc 19's "Brand colours".
 - **Phase:** preparing for the release gate and a first real sale. The owner has opened the gate:
   deployment, a GitHub repository and live Stripe are the work now. The platform stack is doc 10's
   as decided (Vercel, Railway, Neon, R2, Cloudflare, Resend). **AWS and Terraform were considered
