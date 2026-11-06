@@ -11,6 +11,7 @@ import {
   DrawerHeading,
   Heading,
   Meter,
+  Paragraph,
   Skeleton,
 } from '@heroui/react';
 import { useQuery } from '@tanstack/react-query';
@@ -95,10 +96,10 @@ function Stock({ ticket: { name, stock, poolIds } }: StockProps) {
           <Meter.Fill />
         </Meter.Track>
       </Meter>
-      <p className="text-sm text-muted tabular-nums">
+      <Paragraph size="sm" className="text-muted tabular-nums">
         {formatCount(stock.available)} left of {formatCount(stock.capacity)}
         {poolIds.length > 0 && ', shared with other tickets'} · {formatCount(stock.held)} on hold
-      </p>
+      </Paragraph>
     </div>
   );
 }
@@ -142,7 +143,9 @@ function RecentOrders({ sales, eventSlug, timeZone }: RecentOrdersProps) {
   return (
     <Section action={<ActionLink href={ordersHref}>All orders</ActionLink>} title="Latest orders">
       {sales.recentOrders.length === 0 ? (
-        <p className="text-sm text-muted">Nobody has bought this yet.</p>
+        <Paragraph size="sm" className="text-muted">
+          Nobody has bought this yet.
+        </Paragraph>
       ) : (
         <ul className="flex flex-col divide-y divide-separator">
           {sales.recentOrders.map(({ id, code, buyerName, quantity, status, paidAt }) => (
@@ -240,11 +243,11 @@ export function TicketDetailsDrawer({
             <div className="h-10 text-accent">
               <Sparkline values={sales.dailySold} />
             </div>
-            <p className="text-sm text-muted">
+            <Paragraph size="sm" className="text-muted">
               {sales.lastSoldAt
                 ? `Last sold ${formatLongDate(sales.lastSoldAt, { timeZone })}`
                 : 'No sales yet'}
-            </p>
+            </Paragraph>
           </Section>
         )}
 

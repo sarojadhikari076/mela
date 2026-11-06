@@ -11,6 +11,7 @@ import {
   ModalBackdrop,
   ModalContainer,
   ModalDialog,
+  Paragraph,
   SearchFieldClearButton,
   SearchFieldGroup,
   SearchFieldInput,
@@ -300,9 +301,9 @@ export function CommandPalette({
                 aria-label="Results"
                 className="max-h-[min(24rem,50vh)] overflow-y-auto overscroll-contain p-2"
                 renderEmptyState={() => (
-                  <p className="p-6 text-center text-sm text-muted">
+                  <Paragraph size="sm" className="p-6 text-center text-muted">
                     No results for &ldquo;{query}&rdquo;.
-                  </p>
+                  </Paragraph>
                 )}
                 selectionMode="none"
                 onAction={run}

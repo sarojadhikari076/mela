@@ -1,6 +1,6 @@
 'use client';
 
-import { Autocomplete, Label, ListBox, SearchField, useFilter } from '@heroui/react';
+import { Autocomplete, Label, ListBox, Paragraph, SearchField, useFilter } from '@heroui/react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 export type SidebarPickerItem = {
@@ -85,7 +85,9 @@ export function SidebarPicker({
             aria-label={noun}
             items={action ? [...items, action] : items}
             renderEmptyState={() => (
-              <p className="p-4 text-center text-sm text-muted">No {noun} match that.</p>
+              <Paragraph size="sm" className="p-4 text-center text-muted">
+                No {noun} match that.
+              </Paragraph>
             )}
           >
             {(item: SidebarPickerItem | SidebarPickerAction) =>

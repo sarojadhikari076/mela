@@ -1,3 +1,4 @@
+import { Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 
 import {
@@ -168,7 +169,11 @@ export default function TermsPage() {
       summary="These are the terms you agree to when you buy a ticket through TicketPulse. They are written to be read, so please do."
       title="Ticket terms"
     >
-      {LEGAL.entityDetails && <p className="text-sm text-muted">{LEGAL.entityDetails}</p>}
+      {LEGAL.entityDetails && (
+        <Paragraph size="sm" className="text-muted">
+          {LEGAL.entityDetails}
+        </Paragraph>
+      )}
     </LegalDocument>
   );
 }

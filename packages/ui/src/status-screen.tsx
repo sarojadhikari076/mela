@@ -1,3 +1,4 @@
+import { Heading, Paragraph } from '@heroui/react';
 import type { ReactNode } from 'react';
 
 export type StatusScreenProps = {
@@ -27,8 +28,12 @@ export function StatusScreen({
       }`}
     >
       <div className="flex flex-col gap-3">
-        <p className="text-sm font-medium text-muted tabular-nums">Error {code}</p>
-        <h1 className="font-display text-3xl font-bold text-balance sm:text-4xl">{title}</h1>
+        <Paragraph size="sm" className="font-medium text-muted tabular-nums">
+          Error {code}
+        </Paragraph>
+        <Heading level={1} className="font-display text-3xl font-bold text-balance sm:text-4xl">
+          {title}
+        </Heading>
         <div className="text-pretty text-muted">{children}</div>
       </div>
       <div className="flex flex-wrap items-center gap-2">{actions}</div>

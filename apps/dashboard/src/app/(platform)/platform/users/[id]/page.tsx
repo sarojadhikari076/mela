@@ -1,4 +1,4 @@
-import { Alert, Chip } from '@heroui/react';
+import { Alert, Chip, Paragraph } from '@heroui/react';
 import {
   NO_PLATFORM_ACCESS_LABEL,
   ORGANIZATION_ROLE_LABELS,
@@ -86,18 +86,20 @@ export default async function PlatformUserPage({ params }: PlatformUserPageProps
           {isAdmin ? (
             <PlatformRoleSelect isDisabled={isSelf} user={user} />
           ) : (
-            <p className="text-sm">
+            <Paragraph size="sm">
               {user.platformRole
                 ? PLATFORM_ROLE_LABELS[user.platformRole]
                 : NO_PLATFORM_ACCESS_LABEL}
-            </p>
+            </Paragraph>
           )}
         </Panel>
       </div>
 
       <Panel description="Where they work, and their role there" title="Organisations">
         {memberships.length === 0 ? (
-          <p className="text-sm text-muted">In no organisation.</p>
+          <Paragraph size="sm" className="text-muted">
+            In no organisation.
+          </Paragraph>
         ) : (
           <ul className="flex flex-col divide-y divide-separator">
             {memberships.map((membership) => (
@@ -123,7 +125,9 @@ export default async function PlatformUserPage({ params }: PlatformUserPageProps
 
       <Panel description="What TicketPulse staff changed on this account" title="History">
         {history.length === 0 ? (
-          <p className="text-sm text-muted">Nothing yet.</p>
+          <Paragraph size="sm" className="text-muted">
+            Nothing yet.
+          </Paragraph>
         ) : (
           <ul className="flex flex-col divide-y divide-separator">
             {history.map((entry) => (

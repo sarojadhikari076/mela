@@ -1,5 +1,5 @@
 import { Calendar } from '@gravity-ui/icons';
-import { buttonVariants, Skeleton } from '@heroui/react';
+import { buttonVariants, Heading, Paragraph, Skeleton } from '@heroui/react';
 import type { PublicEventCard } from '@ticketpulse/contracts';
 import { formatLongDate } from '@ticketpulse/i18n';
 import { arriveAfter, artworkGradient, EmptyState } from '@ticketpulse/ui';
@@ -51,16 +51,21 @@ async function FeaturedEvent() {
             src={coverImageUrl}
           />
         )}
-        <p className="absolute top-4 left-4 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold tracking-[0.14em] text-white uppercase backdrop-blur-sm">
+        <Paragraph
+          size="xs"
+          className="absolute top-4 left-4 rounded-full bg-black/55 px-3 py-1 font-semibold tracking-[0.14em] text-white uppercase backdrop-blur-sm"
+        >
           Next up
-        </p>
+        </Paragraph>
         {/* The scrim stays dark in both themes, like the sign-in artwork, so the type on it is
             always white on dark and never has to be measured twice. */}
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-linear-to-t from-black/90 via-black/55 to-transparent p-5 pt-20 text-white">
-          <h2 className="text-2xl leading-[1.05] wrap-break-word">{name}</h2>
-          <p className="text-sm text-white/80">
+          <Heading level={2} className="text-2xl leading-[1.05] wrap-break-word">
+            {name}
+          </Heading>
+          <Paragraph size="sm" className="text-white/80">
             {formatLongDate(startsAt, { timeZone })} · {venueName}, {city}
-          </p>
+          </Paragraph>
         </div>
       </article>
     </Link>
@@ -97,11 +102,15 @@ function EventCard({ event, position }: EventCardProps) {
           )}
         </div>
         <div className="flex flex-col gap-0.5">
-          <p className="text-sm font-medium text-muted">{formatLongDate(startsAt, { timeZone })}</p>
-          <p className="text-lg font-semibold break-words group-hover:underline">{name}</p>
-          <p className="text-sm text-muted">
+          <Paragraph size="sm" className="font-medium text-muted">
+            {formatLongDate(startsAt, { timeZone })}
+          </Paragraph>
+          <Paragraph className="text-lg font-semibold break-words group-hover:underline">
+            {name}
+          </Paragraph>
+          <Paragraph size="sm" className="text-muted">
             {venueName}, {city}
-          </p>
+          </Paragraph>
         </div>
       </Link>
     </li>
@@ -163,13 +172,13 @@ export default function HomePage() {
         <div className="flex flex-col gap-6">
           {/* A step below the organisers' hero on purpose: five long words at 7xl wrap to four
               lines in this column. The heroes match in height, not in type size. */}
-          <h1 className="text-4xl leading-[1.0] text-balance sm:text-6xl">
+          <Heading level={1} className="text-4xl leading-[1.0] text-balance sm:text-6xl">
             Find your next night out
-          </h1>
-          <p className="max-w-xl text-xl text-pretty text-muted">
+          </Heading>
+          <Paragraph className="max-w-xl text-xl text-pretty text-muted">
             Festivals, gigs and independent events. The price you see is the price you pay, with
             every fee included.
-          </p>
+          </Paragraph>
         </div>
         <Suspense fallback={<FeaturedSkeleton />}>
           <FeaturedEvent />
@@ -177,7 +186,9 @@ export default function HomePage() {
       </HeroSection>
       <div className="mx-auto flex w-full max-w-site flex-1 flex-col gap-12 px-4 py-12 sm:px-8 sm:py-16">
         <section aria-label="Upcoming events" className="flex flex-col gap-6">
-          <h2 className="text-xl">On sale now</h2>
+          <Heading level={2} className="text-xl">
+            On sale now
+          </Heading>
           <Suspense fallback={<EventsSkeleton />}>
             <UpcomingEvents />
           </Suspense>
@@ -187,10 +198,10 @@ export default function HomePage() {
           className="reveal flex flex-col items-start justify-between gap-4 rounded-xl border border-separator p-6 sm:flex-row sm:items-center sm:p-8"
         >
           <div className="flex flex-col gap-1">
-            <p className="text-lg font-semibold">Putting on an event?</p>
-            <p className="text-pretty text-muted">
+            <Paragraph className="text-lg font-semibold">Putting on an event?</Paragraph>
+            <Paragraph className="text-pretty text-muted">
               Sell with honest prices, shared capacity and a door app that works with no signal.
-            </p>
+            </Paragraph>
           </div>
           <Link className={buttonVariants({ variant: 'tertiary' })} href="/organisers">
             Sell tickets with TicketPulse

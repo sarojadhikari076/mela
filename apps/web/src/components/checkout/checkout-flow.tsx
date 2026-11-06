@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft, Pencil } from '@gravity-ui/icons';
-import { Button, Skeleton } from '@heroui/react';
+import { Button, Heading, Skeleton } from '@heroui/react';
 import {
   attempt,
   checkoutsControllerCancel,
@@ -298,9 +298,14 @@ export function CheckoutFlow() {
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="flex min-w-0 flex-col gap-6 max-lg:order-2">
-            <h1 ref={heading} className="text-2xl outline-none sm:text-3xl" tabIndex={-1}>
+            <Heading
+              level={1}
+              ref={heading}
+              className="text-2xl outline-none sm:text-3xl"
+              tabIndex={-1}
+            >
               {isPaymentStep ? 'Payment' : 'Your details'}
-            </h1>
+            </Heading>
             {paymentError && <Problem message={paymentError} />}
             {isPaymentStep ? (
               <>

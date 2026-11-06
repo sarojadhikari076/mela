@@ -1,5 +1,5 @@
 import { ChartAreaStacked, Ticket } from '@gravity-ui/icons';
-import { Alert, Link } from '@heroui/react';
+import { Alert, Heading, Link, Paragraph } from '@heroui/react';
 import { roleCan } from '@ticketpulse/contracts';
 import { formatCount, formatDateTime, formatMoney, formatPercent } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
@@ -288,17 +288,19 @@ export default async function EventPage({ params, searchParams }: EventPageProps
         <div className="min-w-0">
           {live.length > 0 && (
             <section aria-label="Tickets by category" className="flex flex-col gap-3">
-              <h2 className="text-base font-semibold">Tickets</h2>
+              <Heading level={2} className="text-base font-semibold">
+                Tickets
+              </Heading>
               <EventTicketsTable
                 categories={categories}
                 soldByTicket={soldByTicket}
                 tickets={live}
               />
-              <p className="text-sm text-muted">
+              <Paragraph size="sm" className="text-muted">
                 Left to sell follows each ticket&apos;s tightest limit, so tickets on a{' '}
                 <TextLink href={`${base}/capacity` as Route}>shared pool</TextLink> go down
                 together.
-              </p>
+              </Paragraph>
             </section>
           )}
         </div>

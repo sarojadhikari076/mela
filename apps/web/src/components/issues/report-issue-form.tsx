@@ -7,8 +7,10 @@ import {
   Description,
   FieldError,
   Form,
+  Heading,
   Label,
   ListBox,
+  Paragraph,
   Select,
   Spinner,
 } from '@heroui/react';
@@ -56,10 +58,10 @@ function EmergencyNote({ isProminent }: EmergencyNoteProps) {
       role={isProminent ? 'alert' : undefined}
     >
       <TriangleExclamation aria-hidden className="mt-0.5 size-4 shrink-0" />
-      <p>
+      <Paragraph>
         <strong>If anyone is in danger, call 999 now</strong>, or tell a steward or security on
         site. Reports go to the organiser’s team, who aren’t watching around the clock.
-      </p>
+      </Paragraph>
     </div>
   );
 }
@@ -76,18 +78,18 @@ function Sent({ reference, slug }: SentProps) {
   return (
     <div className="flex flex-col gap-4">
       <CircleCheck aria-hidden className="size-8 text-success" />
-      <h1 ref={heading} className="text-2xl outline-none sm:text-3xl" tabIndex={-1}>
+      <Heading level={1} ref={heading} className="text-2xl outline-none sm:text-3xl" tabIndex={-1}>
         Report sent
-      </h1>
-      <p>
+      </Heading>
+      <Paragraph>
         Your reference is <strong className="font-mono">{reference}</strong>. We’ve emailed you a
         private link to follow it, where you’ll see the organiser’s replies and can add anything you
         remember.
-      </p>
-      <p className="text-sm text-muted">
+      </Paragraph>
+      <Paragraph size="sm" className="text-muted">
         No email in a few minutes? Check your spam folder, or quote your reference at the
         information point.
-      </p>
+      </Paragraph>
       <Link
         className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
         href={`/e/${slug}` as Route}
@@ -184,20 +186,22 @@ export function ReportIssueForm({
         >
           {eventName}
         </Link>
-        <h1 className="text-2xl leading-tight sm:text-3xl">Report a problem</h1>
-        <p className="text-muted">
+        <Heading level={1} className="text-2xl leading-tight sm:text-3xl">
+          Report a problem
+        </Heading>
+        <Paragraph className="text-muted">
           Lost property, something you found, or a problem at the event. It goes to {organiserName},
           who runs it.
-        </p>
+        </Paragraph>
       </header>
 
       <EmergencyNote isProminent={isUrgent} />
 
       {orderCode && orderToken && (
-        <p className="rounded-lg border border-border bg-surface p-3 text-sm">
+        <Paragraph size="sm" className="rounded-lg border border-border bg-surface p-3">
           Sent with your order <span className="font-mono">{orderCode}</span>, so the team can see
           your tickets.
-        </p>
+        </Paragraph>
       )}
 
       <Form
@@ -338,10 +342,10 @@ export function ReportIssueForm({
           />
         </div>
 
-        <p className="text-sm text-muted">
+        <Paragraph size="sm" className="text-muted">
           {organiserName}’s team will read this, along with your contact details. They use them only
           to deal with your report.
-        </p>
+        </Paragraph>
 
         <Button className="self-start" isPending={formState.isSubmitting} size="lg" type="submit">
           {({ isPending }) => (

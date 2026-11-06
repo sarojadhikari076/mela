@@ -246,7 +246,9 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
             </TextField>
           ))}
           {tickets.length + extras.length === 0 && (
-            <p className="text-sm text-muted">Everything on this order has been refunded.</p>
+            <Paragraph size="sm" className="text-muted">
+              Everything on this order has been refunded.
+            </Paragraph>
           )}
         </div>
       )}

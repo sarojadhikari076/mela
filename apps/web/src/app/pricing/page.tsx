@@ -1,4 +1,5 @@
 import { Check } from '@gravity-ui/icons';
+import { Heading, Paragraph } from '@heroui/react';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import type { Metadata } from 'next';
 
@@ -103,13 +104,13 @@ export default function PricingPage() {
       <section className="border-b border-separator">
         <Container className="flex flex-col items-start gap-6 py-16 sm:py-24">
           <Eyebrow>Pricing</Eyebrow>
-          <h1 className="max-w-4xl text-5xl leading-[0.95] text-balance sm:text-7xl">
+          <Heading level={1} className="max-w-4xl text-5xl leading-[0.95] text-balance sm:text-7xl">
             One fee. Shown up front.
-          </h1>
-          <p className="max-w-2xl text-xl text-pretty text-muted">
+          </Heading>
+          <Paragraph className="max-w-2xl text-xl text-pretty text-muted">
             {FEE} per paid ticket, never more than {CAP}. Free events are free. No monthly fee, no
             contract, and every feature on every event.
-          </p>
+          </Paragraph>
           <StartLink />
         </Container>
       </section>
@@ -122,19 +123,22 @@ export default function PricingPage() {
               className={`flex flex-col gap-6 rounded-xl border p-6 sm:p-8 ${name === 'Paid tickets' ? 'border-accent' : 'border-separator'}`}
             >
               <header className="flex items-center justify-between gap-3">
-                <h2 className="font-sans text-base font-semibold tracking-normal normal-case [font-stretch:100%]">
+                <Heading
+                  level={2}
+                  className="font-sans text-base font-semibold tracking-normal normal-case [font-stretch:100%]"
+                >
                   {name}
-                </h2>
+                </Heading>
                 {note === 'Coming soon' && (
                   <span className="rounded-full border border-separator px-2 py-0.5 text-xs text-muted">
                     {note}
                   </span>
                 )}
               </header>
-              <p className="flex flex-col gap-1">
+              <Paragraph className="flex flex-col gap-1">
                 <span className="text-4xl font-semibold tracking-tight tabular-nums">{price}</span>
                 <span className="text-sm text-muted">{unit}</span>
-              </p>
+              </Paragraph>
               <ul className="flex flex-col gap-3 border-t border-separator pt-6 text-sm">
                 {points.map((point) => (
                   <li key={point} className="flex gap-3">
@@ -144,7 +148,9 @@ export default function PricingPage() {
                 ))}
               </ul>
               {note && note !== 'Coming soon' && (
-                <p className="mt-auto text-sm text-muted">{note}</p>
+                <Paragraph size="sm" className="mt-auto text-muted">
+                  {note}
+                </Paragraph>
               )}
             </article>
           ))}

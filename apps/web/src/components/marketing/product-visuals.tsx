@@ -1,4 +1,5 @@
 import { CircleCheckFill, Signal } from '@gravity-ui/icons';
+import { Paragraph } from '@heroui/react';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import { arriveAfter } from '@ticketpulse/ui';
 import type { ReactNode } from 'react';
@@ -134,14 +135,14 @@ export function CapacityVisual({ className = '' }: CapacityVisualProps) {
           );
         })}
       </ul>
-      <p className="flex gap-4 border-t border-separator px-4 py-3 text-xs text-muted">
+      <Paragraph size="xs" className="flex gap-4 border-t border-separator px-4 py-3 text-muted">
         <span className="flex items-center gap-1.5">
           <span aria-hidden className="size-2 rounded-full bg-accent" /> Sold
         </span>
         <span className="flex items-center gap-1.5">
           <span aria-hidden className="size-2 rounded-full bg-warning" /> In someone&apos;s basket
         </span>
-      </p>
+      </Paragraph>
     </Frame>
   );
 }
@@ -199,8 +200,12 @@ export function DoorVisual({ className = '' }: DoorVisualProps) {
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
         <CircleCheckFill aria-hidden className="size-20" />
-        <p className="text-3xl leading-none font-black tracking-tight uppercase">Let them in</p>
-        <p className="text-sm opacity-90">Weekend Pass · Amara Okafor</p>
+        <Paragraph className="text-3xl leading-none font-black tracking-tight uppercase">
+          Let them in
+        </Paragraph>
+        <Paragraph size="sm" className="opacity-90">
+          Weekend Pass · Amara Okafor
+        </Paragraph>
       </div>
       <figcaption className="bg-black/20 px-5 py-3 text-center text-xs font-medium">
         Checked on this phone · syncs when signal returns
@@ -243,11 +248,11 @@ export function SalesPulseVisual({ className = '' }: SalesPulseVisualProps) {
             />
           ))}
         </div>
-        <p className="flex justify-between text-xs text-muted">
+        <Paragraph size="xs" className="flex justify-between text-muted">
           <span>8am</span>
           <span>On-sale, 1pm</span>
           <span>7pm</span>
-        </p>
+        </Paragraph>
       </div>
     </Frame>
   );
@@ -298,7 +303,9 @@ export function PaymentPlanVisual({ className = '' }: PaymentPlanVisualProps) {
               </li>
             ))}
           </ol>
-          <p className="text-xs text-muted">Total {gbp(total)}, the same as paying in full</p>
+          <Paragraph size="xs" className="text-muted">
+            Total {gbp(total)}, the same as paying in full
+          </Paragraph>
         </div>
       </div>
     </Frame>

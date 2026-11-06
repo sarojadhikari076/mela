@@ -19,6 +19,7 @@ import {
   DropdownPopover,
   DropdownRoot,
   Label,
+  Paragraph,
 } from '@heroui/react';
 import { EVENT_STATUSES } from '@ticketpulse/contracts';
 import type { EventSales, EventView, Page } from '@ticketpulse/contracts';
@@ -112,7 +113,7 @@ export type SalesLineProps = { sales: EventSales | null };
 
 function SalesLine({ sales }: SalesLineProps) {
   return (
-    <p className="text-sm text-muted tabular-nums">
+    <Paragraph size="sm" className="text-muted tabular-nums">
       {sales ? (
         <>
           <span className="font-medium text-foreground">{formatCount(sales.items)}</span> sold ·{' '}
@@ -121,7 +122,7 @@ function SalesLine({ sales }: SalesLineProps) {
       ) : (
         'No sales yet'
       )}
-    </p>
+    </Paragraph>
   );
 }
 
@@ -160,10 +161,12 @@ function EventCard({ event, canEdit, showSales }: EventCardProps) {
           >
             {name}
           </HoverPrefetchLink>
-          <p className="truncate text-sm text-muted">{startsLabel}</p>
-          <p className="truncate text-sm text-muted">
+          <Paragraph size="sm" className="truncate text-muted">
+            {startsLabel}
+          </Paragraph>
+          <Paragraph size="sm" className="truncate text-muted">
             {venueName}, {city}
-          </p>
+          </Paragraph>
         </div>
         <div className="flex min-h-8 items-center justify-between gap-2 border-t border-separator pt-3">
           {showSales ? <SalesLine sales={event.sales} /> : <span />}

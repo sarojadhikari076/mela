@@ -1,7 +1,17 @@
 'use client';
 
 import { ArrowRight } from '@gravity-ui/icons';
-import { Button, FieldError, Form, Input, Label, Spinner, TextField } from '@heroui/react';
+import {
+  Button,
+  FieldError,
+  Form,
+  Heading,
+  Input,
+  Label,
+  Paragraph,
+  Spinner,
+  TextField,
+} from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Logo } from '@ticketpulse/ui';
 import { useState } from 'react';
@@ -62,10 +72,12 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 p-6">
       <div className="flex flex-col gap-3">
         <Logo />
-        <h1 className="text-3xl font-bold">Door scanner</h1>
-        <p className="text-neutral-300">
+        <Heading level={1} className="text-3xl font-bold">
+          Door scanner
+        </Heading>
+        <Paragraph className="text-neutral-300">
           Sign in with your TicketPulse account. You’ll see the events you’ve been put on.
-        </p>
+        </Paragraph>
       </div>
       <Form
         className="flex flex-col gap-4"
@@ -73,14 +85,14 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
         onSubmit={(event) => void submit(event)}
       >
         {problem && (
-          <p className="rounded-lg bg-red-900/60 p-3" role="alert">
+          <Paragraph className="rounded-lg bg-red-900/60 p-3" role="alert">
             {problem}
-          </p>
+          </Paragraph>
         )}
         {needsCode && (
-          <p className="text-neutral-300">
+          <Paragraph className="text-neutral-300">
             Open your authenticator app and enter the code for TicketPulse.
-          </p>
+          </Paragraph>
         )}
         {fields.map((name) => (
           <Controller

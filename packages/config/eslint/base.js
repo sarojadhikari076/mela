@@ -11,7 +11,7 @@ import tseslint from 'typescript-eslint';
  * Files that exist to exercise the code, where some rules are deliberately relaxed: a test double
  * needs casts a shipped file must never use. Doc 18's guardrail set says which and why.
  */
-const TEST_FILES = [
+export const TEST_FILES = [
   '**/*.spec.{ts,tsx}',
   '**/*.test.{ts,tsx}',
   '**/test/**/*.{ts,tsx}',
@@ -23,7 +23,7 @@ const TEST_FILES = [
  * violations when it was added, so each is a lock on a habit the codebase already keeps rather
  * than a backlog. See docs/18-codebase-hardening-plan.md for the measurements.
  */
-const CHECKED_STANDARDS = {
+export const CHECKED_STANDARDS = {
   // "No `any` without a written reason" (doc 11). Zero in shipped code today, and a cast through
   // `unknown` is the same escape by another name. Tests override this below.
   'no-restricted-syntax': [

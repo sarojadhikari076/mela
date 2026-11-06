@@ -1,4 +1,4 @@
-import { Link } from '@heroui/react';
+import { Heading, Link, Paragraph } from '@heroui/react';
 import { Logo } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
@@ -47,19 +47,24 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-site gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] sm:px-8">
         <div className="flex flex-col gap-3 text-sm text-muted">
           <Logo />
-          <p className="max-w-xs text-pretty">
+          <Paragraph className="max-w-xs text-pretty">
             Tickets for festivals and independent events, with honest all-in prices.
-          </p>
-          <p className="max-w-xs text-pretty">
+          </Paragraph>
+          <Paragraph className="max-w-xs text-pretty">
             Organisers sell their own tickets. TicketPulse issues them on their behalf.
-          </p>
-          {LEGAL.entityDetails && <p className="max-w-xs text-pretty">{LEGAL.entityDetails}</p>}
+          </Paragraph>
+          {LEGAL.entityDetails && (
+            <Paragraph className="max-w-xs text-pretty">{LEGAL.entityDetails}</Paragraph>
+          )}
         </div>
         {COLUMNS.map(({ title, links }) => (
           <nav key={title} aria-label={title} className="flex flex-col gap-3 text-sm">
-            <h2 className="font-sans text-sm font-semibold tracking-normal normal-case [font-stretch:100%]">
+            <Heading
+              level={2}
+              className="font-sans text-sm font-semibold tracking-normal normal-case [font-stretch:100%]"
+            >
               {title}
-            </h2>
+            </Heading>
             <ul className="flex flex-col gap-2">
               {links.map(({ href, label }) => (
                 <li key={href}>
@@ -75,9 +80,12 @@ export function SiteFooter() {
           </nav>
         ))}
         <nav aria-label="Your account" className="flex flex-col gap-3 text-sm">
-          <h2 className="font-sans text-sm font-semibold tracking-normal normal-case [font-stretch:100%]">
+          <Heading
+            level={2}
+            className="font-sans text-sm font-semibold tracking-normal normal-case [font-stretch:100%]"
+          >
             Your account
-          </h2>
+          </Heading>
           <ul className="flex flex-col gap-2">
             <li>
               <Link

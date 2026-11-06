@@ -1,7 +1,7 @@
 'use client';
 
 import { Lock, LockFill } from '@gravity-ui/icons';
-import { Button, Form, Spinner } from '@heroui/react';
+import { Button, Form, Paragraph, Spinner } from '@heroui/react';
 import {
   Elements,
   ExpressCheckoutElement,
@@ -149,10 +149,10 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
           </>
         )}
       </Button>
-      <p className="flex items-center justify-center gap-1.5 text-sm text-muted">
+      <Paragraph size="sm" className="flex items-center justify-center gap-1.5 text-muted">
         <LockFill aria-hidden className="size-3.5" />
         Paid securely through Stripe. We never see your card number.
-      </p>
+      </Paragraph>
     </Form>
   );
 }

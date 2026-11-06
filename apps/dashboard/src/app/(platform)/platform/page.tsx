@@ -1,4 +1,5 @@
 import { CircleCheck, TriangleExclamation } from '@gravity-ui/icons';
+import { Paragraph } from '@heroui/react';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import type { Route } from 'next';
 import NextLink from 'next/link';
@@ -79,10 +80,10 @@ export default async function PlatformOverviewPage() {
 
         <Panel title="Needs attention">
           {overview.attention.length === 0 ? (
-            <p className="flex items-center gap-2 text-sm text-muted">
+            <Paragraph size="sm" className="flex items-center gap-2 text-muted">
               <CircleCheck aria-hidden className="size-4 text-success" />
               Nothing needs anyone right now.
-            </p>
+            </Paragraph>
           ) : (
             <ul className="flex flex-col gap-3">
               {overview.attention.map(({ kind, count }) => (
@@ -104,7 +105,9 @@ export default async function PlatformOverviewPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel description="By what buyers paid in the last 30 days" title="Top organisations">
           {overview.topOrganizations.length === 0 ? (
-            <p className="text-sm text-muted">No sales in the last 30 days.</p>
+            <Paragraph size="sm" className="text-muted">
+              No sales in the last 30 days.
+            </Paragraph>
           ) : (
             <ol className="flex flex-col divide-y divide-separator">
               {overview.topOrganizations.map(({ id, name, gross, orders }, index) => (

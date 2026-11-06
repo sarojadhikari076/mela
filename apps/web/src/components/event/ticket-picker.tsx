@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, Minus, Plus, Ticket } from '@gravity-ui/icons';
-import { Button, Spinner, buttonVariants } from '@heroui/react';
+import { Button, buttonVariants, Paragraph, Spinner } from '@heroui/react';
 import { attempt, checkoutsControllerCreate } from '@ticketpulse/api-client';
 import type { PublicAddOn, PublicTicket } from '@ticketpulse/contracts';
 import { formatMoney, formatPlural } from '@ticketpulse/i18n';
@@ -93,9 +93,9 @@ function ItemOptions({ ticket, items, showMissing, onChange }: ItemOptionsProps)
       {items.map((item, index) => (
         <div key={index} className="flex flex-col gap-3 border-t border-separator pt-4">
           {items.length > 1 && (
-            <p className="text-sm font-medium">
+            <Paragraph size="sm" className="font-medium">
               {ticket.name} {index + 1}
-            </p>
+            </Paragraph>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             {ticket.options.map((option) => {

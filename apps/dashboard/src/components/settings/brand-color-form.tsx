@@ -1,7 +1,16 @@
 'use client';
 
 import { Check } from '@gravity-ui/icons';
-import { Button, Chip, Description, Label, Radio, RadioGroup, toast } from '@heroui/react';
+import {
+  Button,
+  Chip,
+  Description,
+  Label,
+  Paragraph,
+  Radio,
+  RadioGroup,
+  toast,
+} from '@heroui/react';
 import { attempt, organizationsControllerUpdate } from '@ticketpulse/api-client';
 import { BRAND_COLORS, BRAND_COLOR_IDS, type BrandColorId } from '@ticketpulse/contracts';
 import { Problem } from '@ticketpulse/ui';
@@ -83,7 +92,9 @@ export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandCol
       </RadioGroup>
 
       <div className="flex flex-col gap-2" data-brand={chosen}>
-        <p className="text-xs font-medium text-muted">Preview</p>
+        <Paragraph size="xs" className="font-medium text-muted">
+          Preview
+        </Paragraph>
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4">
           <Button size="sm">Get tickets</Button>
           <Button size="sm" variant="secondary">

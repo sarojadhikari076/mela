@@ -1,5 +1,5 @@
 import { ArrowRight } from '@gravity-ui/icons';
-import { buttonVariants } from '@heroui/react';
+import { buttonVariants, Heading, Paragraph } from '@heroui/react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -22,10 +22,13 @@ export type EyebrowProps = { children: ReactNode; index?: string };
 /** A small label above a heading, numbered where a page reads as a sequence. */
 export function Eyebrow({ children, index }: EyebrowProps) {
   return (
-    <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted uppercase">
+    <Paragraph
+      size="xs"
+      className="flex items-center gap-2 font-semibold tracking-[0.14em] text-muted uppercase"
+    >
       {index && <span className="font-mono text-accent tabular-nums">{index}</span>}
       {children}
-    </p>
+    </Paragraph>
   );
 }
 
@@ -46,10 +49,14 @@ export function SectionHeading({ eyebrow, index, title, children, id }: SectionH
   return (
     <header className="reveal flex max-w-2xl flex-col gap-4">
       <Eyebrow index={index}>{eyebrow}</Eyebrow>
-      <h2 className="text-3xl leading-[1.05] text-balance hyphens-auto sm:text-4xl" id={id}>
+      <Heading
+        level={2}
+        className="text-3xl leading-[1.05] text-balance hyphens-auto sm:text-4xl"
+        id={id}
+      >
         {title}
-      </h2>
-      {children && <p className="text-lg text-pretty text-muted">{children}</p>}
+      </Heading>
+      {children && <Paragraph className="text-lg text-pretty text-muted">{children}</Paragraph>}
     </header>
   );
 }
@@ -83,13 +90,14 @@ export function ClosingCall({ title, children }: ClosingCallProps) {
   return (
     <section aria-labelledby="closing-title" className="border-t border-separator">
       <Container className="reveal flex flex-col items-start gap-6 py-20 sm:py-28">
-        <h2
+        <Heading
+          level={2}
           className="max-w-3xl text-4xl leading-[1.02] text-balance sm:text-6xl"
           id="closing-title"
         >
           {title}
-        </h2>
-        <p className="max-w-xl text-lg text-pretty text-muted">{children}</p>
+        </Heading>
+        <Paragraph className="max-w-xl text-lg text-pretty text-muted">{children}</Paragraph>
         <div className="flex flex-wrap gap-3">
           <StartLink />
           <SecondaryLink href="/pricing">See pricing</SecondaryLink>
@@ -116,7 +124,7 @@ export function Faq({ items }: FaqProps) {
               +
             </span>
           </summary>
-          <p className="max-w-3xl pb-5 text-pretty text-muted">{answer}</p>
+          <Paragraph className="max-w-3xl pb-5 text-pretty text-muted">{answer}</Paragraph>
         </details>
       ))}
     </div>

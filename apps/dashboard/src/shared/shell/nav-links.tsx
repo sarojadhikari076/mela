@@ -1,5 +1,6 @@
 'use client';
 
+import { Paragraph } from '@heroui/react';
 import { usePathname } from 'next/navigation';
 
 import { isActive, NAV_GROUPS, type NavGroup } from '../../lib/navigation';
@@ -15,7 +16,11 @@ function GroupLinks({ label, items }: NavGroup) {
 
   return (
     <div className="flex flex-col gap-0.5">
-      {!isCollapsed && <p className="px-2.5 pb-1 text-xs font-medium text-muted">{label}</p>}
+      {!isCollapsed && (
+        <Paragraph size="xs" className="px-2.5 pb-1 font-medium text-muted">
+          {label}
+        </Paragraph>
+      )}
       {items.map(({ href, label: linkLabel, icon, isExact }) => (
         <SidebarLink
           key={href}
@@ -44,7 +49,11 @@ export function NavLinks({ canEditEvents, events, defaultEventId }: NavLinksProp
     <nav aria-label="Main" className="flex flex-col gap-5">
       {workspace && <GroupLinks {...workspace} />}
       <div className="flex flex-col gap-0.5">
-        {!isCollapsed && <p className="px-2.5 pb-1 text-xs font-medium text-muted">Event</p>}
+        {!isCollapsed && (
+          <Paragraph size="xs" className="px-2.5 pb-1 font-medium text-muted">
+            Event
+          </Paragraph>
+        )}
         <EventNav canEditEvents={canEditEvents} defaultEventId={defaultEventId} events={events} />
       </div>
       {rest.map((group) => (

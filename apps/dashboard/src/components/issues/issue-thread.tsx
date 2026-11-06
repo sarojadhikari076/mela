@@ -4,6 +4,7 @@ import { PaperPlane } from '@gravity-ui/icons';
 import {
   Button,
   Label,
+  Paragraph,
   Radio,
   RadioGroup,
   Spinner,
@@ -26,7 +27,11 @@ export type ThreadProps = { issue: IssueDetail };
 /** Every reply and note on a report, oldest first, with a note marked as internal. */
 export function Thread({ issue }: ThreadProps) {
   if (issue.messages.length === 0) {
-    return <p className="text-sm text-muted">Nothing yet.</p>;
+    return (
+      <Paragraph size="sm" className="text-muted">
+        Nothing yet.
+      </Paragraph>
+    );
   }
 
   return (
@@ -57,7 +62,9 @@ export function Thread({ issue }: ThreadProps) {
                   : 'Reply'}
               <span>· {formatDateTime(message.createdAt, { timeZone: LONDON })}</span>
             </span>
-            <p className="text-sm whitespace-pre-line break-words">{message.body}</p>
+            <Paragraph size="sm" className="whitespace-pre-line break-words">
+              {message.body}
+            </Paragraph>
           </li>
         ),
       )}
@@ -166,11 +173,11 @@ export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
         <Label>{isNote ? 'Note' : 'Reply'}</Label>
         <TextArea rows={4} />
       </TextField>
-      <p className="text-xs text-muted">
+      <Paragraph size="xs" className="text-muted">
         {isNote
           ? 'Only your team sees notes.'
           : `${issue.reporterName} is emailed this, and sees it on their report.`}
-      </p>
+      </Paragraph>
       <Button className="self-start" isPending={isSending} onPress={() => void send()}>
         {({ isPending }) => (
           <>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Label, ProgressBar } from '@heroui/react';
+import { Button, Heading, Label, Paragraph, ProgressBar } from '@heroui/react';
 import type { CheckinStats } from '@ticketpulse/contracts';
 import { formatDateTime, formatTime } from '@ticketpulse/i18n';
 
@@ -51,16 +51,18 @@ export function StatsPanel({
             <ProgressBar.Fill />
           </ProgressBar.Track>
         </ProgressBar>
-        <p className="text-sm text-neutral-400">
+        <Paragraph size="sm" className="text-neutral-400">
           {lastSyncAt
             ? `Every door, as of ${formatTime(lastSyncAt, { timeZone })}.`
             : 'From this phone only, until it has signal.'}
-        </p>
+        </Paragraph>
       </section>
 
       {serverStats && serverStats.byGate.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-semibold">By gate</h2>
+          <Heading level={2} className="font-semibold">
+            By gate
+          </Heading>
           <dl className="flex flex-col gap-1">
             {serverStats.byGate.map(({ gateId, name, admitted: atGate }) => (
               <div key={gateId ?? 'none'} className="flex justify-between">
@@ -73,26 +75,30 @@ export function StatsPanel({
       )}
 
       <section className="flex flex-col gap-1">
-        <h2 className="font-semibold">This phone</h2>
-        <p className="text-neutral-300">
+        <Heading level={2} className="font-semibold">
+          This phone
+        </Heading>
+        <Paragraph className="text-neutral-300">
           {state.queue.length === 0
             ? 'Everything scanned here has reached the server.'
             : `${count(state.queue.length)} ${state.queue.length === 1 ? 'scan is' : 'scans are'} waiting for signal.`}
-        </p>
+        </Paragraph>
       </section>
 
       {state.conflicts.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-amber-300">Check these</h2>
+            <Heading level={2} className="font-semibold text-amber-300">
+              Check these
+            </Heading>
             <Button size="sm" variant="ghost" onPress={onDismissConflicts}>
               Clear
             </Button>
           </div>
-          <p className="text-sm text-neutral-300">
+          <Paragraph size="sm" className="text-neutral-300">
             These were let in with no signal, and the server has since said they shouldn’t have
             been.
-          </p>
+          </Paragraph>
           <ul className="flex flex-col gap-2">
             {state.conflicts.map((conflict) => (
               <li key={conflict.clientId} className="rounded-xl bg-amber-950/60 p-3 text-sm">

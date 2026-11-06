@@ -9,11 +9,12 @@
     "lint": "eslint ."
   },
   "exports": {
-    "./tsconfig/*.json": "./tsconfig/*.json",
     "./eslint/base": "./eslint/base.js",
+    "./eslint/jsx-typography": "./eslint/jsx-typography.js",
     "./eslint/nest": "./eslint/nest.js",
     "./eslint/next": "./eslint/next.js",
-    "./eslint/react": "./eslint/react.js"
+    "./eslint/react": "./eslint/react.js",
+    "./tsconfig/*.json": "./tsconfig/*.json"
   },
   "dependencies": {
     "@eslint/js": "catalog:",

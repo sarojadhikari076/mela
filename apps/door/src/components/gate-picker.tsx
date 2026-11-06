@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft } from '@gravity-ui/icons';
-import { Button } from '@heroui/react';
+import { Button, Heading } from '@heroui/react';
 
 import type { ScannableEvent } from '../lib/use-session';
 
@@ -25,9 +25,13 @@ export function GatePicker({ event, onChoose, onBack }: GatePickerProps) {
         >
           <ArrowLeft aria-hidden className="size-6" />
         </Button>
-        <h1 className="min-w-0 flex-1 truncate font-semibold">{event.name}</h1>
+        <Heading level={1} className="min-w-0 flex-1 truncate font-semibold">
+          {event.name}
+        </Heading>
       </header>
-      <h2 className="text-2xl font-bold">Which gate are you at?</h2>
+      <Heading level={2} className="text-2xl font-bold">
+        Which gate are you at?
+      </Heading>
       <ul className="flex flex-col gap-3">
         {event.gates.map(({ id, name }) => (
           <li key={id}>

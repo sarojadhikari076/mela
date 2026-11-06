@@ -1,4 +1,5 @@
 import { CreditCard } from '@gravity-ui/icons';
+import { Heading } from '@heroui/react';
 import { pageQuerySchema } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
@@ -128,7 +129,9 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
 
         <section aria-label="Revenue by event" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold">By event</h2>
+            <Heading level={2} className="text-base font-semibold">
+              By event
+            </Heading>
             <FinanceDownload organizationId={organization.id} />
           </div>
           <EventRevenueTable page={{ total: ranked.length, ...window }} rows={rows} />

@@ -1,7 +1,7 @@
 'use client';
 
 import { Pencil } from '@gravity-ui/icons';
-import { Button, Chip, Link } from '@heroui/react';
+import { Button, Chip, Heading, Link, Paragraph } from '@heroui/react';
 import { ORDER_STATUS_LABELS, type OrderDetail } from '@ticketpulse/contracts';
 import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
 import type { ReactNode } from 'react';
@@ -32,7 +32,9 @@ function Section({ title, action, children }: SectionProps) {
   return (
     <section className="flex flex-col gap-2 border-t border-separator pt-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <Heading level={3} className="text-sm font-semibold">
+          {title}
+        </Heading>
         {action}
       </div>
       {children}
@@ -105,9 +107,9 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
             <address className="pt-1 text-muted not-italic">{address.join(', ')}</address>
           )}
         </div>
-        <p className="text-xs text-muted">
+        <Paragraph size="xs" className="text-muted">
           {order.isEmailed ? 'Confirmation email sent' : 'Confirmation email not sent yet'}
-        </p>
+        </Paragraph>
       </Section>
 
       <Section title="Items">
@@ -146,13 +148,13 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           <Row isStrong label="You receive" value={formatMoney(order.organiserReceives)} />
           <Row label="VAT included" value={formatMoney(order.vat)} />
         </dl>
-        <p className="text-xs text-muted">
+        <Paragraph size="xs" className="text-muted">
           {order.paymentIntentId
             ? 'You receive this before Stripe’s processing fee.'
             : order.kind === 'GUEST'
               ? 'From the guest list, so nobody paid.'
               : 'A free order, so nothing went through Stripe.'}
-        </p>
+        </Paragraph>
       </Section>
 
       {order.refunds.length > 0 && (
@@ -197,15 +199,17 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           title="Access and dietary needs"
         >
           <Answers answers={health} />
-          <p className="text-xs text-muted">
+          <Paragraph size="xs" className="text-muted">
             Only owners, admins and event managers see this. It’s deleted 30 days after the event.
-          </p>
+          </Paragraph>
         </Section>
       )}
 
       <Section title="Tickets">
         {tickets.length === 0 ? (
-          <p className="text-sm text-muted">No tickets have been issued for this order.</p>
+          <Paragraph size="sm" className="text-muted">
+            No tickets have been issued for this order.
+          </Paragraph>
         ) : (
           <ul className="flex flex-col gap-1.5 text-sm">
             {tickets.map((ticket) => {

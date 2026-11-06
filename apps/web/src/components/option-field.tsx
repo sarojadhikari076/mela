@@ -7,6 +7,7 @@ import {
   Input,
   Label,
   ListBox,
+  Paragraph,
   Select,
   TextField,
 } from '@heroui/react';
@@ -105,8 +106,16 @@ export function OptionField({ question, context, answer, error, onChange }: Opti
             </Checkbox.Content>
           </Checkbox>
         ))}
-        {help && <p className="text-xs text-muted">{help}</p>}
-        {error && <p className="text-xs text-danger">{error}</p>}
+        {help && (
+          <Paragraph size="xs" className="text-muted">
+            {help}
+          </Paragraph>
+        )}
+        {error && (
+          <Paragraph size="xs" className="text-danger">
+            {error}
+          </Paragraph>
+        )}
       </fieldset>
     );
   }

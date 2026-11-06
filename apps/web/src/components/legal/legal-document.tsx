@@ -45,7 +45,15 @@ export type LegalDocumentProps = {
 /**
  * Every legal page renders from this, so the plain prose tags live in one file and the pages
  * themselves hold nothing but their words. Sections are numbered, so a clause can be quoted.
+ *
+ * This is the one file doc 18's native-JSX rule is off for, which decision 303 anticipated. It is
+ * not a bypass of `Paragraph` and `Heading`: a legal document has its own type scale — a numbered
+ * `h2` whose number is a monospace span, clause paragraphs set in muted text, and tight bulleted
+ * lists — and every tag here is part of it. HeroUI's `Prose` was the other candidate and would
+ * fight it, since it sets `p` to `leading-7` and `ul` to `my-4 ps-6`, undoing the rhythm these
+ * pages were written to.
  */
+/* eslint-disable no-restricted-syntax -- the prose tags are this component's whole job; see above */
 export function LegalDocument({ title, summary, sections, children }: LegalDocumentProps) {
   return (
     <Container className="flex max-w-3xl flex-col gap-10 py-16 sm:py-24">

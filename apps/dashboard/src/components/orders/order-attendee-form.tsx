@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Form, toast } from '@heroui/react';
+import { Button, Form, Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
@@ -85,9 +85,9 @@ export function OrderAttendeeForm({
 
   return (
     <Form className="flex flex-col gap-4" onSubmit={(event) => void save(false)(event)}>
-      <p className="text-sm text-muted">
+      <Paragraph size="sm" className="text-muted">
         {ticket.name}, door code <span className="font-mono">{ticket.manualCode}</span>
-      </p>
+      </Paragraph>
       <FormTextField
         autoComplete="off"
         control={control}

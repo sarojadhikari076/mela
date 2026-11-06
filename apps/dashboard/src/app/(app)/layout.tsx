@@ -1,5 +1,5 @@
 import { TriangleExclamation } from '@gravity-ui/icons';
-import { ToastProvider } from '@heroui/react';
+import { Paragraph, ToastProvider } from '@heroui/react';
 import { needsTwoFactor, roleCan } from '@ticketpulse/contracts';
 import { Logo } from '@ticketpulse/ui';
 import { cookies } from 'next/headers';
@@ -123,11 +123,11 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                   role="status"
                 >
                   <TriangleExclamation aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  <p>
+                  <Paragraph>
                     <strong>TicketPulse has suspended {active.name}.</strong> “
                     {active.suspension.reason}” Nothing sells, and you can only read, refund and
                     scan until it’s lifted. Reply to TicketPulse support to sort it out.
-                  </p>
+                  </Paragraph>
                 </div>
               )}
               <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>

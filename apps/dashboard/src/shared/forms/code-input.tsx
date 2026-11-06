@@ -1,6 +1,6 @@
 'use client';
 
-import { InputOTP, Label } from '@heroui/react';
+import { InputOTP, Label, Paragraph } from '@heroui/react';
 
 const DIGITS_ONLY = '^\\d+$';
 
@@ -53,9 +53,9 @@ export function CodeInput({
       </InputOTP>
       {/* Not FieldError, which only shows inside a form field. */}
       {error && (
-        <p className="text-sm text-danger" id="code-error" role="alert">
+        <Paragraph size="sm" className="text-danger" id="code-error" role="alert">
           {error}
-        </p>
+        </Paragraph>
       )}
     </div>
   );

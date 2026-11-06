@@ -1,6 +1,6 @@
 'use client';
 
-import { Chip } from '@heroui/react';
+import { Chip, Paragraph } from '@heroui/react';
 import type { PlatformEvent } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
 
@@ -17,7 +17,11 @@ export type PlatformEventsListProps = {
 /** One organisation's events, on its page, each with the same actions as the Events list. */
 export function PlatformEventsList({ events, canAct, webUrl }: PlatformEventsListProps) {
   if (events.length === 0) {
-    return <p className="text-sm text-muted">No events yet.</p>;
+    return (
+      <Paragraph size="sm" className="text-muted">
+        No events yet.
+      </Paragraph>
+    );
   }
 
   return (

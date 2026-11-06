@@ -1,6 +1,6 @@
 'use client';
 
-import { FieldError, Input, Label, TextField } from '@heroui/react';
+import { FieldError, Input, Label, Paragraph, TextField } from '@heroui/react';
 import {
   parseAmount,
   quoteTicket,
@@ -90,10 +90,10 @@ export function FeeCalculator() {
               setMode(id as FeeMode);
             }}
           />
-          <p className="text-sm text-muted">
+          <Paragraph size="sm" className="text-muted">
             Added on top, buyers pay it. Taken from price, you do. Either way, buyers see one all-in
             price from the first screen.
-          </p>
+          </Paragraph>
         </div>
       </form>
 
@@ -128,16 +128,16 @@ export function FeeCalculator() {
                 {price === 0 ? 'Free' : share.format(fee / (price ?? 1))}
               </dd>
             </dl>
-            <p className="text-sm text-pretty text-muted">
+            <Paragraph size="sm" className="text-pretty text-muted">
               {price === 0
                 ? 'Free tickets cost nothing, however many you give away.'
                 : 'Stripe charges its own card processing on top, from your Stripe account, at the rate on your Stripe pricing page.'}
-            </p>
+            </Paragraph>
           </>
         ) : (
-          <p className="text-muted">
+          <Paragraph className="text-muted">
             Enter a price and a number of tickets to see what you receive.
-          </p>
+          </Paragraph>
         )}
       </output>
     </div>

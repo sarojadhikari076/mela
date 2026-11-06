@@ -1,5 +1,6 @@
 'use client';
 
+import { Paragraph } from '@heroui/react';
 import jsQR from 'jsqr';
 import { useEffect, useRef, useState } from 'react';
 
@@ -109,9 +110,9 @@ export function CameraReader({ isPaused, onCode }: CameraReaderProps) {
         playsInline
       />
       {problem ? (
-        <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-lg">
+        <Paragraph className="absolute inset-0 flex items-center justify-center p-6 text-center text-lg">
           {problem}
-        </p>
+        </Paragraph>
       ) : (
         <div
           aria-hidden

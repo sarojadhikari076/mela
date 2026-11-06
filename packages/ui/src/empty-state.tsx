@@ -1,4 +1,4 @@
-import { EmptyStateRoot } from '@heroui/react';
+import { EmptyStateRoot, Paragraph } from '@heroui/react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 const SIZES = {
@@ -61,7 +61,11 @@ export function EmptyState({
         <Heading className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]">
           {title}
         </Heading>
-        {children && <p className="text-sm text-balance text-muted">{children}</p>}
+        {children && (
+          <Paragraph size="sm" className="text-balance text-muted">
+            {children}
+          </Paragraph>
+        )}
       </div>
       {action && (
         <div className="flex max-w-full flex-wrap items-center justify-center gap-2">{action}</div>

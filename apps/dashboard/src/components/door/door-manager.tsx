@@ -8,7 +8,7 @@ import {
   Plus,
   TrashBin,
 } from '@gravity-ui/icons';
-import { Button, Chip, Label, Link, ProgressBar } from '@heroui/react';
+import { Button, Chip, Label, Link, Paragraph, ProgressBar } from '@heroui/react';
 import { attempt, doorControllerArchiveGate, doorControllerRemove } from '@ticketpulse/api-client';
 import type {
   EventScopedRole,
@@ -78,10 +78,10 @@ function Arrivals({ stats, gates }: ArrivalsProps) {
         </dl>
       )}
       {stats.conflicts > 0 && (
-        <p className="text-sm text-warning">
+        <Paragraph size="sm" className="text-warning">
           {formatCount(stats.conflicts)} offline {stats.conflicts === 1 ? 'scan was' : 'scans were'}{' '}
           of a ticket already used. Each order’s timeline shows where.
-        </p>
+        </Paragraph>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDownToLine, Calendar, CircleExclamation, MapPin, Printer } from '@gravity-ui/icons';
-import { Button, buttonVariants, Link, Skeleton, Spinner } from '@heroui/react';
+import { Button, buttonVariants, Heading, Link, Paragraph, Skeleton, Spinner } from '@heroui/react';
 import { orderTicketsControllerFind, orderTicketsControllerPdf } from '@ticketpulse/api-client';
 import { googleCalendarUrl, orderTicketsSchema, toIcs } from '@ticketpulse/contracts';
 import type { CalendarEvent, OrderTickets } from '@ticketpulse/contracts';
@@ -69,37 +69,42 @@ function TicketStub({
       >
         <div className="flex h-[9.5rem] flex-col justify-between gap-2 p-5">
           <div className="flex items-start justify-between gap-4">
-            <p className="text-xs font-medium text-muted">
+            <Paragraph size="xs" className="font-medium text-muted">
               Ticket {position} of {total}
-            </p>
-            <p className="font-mono text-xs text-muted">{manualCode}</p>
+            </Paragraph>
+            <Paragraph size="xs" className="font-mono text-muted">
+              {manualCode}
+            </Paragraph>
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 className="truncate text-lg font-bold normal-case [font-family:inherit] [font-stretch:100%]">
+            <Heading
+              level={2}
+              className="truncate text-lg font-bold normal-case [font-family:inherit] [font-stretch:100%]"
+            >
               {eventName}
-            </h2>
-            <p className="truncate font-medium">
+            </Heading>
+            <Paragraph className="truncate font-medium">
               {name} · {holderName}
-            </p>
-            <p className="truncate text-sm text-muted">
+            </Paragraph>
+            <Paragraph size="sm" className="truncate text-muted">
               {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })} ·{' '}
               {venueName}, {city}
-            </p>
+            </Paragraph>
           </div>
         </div>
         <div className="flex flex-col gap-3 border-t border-dashed border-border p-5">
           {credential ? (
             <TicketCode credential={credential} name={name} />
           ) : (
-            <p className="flex items-center justify-center gap-2 py-8 font-medium text-danger">
+            <Paragraph className="flex items-center justify-center gap-2 py-8 font-medium text-danger">
               <CircleExclamation aria-hidden />
               This ticket is no longer valid.
-            </p>
+            </Paragraph>
           )}
-          <p className="text-center text-sm text-muted">
+          <Paragraph size="sm" className="text-center text-muted">
             Can&apos;t scan? Quote{' '}
             <span className="font-mono font-medium text-foreground">{manualCode}</span>
-          </p>
+          </Paragraph>
         </div>
       </article>
     </li>
@@ -262,11 +267,15 @@ export function OrderTicketsView() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl sm:text-3xl">{eventName}</h1>
-          <p>
+          <Heading level={1} className="text-2xl sm:text-3xl">
+            {eventName}
+          </Heading>
+          <Paragraph>
             {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })}
-          </p>
-          <p className="text-muted">{[venueName, city].filter(Boolean).join(', ')}</p>
+          </Paragraph>
+          <Paragraph className="text-muted">
+            {[venueName, city].filter(Boolean).join(', ')}
+          </Paragraph>
         </div>
         <OrderActions order={order} />
       </header>
@@ -286,15 +295,18 @@ export function OrderTicketsView() {
       ) : (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <Spinner />
-          <p>Your tickets are being prepared.</p>
+          <Paragraph>Your tickets are being prepared.</Paragraph>
         </div>
       )}
 
       {others.length > 0 && (
         <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
-          <h2 className="text-sm font-semibold normal-case [font-family:inherit] [font-stretch:100%]">
+          <Heading
+            level={2}
+            className="text-sm font-semibold normal-case [font-family:inherit] [font-stretch:100%]"
+          >
             Also in your order
-          </h2>
+          </Heading>
           <ul className="text-sm">
             {others.map(({ id, name, quantity, choices }) => (
               <li key={id}>

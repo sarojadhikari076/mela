@@ -230,7 +230,9 @@ export function RefundRunPanel({
 
       {run.failures.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold">{orders(run.failures.length)} didn’t go through</p>
+          <Paragraph size="sm" className="font-semibold">
+            {orders(run.failures.length)} didn’t go through
+          </Paragraph>
           <ul className="flex flex-col gap-1.5 text-sm">
             {run.failures.map(({ orderId, code, buyerName, amount, reason }) => (
               <li key={orderId} className="flex flex-wrap justify-between gap-x-4">
@@ -250,9 +252,9 @@ export function RefundRunPanel({
       )}
 
       {run.manualOrders > 0 && (
-        <p className="text-sm text-muted">
+        <Paragraph size="sm" className="text-muted">
           {orders(run.manualOrders)} weren’t paid through Stripe, so they need sorting out by hand.
-        </p>
+        </Paragraph>
       )}
 
       {problem && <Problem message={problem} />}

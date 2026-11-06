@@ -1,3 +1,4 @@
+import { Heading, Paragraph } from '@heroui/react';
 import type { Metadata } from 'next';
 
 import {
@@ -90,13 +91,13 @@ export default function CheckInPage() {
         <Container className="grid items-center gap-14 py-16 sm:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div className="flex flex-col items-start gap-7">
             <Eyebrow>The door app</Eyebrow>
-            <h1 className="text-5xl leading-[0.95] text-balance sm:text-7xl">
+            <Heading level={1} className="text-5xl leading-[0.95] text-balance sm:text-7xl">
               The door doesn&apos;t need signal
-            </h1>
-            <p className="max-w-xl text-xl text-pretty text-muted">
+            </Heading>
+            <Paragraph className="max-w-xl text-xl text-pretty text-muted">
               Festival fields, basements and packed streets all lose signal. The TicketPulse door
               app keeps scanning, keeps the queue moving, and sorts it out when the bars come back.
-            </p>
+            </Paragraph>
             <div className="flex flex-wrap gap-3">
               <StartLink />
               <SecondaryLink href="/organisers">Everything TicketPulse does</SecondaryLink>
@@ -119,8 +120,12 @@ export default function CheckInPage() {
                 <span className="font-mono text-sm text-accent tabular-nums">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="text-sm text-pretty text-muted">{text}</p>
+                <Heading level={3} className="text-lg font-semibold">
+                  {title}
+                </Heading>
+                <Paragraph size="sm" className="text-pretty text-muted">
+                  {text}
+                </Paragraph>
               </li>
             ))}
           </ol>

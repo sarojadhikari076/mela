@@ -3,6 +3,7 @@ import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import nextTypescript from 'eslint-config-next/typescript';
 
 import { base } from './base.js';
+import { jsxTypography } from './jsx-typography.js';
 
 export const next = defineConfig(
   base,
@@ -15,4 +16,5 @@ export const next = defineConfig(
     // which `eslint/base.js` explains.
     rules: { 'import-x/extensions': ['error', 'never', { ignorePackages: true }] },
   },
+  jsxTypography,
 );

@@ -1,7 +1,16 @@
 'use client';
 
 import { Tag, Xmark } from '@gravity-ui/icons';
-import { Button, FieldError, Form, Input, Label, Spinner, TextField } from '@heroui/react';
+import {
+  Button,
+  FieldError,
+  Form,
+  Input,
+  Label,
+  Paragraph,
+  Spinner,
+  TextField,
+} from '@heroui/react';
 import {
   attempt,
   checkoutsControllerApplyPromoCode,
@@ -73,7 +82,11 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
             }
           </Button>
         </div>
-        {error && <p className="text-xs text-danger">{error}</p>}
+        {error && (
+          <Paragraph size="xs" className="text-danger">
+            {error}
+          </Paragraph>
+        )}
       </div>
     );
   }

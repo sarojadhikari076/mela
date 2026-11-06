@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft, ChartColumn, CloudSlash, Magnifier, QrCode } from '@gravity-ui/icons';
-import { Button, Chip, Tabs } from '@heroui/react';
+import { Button, Chip, Heading, Paragraph, Tabs } from '@heroui/react';
 import type { ScanResult } from '@ticketpulse/contracts';
 import { formatTime } from '@ticketpulse/i18n';
 import { useCallback, useRef, useState } from 'react';
@@ -105,9 +105,9 @@ export function ScannerScreen({
   if (status === 'removed') {
     return (
       <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-lg">
+        <Paragraph className="text-lg">
           You’ve been taken off {event.name}, so its tickets have been removed from this phone.
-        </p>
+        </Paragraph>
         <Button variant="secondary" onPress={onBack}>
           Choose another event
         </Button>
@@ -118,13 +118,15 @@ export function ScannerScreen({
   const counts = state && arrivals(state);
   const needsSignal =
     status === 'unavailable' && !state ? (
-      <p className="flex flex-1 items-center justify-center p-6 text-center text-lg">
+      <Paragraph className="flex flex-1 items-center justify-center p-6 text-center text-lg">
         This phone needs signal once, to fetch the tickets for {event.name}. After that it can scan
         without it.
-      </p>
+      </Paragraph>
     ) : null;
   const gettingList = (
-    <p className="flex flex-1 items-center justify-center p-6">Getting the guest list…</p>
+    <Paragraph className="flex flex-1 items-center justify-center p-6">
+      Getting the guest list…
+    </Paragraph>
   );
 
   return (
@@ -140,20 +142,26 @@ export function ScannerScreen({
           <ArrowLeft aria-hidden className="size-6" />
         </Button>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="truncate font-semibold">{event.name}</h1>
-          {gateName && <p className="truncate text-sm text-neutral-300">{gateName}</p>}
+          <Heading level={1} className="truncate font-semibold">
+            {event.name}
+          </Heading>
+          {gateName && (
+            <Paragraph size="sm" className="truncate text-neutral-300">
+              {gateName}
+            </Paragraph>
+          )}
         </div>
         {counts && (
-          <p className="shrink-0 text-sm tabular-nums">
+          <Paragraph size="sm" className="shrink-0 tabular-nums">
             <span className="sr-only">Let in so far: </span>
             {Math.max(door.serverStats?.admitted ?? 0, counts.admitted).toLocaleString(
               'en-GB',
             )} of {counts.total.toLocaleString('en-GB')}
-          </p>
+          </Paragraph>
         )}
       </header>
 
-      <p
+      <Paragraph
         className={`flex items-center justify-center gap-2 px-3 py-1.5 text-center text-sm ${
           isOnline ? 'bg-neutral-900 text-neutral-300' : 'bg-amber-700 text-white'
         }`}
@@ -167,12 +175,12 @@ export function ScannerScreen({
           : `No signal. Checking tickets on this phone${
               state && state.queue.length > 0 ? `, ${String(state.queue.length)} to send` : ''
             }.`}
-      </p>
+      </Paragraph>
 
       {problem && (
-        <p className="bg-red-700 p-3 text-center font-medium" role="alert">
+        <Paragraph className="bg-red-700 p-3 text-center font-medium" role="alert">
           {problem}
-        </p>
+        </Paragraph>
       )}
 
       <Tabs

@@ -1,6 +1,6 @@
 'use client';
 
-import { Disclosure } from '@heroui/react';
+import { Disclosure, Paragraph } from '@heroui/react';
 import type { CheckoutView } from '@ticketpulse/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
 import { AnimatedNumber } from '@ticketpulse/ui';
@@ -21,13 +21,13 @@ function EventHeading({ checkout: { eventName, event } }: EventHeadingProps) {
         </span>
       )}
       <div className="flex min-w-0 flex-col">
-        <p className="font-semibold wrap-break-word">{eventName}</p>
-        <p className="text-sm text-muted">
+        <Paragraph className="font-semibold wrap-break-word">{eventName}</Paragraph>
+        <Paragraph size="sm" className="text-muted">
           {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })}
-        </p>
-        <p className="truncate text-sm text-muted">
+        </Paragraph>
+        <Paragraph size="sm" className="truncate text-muted">
           {venueName}, {city}
-        </p>
+        </Paragraph>
       </div>
     </div>
   );
@@ -65,14 +65,14 @@ function Lines({ checkout }: LinesProps) {
           </li>
         )}
       </ul>
-      <p className="flex items-baseline justify-between gap-4 border-t border-separator pt-3 text-lg font-semibold">
+      <Paragraph className="flex items-baseline justify-between gap-4 border-t border-separator pt-3 text-lg font-semibold">
         <span>Total</span>
         {/* Rolls when a promo code lands or an extra is added, so the change is seen, not found. */}
         <AnimatedNumber
           format={(amountMinor) => formatMoney({ ...checkout.total, amountMinor })}
           value={checkout.total.amountMinor}
         />
-      </p>
+      </Paragraph>
     </>
   );
 }

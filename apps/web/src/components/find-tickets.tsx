@@ -1,7 +1,17 @@
 'use client';
 
 import { ArrowRight, Envelope } from '@gravity-ui/icons';
-import { Button, FieldError, Form, Input, Label, Spinner, TextField } from '@heroui/react';
+import {
+  Button,
+  FieldError,
+  Form,
+  Heading,
+  Input,
+  Label,
+  Paragraph,
+  Spinner,
+  TextField,
+} from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
@@ -134,10 +144,10 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(verify)(event)}
     >
-      <p aria-live="polite" className="text-sm text-muted">
+      <Paragraph size="sm" aria-live="polite" className="text-muted">
         If {email} has bought tickets, a code is on its way. It can take a minute, and it may be in
         spam.
-      </p>
+      </Paragraph>
       {error && <Problem message={error} />}
       <Controller
         control={control}
@@ -208,14 +218,14 @@ export function FindTickets() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
+        <Heading level={1} className="flex items-center gap-2 text-2xl font-bold">
           <Envelope aria-hidden />
           {result ? 'Your orders' : 'Find your tickets'}
-        </h1>
+        </Heading>
         {!result && !email && (
-          <p className="text-muted">
+          <Paragraph className="text-muted">
             Use the email you bought with. We’ll send a code, and you don’t need an account.
-          </p>
+          </Paragraph>
         )}
       </div>
       {result ? (

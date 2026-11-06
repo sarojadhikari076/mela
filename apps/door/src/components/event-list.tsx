@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRightFromSquare, ChevronRight } from '@gravity-ui/icons';
-import { Button, Spinner } from '@heroui/react';
+import { Button, Heading, Paragraph, Spinner } from '@heroui/react';
 import { formatLongDate, formatTime } from '@ticketpulse/i18n';
 import { Logo } from '@ticketpulse/ui';
 
@@ -27,21 +27,25 @@ export function EventList({ user, events, problem, onChoose, onSignOut }: EventL
         </Button>
       </header>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">Which event are you scanning?</h1>
-        <p className="text-sm text-neutral-300">Signed in as {user.email}</p>
+        <Heading level={1} className="text-2xl font-bold">
+          Which event are you scanning?
+        </Heading>
+        <Paragraph size="sm" className="text-neutral-300">
+          Signed in as {user.email}
+        </Paragraph>
       </div>
       {problem && (
-        <p className="rounded-lg bg-amber-900/60 p-3 text-sm" role="status">
+        <Paragraph size="sm" className="rounded-lg bg-amber-900/60 p-3" role="status">
           {problem}
-        </p>
+        </Paragraph>
       )}
       {events === null ? (
         <Spinner aria-label="Loading your events" />
       ) : events.length === 0 ? (
-        <p className="text-neutral-300">
+        <Paragraph className="text-neutral-300">
           You haven’t been put on any live event. Ask the organiser to add you on the event’s Door
           page.
-        </p>
+        </Paragraph>
       ) : (
         <ul className="flex flex-col gap-3">
           {events.map((event) => (

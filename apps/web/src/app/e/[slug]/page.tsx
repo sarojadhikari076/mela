@@ -1,5 +1,5 @@
 import { CircleQuestion, CircleXmark, Ticket } from '@gravity-ui/icons';
-import { buttonVariants, Skeleton } from '@heroui/react';
+import { buttonVariants, Heading, Paragraph, Skeleton } from '@heroui/react';
 import type { PublicEvent } from '@ticketpulse/contracts';
 import { EmptyState, EventPage } from '@ticketpulse/ui';
 import type { Metadata, Route } from 'next';
@@ -61,7 +61,9 @@ export type FromPriceProps = { slug: string };
 async function FromPrice({ slug }: FromPriceProps) {
   const price = displayPrice((await getAvailability(slug))?.fromPrice ?? null);
 
-  return price && <p>{price === 'Free' ? price : `From ${price}, all fees included`}</p>;
+  return (
+    price && <Paragraph>{price === 'Free' ? price : `From ${price}, all fees included`}</Paragraph>
+  );
 }
 
 export type LiveTicketsProps = { event: PublicEvent };
@@ -110,7 +112,9 @@ async function LiveTickets({ event }: LiveTicketsProps) {
     <>
       {structuredData}
       {availability.saleStatus === 'ENDED' && (
-        <p className="text-muted">This event has ended, so tickets are no longer on sale.</p>
+        <Paragraph className="text-muted">
+          This event has ended, so tickets are no longer on sale.
+        </Paragraph>
       )}
       <TicketPicker
         addOnRows={toAddOnRows(availability, timeZone)}
@@ -173,12 +177,15 @@ export default async function PublicEventPage({ params }: Props) {
         className="mx-auto flex w-full max-w-site flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-8"
       >
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]">
+          <Heading
+            level={2}
+            className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]"
+          >
             Lost something, or need help?
-          </h2>
-          <p className="text-sm text-muted">
+          </Heading>
+          <Paragraph size="sm" className="text-muted">
             Tell {event.organiserName} about lost property or a problem at the event.
-          </p>
+          </Paragraph>
         </div>
         <Link
           className={buttonVariants({ variant: 'secondary', className: 'self-start sm:self-auto' })}

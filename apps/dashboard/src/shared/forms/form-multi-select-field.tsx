@@ -6,6 +6,7 @@ import {
   FieldError,
   Label,
   ListBox,
+  Paragraph,
   SearchField,
   useFilter,
 } from '@heroui/react';
@@ -71,7 +72,9 @@ export function FormMultiSelectField<Values extends FieldValues>({
                 aria-label={label}
                 items={options.map((option) => ({ ...option, id: option.value }))}
                 renderEmptyState={() => (
-                  <p className="p-4 text-center text-sm text-muted">Nothing matches that.</p>
+                  <Paragraph size="sm" className="p-4 text-center text-muted">
+                    Nothing matches that.
+                  </Paragraph>
                 )}
                 selectionMode="multiple"
               >

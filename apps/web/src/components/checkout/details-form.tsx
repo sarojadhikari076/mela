@@ -8,6 +8,7 @@ import {
   Form,
   Input,
   Label,
+  Paragraph,
   Spinner,
   TextField,
 } from '@heroui/react';
@@ -102,7 +103,9 @@ export type AttendeeFieldsProps = {
 function AttendeeFields({ control, index, label }: AttendeeFieldsProps) {
   return (
     <div className="flex flex-col gap-3" role="group" aria-label={label}>
-      <p className="text-sm font-medium">{label}</p>
+      <Paragraph size="sm" className="font-medium">
+        {label}
+      </Paragraph>
       <div className="grid gap-4 sm:grid-cols-2">
         <AttendeeField control={control} label="Their name" name={`attendees.${index}.name`} />
         <AttendeeField
@@ -292,9 +295,9 @@ export function DetailsForm({
       {places.length > 0 &&
         (showAttendees ? (
           <FormSection title="Who are the tickets for?">
-            <p className="text-sm text-muted">
+            <Paragraph size="sm" className="text-muted">
               Optional. Leave a ticket empty if it’s yours, and it stays in your name.
-            </p>
+            </Paragraph>
             {places.map(({ label, attendee }, index) => (
               <AttendeeFields
                 key={`${attendee.checkoutItemId}:${String(attendee.position)}`}

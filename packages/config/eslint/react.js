@@ -3,6 +3,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 import { base } from './base.js';
+import { jsxTypography } from './jsx-typography.js';
 
 /**
  * For packages that hold React components without being a Next.js app: `packages/ui` and
@@ -16,4 +17,5 @@ export const react = defineConfig(
   // config refuses. The one under `configs.flat` is the same rules in the shape this needs.
   reactHooks.configs.flat['recommended-latest'],
   jsxA11y.flatConfigs.recommended,
+  jsxTypography,
 );

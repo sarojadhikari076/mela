@@ -1,3 +1,4 @@
+import { Paragraph } from '@heroui/react';
 import NextLink from 'next/link';
 
 const LINK = 'underline underline-offset-4 hover:no-underline';
@@ -9,7 +10,7 @@ const LINK = 'underline underline-offset-4 hover:no-underline';
  */
 export function AcceptanceNote() {
   return (
-    <p className="text-center text-sm text-pretty text-muted">
+    <Paragraph size="sm" className="text-center text-pretty text-muted">
       By continuing you agree to the{' '}
       <NextLink className={LINK} href="/terms">
         ticket terms
@@ -20,6 +21,6 @@ export function AcceptanceNote() {
       </NextLink>{' '}
       and the organiser&rsquo;s refund policy. A ticket is for a dated event, so there is no 14-day
       right to change your mind.
-    </p>
+    </Paragraph>
   );
 }

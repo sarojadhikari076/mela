@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
+import { Chip, Paragraph } from '@heroui/react';
 import { usePathname } from 'next/navigation';
 
 import { PLATFORM_NAV } from '../../lib/labels/platform-labels';
@@ -19,7 +19,11 @@ export function PlatformNav({ reviewCount }: PlatformNavProps) {
   return (
     <nav aria-label="Platform" className="flex flex-col gap-5">
       <div className="flex flex-col gap-0.5">
-        {!isCollapsed && <p className="px-2.5 pb-1 text-xs font-medium text-muted">Platform</p>}
+        {!isCollapsed && (
+          <Paragraph size="xs" className="px-2.5 pb-1 font-medium text-muted">
+            Platform
+          </Paragraph>
+        )}
         {PLATFORM_NAV.map(({ href, label, icon, isExact }) => (
           <SidebarLink
             key={href}

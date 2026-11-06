@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleExclamation, PaperPlane } from '@gravity-ui/icons';
-import { Button, Chip, Form, Skeleton, Spinner } from '@heroui/react';
+import { Button, Chip, Form, Heading, Paragraph, Skeleton, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
@@ -153,13 +153,15 @@ export function FollowIssue() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-muted">
+        <Paragraph size="sm" className="text-muted">
           <Link className="underline underline-offset-4" href={`/e/${issue.eventSlug}` as Route}>
             {issue.eventName}
           </Link>{' '}
           · {issue.organiserName}
-        </p>
-        <h1 className="text-2xl leading-tight sm:text-3xl">{issue.summary}</h1>
+        </Paragraph>
+        <Heading level={1} className="text-2xl leading-tight sm:text-3xl">
+          {issue.summary}
+        </Heading>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Chip color={STATUS_COLORS[issue.status]} size="sm" variant="soft">
             {ISSUE_STATUS_LABELS[issue.status]}
@@ -168,7 +170,9 @@ export function FollowIssue() {
             {ISSUE_KIND_LABELS[issue.kind]} · <span className="font-mono">{issue.reference}</span>
           </span>
         </div>
-        <p className="text-sm text-muted">{STATUS_HINTS[issue.status]}</p>
+        <Paragraph size="sm" className="text-muted">
+          {STATUS_HINTS[issue.status]}
+        </Paragraph>
       </div>
 
       <dl className="grid gap-3 rounded-lg border border-border bg-surface p-4 text-sm sm:grid-cols-2">
@@ -193,11 +197,16 @@ export function FollowIssue() {
       </dl>
 
       <section aria-label="Conversation" className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]">
+        <Heading
+          level={2}
+          className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]"
+        >
           Conversation
-        </h2>
+        </Heading>
         {issue.messages.length === 0 ? (
-          <p className="text-sm text-muted">No replies yet. We’ll email you when there is one.</p>
+          <Paragraph size="sm" className="text-muted">
+            No replies yet. We’ll email you when there is one.
+          </Paragraph>
         ) : (
           <ol className="flex flex-col gap-3">
             {issue.messages.map((message) =>
@@ -218,7 +227,7 @@ export function FollowIssue() {
                     {message.authorType === 'REPORTER' ? 'You' : issue.organiserName} ·{' '}
                     {formatDateTime(message.createdAt, { timeZone: LONDON })}
                   </span>
-                  <p className="whitespace-pre-line break-words">{message.body}</p>
+                  <Paragraph className="whitespace-pre-line break-words">{message.body}</Paragraph>
                 </li>
               ),
             )}

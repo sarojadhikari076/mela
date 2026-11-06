@@ -1,4 +1,4 @@
-import { Alert, Chip } from '@heroui/react';
+import { Alert, Chip, Paragraph } from '@heroui/react';
 import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
 import {
   formatCount,
@@ -145,7 +145,9 @@ export default async function PlatformOrganizationPage({ params }: PlatformOrgan
 
       <Panel description="What TicketPulse staff changed here, and on its events" title="History">
         {history.length === 0 ? (
-          <p className="text-sm text-muted">Nothing yet.</p>
+          <Paragraph size="sm" className="text-muted">
+            Nothing yet.
+          </Paragraph>
         ) : (
           <ul className="flex flex-col divide-y divide-separator">
             {history.map((entry) => (

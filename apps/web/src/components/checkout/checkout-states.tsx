@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
-import { Button, buttonVariants, Spinner } from '@heroui/react';
+import { Button, buttonVariants, Heading, Paragraph, Spinner } from '@heroui/react';
 import { checkoutsControllerConfirmPayment } from '@ticketpulse/api-client';
 import { checkoutSchema, type CheckoutView } from '@ticketpulse/contracts';
 import { formatPlural } from '@ticketpulse/i18n';
@@ -95,12 +95,14 @@ export function CheckoutConfirmed({ checkout }: CheckoutConfirmedProps) {
         <div className="rise-in flex flex-col gap-4">
           <CircleCheck aria-hidden className="size-10 text-success" />
           <div className="flex flex-col gap-2">
-            <h1 className="text-3xl sm:text-4xl">You&apos;re going!</h1>
-            <p className="text-pretty text-muted">
+            <Heading level={1} className="text-3xl sm:text-4xl">
+              You&apos;re going!
+            </Heading>
+            <Paragraph className="text-pretty text-muted">
               We&apos;ve saved your {formatPlural(count, 'ticket')} and are emailing{' '}
               <span className="font-medium text-foreground">{checkout.email}</span>. Your order code
               is <span className="font-medium text-foreground">{checkout.orderCode}</span>.
-            </p>
+            </Paragraph>
           </div>
           <Link
             className={buttonVariants({ size: 'lg', className: 'self-start' })}
@@ -161,14 +163,14 @@ export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps)
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-4 px-4 py-20 text-center">
       {!hasGivenUp && <Spinner />}
-      <h1 className="text-2xl normal-case">
+      <Heading level={1} className="text-2xl normal-case">
         {hasGivenUp ? "We're still checking your payment" : 'Confirming your payment'}
-      </h1>
-      <p className="text-pretty text-muted">
+      </Heading>
+      <Paragraph className="text-pretty text-muted">
         {hasGivenUp
           ? "If it went through, your tickets will be emailed to you. You won't be charged twice."
           : 'This usually takes a few seconds. Please keep this page open.'}
-      </p>
+      </Paragraph>
     </main>
   );
 }

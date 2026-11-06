@@ -12,6 +12,7 @@ import {
   Tag,
   Ticket,
 } from '@gravity-ui/icons';
+import { Heading, Paragraph } from '@heroui/react';
 import { formatMoney } from '@ticketpulse/i18n';
 import { STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import type { Metadata } from 'next';
@@ -158,21 +159,21 @@ export default function OrganisersPage() {
       <HeroSection>
         <div className="flex flex-col items-start gap-7">
           <Eyebrow>For festivals and independent events</Eyebrow>
-          <h1 className="text-5xl leading-[0.95] text-balance sm:text-7xl">
+          <Heading level={1} className="text-5xl leading-[0.95] text-balance sm:text-7xl">
             Sell out. Keep every fan.
-          </h1>
-          <p className="max-w-xl text-xl text-pretty text-muted">
+          </Heading>
+          <Paragraph className="max-w-xl text-xl text-pretty text-muted">
             Ticketing that handles the hard parts: honest all-in prices, capacity shared across
             tickets, sales you watch as they happen, and a door app that keeps going when the signal
             doesn&apos;t.
-          </p>
+          </Paragraph>
           <div className="flex flex-wrap gap-3">
             <StartLink />
             <SecondaryLink href="/pricing">See pricing</SecondaryLink>
           </div>
-          <p className="text-sm text-muted">
+          <Paragraph size="sm" className="text-muted">
             No contract and no monthly fee. Free events stay free.
-          </p>
+          </Paragraph>
         </div>
         <div className="relative">
           <LiveOrdersVisual />
@@ -213,14 +214,14 @@ export default function OrganisersPage() {
           title="The price on the poster is the price at checkout"
           visual={<FeeVisual />}
         >
-          <p>
+          <Paragraph>
             UK law now says mandatory fees belong in the headline price. We&apos;ve always worked
             that way. Buyers see one all-in figure from the first screen to the receipt.
-          </p>
-          <p>
+          </Paragraph>
+          <Paragraph>
             You choose whether our fee is added to your price or taken from it. Either way, you see
             exactly what you&apos;ll receive before you publish.
-          </p>
+          </Paragraph>
         </FeatureRow>
 
         <FeatureRow
@@ -230,15 +231,15 @@ export default function OrganisersPage() {
           title="One site limit, every ticket that shares it"
           visual={<CapacityVisual />}
         >
-          <p>
+          <Paragraph>
             Weekend passes, day tickets and camping all draw on the real limits of your site, so
             selling one never oversells another.
-          </p>
-          <p>
+          </Paragraph>
+          <Paragraph>
             Places in someone&apos;s basket are held for 15 minutes, then go back on sale. A
             database constraint is the final guard: when 100 buyers raced for one ticket in our
             tests, exactly one got it.
-          </p>
+          </Paragraph>
         </FeatureRow>
 
         <FeatureRow
@@ -247,11 +248,11 @@ export default function OrganisersPage() {
           title="Watch your on-sale as it happens"
           visual={<SalesPulseVisual />}
         >
-          <p>
+          <Paragraph>
             Orders, holds, refunds and arrivals appear in your dashboard within seconds, with no
             reloading. Your finance lead sees money, your door team sees the door, and nobody sees
             more than their role allows.
-          </p>
+          </Paragraph>
         </FeatureRow>
 
         <FeatureRow
@@ -269,11 +270,11 @@ export default function OrganisersPage() {
           title="A field with no signal is still a door"
           visual={<DoorVisual />}
         >
-          <p>
+          <Paragraph>
             The door app installs from the browser, downloads your guest list, and checks every
             ticket&apos;s signature on the phone. Lose signal and it keeps letting people in, then
             syncs and flags any ticket let in at two doors.
-          </p>
+          </Paragraph>
         </FeatureRow>
 
         <FeatureRow
@@ -282,15 +283,15 @@ export default function OrganisersPage() {
           title="A deposit today, the rest in instalments"
           visual={<PaymentPlanVisual />}
         >
-          <p>
+          <Paragraph>
             Big festivals sell months ahead, and fans spread the cost. Payment plans are what
             we&apos;re building next: deposits, scheduled payments, automatic retries and a page for
             buyers to manage their own plan.
-          </p>
-          <p>
+          </Paragraph>
+          <Paragraph>
             Every date and the total are shown before anyone pays, and a plan never costs more
             without saying so.
-          </p>
+          </Paragraph>
         </FeatureRow>
       </Container>
 
@@ -308,8 +309,12 @@ export default function OrganisersPage() {
               <li key={title} className="reveal flex gap-4">
                 <ItemIcon aria-hidden className="mt-1 size-5 shrink-0 text-accent" />
                 <div className="flex flex-col gap-1">
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="text-sm text-pretty text-muted">{text}</p>
+                  <Heading level={3} className="font-semibold">
+                    {title}
+                  </Heading>
+                  <Paragraph size="sm" className="text-pretty text-muted">
+                    {text}
+                  </Paragraph>
                 </div>
               </li>
             ))}

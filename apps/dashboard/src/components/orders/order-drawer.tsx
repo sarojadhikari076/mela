@@ -6,6 +6,7 @@ import {
   DrawerCloseTrigger,
   DrawerHeader,
   DrawerHeading,
+  Paragraph,
   Skeleton,
 } from '@heroui/react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
@@ -166,9 +167,9 @@ export function OrderDrawer({
             : `${VIEW_TITLES[view]} ${order?.code ?? ''}`}
         </DrawerHeading>
         {order && (
-          <p className="text-sm text-muted">
+          <Paragraph size="sm" className="text-muted">
             {order.eventName}, {formatDateTime(order.paidAt, { timeZone: order.timezone })}
-          </p>
+          </Paragraph>
         )}
         {order && view === 'details' && (
           <div className="pt-3">
@@ -190,7 +191,7 @@ export function OrderDrawer({
       <DrawerBody>
         {problem ? (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-sm">{problem}</p>
+            <Paragraph size="sm">{problem}</Paragraph>
             <Button
               size="sm"
               variant="secondary"

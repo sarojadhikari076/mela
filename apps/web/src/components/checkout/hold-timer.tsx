@@ -1,5 +1,6 @@
 'use client';
 
+import { Paragraph } from '@heroui/react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 const WARNING_MS = 2 * 60 * 1_000;
@@ -85,7 +86,7 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
 
   return (
     <>
-      <p
+      <Paragraph
         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium tabular-nums ${
           isEnding ? 'bg-danger text-danger-foreground' : 'bg-default text-foreground'
         }`}
@@ -94,16 +95,16 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
         <DrainingRing key={expiresAt} millisecondsLeft={new Date(expiresAt).getTime() - openedAt} />
         {/* Said in words too, because colour alone doesn't tell everyone (doc 04). */}
         {isEnding && 'Almost out of time. '}Tickets held for {clock}
-      </p>
+      </Paragraph>
       {/*
         A timer is never read out by itself, so a screen reader hears once when time is short.
         WCAG 2.2.1 lets a hold stay fixed, because it's what keeps tickets fair, but it must warn.
       */}
-      <p aria-live="assertive" className="sr-only">
+      <Paragraph aria-live="assertive" className="sr-only">
         {isEnding && left > 0
           ? 'Under 2 minutes left to finish, then your tickets are released.'
           : ''}
-      </p>
+      </Paragraph>
     </>
   );
 }

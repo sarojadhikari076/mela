@@ -8,7 +8,9 @@ import {
   DrawerCloseTrigger,
   DrawerHeader,
   DrawerHeading,
+  Heading,
   Link,
+  Paragraph,
   Skeleton,
 } from '@heroui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -169,7 +171,7 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
       <DrawerBody>
         {problem ? (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-sm">{problem}</p>
+            <Paragraph size="sm">{problem}</Paragraph>
             <Button
               size="sm"
               variant="secondary"
@@ -259,7 +261,9 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
             </dl>
 
             <section aria-label="Thread" className="flex flex-col gap-3">
-              <h3 className="text-sm font-semibold">Conversation</h3>
+              <Heading level={3} className="text-sm font-semibold">
+                Conversation
+              </Heading>
               <Thread issue={issue} />
             </section>
 

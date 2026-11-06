@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Label, TextField } from '@heroui/react';
+import { Button, Input, Label, Paragraph, TextField } from '@heroui/react';
 import { formatTime } from '@ticketpulse/i18n';
 import { useState } from 'react';
 
@@ -31,12 +31,12 @@ export function GuestSearch({ state, timeZone, isBusy, onAdmit, onUndo }: GuestS
         <Input autoComplete="off" />
       </TextField>
       {found === null ? (
-        <p className="text-sm text-neutral-400">
+        <Paragraph size="sm" className="text-neutral-400">
           Type at least two letters. This searches the list on this phone, so it works without
           signal.
-        </p>
+        </Paragraph>
       ) : found.length === 0 ? (
-        <p className="text-neutral-300">Nobody matches that on this event.</p>
+        <Paragraph className="text-neutral-300">Nobody matches that on this event.</Paragraph>
       ) : (
         <ul className="flex flex-col gap-3">
           {found.map((ticket) => {

@@ -1,4 +1,4 @@
-import { Link } from '@heroui/react';
+import { Heading, Link, Paragraph } from '@heroui/react';
 import type { BrandColorId } from '@ticketpulse/contracts';
 import type { ComponentType, ReactNode } from 'react';
 
@@ -107,7 +107,9 @@ export function EventTicketList({ sections, footer }: EventTicketListProps) {
     <div className="flex flex-col gap-8">
       {sections.map(({ title, tickets }) => (
         <div key={title} className="flex flex-col gap-3">
-          <h3 className="text-sm font-semibold text-muted">{title}</h3>
+          <Heading level={3} className="text-sm font-semibold text-muted">
+            {title}
+          </Heading>
           <ul className="flex flex-col divide-y divide-separator overflow-hidden rounded-lg border border-border bg-surface">
             {tickets.map((ticket) => (
               <TicketRow key={ticket.id} ticket={ticket} />
@@ -115,7 +117,11 @@ export function EventTicketList({ sections, footer }: EventTicketListProps) {
           </ul>
         </div>
       ))}
-      {footer && <p className="text-center text-sm text-muted">{footer}</p>}
+      {footer && (
+        <Paragraph size="sm" className="text-center text-muted">
+          {footer}
+        </Paragraph>
+      )}
     </div>
   );
 }
@@ -187,12 +193,16 @@ export function EventPage({
 
         <header className="flex flex-col gap-4">
           <div className="flex flex-col gap-3">
-            <p className="text-sm font-medium">
+            <Paragraph size="sm" className="font-medium">
               {when}
               <span className="text-muted"> · {venue}</span>
-            </p>
-            <h1 className="text-3xl leading-[1.05] break-words sm:text-5xl">{name}</h1>
-            {summary && <p className="max-w-2xl text-lg text-pretty text-muted">{summary}</p>}
+            </Paragraph>
+            <Heading level={1} className="text-3xl leading-[1.05] break-words sm:text-5xl">
+              {name}
+            </Heading>
+            {summary && (
+              <Paragraph className="max-w-2xl text-lg text-pretty text-muted">{summary}</Paragraph>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <div className="flex items-center gap-2">
@@ -201,7 +211,7 @@ export function EventPage({
                   <Image sizes="28px" src={logoImageUrl} />
                 </span>
               )}
-              <p className="text-sm">By {organiser}</p>
+              <Paragraph size="sm">By {organiser}</Paragraph>
             </div>
             {links.map(({ label, href }) => (
               <Link
@@ -219,14 +229,20 @@ export function EventPage({
         </header>
 
         <section aria-label="Tickets" className="flex scroll-mt-20 flex-col gap-4" id="tickets">
-          <h2 className="text-xl">Tickets</h2>
+          <Heading level={2} className="text-xl">
+            Tickets
+          </Heading>
           {tickets}
         </section>
 
         {description && (
           <section aria-label="About this event" className="flex flex-col gap-3">
-            <h2 className="text-xl">About</h2>
-            <p className="max-w-3xl whitespace-pre-line break-words text-pretty">{description}</p>
+            <Heading level={2} className="text-xl">
+              About
+            </Heading>
+            <Paragraph className="max-w-3xl whitespace-pre-line break-words text-pretty">
+              {description}
+            </Paragraph>
           </section>
         )}
 

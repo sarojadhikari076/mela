@@ -1,3 +1,4 @@
+import { Paragraph } from '@heroui/react';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
 import type { Metadata } from 'next';
 
@@ -211,7 +212,11 @@ export default function OrganiserTermsPage() {
       summary="The agreement between TicketPulse and an organiser selling tickets through it. You are the seller; we are the ticketing."
       title="Organiser terms"
     >
-      {LEGAL.entityDetails && <p className="text-sm text-muted">{LEGAL.entityDetails}</p>}
+      {LEGAL.entityDetails && (
+        <Paragraph size="sm" className="text-muted">
+          {LEGAL.entityDetails}
+        </Paragraph>
+      )}
     </LegalDocument>
   );
 }

@@ -1,5 +1,5 @@
 import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
-import { Chip } from '@heroui/react';
+import { Chip, Paragraph } from '@heroui/react';
 import { formatCount, formatDateTime } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
@@ -154,7 +154,9 @@ export default async function PlatformSystemPage() {
 
       <Panel description="Keys are removed from each reason" title="Recent failures">
         {recentFailures.length === 0 ? (
-          <p className="text-sm text-muted">No failed jobs.</p>
+          <Paragraph size="sm" className="text-muted">
+            No failed jobs.
+          </Paragraph>
         ) : (
           <ul className="flex flex-col divide-y divide-separator">
             {recentFailures.map((failure) => (

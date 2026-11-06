@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDownToLine, ArrowRight, Envelope, TrashBin } from '@gravity-ui/icons';
-import { Button, Checkbox, Form, Label, Spinner, Tabs } from '@heroui/react';
+import { Button, Checkbox, Form, Heading, Label, Paragraph, Spinner, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
@@ -94,10 +94,10 @@ export type CodeSentProps = { email: string };
 /** Said once, above whichever code field is on screen. */
 function CodeSent({ email }: CodeSentProps) {
   return (
-    <p className="text-sm text-muted">
+    <Paragraph size="sm" className="text-muted">
       We’ve emailed a code to <span className="font-medium text-foreground">{email}</span>, if we
       hold anything about that address. It works once.
-    </p>
+    </Paragraph>
   );
 }
 
@@ -162,9 +162,9 @@ function DownloadStep({ email }: DownloadStepProps) {
       <CodeField control={control} name="code" />
       {error && <Problem message={error} />}
       {isDone && (
-        <p className="text-sm text-success-soft-foreground">
+        <Paragraph size="sm" className="text-success-soft-foreground">
           Downloaded. Ask again whenever you like.
-        </p>
+        </Paragraph>
       )}
       <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
         {({ isPending }) => (
@@ -237,7 +237,9 @@ function DeleteStep({ email }: DeleteStepProps) {
               </Checkbox.Content>
             </Checkbox>
             {fieldState.error && (
-              <p className="text-sm text-danger-soft-foreground">{fieldState.error.message}</p>
+              <Paragraph size="sm" className="text-danger-soft-foreground">
+                {fieldState.error.message}
+              </Paragraph>
             )}
           </div>
         )}
@@ -272,20 +274,26 @@ function Erased({ result }: ErasedProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold tracking-tight">You’ve been erased</h2>
-      <p className="text-sm text-muted">
+      <Heading level={2} className="text-lg font-semibold tracking-tight">
+        You’ve been erased
+      </Heading>
+      <Paragraph size="sm" className="text-muted">
         Your name, address, phone number and the answers you gave are gone from{' '}
         {count(result.orders, 'order', 'orders')}, {count(result.tickets, 'ticket', 'tickets')} and{' '}
         {count(result.reports, 'report', 'reports')}.
-      </p>
-      <p className="text-sm text-muted">
+      </Paragraph>
+      <Paragraph size="sm" className="text-muted">
         What stays is the money: each order keeps its reference, its total and the payment behind
         it, with nobody attached to it. We have to keep that.
-      </p>
-      {note && <p className="text-sm text-muted">{note}</p>}
-      <p className="text-sm text-muted">
+      </Paragraph>
+      {note && (
+        <Paragraph size="sm" className="text-muted">
+          {note}
+        </Paragraph>
+      )}
+      <Paragraph size="sm" className="text-muted">
         Nothing is emailed to you about this, because we no longer have your address.
-      </p>
+      </Paragraph>
     </div>
   );
 }
@@ -336,11 +344,13 @@ export function MyData() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Your data</h1>
-        <p className="text-sm text-muted">
+        <Heading level={1} className="text-2xl font-semibold tracking-tight">
+          Your data
+        </Heading>
+        <Paragraph size="sm" className="text-muted">
           Everything we hold about you: your orders, the answers you gave when you bought, your
           tickets and anything you’ve reported. Take a copy of it, or have it deleted.
-        </p>
+        </Paragraph>
       </div>
 
       <Tabs className="w-full" defaultSelectedKey="access">
@@ -361,24 +371,24 @@ export function MyData() {
 
         <Tabs.Panel className="px-0 pt-4" id="access">
           <Flow purpose="access" submitLabel="Email me a code">
-            <p className="text-sm text-muted">
+            <Paragraph size="sm" className="text-muted">
               It arrives as a file you can keep. We’ll email a code first, to check the address is
               yours.
-            </p>
+            </Paragraph>
           </Flow>
         </Tabs.Panel>
 
         <Tabs.Panel className="px-0 pt-4" id="erasure">
           <Flow purpose="erasure" submitLabel="Email me a code">
             <div className="flex flex-col gap-2">
-              <p className="text-sm text-muted">
+              <Paragraph size="sm" className="text-muted">
                 We’ll delete your name, address, phone number, the answers you gave at checkout and
                 the name on each of your tickets. This can’t be undone.
-              </p>
-              <p className="text-sm text-muted">
+              </Paragraph>
+              <Paragraph size="sm" className="text-muted">
                 Your orders stay, with nobody attached to them: we have to keep what we were paid
                 and when. Your tickets keep working, without a name on them.
-              </p>
+              </Paragraph>
             </div>
           </Flow>
         </Tabs.Panel>
