@@ -29,14 +29,14 @@ whole register, and it is not loaded into an AI session automatically.
   neither page doc 11 budgets, so the earlier entry below is true in the sense it was written —
   but a visitor to the front page does download it, which that entry did not say.
 
-- **A row in the platform events table may lose its accessible name after a refresh.** The
-  browser suite found the event's row by `getByRole('row', { name })`, which resolved twice with
-  stale text after Take down and then stopped resolving at all, while the product had done the
-  right thing — the platform-log test in the same file passed. React Aria builds a row's name
-  from `aria-labelledby` pointing at its name cell, and `router.refresh()` rebuilds those ids.
-  **The spec now reads the row's own text instead, so the suite is green, and the underlying
-  question is unproven**: nobody has checked with a screen reader whether a real person loses the
-  row's name there. Worth ten minutes before launch.
+- **A browser test found the platform events row by its accessible name, and that was fragile.**
+  The spec resolved the row twice with stale text after Take down and then stopped resolving it,
+  while the product had done the right thing — the platform-log test in the same file passed. The
+  first guess was that React Aria's `aria-labelledby` ids go stale across a `router.refresh()`.
+  **Checked, and that is not it:** on `/platform/events`, every row's `aria-labelledby` resolves
+  to an element that exists, at rest and after a server re-render. So there is no accessibility
+  defect here; the locator simply could not resolve during the moment the table remounts, and it
+  reads the row's own text now. Recorded because the wrong explanation was nearly written down.
 
 - **The bot check is built and switched off.** Cloudflare Turnstile guards checkout the moment
   `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` exist, and until then the storefront loads no
