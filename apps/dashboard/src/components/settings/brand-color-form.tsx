@@ -68,19 +68,15 @@ export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandCol
         </Description>
         <div className="flex flex-wrap gap-2">
           {BRAND_COLOR_IDS.map((id) => (
-            <Radio
-              key={id}
-              className="group rounded-lg outline-none"
-              data-brand={id}
-              value={id}
-              aria-label={BRAND_COLORS[id].label}
-            >
-              <span className="flex items-center gap-2 rounded-lg border border-border bg-surface py-1.5 pr-3 pl-2 text-sm font-medium transition-colors group-data-selected:border-accent group-data-focus-visible:ring-2 group-data-focus-visible:ring-focus">
-                <span className="flex size-5 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            // `Radio` is only the field wrapper. `Radio.Content` is the radio itself, so the
+            // swatch has to live inside it or there is nothing to click (doc 04).
+            <Radio key={id} data-brand={id} value={id}>
+              <Radio.Content className="gap-2 rounded-lg border border-border bg-surface py-1.5 pr-3 pl-2 transition-colors data-focus-visible:ring-2 data-focus-visible:ring-focus data-selected:border-accent">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
                   {chosen === id && <Check aria-hidden className="size-3" />}
                 </span>
                 {BRAND_COLORS[id].label}
-              </span>
+              </Radio.Content>
             </Radio>
           ))}
         </div>
