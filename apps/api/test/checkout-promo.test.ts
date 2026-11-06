@@ -135,6 +135,7 @@ describe('promo codes at checkout', () => {
       .send({
         eventSlug: event.slug,
         clientKey: randomUUID(),
+        deviceKey: randomUUID(),
         lines: [{ ticketTypeId: item.id, quantity, choiceIds: [] }],
       })
       .expect(201);
@@ -277,6 +278,7 @@ describe('promo codes at checkout', () => {
       .send({
         eventSlug: event.slug,
         clientKey: randomUUID(),
+        deviceKey: randomUUID(),
         lines: [
           { ticketTypeId: ticket.id, quantity: 1, choiceIds: [] },
           { ticketTypeId: other.id, quantity: 1, choiceIds: [] },

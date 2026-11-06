@@ -31,6 +31,7 @@ import {
 } from '../../lib/labels/event-status';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-field';
+import { FormSwitch } from '../../shared/forms/form-switch';
 import { TimezoneField } from '../../shared/forms/timezone-field';
 import { TabList, useUrlTab, type UrlTab } from '../../shared/url-tabs';
 
@@ -53,6 +54,7 @@ const eventFormSchema = eventDetailsSchema
     refundPolicy: z.string(),
     refundPolicyDetails: z.string().trim(),
     feeMode: z.enum(FEE_MODES),
+    isListed: z.boolean(),
   })
   .refine(
     ({ refundPolicy, refundPolicyDetails }) =>
@@ -82,6 +84,7 @@ export function toFormValues(event: EventView): EventFormValues {
     refundPolicy: event.refundPolicy ?? NO_SELECTION,
     refundPolicyDetails: event.refundPolicyDetails,
     feeMode: event.feeMode,
+    isListed: event.isListed,
     startsAt: instantToWallClock(event.startsAt, timezone),
     endsAt: instantToWallClock(event.endsAt, timezone),
   };
@@ -140,6 +143,7 @@ const EMPTY_VALUES: EventFormValues = {
   refundPolicy: NO_SELECTION,
   refundPolicyDetails: '',
   feeMode: 'PASS_ON',
+  isListed: false,
   startsAt: '',
   endsAt: '',
 };
@@ -171,6 +175,7 @@ const FIELD_TABS: Record<keyof EventFormValues, string> = {
   refundPolicy: 'rules',
   refundPolicyDetails: 'rules',
   feeMode: 'rules',
+  isListed: 'rules',
 };
 
 function firstProblem(errors: FieldErrors<EventFormValues>): keyof EventFormValues | undefined {
@@ -373,6 +378,13 @@ export function EventForm({
         description={feeExample(feeMode)}
         options={FEE_OPTIONS}
         isDisabled={isDisabled}
+      />
+      <FormSwitch
+        control={control}
+        description="Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks TicketPulse to list it; we check each one first."
+        isDisabled={isDisabled}
+        label="List this event on TicketPulse"
+        name="isListed"
       />
     </>
   );

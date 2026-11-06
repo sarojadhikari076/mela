@@ -46,7 +46,7 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 
 **Avoid:** purple gradients, glassmorphism everywhere, generic hero illustrations, stock dashboard card grids, and icons in coloured circles.
 
-**Worth using on event pages:** a bar pinned to the bottom on phones with the all-in price and the buy button (DICE), and add to calendar with one clear host line (Humanitix). That bar is `StickyActionBar`: it measures itself into `--sticky-bar-height`, and the site footer leaves that much room below itself, so the bar never covers the end of the page (decision 311).
+**Worth using on event pages:** a bar pinned to the bottom on phones with the all-in price and the buy button (DICE), and add to calendar with one clear host line (Humanitix). That bar is `StickyActionBar`: it measures itself into `--sticky-bar-height`, and the site footer leaves that much room below itself, so the bar never covers the end of the page (decision 313).
 
 ## Theming
 
@@ -56,7 +56,7 @@ HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.c
 
 Our only changes to the preset are the text contrast fixes in the second block of `theme.css`, each measured, the field rules below them, and an edge on tick boxes and radios, with round radios (doc 14, decisions 149, 163, 164 and 176). Don't add others. Before adding a custom style, check whether a HeroUI variant already does the job. Fields take no `variant`, so they can't drift apart.
 
-**Organiser branding:** each organiser picks one of **ten brand colours**, not a free hex (doc 14, decision 307). The ten are in `packages/contracts/src/branding.ts`, each chosen in OKLCH at a lightness where white text on it passes AA and the colour itself stands out from the light and the dark page by 3:1. `branding.spec.ts` measures all three for every colour, so no organiser can publish an unreadable page and no edit to the list can make one.
+**Organiser branding:** each organiser picks one of **ten brand colours**, not a free hex (doc 14, decision 309). The ten are in `packages/contracts/src/branding.ts`, each chosen in OKLCH at a lightness where white text on it passes AA and the colour itself stands out from the light and the dark page by 3:1. `branding.spec.ts` measures all three for every colour, so no organiser can publish an unreadable page and no edit to the list can make one.
 
 The colour is `--accent` inside a `data-brand` scope, so it reaches every HeroUI component at once: primary buttons, links, focus rings, chips and charts. In the dashboard that scope is `<html>`, decided from the path `proxy.ts` records, because HeroUI's popovers, drawers, dialogs and toasts portal to the body; in the storefront it is the page's own element, which is why doc 20 still lists its popovers. `packages/ui/theme.css` holds the ten blocks and re-derives the accent family the preset derives on `:root`; `brand-theme.spec.ts` checks the stylesheet against the list. It also fills the page glow when an event has no artwork, and the accent in that organiser's emails.
 
@@ -69,7 +69,7 @@ The colour is `--accent` inside a `data-brand` scope, so it reaches every HeroUI
 
 Red is the default, so an organiser who never chooses sees no change.
 
-**Corners come from one token.** HeroUI derives `xs`, `xl`, `2xl`, `3xl` and `4xl` from `--radius` and leaves `sm`, `md` and `lg` at Tailwind's defaults, so `theme.css` fills those three in too. `rounded-lg` is the card's own radius, so a bordered box on a page matches the card it stands in for (decision 309).
+**Corners come from one token.** HeroUI derives `xs`, `xl`, `2xl`, `3xl` and `4xl` from `--radius` and leaves `sm`, `md` and `lg` at Tailwind's defaults, so `theme.css` fills those three in too. `rounded-lg` is the card's own radius, so a bordered box on a page matches the card it stands in for (decision 311).
 
 ## Email
 

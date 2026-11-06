@@ -164,6 +164,7 @@ export class PlatformOrganizationsRepository {
       ...(query.status && { status: query.status }),
       ...(query.organizationId && { organizationId: query.organizationId }),
       ...(query.takenDown && { takenDownAt: { not: null } }),
+      ...(query.listed && { isListed: query.listed === 'yes' }),
       AND: everyWord(query.q, EVENT_SEARCH),
     };
     const [rows, total] = await Promise.all([

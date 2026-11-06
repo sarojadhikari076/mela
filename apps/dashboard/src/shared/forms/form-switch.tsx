@@ -8,6 +8,8 @@ export type FormSwitchProps<Values extends FieldValues> = {
   name: FieldPath<Values>;
   label: string;
   description: string;
+  /** For a form whose event can no longer be edited, like every other field here. */
+  isDisabled?: boolean;
 };
 
 /** A switch with its label beside it, and its description lined up under the label. */
@@ -16,13 +18,14 @@ export function FormSwitch<Values extends FieldValues>({
   name,
   label,
   description,
+  isDisabled = false,
 }: FormSwitchProps<Values>) {
   return (
     <Controller
       control={control}
       name={name}
       render={({ field }) => (
-        <Switch isSelected={field.value} onChange={field.onChange}>
+        <Switch isDisabled={isDisabled} isSelected={field.value} onChange={field.onChange}>
           <Switch.Content>
             <Switch.Control>
               <Switch.Thumb />

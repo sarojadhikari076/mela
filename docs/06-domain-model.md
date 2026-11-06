@@ -122,14 +122,14 @@ Rates are stored in basis points. 20% VAT is `2000`.
 `organization.brand_color` is the organiser's colour, a `brand_color` enum of ten names defaulting
 to `RED`. It holds a name, never a hex: what each name looks like is in
 `packages/contracts/src/branding.ts`, so the stylesheet, the emails and the picker cannot disagree
-about it (doc 14, decision 307).
+about it (doc 14, decision 309).
 
 `organization.vat_number` and `organization.vat_rate_bp` hold the VAT setting. No number means not registered, and `organization_vat_rate_valid` then insists on a rate of 0. An order copies the rate into `vat_rate_bp`, so changing the setting never changes past orders.
 
 ### Checkout
 
 ```
-checkout       organization_id, event_id, client_key, status, first_name, last_name, email, age_confirmed,
+checkout       organization_id, event_id, client_key, device_key, client_address, status, first_name, last_name, email, age_confirmed,
                minimum_age, currency, fee_mode, vat_rate_bp, expires_at   UNIQUE(event_id, client_key)
 checkout_item  checkout_id, ticket_type_id, name, unit_price_minor, quantity, choice_ids, choice_names
 ```

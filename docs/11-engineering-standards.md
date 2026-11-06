@@ -44,10 +44,10 @@ Coverage percentage is not a target. Confidence in the riskiest behaviour is.
 | Unit | Vitest, fast-check | Pricing, state machines, schedule calculation |
 | Integration | Vitest, Testcontainers | Real Postgres and Redis: repositories, use cases, transactions |
 | API | Supertest | Auth, validation, tenancy, error shapes |
-| Contract | OpenAPI diff | No accidental breaking changes |
+| Contract | OpenAPI diff, which **does not exist**. CI fails a push whose API changed without `pnpm openapi` being rerun, which catches a forgotten regeneration but not a breaking change in the document itself. `nullable-spelling.spec.ts` covers the one conversion gap that has bitten us (doc 14, decision 297) | No accidental breaking changes |
 | End-to-end | Playwright | Critical journeys, locally until the release gate and then on staging. Tests live in `apps/dashboard/e2e` and `apps/door/e2e`, and `pnpm test:e2e` runs both against production builds it starts itself, 3 files at a time (`pnpm test:e2e:dev` runs them one at a time against `pnpm dev`). Every page load waits until React has hydrated and streamed sections have arrived, through `data-hydrated` on `<html>`, so no test types into a page that can't respond yet. The door app's tests give the camera a canvas showing real QR codes, and use the browser's offline switch. Every new dashboard screen gets one. They run as the seeded admin, remove the events they create, and fail on any uncaught page error |
 | Accessibility | axe with Playwright, in `apps/dashboard/e2e/buyer-accessibility.spec.ts`, against WCAG 2.2 AA in both themes, plus a keyboard-only checkout | Buyer journeys |
-| Visual | Storybook, Playwright snapshots | Shared components |
+| Visual | Neither Storybook nor Playwright snapshots exists. The browser suite asserts behaviour, not pixels | Shared components |
 | Load | k6 | On-sale, checkout, scan bursts |
 | Failure | Stripe CLI, fault injection | Duplicate, delayed and missing webhooks |
 
@@ -129,7 +129,9 @@ Use a fake clock for all time-based logic. Never use real sleeps in tests.
 
 ## Performance budgets
 
-To be enforced in CI with Lighthouse CI 0.16.0, which does not exist yet: doc 18's Phase 1 adds it, landing at today's 308 KB as a non-regression gate and tightening to the budget below as the event page comes down. **How a budget is measured is part of the budget:** the JavaScript figures are the gzipped first-load JavaScript Next.js reports for the route, on a production build.
+To be enforced in CI with Lighthouse CI 0.16.0, which does not exist yet: doc 18's Phase 1 adds it, landing at today's 308 KB as a non-regression gate and tightening to the budget below as the event page comes down.
+
+**How a budget is measured is part of the budget**, and the method this page named is no longer available: Next.js 16's route table prints no byte column, so there is no "first-load JavaScript Next.js reports for the route" to read. Until Lighthouse CI lands, a figure must come from Lighthouse's own report on a production build, or from one `@next/bundle-analyzer` run, and the measurement must be stated beside the number. A change claiming an improvement without one is not measured.
 
 | Budget | Limit |
 |---|---|
@@ -159,6 +161,6 @@ Update dependencies deliberately, as their own task. A major upgrade happens onl
 | Live build state | `docs/STATUS.md` |
 | Repo basics | `README.md` for setup, and `CLAUDE.md` for AI session instructions |
 | API | Generated OpenAPI |
-| Components | Storybook |
+| Components | Storybook, which **does not exist**. Either build it in Phase 8 or drop this line (doc 18's open question 5) |
 
 `docs/` is the single source of truth for people and AI. Never keep plans or design docs anywhere else. Check it before starting work, and update it in the same commits as the code it describes.

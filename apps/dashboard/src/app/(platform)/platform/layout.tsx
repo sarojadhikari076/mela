@@ -38,9 +38,14 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
 
   const [cookieStore, review] = await Promise.all([
     cookies(),
-    getPlatformEvents({ page: 1, pageSize: 1, status: 'PUBLISHED', discovery: 'PENDING' }).catch(
-      () => null,
-    ),
+    // `listed` matters: an event nobody asked to list is not waiting for anyone (decision 307).
+    getPlatformEvents({
+      page: 1,
+      pageSize: 1,
+      status: 'PUBLISHED',
+      discovery: 'PENDING',
+      listed: 'yes',
+    }).catch(() => null),
   ]);
   const navigation = <PlatformNav reviewCount={review?.total ?? 0} />;
 

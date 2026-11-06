@@ -27,7 +27,7 @@ const isUnbranded = (path: string) =>
  *
  * It goes on the document rather than on the shell because HeroUI's popovers, drawers, dialogs and
  * toasts portal to `document.body`: a scope inside the shell would leave every one of them red
- * (doc 14, decision 307). The path comes from the header `proxy.ts` already sets, and the
+ * (doc 14, decision 309). The path comes from the header `proxy.ts` already sets, and the
  * membership is the same cached read every page under `(app)` makes anyway, so this costs nothing
  * there and no API call at all on the way in. A colour is never worth failing a page for, so a
  * problem reading it leaves the page red.

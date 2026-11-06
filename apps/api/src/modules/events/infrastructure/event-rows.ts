@@ -49,7 +49,7 @@ export function toView({ occurrences, ...row }: EventRow, media: MediaService): 
 
   const { id, name, slug, status, eventType, summary, description } = row;
   const { venueName, venueAddress, city, timezone, feeMode, version } = row;
-  const { minimumAge, refundPolicy, refundPolicyDetails, discovery } = row;
+  const { minimumAge, refundPolicy, refundPolicyDetails, isListed, discovery } = row;
 
   return {
     id,
@@ -64,6 +64,7 @@ export function toView({ occurrences, ...row }: EventRow, media: MediaService): 
     city,
     timezone,
     minimumAge,
+    isListed,
     refundPolicy,
     refundPolicyDetails,
     feeMode,

@@ -16,6 +16,11 @@ model Checkout {
   eventId               String         @map("event_id") @db.Uuid
   // Set by the browser, so a double click can't hold capacity twice.
   clientKey             String         @map("client_key") @db.Uuid
+  // One per browser, kept across attempts, so one device can't hold capacity for a crowd.
+  deviceKey             String         @map("device_key") @db.Uuid
+  // The address the checkout was started from, for the same limit. It goes when the row does,
+  // which the daily retention job does 30 days after the checkout closed.
+  clientAddress         String         @default("") @map("client_address")
   status                CheckoutStatus @default(OPEN)
   firstName             String         @default("") @map("first_name")
   lastName              String         @default("") @map("last_name")
@@ -53,6 +58,9 @@ model Checkout {
 
   @@unique([eventId, clientKey])
   @@index([organizationId])
+  // Counting what one device or one address is holding, on every checkout a buyer starts.
+  @@index([deviceKey, status, expiresAt])
+  @@index([clientAddress, status, expiresAt])
   @@map("checkout")
 }
 

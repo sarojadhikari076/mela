@@ -5,6 +5,7 @@ import {
   ApiNotFoundResponse,
   ApiResponse,
   ApiServiceUnavailableResponse,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
@@ -29,6 +30,7 @@ const RESPONSES = {
   conflict: ApiConflictResponse,
   unprocessable: ApiUnprocessableEntityResponse,
   unavailable: ApiServiceUnavailableResponse,
+  tooManyRequests: ApiTooManyRequestsResponse,
   /** 428, which a route with a required `If-Match` answers when the header is missing. */
   preconditionRequired: (options: ProblemResponseArgs) => ApiResponse({ status: 428, ...options }),
 } as const;

@@ -69,13 +69,18 @@ export async function seedPlatform(prisma: PrismaClient, password: string) {
     where: { email: PLATFORM_STAFF[0].email },
   });
 
-  // Seeded events were live before review existed, so they're listed, unless staff decided.
+  // Seeded events were live before review existed, so they ask to be listed and are approved,
+  // unless staff have decided otherwise. Both sides are needed now (doc 14, decision 307), and the
+  // home page would be empty without this.
   for (const { slug, status = 'DRAFT' } of EVENTS) {
     const event = await prisma.event.findUniqueOrThrow({ where: { slug } });
     const decided = await prisma.platformAuditEntry.findFirst({ where: { targetId: event.id } });
 
     if (status === 'PUBLISHED' && !decided) {
-      await prisma.event.update({ where: { id: event.id }, data: { discovery: 'APPROVED' } });
+      await prisma.event.update({
+        where: { id: event.id },
+        data: { isListed: true, discovery: 'APPROVED' },
+      });
     }
   }
 
@@ -111,6 +116,8 @@ export async function seedPlatform(prisma: PrismaClient, password: string) {
         timezone: TIMEZONE,
         status: 'PUBLISHED',
         refundPolicy: 'NO_REFUNDS',
+        // Asking to be listed, and not yet decided: which is what puts them in the review queue.
+        isListed: true,
         occurrences: {
           create: { startsAt: new Date(event.startsAt), endsAt: new Date(event.endsAt) },
         },

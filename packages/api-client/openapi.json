@@ -107,6 +107,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto_Output"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -10620,6 +10630,18 @@
                 "yes"
               ]
             }
+          },
+          {
+            "name": "listed",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
           }
         ],
         "responses": {
@@ -13340,6 +13362,9 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "isListed": {
+            "type": "boolean"
+          },
           "discovery": {
             "type": "string",
             "enum": [
@@ -13391,6 +13416,7 @@
           "startsAt",
           "endsAt",
           "version",
+          "isListed",
           "discovery",
           "takedown"
         ],
@@ -13520,6 +13546,9 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
+                "isListed": {
+                  "type": "boolean"
+                },
                 "discovery": {
                   "type": "string",
                   "enum": [
@@ -13571,6 +13600,7 @@
                 "startsAt",
                 "endsAt",
                 "version",
+                "isListed",
                 "discovery",
                 "takedown"
               ],
@@ -13681,6 +13711,10 @@
               "ABSORB",
               "PASS_ON"
             ]
+          },
+          "isListed": {
+            "default": false,
+            "type": "boolean"
           },
           "startsAt": {
             "type": "string",
@@ -19807,6 +19841,11 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "deviceKey": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "lines": {
             "minItems": 1,
             "maxItems": 20,
@@ -19871,6 +19910,7 @@
         "required": [
           "eventSlug",
           "clientKey",
+          "deviceKey",
           "lines"
         ],
         "additionalProperties": false

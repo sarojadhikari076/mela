@@ -26,7 +26,7 @@ import {
   type Basket,
   type ItemAnswers,
 } from '../../lib/basket';
-import { browserApi, saveCheckoutToken } from '../../lib/browser-api';
+import { browserApi, deviceKey, saveCheckoutToken } from '../../lib/browser-api';
 import { OptionField } from '../option-field';
 import { StickyActionBar } from '../sticky-action-bar';
 
@@ -207,7 +207,12 @@ export function TicketPicker({
       () =>
         checkoutsControllerCreate({
           client: browserApi,
-          body: { eventSlug, clientKey: key, lines: toLines(basket, selected) },
+          body: {
+            eventSlug,
+            clientKey: key,
+            deviceKey: deviceKey(),
+            lines: toLines(basket, selected),
+          },
         }),
       UNREACHABLE,
     );

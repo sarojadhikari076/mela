@@ -9,12 +9,6 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
-- **One integration test fails on `main`, and has since 6 November 2026.** `apps/api/test/payouts.test.ts`,
-  "refuses a live key outside production", builds a production environment and expects it to parse.
-  Decision 302 then made `RESEND_API_KEY` required in production, so it now throws "Production must
-  send real email". The test is wrong, not the guard: add `RESEND_API_KEY: 're_test'` to the `env`
-  it builds. 816 of the suite's 817 tests pass. Found by the branding session, which touched
-  neither file, so it is left for whoever owns the Resend work.
 
 - **A popover in the storefront keeps the house red.** `data-brand` is on the page's own element
   there, and HeroUI portals its popovers, drawers and toasts to `document.body`, which is outside
@@ -46,7 +40,7 @@ whole register, and it is not loaded into an AI session automatically.
 - **Phase 4's live tables are not moved.** The drawers and the polling read through the query cache; every page's table is still a server component that a live signal refreshes. Nothing is broken by that — it is decision 296's hybrid working as designed — but doc 18's `router.refresh()` ratchet has barely moved, 51 to 50, and will not until the tables do. Doc 18's open question 9 asks which ones are worth it.
 - **The public invitation page still reads with an effect.** It sits outside the app layout, so there is no query provider around it. Doc 18's open question 8.
 - **The platform console has no "view as organiser".** Doc 03's read-only, audited view is still to come. Staff see an organisation's figures, team and events, not its dashboard.
-- **Suspended organisers and taken-down events aren't emailed.** They see a banner or a notice in the dashboard, with the reason. Who to contact is an open question (doc 16).
+- **Suspended organisers and taken-down events aren't emailed,** and neither are accounts that are disabled or have their 2FA reset. They see a banner or a notice in the dashboard, with the reason. This is waiting on the owner, not on code: the email has to say who to contact, and there is no support address until there is a domain (doc 16). Doc 18's Phase 7, item 6.
 - **A suspended or taken-down event's page can take up to a minute to go,** because event pages are cached (decision 118). The API refuses it straight away, so nobody can start a checkout.
 - **The review queue includes suspended organisations' events,** so staff can decide on them before reinstating.
 - **Platform totals add every order as pounds,** because only GBP is sold (SUPPORTED_CURRENCIES). A second currency needs totals per currency.
@@ -109,6 +103,7 @@ whole register, and it is not loaded into an AI session automatically.
 - **Door staff are assigned per event, with no invite flow for it.** Invite them in Team, then add them on the event's Door page.
 - **There's no live attendance page beyond the Door page's figures,** and no report of conflicts across devices beyond the count and each order's timeline.
 - **Door staff see no health-related answers,** so nothing tells them someone needs a wheelchair space. See doc 16.
+- **Entry windows aren't enforced at the door.** A ticket's "Entry from" and "Entry until" are shown to buyers and in the dashboard, and the scanner admits a ticket whatever they say. The field's description says so now, so an organiser isn't misled, and gates are the working tool for keeping day-pass holders to their day. Doc 18, Phase 7, item 4 has what enforcing it needs.
 - **There are no attendance reports or gates.** Only the count at the top of the scanner. Both are Phase 4.
 - **A scanned ticket's PDF and QR still show as usable,** because a ticket page doesn't read scans.
 - **Editing a buyer's email doesn't withdraw links already sent,** and doesn't update the hash behind a promo code's per-customer limit.
@@ -152,7 +147,10 @@ whole register, and it is not loaded into an AI session automatically.
 - **A cancelled event's orders count in Revenue until they're refunded,** because the money is still with the organiser. The bell says what's owed.
 - **Donation tickets charge their minimum.** Buyers can't choose to give more yet.
 - **The 30 days for deleting health-related answers is waiting on the solicitor** (doc 16). The job runs daily, and door staff have no way to see them yet, which check-in needs.
-- **Holds are limited by address only,** at 20 checkouts a minute, so many addresses could still hold capacity. `TRUSTED_PROXIES` must be set for the host at the release gate (doc 10), or every buyer shares one count. Doc 09's bot checks come later.
+- **There is no bot check on checkout.** Open checkouts are limited to three per device and ten per address (decision 308), and requests to 20 a minute per address, but nothing proves a buyer is a person. Cloudflare Turnstile is the plan: it needs keys the owner doesn't have, it would need `https://challenges.cloudflare.com` added to the storefront's script and frame policy, and it sits on the path to a purchase, so it wants its own owner test. Until then a script with rotating addresses can still hoard capacity.
+- **A device that blocks `localStorage` looks like a new device each time,** so the per-device hold limit does nothing for it. The address limit still applies. Private browsing and a cleared storage behave the same way, which is accepted.
+- **`TRUSTED_PROXIES` decides the address limit as well as the rate limits now.** Unset behind a proxy, every buyer in the world shares one address and the tenth open checkout anywhere refuses everyone. Set it at the release gate (doc 10).
+- **An event is listed only if its organiser asked and staff approved** (decision 307). An organiser who expects to be on the home page and left the switch off will not be, and nothing tells them. The switch is in the event editor's Sales rules tab.
 - **Event edits take up to a minute to reach the public page,** and a page that's just been published can stay missing for about 10 seconds. Prices and ticket states are always live. See doc 14, decision 118.
 - **The event page has no location map, lineup, FAQs, add to calendar, organiser page or event theming.** Measured against doc 11 with Lighthouse's mobile settings, LCP is 1.68s and CLS 0.02, inside budget, and its JavaScript is 308 KB gzipped, twice the 150 KB budget (doc 16). Covers are resized for each screen.
 - **Public event reads have no rate limit,** because the Next server reads them for everyone. `Cache-Control` on availability does nothing until a CDN sits in front, and limits belong there at the release gate.

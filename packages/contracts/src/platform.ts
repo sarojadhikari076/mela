@@ -212,6 +212,8 @@ export const listPlatformEventsQuerySchema = pageQuerySchema.extend({
   status: z.enum(EVENT_STATUSES).optional(),
   organizationId: z.uuid().optional(),
   takenDown: z.enum(['yes']).optional(),
+  /** Whether the organiser asked to be listed. The review queue asks for `yes`. */
+  listed: z.enum(['yes', 'no']).optional(),
 });
 
 export const SIGN_IN_METHODS = ['password', 'google', 'apple'] as const;

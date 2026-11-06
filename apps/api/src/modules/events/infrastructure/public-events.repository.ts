@@ -23,10 +23,11 @@ export class PublicEventsRepository {
   /** Public, so it spans organisers, and asks for nothing a card doesn't show. */
   async listUpcoming(now: Date, limit: number): Promise<PublicEventCard[]> {
     const rows = await this.database.occurrence.findMany({
-      // Only events TicketPulse has reviewed are listed. Their links work before that.
+      // Both sides have to agree: the organiser asked to be listed, and staff approved it. A
+      // link works either way, which is how a private event sells without appearing here.
       where: {
         endsAt: { gt: now },
-        event: { status: 'PUBLISHED', discovery: 'APPROVED', ...REACHABLE },
+        event: { status: 'PUBLISHED', isListed: true, discovery: 'APPROVED', ...REACHABLE },
       },
       orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
       take: limit,

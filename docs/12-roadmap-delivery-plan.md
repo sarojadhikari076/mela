@@ -137,7 +137,7 @@ flowchart LR
 - [x] Basic PWA scanner with manual search, as the standalone door app
 - [x] Reconciliation job (open payments every 10 minutes and connected accounts hourly. The nightly financial reconciliation comes with Phase 4's financial reports)
 - [ ] Usability test with five people
-- [ ] Stripe live mode, terms, privacy notice drafts
+- [x] Stripe live mode, terms, privacy notice drafts (four legal pages are written and published, unreviewed, by decision 303. Live mode is the owner's step at the release gate)
 - [ ] Limited company and legal setup begins
 
 ## Release gate: first push and deployment
@@ -200,7 +200,7 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 **Discovery**
 
 - [ ] Public homepage, browse, filters, search
-- [ ] Event listing opt-in, moderation queue (the review queue is built: staff approve each published event before TicketPulse lists it, by decision 274. Opting out isn't)
+- [x] Event listing opt-in, moderation queue (an organiser asks to be listed and staff approve it, and an event is listed only with both, by decisions 274 and 307)
 - [x] Structured data, sitemaps, Open Graph images
 
 **Platform admin** (doc 03, built ahead of this phase at the owner's request)

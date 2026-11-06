@@ -116,6 +116,7 @@ describe('paying for a checkout', () => {
       .send({
         eventSlug: event.slug,
         clientKey: randomUUID(),
+        deviceKey: randomUUID(),
         lines: [{ ticketTypeId: ticket.id, quantity, choiceIds: [] }],
       })
       .expect(201);
@@ -263,6 +264,7 @@ describe('paying for a checkout', () => {
         .send({
           eventSlug: event.slug,
           clientKey: randomUUID(),
+          deviceKey: randomUUID(),
           lines: [{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] }],
         })
         .expect(201);
@@ -299,6 +301,7 @@ describe('paying for a checkout', () => {
           .send({
             eventSlug: event.slug,
             clientKey: randomUUID(),
+            deviceKey: randomUUID(),
             lines: [{ ticketTypeId: ticket.id, quantity: 1, choiceIds: [] }],
           })
           .expect(409)

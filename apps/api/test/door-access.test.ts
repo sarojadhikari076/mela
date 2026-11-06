@@ -136,6 +136,7 @@ describe('door staff and gates', () => {
       .send({
         eventSlug: event.slug,
         clientKey: randomUUID(),
+        deviceKey: randomUUID(),
         lines: [{ ticketTypeId, quantity: 1, choiceIds: [] }],
       })
       .expect(201);

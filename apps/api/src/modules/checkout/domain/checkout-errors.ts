@@ -7,6 +7,21 @@ export class CheckoutNotFoundError extends DomainError {
   readonly title = 'Checkout not found';
 }
 
+/**
+ * Doc 07: capacity must not be hoardable. Counting open checkouts rather than hold rows is the
+ * same thing from a buyer's side and one query, and it heals itself: a lapsed checkout stops
+ * counting without anything having to remember to decrement it.
+ */
+export class TooManyCheckoutsError extends DomainError {
+  readonly code = 'TOO_MANY_CHECKOUTS';
+  readonly status = 429;
+  readonly title = 'You already have tickets held';
+
+  constructor() {
+    super('Finish or leave one of your other checkouts, then try again.');
+  }
+}
+
 export class CheckoutClosedError extends DomainError {
   readonly code = 'CHECKOUT_CLOSED';
   readonly status = 409;

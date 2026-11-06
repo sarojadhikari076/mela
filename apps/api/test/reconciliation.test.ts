@@ -77,6 +77,7 @@ describe('reconciling with Stripe', () => {
       .send({
         eventSlug: event.slug,
         clientKey: randomUUID(),
+        deviceKey: randomUUID(),
         lines: [{ ticketTypeId: ticketId, quantity: 2, choiceIds: [] }],
       })
       .expect(201);
