@@ -47,6 +47,16 @@ export type CheckoutClient = { deviceKey: string; clientAddress: string };
 
 export type ActiveCheckoutCounts = { device: number; address: number };
 
+/** What the details step writes: the buyer's contact, their answers and each line's attendees. */
+type SaveDetailsArgs = {
+  organizationId: string;
+  id: string;
+  details: Omit<CheckoutDetails, 'answers' | 'attendees'>;
+  orderAnswers: OrderAnswer[];
+  attendees: ReadonlyMap<string, LineAttendee[]>;
+  now: Date;
+};
+
 export const NO_PROMO: CheckoutPromo = {
   promoCodeId: null,
   promoCode: null,
@@ -222,14 +232,14 @@ export class CheckoutsRepository {
     await this.prisma.checkout.deleteMany({ where: { id, organizationId } });
   }
 
-  async saveDetails(
-    organizationId: string,
-    id: string,
-    details: Omit<CheckoutDetails, 'answers' | 'attendees'>,
-    orderAnswers: OrderAnswer[],
-    attendees: ReadonlyMap<string, LineAttendee[]>,
-    now: Date,
-  ): Promise<boolean> {
+  async saveDetails({
+    organizationId,
+    id,
+    details,
+    orderAnswers,
+    attendees,
+    now,
+  }: SaveDetailsArgs): Promise<boolean> {
     return this.prisma.$transaction(async (transaction) => {
       const { count } = await transaction.checkout.updateMany({
         where: { id, organizationId, status: 'OPEN', expiresAt: { gt: now } },

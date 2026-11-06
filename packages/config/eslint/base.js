@@ -53,6 +53,23 @@ export const CHECKED_STANDARDS = {
         'Name this shape above the function: `type <Name>Props = { … }` for a component, ' +
         '`type <Name>Args = { … }` otherwise, then use the name here.',
     },
+    /**
+     * Six arguments means the next caller has to count commas, and the convention from the named
+     * shapes above applies: bundle them into a `<Name>Args` object.
+     *
+     * A **constructor** is excluded, because in NestJS a constructor's parameters are the
+     * collaborators the framework injects, not arguments anybody writes at a call site: 37 of the
+     * 42 hits `max-params` gave were those. A class with eleven collaborators is doing too much,
+     * which is true and worth fixing, but `max-lines` is the rule that says so — saying it twice
+     * would mean no service file could be touched without a constructor refactor first.
+     */
+    {
+      selector:
+        ":matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression, TSDeclareFunction)[params.length>5]:not(MethodDefinition[kind='constructor'] > FunctionExpression)",
+      message:
+        'More than five arguments. Bundle them into a named `<Name>Args` object, as Phase 2 did ' +
+        'for every inline parameter shape.',
+    },
   ],
   // Pino is the only logger (doc 10). A stray console line reaches no log aggregator.
   'no-console': 'error',
@@ -108,6 +125,51 @@ export const CHECKED_STANDARDS = {
   ],
 };
 
+/**
+ * Doc 18's ratchets. Unlike `CHECKED_STANDARDS`, these did **not** measure zero, so each is a
+ * warning rather than an error — and `lint-staged.config.mjs` runs `eslint --max-warnings 0` per
+ * workspace on the files in a commit. So the whole repository stays green while the count falls,
+ * and a file cannot be touched without being left clean. That is the mechanism slice 1 built, and
+ * this is what it was built for.
+ *
+ * Each number below is what the rule measured on 6 November 2026. They only go down:
+ * `ratchets.spec.js` in this package counts them again and fails if one rises.
+ */
+export const RATCHETED = {
+  /**
+   * `{count && <Thing/>}` renders a literal `0` when the count is zero, which is exactly the case
+   * a ticketing product hits — no orders, no guests, nothing left. The default `validStrategies`
+   * accepts a ternary or a real boolean coercion, both of which say what was meant.
+   */
+  '@typescript-eslint/strict-boolean-expressions': [
+    'warn',
+    {
+      // The relaxed form doc 18 chose: it keeps the one real bug class, truthiness on a nullable
+      // number, which matters for a zero quantity and a zero price, and drops the 407 others.
+      allowString: true,
+      allowNumber: false,
+      allowNullableObject: true,
+      allowNullableBoolean: true,
+      allowNullableString: true,
+      allowAny: false,
+    },
+  ],
+  'max-lines': ['warn', { max: 300, skipBlankLines: true, skipComments: true }],
+  'max-lines-per-function': ['warn', { max: 100, skipBlankLines: true, skipComments: true }],
+  complexity: ['warn', { max: 12 }],
+  /**
+   * Six arguments means the next caller has to count commas. The convention from Phase 2's named
+   * shapes applies: bundle them into a `<Name>Args` object.
+   *
+   * A **constructor** is excluded, because in NestJS a constructor's parameters are the
+   * collaborators the framework injects, not arguments anybody writes at a call site. 37 of the
+   * 42 hits were those. A class with eleven collaborators is doing too much, which is true and
+   * worth fixing — but `max-lines` is the rule that says so, and saying it twice would mean no
+   * service file could be touched without a constructor refactor first.
+   */
+  'max-params': 'off',
+};
+
 export const base = defineConfig(
   globalIgnores(['**/dist/**', '**/.next/**', '**/coverage/**', '**/generated/**']),
   js.configs.recommended,
@@ -121,6 +183,7 @@ export const base = defineConfig(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       ...CHECKED_STANDARDS,
+      ...RATCHETED,
     },
   },
   {

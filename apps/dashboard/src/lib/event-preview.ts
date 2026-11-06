@@ -49,18 +49,31 @@ function describeRefunds({ refundPolicy, refundPolicyDetails }: PreviewValues): 
   );
 }
 
+/** The unsaved form, plus what the live event already knows, as one preview renders from. */
+export type BuildEventPageArgs = {
+  values: PreviewValues;
+  event: Pick<EventView, 'coverImageUrl' | 'logoImageUrl'>;
+  organiser: string;
+  categories: readonly CategoryView[];
+  tickets: readonly TicketTypeView[];
+  savedWhen?: string;
+};
+
 /**
  * Prices are worked out here because the fee choice may not be saved yet. The API still prices
  * every real sale. Option price changes aren't counted, as they aren't in the "from" price (doc 16).
  */
-export function buildEventPage(
-  values: PreviewValues,
-  event: Pick<EventView, 'coverImageUrl' | 'logoImageUrl'>,
-  organiser: string,
-  categories: readonly CategoryView[],
-  tickets: readonly TicketTypeView[],
-  savedWhen?: string,
-): EventPageContent & { fromPrice: string | null; sections: EventPageSection[] } {
+export function buildEventPage({
+  values,
+  event,
+  organiser,
+  categories,
+  tickets,
+  savedWhen,
+}: BuildEventPageArgs): EventPageContent & {
+  fromPrice: string | null;
+  sections: EventPageSection[];
+} {
   const listed = tickets.filter(isPubliclyListed);
   const allIn = ({ price: { amountMinor } }: TicketTypeView) =>
     quoteTicket(amountMinor, values.feeMode, STANDARD_FEE_SCHEDULE).buyerPaysMinor;

@@ -71,15 +71,24 @@ export function stockOf(
 
 const toIso = (value: Date | null) => value?.toISOString() ?? null;
 
+type ToViewArgs = {
+  record: TicketTypeRecord;
+  event: EventView;
+  stock: ReadonlyMap<string, PoolStock>;
+  optionGroups: readonly OptionGroupRecord[];
+  salesState: TicketSalesState;
+  imageUrl: string | null;
+};
+
 /** The server calculates every price. See rule 2 in docs/00-start-here.md. */
-function toView(
-  record: TicketTypeRecord,
-  { feeMode }: EventView,
-  stock: ReadonlyMap<string, PoolStock>,
-  optionGroups: readonly OptionGroupRecord[],
-  salesState: TicketSalesState,
-  imageUrl: string | null,
-): TicketTypeView {
+function toView({
+  record,
+  event: { feeMode },
+  stock,
+  optionGroups,
+  salesState,
+  imageUrl,
+}: ToViewArgs): TicketTypeView {
   const { id, categoryId, name, description, itemType, saleMode, status, visibility } = record;
   const { kind, priceMinor, currency, poolIds, parentIds, releaseAfterId } = record;
   const { minPerOrder, maxPerOrder, maxPerParent, minimumAge, optionGroupIds, imageId } = record;
@@ -150,14 +159,14 @@ export class TicketTypesService {
     );
 
     return records.map((record) =>
-      toView(
+      toView({
         record,
         event,
         stock,
         optionGroups,
-        states.get(record.id) ?? 'DRAFT',
-        this.media.publicUrl(record.imageId),
-      ),
+        salesState: states.get(record.id) ?? 'DRAFT',
+        imageUrl: this.media.publicUrl(record.imageId),
+      }),
     );
   }
 

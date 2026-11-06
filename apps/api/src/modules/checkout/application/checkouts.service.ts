@@ -187,14 +187,14 @@ export class CheckoutsService {
       const byItem = resolveAttendees(record.items, attendees);
 
       if (
-        !(await this.checkouts.saveDetails(
+        !(await this.checkouts.saveDetails({
           organizationId,
           id,
-          contact,
+          details: contact,
           orderAnswers,
-          byItem,
-          this.clock.now(),
-        ))
+          attendees: byItem,
+          now: this.clock.now(),
+        }))
       ) {
         throw new CheckoutClosedError();
       }

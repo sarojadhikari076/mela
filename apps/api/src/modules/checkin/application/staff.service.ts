@@ -106,14 +106,13 @@ export class StaffService {
     gateIds: readonly string[],
   ): Promise<void> {
     await this.staff.inTransaction(async (transaction) => {
-      const email = await this.staff.assign(
-        transaction,
+      const email = await this.staff.assign(transaction, {
         organizationId,
-        event.id,
+        eventId: event.id,
         userId,
         gateIds,
-        this.audit.actorName,
-      );
+        assignedByName: this.audit.actorName,
+      });
 
       await this.audit.record(transaction, {
         organizationId,

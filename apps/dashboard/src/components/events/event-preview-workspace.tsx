@@ -38,14 +38,14 @@ export function EventPreviewWorkspace({
   const [values, setValues] = useState<EventFormValues>(saved);
   const [pane, setPane] = useState<Pane>('preview');
   const isDateUnchanged = values.startsAt === saved.startsAt && values.timezone === saved.timezone;
-  const content = buildEventPage(
-    { ...values, feeMode: values.feeMode },
+  const content = buildEventPage({
+    values: { ...values, feeMode: values.feeMode },
     event,
     organiser,
     categories,
     tickets,
-    isDateUnchanged ? savedWhen : undefined,
-  );
+    savedWhen: isDateUnchanged ? savedWhen : undefined,
+  });
 
   return (
     <div className="flex flex-col gap-4">

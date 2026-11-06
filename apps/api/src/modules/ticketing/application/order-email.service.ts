@@ -50,6 +50,16 @@ type IssuedTicket = Awaited<ReturnType<TicketsRepository['listForOrder']>>[numbe
  * inline attachments, not hosted images, because a credential must never sit in a URL.
  * The PDF goes with it, so a group past the email's limit still has every ticket.
  */
+/** Everything one confirmation email is rendered from. */
+type OrderEmailArgs = {
+  order: OrderRecord;
+  event: EventView;
+  organiser: Organiser;
+  tickets: readonly IssuedTicket[];
+  url: string;
+  calendar: CalendarEvent;
+};
+
 @Injectable()
 export class OrderEmailService {
   constructor(
@@ -82,14 +92,14 @@ export class OrderEmailService {
     );
   }
 
-  private details(
-    order: OrderRecord,
-    event: EventView,
-    organiser: Organiser,
-    tickets: readonly IssuedTicket[],
-    url: string,
-    calendar: CalendarEvent,
-  ): OrderEmailProps {
+  private details({
+    order,
+    event,
+    organiser,
+    tickets,
+    url,
+    calendar,
+  }: OrderEmailArgs): OrderEmailProps {
     const site = this.email.site;
     const { timezone: timeZone, venueName, venueAddress, city } = event;
     const currency = z.enum(SUPPORTED_CURRENCIES).parse(order.currency);
@@ -299,7 +309,9 @@ export class OrderEmailService {
     await this.email.send({
       to: order.email,
       tag: order.kind === 'GUEST' ? 'guest-list' : 'order-confirmation',
-      ...(await renderOrderEmail(this.details(order, event, organiser, tickets, url, calendar))),
+      ...(await renderOrderEmail(
+        this.details({ order, event, organiser, tickets, url, calendar }),
+      )),
       attachments: [
         ...(await this.ticketImages(tickets.slice(0, MAX_TICKETS_IN_EMAIL))),
         {

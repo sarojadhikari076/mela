@@ -20,6 +20,15 @@ type EventStaffRow = {
 
 type EventStaffCreateArgs = { data: EventStaffRow };
 
+/** Who is being put on which event's door, with which gates, and by whom. */
+type AssignStaffArgs = {
+  organizationId: string;
+  eventId: string;
+  userId: string;
+  gateIds: readonly string[];
+  assignedByName: string;
+};
+
 type AssignEventCreatorArgs = {
   eventStaff: { create: (args: EventStaffCreateArgs) => PromiseLike<unknown> };
 };
@@ -106,11 +115,7 @@ export class EventStaffRepository {
    */
   async assign(
     transaction: Prisma.TransactionClient,
-    organizationId: string,
-    eventId: string,
-    userId: string,
-    gateIds: readonly string[],
-    assignedByName: string,
+    { organizationId, eventId, userId, gateIds, assignedByName }: AssignStaffArgs,
   ): Promise<string> {
     const data = { gateIds: [...gateIds], assignedByName };
     const { email } = await transaction.user.findUniqueOrThrow({ where: { id: userId } });
