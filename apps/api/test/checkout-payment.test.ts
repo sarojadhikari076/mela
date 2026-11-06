@@ -408,6 +408,42 @@ describe('paying for a checkout', () => {
       ).toBe(1);
     });
 
+    it("stores the organisation's VAT rate on the order, and keeps it when the rate changes", async () => {
+      // 20%, as a VAT-registered organiser would have it in Settings.
+      await prisma.organization.update({
+        where: { id: organizationId },
+        data: { vatNumber: 'GB123456789', vatRateBp: 2000 },
+      });
+
+      const ticket = await addTicket();
+      const started = await paid(ticket);
+
+      await app.get(CheckoutCompletion, { strict: false }).fromPayment({
+        paymentIntentId: intentOf(started),
+        stripeAccountId: STRIPE_ACCOUNT,
+      });
+
+      const order = await orderOf(started);
+
+      // The portion inside the £40 of tickets, which includes VAT: 4000 * 2000 / 12000. The
+      // £1.30 booking fee is left out, because it is TicketPulse's supply and not the
+      // organiser's. What VAT that fee itself carries is doc 16's open question.
+      expect(order).toMatchObject({
+        vatRateBp: 2000,
+        vatMinor: 667,
+        totalMinor: 4130,
+        items: [{ vatRateBp: 2000 }],
+      });
+
+      // Deregistering afterwards must not rewrite what a buyer was charged.
+      await prisma.organization.update({
+        where: { id: organizationId },
+        data: { vatNumber: null, vatRateBp: 0 },
+      });
+
+      expect(await orderOf(started)).toMatchObject({ vatRateBp: 2000, vatMinor: 667 });
+    });
+
     it('queues the payment from a verified webhook', async () => {
       const started = await paid(await addTicket());
       const { id, response } = sendEvent(intentOf(started));

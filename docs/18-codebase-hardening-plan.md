@@ -575,11 +575,11 @@ Doc 11 must state the measurement method, which it currently does not.
 
 From the product audit, the items that block an organiser or a buyer. The long "Known problems" list in `STATUS.md` already covers the rest.
 
-1. Legal pages and acceptance at checkout: no terms, privacy or cookies route exists in the storefront, and there is no UK GDPR export or erasure mechanism.
+1. **Half done.** Four pages exist and are accepted at the point a buyer commits (decision 303). The UK GDPR export and erasure mechanism does **not**: a request is still answered by hand, and doc 09 lists what a self-service version would have to cover, including the email addresses in `order_event.data`, `order_item.attendees` and `ticket`.
 2. Hold limits per buyer and device, which doc 07 says must exist before release. Only a 20-per-minute limit per address exists, and there is no bot check.
-3. Apply the stored VAT rate to orders. Doing this after real sales is a migration risk.
+3. **Already done, and now proven.** The audit missed it: a checkout stores the organisation's rate and `checkout-completion.service.ts` writes it, with `vatMinor`, onto the order and every item. What was missing was a test through the real path, since the only VAT assertions were on a hand-built fixture. `checkout-payment.test.ts` now proves both the capture and that a later rate change leaves a taken order alone.
 4. Entry windows: enforce them at the door or remove the fields. They are editable and never read.
-5. Stop advertising the organiser page that does not exist, and add a route to rename an organisation, whose name is on every email, PDF and event page and is currently permanent.
+5. **Done.** The organiser page was already un-advertised by an earlier session; Settings showed the slug alone with a comment saying why. Renaming is now a `PATCH /v1/organizations/:orgId` behind `write Organization`, audited, with the slug deliberately untouched (decision 304).
 6. Four platform-staff actions email nobody: suspend, take down, disable an account, reset 2FA. This contradicts decision 257's stated reason for account emails.
 7. Discovery has moderation but no organiser opt-in, so staff approval alone lists a private event on the home page and in the sitemap.
 8. **Done.** Sentry is wired on the servers only, by decision 301: `apps/api/src/instrument.ts` in both entry points, `SentryModule.forRoot()` in both app modules, a 5xx reported from `ProblemDetailsFilter`, every processor on `ReportingWorkerHost`, and `sentry.server.config.ts` plus `instrumentation.ts` in all three Next apps. `apps/door` has the dependency now. No browser SDK anywhere, and no source map upload yet.

@@ -50,6 +50,12 @@ describe('the ability table', () => {
     },
   );
 
+  it('keeps renaming the organisation with the owner and admins', () => {
+    // The name is on every email, every PDF ticket and every event page, so finance and the
+    // event-scoped roles must not be able to change it.
+    expect(rolesWith('write', 'Organization')).toEqual(['owner', 'admin']);
+  });
+
   it('lets every member read a code, except door staff', () => {
     expect(rolesWith('read', 'PromoCode')).toEqual(
       ORGANIZATION_ROLES.filter((role) => role !== 'door_staff'),

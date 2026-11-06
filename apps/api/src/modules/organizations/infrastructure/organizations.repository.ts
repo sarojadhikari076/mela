@@ -184,6 +184,32 @@ export class OrganizationsRepository {
     await transaction.organization.update({ where: { id: organizationId }, data: settings });
   }
 
+  /** Locks the row, so two renames at once can't each record the same "before". */
+  async lockName(transaction: Prisma.TransactionClient, organizationId: string): Promise<string> {
+    await transaction.$executeRaw`
+      SELECT 1 FROM organization WHERE id = ${organizationId}::uuid FOR UPDATE`;
+
+    const { name } = await transaction.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { name: true },
+    });
+
+    return name;
+  }
+
+  /** The slug is untouched: it is an address, and an address that moves breaks links to it. */
+  async rename(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    name: string,
+  ): Promise<Organization> {
+    return transaction.organization.update({
+      where: { id: organizationId },
+      data: { name },
+      select: { id: true, name: true, slug: true },
+    });
+  }
+
   async findMember(organizationId: string, id: string): Promise<MemberRecord | null> {
     const member = await this.prisma.member.findFirst({ where: { id, organizationId } });
 

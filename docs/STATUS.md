@@ -29,13 +29,15 @@ under 80 lines.** Detail belongs elsewhere.
 
 **In progress, this session:** the release gate's work, in doc 12's order, plus doc 18's Phase 7
 launch gaps. Done so far: the tenant foreign keys and the `starts_at` index, outbox retention,
-Resend, Sentry on the servers, and the door app's error screens.
+Resend, Sentry on the servers, the door app's error screens, four legal pages with acceptance at
+checkout, and renaming an organisation. The VAT item turned out to be already built, and is now
+proven by a test through the real checkout path.
 
 **Still to do, in order:**
 
-1. Doc 18's Phase 7 items 1 to 7: legal pages and acceptance at checkout, hold limits and a bot
-   check, the stored VAT rate applied to orders, entry windows, renaming an organisation, the four
-   platform actions that email nobody, and discovery opt-in.
+1. Doc 18's Phase 7's remainder: hold limits and a bot check, entry windows, the four platform
+   actions that email nobody, discovery opt-in, and the self-service GDPR export and erasure that
+   makes item 1 only half done.
 2. The release gate itself (doc 12): the GitHub repository, the first push, CI, staging, and the
    three proofs it asks for — Prisma on Neon's pooled endpoint, the oversell test on staging, and
    image upload on R2.

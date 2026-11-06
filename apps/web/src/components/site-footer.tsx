@@ -3,6 +3,7 @@ import { Logo } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
+import { LEGAL } from '../lib/legal';
 import { dashboardUrl } from '../lib/site';
 
 const COLUMNS: readonly { title: string; links: readonly { href: Route; label: string }[] }[] = [
@@ -21,13 +22,22 @@ const COLUMNS: readonly { title: string; links: readonly { href: Route; label: s
       { href: '/organisers/check-in', label: 'The door app' },
     ],
   },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/terms', label: 'Ticket terms' },
+      { href: '/organiser-terms', label: 'Organiser terms' },
+      { href: '/privacy', label: 'Privacy' },
+      { href: '/cookies', label: 'Cookies' },
+    ],
+  },
 ];
 
 /** Sellers are the organisers, so it says so wherever a buyer might look for who they paid. */
 export function SiteFooter() {
   return (
     <footer className="border-t border-separator print:hidden">
-      <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-12 sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] sm:px-8">
+      <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] sm:px-8">
         <div className="flex flex-col gap-3 text-sm text-muted">
           <Logo />
           <p className="max-w-xs text-pretty">
@@ -36,6 +46,7 @@ export function SiteFooter() {
           <p className="max-w-xs text-pretty">
             Organisers sell their own tickets. TicketPulse issues them on their behalf.
           </p>
+          {LEGAL.entityDetails && <p className="max-w-xs text-pretty">{LEGAL.entityDetails}</p>}
         </div>
         {COLUMNS.map(({ title, links }) => (
           <nav key={title} aria-label={title} className="flex flex-col gap-3 text-sm">

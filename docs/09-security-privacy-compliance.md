@@ -122,7 +122,7 @@ Do not send attendee personal data to the AI provider. The assistant works with 
 |---|---|
 | DMCC Act 2024: drip pricing | Every headline price includes all mandatory fees. Optional extras are clearly optional |
 | DMCC Act: fake reviews and urgency | Countdown timers and "few left" labels must always be true |
-| Consumer Contracts Regulations 2013 | Date-specific leisure bookings are generally exempt from the 14-day cancellation right. State this clearly **Legal review** |
+| Consumer Contracts Regulations 2013 | Date-specific leisure bookings are generally exempt from the 14-day cancellation right. `/terms` clause 4 states it, citing regulation 28(1)(h), and the checkout repeats it in one line above the Pay button **Legal review** |
 | Consumer Rights Act 2015 | Clear terms. Resale needs face value and restriction details |
 | Planned resale cap | Transfers launch at no more than face value, ahead of any new law |
 | Refund expectations | Show each organiser's refund policy before purchase |
@@ -131,8 +131,11 @@ Do not send attendee personal data to the AI provider. The assistant works with 
 
 ## Marketing and cookies
 
-- Strictly necessary cookies only by default.
-- Analytics and advertising pixels run only after consent, under PECR.
+- Strictly necessary cookies only by default. The storefront currently sets **no cookies at all**:
+  the only browser storage on a buyer's path is the checkout token in session storage and the theme
+  preference. That is why there is no consent banner, and `/cookies` says so plainly.
+- Analytics and advertising pixels run only after consent, under PECR. Adding anything that is not
+  strictly necessary means building the banner first.
 - Marketing opt-in is off by default, recorded per organization, and easy to withdraw.
 - Transactional email carries no marketing content.
 
@@ -142,6 +145,15 @@ Target **WCAG 2.2 AA** on all buyer journeys. Publish an accessibility statement
 
 ## Legal documents needed before launch
 
-Organiser terms, buyer terms, privacy notices, cookie notice, data processing agreement, acceptable use policy, and refund policy guidance. Stripe's Connected Account Agreement must be accepted during onboarding. **Legal review** applies to all.
+Four are now written and published on the storefront, **unreviewed**, as drafts for the solicitor:
+`/terms` (buyers), `/organiser-terms` (which carries the data processing terms and the acceptable
+use clause), `/privacy` and `/cookies`. They are linked from the footer of every page, from the
+checkout at the moment a buyer commits, and from the sitemap. The trading entity's own details come
+from `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS`, and until those are set the pages name no
+company, which UK law requires of a trading website (doc 20).
+
+Still missing: separate refund-policy guidance for organisers, and the self-service export and
+erasure tooling this page asks for below. Stripe's Connected Account Agreement is accepted during
+Stripe's own onboarding. **Legal review** applies to all of it.
 
 Also consider public liability and professional indemnity or cyber insurance once real money is flowing, and form a limited company before taking fees.

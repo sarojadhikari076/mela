@@ -17,6 +17,8 @@ import { useState } from 'react';
 
 import { stripeAppearance } from '../../lib/stripe-appearance';
 
+import { AcceptanceNote } from './acceptance-note';
+
 /** Shows nothing on a device without them, or until the domain is registered with Stripe. */
 const EXPRESS_METHODS = {
   applePay: 'auto',
@@ -138,6 +140,7 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
           },
         }}
       />
+      <AcceptanceNote />
       <Button fullWidth isDisabled={!stripe} isPending={isPaying} size="lg" type="submit">
         {({ isPending }) => (
           <>

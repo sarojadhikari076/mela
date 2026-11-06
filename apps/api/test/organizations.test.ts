@@ -128,6 +128,77 @@ describe('organizations', () => {
     expect(problemSchema.parse(hidden.body).code).toBe('ORGANIZATION_NOT_FOUND');
   });
 
+  describe('renaming', () => {
+    const rename = (account: Account, name: string, id = organization.id) =>
+      request(app.getHttpServer())
+        .patch(`/v1/organizations/${id}`)
+        .set('Cookie', account.cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send({ name });
+
+    const entries = (organizationId: string) =>
+      app
+        .get(PrismaService)
+        .auditLog.findMany({ where: { organizationId, action: 'ORGANIZATION_RENAMED' } });
+
+    it('changes the name, keeps the address, and records who did it', async () => {
+      const renaming = await createAccount(app);
+      const own = await createOrganization(app, renaming);
+
+      const response = await rename(renaming, '  Riverside Events Ltd  ', own.id).expect(200);
+
+      // Trimmed by the contract, so a stray space can't reach a ticket email.
+      expect(organizationSchema.parse(response.body)).toMatchObject({
+        name: 'Riverside Events Ltd',
+        slug: own.slug,
+      });
+
+      const [entry] = await entries(own.id);
+
+      expect(entry).toMatchObject({
+        targetLabel: 'Riverside Events Ltd',
+        after: { name: 'Riverside Events Ltd' },
+      });
+    });
+
+    it('records nothing when the same name is saved again', async () => {
+      const renaming = await createAccount(app);
+      const own = await createOrganization(app, renaming);
+
+      await rename(renaming, 'Harbour Sound', own.id).expect(200);
+      await rename(renaming, 'Harbour Sound', own.id).expect(200);
+
+      expect(await entries(own.id)).toHaveLength(1);
+    });
+
+    it('lets an admin rename, and refuses every other role', async () => {
+      const renaming = await createAccount(app);
+      const own = await createOrganization(app, renaming);
+      const admin = await createAccount(app);
+      const finance = await createAccount(app);
+      const manager = await createAccount(app);
+
+      await addMember(app, own.id, admin, 'admin');
+      await addMember(app, own.id, finance, 'finance');
+      await addMember(app, own.id, manager, 'event_manager');
+
+      await rename(admin, 'Admin Renamed', own.id).expect(200);
+      await rename(finance, 'Finance Renamed', own.id).expect(403);
+      await rename(manager, 'Manager Renamed', own.id).expect(403);
+    });
+
+    it('refuses an empty name and one that is too long', async () => {
+      await rename(owner, '   ').expect(422);
+      await rename(owner, 'x'.repeat(101)).expect(422);
+    });
+
+    it("hides another organization's rename behind a missing organization", async () => {
+      const outsider = await createAccount(app);
+
+      await rename(outsider, 'Not Yours').expect(404);
+    });
+  });
+
   it('treats a malformed id as a missing organization', async () => {
     await get(owner, '/v1/organizations/not-a-uuid').expect(404);
   });

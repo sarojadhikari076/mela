@@ -51,6 +51,14 @@ export const createOrganizationSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens'),
 });
 
+/**
+ * Renaming changes the name only. The slug stays, because it is an address: doc 05 reserves
+ * `/o/<slug>` for the organiser page, and an address that moves breaks every link to it.
+ */
+export const renameOrganizationSchema = z.strictObject({
+  name: createOrganizationSchema.shape.name,
+});
+
 export const organizationSchema = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -164,6 +172,7 @@ export function canManageMember(actor: OrganizationRole, target: OrganizationRol
 
 export type OrganizationRole = z.infer<typeof organizationRoleSchema>;
 export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
+export type RenameOrganizationInput = z.infer<typeof renameOrganizationSchema>;
 export type Organization = z.infer<typeof organizationSchema>;
 export type Membership = z.infer<typeof membershipSchema>;
 export type MembershipList = z.infer<typeof membershipListSchema>;

@@ -28,6 +28,7 @@ import { Controller, useForm, type Control } from 'react-hook-form';
 import { browserApi } from '../../lib/browser-api';
 import { OptionField } from '../option-field';
 
+import { AcceptanceNote } from './acceptance-note';
 import { CountryField } from './country-field';
 
 const UNREACHABLE = "We couldn't reach the server. Your details haven't been saved.";
@@ -388,6 +389,7 @@ export function DetailsForm({
         />
       )}
 
+      {isFree && <AcceptanceNote />}
       <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
         {({ isPending }) => (
           <>

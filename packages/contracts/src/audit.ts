@@ -26,6 +26,7 @@ export const AUDIT_ACTIONS = [
   'PROMO_BATCH_GENERATED',
   'PROMO_BATCH_PAUSED',
   'PROMO_BATCH_RESUMED',
+  'ORGANIZATION_RENAMED',
   'VAT_SETTINGS_CHANGED',
   'PAYOUTS_CONNECTED',
   'PAYOUTS_STATUS_CHANGED',
@@ -106,7 +107,12 @@ export const AUDIT_CATEGORY_ACTIONS: Record<AuditCategory, readonly AuditAction[
     'GUESTS_IMPORTED',
     'DATA_EXPORTED',
   ],
-  SETTINGS: ['VAT_SETTINGS_CHANGED', 'PAYOUTS_CONNECTED', 'PAYOUTS_STATUS_CHANGED'],
+  SETTINGS: [
+    'ORGANIZATION_RENAMED',
+    'VAT_SETTINGS_CHANGED',
+    'PAYOUTS_CONNECTED',
+    'PAYOUTS_STATUS_CHANGED',
+  ],
 };
 
 /** Short strings only, so a whole record, a token or an answer can never end up in the log. */

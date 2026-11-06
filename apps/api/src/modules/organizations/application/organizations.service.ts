@@ -6,6 +6,7 @@ import type {
   MemberList,
   Membership,
   Organization,
+  RenameOrganizationInput,
   UpdateMemberRoleInput,
   VatSettings,
 } from '@ticketpulse/contracts';
@@ -91,6 +92,33 @@ export class OrganizationsService {
     });
 
     return settings;
+  }
+
+  /**
+   * The organisation's name is on every email, every PDF ticket and every event page, so a rename
+   * is recorded like a settings change and the slug is deliberately left alone.
+   */
+  async rename({ name }: RenameOrganizationInput): Promise<Organization> {
+    const { organizationId } = this.tenant;
+
+    return this.prisma.$transaction(async (transaction) => {
+      const before = await this.organizations.lockName(transaction, organizationId);
+      const renamed = await this.organizations.rename(transaction, organizationId, name);
+
+      // Saving the same name again is not a change, so it leaves no entry in the log.
+      if (before !== name) {
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'ORGANIZATION_RENAMED',
+          targetId: organizationId,
+          targetLabel: name,
+          before: { name: before },
+          after: { name },
+        });
+      }
+
+      return renamed;
+    });
   }
 
   /** Nobody can reach themselves through this: owners aren't managed, and admins can't manage admins. */

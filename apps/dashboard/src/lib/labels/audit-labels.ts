@@ -176,6 +176,8 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Took ${targetLabel} off the guest list`;
     case 'GUESTS_IMPORTED':
       return `Imported ${after?.guests ?? ''} guests from ${targetLabel} to ${after?.event ?? 'an event'}, skipping ${after?.skipped ?? '0'} rows`;
+    case 'ORGANIZATION_RENAMED':
+      return `Renamed the organisation from ${before?.name ?? ''} to ${after?.name ?? ''}`;
     case 'VAT_SETTINGS_CHANGED':
       return `Changed the VAT settings from ${vatName(before)} to ${vatName(after)}`;
     case 'PAYOUTS_CONNECTED':

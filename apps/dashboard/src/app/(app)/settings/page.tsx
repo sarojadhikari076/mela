@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 
+import { OrganizationNameForm } from '../../../components/settings/organization-name-form';
 import { PayoutsCard } from '../../../components/settings/payouts-card';
 import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
 import {
@@ -45,22 +46,31 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
       icon: <CircleInfo aria-hidden className={TAB_ICON} />,
       content: (
         <Panel className="max-w-3xl" title="Organisation">
-          <dl className="flex flex-col gap-4">
-            <Fact layout="beside" label="Name">
-              {organization?.name}
-            </Fact>
-            {/*
-              The slug alone, not ticketpulse.co.uk/o/<slug>: doc 05 reserves that address for the
-              organiser profile, and until that page exists, showing it hands every organiser a
-              link that can't be opened.
-            */}
-            <Fact layout="beside" label="Web address">
-              {organization?.slug}
-            </Fact>
-            <Fact layout="beside" label="Your role">
-              {organization && ORGANIZATION_ROLE_LABELS[organization.role]}
-            </Fact>
-          </dl>
+          <div className="flex flex-col gap-6">
+            {organization && roleCan(organization.role, 'write', 'Organization') ? (
+              <OrganizationNameForm name={organization.name} organizationId={organization.id} />
+            ) : (
+              <dl>
+                <Fact layout="beside" label="Name">
+                  {organization?.name}
+                </Fact>
+              </dl>
+            )}
+            <dl className="flex flex-col gap-4">
+              {/*
+                The slug alone, not ticketpulse.co.uk/o/<slug>: doc 05 reserves that address for the
+                organiser profile, and until that page exists, showing it hands every organiser a
+                link that can't be opened. It never changes with the name, because links to an
+                address that moves break.
+              */}
+              <Fact layout="beside" label="Web address">
+                {organization?.slug}
+              </Fact>
+              <Fact layout="beside" label="Your role">
+                {organization && ORGANIZATION_ROLE_LABELS[organization.role]}
+              </Fact>
+            </dl>
+          </div>
         </Panel>
       ),
     },
