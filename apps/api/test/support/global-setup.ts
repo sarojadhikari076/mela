@@ -24,6 +24,8 @@ declare module 'vitest' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- module augmentation
   export interface ProvidedContext {
     databaseUrl: string;
+    /** Straight to Postgres, past PgBouncer, for the tests that make a database of their own. */
+    directDatabaseUrl: string;
     redisUrl: string;
     storageEndpoint: string;
   }
@@ -101,6 +103,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   const pooledHost = `${pgbouncer.getHost()}:${pgbouncer.getMappedPort(5432)}`;
 
   project.provide('databaseUrl', `postgresql://${user}:${password}@${pooledHost}/${name}`);
+  project.provide('directDatabaseUrl', postgres.getConnectionUri());
   project.provide('redisUrl', redis.getConnectionUrl());
   project.provide('storageEndpoint', storageEndpoint);
 
