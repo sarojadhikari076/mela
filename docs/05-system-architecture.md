@@ -57,7 +57,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Dashboard tables | Our `DataGrid` on HeroUI's Table | - | HeroUI's DataGrid is a paid Pro component. The server sorts and pages, so no table library is needed |
 | Fonts | Space Grotesk and Archivo on the storefront, Inter on the dashboard | n/a | Free fonts, self-hosted through `next/font` |
 | Forms | React Hook Form + Zod | 7.91 / 4.6 | Same schema on client and server |
-| Charts | Recharts | 3.10 | For interactive time series. Static bars are plain HTML |
+| Charts | Recharts | 3.10 | For interactive time series. Static bars are divs with a width |
 | Motion | None. `packages/ui/motion.css` and two helpers | n/a | CSS covers everything the apps need and weighs nothing, so no animation library is installed in any app (decision 317) |
 | 3D | three.js | 0.187 | The hero field only, in `packages/ui`, reached at `@ticketpulse/ui/hero-field` and behind a dynamic import: a chunk of its own that only the storefront heroes and the auth pages pull in, and that none of them pays for until a field is on screen (decisions 316 and 318). No React Three Fiber and no drei: one mesh and one shader buy nothing from a component tree |
 | API | NestJS | 11.2 | Structured modules, dependency injection |
@@ -120,7 +120,7 @@ ticketpulse/
 ├── packages/
 │   ├── contracts/        # Zod schemas and endpoint definitions
 │   ├── api-client/       # Typed client generated from OpenAPI
-│   ├── db/               # Prisma schema, migrations, seed
+│   ├── db/               # Prisma schema and migrations. The seed is apps/api/src/seed
 │   ├── pricing/          # Pure pricing and fee calculations
 │   ├── ui/               # Theme, tokens, shared components
 │   ├── emails/           # React Email templates
@@ -151,6 +151,10 @@ A modular monolith has the clean boundaries of services without network failures
 
 Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that isn't a business module, such as configuration, the database, queues, logging, health and the error filter, lives in `apps/api/src/core`. Modules may import `core`, and `core` may never import a module.
 
+**18 of these exist today.** Six are marked **(planned)** with the phase of doc 12 that builds
+them, so a reader can tell intent from reality — which doc 18's open question 6 asked for, and
+which this table did not answer: it listed 23 modules as though all were built.
+
 | Module | Owns |
 |---|---|
 | `identity` | Users, sessions, API keys |
@@ -159,21 +163,21 @@ Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that i
 | `media` | Images: upload addresses, checking, re-encoding, storage. Has no routes, and sits below `events` and `catalog` |
 | `catalog` | Ticket types, add-ons, questions, sales windows |
 | `inventory` | Pools, holds, capacity guarantees |
-| `seating` | Plans, sections, seats, seat assignment |
+| `seating` | **(planned, doc 12 Phase 6)** Plans, sections, seats, seat assignment |
 | `promotions` | Discount codes |
 | `checkout` | In-progress purchases, price quotes |
 | `orders` | Orders, order items, timeline |
 | `payments` | Stripe integration, payments, webhook intake |
 | `guests` | Guest lists and CSV imports. Sits above `orders`, `inventory`, `catalog` and `ticketing`. A guest is an order, so `orders` owns the table and `GuestOrdersRepository` |
 | `refunds` | Refunds and cancelling an order. Sits above `orders`, `ticketing`, `inventory`, `promotions` and `payments`, and its Stripe calls go through `PaymentGateway` |
-| `payment-plans` | Schedules, instalments, retries, default handling |
+| `payment-plans` | **(planned, doc 12 Phase 5)** Schedules, instalments, retries, default handling |
 | `ticketing` | Issued tickets, QR signing, PDFs |
 | `checkin` | Scans, gates, offline sync |
-| `notifications` | Preferences and attendee messaging, when they come. Until then each module sends the emails its own changes cause, and `organizations` owns the `team.notice` topic (doc 14, decision 255) |
+| `notifications` | **(planned, doc 12 Phase 4)** Preferences and attendee messaging. Until then each module sends the emails its own changes cause, and `organizations` owns the `team.notice` topic (doc 14, decision 255) |
 | `issues` | Attendee reports: lost and found, safety, accessibility and other problems at an event, with their threads. Sits above `events` and `orders`, and only reads them |
-| `reporting` | Read models, exports |
-| `discovery` | Public listing, search, moderation |
-| `assistant` | AI features |
+| `reporting` | **(planned, doc 12 Phase 4)** Read models, exports. Doc 18's open question 1 asks whether it should start sooner, to break the two worst edges in `catalog` |
+| `discovery` | **(planned, doc 12 Phase 7)** Public listing, search. Moderation is built: `event.is_listed` plus staff approval lives in `events` and `platform-admin` (decision 307) |
+| `assistant` | **(planned, doc 12 Phase 7)** AI features |
 | `audit` | Audit log |
 | `privacy` | A person's own record, under UK GDPR: the self-service export at `/v1/buyer-data`, proved with an emailed code. Crosses organisations on purpose, because a buyer is not a tenant, and reads through the owning modules' repositories |
 | `platform-admin` | TicketPulse's back office under `/v1/platform`: overview, organisations, events, people, orders, the platform log, support notes and system health. Reads across every table through its own read model, and changes things only through the owning module (decision 271). The console is `/platform` in the dashboard |

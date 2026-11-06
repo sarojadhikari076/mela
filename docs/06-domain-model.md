@@ -241,34 +241,59 @@ Keep each transition in one domain function, with a test for every legal and ill
 
 ### Order
 
+**An order only exists once it is paid for.** Before that there is a `checkout`, which is a
+separate table with its own states, and that is what holds capacity and expires. So `OrderStatus`
+has four values and not eight:
+
 ```mermaid
 stateDiagram-v2
-  [*] --> AWAITING_PAYMENT
-  AWAITING_PAYMENT --> PAID
-  AWAITING_PAYMENT --> PLAN_ACTIVE: deposit paid
-  AWAITING_PAYMENT --> EXPIRED
-  PLAN_ACTIVE --> PAID: final instalment
-  PLAN_ACTIVE --> DEFAULTED: retries exhausted
-  PLAN_ACTIVE --> CANCELLED
+  [*] --> PAID: checkout completed
   PAID --> PARTIALLY_REFUNDED
   PAID --> REFUNDED
   PARTIALLY_REFUNDED --> REFUNDED
   PAID --> CANCELLED
-  DEFAULTED --> [*]
+  PARTIALLY_REFUNDED --> CANCELLED: refused — refund the rest instead
   REFUNDED --> [*]
   CANCELLED --> [*]
-  EXPIRED --> [*]
 ```
+
+`refundedStatus` in `apps/api/src/modules/orders/domain/order-refund-status.ts` is the one place
+that decides between `PARTIALLY_REFUNDED` and `REFUNDED`, and `reversedStatus` beside it decides
+what a reversal leaves. A partly refunded order cannot be cancelled (doc 20).
+
+This diagram used to show `AWAITING_PAYMENT`, `PLAN_ACTIVE`, `DEFAULTED` and `EXPIRED`. None of
+the four is in the schema or in `ORDER_STATUSES`: the first and last belong to a checkout, and
+the middle two to payment plans, which are doc 12's Phase 5. When plans are built, they arrive as
+their own states on their own table or as new members here, and this page changes with them.
 
 ### Ticket
 
 | State | Meaning |
 |---|---|
-| `RESERVED` | Held on a payment plan, not yet valid for entry |
+| `RESERVED` | **Nothing writes this yet.** It is in the enum for payment plans (doc 12's Phase 5): a ticket held on a plan, not yet valid for entry |
 | `VALID` | Can be admitted |
 | `VOID` | Refunded, cancelled or replaced |
 
 Admission is derived from `scan` rows rather than stored on the ticket, so a scan history can never disagree with a status flag.
+
+### Event discovery
+
+Listing on TicketPulse's own pages takes **both** the organiser asking and staff agreeing
+(decision 307), which is why there are two columns rather than one state. `event.is_listed` is
+the organiser's request, off by default; `EventDiscovery` is what staff decided.
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: the organiser asks to be listed
+  PENDING --> APPROVED: staff agree
+  PENDING --> REJECTED: staff decline, with a reason
+  APPROVED --> REJECTED: taken off the list later
+  REJECTED --> APPROVED: on appeal
+```
+
+An event is on the public pages only while it is `APPROVED` **and** `is_listed`. Turning the
+switch off un-lists it without troubling staff, and the review queue only ever shows events
+somebody asked to have listed, so staff never see a private one.
 
 ### Issue
 

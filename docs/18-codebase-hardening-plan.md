@@ -154,11 +154,41 @@ One cross-area import is left and is correct: the guest list opens the order dra
 
 Two things worth knowing for anyone editing these. A workspace import is reported by its bare specifier, `@ticketpulse/pricing`, not by a path, because pnpm links it and `doNotFollow` stops the cruise at the link. An earlier version of the root config matched only paths, so it passed while not one rule had ever fired; the matcher now covers all three spellings and was proven by making a rule fire on a real edge. And cruising whole workspaces needed an 8 GB heap, while scoping to `apps/*/src packages/*/src` covers the same graph in 744 modules with no special heap.
 
-### Still to do in Phase 1
+### Slice 3, done on 6 November 2026: the four guardrails, and three defects
 
-The native-JSX restriction and the tests-as-guardrails.
+The tests-as-guardrails and the native-JSX restriction, and **each of the first three found a
+real defect while being written**, which is the argument for writing them rather than trusting
+the prose.
+
+| Guardrail | Where | What it found |
+|---|---|---|
+| Module table ownership | `apps/api/src/module-tables.spec.ts` | `refunds` and `ticketing` wrote `order.status`, `order.refunded_minor` and `order.version`, so orders did not own its own state machine. Fixed, not allow-listed |
+| Route response contracts | `apps/api/test/route-contracts.test.ts` | Six operations shipped with **no success response at all** |
+| The seed runs | `apps/api/test/seed.test.ts` | Nothing. It reproduces the bug that broke `pnpm test:e2e` for two sessions, and `tsc` still accepts that bug |
+| Dashboard page states | `apps/dashboard/src/page-states.spec.ts` | 18 pages with no loading state, and a console with no error boundary |
+| Native JSX typography | `packages/config/eslint/jsx-typography.js` | 201 native tags setting body copy at a different line height from the 105 wrappers beside them |
+
+Ownership is **declared, not derived**: the Prisma schema is filed by subject, so `IssuedTicket`
+and `TicketLookup` live in `orders.prisma` and belong to `ticketing`. Writes and reads are judged
+separately, because a foreign write is a state machine taken away while a foreign read is a join
+— a refund run asking which orders it still owes is honest, and moving that query into `orders`
+would put `refund.run_id` in a module that must never hear of refunds (decision 322).
+
+The route guardrail turned up the more interesting defect. `@nestjs/swagger` infers a success
+response from `@HttpCode`, but **only while no method-level `@ApiResponse`-family decorator has
+written to that metadata first** — so documenting a route's failures silently removes its
+success. Of 25 routes with an explicit `@HttpCode` and no success decorator, the 6 that also
+carried `@ApiParam` or `@ApiProblems` shipped with none. The document got worse the more
+carefully the errors were documented (decision 323).
 
 ### Ratcheted, with a baseline
+
+**The ratchet itself was rebuilt** (decision 327). `--max-warnings 0` on staged files, from slice
+1, conflates adding a warning with editing a file that already had some: taking one unused
+`export` out of a 382-line service demanded the service be split before the commit could land,
+which is how a check gets bypassed rather than obeyed. `scripts/lint-ratchet.mjs` holds per-file
+counts in `.eslint-ratchet.json` instead — a count may fall and may not rise, and an unrecorded
+fall fails too, so slack cannot accumulate. Today's baseline is **272 across 148 files**.
 
 | Rule | Violations today | Note |
 |---|---|---|
@@ -563,24 +593,45 @@ Target about 1,560 tests, with integration deliberately held flat near 800, beca
 
 ## Phase 6: bundle
 
-Target 200 KB gzipped on the event page, from 308 KB.
+**Done on 6 November 2026, and the result is a negative one worth more than the bytes.**
 
-Step zero is one `@next/bundle-analyzer` run, because 78 KB of the 308 is unattributed in doc 11 and the generated API client is only 2.9 KB gzipped. Then, by expected saving: `optimizePackageImports`, unset in all three apps while `@heroui/react` 3.2.7 does publish per-component subpaths; `sideEffects: false` on `ui`, `i18n`, `pricing` and `api-client`, which decision 288 did only for `contracts`; and `next/dynamic` on `OptionField`, the sole importer of four HeroUI form components on that page and needed only for baskets with options.
+**The measurement had to be rebuilt first.** Doc 11's stated method is gone — Next.js 16 prints
+no byte column — and the obvious replacement does not hold still: Lighthouse's
+`resource-summary:script:size` counts whatever the page fetched during the run, and Next.js
+prefetches the routes whose links are on screen, so one unchanged build of the event page
+measured 344.8 KB over 18 scripts and then 432.0 KB over 27. `scripts/measure-page-js.mjs` counts
+the page's own first load instead and gives the same answer every time (decision 328).
 
-Honest estimate: those three reach 215 to 240 KB. Getting under 200 KB probably needs whatever step zero finds. Doc 16's "defer the ticket picker" is the weakest lever, because its HTML is already server-rendered, so it moves the reported number rather than what a buyer downloads; it is also the only change touching the path to a purchase, so it wants its own owner test.
+Doc 18 estimated the three levers would reach 215 to 240 KB. Measured:
 
-Doc 11 must state the measurement method, which it currently does not.
+| Lever | Effect |
+|---|---|
+| `optimizePackageImports` for `@heroui/react` | **8 KB bigger** |
+| `sideEffects: false` on `ui`, `i18n`, `pricing`, `api-client` | **12 KB bigger**: it split the page from 18 chunks into 24, and the per-chunk overhead cost more than the shaking saved |
+| `next/dynamic` on `OptionField` | **7.5 KB saved**, and right anyway |
+
+Both losing levers are reverted, with the measurements kept in doc 11 so nobody tries them again.
+The event page is **311.3 KB against a 200 KB budget**, and what is left is React DOM at 71.9 KB
+gzip and React Aria at about 97 KB. **Reaching 200 KB means the event page not using HeroUI**,
+which is against decision 041 and is the owner's call rather than a refactor's (decision 329).
+
+Two things the measuring turned up. The event page's **LCP is 4.72s against doc 11's 2.0s**, not
+the 1.68s doc 11 recorded; the element is the cover image, behind 311 KB of script and 111 KB of
+fonts on a 1.6Mbps simulation. And zod is **not** on the event page: an earlier reading of the
+chunks said it was, and measuring with the contracts import removed changed nothing.
+
+Doc 11 now states the measurement method, which it did not.
 
 ## Phase 7: launch gaps
 
 From the product audit, the items that block an organiser or a buyer. The long "Known problems" list in `STATUS.md` already covers the rest.
 
 1. **Done, both halves.** Four pages exist and are accepted at the point a buyer commits (decision 303). Both buyer rights are now self-service at `/my-data`, each behind a purpose-bound emailed code: `POST /v1/buyer-data` with a `purpose`, then `/export` or `/erasure`. The export covers orders, items with their attendee answers, order answers including sensitive ones, tickets, and reports with the reporter's own words but not an organiser's internal notes (decision 315). Erasure pseudonymises the person and keeps the money, reaching the addresses in `order_event.data`, `order_item.attendees` and `ticket` that made it the harder half, and scrubbing the person out of free text rather than blanking it (decision 319). The guardrail is `apps/api/test/erasure.test.ts`: it erases a buyer and then reads every row of the ten tables that held them, so a table added later and forgotten fails the suite. Two limits are recorded in doc 20 — an organiser's own account is kept, and staff notes on *other* people's reports are not reached.
-2. **Half done.** Open checkouts are now counted per device and per address, three and ten, and refused with a 429 a buyer can act on (decision 308). The **bot check is not built**: it needs Cloudflare Turnstile keys the owner doesn't have, it would open the storefront's content security policy to another origin, and it sits on the path to a purchase, so it wants its own owner test rather than a blind ship the night before a sale.
+2. **Done on 6 November 2026.** Open checkouts are counted per device and per address, three and ten (decision 308), and the bot check is Cloudflare Turnstile — **built, and off until it has keys** (decision 331). All three reasons this waited are answered by tying everything to the keys: without `TURNSTILE_SITE_KEY` the storefront loads no script and renders no widget, without `TURNSTILE_SECRET_KEY` the API asks for no token, and the content security policy allows `challenges.cloudflare.com` only when the site key is set, so a deployment with no bot check does not carry the allowance for one. Measured both ways. A verify call that cannot reach Cloudflare lets the buyer through, deliberately: the check makes hoarding expensive, it does not stand between a paying customer and a ticket when a third party is down.
 3. **Already done, and now proven.** The audit missed it: a checkout stores the organisation's rate and `checkout-completion.service.ts` writes it, with `vatMinor`, onto the order and every item. What was missing was a test through the real path, since the only VAT assertions were on a hand-built fixture. `checkout-payment.test.ts` now proves both the capture and that a later rate change leaves a taken order alone.
 4. **Done.** A ticket outside its entry window is refused, with a `OUTSIDE_WINDOW` outcome of its own (decision 320). The three things this item said it needed are all there: the new `SCAN_OUTCOMES` member, which the door app's `Record<ScanOutcome, …>` made a compile error until it was handled; the window reached through `catalog`'s `TicketTypesService` rather than by reading `ticket_type` from the `checkin` module; and the offline manifest, where the compromise this item expected turned out to be unnecessary — the windows are a handful of rows per event, so the manifest carries them all, in deltas too, and a phone with no signal refuses a day pass on the wrong day exactly as the server does. The rule is one pure function in contracts so the two cannot drift. A synced scan is judged on when the person arrived. No browser test covers the screen, which doc 20 records.
 5. **Done.** The organiser page was already un-advertised by an earlier session; Settings showed the slug alone with a comment saying why. Renaming is now a `PATCH /v1/organizations/:orgId` behind `write Organization`, audited, with the slug deliberately untouched (decision 304).
-6. **Blocked on the owner, deliberately.** The code is ready for it — each action already writes a platform log entry an outbox handler could listen to — but the email cannot be written yet: doc 16 asks the owner what it should say and who the recipient is told to contact, and there is no support address to put in it until there is a domain. Writing four emails that name nobody would be worse than the dashboard banner they already see. Build it with the support address.
+6. **Done on 6 November 2026, behind `SUPPORT_EMAIL`** (decision 330). Each of the four actions writes a `platform.notice` in its own transaction, so an email can never claim something that did not happen, and restoring or reinstating writes nothing. **Nothing is sent without a support address**, and the skip is logged rather than silent — which was the right reason to wait, and the wrong reason to leave the code unwritten. An organisation's suspension and an event's takedown go to the owner and admins; disabling an account and resetting two-step verification go to that person alone.
 7. **Done.** `event.is_listed` is the organiser's request and an event is listed only when it is both requested and approved (decision 307). The review queue asks for both, so staff never see a private event.
 8. **Done.** Sentry is wired on the servers only, by decision 301: `apps/api/src/instrument.ts` in both entry points, `SentryModule.forRoot()` in both app modules, a 5xx reported from `ProblemDetailsFilter`, every processor on `ReportingWorkerHost`, and `sentry-server.ts` plus `instrumentation.ts` in all three Next apps. `apps/door` has the dependency now. No browser SDK anywhere, and no source map upload yet.
 9. **Done.** `apps/door` has both, worded for someone holding a phone at a gate.
@@ -625,7 +676,7 @@ Keep these in mind so they are not reopened without new evidence.
 3. Should a `@BuyerToken` decorator exist, so the route-coverage test can tell a deliberately public buyer route from a forgotten one?
 4. Is a real Stripe test-mode account in the seed, behind a key guard, acceptable? It is the only way to get a card payment into the browser tests.
 5. Are Storybook and Lighthouse CI still intended at Phase 8, or dropped? Doc 11 currently promises both.
-6. How should planned endpoints and modules be marked in docs 05 and 08, so a reader can tell intent from reality?
+6. ~~How should planned endpoints and modules be marked in docs 05 and 08?~~ **Answered on 6 November 2026:** a `(planned)` marker naming the phase of doc 12 that builds it. Doc 05's module table marks six of its 24 rows and says 18 exist; doc 08 marks every route that does not exist yet and says plainly that the generated `openapi.json` is the list, because a page repeating 165 operations is wrong within a week — and was.
 7. Should the 17 exact email-subject assertions survive the copy review that `STATUS.md` still asks for?
 8. Where should the query provider live, so the public invitation page can read through the cache
    too? It sits outside `(app)`, so it has no provider today, and it is the one remaining

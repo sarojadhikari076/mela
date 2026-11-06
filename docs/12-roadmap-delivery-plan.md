@@ -210,7 +210,7 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 - [x] Suspend an organisation, take down an event, disable an account, reset someone's 2FA, every action in the platform log
 - [x] Platform revenue and health metrics, with queues and failures for whoever is on call
 - [ ] View as organiser, read-only and audited
-- [ ] Email the organiser when they're suspended or an event is taken down
+- [x] Email the organiser when they're suspended or an event is taken down (built behind `SUPPORT_EMAIL`, which needs a domain. Nothing is sent until it is set — decision 330)
 
 **AI assistant**
 
@@ -222,9 +222,11 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 
 ## Phase 8: Hardening and launch
 
-The pre-launch quality pass has its own plan and its own progress in doc 18. Phases 0 to 3 of it
-are done, and Phase 4's groundwork, drawers and polling; two Phase 1 guardrails, Phase 4's live
-tables and Phases 5 to 7 are not.
+The pre-launch quality pass has its own plan and its own progress in doc 18. Phases 0, 1, 2, 3, 6
+and 7 are done, along with Phase 4's groundwork, drawers and polling. **Phase 4's live tables and
+most of Phase 5 are not.** Phase 6 finished with a negative result: the event page's 200 KB
+budget is not reachable by configuration, and closing the gap is a product decision the owner
+still has to make.
 
 - [ ] Waiting room, tested
 - [ ] k6 runs at target load, with results published
