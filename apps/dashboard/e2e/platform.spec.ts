@@ -24,6 +24,17 @@ async function resetHarbour(request: APIRequestContext) {
   }
 }
 
+/**
+ * The event's row, found by the text in it rather than by `getByRole('row', { name })`.
+ *
+ * A row's accessible name here comes from `aria-labelledby` pointing at its name cell, and React
+ * Aria regenerates those ids when the table re-renders — which is exactly what a `router.refresh()`
+ * after Take down or Restore causes. The name-based locator resolved twice with the old text and
+ * then stopped resolving at all, so the assertion failed with "element(s) not found" while the
+ * product had done the right thing. `hasText` reads the row's own text, so a new id cannot hide it.
+ */
+const eventRow = (page: Page) => page.getByRole('row').filter({ hasText: HARBOUR.event });
+
 /** Opens a row's "⋯" menu, trying again if the first press came before the page hydrated. */
 async function openEventMenu(page: Page) {
   await expect(async () => {
@@ -118,17 +129,13 @@ test.describe('the platform console, as a platform admin', () => {
     await page.getByLabel('Why?').fill('E2E check: taking down and restoring');
     await page.getByRole('button', { name: 'Take down', exact: true }).last().click();
 
-    await expect(page.getByRole('row', { name: new RegExp(HARBOUR.event) })).toContainText(
-      'Taken down',
-    );
+    await expect(eventRow(page)).toContainText('Taken down');
 
     await openEventMenu(page);
     await page.getByRole('menuitem', { name: 'Restore' }).click();
     await page.getByRole('button', { name: 'Restore', exact: true }).last().click();
 
-    await expect(page.getByRole('row', { name: new RegExp(HARBOUR.event) })).not.toContainText(
-      'Taken down',
-    );
+    await expect(eventRow(page)).not.toContainText('Taken down');
   });
 
   test('every change is in the platform log', async ({ page }) => {

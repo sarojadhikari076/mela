@@ -128,12 +128,7 @@ export class OrderTicketsService {
     ].join(', ');
 
     await this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.order.updateMany({
-        where: { id: orderId, organizationId, version },
-        data: { version: { increment: 1 } },
-      });
-
-      if (count === 0) {
+      if (!(await this.orders.bumpVersion(transaction, { id: orderId, organizationId, version }))) {
         throw new OrderVersionConflictError();
       }
 

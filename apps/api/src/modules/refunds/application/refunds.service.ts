@@ -241,10 +241,7 @@ export class RefundsService {
       }
 
       await this.redemptions.giveBack(transaction, order.organizationId, order.checkoutId);
-      await transaction.order.update({
-        where: { id: order.id },
-        data: { status: 'CANCELLED', cancelledAt: this.clock.now() },
-      });
+      await this.orders.markCancelled(transaction, order.id, this.clock.now());
       await writeOutboxEvent(transaction, ORDER_CANCELLED_TOPIC, { orderId: order.id });
       await this.audit.record(transaction, {
         organizationId: order.organizationId,

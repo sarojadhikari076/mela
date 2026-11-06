@@ -10,11 +10,10 @@ import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { Clock } from '#core/time/clock.js';
 
 import { HoldsService } from '../../inventory/index.js';
-import { OrdersRepository } from '../../orders/index.js';
+import { OrdersRepository, refundedStatus, reversedStatus } from '../../orders/index.js';
 import { PaymentGateway, RefundRefusedError } from '../../payments/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
-import { refundedStatus } from '../domain/refund-quote.js';
 import { RefundsRepository } from '../infrastructure/refunds.repository.js';
 
 export const ORDER_REFUNDED_TOPIC = 'order.refunded';
@@ -105,13 +104,7 @@ export class RefundSettlement {
     }
 
     await this.tickets.void(transaction, order.id, refund.ticketIds);
-
-    for (const [id, quantity] of counts) {
-      await transaction.orderItem.update({
-        where: { id },
-        data: { refundedQuantity: { increment: quantity } },
-      });
-    }
+    await this.orders.refundItems(transaction, counts);
 
     if (refund.returnToSale) {
       await this.holds.returnSold(
@@ -147,10 +140,7 @@ export class RefundSettlement {
 
     await this.voidAndReturn(transaction, order, refund);
 
-    const after = await transaction.order.findUniqueOrThrow({
-      where: { id: order.id },
-      include: { items: true, tickets: true },
-    });
+    const after = await this.orders.readSettled(transaction, order.id);
     const refundedMinor = after.refundedMinor + refund.amountMinor;
     const status = refundedStatus({
       totalMinor: after.totalMinor,
@@ -159,9 +149,10 @@ export class RefundSettlement {
       tickets: after.tickets,
     });
 
-    await transaction.order.update({
-      where: { id: order.id },
-      data: { refundedMinor, status, platformFeeRefundedMinor: feeRefunded },
+    await this.orders.applyRefund(transaction, order.id, {
+      refundedMinor,
+      status,
+      platformFeeRefundedMinor: feeRefunded,
     });
 
     if (status === 'REFUNDED') {
@@ -200,9 +191,9 @@ export class RefundSettlement {
       // Tickets stay void, because their places may already be sold again.
       const refundedMinor = order.refundedMinor - refund.amountMinor;
 
-      await transaction.order.update({
-        where: { id: order.id },
-        data: { refundedMinor, status: refundedMinor > 0 ? 'PARTIALLY_REFUNDED' : 'PAID' },
+      await this.orders.applyRefund(transaction, order.id, {
+        refundedMinor,
+        status: reversedStatus(refundedMinor),
       });
     }
 

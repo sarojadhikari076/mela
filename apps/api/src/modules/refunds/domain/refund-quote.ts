@@ -1,4 +1,4 @@
-import type { OrderStatus, RefundSelection } from '@ticketpulse/contracts';
+import type { RefundSelection } from '@ticketpulse/contracts';
 
 import { RefundSelectionInvalidError } from './refund-errors.js';
 
@@ -160,18 +160,4 @@ export function quoteRefund(order: QuoteOrder, selection: RefundSelection): Refu
     ticketIds: selection.ticketIds,
     items: selection.items,
   };
-}
-
-/** Every item gone, or all the money back. Doc 06's states. */
-export function refundedStatus({
-  totalMinor,
-  refundedMinor,
-  items,
-  tickets,
-}: Omit<QuoteOrder, 'pending'>): OrderStatus {
-  const nothingLeft =
-    items.every(({ refundedQuantity, quantity }) => refundedQuantity >= quantity) &&
-    tickets.every(({ status }) => status !== 'VALID');
-
-  return refundedMinor >= totalMinor || nothingLeft ? 'REFUNDED' : 'PARTIALLY_REFUNDED';
 }

@@ -1,0 +1,312 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Boundary rule 2 from doc 05, which nothing checked until now: **a module touches only its own
+ * tables.** Doc 18's audit measured the decay at 7 foreign tables across 24 call sites in 5
+ * modules, with the refunds module writing `order.status`, `order.refunded_minor` and
+ * `order_item.refunded_quantity` — so orders did not own its own state machine any more.
+ *
+ * The rule is enforced in two strengths, because the two directions carry different risk:
+ *
+ * - **A foreign write is a state machine taken away from the module that owns it.** Those are
+ *   listed one by one, with a reason, and the list is meant to stay empty.
+ * - **A foreign read is a join.** Sometimes it is the honest shape — a refund run asks which
+ *   orders it still owes, and moving that query into `orders` would push `refund.run_id` into a
+ *   module that should never hear of it. Those are declared per table, with a reason.
+ *
+ * Both lists are checked for stale entries too, so an allowance cannot outlive the code that
+ * needed it: fix a site and the test tells you to delete its line. That is what makes this a
+ * ratchet rather than a rubber stamp.
+ *
+ * The model list comes from the Prisma schema, so a model added later is covered without touching
+ * this file — it fails `owns exactly one module` until somebody decides whose it is.
+ */
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const MODULES = join(HERE, 'modules');
+const SCHEMA = join(HERE, '../../../packages/db/prisma/schema');
+
+/**
+ * Which module owns which table. The Prisma schema is filed by subject rather than by module, so
+ * this cannot be derived from it: `IssuedTicket` and `TicketLookup` are declared in
+ * `orders.prisma` and belong to `ticketing`, which is the module that issues, voids and looks up a
+ * ticket.
+ *
+ * `privacy` owns nothing on purpose. It is the GDPR module (decisions 315 and 319): its whole job
+ * is to reach every table that holds a buyer's words, which is why each one it touches is listed
+ * below rather than waved through.
+ */
+const MODULE_TABLES: Record<string, readonly string[]> = {
+  audit: ['AuditLog'],
+  catalog: [
+    'OptionChoice',
+    'OptionGroup',
+    'TicketAddOn',
+    'TicketCategory',
+    'TicketType',
+    'TicketTypeOptionGroup',
+    'TicketTypePool',
+  ],
+  checkin: ['Gate', 'Scan'],
+  checkout: ['Checkout', 'CheckoutItem'],
+  events: ['Event', 'Occurrence'],
+  guests: ['GuestImport'],
+  identity: ['Account', 'Session', 'TwoFactor', 'User', 'Verification'],
+  inventory: ['Hold', 'InventoryPool'],
+  issues: ['Issue', 'IssueMessage'],
+  media: ['Media'],
+  orders: ['Order', 'OrderAnswer', 'OrderEvent', 'OrderItem'],
+  organizations: ['EventStaff', 'Invitation', 'Member', 'Organization'],
+  payments: ['PaymentAccount', 'WebhookEvent'],
+  'platform-admin': ['PlatformAuditEntry', 'PlatformNote'],
+  privacy: [],
+  promotions: ['PromoCode', 'PromoCodeTicket', 'PromoRedemption'],
+  refunds: ['Refund', 'RefundRun'],
+  ticketing: ['IssuedTicket', 'TicketLookup'],
+};
+
+/** `core/outbox` owns the outbox, and `writeOutboxEvent` is how a module publishes to it. */
+const CORE_TABLES = ['OutboxEvent'];
+
+/**
+ * A module writing another module's table. **This list should stay empty.** Every entry is a
+ * module reaching into somebody else's state machine, and the fix is a method on the owner's
+ * repository that takes the caller's transaction — `OrdersRepository.applyRefund` is the model.
+ */
+const FOREIGN_WRITES: Record<string, string> = {
+  'platform-admin:User':
+    'Disabling an account is a platform power over a person, not over a tenant, and `identity` ' +
+    'has no concept of platform staff. Doc 03 gives this action to the console.',
+  'privacy:Checkout':
+    'Erasure takes the buyer out of an abandoned checkout too (decision 319). The checkout ' +
+    'module has no buyer-wide operation and should not grow one.',
+  'privacy:CheckoutItem': 'The attendee answers on an abandoned checkout, for the same reason.',
+  'privacy:Issue': 'A report carries the reporter’s own name and address (decision 315).',
+  'privacy:IssueMessage': 'The reporter’s own words in a thread, scrubbed rather than blanked.',
+  'privacy:IssuedTicket': 'The name printed on a ticket is the attendee’s.',
+  'privacy:Order': 'The buyer’s name, address and phone on the order itself.',
+  'privacy:OrderAnswer': 'Checkout answers, including the sensitive ones.',
+  'privacy:OrderEvent': 'An address can appear in the timeline’s stored data.',
+  'privacy:OrderItem': 'Attendee names are a JSON column on the item.',
+  'privacy:User':
+    'A buyer with no team membership has their account erased with their orders; one who is on ' +
+    'a team keeps it, which doc 20 records.',
+};
+
+/**
+ * A module reading another module's table. Each one is a join that would cost more to move than
+ * it costs to declare, and each says why.
+ */
+const FOREIGN_READS: Record<string, string> = {
+  'checkin:IssuedTicket':
+    'A scan is a decision about a ticket, so the gate reads the ticket it is admitting.',
+  'checkin:Occurrence': 'Which day the person arrived on, for the entry window (decision 320).',
+  'orders:Event': 'An order belongs to an event, and every order list shows the event it is on.',
+  'orders:IssuedTicket':
+    'The attendee list and its CSV are a reading of an order by its tickets, and the guest list ' +
+    'counts the places an order holds. Reads only: the writes moved to `TicketsRepository`.',
+  'orders:Occurrence': 'Sensitive answers are deleted once the event is over (doc 09).',
+  'organizations:User': 'The team list shows the person behind each membership.',
+  'payments:Organization': 'A payout account hangs off the organisation that owns it.',
+  'platform-admin:Event': 'The console searches and lists events across every organisation.',
+  'platform-admin:Issue': 'Urgent attendee reports on the overview.',
+  'platform-admin:IssuedTicket': 'Tickets issued, as a platform health figure.',
+  'platform-admin:Order': 'Order search across the platform, and a person’s orders.',
+  'platform-admin:Organization': 'The console is a list of organisations before anything else.',
+  'platform-admin:OutboxEvent': 'Queue depth and failures, for whoever is on call.',
+  'platform-admin:PaymentAccount': 'How many organisers can actually take money.',
+  'platform-admin:Refund': 'Refunds in flight, as a platform figure.',
+  'platform-admin:Session': 'When a person last signed in, for support.',
+  'platform-admin:User': 'People search across the platform.',
+  'privacy:Checkout': 'The export covers an abandoned checkout’s answers.',
+  'privacy:Issue': 'Reports the address raised, with the reporter’s own words.',
+  'privacy:IssueMessage': 'The reporter’s messages in those threads.',
+  'privacy:Order': 'The export is the buyer’s orders before anything else.',
+  'privacy:OrderEvent': 'Reading the timeline to find the addresses in it.',
+  'privacy:User': 'Whether the address has an account, and whether it is on a team.',
+  'refunds:Event': 'A bulk refund is for a cancelled event, so the run reads the event’s state.',
+  'refunds:Order':
+    'Which orders a run still owes, and how much. Moving these into `orders` would put ' +
+    '`refund.run_id` and `refund.run_attempt` in a module that must not know refunds exist.',
+  'refunds:OutboxEvent': 'Whether the cancelled-event notice has already gone out.',
+};
+
+const PRISMA_WRITES =
+  'create|createMany|createManyAndReturn|update|updateMany|upsert|delete|deleteMany';
+const PRISMA_READS =
+  'findUnique|findUniqueOrThrow|findFirst|findFirstOrThrow|findMany|count|aggregate|groupBy';
+
+function readModels(): { model: string; table: string }[] {
+  return readdirSync(SCHEMA)
+    .filter((name) => name.endsWith('.prisma'))
+    .flatMap((name) =>
+      readFileSync(join(SCHEMA, name), 'utf8')
+        .split(/^model /m)
+        .slice(1)
+        .flatMap((block) => {
+          const model = /^([A-Za-z]+) \{/.exec(block)?.[1];
+          const table = /@@map\("([a-z_]+)"\)/.exec(block)?.[1];
+
+          return model && table ? [{ model, table }] : [];
+        }),
+    );
+}
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+
+    if (statSync(path).isDirectory()) {
+      return sourceFiles(path);
+    }
+
+    return path.endsWith('.ts') && !path.endsWith('.spec.ts') ? [path] : [];
+  });
+}
+
+type Access = { reads: Set<string>; writes: Set<string> };
+
+/** Every table a module's code names, through the Prisma client or in raw SQL. */
+function accessesIn(dir: string, models: { model: string; table: string }[]): Access {
+  const reads = new Set<string>();
+  const writes = new Set<string>();
+
+  for (const file of sourceFiles(dir)) {
+    const text = readFileSync(file, 'utf8');
+
+    for (const { model, table } of models) {
+      const client = `\\.${model[0]?.toLowerCase() ?? ''}${model.slice(1)}\\.`;
+
+      if (new RegExp(`${client}(${PRISMA_WRITES})\\b`).test(text)) {
+        writes.add(model);
+      }
+
+      if (new RegExp(`${client}(${PRISMA_READS})\\b`).test(text)) {
+        reads.add(model);
+      }
+
+      // Raw SQL names the table, not the model. Only known tables count, so `FOR UPDATE SKIP
+      // LOCKED` and the like cannot be mistaken for one.
+      const named = `"?${table}"?\\b`;
+
+      if (new RegExp(`\\b(?:UPDATE|INSERT\\s+INTO|DELETE\\s+FROM)\\s+${named}`, 'i').test(text)) {
+        writes.add(model);
+      }
+
+      if (new RegExp(`\\b(?:FROM|JOIN)\\s+${named}`, 'i').test(text)) {
+        reads.add(model);
+      }
+    }
+  }
+
+  return { reads, writes };
+}
+
+describe('module table ownership', () => {
+  const models = readModels();
+  const owner = new Map<string, string>();
+
+  for (const [module, tables] of Object.entries(MODULE_TABLES)) {
+    for (const table of tables) {
+      owner.set(table, module);
+    }
+  }
+
+  for (const table of CORE_TABLES) {
+    owner.set(table, 'core');
+  }
+
+  it('finds the schema it is judging', () => {
+    expect(models.length).toBeGreaterThan(40);
+    expect(models).toContainEqual({ model: 'IssuedTicket', table: 'ticket' });
+  });
+
+  it('gives every model in the schema exactly one owning module', () => {
+    const unowned = models.filter(({ model }) => !owner.has(model)).map(({ model }) => model);
+
+    expect(unowned).toEqual([]);
+  });
+
+  it('claims no table the schema does not declare', () => {
+    const declared = new Set(models.map(({ model }) => model));
+    const invented = [...owner.keys()].filter((table) => !declared.has(table));
+
+    expect(invented).toEqual([]);
+  });
+
+  it('names a module that exists for every claim', () => {
+    const present = new Set(readdirSync(MODULES));
+    const missing = Object.keys(MODULE_TABLES).filter((module) => !present.has(module));
+
+    expect(missing).toEqual([]);
+  });
+
+  it('covers every module in the tree', () => {
+    const unclaimed = readdirSync(MODULES).filter((module) => !(module in MODULE_TABLES));
+
+    expect(unclaimed).toEqual([]);
+  });
+
+  const measured = Object.keys(MODULE_TABLES).map((module) => ({
+    module,
+    ...accessesIn(join(MODULES, module), models),
+  }));
+
+  it('lets no module write another module’s table undeclared', () => {
+    const undeclared = measured.flatMap(({ module, writes }) =>
+      [...writes]
+        .filter((table) => owner.get(table) !== module)
+        .map((table) => `${module}:${table}`)
+        .filter((key) => !(key in FOREIGN_WRITES)),
+    );
+
+    expect(undeclared.sort()).toEqual([]);
+  });
+
+  it('lets no module read another module’s table undeclared', () => {
+    const undeclared = measured.flatMap(({ module, reads }) =>
+      [...reads]
+        .filter((table) => owner.get(table) !== module)
+        .map((table) => `${module}:${table}`)
+        .filter((key) => !(key in FOREIGN_READS)),
+    );
+
+    expect(undeclared.sort()).toEqual([]);
+  });
+
+  it('keeps no allowance the code has stopped needing', () => {
+    const live = new Set(
+      measured.flatMap(({ module, reads, writes }) => [
+        ...[...writes].map((table) => `write ${module}:${table}`),
+        ...[...reads].map((table) => `read ${module}:${table}`),
+      ]),
+    );
+    const stale = [
+      ...Object.keys(FOREIGN_WRITES).map((key) => `write ${key}`),
+      ...Object.keys(FOREIGN_READS).map((key) => `read ${key}`),
+    ].filter((key) => !live.has(key));
+
+    expect(stale.sort()).toEqual([]);
+  });
+
+  it('gives every allowance a reason worth reading', () => {
+    const thin = [...Object.entries(FOREIGN_WRITES), ...Object.entries(FOREIGN_READS)]
+      .filter(([, reason]) => reason.length < 30)
+      .map(([key]) => key);
+
+    expect(thin).toEqual([]);
+  });
+
+  it('leaves the order state machine with orders', () => {
+    const refunds = measured.find(({ module }) => module === 'refunds');
+    const ticketing = measured.find(({ module }) => module === 'ticketing');
+
+    // The decay doc 18 named: both modules used to write `order` directly.
+    expect([...(refunds?.writes ?? [])].sort()).toEqual(['Refund', 'RefundRun']);
+    expect([...(ticketing?.writes ?? [])].sort()).toEqual(['IssuedTicket', 'TicketLookup']);
+  });
+});

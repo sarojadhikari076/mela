@@ -31,6 +31,15 @@ export class TicketsRepository {
     });
   }
 
+  /**
+   * Marks an order's tickets as changed without changing one, so a door phone picks the new
+   * details up in its next manifest delta. Called when the name on a guest's order is edited: the
+   * name is on the order, but what a gate holds is the ticket.
+   */
+  async touch(transaction: Prisma.TransactionClient, orderId: string, now: Date): Promise<void> {
+    await transaction.issuedTicket.updateMany({ where: { orderId }, data: { updatedAt: now } });
+  }
+
   /** Tickets still owed an email, which are only ones that work. */
   listForAttendeeEmail(orderId: string) {
     return this.prisma.issuedTicket.findMany({

@@ -16,6 +16,7 @@ import { parseVersion } from '#core/http/if-match.js';
 import { toPage } from '#core/http/pagination.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
 import { HoldsService } from '../../inventory/index.js';
@@ -51,6 +52,7 @@ export class GuestsService {
     private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
     private readonly live: LivePublisher,
+    private readonly clock: Clock,
   ) {}
 
   async list(eventId: string, query: ListGuestsQuery): Promise<GuestList> {
@@ -133,6 +135,9 @@ export class GuestsService {
           : new GuestEditConflictError();
       }
 
+      // The name is on the order, but what a door phone holds is the ticket, so the ticket has to
+      // look changed for the next manifest delta to carry it.
+      await this.tickets.touch(transaction, id, this.clock.now());
       await this.orders.recordEvent(transaction, {
         order: before,
         type: 'GUEST_CHANGED',

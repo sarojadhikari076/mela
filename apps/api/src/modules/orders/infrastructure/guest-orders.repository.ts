@@ -102,13 +102,6 @@ export class GuestOrdersRepository {
       data: { firstName, lastName, email, guestNote: note, version: { increment: 1 } },
     });
 
-    if (count > 0) {
-      await transaction.issuedTicket.updateMany({
-        where: { orderId: where.id },
-        data: { updatedAt: this.clock.now() },
-      });
-    }
-
     return count > 0;
   }
 

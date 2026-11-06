@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { OrderEventType } from '@ticketpulse/contracts';
+import type { OrderEventType, OrderStatus } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -18,6 +18,15 @@ export type NewOrder = Prisma.OrderUncheckedCreateInput & {
   /** Whole-order questions. */
   answers: NewAnswer[];
 };
+
+/** What a settled refund writes back onto the order it came from. */
+type SettledRefund = {
+  refundedMinor: number;
+  status: OrderStatus;
+  platformFeeRefundedMinor?: number;
+};
+
+type VersionedOrderArgs = { id: string; organizationId: string; version: number };
 
 type TimelineClient = Pick<Prisma.TransactionClient, 'orderEvent'>;
 type TimelineEntry = {
@@ -217,5 +226,65 @@ export class OrdersRepository {
 
   async markEmailed(transaction: Prisma.TransactionClient, id: string, now: Date): Promise<void> {
     await transaction.order.updateMany({ where: { id }, data: { emailSentAt: now } });
+  }
+
+  /**
+   * The order and its items as they stand inside a settling refund's transaction, which is the
+   * only place the refunded quantities just written can be read back.
+   */
+  readSettled(transaction: Prisma.TransactionClient, id: string) {
+    return transaction.order.findUniqueOrThrow({
+      where: { id },
+      include: { items: true, tickets: true },
+    });
+  }
+
+  /**
+   * How much of one item has gone back. Called inside the refund's transaction, once per item, so
+   * the quantities and the voided tickets are saved or lost together.
+   */
+  async refundItems(
+    transaction: Prisma.TransactionClient,
+    counts: Iterable<readonly [string, number]>,
+  ): Promise<void> {
+    for (const [id, quantity] of counts) {
+      await transaction.orderItem.update({
+        where: { id },
+        data: { refundedQuantity: { increment: quantity } },
+      });
+    }
+  }
+
+  /** What a settled refund leaves on the order. `refundedStatus` decides the status. */
+  async applyRefund(
+    transaction: Prisma.TransactionClient,
+    id: string,
+    refunded: SettledRefund,
+  ): Promise<void> {
+    await transaction.order.update({ where: { id }, data: refunded });
+  }
+
+  async markCancelled(
+    transaction: Prisma.TransactionClient,
+    id: string,
+    cancelledAt: Date,
+  ): Promise<void> {
+    await transaction.order.update({ where: { id }, data: { status: 'CANCELLED', cancelledAt } });
+  }
+
+  /**
+   * Takes the caller's `If-Match` version in the same statement as the increment, so two editors
+   * cannot both win. False means somebody else saved first.
+   */
+  async bumpVersion(
+    transaction: Prisma.TransactionClient,
+    { id, organizationId, version }: VersionedOrderArgs,
+  ): Promise<boolean> {
+    const { count } = await transaction.order.updateMany({
+      where: { id, organizationId, version },
+      data: { version: { increment: 1 } },
+    });
+
+    return count > 0;
   }
 }

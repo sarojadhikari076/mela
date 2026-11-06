@@ -2,7 +2,7 @@ import type { RefundSelection } from '@ticketpulse/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { RefundSelectionInvalidError } from './refund-errors.js';
-import { quoteRefund, refundedStatus, shareOf, type QuoteOrder } from './refund-quote.js';
+import { quoteRefund, shareOf, type QuoteOrder } from './refund-quote.js';
 
 const PASS = '00000000-0000-4000-8000-000000000001';
 const SHIRT = '00000000-0000-4000-8000-000000000002';
@@ -148,26 +148,5 @@ describe('quoteRefund', () => {
     );
 
     expect(quote.amountMinor).toBe(100);
-  });
-});
-
-describe('refundedStatus', () => {
-  it('is partial while something is left', () => {
-    expect(refundedStatus({ ...order, refundedMinor: 500 })).toBe('PARTIALLY_REFUNDED');
-  });
-
-  it('is refunded once all the money is back', () => {
-    expect(refundedStatus({ ...order, refundedMinor: order.totalMinor })).toBe('REFUNDED');
-  });
-
-  it('is refunded once every item is, even with the fee kept', () => {
-    expect(
-      refundedStatus({
-        ...order,
-        refundedMinor: 24_000,
-        items: order.items.map((item) => ({ ...item, refundedQuantity: item.quantity })),
-        tickets: order.tickets.map((ticket) => ({ ...ticket, status: 'VOID' })),
-      }),
-    ).toBe('REFUNDED');
   });
 });
