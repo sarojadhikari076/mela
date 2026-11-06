@@ -12,11 +12,11 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-- **A 3D hero, and one motion system for all three apps.** Both storefront heroes and all four
-  auth pages stand on a WebGL field of ticket stubs filling as an event sells out (decisions 316,
-  318 — the stage photograph is gone). Motion is one stylesheet, four durations, **no animation
-  library anywhere** (317). three.js is 130 KB gzip in a lazy chunk, absent from the door and in no
-  initial payload, so doc 11's budgets hold.
+- **Three dimensions, twice, and one motion system for all three apps.** Both storefront heroes
+  and all four auth pages stand on a field of ticket stubs filling as an event sells out (316,
+  318); a finished checkout throws a burst of stubs that settles and stops (321). Motion is one
+  stylesheet, four durations, **no animation library** (317). three.js is 130 KB gzip in one lazy
+  chunk both scenes share, absent from the door and in no initial payload (`scene-payload.spec.ts`).
 - **Phase 7: both buyer rights are built.** `/my-data` has two tabs. One downloads everything held
   about an address; the other erases it — the name, address, phone, checkout answers and the name
   on each ticket go, and the order keeps its code, totals, fees and payment (decision 319). Three
@@ -53,7 +53,7 @@ the GDPR export **and erasure**, and VAT, proved through the real checkout path.
 4. Phase 4's live tables, and Phase 6's 200 KB budget on the event page, now 308 KB.
 
 **For the owner:** doc 19 says what to test and how, and the things only you can do are at the end
-of doc 20, a domain first. **Ready to test now:** erasure on `/my-data` — pick a buyer you don't
+of doc 20, a domain first. **Ready to test now:** the burst behind a finished checkout; erasure on `/my-data` — pick a buyer you don't
 mind losing, because `pnpm db:reset` is the only way back — and the hero field and motion pass.
 
 ## Local data and test data
@@ -69,12 +69,11 @@ mind losing, because `pnpm db:reset` is the only way back — and the hero field
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
+- Built the confirmation's celebration: a ballistic burst of ticket stubs that provably ends,
+  2.8 KB on top of the hero's chunk, and a guardrail that caught three.js reaching a first load.
 - Built self-service erasure: a third lookup purpose, a pseudonym derived from the address, a
   scrubber that takes a person out of free text without destroying the organiser's record, and a
   guardrail that reads all ten tables. `/my-data` is two tabs now.
 - Built the 3D hero field and one motion system for all three apps: `motion.css`, four durations,
   `AnimatedNumber`, scroll reveals, a chart that draws once, and `motion.spec.ts`, which fails the
   build on a stray duration. Then put the field behind the auth pages too.
-- Fixed the seed bug that had made `pnpm test:e2e` unrunnable since `08e260e` and the two spec
-  failures the first run found, gave the suite its own ports so it runs beside `pnpm dev`, and
-  built Phase 7's right of access: a `privacy` module, `/my-data`, and a purpose-bound code.

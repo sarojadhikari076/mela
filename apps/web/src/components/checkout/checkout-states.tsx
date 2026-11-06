@@ -6,6 +6,7 @@ import { checkoutsControllerConfirmPayment } from '@ticketpulse/api-client';
 import { checkoutSchema, type CheckoutView } from '@ticketpulse/contracts';
 import { formatPlural } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
+import { TicketFall } from '@ticketpulse/ui/ticket-fall';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -77,25 +78,39 @@ export function CheckoutConfirmed({ checkout }: CheckoutConfirmedProps) {
   const count = checkout.lines.reduce((sum, { quantity }) => sum + quantity, 0);
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10 sm:py-16">
-      <div className="rise-in flex flex-col gap-4">
-        <CircleCheck aria-hidden className="size-10 text-success" />
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl sm:text-4xl">You&apos;re going!</h1>
-          <p className="text-pretty text-muted">
-            We&apos;ve saved your {formatPlural(count, 'ticket')} and are emailing{' '}
-            <span className="font-medium text-foreground">{checkout.email}</span>. Your order code
-            is <span className="font-medium text-foreground">{checkout.orderCode}</span>.
-          </p>
+    <main className="relative flex min-h-[70svh] flex-1 flex-col overflow-hidden">
+      {/*
+        The one celebration in the product (doc 14, decision 320): a burst of ticket stubs, the
+        size of the order, settling into a drift along the bottom of the page. It is behind the
+        words and never part of them — everything that says the purchase worked is below, and is
+        all that reaches a screen reader or anyone who asked for less movement.
+      */}
+      <TicketFall seed={checkout.orderCode ?? ''} tickets={count} />
+      {/* A pool of the page's own colour, so the words sit on the page and not in the confetti. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_42rem_34rem_at_50%_36%,var(--background)_32%,transparent_76%)]"
+      />
+      <div className="relative mx-auto flex w-full max-w-xl flex-col gap-8 px-4 py-10 sm:py-16">
+        <div className="rise-in flex flex-col gap-4">
+          <CircleCheck aria-hidden className="size-10 text-success" />
+          <div className="flex flex-col gap-2">
+            <h1 className="text-3xl sm:text-4xl">You&apos;re going!</h1>
+            <p className="text-pretty text-muted">
+              We&apos;ve saved your {formatPlural(count, 'ticket')} and are emailing{' '}
+              <span className="font-medium text-foreground">{checkout.email}</span>. Your order code
+              is <span className="font-medium text-foreground">{checkout.orderCode}</span>.
+            </p>
+          </div>
+          <Link
+            className={buttonVariants({ size: 'lg', className: 'self-start' })}
+            href={`/orders/${checkout.orderCode ?? ''}#${checkout.orderToken ?? ''}` as Route}
+          >
+            View your tickets
+          </Link>
         </div>
-        <Link
-          className={buttonVariants({ size: 'lg', className: 'self-start' })}
-          href={`/orders/${checkout.orderCode ?? ''}#${checkout.orderToken ?? ''}` as Route}
-        >
-          View your tickets
-        </Link>
+        <OrderSummary checkout={checkout} />
       </div>
-      <OrderSummary checkout={checkout} />
     </main>
   );
 }

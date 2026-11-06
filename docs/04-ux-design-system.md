@@ -143,7 +143,7 @@ Moments worth investing in, all built:
 
 - Ticket selection: quantity changes roll the total smoothly.
 - Hold created: the clock icon is a ring that drains as the hold does.
-- Purchase success: the ticket prints and tears off, one after another.
+- Purchase success: a burst of ticket stubs across the page, and the ticket prints and tears off, one after another.
 - Scanner: instant full-screen green or red, overshooting, with distinct haptics and sound.
 
 ### The storefront's hero and column
@@ -166,6 +166,36 @@ The storefront's two heroes — `/` and `/organisers` — and the dashboard's si
 It is a background, never the message: masked to the foot of whatever it sits behind, quieter on a light page than a dark one, and leaning towards the pointer. It is the canvas and nothing else, so each page brings its own ground — the storefront hero's red glow, or the pool of page colour under a centred auth form. Where it cannot or should not run — no WebGL, data saver, a weak device, or a visitor who never scrolls to it — every one of those pages is already complete without it.
 
 It is reached at `@ticketpulse/ui/hero-field`, not through the package's barrel, so three.js enters only the builds that ask for it. On the barrel it was emitted into the door app too: 130 KB an offline scanner at a gate can never use.
+
+### The confirmation burst
+
+The one celebration in the product. When a checkout completes, two cannons throw a burst of ticket
+stubs across the page behind "You're going!", they tumble, and they settle into a drift along the
+bottom. It is confetti made of the thing that was just bought: the same notched stub the hero
+field's crowd is drawn with and the printed ticket carries, in the organiser's own colour, never a
+rainbow. Doc 14, decision 321 has the reasoning; `packages/ui/src/ticket-fall.tsx` has the code.
+
+Three rules hold it to the same standard as the rest of the motion system:
+
+- **It ends.** The flight is ballistic and closed-form, so the moment the last stub lands is
+  arithmetic rather than a guess; the loop stops there and leaves a still drift, in a little over
+  three seconds. This is a page a buyer leaves open — their order code is on it — and a
+  celebration that loops is a battery spent for as long as they sit there.
+- **Less movement means none at all.** This is the one scene deliberately *not* reduced to a
+  still, which is what the hero field gives. The field's still frame still says something; a
+  frozen confetti burst says nothing. So reduced motion gets no canvas, no chunk and no download,
+  and the page it gets — the tick, the words, the order code, the summary — was never waiting on
+  any of it.
+- **It waits for the buyer.** A card payment can send someone out to their bank's app and back,
+  and the page may well finish confirming while the tab is in the background. The burst's clock
+  only advances while the tab is visible, so the celebration does not happen to an empty room.
+
+The order code seeds it, so a buyer's burst is their own and the same every time that order is
+opened. The size of the burst grows with the order, from a crowd for one ticket to a cap, because
+counting the stubs out would make two tickets a disappointment and fifty a blizzard.
+
+It is reached at `@ticketpulse/ui/ticket-fall`, on the same terms as the hero field, and shares
+its three.js chunk: the second scene in the storefront costs **2.8 KB** on top of the first.
 
 ## Buyer experience
 

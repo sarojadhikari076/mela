@@ -3,29 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { HeroField as Field } from './hero-field-scene.js';
-
-/** The field is thousands of soft gradients, which a weak device should not be asked for. */
-const LEAST_MEMORY_GIB = 4;
-
-/**
- * Whether to draw the field at all. Everything it refuses falls back to the gradient the hero has
- * always had, which is why there is no loading state and nothing to measure: the page is complete
- * before this runs and stays complete if it never does.
- */
-function shouldDraw(): boolean {
-  // There is deliberately no screen-size rule. On a phone the hero's words fill the window and
-  // the field is below the fold, so the observer below never fires until someone scrolls to it:
-  // a phone that never looks pays nothing, and one that does gets a smaller grid.
-  //
-  // Someone on data saver asked for less of everything, and this is 160 KB of everything.
-  if (navigator.connection?.saveData === true) {
-    return false;
-  }
-
-  const { deviceMemory } = navigator;
-
-  return deviceMemory === undefined || deviceMemory >= LEAST_MEMORY_GIB;
-}
+import { shouldDraw } from './scene-support.js';
 
 /**
  * The organisers' hero, in three dimensions (doc 14, decision 316). `hero-field-scene` holds the
@@ -104,6 +82,9 @@ export function HeroField() {
       field?.pointTo(((clientX - left) / width) * 2 - 1, ((clientY - top) / height) * 2 - 1);
     }
 
+    // There is deliberately no screen-size rule in `shouldDraw`. On a phone the hero's words
+    // fill the window and the field is below the fold, so this never fires until someone scrolls
+    // to it: a phone that never looks pays nothing, and one that does gets a smaller grid.
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry?.isIntersecting ?? false;
 

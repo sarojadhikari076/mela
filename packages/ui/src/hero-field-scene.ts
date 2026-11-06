@@ -1,5 +1,5 @@
 import {
-  Color,
+  type Color,
   Float32BufferAttribute,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
@@ -10,6 +10,9 @@ import {
   Vector2,
   WebGLRenderer,
 } from 'three';
+
+import { isLightPage, resolveColour } from './scene-palette.js';
+import { STUB_SDF } from './stub-sdf.js';
 
 /**
  * The on-sale, in three dimensions: a field of ticket stubs with a wave of sales travelling across
@@ -119,18 +122,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   varying float vFog;
   varying vec2 vQuad;
 
-  /**
-   * The ticket stub from doc 04, as a signed distance: a rounded ticket with the two notches
-   * where the stub tears off. Only the nearest rows are big enough to show the notches, which is
-   * the right place for the detail to live.
-   */
-  float stub(vec2 p) {
-    vec2 edge = abs(p) - vec2(0.78, 0.30);
-    float body = length(max(edge, 0.0)) + min(max(edge.x, edge.y), 0.0) - 0.18;
-    float notch = length(vec2(p.x - 0.36, abs(p.y) - 0.48)) - 0.13;
-
-    return max(body, -notch);
-  }
+  ${STUB_SDF}
 
   void main() {
     float distance = stub(vQuad);
@@ -169,36 +161,12 @@ export type HeroFieldOptions = {
 };
 
 /**
- * The colour exactly as the page computes it. `theme.css` writes the palette in OKLCH, which
- * three.js cannot parse and which two engines do not serialise the same way, so rather than
- * reimplementing the colour maths we ask the only thing that already knows: a canvas, which
- * accepts any CSS colour and hands back sRGB bytes. One pixel, once, at start-up.
- */
-function resolveColour(host: HTMLElement, variable: string, fallback: string): Color {
-  const authored = getComputedStyle(host).getPropertyValue(variable).trim();
-  const context = document.createElement('canvas').getContext('2d');
-
-  if (!context) {
-    return new Color(fallback);
-  }
-
-  context.fillStyle = fallback;
-  // An unparseable value leaves `fillStyle` at the fallback, so a palette change cannot blank it.
-  context.fillStyle = authored;
-  context.fillRect(0, 0, 1, 1);
-
-  const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
-
-  return new Color().setRGB(red / 255, green / 255, blue / 255);
-}
-
-/**
  * How much of the field to show, from the page it is drawn on. The same faint mark reads far
  * louder on white than on near-black, so a light page gets less of it rather than a second
  * palette to keep in step.
  */
 function weightFor(page: Color): number {
-  return page.getHSL({ h: 0, s: 0, l: 0 }).l > 0.5 ? 0.42 : 1;
+  return isLightPage(page) ? 0.42 : 1;
 }
 
 /** Builds the field. Returns null when the browser has no WebGL, so the caller keeps its fallback. */

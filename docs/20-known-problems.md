@@ -47,6 +47,22 @@ whole register, and it is not loaded into an AI session automatically.
   went past its minute. The honest cost is that the animated half of this work has no browser
   coverage at all, on top of the field never having had any.
 
+- **Nothing automated proves the burst settles, only that it starts.** `ticket-fall-flight.spec.ts`
+  proves the arithmetic — every stub lands, the whole burst is over in under four seconds, nothing
+  moves after that — and `celebration.spec.ts` proves a canvas is drawn for a buyer and never
+  built for someone who asked for less movement. What no test sees is the pixels between those two
+  facts, or the loop actually stopping: that is `requestAnimationFrame` returning 0, which nothing
+  outside the component can observe. It was watched by eye in the browser pane, light and dark, at
+  1280 wide and at 375.
+
+- **A development server fetches the burst's scene module even under reduced motion.** The
+  component never runs the `import()` — there is no canvas and no three.js — but Turbopack's dev
+  server eagerly fetches the 2.8 KB scene chunk anyway. A built storefront does not: no server
+  output references that chunk or three.js, so nothing preloads either. `celebration.spec.ts`
+  deliberately does not assert on it, because a test that passes under `pnpm test:e2e` and fails
+  under `pnpm test:e2e:dev` is a trap; `scene-payload.spec.ts` holds the line instead, by reading
+  the module graph.
+
 - **Reduced motion was reasoned about, not switched on.** Every utility carries its own
   `prefers-reduced-motion` guard and the spec fails the build without one, and the field renders a
   single still frame when the query matches. But the OS setting was never actually turned on
