@@ -24,8 +24,8 @@ import {
   refundRunsControllerReport,
   refundRunsControllerRetry,
   refundRunsControllerStart,
-  refundRunsControllerViewOptions,
 } from '@ticketpulse/api-client';
+import { refundRunsControllerViewOptions } from '@ticketpulse/api-client/query';
 import { refundRunSchema, type RefundRun } from '@ticketpulse/contracts';
 import { formatCount, formatMoney, formatPlural } from '@ticketpulse/i18n';
 import { Problem } from '@ticketpulse/ui';

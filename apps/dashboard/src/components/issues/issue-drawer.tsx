@@ -12,12 +12,12 @@ import {
   Skeleton,
 } from '@heroui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { problemOf } from '@ticketpulse/api-client';
 import {
   issuesControllerAssigneesOptions,
   issuesControllerFindOptions,
   issuesControllerListOptions,
-  problemOf,
-} from '@ticketpulse/api-client';
+} from '@ticketpulse/api-client/query';
 import {
   issueDetailSchema,
   issueListSchema,

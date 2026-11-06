@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { EVERY_LIVE_OPERATION, liveQueryIds, operationOf } from '@ticketpulse/api-client';
+import { EVERY_LIVE_OPERATION, liveQueryIds, operationOf } from '@ticketpulse/api-client/query';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   createContext,

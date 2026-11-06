@@ -9,11 +9,11 @@ import {
   Skeleton,
 } from '@heroui/react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { problemOf } from '@ticketpulse/api-client';
 import {
   ordersControllerFindOptions,
   ordersControllerSensitiveAnswersOptions,
-  problemOf,
-} from '@ticketpulse/api-client';
+} from '@ticketpulse/api-client/query';
 import { orderDetailSchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';

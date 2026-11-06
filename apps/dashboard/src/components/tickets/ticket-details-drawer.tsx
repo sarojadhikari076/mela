@@ -13,7 +13,8 @@ import {
   Meter,
   Skeleton,
 } from '@heroui/react';
-import { attempt, ordersControllerTicketSales } from '@ticketpulse/api-client';
+import { useQuery } from '@tanstack/react-query';
+import { ordersControllerTicketSalesOptions } from '@ticketpulse/api-client/query';
 import {
   type CategoryView,
   type OptionGroupView,
@@ -25,7 +26,7 @@ import {
 import { formatCount, formatLongDate, formatMoney } from '@ticketpulse/i18n';
 import type { Route } from 'next';
 import NextLink from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import {
@@ -198,28 +199,19 @@ export function TicketDetailsDrawer({
   onEdit,
   onClose,
 }: TicketDetailsDrawerProps) {
-  const [sales, setSales] = useState<SalesState>('loading');
   const { id: ticketTypeId, name, price, buyerPays, organiserReceives, stock } = ticket;
-
-  useEffect(() => {
-    let isCurrent = true;
-
-    void attempt(() =>
-      ordersControllerTicketSales({
-        client: browserApi,
-        path: { orgId: organizationId, eventId, ticketTypeId },
-      }),
-    ).then((result) => {
-      if (isCurrent) {
-        // The generated client types a plain nullable string as unknown.
-        setSales(result.ok ? ticketSalesSchema.parse(result.data) : null);
-      }
-    });
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [organizationId, eventId, ticketTypeId]);
+  /** Null for a role the route refuses, which is the one case the figures simply don't show. */
+  const figures = useQuery(
+    ordersControllerTicketSalesOptions({
+      client: browserApi,
+      path: { orgId: organizationId, eventId, ticketTypeId },
+    }),
+  );
+  const sales: SalesState = figures.isPending
+    ? 'loading'
+    : figures.data === undefined
+      ? null
+      : ticketSalesSchema.parse(figures.data);
 
   const poolNames = pools.filter(({ id }) => ticket.poolIds.includes(id)).map((pool) => pool.name);
   const optionNames = optionGroups
