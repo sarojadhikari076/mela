@@ -1,5 +1,3 @@
-import { execFileSync } from 'node:child_process';
-
 import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
@@ -50,17 +48,16 @@ describe('the seed against an empty database', () => {
     const admin = new PrismaClient({ adapter: createDatabaseAdapter(adminUrl) });
 
     await admin.$executeRawUnsafe(`DROP DATABASE IF EXISTS ${DATABASE} WITH (FORCE)`);
-    await admin.$executeRawUnsafe(`CREATE DATABASE ${DATABASE}`);
+    // From the migrated template rather than replaying the chain: a fifth of a second instead of
+    // ten seconds, and it is the same schema, because the template is where the chain was run.
+    await admin.$executeRawUnsafe(
+      `CREATE DATABASE ${DATABASE} TEMPLATE ${inject('templateDatabase')}`,
+    );
     await admin.$disconnect();
 
-    const databaseUrl = withDatabase(adminUrl, DATABASE);
-
-    execFileSync('pnpm', ['--filter', '@ticketpulse/db', 'migrate:deploy'], {
-      env: { ...process.env, DIRECT_DATABASE_URL: databaseUrl },
-      stdio: 'pipe',
+    prisma = new PrismaClient({
+      adapter: createDatabaseAdapter(withDatabase(adminUrl, DATABASE)),
     });
-
-    prisma = new PrismaClient({ adapter: createDatabaseAdapter(databaseUrl) });
   }, 120_000);
 
   afterAll(async () => {

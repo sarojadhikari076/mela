@@ -41,6 +41,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { useOwnDatabase } from './support/database.js';
 import { EMAIL_SITE } from './support/email-site.js';
 import { FakeStripe } from './support/fake-stripe.js';
 
@@ -75,6 +76,7 @@ type TicketRef = { id: string };
 
 describe('refunds and cancelling', () => {
   let app: INestApplication<App>;
+  let dropDatabase: () => Promise<void>;
   let prisma: PrismaService;
   let stripe: FakeStripe;
   let owner: Account;
@@ -182,6 +184,9 @@ describe('refunds and cancelling', () => {
 
   beforeAll(async () => {
     stripe = new FakeStripe();
+    // This file drives a global sweep with a mocked clock, so it gets a database of its
+    // own rather than expiring other files' live rows. See `support/database.ts`.
+    dropDatabase = await useOwnDatabase('refunds');
     app = await createHttpApp(stripe);
     prisma = app.get(PrismaService);
     owner = await createAccount(app);
@@ -221,6 +226,7 @@ describe('refunds and cancelling', () => {
 
   afterAll(async () => {
     await app.close();
+    await dropDatabase();
   });
 
   it('refunds a whole order: money, tickets, totals and an audit entry', async () => {

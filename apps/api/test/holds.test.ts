@@ -18,11 +18,13 @@ import {
 
 import { createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { useOwnDatabase } from './support/database.js';
 
 const SIXTEEN_MINUTES_MS = 16 * 60 * 1_000;
 
 describe('inventory holds', () => {
   let app: INestApplication<App>;
+  let dropDatabase: () => Promise<void>;
   let organizationId: string;
   let eventId: string;
 
@@ -87,6 +89,9 @@ describe('inventory holds', () => {
   }
 
   beforeAll(async () => {
+    // This file drives a global sweep with a mocked clock, so it gets a database of its
+    // own rather than expiring other files' live rows. See `support/database.ts`.
+    dropDatabase = await useOwnDatabase('holds');
     app = await createHttpApp();
     organizationId = (await createOrganization(app, await createAccount(app))).id;
     eventId = await createEvent(organizationId);
@@ -94,6 +99,7 @@ describe('inventory holds', () => {
 
   afterAll(async () => {
     await app.close();
+    await dropDatabase();
   });
 
   afterEach(() => {

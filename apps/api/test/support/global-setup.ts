@@ -8,6 +8,7 @@ import { GenericContainer, Network, Wait } from 'testcontainers';
 import type { TestProject } from 'vitest/node';
 
 const DATABASE = { user: 'ticketpulse', password: 'ticketpulse', name: 'ticketpulse' };
+const TEMPLATE_DATABASE = 'ticketpulse_template';
 const STORAGE_CONFIG = path.resolve(import.meta.dirname, '../../../../infra/seaweedfs/s3.json');
 const STORAGE_PORT = 8333;
 
@@ -26,6 +27,8 @@ declare module 'vitest' {
     databaseUrl: string;
     /** Straight to Postgres, past PgBouncer, for the tests that make a database of their own. */
     directDatabaseUrl: string;
+    /** A migrated database nothing connects to, for those tests to clone. */
+    templateDatabase: string;
     redisUrl: string;
     storageEndpoint: string;
   }
@@ -99,11 +102,31 @@ export default async function setup(project: TestProject): Promise<() => Promise
     stdio: 'pipe',
   });
 
+  /**
+   * A migrated copy nothing ever connects to, so a test file that needs a world of its own can
+   * clone it in about a fifth of a second — `CREATE DATABASE x TEMPLATE …` instead of replaying
+   * the whole migration chain, which takes ten seconds a file. See `test/support/database.ts`.
+   *
+   * PostgreSQL refuses to copy a database that has sessions on it, which is why this is taken
+   * here, between the migration finishing and the first test connecting, and why nothing may use
+   * the template afterwards.
+   */
+  await postgres.exec([
+    'psql',
+    '-U',
+    DATABASE.user,
+    '-d',
+    'postgres',
+    '-c',
+    `CREATE DATABASE ${TEMPLATE_DATABASE} TEMPLATE ${DATABASE.name}`,
+  ]);
+
   const { user, password, name } = DATABASE;
   const pooledHost = `${pgbouncer.getHost()}:${pgbouncer.getMappedPort(5432)}`;
 
   project.provide('databaseUrl', `postgresql://${user}:${password}@${pooledHost}/${name}`);
   project.provide('directDatabaseUrl', postgres.getConnectionUri());
+  project.provide('templateDatabase', TEMPLATE_DATABASE);
   project.provide('redisUrl', redis.getConnectionUrl());
   project.provide('storageEndpoint', storageEndpoint);
 

@@ -20,6 +20,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { useOwnDatabase } from './support/database.js';
 import { FakeStripe } from './support/fake-stripe.js';
 
 const details = {
@@ -52,6 +53,7 @@ const MINUTE_MS = 60_000;
 
 describe('reconciling with Stripe', () => {
   let app: INestApplication<App>;
+  let dropDatabase: () => Promise<void>;
   let prisma: PrismaService;
   let stripe: FakeStripe;
   let owner: Account;
@@ -101,6 +103,9 @@ describe('reconciling with Stripe', () => {
 
   beforeAll(async () => {
     stripe = new FakeStripe();
+    // This file drives a global sweep with a mocked clock, so it gets a database of its
+    // own rather than expiring other files' live rows. See `support/database.ts`.
+    dropDatabase = await useOwnDatabase('reconciliation');
     app = await createHttpApp(stripe);
     prisma = app.get(PrismaService);
     owner = await createAccount(app);
@@ -163,6 +168,7 @@ describe('reconciling with Stripe', () => {
 
   afterAll(async () => {
     await app.close();
+    await dropDatabase();
   });
 
   describe('payments', () => {

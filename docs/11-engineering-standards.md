@@ -102,10 +102,10 @@ empty ones alone: they are the only place those screens can be seen with little 
 
 Write these before or with the feature.
 
-1. **Oversell:** 100 parallel buyers for 1 ticket yields exactly 1 sale. Repeat across pools and seats.
-2. **Webhook replay:** each event delivered twice and out of order.
+1. **Oversell:** 100 parallel buyers for 1 ticket yields exactly 1 sale, across pools. `pnpm load:oversell` and `holds.test.ts`. **Seats are blocked on reserved seating**, which is doc 12's Phase 6, so stop rediscovering it.
+2. **Webhook replay:** each event delivered twice and out of order. `test/webhook-ordering.test.ts`.
 3. **Crash safety:** stop between payment and order creation, then recover through reconciliation.
-4. **Instalments:** a mocked clock runs a whole plan, including failures, retries and default.
+4. **Instalments:** a mocked clock runs a whole plan, including failures, retries and default. **Blocked on payment plans**, which are doc 12's Phase 5.
 5. **Pricing properties:** parts always sum to totals, and nothing goes negative.
 6. **Tenant isolation:** auto-generated from the route list.
 7. **Authorization:** a test fails if any route has no policy, and every route's grant is one a role actually holds.
