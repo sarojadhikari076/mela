@@ -9,6 +9,9 @@ const CARD_COUNT = 6;
 const BOARD_COLUMNS = 3;
 const BOARD_CARDS = 3;
 const PANEL_ROWS = 4;
+const PANELS_COUNT = 3;
+const FORM_TABS = 4;
+const FORM_FIELDS = 5;
 
 /**
  * A skeleton is a promise about the layout, so each piece here is built from the component it
@@ -171,6 +174,63 @@ export function EventCardsSkeleton() {
           </Card>
         ))}
       </div>
+    </Page>
+  );
+}
+
+export type PanelsSkeletonProps = {
+  hasHeader?: boolean;
+  /** How many figures stand above the panels. Left out, there are none. */
+  columns?: KpiGroupProps['columns'];
+  panels?: number;
+  rows?: number;
+};
+
+/**
+ * A page that is a stack of panels, with or without figures above them: Settings, Security, an
+ * event's Door, Capacity and Options tabs, and every page of the platform console that is not a
+ * list. The panels sit in the same two-column grid the real pages use above `xl`.
+ */
+export function PanelsSkeleton({
+  hasHeader = true,
+  columns,
+  panels = PANELS_COUNT,
+  rows = PANEL_ROWS,
+}: PanelsSkeletonProps) {
+  return (
+    <Page>
+      {hasHeader && <Header />}
+      {columns !== undefined && <Kpis columns={columns} hasChart={false} />}
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        {Array.from({ length: panels }, (_, index) => (
+          <RowsPanel key={index} rows={rows} />
+        ))}
+      </div>
+    </Page>
+  );
+}
+
+export type FormPageSkeletonProps = { hasTabs?: boolean; fields?: number };
+
+/** A page that is one form: an event's Settings tab, which puts its fields behind tabs. */
+export function FormPageSkeleton({ hasTabs = false, fields = FORM_FIELDS }: FormPageSkeletonProps) {
+  return (
+    <Page>
+      {hasTabs && (
+        <div className="flex gap-2">
+          {Array.from({ length: FORM_TABS }, (_, index) => (
+            <Skeleton key={index} className="h-9 w-28 rounded-md" />
+          ))}
+        </div>
+      )}
+      <Card className="gap-4 p-5">
+        {Array.from({ length: fields }, (_, index) => (
+          <div key={index} className="flex flex-col gap-1.5">
+            <Skeleton className="h-5 w-32 rounded-md" />
+            <Skeleton className="h-10 w-full rounded-md" />
+          </div>
+        ))}
+      </Card>
     </Page>
   );
 }

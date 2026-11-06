@@ -11,6 +11,7 @@
     "start": "next start --port 3001",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc",
+    "test": "vitest run",
     "test:e2e": "playwright test",
     "boundaries": "depcruise src --config .dependency-cruiser.cjs"
   },
@@ -52,6 +53,7 @@
     "dependency-cruiser": "catalog:",
     "eslint": "catalog:",
     "tailwindcss": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
