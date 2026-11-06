@@ -70,8 +70,8 @@ of doc 20, a domain first. **Ready to test now:** the hero field and the motion 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
 - Built the 3D hero field and one motion system for all three apps: `motion.css`, a four-duration
-  scale, `AnimatedNumber`, scroll-driven reveals, a draining hold ring, printing tickets, and
-  `motion.spec.ts`, which fails the build on a stray duration or unguarded movement anywhere.
+  scale in CSS and JS, `AnimatedNumber`, scroll reveals, a draining hold ring, printing tickets, a
+  sales chart that draws once, and `motion.spec.ts`, which fails the build on a stray duration.
 - Fixed the seed bug that had made `pnpm test:e2e` unrunnable since `08e260e` and the two spec
   failures the first run found, gave the suite its own ports so it runs beside `pnpm dev`, and
   built Phase 7's right of access: a `privacy` module, `/my-data`, and a purpose-bound code.

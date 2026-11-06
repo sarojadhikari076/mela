@@ -33,5 +33,18 @@ export function rollStep(from: number, to: number, progress: number): number {
   return Math.round(from + (to - from) * easeOut(progress));
 }
 
-/** `--duration-deliberate` in `motion.css`, which is the budget a figure gets to roll. */
-export const ROLL_MS = 460;
+/**
+ * The duration scale in milliseconds, for the two places that cannot read CSS: a figure rolled
+ * frame by frame, and a chart library that takes a number. `motion.spec.ts` checks every value
+ * here against the `--duration-*` declarations in `motion.css`, so the two cannot drift.
+ */
+export const DURATION = {
+  instant: 70,
+  fast: 120,
+  base: 180,
+  slow: 260,
+  deliberate: 460,
+} as const;
+
+/** The budget a figure gets to roll. */
+export const ROLL_MS = DURATION.deliberate;

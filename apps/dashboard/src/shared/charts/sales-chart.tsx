@@ -3,7 +3,7 @@
 import { Skeleton } from '@heroui/react';
 import type { SalesPoint } from '@ticketpulse/contracts';
 import { formatCount, formatDayMonth, formatMoney, formatMoneyCompact } from '@ticketpulse/i18n';
-import { Segmented, useIsBrowser } from '@ticketpulse/ui';
+import { DURATION, Segmented, useIsBrowser } from '@ticketpulse/ui';
 import { useId, useState } from 'react';
 import {
   Area,
@@ -97,6 +97,17 @@ export function SalesChart({ points, measures = ORGANISER_METRICS }: SalesChartP
   const gradientId = useId();
   // Recharts measures itself in the browser, so the server keeps its space with a placeholder.
   const isMounted = useIsBrowser();
+  /*
+   * The area draws itself once, when the reader first sees it, and never again.
+   *
+   * Recharts replays its animation on every change to `data`, and this chart's data changes
+   * whenever the measure is switched or a live update lands. Redrawing on a switch would be
+   * noise over a rescaled axis — Revenue is in tens of thousands and Orders in hundreds, so the
+   * second draw would not be the same chart growing, it would be a different one — and redrawing
+   * on every live order would make the page restless. The first draw is the one that explains
+   * anything: this is the shape of your sales.
+   */
+  const [hasDrawn, setHasDrawn] = useState(false);
   const { read, tick, label } = METRICS[metric];
   const data = points.map((point) => ({ date: point.date, value: read(point) }));
 
@@ -143,6 +154,11 @@ export function SalesChart({ points, measures = ORGANISER_METRICS }: SalesChartP
                 tickLine={false}
                 width={Y_AXIS_WIDTH}
               />
+              {/*
+                The tooltip stays still on purpose, which is a different decision from the area
+                below: it follows the pointer along the series, and a tooltip easing after the
+                pointer reads as lag rather than as motion explaining anything.
+              */}
               <Tooltip
                 content={<ChartTooltip metric={metric} />}
                 cursor={{ stroke: 'var(--muted)', strokeWidth: 1 }}
@@ -155,13 +171,21 @@ export function SalesChart({ points, measures = ORGANISER_METRICS }: SalesChartP
                   stroke: 'var(--surface)',
                   strokeWidth: 2,
                 }}
+                animationDuration={DURATION.deliberate}
+                animationEasing="ease-out"
                 dataKey="value"
                 fill={`url(#${gradientId})`}
-                isAnimationActive={false}
+                // Recharts reads "auto" as not server-rendered and not reduced motion, so the
+                // setting is honoured without us asking. Recharts' own default is 1500ms, which
+                // is three times anything else here, so the duration comes from our scale.
+                isAnimationActive={hasDrawn ? false : 'auto'}
                 stroke="var(--accent)"
                 strokeLinejoin="round"
                 strokeWidth={2}
                 type="monotone"
+                onAnimationEnd={() => {
+                  setHasDrawn(true);
+                }}
               />
             </AreaChart>
           </ResponsiveContainer>

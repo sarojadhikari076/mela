@@ -131,6 +131,14 @@ Each carries its own `prefers-reduced-motion` guard, so using one is always safe
 
 `reveal` is the one that needs care: everything sits inside `@supports (animation-timeline: view())`, so a browser without scroll timelines never applies the hidden starting state and simply shows the page. That is also what reduced motion gets.
 
+**A chart draws itself once.** The sales chart's area grows to its shape the first time a reader
+sees it and never again: Recharts replays on every data change, and this one's data changes when
+the measure is switched or a live order lands. A second draw would not be the same chart growing —
+Revenue is in tens of thousands and Orders in hundreds, so the axis rescales — and redrawing on
+every order would make the page restless. Its tooltip stays still on purpose, which is the
+opposite decision for the opposite reason: it follows the pointer, and a tooltip easing after the
+pointer reads as lag. `isAnimationActive="auto"` is Recharts' own reduced-motion check.
+
 Moments worth investing in, all built:
 
 - Ticket selection: quantity changes roll the total smoothly.

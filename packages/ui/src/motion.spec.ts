@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { easeOut, rollStep } from './motion.js';
+import { DURATION, easeOut, rollStep } from './motion.js';
 
 /**
  * The motion system is CSS, so most of what can go wrong with it is invisible to types and tests.
@@ -87,6 +87,20 @@ describe('the motion stylesheet', () => {
     const scale = [...MOTION.matchAll(/--duration-([\w-]+):/g)].map(([, name]) => name);
 
     expect(scale).toEqual(['instant', 'fast', 'base', 'slow', 'deliberate']);
+  });
+
+  it('hands JavaScript the same numbers it declares in CSS', () => {
+    // Two places need a number rather than a token: a figure rolled frame by frame, and Recharts,
+    // which takes milliseconds. Without this, the scale has two homes and only one of them is
+    // checked, which is how `--duration-base` becomes 180ms in CSS and 200 in a chart.
+    const declared = Object.fromEntries(
+      [...MOTION.matchAll(/--duration-([\w-]+):\s*(\d+)ms/g)].map(([, name = '', ms]) => [
+        name,
+        Number(ms),
+      ]),
+    );
+
+    expect(declared).toEqual(DURATION);
   });
 
   it('spends the one long duration on the ticket alone', () => {

@@ -37,12 +37,6 @@ whole register, and it is not loaded into an AI session automatically.
   which is the correct fallback rather than a bug. It does mean a visitor on Firefox 158 sees a
   different page rhythm from everyone else, and nobody has looked at that.
 
-- **The dashboard's sales chart still does not animate.** Recharts is set to
-  `isAnimationActive={false}` in `sales-chart.tsx`, with no comment saying why, and it was left
-  alone rather than flipped: the bars either side of it now draw themselves, so the chart is the
-  one figure on the overview that appears all at once. Worth deciding either way, but turning on
-  an animation someone deliberately turned off is not a change to make without knowing the reason.
-
 - **`pnpm test:e2e` shares Mailpit with `pnpm dev`.** `.env.e2e` gives a run its own database,
   its own PgBouncer, Redis database 1 and its own buckets, but not its own mail: both deliver to
   the one Mailpit on 8025. It has never mattered, because every spec that reads email invents an
