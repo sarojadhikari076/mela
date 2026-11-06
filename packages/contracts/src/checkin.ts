@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { orNull } from './nullable.js';
 import { EVENT_SCOPED_ROLES } from './organization.js';
 
 export const SCAN_OUTCOMES = [
@@ -97,7 +98,7 @@ export const createScanSchema = z
 const admissionSchema = z.object({
   at: z.iso.datetime(),
   byName: z.string(),
-  gateName: z.string().nullable(),
+  gateName: orNull(z.string()),
 });
 
 const checkinTicketSchema = z.object({
@@ -116,7 +117,7 @@ export const scanResultSchema = z.object({
   /** When a ticket was first let in, for telling someone why it can't be used again. */
   firstAdmission: admissionSchema.nullable(),
   /** The event this ticket is really for, on `WRONG_EVENT`. */
-  otherEventName: z.string().nullable(),
+  otherEventName: orNull(z.string()),
   /** Where this ticket can go in, on `WRONG_GATE`. */
   allowedGateNames: z.array(z.string()),
 });

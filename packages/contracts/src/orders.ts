@@ -10,6 +10,7 @@ import {
   UK_POSTCODE_PATTERN,
 } from './checkout.js';
 import { COUNTRY_CODES } from './countries.js';
+import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
@@ -68,7 +69,7 @@ export const refundSchema = z.object({
   includeFees: z.boolean(),
   actorName: z.string(),
   /** Stripe's words or ours, to show the organiser. */
-  failureReason: z.string().nullable(),
+  failureReason: orNull(z.string()),
   createdAt: z.iso.datetime(),
 });
 
@@ -186,7 +187,7 @@ export const orderDetailSchema = orderSummarySchema.extend({
   /** Before any discount. */
   subtotal: moneySchema,
   discount: moneySchema,
-  promoCode: z.string().nullable(),
+  promoCode: orNull(z.string()),
   bookingFee: moneySchema,
   /** What TicketPulse keeps, after any given back by a refund. */
   platformFee: moneySchema,
@@ -212,7 +213,7 @@ export const orderDetailSchema = orderSummarySchema.extend({
   address: z.array(z.string()),
   isEmailed: z.boolean(),
   /** Null for a free order, which never reached Stripe. */
-  paymentIntentId: z.string().nullable(),
+  paymentIntentId: orNull(z.string()),
   items: z.array(
     z.object({
       id: z.uuid(),

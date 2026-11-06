@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { moneySchema, OPTION_GROUP_TYPES } from './catalog.js';
 import { COUNTRY_CODES } from './countries.js';
 import { MAX_ANSWER_LENGTH } from './limits.js';
+import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { PROMO_CODE_MAX_LENGTH } from './promotion.js';
 
@@ -236,14 +237,14 @@ export const checkoutSchema = z.object({
   lines: z.array(checkoutLineSchema),
   questions: z.array(checkoutQuestionSchema),
   /** Null with no code applied, when `discount` is zero. */
-  promoCode: z.string().nullable(),
+  promoCode: orNull(z.string()),
   discount: moneySchema,
   bookingFee: moneySchema,
   total: moneySchema,
   /** Set once the order exists. The confirmation page waits for this. */
-  orderCode: z.string().nullable(),
+  orderCode: orNull(z.string()),
   /** Opens the order's tickets. Null until the order exists. */
-  orderToken: z.string().nullable(),
+  orderToken: orNull(z.string()),
 });
 
 export const createdCheckoutSchema = checkoutSchema.extend({
@@ -253,10 +254,10 @@ export const createdCheckoutSchema = checkoutSchema.extend({
 
 /** A free order has no payment to make, so it comes back already finished. */
 export const checkoutPaymentSchema = z.object({
-  orderCode: z.string().nullable(),
-  publishableKey: z.string().nullable(),
-  stripeAccountId: z.string().nullable(),
-  clientSecret: z.string().nullable(),
+  orderCode: orNull(z.string()),
+  publishableKey: orNull(z.string()),
+  stripeAccountId: orNull(z.string()),
+  clientSecret: orNull(z.string()),
 });
 
 export const orderTicketsSchema = z.object({
@@ -296,7 +297,7 @@ export const orderTicketsSchema = z.object({
       /** Who it's for, which is the buyer unless someone was named. */
       holderName: z.string(),
       /** What the QR code holds. Null once a ticket is void, so it can't be shown at the door. */
-      credential: z.string().nullable(),
+      credential: orNull(z.string()),
     }),
   ),
 });

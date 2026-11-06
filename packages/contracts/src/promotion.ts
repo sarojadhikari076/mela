@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { MAX_PRICE_MINOR, SUPPORTED_CURRENCIES } from './catalog.js';
+import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 
 export const PROMO_DISCOUNT_TYPES = ['PERCENT', 'FIXED'] as const;
@@ -122,7 +123,7 @@ export const promoCodeSchema = z.object({
   used: z.number().int(),
   state: z.enum(PROMO_STATES),
   /** Null for a code made by hand. */
-  batchName: z.string().nullable(),
+  batchName: orNull(z.string()),
   version: z.number().int(),
 });
 

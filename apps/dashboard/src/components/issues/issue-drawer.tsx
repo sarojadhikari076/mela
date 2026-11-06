@@ -11,28 +11,27 @@ import {
   Link,
   Skeleton,
 } from '@heroui/react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  attempt,
-  issuesControllerAssignees,
-  issuesControllerFind,
-  issuesControllerList,
+  issuesControllerAssigneesOptions,
+  issuesControllerFindOptions,
+  issuesControllerListOptions,
+  problemOf,
 } from '@ticketpulse/api-client';
 import {
-  ITEM_KINDS,
   issueDetailSchema,
   issueListSchema,
   type IssueDetail,
-  type IssueSummary,
+  type IssueKind,
 } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { Fact } from '../../shared/fact';
-import { useLiveSignal } from '../../shared/live/live-provider';
 import { SideDrawer } from '../../shared/side-drawer';
 
 import {
@@ -47,10 +46,13 @@ import { Triage } from './issue-triage';
 const ISSUE_PARAM = 'issue';
 const LONDON = 'Europe/London';
 
-/** Someone on the team a report can be given to. */
-type Assignee = { userId: string; name: string };
-
 const LINK_CANDIDATES = 50;
+
+/** Lost and found are each other's candidates. Nothing else is matched. */
+const OPPOSITE: Partial<Record<IssueKind, IssueKind>> = {
+  LOST_ITEM: 'FOUND_ITEM',
+  FOUND_ITEM: 'LOST_ITEM',
+};
 
 /** The open report lives in the address, so the urgent email's link opens it. */
 export function useOpenIssue() {
@@ -93,77 +95,52 @@ export type IssueDrawerProps = {
 
 export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueDrawerProps) {
   const router = useRouter();
-  const [issue, setIssue] = useState<IssueDetail | null>(null);
-  const [assignees, setAssignees] = useState<Assignee[]>([]);
-  const [candidates, setCandidates] = useState<IssueSummary[]>([]);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [loads, setLoads] = useState(0);
-
-  useEffect(() => {
-    const run = { isCurrent: true };
-    // A function, so a read after an await isn't narrowed to the one before it.
-    const isCurrent = () => run.isCurrent;
-    const path = { orgId: organizationId, issueId };
-
-    async function load() {
-      const [found, people] = await Promise.all([
-        attempt(() => issuesControllerFind({ client: browserApi, path })),
-        attempt(() => issuesControllerAssignees({ client: browserApi, path })),
-      ]);
-
-      if (!isCurrent()) {
-        return;
-      }
-
-      if (!found.ok) {
-        setProblem(found.status === 404 ? 'This report can’t be found.' : found.message);
-        return;
-      }
-
-      const detail = issueDetailSchema.parse(found.data);
-
-      setProblem(null);
-      setIssue(detail);
-      setAssignees(people.ok ? (people.data?.items ?? []) : []);
-
-      if (ITEM_KINDS.includes(detail.kind)) {
-        const other = detail.kind === 'LOST_ITEM' ? 'FOUND_ITEM' : 'LOST_ITEM';
-        const listed = await attempt(() =>
-          issuesControllerList({
-            client: browserApi,
-            path: { orgId: organizationId },
-            query: {
-              eventId: detail.eventId,
-              kind: other,
-              status: 'ALL',
-              pageSize: LINK_CANDIDATES,
-            },
-          }),
-        );
-
-        if (isCurrent() && listed.ok) {
-          setCandidates(issueListSchema.parse(listed.data).items);
-        }
-      }
-    }
-
-    void load();
-
-    return () => {
-      run.isCurrent = false;
-    };
-  }, [organizationId, issueId, loads]);
-
-  // Someone else replied or changed it. The composer keeps what's typed, because it's its own state.
-  useLiveSignal(
-    ({ topic, eventId }) => topic === 'issues' && (!issue || eventId === issue.eventId),
-    () => {
-      setLoads((count) => count + 1);
-    },
+  const queryClient = useQueryClient();
+  const path = useMemo(() => ({ orgId: organizationId, issueId }), [organizationId, issueId]);
+  const detailOptions = issuesControllerFindOptions({ client: browserApi, path });
+  const found = useQuery(detailOptions);
+  const people = useQuery(issuesControllerAssigneesOptions({ client: browserApi, path }));
+  const issue = useMemo(
+    () => (found.data === undefined ? null : issueDetailSchema.parse(found.data)),
+    [found.data],
   );
 
+  /**
+   * A lost report is matched with found ones, and the other way round. The query is built with
+   * the report's own event and kind, so it can only run once that has loaded.
+   */
+  const other = issue === null ? undefined : OPPOSITE[issue.kind];
+  const matches = useQuery({
+    ...issuesControllerListOptions({
+      client: browserApi,
+      path: { orgId: organizationId },
+      query: {
+        eventId: issue?.eventId,
+        kind: other,
+        status: 'ALL',
+        pageSize: LINK_CANDIDATES,
+      },
+    }),
+    enabled: other !== undefined,
+  });
+
+  const assignees = people.data?.items ?? [];
+  const candidates = matches.data === undefined ? [] : issueListSchema.parse(matches.data).items;
+  const failure = found.error === null ? null : problemOf(found.error);
+  const problem =
+    failure === null
+      ? null
+      : failure.status === 404
+        ? 'This report can’t be found.'
+        : failure.message;
+
+  /**
+   * Triage and the composer both answer with the report as it now is, so it goes straight into
+   * the cache: the thread shows the new message without a second read. The list behind is a
+   * server component, so it is read again.
+   */
   const changed = (next: IssueDetail) => {
-    setIssue(next);
+    queryClient.setQueryData(detailOptions.queryKey, next);
     router.refresh();
   };
 
@@ -197,8 +174,7 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
               size="sm"
               variant="secondary"
               onPress={() => {
-                setProblem(null);
-                setLoads((count) => count + 1);
+                void found.refetch();
               }}
             >
               Try again

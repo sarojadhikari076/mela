@@ -17,22 +17,24 @@ import {
   Skeleton,
   Spinner,
 } from '@heroui/react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   attempt,
+  problemOf,
   refundRunsControllerReport,
   refundRunsControllerRetry,
   refundRunsControllerStart,
-  refundRunsControllerView,
+  refundRunsControllerViewOptions,
 } from '@ticketpulse/api-client';
 import { refundRunSchema, type RefundRun } from '@ticketpulse/contracts';
 import { formatCount, formatMoney, formatPlural } from '@ticketpulse/i18n';
 import { Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
-import { useLiveSignal, useLiveStatus } from '../../shared/live/live-provider';
+import { useLiveStatus } from '../../shared/live/live-provider';
 import { Panel } from '../../shared/panel';
 import { TextLink } from '../../shared/text-link';
 
@@ -103,45 +105,29 @@ export function RefundRunPanel({
   eventName,
 }: RefundRunPanelProps) {
   const router = useRouter();
-  const [run, setRun] = useState<RefundRun | null>(null);
-  const [pollCount, setPollCount] = useState(0);
+  const queryClient = useQueryClient();
   const [isConfirming, setIsConfirming] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const path = { orgId: organizationId, eventId };
+  const liveStatus = useLiveStatus();
+  const path = useMemo(() => ({ orgId: organizationId, eventId }), [organizationId, eventId]);
+  const viewOptions = refundRunsControllerViewOptions({ client: browserApi, path });
 
-  useEffect(() => {
-    let isCurrent = true;
+  /**
+   * While a run is going, this asks again on a timer. The live stream already says when a refund
+   * lands, so the timer only covers a lost signal and backs right off when the stream is up.
+   */
+  const view = useQuery({
+    ...viewOptions,
+    refetchInterval: ({ state }) =>
+      state.data?.status === 'RUNNING' && (liveStatus === 'live' ? LIVE_POLL_MS : POLL_MS),
+  });
 
-    async function load() {
-      const result = await attempt(() =>
-        refundRunsControllerView({
-          client: browserApi,
-          path: { orgId: organizationId, eventId },
-        }),
-      );
-
-      if (!isCurrent) {
-        return;
-      }
-
-      if (result.ok) {
-        setRun(refundRunSchema.parse(result.data));
-      } else {
-        setProblem(result.message);
-      }
-    }
-
-    void load();
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [organizationId, eventId, pollCount]);
-
+  const run = view.data === undefined ? null : refundRunSchema.parse(view.data);
   const isRunning = run?.status === 'RUNNING';
   const wasRunning = useRef(false);
+  const failure = view.error === null ? null : problemOf(view.error).message;
 
   // The figures around this panel come from the server, so they're read again once it's done.
   useEffect(() => {
@@ -151,32 +137,6 @@ export function RefundRunPanel({
 
     wasRunning.current = isRunning;
   }, [isRunning, router]);
-
-  const liveStatus = useLiveStatus();
-
-  useLiveSignal(
-    (signal) => signal.topic === 'refunds' && signal.eventId === eventId,
-    () => {
-      setPollCount((count) => count + 1);
-    },
-  );
-
-  useEffect(() => {
-    if (!isRunning) {
-      return undefined;
-    }
-
-    const timer = setInterval(
-      () => {
-        setPollCount((count) => count + 1);
-      },
-      liveStatus === 'live' ? LIVE_POLL_MS : POLL_MS,
-    );
-
-    return () => {
-      clearInterval(timer);
-    };
-  }, [isRunning, liveStatus]);
 
   async function act(request: () => ReturnType<typeof refundRunsControllerStart>) {
     setIsBusy(true);
@@ -188,7 +148,8 @@ export function RefundRunPanel({
     setIsConfirming(false);
 
     if (result.ok) {
-      setRun(refundRunSchema.parse(result.data));
+      // The answer is the run as it now is, so the panel shows it without a second read.
+      queryClient.setQueryData(viewOptions.queryKey, result.data);
     } else {
       setProblem(result.message);
     }
@@ -206,7 +167,11 @@ export function RefundRunPanel({
   }
 
   if (!run) {
-    return problem ? <Problem message={problem} /> : <Skeleton className="h-28 rounded-lg" />;
+    return (failure ?? problem) ? (
+      <Problem message={failure ?? problem ?? ''} />
+    ) : (
+      <Skeleton className="h-28 rounded-lg" />
+    );
   }
 
   const isIdle = run.status === 'NOT_STARTED';

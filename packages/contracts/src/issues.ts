@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { phoneSchema } from './checkout.js';
+import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 /**
@@ -181,7 +182,7 @@ export const issueDetailSchema = z.object({
   reporterEmail: z.string(),
   reporterPhone: z.string(),
   orderId: z.uuid().nullable(),
-  orderCode: z.string().nullable(),
+  orderCode: orNull(z.string()),
   related: z
     .object({ id: z.uuid(), reference: z.string(), kind: z.enum(ISSUE_KINDS), summary: z.string() })
     .nullable(),

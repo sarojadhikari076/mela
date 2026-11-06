@@ -8,18 +8,18 @@ import {
   DrawerHeading,
   Skeleton,
 } from '@heroui/react';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import {
-  attempt,
-  ordersControllerFind,
-  ordersControllerSensitiveAnswers,
+  ordersControllerFindOptions,
+  ordersControllerSensitiveAnswersOptions,
+  problemOf,
 } from '@ticketpulse/api-client';
-import { type OrderDetail, orderDetailSchema } from '@ticketpulse/contracts';
+import { orderDetailSchema } from '@ticketpulse/contracts';
 import { formatDateTime } from '@ticketpulse/i18n';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { useLiveSignal } from '../../shared/live/live-provider';
 import { SideDrawer } from '../../shared/side-drawer';
 
 import { OrderActions } from './order-actions';
@@ -78,7 +78,6 @@ function DrawerSkeleton() {
   );
 }
 
-type Loaded = { order: OrderDetail; health: Answer[] };
 type View = 'details' | 'refund' | 'buyer' | 'attendee';
 
 const VIEW_TITLES: Record<Exclude<View, 'details'>, string> = {
@@ -104,64 +103,56 @@ export function OrderDrawer({
   onClose,
 }: OrderDrawerProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [view, setView] = useState<View>('details');
   const [ticketId, setTicketId] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [attemptCount, setAttemptCount] = useState(0);
+  const path = useMemo(() => ({ orgId: organizationId, orderId }), [organizationId, orderId]);
 
-  useEffect(() => {
-    let isCurrent = true;
-    const path = { orgId: organizationId, orderId };
+  /**
+   * Two reads, one state. The health answers are a separate route because only some roles may
+   * read them, and a role that may not is simply not asked.
+   *
+   * Both stop while a form is open, so a refund someone else just made can't change the order
+   * under the person typing. What the live stream made stale is read again when they come back to
+   * the details, from the cache if nothing happened meanwhile.
+   */
+  const isFilling = view !== 'details';
+  const [found, sensitive] = useQueries({
+    queries: [
+      { ...ordersControllerFindOptions({ client: browserApi, path }), enabled: !isFilling },
+      {
+        ...ordersControllerSensitiveAnswersOptions({ client: browserApi, path }),
+        enabled: canReadHealth && !isFilling,
+      },
+    ],
+  });
 
-    async function load() {
-      const [found, sensitive] = await Promise.all([
-        attempt(() => ordersControllerFind({ client: browserApi, path })),
-        canReadHealth
-          ? attempt(() => ordersControllerSensitiveAnswers({ client: browserApi, path }))
-          : null,
-      ]);
-
-      if (!isCurrent) {
-        return;
-      }
-
-      if (found.ok) {
-        setProblem(null);
-        setLoaded({
-          order: orderDetailSchema.parse(found.data),
-          health: sensitive?.ok ? (sensitive.data?.items ?? []) : [],
-        });
-      } else {
-        setProblem(found.status === 404 ? 'This order can’t be found.' : found.message);
-      }
-    }
-
-    void load();
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [organizationId, orderId, canReadHealth, attemptCount]);
-
-  const order = loaded?.order;
-  const ticket = order?.tickets.find(({ id }) => id === ticketId);
-
-  // Someone else's refund, a scan at the door or an email going out. Never mid-form.
-  useLiveSignal(
-    ({ topic, eventId }) =>
-      (topic === 'orders' || topic === 'refunds') && (!order || eventId === order.eventId),
-    () => {
-      if (view === 'details') {
-        setAttemptCount((count) => count + 1);
-      }
-    },
+  const order = useMemo(
+    () => (found.data === undefined ? undefined : orderDetailSchema.parse(found.data)),
+    [found.data],
   );
+  const health: Answer[] = sensitive.data?.items ?? [];
+  const ticket = order?.tickets.find(({ id }) => id === ticketId);
+  const failure = found.error === null ? null : problemOf(found.error);
+  const problem =
+    failure === null
+      ? null
+      : failure.status === 404
+        ? 'This order can’t be found.'
+        : failure.message;
 
-  /** The list behind can show a status that just changed, so it's read again too. */
+  /**
+   * The list behind can show a status that just changed, so it's read again too. The drawer's own
+   * reads are dropped by name, because the generated key has no prefix to drop by.
+   */
   function reload() {
     setView('details');
-    setAttemptCount((count) => count + 1);
+    void queryClient.invalidateQueries({
+      queryKey: ordersControllerFindOptions({ client: browserApi, path }).queryKey,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: ordersControllerSensitiveAnswersOptions({ client: browserApi, path }).queryKey,
+    });
     router.refresh();
   }
 
@@ -204,35 +195,34 @@ export function OrderDrawer({
               size="sm"
               variant="secondary"
               onPress={() => {
-                setProblem(null);
-                setAttemptCount((count) => count + 1);
+                void found.refetch();
               }}
             >
               Try again
             </Button>
           </div>
-        ) : loaded && view === 'refund' ? (
+        ) : order && view === 'refund' ? (
           <OrderRefundForm
-            order={loaded.order}
+            order={order}
             organizationId={organizationId}
             onBack={() => {
               setView('details');
             }}
             onDone={reload}
           />
-        ) : loaded && view === 'buyer' ? (
+        ) : order && view === 'buyer' ? (
           <OrderBuyerForm
-            order={loaded.order}
+            order={order}
             organizationId={organizationId}
             onBack={() => {
               setView('details');
             }}
             onDone={reload}
           />
-        ) : loaded && view === 'attendee' && ticket ? (
+        ) : order && view === 'attendee' && ticket ? (
           <OrderAttendeeForm
             key={ticket.id}
-            order={loaded.order}
+            order={order}
             organizationId={organizationId}
             ticket={ticket}
             onBack={() => {
@@ -240,10 +230,10 @@ export function OrderDrawer({
             }}
             onDone={reload}
           />
-        ) : loaded ? (
+        ) : order ? (
           <OrderDetails
-            health={loaded.health}
-            order={loaded.order}
+            health={health}
+            order={order}
             onEditTicket={(id) => {
               setTicketId(id);
               setView('attendee');

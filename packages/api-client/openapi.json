@@ -13755,10 +13755,8 @@
                   ]
                 },
                 "batchName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "version": {
                   "type": "integer",
@@ -14128,10 +14126,8 @@
             ]
           },
           "batchName": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "version": {
             "type": "integer",
@@ -14195,10 +14191,8 @@
                   "nullable": true
                 },
                 "ticketName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "available": {
                   "type": "integer",
@@ -16651,10 +16645,8 @@
             "nullable": true
           },
           "orderCode": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "related": {
             "type": "object",
@@ -18009,10 +18001,8 @@
             "additionalProperties": false
           },
           "promoCode": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "bookingFee": {
             "type": "object",
@@ -18205,10 +18195,8 @@
                   "type": "string"
                 },
                 "failureReason": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "createdAt": {
                   "type": "string",
@@ -18274,10 +18262,8 @@
             "type": "boolean"
           },
           "paymentIntentId": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "items": {
             "type": "array",
@@ -19306,10 +19292,8 @@
             "type": "string"
           },
           "failureReason": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "createdAt": {
             "type": "string",
@@ -19484,10 +19468,8 @@
                   "type": "string"
                 },
                 "credential": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 }
               },
               "required": [
@@ -20027,10 +20009,8 @@
             }
           },
           "promoCode": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "discount": {
             "type": "object",
@@ -20096,16 +20076,12 @@
             "additionalProperties": false
           },
           "orderCode": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "orderToken": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "token": {
             "type": "string"
@@ -20454,10 +20430,8 @@
             }
           },
           "promoCode": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "discount": {
             "type": "object",
@@ -20523,16 +20497,12 @@
             "additionalProperties": false
           },
           "orderCode": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "orderToken": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -20964,28 +20934,20 @@
         "type": "object",
         "properties": {
           "orderCode": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "publishableKey": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "stripeAccountId": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "clientSecret": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -21345,10 +21307,8 @@
                       "type": "string"
                     },
                     "gateName": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
+                      "type": "string",
+                      "nullable": true
                     }
                   },
                   "required": [
@@ -21467,10 +21427,8 @@
                 "type": "string"
               },
               "gateName": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string",
+                "nullable": true
               }
             },
             "required": [
@@ -21482,10 +21440,8 @@
             "nullable": true
           },
           "otherEventName": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "allowedGateNames": {
             "type": "array",
@@ -21552,10 +21508,8 @@
                       "type": "string"
                     },
                     "gateName": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
+                      "type": "string",
+                      "nullable": true
                     }
                   },
                   "required": [
@@ -21986,10 +21940,8 @@
                   "type": "boolean"
                 },
                 "importName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "addedAt": {
                   "type": "string",
@@ -22149,10 +22101,8 @@
             "type": "boolean"
           },
           "importName": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           },
           "addedAt": {
             "type": "string",
@@ -22336,10 +22286,8 @@
             "type": "boolean"
           },
           "fileProblem": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -22546,10 +22494,8 @@
                   "nullable": true
                 },
                 "ip": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "at": {
                   "type": "string",
@@ -23096,10 +23042,8 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 },
                 "stripePaymentIntentId": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 }
               },
               "required": [
@@ -23200,10 +23144,8 @@
                   "type": "string"
                 },
                 "reason": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "details": {
                   "type": "object",
@@ -23409,10 +23351,8 @@
                 "maximum": 9007199254740991
               },
               "latestMigration": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string",
+                "nullable": true
               }
             },
             "required": [
@@ -23604,22 +23544,16 @@
                   "nullable": true
                 },
                 "suspendedReason": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "ownerName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "ownerEmail": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "memberCount": {
                   "type": "integer",
@@ -23767,22 +23701,16 @@
                 "nullable": true
               },
               "suspendedReason": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string",
+                "nullable": true
               },
               "ownerName": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string",
+                "nullable": true
               },
               "ownerEmail": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string",
+                "nullable": true
               },
               "memberCount": {
                 "type": "integer",
@@ -23857,10 +23785,8 @@
                 "additionalProperties": false
               },
               "vatNumber": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string",
+                "nullable": true
               }
             },
             "required": [
@@ -23969,10 +23895,8 @@
                   "nullable": true
                 },
                 "takedownReason": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "organizationId": {
                   "type": "string",
@@ -24126,10 +24050,8 @@
                   "type": "string"
                 },
                 "reason": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "details": {
                   "type": "object",
@@ -24271,10 +24193,8 @@
                   "nullable": true
                 },
                 "takedownReason": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "organizationId": {
                   "type": "string",
@@ -24431,10 +24351,8 @@
                   "nullable": true
                 },
                 "disabledReason": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "twoFactorEnabled": {
                   "type": "boolean"
@@ -24540,10 +24458,8 @@
                 "nullable": true
               },
               "disabledReason": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": "string",
+                "nullable": true
               },
               "twoFactorEnabled": {
                 "type": "boolean"
@@ -24679,10 +24595,8 @@
                   "type": "string"
                 },
                 "reason": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string",
+                  "nullable": true
                 },
                 "details": {
                   "type": "object",

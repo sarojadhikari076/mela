@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { moneySchema } from './catalog.js';
 import { EVENT_STATUSES } from './event.js';
 import { readinessSchema } from './health.js';
+import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { ORGANIZATION_ROLES } from './organization.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
@@ -129,9 +130,9 @@ export const platformOrganizationSchema = z.object({
   slug: z.string(),
   createdAt: z.iso.datetime(),
   suspendedAt: z.iso.datetime().nullable(),
-  suspendedReason: z.string().nullable(),
-  ownerName: z.string().nullable(),
-  ownerEmail: z.string().nullable(),
+  suspendedReason: orNull(z.string()),
+  ownerName: orNull(z.string()),
+  ownerEmail: orNull(z.string()),
   memberCount: z.number().int(),
   eventCount: z.number().int(),
   publishedEventCount: z.number().int(),
@@ -156,7 +157,7 @@ export const platformAuditEntrySchema = z.object({
   targetType: z.enum(PLATFORM_TARGETS),
   targetId: z.string(),
   targetLabel: z.string(),
-  reason: z.string().nullable(),
+  reason: orNull(z.string()),
   details: z.record(z.string(), z.string()).nullable(),
   createdAt: z.iso.datetime(),
 });
@@ -175,7 +176,7 @@ export const platformEventSchema = z.object({
   status: z.enum(EVENT_STATUSES),
   discovery: z.enum(EVENT_DISCOVERY_STATES),
   takenDownAt: z.iso.datetime().nullable(),
-  takedownReason: z.string().nullable(),
+  takedownReason: orNull(z.string()),
   organizationId: z.uuid(),
   organizationName: z.string(),
   venueName: z.string(),
@@ -188,7 +189,7 @@ export const platformEventSchema = z.object({
 
 export const platformOrganizationDetailSchema = z.object({
   organization: platformOrganizationSchema.extend({
-    vatNumber: z.string().nullable(),
+    vatNumber: orNull(z.string()),
   }),
   members: z.array(
     z.object({
@@ -222,7 +223,7 @@ export const platformUserSchema = z.object({
   createdAt: z.iso.datetime(),
   platformRole: platformRoleSchema.nullable(),
   disabledAt: z.iso.datetime().nullable(),
-  disabledReason: z.string().nullable(),
+  disabledReason: orNull(z.string()),
   twoFactorEnabled: z.boolean(),
   signInMethods: z.array(z.enum(SIGN_IN_METHODS)),
   organizations: z.number().int(),
@@ -267,7 +268,7 @@ export const platformOrderSchema = z.object({
   eventName: z.string(),
   eventSlug: z.string(),
   paidAt: z.iso.datetime(),
-  stripePaymentIntentId: z.string().nullable(),
+  stripePaymentIntentId: orNull(z.string()),
 });
 
 export const listPlatformOrdersQuerySchema = pageQuerySchema.extend({
@@ -310,7 +311,7 @@ export const platformSystemSchema = z.object({
   database: z.object({
     sizeBytes: z.number(),
     migrations: z.number().int(),
-    latestMigration: z.string().nullable(),
+    latestMigration: orNull(z.string()),
   }),
   outbox: z.object({
     pending: z.number().int(),

@@ -2,7 +2,6 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { EVERY_LIVE_OPERATION, liveQueryIds, operationOf } from '@ticketpulse/api-client';
-import type { LiveSignal } from '@ticketpulse/contracts';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   createContext,
@@ -25,33 +24,10 @@ import { interestOf, matters } from '../../lib/live-routes';
  */
 const REFRESH_GAP_MS = 3_000;
 
-type Listener = (signals: readonly LiveSignal[] | null) => void;
-
-type LiveContext = {
-  status: LiveStatus;
-  /** Null means signals may have been missed. Returns the way to stop. */
-  listen: (listener: Listener) => () => void;
-};
-
-const Context = createContext<LiveContext>({
-  status: 'offline',
-  listen: () => () => undefined,
-});
+const Context = createContext<LiveStatus>('offline');
 
 export function useLiveStatus(): LiveStatus {
-  return useContext(Context).status;
-}
-
-/** For a part of the page that loads itself, such as the order drawer. */
-export function useLiveSignal(matches: (signal: LiveSignal) => boolean, onChange: () => void) {
-  const { listen } = useContext(Context);
-  const handle = useEffectEvent((signals: readonly LiveSignal[] | null) => {
-    if (signals === null || signals.some(matches)) {
-      onChange();
-    }
-  });
-
-  useEffect(() => listen(handle), [listen]);
+  return useContext(Context);
 }
 
 export type LiveProviderProps = {
@@ -62,8 +38,13 @@ export type LiveProviderProps = {
 };
 
 /**
- * Keeps the open page current. Server components are read again with `router.refresh()`, which
- * keeps what's typed and what's open. A hidden tab waits until it's shown.
+ * Keeps the open page current. Cached reads are dropped by name, and server components are read
+ * again with `router.refresh()`, which keeps what's typed and what's open. A hidden tab waits
+ * until it's shown.
+ *
+ * Until Phase 4 the parts of a page that load themselves subscribed to the signals through a
+ * `useLiveSignal` hook and reloaded by hand. They are queries now, so the cache is the
+ * subscription and this only has to say what went stale.
  */
 export function LiveProvider({ organizationId, events, children }: LiveProviderProps) {
   const router = useRouter();
@@ -71,16 +52,6 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
   const queryClient = useQueryClient();
   const eventIds = useMemo(() => new Map(events.map(({ slug, id }) => [slug, id])), [events]);
   const [status, setStatus] = useState<LiveStatus>('connecting');
-  const listeners = useRef(new Set<Listener>());
-  const [context] = useState<Pick<LiveContext, 'listen'>>(() => ({
-    listen: (listener) => {
-      listeners.current.add(listener);
-
-      return () => {
-        listeners.current.delete(listener);
-      };
-    },
-  }));
   const refresh = useRef({
     last: 0,
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
@@ -152,10 +123,6 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
       pending.current.serverComponents = true;
     }
 
-    listeners.current.forEach((listener) => {
-      listener(signals);
-    });
-
     if (pending.current.operations.size > 0 || pending.current.serverComponents) {
       flushSoon();
     }
@@ -196,5 +163,5 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
     [],
   );
 
-  return <Context value={{ status, listen: context.listen }}>{children}</Context>;
+  return <Context value={status}>{children}</Context>;
 }

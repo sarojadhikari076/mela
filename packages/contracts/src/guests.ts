@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { BUYER_NAME_MAX_LENGTH } from './checkout.js';
+import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 
 /** Doc 03 keeps a guest's group small. A larger party is a few guests. */
@@ -96,7 +97,7 @@ export const guestSchema = z.object({
   checkedIn: z.number().int(),
   isEmailed: z.boolean(),
   /** The upload's file name, or null for a guest added by hand. */
-  importName: z.string().nullable(),
+  importName: orNull(z.string()),
   addedAt: z.iso.datetime(),
   /** Send this back in If-Match when editing. */
   version: z.number().int(),
@@ -165,7 +166,7 @@ export const guestImportPreviewSchema = z.object({
   /** Every ticket has room for what the ready rows need. */
   fits: z.boolean(),
   /** A header, column or file problem that stops the whole file. */
-  fileProblem: z.string().nullable(),
+  fileProblem: orNull(z.string()),
 });
 
 export const guestImportResultSchema = z.object({

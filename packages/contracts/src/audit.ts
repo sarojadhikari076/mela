@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 
 /** Add to this as sensitive features arrive: refunds, exports and payout changes (doc 09). */
@@ -121,7 +122,7 @@ export const auditEntrySchema = z.object({
   targetLabel: z.string(),
   before: auditValuesSchema,
   after: auditValuesSchema,
-  ip: z.string().nullable(),
+  ip: orNull(z.string()),
   at: z.iso.datetime(),
 });
 

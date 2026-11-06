@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { moneySchema } from './catalog.js';
 import { issueCountsSchema } from './issues.js';
+import { orNull } from './nullable.js';
 
 /** Live conditions an organiser may want to act on, so they clear themselves when resolved. */
 export const ATTENTION_KINDS = [
@@ -22,7 +23,7 @@ export const attentionItemSchema = z.object({
   eventName: z.string(),
   /** Null when it's about the whole event. */
   ticketTypeId: z.uuid().nullable(),
-  ticketName: z.string().nullable(),
+  ticketName: orNull(z.string()),
   available: z.number().int(),
   salesEndsAt: z.iso.datetime().nullable(),
   /** For refunds owed: how many orders, and how much is still to go back. Null otherwise. */
