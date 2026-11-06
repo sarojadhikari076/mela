@@ -12,6 +12,8 @@ import type {
 import { canGrantRole, canManageMember, isUuid } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
+import { AuditLog } from '#core/audit/audit-log.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 import { pageWindow, toPage } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
@@ -22,12 +24,22 @@ import {
   RoleNotAllowedError,
 } from '../domain/organization-errors.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
+import { writeMemberRemoved, writeMemberRoleChanged } from '../infrastructure/team-notices.js';
+
+type AuditedVatArgs = { vatNumber: string | null; vatRateBp: number };
+
+/** "Not registered" rather than an empty cell, because an audit entry is read by a person. */
+function auditedVat({ vatNumber, vatRateBp }: AuditedVatArgs) {
+  return { vatNumber: vatNumber ?? 'Not registered', vatRateBp: String(vatRateBp) };
+}
 
 @Injectable()
 export class OrganizationsService {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly organizations: OrganizationsRepository,
     private readonly users: UserDirectory,
+    private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
   ) {}
 
@@ -53,8 +65,30 @@ export class OrganizationsService {
     return this.organizations.findVatSettings(this.tenant.organizationId);
   }
 
+  /** Under the row lock, so parallel saves can't each record the same "before". */
   async setVatSettings(settings: VatSettings): Promise<VatSettings> {
-    await this.organizations.setVatSettings(this.tenant.organizationId, settings);
+    const { organizationId } = this.tenant;
+
+    await this.prisma.$transaction(async (transaction) => {
+      const before = await this.organizations.lockVatSettings(transaction, organizationId);
+
+      if (
+        before.settings.vatNumber === settings.vatNumber &&
+        before.settings.vatRateBp === settings.vatRateBp
+      ) {
+        return;
+      }
+
+      await this.organizations.setVatSettings(transaction, organizationId, settings);
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'VAT_SETTINGS_CHANGED',
+        targetId: organizationId,
+        targetLabel: before.name,
+        before: auditedVat(before.settings),
+        after: auditedVat(settings),
+      });
+    });
 
     return settings;
   }
@@ -88,15 +122,59 @@ export class OrganizationsService {
       throw new RoleNotAllowedError();
     }
 
-    if (member.role !== role) {
-      await this.organizations.setMemberRole(this.tenant.organizationId, member, role, name);
+    if (member.role === role) {
+      return;
     }
+
+    const { organizationId } = this.tenant;
+
+    await this.prisma.$transaction(async (transaction) => {
+      if (!(await this.organizations.setMemberRole(transaction, organizationId, member, role))) {
+        return;
+      }
+
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'MEMBER_ROLE_CHANGED',
+        targetId: member.id,
+        targetLabel: name,
+        before: { role: member.role },
+        after: { role },
+      });
+      await writeMemberRoleChanged(transaction, {
+        organizationId,
+        userId: member.userId,
+        before: member.role,
+        after: role,
+        actorName: this.audit.actorName,
+      });
+    });
   }
 
   async removeMember(memberId: string, actorId: string): Promise<void> {
     const { member, name } = await this.manageable(memberId, actorId);
+    const { organizationId } = this.tenant;
 
-    await this.organizations.removeMember(this.tenant.organizationId, member, name);
+    await this.prisma.$transaction(async (transaction) => {
+      const userId = await this.organizations.removeMember(transaction, organizationId, member);
+
+      if (userId === null) {
+        return;
+      }
+
+      await this.audit.record(transaction, {
+        organizationId,
+        action: 'MEMBER_REMOVED',
+        targetId: member.id,
+        targetLabel: name,
+        before: { role: member.role },
+      });
+      await writeMemberRemoved(transaction, {
+        organizationId,
+        userId,
+        actorName: this.audit.actorName,
+      });
+    });
   }
 
   /** Someone on this team, with their role and name, or null. */

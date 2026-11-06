@@ -9,10 +9,8 @@ import { Clock } from '#core/time/clock.js';
 
 import { UserDirectory } from '../../identity/index.js';
 import { signInvitation } from '../domain/invitation-token.js';
-import {
-  INVITATION_SENT_TOPIC,
-  InvitationsRepository,
-} from '../infrastructure/invitations.repository.js';
+import { INVITATION_SENT_TOPIC } from '../infrastructure/invitation-outbox.js';
+import { InvitationsRepository } from '../infrastructure/invitations.repository.js';
 
 const payloadSchema = z.object({ invitationId: z.uuid() });
 

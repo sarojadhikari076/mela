@@ -10,7 +10,10 @@ import type {
 } from '@ticketpulse/contracts';
 import { canGrantRole, isUuid } from '@ticketpulse/contracts';
 
+import { AuditLog } from '#core/audit/audit-log.js';
 import { EnvService } from '#core/config/env.service.js';
+import { isUniqueViolation } from '#core/database/prisma-errors.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -18,14 +21,17 @@ import { UserDirectory } from '../../identity/index.js';
 import { invitationIdOf, verifyInvitation } from '../domain/invitation-token.js';
 import {
   AlreadyMemberError,
+  InvitationAlreadyPendingError,
   InvitationNotFoundError,
   InvitationUnavailableError,
   InvitationWrongAccountError,
   RoleNotAllowedError,
 } from '../domain/organization-errors.js';
+import { writeInvitationSent } from '../infrastructure/invitation-outbox.js';
 import {
   InvitationsRepository,
   type InvitationRecord,
+  type NewInvitation,
 } from '../infrastructure/invitations.repository.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 
@@ -40,9 +46,11 @@ type AcceptArgs = { id: string; email: string };
 @Injectable()
 export class InvitationsService {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly invitations: InvitationsRepository,
     private readonly organizations: OrganizationsRepository,
     private readonly users: UserDirectory,
+    private readonly audit: AuditLog,
     private readonly tenant: TenantContext,
     private readonly clock: Clock,
     private readonly env: EnvService,
@@ -83,7 +91,7 @@ export class InvitationsService {
       throw new AlreadyMemberError();
     }
 
-    const record = await this.invitations.create({
+    const record = await this.createInvitation({
       organizationId,
       inviterId: actorId,
       email,
@@ -104,10 +112,49 @@ export class InvitationsService {
     return this.toViews(await this.invitations.listPending(this.tenant.organizationId));
   }
 
+  /** The invitation, its audit entry and the email it queues are one transaction. */
+  private async createInvitation(invitation: NewInvitation): Promise<InvitationRecord> {
+    try {
+      return await this.prisma.$transaction(async (transaction) => {
+        const record = await this.invitations.insert(transaction, invitation);
+
+        await writeInvitationSent(transaction, record.id);
+        await this.audit.record(transaction, {
+          organizationId: record.organizationId,
+          action: 'INVITATION_SENT',
+          targetId: record.id,
+          targetLabel: record.email,
+          after: { role: invitation.role },
+        });
+
+        return record;
+      });
+    } catch (error) {
+      throw isUniqueViolation(error) ? new InvitationAlreadyPendingError() : error;
+    }
+  }
+
   async resend(id: string): Promise<void> {
+    const { organizationId } = this.tenant;
     const renewed =
       isUuid(id) &&
-      (await this.invitations.renew(this.tenant.organizationId, id, newNonce(), this.expiry()));
+      (await this.prisma.$transaction(async (transaction) => {
+        const args = { organizationId, id, tokenNonce: newNonce(), expiresAt: this.expiry() };
+
+        if (!(await this.invitations.renew(transaction, args))) {
+          return false;
+        }
+
+        await writeInvitationSent(transaction, id);
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'INVITATION_RESENT',
+          targetId: id,
+          targetLabel: await this.invitations.emailOf(transaction, id),
+        });
+
+        return true;
+      }));
 
     if (!renewed) {
       throw new InvitationNotFoundError();
@@ -115,7 +162,23 @@ export class InvitationsService {
   }
 
   async revoke(id: string): Promise<void> {
-    const revoked = isUuid(id) && (await this.invitations.revoke(this.tenant.organizationId, id));
+    const { organizationId } = this.tenant;
+    const revoked =
+      isUuid(id) &&
+      (await this.prisma.$transaction(async (transaction) => {
+        if (!(await this.invitations.revoke(transaction, organizationId, id))) {
+          return false;
+        }
+
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'INVITATION_WITHDRAWN',
+          targetId: id,
+          targetLabel: await this.invitations.emailOf(transaction, id),
+        });
+
+        return true;
+      }));
 
     if (!revoked) {
       throw new InvitationNotFoundError();
@@ -165,7 +228,23 @@ export class InvitationsService {
       throw new AlreadyMemberError();
     }
 
-    if (!(await this.invitations.accept(record, user.id))) {
+    const accepted = await this.prisma.$transaction(async (transaction) => {
+      if (!(await this.invitations.accept(transaction, record, user.id))) {
+        return false;
+      }
+
+      await this.audit.record(transaction, {
+        organizationId: record.organizationId,
+        action: 'INVITATION_ACCEPTED',
+        targetId: record.id,
+        targetLabel: record.email,
+        after: { role: record.role },
+      });
+
+      return true;
+    });
+
+    if (!accepted) {
       throw new InvitationUnavailableError();
     }
 

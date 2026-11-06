@@ -2,16 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { invitableRoleSchema, type InvitableRole } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '#core/audit/audit-log.js';
-import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import { writeOutboxEvent } from '#core/outbox/outbox.js';
-
-import { InvitationAlreadyPendingError } from '../domain/organization-errors.js';
 
 const PENDING = 'pending';
-
-export const INVITATION_SENT_TOPIC = 'invitation.sent';
 
 export type InvitationRecord = {
   id: string;
@@ -26,7 +19,7 @@ export type InvitationRecord = {
   expiresAt: Date;
 };
 
-type NewInvitation = {
+export type NewInvitation = {
   organizationId: string;
   inviterId: string;
   email: string;
@@ -34,6 +27,8 @@ type NewInvitation = {
   tokenNonce: string;
   expiresAt: Date;
 };
+
+type RenewArgs = { organizationId: string; id: string; tokenNonce: string; expiresAt: Date };
 
 const WITH_ORGANIZATION = { organization: { select: { name: true } } } as const;
 
@@ -59,40 +54,25 @@ function toRecord({
   };
 }
 
+/**
+ * Data access only. Every write takes its caller's transaction, because the audit entry and the
+ * email the invitation queues have to be saved or lost with the row itself (doc 09).
+ */
 @Injectable()
 export class InvitationsRepository {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly audit: AuditLog,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async create(invitation: NewInvitation): Promise<InvitationRecord> {
-    try {
-      return await this.prisma.$transaction(async (transaction) => {
-        const row = await transaction.invitation.create({
-          data: invitation,
-          include: WITH_ORGANIZATION,
-        });
-
-        await writeOutboxEvent(transaction, INVITATION_SENT_TOPIC, { invitationId: row.id });
-        await this.audit.record(transaction, {
-          organizationId: row.organizationId,
-          action: 'INVITATION_SENT',
-          targetId: row.id,
-          targetLabel: row.email,
-          after: { role: invitation.role },
-        });
-
-        return toRecord(row);
-      });
-    } catch (error) {
-      // A database rule allows one pending invitation per address, even for two parallel requests.
-      if (isUniqueViolation(error)) {
-        throw new InvitationAlreadyPendingError();
-      }
-
-      throw error;
-    }
+  /**
+   * A database rule allows one pending invitation per address, so two parallel requests raise a
+   * unique violation here rather than both landing.
+   */
+  async insert(
+    transaction: Prisma.TransactionClient,
+    invitation: NewInvitation,
+  ): Promise<InvitationRecord> {
+    return toRecord(
+      await transaction.invitation.create({ data: invitation, include: WITH_ORGANIZATION }),
+    );
   }
 
   async listPending(organizationId: string): Promise<InvitationRecord[]> {
@@ -116,59 +96,35 @@ export class InvitationsRepository {
 
   /** A new nonce kills the earlier link, and clearing the send time lets the email go again. */
   async renew(
-    organizationId: string,
-    id: string,
-    tokenNonce: string,
-    expiresAt: Date,
+    transaction: Prisma.TransactionClient,
+    { organizationId, id, tokenNonce, expiresAt }: RenewArgs,
   ): Promise<boolean> {
-    return this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.invitation.updateMany({
-        where: { id, organizationId, status: PENDING },
-        data: { tokenNonce, expiresAt, emailSentAt: null },
-      });
-
-      if (count === 0) {
-        return false;
-      }
-
-      await writeOutboxEvent(transaction, INVITATION_SENT_TOPIC, { invitationId: id });
-      await this.audit.record(transaction, {
-        organizationId,
-        action: 'INVITATION_RESENT',
-        targetId: id,
-        targetLabel: await this.emailOf(transaction, id),
-      });
-
-      return true;
+    const { count } = await transaction.invitation.updateMany({
+      where: { id, organizationId, status: PENDING },
+      data: { tokenNonce, expiresAt, emailSentAt: null },
     });
+
+    return count > 0;
   }
 
-  private async emailOf(transaction: Prisma.TransactionClient, id: string): Promise<string> {
+  /** The label on an audit entry, read inside the write's own transaction. */
+  async emailOf(transaction: Prisma.TransactionClient, id: string): Promise<string> {
     const { email } = await transaction.invitation.findUniqueOrThrow({ where: { id } });
 
     return email;
   }
 
-  revoke(organizationId: string, id: string): Promise<boolean> {
-    return this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.invitation.updateMany({
-        where: { id, organizationId, status: PENDING },
-        data: { status: 'revoked' },
-      });
-
-      if (count === 0) {
-        return false;
-      }
-
-      await this.audit.record(transaction, {
-        organizationId,
-        action: 'INVITATION_WITHDRAWN',
-        targetId: id,
-        targetLabel: await this.emailOf(transaction, id),
-      });
-
-      return true;
+  async revoke(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    id: string,
+  ): Promise<boolean> {
+    const { count } = await transaction.invitation.updateMany({
+      where: { id, organizationId, status: PENDING },
+      data: { status: 'revoked' },
     });
+
+    return count > 0;
   }
 
   async markEmailed(id: string, tokenNonce: string, sentAt: Date): Promise<void> {
@@ -179,29 +135,23 @@ export class InvitationsRepository {
   }
 
   /** The status check and the write are one statement, so a link can only be spent once. */
-  async accept(record: InvitationRecord, userId: string) {
-    const { id, organizationId, role, tokenNonce, email } = record;
-
-    return this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.invitation.updateMany({
-        where: { id, organizationId, tokenNonce, status: PENDING },
-        data: { status: 'accepted' },
-      });
-
-      if (count === 0) {
-        return false;
-      }
-
-      await transaction.member.create({ data: { organizationId, userId, role } });
-      await this.audit.record(transaction, {
-        organizationId,
-        action: 'INVITATION_ACCEPTED',
-        targetId: id,
-        targetLabel: email,
-        after: { role },
-      });
-
-      return true;
+  async accept(
+    transaction: Prisma.TransactionClient,
+    record: InvitationRecord,
+    userId: string,
+  ): Promise<boolean> {
+    const { id, organizationId, role, tokenNonce } = record;
+    const { count } = await transaction.invitation.updateMany({
+      where: { id, organizationId, tokenNonce, status: PENDING },
+      data: { status: 'accepted' },
     });
+
+    if (count === 0) {
+      return false;
+    }
+
+    await transaction.member.create({ data: { organizationId, userId, role } });
+
+    return true;
   }
 }

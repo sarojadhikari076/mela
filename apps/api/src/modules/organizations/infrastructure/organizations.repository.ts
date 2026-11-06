@@ -10,16 +10,15 @@ import {
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
-import { AuditLog } from '#core/audit/audit-log.js';
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
 import { OrganizationSlugTakenError } from '../domain/organization-errors.js';
 
-import { MEMBER_REMOVED_TOPIC, MEMBER_ROLE_CHANGED_TOPIC } from './team-notices.js';
-
 export type MemberRecord = { id: string; userId: string; role: OrganizationRole; joinedAt: Date };
+
+/** The organisation's name and its VAT settings, read under the lock the change needs. */
+export type VatSettingsBefore = { name: string; settings: VatSettings };
 
 const ORGANIZATION_WITH_SUSPENSION = {
   id: true,
@@ -51,18 +50,9 @@ function toMembership(organization: ToMembershipArgs, role: string): Membership 
   };
 }
 
-type AuditedVatArgs = { vatNumber: string | null; vatRateBp: number };
-
-function auditedVat({ vatNumber, vatRateBp }: AuditedVatArgs) {
-  return { vatNumber: vatNumber ?? 'Not registered', vatRateBp: String(vatRateBp) };
-}
-
 @Injectable()
 export class OrganizationsRepository {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly audit: AuditLog,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async createWithOwner(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
     try {
@@ -171,30 +161,27 @@ export class OrganizationsRepository {
   }
 
   /** Locks the row, so parallel saves can't each record the same "before". */
-  setVatSettings(organizationId: string, settings: VatSettings): Promise<void> {
-    return this.prisma.$transaction(async (transaction) => {
-      await transaction.$executeRaw`
-        SELECT 1 FROM organization WHERE id = ${organizationId}::uuid FOR UPDATE`;
+  async lockVatSettings(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+  ): Promise<VatSettingsBefore> {
+    await transaction.$executeRaw`
+      SELECT 1 FROM organization WHERE id = ${organizationId}::uuid FOR UPDATE`;
 
-      const { name, vatNumber, vatRateBp } = await transaction.organization.findUniqueOrThrow({
-        where: { id: organizationId },
-        select: { name: true, vatNumber: true, vatRateBp: true },
-      });
-
-      if (vatNumber === settings.vatNumber && vatRateBp === settings.vatRateBp) {
-        return;
-      }
-
-      await transaction.organization.update({ where: { id: organizationId }, data: settings });
-      await this.audit.record(transaction, {
-        organizationId,
-        action: 'VAT_SETTINGS_CHANGED',
-        targetId: organizationId,
-        targetLabel: name,
-        before: auditedVat({ vatNumber, vatRateBp }),
-        after: auditedVat(settings),
-      });
+    const { name, vatNumber, vatRateBp } = await transaction.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { name: true, vatNumber: true, vatRateBp: true },
     });
+
+    return { name, settings: vatSettingsSchema.parse({ vatNumber, vatRateBp }) };
+  }
+
+  async setVatSettings(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    settings: VatSettings,
+  ): Promise<void> {
+    await transaction.organization.update({ where: { id: organizationId }, data: settings });
   }
 
   async findMember(organizationId: string, id: string): Promise<MemberRecord | null> {
@@ -210,73 +197,43 @@ export class OrganizationsRepository {
     );
   }
 
-  /** Nothing is recorded if the role moved on first, because this change then didn't happen. */
-  setMemberRole(
+  /**
+   * The old role is in the same statement as the write, so a role that moved on first means this
+   * change didn't happen. False then, and nothing is recorded about it.
+   */
+  async setMemberRole(
+    transaction: Prisma.TransactionClient,
     organizationId: string,
-    { id, userId, role: from }: MemberRecord,
+    { id, role: from }: MemberRecord,
     role: OrganizationRole,
-    targetLabel: string,
-  ): Promise<void> {
-    return this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.member.updateMany({
-        where: { id, organizationId, role: from },
-        data: { role },
-      });
-
-      if (count > 0) {
-        await this.audit.record(transaction, {
-          organizationId,
-          action: 'MEMBER_ROLE_CHANGED',
-          targetId: id,
-          targetLabel,
-          before: { role: from },
-          after: { role },
-        });
-        await writeOutboxEvent(transaction, MEMBER_ROLE_CHANGED_TOPIC, {
-          organizationId,
-          userId,
-          before: from,
-          after: role,
-          actorName: this.audit.actorName,
-        });
-      }
+  ): Promise<boolean> {
+    const { count } = await transaction.member.updateMany({
+      where: { id, organizationId, role: from },
+      data: { role },
     });
+
+    return count > 0;
   }
 
-  removeMember(
+  /**
+   * Their door assignments go with them, so rejoining later starts with none. Returns the user
+   * whose membership went, which the notice needs, or null when the row had already gone.
+   */
+  async removeMember(
+    transaction: Prisma.TransactionClient,
     organizationId: string,
-    { id, role }: MemberRecord,
-    targetLabel: string,
-  ): Promise<void> {
-    return this.prisma.$transaction(async (transaction) => {
-      const member = await transaction.member.findFirst({ where: { id, organizationId } });
-      const { count } = await transaction.member.deleteMany({ where: { id, organizationId } });
+    { id }: MemberRecord,
+  ): Promise<string | null> {
+    const member = await transaction.member.findFirst({ where: { id, organizationId } });
+    const { count } = await transaction.member.deleteMany({ where: { id, organizationId } });
 
-      // Their door assignments go with them, so rejoining later starts with none.
-      if (member) {
-        await transaction.eventStaff.deleteMany({
-          where: { organizationId, userId: member.userId },
-        });
-      }
+    if (member) {
+      await transaction.eventStaff.deleteMany({
+        where: { organizationId, userId: member.userId },
+      });
+    }
 
-      if (count > 0) {
-        await this.audit.record(transaction, {
-          organizationId,
-          action: 'MEMBER_REMOVED',
-          targetId: id,
-          targetLabel,
-          before: { role },
-        });
-      }
-
-      if (count > 0 && member) {
-        await writeOutboxEvent(transaction, MEMBER_REMOVED_TOPIC, {
-          organizationId,
-          userId: member.userId,
-          actorName: this.audit.actorName,
-        });
-      }
-    });
+    return count > 0 && member ? member.userId : null;
   }
 
   async listMembers(organizationId: string): Promise<MemberRecord[]> {

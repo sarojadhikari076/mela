@@ -78,3 +78,21 @@ export const memberRemovedSchema = z.object({
   userId: z.uuid(),
   actorName: z.string(),
 });
+
+export type MemberRoleChanged = z.infer<typeof memberRoleChangedSchema>;
+export type MemberRemoved = z.infer<typeof memberRemovedSchema>;
+
+/** Both go in the transaction that moved the member, so the email can't claim what didn't happen. */
+export function writeMemberRoleChanged(
+  transaction: Prisma.TransactionClient,
+  notice: MemberRoleChanged,
+): Promise<void> {
+  return writeOutboxEvent(transaction, MEMBER_ROLE_CHANGED_TOPIC, notice);
+}
+
+export function writeMemberRemoved(
+  transaction: Prisma.TransactionClient,
+  notice: MemberRemoved,
+): Promise<void> {
+  return writeOutboxEvent(transaction, MEMBER_REMOVED_TOPIC, notice);
+}
