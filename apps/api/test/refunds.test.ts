@@ -29,7 +29,7 @@ import { RefundSettlement } from '../src/modules/refunds/application/refund-sett
 import { RefundsOwedHandler } from '../src/modules/refunds/application/refunds-owed.handler.js';
 import { RefundRunsRepository } from '../src/modules/refunds/infrastructure/refund-runs.repository.js';
 import { RefundsRepository } from '../src/modules/refunds/infrastructure/refunds.repository.js';
-import { signTicket, TicketsRepository } from '../src/modules/ticketing/index.js';
+import { signTicket, TicketIssuer, TicketsRepository } from '../src/modules/ticketing/index.js';
 
 import {
   addMember,
@@ -155,7 +155,7 @@ describe('refunds and cancelling', () => {
     const repository = app.get(OrdersRepository, { strict: false });
     const record = await repository.find(order.id);
 
-    await app.get(TicketsRepository, { strict: false }).issue(record as never);
+    await app.get(TicketIssuer, { strict: false }).issue(record as never);
 
     return order;
   }

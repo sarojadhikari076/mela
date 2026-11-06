@@ -11,10 +11,8 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { EventsService } from '../../events/index.js';
 import { priceOf } from '../domain/checkout-price.js';
-import {
-  CheckoutsRepository,
-  LATE_PAYMENT_REFUNDED_TOPIC,
-} from '../infrastructure/checkouts.repository.js';
+import { LATE_PAYMENT_REFUNDED_TOPIC } from '../domain/checkout-topics.js';
+import { CheckoutsRepository } from '../infrastructure/checkouts.repository.js';
 
 const payloadSchema = z.object({ checkoutId: z.uuid() });
 

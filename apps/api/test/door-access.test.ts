@@ -17,7 +17,7 @@ import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 
 import { OrdersRepository } from '../src/modules/orders/index.js';
-import { signTicket, TicketsRepository } from '../src/modules/ticketing/index.js';
+import { signTicket, TicketIssuer } from '../src/modules/ticketing/index.js';
 
 import {
   addMember,
@@ -149,7 +149,7 @@ describe('door staff and gates', () => {
     const order = await prisma.order.findUniqueOrThrow({ where: { checkoutId: id } });
     const record = await app.get(OrdersRepository, { strict: false }).find(order.id);
 
-    await app.get(TicketsRepository, { strict: false }).issue(record as never);
+    await app.get(TicketIssuer, { strict: false }).issue(record as never);
 
     const ticket = await prisma.issuedTicket.findFirstOrThrow({ where: { orderId: order.id } });
 

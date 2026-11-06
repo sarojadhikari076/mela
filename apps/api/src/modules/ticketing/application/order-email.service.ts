@@ -30,6 +30,7 @@ import { signTicket } from '../domain/ticket-credential.js';
 import { renderTicketQr } from '../infrastructure/ticket-qr.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
+import { TicketIssuer } from './ticket-issuer.service.js';
 import { TicketPdfService } from './ticket-pdf.service.js';
 
 /** Enough to get a group in. Beyond this, a mail client would clip the message. */
@@ -50,6 +51,7 @@ export class OrderEmailService {
   constructor(
     private readonly orders: OrdersRepository,
     private readonly tickets: TicketsRepository,
+    private readonly issuer: TicketIssuer,
     private readonly events: EventsService,
     private readonly email: EmailSender,
     private readonly pdf: TicketPdfService,
@@ -207,7 +209,7 @@ export class OrderEmailService {
             : []),
         ],
       });
-      await this.tickets.markAttendeeEmailed(order, ids, to, this.clock.now());
+      await this.issuer.markAttendeeEmailed(order, ids, to, this.clock.now());
     }
   }
 

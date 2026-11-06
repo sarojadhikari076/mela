@@ -4,6 +4,7 @@ import { ClsService } from 'nestjs-cls';
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -14,6 +15,7 @@ import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { parseItemAnswers, parseOrderAnswers, toOrderAnswer } from '../domain/checkout-answers.js';
 import { parseAttendees } from '../domain/checkout-attendees.js';
 import { priceOf } from '../domain/checkout-price.js';
+import { LATE_PAYMENT_REFUNDED_TOPIC } from '../domain/checkout-topics.js';
 import {
   CheckoutsRepository,
   type CheckoutRecord,
@@ -182,7 +184,13 @@ export class CheckoutCompletion {
 
         // Doc 07: paid after the hold ended, and the tickets have since gone.
         await this.gateway.refundPayment(stripeAccountId, paymentIntentId);
-        await this.checkouts.markRefunded(record.organizationId, record.id);
+        await this.prisma.$transaction(async (transaction) => {
+          if (await this.checkouts.markRefunded(transaction, record.organizationId, record.id)) {
+            await writeOutboxEvent(transaction, LATE_PAYMENT_REFUNDED_TOPIC, {
+              checkoutId: record.id,
+            });
+          }
+        });
 
         return 'refunded';
       }

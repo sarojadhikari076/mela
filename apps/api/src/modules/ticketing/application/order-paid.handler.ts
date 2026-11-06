@@ -9,9 +9,9 @@ import {
   ORDER_PAID_TOPIC,
   OrdersRepository,
 } from '../../orders/index.js';
-import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
 import { OrderEmailService } from './order-email.service.js';
+import { TicketIssuer } from './ticket-issuer.service.js';
 
 const payloadSchema = z.object({ orderId: z.uuid() });
 
@@ -20,7 +20,7 @@ export class OrderPaidHandler implements OnModuleInit {
   constructor(
     private readonly registry: DomainEventRegistry,
     private readonly orders: OrdersRepository,
-    private readonly tickets: TicketsRepository,
+    private readonly issuer: TicketIssuer,
     private readonly emails: OrderEmailService,
   ) {}
 
@@ -38,7 +38,7 @@ export class OrderPaidHandler implements OnModuleInit {
       return;
     }
 
-    await this.tickets.issue(order);
+    await this.issuer.issue(order);
 
     // A guest added without an email has nothing sent until someone asks.
     if (!order.emailSentAt && order.sendEmail) {
@@ -62,7 +62,7 @@ export class OrderPaidHandler implements OnModuleInit {
     const order = await this.orders.find(payloadSchema.parse(payload).orderId);
 
     if (order) {
-      await this.tickets.issue(order);
+      await this.issuer.issue(order);
       await this.emails.send(order);
     }
   }

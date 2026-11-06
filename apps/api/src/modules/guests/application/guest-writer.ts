@@ -17,7 +17,7 @@ import {
   OrdersRepository,
   type GuestOrderRecord,
 } from '../../orders/index.js';
-import { TicketsRepository } from '../../ticketing/index.js';
+import { TicketIssuer } from '../../ticketing/index.js';
 import {
   GuestListClosedError,
   GuestNotFoundError,
@@ -53,7 +53,7 @@ export class GuestWriter {
   constructor(
     private readonly guestOrders: GuestOrdersRepository,
     private readonly orders: OrdersRepository,
-    private readonly tickets: TicketsRepository,
+    private readonly issuer: TicketIssuer,
     private readonly holds: HoldsService,
     private readonly basket: BasketService,
     private readonly events: EventsService,
@@ -178,7 +178,7 @@ export class GuestWriter {
       const order = await this.orders.find(orderId);
 
       if (order) {
-        await this.tickets.issue(order);
+        await this.issuer.issue(order);
       }
     }
 

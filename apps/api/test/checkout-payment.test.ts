@@ -15,10 +15,8 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
 import { LatePaymentEmailHandler } from '../src/modules/checkout/application/late-payment-email.handler.js';
-import {
-  CheckoutsRepository,
-  LATE_PAYMENT_REFUNDED_TOPIC,
-} from '../src/modules/checkout/infrastructure/checkouts.repository.js';
+import { LATE_PAYMENT_REFUNDED_TOPIC } from '../src/modules/checkout/domain/checkout-topics.js';
+import { CheckoutsRepository } from '../src/modules/checkout/infrastructure/checkouts.repository.js';
 import { EventsService } from '../src/modules/events/index.js';
 import { HoldsService } from '../src/modules/inventory/index.js';
 import { StripeWebhookProcessor } from '../src/modules/payments/application/stripe-webhook.processor.js';

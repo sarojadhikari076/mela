@@ -14,6 +14,7 @@ import {
 import { EventReminders } from './application/event-reminders.service.js';
 import { OrderEmailService } from './application/order-email.service.js';
 import { OrderPaidHandler } from './application/order-paid.handler.js';
+import { TicketIssuer } from './application/ticket-issuer.service.js';
 import { TicketLookupEmailHandler } from './application/ticket-lookup-email.handler.js';
 import { TicketPdfService } from './application/ticket-pdf.service.js';
 import { TicketLookupsRepository } from './infrastructure/ticket-lookups.repository.js';
@@ -33,11 +34,12 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
     EventRemindersProcessor,
     OrderEmailService,
     OrderPaidHandler,
+    TicketIssuer,
     TicketLookupEmailHandler,
     TicketLookupsRepository,
     TicketPdfService,
     TicketsRepository,
   ],
-  exports: [TicketsRepository],
+  exports: [TicketIssuer, TicketsRepository],
 })
 export class TicketingWorkerModule {}

@@ -9,6 +9,7 @@ import {
 } from './api/order-tickets.controller.js';
 import { TicketLookupsController } from './api/ticket-lookups.controller.js';
 import { OrderTicketsService } from './application/order-tickets.service.js';
+import { TicketIssuer } from './application/ticket-issuer.service.js';
 import { TicketLookupService } from './application/ticket-lookup.service.js';
 import { TicketPdfService } from './application/ticket-pdf.service.js';
 import { TicketLookupsRepository } from './infrastructure/ticket-lookups.repository.js';
@@ -25,9 +26,10 @@ import { TicketsRepository } from './infrastructure/tickets.repository.js';
     OrderTicketsService,
     TicketLookupService,
     TicketLookupsRepository,
+    TicketIssuer,
     TicketPdfService,
     TicketsRepository,
   ],
-  exports: [TicketsRepository],
+  exports: [TicketIssuer, TicketsRepository],
 })
 export class TicketingModule {}

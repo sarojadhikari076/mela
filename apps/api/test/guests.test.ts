@@ -29,7 +29,7 @@ import { OrdersRepository } from '../src/modules/orders/index.js';
 import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
 import { OrderPaidHandler } from '../src/modules/ticketing/application/order-paid.handler.js';
 import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
-import { signTicket, TicketsRepository } from '../src/modules/ticketing/index.js';
+import { signTicket, TicketIssuer, TicketsRepository } from '../src/modules/ticketing/index.js';
 
 import {
   addMember,
@@ -168,10 +168,11 @@ describe('guest lists', () => {
     handler = new OrderPaidHandler(
       { on: () => undefined } as unknown as DomainEventRegistry,
       app.get(OrdersRepository, { strict: false }),
-      app.get(TicketsRepository, { strict: false }),
+      app.get(TicketIssuer, { strict: false }),
       new OrderEmailService(
         app.get(OrdersRepository, { strict: false }),
         app.get(TicketsRepository, { strict: false }),
+        app.get(TicketIssuer, { strict: false }),
         app.get(EventsService, { strict: false }),
         { send, site: EMAIL_SITE } as unknown as EmailSender,
         app.get(TicketPdfService, { strict: false }),

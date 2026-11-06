@@ -32,7 +32,7 @@ import { PayoutAccountWriter } from '../src/modules/payments/application/payout-
 import { EventReminders } from '../src/modules/ticketing/application/event-reminders.service.js';
 import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
 import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
-import { TicketsRepository } from '../src/modules/ticketing/index.js';
+import { TicketIssuer, TicketsRepository } from '../src/modules/ticketing/index.js';
 
 import {
   addMember,
@@ -473,6 +473,7 @@ describe('notification emails', () => {
         new OrderEmailService(
           app.get(OrdersRepository, { strict: false }),
           app.get(TicketsRepository, { strict: false }),
+          app.get(TicketIssuer, { strict: false }),
           app.get(EventsService, { strict: false }),
           email,
           app.get(TicketPdfService, { strict: false }),
