@@ -14,6 +14,7 @@ import {
 import {
   ApiCookieAuth,
   ApiHeader,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiParam,
   ApiProduces,
@@ -105,6 +106,7 @@ export class PromoCodesController {
   @Patch('batches')
   @RequireAbility('write', 'PromoCode')
   @HttpCode(204)
+  @ApiNoContentResponse()
   setBatchStatus(
     @Param('eventId') eventId: string,
     @Body() { name, isActive }: PromoBatchStatusDto,
@@ -140,6 +142,7 @@ export class PromoCodesController {
   @Delete(':promoCodeId')
   @RequireAbility('write', 'PromoCode')
   @HttpCode(204)
+  @ApiNoContentResponse()
   @ApiProblems('conflict')
   remove(
     @Param('eventId') eventId: string,

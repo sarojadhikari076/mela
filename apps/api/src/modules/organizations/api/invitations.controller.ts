@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
-import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import {
@@ -63,6 +63,7 @@ export class InvitationsController {
   @RequireAbility('write', 'Team')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
+  @ApiNoContentResponse()
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
   resend(@Param('invitationId') invitationId: string): Promise<void> {
     return this.invitations.resend(invitationId);
@@ -72,6 +73,7 @@ export class InvitationsController {
   @RequireAbility('write', 'Team')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
+  @ApiNoContentResponse()
   @ApiProblems('unauthorized', 'forbidden', 'notFound')
   revoke(@Param('invitationId') invitationId: string): Promise<void> {
     return this.invitations.revoke(invitationId);

@@ -13,6 +13,7 @@ import {
 import {
   ApiCookieAuth,
   ApiHeader,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiParam,
   ApiProduces,
@@ -137,6 +138,7 @@ export class GuestsController {
   @Post(':guestId/revoke')
   @RequireAbility('write', 'Guest')
   @HttpCode(204)
+  @ApiNoContentResponse()
   @ApiProblems('conflict')
   revoke(@Param('eventId') eventId: string, @Param('guestId') guestId: string): Promise<void> {
     return this.guests.revoke(eventId, guestId);

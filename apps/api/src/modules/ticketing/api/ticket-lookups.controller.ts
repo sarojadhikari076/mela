@@ -1,5 +1,5 @@
 import { Body, Controller, Header, HttpCode, Post } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiAcceptedResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   requestTicketLookupSchema,
@@ -28,6 +28,7 @@ export class TicketLookupsController {
   @Post()
   @Public()
   @HttpCode(202)
+  @ApiAcceptedResponse()
   request(@Body() body: RequestTicketLookupDto): Promise<void> {
     return this.lookups.request(body);
   }

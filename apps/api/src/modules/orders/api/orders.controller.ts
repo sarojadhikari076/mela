@@ -10,7 +10,14 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
+import {
+  ApiAcceptedResponse,
+  ApiCookieAuth,
+  ApiOkResponse,
+  ApiParam,
+  ApiProduces,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   attendeeListSchema,
@@ -210,6 +217,7 @@ export class OrdersController {
   @RequireAbility('write', 'Order')
   @Throttle(ORDER_EMAIL_LIMIT)
   @HttpCode(202)
+  @ApiAcceptedResponse()
   resendEmail(@Param('orderId') orderId: string): Promise<void> {
     return this.changes.resendEmail(orderId);
   }

@@ -11,7 +11,7 @@ import {
   Query,
   type PipeTransform,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import {
   discoveryDecisionSchema,
   isUuid,
@@ -183,6 +183,7 @@ export class PlatformOrganizationsController {
   @Post(':id/suspend')
   @RequirePlatformRole('ADMIN')
   @HttpCode(204)
+  @ApiNoContentResponse()
   suspend(
     @Param('id', TargetIdPipe) id: string,
     @Body() { reason }: PlatformReasonDto,
@@ -193,6 +194,7 @@ export class PlatformOrganizationsController {
   @Post(':id/reinstate')
   @RequirePlatformRole('ADMIN')
   @HttpCode(204)
+  @ApiNoContentResponse()
   reinstate(@Param('id', TargetIdPipe) id: string): Promise<void> {
     return this.actions.reinstateOrganization(id);
   }
@@ -225,6 +227,7 @@ export class PlatformEventsController {
   @Post(':id/discovery')
   @RequirePlatformRole('ADMIN')
   @HttpCode(204)
+  @ApiNoContentResponse()
   decide(
     @Param('id', TargetIdPipe) id: string,
     @Body() decision: PlatformDiscoveryDecisionDto,
@@ -235,6 +238,7 @@ export class PlatformEventsController {
   @Post(':id/take-down')
   @RequirePlatformRole('ADMIN')
   @HttpCode(204)
+  @ApiNoContentResponse()
   takeDown(
     @Param('id', TargetIdPipe) id: string,
     @Body() { reason }: PlatformReasonDto,
@@ -245,6 +249,7 @@ export class PlatformEventsController {
   @Post(':id/restore')
   @RequirePlatformRole('ADMIN')
   @HttpCode(204)
+  @ApiNoContentResponse()
   restore(@Param('id', TargetIdPipe) id: string): Promise<void> {
     return this.actions.restoreEvent(id);
   }
@@ -282,6 +287,7 @@ export class PlatformUsersController {
   @Post(':id/disable')
   @RequirePlatformRole('ADMIN')
   @HttpCode(204)
+  @ApiNoContentResponse()
   disable(
     @Param('id', TargetIdPipe) id: string,
     @Body() { reason }: PlatformReasonDto,
@@ -292,6 +298,7 @@ export class PlatformUsersController {
   @Post(':id/enable')
   @RequirePlatformRole('ADMIN')
   @HttpCode(204)
+  @ApiNoContentResponse()
   enable(@Param('id', TargetIdPipe) id: string): Promise<void> {
     return this.actions.enableUser(id);
   }
@@ -299,6 +306,7 @@ export class PlatformUsersController {
   @Post(':id/reset-two-factor')
   @RequirePlatformRole('ADMIN')
   @HttpCode(204)
+  @ApiNoContentResponse()
   resetTwoFactor(
     @Param('id', TargetIdPipe) id: string,
     @Body() { reason }: PlatformReasonDto,
@@ -309,6 +317,7 @@ export class PlatformUsersController {
   @Put(':id/platform-role')
   @RequirePlatformRole('ADMIN')
   @HttpCode(204)
+  @ApiNoContentResponse()
   setRole(
     @Param('id', TargetIdPipe) id: string,
     @Body() { role }: PlatformRoleChangeDto,

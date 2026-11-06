@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
-import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   cancelOrderSchema,
   createRefundSchema,
@@ -49,6 +49,7 @@ export class RefundsController {
   @Post('cancel')
   @RequireAbility('refund', 'Order')
   @HttpCode(204)
+  @ApiNoContentResponse()
   cancel(@Param('orderId') orderId: string, @Body() body: CancelOrderDto): Promise<void> {
     return this.refunds.cancel(orderId, body);
   }

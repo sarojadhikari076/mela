@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Header, HttpCode, Param, Post, Query } from '@nestjs/common';
-import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   checkinSearchQuerySchema,
@@ -95,6 +95,7 @@ export class CheckinController {
   @Post('tickets/:ticketId/undo')
   @RequireAbility('write', 'Checkin')
   @HttpCode(204)
+  @ApiNoContentResponse()
   undo(@Param('eventId') eventId: string, @Param('ticketId') ticketId: string): Promise<void> {
     return this.checkin.undo(eventId, ticketId);
   }

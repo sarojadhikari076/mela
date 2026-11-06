@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
-import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   assignStaffSchema,
   doorEventListSchema,
@@ -76,6 +76,7 @@ export class DoorController {
   @Delete('events/:eventId/gates/:gateId')
   @RequireAbility('write', 'Door')
   @HttpCode(204)
+  @ApiNoContentResponse()
   archiveGate(@Param('eventId') eventId: string, @Param('gateId') gateId: string): Promise<void> {
     return this.gates.archive(eventId, gateId);
   }

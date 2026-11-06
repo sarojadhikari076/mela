@@ -11,8 +11,10 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import {
+  ApiAcceptedResponse,
   ApiCookieAuth,
   ApiHeader,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiParam,
   ApiProduces,
@@ -97,6 +99,7 @@ export class OrganizationOrderTicketsController {
   @Patch(':orderId/tickets/:ticketId')
   @RequireAbility('write', 'Order')
   @HttpCode(204)
+  @ApiNoContentResponse()
   updateAttendee(
     @Param('orderId') orderId: string,
     @Param('ticketId') ticketId: string,
@@ -111,6 +114,7 @@ export class OrganizationOrderTicketsController {
   @RequireAbility('write', 'Order')
   @Throttle(ORDER_EMAIL_LIMIT)
   @HttpCode(202)
+  @ApiAcceptedResponse()
   sendToAttendee(
     @Param('orderId') orderId: string,
     @Param('ticketId') ticketId: string,

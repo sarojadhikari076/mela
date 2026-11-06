@@ -9,7 +9,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   applyPromoCodeSchema,
@@ -137,6 +137,7 @@ export class CheckoutsController {
   @Public()
   @HttpCode(204)
   @ApiHeader({ name: TOKEN_HEADER, required: true })
+  @ApiNoContentResponse()
   cancel(@Param('id') id: string, @Headers(TOKEN_HEADER) token: string | undefined): Promise<void> {
     return this.checkouts.cancel(id, token);
   }

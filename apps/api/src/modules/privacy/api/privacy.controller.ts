@@ -1,5 +1,5 @@
 import { Body, Controller, Header, HttpCode, Post } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiAcceptedResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   buyerDataExportSchema,
@@ -39,6 +39,7 @@ export class BuyerDataController {
   @Post()
   @Public()
   @HttpCode(202)
+  @ApiAcceptedResponse()
   request(@Body() body: RequestBuyerDataDto): Promise<void> {
     return this.buyer.request(body);
   }

@@ -10,7 +10,7 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import {
   createOrganizationSchema,
@@ -113,6 +113,7 @@ export class OrganizationsController {
   @RequireAbility('write', 'Team')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
+  @ApiNoContentResponse()
   @ApiProblems('forbidden', 'notFound')
   changeRole(
     @Param('memberId') memberId: string,
@@ -126,6 +127,7 @@ export class OrganizationsController {
   @RequireAbility('write', 'Team')
   @HttpCode(204)
   @ApiParam({ name: 'orgId', type: String })
+  @ApiNoContentResponse()
   @ApiProblems('forbidden', 'notFound')
   removeMember(
     @Param('memberId') memberId: string,
