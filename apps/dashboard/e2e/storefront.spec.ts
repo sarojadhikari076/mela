@@ -1,9 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test } from './support';
-
-const STOREFRONT = 'http://localhost:3000';
-const MAILPIT = 'http://localhost:8025';
+import { expect, MAILPIT, STOREFRONT, test } from './support';
 
 async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('First name').fill('Ada');

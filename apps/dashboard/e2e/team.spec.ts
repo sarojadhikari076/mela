@@ -2,11 +2,10 @@ import { randomUUID } from 'node:crypto';
 
 import type { Browser, Page } from '@playwright/test';
 
-import { expect, test, STORAGE_STATE } from './support';
+import { expect, MAILPIT_API, STORAGE_STATE, test } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
-const MAILPIT = 'http://localhost:8025/api/v1';
 const PASSWORD = 'e2e-only-test-password';
 
 const emailAddress = () => `invited-${randomUUID()}@example.com`;
@@ -17,7 +16,7 @@ async function invitationLink(page: Page, to: string): Promise<string> {
 
   await expect(async () => {
     const search = await page.request.get(
-      `${MAILPIT}/search?query=${encodeURIComponent(`to:"${to}"`)}`,
+      `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${to}"`)}`,
     );
     const { messages } = (await search.json()) as { messages: { ID: string }[] };
     const [newest] = messages;
@@ -26,7 +25,7 @@ async function invitationLink(page: Page, to: string): Promise<string> {
       throw new Error('No email yet');
     }
 
-    const message = await page.request.get(`${MAILPIT}/message/${newest.ID}`);
+    const message = await page.request.get(`${MAILPIT_API}/message/${newest.ID}`);
     const { HTML } = (await message.json()) as { HTML: string };
 
     link = /href="([^"]+\/invite#[^"]+)"/.exec(HTML)?.[1] ?? '';

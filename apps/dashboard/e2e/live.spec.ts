@@ -2,9 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Page } from '@playwright/test';
 
-import { expect, STORAGE_STATE, test } from './support';
-
-const STOREFRONT = 'http://localhost:3000';
+import { expect, STORAGE_STATE, STOREFRONT, test } from './support';
 
 /** Buys a free Moonlight ticket in its own tab, so the page under test is never navigated. */
 async function buyFreeTicket(page: Page, email: string): Promise<void> {

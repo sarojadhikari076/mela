@@ -16,7 +16,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     ...devices['Pixel 7'],
-    baseURL: 'http://localhost:3002',
+    baseURL: process.env.DOOR_URL ?? 'http://localhost:3002',
     locale: 'en-GB',
     timezoneId: 'Europe/London',
     trace: 'retain-on-failure',

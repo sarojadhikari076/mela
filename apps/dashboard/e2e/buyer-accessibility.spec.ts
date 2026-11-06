@@ -1,9 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-import { expect, test } from './support';
+import { expect, STOREFRONT, test } from './support';
 
-const STOREFRONT = 'http://localhost:3000';
 /** Doc 03 and doc 04: WCAG 2.2 AA on every buyer journey. */
 const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 

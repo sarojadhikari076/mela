@@ -1,6 +1,6 @@
-import { expect, test, type Page } from './support';
+import { expect, STOREFRONT, test, type Page } from './support';
 
-const EVENT = 'http://localhost:3000/e/riverside-festival-2027';
+const EVENT = `${STOREFRONT}/e/riverside-festival-2027`;
 
 const more = (page: Page, name: string) => page.getByRole('button', { name: `One more ${name}` });
 

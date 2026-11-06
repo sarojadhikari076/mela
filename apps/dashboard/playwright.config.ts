@@ -19,7 +19,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: 'http://localhost:3001',
+    baseURL: process.env.DASHBOARD_URL ?? 'http://localhost:3001',
     locale: 'en-GB',
     timezoneId: 'Europe/London',
     trace: 'retain-on-failure',

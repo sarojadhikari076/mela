@@ -1,9 +1,6 @@
 import type { APIRequestContext } from '@playwright/test';
 
-import { expect, FINANCE, signIn, STORAGE_STATE, test, type Page } from './support';
-
-const API = 'http://localhost:4000/v1';
-const DASHBOARD = 'http://localhost:3001';
+import { API, DASHBOARD, expect, FINANCE, signIn, STORAGE_STATE, test, type Page } from './support';
 
 /** Seeded by `pnpm db:seed`: another organiser, so nothing here touches Riverside's data. */
 const HARBOUR = { name: 'Harbour Sound Co.', event: 'Harbour Lights Weekender' };

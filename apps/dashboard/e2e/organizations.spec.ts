@@ -1,20 +1,19 @@
 import { BRAND_COLORS, BRAND_COLOR_IDS, brandColorId } from '@ticketpulse/contracts';
 
 import {
-  expect,
-  test,
   ADMIN,
+  expect,
   FINANCE,
   NEW_ORGANISER_STATE,
+  openEvent,
   organizationName,
   organizationPicker,
   SEEDED_ORGANIZATION,
   signIn,
   STORAGE_STATE,
-  openEvent,
+  STOREFRONT,
+  test,
 } from './support';
-
-const STOREFRONT = 'http://localhost:3000';
 
 test.describe('as the owner', () => {
   test.use({ storageState: STORAGE_STATE });
@@ -33,7 +32,11 @@ test.describe('as the owner', () => {
 
     const organisation = page.getByRole('tabpanel', { name: 'General' });
 
-    await expect(organisation).toContainText(SEEDED_ORGANIZATION.name);
+    // The name is an editable field, so it is the field's value and not the panel's text.
+    await expect(organisation.getByLabel('Organisation name')).toHaveValue(
+      SEEDED_ORGANIZATION.name,
+    );
+    await expect(organisation).toContainText(SEEDED_ORGANIZATION.slug);
     await expect(organisation).toContainText('Owner');
   });
 
@@ -58,6 +61,14 @@ test.describe('the brand colour', () => {
    */
   test('a colour can be picked, and it accents the whole dashboard', async ({ page }) => {
     const root = page.locator('html');
+    /**
+     * The swatch, not the radio. `Radio.Content` draws a pressable label over the input: that is
+     * what an organiser clicks and what React Aria listens to, so the input sits behind it and
+     * Playwright rightly refuses to click it. The `radio` role is still asserted below, which is
+     * what guards against the version of this screen that had no radio at all.
+     */
+    const swatch = (name: string) =>
+      page.locator('label[data-slot="radio-content"]', { hasText: new RegExp(`^${name}$`) });
 
     await page.goto('/settings');
 
@@ -76,7 +87,7 @@ test.describe('the brand colour', () => {
       BRAND_COLOR_IDS[(BRAND_COLOR_IDS.indexOf(current) + 1) % BRAND_COLOR_IDS.length] ?? 'INDIGO';
     const otherName = BRAND_COLORS[other].label;
 
-    await page.getByRole('radio', { name: otherName }).click();
+    await swatch(otherName).click();
 
     // It saves on the click, so the page it is on repaints without a reload.
     await expect(page.getByText(`Brand colour set to ${otherName}`)).toBeVisible();
@@ -89,7 +100,7 @@ test.describe('the brand colour', () => {
 
     // Put it back, so nothing else in the run, and nobody's own database, sees a colour it did
     // not expect.
-    await page.getByRole('radio', { name: BRAND_COLORS[current].label }).click();
+    await swatch(BRAND_COLORS[current].label).click();
     await expect(root).toHaveAttribute('data-brand', current);
   });
 

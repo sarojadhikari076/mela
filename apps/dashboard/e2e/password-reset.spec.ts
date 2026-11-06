@@ -1,6 +1,5 @@
-import { expect, test, type Page } from './support';
+import { expect, MAILPIT_API, test, type Page } from './support';
 
-const MAILPIT = 'http://localhost:8025/api/v1';
 const OLD_PASSWORD = 'e2e-only-test-password';
 const NEW_PASSWORD = 'e2e-only-new-password';
 
@@ -10,7 +9,7 @@ async function resetLink(page: Page, to: string): Promise<string> {
 
   await expect(async () => {
     const search = await page.request.get(
-      `${MAILPIT}/search?query=${encodeURIComponent(`to:"${to}" subject:"Reset your"`)}`,
+      `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${to}" subject:"Reset your"`)}`,
     );
     const { messages } = (await search.json()) as { messages: { ID: string }[] };
     const [newest] = messages;
@@ -19,7 +18,7 @@ async function resetLink(page: Page, to: string): Promise<string> {
       throw new Error('No email yet');
     }
 
-    const message = await page.request.get(`${MAILPIT}/message/${newest.ID}`);
+    const message = await page.request.get(`${MAILPIT_API}/message/${newest.ID}`);
     const { HTML } = (await message.json()) as { HTML: string };
 
     link = /href="([^"]+\/reset-password#[^"]+)"/.exec(HTML)?.[1] ?? '';
@@ -104,7 +103,7 @@ test('asking for an address with no account says the same, and sends nothing', a
   await page.waitForTimeout(3000);
 
   const search = await page.request.get(
-    `${MAILPIT}/search?query=${encodeURIComponent(`to:"${email}"`)}`,
+    `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${email}"`)}`,
   );
 
   expect(((await search.json()) as { messages: unknown[] }).messages).toHaveLength(0);
@@ -162,7 +161,7 @@ test('a signed-in person changes their password on Security', async ({ page, bro
 
   await expect(async () => {
     const search = await page.request.get(
-      `${MAILPIT}/search?query=${encodeURIComponent(`to:"${email}" subject:"password was changed"`)}`,
+      `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${email}" subject:"password was changed"`)}`,
     );
     const { messages } = (await search.json()) as { messages: unknown[] };
 

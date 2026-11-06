@@ -9,6 +9,10 @@ packages/api-client/src/generated/
 packages/db/src/generated/
 packages/db/prisma/migrations/
 
+# Worktrees other sessions are working in. They are whole checkouts of this repository, so
+# formatting or linting them would reach into someone else's branch.
+.claude/
+
 # Build output
 dist/
 .next/

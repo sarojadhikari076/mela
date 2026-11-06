@@ -4,6 +4,7 @@ import {
   API,
   buyTicket,
   DOOR,
+  DOOR_APP,
   expect,
   openMoonlight,
   resultOf,
@@ -115,7 +116,7 @@ test('a ticket let in elsewhere while this phone had no signal is flagged after 
 
   const signedIn = await admin.request.post(`${API}/auth/sign-in/email`, {
     data: { email: 'admin@ticketpulse.com', password: 'Admin@123' },
-    headers: { Origin: 'http://localhost:3002' },
+    headers: { Origin: DOOR_APP },
   });
 
   expect(signedIn.ok()).toBe(true);
@@ -130,7 +131,7 @@ test('a ticket let in elsewhere while this phone had no signal is flagged after 
   const moonlight = events.items.find(({ name: event }) => event === 'Moonlight Jazz Night');
   const scanned = await admin.request.post(
     `${API}/organizations/${riverside?.id ?? ''}/events/${moonlight?.id ?? ''}/checkin/scans`,
-    { data: { credential, clientId: randomUUID() }, headers: { Origin: 'http://localhost:3002' } },
+    { data: { credential, clientId: randomUUID() }, headers: { Origin: DOOR_APP } },
   );
 
   expect(((await scanned.json()) as { outcome: string }).outcome).toBe('ADMITTED');

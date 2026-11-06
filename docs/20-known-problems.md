@@ -35,9 +35,12 @@ whole register, and it is not loaded into an AI session automatically.
   scope sat on the dashboard shell, so every popover, dialog and toast stayed red, because HeroUI
   portals them to `document.body`. Both were found by driving the running app, neither by reading
   the code. The brand picker now has a spec in `apps/dashboard/e2e/organizations.spec.ts` — it
-  asks for the swatches by the `radio` role, which is exactly what the broken version had none of
-  — but **it has never been run**, because the owner's `pnpm dev` holds port 3000. Every selector
-  in it was checked against the running dashboard by hand. It reads the current colour and puts
+  asks for the swatches by the `radio` role, which is exactly what the broken version had none of.
+  **It has now been run, and it failed twice — both times its own fault, not the product's.** The
+  settings assertion read the organisation name as panel text after `4ca3973` turned it into an
+  editable field, and the swatch click targeted the `radio` element while `Radio.Content` draws a
+  pressable label over it, which is what an organiser actually clicks. Both are fixed, and the
+  role assertion that guards the original bug is untouched. It reads the current colour and puts
   it back rather than assuming the seed's, so `pnpm test:e2e:dev` can run it against the owner's
   own database without failing or leaving a colour behind. The empty states, skeletons, the
   sticky bar and Finance's paging are still untested.
@@ -69,9 +72,17 @@ whole register, and it is not loaded into an AI session automatically.
   is still proportional to the number of events. Give the endpoint a page and an `eventIds` filter
   when an organiser has enough events for it to matter.
 
+- **A worktree left inside the repository makes `pnpm format:check`, and so `pnpm check`, fail.**
+  The merged UI and UX session left a whole checkout at
+  `.claude/worktrees/ui-ux-custom-branding-dc1c70`, and Prettier walked into it: 90 of the 102
+  files it complained about were someone else's branch, not this one. `.prettierignore` now has
+  `.claude/`, which is right whatever the worktree's state, since formatting another branch's
+  files from here would be wrong. `turbo run lint` was never affected, because it only visits this
+  repository's own workspaces. The worktree itself is still registered — `git worktree list` shows
+  it, on a branch that is fully merged — so it can be removed whenever the owner wants.
 - **`pnpm check` failed once with "[vitest-pool]: Worker forks emitted error",** on 5 November 2026, and passed unchanged on an immediate re-run. `turbo.json` runs 20 tasks at a time and eight are Vitest projects that fork their own workers, so a loaded machine can run out. A second apparent sighting the same day was something else entirely, a real lint error that killed its sibling tasks, and three consecutive runs after that passed 44 of 44. So it is rare rather than routine: if it returns, cap Vitest's workers or turbo's concurrency, with a measurement rather than a guess.
-- **`pnpm check`, `pnpm build` and `pnpm test:integration` kill a running `pnpm dev`.** `apps/api`'s build starts with `rm -rf dist`, so the `node --watch dist/main-http.js` the dev stack runs loses its entry point and stops listening. It happened on 5 November 2026: the API served nothing on port 4000 while every Next.js app stayed up, so pages rendered their "couldn't reach the server" states and the browser suite's sign-in failed. Touching `apps/api/dist/main-http.js` did **not** bring it back that time, and the wedged process had to be stopped by hand. **Stop `pnpm dev` before running any of those three commands.** A build that writes into a new directory and swaps it, or a dev script that doesn't share `dist` with the build, would remove the hazard for good.
-- **`pnpm test:e2e` refuses to start while anything holds port 3000.** It prints "Port 3000 is in use. Stop pnpm dev first", and `pnpm test:e2e:dev` is the alternative, which writes to the development database. Worth knowing, because a `pnpm dev` left running by another session is easy to miss: find it with `lsof -nP -iTCP:3000 -sTCP:LISTEN` and stop the `pnpm turbo run dev` process, not the Next.js ones, or the watcher restarts them.
+- **`pnpm check`, `pnpm build` and `pnpm test:integration` restart a running `pnpm dev`'s API.** They used to wedge it: `apps/api`'s build began `rm -rf dist`, so the `node --watch dist/main-http.js` the dev stack runs lost its entry point and stopped listening, which happened on 5 November 2026 and cost a browser-test run. `build.sh` now compiles into `dist.next` and renames it into place, so the watcher sees one change and restarts cleanly instead of losing its entry point. What is left is a restart of the dev API and worker of about two seconds, which recovers on its own, and `pnpm test:e2e` causes the same during its build. Building the API somewhere else was tried and did not help: Node's `--watch` restarts on the new directory appearing under `apps/api/` regardless (doc 14, decision 314). Stopping `pnpm dev` first still avoids it.
+- **`pnpm test:e2e` used to refuse to start while anything held port 3000.** It now runs on 3100 to 3102 and 4100, from `.env.e2e`, so a `pnpm dev` can stay up through a run. Only a second browser run clashes, and the guard says so. If you do need to stop a dev stack left by another session, find it with `lsof -nP -iTCP:3000 -sTCP:LISTEN` and stop the `pnpm turbo run dev` process, not the Next.js ones, or the watcher restarts them.
 - **The integration suite proves migrations on PostgreSQL 18 only.** `apps/api/test/support/global-setup.ts` uses `postgres:18.6-alpine`, which is why a backfill that called `uuidv7()`, an 18-only function, passed every run while it would have stopped a first deploy on 17. `pnpm check:migrations` now reads the migration SQL and fails on anything newer than 17, but that is a check on vocabulary, not behaviour. Replaying the chain against the floor version is the real proof, and it needs the owner's answer on which PostgreSQL Neon gives them.
 
 - **Phase 4's live tables are not moved.** The drawers and the polling read through the query cache; every page's table is still a server component that a live signal refreshes. Nothing is broken by that — it is decision 296's hybrid working as designed — but doc 18's `router.refresh()` ratchet has barely moved, 51 to 50, and will not until the tables do. Doc 18's open question 9 asks which ones are worth it.

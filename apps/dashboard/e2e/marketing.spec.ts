@@ -1,6 +1,4 @@
-import { expect, test } from './support';
-
-const STOREFRONT = 'http://localhost:3000';
+import { expect, STOREFRONT, test } from './support';
 
 test.describe('marketing pages', () => {
   test('organisers reach the pages from the header, and sign-up from each', async ({ page }) => {

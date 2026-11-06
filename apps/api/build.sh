@@ -10,6 +10,11 @@
 # from the old build to the new one in a single rename, which the watcher sees as a change and
 # restarts cleanly. Stale files from deleted sources still go, because the directory is replaced
 # rather than written over.
+#
+# Building somewhere else was tried, so that `pnpm test:e2e` would leave this directory alone, and
+# reverted: the dev API restarted anyway, because Node's `--watch` reacts to a new directory under
+# `apps/api/`, and turbo's `seed` task runs `dist/seed.js`, which such a build never writes. See
+# doc 14, decision 314.
 set -euo pipefail
 
 cd "$(dirname "$0")"

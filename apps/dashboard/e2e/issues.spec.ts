@@ -1,13 +1,20 @@
-import { expect, FINANCE, openEvent, signIn, STORAGE_STATE, test, type Page } from './support';
-
-const STOREFRONT = 'http://localhost:3000';
-const MAILPIT = 'http://localhost:8025/api/v1';
+import {
+  expect,
+  FINANCE,
+  MAILPIT_API,
+  openEvent,
+  signIn,
+  STORAGE_STATE,
+  STOREFRONT,
+  test,
+  type Page,
+} from './support';
 
 type Mail = { ID: string; Subject: string };
 
 async function mailTo(page: Page, email: string): Promise<Mail[]> {
   const response = await page.request.get(
-    `${MAILPIT}/search?query=${encodeURIComponent(`to:"${email}"`)}`,
+    `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${email}"`)}`,
   );
 
   return ((await response.json()) as { messages: Mail[] }).messages;
@@ -22,7 +29,7 @@ async function linkFrom(page: Page, email: string, subject: string): Promise<str
 
     expect(mail).toBeDefined();
 
-    const message = await page.request.get(`${MAILPIT}/message/${mail?.ID ?? ''}`);
+    const message = await page.request.get(`${MAILPIT_API}/message/${mail?.ID ?? ''}`);
     const { HTML } = (await message.json()) as { HTML: string };
 
     link = /href="([^"]+\/issues\/IR-[^"]+)"/.exec(HTML)?.[1] ?? '';

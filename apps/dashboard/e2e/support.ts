@@ -1,7 +1,19 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
+/**
+ * Where the apps are. `pnpm test:e2e` sets these to its own port block, so a run can sit beside a
+ * `pnpm dev` instead of evicting it. The defaults are the dev stack's, which is what
+ * `pnpm test:e2e:dev` drives.
+ */
+export const STOREFRONT = process.env.WEB_URL ?? 'http://localhost:3000';
+export const DASHBOARD = process.env.DASHBOARD_URL ?? 'http://localhost:3001';
+export const DOOR_APP = process.env.DOOR_URL ?? 'http://localhost:3002';
+export const API = `${process.env.API_URL ?? 'http://localhost:4000'}/v1`;
+export const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8025';
+export const MAILPIT_API = `${MAILPIT}/api/v1`;
+
 /** Our own apps, which mark the page once React has hydrated it. Mailpit and Stripe don't. */
-const HYDRATED_ORIGINS = /^http:\/\/localhost:300[0-2]$/;
+const HYDRATED_ORIGINS = new Set([STOREFRONT, DASHBOARD, DOOR_APP]);
 
 /**
  * Waits until React has hydrated and every streamed section has arrived. Typing into a form before
@@ -9,7 +21,7 @@ const HYDRATED_ORIGINS = /^http:\/\/localhost:300[0-2]$/;
  * to be swapped in.
  */
 export async function untilHydrated(page: Page): Promise<void> {
-  if (HYDRATED_ORIGINS.test(new URL(page.url()).origin)) {
+  if (HYDRATED_ORIGINS.has(new URL(page.url()).origin)) {
     // A section that was abandoned, as by Not found, leaves an empty one behind, so only waiting
     // content counts.
     await page.waitForFunction(

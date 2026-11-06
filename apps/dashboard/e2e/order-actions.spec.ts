@@ -1,10 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
-import { expect, SEEDED_ORGANIZATION, STORAGE_STATE, test, type Page } from './support';
-
-const STOREFRONT = 'http://localhost:3000';
-const API = 'http://localhost:4000/v1';
+import {
+  API,
+  DASHBOARD,
+  expect,
+  MAILPIT_API,
+  SEEDED_ORGANIZATION,
+  STORAGE_STATE,
+  STOREFRONT,
+  test,
+  type Page,
+} from './support';
 
 async function fillBuyer(page: Page, email: string) {
   await page.getByLabel('First name').fill('Ada');
@@ -55,7 +62,7 @@ async function openOrder(page: Page, code: string) {
 }
 
 async function mailTo(email: string): Promise<{ ID: string; Subject: string }[]> {
-  const response = await fetch(`http://localhost:8025/api/v1/search?query=to:${email}`);
+  const response = await fetch(`${MAILPIT_API}/search?query=to:${email}`);
   const { messages } = (await response.json()) as { messages: { ID: string; Subject: string }[] };
 
   return messages;
@@ -217,7 +224,7 @@ test.describe('order actions', () => {
 
     const name = `E2E Bulk ${String(Date.now())}`;
     const { request } = page;
-    const headers = { Origin: 'http://localhost:3001' };
+    const headers = { Origin: DASHBOARD };
     const memberships = (await (await request.get(`${API}/organizations`)).json()) as {
       items: { id: string; slug: string }[];
     };
