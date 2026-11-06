@@ -14,10 +14,10 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 - **A UI and UX pass and organiser brand colours are merged into main.** `pnpm check`,
-  `pnpm build` and `pnpm test:integration` pass, and the owner is testing it by hand on a
-  restarted `pnpm dev`. The brand picker has a spec now; **nothing in the pass has ever been run
-  in a browser, and two bugs reached the owner because of it** (doc 20). **Next: `pnpm test:e2e`,
-  once the owner frees port 3000.**
+  `pnpm build` and `pnpm test:integration` pass, and the owner has tried the colours in a browser:
+  they work. The brand picker has a spec now, but **nothing in the pass has ever been run by a
+  browser test, and two bugs reached the owner because of it** (doc 20). **Next: `pnpm test:e2e`.**
+  The dev stack was last started from a session that has ended, so expect to start it yourself.
 - **Phase:** preparing for the release gate and a first real sale. The owner has opened the gate:
   deployment, a GitHub repository and live Stripe are the work now. The platform stack is doc 10's
   as decided (Vercel, Railway, Neon, R2, Cloudflare, Resend). **AWS and Terraform were considered
