@@ -27,6 +27,7 @@ export type AttendeeEmailProps = EventFacts & {
  */
 export function AttendeeEmail({
   site,
+  brand,
   buyerName,
   eventName,
   organiserName,
@@ -44,6 +45,7 @@ export function AttendeeEmail({
   return (
     <EmailLayout
       audience="buyer"
+      brand={brand}
       footer={`Sold by ${organiserName}. TicketPulse issues these tickets on their behalf, and sent this because ${buyerName} gave us your address. Please keep this email private: anyone with its QR codes can use your tickets.`}
       hero={
         <EventHero

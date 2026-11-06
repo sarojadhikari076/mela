@@ -28,6 +28,7 @@ import {
 } from '../../lib/basket';
 import { browserApi, saveCheckoutToken } from '../../lib/browser-api';
 import { OptionField } from '../option-field';
+import { StickyActionBar } from '../sticky-action-bar';
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.
@@ -290,57 +291,52 @@ export function TicketPicker({
         }
       />
       {onSale.length > 0 && (
-        <div
-          className={`fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur-sm ${
-            count === 0 ? 'lg:hidden' : ''
-          }`}
-        >
-          <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-3 sm:px-8">
-            {error && <Problem message={error} />}
-            <div className="flex items-center justify-between gap-4">
-              {count === 0 ? (
-                <>
-                  <span className="font-semibold">
-                    {fromPrice === 'Free' ? fromPrice : `From ${fromPrice ?? ''}`}
+        <StickyActionBar isCompactOnly={count === 0} label="Your basket">
+          {error && <Problem message={error} />}
+          <div className="flex items-center justify-between gap-4">
+            {count === 0 ? (
+              <>
+                <span className="font-semibold">
+                  {fromPrice === 'Free' ? fromPrice : `From ${fromPrice ?? ''}`}
+                </span>
+                <a className={buttonVariants()} href="#tickets">
+                  <Ticket aria-hidden />
+                  Get tickets
+                </a>
+              </>
+            ) : (
+              <>
+                <div className="flex min-w-0 flex-col">
+                  <span className="text-sm text-muted">
+                    {formatPlural(count, hasAddOn ? 'item' : 'ticket')}
                   </span>
-                  <a className={buttonVariants()} href="#tickets">
-                    <Ticket aria-hidden />
-                    Get tickets
-                  </a>
-                </>
-              ) : (
-                <>
-                  <div className="flex flex-col">
-                    <span className="text-sm text-muted">
-                      {formatPlural(count, hasAddOn ? 'item' : 'ticket')}
-                    </span>
-                    <span className="font-semibold tabular-nums">
-                      {hasPricedChoice && 'From '}
-                      {formatMoney({ amountMinor: subtotal, currency: 'GBP' })}
-                      <span className="text-sm font-normal text-muted"> all fees included</span>
-                    </span>
-                  </div>
-                  <Button
-                    isPending={isSending || isLeaving}
-                    size="lg"
-                    onPress={() => void checkout()}
-                  >
-                    {({ isPending }) => (
-                      <>
-                        {isPending ? (
-                          <Spinner color="current" size="sm" />
-                        ) : (
-                          <ArrowRight aria-hidden />
-                        )}
-                        Continue
-                      </>
-                    )}
-                  </Button>
-                </>
-              )}
-            </div>
+                  <span className="font-semibold tabular-nums">
+                    {hasPricedChoice && 'From '}
+                    {formatMoney({ amountMinor: subtotal, currency: 'GBP' })}
+                    <span className="text-sm font-normal text-muted"> all fees included</span>
+                  </span>
+                </div>
+                <Button
+                  className="shrink-0"
+                  isPending={isSending || isLeaving}
+                  size="lg"
+                  onPress={() => void checkout()}
+                >
+                  {({ isPending }) => (
+                    <>
+                      {isPending ? (
+                        <Spinner color="current" size="sm" />
+                      ) : (
+                        <ArrowRight aria-hidden />
+                      )}
+                      Continue
+                    </>
+                  )}
+                </Button>
+              </>
+            )}
           </div>
-        </div>
+        </StickyActionBar>
       )}
     </>
   );

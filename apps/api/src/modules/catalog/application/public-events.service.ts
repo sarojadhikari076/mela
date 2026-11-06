@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { isOfferedAddOn, isPubliclyListed } from '@ticketpulse/contracts';
 import type {
+  BrandColorId,
   OptionGroupView,
   PublicAvailability,
   PublicEvent,
@@ -28,6 +29,9 @@ const PUBLIC_STATES: Partial<Record<TicketTypeView['salesState'], PublicTicket['
 };
 
 const UPCOMING_LIMIT = 24;
+
+/** Who sells an event, and the colour their page is accented with. */
+type Organiser = { name: string; brandColor: BrandColorId };
 
 function toPublicOptions(
   ticket: TicketTypeView,
@@ -66,14 +70,14 @@ export class PublicEventsService {
 
   private async asEventTenant<Result>(
     slug: string,
-    work: (id: string, organiserName: string) => Promise<Result>,
+    work: (id: string, organiser: Organiser) => Promise<Result>,
   ): Promise<Result> {
     const { id, organizationId, organization } = await this.events.findPublicBySlug(slug);
 
     return this.cls.run(() => {
       this.tenant.enter(organizationId);
 
-      return work(id, organization.name);
+      return work(id, organization);
     });
   }
 
@@ -83,9 +87,10 @@ export class PublicEventsService {
   }
 
   find(slug: string): Promise<PublicEvent> {
-    return this.asEventTenant(slug, async (id, organiserName) => ({
+    return this.asEventTenant(slug, async (id, organiser) => ({
       ...(await this.events.find(id)),
-      organiserName,
+      organiserName: organiser.name,
+      brandColor: organiser.brandColor,
     }));
   }
 

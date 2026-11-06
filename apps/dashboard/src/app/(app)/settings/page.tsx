@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 
+import { BrandColorForm } from '../../../components/settings/brand-color-form';
 import { OrganizationNameForm } from '../../../components/settings/organization-name-form';
 import { PayoutsCard } from '../../../components/settings/payouts-card';
 import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
@@ -70,6 +71,13 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                 {organization && ORGANIZATION_ROLE_LABELS[organization.role]}
               </Fact>
             </dl>
+            {organization && (
+              <BrandColorForm
+                brandColor={organization.brandColor}
+                canEdit={roleCan(organization.role, 'write', 'Organization')}
+                organizationId={organization.id}
+              />
+            )}
           </div>
         </Panel>
       ),

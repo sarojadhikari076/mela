@@ -1,9 +1,11 @@
 import { CreditCard } from '@gravity-ui/icons';
+import { pageQuerySchema } from '@ticketpulse/contracts';
 import { formatCount, formatMoney } from '@ticketpulse/i18n';
 import type { Metadata } from 'next';
 
 import { EventRevenueTable } from '../../../components/orders/event-revenue-table';
 import { FinanceDownload } from '../../../components/orders/finance-download';
+import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { describeRange, readSalesRange } from '../../../lib/sales-range';
 import {
   getActiveMembership,
@@ -27,12 +29,17 @@ const TITLE = 'Finance';
 const DESCRIPTION = 'Track sales, fees and what reaches your bank.';
 
 export type FinancePageProps = {
-  searchParams: Promise<{ days?: string | string[] }>;
+  searchParams: Promise<ListQuery & { days?: string | string[] }>;
 };
 
 export default async function FinancePage({ searchParams }: FinancePageProps) {
   const organization = await getActiveMembership();
-  const days = readSalesRange((await searchParams).days);
+  const params = await searchParams;
+  const days = readSalesRange(params.days);
+  // Revenue by event is a summary of what's already been fetched, and the figures are ranked
+  // against the whole set, so the page is cut here rather than asked for: the API's own list is a
+  // lookup the Events page reads too (doc 14).
+  const window = readListParams(pageQuerySchema, params);
   const [sales, trend, byEvent] = organization
     ? await Promise.all([
         getOrganizationSales(organization.id),
@@ -65,13 +72,15 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
 
   const events = await getEventDirectory(organization.id);
   const byId = new Map(events.map((event) => [event.id, event]));
-  const rows = byEvent.items
+  const ranked = byEvent.items
     .map((row) => {
       const event = byId.get(row.eventId);
 
       return { ...row, name: event?.name ?? 'Archived event', slug: event?.slug ?? null };
     })
     .sort((first, second) => second.gross.amountMinor - first.gross.amountMinor);
+  const start = (window.page - 1) * window.pageSize;
+  const rows = ranked.slice(start, start + window.pageSize);
   const period = describeRange(days);
   const platformFee = {
     ...sales.gross,
@@ -79,25 +88,25 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title={TITLE} description={DESCRIPTION} />
+    <ListScope>
+      <div className="flex flex-col gap-6">
+        <PageHeader title={TITLE} description={DESCRIPTION} />
 
-      <KpiGroup columns={4}>
-        <Kpi label="Buyers paid" value={formatMoney(sales.gross)} detail="All time" />
-        <Kpi
-          detail="Stripe's processing fee comes off this"
-          label="You receive"
-          value={formatMoney(sales.organiserReceives)}
-        />
-        <Kpi detail="All time" label="TicketPulse fees" value={formatMoney(platformFee)} />
-        <Kpi
-          detail={`${formatCount(sales.itemCount)} tickets and items`}
-          label="Orders"
-          value={formatCount(sales.orderCount)}
-        />
-      </KpiGroup>
+        <KpiGroup columns={4}>
+          <Kpi label="Buyers paid" value={formatMoney(sales.gross)} detail="All time" />
+          <Kpi
+            detail="Stripe's processing fee comes off this"
+            label="You receive"
+            value={formatMoney(sales.organiserReceives)}
+          />
+          <Kpi detail="All time" label="TicketPulse fees" value={formatMoney(platformFee)} />
+          <Kpi
+            detail={`${formatCount(sales.itemCount)} tickets and items`}
+            label="Orders"
+            value={formatCount(sales.orderCount)}
+          />
+        </KpiGroup>
 
-      <ListScope>
         <Panel
           action={<RangeTabs />}
           description={
@@ -116,15 +125,15 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
         >
           <SalesChart points={trend.points} />
         </Panel>
-      </ListScope>
 
-      <section aria-label="Revenue by event" className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold">By event</h2>
-          <FinanceDownload organizationId={organization.id} />
-        </div>
-        <EventRevenueTable rows={rows} />
-      </section>
-    </div>
+        <section aria-label="Revenue by event" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-semibold">By event</h2>
+            <FinanceDownload organizationId={organization.id} />
+          </div>
+          <EventRevenueTable page={{ total: ranked.length, ...window }} rows={rows} />
+        </section>
+      </div>
+    </ListScope>
   );
 }

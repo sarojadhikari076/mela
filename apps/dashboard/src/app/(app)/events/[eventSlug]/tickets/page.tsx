@@ -11,6 +11,7 @@ import {
   getTicketTypes,
 } from '../../../../../lib/server/session';
 import { toBoardTickets } from '../../../../../lib/ticket-timing';
+import { PageFill } from '../../../../../shared/shell/page-fill';
 
 export const metadata: Metadata = { title: 'Tickets · TicketPulse' };
 
@@ -28,7 +29,7 @@ export default async function EventTicketsPage({ params }: EventRouteProps) {
   ]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
+    <PageFill>
       <div className="lg:hidden">
         <EventTabs canEdit={canEdit} eventId={event.id} />
       </div>
@@ -41,6 +42,6 @@ export default async function EventTicketsPage({ params }: EventRouteProps) {
         ticketTypes={toBoardTickets(ticketTypes, event)}
         canEdit={canEdit}
       />
-    </div>
+    </PageFill>
   );
 }

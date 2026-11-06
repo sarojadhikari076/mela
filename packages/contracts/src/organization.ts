@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { brandColorSchema } from './branding.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 
 /** The organization roles from docs/03-product-requirements.md. */
@@ -52,17 +53,28 @@ export const createOrganizationSchema = z.object({
 });
 
 /**
- * Renaming changes the name only. The slug stays, because it is an address: doc 05 reserves
- * `/o/<slug>` for the organiser page, and an address that moves breaks every link to it.
+ * What an organisation's settings page may change. The slug is not here: it is an address, doc 05
+ * reserves `/o/<slug>` for the organiser page, and an address that moves breaks every link to it.
+ * Each field is optional, so one card can save without sending what another card holds, and each
+ * change that lands is recorded on its own.
  */
-export const renameOrganizationSchema = z.strictObject({
+export const organizationNameSchema = z.strictObject({
   name: createOrganizationSchema.shape.name,
 });
+
+export const updateOrganizationSchema = z
+  .strictObject({
+    name: organizationNameSchema.shape.name.optional(),
+    brandColor: brandColorSchema.optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0, 'Change something');
 
 export const organizationSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   slug: z.string(),
+  /** The colour this organiser's pages, dashboard and email are accented with. */
+  brandColor: brandColorSchema,
 });
 
 /** An organization as seen by one of its members. */
@@ -172,7 +184,8 @@ export function canManageMember(actor: OrganizationRole, target: OrganizationRol
 
 export type OrganizationRole = z.infer<typeof organizationRoleSchema>;
 export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
-export type RenameOrganizationInput = z.infer<typeof renameOrganizationSchema>;
+export type OrganizationNameInput = z.infer<typeof organizationNameSchema>;
+export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
 export type Organization = z.infer<typeof organizationSchema>;
 export type Membership = z.infer<typeof membershipSchema>;
 export type MembershipList = z.infer<typeof membershipListSchema>;

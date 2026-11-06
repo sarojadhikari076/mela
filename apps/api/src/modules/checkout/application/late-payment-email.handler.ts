@@ -58,7 +58,7 @@ export class LatePaymentEmailHandler implements OnModuleInit {
         site,
         firstName: checkout.firstName || 'there',
         eventName: event.name,
-        organiserName: await this.events.organiserName(checkout.eventId),
+        organiserName: (await this.events.organiser(checkout.eventId)).name,
         amount: formatMoney({
           amountMinor: priceOf(checkout).totalMinor,
           currency: z.enum(SUPPORTED_CURRENCIES).parse(checkout.currency),

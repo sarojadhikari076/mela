@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { brandColorSchema } from './branding.js';
 import { FEE_MODES, OPTION_GROUP_TYPES } from './catalog.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
@@ -214,6 +215,8 @@ export const publicEventSchema = z.object({
   coverImageUrl: z.url().nullable(),
   logoImageUrl: z.url().nullable(),
   organiserName: z.string(),
+  /** The organiser's brand colour, so their page is accented with it. */
+  brandColor: brandColorSchema,
   startsAt: z.iso.datetime(),
   endsAt: z.iso.datetime(),
 });

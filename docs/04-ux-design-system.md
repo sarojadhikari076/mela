@@ -46,7 +46,7 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 
 **Avoid:** purple gradients, glassmorphism everywhere, generic hero illustrations, stock dashboard card grids, and icons in coloured circles.
 
-**Worth using on event pages:** a bar pinned to the bottom on phones with the all-in price and the buy button (DICE), and add to calendar with one clear host line (Humanitix).
+**Worth using on event pages:** a bar pinned to the bottom on phones with the all-in price and the buy button (DICE), and add to calendar with one clear host line (Humanitix). That bar is `StickyActionBar`: it measures itself into `--sticky-bar-height`, and the site footer leaves that much room below itself, so the bar never covers the end of the page (decision 311).
 
 ## Theming
 
@@ -56,7 +56,20 @@ HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.c
 
 Our only changes to the preset are the text contrast fixes in the second block of `theme.css`, each measured, the field rules below them, and an edge on tick boxes and radios, with round radios (doc 14, decisions 149, 163, 164 and 176). Don't add others. Before adding a custom style, check whether a HeroUI variant already does the job. Fields take no `variant`, so they can't drift apart.
 
-**Organiser branding:** each organiser picks a brand colour. The system derives a full accessible scale in OKLCH and adjusts it until text contrast passes AA, so no organiser can publish an unreadable page. The colour fills the page glow when an event has no artwork, and can tint highlights. Primary buttons stay red.
+**Organiser branding:** each organiser picks one of **ten brand colours**, not a free hex (doc 14, decision 307). The ten are in `packages/contracts/src/branding.ts`, each chosen in OKLCH at a lightness where white text on it passes AA and the colour itself stands out from the light and the dark page by 3:1. `branding.spec.ts` measures all three for every colour, so no organiser can publish an unreadable page and no edit to the list can make one.
+
+The colour is `--accent` inside a `data-brand` scope, so it reaches every HeroUI component at once: primary buttons, links, focus rings, chips and charts. `packages/ui/theme.css` holds the ten blocks and re-derives the accent family the preset derives on `:root`; `brand-theme.spec.ts` checks the stylesheet against the list. It also fills the page glow when an event has no artwork, and the accent in that organiser's emails.
+
+| Carries the organiser's colour | Stays TicketPulse red |
+|---|---|
+| The dashboard shell, and everything in it | Sign-in, sign-up and password pages |
+| An event's public page, its checkout and its help page | The platform console |
+| The dashboard's live preview of an event page | Marketing and legal pages |
+| Buyers' emails about that organiser's events | Account and security emails |
+
+Red is the default, so an organiser who never chooses sees no change.
+
+**Corners come from one token.** HeroUI derives `xs`, `xl`, `2xl`, `3xl` and `4xl` from `--radius` and leaves `sm`, `md` and `lg` at Tailwind's defaults, so `theme.css` fills those three in too. `rounded-lg` is the card's own radius, so a bordered box on a page matches the card it stands in for (decision 309).
 
 ## Email
 
@@ -67,7 +80,8 @@ Every email uses one frame from `packages/emails/src/components` (doc 14, decisi
 - **Account and team emails** are calm: a small red label, a heading in sentence case, short paragraphs, the facts, a panel with a coloured edge for anything to check, and at most one button. Red stays the action colour, so warnings are amber and security alerts dark red.
 - **Tickets** are stubs: "Admit one", the name and holder, a dashed tear, the QR code on white in every theme, and the door code as text for blocked images.
 - **Footer:** the wordmark, why this person got it and who to ask, links for buyers or for organisers, and a line saying it's a service email with no marketing.
-- **Dark mode:** the page stays light by default. Apple Mail and others that read a style block get dark surfaces through classes, and the QR code stays on white.
+- **Dark mode:** the page stays light by default. Apple Mail and others that read a style block get dark surfaces through classes, and the QR code stays on white. On a dark page the sheet would otherwise be the same near-black as the page behind it, so it sits a step above it and takes a hairline edge, which is what the grey page does for it in light mode.
+- **The accent is the organiser's brand colour,** from the same list as the pages, written as hex because mail clients read no variables. TicketPulse's own emails keep the house red.
 - **Phones:** 600px wide at most, with less side padding and a smaller hero title below 480px.
 
 Run `pnpm emails:preview` to render every email to `packages/emails/preview/`, and `--send` to see them in Mailpit.
@@ -152,6 +166,7 @@ Settings
 | Settings | Organisation and event settings are tabbed pages with the open tab in the address, so a link can open one. `UrlTabs` for separate panels, and `EventForm`'s `tabs` layout for one form across tabs, which opens the first tab with a problem when a save fails |
 | Slide-over panels | Every drawer opens from the right, including phone navigation. Use `SideDrawer`, which sizes the panel: on `DrawerContent`, a width moves the whole drawer to the left of the page. Drawers are for quick work without losing your place, not for reading something that has its own page. Editing an event has its own page, and only creating one uses a drawer |
 | Card and table views | Lists that benefit from artwork offer both, with the choice remembered in a cookie. Choosing an event opens its overview. Its "⋯" menu goes to its settings |
+| Page height | A page whose main thing should fill the window wraps it in `PageFill`, which marks itself `data-page-fill` so the event layout knows to be exactly as tall as the window. `ListPage` is `PageFill`. An empty section uses `EmptyState` with `isFill`, so it is as tall as the list it replaces instead of a small box above a field of background |
 | Lists | Every table is one `DataGrid`, inside a `ListScope`, with `ListToolbar` above it, on a `ListPage`. The table fills the height left over, its rows scroll under a fixed header, and paging sits on the table's own surface, always in view. Search, filters, sort and page live in the address, so a view can be shared and the back button works, and the server does the work. A change keeps the old rows on screen, dimmed, until the new ones arrive. A filter that returns nothing says what to try, and only a list with no data at all offers the main action |
 | Saved table views | Filters and columns persist per user |
 | Inline edit | Capacity and price updates in the table |

@@ -1,3 +1,4 @@
+import type { BrandColorId } from '@ticketpulse/contracts';
 import type { ReactNode } from 'react';
 import {
   Body,
@@ -13,6 +14,7 @@ import {
   Text,
 } from 'react-email';
 
+import { accentOf, BrandProvider } from './brand.js';
 import { CLASS, COLORS, DARK_MODE_CSS, FONT_STYLESHEET, FONTS, text } from './theme.js';
 
 /** Where the email's own links and images point, from the API's environment. */
@@ -85,6 +87,8 @@ export type EmailLayoutProps = {
   hero?: ReactNode;
   /** Why this person got it, and who to ask. */
   footer: ReactNode;
+  /** The organiser's colour. Left out by TicketPulse's own emails, which stay red. */
+  brand?: BrandColorId;
   children: ReactNode;
 };
 
@@ -100,9 +104,11 @@ export function EmailLayout({
   label,
   hero,
   footer,
+  brand,
   children,
 }: EmailLayoutProps) {
   const links = FOOTER_LINKS[audience];
+  const accent = accentOf(brand);
 
   return (
     <Html dir="ltr" lang="en-GB">
@@ -126,48 +132,59 @@ export function EmailLayout({
         }}
       >
         <Container style={{ margin: '0 auto', maxWidth: '600px', width: '100%' }}>
+          {/*
+            The header, the hero and the card are one sheet. On the light page the grey behind it
+            is enough to say so; on a dark page everything is near-black, so the sheet gets a
+            hairline edge and a background a step above the page instead (doc 04).
+          */}
           <Section
-            style={{
-              backgroundColor: COLORS.stage,
-              borderBottom: `3px solid ${COLORS.accent}`,
-              borderRadius: '10px 10px 0 0',
-            }}
+            className={CLASS.frame}
+            style={{ border: '1px solid transparent', borderRadius: '10px' }}
           >
-            <Row>
-              <Column className="tp-pad" style={{ padding: '20px 32px' }}>
-                <Link href={site.webUrl} style={{ textDecoration: 'none' }}>
-                  <Wordmark isLarge site={site} />
-                </Link>
-              </Column>
-              {label && (
-                <Column
-                  align="right"
-                  className="tp-pad"
-                  style={{ padding: '20px 32px', verticalAlign: 'middle' }}
-                >
-                  <Text
-                    style={{
-                      ...text.label,
-                      color: COLORS.stageMuted,
-                      fontFamily: FONTS.mono,
-                      letterSpacing: '0.06em',
-                      textAlign: 'right',
-                    }}
-                  >
-                    {label}
-                  </Text>
+            <Section
+              className={CLASS.header}
+              style={{
+                backgroundColor: COLORS.stage,
+                borderBottom: `3px solid ${accent}`,
+                borderRadius: '10px 10px 0 0',
+              }}
+            >
+              <Row>
+                <Column className="tp-pad" style={{ padding: '20px 32px' }}>
+                  <Link href={site.webUrl} style={{ textDecoration: 'none' }}>
+                    <Wordmark isLarge site={site} />
+                  </Link>
                 </Column>
-              )}
-            </Row>
-          </Section>
+                {label && (
+                  <Column
+                    align="right"
+                    className="tp-pad"
+                    style={{ padding: '20px 32px', verticalAlign: 'middle' }}
+                  >
+                    <Text
+                      style={{
+                        ...text.label,
+                        color: COLORS.stageMuted,
+                        fontFamily: FONTS.mono,
+                        letterSpacing: '0.06em',
+                        textAlign: 'right',
+                      }}
+                    >
+                      {label}
+                    </Text>
+                  </Column>
+                )}
+              </Row>
+            </Section>
 
-          {hero}
+            <BrandProvider brand={brand}>{hero}</BrandProvider>
 
-          <Section
-            className={CLASS.card}
-            style={{ backgroundColor: COLORS.card, borderRadius: '0 0 10px 10px' }}
-          >
-            {children}
+            <Section
+              className={CLASS.card}
+              style={{ backgroundColor: COLORS.card, borderRadius: '0 0 10px 10px' }}
+            >
+              <BrandProvider brand={brand}>{children}</BrandProvider>
+            </Section>
           </Section>
 
           <Section style={{ padding: '28px 32px 0' }} className="tp-pad">

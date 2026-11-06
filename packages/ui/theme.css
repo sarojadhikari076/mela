@@ -166,6 +166,121 @@
   .disclosure__trigger {
     @apply flex w-full items-center justify-between gap-2 text-sm font-medium text-foreground;
   }
+
+  /*
+   * An alert reads as a sentence with a mark beside it, not as two columns. The preset pads the
+   * mark on all four sides and leaves a 16px gap, which drops it half a line below the text it
+   * belongs to and opens a channel between them. Giving the mark the height of the first line and
+   * centring it there lands it on that line, whether the alert leads with a title or a
+   * description.
+   */
+  .alert {
+    @apply gap-3;
+  }
+
+  .alert__indicator {
+    @apply h-5 shrink-0 p-0;
+  }
+
+  .alert:has(.alert__title) .alert__indicator {
+    @apply h-6;
+  }
+
+  .alert__content {
+    @apply gap-0.5;
+  }
+}
+
+/*
+ * Organiser branding (doc 04). An organisation picks one of the ten colours in
+ * `packages/contracts/src/branding.ts`, and `data-brand` on the shell says which, so the whole
+ * subtree — buttons, links, focus rings, chips, charts — takes that colour instead of the house
+ * red. Nothing is computed at run time: every colour was measured against every surface before it
+ * shipped, and `brand-theme.spec.ts` checks the blocks below against that list.
+ *
+ * HeroUI derives the rest of the accent family from `--accent` on `:root`, which a subtree can't
+ * inherit, so the same derivations are repeated here with the preset's own mixes. They're the only
+ * place in this file that copies HeroUI, and the spec pins them to a comment there.
+ */
+[data-brand] {
+  --accent-foreground: oklch(99.11% 0 0);
+  --focus: var(--accent);
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
+  --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
+  --accent-soft-foreground: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%);
+  --accent-soft-hover: color-mix(in oklab, var(--accent) 20%, transparent);
+}
+
+.dark [data-brand],
+[data-brand].dark {
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+  --accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);
+  --accent-soft-hover: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+
+[data-brand='RED'] {
+  --accent: oklch(58.14% 0.2349 27.99);
+}
+
+[data-brand='ORANGE'] {
+  --accent: oklch(57.25% 0.16 46);
+}
+
+[data-brand='AMBER'] {
+  --accent: oklch(56.5% 0.1225 70);
+}
+
+[data-brand='GREEN'] {
+  --accent: oklch(54.25% 0.1425 150);
+}
+
+[data-brand='TEAL'] {
+  --accent: oklch(54.75% 0.0925 193);
+}
+
+[data-brand='BLUE'] {
+  --accent: oklch(55.75% 0.15 250);
+}
+
+[data-brand='INDIGO'] {
+  --accent: oklch(57.5% 0.21 280);
+}
+
+[data-brand='VIOLET'] {
+  --accent: oklch(58.75% 0.23 310);
+}
+
+[data-brand='PINK'] {
+  --accent: oklch(58.75% 0.22 352);
+}
+
+[data-brand='SLATE'] {
+  --accent: oklch(55.75% 0.035 255);
+}
+
+/*
+ * An event with no artwork has no colour of its own, so the organiser's fills the glow behind the
+ * top of its page instead (doc 04).
+ */
+@utility brand-glow {
+  background-image: radial-gradient(
+    60% 100% at 50% 0,
+    color-mix(in oklab, var(--accent) 45%, transparent),
+    transparent 70%
+  );
+}
+
+/*
+ * The preset derives `xs`, `xl`, `2xl`, `3xl` and `4xl` from `--radius`, and leaves `sm`, `md` and
+ * `lg` at Tailwind's own 2px, 6px and 8px. So a hand-made `rounded-lg` box sat beside a HeroUI
+ * Card with two different corners, 8px against 6px, which is the sort of thing you see without
+ * being able to name it. Filling the three in from `--radius` puts every corner on one ladder, and
+ * `lg` is the card's own radius, because that is what a bordered box on a page is standing in for.
+ */
+@theme inline {
+  --radius-sm: var(--radius);
+  --radius-md: calc(var(--radius) * 2);
+  --radius-lg: calc(var(--radius) * 3);
 }
 
 /* Next sets `--font-display-face` on <html>. A theme token of the same name would refer to itself. */

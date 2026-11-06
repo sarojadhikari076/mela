@@ -1,3 +1,5 @@
+import type { BrandColorId } from '@ticketpulse/contracts';
+
 import {
   Actions,
   Block,
@@ -25,6 +27,8 @@ export type OrderNoticeEmailProps = {
   note?: string | null;
   eventName: string;
   organiserName: string;
+  /** The organiser's colour. */
+  brand?: BrandColorId;
   /** Null when the notice isn't about one order. */
   orderCode: string | null;
   /** Null when no ticket on the order still works. */
@@ -42,6 +46,7 @@ export function OrderNoticeEmail({
   note = null,
   eventName,
   organiserName,
+  brand,
   orderCode,
   url,
   urlLabel = 'View your tickets',
@@ -49,6 +54,7 @@ export function OrderNoticeEmail({
   return (
     <EmailLayout
       audience="buyer"
+      brand={brand}
       footer={`Questions about this booking? Ask ${organiserName}, who runs ${eventName}. TicketPulse sells tickets on their behalf.`}
       {...(orderCode && { label: orderCode })}
       preview={paragraphs[0] ? `${heading}. ${paragraphs[0]}` : heading}

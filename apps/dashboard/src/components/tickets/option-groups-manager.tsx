@@ -16,7 +16,6 @@ import {
   DropdownMenu,
   DropdownPopover,
   DropdownRoot,
-  EmptyStateRoot,
   Heading,
   Label,
   Paragraph,
@@ -29,11 +28,13 @@ import {
   type OptionGroupView,
 } from '@ticketpulse/contracts';
 import { formatMoney } from '@ticketpulse/i18n';
+import { EmptyState } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/labels/ticket-labels';
+import { PageFill } from '../../shared/shell/page-fill';
 
 import { OptionGroupDrawer } from './option-group-drawer';
 
@@ -253,7 +254,7 @@ export function OptionGroupsManager({
   }
 
   return (
-    <section aria-label="Options" className="flex flex-col gap-4">
+    <PageFill aria-label="Options" role="region">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <Heading level={2} className="text-lg">
@@ -274,58 +275,62 @@ export function OptionGroupsManager({
       </div>
 
       {groups.length === 0 ? (
-        <EmptyStateRoot className="flex flex-col items-center gap-4 rounded-3xl border border-separator px-6 py-10 text-center">
-          <div className="flex flex-col gap-1">
-            <Heading level={3} className="text-base">
-              No options yet
-            </Heading>
-            <Paragraph size="sm" className="text-muted">
-              {canEdit
-                ? 'Start from a common one, and change it to suit your event.'
-                : 'Options that buyers are asked will show here.'}
-            </Paragraph>
-          </div>
-          {canEdit && (
-            <div className="flex flex-wrap justify-center gap-2">
-              {OPTION_GROUP_PRESETS.map((preset) => (
+        <EmptyState
+          isFill
+          headingLevel="h3"
+          icon={Sliders}
+          title="No options yet"
+          action={
+            canEdit && (
+              <>
+                {OPTION_GROUP_PRESETS.map((preset) => (
+                  <Button
+                    key={preset.label}
+                    variant="secondary"
+                    onPress={() => {
+                      setPanel({ preset });
+                    }}
+                  >
+                    {preset.label}
+                  </Button>
+                ))}
                 <Button
-                  key={preset.label}
-                  variant="secondary"
+                  variant="ghost"
                   onPress={() => {
-                    setPanel({ preset });
+                    setPanel({});
                   }}
                 >
-                  {preset.label}
+                  <Pencil aria-hidden />
+                  Start from scratch
                 </Button>
-              ))}
-              <Button
-                variant="ghost"
-                onPress={() => {
-                  setPanel({});
-                }}
-              >
-                Start from scratch
-              </Button>
-            </div>
-          )}
-        </EmptyStateRoot>
+              </>
+            )
+          }
+        >
+          {canEdit
+            ? 'Start from a common one, and change it to suit your event.'
+            : 'Options that buyers are asked will show here.'}
+        </EmptyState>
       ) : (
-        <ul className="flex flex-col divide-y divide-separator rounded-3xl border border-separator">
-          {groups.map((group) => (
-            <OptionRow
-              key={group.id}
-              canEdit={canEdit}
-              group={group}
-              ticketNames={names}
-              onEdit={() => {
-                setPanel({ group });
-              }}
-              onRemove={() => {
-                setRemoving(group);
-              }}
-            />
-          ))}
-        </ul>
+        // The title and its action stay put and only the list scrolls, as the ticket board does.
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <ul className="flex flex-col divide-y divide-separator rounded-lg border border-border">
+            {groups.map((group) => (
+              <OptionRow
+                key={group.id}
+                canEdit={canEdit}
+                group={group}
+                ticketNames={names}
+                onEdit={() => {
+                  setPanel({ group });
+                }}
+                onRemove={() => {
+                  setRemoving(group);
+                }}
+              />
+            ))}
+          </ul>
+        </div>
       )}
 
       {panel && (
@@ -348,6 +353,6 @@ export function OptionGroupsManager({
           onConfirm={() => void remove(removing)}
         />
       )}
-    </section>
+    </PageFill>
   );
 }

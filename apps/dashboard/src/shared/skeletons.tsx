@@ -1,60 +1,116 @@
-import { Skeleton } from '@heroui/react';
+import { Card, Skeleton } from '@heroui/react';
+import type { ReactNode } from 'react';
 
+import { KpiGroup, type KpiGroupProps } from './charts/kpi';
 import { DataGridSkeleton } from './data/data-grid';
+import { PageFill } from './shell/page-fill';
 
 const CARD_COUNT = 6;
+const BOARD_COLUMNS = 3;
+const BOARD_CARDS = 3;
+const PANEL_ROWS = 4;
 
+/**
+ * A skeleton is a promise about the layout, so each piece here is built from the component it
+ * stands in for, at the same size: `PageFill` and `DataGrid` for a list, `KpiGroup` for the
+ * figures, and `Card` with a panel's own padding for a panel. Only the text inside is a
+ * placeholder, so nothing moves when the real thing arrives (doc 04).
+ */
+
+/** `PageHeader`: a `text-2xl` heading over a `text-base` line. */
 function Header() {
   return (
-    <div className="flex flex-col gap-2">
-      <Skeleton className="h-8 w-56 rounded-md" />
-      <Skeleton className="h-5 w-80 max-w-full rounded-md" />
+    <div className="flex flex-col gap-1">
+      <Skeleton className="h-8 w-64 max-w-full rounded-md" />
+      <Skeleton className="h-6 w-96 max-w-full rounded-md" />
     </div>
   );
 }
 
+/** `ListToolbar`: a search field, one filter, and nothing on the right until it's known. */
 function Toolbar() {
   return (
-    <div className="flex gap-2">
-      <Skeleton className="h-9 w-72 max-w-full rounded-md" />
-      <Skeleton className="h-9 w-40 rounded-md" />
+    <div className="flex flex-wrap items-center gap-2">
+      <Skeleton className="h-10 w-full rounded-md sm:w-72 md:h-9" />
+      <Skeleton className="h-10 w-40 rounded-md md:h-9" />
     </div>
   );
 }
 
-export type KpisProps = { count?: number };
+export type KpiCellProps = { hasChart?: boolean };
 
-function Kpis({ count = 4 }: KpisProps) {
+/** One `Kpi`: label, figure, detail, and room for the sparkline under it. */
+function KpiCell({ hasChart = true }: KpiCellProps) {
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg lg:grid-cols-4">
+    <div className="flex min-w-0 flex-col gap-1 p-5">
+      <Skeleton className="h-5 w-24 rounded-md" />
+      <Skeleton className="h-8 w-32 rounded-md" />
+      <Skeleton className="h-5 w-20 rounded-md" />
+      {hasChart && <Skeleton className="mt-2 h-8 w-full rounded-md" />}
+    </div>
+  );
+}
+
+export type KpisProps = { columns?: KpiGroupProps['columns']; count?: number; hasChart?: boolean };
+
+function Kpis({ columns = 4, count = columns, hasChart = true }: KpisProps) {
+  return (
+    <KpiGroup columns={columns}>
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="flex flex-col gap-2 bg-surface p-5">
-          <Skeleton className="h-4 w-20 rounded-md" />
-          <Skeleton className="h-7 w-32 rounded-md" />
-          <Skeleton className="h-4 w-24 rounded-md" />
-        </div>
+        <KpiCell key={index} hasChart={hasChart} />
       ))}
-    </div>
+    </KpiGroup>
   );
 }
 
-export type PanelProps = { className?: string };
+export type PanelSkeletonProps = { className?: string; children: ReactNode };
 
-function Panel({ className = '' }: PanelProps) {
+/** `Panel`: the same card, padding and gap, with a `text-base` heading at the top. */
+function PanelSkeleton({ className = '', children }: PanelSkeletonProps) {
   return (
-    <div className={`flex flex-col gap-4 rounded-lg bg-surface p-5 ${className}`}>
-      <Skeleton className="h-5 w-32 rounded-md" />
-      <Skeleton className="h-60 w-full rounded-md" />
-    </div>
+    <Card className={`gap-4 p-5 ${className}`}>
+      <div className="flex items-start justify-between gap-4">
+        <Skeleton className="h-6 w-32 rounded-md" />
+      </div>
+      {children}
+    </Card>
   );
 }
 
-export type PageProps = { children: React.ReactNode };
+export type ChartPanelProps = { className?: string };
+
+function ChartPanel({ className = '' }: ChartPanelProps) {
+  return (
+    <PanelSkeleton className={className}>
+      <Skeleton className="h-60 w-full rounded-md" />
+    </PanelSkeleton>
+  );
+}
+
+export type RowsPanelProps = { className?: string; rows?: number };
+
+function RowsPanel({ className = '', rows = PANEL_ROWS }: RowsPanelProps) {
+  return (
+    <PanelSkeleton className={className}>
+      <div className="flex flex-col gap-3">
+        {Array.from({ length: rows }, (_, index) => (
+          <Skeleton key={index} className="h-12 w-full rounded-md" />
+        ))}
+      </div>
+    </PanelSkeleton>
+  );
+}
+
+export type PageProps = { children: ReactNode; isFill?: boolean };
 
 /** Shares a boundary's semantics, so a screen reader hears one "Loading" and no placeholders. */
-function Page({ children }: PageProps) {
-  return (
-    <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-6" role="status">
+function Page({ children, isFill = false }: PageProps) {
+  const shared = { 'aria-busy': true as const, 'aria-label': 'Loading', role: 'status' };
+
+  return isFill ? (
+    <PageFill {...shared}>{children}</PageFill>
+  ) : (
+    <div {...shared} className="flex flex-col gap-6">
       {children}
     </div>
   );
@@ -64,7 +120,7 @@ export type ListPageSkeletonProps = { hasHeader?: boolean };
 
 export function ListPageSkeleton({ hasHeader = true }: ListPageSkeletonProps) {
   return (
-    <Page>
+    <Page isFill>
       {hasHeader && <Header />}
       <Toolbar />
       <DataGridSkeleton />
@@ -76,11 +132,12 @@ export function DashboardSkeleton() {
   return (
     <Page>
       <Header />
-      <Kpis count={3} />
-      <div className="grid gap-6 xl:grid-cols-3">
-        <Panel className="xl:col-span-2" />
-        <Panel />
+      <Kpis columns={3} />
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <ChartPanel className="xl:col-span-2" />
+        <RowsPanel rows={3} />
       </div>
+      <RowsPanel />
     </Page>
   );
 }
@@ -88,10 +145,10 @@ export function DashboardSkeleton() {
 export function EventOverviewSkeleton() {
   return (
     <Page>
-      <Kpis />
-      <div className="grid gap-6 xl:grid-cols-3">
-        <Panel className="xl:col-span-2" />
-        <Panel />
+      <Kpis columns={4} hasChart={false} />
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <ChartPanel className="xl:col-span-2" />
+        <RowsPanel rows={3} />
       </div>
     </Page>
   );
@@ -104,14 +161,14 @@ export function EventCardsSkeleton() {
       <Toolbar />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {Array.from({ length: CARD_COUNT }, (_, index) => (
-          <div key={index} className="overflow-hidden rounded-lg bg-surface">
+          <Card key={index} className="overflow-hidden p-0">
             <Skeleton className="aspect-[2/1] w-full rounded-none" />
             <div className="flex flex-col gap-2 p-4">
               <Skeleton className="h-5 w-3/4 rounded-md" />
               <Skeleton className="h-4 w-1/2 rounded-md" />
               <Skeleton className="h-4 w-2/3 rounded-md" />
             </div>
-          </div>
+          </Card>
         ))}
       </div>
     </Page>
@@ -120,15 +177,15 @@ export function EventCardsSkeleton() {
 
 export function BoardSkeleton() {
   return (
-    <Page>
-      <div className="flex gap-4 overflow-hidden">
-        {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} className="flex w-80 shrink-0 flex-col gap-3 rounded-lg bg-surface p-4">
+    <Page isFill>
+      <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
+        {Array.from({ length: BOARD_COLUMNS }, (_, column) => (
+          <Card key={column} className="w-80 shrink-0 gap-3 p-4">
             <Skeleton className="h-5 w-32 rounded-md" />
-            <Skeleton className="h-20 w-full rounded-md" />
-            <Skeleton className="h-20 w-full rounded-md" />
-            <Skeleton className="h-20 w-full rounded-md" />
-          </div>
+            {Array.from({ length: BOARD_CARDS }, (_, card) => (
+              <Skeleton key={card} className="h-20 w-full rounded-md" />
+            ))}
+          </Card>
         ))}
       </div>
     </Page>

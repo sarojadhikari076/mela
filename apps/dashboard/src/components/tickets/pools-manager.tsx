@@ -3,7 +3,6 @@
 import { Pencil, Plus } from '@gravity-ui/icons';
 import {
   Button,
-  EmptyStateRoot,
   Heading,
   Paragraph,
   TableBody,
@@ -17,6 +16,7 @@ import {
 } from '@heroui/react';
 import type { PoolView } from '@ticketpulse/contracts';
 import { formatCount } from '@ticketpulse/i18n';
+import { EmptyState } from '@ticketpulse/ui';
 import { useState } from 'react';
 
 import { PoolDialog } from './pool-dialog';
@@ -59,14 +59,9 @@ export function PoolsManager({ organizationId, eventId, pools, canEdit }: PoolsM
       </div>
 
       {pools.length === 0 ? (
-        <EmptyStateRoot className="flex flex-col items-center gap-1 rounded-3xl border border-separator px-6 py-10 text-center">
-          <Heading level={3} className="text-base">
-            No shared capacity yet
-          </Heading>
-          <Paragraph size="sm" className="text-muted">
-            You only need this if several tickets draw on the same limit.
-          </Paragraph>
-        </EmptyStateRoot>
+        <EmptyState headingLevel="h3" title="No shared capacity yet">
+          You only need this if several tickets draw on the same limit.
+        </EmptyState>
       ) : (
         <TableRoot>
           <TableScrollContainer>

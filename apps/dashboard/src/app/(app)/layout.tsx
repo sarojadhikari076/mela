@@ -89,7 +89,12 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
     <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
       <QueryProvider>
         <LiveProvider events={events} organizationId={active.id}>
-          <div className="flex h-dvh overflow-hidden">
+          {/*
+           * The organisation's colour accents everything inside it: buttons, links, focus rings,
+           * chips and charts. `packages/ui/theme.css` holds the ten blocks, and TicketPulse's own
+           * pages — sign-in, the platform console — stay red by not carrying this (doc 04).
+           */}
+          <div className="flex h-dvh overflow-hidden" data-brand={active.brandColor}>
             <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>
 
             <div className="flex min-w-0 flex-1 flex-col">

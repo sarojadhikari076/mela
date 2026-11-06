@@ -1181,7 +1181,7 @@
         ]
       },
       "patch": {
-        "operationId": "OrganizationsController_rename",
+        "operationId": "OrganizationsController_update",
         "parameters": [
           {
             "name": "orgId",
@@ -1197,7 +1197,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RenameOrganizationDto"
+                "$ref": "#/components/schemas/UpdateOrganizationDto"
               }
             }
           }
@@ -12558,6 +12558,21 @@
           "slug": {
             "type": "string"
           },
+          "brandColor": {
+            "type": "string",
+            "enum": [
+              "RED",
+              "ORANGE",
+              "AMBER",
+              "GREEN",
+              "TEAL",
+              "BLUE",
+              "INDIGO",
+              "VIOLET",
+              "PINK",
+              "SLATE"
+            ]
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -12592,6 +12607,7 @@
           "id",
           "name",
           "slug",
+          "brandColor",
           "role",
           "suspension"
         ],
@@ -12663,6 +12679,21 @@
                 "slug": {
                   "type": "string"
                 },
+                "brandColor": {
+                  "type": "string",
+                  "enum": [
+                    "RED",
+                    "ORANGE",
+                    "AMBER",
+                    "GREEN",
+                    "TEAL",
+                    "BLUE",
+                    "INDIGO",
+                    "VIOLET",
+                    "PINK",
+                    "SLATE"
+                  ]
+                },
                 "role": {
                   "type": "string",
                   "enum": [
@@ -12697,6 +12728,7 @@
                 "id",
                 "name",
                 "slug",
+                "brandColor",
                 "role",
                 "suspension"
               ],
@@ -12735,6 +12767,21 @@
                 "slug": {
                   "type": "string"
                 },
+                "brandColor": {
+                  "type": "string",
+                  "enum": [
+                    "RED",
+                    "ORANGE",
+                    "AMBER",
+                    "GREEN",
+                    "TEAL",
+                    "BLUE",
+                    "INDIGO",
+                    "VIOLET",
+                    "PINK",
+                    "SLATE"
+                  ]
+                },
                 "role": {
                   "type": "string",
                   "enum": [
@@ -12769,6 +12816,7 @@
                 "id",
                 "name",
                 "slug",
+                "brandColor",
                 "role",
                 "suspension"
               ],
@@ -12814,27 +12862,55 @@
           },
           "slug": {
             "type": "string"
+          },
+          "brandColor": {
+            "type": "string",
+            "enum": [
+              "RED",
+              "ORANGE",
+              "AMBER",
+              "GREEN",
+              "TEAL",
+              "BLUE",
+              "INDIGO",
+              "VIOLET",
+              "PINK",
+              "SLATE"
+            ]
           }
         },
         "required": [
           "id",
           "name",
-          "slug"
+          "slug",
+          "brandColor"
         ],
         "additionalProperties": false
       },
-      "RenameOrganizationDto": {
+      "UpdateOrganizationDto": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 100
+          },
+          "brandColor": {
+            "type": "string",
+            "enum": [
+              "RED",
+              "ORANGE",
+              "AMBER",
+              "GREEN",
+              "TEAL",
+              "BLUE",
+              "INDIGO",
+              "VIOLET",
+              "PINK",
+              "SLATE"
+            ]
           }
         },
-        "required": [
-          "name"
-        ],
         "additionalProperties": false
       },
       "VatSettingsDto_Output": {
@@ -14982,6 +15058,21 @@
           "organiserName": {
             "type": "string"
           },
+          "brandColor": {
+            "type": "string",
+            "enum": [
+              "RED",
+              "ORANGE",
+              "AMBER",
+              "GREEN",
+              "TEAL",
+              "BLUE",
+              "INDIGO",
+              "VIOLET",
+              "PINK",
+              "SLATE"
+            ]
+          },
           "startsAt": {
             "type": "string",
             "format": "date-time",
@@ -15009,6 +15100,7 @@
           "coverImageUrl",
           "logoImageUrl",
           "organiserName",
+          "brandColor",
           "startsAt",
           "endsAt"
         ],
@@ -22524,6 +22616,7 @@
                     "PROMO_BATCH_PAUSED",
                     "PROMO_BATCH_RESUMED",
                     "ORGANIZATION_RENAMED",
+                    "ORGANIZATION_BRAND_CHANGED",
                     "VAT_SETTINGS_CHANGED",
                     "PAYOUTS_CONNECTED",
                     "PAYOUTS_STATUS_CHANGED",

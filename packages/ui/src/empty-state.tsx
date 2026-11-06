@@ -4,7 +4,7 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 const SIZES = {
   sm: 'gap-3 px-6 py-8',
   md: 'gap-4 px-6 py-12',
-  lg: 'gap-5 px-6 py-20',
+  lg: 'gap-5 px-6 py-16',
 };
 
 export type EmptyStateProps = {
@@ -12,15 +12,24 @@ export type EmptyStateProps = {
   title: string;
   /** One or two sentences. */
   children?: ReactNode;
+  /** One action, or a short row of them. They wrap rather than widen the box. */
   action?: ReactNode;
   size?: keyof typeof SIZES;
   isPlain?: boolean;
+  /**
+   * Takes the height its parent has left and centres itself in it, so a page with nothing in it
+   * looks deliberate instead of a small box above a field of nothing.
+   */
+  isFill?: boolean;
   headingLevel?: 'h2' | 'h3';
 };
 
 /**
  * Says what's missing and what to do about it. One action at most, and an icon only where it says
  * something the title doesn't. Bordered on a bare page, plain inside a card.
+ *
+ * Its heading is a plain element, not HeroUI's `Heading`, which aligns to the start and would sit
+ * left of its own centred description.
  */
 export function EmptyState({
   icon: Icon,
@@ -29,16 +38,22 @@ export function EmptyState({
   action,
   size = 'md',
   isPlain = false,
+  isFill = false,
   headingLevel: Heading = 'h2',
 }: EmptyStateProps) {
   return (
     <EmptyStateRoot
-      className={`flex flex-col items-center text-center text-foreground ${SIZES[size]} ${
-        isPlain ? '' : 'rounded-lg border border-dashed border-border'
-      }`}
+      className={[
+        'flex w-full flex-col items-center justify-center text-center text-foreground',
+        SIZES[size],
+        isFill ? 'min-h-64 flex-1' : '',
+        isPlain ? '' : 'rounded-lg border border-dashed border-border',
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
       {Icon && (
-        <span className="flex size-10 items-center justify-center rounded-full bg-default text-muted">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-default text-muted">
           <Icon aria-hidden className="size-5" />
         </span>
       )}
@@ -48,7 +63,9 @@ export function EmptyState({
         </Heading>
         {children && <p className="text-sm text-balance text-muted">{children}</p>}
       </div>
-      {action}
+      {action && (
+        <div className="flex max-w-full flex-wrap items-center justify-center gap-2">{action}</div>
+      )}
     </EmptyStateRoot>
   );
 }

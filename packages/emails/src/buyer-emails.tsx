@@ -1,3 +1,5 @@
+import type { BrandColorId } from '@ticketpulse/contracts';
+
 import type { EmailSite } from './components/layout.js';
 import { renderEmail, type RenderedEmail } from './render.js';
 import { AttendeeEmail, type AttendeeEmailProps } from './templates/attendee-email.js';
@@ -109,6 +111,7 @@ type RenderTicketHolderRefundEmailArgs = {
   buyerName: string;
   eventName: string;
   organiserName: string;
+  brand?: BrandColorId;
   ticketCount: number;
 };
 
@@ -119,6 +122,7 @@ export function renderTicketHolderRefundEmail({
   buyerName,
   eventName,
   organiserName,
+  brand,
   ticketCount,
 }: RenderTicketHolderRefundEmailArgs): Promise<RenderedEmail> {
   const tickets = ticketCount === 1 ? 'Your ticket' : `${String(ticketCount)} of your tickets`;
@@ -134,6 +138,7 @@ export function renderTicketHolderRefundEmail({
     note: `Any money goes back to ${buyerName}, so ask them if you weren’t expecting this.`,
     eventName,
     organiserName,
+    brand,
     orderCode: null,
     url: null,
   });

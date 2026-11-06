@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, Paragraph } from '@heroui/react';
-import type { CategoryView, EventView, TicketTypeView } from '@ticketpulse/contracts';
+import type { BrandColorId, CategoryView, EventView, TicketTypeView } from '@ticketpulse/contracts';
 import { EventPage, EventTicketList } from '@ticketpulse/ui';
 import { useState } from 'react';
 
@@ -18,6 +18,8 @@ export type EventPreviewWorkspaceProps = {
   tickets: TicketTypeView[];
   canEdit: boolean;
   organiser: string;
+  /** The organisation's colour, so the preview is accented exactly as the live page is. */
+  brand: BrandColorId;
   /** Formatted on the server, because browsers name timezones differently. */
   savedWhen: string;
 };
@@ -30,6 +32,7 @@ export function EventPreviewWorkspace({
   canEdit,
   savedWhen,
   organiser,
+  brand,
 }: EventPreviewWorkspaceProps) {
   const saved = toFormValues(event);
   const [values, setValues] = useState<EventFormValues>(saved);
@@ -91,6 +94,7 @@ export function EventPreviewWorkspace({
           {/* Dark, like the storefront for a first-time buyer, whatever the dashboard's theme. */}
           <div className="dark overflow-hidden rounded-lg border border-border" data-theme="stage">
             <EventPage
+              brand={brand}
               content={content}
               fromPrice={content.fromPrice}
               tickets={

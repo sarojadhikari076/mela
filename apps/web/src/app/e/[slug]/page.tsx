@@ -151,9 +151,10 @@ export default async function PublicEventPage({ params }: Props) {
   }
 
   return (
-    <main className="w-full pb-24">
+    <main className="w-full pb-12">
       <EventPage
         Image={EventImage}
+        brand={event.brandColor}
         content={toPageContent(event)}
         fromPrice={
           <Suspense fallback={<Skeleton className="h-6 w-48 rounded-md" />}>

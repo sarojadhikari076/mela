@@ -2,6 +2,7 @@ import { Lock } from '@gravity-ui/icons';
 import { EmptyState } from '@ticketpulse/ui';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { PageFill } from './page-fill';
 import { PageHeader } from './page-header';
 
 export type EmptySectionProps = {
@@ -13,7 +14,11 @@ export type EmptySectionProps = {
   action?: ReactNode;
 };
 
-/** A section of the dashboard with nothing in it yet. */
+/**
+ * A section of the dashboard with nothing in it yet. It takes the whole page, like the list it
+ * stands in for, so an empty section reads as a finished screen rather than a small box adrift in
+ * a field of background.
+ */
 export function EmptySection({
   title,
   description,
@@ -23,12 +28,12 @@ export function EmptySection({
   action,
 }: EmptySectionProps) {
   return (
-    <div className="flex flex-col gap-6">
+    <PageFill>
       <PageHeader title={title} description={description} />
-      <EmptyState action={action} icon={icon} size="lg" title={emptyTitle}>
+      <EmptyState isFill action={action} icon={icon} size="lg" title={emptyTitle}>
         {emptyHint}
       </EmptyState>
-    </div>
+    </PageFill>
   );
 }
 

@@ -3,8 +3,8 @@
 import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, organizationsControllerRename } from '@ticketpulse/api-client';
-import { renameOrganizationSchema, type RenameOrganizationInput } from '@ticketpulse/contracts';
+import { attempt, organizationsControllerUpdate } from '@ticketpulse/api-client';
+import { organizationNameSchema, type OrganizationNameInput } from '@ticketpulse/contracts';
 import { FormTextField, Problem } from '@ticketpulse/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -24,17 +24,17 @@ export type OrganizationNameFormProps = {
 export function OrganizationNameForm({ organizationId, name }: OrganizationNameFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
-  const { control, handleSubmit, formState, reset } = useForm<RenameOrganizationInput>({
-    resolver: zodResolver(renameOrganizationSchema),
+  const { control, handleSubmit, formState, reset } = useForm<OrganizationNameInput>({
+    resolver: zodResolver(organizationNameSchema),
     defaultValues: { name },
     mode: 'onTouched',
   });
 
-  async function save(values: RenameOrganizationInput) {
+  async function save(values: OrganizationNameInput) {
     setFormError(null);
 
     const result = await attempt(() =>
-      organizationsControllerRename({
+      organizationsControllerUpdate({
         client: browserApi,
         path: { orgId: organizationId },
         body: values,

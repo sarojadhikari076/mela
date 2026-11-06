@@ -24,6 +24,7 @@ export default async function EventPreviewPage({ params }: EventRouteProps) {
     <EventPreviewWorkspace
       // A publish or an edit elsewhere changes the version, so the form starts again from it.
       key={event.version}
+      brand={organization.brandColor}
       canEdit={roleCan(organization.role, 'write', 'Event') && EDITABLE_STATUSES.has(event.status)}
       categories={categories}
       event={event}

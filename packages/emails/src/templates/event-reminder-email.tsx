@@ -30,6 +30,7 @@ export type EventReminderEmailProps = EventFacts & {
  */
 export function EventReminderEmail({
   site,
+  brand,
   firstName,
   eventName,
   organiserName,
@@ -50,6 +51,7 @@ export function EventReminderEmail({
   return (
     <EmailLayout
       audience="buyer"
+      brand={brand}
       footer={`Sold by ${organiserName}. You booked with this address, order ${orderCode}. We send one reminder before each event.`}
       hero={
         <EventHero

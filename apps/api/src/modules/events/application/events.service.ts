@@ -101,8 +101,8 @@ export class EventsService {
     return this.public_.listUpcoming(now, limit);
   }
 
-  organiserName(id: string): Promise<string> {
-    return this.public_.organiserName(id);
+  organiser(id: string) {
+    return this.public_.organiser(id);
   }
 
   /** Drafts and archived events answer like events that don't exist. */

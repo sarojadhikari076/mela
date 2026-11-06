@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Button as EmailButton, Column, Hr, Link, Row, Section, Text } from 'react-email';
 
+import { useAccent } from './brand.js';
 import { CARD_PADDING, CLASS, COLORS, FONTS, text } from './theme.js';
 
 export type BlockProps = {
@@ -28,9 +29,13 @@ export type EyebrowProps = {
   color?: string;
 };
 
-/** A small red line over a heading, saying what kind of email this is. */
-export function Eyebrow({ children, color = COLORS.accent }: EyebrowProps) {
-  return <Text style={{ ...text.label, color, marginBottom: '10px' }}>{children}</Text>;
+/** A small line in the brand colour over a heading, saying what kind of email this is. */
+export function Eyebrow({ children, color }: EyebrowProps) {
+  const accent = useAccent();
+
+  return (
+    <Text style={{ ...text.label, color: color ?? accent, marginBottom: '10px' }}>{children}</Text>
+  );
 }
 
 export type HeadingProps = { children: ReactNode };
@@ -97,14 +102,15 @@ export type ButtonProps = {
 /** One primary action per email, as on every screen (doc 04). 48px tall, for a thumb. */
 export function Button({ href, children, variant = 'primary' }: ButtonProps) {
   const isPrimary = variant === 'primary';
+  const accent = useAccent();
 
   return (
     <EmailButton
       className={isPrimary ? undefined : CLASS.secondary}
       href={href}
       style={{
-        backgroundColor: isPrimary ? COLORS.accent : 'transparent',
-        border: `1px solid ${isPrimary ? COLORS.accent : COLORS.ink}`,
+        backgroundColor: isPrimary ? accent : 'transparent',
+        border: `1px solid ${isPrimary ? accent : COLORS.ink}`,
         borderRadius: '6px',
         color: isPrimary ? COLORS.onAccent : COLORS.ink,
         display: 'inline-block',

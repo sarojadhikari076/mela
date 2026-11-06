@@ -1,5 +1,5 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import { SUPPORTED_CURRENCIES, type BrandColorId } from '@ticketpulse/contracts';
 import { renderOrderNoticeEmail, renderTicketHolderRefundEmail } from '@ticketpulse/emails';
 import { formatMoney } from '@ticketpulse/i18n';
 import { ClsService } from 'nestjs-cls';
@@ -31,7 +31,7 @@ const EVENT_CANCELLED = 'EVENT_CANCELLED';
 const refundedSchema = z.object({ refundId: z.uuid() });
 const cancelledSchema = z.object({ orderId: z.uuid() });
 
-type TellHoldersArgs = { eventName: string; organiserName: string };
+type TellHoldersArgs = { eventName: string; organiserName: string; brand: BrandColorId };
 
 type SendArgs = {
   tag: string;
@@ -82,7 +82,7 @@ export class OrderNoticesHandler implements OnModuleInit {
     { tag, hasTickets, voidedTicketIds, ...notice }: SendArgs,
   ): Promise<void> {
     const { name: eventName } = await this.eventOf(order);
-    const organiserName = await this.events.organiserName(order.eventId);
+    const organiser = await this.events.organiser(order.eventId);
     const token = signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET'));
 
     await this.email.send({
@@ -92,12 +92,17 @@ export class OrderNoticesHandler implements OnModuleInit {
         ...notice,
         site: this.email.site,
         eventName,
-        organiserName,
+        organiserName: organiser.name,
+        brand: organiser.brandColor,
         orderCode: order.code,
         url: hasTickets ? `${this.env.get('WEB_URL')}/orders/${order.code}#${token}` : null,
       })),
     });
-    await this.tellHolders(order, voidedTicketIds, { eventName, organiserName });
+    await this.tellHolders(order, voidedTicketIds, {
+      eventName,
+      organiserName: organiser.name,
+      brand: organiser.brandColor,
+    });
   }
 
   /**
@@ -107,7 +112,7 @@ export class OrderNoticesHandler implements OnModuleInit {
   private async tellHolders(
     order: OrderRecord,
     voidedTicketIds: readonly string[] | null,
-    { eventName, organiserName }: TellHoldersArgs,
+    { eventName, organiserName, brand }: TellHoldersArgs,
   ): Promise<void> {
     const voided = (await this.tickets.listForOrder(order.id)).filter(
       ({ id, attendeeEmail, attendeeEmailSentAt }) =>
@@ -126,6 +131,7 @@ export class OrderNoticesHandler implements OnModuleInit {
           buyerName: `${order.firstName} ${order.lastName}`,
           eventName,
           organiserName,
+          brand,
           ticketCount: theirs.length,
         })),
       });

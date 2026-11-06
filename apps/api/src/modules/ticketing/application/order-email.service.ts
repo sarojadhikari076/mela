@@ -4,6 +4,7 @@ import {
   googleCalendarUrl,
   SUPPORTED_CURRENCIES,
   toIcs,
+  type BrandColorId,
   type CalendarEvent,
   type EventView,
 } from '@ticketpulse/contracts';
@@ -34,6 +35,9 @@ import { TicketIssuer } from './ticket-issuer.service.js';
 import { TicketPdfService } from './ticket-pdf.service.js';
 
 /** Enough to get a group in. Beyond this, a mail client would clip the message. */
+/** Who sells the event an email is about, and the colour it is accented with. */
+type Organiser = { name: string; brandColor: BrandColorId };
+
 const MAX_TICKETS_IN_EMAIL = 20;
 
 const CALENDAR_FILE = 'event.ics';
@@ -81,7 +85,7 @@ export class OrderEmailService {
   private details(
     order: OrderRecord,
     event: EventView,
-    organiserName: string,
+    organiser: Organiser,
     tickets: readonly IssuedTicket[],
     url: string,
     calendar: CalendarEvent,
@@ -97,7 +101,8 @@ export class OrderEmailService {
       site,
       firstName: order.firstName,
       eventName: event.name,
-      organiserName,
+      organiserName: organiser.name,
+      brand: organiser.brandColor,
       imageUrl: event.coverImageUrl,
       when: `${formatLongDate(event.startsAt, { timeZone })}, ${formatTime(event.startsAt, { timeZone })}`,
       venueName,
@@ -149,7 +154,7 @@ export class OrderEmailService {
     }
 
     const event = await this.eventOf(order);
-    const organiserName = await this.events.organiserName(order.eventId);
+    const organiser = await this.events.organiser(order.eventId);
     const { timezone: timeZone, venueName, venueAddress, city } = event;
     const place = [venueName, venueAddress, city].filter((part) => part !== '').join(', ');
     const calendar: CalendarEvent = {
@@ -174,7 +179,8 @@ export class OrderEmailService {
           site: this.email.site,
           buyerName: `${order.firstName} ${order.lastName}`,
           eventName: event.name,
-          organiserName,
+          organiserName: organiser.name,
+          brand: organiser.brandColor,
           imageUrl: event.coverImageUrl,
           when: `${formatLongDate(event.startsAt, { timeZone })}, ${formatTime(event.startsAt, { timeZone })}`,
           venueName,
@@ -228,7 +234,7 @@ export class OrderEmailService {
       return;
     }
 
-    const organiserName = await this.events.organiserName(order.eventId);
+    const organiser = await this.events.organiser(order.eventId);
     const token = signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET'));
     const url = `${this.env.get('WEB_URL')}/orders/${order.code}#${token}`;
     const { timezone: timeZone, venueName, venueAddress, city } = event;
@@ -242,7 +248,8 @@ export class OrderEmailService {
         site: this.email.site,
         firstName: order.firstName,
         eventName: event.name,
-        organiserName,
+        organiserName: organiser.name,
+        brand: organiser.brandColor,
         imageUrl: event.coverImageUrl,
         when: `${formatLongDate(event.startsAt, { timeZone })}, ${formatTime(event.startsAt, { timeZone })}`,
         venueName,
@@ -272,7 +279,7 @@ export class OrderEmailService {
   /** Only tickets that still work, so a resend after a partial refund is the right one. */
   async send(order: OrderRecord): Promise<void> {
     const event = await this.eventOf(order);
-    const organiserName = await this.events.organiserName(order.eventId);
+    const organiser = await this.events.organiser(order.eventId);
     const tickets = (await this.tickets.listForOrder(order.id)).filter(
       ({ status }) => status === 'VALID',
     );
@@ -292,9 +299,7 @@ export class OrderEmailService {
     await this.email.send({
       to: order.email,
       tag: order.kind === 'GUEST' ? 'guest-list' : 'order-confirmation',
-      ...(await renderOrderEmail(
-        this.details(order, event, organiserName, tickets, url, calendar),
-      )),
+      ...(await renderOrderEmail(this.details(order, event, organiser, tickets, url, calendar))),
       attachments: [
         ...(await this.ticketImages(tickets.slice(0, MAX_TICKETS_IN_EMAIL))),
         {

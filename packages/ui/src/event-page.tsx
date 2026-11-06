@@ -1,4 +1,5 @@
 import { Link } from '@heroui/react';
+import type { BrandColorId } from '@ticketpulse/contracts';
 import type { ComponentType, ReactNode } from 'react';
 
 export type EventPageTicket = {
@@ -125,6 +126,8 @@ export type EventPageProps = {
   /** Passed in so the storefront can stream live availability into a static page. */
   tickets: ReactNode;
   Image?: ComponentType<EventImageProps>;
+  /** The organiser's colour, which accents the page and fills the glow with no artwork. */
+  brand?: BrandColorId;
 };
 
 /**
@@ -139,10 +142,14 @@ export function EventPage({
   fromPrice,
   tickets,
   Image = PlainImage,
+  brand,
 }: EventPageProps) {
   return (
-    <article className="@container relative isolate overflow-hidden bg-background text-foreground">
-      {coverImageUrl && (
+    <article
+      className="@container relative isolate overflow-hidden bg-background text-foreground"
+      data-brand={brand}
+    >
+      {coverImageUrl ? (
         // The artwork brings the colour, blurred behind the top of the page (doc 04). Blurred this
         // much, a thumbnail looks the same as the full image, at a fraction of the bytes.
         <div
@@ -151,6 +158,12 @@ export function EventPage({
         >
           <Image sizes="64px" src={coverImageUrl} />
         </div>
+      ) : (
+        // No artwork, so the organiser's colour fills the glow instead.
+        <div
+          aria-hidden
+          className="brand-glow pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent)] dark:opacity-40"
+        />
       )}
 
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-6 sm:px-8 sm:py-10">

@@ -75,7 +75,7 @@ export class TicketPdfService {
 
     return renderTicketPdf({
       eventName: event.name,
-      organiserName: await this.events.organiserName(order.eventId),
+      organiserName: (await this.events.organiser(order.eventId)).name,
       when: `${formatLongDate(startsAt, { timeZone })}, ${formatTime(startsAt, { timeZone })}`,
       venueName: event.venueName,
       venueAddress: [event.venueAddress, event.city].filter((part) => part !== '').join(', '),

@@ -5,6 +5,7 @@ import NextLink from 'next/link';
 
 import { LEGAL } from '../lib/legal';
 import { dashboardUrl } from '../lib/site';
+import { STICKY_BAR_HEIGHT } from '../lib/sticky-bar';
 
 const COLUMNS: readonly { title: string; links: readonly { href: Route; label: string }[] }[] = [
   {
@@ -36,7 +37,12 @@ const COLUMNS: readonly { title: string; links: readonly { href: Route; label: s
 /** Sellers are the organisers, so it says so wherever a buyer might look for who they paid. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-separator print:hidden">
+    // A page with a bar pinned to the bottom of the window leaves room for it here, so the footer
+    // can always be scrolled clear of it. `StickyActionBar` measures itself into the property.
+    <footer
+      className="border-t border-separator print:hidden"
+      style={{ paddingBottom: `var(${STICKY_BAR_HEIGHT}, 0px)` }}
+    >
       <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))] sm:px-8">
         <div className="flex flex-col gap-3 text-sm text-muted">
           <Logo />

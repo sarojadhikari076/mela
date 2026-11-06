@@ -15,10 +15,20 @@ export const USERS = [
 export const TEST_SLUG_PREFIX = 'e2e-';
 
 /** The organisation every seeded event, order and role belongs to, and where a test run lands. */
-export const ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
+// Riverside keeps the house red, and Lantern Rooms is branded, so switching between them
+// shows what a brand colour changes without anyone having to set one first.
+export const ORGANIZATION = {
+  name: 'Riverside Events',
+  slug: 'riverside-events',
+  brandColor: 'RED',
+} as const;
 
 /** A second organisation the same owner belongs to, kept empty on purpose. See `organizations.ts`. */
-export const SECOND_ORGANIZATION = { name: 'Lantern Rooms', slug: 'lantern-rooms' };
+export const SECOND_ORGANIZATION = {
+  name: 'Lantern Rooms',
+  slug: 'lantern-rooms',
+  brandColor: 'TEAL',
+} as const;
 
 export const SEEDED_VAT = { vatNumber: 'GB123456789', vatRateBp: 2000 };
 

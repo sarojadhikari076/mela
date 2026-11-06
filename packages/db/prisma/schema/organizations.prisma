@@ -1,19 +1,39 @@
 // Owned by the organizations module. These are the tables behind Better Auth's
 // organization plugin, so the field names must match its schema.
 
+// The ten colours an organiser may brand their pages, dashboard and email with. The values and
+// the colour each one is are in packages/contracts/src/branding.ts, which is also what the
+// stylesheet and the emails read.
+enum BrandColor {
+  RED
+  ORANGE
+  AMBER
+  GREEN
+  TEAL
+  BLUE
+  INDIGO
+  VIOLET
+  PINK
+  SLATE
+
+  @@map("brand_color")
+}
+
 model Organization {
-  id              String    @id @default(uuid(7)) @db.Uuid
+  id              String     @id @default(uuid(7)) @db.Uuid
   name            String
-  slug            String    @unique
+  slug            String     @unique
   logo            String?
   metadata        String?
+  // How TicketPulse looks for this organiser. Red is the house colour, so a new one changes nothing.
+  brandColor      BrandColor @default(RED) @map("brand_color")
   // Null means not registered. Rates are basis points, and each order keeps the rate it used.
-  vatNumber       String?   @map("vat_number")
-  vatRateBp       Int       @default(0) @map("vat_rate_bp")
+  vatNumber       String?    @map("vat_number")
+  vatRateBp       Int        @default(0) @map("vat_rate_bp")
   // Set by TicketPulse. A suspended organisation sells nothing and can only read and refund.
-  suspendedAt     DateTime? @map("suspended_at") @db.Timestamptz
-  suspendedReason String?   @map("suspended_reason")
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  suspendedAt     DateTime?  @map("suspended_at") @db.Timestamptz
+  suspendedReason String?    @map("suspended_reason")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz
 
   members        Member[]
   invitations    Invitation[]

@@ -1,11 +1,15 @@
+import type { BrandColorId } from '@ticketpulse/contracts';
 import { Column, Img, Row, Section, Text } from 'react-email';
 
 import { Details, Eyebrow, TextLink } from './blocks.js';
+import { useAccent } from './brand.js';
 import { CLASS, COLORS, FONTS, text } from './theme.js';
 
 /** What every email about an event says about it. */
 export type EventFacts = {
   eventName: string;
+  /** The organiser's colour. Left out keeps the house red, as TicketPulse's own emails do. */
+  brand?: BrandColorId;
   /** Null when the event has no artwork. */
   imageUrl: string | null;
   when: string;
@@ -137,6 +141,8 @@ export function TicketStub({
   position,
   count,
 }: TicketStubProps) {
+  const accent = useAccent();
+
   return (
     <Section
       className={CLASS.rule}
@@ -144,7 +150,7 @@ export function TicketStub({
     >
       <Row>
         <Column style={{ padding: '18px 20px 16px', verticalAlign: 'top' }}>
-          <Text style={{ ...text.label, color: COLORS.accent }}>Admit one</Text>
+          <Text style={{ ...text.label, color: accent }}>Admit one</Text>
           <Text className={CLASS.ink} style={{ ...text.title, marginTop: '4px' }}>
             {name}
           </Text>

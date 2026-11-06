@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { PublicEventCard } from '@ticketpulse/contracts';
+import type { BrandColorId, PublicEventCard } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -47,20 +47,25 @@ export class PublicEventsRepository {
     }));
   }
 
-  async organiserName(id: string): Promise<string> {
+  /** Who sells this event, and the colour their emails and pages are accented with. */
+  async organiser(id: string): Promise<{ name: string; brandColor: BrandColorId }> {
     const { organization } = await this.database.event.findUniqueOrThrow({
       where: { id },
-      select: { organization: { select: { name: true } } },
+      select: { organization: { select: { name: true, brandColor: true } } },
     });
 
-    return organization.name;
+    return organization;
   }
 
   /** Slugs are unique across the platform, so this is how a buyer's request finds its tenant. */
   findBySlug(slug: string) {
     return this.database.event.findFirst({
       where: { slug, status: { in: ['PUBLISHED', 'CANCELLED'] }, ...REACHABLE },
-      select: { id: true, organizationId: true, organization: { select: { name: true } } },
+      select: {
+        id: true,
+        organizationId: true,
+        organization: { select: { name: true, brandColor: true } },
+      },
     });
   }
 

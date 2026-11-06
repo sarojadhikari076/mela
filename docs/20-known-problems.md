@@ -9,6 +9,28 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **A popover in the storefront keeps the house red.** `data-brand` is set on the page's own
+  element there, and HeroUI portals its popovers, drawers and toasts to `document.body`, which is
+  outside it. So a select's chosen row inside the checkout's Details step is red on an organiser
+  who picked teal. The dashboard does not have this: its `data-brand` is on the shell, which every
+  portal is inside. The storefront cannot do the same, because the organiser is known from the
+  route and `<html>` is rendered by the root layout, which has no route to read. Fixes, in order of
+  preference: React Aria's `UNSAFE_PortalProvider` pointing at a container inside the branded
+  subtree, or resolving the brand in `proxy.ts` and passing it down as a request header.
+- **The brand colour does not reach the Stripe Payment Element.** Its appearance is built from
+  hard-coded hex in the checkout (doc 16's open question about where brand constants live), so the
+  Pay form stays on the house red while the page around it is the organiser's colour. The palette
+  now carries a hex per colour, so this is a small change whenever the checkout's appearance is
+  next touched.
+- **An organiser's colour does not reach the PDF ticket.** The PDF is drawn separately from the
+  email and still uses the preset's red.
+- **Finance's "By event" table is paged in the page, not by the API.** `GET /v1/organizations/
+  :orgId/sales/events` still returns every event's figures in one reply, because the Events page
+  reads it as a lookup to put revenue on each card. The finance page ranks the whole set and cuts
+  the page out of it, so the ranking and the total are right and the address works, but the payload
+  is still proportional to the number of events. Give the endpoint a page and an `eventIds` filter
+  when an organiser has enough events for it to matter.
+
 - **`pnpm check` failed once with "[vitest-pool]: Worker forks emitted error",** on 5 November 2026, and passed unchanged on an immediate re-run. `turbo.json` runs 20 tasks at a time and eight are Vitest projects that fork their own workers, so a loaded machine can run out. A second apparent sighting the same day was something else entirely, a real lint error that killed its sibling tasks, and three consecutive runs after that passed 44 of 44. So it is rare rather than routine: if it returns, cap Vitest's workers or turbo's concurrency, with a measurement rather than a guess.
 - **`pnpm check`, `pnpm build` and `pnpm test:integration` kill a running `pnpm dev`.** `apps/api`'s build starts with `rm -rf dist`, so the `node --watch dist/main-http.js` the dev stack runs loses its entry point and stops listening. It happened on 5 November 2026: the API served nothing on port 4000 while every Next.js app stayed up, so pages rendered their "couldn't reach the server" states and the browser suite's sign-in failed. Touching `apps/api/dist/main-http.js` did **not** bring it back that time, and the wedged process had to be stopped by hand. **Stop `pnpm dev` before running any of those three commands.** A build that writes into a new directory and swaps it, or a dev script that doesn't share `dist` with the build, would remove the hazard for good.
 - **`pnpm test:e2e` refuses to start while anything holds port 3000.** It prints "Port 3000 is in use. Stop pnpm dev first", and `pnpm test:e2e:dev` is the alternative, which writes to the development database. Worth knowing, because a `pnpm dev` left running by another session is easy to miss: find it with `lsof -nP -iTCP:3000 -sTCP:LISTEN` and stop the `pnpm turbo run dev` process, not the Next.js ones, or the watcher restarts them.

@@ -18,7 +18,7 @@ import {
   memberListSchema,
   membershipListSchema,
   organizationSchema,
-  renameOrganizationSchema,
+  updateOrganizationSchema,
   updateMemberRoleSchema,
   vatSettingsSchema,
 } from '@ticketpulse/contracts';
@@ -31,7 +31,7 @@ import { ApiProblems } from '#core/http/problem-responses.js';
 import { OrganizationsService } from '../application/organizations.service.js';
 
 class CreateOrganizationDto extends createZodDto(createOrganizationSchema) {}
-class RenameOrganizationDto extends createZodDto(renameOrganizationSchema) {}
+class UpdateOrganizationDto extends createZodDto(updateOrganizationSchema) {}
 class OrganizationDto extends createZodDto(organizationSchema) {}
 class MembershipListDto extends createZodDto(membershipListSchema) {}
 class MemberListDto extends createZodDto(memberListSchema) {}
@@ -78,8 +78,8 @@ export class OrganizationsController {
   @ApiParam({ name: 'orgId', type: String })
   @ZodResponse({ type: OrganizationDto })
   @ApiProblems('forbidden', 'notFound')
-  rename(@Body() body: RenameOrganizationDto): Promise<Organization> {
-    return this.organizations.rename(body);
+  update(@Body() body: UpdateOrganizationDto): Promise<Organization> {
+    return this.organizations.update(body);
   }
 
   @Get(':orgId/vat')

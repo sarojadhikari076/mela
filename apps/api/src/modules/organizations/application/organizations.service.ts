@@ -6,11 +6,11 @@ import type {
   MemberList,
   Membership,
   Organization,
-  RenameOrganizationInput,
+  UpdateOrganizationInput,
   UpdateMemberRoleInput,
   VatSettings,
 } from '@ticketpulse/contracts';
-import { canGrantRole, canManageMember, isUuid } from '@ticketpulse/contracts';
+import { brandColor, canGrantRole, canManageMember, isUuid } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -95,29 +95,41 @@ export class OrganizationsService {
   }
 
   /**
-   * The organisation's name is on every email, every PDF ticket and every event page, so a rename
-   * is recorded like a settings change and the slug is deliberately left alone.
+   * The organisation's name is on every email, every PDF ticket and every event page, and its
+   * brand colour is on every page a buyer sees, so both are recorded like settings changes and
+   * the slug is deliberately left alone. Saving a field at the value it already has is not a
+   * change, so it leaves no entry in the log.
    */
-  async rename({ name }: RenameOrganizationInput): Promise<Organization> {
+  async update(changes: UpdateOrganizationInput): Promise<Organization> {
     const { organizationId } = this.tenant;
 
     return this.prisma.$transaction(async (transaction) => {
-      const before = await this.organizations.lockName(transaction, organizationId);
-      const renamed = await this.organizations.rename(transaction, organizationId, name);
+      const before = await this.organizations.lockSettings(transaction, organizationId);
+      const after = await this.organizations.update(transaction, organizationId, changes);
 
-      // Saving the same name again is not a change, so it leaves no entry in the log.
-      if (before !== name) {
+      if (changes.name !== undefined && changes.name !== before.name) {
         await this.audit.record(transaction, {
           organizationId,
           action: 'ORGANIZATION_RENAMED',
           targetId: organizationId,
-          targetLabel: name,
-          before: { name: before },
-          after: { name },
+          targetLabel: after.name,
+          before: { name: before.name },
+          after: { name: after.name },
         });
       }
 
-      return renamed;
+      if (changes.brandColor !== undefined && changes.brandColor !== before.brandColor) {
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'ORGANIZATION_BRAND_CHANGED',
+          targetId: organizationId,
+          targetLabel: after.name,
+          before: { brandColor: brandColor(before.brandColor).label },
+          after: { brandColor: brandColor(after.brandColor).label },
+        });
+      }
+
+      return after;
     });
   }
 

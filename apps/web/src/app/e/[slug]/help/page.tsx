@@ -28,7 +28,10 @@ export default async function ReportIssuePage({ params, searchParams }: Props) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-10">
+    <main
+      className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-10"
+      data-brand={event.brandColor}
+    >
       <ReportIssueForm
         eventName={event.name}
         // From the buyer's tickets page. The token that proves it stays in the fragment.

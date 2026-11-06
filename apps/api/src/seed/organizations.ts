@@ -14,7 +14,7 @@ import { SECOND_ORGANIZATION } from './shared.js';
 export async function seedSecondOrganization(prisma: PrismaClient, ownerId: string) {
   const organization = await prisma.organization.upsert({
     where: { slug: SECOND_ORGANIZATION.slug },
-    update: {},
+    update: { brandColor: SECOND_ORGANIZATION.brandColor },
     create: SECOND_ORGANIZATION,
   });
 

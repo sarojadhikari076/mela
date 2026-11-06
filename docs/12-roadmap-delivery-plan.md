@@ -116,7 +116,7 @@ flowchart LR
 - [x] Custom questions per order and per item, as option groups, answered by buyers before the hold and on the details step
 - [x] Promo codes with atomic limits, entered by buyers at any step of checkout, and bulk generation
 - [x] Fee modes and VAT settings (checkout stores the rate on each order when it arrives)
-- [ ] Image upload and event theming (image upload is done: cover, logo and ticket images. Event theming is still to come)
+- [x] Image upload and organiser theming (cover, logo and ticket images, plus a brand colour from ten that the dashboard, the event page, the checkout and the organiser's emails all take)
 - [x] Team invites and roles, with event managers limited to the events they're assigned, and door staff to their events and gates
 - [x] Setup checklist
 - [x] Duplicate event

@@ -6,9 +6,11 @@ import type { CSSProperties } from 'react';
  * AA on the light page as well as on white.
  */
 export const COLORS = {
-  stage: '#0b0b0b',
-  stageSurface: '#181818',
-  stageLine: '#2a2a2a',
+  /* The dark page sits below the header, so it is a step darker than it (doc 04). */
+  stagePage: '#050505',
+  stage: '#0f0f0f',
+  stageSurface: '#1a1a1a',
+  stageLine: '#2e2e2e',
   stageInk: '#fcfcfc',
   stageMuted: '#a0a0a0',
   page: '#f5f5f5',
@@ -65,6 +67,9 @@ export const text = {
  */
 export const CLASS = {
   page: 'tp-page',
+  /** The header, hero and card together: one sheet, which dark mode gives an edge. */
+  frame: 'tp-frame',
+  header: 'tp-header',
   card: 'tp-card',
   ink: 'tp-ink',
   muted: 'tp-muted',
@@ -76,7 +81,9 @@ export const CLASS = {
 export const DARK_MODE_CSS = `
   :root { color-scheme: light dark; supported-color-schemes: light dark; }
   @media (prefers-color-scheme: dark) {
-    .${CLASS.page}, .${CLASS.page} > table > tbody > tr > td { background-color: ${COLORS.stage} !important; }
+    .${CLASS.page}, .${CLASS.page} > table > tbody > tr > td { background-color: ${COLORS.stagePage} !important; }
+    .${CLASS.frame} { border-color: ${COLORS.stageLine} !important; }
+    .${CLASS.header} { background-color: ${COLORS.stage} !important; }
     .${CLASS.card} { background-color: ${COLORS.stageSurface} !important; }
     .${CLASS.ink} { color: ${COLORS.stageInk} !important; }
     .${CLASS.muted} { color: ${COLORS.stageMuted} !important; }

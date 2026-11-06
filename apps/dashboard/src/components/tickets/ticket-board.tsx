@@ -10,7 +10,6 @@ import {
   DropdownMenu,
   DropdownPopover,
   DropdownRoot,
-  EmptyStateRoot,
   Heading,
   Label,
   ListBox,
@@ -186,35 +185,39 @@ export function TicketBoard({
 
   if (columns.length === 0) {
     return (
-      <EmptyStateRoot className="flex flex-col items-center gap-4 rounded-3xl border border-separator px-6 py-12 text-center">
-        <div className="flex flex-col gap-1">
-          <Heading level={1} className="text-lg">
-            {canEdit ? 'How do you want to sell this event?' : 'No tickets yet'}
-          </Heading>
-          {canEdit && (
-            <Paragraph size="sm" className="text-muted">
-              Categories group what you sell, on this board and on your event page.
-            </Paragraph>
-          )}
-        </div>
-        {canEdit && (
-          <div className="flex flex-wrap justify-center gap-2">
-            {(Object.keys(CATEGORY_STARTERS) as CategoryStarter[]).map((starter) => (
-              <Button key={starter} variant="secondary" onPress={() => void addStarter(starter)}>
-                {STARTER_LABELS[starter]}
-              </Button>
-            ))}
-            <Button
-              variant="ghost"
-              onPress={() => {
-                setPanel({ kind: 'category' });
-              }}
-            >
-              <Pencil aria-hidden />
-              Start from scratch
-            </Button>
-          </div>
-        )}
+      <>
+        <EmptyState
+          isFill
+          icon={Ticket}
+          size="lg"
+          title={canEdit ? 'How do you want to sell this event?' : 'No tickets yet'}
+          action={
+            canEdit && (
+              <>
+                {(Object.keys(CATEGORY_STARTERS) as CategoryStarter[]).map((starter) => (
+                  <Button
+                    key={starter}
+                    variant="secondary"
+                    onPress={() => void addStarter(starter)}
+                  >
+                    {STARTER_LABELS[starter]}
+                  </Button>
+                ))}
+                <Button
+                  variant="ghost"
+                  onPress={() => {
+                    setPanel({ kind: 'category' });
+                  }}
+                >
+                  <Pencil aria-hidden />
+                  Start from scratch
+                </Button>
+              </>
+            )
+          }
+        >
+          {canEdit && 'Categories group what you sell, on this board and on your event page.'}
+        </EmptyState>
         {panel?.kind === 'category' && (
           <CategoryDialog
             organizationId={organizationId}
@@ -224,7 +227,7 @@ export function TicketBoard({
             }}
           />
         )}
-      </EmptyStateRoot>
+      </>
     );
   }
 

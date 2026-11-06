@@ -15,7 +15,7 @@ const PLATFORM_STAFF = [
 const OTHER_ORGANISERS = [
   {
     owner: { name: 'Hana Harbour', email: 'hana@harbour-sound.example' },
-    organization: { name: 'Harbour Sound Co.', slug: 'harbour-sound' },
+    organization: { name: 'Harbour Sound Co.', slug: 'harbour-sound', brandColor: 'BLUE' },
     event: {
       name: 'Harbour Lights Weekender',
       slug: 'harbour-lights-weekender',
@@ -29,7 +29,11 @@ const OTHER_ORGANISERS = [
   },
   {
     owner: { name: 'Rex Night', email: 'rex@midnight-collective.example' },
-    organization: { name: 'Midnight Collective', slug: 'midnight-collective' },
+    organization: {
+      name: 'Midnight Collective',
+      slug: 'midnight-collective',
+      brandColor: 'VIOLET',
+    },
     event: {
       name: 'Warehouse Midnight Rave',
       slug: 'warehouse-midnight-rave',

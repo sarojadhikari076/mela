@@ -2,10 +2,12 @@ import { Injectable } from '@nestjs/common';
 import {
   organizationRoleSchema,
   vatSettingsSchema,
+  type BrandColorId,
   type CreateOrganizationInput,
   type Membership,
   type Organization,
   type OrganizationRole,
+  type UpdateOrganizationInput,
   type VatSettings,
 } from '@ticketpulse/contracts';
 import type { Prisma } from '@ticketpulse/db';
@@ -20,10 +22,10 @@ export type MemberRecord = { id: string; userId: string; role: OrganizationRole;
 /** The organisation's name and its VAT settings, read under the lock the change needs. */
 export type VatSettingsBefore = { name: string; settings: VatSettings };
 
+const ORGANIZATION_VIEW = { id: true, name: true, slug: true, brandColor: true } as const;
+
 const ORGANIZATION_WITH_SUSPENSION = {
-  id: true,
-  name: true,
-  slug: true,
+  ...ORGANIZATION_VIEW,
   suspendedAt: true,
   suspendedReason: true,
 } as const;
@@ -32,17 +34,19 @@ type ToMembershipArgs = {
   id: string;
   name: string;
   slug: string;
+  brandColor: BrandColorId;
   suspendedAt: Date | null;
   suspendedReason: string | null;
 };
 
 function toMembership(organization: ToMembershipArgs, role: string): Membership {
-  const { id, name, slug, suspendedAt, suspendedReason } = organization;
+  const { id, name, slug, brandColor, suspendedAt, suspendedReason } = organization;
 
   return {
     id,
     name,
     slug,
+    brandColor,
     role: organizationRoleSchema.parse(role),
     suspension: suspendedAt
       ? { at: suspendedAt.toISOString(), reason: suspendedReason ?? '' }
@@ -56,11 +60,10 @@ export class OrganizationsRepository {
 
   async createWithOwner(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
     try {
-      const { id, name, slug } = await this.prisma.organization.create({
+      return await this.prisma.organization.create({
         data: { ...input, members: { create: { userId: ownerId, role: 'owner' } } },
+        select: ORGANIZATION_VIEW,
       });
-
-      return { id, name, slug };
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new OrganizationSlugTakenError();
@@ -147,7 +150,7 @@ export class OrganizationsRepository {
   findById(organizationId: string): Promise<Organization | null> {
     return this.prisma.organization.findUnique({
       where: { id: organizationId },
-      select: { id: true, name: true, slug: true },
+      select: ORGANIZATION_VIEW,
     });
   }
 
@@ -184,29 +187,30 @@ export class OrganizationsRepository {
     await transaction.organization.update({ where: { id: organizationId }, data: settings });
   }
 
-  /** Locks the row, so two renames at once can't each record the same "before". */
-  async lockName(transaction: Prisma.TransactionClient, organizationId: string): Promise<string> {
+  /** Locks the row, so two saves at once can't each record the same "before". */
+  async lockSettings(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+  ): Promise<{ name: string; brandColor: BrandColorId }> {
     await transaction.$executeRaw`
       SELECT 1 FROM organization WHERE id = ${organizationId}::uuid FOR UPDATE`;
 
-    const { name } = await transaction.organization.findUniqueOrThrow({
+    return transaction.organization.findUniqueOrThrow({
       where: { id: organizationId },
-      select: { name: true },
+      select: { name: true, brandColor: true },
     });
-
-    return name;
   }
 
   /** The slug is untouched: it is an address, and an address that moves breaks links to it. */
-  async rename(
+  async update(
     transaction: Prisma.TransactionClient,
     organizationId: string,
-    name: string,
+    changes: UpdateOrganizationInput,
   ): Promise<Organization> {
     return transaction.organization.update({
       where: { id: organizationId },
-      data: { name },
-      select: { id: true, name: true, slug: true },
+      data: changes,
+      select: ORGANIZATION_VIEW,
     });
   }
 
