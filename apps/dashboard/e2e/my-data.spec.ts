@@ -122,3 +122,42 @@ test('says what is wrong with an address instead of doing nothing', async ({ pag
   // Still on the first step, because nothing was sent.
   await expect(page.getByLabel('Your code')).toBeHidden();
 });
+
+/**
+ * Last in the file on purpose, and the only test that erases anybody: Playwright runs a file's
+ * tests in order in one worker, and this takes the buyer the first test reads. `pnpm test:e2e`
+ * builds a fresh database every run, so it costs nothing there.
+ *
+ * **`pnpm test:e2e:dev` is the exception, and it writes to the development database:** running
+ * this spec that way really does erase this buyer from the owner's data, until `pnpm db:reset`.
+ */
+test('a buyer asks to be forgotten, and the money stays', async ({ page }) => {
+  const since = new Date(Date.now() - 1_000);
+
+  await page.goto(`${STOREFRONT}/my-data`);
+  await page.getByRole('tab', { name: 'Delete it' }).click();
+
+  // What they are agreeing to, before they have typed anything.
+  await expect(page.getByText('Your orders stay, with nobody attached to them')).toBeVisible();
+
+  await page.getByLabel('Email address').fill(BUYER);
+  await page.getByRole('button', { name: 'Email me a code' }).click();
+
+  await expect(page.getByText(BUYER)).toBeVisible();
+  await page.getByLabel('Your code').fill(await codeFor(page, BUYER, since));
+
+  // Not without the box, however good the code is.
+  await page.getByRole('button', { name: 'Delete my data' }).click();
+  await expect(page.getByText('Tick the box to confirm you want this')).toBeVisible();
+  await expect(page.getByText('You’ve been erased')).toBeHidden();
+
+  // The label, not the input: HeroUI draws the box over its own checkbox, which swallows a click.
+  await page.getByText('I understand this can’t be undone.').click();
+  await expect(page.getByRole('checkbox')).toBeChecked();
+
+  await page.getByRole('button', { name: 'Delete my data' }).click();
+
+  await expect(page.getByText('You’ve been erased')).toBeVisible();
+  await expect(page.getByText('are gone from')).toContainText('order');
+  await expect(page.getByText('What stays is the money')).toBeVisible();
+});

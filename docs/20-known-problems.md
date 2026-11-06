@@ -67,15 +67,23 @@ whole register, and it is not loaded into an AI session automatically.
   started, which is enough. The real fix, if another spec needs a seeded address, is a second
   Mailpit for the run, in the same way `.env.e2e` already separates everything else.
 
-- **Erasure is still answered by hand.** The right of access is self-service now at `/my-data`,
-  but the right to be forgotten is not: there is no endpoint, and a request means someone editing
-  rows. Doc 09 asks for personal fields to be pseudonymised while financial records are kept,
-  which is the harder half, because a buyer's address and words are spread across `order`,
-  `order_item.attendees`, `order_answer`, `ticket`, `order_event.data`, `checkout`,
-  `checkout_item.attendees`, `issue`, `issue_message` and `user`. The export built in decision 315
-  reads most of that, so its repository is the map of where to look. The guardrail to write with
-  it is a test that erases a buyer and then asserts their address and name appear nowhere in any
-  of those rows, which cannot drift the way a hand-kept list would.
+- **Erasure keeps an organiser's own sign-in account.** It is built and self-service now, on the
+  **Delete it** tab of `/my-data` (decision 319), and it covers all ten tables a buyer's words
+  reach. Two things it deliberately does not do, both recorded as open questions in doc 16:
+  - If the address is also an organiser's team member or a platform admin, the buyer data goes and
+    the **account stays**, because deleting it would cascade their membership away and could leave
+    an organisation with no owner. The page tells them to leave the organisation first, which they
+    cannot do by themselves either (owners can't be removed, decision 097), so in practice that
+    request still reaches a person.
+  - A **staff note on somebody else's report** can name an erased buyer, and nothing reaches it:
+    erasure reads only the reports that address raised. The guardrail test cannot catch this,
+    because it only creates reports the erased buyer raised.
+  - Nothing is emailed to confirm an erasure, deliberately: by the time it is done we no longer
+    hold the address. The page is the only confirmation, so a buyer who closes the tab too early
+    has no record of it.
+  - The **audit log** is untouched, and a buyer can appear in its `target_label`. It is
+    append-only by trigger, and doc 16 has been asking the solicitor about its retention since
+    before this was built.
 
 - **A nested Prisma `create` can set a tenant column that the query engine rejects, and no check
   in the repository catches it.** `pnpm test:e2e` could not start at all between `08e260e` and
@@ -287,7 +295,6 @@ whole register, and it is not loaded into an AI session automatically.
 - **The legal pages are unreviewed drafts.** `/terms`, `/organiser-terms`, `/privacy` and `/cookies` are written, linked from every footer and accepted at checkout (decision 303), and **no solicitor has seen a word of them.** They were written to describe what the code actually does, so they are honest, but they are not advice and they have not been checked against UK consumer law, the data processing terms an organiser is entitled to, or the liability caps they claim. Doc 16 lists the specific questions.
 - **The legal pages name no company until `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS` are set.** A UK trading website must name the entity behind it, with a company number and registered office for a limited company. The pages and the footer show the details the moment those two settings exist, and show nothing until then. The trading entity is still undecided (doc 16).
 - **Two things the terms commit to that the code should be checked against.** The ticket terms say a cancelled event is refunded in full "including our booking fee", which matches what the code does: a cancelled event's bulk refund sets `includeFees: true`. They also say our fee is not returned on a refund an organiser simply chooses to make, which matches the refund form's default. If either default changes, the terms have to change with it.
-- **There is no self-service GDPR export or erasure.** A subject access or erasure request is answered by hand, and an erasure has to clear email addresses from `order_event.data`, `order_item.attendees` and `ticket` as well as the order (doc 16). Doc 09 asks for tooling; doc 18's Phase 7 item 1 is only half done because of it.
 - **The marketing pages have no help docs and no case studies yet.**
 - **The marketing claims are unreviewed.** The fee is doc 01's hypothesis, and every claim needs the owner's approval before anything is public (doc 16).
 - **The hero's live Orders figure is an illustration.** Its names and codes are made up, and it says nothing about real sales.

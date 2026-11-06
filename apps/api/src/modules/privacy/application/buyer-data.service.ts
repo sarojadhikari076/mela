@@ -33,10 +33,13 @@ export class BuyerDataService {
     private readonly clock: Clock,
   ) {}
 
-  /** Answers the same for every address, so nobody can test who has bought what. */
-  async request({ email }: RequestBuyerData): Promise<void> {
+  /**
+   * Answers the same for every address and for either purpose, so nobody can test who has bought
+   * what. Which code gets emailed, and whether anything is emailed at all, is the handler's.
+   */
+  async request({ email, purpose }: RequestBuyerData): Promise<void> {
     await this.prisma.$transaction((transaction) =>
-      writeOutboxEvent(transaction, BUYER_DATA_REQUESTED_TOPIC, { email }),
+      writeOutboxEvent(transaction, BUYER_DATA_REQUESTED_TOPIC, { email, purpose }),
     );
   }
 

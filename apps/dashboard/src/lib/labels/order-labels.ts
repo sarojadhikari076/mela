@@ -62,6 +62,7 @@ export const ORDER_EVENT_TONES: Record<OrderEventType, OrderEventTone> = {
   GUEST_ADDED: 'success',
   GUEST_CHANGED: 'default',
   GUEST_REVOKED: 'danger',
+  BUYER_DATA_ERASED: 'warning',
 };
 
 const BUYER_FIELD_LABELS: Record<string, string> = {
@@ -174,6 +175,11 @@ export function describeOrderEvent(
     }
     case 'GUEST_REVOKED':
       return { title: 'Taken off the guest list', detail: 'Tickets void, and places given back' };
+    case 'BUYER_DATA_ERASED':
+      return {
+        title: 'Buyer asked to be forgotten',
+        detail: 'Their details are gone. The order, its totals and its payment are unchanged',
+      };
     case 'ATTENDEE_EMAILED':
       return {
         title:

@@ -97,6 +97,40 @@ export function renderBuyerDataEmail({
   );
 }
 
+type RenderErasureCodeEmailArgs = {
+  site: EmailSite;
+  code: string;
+  minutes: number;
+};
+
+/**
+ * The code that erases someone's record, under doc 09. A different code from the one that
+ * downloads a copy, and the email says plainly what spending it does, because it cannot be undone.
+ */
+export function renderErasureCodeEmail({
+  site,
+  code,
+  minutes,
+}: RenderErasureCodeEmailArgs): Promise<RenderedEmail> {
+  return renderEmail(
+    `${code} is your TicketPulse code`,
+    <NoticeEmail
+      audience="buyer"
+      code={{ value: code, caption: `Works once, for ${String(minutes)} minutes` }}
+      eyebrow="Delete my data"
+      footer="If you didn't ask for this, ignore it and nothing happens. Nobody can delete your data without this code."
+      heading="Here’s your code"
+      paragraphs={[
+        'Entering it deletes your name, address, phone number and the answers you gave when you bought. This cannot be undone.',
+        'Your orders stay, without you attached to them: we have to keep what we were paid and when, and your tickets will no longer have a name on them.',
+        'If you only wanted a copy of your data, close this and ask for that instead.',
+      ]}
+      preview={`Your code is ${code}. It works once, for ${String(minutes)} minutes.`}
+      site={site}
+    />,
+  );
+}
+
 type RenderLatePaymentRefundEmailArgs = {
   site: EmailSite;
   firstName: string;

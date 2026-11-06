@@ -200,7 +200,7 @@ The reporter follows it at `/issues/:reference#token`. The token is an HMAC of t
 order_event  organization_id, order_id, type, actor_name, data, occurred_at
 ```
 
-One row for each thing that happened to an order, written in the same transaction as the change. Emails are written after they send, with the address they went to. `data` holds strings the type needs, such as an amount or which fields changed, and never a changed value or an answer. `actor_name` is the buyer for `ORDER_PLACED`, the team member acting, or TicketPulse for what happened by itself. Unlike `audit_log`, everyone who can read an order reads this, so it stays free of IP addresses. Orders from before this table have a timeline pieced together by its migration, where earlier resends show as one email.
+One row for each thing that happened to an order, written in the same transaction as the change. Emails are written after they send, with the address they went to. `data` holds strings the type needs, such as an amount or which fields changed, and never a changed value or an answer. `actor_name` is the buyer for `ORDER_PLACED`, the team member acting, or TicketPulse for what happened by itself. Unlike `audit_log`, everyone who can read an order reads this, so it stays free of IP addresses. Orders from before this table have a timeline pieced together by its migration, where earlier resends show as one email. Erasure is the one thing that rewrites these rows: it scrubs the erased person out of `actor_name` and out of every string in `data` — the address an email went to is written down here — and adds a `BUYER_DATA_ERASED` entry so the organiser can see why the name changed (decision 319).
 
 ### Reliability tables
 

@@ -1,36 +1,50 @@
 'use client';
 
-import { ArrowDownToLine, ArrowRight, Envelope } from '@gravity-ui/icons';
-import { Button, Form, Spinner } from '@heroui/react';
+import { ArrowDownToLine, ArrowRight, Envelope, TrashBin } from '@gravity-ui/icons';
+import { Button, Checkbox, Form, Label, Spinner, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
+  buyerDataControllerErase,
   buyerDataControllerExportFor,
   buyerDataControllerRequest,
 } from '@ticketpulse/api-client';
 import {
   buyerDataExportSchema,
+  type BuyerDataPurpose,
+  erasureResultSchema,
+  type ErasureResult,
   LOOKUP_CODE_LENGTH,
   type RequestBuyerData,
+  type RequestBuyerDataInput,
   requestBuyerDataSchema,
   type VerifyBuyerData,
   verifyBuyerDataSchema,
 } from '@ticketpulse/contracts';
 import { FormTextField, Problem, saveBlob } from '@ticketpulse/ui';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { type ReactNode, useState } from 'react';
+import { Controller, type Control, type FieldValues, type Path, useForm } from 'react-hook-form';
+import { z } from 'zod';
 
 import { browserApi } from '../lib/browser-api';
 
 const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
 
-export type EmailStepProps = { onSent: (email: string) => void };
+export type EmailStepProps = {
+  purpose: BuyerDataPurpose;
+  submitLabel: string;
+  onSent: (email: string) => void;
+};
 
-function EmailStep({ onSent }: EmailStepProps) {
+function EmailStep({ purpose, submitLabel, onSent }: EmailStepProps) {
   const [error, setError] = useState<string | null>(null);
-  const { control, handleSubmit, formState } = useForm<RequestBuyerData>({
+  const { control, handleSubmit, formState } = useForm<
+    RequestBuyerDataInput,
+    unknown,
+    RequestBuyerData
+  >({
     resolver: zodResolver(requestBuyerDataSchema),
-    defaultValues: { email: '' },
+    defaultValues: { email: '', purpose },
   });
 
   async function send(body: RequestBuyerData) {
@@ -67,7 +81,7 @@ function EmailStep({ onSent }: EmailStepProps) {
         {({ isPending }) => (
           <>
             {isPending ? <Spinner color="current" size="sm" /> : <Envelope aria-hidden />}
-            Email me a code
+            {submitLabel}
           </>
         )}
       </Button>
@@ -75,9 +89,39 @@ function EmailStep({ onSent }: EmailStepProps) {
   );
 }
 
-export type CodeStepProps = { email: string };
+export type CodeSentProps = { email: string };
 
-function CodeStep({ email }: CodeStepProps) {
+/** Said once, above whichever code field is on screen. */
+function CodeSent({ email }: CodeSentProps) {
+  return (
+    <p className="text-sm text-muted">
+      We’ve emailed a code to <span className="font-medium text-foreground">{email}</span>, if we
+      hold anything about that address. It works once.
+    </p>
+  );
+}
+
+export type CodeFieldProps<Values extends FieldValues> = {
+  control: Control<Values>;
+  name: Path<Values>;
+};
+
+/** The same field for both halves, which hold the code in forms of different shapes. */
+function CodeField<Values extends FieldValues>({ control, name }: CodeFieldProps<Values>) {
+  return (
+    <FormTextField
+      autoComplete="one-time-code"
+      control={control}
+      description={`The ${String(LOOKUP_CODE_LENGTH)} characters in the email.`}
+      label="Your code"
+      name={name}
+    />
+  );
+}
+
+export type DownloadStepProps = { email: string };
+
+function DownloadStep({ email }: DownloadStepProps) {
   const [error, setError] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
   const { control, handleSubmit, formState } = useForm<VerifyBuyerData>({
@@ -114,17 +158,8 @@ function CodeStep({ email }: CodeStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(download)(event)}
     >
-      <p className="text-sm text-muted">
-        We’ve emailed a code to <span className="font-medium text-foreground">{email}</span>, if we
-        hold anything about that address. It works once.
-      </p>
-      <FormTextField
-        autoComplete="one-time-code"
-        control={control}
-        description={`The ${String(LOOKUP_CODE_LENGTH)} characters in the email.`}
-        label="Your code"
-        name="code"
-      />
+      <CodeSent email={email} />
+      <CodeField control={control} name="code" />
       {error && <Problem message={error} />}
       {isDone && (
         <p className="text-sm text-success-soft-foreground">
@@ -143,38 +178,211 @@ function CodeStep({ email }: CodeStepProps) {
   );
 }
 
-/**
- * The UK GDPR right of access, self-service (doc 09). A buyer has no account, so the address is
- * proved with an emailed code, as finding their tickets is. The file is built in the browser from
- * what the API answers, so nothing is stored anywhere to be forgotten about later.
- */
-export function MyData() {
+/** The box has to be ticked, and the message for not ticking it comes from the same resolver. */
+const confirmErasureSchema = verifyBuyerDataSchema.extend({
+  confirmed: z.literal(true, { error: 'Tick the box to confirm you want this' }),
+});
+
+type ConfirmErasure = z.infer<typeof confirmErasureSchema>;
+
+export type DeleteStepProps = { email: string };
+
+function DeleteStep({ email }: DeleteStepProps) {
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<ErasureResult | null>(null);
+  const { control, handleSubmit, formState } = useForm<ConfirmErasure>({
+    resolver: zodResolver(confirmErasureSchema),
+    defaultValues: { email, code: '', confirmed: false as true },
+  });
+
+  async function erase({ confirmed: _confirmed, ...body }: ConfirmErasure) {
+    setError(null);
+
+    const result = await attempt(
+      () => buyerDataControllerErase({ client: browserApi, body }),
+      UNREACHABLE,
+    );
+
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+
+    setDone(erasureResultSchema.parse(result.data));
+  }
+
+  if (done) {
+    return <Erased result={done} />;
+  }
+
+  return (
+    <Form
+      className="flex flex-col gap-4"
+      validationBehavior="aria"
+      onSubmit={(event) => void handleSubmit(erase)(event)}
+    >
+      <CodeSent email={email} />
+      <CodeField control={control} name="code" />
+      <Controller
+        control={control}
+        name="confirmed"
+        render={({ field, fieldState }) => (
+          <div className="flex flex-col gap-1">
+            <Checkbox isSelected={field.value} onChange={field.onChange}>
+              <Checkbox.Content>
+                <Checkbox.Control>
+                  <Checkbox.Indicator />
+                </Checkbox.Control>
+                <Label>I understand this can’t be undone.</Label>
+              </Checkbox.Content>
+            </Checkbox>
+            {fieldState.error && (
+              <p className="text-sm text-danger-soft-foreground">{fieldState.error.message}</p>
+            )}
+          </div>
+        )}
+      />
+      {error && <Problem message={error} />}
+      <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit" variant="danger">
+        {({ isPending }) => (
+          <>
+            {isPending ? <Spinner color="current" size="sm" /> : <TrashBin aria-hidden />}
+            Delete my data
+          </>
+        )}
+      </Button>
+    </Form>
+  );
+}
+
+const ACCOUNT_NOTE: Record<ErasureResult['account'], string | null> = {
+  removed: 'Your sign-in account has gone too.',
+  kept: 'Your sign-in account is still here, because it belongs to an organiser’s team. Leave the organisation first, then ask again.',
+  none: null,
+};
+
+function count(many: number, one: string, more: string): string {
+  return `${String(many)} ${many === 1 ? one : more}`;
+}
+
+export type ErasedProps = { result: ErasureResult };
+
+function Erased({ result }: ErasedProps) {
+  const note = ACCOUNT_NOTE[result.account];
+
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold tracking-tight">You’ve been erased</h2>
+      <p className="text-sm text-muted">
+        Your name, address, phone number and the answers you gave are gone from{' '}
+        {count(result.orders, 'order', 'orders')}, {count(result.tickets, 'ticket', 'tickets')} and{' '}
+        {count(result.reports, 'report', 'reports')}.
+      </p>
+      <p className="text-sm text-muted">
+        What stays is the money: each order keeps its reference, its total and the payment behind
+        it, with nobody attached to it. We have to keep that.
+      </p>
+      {note && <p className="text-sm text-muted">{note}</p>}
+      <p className="text-sm text-muted">
+        Nothing is emailed to you about this, because we no longer have your address.
+      </p>
+    </div>
+  );
+}
+
+export type FlowProps = {
+  purpose: BuyerDataPurpose;
+  submitLabel: string;
+  children: ReactNode;
+};
+
+/** Both halves are the same two steps: prove the address, then spend the code on one thing. */
+function Flow({ purpose, submitLabel, children }: FlowProps) {
   const [email, setEmail] = useState<string | null>(null);
 
   return (
     <div className="flex flex-col gap-6">
+      {children}
+      {email === null ? (
+        <EmailStep purpose={purpose} submitLabel={submitLabel} onSent={setEmail} />
+      ) : (
+        <>
+          {purpose === 'access' ? <DownloadStep email={email} /> : <DeleteStep email={email} />}
+          <Button
+            size="sm"
+            variant="tertiary"
+            onPress={() => {
+              setEmail(null);
+            }}
+          >
+            <ArrowRight aria-hidden />
+            Use a different address
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Both buyer rights from doc 09, self-service. A buyer has no account, so the address is proved
+ * with an emailed code, as finding their tickets is — and the two codes are different codes, so
+ * one asked for to download a file can never be spent on the half that cannot be undone.
+ *
+ * The export file is built in the browser from what the API answers, so nothing is stored
+ * anywhere to be forgotten about later.
+ */
+export function MyData() {
+  return (
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Get a copy of your data</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Your data</h1>
         <p className="text-sm text-muted">
           Everything we hold about you: your orders, the answers you gave when you bought, your
-          tickets and anything you’ve reported. It arrives as a file you can keep.
+          tickets and anything you’ve reported. Take a copy of it, or have it deleted.
         </p>
       </div>
 
-      {email === null ? <EmailStep onSent={setEmail} /> : <CodeStep email={email} />}
+      <Tabs className="w-full" defaultSelectedKey="access">
+        <Tabs.ListContainer className="w-fit max-w-full">
+          <Tabs.List aria-label="What would you like to do?">
+            <Tabs.Tab className="gap-1.5 whitespace-nowrap" id="access">
+              <ArrowDownToLine aria-hidden />
+              Get a copy
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab className="gap-1.5 whitespace-nowrap" id="erasure">
+              <TrashBin aria-hidden />
+              Delete it
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          </Tabs.List>
+        </Tabs.ListContainer>
 
-      {email !== null && (
-        <Button
-          size="sm"
-          variant="tertiary"
-          onPress={() => {
-            setEmail(null);
-          }}
-        >
-          <ArrowRight aria-hidden />
-          Use a different address
-        </Button>
-      )}
+        <Tabs.Panel className="px-0 pt-4" id="access">
+          <Flow purpose="access" submitLabel="Email me a code">
+            <p className="text-sm text-muted">
+              It arrives as a file you can keep. We’ll email a code first, to check the address is
+              yours.
+            </p>
+          </Flow>
+        </Tabs.Panel>
+
+        <Tabs.Panel className="px-0 pt-4" id="erasure">
+          <Flow purpose="erasure" submitLabel="Email me a code">
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-muted">
+                We’ll delete your name, address, phone number, the answers you gave at checkout and
+                the name on each of your tickets. This can’t be undone.
+              </p>
+              <p className="text-sm text-muted">
+                Your orders stay, with nobody attached to them: we have to keep what we were paid
+                and when. Your tickets keep working, without a name on them.
+              </p>
+            </div>
+          </Flow>
+        </Tabs.Panel>
+      </Tabs>
     </div>
   );
 }

@@ -77,6 +77,37 @@
         ]
       }
     },
+    "/v1/buyer-data/erasure": {
+      "post": {
+        "operationId": "BuyerDataController_erase",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyBuyerDataDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasureResultDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
     "/v1/buyer-data/export": {
       "post": {
         "operationId": "BuyerDataController_exportFor",
@@ -18736,7 +18767,8 @@
                     "TICKET_ADMISSION_UNDONE",
                     "GUEST_ADDED",
                     "GUEST_CHANGED",
-                    "GUEST_REVOKED"
+                    "GUEST_REVOKED",
+                    "BUYER_DATA_ERASED"
                   ]
                 },
                 "actorName": {
@@ -21237,6 +21269,14 @@
         "properties": {
           "email": {
             "type": "string"
+          },
+          "purpose": {
+            "default": "access",
+            "type": "string",
+            "enum": [
+              "access",
+              "erasure"
+            ]
           }
         },
         "required": [
@@ -21558,6 +21598,59 @@
           "account",
           "orders",
           "reports"
+        ],
+        "additionalProperties": false
+      },
+      "ErasureResultDto_Output": {
+        "type": "object",
+        "properties": {
+          "erasedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "tickets": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "answers": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "checkouts": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reports": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "account": {
+            "type": "string",
+            "enum": [
+              "removed",
+              "kept",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "erasedAt",
+          "orders",
+          "tickets",
+          "answers",
+          "checkouts",
+          "reports",
+          "account"
         ],
         "additionalProperties": false
       },

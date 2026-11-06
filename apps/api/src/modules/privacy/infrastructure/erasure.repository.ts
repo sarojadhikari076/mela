@@ -1,0 +1,326 @@
+import { Injectable } from '@nestjs/common';
+import type { ErasureResult } from '@ticketpulse/contracts';
+import type { Prisma } from '@ticketpulse/db';
+
+import { PrismaService } from '#core/database/prisma.service.js';
+
+import { ERASED_NAME, type Pseudonym, scrubText } from '../domain/erasure.js';
+
+/** A term that appears in free text, and what replaces it. */
+export type ScrubTerm = readonly [string, string];
+
+type ErasureWrite = {
+  pseudonym: Pseudonym;
+  terms: readonly ScrubTerm[];
+  now: Date;
+};
+
+/** The empty address fields an erased order and checkout are left with. */
+const NO_ADDRESS = {
+  phone: '',
+  addressLine1: '',
+  addressLine2: '',
+  city: '',
+  postcode: '',
+  country: '',
+} as const;
+
+/** `data` on an order's timeline is `Record<string, string>` by contract, so this is total. */
+function scrubData(data: Prisma.JsonValue, terms: readonly ScrubTerm[]): Prisma.InputJsonObject {
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    return {};
+  }
+
+  return Object.fromEntries(
+    Object.entries(data).map(([key, value]) => [
+      key,
+      typeof value === 'string' ? scrubText(value, terms) : value,
+    ]),
+  );
+}
+
+/**
+ * The UK GDPR right to erasure (doc 09). A person is not a tenant, so like `BuyerDataRepository`
+ * these writes cross organisations on purpose and use the raw client. Every one is keyed on an
+ * address the caller has already proved with an emailed code.
+ *
+ * Nothing is deleted that the money depends on: an order keeps its code, its totals, its fees and
+ * its payment, and loses the person. What goes is the identity — the name, address, phone, the
+ * answers given at checkout, who each ticket was for — and anywhere those were written down again.
+ */
+@Injectable()
+export class ErasureRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Every spelling of this person that free text might hold, read before anything is changed. The
+   * names and phone numbers come from their own rows, because that is where they typed them.
+   */
+  async identifiersFor(email: string): Promise<string[]> {
+    const [orders, checkouts, issues] = await Promise.all([
+      this.prisma.order.findMany({
+        where: { email },
+        select: { firstName: true, lastName: true, phone: true },
+      }),
+      this.prisma.checkout.findMany({
+        where: { email },
+        select: { firstName: true, lastName: true, phone: true },
+      }),
+      this.prisma.issue.findMany({
+        where: { reporterEmail: email },
+        select: { reporterName: true, reporterPhone: true },
+      }),
+    ]);
+
+    const terms = new Set<string>();
+
+    for (const { firstName, lastName, phone } of [...orders, ...checkouts]) {
+      // The full name first, so "Ada Byron" is replaced once rather than as two separate words.
+      terms.add(`${firstName} ${lastName}`.trim());
+      terms.add(firstName);
+      terms.add(lastName);
+      terms.add(phone);
+    }
+
+    for (const { reporterName, reporterPhone } of issues) {
+      terms.add(reporterName);
+      terms.add(reporterPhone);
+    }
+
+    terms.delete('');
+
+    // Longest first, so a full name is taken out before either half of it is.
+    return [...terms].sort((a, b) => b.length - a.length);
+  }
+
+  /**
+   * One transaction, because a half-erased person is worse than either end of it: the rows that
+   * still name them would have no copy of their data left to explain why.
+   */
+  erase(email: string, write: ErasureWrite): Promise<ErasureResult> {
+    return this.prisma.$transaction(async (transaction) => {
+      const [orders, tickets, answers] = await this.eraseOrders(transaction, email, write);
+      const checkouts = await this.eraseCheckouts(transaction, email, write);
+      const reports = await this.eraseReports(transaction, email, write);
+      const account = await this.eraseAccount(transaction, email);
+
+      return {
+        erasedAt: write.now.toISOString(),
+        orders,
+        tickets,
+        answers,
+        checkouts,
+        reports,
+        account,
+      };
+    });
+  }
+
+  /**
+   * The order keeps everything the money needs. Its answers go outright — they are nobody's
+   * record but the buyer's — and its timeline keeps what happened while losing who it happened to.
+   */
+  private async eraseOrders(
+    transaction: Prisma.TransactionClient,
+    email: string,
+    { pseudonym, terms, now }: ErasureWrite,
+  ): Promise<[number, number, number]> {
+    const orders = await transaction.order.findMany({
+      where: { email },
+      select: { id: true, organizationId: true, guestNote: true },
+    });
+
+    if (orders.length === 0) {
+      return [0, 0, 0];
+    }
+
+    const orderIds = orders.map(({ id }) => id);
+    const orderId = { in: orderIds };
+    const { count: answers } = await transaction.orderAnswer.deleteMany({ where: { orderId } });
+
+    await transaction.orderItem.updateMany({ where: { orderId }, data: { attendees: [] } });
+
+    // Empty means the buyer, who is now the pseudonym, so the door and the list still read right.
+    const { count: tickets } = await transaction.issuedTicket.updateMany({
+      where: { orderId },
+      data: { attendeeName: '', attendeeEmail: '' },
+    });
+
+    const timeline = await transaction.orderEvent.findMany({
+      where: { orderId },
+      select: { id: true, actorName: true, data: true },
+    });
+
+    for (const entry of timeline) {
+      await transaction.orderEvent.update({
+        where: { id: entry.id },
+        data: {
+          actorName: scrubText(entry.actorName, terms),
+          data: scrubData(entry.data, terms),
+        },
+      });
+    }
+
+    for (const order of orders) {
+      await transaction.order.update({
+        where: { id: order.id },
+        data: {
+          firstName: pseudonym.firstName,
+          lastName: pseudonym.lastName,
+          email: pseudonym.email,
+          ...NO_ADDRESS,
+          // The organiser's own note about a guest, which is still about this person.
+          guestNote: scrubText(order.guestNote, terms),
+        },
+      });
+
+      // So an organiser reading the timeline knows why the name changed, and when.
+      await transaction.orderEvent.create({
+        data: {
+          organizationId: order.organizationId,
+          orderId: order.id,
+          type: 'BUYER_DATA_ERASED',
+          actorName: ERASED_NAME,
+          data: {},
+          occurredAt: now,
+        },
+      });
+    }
+
+    return [orders.length, tickets, answers];
+  }
+
+  /**
+   * A checkout nobody finished still holds what they typed, including health answers. The daily
+   * retention job would clear these 30 days after they closed; an erasure cannot wait for that.
+   */
+  private async eraseCheckouts(
+    transaction: Prisma.TransactionClient,
+    email: string,
+    { pseudonym }: ErasureWrite,
+  ): Promise<number> {
+    const checkouts = await transaction.checkout.findMany({
+      where: { email },
+      select: { id: true },
+    });
+
+    if (checkouts.length === 0) {
+      return 0;
+    }
+
+    const checkoutId = { in: checkouts.map(({ id }) => id) };
+
+    await transaction.checkoutItem.updateMany({
+      where: { checkoutId },
+      data: { answers: [], attendees: [] },
+    });
+
+    const { count } = await transaction.checkout.updateMany({
+      where: { id: checkoutId },
+      data: {
+        firstName: pseudonym.firstName,
+        lastName: pseudonym.lastName,
+        email: pseudonym.email,
+        ...NO_ADDRESS,
+        orderAnswers: [],
+        // The IP address the checkout was started from.
+        clientAddress: '',
+      },
+    });
+
+    return count;
+  }
+
+  /**
+   * A report is two people's data at once: the reporter's, and the organiser's record of a coat
+   * somebody is still looking for. So the identity goes and the record stays, with this person
+   * scrubbed out of every line of it — including the team's own notes, which may name them.
+   */
+  private async eraseReports(
+    transaction: Prisma.TransactionClient,
+    email: string,
+    { pseudonym, terms }: ErasureWrite,
+  ): Promise<number> {
+    const issues = await transaction.issue.findMany({
+      where: { reporterEmail: email },
+      select: {
+        id: true,
+        summary: true,
+        details: true,
+        item: true,
+        location: true,
+        happenedWhen: true,
+      },
+    });
+
+    for (const issue of issues) {
+      await transaction.issue.update({
+        where: { id: issue.id },
+        data: {
+          reporterName: pseudonym.name,
+          reporterEmail: pseudonym.email,
+          reporterPhone: '',
+          summary: scrubText(issue.summary, terms),
+          details: scrubText(issue.details, terms),
+          item: scrubText(issue.item, terms),
+          location: scrubText(issue.location, terms),
+          happenedWhen: scrubText(issue.happenedWhen, terms),
+          // Raising it invalidates the link the reporter was emailed (decision 266).
+          linkVersion: { increment: 1 },
+        },
+      });
+    }
+
+    const messages = await transaction.issueMessage.findMany({
+      where: { issueId: { in: issues.map(({ id }) => id) } },
+      select: { id: true, authorType: true, authorName: true, body: true },
+    });
+
+    for (const message of messages) {
+      await transaction.issueMessage.update({
+        where: { id: message.id },
+        data: {
+          authorName:
+            message.authorType === 'REPORTER'
+              ? pseudonym.name
+              : scrubText(message.authorName, terms),
+          body: scrubText(message.body, terms),
+        },
+      });
+    }
+
+    return issues.length;
+  }
+
+  /**
+   * A buyer's sign-in account goes with their data. An organiser's does not: it is how they run
+   * their events, and deleting it would take their team membership with it, so the page says so
+   * and they close the organisation first.
+   */
+  private async eraseAccount(
+    transaction: Prisma.TransactionClient,
+    email: string,
+  ): Promise<ErasureResult['account']> {
+    const user = await transaction.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        platformRole: true,
+        memberships: { select: { id: true }, take: 1 },
+      },
+    });
+
+    if (!user) {
+      return 'none';
+    }
+
+    if (user.memberships.length > 0 || user.platformRole !== null) {
+      return 'kept';
+    }
+
+    // Sessions, sign-in methods, two-factor secrets and invitations all cascade.
+    await transaction.user.delete({ where: { id: user.id } });
+
+    return 'removed';
+  }
+}

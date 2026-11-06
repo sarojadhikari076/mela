@@ -107,8 +107,8 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 | DPIA | Complete one, particularly for dietary or accessibility questions |
 | Special category data | Warn organisers when collecting health-related answers, and restrict access. An option group's `is_sensitive` flag marks them, and the access and dietary presets set it. Only owners, admins and event managers can read the answers, through a route of their own (doc 14, decision 181). Finance can read an order and not these. They never appear on tickets or emails, door staff will see only what they need at the gate, they're left out of exports unless asked for, and they're deleted 30 days after the event ends (doc 14, decision 082). A daily job removes them, and closed checkouts after 30 days |
 | Attendee reports | An issue holds a reporter's contact details and what they wrote, which can be health or safety information. Only the organiser's owners, admins, event managers and the event's door staff read them, and finance can't. The form says who will read it, and that it isn't watched around the clock. Reports are refused for drafts and for events over 30 days past. Retention is an open question (doc 16) |
-| Rights requests | **Export is built**: `/my-data` on the storefront emails a code, and the file downloads in the browser. A buyer has no account, so the address is proved the same way finding tickets is, and the code carries its purpose so one cannot be spent as the other. Erasure is still by hand |
-| Erasure | Pseudonymise personal fields while keeping financial records as legally required |
+| Rights requests | **Both are built and self-service**, at `/my-data` on the storefront: one tab downloads a copy, the other erases. A buyer has no account, so the address is proved the same way finding tickets is, and each half spends a code of its own — `tickets`, `privacy` and `erasure` are separate purposes, hashed separately, so no code can be spent as another (decisions 315, 319) |
+| Erasure | Personal fields are pseudonymised and the financial record is kept, as decision 319 sets out. The name, address, phone, checkout answers and the name on each ticket go, from `order`, `order_item`, `order_answer`, `ticket`, `order_event`, `checkout`, `checkout_item`, `issue`, `issue_message` and `user`; the order keeps its code, totals, fees and payment. `erasure.test.ts` erases a buyer and then reads every row of those ten tables to prove the address and the name are in none of them. A sign-in account goes too, unless it belongs to an organiser's team |
 | Retention | Define per data type, and run a scheduled purge. A daily job removes health-related answers 30 days after the event, closed checkouts after 30 days, and published outbox events after 7 (doc 14, decision 300). The audit log and attendee reports have no rule yet, both waiting on the solicitor (doc 16) |
 | International transfers | Record the transfer mechanism per vendor |
 | Breach response | 72-hour ICO process in the runbook |
@@ -152,8 +152,8 @@ checkout at the moment a buyer commits, and from the sitemap. The trading entity
 from `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS`, and until those are set the pages name no
 company, which UK law requires of a trading website (doc 20).
 
-Still missing: separate refund-policy guidance for organisers, and self-service **erasure**.
-The export half is built, at `/my-data`. Stripe's Connected Account Agreement is accepted during
-Stripe's own onboarding. **Legal review** applies to all of it.
+Still missing: separate refund-policy guidance for organisers. Both buyer rights are built and
+self-service, at `/my-data`. Stripe's Connected Account Agreement is accepted during Stripe's own
+onboarding. **Legal review** applies to all of it.
 
 Also consider public liability and professional indemnity or cyber insurance once real money is flowing, and form a limited company before taking fees.

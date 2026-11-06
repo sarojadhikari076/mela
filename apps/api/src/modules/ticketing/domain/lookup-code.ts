@@ -14,8 +14,12 @@ export function newLookupCode(): string {
  * What the code is for. It goes into both hashes, so one address can have a live code for each
  * purpose as separate rows of `ticket_lookup` under its existing unique constraint, and a code
  * emailed for one purpose can never be spent on the other.
+ *
+ * `privacy` opens a copy of someone's record and `erasure` destroys it, so they are deliberately
+ * separate: a code asked for to download a file cannot be talked out of someone and spent on the
+ * irreversible half.
  */
-export const LOOKUP_PURPOSES = ['tickets', 'privacy'] as const;
+export const LOOKUP_PURPOSES = ['tickets', 'privacy', 'erasure'] as const;
 
 export type LookupPurpose = (typeof LOOKUP_PURPOSES)[number];
 

@@ -1,5 +1,6 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { renderBuyerDataEmail } from '@ticketpulse/emails';
+import { BUYER_DATA_PURPOSES, type BuyerDataPurpose } from '@ticketpulse/contracts';
+import { renderBuyerDataEmail, renderErasureCodeEmail } from '@ticketpulse/emails';
 import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';
@@ -10,6 +11,7 @@ import { Clock } from '#core/time/clock.js';
 import {
   hashLookupCode,
   hashLookupEmail,
+  type LookupPurpose,
   newLookupCode,
   TicketLookupsRepository,
 } from '../../ticketing/index.js';
@@ -20,12 +22,31 @@ export const BUYER_DATA_CODE_MINUTES = 15;
 
 const MINUTE_MS = 60_000;
 
-const payloadSchema = z.object({ email: z.email() });
+/** Defaulted, so an event queued before erasure existed still asks for the code it meant. */
+const payloadSchema = z.object({
+  email: z.email(),
+  purpose: z.enum(BUYER_DATA_PURPOSES).default('access'),
+});
+
+/**
+ * What each purpose needs: the row the code lives in, the email that carries it, and the tag the
+ * delivery is logged under. `access` keeps the `privacy` lookup purpose it was built with.
+ */
+const CODES: Record<
+  BuyerDataPurpose,
+  { lookup: LookupPurpose; tag: string; render: typeof renderBuyerDataEmail }
+> = {
+  access: { lookup: 'privacy', tag: 'my-data-code', render: renderBuyerDataEmail },
+  erasure: { lookup: 'erasure', tag: 'erasure-code', render: renderErasureCodeEmail },
+};
 
 /**
  * Here and not in the request, so the answer takes as long whether or not the address is known.
  * The code is made here too, so it is never in the outbox. An unknown address gets nothing, and
  * asking again within a minute sends nothing, so this cannot be used to fill a stranger's inbox.
+ *
+ * One handler for both halves of doc 09, because the rate limit and the "we tell you nothing
+ * either way" answer have to be the same whether someone wants a copy or wants to be forgotten.
  */
 @Injectable()
 export class BuyerDataEmailHandler implements OnModuleInit {
@@ -43,10 +64,11 @@ export class BuyerDataEmailHandler implements OnModuleInit {
   }
 
   async handle(payload: unknown): Promise<void> {
-    const { email } = payloadSchema.parse(payload);
+    const { email, purpose } = payloadSchema.parse(payload);
+    const { lookup, tag, render } = CODES[purpose];
     const now = this.clock.now();
     const secret = this.env.get('TICKET_SIGNING_SECRET');
-    const emailHash = hashLookupEmail(email, secret, 'privacy');
+    const emailHash = hashLookupEmail(email, secret, lookup);
     const existing = await this.lookups.find(emailHash);
 
     await this.lookups.deleteExpired(now);
@@ -62,7 +84,7 @@ export class BuyerDataEmailHandler implements OnModuleInit {
 
     await this.lookups.replace({
       emailHash,
-      codeHash: hashLookupCode(email, code, secret, 'privacy'),
+      codeHash: hashLookupCode(email, code, secret, lookup),
       expiresAt: new Date(now.getTime() + BUYER_DATA_CODE_MINUTES * MINUTE_MS),
       createdAt: now,
     });
@@ -70,8 +92,8 @@ export class BuyerDataEmailHandler implements OnModuleInit {
     try {
       await this.email.send({
         to: email,
-        tag: 'my-data-code',
-        ...(await renderBuyerDataEmail({
+        tag,
+        ...(await render({
           site: this.email.site,
           code,
           minutes: BUYER_DATA_CODE_MINUTES,

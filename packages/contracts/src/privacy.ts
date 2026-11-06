@@ -6,14 +6,17 @@ import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
 
 /**
- * A buyer's own copy of everything held about them, for the UK GDPR right of access (doc 09). The
- * address is proved with an emailed code, as a ticket lookup is, because buyers have no accounts.
- *
- * Sensitive answers are included on purpose. Doc 09 leaves them out of an organiser's export, but
- * this one goes to the person who gave them, and a subject access request that hid their own
- * answers from them would not be one.
+ * What the code being asked for is for. They are separate codes, hashed separately, so a code
+ * emailed to download a copy can never erase anything: the same reasoning as decision 315, where
+ * a Find-my-tickets code cannot open the export, applied to the far more destructive half.
  */
-export const requestBuyerDataSchema = z.strictObject({ email: lookupEmailSchema });
+export const BUYER_DATA_PURPOSES = ['access', 'erasure'] as const;
+
+export const requestBuyerDataSchema = z.strictObject({
+  email: lookupEmailSchema,
+  /** Defaulted, so a caller that only knows about the export still asks for the right code. */
+  purpose: z.enum(BUYER_DATA_PURPOSES).default('access'),
+});
 
 export const verifyBuyerDataSchema = z.strictObject({
   email: lookupEmailSchema,
@@ -81,6 +84,14 @@ const exportedReportSchema = z.object({
   ),
 });
 
+/**
+ * A buyer's own copy of everything held about them, for the UK GDPR right of access (doc 09). The
+ * address is proved with an emailed code, as a ticket lookup is, because buyers have no accounts.
+ *
+ * Sensitive answers are included on purpose. Doc 09 leaves them out of an organiser's export, but
+ * this one goes to the person who gave them, and a subject access request that hid their own
+ * answers from them would not be one.
+ */
 export const buyerDataExportSchema = z.object({
   email: z.string(),
   requestedAt: z.iso.datetime(),
@@ -90,6 +101,31 @@ export const buyerDataExportSchema = z.object({
   reports: z.array(exportedReportSchema),
 });
 
+/**
+ * The UK GDPR right to erasure (doc 09). Personal fields are pseudonymised rather than deleted,
+ * because the money has to stay explainable for years: an order keeps its code, its totals and
+ * its payment, and loses the person. The counts are what the page tells the buyer it did.
+ */
+export const erasureResultSchema = z.object({
+  erasedAt: z.iso.datetime(),
+  orders: z.number().int(),
+  tickets: z.number().int(),
+  /** Answers given at checkout, which are deleted outright rather than pseudonymised. */
+  answers: z.number().int(),
+  checkouts: z.number().int(),
+  reports: z.number().int(),
+  /**
+   * `removed` when a sign-in account went with it, `none` when the address had none, and `kept`
+   * when it belongs to an organisation's team: that account is how an organiser runs their events,
+   * so it is left alone and the page says so.
+   */
+  account: z.enum(['removed', 'kept', 'none']),
+});
+
 export type RequestBuyerData = z.infer<typeof requestBuyerDataSchema>;
+/** What the form holds, where `purpose` has not been defaulted yet. */
+export type RequestBuyerDataInput = z.input<typeof requestBuyerDataSchema>;
+export type BuyerDataPurpose = (typeof BUYER_DATA_PURPOSES)[number];
 export type VerifyBuyerData = z.infer<typeof verifyBuyerDataSchema>;
 export type BuyerDataExport = z.infer<typeof buyerDataExportSchema>;
+export type ErasureResult = z.infer<typeof erasureResultSchema>;

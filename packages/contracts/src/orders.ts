@@ -165,6 +165,8 @@ export const ORDER_EVENT_TYPES = [
   'GUEST_ADDED',
   'GUEST_CHANGED',
   'GUEST_REVOKED',
+  /** The buyer asked to be forgotten, so this order kept its money and lost its person. */
+  'BUYER_DATA_ERASED',
 ] as const;
 
 export const orderEventSchema = z.object({

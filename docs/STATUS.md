@@ -15,15 +15,15 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 - **A 3D hero, and one motion system for all three apps.** Both storefront heroes and all four
   auth pages stand on a WebGL field of ticket stubs filling as an event sells out (decisions 316,
   318 — the stage photograph is gone). Motion is one stylesheet, four durations, **no animation
-  library anywhere** (317). three.js is 130 KB gzip in a lazy chunk, absent from the door and in
-  no initial payload, so doc 11's budgets hold. Doc 04 has the vocabulary.
-- **Phase 7: a buyer's right of access is built.** `/my-data` emails a code and downloads
-  everything held about an address — orders, items, answers including sensitive ones, tickets and
-  reports, minus an organiser's notes. The code carries its purpose, so a Find-my-tickets code
-  cannot open it (decision 315). **Erasure is the half still to do** (doc 20); the other two items
-  wait on the owner, for Turnstile keys and a support address.
-- **`pnpm test:e2e` is green and runs beside `pnpm dev`,** on its own ports (decision 314). It
-  could not start at all between `08e260e` and 6 November: a seed bug nothing else catches.
+  library anywhere** (317). three.js is 130 KB gzip in a lazy chunk, absent from the door and in no
+  initial payload, so doc 11's budgets hold.
+- **Phase 7: both buyer rights are built.** `/my-data` has two tabs. One downloads everything held
+  about an address; the other erases it — the name, address, phone, checkout answers and the name
+  on each ticket go, and the order keeps its code, totals, fees and payment (decision 319). Three
+  purposes now, hashed separately, so no code opens another's door (315). The guardrail is
+  `erasure.test.ts`: it erases a buyer, then reads every row of all ten tables. Doc 20 has the two
+  things it won't do. Phase 7's last two items wait on the owner: Turnstile keys, a support address.
+- **`pnpm test:e2e` is green and runs beside `pnpm dev`,** on its own ports (decision 314).
 - **Phase:** preparing for the release gate and a first real sale. The gate is open: deployment,
   a GitHub repository and live Stripe are the work now, on doc 10's stack (Vercel, Railway, Neon,
   R2, Cloudflare, Resend). **AWS and Terraform were rejected on cost**, 6 November 2026.
@@ -37,13 +37,13 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 **In progress:** the release gate's work plus doc 18's Phase 7 launch gaps. Done: tenant foreign
 keys, the `starts_at` index, outbox retention, Resend, Sentry, the door app's error screens, legal
 pages, renaming an organisation, the deployment configuration, hold limits, listing as an opt-in,
-the GDPR export, and VAT, proved through the real checkout path.
+the GDPR export **and erasure**, and VAT, proved through the real checkout path.
 
 **Still to do, in order:**
 
-1. Doc 18's Phase 7's remainder: **self-service erasure** (doc 20 names the ten tables and the
-   guardrail), entry windows enforced at the door or removed, and two waiting on the owner — the
-   bot check (Turnstile keys) and four platform actions that email nobody (a support address).
+1. Doc 18's Phase 7's remainder: entry windows enforced at the door or removed, and two waiting on
+   the owner — the bot check (Turnstile keys) and four platform actions that email nobody (a
+   support address).
 2. The release gate itself (doc 12). The configuration is written, and
    `docs/runbooks/first-deployment.md` has every step in order. What is left needs the owner's
    accounts and a domain, plus the gate's three proofs: Prisma on Neon's pooled endpoint, the
@@ -53,7 +53,8 @@ the GDPR export, and VAT, proved through the real checkout path.
 4. Phase 4's live tables, and Phase 6's 200 KB budget on the event page, now 308 KB.
 
 **For the owner:** doc 19 says what to test and how, and the things only you can do are at the end
-of doc 20, a domain first. **Ready to test now:** the hero field and the motion pass, in doc 19.
+of doc 20, a domain first. **Ready to test now:** erasure on `/my-data` — pick a buyer you don't
+mind losing, because `pnpm db:reset` is the only way back — and the hero field and motion pass.
 
 ## Local data and test data
 
@@ -68,13 +69,12 @@ of doc 20, a domain first. **Ready to test now:** the hero field and the motion 
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
-- Built the 3D hero field and one motion system for all three apps: `motion.css`, a duration
-  scale in CSS and JS, `AnimatedNumber`, scroll reveals, a draining hold ring, printing tickets,
-  a chart that draws once, and `motion.spec.ts`, which fails the build on a stray duration. Then
-  put the field behind the auth pages, retiring the stage photograph.
+- Built self-service erasure: a third lookup purpose, a pseudonym derived from the address, a
+  scrubber that takes a person out of free text without destroying the organiser's record, and a
+  guardrail that reads all ten tables. `/my-data` is two tabs now.
+- Built the 3D hero field and one motion system for all three apps: `motion.css`, four durations,
+  `AnimatedNumber`, scroll reveals, a chart that draws once, and `motion.spec.ts`, which fails the
+  build on a stray duration. Then put the field behind the auth pages too.
 - Fixed the seed bug that had made `pnpm test:e2e` unrunnable since `08e260e` and the two spec
   failures the first run found, gave the suite its own ports so it runs beside `pnpm dev`, and
   built Phase 7's right of access: a `privacy` module, `/my-data`, and a purpose-bound code.
-- A UI and UX pass. Organiser brand colours end to end: ten measured colours, a picker in
-  Settings, and the colour on the dashboard, event pages, checkout, the preview and that
-  organiser's emails. Also empty states, skeletons and paging on Finance.

@@ -1,7 +1,7 @@
 import { MyData } from '../../components/my-data';
 
 export const metadata = {
-  title: 'Get a copy of your data · TicketPulse',
+  title: 'Your data · TicketPulse',
   robots: { index: false },
 };
 

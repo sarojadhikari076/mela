@@ -234,7 +234,8 @@ describe('a buyer asks for their own data', () => {
       orderBy: { id: 'desc' },
     });
 
-    expect(Object.keys(event.payload as object)).toEqual(['email']);
+    // The address and what it asked for, and no code: the code is made in the handler.
+    expect(Object.keys(event.payload as object).sort()).toEqual(['email', 'purpose']);
   });
 
   it('emails a code to someone we hold data about, and nothing to anyone else', async () => {

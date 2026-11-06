@@ -15,6 +15,7 @@ export {
   renderOrderNoticeEmail,
   renderTicketHolderRefundEmail,
   renderBuyerDataEmail,
+  renderErasureCodeEmail,
   renderTicketLookupEmail,
 } from './buyer-emails.js';
 export {
