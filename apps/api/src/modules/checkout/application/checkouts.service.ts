@@ -33,6 +33,7 @@ import {
   PaymentInProgressError,
   TooManyCheckoutsError,
 } from '../domain/checkout-errors.js';
+import { BotCheckService } from '../infrastructure/bot-check.service.js';
 import {
   CheckoutsRepository,
   NO_PROMO,
@@ -59,13 +60,14 @@ export class CheckoutsService {
     private readonly accounts: PaymentAccountsRepository,
     private readonly gateway: PaymentGateway,
     private readonly promos: PromoRedemptionsService,
+    private readonly botCheck: BotCheckService,
     private readonly tenant: TenantContext,
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
 
   async create(
-    { eventSlug, clientKey, deviceKey, lines }: CreateCheckoutInput,
+    { eventSlug, clientKey, deviceKey, lines, botCheckToken }: CreateCheckoutInput,
     clientAddress: string,
   ): Promise<CreatedCheckout> {
     const { id: eventId, organizationId } = await this.events.findPublicBySlug(eventSlug);
@@ -79,6 +81,9 @@ export class CheckoutsService {
         return this.created(repeat);
       }
 
+      // After the repeat check, so a double click on a slow connection is not asked to prove it
+      // is human twice with a token that can only be spent once.
+      await this.botCheck.assertHuman(botCheckToken, clientAddress);
       await this.assertNotHoarding({ deviceKey, clientAddress });
 
       const event = await this.events.find(eventId);

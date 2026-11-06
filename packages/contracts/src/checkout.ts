@@ -47,6 +47,12 @@ export const createCheckoutSchema = z.strictObject({
    */
   deviceKey: z.uuid(),
   lines: z.array(checkoutLineInputSchema).min(1).max(MAX_LINES),
+  /**
+   * Cloudflare Turnstile's answer, when the storefront was given a site key. The API refuses a
+   * checkout without one **only** when it has a secret key of its own, so a deployment with no
+   * keys behaves exactly as it did before the check existed (doc 18, Phase 7 item 2).
+   */
+  botCheckToken: z.string().min(1).max(2048).optional(),
 });
 
 /** How many checkouts one device, and one address, may hold at once. Doc 07. */

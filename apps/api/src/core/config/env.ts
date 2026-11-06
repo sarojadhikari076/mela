@@ -46,6 +46,15 @@ const envSchema = z
      */
     SUPPORT_EMAIL: z.email().optional(),
 
+    /**
+     * Cloudflare Turnstile, the bot check on the path to a purchase (doc 18, Phase 7 item 2).
+     * Both unset — which is the case until the owner has keys — means the check does not exist:
+     * the storefront renders no widget and the API requires no token, exactly as before. The site
+     * key is public and reaches the browser; the secret key never leaves the API.
+     */
+    TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+    TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+
     // Optional, so the app runs without a Stripe account. Payouts say they're unavailable until set.
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),

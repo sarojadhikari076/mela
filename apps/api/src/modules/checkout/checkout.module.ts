@@ -15,6 +15,7 @@ import { CheckoutPayments } from './application/checkout-payments.service.js';
 import { CheckoutViews } from './application/checkout-views.js';
 import { CheckoutsService } from './application/checkouts.service.js';
 import { PaymentReconciliation } from './application/payment-reconciliation.service.js';
+import { BotCheckService } from './infrastructure/bot-check.service.js';
 import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
 
 @Module({
@@ -29,6 +30,7 @@ import { CheckoutsRepository } from './infrastructure/checkouts.repository.js';
   ],
   controllers: [CheckoutsController],
   providers: [
+    BotCheckService,
     CheckoutAccess,
     CheckoutCompletion,
     CheckoutPayments,

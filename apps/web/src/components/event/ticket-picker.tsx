@@ -29,6 +29,7 @@ import {
   type ItemAnswers,
 } from '../../lib/basket';
 import { browserApi, deviceKey, saveCheckoutToken } from '../../lib/browser-api';
+import { BotCheck } from '../bot-check';
 /**
  * The only thing on this page that needs HeroUI's `Select`, `ListBox`, `Checkbox` and
  * `TextField`, and most baskets never show one: a question is asked per ticket type and most
@@ -133,6 +134,13 @@ function ItemOptions({ ticket, items, showMissing, onChange }: ItemOptionsProps)
   );
 }
 
+/**
+ * Public by design: Turnstile's site key identifies the widget and is meant to be in the page.
+ * Undefined until the owner has keys, and then the widget renders and the API starts asking for
+ * a token — the two halves switch on together (doc 18, Phase 7 item 2).
+ */
+const BOT_CHECK_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
 export type TicketPickerProps = {
   eventSlug: string;
   fromPrice: string | null;
@@ -156,6 +164,8 @@ export function TicketPicker({
   const [error, setError] = useState<string | null>(null);
   const [showMissing, setShowMissing] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [botCheckToken, setBotCheckToken] = useState<string | null>(null);
+  const resetBotCheck = useRef<(() => void) | null>(null);
   const [isLeaving, leave] = useTransition();
   const clientKey = useRef<string | null>(null);
   const onSale = [...tickets, ...addOns].filter(({ state }) => state === 'ON_SALE');
@@ -222,6 +232,7 @@ export function TicketPicker({
             clientKey: key,
             deviceKey: deviceKey(),
             lines: toLines(basket, selected),
+            ...(botCheckToken && { botCheckToken }),
           },
         }),
       UNREACHABLE,
@@ -243,6 +254,10 @@ export function TicketPicker({
       // take a second hold on the same capacity, which is what this key exists to prevent. Every
       // basket change above clears the key already, so a changed order still starts its own.
       setError(result.ok ? UNREACHABLE : result.message);
+      // A Turnstile token can only be spent once, so a failed attempt needs a new one before the
+      // buyer can press again.
+      resetBotCheck.current?.();
+      setBotCheckToken(null);
     }
 
     setIsSending(false);
@@ -308,6 +323,11 @@ export function TicketPicker({
       {onSale.length > 0 && (
         <StickyActionBar isCompactOnly={count === 0} label="Your basket">
           {error && <Problem message={error} />}
+          <BotCheck
+            resetRef={resetBotCheck}
+            siteKey={BOT_CHECK_SITE_KEY}
+            onToken={setBotCheckToken}
+          />
           <div className="flex items-center justify-between gap-4">
             {count === 0 ? (
               <>

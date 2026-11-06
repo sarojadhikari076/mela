@@ -20,12 +20,19 @@ if (existsSync(rootEnvFile)) {
 const STRIPE_SCRIPTS = ['https://js.stripe.com', 'https://*.js.stripe.com'];
 const STRIPE_FRAMES = [...STRIPE_SCRIPTS, 'https://hooks.stripe.com'];
 
+/**
+ * Cloudflare Turnstile, and **only when there is a site key**. Doc 18 named opening the policy to
+ * another origin as one of the three reasons this item waited; tying it to the key means a
+ * deployment with no bot check does not carry the allowance for one (Phase 7, item 2).
+ */
+const TURNSTILE = process.env.TURNSTILE_SITE_KEY ? ['https://challenges.cloudflare.com'] : [];
+
 // No nonce, because event pages are cached for everyone (doc 14, decisions 118 and 280).
 const policy = contentSecurityPolicy({
   connect: [...originsOf(process.env.API_URL), 'https://api.stripe.com'],
   images: [...originsOf(process.env.STORAGE_PUBLIC_URL), 'https://*.stripe.com'],
-  scripts: STRIPE_SCRIPTS,
-  frames: STRIPE_FRAMES,
+  scripts: [...STRIPE_SCRIPTS, ...TURNSTILE],
+  frames: [...STRIPE_FRAMES, ...TURNSTILE],
   isDevelopment: process.env.NODE_ENV === 'development',
 });
 
@@ -57,7 +64,10 @@ function storageImages(publicUrl: string | undefined): NextConfig['images'] {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   images: storageImages(process.env.STORAGE_PUBLIC_URL),
-  env: { NEXT_PUBLIC_API_URL: process.env.API_URL ?? '' },
+  env: {
+    NEXT_PUBLIC_API_URL: process.env.API_URL ?? '',
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.TURNSTILE_SITE_KEY ?? '',
+  },
   partialPrefetching: true,
   poweredByHeader: false,
   typedRoutes: true,
