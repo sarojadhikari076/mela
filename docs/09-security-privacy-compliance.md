@@ -17,7 +17,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 | Ticket forgery | Guessing or generating a QR | Ed25519 signatures, high-entropy credentials |
 | Ticket count mismatch | Requesting more attendees than paid for | Tickets are derived from paid quantities on the server only |
 | Cross-tenant access | Reading another organiser's orders | Tenant scoping and automated isolation tests |
-| Broken authorization | Unguarded endpoint | Deny by default, with a test that fails if a route has no policy |
+| Broken authorization | Unguarded endpoint | Deny by default, with a test that fails if a route has no policy. A route names what it does, `@RequireAbility(action, subject)`, and one `GRANTS` table decides who may, so the API and the dashboard can't disagree (doc 14, decision 294) |
 | Data exposure | Returning a password hash or other private fields | Explicit response schemas: only declared fields are serialised |
 | Account takeover | Credential stuffing | Rate limits, passkeys, 2FA for organisers, breached-password check |
 | Inventory hoarding | Bots holding capacity | Hold limits, rate limits, bot detection, waiting room |

@@ -60,7 +60,9 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Charts | Recharts | 3.10 | For interactive time series. Static bars are plain HTML |
 | API | NestJS | 11.2 | Structured modules, dependency injection |
 | Validation | Zod via nestjs-zod | 5.5 | One schema family, and it generates OpenAPI |
-| API client | @hey-api/openapi-ts | 0.99 | Generates the typed client from OpenAPI, and supports TypeScript 6 |
+| API client | @hey-api/openapi-ts | 0.99 | Generates the typed client from OpenAPI, and supports TypeScript 6. Its `@tanstack/react-query` plugin generates query options, behind the `@ticketpulse/api-client/query` entry point so only the dashboard imports them |
+| Authorization rules | @casl/ability | 7.1 | One ability table the API and the dashboard both read. The plain `Ability` class, never `createMongoAbility`, so the Mongo matcher never reaches a bundle (decision 294) |
+| Dashboard data fetching | @tanstack/react-query | 5.106 | Server components still do the first paint. The cache serves the drawers, the live tables and anything that polls, and a live signal drops the reads it made stale (decision 296) |
 | ORM | Prisma | 7.10 | Strong tooling, latest stable line |
 | Request context | nestjs-cls | 7 | Holds the tenant and the actor for the length of a request |
 | Database | PostgreSQL | 18 locally | Staging must match. If Neon only offers 17 stably, change the Compose and test images to match |

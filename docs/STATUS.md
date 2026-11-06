@@ -14,8 +14,8 @@ under 80 lines.** Detail belongs elsewhere.
 
 ## Now
 
-- **Phase:** doc 18's hardening pass. Phase 0's ten defect fixes and Phase 1's three slices are
-  done; Phase 2, the restructure, is nine slices in with one piece left.
+- **Phase:** doc 18's hardening pass. Phase 0, Phase 2 and Phase 3 are complete; Phase 4's
+  groundwork, its four drawers and its polling are done. Phase 1 has two guardrails left.
 - **Feature work:** none in progress. Everything built is listed in doc 19, waiting for the owner.
 - **Build order:** backend and dashboard first, then the storefront, as end-to-end slices of API,
   backend and UI. Use HeroUI components wherever one exists (doc 14, decisions 041 and 042).
@@ -24,27 +24,27 @@ under 80 lines.** Detail belongs elsewhere.
 
 ## Next step
 
-**Next for Claude, in order:**
+**One thing is waiting on the owner:** the browser suite has not run against Phase 2 to 4's work.
+`pnpm test:e2e` needs port 3000, and a `pnpm dev` stack was up throughout. Stop it and run
+`pnpm test:e2e` before treating those three phases as verified. Everything else passes.
 
-1. Phase 1's two remaining guardrails: the native-JSX restriction, and the four tests-as-guardrails
-   (route ability coverage, repository table ownership, response contracts, route states). Doc 18
-   lists each with its measured violation count.
-2. Phase 2's last piece: nine repository files still write an audit entry or an outbox event inside
-   a conditional `UPDATE` that enforces a business invariant, so moving them moves a transaction
-   boundary. Doc 18 lists each; one module per slice, with inventory, orders, checkout and
-   ticketing last, because they are the paths a sale goes through.
+**Then, for Claude, in order:**
+
+1. Phase 1's two remaining guardrails: the native-JSX restriction, and the four
+   tests-as-guardrails (route ability coverage, repository table ownership, response contracts,
+   route states). Route ability coverage is now done, inside `authorization.test.ts`. Doc 18 lists
+   each of the others with its measured violation count.
+2. Phase 4's live tables, the piece left in it. Doc 18's open question 9 asks which are worth
+   moving into the query cache, because each one trades a streamed first paint for a cached read.
 3. The event page's JavaScript is 308 KB against doc 11's 150 KB budget. The owner has raised the
-   budget to 200 KB and asked for it to be enforced (doc 18). Start with loading the ticket picker
-   after first paint.
+   budget to 200 KB and asked for it to be enforced (doc 18, Phase 6). Start with loading the
+   ticket picker after first paint.
 
-**Every check passes.** `pnpm check` 44 of 44 with 314 unit tests, `pnpm test:integration` 806 of
-806, and `pnpm test:e2e` 161 browser tests for the dashboard in 3.6 minutes plus 6 for the door app.
-That was the first browser run since the hardening pass began, and the first on a database of its
-own; the development database read 296 organisations, 326 users, 73 events and 1,751 audit entries
-both before and after two full runs.
+**Every check but one passes.** `pnpm check` 44 of 44 with 325 unit tests, `pnpm test:integration`
+807 of 807, and `pnpm build` 16 of 16. `pnpm test:e2e` is the gap above.
 
-**For the owner:** doc 19 says what to test and how. Test it in the order that file lists, newest
-first.
+**For the owner:** doc 19 says what to test and how. Start with its first section: nothing an
+organiser can see should have changed in Phase 2 to 4, and that is the test.
 
 ## Local data and test data
 
@@ -64,16 +64,16 @@ first.
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
-- Gave the browser suite its own throwaway database, Redis database and buckets, so a test run can
-  no longer leave anything in the database the owner looks at; added `pnpm db:reset`; reshaped the
-  seed into a full, a partial and an empty event plus a second, empty organisation; and split this
-  file's test scripts and problem register into docs 19 and 20. The fresh database found two real
-  things at once: the suite had come to depend on an owner having published Moonlight Jazz Night by
-  hand, and the Phase 0 accessibility fix had wrapped `Problem`, which is already `role="alert"`, in
-  a second one in two drawers, so a screen reader would have said it twice.
+- Finished Phase 2 by moving the last nine repositories' orchestration up a layer, money and
+  inventory last, so no repository writes an audit entry, publishes an event or sends a live signal
+  any more. Did Phase 3: one `GRANTS` table in contracts behind `@RequireAbility`, with fifteen
+  role constants and `lib/roles.ts` deleted. Started Phase 4: a query cache the live stream keeps
+  current, and four drawers on it. Two things the plan hadn't foreseen: CASL's `manage` is a
+  wildcard that would have let event managers refund, and `z.string().nullable()` was published as
+  `string[]` for 28 fields, four of them on a buyer's checkout.
+- Gave the browser suite its own throwaway database, Redis database and buckets, added
+  `pnpm db:reset`, reshaped the seed into a full, a partial and an empty event plus a second, empty
+  organisation, and split this file's test scripts and problem register into docs 19 and 20.
 - Phase 2, slices 8 and 9: `guests.service.ts` and `platform-read.repository.ts` split by subject,
   the five dashboard drawers split into fifteen files, and orchestration moved out of
   `infrastructure/` in four modules.
-- Phase 2, slices 1 to 7: the dashboard's `src/shared/` layer, all 422 inline argument shapes named,
-  `#core/*` in place of 493 deep relative imports, one `ProblemDto`, `seed.ts` as 15 per-area files,
-  and the events repository split with its use cases moved up a layer.

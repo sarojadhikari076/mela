@@ -55,6 +55,11 @@ Recorded here now and due in doc 14 when the slices land.
 | Authorization | Adopt CASL | Chosen over a typed permission map. The honest gain is one source of truth, not conditions: see the risk below |
 | Event page JS budget | Raised from 150 KB to 200 KB gzipped, and enforced | Doc 11's budget table and its measurement method both need editing |
 
+The sequencing decision held. Phases 0, 1 (bar two guardrails), 2 and 3 are done, and Phase 4's
+groundwork, drawers and polling with it. Nothing in them needed a decision in doc 14 reversed, and
+the three things they did need — `write` over `manage`, no `@casl/react`, and the query options
+behind their own entry point — are decisions 294 to 298.
+
 **Recorded risk on CASL.** No rule in force today uses conditions: authorization is role-set membership plus a tenant scope. The event-id scope cannot move into CASL, because it needs a per-request database read, it would pull the Mongo matcher back into the bundle, and it still would not scope the raw sales queries from decision 282. So the scope stays in `TenantContext`, and `AllowWhileSuspended` and the 2FA assertion stay as their own branches in the guard. The payoff is deleting `apps/dashboard/src/lib/roles.ts`, folding 14 of the 19 role constants into one table, and giving the UI and the API one source. `nest-casl` cannot be used at all: its peers require `@nestjs/graphql` and `@nestjs/apollo`, and `strictPeerDependencies` is on.
 
 ## Phase 0: defects
@@ -436,30 +441,113 @@ The nine want one slice per module, with the money and inventory ones last, as t
 says — and they want the owner to have tested this batch first, because they touch the paths a sale
 goes through.
 
-### Still to do in Phase 2
+### Slice 10, done on 6 November 2026: the nine files, and Phase 2 is finished
 
-One piece is left.
+Item 5 for the last nine, one slice per module, with money and inventory last as the sequence
+asks. In each the use case took the transaction and the repository became data access, returning
+a row count or the ids it wrote so the caller decides what that means.
 
-**The nine files in the table above**, one slice per module, money and inventory last. Everything
-else in Phase 2 is done: items 1, 2, 3, 4, 6, 7, 8 and 9 in full, and item 5 for four modules.
-Doc 11's "three similar lines beat a premature helper" still governs the other 20 large files:
-leave them alone.
+| Module | What moved |
+|---|---|
+| `issues` | Both services own the transaction and the reference-retry loop; the repository no longer takes a callback. The two topics move to `domain/issue-topics.ts` |
+| `promotions` | Five audit entries to `PromoCodesService`, `changesTerms` to `domain/promo-rules.ts`, and `asPromoWriteError` exported, because the caller that owns the transaction is the one that catches |
+| `organizations` | Nine transactions across the two repositories. `writeInvitationSent` joins `writeTeamNotice`, and `team-notices.ts` gains `writeMemberRoleChanged` and `writeMemberRemoved` beside the schemas that already described them |
+| `payments` | `application/payout-account-writer.service.ts`, used by Settings and by the hourly reconciliation |
+| `checkout` | `markRefunded` returns whether this call was the first; `CheckoutCompletion` writes the outbox event |
+| `ticketing` | Issuing and voiding become `application/ticket-issuer.service.ts`, and the row arithmetic `domain/order-tickets.ts`, with a structural type instead of a Prisma payload |
+| `orders` | `create` no longer chooses between GUEST_ADDED and ORDER_PLACED by reading `kind` off the row it just wrote: each caller writes its own entry and the `order.paid` event. The three "this email went" writes become `application/order-timeline.service.ts` |
+| `inventory` | `HoldsService` owns `place`, `release` and the sweep. Every guard is unchanged and still in the same statement as its write, decision 004 included, and `hold.expired` becomes `HOLD_EXPIRED_TOPIC` |
+
+**Phase 2 is complete.** The only files left under `infrastructure/` that name the outbox are the
+four whose job is publishing an event — `identity/account-outbox.ts`, `identity/password-outbox.ts`,
+`organizations/team-notices.ts` and the new `organizations/invitation-outbox.ts` — plus
+`payments/webhook-events.repository.ts`, which is store-and-forward. No repository writes an audit
+entry or publishes a live signal any more.
+
+Found on the way: `outbox.test.ts` had a latent order-dependence of the kind Phase 5 names. One
+case published a single batch and expected its own row to be in it, while 46 other files write to
+the same table; the case above it already drained in a loop. Now both do.
 
 ## Phase 3: CASL
 
-Four commits, with a dual-check period before the 19 role constants are deleted.
+**Done on 6 November 2026**, in two commits rather than four: the dual check is the spec, which
+survives, so the role constants went in the same change as the routes that used them.
 
-`@casl/ability` 7.1.1 and `@casl/react` 7.1.0. Use `Ability`, not `createMongoAbility`, so `@ucast/mongo2js` tree-shakes out. The ability definition and a `GRANTS` table go in `packages/contracts`, typed so that adding a role is a compile error; the factory that hydrates it from a membership goes in `organizations/application`, so `core/` never imports a module. `RequireRole(...)` becomes `RequireAbility(action, subject)`. Deny-by-default survives untouched, because the guard's "no metadata means forbidden" line does not change. Skip `@casl/prisma`: `accessibleBy` reintroduces the forgettable-filter failure mode that the client extension exists to prevent.
+`@casl/ability` 7.1.1. `packages/contracts/src/ability.ts` holds three actions, sixteen subjects
+and a `GRANTS` table keyed by role, so adding a role to `ORGANIZATION_ROLES` without deciding what
+it may do is a compile error. `Ability`, not `createMongoAbility`: no rule carries conditions, so
+the Mongo matcher is never needed, and a check of the built bundles confirms neither it nor CASL
+itself reaches any client — every role check is in a server component.
 
-The route-coverage test is a copy of the existing authorization test and starts at zero routes, so coverage is preserved by construction.
+Two things the plan did not foresee.
+
+- **The action is `write`, not `manage`.** CASL's `manage` is a wildcard that matches every other
+  action, so an event manager allowed to change an order would silently also have been allowed to
+  refund one. The spec caught it on its first run, before any route moved.
+- **`@casl/react` is not adopted.** Every role check in the dashboard is in a server component and
+  reaches the client as a `canEdit` prop, so `AbilityProvider` and `<Can>` would have no consumer.
+  Revisit it if a client component ever has to decide from a role rather than a prop.
+
+`RequireRole(...)` is now `RequireAbility(action, subject)` on all 118 routes, and the guard asks
+`abilityFor(role).can(...)`. Deny by default is untouched. The fifteen role constants are gone and
+`apps/dashboard/src/lib/roles.ts` with them; the reasons they carried are comments in the table.
+`LIVE_TOPIC_ROLES` became `LIVE_TOPIC_ABILITY`, so hearing a topic takes being able to read the
+thing that changed. The twelve routes that listed no roles each name what they read, so "any
+member" is a grant every role holds rather than the absence of a check.
+
+`authorization.test.ts` gained the coverage test: every tenant route's grant is a published action
+and subject, and at least one role holds it.
 
 ## Phase 4: TanStack Query
 
-TanStack Query 5.106.1, one drawer per commit. About 35 of the 66 `attempt` sites and roughly 20 of the 51 `router.refresh()` calls move; the rest stay, as does `attempt` in `apps/web` and `apps/door` and for the server wrappers' 403/404 semantics.
+**The groundwork and four screens are done on 6 November 2026.** TanStack Query 5.106.1, the Hey
+API `@tanstack/react-query` plugin for query options only, and a `QueryProvider` around the app.
 
-The generated key from the Hey API plugin is `[{_id, baseUrl, path}]` and is **not** hierarchical, so prefix invalidation does not work. Use a `LiveTopic` to operation-id map driving `invalidateQueries({ predicate })`. That lets `useLiveSignal` be deleted. The 51 refresh calls across 40 files make a natural ratchet.
+The generated key is `[{ _id, baseUrl, path, query }]` and carries no hierarchy, as the plan said,
+so `LIVE_TOPIC_OPERATIONS` in `packages/api-client` stands in for one and its spec checks every
+name in it against `openapi.json`. `LiveProvider` now drops the stale cached reads and then reads
+the server components again, on the one three-second beat it already had. `useLiveSignal` is
+deleted.
 
-Not for the checkout: single-owner, sequential, no shared cache. Only its two hand-rolled polling loops would benefit.
+Moved: the order drawer, the issue drawer, the refund-run panel and the ticket details drawer.
+Each loaded itself with an effect, an `attempt` and a counter it bumped to reload. The order
+drawer's reads now stop while a form is open, which is what its `view === 'details'` check used
+to do; the issue drawer's candidate list waits for the report it matches against; the refund
+panel's hand-rolled poll is `refetchInterval`, still 15 seconds while the stream is up and 3 when
+it isn't.
+
+Two things worth recording.
+
+- **The query options live behind `@ticketpulse/api-client/query`.** Re-exporting them from `.`
+  put `@tanstack/react-query` in reach of the storefront's import graph and added 84 KB to its
+  chunks — on the app that has the byte budget. With the split the storefront builds to 1,944 KB,
+  441 KB gzipped, exactly what it was before this phase.
+- **A defect in the published contract, found because `setQueryData` refused the issue detail.**
+  `z.string().nullable()` was published as `type: 'array'`. Zod collapses a nullable value with no
+  other constraint into `type: ['string', 'null']`, which is JSON Schema 2020-12, and nestjs-zod
+  5.5.0's OpenAPI 3.0 downgrade translates only the `anyOf` spelling, so the array form reached
+  `@nestjs/swagger` untouched. Twenty-eight fields were wrong in the document and in every
+  generated client, among them a checkout's `clientSecret`, `orderToken` and `promoCode`. `orNull`
+  in contracts is the spelling that survives, and `nullable-spelling.spec.ts` walks every exported
+  schema so another one can't appear.
+
+### Still to do in Phase 4
+
+`attempt` is down from 55 sites to 49 and `router.refresh()` from 51 to 50, well short of the
+plan's "about 35" and "roughly 20". That estimate counted every site; what is actually left is
+narrower, because the remaining ones are not reads:
+
+- The four other client components that fetch in an effect are mutations in all but name: the
+  payouts card's one-shot refresh after returning from Stripe, the refund form's debounced quote,
+  the event form's and the guest import's uploads. A query would gain them nothing.
+- `invitation-panel.tsx` reads a preview keyed by a fragment token, on the public invitation page,
+  which sits outside the app layout and so has no provider. Moving it means deciding where the
+  provider belongs first.
+- The 50 `router.refresh()` calls are server-component reads, which decision 296 keeps. They
+  become fewer only where a page's table itself moves into the cache, and that is the piece left:
+  the live tables. None of them has been moved yet.
+
+So the honest figure is: the drawers and the polling are done, the tables are not.
 
 ## Phase 5: tests
 
@@ -519,6 +607,8 @@ Keep these in mind so they are not reopened without new evidence.
 |---|---|---|
 | Biome 2 | Reject | Type-aware rules are a subset of `strictTypeChecked`; Tailwind sorting is nursery; no `eslint-config-next` equivalent |
 | `nest-casl` | Impossible | Peers require `@nestjs/graphql` and `@nestjs/apollo` under `strictPeerDependencies` |
+| `@casl/react` | Reject, for now | Every role check in the dashboard is in a server component and reaches the client as a prop, so the provider and `<Can>` would have no consumer. Revisit when a client component has to decide from a role |
+| CASL's `manage` action | Reject | It is a wildcard matching every other action, so `write Order` would have carried `refund Order`. The actions are `read`, `write` and `refund` |
 | `@casl/prisma` | Reject | Reintroduces the forgettable-filter failure mode the tenant extension prevents |
 | tRPC, oRPC, ts-rest | Reject | Doc 08 chose OpenAPI for the public API and mobile; ts-rest drops built-in Zod in v4 |
 | dinero.js 2.0.2 | Reject | 220 lines of own code with 14 property-test blocks and explicit half-up rounding tied to doc 07. Add only an `allocate` helper, about 15 lines, which fixes the refund-by-amount gap |
@@ -537,6 +627,13 @@ Keep these in mind so they are not reopened without new evidence.
 5. Are Storybook and Lighthouse CI still intended at Phase 8, or dropped? Doc 11 currently promises both.
 6. How should planned endpoints and modules be marked in docs 05 and 08, so a reader can tell intent from reality?
 7. Should the 17 exact email-subject assertions survive the copy review that `STATUS.md` still asks for?
+8. Where should the query provider live, so the public invitation page can read through the cache
+   too? It sits outside `(app)`, so it has no provider today, and it is the one remaining
+   effect-based read that is genuinely a read.
+9. Phase 4's live tables are the piece left. Each one is a server component that a live signal
+   refreshes, and moving it into the cache means the page gives up streaming its first paint for
+   that section. Worth it for the tables an organiser watches during an on-sale; probably not for
+   the rest. Which ones?
 
 ## Sequence
 

@@ -10,6 +10,8 @@
 - Name things using the glossary in doc 00.
 - Prefer explicit code to clever abstractions. Three similar lines beat a premature helper.
 - When the same thing is written twice in different places, it has one home: pure rules and the words shown for an enum in `packages/contracts` (such as `isUuid`, `fullName`, `startsLikeFormula` and the role and order status labels), components and hooks in `packages/ui` (such as `FormTextField` and `useBrowserValue`), and API infrastructure in `apps/api/src/core` (such as `isUniqueViolation`). Copy that only looks alike, such as the door app's and the dashboard's sign-in messages, stays apart (decision 287).
+- A repository is data access. A use case owns the transaction and passes it in, and the audit entry, the outbox event and the live signal that go with a change belong to the use case, not to the repository. `checkout-completion.service.ts` is the model, and `domain-stays-pure` plus the module boundary rules are what keep the layers apart.
+- A nullable value in a contract is written `orNull(z.string())`, not `z.string().nullable()`: see doc 08's conventions and decision 297. `nullable-spelling.spec.ts` checks every exported schema.
 - Errors are typed domain errors, mapped to problem responses in one place.
 - No hard-coded business values: no event names, currencies or fee rates in code.
 - Logs never include card data, tokens or personal data.
@@ -105,7 +107,7 @@ Write these before or with the feature.
 4. **Instalments:** a mocked clock runs a whole plan, including failures, retries and default.
 5. **Pricing properties:** parts always sum to totals, and nothing goes negative.
 6. **Tenant isolation:** auto-generated from the route list.
-7. **Authorization:** a test fails if any route has no policy.
+7. **Authorization:** a test fails if any route has no policy, and every route's grant is one a role actually holds.
 8. **Double scan:** concurrent scans admit only once.
 9. **Refund consistency:** money, tickets and inventory stay aligned.
 

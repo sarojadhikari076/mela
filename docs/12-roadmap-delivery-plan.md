@@ -222,6 +222,10 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 
 ## Phase 8: Hardening and launch
 
+The pre-launch quality pass has its own plan and its own progress in doc 18. Phases 0 to 3 of it
+are done, and Phase 4's groundwork, drawers and polling; two Phase 1 guardrails, Phase 4's live
+tables and Phases 5 to 7 are not.
+
 - [ ] Waiting room, tested
 - [ ] k6 runs at target load, with results published
 - [ ] ZAP scan and threat-model walkthrough

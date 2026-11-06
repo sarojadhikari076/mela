@@ -33,6 +33,7 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 | Correlation | `X-Request-Id` accepted and returned, and included in all logs |
 | Rate limits | Standard `RateLimit-*` headers, returning 429 |
 | Validation | 422 `application/problem+json` with code `VALIDATION_FAILED`, listing each field in `meta.fields` |
+| Nullable fields | Written with `orNull(...)` from contracts, never a bare `.nullable()` on an unconstrained type. The document is OpenAPI 3.0, and Zod's 2020-12 spelling for the second one reached it untranslated and published as an array (decision 297). `nullable-spelling.spec.ts` checks every schema |
 | Health | `/health/live` and `/health/ready` sit outside `/v1`. Readiness returns 503 with the same body when a dependency is down |
 | Sign-in | Better Auth owns `/v1/auth/*`, so those routes are not in the OpenAPI document. That includes Google and Apple, at `/v1/auth/sign-in/social` and `/v1/auth/callback/:provider`, two-step verification at `/v1/auth/two-factor/*`, and forgotten passwords at `/v1/auth/request-password-reset` and `/v1/auth/reset-password`, which answer the same whether or not the address has an account, and changing a password while signed in at `/v1/auth/change-password`, which always signs out other sessions. Its organization routes are closed except `set-active`, because the organizations module owns those rules. `GET /v1/sign-in-methods` is public, and says which providers have credentials |
 | Two-step verification | An owner, admin or finance member who signs in with a password and hasn't set it up gets 403 `TWO_FACTOR_REQUIRED` on every organisation route, unless `TWO_FACTOR_REQUIRED=off`. `GET /v1/me` returns `hasPassword` and `twoFactor`, and `needsTwoFactor` in `packages/contracts` decides it for both sides |
@@ -54,9 +55,13 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 
 ## Authorization
 
-Every route must declare a policy. `PolicyGuard` denies anything that does not, and a test fails if a route has none. Available today: `@Public()`, `@Authenticated()`, `@RequireRole()` and `@RequirePlatformRole()`, with `@AllowWhileSuspended()` beside them, in `apps/api/src/core/authorization/policy.ts`. `@RequireRole()` with no roles means any member. The others below arrive with the features that need them.
+Every route must declare a policy. `PolicyGuard` denies anything that does not, and a test fails if a route has none. Available today: `@Public()`, `@Authenticated()`, `@RequireAbility()` and `@RequirePlatformRole()`, with `@AllowWhileSuspended()` beside them, in `apps/api/src/core/authorization/policy.ts`. The others below arrive with the features that need them.
 
-A user outside the organization gets 404 `ORGANIZATION_NOT_FOUND`, while a member with the wrong role gets 403 `FORBIDDEN`. `apps/api/test/authorization.test.ts` builds its tenant checks from the OpenAPI route list, so a new `:orgId` route is covered automatically.
+`@RequireAbility(action, subject)` names what the route does rather than who may call it. The actions are `read`, `write` and `refund`, the subjects are the sixteen in `ABILITY_SUBJECTS`, and which roles hold each grant is the `GRANTS` table in `packages/contracts/src/ability.ts`, which the dashboard reads too (decision 294). A route every member may call says so as a grant every role holds, such as `@RequireAbility('read', 'Event')`, not as an empty role list.
+
+Which events a member may touch is not part of the ability: it needs a per-request database read, so it stays in `TenantContext` and the tenant client's event scope (decision 282).
+
+A user outside the organization gets 404 `ORGANIZATION_NOT_FOUND`, while a member with the wrong role gets 403 `FORBIDDEN`. `apps/api/test/authorization.test.ts` builds its tenant checks from the OpenAPI route list, so a new `:orgId` route is covered automatically. It also walks the live route list and asserts that every tenant route's grant is a published action and subject that at least one role holds, so a route can't quietly ask for something nobody can have.
 
 A member of a suspended organisation can make reads, and only the writes marked `@AllowWhileSuspended()`: refunds, cancelling orders, door scans and replies to attendees. Anything else is 403 `ORGANIZATION_SUSPENDED` (decision 272). `@RequirePlatformRole()` routes answer anyone who isn't TicketPulse staff with 404 (decision 270).
 
@@ -65,8 +70,7 @@ Cookie-authenticated mutations must come from an allow-listed `Origin`, enforced
 ```ts
 @Authenticated()                             // any signed-in user
 @Public()                                    // buyer storefront
-@RequireRole('finance')                      // organisation scoped
-@RequirePermission('orders.refund')          // fine grained
+@RequireAbility('refund', 'Order')           // organisation scoped, by what it does
 @EventScoped()                               // door staff limited to one event
 @BuyerToken('order')                         // signed link access
 ```
