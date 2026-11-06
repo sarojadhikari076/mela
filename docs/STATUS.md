@@ -13,16 +13,13 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-- **`pnpm test:e2e` could not run at all since `08e260e`; the seed is fixed and the suite ran.**
-  The tenant composite foreign keys made `organizationId` relation-managed on `OrderEvent`, so
-  Prisma rejected it in the guests seed's nested `timeline.create`. Nothing caught it: `check`,
-  `build`, the integration suite and `tsc` all pass on it (doc 20 says why).
-- **First run since: 162 passed, 2 failed,** both now fixed: stale assertions in the never-run
-  brand spec, neither a product bug (doc 20).
-- **`pnpm test:e2e` now runs beside `pnpm dev`, proven.** Own ports (3100 to 3102, 4100) from
-  `.env.e2e`, CORS and CSRF following them, and every spec URL from `support.ts`, still defaulting
-  to the dev ports for `pnpm test:e2e:dev`. Run with dev up: 170 passed, the dev apps kept their
-  PIDs, its database was identical after, and only the dev API blinked for ~2s (decision 314).
+- **`pnpm test:e2e` is green and runs beside `pnpm dev`.** It could not start at all from
+  `08e260e` to 6 November 2026: the tenant composite foreign keys made `organizationId`
+  relation-managed on `OrderEvent`, and the guests seed still passed it in a nested
+  `timeline.create`. Nothing caught that — `check`, `build`, the integration suite and `tsc` all
+  pass on it (doc 20). The two failures it then found were the never-run brand spec's own, not the
+  product's, and are fixed. It now has its own ports, so testing no longer stops for a run:
+  170 tests pass with a dev stack up, which keeps its PIDs and its data (decision 314).
 - **Phase:** preparing for the release gate and a first real sale. The owner has opened the gate:
   deployment, a GitHub repository and live Stripe are the work now. The platform stack is doc 10's
   as decided (Vercel, Railway, Neon, R2, Cloudflare, Resend). **AWS and Terraform were considered
@@ -69,11 +66,12 @@ of doc 20, a domain first.
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
+- Fixed the seed bug that had made `pnpm test:e2e` unrunnable since `08e260e`, then the two spec
+  failures the first run found. Gave the suite its own ports so it runs beside `pnpm dev`, tried
+  and reverted `API_DIST`, and removed the merged worktree that was failing `pnpm format:check`.
 - A UI and UX pass. Organiser brand colours end to end: ten measured colours, a picker in
   Settings, and the colour on the dashboard, event pages, checkout, the preview and that
   organiser's emails. Also empty states, skeletons and paging on Finance.
 - Opened the release gate's work, keeping doc 10's stack after rejecting AWS on cost. Closed doc
   18's Phase 7 items 5 and 8 to 12, wrote the four legal pages and eight runbooks, and set up the
   deployment configuration. See the Next step above for what is left.
-- Found `pnpm test:e2e` had been unrunnable since `08e260e`, fixed the seed, and ran the suite:
-  162 passed, 2 failed in the never-run brand spec.
