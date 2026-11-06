@@ -144,9 +144,17 @@ export function EventPage({
   Image = PlainImage,
   brand,
 }: EventPageProps) {
+  /*
+   * `isolate` below is for the brand glow, which sits at `-z-10` and would otherwise fall behind
+   * the page itself. It also means anything `fixed` inside here — the storefront's sticky basket
+   * bar arrives through `tickets` — is pinned to the window but stacked *within* this article,
+   * so it cannot paint over a later sibling on the page. `z-10` lifts the whole article above
+   * whatever follows it, which is what puts the bar back on top: without it, the event page's
+   * "Report a problem" panel was drawn over the Continue button.
+   */
   return (
     <article
-      className="@container relative isolate overflow-hidden bg-background text-foreground"
+      className="@container relative isolate z-10 overflow-hidden bg-background text-foreground"
       data-brand={brand}
     >
       {coverImageUrl ? (
