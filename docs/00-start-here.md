@@ -30,8 +30,11 @@ Every doc is written so that a person or a Claude session can start from it with
 | 16 | Risks & Open Questions | What could go wrong, what is still undecided |
 | 17 | Credentials Setup | How to get Google, Apple and Stripe keys, where they go, and how to test them |
 | 18 | Codebase Hardening Plan | The pre-launch quality pass: what the audit found, the guardrails, and the phased plan |
+| 19 | Owner Test Guide | How to test every built feature, step by step |
+| 20 | Known Problems and Open Requests | Everything broken, unfinished, or waiting on the owner |
 
-`STATUS.md` holds the live state of the build: what's built, what's broken, and what's next.
+`STATUS.md` holds the live state of the build in under 80 lines, because every AI session loads it:
+what phase it's in and what comes next. Docs 19 and 20 hold the detail it points at.
 
 ## Decisions at a glance
 

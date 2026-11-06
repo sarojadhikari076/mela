@@ -360,6 +360,10 @@ the code is:
   screen stays changed. That early return is deliberate — a second seed must not overwrite an
   organiser's own choices — so the behaviour stays and the reason is now a doc comment.
 
+Both of these are drift between a seed that may not overwrite and a database nobody ever resets.
+`pnpm db:reset` is now the answer to both (decision 291), and the browser suite no longer writes to
+that database at all (decision 289), so the drift has one source left: the owner's own hands.
+
 ### Slice 7, done on 5 November 2026: two more of the named splits
 
 `orders.service.ts`, 486 lines, split where it was already two subjects: a new `SalesService` holds

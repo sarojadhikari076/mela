@@ -7,7 +7,7 @@
     },
     {
       "name": "anonymous",
-      "actions": ["Read:ticketpulse-public"]
+      "actions": ["Read:ticketpulse-public", "Read:ticketpulse-e2e-public"]
     }
   ]
 }

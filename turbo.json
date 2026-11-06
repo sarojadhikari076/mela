@@ -6,7 +6,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"],
+      "env": ["NODE_ENV", "API_URL", "STORAGE_PUBLIC_URL"]
     },
     "dev": {
       "dependsOn": ["^build"],
@@ -36,7 +37,8 @@
     },
     "seed": {
       "dependsOn": ["build"],
-      "cache": false
+      "cache": false,
+      "env": ["NODE_ENV", "DATABASE_URL", "STORAGE_*"]
     }
   }
 }

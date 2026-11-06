@@ -44,6 +44,33 @@ services:
       timeout: 3s
       retries: 30
 
+  # The same pooler again, for the throwaway `ticketpulse_e2e` database that `pnpm test:e2e`
+  # creates for each run. A separate service because pgbouncer serves one database per instance,
+  # and browser tests must never write to the database the owner is looking at. It boots before
+  # that database exists, and connects lazily when the test stack first asks.
+  pgbouncer-e2e:
+    image: edoburu/pgbouncer:v1.26.1-p0
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ticketpulse
+      DB_PASSWORD: ticketpulse
+      DB_NAME: ticketpulse_e2e
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 200
+      DEFAULT_POOL_SIZE: 20
+    ports:
+      - 127.0.0.1:6545:5432
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -p 5432]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
   redis:
     image: redis:8.10-alpine
     # BullMQ needs noeviction: an evicted key would silently lose a job.

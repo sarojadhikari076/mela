@@ -38,10 +38,11 @@ Two buckets, with `STORAGE_*` settings pointing at them. `STORAGE_UPLOADS_BUCKET
 | Environment | Purpose | Data |
 |---|---|---|
 | Local | Docker Compose: Postgres, PgBouncer, Redis, Mailpit, SeaweedFS, Stripe CLI | Seed data |
+| Local tests | The same containers, a `ticketpulse_e2e` database behind its own PgBouncer on port 6545, Redis database 1 and `ticketpulse-e2e-*` buckets | Created and dropped per run |
 | Staging | Mirrors production, Stripe test mode. Only production accepts a live Stripe key | Synthetic data |
 | Production | Live | Real data |
 
-Production data never leaves production. A single command, `pnpm dev`, must start everything locally. Local settings live in one `.env` file at the repository root, created from `.env.example`.
+Production data never leaves production. A single command, `pnpm dev`, must start everything locally. Local settings live in one `.env` file at the repository root, created from `.env.example`; the browser suite's overrides live in `.env.e2e` beside it, which holds no secrets and is committed. `infra/seaweedfs/s3.json` is mounted read-only and read at boot, so a change to it needs `docker compose -f infra/compose.yaml restart storage`.
 
 ## CI/CD
 

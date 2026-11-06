@@ -27,6 +27,8 @@ Live project state: @docs/STATUS.md
 | Code rules, testing, definition of done | `docs/11-engineering-standards.md` |
 | Why something was decided | `docs/14-decision-log.md` |
 | Risks and unanswered questions | `docs/16-risks-open-questions.md` |
+| Testing a built feature as the owner | `docs/19-owner-test-guide.md` |
+| Anything broken, unfinished or waiting on the owner | `docs/20-known-problems.md` |
 
 ## How work happens
 
@@ -40,19 +42,21 @@ Live project state: @docs/STATUS.md
 - Check current library docs with Context7 before using a library API.
 - Write tests first for anything touching money, inventory, auth or tenancy.
 - Don't start the next feature until the current one is verified, unless the owner says so.
-- Test as the seeded account, `admin@ticketpulse.com` with `Admin@123`, so the owner sees the same data. Other roles use `manager@`, `finance@` and `door@ticketpulse.com` with the same password. Admin is also a platform admin, and `support@ticketpulse.com` is platform support, for the console at `/platform`. New features add realistic data to `apps/api/src/seed.ts`, and `pnpm test:e2e` signs in as admin. Only journeys that need a brand-new user create one.
+- Test as the seeded account, `admin@ticketpulse.com` with `Admin@123`, so the owner sees the same data. Other roles use `manager@`, `finance@` and `door@ticketpulse.com` with the same password. Admin is also a platform admin, and `support@ticketpulse.com` is platform support, for the console at `/platform`. New features add realistic data to `apps/api/src/seed/`, and `pnpm test:e2e` signs in as admin. Only journeys that need a brand-new user create one.
+- **Tests never write to the development database.** `pnpm test:e2e` creates and drops its own `ticketpulse_e2e` database for each run, from `.env.e2e`, and `pnpm test:integration` runs its own containers. So a test may change seeded data freely, and must not depend on anything a person did by hand. `pnpm test:e2e:dev` is the one exception, and the owner's data is why it exists only for quick iteration.
+- The seed keeps one event in each state, so every screen can be seen full, partial and empty. Keep it that way: don't add tickets or orders to Community Picnic, or events to Lantern Rooms.
 
 ## Every slice commit must update the docs
 
 Include these in the same commit:
 
-- `docs/STATUS.md`: always.
+- `docs/STATUS.md`: always. **Keep it under 80 lines**: it is loaded into every session, so a detail that belongs in another doc has to go there instead.
+- `docs/19-owner-test-guide.md`: how to test anything the slice built, step by step.
+- `docs/20-known-problems.md`: anything broken, unfinished or deliberately left out, recorded as soon as you find it and written for a reader with no memory of this session.
 - `docs/12-roadmap-delivery-plan.md`: tick finished checklist items.
 - `docs/14-decision-log.md`: any new decision.
 - `docs/16-risks-open-questions.md`: any new risk or open question.
 - Any other doc the change made out of date.
-
-Record anything broken or unfinished under "Known problems" in `docs/STATUS.md` as soon as you find it. Write it for a reader with no memory of this session.
 
 ## Before ending a session
 
@@ -69,11 +73,12 @@ Run these from the repository root.
 | `pnpm check` | Formatting, migration SQL, lint, types, module boundaries and unit tests. **Stop `pnpm dev` first:** it rebuilds `apps/api`, and a running dev stack shares that output |
 | `pnpm test` | Unit tests |
 | `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker, and `pnpm dev` stopped |
-| `pnpm test:e2e` | Playwright tests in a real browser, for the dashboard and the door app, against production builds it starts itself, 3 files at a time. About 5 minutes plus the build. Needs Docker, and `pnpm dev` stopped. First run on a machine: `pnpm --filter @ticketpulse/dashboard exec playwright install chromium` |
-| `pnpm test:e2e:dev` | The same tests one at a time against a running `pnpm dev`. Slower, but needs no build. Pass a spec's path to run one file |
+| `pnpm test:e2e` | Playwright tests in a real browser, for the dashboard and the door app, against production builds it starts itself, 3 files at a time, on a `ticketpulse_e2e` database it creates and drops each run. About 5 minutes plus the build. Needs Docker, and `pnpm dev` stopped. First run on a machine: `pnpm --filter @ticketpulse/dashboard exec playwright install chromium` |
+| `pnpm test:e2e:dev` | The same tests one at a time against a running `pnpm dev`. Slower, but needs no build. **This one writes to the development database.** Pass a spec's path to run one file |
 | `pnpm build` | Builds every package and app. Needs `pnpm dev` stopped, for the reason above |
 | `pnpm format` | Formats the repository |
 | `pnpm db:seed` | Adds the shared local test accounts and data. Safe to repeat, and `pnpm dev` runs it. Refuses anything but a local development database |
+| `pnpm db:reset` | Puts the development database back to the seed and empties the storage buckets. Asks first, and refuses a non-local database or a running `pnpm dev`. Anything made by hand goes with it |
 | `pnpm platform:grant <email> <ADMIN\|SUPPORT>` | Gives an existing account a platform role, and logs it. How a new deployment gets its first admin. Inside the API image: `node dist/grant-platform-role.js` |
 | `pnpm db:migrate` | Creates and applies a migration after a schema change |
 | `pnpm stripe:listen` | Forwards real test mode webhooks to the local API, in Docker, using `.env`. Needs `pnpm dev` running |

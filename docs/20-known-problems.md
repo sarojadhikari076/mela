@@ -1,0 +1,197 @@
+# 20. Known Problems and Open Requests
+
+Everything known to be broken, unfinished or deliberately left out, and everything waiting on the
+owner. Written for a reader with no memory of the session that found it. Add to it as soon as
+something is found, rather than at the end of a session.
+
+`docs/STATUS.md` holds only the problems that block what is being worked on now. This file is the
+whole register, and it is not loaded into an AI session automatically.
+
+## Known problems
+
+- **`pnpm check` failed once with "[vitest-pool]: Worker forks emitted error",** on 5 November 2026, and passed unchanged on an immediate re-run. `turbo.json` runs 20 tasks at a time and eight are Vitest projects that fork their own workers, so a loaded machine can run out. A second apparent sighting the same day was something else entirely, a real lint error that killed its sibling tasks, and three consecutive runs after that passed 44 of 44. So it is rare rather than routine: if it returns, cap Vitest's workers or turbo's concurrency, with a measurement rather than a guess.
+- **`pnpm check`, `pnpm build` and `pnpm test:integration` kill a running `pnpm dev`.** `apps/api`'s build starts with `rm -rf dist`, so the `node --watch dist/main-http.js` the dev stack runs loses its entry point and stops listening. It happened on 5 November 2026: the API served nothing on port 4000 while every Next.js app stayed up, so pages rendered their "couldn't reach the server" states and the browser suite's sign-in failed. Touching `apps/api/dist/main-http.js` did **not** bring it back that time, and the wedged process had to be stopped by hand. **Stop `pnpm dev` before running any of those three commands.** A build that writes into a new directory and swaps it, or a dev script that doesn't share `dist` with the build, would remove the hazard for good.
+- **The integration suite proves migrations on PostgreSQL 18 only.** `apps/api/test/support/global-setup.ts` uses `postgres:18.6-alpine`, which is why a backfill that called `uuidv7()`, an 18-only function, passed every run while it would have stopped a first deploy on 17. `pnpm check:migrations` now reads the migration SQL and fails on anything newer than 17, but that is a check on vocabulary, not behaviour. Replaying the chain against the floor version is the real proof, and it needs the owner's answer on which PostgreSQL Neon gives them.
+
+- **The platform console has no "view as organiser".** Doc 03's read-only, audited view is still to come. Staff see an organisation's figures, team and events, not its dashboard.
+- **Suspended organisers and taken-down events aren't emailed.** They see a banner or a notice in the dashboard, with the reason. Who to contact is an open question (doc 16).
+- **A suspended or taken-down event's page can take up to a minute to go,** because event pages are cached (decision 118). The API refuses it straight away, so nobody can start a checkout.
+- **The review queue includes suspended organisations' events,** so staff can decide on them before reinstating.
+- **Platform totals add every order as pounds,** because only GBP is sold (SUPPORTED_CURRENCIES). A second currency needs totals per currency.
+- **Urgent attendee reports on the overview link to Organisations,** because the console has no issues page across organisations yet.
+- **The owner's development database still holds every earlier test run:** 296 organisations, 326 users and 73 events when this was measured, against a seed of 4 organisations, 8 users and 3 events. Nothing writes to it any more, but nothing has removed what is there. `pnpm db:reset` clears it, and takes any organisation connected to a real Stripe test account with it.
+- **A `pnpm test:e2e` run leaves the Next.js builds pointing at the test buckets,** because the storefront bakes `STORAGE_PUBLIC_URL` into its image settings at build time. `next dev` recompiles, so `pnpm dev` is unaffected, but a `pnpm build` straight afterwards rebuilds rather than hitting the cache. Separate output directories per environment would settle it.
+- **Changing `infra/seaweedfs/s3.json` needs `docker compose restart storage`.** The file is mounted read-only and read at boot, so `pnpm services:up` won't pick up a new bucket rule. It bit the addition of the test buckets.
+- **Mailpit is shared with the browser suite.** A `pnpm test:e2e` run fills the inbox at http://localhost:8025 alongside the owner's own emails. Each email carries a tag, so Mailpit's tag filter still finds the one being looked for.
+- **The code exists only on this machine,** until the release gate. See doc 16 for the backup advice.
+- **Neon is unproven until the release gate.** Prisma transactions, parallel queries and advisory locks pass behind local PgBouncer in transaction mode, which is the same mode as Neon's pooled endpoint, but Neon itself hasn't been tested.
+- **CI has never run,** and won't until the release gate. The workflows pass `actionlint`. Until then, run `pnpm check`, `pnpm test:integration`, `pnpm test:e2e` and `pnpm build` before each owner test.
+- **The API image is 990 MB.** It works, but about 295 MB of it is Next.js. `better-auth` lists `next` as an optional peer dependency, and pnpm links it from the web apps elsewhere in the workspace. `autoInstallPeers: false` and re-resolving the pruned workspace didn't remove it. Look at this again with the deployment work, without using overrides.
+- **ESLint is held at 9, which npm marks as unsupported.** See doc 05 and doc 16.
+- **One audit exception.** `multer` has a high-severity advisory that only an override could fix now. No API route reaches it. The exception is in `pnpm-workspace.yaml`, and doc 16 says when to remove it.
+- **Not wired up yet, on purpose:** Sentry (installed, needs a DSN, comes at the release gate), the parent-domain session cookie (`crossSubDomainCookies`, needed once the dashboard and API are on separate subdomains at the release gate). HSTS on the Next.js apps comes from the host at the release gate.
+- **The storefront and door app allow inline scripts.** Their pages are cached, so they can't carry a nonce (decision 280). Their policy still limits where scripts, frames and connections come from, and stops framing. Next's hash-based SRI is experimental, so it's not used yet.
+- **Auth isn't finished.** Still to come: passkeys (doc 03, M1), email verification, and a breached-password check (doc 09, not added because it calls an outside service on sign-up).
+- **Google sign-in worked for the owner locally,** on 3 November 2026. Tests prove the redirect, its state and PKCE, and that it only returns to our own sites.
+- **The door app has no Forgot password? link.** Door staff reset theirs from the dashboard's sign-in page.
+- **Reset emails only reach Mailpit,** like every email, until Resend at the release gate. Asking 3 times a minute per address is the only limit, so many addresses could still send many emails to one person.
+- **Apple sign-in has never run at all.** Apple only returns to HTTPS on a registered domain, so it's proven at staging, and needs the Apple Developer Program. Its client secret is made at boot and lasts 180 days, so the API must restart within that (doc 16).
+- **Nobody can reset someone's 2FA.** An owner who loses their phone and backup codes is locked out. A support reset with identity checks is needed before real organisers (doc 16).
+- **2FA isn't asked for Google or Apple sign-ins,** by decision 249, and Security says to turn it on in that account instead. A Google-only account adds a password from Security, by emailed link.
+- **Linking Google or Apple needs matching emails,** and seeded accounts can't link, because their addresses aren't real. Google and Apple never join an existing account by themselves (decision 248).
+- **2FA and connected accounts aren't in the audit log.** Turning 2FA on or off and connecting a provider belong to the person, not an organisation, and the audit log is per organisation. The person is emailed each time instead.
+- **An owner made to set up 2FA sees no events in the door app** until they do it in the dashboard, because the door app reads the refusal as having no events.
+- **Accounts made before Argon2id can't sign in.** Any local test account created with the old scrypt setup returns an error. Create a new one. No real accounts exist.
+- **New routes can 404 under a running `pnpm dev`.** Next's dev server missed folders created before their files. Restart `pnpm dev`, or move the folder out and back. Production builds aren't affected.
+- **Browser tests can still fail on a busy machine.** Each failure in parallel runs has been load: a page or step outrunning its time limit, never the same test twice. Limits are now 10 seconds a step and 60 a test, which made the last ones pass. Another project's Docker containers running at the same time slow it noticeably.
+- **Each dashboard render still costs a few API calls.** A full page load asks for who you are, the bell and the event list, plus the page's own data, and an event's pages add the event and its readiness. `router.refresh()`, after a save or a live update, pays the same again. Measured on production builds with a fixed journey, decision 286 took it from 106 calls to 58, and a whole browser test run from 5,838 to 3,927. What's left worth doing: readiness reloads every ticket's stock on each event page, and the overview and ticket board ask for categories, tickets and pools separately.
+- **Only `pnpm test:e2e:dev` leaves anything behind.** `pnpm test:e2e` works in a database it drops at the start of the next run, so its `e2e-*@example.com` and `invited-*@example.com` users, its events and its audit entries all go with it. The dev run still adds them to the owner's database, and `pnpm db:reset` is the way back. The Playwright teardown that removes test events stays, because it is the dev run's only clean-up.
+- **The load target is unproven.** k6 through Docker proves 100 buyers for 1 ticket gives 1 sale. Docker Desktop's bridge drops connections above about that, so a plain script on the host ran 500 and 1,000 buyers instead: exact holds, no failures, about 195 holds a second, with most buyers waiting 3 to 5 seconds. That's the dev build on a laptop, against doc 03's 200 holds a second, 1,000 concurrent buyers and 300ms p95. A proper run needs k6 on the host against a production build.
+- **Real payment webhooks work, and real account webhooks are only half proven.** With `pnpm stripe:listen`, a test payment with no browser open reached an order, tickets and an email. Real `v2.core.account` events arrive with valid signatures, but all so far were ignored, because they came during account creation, before the app had saved the account. An account changing status after that has only run with signed test events. Settings still refreshes the status for an owner.
+- **Webhooks only reach this machine while `pnpm stripe:listen` runs.** `pnpm dev` doesn't start it. Without it, a buyer who closes the tab gets their order from reconciliation, 5 to 15 minutes later.
+- **Finance and admins can see a payout status up to an hour old,** if no webhook arrives, until the hourly refresh or an owner opening Settings.
+- **Sortable tables log a hydration warning in development.** React Aria renders `aria-sort="none"` on the server and leaves it off in the browser, so Next's dev badge can show "1 Issue" on list pages. Nothing changes on screen, and it's in the library's output, not ours.
+- **The sidebar's event picker lists the newest 100 events by start date,** and the event filters and Finance's names read the same list. An event past that still works by its address, and the picker reads "Choose an event". It needs server search once an organiser gets near that many.
+- **Rate limits are off locally,** through `RATE_LIMITS=off` in `.env`, because tests all come from one address. New clones get it from `.env.example`. Deployed environments are on by default.
+- **Bulk codes can't be deleted together.** A batch can be paused, and unused codes deleted one at a time.
+- **Going back from checkout leaves the earlier hold in place.** Continue starts a new one, and the first lapses after 15 minutes, so a buyer who goes back on the last ticket can be told it's gone until then.
+- **The favicons and share image use the provisional mark.** Replace them once the brand identity is decided, which is on the owner's list. An event's share image is its cover, and one with no cover falls back to the site's.
+- **A restricted account's events stay listed.** Checkout refuses anything with a price as soon as the buyer chooses Continue, before any hold, and again before payment. Free tickets still go through. The event page itself doesn't yet say paid tickets are unavailable.
+- **Reconnecting Stripe with a checkout mid-payment.** Checkouts don't store their Stripe account, so if an organiser reconnects with a new account while a buyer is paying on the old one, cancelling or reconciling that payment asks the new account and fails. It needs a closed account and a reconnect inside one checkout's 25 minutes.
+- **A missed webhook is only logged.** Reconciliation logs each one it finds as an error, and nothing alerts anyone until Sentry comes at the release gate (doc 16).
+- **The seeded stand-in account warns every hour.** With a Stripe key set, the hourly refresh can't find `acct_seeded_riverside` at Stripe, and logs a warning for it. It changes nothing.
+- **There's no nightly financial reconciliation.** Doc 07's comparison of totals with Stripe's balance transactions comes with Phase 4's financial reports. Refunds already settle through their own sweep each minute.
+- **Settings has no link to the Stripe Dashboard,** and only an owner can connect (doc 14, decision 122).
+- **A cancelled event's refunds wait for someone to press Refund everyone** (decision 203). The owner, admins and finance are emailed once, and the bell shows what's owed until it's paid back (decision 281). There's no reminder email after that.
+- **Cancelling an order keeps the money and takes it out of every total,** because cancelled orders aren't counted. An organiser who keeps a cancelled order's money sees less in Revenue than Stripe does.
+- **Partly refunded orders can't be cancelled,** as doc 06's states say. Refund the rest instead.
+- **A refund Stripe fails after succeeding leaves its tickets void,** and the order reads Paid or Partly refunded. Only the audit log and the drawer's Refunds section show it, and the buyer isn't told. This should be very rare.
+- **Revenue by ticket doesn't reflect refunds by amount,** which touch no single line, though the order and event totals do.
+- **The door app has never run on a real phone or real camera.** Browser tests feed real QR frames to the real reader through a simulated camera, and use Chrome's offline switch. HTTPS is needed for a phone, and doc 16's outdoor test and its iOS question are still to do.
+- **Offline scanning lets a used or refunded ticket in at that door.** Sync flags it, but nobody is stopped. It stops after 12 hours without signal.
+- **The door app's encryption guards copied files, not an unlocked phone.** Anyone holding a signed-in phone can read that event's names and door codes on screen.
+- **Undo needs signal,** and a buyer's name changed in the dashboard reaches phones only when their manifest is next fetched in full, which happens after signing in again or after 12 hours offline.
+- **The service worker only runs in a production build.** `pnpm dev` doesn't register it, so reloading with no signal only works after `pnpm build` and `next start`. That ran once, by hand, in this session.
+- **Door staff are assigned per event, with no invite flow for it.** Invite them in Team, then add them on the event's Door page.
+- **There's no live attendance page beyond the Door page's figures,** and no report of conflicts across devices beyond the count and each order's timeline.
+- **Door staff see no health-related answers,** so nothing tells them someone needs a wheelchair space. See doc 16.
+- **There are no attendance reports or gates.** Only the count at the top of the scanner. Both are Phase 4.
+- **A scanned ticket's PDF and QR still show as usable,** because a ticket page doesn't read scans.
+- **Editing a buyer's email doesn't withdraw links already sent,** and doesn't update the hash behind a promo code's per-customer limit.
+- **PDF tickets use a built-in font,** so names outside Latin characters print as question marks. A TTF needs bundling before non-Latin audiences. The cover is fetched on each render, and left out if it takes over 3 seconds.
+- **Refund and disconnect events need configuring at Stripe** at the release gate: `refund.*` and `account.application.deauthorized` on the Connect endpoint, and `v2.core.account.closed` on the accounts event destination.
+- **A bulk refund has no pause, and starts whatever the Stripe balance.** If it runs out, the rest fail, and the retry picks them up. Refunds go one at a time, so a very large event takes a while. It hasn't run above a handful of orders.
+- **Bulk refund emails and tickets can't be held back.** Each buyer is emailed as their refund finishes.
+- **Seeded orders can't be refunded,** because they have no Stripe payment. They can be cancelled.
+- **Tickets, options and pools can still be edited on a cancelled or archived event.** Only the event's own details are locked. Nothing can be sold, so it's harmless, but those screens still offer their controls.
+- **Archiving and cancelling can't be undone,** even by a mistake. Each asks first, and cancelling needs the event's name. See doc 14, decision 092.
+- **Scheduled publishes can be up to a minute late,** and only run while a worker is up. After downtime, overdue events publish on the next run, or fail if the event has ended. Job failures are logged, and there's no dead-letter alert yet (doc 07).
+- **A scheduled time has no warning in the event's checklist or the ticket pages.** Pausing the last ticket shows on the notice, not at the moment of pausing.
+- **The preview uses the dashboard's type,** not the storefront's, and doesn't count required options in its prices, so a ticket with a paid required choice reads higher on the live page. It shows no options, add-ons or checkout. Unsaved images aren't in it, because images save as they're chosen. There's no phone-sized frame on a wide screen, and no link to share. See doc 14, decision 115.
+- **The preview's prices are an estimate from the browser,** because the fee choice may not be saved. `packages/pricing` is the same code the API uses.
+- **Publishing can race a ticket change.** Readiness is checked just before the write, so pausing the last ticket at the same moment could publish an event with nothing on sale. Nothing breaks, and the organiser sees it on the overview.
+- **Copying an event can leave image files behind.** If the database step fails after files were copied, they go unused. A source image missing from storage makes the copy fail, which only happens locally after deleting the `storage-data` volume.
+- **Ticket dates move by an exact gap, not by wall-clock time.** A date on the other side of a clock change from the event moves by an hour. Check dates after copying across a large gap. See doc 16.
+- **Prices copy as they are.** Nothing suggests next year's prices.
+- **Unused images stay for 30 days.** The daily media sweep removes unfinished uploads after a day, and images nothing shows after 30 days, so a replaced cover stays in sent emails for a month (decision 283). Until then they count towards an event's 200. The uploads bucket also needs a one-day expiry rule at the release gate (doc 10).
+- **Image storage is unproven on R2, and the API image hasn't been rebuilt with `sharp`.** Both wait for the release gate. See docs 10 and 16.
+- **Organisation logos (doc 03) aren't built.** The event page shows the event's own logo.
+- **Local data needs a matching volume.** Deleting the `storage-data` Docker volume alone leaves seeded events pointing at missing images.
+- **Wallet buttons are built, and have never appeared.** They need HTTPS and a phone or browser with a wallet. The API now registers the storefront's domain on each connected account during its refresh, skipping localhost, and that has only run against a stand-in for Stripe. If Stripe wants Apple's domain file, doc 17 says where it goes.
+- **Only plain card payments have run on real Stripe.** Order TP-9KTU5U paid £20.65 with Stripe's test card, with a 65p application fee on New festival's account. Order TP-F93T5E applied a code after payment had started: Stripe's first payment was replaced, and it charged £18.62 with a 62p fee. 3D Secure and declined cards are unproven in the buyer's flow.
+- **Stripe's form also offers Pay by Bank, Klarna, Revolut Pay and Amazon Pay,** because `automatic_payment_methods` follows the organiser's account. Doc 03 only plans cards and wallets for M1. Decide which to allow.
+- **Orders paid before ticketing existed have no tickets or email.** Their `order.paid` was published with nobody listening. This only affects local test orders such as TP-9KTU5U.
+- **Anyone with an order's link can see its tickets,** and a stolen link can't be revoked yet, which Find My Tickets doesn't change, because its tokens are the same ones.
+- **Find My Tickets misses orders under an old address.** After an organiser edits a buyer's email, only the new one finds the order. Attendees can't use it at all (decision 211).
+- **Lookup requests put the address in the outbox** as plain text, where it stays like other outbox rows until those are cleaned up.
+- **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
+- **The QR code is plain, with no rotating anti-screenshot option** or wallet pass yet.
+- **Order timelines stop at the newest 200 entries.** Only downloading an order's PDF over and over could reach that. Orders older than the timeline show one email however many went.
+- **Riverside can read 1,239 sold, not the seeded 1,240,** until a `pnpm db:reset`. Order TP-EG5K8B was cancelled by hand as Admin with its place returned, and `pnpm db:seed` alone doesn't put it back: `seedOrders` writes orders straight to the tables to add up to the hand-set `pool.sold`, and skips an event that already has them. Browser tests read the figure rather than expecting 1,240.
+- **The payment step's heading focus hasn't run in a browser test,** because Riverside's stand-in Stripe account never reaches it. The owner's test covers it on First Real Sale.
+- **No screen reader pass has been done on checkout.** axe and a keyboard-only test pass. Doc 04's VoiceOver pass is in the owner's test, and Phase 8's audit.
+- **Buyers can't change attendees after paying.** Only organisers can, from the drawer. Changing an email doesn't withdraw the ticket already sent, because decision 209 leaves every copy working, and the first scan wins.
+- **Attendee emails aren't resent with Resend email,** which goes to the buyer only. Each ticket has its own send in the drawer.
+- **The attendee form has no email typo check.** Buyers get `suggestEmail` on their own address, and a mistyped friend's address fails with no sign to the buyer.
+- **Attendee names use the PDF's built-in font,** as buyer names do, so non-Latin names print as question marks.
+- **Whole-order and per-ticket answers still belong to the buyer's line.** Two attendees on one line share its answers, so sizes for different people stay as two lines.
+- **A cancelled event's orders count in Revenue until they're refunded,** because the money is still with the organiser. The bell says what's owed.
+- **Donation tickets charge their minimum.** Buyers can't choose to give more yet.
+- **The 30 days for deleting health-related answers is waiting on the solicitor** (doc 16). The job runs daily, and door staff have no way to see them yet, which check-in needs.
+- **Holds are limited by address only,** at 20 checkouts a minute, so many addresses could still hold capacity. `TRUSTED_PROXIES` must be set for the host at the release gate (doc 10), or every buyer shares one count. Doc 09's bot checks come later.
+- **Event edits take up to a minute to reach the public page,** and a page that's just been published can stay missing for about 10 seconds. Prices and ticket states are always live. See doc 14, decision 118.
+- **The event page has no location map, lineup, FAQs, add to calendar, organiser page or event theming.** Measured against doc 11 with Lighthouse's mobile settings, LCP is 1.68s and CLS 0.02, inside budget, and its JavaScript is 308 KB gzipped, twice the 150 KB budget (doc 16). Covers are resized for each screen.
+- **Public event reads have no rate limit,** because the Next server reads them for everyone. `Cache-Control` on availability does nothing until a CDN sits in front, and limits belong there at the release gate.
+- **The first visit to an event renders on request.** Only a placeholder path is built ahead, so nothing is prerendered per event, and this hasn't been load tested.
+- **Options are asked oldest first,** and can't be reordered yet. Attaching one to many tickets means editing each ticket, because there's no way to do it from the option.
+- **`pnpm audit` reports 3 high js-yaml advisories,** through `@hey-api/openapi-ts`, a build-time tool. They were there before this work. Check for an upgrade.
+- **Unlisted tickets have no link yet.** A code can be limited to an unlisted ticket, but nothing reveals that ticket to a buyer until the storefront exists.
+- **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
+- **With several shared pools, the overview's Sold figure shows the largest one only.** Coming up leaves out releases, which have no date.
+- **Nothing uses the VAT setting yet.** `packages/pricing` calculates VAT from a rate, and the setting is read at `OrganizationsService.vatSettings`, but orders don't exist. Checkout must pass that rate in and store it on each order. The rate the platform fee itself carries is still open in doc 16.
+- **VAT numbers are checked for format only,** and there's one rate per organisation, so a ticket and an add-on can't differ. Both are for the accountant (doc 16). The rates are hard-coded, so a change in the law needs a release.
+- **New events always start by passing the fee on.** There's no organisation-wide default, and it can only be chosen per event.
+- **Seeded VAT only applies until the VAT settings are first changed.** `pnpm db:seed` sees the audit entry and leaves the owner's choice alone.
+- **Events can't be deleted, and multi-day scheduling doesn't exist.** Each event has exactly one occurrence.
+- **Event managers and door staff are assigned on each event's Door page, not when they're invited.** Invite them in Team first. Someone with a pending invitation can't be assigned yet. Existing event managers see no events until an owner or admin adds them, which only matters for local test accounts: `pnpm db:seed` puts Eve on Riverside and Community Picnic.
+- **The marketing pages have no help docs, no case studies and no legal pages yet.** Terms, privacy and cookies come with the release gate's legal work, and the footer gains them then.
+- **The marketing claims are unreviewed.** The fee is doc 01's hypothesis, and every claim needs the owner's approval before anything is public (doc 16).
+- **The hero's live Orders figure is an illustration.** Its names and codes are made up, and it says nothing about real sales.
+- **Live updates only reach the dashboard.** The storefront's ticket list and the door app still poll or read on load. A sold-out ticket shows to buyers on their next reload.
+- **A live signal is lost while Redis or the API restarts,** until the screen reconnects and reads again. Nothing else catches a single dropped message, by decision 227.
+- **Forms, settings and the ticket board don't update live,** on purpose (decision 230). Reopen them to see someone else's change.
+- **Guests change the Sold figure, and nothing else says how many of it are guests.** Sold comes from the pools, which count every place taken. The guest list shows its own "places given", but the overview doesn't split them out.
+- **Guests aren't asked a ticket's options,** such as a size, and an option's own stock isn't taken (decision 243).
+- **Guests can't be moved to another ticket or quantity.** Take them off and add them again.
+- **A large guest upload hasn't been timed.** It's one transaction of up to 2,000 guests, then tickets are issued in the request. See doc 16.
+- **Revoking a guest never emails them,** and nothing tells a guest their place was taken back.
+- **Guest list changes reach the Guest list page live only through the `orders` and `checkin` topics,** so a second organiser's edit to a note shows on their next refresh, as other forms do.
+- **`pnpm db:seed` under a running `pnpm dev` left the API without a port once,** because seeding rebuilds `apps/api/dist`. Touching `apps/api/dist/main-http.js` made `node --watch` start it again. If that doesn't work, restart `pnpm dev`.
+- **Sessions can share this checkout.** Before committing, check `git status` and stage only your own files. Check `ListAgents` before restarting `pnpm dev`, because a restart affects every session. Building `apps/api` clears the `dist` a running `pnpm dev` uses, which stops the API until it's restarted.
+- **A stale Turbopack cache can reload pages forever.** Installing a package while `pnpm dev` runs left it sending `HMR hash mismatch` about five times a second, and forms never hydrated. Stop `pnpm dev`, delete `apps/dashboard/.next`, and start it again.
+- **A ticket status changed on screen stays changed.** `seedEvent` returns early for an event that already has its first category, so `seedCatalog` never runs again. That is deliberate, so a second seed can't overwrite an organiser's own choices. It's why Weekend + Camping and Tote Bag read as on sale rather than paused after a test run on 31 October. `pnpm db:reset` puts them back.
+- **Attendee reports have no photos.** A photo of a lost bag would help matching, but public uploads from people with no account need their own abuse and storage rules. Describe the item in words for now.
+- **Nothing deletes attendee reports yet.** They hold contact details and can hold health or safety information. How long to keep them is an open question for the solicitor (doc 16).
+- **Only safety reports email the team.** Everything else waits in the Issues inbox and the bell, by decision 268. There's no per-person unread state, and the door app doesn't show reports.
+- **A leaked report link is replaced by hand.** Raising `link_version` works, and nothing in the dashboard does it yet.
+- **Issue references aren't in ⌘K search.** Search the Issues page instead.
+- **Organisations can't be edited or deleted yet.**
+- **Emails have only been seen in Mailpit and a browser.** Gmail, Outlook and Apple Mail render differently, and none has been tried. Web fonts load in Apple Mail and some others, and the rest use system fonts. Do a real-inbox pass with Resend at the release gate (doc 16).
+- **Buyer emails have no reply-to.** Organisations have no support address yet, so replies go to the sending address. The footer names the organiser (doc 16).
+- **The email footer has no company details,** because there's no company yet. UK business email needs its name, number and registered office (doc 16).
+- **Only team emails switch organisation.** Links in team notices and the payouts email go through `/switch`, which makes their organisation active (decision 284). Account emails, such as two-step and welcome, are about the person and link straight in. The switch isn't in a browser test, because those share one admin session and switching it would move the other tests.
+- **Named holders get no reminder,** only the buyer. Reminders also skip guests added without email.
+- **A team notice can repeat** for the first recipients if a later send fails, because the outbox retries the whole handler (doc 16).
+- **Email only reaches Mailpit.** `EmailSender` posts to its API, and Resend replaces that at the release gate (doc 14, decision 096). Delivery failures retry 5 times over about 2 minutes, then stop, and the organiser isn't told. Resend is their way out.
+- **Invitations are limited to 20 a minute per person,** with nothing longer-term. A daily limit may be worth adding once real organisers use it.
+- **Exports download in the request, not by expiring link.** Doc 09 asks for signed links that expire. That comes with Phase 4's reporting module, when exports get large enough to build in the background (decision 263).
+- **The audit log covers team changes, event lifecycle and scheduling, promo codes, fee mode, VAT, order actions and exports only.** Ticket price changes and other event edits aren't recorded. Exports and impersonation join as they're built, and each must call `AuditLog.record` in its own transaction.
+- **A `pnpm test:e2e:dev` run stays in the local audit log.** It's append-only, so entries such as "Archived E2E Audited…" sit in Riverside Events for good, and only `pnpm db:reset` clears them. `pnpm test:e2e` writes them to its own database instead. This is still why nothing on a production database may ever run these tests.
+- **IP addresses depend on `TRUSTED_PROXIES`.** Unset, the API trusts no forwarded address, which is safe and right locally. Behind a host's proxy it must be set at the release gate (doc 10), or every audit entry and limit uses the proxy's address. Server-rendered pages call the API as the Next.js server, without the browser's address, which only matters once a server-rendered call is limited.
+- **The audit log keeps personal data with no retention rule yet.** See doc 16.
+- **Owners can't be changed, removed or transferred,** and nobody can leave an organisation by themselves (doc 14, decision 097).
+- **Accepted and expired invitations aren't cleaned up.** They stay in the table, and only pending ones are listed.
+- **The invite page doesn't fill in the email on sign-up,** so a new person types the invited address themselves. Using a different one reaches the "signed in as" message.
+- **Better Auth's organization routes stay closed,** apart from `set-active`. Invitations use its table shape, but none of its code.
+- **Module boundary rule 2 has no automated check.** See doc 16.
+
+
+## Waiting on the owner
+
+These don't block local development. Each one is needed at the point shown.
+
+| Needed | When |
+|---|---|
+| Decide whether the event page's 150 KB JavaScript budget stays, which this stack can't meet at 308 KB, or changes (doc 16) | Before launch |
+| Check Vercel's image optimisation allowance, or choose a Cloudflare image loader (doc 16) | Release gate |
+| Choose whether buyers may use Klarna, Revolut Pay, Amazon Pay and Pay by Bank, which Stripe's card form offers | Before release |
+| Say whether Riverside's mixed-up board was your own test: Weekend Parking is under Camping, and Sunday Day Pass is under Parking. It's left as it is | Next time you're testing |
+| Google OAuth client id and secret, in `.env` (doc 17) | Google sign-in, now |
+| Join the Apple Developer Program (99 USD a year) and make the Services ID and key (doc 17) | Apple sign-in, at staging |
+| Open the release gate, and create the GitHub repository | When the MVP is built end to end |
+| Accounts: Vercel, Railway, Neon, Cloudflare, Sentry, Resend | Release gate |
+| Create the Neon project on PostgreSQL 18, or say if only 17 is offered | Release gate |
+| Licence decision (doc 14, decision 021) | Before the repo goes public |
+| Which docs stay out of the public repo | Before the repo goes public |
+| Brand identity and logo | Phase 0 |
+

@@ -16,12 +16,16 @@ const defaultJobOptions = {
     BullModule.forRootAsync({
       inject: [EnvService],
       useFactory: (env: EnvService) => {
-        const { hostname, port, password, username, protocol } = new URL(env.get('REDIS_URL'));
+        const url = new URL(env.get('REDIS_URL'));
+        const { hostname, port, password, username, protocol, pathname } = url;
+        // The database index, which the browser suite uses to keep its queues off the dev stack's.
+        const database = Number(pathname.replace('/', '') || 0);
 
         return {
           connection: {
             host: hostname,
             port: Number(port || 6379),
+            db: database,
             ...(username && { username: decodeURIComponent(username) }),
             ...(password && { password: decodeURIComponent(password) }),
             ...(protocol === 'rediss:' && { tls: {} }),

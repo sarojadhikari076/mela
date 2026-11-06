@@ -49,6 +49,52 @@ Coverage percentage is not a target. Confidence in the riskiest behaviour is.
 | Load | k6 | On-sale, checkout, scan bursts |
 | Failure | Stripe CLI, fault injection | Duplicate, delayed and missing webhooks |
 
+### Test environments and local data
+
+**No automated test ever writes to the development database.** A developer's database is something
+they read with their own eyes, so a test that writes to it both lies to them and depends on what
+they did by hand. Each suite gets a database of its own, created for the run and thrown away:
+
+| Suite | Database | Redis | Storage |
+|---|---|---|---|
+| `pnpm test:integration` | A Postgres container per run, behind its own PgBouncer, through Testcontainers | Its own container | Its own container |
+| `pnpm test:e2e` | `ticketpulse_e2e`, dropped and recreated by `scripts/e2e.sh`, pooled by `pgbouncer-e2e` on port 6545 | Database 1 on the shared container, flushed each run | `ticketpulse-e2e-*` buckets |
+| `pnpm test:e2e:dev` | The development database | The development Redis | The development buckets |
+| `pnpm dev` | `ticketpulse` | Database 0 | `ticketpulse-*` buckets |
+
+The browser suite's settings live in `.env.e2e`, which `scripts/e2e.sh` exports over `.env`. Node's
+env-file loading never overwrites a variable that is already set, so an exported value wins; a task
+run through Turborepo also needs that variable named in `turbo.json`, because Turborepo filters a
+task's environment to what it declares.
+
+Two things follow from a database that starts empty every run. A test may change seeded data as
+freely as it likes, and nothing has to be cleaned up afterwards. But a test may not depend on
+anything a person set up by hand: the seed is the whole of the world it starts in, which is how a
+published Moonlight Jazz Night came to be seeded rather than published by an owner.
+
+`pnpm test:e2e:dev` is the exception, for quick iteration against a running `pnpm dev`. It writes to
+the owner's data, and `pnpm db:reset` is how they get it back.
+
+### Local data
+
+`pnpm db:seed` is the shared fixture, one file per area in `apps/api/src/seed/`. It is safe to
+repeat, and every step checks before it writes, so a second run never overwrites a choice made on
+screen. It refuses any database that is not local, because it writes a known password directly.
+
+It keeps one example of each state a screen has to work in, so none of them has to be made by hand:
+
+| | |
+|---|---|
+| Riverside Events | The owner's main organisation: six role accounts, VAT, a stand-in Stripe account |
+| Riverside Festival 2027 | Full. Six categories, releases, add-ons, options, 1,240 sold, guests, promo codes, gates, reports |
+| Moonlight Jazz Night | Partial. Published, four tickets, 40 places sold, five guests |
+| Community Picnic | Empty. A draft with no categories, pools or tickets, and no refund policy |
+| Lantern Rooms | The owner's second organisation, with no events at all |
+| Harbour Sound Co., Midnight Collective | Two other organisers, one suspended, for the platform console |
+
+Keep it that way. A new feature adds realistic data to the full event, and leaves the partial and
+empty ones alone: they are the only place those screens can be seen with little or nothing in them.
+
 ### Must-have tests
 
 Write these before or with the feature.
