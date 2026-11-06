@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
+import { HOLD_EXPIRED_TOPIC } from '../../inventory/index.js';
 import { PromoRedemptionsRepository } from '../infrastructure/promo-redemptions.repository.js';
 
 const payloadSchema = z.object({ checkoutId: z.uuid() });
@@ -16,7 +17,7 @@ export class ReleaseExpiredPromosHandler implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.registry.on('hold.expired', (payload) => this.handle(payload));
+    this.registry.on(HOLD_EXPIRED_TOPIC, (payload) => this.handle(payload));
   }
 
   async handle(payload: unknown): Promise<void> {

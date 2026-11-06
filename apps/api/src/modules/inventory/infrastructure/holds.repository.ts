@@ -1,22 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@ticketpulse/db';
 
-import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import { LivePublisher } from '#core/live/live.publisher.js';
-import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
-import { HoldAlreadyActiveError } from '../domain/hold-errors.js';
 import type { HoldItem } from '../domain/hold-items.js';
 import { InsufficientCapacityError, PoolNotInEventError } from '../domain/pool-errors.js';
 
 const EXPIRY_BATCH_SIZE = 500;
 
-/** Waiting for a pooled connection is normal in an on-sale rush, so failing fast would be wrong. */
-const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
-
-type ReleasedHold = { checkoutId: string; poolId: string; quantity: number };
-type ExpiredHold = ReleasedHold & { organizationId: string; eventId: string };
+export type ReleasedHold = { checkoutId: string; poolId: string; quantity: number };
+export type ExpiredHold = ReleasedHold & { organizationId: string; eventId: string };
 
 /** Returns capacity in pool id order, the same order holds take it. */
 async function returnCapacity(
@@ -36,89 +29,80 @@ async function returnCapacity(
   }
 }
 
-type PlaceArgs = {
+type TakeHeldArgs = {
   organizationId: string;
   eventId: string;
-  checkoutId: string;
-  items: HoldItem[];
-  expiresAt: Date;
+  poolId: string;
+  quantity: number;
 };
+
+type NewHold = TakeHeldArgs & { checkoutId: string; expiresAt: Date };
+
+/** Which pool to explain. `eventId` is left out where the caller isn't holding for one event. */
+type WhyNotArgs = { organizationId: string; poolId: string; eventId?: string };
 
 /**
  * Atomic SQL rather than the query API, as doc 06 asks for capacity updates. Raw queries skip
  * the tenant client, so each one names the organization itself. The sweeper is the exception:
  * it runs for every tenant.
+ *
+ * Data access only: `HoldsService` owns the transactions, the `hold.expired` events and the live
+ * signals. Every statement that takes capacity keeps decision 004's guard, `held + sold + wanted
+ * <= capacity`, in the same statement as the write.
  */
 @Injectable()
 export class HoldsRepository {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly live: LivePublisher,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async place(input: PlaceArgs): Promise<void> {
-    const { organizationId, eventId, checkoutId, items, expiresAt } = input;
+  /** Takes held capacity for one pool, or explains why it couldn't. */
+  async takeHeld(
+    transaction: Prisma.TransactionClient,
+    { organizationId, eventId, poolId, quantity }: TakeHeldArgs,
+  ): Promise<void> {
+    const updated = await transaction.$executeRaw`
+      UPDATE inventory_pool
+      SET held = held + ${quantity}
+      WHERE id = ${poolId}::uuid
+        AND event_id = ${eventId}::uuid
+        AND organization_id = ${organizationId}::uuid
+        AND held + sold + ${quantity} <= capacity
+    `;
 
-    try {
-      await this.prisma.$transaction(async (transaction) => {
-        for (const { poolId, quantity } of items) {
-          const updated = await transaction.$executeRaw`
-            UPDATE inventory_pool
-            SET held = held + ${quantity}
-            WHERE id = ${poolId}::uuid
-              AND event_id = ${eventId}::uuid
-              AND organization_id = ${organizationId}::uuid
-              AND held + sold + ${quantity} <= capacity
-          `;
-
-          if (updated === 0) {
-            const pool = await transaction.inventoryPool.findFirst({
-              where: { id: poolId, eventId, organizationId },
-            });
-
-            throw pool
-              ? new InsufficientCapacityError(undefined, {
-                  poolId,
-                  available: pool.capacity - pool.held - pool.sold,
-                })
-              : new PoolNotInEventError();
-          }
-
-          await transaction.hold.create({
-            data: { organizationId, eventId, poolId, checkoutId, quantity, expiresAt },
-          });
-        }
-      }, TRANSACTION_OPTIONS);
-    } catch (error) {
-      throw isUniqueViolation(error) ? new HoldAlreadyActiveError() : error;
+    if (updated === 0) {
+      throw await this.whyNot(transaction, { organizationId, eventId, poolId });
     }
-
-    this.live.publish(organizationId, { topic: 'inventory', eventId });
   }
 
-  async release(organizationId: string, checkoutId: string): Promise<void> {
-    const released = await this.prisma.$transaction(async (transaction) => {
-      // Changing the status first means a repeat call finds nothing left to give back.
-      const rows = await transaction.$queryRaw<(ReleasedHold & { eventId: string })[]>`
-        UPDATE hold
-        SET status = 'RELEASED', updated_at = now()
-        WHERE checkout_id = ${checkoutId}::uuid
-          AND organization_id = ${organizationId}::uuid
-          AND status = 'ACTIVE'
-        RETURNING checkout_id AS "checkoutId", pool_id AS "poolId", quantity,
-          event_id::text AS "eventId"
-      `;
+  async insertHold(transaction: Prisma.TransactionClient, hold: NewHold): Promise<void> {
+    const { organizationId, eventId, poolId, checkoutId, quantity, expiresAt } = hold;
 
-      await returnCapacity(transaction, rows);
+    await transaction.hold.create({
+      data: { organizationId, eventId, poolId, checkoutId, quantity, expiresAt },
+    });
+  }
 
-      return rows;
-    }, TRANSACTION_OPTIONS);
+  /**
+   * Changing the status first means a repeat call finds nothing left to give back. Returns the
+   * holds it released, which is empty the second time.
+   */
+  async releaseActive(
+    transaction: Prisma.TransactionClient,
+    organizationId: string,
+    checkoutId: string,
+  ): Promise<(ReleasedHold & { eventId: string })[]> {
+    const rows = await transaction.$queryRaw<(ReleasedHold & { eventId: string })[]>`
+      UPDATE hold
+      SET status = 'RELEASED', updated_at = now()
+      WHERE checkout_id = ${checkoutId}::uuid
+        AND organization_id = ${organizationId}::uuid
+        AND status = 'ACTIVE'
+      RETURNING checkout_id AS "checkoutId", pool_id AS "poolId", quantity,
+        event_id::text AS "eventId"
+    `;
 
-    const eventId = released[0]?.eventId;
+    await returnCapacity(transaction, rows);
 
-    if (eventId) {
-      this.live.publish(organizationId, { topic: 'inventory', eventId });
-    }
+    return rows;
   }
 
   async extend(organizationId: string, checkoutId: string, expiresAt: Date): Promise<void> {
@@ -184,16 +168,7 @@ export class HoldsRepository {
       `;
 
       if (updated === 0) {
-        const pool = await transaction.inventoryPool.findFirst({
-          where: { id: poolId, organizationId },
-        });
-
-        throw pool
-          ? new InsufficientCapacityError(undefined, {
-              poolId,
-              available: pool.capacity - pool.held - pool.sold,
-            })
-          : new PoolNotInEventError();
+        throw await this.whyNot(transaction, { organizationId, poolId });
       }
     }
   }
@@ -213,39 +188,39 @@ export class HoldsRepository {
   }
 
   /** `SKIP LOCKED` lets sweepers overlap, because each one claims different holds. */
-  async expireDue(now: Date): Promise<number> {
-    const expired = await this.prisma.$transaction(async (transaction) => {
-      const rows = await transaction.$queryRaw<ExpiredHold[]>`
-        UPDATE hold
-        SET status = 'EXPIRED', updated_at = now()
-        WHERE id IN (
-          SELECT id
-          FROM hold
-          WHERE status = 'ACTIVE' AND expires_at <= ${now}
-          ORDER BY expires_at
-          LIMIT ${EXPIRY_BATCH_SIZE}
-          FOR UPDATE SKIP LOCKED
-        )
-        RETURNING checkout_id AS "checkoutId", pool_id AS "poolId", quantity,
-          organization_id::text AS "organizationId", event_id::text AS "eventId"
-      `;
+  async claimDue(transaction: Prisma.TransactionClient, now: Date): Promise<ExpiredHold[]> {
+    const rows = await transaction.$queryRaw<ExpiredHold[]>`
+      UPDATE hold
+      SET status = 'EXPIRED', updated_at = now()
+      WHERE id IN (
+        SELECT id
+        FROM hold
+        WHERE status = 'ACTIVE' AND expires_at <= ${now}
+        ORDER BY expires_at
+        LIMIT ${EXPIRY_BATCH_SIZE}
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING checkout_id AS "checkoutId", pool_id AS "poolId", quantity,
+        organization_id::text AS "organizationId", event_id::text AS "eventId"
+    `;
 
-      await returnCapacity(transaction, rows);
+    await returnCapacity(transaction, rows);
 
-      for (const checkoutId of new Set(rows.map((hold) => hold.checkoutId))) {
-        await writeOutboxEvent(transaction, 'hold.expired', { checkoutId });
-      }
+    return rows;
+  }
 
-      return rows;
-    }, TRANSACTION_OPTIONS);
+  /** Either the pool isn't this event's, or it has run out. The caller gets the difference. */
+  private async whyNot(transaction: Prisma.TransactionClient, where: WhyNotArgs): Promise<Error> {
+    const { organizationId, poolId, eventId } = where;
+    const pool = await transaction.inventoryPool.findFirst({
+      where: { id: poolId, organizationId, ...(eventId && { eventId }) },
+    });
 
-    // One signal per event, however many holds it lost.
-    const events = new Map(expired.map((hold) => [hold.eventId, hold.organizationId]));
-
-    for (const [eventId, organizationId] of events) {
-      this.live.publish(organizationId, { topic: 'inventory', eventId });
-    }
-
-    return expired.length;
+    return pool
+      ? new InsufficientCapacityError(undefined, {
+          poolId,
+          available: pool.capacity - pool.held - pool.sold,
+        })
+      : new PoolNotInEventError();
   }
 }

@@ -10,7 +10,11 @@ import { DomainError } from '#core/errors/domain-error.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
-import { HOLD_DURATION_MS, HoldsService } from '../src/modules/inventory/index.js';
+import {
+  HOLD_DURATION_MS,
+  HOLD_EXPIRED_TOPIC,
+  HoldsService,
+} from '../src/modules/inventory/index.js';
 
 import { createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
@@ -442,7 +446,7 @@ describe('inventory holds', () => {
       await expireDue();
       await expireDue();
 
-      const events = await db().outboxEvent.findMany({ where: { topic: 'hold.expired' } });
+      const events = await db().outboxEvent.findMany({ where: { topic: HOLD_EXPIRED_TOPIC } });
       const matching = events.filter(
         ({ payload }) => (payload as { checkoutId?: string }).checkoutId === checkoutId,
       );

@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
+import { HOLD_EXPIRED_TOPIC } from '../../inventory/index.js';
 import { CheckoutsRepository } from '../infrastructure/checkouts.repository.js';
 
 const payloadSchema = z.object({ checkoutId: z.uuid() });
@@ -15,7 +16,7 @@ export class ExpiredCheckoutsHandler implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.registry.on('hold.expired', (payload) =>
+    this.registry.on(HOLD_EXPIRED_TOPIC, (payload) =>
       this.checkouts.markExpired(payloadSchema.parse(payload).checkoutId),
     );
   }
