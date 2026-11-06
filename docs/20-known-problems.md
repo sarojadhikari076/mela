@@ -9,6 +9,25 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **A nested Prisma `create` can set a tenant column that the query engine rejects, and no check
+  in the repository catches it.** `pnpm test:e2e` could not start at all between `08e260e` and
+  6 November 2026: the seed died in `seedGuests` with "Unknown argument `organizationId`" and the
+  browser suite never ran. The cause is the tenant composite foreign keys. `OrderEvent.order` is
+  `@relation(fields: [orderId, organizationId], references: [id, organizationId])`, so Prisma
+  treats `organizationId` as relation-managed, sets it from the parent order, and leaves it out of
+  `OrderEventCreateWithoutOrderInput` — while the guests seed still passed it in the nested
+  `timeline.create`. The same trap exists wherever a nested create sits under a parent that owns a
+  composite relation, and the schema has forty such relations — every `@relation(fields: [` line
+  naming `organizationId` is a composite one.
+  **Why nothing caught it.** `pnpm check`, `pnpm build`, 817 integration tests and
+  `pnpm --filter @ticketpulse/api typecheck` all pass on the broken code. The generated nested
+  type is `create?: XOR<A, B> | A[] | B[]`, and TypeScript's excess-property check does not reach
+  the elements of the array form, so `tsc` accepts a key the engine refuses. Only a seed against
+  an **empty** database fails, which means `pnpm test:e2e` or `pnpm db:reset` — and `pnpm db:seed`
+  on an already-seeded development database skips the guest path entirely, so it kept reporting
+  success for two sessions. A guardrail would have to run the seed, not read the types; doc 18's
+  Phase 1 is where that belongs.
+
 - **Nothing in the UI pass has a browser test, and two bugs reached the owner because of it.**
   The brand picker rendered ten `<div>`s and no `input[type=radio]`, because HeroUI's `Radio` is
   only the field wrapper and the swatches sat outside `Radio.Content`; clicking did nothing, and

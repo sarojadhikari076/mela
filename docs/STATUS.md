@@ -13,11 +13,16 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-- **A UI and UX pass and organiser brand colours are merged into main.** `pnpm check`,
-  `pnpm build` and `pnpm test:integration` pass, and the owner has tried the colours in a browser:
-  they work. The brand picker has a spec now, but **nothing in the pass has ever been run by a
-  browser test, and two bugs reached the owner because of it** (doc 20). **Next: `pnpm test:e2e`.**
-  The dev stack was last started from a session that has ended, so expect to start it yourself.
+- **`pnpm test:e2e` could not run at all since `08e260e`; the seed is fixed and the suite ran.**
+  The tenant composite foreign keys made `organizationId` part of the `OrderEvent.order` relation,
+  so Prisma rejected it in the nested `timeline.create` the guests seed still passed. Nothing
+  caught it: `pnpm check`, `pnpm build`, the integration suite and `tsc` all pass on it, and
+  `pnpm db:seed` skips that path on a seeded database (doc 20).
+- **First run since: 162 passed, 2 failed,** both in `organizations.spec.ts`, the brand spec that
+  had never been run. Neither is a product bug — the settings assertion reads text where the
+  organisation name became an input (`4ca3973`), and the swatch click targets the radio while
+  HeroUI's `radio-content` label takes the pointer. **Next: fix those two, then give
+  `pnpm test:e2e` its own ports so it stops evicting `pnpm dev`.**
 - **Phase:** preparing for the release gate and a first real sale. The owner has opened the gate:
   deployment, a GitHub repository and live Stripe are the work now. The platform stack is doc 10's
   as decided (Vercel, Railway, Neon, R2, Cloudflare, Resend). **AWS and Terraform were considered
@@ -30,10 +35,9 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Next step
 
 **In progress:** the release gate's work plus doc 18's Phase 7 launch gaps. Done: tenant foreign
-keys, the `starts_at` index, outbox retention, Resend, Sentry on the servers, the door app's error
-screens, four legal pages with acceptance at checkout, renaming an organisation, the deployment
-configuration, hold limits per device and address, and listing as an opt-in. VAT was already
-built, and a test through the real checkout path proves it.
+keys, the `starts_at` index, outbox retention, Resend, Sentry, the door app's error screens, four
+legal pages, renaming an organisation, the deployment configuration, hold limits, listing as an
+opt-in, and VAT, which a test through the real checkout path proves.
 
 **Still to do, in order:**
 
@@ -47,7 +51,6 @@ built, and a test through the real checkout path proves it.
 3. Phase 1's two guardrails: the native-JSX restriction and the three remaining
    tests-as-guardrails (repository table ownership, response contracts, route states).
 4. Phase 4's live tables, and Phase 6's 200 KB budget on the event page, now 308 KB.
-
 
 **For the owner:** doc 19 says what to test and how, and the things only you can do are at the end
 of doc 20, a domain first.
@@ -66,14 +69,11 @@ of doc 20, a domain first.
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
-- A UI and UX pass. Organiser brand colours: ten measured colours in contracts,
-  `organization.brand_color`, ten `data-brand` blocks in `theme.css`, a picker in Settings, and
-  the colour on the dashboard, event pages, checkout, the preview and that organiser's emails.
-  Also the footer behind the Continue bar, the alert's mark, empty states that fill the page,
-  skeletons shaped like their tables and paging on Finance.
+- A UI and UX pass. Organiser brand colours end to end: ten measured colours, a picker in
+  Settings, and the colour on the dashboard, event pages, checkout, the preview and that
+  organiser's emails. Also empty states, skeletons and paging on Finance.
 - Opened the release gate's work, keeping doc 10's stack after rejecting AWS on cost. Closed doc
   18's Phase 7 items 5 and 8 to 12, wrote the four legal pages and eight runbooks, and set up the
   deployment configuration. See the Next step above for what is left.
-- Finished Phase 2 by moving the last nine repositories' orchestration up a layer, money and
-  inventory last. Did Phase 3: one `GRANTS` table in contracts behind `@RequireAbility`. Started
-  Phase 4: a query cache the live stream keeps current, and four drawers on it.
+- Found `pnpm test:e2e` had been unrunnable since `08e260e`, fixed the seed, and ran the suite:
+  162 passed, 2 failed in the never-run brand spec.

@@ -127,17 +127,17 @@ export async function seedGuests(prisma: PrismaClient, organizationId: string) {
             vatRateBp: 0,
           },
         },
+        // A timeline row's organization comes from the order it hangs off: the composite foreign
+        // key makes `organizationId` part of that relation, so Prisma sets it and rejects it here.
         timeline: {
           create: [
             {
-              organizationId,
               type: 'GUEST_ADDED',
               actorName: 'Admin',
               data: { quantity: String(quantity) },
               occurredAt: addedAt,
             },
             {
-              organizationId,
               type: 'TICKETS_ISSUED',
               actorName: 'TicketPulse',
               data: { count: String(quantity) },
