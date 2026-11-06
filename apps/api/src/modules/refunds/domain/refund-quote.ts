@@ -46,7 +46,7 @@ function unitValue(item: QuoteItem, position: number, includeFees: boolean): num
   return price + (includeFees ? shareOf(buyerFeeMinor, quantity, position) : 0);
 }
 
-export function refundableMinor({ totalMinor, refundedMinor, pending }: QuoteOrder): number {
+function refundableMinor({ totalMinor, refundedMinor, pending }: QuoteOrder): number {
   return (
     totalMinor - refundedMinor - pending.reduce((sum, { amountMinor }) => sum + amountMinor, 0)
   );

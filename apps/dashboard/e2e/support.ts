@@ -7,7 +7,7 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
  */
 export const STOREFRONT = process.env.WEB_URL ?? 'http://localhost:3000';
 export const DASHBOARD = process.env.DASHBOARD_URL ?? 'http://localhost:3001';
-export const DOOR_APP = process.env.DOOR_URL ?? 'http://localhost:3002';
+const DOOR_APP = process.env.DOOR_URL ?? 'http://localhost:3002';
 export const API = `${process.env.API_URL ?? 'http://localhost:4000'}/v1`;
 export const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8025';
 export const MAILPIT_API = `${MAILPIT}/api/v1`;
@@ -20,7 +20,7 @@ const HYDRATED_ORIGINS = new Set([STOREFRONT, DASHBOARD, DOOR_APP]);
  * hydration is lost, and a section still streaming exists twice for a moment: once hidden, waiting
  * to be swapped in.
  */
-export async function untilHydrated(page: Page): Promise<void> {
+async function untilHydrated(page: Page): Promise<void> {
   if (HYDRATED_ORIGINS.has(new URL(page.url()).origin)) {
     // A section that was abandoned, as by Not found, leaves an empty one behind, so only waiting
     // content counts.

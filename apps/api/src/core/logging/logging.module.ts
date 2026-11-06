@@ -6,7 +6,7 @@ import { LoggerModule } from 'nestjs-pino';
 
 import { EnvService } from '../config/env.service.js';
 
-export const REQUEST_ID_HEADER = 'x-request-id';
+const REQUEST_ID_HEADER = 'x-request-id';
 
 const SAFE_REQUEST_ID = /^[\w-]{1,128}$/;
 

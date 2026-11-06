@@ -30,11 +30,11 @@ import { hashPassword, verifyPassword } from './password.js';
 
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 export const SIGN_IN_LIMIT = 10;
-export const SIGN_UP_LIMIT = 5;
+const SIGN_UP_LIMIT = 5;
 /** Per address. Better Auth also locks an account for 15 minutes after 10 wrong codes. */
-export const TWO_FACTOR_LIMIT = 10;
+const TWO_FACTOR_LIMIT = 10;
 /** Per address. Each one emails someone, so it's kept low. */
-export const PASSWORD_RESET_LIMIT = 3;
+const PASSWORD_RESET_LIMIT = 3;
 const SET_ACTIVE_PATH = '/organization/set-active';
 const CHANGE_PASSWORD_PATH = '/change-password';
 const APPLE_ORIGIN = 'https://appleid.apple.com';
@@ -55,7 +55,7 @@ function fallbackName(email: unknown): string {
  * Only providers with credentials are switched on, so a machine without them still runs. Doc 17
  * explains where each value comes from.
  */
-export function socialProviders(env: EnvService) {
+function socialProviders(env: EnvService) {
   const googleId = env.get('GOOGLE_CLIENT_ID');
   const googleSecret = env.get('GOOGLE_CLIENT_SECRET');
   const appleId = env.get('APPLE_CLIENT_ID');

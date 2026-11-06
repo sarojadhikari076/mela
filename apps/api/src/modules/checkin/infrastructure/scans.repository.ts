@@ -14,7 +14,7 @@ const FIRST_ADMISSION = {
   include: { gate: { select: { name: true } } },
 } satisfies Prisma.IssuedTicket$scansArgs;
 
-export const WITH_DOOR_DETAILS = {
+const WITH_DOOR_DETAILS = {
   order: { select: { code: true, firstName: true, lastName: true } },
   item: { select: { choiceNames: true, ticketTypeId: true } },
   event: { select: { name: true } },

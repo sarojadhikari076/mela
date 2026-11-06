@@ -24,7 +24,7 @@ export const CHECK_FIELDS = 'Check the fields marked in red.';
 export const STOCK_IN_USE =
   "Stock can't go below what's already sold or held, and a choice in use can't be removed.";
 
-export const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
+const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
 
 /** `choiceId`, because a field array uses `id` for its own row key. */
 const choiceFormSchema = z.object({
@@ -71,7 +71,7 @@ export function toInput(values: OptionFormValues): OptionGroupInput {
   };
 }
 
-export const FORM_FIELDS: Record<string, string> = { priceChangeMinor: 'price' };
+const FORM_FIELDS: Record<string, string> = { priceChangeMinor: 'price' };
 
 /** The typed fields are checked here, and every other rule comes from the API's own schema. */
 export const optionFormSchema = baseFormSchema.superRefine((values, context) => {

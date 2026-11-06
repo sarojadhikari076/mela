@@ -6,11 +6,15 @@
  * back on. Flat config resolves from the working directory, so the only correct way to lint a file
  * is from the workspace that owns it.
  *
- * `--max-warnings 0` is here and deliberately *not* in the packages' own `lint` scripts. Doc 18's
- * guardrails land loud rules as warnings with a recorded repository-wide count, so that the count
- * can fall over time; making warnings fatal repo-wide would turn every one of those into a flag
- * day. Fatal on the files you touched gives the ratchet instead: existing warnings stay, and
- * nothing you edit may add one.
+ * Warnings are **not** fatal here, and `--max-warnings 0` was tried and taken out again. Doc 18's
+ * guardrails land loud rules as warnings with a recorded count, so that the count can fall over
+ * time, and making warnings fatal on every file you touch conflates two different things: adding
+ * one, and editing a file that already had some. Removing a single unused `export` from a
+ * 382-line service demanded the service be split before the commit could land, which is how a
+ * check gets bypassed rather than obeyed.
+ *
+ * `scripts/lint-ratchet.mjs` does the ratchet properly instead, against the per-file counts in
+ * `.eslint-ratchet.json`: a file's count may fall and may not rise.
  */
 
 import { existsSync } from 'node:fs';
@@ -45,12 +49,14 @@ function lintByWorkspace(files) {
   }
 
   return [...byWorkspace].map(
-    ([workspace, owned]) =>
-      `pnpm --dir ${workspace} exec eslint --max-warnings 0 ${owned.join(' ')}`,
+    ([workspace, owned]) => `pnpm --dir ${workspace} exec eslint ${owned.join(' ')}`,
   );
 }
 
 export default {
   '*': 'prettier --write --ignore-unknown',
-  '*.{ts,tsx,js,mjs,cjs}': lintByWorkspace,
+  '*.{ts,tsx,js,mjs,cjs}': (files) => [
+    ...lintByWorkspace(files),
+    `node scripts/lint-ratchet.mjs --staged ${files.join(' ')}`,
+  ],
 };

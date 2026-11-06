@@ -19,7 +19,7 @@ export const CONFLICT = 'Someone else changed this code. Close this and open it 
 const LIMIT = /^([1-9][0-9]{0,6})?$/;
 const LIMIT_MESSAGE = 'Enter a whole number, or leave it empty for no limit';
 const WHOLE_NUMBER = /^[1-9][0-9]*$/;
-export const WHOLE_PERCENT_BP = 10_000;
+const WHOLE_PERCENT_BP = 10_000;
 /** Most batches are handed out one to a person. */
 export const DEFAULT_BATCH_USES = '1';
 
@@ -42,7 +42,7 @@ const termsFields = {
 
 type TermsFields = z.infer<z.ZodObject<typeof termsFields>>;
 
-export function checkTerms(
+function checkTerms(
   { discountType, value, startsAt, endsAt }: TermsFields,
   context: z.RefinementCtx,
 ): void {

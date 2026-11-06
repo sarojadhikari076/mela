@@ -13,7 +13,7 @@ import { TicketLookupsRepository } from '../infrastructure/ticket-lookups.reposi
 
 import { TICKET_LOOKUP_REQUESTED_TOPIC } from './ticket-lookup.service.js';
 
-export const LOOKUP_CODE_MINUTES = 15;
+const LOOKUP_CODE_MINUTES = 15;
 
 const MINUTE_MS = 60_000;
 

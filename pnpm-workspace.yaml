@@ -89,8 +89,9 @@ catalog:
   # Data
   prisma: 7.10.1
   '@prisma/client': 7.10.1
+  # `pg` itself is not listed: nothing imports it, `@prisma/adapter-pg` resolves it, and a
+  # catalog entry nothing refers to is a version pinned in name only (found by knip).
   '@prisma/adapter-pg': 7.10.1
-  pg: 8.23.1
   bullmq: 6.5.1
   ioredis: 6.0.0
 
@@ -141,6 +142,9 @@ catalog:
   husky: 9.1.7
   lint-staged: 17.6.0
   concurrently: 10.0.6
+  knip: 6.44.1
+  jscpd: 5.4.2
+  '@lhci/cli': 0.15.1
 
   # Testing
   vitest: 5.0.5

@@ -11,7 +11,7 @@ export type { Page };
  * Where the apps are. `pnpm test:e2e` sets these to its own port block, so a run can sit beside a
  * `pnpm dev`. The defaults are the dev stack's, which `pnpm test:e2e:dev` drives.
  */
-export const STOREFRONT = process.env.WEB_URL ?? 'http://localhost:3000';
+const STOREFRONT = process.env.WEB_URL ?? 'http://localhost:3000';
 export const DOOR_APP = process.env.DOOR_URL ?? 'http://localhost:3002';
 export const API = `${process.env.API_URL ?? 'http://localhost:4000'}/v1`;
 

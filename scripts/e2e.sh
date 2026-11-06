@@ -109,5 +109,14 @@ echo "Every app is up from its production build, on $E2E_DATABASE and its own po
 echo "Dashboard $DASHBOARD_URL, storefront $WEB_URL, door $DOOR_URL. Logs are in $LOGS"
 
 export E2E_WORKERS="${E2E_WORKERS:-3}"
-pnpm --filter @ticketpulse/dashboard test:e2e "$@"
-pnpm --filter @ticketpulse/door test:e2e
+
+# CI splits the suite across runners with E2E_SHARD=i/n. Playwright shards per file, and the two
+# apps are sharded separately so neither ends up on one runner while the other is split.
+SHARD=()
+if [[ -n "${E2E_SHARD:-}" ]]; then
+  SHARD=(--shard="$E2E_SHARD")
+  echo "Running shard $E2E_SHARD of each app's suite."
+fi
+
+pnpm --filter @ticketpulse/dashboard test:e2e "${SHARD[@]}" "$@"
+pnpm --filter @ticketpulse/door test:e2e "${SHARD[@]}"

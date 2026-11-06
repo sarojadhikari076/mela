@@ -1,6 +1,5 @@
 import {
   AUTH_BASE_PATH,
-  authFailureMessage,
   runAuthCallFor as forData,
   runAuthCallWith,
   type AuthFailure,
@@ -43,10 +42,6 @@ const MESSAGES: AuthMessages = {
   unreachable: "We couldn't reach the server. Check your connection and try again.",
   tooManyAttempts: 'Too many attempts. Wait a minute, then try again.',
 };
-
-export function failureMessage(error: AuthFailure): string {
-  return authFailureMessage(error, MESSAGES);
-}
 
 /** Runs a Better Auth call and returns its data, or what to tell the person. */
 export function runAuthCallFor<Data>(

@@ -52,3 +52,6 @@ apps/dashboard/demo/output/
 
 # Rendered email previews, from `pnpm emails:preview`
 packages/emails/preview/
+
+# Lighthouse CI's local reports, written by `lhci collect` and by the budget job.
+.lighthouseci/

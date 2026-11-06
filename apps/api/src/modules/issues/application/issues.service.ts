@@ -91,7 +91,7 @@ function toSummary(row: Row): IssueSummary {
   };
 }
 
-export function toDetail(record: IssueRecord): IssueDetail {
+function toDetail(record: IssueRecord): IssueDetail {
   return {
     ...toSummary(record),
     details: record.details,

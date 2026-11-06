@@ -148,7 +148,7 @@ type EventColumnsArgs = {
 };
 
 /** Each event, with its listing, takedown and the organiser who runs it. */
-export function eventColumns({
+function eventColumns({
   canAct,
   showOrganization,
   webUrl,

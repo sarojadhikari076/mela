@@ -24,7 +24,7 @@ export const LIVE_HEARTBEAT_MS = 25_000;
  */
 export const LIVE_MAX_AGE_MS = 5 * 60_000;
 /** The browser waits this long before reconnecting. */
-export const LIVE_RETRY_MS = 3_000;
+const LIVE_RETRY_MS = 3_000;
 
 export type LiveAudience = {
   role: OrganizationRole;

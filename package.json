@@ -18,7 +18,7 @@
     "test": "turbo run test",
     "test:integration": "turbo run test:integration",
     "test:e2e": "bash scripts/e2e.sh",
-    "check": "pnpm format:check && pnpm check:migrations && pnpm boundaries && turbo run lint typecheck boundaries test",
+    "check": "pnpm format:check && pnpm check:migrations && pnpm boundaries && turbo run lint typecheck boundaries test && pnpm lint:ratchet --check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "services:up": "docker compose -f infra/compose.yaml up -d --wait",
@@ -37,14 +37,20 @@
     "prepare": "[ -n \"$CI\" ] || husky",
     "platform:grant": "pnpm --filter @ticketpulse/api platform:grant",
     "test:e2e:dev": "pnpm --filter @ticketpulse/dashboard test:e2e && pnpm --filter @ticketpulse/door test:e2e",
-    "check:migrations": "bash scripts/check-migrations.sh"
+    "check:migrations": "bash scripts/check-migrations.sh",
+    "knip": "knip",
+    "duplicates": "jscpd apps packages",
+    "lint:ratchet": "node scripts/lint-ratchet.mjs"
   },
   "//lint-staged": "Configured in lint-staged.config.mjs, which needs a function to group files by workspace.",
   "devDependencies": {
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
+    "@lhci/cli": "catalog:",
     "dependency-cruiser": "catalog:",
     "husky": "catalog:",
+    "jscpd": "catalog:",
+    "knip": "catalog:",
     "lint-staged": "catalog:",
     "prettier": "catalog:",
     "turbo": "catalog:"

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+
+  // Doc 18's complaint 10, the half the audit could not measure by grep: unused files, exports and
+  // dependencies. Run with `pnpm knip`; CI fails on anything it reports.
+  //
+  // Almost every entry below exists because a file is reached by something other than an import —
+  // a process entry point, a package subpath, a service worker, a test runner. Each says which.
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.mjs", "load-tests/*.js"],
+      "project": ["scripts/**/*.mjs", "load-tests/**/*.js"],
+      // `k6/*` is the k6 runtime's own module namespace, not an npm package; `lhci` is a binary
+      // CI runs, so nothing imports it.
+      "ignoreDependencies": ["k6", "@lhci/cli"],
+    },
+
+    "apps/api": {
+      // Five processes and a script, each started by `node dist/<name>.js`, plus both test
+      // projects — the integration tests are what keep a service from reading as unused.
+      "entry": [
+        "src/main-http.ts",
+        "src/main-worker.ts",
+        "src/instrument.ts",
+        "src/seed.ts",
+        "src/openapi.ts",
+        "src/grant-platform-role.ts",
+        "test/**/*.test.ts",
+        "src/**/*.spec.ts",
+      ],
+      "project": ["src/**/*.ts", "test/**/*.ts"],
+      // `pino-pretty` is named in a transport string, not imported; `resend` is in the image for
+      // the same reason the transport is, and `EmailSender` calls its REST API with `fetch`
+      // rather than the SDK (decision 302).
+      "ignoreDependencies": ["pino-pretty", "resend"],
+    },
+
+    "apps/dashboard": {
+      // The demo recorder, the browser suite, and the architecture guardrails.
+      "entry": ["demo/*.mjs", "e2e/**/*.{setup,teardown,spec}.ts", "src/**/*.spec.ts"],
+    },
+
+    "apps/door": {
+      // The service worker is served, not imported; it only runs in a production build (doc 20).
+      "entry": ["public/sw.js", "e2e/**/*.{setup,teardown,spec}.ts"],
+    },
+
+    "apps/web": {},
+
+    "packages/api-client": {
+      // Two entry points on purpose: re-exporting the query options from `.` put
+      // `@tanstack/react-query` in the storefront's graph and cost it 84 KB (decision 298). The
+      // dependency is listed here because only the generated query options name it.
+      "entry": ["src/index.ts", "src/query.ts"],
+      "ignoreDependencies": ["@tanstack/react-query"],
+    },
+
+    "packages/db": {
+      // Prisma's generated client imports it; the generated folder is not part of the project.
+      "ignoreDependencies": ["@prisma/client"],
+    },
+
+    "packages/ui": {
+      // Three subpaths beside the barrel. `hero-field` and `ticket-fall` are subpaths rather than
+      // barrel exports so three.js cannot reach an app that never asked for it (decision 318).
+      "entry": [
+        "src/index.ts",
+        "src/hero-field.tsx",
+        "src/ticket-fall.tsx",
+        "src/content-security-policy.ts",
+        "src/**/*.spec.{ts,tsx}",
+      ],
+    },
+
+    "packages/emails": {
+      "entry": ["src/index.ts", "src/**/*.spec.{ts,tsx}"],
+    },
+  },
+
+  // A `<Name>Props` type declared above its component and used only by it is the convention Phase
+  // 2 set, not an unused export. Anything exported and used nowhere still fails.
+  "ignoreExportsUsedInFile": { "interface": true, "type": true },
+}

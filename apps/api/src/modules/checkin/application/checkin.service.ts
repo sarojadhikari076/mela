@@ -69,7 +69,7 @@ const notValid: ScanResult = {
 const holderOf = ({ attendeeName, order }: DoorTicket) =>
   attendeeName || `${order.firstName} ${order.lastName}`;
 
-export const toDoorTicket = (ticket: DoorTicket) => ({
+const toDoorTicket = (ticket: DoorTicket) => ({
   id: ticket.id,
   ticketName: ticket.name,
   holderName: holderOf(ticket),
@@ -77,7 +77,7 @@ export const toDoorTicket = (ticket: DoorTicket) => ({
   choices: ticket.item.choiceNames,
 });
 
-export const toAdmission = (scan: Admission | undefined) =>
+const toAdmission = (scan: Admission | undefined) =>
   scan
     ? {
         at: scan.scannedAt.toISOString(),

@@ -17,7 +17,7 @@ const UPLOADS_BUCKET = process.env.STORAGE_UPLOADS_BUCKET ?? '';
 
 const PUBLIC_BUCKET = process.env.STORAGE_PUBLIC_BUCKET ?? '';
 
-export function artwork([from, to]: SeedArt, width: number, height: number): Promise<Buffer> {
+function artwork([from, to]: SeedArt, width: number, height: number): Promise<Buffer> {
   const radius = Math.round(height / 3);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}">
     <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>

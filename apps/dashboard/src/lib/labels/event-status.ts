@@ -7,7 +7,7 @@ export const EVENT_STATUS_LABELS: Record<EventView['status'], string> = {
   ARCHIVED: 'Archived',
 };
 
-export const EVENT_STATUS_COLORS: Record<
+const EVENT_STATUS_COLORS: Record<
   EventView['status'],
   'default' | 'accent' | 'success' | 'danger'
 > = {

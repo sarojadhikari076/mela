@@ -1,6 +1,6 @@
 import { DomainError } from '../errors/domain-error.js';
 
-export class VersionRequiredError extends DomainError {
+class VersionRequiredError extends DomainError {
   readonly code = 'VERSION_REQUIRED';
   readonly status = 428;
   readonly title = 'Send the version you are editing in If-Match';

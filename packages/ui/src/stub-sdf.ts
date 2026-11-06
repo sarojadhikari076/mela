@@ -15,7 +15,7 @@
  * produces something four times too long. `ticket-fall-flight` works back from these numbers,
  * and its spec holds the result to a ticket's proportions.
  */
-export const STUB_EXTENT = { width: 0.78, height: 0.3, round: 0.18 } as const;
+const STUB_EXTENT = { width: 0.78, height: 0.3, round: 0.18 } as const;
 
 const glsl = (value: number) => value.toFixed(3);
 

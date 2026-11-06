@@ -7,7 +7,7 @@ import { useList } from '../data/list-scope';
 
 const ALL = 'all';
 
-export const DEFAULT_RANGE_DAYS = 30;
+const DEFAULT_RANGE_DAYS = 30;
 
 const OPTIONS = [
   ...SALES_RANGES.map((days) => ({ id: String(days), label: `${String(days)} days` })),

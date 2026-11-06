@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/kucherenko/jscpd/master/packages/jscpd/schema.json",
+  "//": [
+    "Doc 18's duplicate check. Measured on 6 November 2026 at jscpd's own thresholds: 229 clones,",
+    "2.68% of 109,968 lines across apps/ and packages/ — close to the 205 the audit counted by",
+    "hand. The gate is 2.8%, just above that, so it catches growth rather than today's state.",
+    "",
+    "Most of what is left is integration-test setup, which Phase 5's shared factories are meant to",
+    "delete. Tighten this number once they land; it is only honest while it is near the real one.",
+    "",
+    "Defaults for minLines and minTokens are deliberate: raising them to 12 and 80 hid two thirds",
+    "of the clones and would have made the figure look better without changing anything."
+  ],
+  "threshold": 2.8,
+  "reporters": ["console"],
+  "absolute": true,
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.next/**",
+    "**/generated/**",
+    "**/test-results/**",
+    "**/playwright-report/**",
+    "packages/db/prisma/migrations/**"
+  ],
+  "format": ["typescript", "tsx", "javascript", "jsx"]
+}

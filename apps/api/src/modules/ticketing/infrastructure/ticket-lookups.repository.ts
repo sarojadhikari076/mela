@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-export const MAX_LOOKUP_ATTEMPTS = 5;
+const MAX_LOOKUP_ATTEMPTS = 5;
 
 type NewLookup = { emailHash: string; codeHash: string; expiresAt: Date; createdAt: Date };
 

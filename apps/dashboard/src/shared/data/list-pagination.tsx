@@ -10,7 +10,7 @@ const GAP = 'gap';
 const SIBLINGS = 1;
 
 /** Always the first and last page and the ones either side of this one, with gaps between. */
-export function pageNumbers(current: number, count: number): (number | typeof GAP)[] {
+function pageNumbers(current: number, count: number): (number | typeof GAP)[] {
   const shown = [...new Set([1, current - SIBLINGS, current, current + SIBLINGS, count])]
     .filter((page) => page >= 1 && page <= count)
     .sort((first, second) => first - second);

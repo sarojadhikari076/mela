@@ -18,7 +18,7 @@ import { createZodDto } from 'nestjs-zod';
  * wrap the same schema under 24 names, and the generated OpenAPI then carried 24 identical
  * schemas for readers to tell apart.
  */
-export class ProblemDto extends createZodDto(problemSchema) {}
+class ProblemDto extends createZodDto(problemSchema) {}
 
 /** What `@nestjs/swagger`'s response decorators take, narrowed to the one DTO we pass them. */
 type ProblemResponseArgs = { type: typeof ProblemDto.Output };

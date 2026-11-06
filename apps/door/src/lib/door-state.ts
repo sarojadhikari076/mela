@@ -124,7 +124,7 @@ const toDoorTicket = (ticket: ManifestTicket) => ({
   choices: ticket.choices,
 });
 
-export const NOT_VALID: ScanResult = {
+const NOT_VALID: ScanResult = {
   outcome: 'NOT_VALID',
   ticket: null,
   firstAdmission: null,

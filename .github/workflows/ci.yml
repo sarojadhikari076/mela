@@ -57,3 +57,85 @@ jobs:
         with:
           node-version-file: .node-version
       - run: pnpm audit --prod --audit-level high
+
+  quality:
+    name: Dead code and duplicates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fail on an unused file, export or dependency
+        run: pnpm knip
+      - name: Fail if copy-and-paste has grown
+        run: pnpm duplicates
+
+  browser:
+    name: Browser tests (shard ${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ticketpulse/dashboard exec playwright install --with-deps chromium
+      - name: Run the suite against production builds, on its own database
+        run: pnpm test:e2e
+        env:
+          E2E_SHARD: ${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: |
+            apps/dashboard/playwright-report
+            apps/door/playwright-report
+          retention-days: 7
+
+  budget:
+    name: Performance budgets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The same settings a fresh clone develops against. No secret is needed: the storefront is
+      # read-only here, and nothing reaches Stripe.
+      - run: cp .env.example .env
+      - name: Bring up the database, pooler, cache and storage
+        run: pnpm services:up
+      - run: pnpm db:deploy
+      - run: pnpm db:seed
+      - name: Build the API and the storefront
+        run: pnpm turbo run build --filter=@ticketpulse/api --filter=@ticketpulse/web
+      - name: Start the API, then measure the storefront against doc 11's budgets
+        run: |
+          node --env-file=.env apps/api/dist/main-http.js &
+          for _ in $(seq 1 60); do
+            curl -sf -o /dev/null http://localhost:4000/health/ready && break
+            sleep 1
+          done
+          curl -sf -o /dev/null http://localhost:4000/health/ready
+          pnpm exec lhci autorun --config=lighthouserc.cjs \
+            --collect.startServerCommand='pnpm --filter @ticketpulse/web exec next start --port 3000'
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse
+          path: .lighthouseci
+          retention-days: 7

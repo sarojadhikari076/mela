@@ -8,7 +8,7 @@ import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { writeTeamNotice } from '../../organizations/index.js';
 import { RefundRunsRepository } from '../infrastructure/refund-runs.repository.js';
 
-export const EVENT_CANCELLED_TOPIC = 'event.cancelled';
+const EVENT_CANCELLED_TOPIC = 'event.cancelled';
 
 const cancelledSchema = z.object({ eventId: z.uuid(), organizationId: z.uuid() });
 

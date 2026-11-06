@@ -49,7 +49,7 @@ export const LAUNCH = { x: 1.06, y: -1.18 } as const;
 export const FLOOR = { least: -0.88, most: -0.66 } as const;
 
 /** How the floors are spread across the band. Above one, more stubs settle towards the bottom. */
-export const FLOOR_BIAS = 1.6;
+const FLOOR_BIAS = 1.6;
 
 /** The furthest a stub ever has to climb, which is the throw that has to be able to reach it. */
 export const LANDING_DROP = FLOOR.most - LAUNCH.y;
@@ -62,19 +62,19 @@ export const GRAVITY = 2.4;
 export const RISE = { least: 2, most: 3.4 } as const;
 
 /** Frame widths per second, inward. A stub crosses a good part of the frame before it lands. */
-export const DRIFT = { least: 0.45, most: 1.25 } as const;
+const DRIFT = { least: 0.45, most: 1.25 } as const;
 
 /** The swing of paper in air: a small sideways wobble, and the tumble is tied to its phase. */
 export const FLUTTER = { reach: 0.075, rate: 5.5 } as const;
 
 /** A cannon fires a stream, not a block, so launches are spread over this long. */
-export const STAGGER = 0.45;
+const STAGGER = 0.45;
 
 /** Radians per second about the stub's own vertical axis, which is what makes it flash edge-on. */
-export const SPIN = { least: 1.6, most: 4.2 } as const;
+const SPIN = { least: 1.6, most: 4.2 } as const;
 
 /** Radians per second in the plane of the screen. Signed, so stubs turn both ways. */
-export const ROLL = { least: -2.2, most: 2.2 } as const;
+const ROLL = { least: -2.2, most: 2.2 } as const;
 
 /**
  * The quad each stub is drawn on, in world units. Deliberately near square: the ticket inside it
@@ -86,7 +86,7 @@ export const ROLL = { least: -2.2, most: 2.2 } as const;
 export const QUAD = { width: 0.18, height: 0.171 } as const;
 
 /** Per-stub size multiplier, so a burst is not one stencil repeated. */
-export const SIZE = { least: 0.85, most: 1.6 } as const;
+const SIZE = { least: 0.85, most: 1.6 } as const;
 
 /**
  * How many stubs to throw. A burst has to read as a celebration whatever was bought, so it starts
@@ -96,7 +96,7 @@ export const SIZE = { least: 0.85, most: 1.6 } as const;
 export const CROWD = { least: 150, most: 320, perTicket: 12 } as const;
 
 /** A phone has a fraction of the pixels and the power, and a smaller frame to fill. */
-export const PHONE_SHARE = 0.55;
+const PHONE_SHARE = 0.55;
 
 export function stubCount(tickets: number, isPhone: boolean): number {
   const asked = CROWD.least + Math.max(0, tickets) * CROWD.perTicket;
@@ -147,7 +147,7 @@ export function seedFrom(text: string): number {
 }
 
 /** mulberry32: small, fast and good enough for confetti, and the same numbers everywhere. */
-export function randomFrom(seed: number): () => number {
+function randomFrom(seed: number): () => number {
   let state = seed >>> 0;
 
   return () => {

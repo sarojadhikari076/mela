@@ -18,7 +18,7 @@ import {
 import { BUYER_DATA_REQUESTED_TOPIC } from '../domain/privacy-topics.js';
 import { BuyerDataRepository } from '../infrastructure/buyer-data.repository.js';
 
-export const BUYER_DATA_CODE_MINUTES = 15;
+const BUYER_DATA_CODE_MINUTES = 15;
 
 const MINUTE_MS = 60_000;
 

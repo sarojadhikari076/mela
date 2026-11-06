@@ -11,10 +11,10 @@ import { HoverPrefetchLink } from '../hover-prefetch-link';
 import { useSidebar } from './sidebar-state';
 
 /** Every row in the sidebar shares this, so current, hover and focus states always match. */
-export const SIDEBAR_ROW =
+const SIDEBAR_ROW =
   'flex min-h-9 w-full min-w-0 items-center gap-2.5 rounded-xl px-2.5 text-sm no-underline outline-none transition-colors hover:bg-default focus-visible:ring-2 focus-visible:ring-focus';
 
-export const SIDEBAR_ROW_CURRENT = 'bg-default font-medium';
+const SIDEBAR_ROW_CURRENT = 'bg-default font-medium';
 
 export type SidebarLinkProps = {
   href: ComponentProps<typeof NextLink>['href'];

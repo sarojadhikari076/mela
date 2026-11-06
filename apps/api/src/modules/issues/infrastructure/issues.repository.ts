@@ -62,12 +62,6 @@ export type NewMessage = {
   isInternal: boolean;
 };
 
-export type ReporterUpdate = {
-  issueId: string;
-  update: 'REPLY' | 'RESOLVED' | 'CLOSED';
-  messageId: string | null;
-};
-
 /** Enough of a new report to reply about it, which is all its caller needs. */
 export type CreatedIssue = { id: string; reference: string };
 

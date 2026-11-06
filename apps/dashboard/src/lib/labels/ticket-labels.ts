@@ -1,13 +1,4 @@
-import {
-  ArrowShapeTurnUpRight,
-  Car,
-  Cup,
-  Layers,
-  Person,
-  Sparkles,
-  Star,
-  TShirt,
-} from '@gravity-ui/icons';
+import { Car, Cup, Layers, Person, Sparkles, Star, TShirt } from '@gravity-ui/icons';
 import type {
   OptionGroupScope,
   OptionGroupType,
@@ -110,5 +101,3 @@ export const OPTION_SCOPE_BADGES: Record<OptionGroupScope, string> = {
   PER_ITEM: 'Per ticket',
   PER_ORDER: 'Per order',
 };
-
-export { ArrowShapeTurnUpRight as AddOnIcon };

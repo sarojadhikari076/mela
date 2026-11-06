@@ -12,10 +12,10 @@ import { OrderEmailService } from './order-email.service.js';
 const HOUR_MS = 3_600_000;
 
 /** Reminders go to events starting between these, so each run catches what the last left. */
-export const REMINDER_EARLIEST_HOURS = 2;
-export const REMINDER_LATEST_HOURS = 30;
+const REMINDER_EARLIEST_HOURS = 2;
+const REMINDER_LATEST_HOURS = 30;
 /** Someone who just bought has the confirmation in front of them already. */
-export const REMINDER_SKIP_RECENT_HOURS = 12;
+const REMINDER_SKIP_RECENT_HOURS = 12;
 
 const EVENTS_PER_RUN = 100;
 const ORDERS_PER_EVENT = 200;

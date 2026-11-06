@@ -11,9 +11,9 @@ import { liveChannel } from './live.publisher.js';
 export type LiveListener = (signals: readonly LiveSignal[] | null) => void;
 
 /** One browser holds one stream, so this only stops a runaway client. */
-export const MAX_STREAMS_PER_USER = 10;
+const MAX_STREAMS_PER_USER = 10;
 
-export class TooManyLiveStreamsError extends DomainError {
+class TooManyLiveStreamsError extends DomainError {
   readonly code = 'TOO_MANY_LIVE_STREAMS';
   readonly status = 429;
   readonly title = 'Too many live connections';
