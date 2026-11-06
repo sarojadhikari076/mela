@@ -25,6 +25,12 @@ export {
   type IssueUpdateKind,
 } from './issue-emails.js';
 export {
+  renderAccountDisabledEmail,
+  renderEventTakenDownEmail,
+  renderOrganizationSuspendedEmail,
+  renderTwoFactorResetEmail,
+} from './platform-emails.js';
+export {
   renderInvitationEmail,
   renderPayoutsChangedEmail,
   renderRefundsOwedEmail,

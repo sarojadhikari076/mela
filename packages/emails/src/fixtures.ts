@@ -20,6 +20,12 @@ import {
   renderIssueUpdateEmail,
   renderUrgentIssueEmail,
 } from './issue-emails.js';
+import {
+  renderAccountDisabledEmail,
+  renderEventTakenDownEmail,
+  renderOrganizationSuspendedEmail,
+  renderTwoFactorResetEmail,
+} from './platform-emails.js';
 import type { RenderedEmail } from './render.js';
 import {
   renderInvitationEmail,
@@ -39,6 +45,9 @@ export const PREVIEW_SITE: EmailSite = {
   webUrl: 'http://localhost:3000',
   dashboardUrl: 'http://localhost:3001',
 };
+
+/** A stand-in for `SUPPORT_EMAIL`, which is unset until there is a domain (doc 16). */
+const SUPPORT_EMAIL = 'support@ticketpulse.local';
 
 const GRACE = {
   name: 'Weekend Pass',
@@ -321,5 +330,36 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       organizationName: 'Riverside Events',
       before: 'ACTIVE',
       after: 'DISCONNECTED',
+    }),
+  'platform-organization-suspended': () =>
+    renderOrganizationSuspendedEmail({
+      site: PREVIEW_SITE,
+      name: 'Alex',
+      organizationName: 'Riverside Events',
+      reason: 'Chargebacks over the threshold for two months running',
+      supportEmail: SUPPORT_EMAIL,
+    }),
+  'platform-event-taken-down': () =>
+    renderEventTakenDownEmail({
+      site: PREVIEW_SITE,
+      name: 'Alex',
+      organizationName: 'Riverside Events',
+      eventName: 'Riverside Festival 2027',
+      reason: 'Reported as a duplicate listing',
+      supportEmail: SUPPORT_EMAIL,
+    }),
+  'platform-account-disabled': () =>
+    renderAccountDisabledEmail({
+      site: PREVIEW_SITE,
+      name: 'Alex',
+      reason: 'Signed up to resell tickets at a markup',
+      supportEmail: SUPPORT_EMAIL,
+    }),
+  'platform-two-factor-reset': () =>
+    renderTwoFactorResetEmail({
+      site: PREVIEW_SITE,
+      name: 'Alex',
+      reason: 'Identity checked on a call, phone and backup codes lost',
+      supportEmail: SUPPORT_EMAIL,
     }),
 };

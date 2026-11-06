@@ -37,6 +37,15 @@ const envSchema = z
     // means replies reach whatever EMAIL_FROM accepts.
     EMAIL_REPLY_TO: z.string().min(1).optional(),
 
+    /**
+     * Where somebody appeals a platform action. Until it is set, the four actions that change
+     * what a person can do — suspending an organisation, taking an event down, disabling an
+     * account and resetting two-step verification — send **no email at all**, because a notice
+     * with nowhere to reply is worse than the dashboard banner they already see (doc 18, Phase 7
+     * item 6). It needs a domain first, which doc 16 records.
+     */
+    SUPPORT_EMAIL: z.email().optional(),
+
     // Optional, so the app runs without a Stripe account. Payouts say they're unavailable until set.
     STRIPE_SECRET_KEY: z.string().min(1).optional(),
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),

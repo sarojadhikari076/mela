@@ -27,6 +27,9 @@ import {
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 import { writeMemberRemoved, writeMemberRoleChanged } from '../infrastructure/team-notices.js';
 
+/** Who answers for an organisation. Finance and the event-scoped roles are not told. */
+const RESPONSIBLE: readonly OrganizationRole[] = ['owner', 'admin'];
+
 type AuditedVatArgs = { vatNumber: string | null; vatRateBp: number };
 
 /** "Not registered" rather than an empty cell, because an audit entry is read by a person. */
@@ -273,6 +276,18 @@ export class OrganizationsService {
     const { skip, take } = pageWindow(query);
 
     return toPage(matching.slice(skip, skip + take), matching.length, query);
+  }
+
+  /**
+   * Who speaks for an organisation, for a notice that is about the organisation rather than about
+   * one person: the owner and the admins. TicketPulse staff use this to tell a team that their
+   * organisation was suspended or an event taken down (doc 18, Phase 7 item 6), so it takes the
+   * id rather than reading the tenant context — staff are not a member of it.
+   */
+  async listResponsible(organizationId: string): Promise<string[]> {
+    const members = await this.organizations.listMembers(organizationId);
+
+    return members.filter(({ role }) => RESPONSIBLE.includes(role)).map(({ userId }) => userId);
   }
 
   /** TicketPulse staff only. See `OrganizationsRepository.setSuspension`. */

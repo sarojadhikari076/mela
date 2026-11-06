@@ -10,9 +10,8 @@
     ".": {
       "entry": ["scripts/*.mjs", "load-tests/*.js"],
       "project": ["scripts/**/*.mjs", "load-tests/**/*.js"],
-      // `k6/*` is the k6 runtime's own module namespace, not an npm package; `lhci` is a binary
-      // CI runs, so nothing imports it.
-      "ignoreDependencies": ["k6", "@lhci/cli"],
+      // `k6/*` is the k6 runtime's own module namespace, not an npm package.
+      "ignoreDependencies": ["k6"],
     },
 
     "apps/api": {

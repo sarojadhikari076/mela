@@ -3,6 +3,7 @@ import type { DiscoveryDecision, PlatformNote, PlatformRole } from '@ticketpulse
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
 import { AccountControls } from '../../identity/index.js';
@@ -14,6 +15,7 @@ import {
 } from '../domain/platform-errors.js';
 import { ROLE_LABELS } from '../domain/platform-roles.js';
 import { PlatformAuditRepository } from '../infrastructure/platform-audit.repository.js';
+import { writePlatformNotice } from '../infrastructure/platform-notices.js';
 
 import { PlatformSystemService } from './platform-system.service.js';
 
@@ -32,6 +34,7 @@ export class PlatformActionsService {
     private readonly events: EventsService,
     private readonly accounts: AccountControls,
     private readonly system: PlatformSystemService,
+    private readonly clock: Clock,
   ) {}
 
   suspendOrganization(id: string, reason: string): Promise<void> {
@@ -44,6 +47,13 @@ export class PlatformActionsService {
         targetId: id,
         targetLabel: organization.name,
         reason,
+      });
+      await writePlatformNotice(transaction, {
+        kind: 'ORGANIZATION_SUSPENDED',
+        organizationId: id,
+        organizationName: organization.name,
+        reason,
+        actionedAt: this.clock.now().toISOString(),
       });
     });
   }
@@ -112,6 +122,15 @@ export class PlatformActionsService {
         reason,
         details: { organizationId: event.organizationId },
       });
+      await writePlatformNotice(transaction, {
+        kind: 'EVENT_TAKEN_DOWN',
+        organizationId: event.organizationId,
+        organizationName: event.organizationName,
+        eventId,
+        eventName: event.name,
+        reason,
+        actionedAt: this.clock.now().toISOString(),
+      });
     });
   }
 
@@ -144,6 +163,12 @@ export class PlatformActionsService {
         targetLabel: label(user),
         reason,
         details: { sessionsEnded: String(user.sessions) },
+      });
+      await writePlatformNotice(transaction, {
+        kind: 'ACCOUNT_DISABLED',
+        userId,
+        reason,
+        actionedAt: this.clock.now().toISOString(),
       });
     });
   }
@@ -189,6 +214,12 @@ export class PlatformActionsService {
         targetLabel: label(user),
         reason,
         details: { wasOn: user.wasEnabled ? 'yes' : 'no' },
+      });
+      await writePlatformNotice(transaction, {
+        kind: 'TWO_FACTOR_RESET',
+        userId,
+        reason,
+        actionedAt: this.clock.now().toISOString(),
       });
     });
   }

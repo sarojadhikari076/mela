@@ -8,6 +8,15 @@ import { MediaService } from '../../media/index.js';
 
 import { REACHABLE } from './event-rows.js';
 
+/** What a takedown or a restore was applied to, named well enough to write an email about. */
+type TakedownResult = {
+  name: string;
+  organizationId: string;
+  organizationName: string;
+  slug: string;
+  wasDown: boolean;
+};
+
 /**
  * The reads and writes that cross organisations: what a buyer sees, and what TicketPulse's own
  * staff decide about it. Every one of these is unscoped on purpose, which is why they are here and
@@ -111,15 +120,25 @@ export class PublicEventsRepository {
     return event;
   }
 
-  /** A reason takes it down, and null restores it. Returns what it was, or null if it's missing. */
+  /**
+   * A reason takes it down, and null restores it. Returns what it was, or null if it's missing.
+   * The organisation's name comes back too, because the notice staff send names both (doc 18,
+   * Phase 7 item 6) and reading it afterwards would be a second query outside the transaction.
+   */
   async setTakedown(
     transaction: Prisma.TransactionClient,
     id: string,
     reason: string | null,
-  ): Promise<{ name: string; organizationId: string; slug: string; wasDown: boolean } | null> {
+  ): Promise<TakedownResult | null> {
     const event = await transaction.event.findUnique({
       where: { id },
-      select: { name: true, organizationId: true, slug: true, takenDownAt: true },
+      select: {
+        name: true,
+        organizationId: true,
+        slug: true,
+        takenDownAt: true,
+        organization: { select: { name: true } },
+      },
     });
 
     if (!event) {
@@ -136,6 +155,7 @@ export class PublicEventsRepository {
     return {
       name: event.name,
       organizationId: event.organizationId,
+      organizationName: event.organization.name,
       slug: event.slug,
       wasDown: event.takenDownAt !== null,
     };
