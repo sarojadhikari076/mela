@@ -20,7 +20,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../src/modules/events/index.js';
-import { OrdersRepository } from '../src/modules/orders/index.js';
+import { OrdersRepository, OrderTimeline } from '../src/modules/orders/index.js';
 import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
 import { OrderPaidHandler } from '../src/modules/ticketing/application/order-paid.handler.js';
 import { TicketIssuer } from '../src/modules/ticketing/application/ticket-issuer.service.js';
@@ -186,7 +186,7 @@ describe('tickets', () => {
       app.get(OrdersRepository, { strict: false }),
       app.get(TicketIssuer, { strict: false }),
       new OrderEmailService(
-        app.get(OrdersRepository, { strict: false }),
+        app.get(OrderTimeline, { strict: false }),
         app.get(TicketsRepository, { strict: false }),
         app.get(TicketIssuer, { strict: false }),
         app.get(EventsService, { strict: false }),

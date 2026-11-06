@@ -24,7 +24,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
-import { OrdersRepository, signOrder, type OrderRecord } from '../../orders/index.js';
+import { OrderTimeline, signOrder, type OrderRecord } from '../../orders/index.js';
 import { startsIn } from '../domain/starts-in.js';
 import { signTicket } from '../domain/ticket-credential.js';
 import { renderTicketQr } from '../infrastructure/ticket-qr.js';
@@ -49,7 +49,7 @@ type IssuedTicket = Awaited<ReturnType<TicketsRepository['listForOrder']>>[numbe
 @Injectable()
 export class OrderEmailService {
   constructor(
-    private readonly orders: OrdersRepository,
+    private readonly timeline: OrderTimeline,
     private readonly tickets: TicketsRepository,
     private readonly issuer: TicketIssuer,
     private readonly events: EventsService,
@@ -266,7 +266,7 @@ export class OrderEmailService {
         minimumAge: event.minimumAge,
       })),
     });
-    await this.orders.markReminded(order, now);
+    await this.timeline.markReminded(order, now);
   }
 
   /** Only tickets that still work, so a resend after a partial refund is the right one. */
@@ -313,6 +313,6 @@ export class OrderEmailService {
           : []),
       ],
     });
-    await this.orders.markEmailed(order, this.clock.now());
+    await this.timeline.markEmailed(order, this.clock.now());
   }
 }

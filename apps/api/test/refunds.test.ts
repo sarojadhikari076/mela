@@ -22,7 +22,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../src/modules/events/index.js';
-import { OrdersRepository } from '../src/modules/orders/index.js';
+import { OrdersRepository, OrderTimeline } from '../src/modules/orders/index.js';
 import { OrderNoticesHandler } from '../src/modules/refunds/application/order-notices.handler.js';
 import { RefundRunsService } from '../src/modules/refunds/application/refund-runs.service.js';
 import { RefundSettlement } from '../src/modules/refunds/application/refund-settlement.service.js';
@@ -650,6 +650,7 @@ describe('refunds and cancelling', () => {
       { on: () => undefined } as unknown as DomainEventRegistry,
       app.get(RefundsRepository, { strict: false }),
       app.get(OrdersRepository, { strict: false }),
+      app.get(OrderTimeline, { strict: false }),
       app.get(TicketsRepository, { strict: false }),
       app.get(EventsService, { strict: false }),
       { send, site: EMAIL_SITE } as unknown as EmailSender,
@@ -690,6 +691,7 @@ describe('refunds and cancelling', () => {
       { on: () => undefined } as unknown as DomainEventRegistry,
       app.get(RefundsRepository, { strict: false }),
       app.get(OrdersRepository, { strict: false }),
+      app.get(OrderTimeline, { strict: false }),
       app.get(TicketsRepository, { strict: false }),
       app.get(EventsService, { strict: false }),
       { send, site: EMAIL_SITE } as unknown as EmailSender,

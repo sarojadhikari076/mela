@@ -4,13 +4,7 @@ import type { Prisma } from '@ticketpulse/db';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import { LivePublisher } from '#core/live/live.publisher.js';
-import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { Clock } from '#core/time/clock.js';
-
-export const ORDER_PAID_TOPIC = 'order.paid';
-export const ORDER_EMAIL_REQUESTED_TOPIC = 'order.email_requested';
-export const ATTENDEE_EMAIL_REQUESTED_TOPIC = 'order.attendee_email_requested';
 
 const BUYER_ORDERS_LIMIT = 100;
 const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
@@ -34,13 +28,17 @@ type TimelineEntry = {
   actorName?: string;
 };
 
+/**
+ * Data access. Every write takes its caller's transaction, because an order's rows, its timeline
+ * entry and the event it queues have to be saved or lost together. `OrderTimeline` owns the
+ * transactions for the three "this email went" writes.
+ */
 @Injectable()
 export class OrdersRepository {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditLog,
     private readonly clock: Clock,
-    private readonly live: LivePublisher,
   ) {}
 
   /** Takes the caller's transaction, so the timeline can't disagree with the change. */
@@ -60,7 +58,11 @@ export class OrdersRepository {
     });
   }
 
-  /** Inside a purchase's transaction, so sold capacity and its order can't disagree. */
+  /**
+   * Inside a purchase's transaction, so sold capacity and its order can't disagree. The caller
+   * writes the timeline entry and the `order.paid` event, because only it knows whether this is
+   * a purchase or a guest the team added.
+   */
   async create(
     transaction: Prisma.TransactionClient,
     { items, answers, ...order }: NewOrder,
@@ -91,26 +93,6 @@ export class OrdersRepository {
     }
 
     await transaction.orderAnswer.createMany({ data: rows });
-    // A guest is added by the team member acting, not placed by the guest.
-    await this.recordEvent(
-      transaction,
-      order.kind === 'GUEST'
-        ? {
-            order: { id, organizationId },
-            type: 'GUEST_ADDED',
-            data: { quantity: String(items.reduce((sum, { quantity }) => sum + quantity, 0)) },
-          }
-        : {
-            order: { id, organizationId },
-            type: 'ORDER_PLACED',
-            actorName: `${order.firstName} ${order.lastName}`,
-            data: {
-              totalMinor: String(order.totalMinor),
-              ...(order.promoCode && { promoCode: order.promoCode }),
-            },
-          },
-    );
-    await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId: id });
 
     return id;
   }
@@ -208,51 +190,32 @@ export class OrdersRepository {
     });
   }
 
-  /** Only the first caller records it, so a second worker can't add a second timeline entry. */
-  async markReminded(order: OrderRecord, now: Date): Promise<void> {
-    await this.prisma.$transaction(async (transaction) => {
-      const { count } = await transaction.order.updateMany({
-        where: { id: order.id, reminderSentAt: null },
-        data: { reminderSentAt: now },
-      });
-
-      if (count > 0) {
-        await this.recordEvent(transaction, {
-          order,
-          type: 'REMINDER_EMAILED',
-          data: { to: order.email },
-        });
-      }
+  /**
+   * `reminderSentAt` is in the same statement as the check, so a second worker gets false here
+   * and can't add a second timeline entry.
+   */
+  async markReminded(
+    transaction: Prisma.TransactionClient,
+    id: string,
+    now: Date,
+  ): Promise<boolean> {
+    const { count } = await transaction.order.updateMany({
+      where: { id, reminderSentAt: null },
+      data: { reminderSentAt: now },
     });
+
+    return count > 0;
   }
 
-  /** After the send, because the timeline says only what really went, and to which address. */
-  async markCancelEmailed(order: OrderRecord, now: Date): Promise<void> {
-    await this.prisma.$transaction(async (transaction) => {
-      await transaction.order.updateMany({
-        where: { id: order.id },
-        data: { cancelEmailSentAt: now },
-      });
-      await this.recordEvent(transaction, {
-        order,
-        type: 'CANCELLATION_EMAILED',
-        data: { to: order.email },
-      });
-    });
-
-    this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
+  async markCancelEmailed(
+    transaction: Prisma.TransactionClient,
+    id: string,
+    now: Date,
+  ): Promise<void> {
+    await transaction.order.updateMany({ where: { id }, data: { cancelEmailSentAt: now } });
   }
 
-  async markEmailed(order: OrderRecord, now: Date): Promise<void> {
-    await this.prisma.$transaction(async (transaction) => {
-      await transaction.order.updateMany({ where: { id: order.id }, data: { emailSentAt: now } });
-      await this.recordEvent(transaction, {
-        order,
-        type: 'TICKETS_EMAILED',
-        data: { to: order.email },
-      });
-    });
-
-    this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
+  async markEmailed(transaction: Prisma.TransactionClient, id: string, now: Date): Promise<void> {
+    await transaction.order.updateMany({ where: { id }, data: { emailSentAt: now } });
   }
 }

@@ -1,4 +1,10 @@
 export { newOrderCode } from './domain/order-code.js';
+export {
+  ATTENDEE_EMAIL_REQUESTED_TOPIC,
+  ORDER_EMAIL_REQUESTED_TOPIC,
+  ORDER_PAID_TOPIC,
+} from './domain/order-topics.js';
+export { OrderTimeline } from './application/order-timeline.service.js';
 export { OrderNotFoundError, OrderVersionConflictError } from './domain/order-errors.js';
 export { toRefundView } from './domain/refund-view.js';
 export { signOrder, verifyOrder } from './domain/order-token.js';
@@ -7,9 +13,6 @@ export {
   type GuestOrderRecord,
 } from './infrastructure/guest-orders.repository.js';
 export {
-  ATTENDEE_EMAIL_REQUESTED_TOPIC,
-  ORDER_EMAIL_REQUESTED_TOPIC,
-  ORDER_PAID_TOPIC,
   OrdersRepository,
   type NewOrder,
   type OrderRecord,

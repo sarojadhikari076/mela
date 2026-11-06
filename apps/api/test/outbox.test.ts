@@ -96,7 +96,8 @@ describe('transactional outbox', () => {
     expect((await findRow(key))?.publishedAt).toBeNull();
 
     add.mockRestore();
-    await relay().publishPending();
+    // Drained, not one pass: other test files share this table, and a batch may not reach this row.
+    while ((await relay().publishPending()) > 0);
 
     expect((await findRow(key))?.publishedAt).toBeInstanceOf(Date);
   });

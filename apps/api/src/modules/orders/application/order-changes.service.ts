@@ -13,10 +13,8 @@ import {
   OrderNotFoundError,
   OrderVersionConflictError,
 } from '../domain/order-errors.js';
-import {
-  ORDER_EMAIL_REQUESTED_TOPIC,
-  OrdersRepository,
-} from '../infrastructure/orders.repository.js';
+import { ORDER_EMAIL_REQUESTED_TOPIC } from '../domain/order-topics.js';
+import { OrdersRepository } from '../infrastructure/orders.repository.js';
 
 import { OrdersService } from './orders.service.js';
 

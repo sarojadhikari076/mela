@@ -14,7 +14,12 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
-import { OrdersRepository, signOrder, type OrderRecord } from '../../orders/index.js';
+import {
+  OrdersRepository,
+  OrderTimeline,
+  signOrder,
+  type OrderRecord,
+} from '../../orders/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
 import { RefundsRepository } from '../infrastructure/refunds.repository.js';
 
@@ -47,6 +52,7 @@ export class OrderNoticesHandler implements OnModuleInit {
     private readonly registry: DomainEventRegistry,
     private readonly refunds: RefundsRepository,
     private readonly orders: OrdersRepository,
+    private readonly timeline: OrderTimeline,
     private readonly tickets: TicketsRepository,
     private readonly events: EventsService,
     private readonly email: EmailSender,
@@ -194,6 +200,6 @@ export class OrderNoticesHandler implements OnModuleInit {
       hasTickets: false,
       voidedTicketIds: null,
     });
-    await this.orders.markCancelEmailed(order, this.clock.now());
+    await this.timeline.markCancelEmailed(order, this.clock.now());
   }
 }

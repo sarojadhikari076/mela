@@ -20,7 +20,7 @@ import {
   TWO_FACTOR_CHANGED_TOPIC,
   USER_SIGNED_UP_TOPIC,
 } from '../src/modules/identity/infrastructure/account-outbox.js';
-import { OrdersRepository } from '../src/modules/orders/index.js';
+import { OrdersRepository, OrderTimeline } from '../src/modules/orders/index.js';
 import { TeamNoticesHandler } from '../src/modules/organizations/application/team-notices.handler.js';
 import { OrganizationsRepository } from '../src/modules/organizations/infrastructure/organizations.repository.js';
 import {
@@ -471,7 +471,7 @@ describe('notification emails', () => {
         app.get(EventsService, { strict: false }),
         app.get(OrdersRepository, { strict: false }),
         new OrderEmailService(
-          app.get(OrdersRepository, { strict: false }),
+          app.get(OrderTimeline, { strict: false }),
           app.get(TicketsRepository, { strict: false }),
           app.get(TicketIssuer, { strict: false }),
           app.get(EventsService, { strict: false }),

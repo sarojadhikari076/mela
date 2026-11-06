@@ -5,6 +5,7 @@ import { PRICING_VERSION } from '@ticketpulse/pricing';
 
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
+import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -14,6 +15,7 @@ import { HoldsService } from '../../inventory/index.js';
 import {
   GuestOrdersRepository,
   newOrderCode,
+  ORDER_PAID_TOPIC,
   OrdersRepository,
   type GuestOrderRecord,
 } from '../../orders/index.js';
@@ -113,7 +115,7 @@ export class GuestWriter {
       ticket.poolIds.map((poolId) => ({ poolId, quantity })),
     );
 
-    return this.orders.create(transaction, {
+    const orderId = await this.orders.create(transaction, {
       kind: 'GUEST',
       organizationId,
       eventId: event.id,
@@ -154,6 +156,16 @@ export class GuestWriter {
       ],
       answers: [],
     });
+
+    // A guest is added by the team member acting, not placed by the guest.
+    await this.orders.recordEvent(transaction, {
+      order: { id: orderId, organizationId },
+      type: 'GUEST_ADDED',
+      data: { quantity: String(quantity) },
+    });
+    await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId });
+
+    return orderId;
   }
 
   /** An order code can clash, very rarely, and then the whole write is tried again. */

@@ -9,7 +9,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { HoldsService, InsufficientCapacityError } from '../../inventory/index.js';
-import { newOrderCode, OrdersRepository } from '../../orders/index.js';
+import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository } from '../../orders/index.js';
 import { PaymentAccountsRepository, PaymentGateway } from '../../payments/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { parseItemAnswers, parseOrderAnswers, toOrderAnswer } from '../domain/checkout-answers.js';
@@ -78,7 +78,8 @@ export class CheckoutCompletion {
       }
 
       await this.holds.convert(transaction, id);
-      await this.orders.create(transaction, {
+
+      const orderId = await this.orders.create(transaction, {
         organizationId,
         eventId,
         checkoutId: id,
@@ -122,6 +123,18 @@ export class CheckoutCompletion {
         })),
         answers: parseOrderAnswers(record.orderAnswers).map(toOrderAnswer),
       });
+
+      await this.orders.recordEvent(transaction, {
+        order: { id: orderId, organizationId },
+        type: 'ORDER_PLACED',
+        actorName: `${firstName} ${lastName}`,
+        data: {
+          totalMinor: String(price.totalMinor),
+          ...(promoCode && { promoCode }),
+        },
+      });
+      // In the order's own transaction, which is what stops a paid order with no ticket email.
+      await writeOutboxEvent(transaction, ORDER_PAID_TOPIC, { orderId });
       await this.redemptions.confirm(transaction, organizationId, id, promoCodeId);
 
       return true;
