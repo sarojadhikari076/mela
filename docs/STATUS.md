@@ -24,11 +24,10 @@ under 80 lines.** Detail belongs elsewhere.
 
 ## Next step
 
-**One thing is waiting on the owner:** the browser suite has not run against Phase 2 to 4's work.
-`pnpm test:e2e` needs port 3000, and a `pnpm dev` stack was up throughout. Stop it and run
-`pnpm test:e2e` before treating those three phases as verified. Everything else passes.
+**Nothing is waiting on Claude to verify.** Phase 2 to 4's work passes every check, the browser
+suite included.
 
-**Then, for Claude, in order:**
+**For Claude, in order:**
 
 1. Phase 1's two remaining guardrails: the native-JSX restriction, and the four
    tests-as-guardrails (route ability coverage, repository table ownership, response contracts,
@@ -40,8 +39,9 @@ under 80 lines.** Detail belongs elsewhere.
    budget to 200 KB and asked for it to be enforced (doc 18, Phase 6). Start with loading the
    ticket picker after first paint.
 
-**Every check but one passes.** `pnpm check` 44 of 44 with 325 unit tests, `pnpm test:integration`
-807 of 807, and `pnpm build` 16 of 16. `pnpm test:e2e` is the gap above.
+**Every check passes.** `pnpm check` 44 of 44 with 325 unit tests, `pnpm test:integration` 807 of
+807, `pnpm build` 16 of 16, and `pnpm test:e2e` 161 dashboard tests in 3.4 minutes plus 6 for the
+door app, with the development database reading the same counts before and after it.
 
 **For the owner:** doc 19 says what to test and how. Start with its first section: nothing an
 organiser can see should have changed in Phase 2 to 4, and that is the test.
