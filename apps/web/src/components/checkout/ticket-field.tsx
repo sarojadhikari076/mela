@@ -132,8 +132,17 @@ function startField(
     wake();
   };
 
-  const resize = new ResizeObserver(() => {
+  /*
+   * Setting `canvas.width` clears it, so a measure that does not repaint leaves the field blank —
+   * and at rest nothing asks for another frame, so it would stay blank until something moved.
+   */
+  const remeasure = () => {
     measure();
+    paint(context, stubs, box);
+  };
+
+  const resize = new ResizeObserver(() => {
+    remeasure();
     wake();
   });
 

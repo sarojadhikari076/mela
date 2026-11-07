@@ -51,7 +51,7 @@ export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProp
         return (
           <>
             <TicketField state={showing} />
-            <span className="swap-slot">
+            <span aria-hidden className="swap-slot">
               <Shown as={Lock} from={LEAVES_UP} is="ready" showing={showing} />
               <Shown is="working" showing={showing}>
                 <Spinner color="current" size="sm" />

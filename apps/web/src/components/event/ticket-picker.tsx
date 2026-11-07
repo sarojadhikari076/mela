@@ -383,7 +383,7 @@ export function TicketPicker({
                             Holding&hellip;
                           </Shown>
                         </span>
-                        <span className="swap-slot">
+                        <span aria-hidden className="swap-slot">
                           <Shown as={ArrowRight} from={LEAVES_RIGHT} is="ready" showing={showing} />
                           <Shown is="working" showing={showing}>
                             <Spinner color="current" size="sm" />
