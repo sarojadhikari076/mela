@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+
+import { priceOf } from './checkout-price.js';
+
+/**
+ * Doc 18's Phase 5, item 4. `@ticketpulse/pricing` has its own specs for the arithmetic, and
+ * `calculate.spec.ts` is thorough about fees, VAT and rounding. What nothing covered is the one
+ * decision this file makes: **which lines a promo code reaches**.
+ *
+ * It matters because a code is often for one ticket type — a crew rate, an early-bird on the
+ * weekend pass — and `discountTicketTypeIds` is the whole of that restriction. Drop the check and
+ * every code becomes a basket-wide discount; invert it and it discounts everything *except* what
+ * it was for. Both are a money bug the buyer sees and the organiser pays for, and both pass every
+ * test in the pricing package, because the pricing package is never told which lines to discount.
+ */
+const basket = (change: object = {}) => ({
+  items: [
+    { ticketTypeId: 'weekend', unitPriceMinor: 10_000, quantity: 1 },
+    { ticketTypeId: 'parking', unitPriceMinor: 2_000, quantity: 1 },
+  ],
+  currency: 'GBP',
+  feeMode: 'PASS_ON',
+  vatRateBp: 2_000,
+  discountType: null,
+  discountValue: null,
+  discountTicketTypeIds: [],
+  ...change,
+});
+
+/** £10 off, as a promo code records it. */
+const TENNER = { discountType: 'FIXED', discountValue: 1_000 };
+
+describe('pricing a checkout', () => {
+  it('discounts nothing when no code is applied', () => {
+    expect(priceOf(basket())).toMatchObject({ subtotalMinor: 12_000, discountMinor: 0 });
+  });
+
+  it('applies a code only to the ticket types it names', () => {
+    const { discountMinor, lines } = priceOf(
+      basket({ ...TENNER, discountTicketTypeIds: ['weekend'] }),
+    );
+
+    expect(discountMinor).toBe(1_000);
+    // The weekend pass carries it; the parking does not.
+    expect(lines.map(({ discountMinor: line }) => line)).toEqual([1_000, 0]);
+  });
+
+  it('applies it to every named type, and to no other', () => {
+    const { discountMinor } = priceOf(
+      basket({ ...TENNER, discountTicketTypeIds: ['weekend', 'parking'] }),
+    );
+
+    expect(discountMinor).toBe(2_000);
+  });
+
+  /** The case that says the check is a filter and not a flag: a code for what isn't in the basket. */
+  it('discounts nothing when the named type is not in the basket', () => {
+    expect(priceOf(basket({ ...TENNER, discountTicketTypeIds: ['camping'] })).discountMinor).toBe(
+      0,
+    );
+  });
+
+  it('takes a percentage off the lines it reaches, and not the basket', () => {
+    const { discountMinor } = priceOf(
+      basket({
+        discountType: 'PERCENT',
+        discountValue: 1_000, // 10%, in basis points
+        discountTicketTypeIds: ['parking'],
+      }),
+    );
+
+    // 10% of the £20 parking, not of the £120 basket.
+    expect(discountMinor).toBe(200);
+  });
+
+  it('discounts every one of a line, not one of them', () => {
+    const { discountMinor } = priceOf(
+      basket({
+        items: [{ ticketTypeId: 'weekend', unitPriceMinor: 10_000, quantity: 3 }],
+        ...TENNER,
+        discountTicketTypeIds: ['weekend'],
+      }),
+    );
+
+    expect(discountMinor).toBe(3_000);
+  });
+
+  /**
+   * A code recorded with a type and no value, or the reverse, is not a half-discount: it is a
+   * row that should not exist. Treating it as no discount is deliberate — a buyer is never
+   * charged more than the page showed because of it.
+   */
+  it.each([
+    ['a type with no value', { discountType: 'FIXED', discountValue: null }],
+    ['a value with no type', { discountType: null, discountValue: 1_000 }],
+  ])('ignores %s', (_case, change) => {
+    expect(priceOf(basket({ ...change, discountTicketTypeIds: ['weekend'] })).discountMinor).toBe(
+      0,
+    );
+  });
+
+  it('refuses a discount type the promotions module does not know', () => {
+    expect(() =>
+      priceOf(
+        basket({ discountType: 'BOGOF', discountValue: 1, discountTicketTypeIds: ['weekend'] }),
+      ),
+    ).toThrow();
+  });
+});

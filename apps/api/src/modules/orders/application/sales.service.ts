@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   DEFAULT_TIMEZONE,
   isUuid,
+  minorToDecimal,
   SUPPORTED_CURRENCIES,
   TICKET_SALES_DAYS,
 } from '@ticketpulse/contracts';
@@ -29,7 +30,6 @@ import { addDays, eachDay, localDate } from '../domain/sales-calendar.js';
 import { OrdersReaderRepository } from '../infrastructure/orders-reader.repository.js';
 
 const CURRENCY = SUPPORTED_CURRENCIES[0];
-const MINOR_UNITS = 100;
 
 /** One currency for now, so summing across orders is safe. See doc 16 before adding another. */
 const money = inCurrency(CURRENCY);
@@ -179,7 +179,6 @@ export class SalesService {
   /** For an accountant: what each event took, what the organiser receives, and our fee. */
   async exportSalesByEvent(): Promise<string> {
     const rows = await this.orders.byEventWithNames();
-    const pounds = (minor: bigint) => (Number(minor) / MINOR_UNITS).toFixed(2);
     const csv = toCsv([
       [
         'Event',
@@ -194,9 +193,9 @@ export class SalesService {
         name,
         orders,
         items,
-        pounds(gross),
-        pounds(net),
-        pounds(gross - net),
+        minorToDecimal(gross),
+        minorToDecimal(net),
+        minorToDecimal(gross - net),
         CURRENCY,
       ]),
     ]);

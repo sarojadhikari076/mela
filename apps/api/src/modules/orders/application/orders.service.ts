@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { isUuid, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import { isUuid, minorToDecimal, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import type {
   AttendeeList,
   ExportOrdersQuery,
@@ -42,7 +42,6 @@ type SummaryRow = {
 };
 
 const CURRENCY = SUPPORTED_CURRENCIES[0];
-const MINOR_UNITS = 100;
 const currencySchema = z.enum(SUPPORTED_CURRENCIES);
 const addOnRefundsSchema = z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int() }));
 
@@ -134,8 +133,8 @@ export class OrdersService {
           phone,
           row.event.name,
           row.items.reduce((total, { quantity }) => total + quantity, 0),
-          (totalMinor / MINOR_UNITS).toFixed(2),
-          (row.refundedMinor / MINOR_UNITS).toFixed(2),
+          minorToDecimal(totalMinor),
+          minorToDecimal(row.refundedMinor),
           row.promoCode ?? '',
         ];
       }),

@@ -654,7 +654,24 @@ Target about 1,560 tests, with integration deliberately held flat near 800, beca
   describes. So the wiring is still by hand, in one place, and `worker-app.test.ts` is still what
   proves the worker's own module wires the same thing.
 
-**Still to do: items 5, 6, 7, and the rest of 4.**
+- **Item 4's named gaps were mostly a coverage artefact, and one was a real defect.** Taken one
+  at a time: `spendAttempt`, `markRefunded`, `owedOnCancelledEvents`, `sensitiveAnswers` and all
+  twelve destructive platform actions are repository queries or CASL decorators, and each is
+  already tested where it can fail — `ticket-lookup.test.ts` even covers six parallel guesses
+  against a limit of five. A unit test there would mock the only thing that can go wrong. What a
+  coverage number cannot tell apart is a line nothing tests from a line tested through HTTP.
+- **`exportSalesByEvent` was the real one**: `(minor / 100).toFixed(2)`, written out six times in
+  four services, converting money to a float on the way to an accountant's spreadsheet. It is now
+  `minorToDecimal` in the contracts, which divides the integer and pads the remainder, with a
+  spec that includes the cases a float gets wrong.
+- **Three new specs, each checked by breaking the code it tests**:
+  `ticketing/domain/order-tickets.spec.ts` (25 tests) holds the **idempotency of issuing** — drop
+  the already-issued filter and three tests fail — and that an add-on never becomes an admission;
+  `checkout/domain/checkout-price.spec.ts` holds which lines a promo code reaches, which the
+  pricing package is never told; `checkout/domain/checkout-view.spec.ts` holds that a lapsed hold
+  reads as expired on the server's clock and that each line total lands against its own line.
+
+**Still to do: items 5, 6, 7.**
 
 1. **Fix the latent order-dependence first.** `HoldsRepository.expireDue` is a global unscoped sweep, correct for production, called in tests with a clock mocked 16 minutes forward while 43 other files run in parallel on one database. `RefundSettlement.sweep()` and `RefundRunsService.advance()` are likewise global. `refunds.test.ts`, 1,352 lines, reassigns its file-level fixtures mid-file and hides must-have test 8 inside itself.
 2. **Shared factories.** 131 of 205 clones are integration-test setup, with 14 files sharing one identical 14-line block and the ticket-type payload repeated 20 times. `test/support` already exists. This deletes about 900 lines and 21 casts.

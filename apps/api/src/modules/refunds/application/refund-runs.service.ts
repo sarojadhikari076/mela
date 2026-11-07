@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { Injectable, Logger } from '@nestjs/common';
-import { SUPPORTED_CURRENCIES, type RefundRun } from '@ticketpulse/contracts';
+import { minorToDecimal, type RefundRun, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import { inCurrency } from '@ticketpulse/pricing';
 import { ClsService } from 'nestjs-cls';
 
@@ -21,7 +21,6 @@ import { RefundsService } from './refunds.service.js';
 const BATCH_SIZE = 20;
 /** Under the sweep's interval, so one huge event can't hold up the next. */
 const TIME_BUDGET_MS = 25_000;
-const MINOR_UNITS = 100;
 const LIVE_ORDERS = new Set(['PAID', 'PARTIALLY_REFUNDED']);
 
 const money = inCurrency(SUPPORTED_CURRENCIES[0]);
@@ -181,8 +180,8 @@ export class RefundRunsService {
         code,
         `${firstName} ${lastName}`,
         email,
-        (totalMinor / MINOR_UNITS).toFixed(2),
-        (order.refundedMinor / MINOR_UNITS).toFixed(2),
+        minorToDecimal(totalMinor),
+        minorToDecimal(order.refundedMinor),
         order.status,
         LIVE_ORDERS.has(order.status)
           ? (refunds.find(({ orderId, status }) => orderId === id && status === 'FAILED')

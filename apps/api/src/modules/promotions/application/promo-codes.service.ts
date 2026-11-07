@@ -3,6 +3,7 @@ import {
   type ExportPromoCodesQuery,
   isUuid,
   type ListPromoCodesQuery,
+  minorToDecimal,
   type PromoBatchInput,
   type PromoBatchList,
   type PromoBatchResult,
@@ -44,7 +45,6 @@ const BATCH_TRANSACTION = { maxWait: 10_000, timeout: 30_000 };
 
 const MAX_CODES_PER_EVENT = 20_000;
 const BASIS_POINTS_PER_PERCENT = 100;
-const MINOR_UNITS = 100;
 
 const shifted = (date: Date | null, byMs: number) =>
   date && new Date(date.getTime() + byMs).toISOString();
@@ -97,7 +97,7 @@ export class PromoCodesService {
           code,
           record.discountType === 'PERCENT'
             ? `${String(record.value / BASIS_POINTS_PER_PERCENT)}%`
-            : `${record.currency} ${(record.value / MINOR_UNITS).toFixed(2)}`,
+            : `${record.currency} ${minorToDecimal(record.value)}`,
           used,
           maxUses ?? 'No limit',
           this.toView(record).state,

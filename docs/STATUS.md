@@ -42,9 +42,9 @@ building that pattern.
 **Still to do, in order:**
 
 1. **Doc 18's Phase 5 remainder**: component tests with Vitest browser mode and msw, trimming
-   the over-tested `catalog/domain`, per-glob coverage thresholds on money, inventory, auth and
-   tenancy, and the rest of its unit tests. Items 1, 2 and 3 and part of 4 are done — shared test
-   support took 830 lines and 29 casts with it, so jscpd is gated at 1.9% against 1.70%.
+   the over-tested `catalog/domain`, and per-glob coverage thresholds. Items 1 to 4 are done:
+   shared test support took 830 lines and 29 casts, and item 4's named gaps were mostly a coverage
+   artefact — but `exportSalesByEvent` was formatting money as a float, six times in four services.
 2. **Phase 1's last two ratchets**: `jsx-no-leaked-render` (304) and `naming-convention` (35).
 3. **The release gate** (doc 12). `docs/runbooks/first-deployment.md` has every step; what is
    left needs the owner's accounts and a domain.
