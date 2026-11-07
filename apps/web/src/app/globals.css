@@ -1,1 +1,75 @@
 @import '@ticketpulse/ui/theme.css';
+
+/*
+ * The storefront's calls to action are tickets.
+ *
+ * Doc 04's shape language is a notched stub: the hero field's crowd is drawn with it, the
+ * confirmation throws confetti made of it, and `print-ticket` tears one off. Everywhere a visitor
+ * is being asked to buy, the button is that shape too (doc 14, decision 342).
+ *
+ * **Why the mask is on a pseudo-element and not the button.** A mask clips everything the element
+ * paints, the focus ring included, so masking the button itself would take the ring off every
+ * keyboard user's primary action. The button keeps its own box and its own ring; a layer behind it
+ * carries the colour and the bites. `isolate` is already on `.button`, so the negative z-index
+ * stays inside it.
+ *
+ * **Why it is here and not in `theme.css`.** The dashboard and the door app share that file, and
+ * an admin table's Save button is not a ticket. This is the storefront's own voice.
+ *
+ * **Why only primary and tertiary.** Those are the page-level calls to action, in pairs like
+ * "Start selling, free" beside "See pricing". Ghost and outline are small inline actions — Change
+ * tickets, Report a problem — and making those tickets too would spend the shape until it stopped
+ * meaning anything.
+ */
+:where(.button--primary, .button--tertiary) {
+  --ticket-notch: 0.5625rem;
+  /*
+   * The bites, named once: the coloured layer behind the button wears them, and so does anything
+   * drawn inside it, or a stub lying in the Pay button would be drawn across a hole.
+   */
+  --ticket-mask:
+    radial-gradient(
+      circle var(--ticket-notch) at left center,
+      transparent calc(var(--ticket-notch) - 0.5px),
+      #000 var(--ticket-notch)
+    ),
+    radial-gradient(
+      circle var(--ticket-notch) at right center,
+      transparent calc(var(--ticket-notch) - 0.5px),
+      #000 var(--ticket-notch)
+    );
+
+  background: transparent;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--button-bg);
+    mask-image: var(--ticket-mask);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+    transition: background-color var(--duration-fast) var(--ease-move);
+  }
+
+  /*
+   * HeroUI changes `background-color` on the button rather than the `--button-bg` variable, and
+   * the button no longer has a background to change, so the layer has to answer instead.
+   */
+  &:hover::before {
+    background: var(--button-bg-hover);
+  }
+
+  &:is(:active, [data-pressed])::before {
+    background: var(--button-bg-pressed);
+  }
+}
+
+/* The Pay button's field of stubs, cut to the same ticket so none is drawn across a notch. */
+.ticket-field {
+  mask-image: var(--ticket-mask);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}

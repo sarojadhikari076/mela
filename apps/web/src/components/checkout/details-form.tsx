@@ -428,13 +428,6 @@ export function DetailsForm({
                 </Shown>
               </span>
               <span aria-hidden className="work-rail" />
-              {isFree && (
-                <>
-                  <span aria-hidden className="stub-punch" />
-                  <span aria-hidden className="stub-notch -left-2" />
-                  <span aria-hidden className="stub-notch -right-2" />
-                </>
-              )}
             </>
           );
         }}

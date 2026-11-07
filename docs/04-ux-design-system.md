@@ -126,10 +126,27 @@ Each carries its own `prefers-reduced-motion` guard, so using one is always safe
 | `punch-in` | A decisive answer landing at once: the door's green or red |
 | `flash-accent` | A figure that just changed by itself, so a live update isn't missed |
 | `press`, `lift` | What a control owes a finger, and what a card owes a pointer |
+| `swap-slot`, `swap-label` | A fixed stack, so a control never resizes while it works |
+| `work-rail` | Work is happening and nobody knows for how long |
+| `lean` | A link saying where it goes, under a pointer |
 | `print-ticket` | The purchase is done and the ticket prints |
 | `drain-ring` | A hold draining away, timed by the browser from one duration |
 
 `reveal` is the one that needs care: everything sits inside `@supports (animation-timeline: view())`, so a browser without scroll timelines never applies the hidden starting state and simply shows the page. That is also what reduced motion gets.
+
+**The press is two curves.** Down on `--duration-instant` with `ease-exit`, because the finger is
+still on the control; up on `--duration-base` with `ease-overshoot`, which is the one job that
+easing has. HeroUI's own button ships `transform 250ms var(--ease-smooth)` — plain `ease`, 3.5
+times our rule, on a curve that starts slowly — so `press` has to be put on anything that matters.
+It wins on layer order: a `@utility` lands in Tailwind's `utilities` layer and `.button` in
+`components` (doc 14, decision 341).
+
+**A control that works never changes size.** `swap-slot` and `swap-label` keep every state mounted
+in one grid cell and show the live one with `data-show`, so a button is always as wide as its
+widest wording. This is not a nicety: a 16px padlock carries HeroUI's `-mx-0.5` and a 16px spinner
+does not, so swapping them grew the icon slot by 4px and slid the label at the exact moment a
+buyer committed. The label changing is also what reduced motion is left with — the spinner stops
+and the rail is gone, so the words are the only thing still saying anything is happening.
 
 **A chart draws itself once.** The sales chart's area grows to its shape the first time a reader
 sees it and never again: Recharts replays on every data change, and this one's data changes when
@@ -166,6 +183,37 @@ The storefront's two heroes — `/` and `/organisers` — and the dashboard's si
 It is a background, never the message: masked to the foot of whatever it sits behind, quieter on a light page than a dark one, and leaning towards the pointer. It is the canvas and nothing else, so each page brings its own ground — the storefront hero's red glow, or the pool of page colour under a centred auth form. Where it cannot or should not run — no WebGL, data saver, a weak device, or a visitor who never scrolls to it — every one of those pages is already complete without it.
 
 It is reached at `@ticketpulse/ui/hero-field`, not through the package's barrel, so three.js enters only the builds that ask for it. On the barrel it was emitted into the door app too: 130 KB an offline scanner at a gate can never use.
+
+### The storefront's buttons are tickets
+
+Every primary and tertiary button on the storefront has two notches bitten out of its sides. The
+shape language is already a notched stub — the hero field's crowd is drawn with it, the
+confirmation's confetti is made of it, `print-ticket` tears one off — and the place a visitor is
+actually being asked to buy a ticket was the one place it had never been used. Doc 14, decision
+342; `apps/web/src/app/globals.css` has the code.
+
+The bites are a `mask` on a layer **behind** the button, never on the button itself: a mask clips
+everything an element paints, the focus ring included, and the ring belongs to every keyboard
+user's primary action. They are real cut-outs rather than circles the colour of the page, which is
+why the hero field shows through them on the marketing pages, and why the shape holds wherever a
+button is put. It lives in the storefront's own stylesheet because the dashboard and the door app
+share `theme.css`, and an admin table's Save button is not a ticket. Ghost and outline buttons —
+Change tickets, Report a problem — stay plain, because spending the shape on every small action
+would wear it out.
+
+### The Pay button's field
+
+The one button that moves money is taller than the rest and holds thirty small stubs on a canvas.
+They lie on its floor at rest; a moving pointer blows them about, and harder the faster it moves;
+while the bank is being asked they turn as a tornado; and a refusal drops them and they settle
+back down. Doc 14, decision 343; `ticket-field.tsx` and `ticket-field-physics.ts` have the code.
+
+It keeps the same three rules the confirmation burst keeps. **It ends:** frames are only asked for
+while something is moving, and the physics has a spec that proves the field comes to rest — the
+first version did not, and left every stub with a permanent 0.06 bounce. **Less movement means a
+still field,** not a frozen tornado: stubs lying in a ticket still say what the button is.
+**It costs nothing it does not need to:** Canvas 2D and no dependency, because the three.js the
+storefront already owns is deliberately kept off checkout (decisions 316 and 318).
 
 ### The confirmation burst
 

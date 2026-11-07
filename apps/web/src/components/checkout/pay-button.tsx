@@ -4,6 +4,8 @@ import { CircleXmark, Lock } from '@gravity-ui/icons';
 import { Button, Spinner } from '@heroui/react';
 import { Shown, swapFrom } from '@ticketpulse/ui';
 
+import { TicketField } from './ticket-field';
+
 type Showing = 'ready' | 'working' | 'failed';
 
 /** The padlock leaves upwards; the spinner and the refusal rise from below. */
@@ -34,7 +36,8 @@ export type PayButtonProps = {
 export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProps) {
   return (
     <Button
-      className="press"
+      // Taller than every other button, because the stubs need a floor to settle on.
+      className="press h-16 text-base"
       fullWidth
       isDisabled={!isReady}
       isPending={isPaying}
@@ -47,6 +50,7 @@ export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProp
 
         return (
           <>
+            <TicketField state={showing} />
             <span className="swap-slot">
               <Shown as={Lock} from={LEAVES_UP} is="ready" showing={showing} />
               <Shown is="working" showing={showing}>
@@ -65,9 +69,6 @@ export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProp
                 Try again
               </Shown>
             </span>
-            <span aria-hidden className="stub-punch" />
-            <span aria-hidden className="stub-notch -left-2" />
-            <span aria-hidden className="stub-notch -right-2" />
           </>
         );
       }}

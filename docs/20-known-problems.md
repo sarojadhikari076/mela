@@ -480,6 +480,28 @@ whole register, and it is not loaded into an AI session automatically.
 - **Module boundary rule 2 has no automated check.** See doc 16.
 
 
+### The Pay button's field has never been seen in a real checkout
+
+**What is proven.** The physics has a spec of its own,
+`apps/web/src/components/checkout/ticket-field-physics.spec.ts`: the field starts on the floor and
+is already at rest, a still pointer does nothing, a moving one lifts the stubs and harder the
+faster it moves, the tornado turns without throwing a stub outside the button, and both a refusal
+and a pointer leaving end with everything landed and the loop asleep. That spec found the bug that
+mattered — gravity was being re-applied to stubs already lying still, leaving a permanent bounce
+of about 0.06 per stub, so thirty of them would have asked for animation frames for as long as the
+checkout stayed open.
+
+**What is not proven.** Nobody has watched it run in a browser on the real Pay button. Reaching
+that button needs a checkout with Stripe behind it, and the screenshots taken so far stop at the
+event page. So the canvas sizing against the button's box, the mask that cuts the field to the
+ticket shape, how the stubs read against the accent colour, and whether the tornado looks like a
+tornado at 64px tall are all unverified.
+
+**How to settle it.** Start a checkout as the seeded admin, reach the payment step, and watch the
+button: stubs on the floor, a pointer sweep blowing them up, the tornado while Stripe is asked,
+and the field settling when a declined test card comes back. `4000000000000002` is Stripe's
+decline card.
+
 ## Waiting on the owner
 
 These don't block local development. Each one is needed at the point shown.
