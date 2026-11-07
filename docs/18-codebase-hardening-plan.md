@@ -634,14 +634,25 @@ Target about 1,560 tests, with integration deliberately held flat near 800, beca
   race between two doors is settled; a phone has no race and looks first. `SCAN_ADMISSION_ORDER`
   names both, and the spec asserts that this is the only difference.
 
-- **The shared factories have landed.** `test/support/payloads.ts` holds `eventPayload`,
-  `ticketTypePayload` and `buyerPayload`, each typed as its contract schema's input type, and
-  **702 lines of copied setup went with them**. Duplication across `apps/` and `packages/` fell
-  from 2.68% to 1.85%, and `.jscpd.json` is gated at 2.0% now rather than 2.8%. Each file's
-  overrides were computed by diffing its own literal against the factory's base, so the rewrite
-  preserved behaviour by construction: 880 tests passed with no edit to an assertion. What a call
-  site shows now is the test's subject — a free Community Pass, a ticket backed by a pool and
-  nothing of its own — instead of 22 fields of `null`.
+- **The shared factories have landed, in three files.** `test/support/payloads.ts` holds
+  `eventPayload`, `ticketTypePayload` and `buyerPayload`, each typed as its contract schema's
+  input type; `emails.ts` holds `fakeEmails()`, the recording stand-in for `EmailSender` that
+  fourteen files were each casting into existence; `handlers.ts` holds `NO_REGISTRY` and
+  `orderPaidHandler()`, the one hand-assembled handler two files had identically. **830 lines and
+  29 of the 43 `as unknown` casts went with them** — more than the 900 and 21 the item estimated,
+  counted together. Duplication across `apps/` and `packages/` fell from 2.68% to 1.70%, and
+  `.jscpd.json` is gated at 1.9% now rather than 2.8%.
+- **The payload rewrite was computed, not read.** Each file's overrides came from diffing its own
+  literal against the factory's base, so it preserved behaviour by construction: 880 tests passed
+  with no assertion edited. What a call site shows now is the test's subject — a free Community
+  Pass, a ticket backed by a pool and nothing of its own — instead of 22 fields of `null`.
+  `catalog.test.ts` keeps a loose `invalidTicket()` for its table of deliberately refused bodies,
+  because those rows prove the server says no to what the compiler does.
+- **Booting the worker instead was considered and rejected.** `app.get(OrderPaidHandler)` finds
+  nothing because the email handlers live in the worker's modules, and starting those alongside 52
+  other test files would start their queue consumers too — the interference `support/database.ts`
+  describes. So the wiring is still by hand, in one place, and `worker-app.test.ts` is still what
+  proves the worker's own module wires the same thing.
 
 **Still to do: items 5, 6, 7, and the rest of 4.**
 

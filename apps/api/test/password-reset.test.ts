@@ -5,8 +5,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
 import {
   PASSWORD_CHANGED_TOPIC,
@@ -17,7 +15,8 @@ import { UserDirectory } from '../src/modules/identity/index.js';
 
 import { anyAddress, createAccount, DASHBOARD_ORIGIN, type Account } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails } from './support/emails.js';
+import { NO_REGISTRY } from './support/handlers.js';
 
 const OLD_PASSWORD = 'correct-horse-battery-staple';
 const NEW_PASSWORD = 'a-brand-new-long-password';
@@ -27,7 +26,7 @@ describe('forgotten passwords', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let handler: PasswordEmailHandler;
-  let sent: OutgoingEmail[];
+  const { sender, sent, reset } = fakeEmails();
 
   const http = () => request(app.getHttpServer());
   const post = (path: string, body: object) =>
@@ -69,22 +68,15 @@ describe('forgotten passwords', () => {
     app = await createHttpApp();
     prisma = app.get(PrismaService);
     handler = new PasswordEmailHandler(
-      { on: () => undefined } as unknown as DomainEventRegistry,
+      NO_REGISTRY,
       app.get(UserDirectory, { strict: false }),
-      {
-        send: (email: OutgoingEmail) => {
-          sent.push(email);
-
-          return Promise.resolve();
-        },
-        site: EMAIL_SITE,
-      } as unknown as EmailSender,
+      sender,
       app.get(EnvService, { strict: false }),
     );
   });
 
   beforeEach(() => {
-    sent = [];
+    reset();
   });
 
   afterAll(async () => {

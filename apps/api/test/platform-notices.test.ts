@@ -5,8 +5,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import type { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
 import { UserDirectory } from '../src/modules/identity/index.js';
 import { OrganizationsService } from '../src/modules/organizations/index.js';
@@ -21,7 +19,8 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails } from './support/emails.js';
+import { NO_REGISTRY } from './support/handlers.js';
 import { eventPayload } from './support/payloads.js';
 
 /**
@@ -44,14 +43,12 @@ const EVENT = eventPayload({
   endsAt: '2027-08-08T22:00:00.000Z',
 });
 
-const NO_REGISTRY = { on: () => undefined } as unknown as DomainEventRegistry;
-
 let app: INestApplication<App>;
 let prisma: PrismaService;
 let staff: Account;
 let owner: Account;
 let organizationId: string;
-let sent: OutgoingEmail[];
+const { sender, sent, reset } = fakeEmails();
 
 const act = (path: string, body: object = {}) =>
   request(app.getHttpServer())
@@ -66,14 +63,7 @@ const handlerWith = (supportEmail: string | undefined) =>
     NO_REGISTRY,
     app.get(OrganizationsService),
     app.get(UserDirectory),
-    {
-      send: (outgoing: OutgoingEmail) => {
-        sent.push(outgoing);
-
-        return Promise.resolve();
-      },
-      site: EMAIL_SITE,
-    } as unknown as EmailSender,
+    sender,
     { get: () => supportEmail } as unknown as EnvService,
   );
 
@@ -98,7 +88,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  sent = [];
+  reset();
 });
 
 afterAll(async () => {

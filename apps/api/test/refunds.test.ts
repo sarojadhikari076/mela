@@ -15,7 +15,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
+import type { EmailSender } from '#core/email/email-sender.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -42,8 +42,9 @@ import {
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { useOwnDatabase } from './support/database.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails } from './support/emails.js';
 import { FakeStripe } from './support/fake-stripe.js';
+import { NO_REGISTRY } from './support/handlers.js';
 import {
   buyerPayload,
   eventPayload,
@@ -613,16 +614,20 @@ describe('refunds and cancelling', () => {
     });
   });
 
-  it('records each email to the buyer, with the address it went to, once', async () => {
-    const send = vi.fn().mockResolvedValue(undefined);
-    const notices = new OrderNoticesHandler(
-      { on: () => undefined } as unknown as DomainEventRegistry,
+  /**
+   * The notices handler with real dependencies and a sender that records. Built by hand because
+   * it lives in the worker's module, not the HTTP app's, and `worker-app.test.ts` is what proves
+   * that module wires it.
+   */
+  const orderNotices = (sender: EmailSender) =>
+    new OrderNoticesHandler(
+      NO_REGISTRY,
       app.get(RefundsRepository, { strict: false }),
       app.get(OrdersRepository, { strict: false }),
       app.get(OrderTimeline, { strict: false }),
       app.get(TicketsRepository, { strict: false }),
       app.get(EventsService, { strict: false }),
-      { send, site: EMAIL_SITE } as unknown as EmailSender,
+      sender,
       prisma,
       app.get(TenantContext, { strict: false }),
       app.get(ClsService, { strict: false }),
@@ -630,6 +635,10 @@ describe('refunds and cancelling', () => {
       app.get(Clock, { strict: false }),
       app.get(LivePublisher, { strict: false }),
     );
+
+  it('records each email to the buyer, with the address it went to, once', async () => {
+    const { send, sender } = fakeEmails();
+    const notices = orderNotices(sender);
     const order = await buy(await addTicket(), 1);
     const { id } = (await refund(order.id, { kind: 'AMOUNT', amountMinor: 200 }).expect(201))
       .body as { id: string };
@@ -655,22 +664,8 @@ describe('refunds and cancelling', () => {
   });
 
   it('tells someone sent a refunded ticket, without the amount, and nobody else', async () => {
-    const send = vi.fn().mockResolvedValue(undefined);
-    const notices = new OrderNoticesHandler(
-      { on: () => undefined } as unknown as DomainEventRegistry,
-      app.get(RefundsRepository, { strict: false }),
-      app.get(OrdersRepository, { strict: false }),
-      app.get(OrderTimeline, { strict: false }),
-      app.get(TicketsRepository, { strict: false }),
-      app.get(EventsService, { strict: false }),
-      { send, site: EMAIL_SITE } as unknown as EmailSender,
-      prisma,
-      app.get(TenantContext, { strict: false }),
-      app.get(ClsService, { strict: false }),
-      app.get(EnvService, { strict: false }),
-      app.get(Clock, { strict: false }),
-      app.get(LivePublisher, { strict: false }),
-    );
+    const { send, sender } = fakeEmails();
+    const notices = orderNotices(sender);
     const order = await buy(await addTicket(), 2);
     const [first, second] = (await read(order.id)).tickets;
 
@@ -697,7 +692,7 @@ describe('refunds and cancelling', () => {
 
     await notices.refunded({ refundId: id });
 
-    const emails = send.mock.calls.map(([email]) => email as OutgoingEmail);
+    const emails = send.mock.calls.map(([email]) => email);
 
     expect(emails.map(({ to }) => to)).toEqual([buyer.email, 'rosalind@example.com']);
     expect(emails[1]?.subject).toMatch(/^Your ticket for .+ no longer works$/);

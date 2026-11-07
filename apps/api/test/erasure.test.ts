@@ -4,12 +4,10 @@ import type { INestApplication } from '@nestjs/common';
 import { erasureResultSchema } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender } from '#core/email/email-sender.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { Clock } from '#core/time/clock.js';
 
 import { BuyerDataEmailHandler } from '../src/modules/privacy/application/buyer-data-email.handler.js';
@@ -18,11 +16,9 @@ import { TicketLookupsRepository } from '../src/modules/ticketing/infrastructure
 
 import { connectPayouts, createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails } from './support/emails.js';
+import { NO_REGISTRY } from './support/handlers.js';
 import { eventPayload } from './support/payloads.js';
-
-/** Only the parts of a queued email these tests read. */
-type SentEmail = { to: string; subject: string };
 
 /**
  * Distinctive on purpose. The guardrail below scans whole tables rather than this buyer's own
@@ -40,7 +36,8 @@ describe('a buyer asks to be forgotten', () => {
   let handler: BuyerDataEmailHandler;
   let eventId: string;
   let organizationId: string;
-  const send = vi.fn<(email: SentEmail) => Promise<void>>();
+  const emails = fakeEmails();
+  const { send } = emails;
 
   const http = () => request(app.getHttpServer());
   const ask = (email: string, purpose: 'access' | 'erasure') =>
@@ -247,8 +244,7 @@ describe('a buyer asks to be forgotten', () => {
   }
 
   async function codeFor(email: string): Promise<string> {
-    send.mockReset();
-    send.mockResolvedValue();
+    emails.reset();
     await handler.handle({ email, purpose: 'erasure' });
 
     return codeSentTo(email);
@@ -259,10 +255,10 @@ describe('a buyer asks to be forgotten', () => {
     prisma = app.get(PrismaService);
 
     handler = new BuyerDataEmailHandler(
-      { on: () => undefined } as unknown as DomainEventRegistry,
+      NO_REGISTRY,
       app.get(TicketLookupsRepository, { strict: false }),
       app.get(BuyerDataRepository, { strict: false }),
-      { send, site: EMAIL_SITE } as unknown as EmailSender,
+      emails.sender,
       app.get(EnvService, { strict: false }),
       app.get(Clock, { strict: false }),
     );
@@ -289,8 +285,7 @@ describe('a buyer asks to be forgotten', () => {
   });
 
   beforeEach(() => {
-    send.mockReset();
-    send.mockResolvedValue();
+    emails.reset();
   });
 
   afterAll(async () => {
@@ -493,8 +488,7 @@ describe('a buyer asks to be forgotten', () => {
 
     const accessCode = codeSentTo(email);
 
-    send.mockReset();
-    send.mockResolvedValue();
+    emails.reset();
     await handler.handle({ email, purpose: 'erasure' });
 
     expect(codeSentTo(email)).not.toBe(accessCode);

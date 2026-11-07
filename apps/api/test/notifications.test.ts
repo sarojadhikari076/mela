@@ -7,8 +7,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AuditLog, SYSTEM_ACTOR } from '#core/audit/audit-log.js';
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -44,7 +42,8 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails } from './support/emails.js';
+import { NO_REGISTRY } from './support/handlers.js';
 import { ticketTypePayload } from './support/payloads.js';
 import { secretFrom, totpCode } from './support/totp.js';
 
@@ -62,8 +61,6 @@ const details = {
   endsAt: '2030-07-04T22:00:00.000Z',
 };
 
-const NO_REGISTRY = { on: () => undefined } as unknown as DomainEventRegistry;
-
 /** Team emails open through the switch page, so the right organisation is active (decision 284). */
 const switchPath = (organizationId: string, path: string) =>
   `/switch?org=${organizationId}&amp;to=${encodeURIComponent(path)}`;
@@ -73,8 +70,7 @@ type SeededEvent = { id: string; ticketTypeId: string };
 describe('notification emails', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
-  let sent: OutgoingEmail[];
-  let email: EmailSender;
+  const { sender, sent, reset } = fakeEmails();
 
   const http = () => request(app.getHttpServer());
   const auth = (path: string, cookie: string[]) =>
@@ -97,18 +93,10 @@ describe('notification emails', () => {
   beforeAll(async () => {
     app = await createHttpApp();
     prisma = app.get(PrismaService);
-    email = {
-      send: (outgoing: OutgoingEmail) => {
-        sent.push(outgoing);
-
-        return Promise.resolve();
-      },
-      site: EMAIL_SITE,
-    } as unknown as EmailSender;
   });
 
   beforeEach(() => {
-    sent = [];
+    reset();
   });
 
   afterAll(async () => {
@@ -122,7 +110,7 @@ describe('notification emails', () => {
       handler = new AccountEmailHandler(
         NO_REGISTRY,
         app.get(UserDirectory, { strict: false }),
-        email,
+        sender,
       );
     });
 
@@ -223,7 +211,7 @@ describe('notification emails', () => {
         NO_REGISTRY,
         app.get(OrganizationsRepository, { strict: false }),
         app.get(UserDirectory, { strict: false }),
-        email,
+        sender,
       );
     });
 
@@ -459,7 +447,7 @@ describe('notification emails', () => {
           app.get(TicketsRepository, { strict: false }),
           app.get(TicketIssuer, { strict: false }),
           app.get(EventsService, { strict: false }),
-          email,
+          sender,
           app.get(TicketPdfService, { strict: false }),
           app.get(TenantContext, { strict: false }),
           app.get(ClsService, { strict: false }),

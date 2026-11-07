@@ -15,8 +15,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
 import { IssueEmailsHandler } from '../src/modules/issues/application/issue-emails.handler.js';
 import {
@@ -36,7 +34,8 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails } from './support/emails.js';
+import { NO_REGISTRY } from './support/handlers.js';
 import { eventPayload } from './support/payloads.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -59,7 +58,7 @@ describe('attendee issue reports', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let handler: IssueEmailsHandler;
-  let sent: OutgoingEmail[];
+  const { sender, sent, reset } = fakeEmails();
   let owner: Account;
   let manager: Account;
   let finance: Account;
@@ -117,16 +116,9 @@ describe('attendee issue reports', () => {
     app = await createHttpApp();
     prisma = app.get(PrismaService);
     handler = new IssueEmailsHandler(
-      { on: () => undefined } as unknown as DomainEventRegistry,
+      NO_REGISTRY,
       app.get(IssuesRepository, { strict: false }),
-      {
-        send: (email: OutgoingEmail) => {
-          sent.push(email);
-
-          return Promise.resolve();
-        },
-        site: EMAIL_SITE,
-      } as unknown as EmailSender,
+      sender,
       app.get(EnvService, { strict: false }),
     );
 
@@ -156,7 +148,7 @@ describe('attendee issue reports', () => {
   });
 
   beforeEach(() => {
-    sent = [];
+    reset();
   });
 
   afterAll(async () => {

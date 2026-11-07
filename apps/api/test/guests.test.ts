@@ -12,24 +12,15 @@ import {
   salesSummarySchema,
   type GuestView,
 } from '@ticketpulse/contracts';
-import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
-import { TenantContext } from '#core/tenancy/tenant-context.js';
-import { Clock } from '#core/time/clock.js';
 
-import { EventsService } from '../src/modules/events/index.js';
-import { OrdersRepository, OrderTimeline } from '../src/modules/orders/index.js';
-import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
-import { OrderPaidHandler } from '../src/modules/ticketing/application/order-paid.handler.js';
-import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
-import { signTicket, TicketIssuer, TicketsRepository } from '../src/modules/ticketing/index.js';
+import { type OrderPaidHandler } from '../src/modules/ticketing/application/order-paid.handler.js';
+import { signTicket } from '../src/modules/ticketing/index.js';
 
 import {
   addMember,
@@ -41,7 +32,8 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails } from './support/emails.js';
+import { orderPaidHandler } from './support/handlers.js';
 import { ticketTypePayload } from './support/payloads.js';
 
 const details = {
@@ -71,7 +63,8 @@ describe('guest lists', () => {
   let pass: { id: string; name: string };
   let crew: { id: string; name: string };
   let handler: OrderPaidHandler;
-  const send = vi.fn<(email: OutgoingEmail) => Promise<void>>();
+  const emails = fakeEmails();
+  const { send } = emails;
 
   const http = () => request(app.getHttpServer());
   const orgPath = () => `/v1/organizations/${organizationId}`;
@@ -149,28 +142,11 @@ describe('guest lists', () => {
     await assignToEvent(app, organizationId, event.id, door);
     await assignToEvent(app, organizationId, event.id, manager);
 
-    handler = new OrderPaidHandler(
-      { on: () => undefined } as unknown as DomainEventRegistry,
-      app.get(OrdersRepository, { strict: false }),
-      app.get(TicketIssuer, { strict: false }),
-      new OrderEmailService(
-        app.get(OrderTimeline, { strict: false }),
-        app.get(TicketsRepository, { strict: false }),
-        app.get(TicketIssuer, { strict: false }),
-        app.get(EventsService, { strict: false }),
-        { send, site: EMAIL_SITE } as unknown as EmailSender,
-        app.get(TicketPdfService, { strict: false }),
-        app.get(TenantContext, { strict: false }),
-        app.get(ClsService, { strict: false }),
-        app.get(EnvService, { strict: false }),
-        app.get(Clock, { strict: false }),
-      ),
-    );
+    handler = orderPaidHandler(app, emails.sender);
   });
 
   beforeEach(() => {
-    send.mockReset();
-    send.mockResolvedValue();
+    emails.reset();
   });
 
   afterAll(async () => {

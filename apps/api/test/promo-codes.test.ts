@@ -14,7 +14,6 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { ReleaseExpiredPromosHandler } from '../src/modules/promotions/application/release-expired-promos.handler.js';
@@ -29,6 +28,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { NO_REGISTRY } from './support/handlers.js';
 import { eventPayload, ticketTypePayload } from './support/payloads.js';
 
 const details = eventPayload({
@@ -696,7 +696,7 @@ describe('promo codes', () => {
       const { code, id } = await createCode({ maxUses: 1 });
       const checkoutId = randomUUID();
       const handler = new ReleaseExpiredPromosHandler(
-        { on: () => undefined } as unknown as DomainEventRegistry,
+        NO_REGISTRY,
         app.get(PromoRedemptionsRepository, { strict: false }),
       );
 

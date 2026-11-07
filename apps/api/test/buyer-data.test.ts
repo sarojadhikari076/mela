@@ -4,12 +4,10 @@ import type { INestApplication } from '@nestjs/common';
 import { buyerDataExportSchema } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender } from '#core/email/email-sender.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { Clock } from '#core/time/clock.js';
 
 import { OrdersRepository } from '../src/modules/orders/index.js';
@@ -21,11 +19,9 @@ import { TicketLookupsRepository } from '../src/modules/ticketing/infrastructure
 
 import { connectPayouts, createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails } from './support/emails.js';
+import { NO_REGISTRY } from './support/handlers.js';
 import { eventPayload } from './support/payloads.js';
-
-/** Only the parts of a queued email these tests read. */
-type SentEmail = { to: string; subject: string };
 
 describe('a buyer asks for their own data', () => {
   let app: INestApplication<App>;
@@ -34,7 +30,8 @@ describe('a buyer asks for their own data', () => {
   let ticketHandler: TicketLookupEmailHandler;
   let eventId: string;
   let organizationId: string;
-  const send = vi.fn<(email: SentEmail) => Promise<void>>();
+  const emails = fakeEmails();
+  const { send } = emails;
 
   const http = () => request(app.getHttpServer());
   const ask = (email: string) => http().post('/v1/buyer-data').send({ email });
@@ -165,8 +162,8 @@ describe('a buyer asks for their own data', () => {
     app = await createHttpApp();
     prisma = app.get(PrismaService);
 
-    const registry = { on: () => undefined } as unknown as DomainEventRegistry;
-    const sender = { send, site: EMAIL_SITE } as unknown as EmailSender;
+    const registry = NO_REGISTRY;
+    const sender = emails.sender;
 
     handler = new BuyerDataEmailHandler(
       registry,
@@ -207,8 +204,7 @@ describe('a buyer asks for their own data', () => {
   });
 
   beforeEach(() => {
-    send.mockReset();
-    send.mockResolvedValue();
+    emails.reset();
   });
 
   afterAll(async () => {
@@ -270,8 +266,7 @@ describe('a buyer asks for their own data', () => {
 
     await exportFor(email, ticketCode).expect(422);
 
-    send.mockReset();
-    send.mockResolvedValue();
+    emails.reset();
     await handler.handle({ email });
 
     const dataCode = codeSentTo(email);

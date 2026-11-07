@@ -13,8 +13,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { Clock } from '#core/time/clock.js';
 
 import { UserDirectory } from '../src/modules/identity/index.js';
@@ -30,7 +28,8 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails, type FakeEmails } from './support/emails.js';
+import { NO_REGISTRY } from './support/handlers.js';
 
 describe('team invitations', () => {
   let app: INestApplication<App>;
@@ -321,19 +320,12 @@ describe('team invitations', () => {
   });
 
   describe('the email', () => {
-    function handlerSending(sent: OutgoingEmail[]) {
+    function handlerSending({ sender }: FakeEmails) {
       return new InvitationEmailHandler(
-        { on: () => undefined } as unknown as DomainEventRegistry,
+        NO_REGISTRY,
         app.get(InvitationsRepository),
         app.get(UserDirectory),
-        {
-          send: (email: OutgoingEmail) => {
-            sent.push(email);
-
-            return Promise.resolve();
-          },
-          site: EMAIL_SITE,
-        } as unknown as EmailSender,
+        sender,
         app.get(EnvService),
         app.get(Clock),
       );
@@ -341,8 +333,8 @@ describe('team invitations', () => {
 
     it('sends a link that works, once, however often the event arrives', async () => {
       const { id, email } = await invite();
-      const sent: OutgoingEmail[] = [];
-      const handler = handlerSending(sent);
+      const { sent, ...emails } = fakeEmails();
+      const handler = handlerSending({ sent, ...emails });
 
       await handler.handle({ invitationId: id });
       await handler.handle({ invitationId: id });
@@ -355,34 +347,28 @@ describe('team invitations', () => {
 
     it('sends nothing for a revoked invitation', async () => {
       const { id } = await invite();
-      const sent: OutgoingEmail[] = [];
+      const emails = fakeEmails();
 
       await send('delete', owner, `${invitationsPath()}/${id}`).expect(204);
-      await handlerSending(sent).handle({ invitationId: id });
+      await handlerSending(emails).handle({ invitationId: id });
 
-      expect(sent).toEqual([]);
+      expect(emails.sent).toEqual([]);
     });
 
     it('stays unsent if delivery fails, so a retry sends it', async () => {
       const { id } = await invite();
-      const failing = new InvitationEmailHandler(
-        { on: () => undefined } as unknown as DomainEventRegistry,
-        app.get(InvitationsRepository),
-        app.get(UserDirectory),
-        {
-          send: () => Promise.reject(new Error('down')),
-          site: EMAIL_SITE,
-        } as unknown as EmailSender,
-        app.get(EnvService),
-        app.get(Clock),
-      );
+      const emails = fakeEmails();
+
+      emails.send.mockRejectedValue(new Error('down'));
+
+      const failing = handlerSending(emails);
 
       await expect(failing.handle({ invitationId: id })).rejects.toThrow('down');
 
-      const sent: OutgoingEmail[] = [];
+      const retry = fakeEmails();
 
-      await handlerSending(sent).handle({ invitationId: id });
-      expect(sent).toHaveLength(1);
+      await handlerSending(retry).handle({ invitationId: id });
+      expect(retry.sent).toHaveLength(1);
     });
   });
 

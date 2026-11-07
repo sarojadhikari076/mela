@@ -9,8 +9,6 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
-import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
-import type { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
@@ -28,8 +26,9 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { EMAIL_SITE } from './support/email-site.js';
+import { fakeEmails } from './support/emails.js';
 import { FakeStripe } from './support/fake-stripe.js';
+import { NO_REGISTRY } from './support/handlers.js';
 import {
   buyerPayload,
   eventPayload,
@@ -533,22 +532,15 @@ describe('paying for a checkout', () => {
           payload: { path: ['checkoutId'], equals: started.id },
         },
       });
-      const sent: OutgoingEmail[] = [];
+      const { sent, sender } = fakeEmails();
 
       expect(notices).toHaveLength(1);
 
       await new LatePaymentEmailHandler(
-        { on: () => undefined } as unknown as DomainEventRegistry,
+        NO_REGISTRY,
         app.get(CheckoutsRepository, { strict: false }),
         app.get(EventsService, { strict: false }),
-        {
-          send: (email: OutgoingEmail) => {
-            sent.push(email);
-
-            return Promise.resolve();
-          },
-          site: EMAIL_SITE,
-        } as unknown as EmailSender,
+        sender,
         app.get(TenantContext, { strict: false }),
         app.get(ClsService, { strict: false }),
       ).handle(notices[0]?.payload);
