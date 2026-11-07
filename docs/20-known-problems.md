@@ -9,6 +9,26 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **`pnpm test:e2e` could leave its worker running, and a leftover worker makes the next run fail
+  on an email that never arrives.** Found on 7 November 2026 by `my-data.spec.ts`'s erasure test
+  timing out with "No email sent since this test started", twice, while the product was fine: a
+  second worker on the same queues had taken the job and delivered the email somewhere nobody was
+  looking. It is the hardest kind of failure to read, because every log says success.
+  **Why it leaked.** The script's cleanup was `kill` and `wait`. BullMQ drains in-flight jobs
+  before it exits, which takes longer than the shell waited, so the worker outlived the run; and
+  the Next servers are backgrounded through `pnpm`, so `$!` was pnpm's pid and killing it orphaned
+  the server. **Fixed**: the cleanup sends TERM, allows five seconds, then KILLs, and kills each
+  pid's children first.
+  **And it cannot happen silently again**: a worker listens on no port, so the port check that
+  catches a half-finished run could never see one. The script now refuses to start while a worker
+  without `--watch` is alive and prints its pid — `pnpm dev`'s own worker runs with `--watch` and
+  is expected, because the suite runs on its own ports so the owner can keep testing.
+  **This is the likely cause of the two hold tests that "failed together under load"** in the
+  entry below, which was recorded as unproven. Both are jobs a worker runs.
+  **One stray is still running on this machine** (pid 63432, started 06:37 on 7 November) and
+  could not be stopped from the session that made it, so `pnpm test:e2e` will refuse until a
+  `pnpm dev` restart or that pid is killed.
+
 - **Every test run before 7 November 2026 exercised `apps/api/dist/core/**`, not the source.**
   `#core/*` is a Node subpath import whose `package.json` entry is
   `{ "source": "./src/core/*.ts", "default": "./dist/core/*.js" }`, and `vitest.config.ts` set

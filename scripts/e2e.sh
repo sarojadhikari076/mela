@@ -37,6 +37,22 @@ for port in "$API_PORT" "$WEB_PORT" "$DASHBOARD_PORT" "$DOOR_PORT"; do
   fi
 done
 
+# A worker listens on no port, so the loop above cannot see one left over from an earlier run —
+# and a second worker on the same queues takes jobs this run is waiting for. That shows up as a
+# test timing out on an email that another process already delivered, which is the hardest kind of
+# failure to read: the product did the right thing and the wrong worker did it.
+#
+# `pnpm dev`'s own worker is fine and expected, because this script runs on its own ports so the
+# owner can keep testing (CLAUDE.md). It runs under `node --watch`; a run's worker does not, which
+# is what tells them apart.
+if pgrep -f 'dist/main-worker\.js' | while read -r pid; do
+  ps -o command= -p "$pid" | grep -qv -- '--watch' && echo "$pid"
+done | grep -q .; then
+  echo "A worker from an earlier browser run is still going. Stop it before running again:" >&2
+  pgrep -lf 'dist/main-worker\.js' | grep -v -- '--watch' >&2
+  exit 1
+fi
+
 pnpm services:up
 
 # The first version of this script seeded the development database while reporting success, because
@@ -78,8 +94,34 @@ pnpm turbo run build --filter=@ticketpulse/api --filter=@ticketpulse/web \
 LOGS="$(mktemp -d)"
 pids=()
 
+# Asking politely and then making sure. A plain `kill` and `wait` left a worker running after a
+# run: BullMQ drains in-flight jobs before it exits, which takes longer than the shell waits, and
+# the next run then had two workers racing for the same queues (doc 20). So: TERM, a few seconds
+# to go quietly, then KILL whatever is still there.
+#
+# `pnpm --filter … exec next start` is backgrounded through pnpm, so `$!` is pnpm's pid and the
+# server is its child. Killing the parent alone orphans the server, which is why the children go
+# first.
 stop() {
-  kill "${pids[@]}" 2>/dev/null || true
+  local pid
+  for pid in "${pids[@]}"; do
+    pkill -TERM -P "$pid" 2>/dev/null || true
+  done
+
+  kill -TERM "${pids[@]}" 2>/dev/null || true
+
+  local waited=0
+  while ((waited < 50)); do
+    kill -0 "${pids[@]}" 2>/dev/null || break
+    sleep 0.1
+    ((waited += 1))
+  done
+
+  for pid in "${pids[@]}"; do
+    pkill -KILL -P "$pid" 2>/dev/null || true
+  done
+
+  kill -KILL "${pids[@]}" 2>/dev/null || true
   wait 2>/dev/null || true
 }
 trap stop EXIT

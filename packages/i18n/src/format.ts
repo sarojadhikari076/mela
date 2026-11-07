@@ -94,10 +94,29 @@ export function formatDayMonth(
   );
 }
 
+/**
+ * A zero offset, which Node and Chromium spell differently. Node's ICU says `GMT` and Chromium's
+ * says `GMT+0` for `Europe/London` in winter, and that is the **only** case where the two differ:
+ * `BST`, `CEST`, `GMT-5`, `GMT+5:30` and `UTC` all match, measured on 7 November 2026.
+ */
+const ZERO_OFFSET = /^GMT[+-]0(?::00)?$/;
+
+/**
+ * The zone's short name, spelled the same wherever it runs.
+ *
+ * **Why the normalisation is here and not at a call site.** A date formatted on the server and
+ * then formatted again in the browser has to produce the same characters, or React throws away
+ * the tree and says so: one hydration mismatch per row of a table. That is what happened when the
+ * event's Orders list moved into the query cache (doc 14, decision 339), and the browser suite
+ * caught it — `31 Oct 2026, 13:44 GMT` against `31 Oct 2026, 13:44 GMT+0`. `format.spec.ts` and
+ * `apps/web/src/lib/zone-names.spec.ts` assert the same strings in Node and in Chromium, so a
+ * future divergence fails a test instead of a page.
+ */
 function timeZoneName(value: Date | string, timeZone: string, locale: string): string {
   const parts = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'short' }).formatToParts(
     new Date(value),
   );
+  const name = parts.find((part) => part.type === 'timeZoneName')?.value ?? timeZone;
 
-  return parts.find((part) => part.type === 'timeZoneName')?.value ?? timeZone;
+  return ZERO_OFFSET.test(name) ? 'GMT' : name;
 }

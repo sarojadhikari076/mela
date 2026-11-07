@@ -32,6 +32,23 @@ describe('formatDateTime', () => {
     );
   });
 
+  /**
+   * The pair that must match character for character wherever it runs, because a server-rendered
+   * row is formatted again in the browser when the Orders table takes over from the cache. Node's
+   * ICU spells a zero offset `GMT` and Chromium's spells it `GMT+0`.
+   * `apps/web/src/lib/zone-names.spec.ts` asserts these same strings in a real browser.
+   */
+  it.each([
+    ['2026-10-31T13:44:00.000Z', 'Europe/London', '31 Oct 2026, 13:44 GMT'],
+    ['2026-07-01T12:00:00.000Z', 'Europe/London', '1 Jul 2026, 13:00 BST'],
+    ['2026-07-01T12:00:00.000Z', 'Europe/Paris', '1 Jul 2026, 14:00 CEST'],
+    ['2026-01-15T12:00:00.000Z', 'America/New_York', '15 Jan 2026, 07:00 GMT-5'],
+    ['2026-07-01T12:00:00.000Z', 'Asia/Kolkata', '1 Jul 2026, 17:30 GMT+5:30'],
+    ['2026-07-01T12:00:00.000Z', 'UTC', '1 Jul 2026, 12:00 UTC'],
+  ])('spells %s in %s the same way a browser does', (instant, timeZone, expected) => {
+    expect(formatDateTime(instant, { timeZone })).toBe(expected);
+  });
+
   it('accepts a Date', () => {
     expect(formatDateTime(new Date(summerInstant), { timeZone: 'UTC' })).toBe(
       '1 Jul 2026, 12:00 UTC',

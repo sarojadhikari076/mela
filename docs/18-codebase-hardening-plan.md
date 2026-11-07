@@ -589,9 +589,34 @@ narrower, because the remaining ones are not reads:
 
 So the honest figure is: the drawers and the polling are done, the tables are not.
 
-**Sized on 6 November 2026, and left for the owner.** Open question 9 asks *which* tables, and it
-is the one question in this plan that genuinely needs them rather than a sensible default, so it
-has not been guessed at. What a session needs to know before answering:
+**Done on 7 November 2026: the event's Orders list, and nothing else.** The recommendation below
+was taken, and the crux it describes turned out to have a third way out that costs nothing.
+
+`prefetchQuery` with a `HydrationBoundary` would have been wrong here, and not just heavy. That
+pattern fetches *inside* the query client on the server, and this page has already fetched —
+through `getApiClient()`, which forwards the reader's cookie and whose `API_URL` is an internal
+address in a real deployment. The generated key carries `baseUrl`, so a prefetch through that
+client keys the rows where the browser never looks: the cache is seeded under one name, read under
+another, and nothing says so. `initialData` on the client's own `useQuery` sidesteps the question
+entirely — the page passes the rows it already has as a prop, there is one fetch and one key, and
+the key is the browser's. See decision 339.
+
+**The browser suite then caught what reading could not.** Moving the table means the rows are
+formatted in the browser on every read after the first, and `formatDateTime` asks `Intl` for the
+zone's short name — which comes from whichever ICU the runtime was built with. Node's says `GMT`
+for `Europe/London` in winter and Chromium's says `GMT+0`. One hydration mismatch per row, on the
+screen this change exists to improve. `OrderRow`'s comment had said "formatted on the server,
+because browsers name timezones differently" and it was right. `@ticketpulse/i18n` normalises the
+zero offset now, and the same six assertions are made in Node and in Chromium so a future ICU
+upgrade fails a test rather than a page (decision 340).
+
+**The `router.refresh()` count did not move, exactly as sized below**: the rest of the page is
+still server-rendered, so the refresh stays and what changed is that the rows no longer wait for
+it.
+
+Open question 9 asks *which* tables, and it
+is the one question in this plan that genuinely needed them rather than a sensible default. What
+a session needs to know, and what was decided:
 
 Every one of these pages is a server component that does five things before it renders a row:
 resolves the organisation and the event, which is where tenancy and the role check happen; reads

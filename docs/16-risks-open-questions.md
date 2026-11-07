@@ -101,24 +101,25 @@ Review risks at the end of every phase. When an assumption is settled, record th
 
 ## Decided in this session, and what is left for the owner
 
-Doc 18 was taken end to end on 6 November 2026. Three things came out of it that are the owner's
-to answer, and one that was answered here:
+Doc 18 was taken end to end on 6 and 7 November 2026. Two of the three questions it raised were
+**answered by measuring** on the second day, and the one that is left is below.
 
-- **The event page's JavaScript budget, again.** It is 311.3 KB against 200 KB, and doc 18's
-  Phase 6 measured that configuration cannot close the gap: two of its three levers make the page
-  *bigger*. What is left is React DOM and React Aria, so 200 KB means the event page not using
-  HeroUI — against decision 041. The budget was already raised once, from 150 KB, for this same
-  reason. **Either raise it to something this stack can meet, or decide the event page is built
-  differently from the rest of the product.**
+- **The event page's JavaScript budget was the wrong question**, and is closed (decision 338).
+  Its own first-load JavaScript is 18.1 KB; the other 293 KB is a baseline every storefront page
+  shares, which no page can change — a route rendering one `<main>` measures 301.4 KB, and
+  stripping the header, footer and `ThemeProvider` out of the shared layout made `/terms` *bigger*.
+  So 200 KB sat 100 KB below an empty page of this stack and nothing on the event page could have
+  reached it. Two budgets now: a 300 KB shared baseline and 25 KB for the page's own weight.
+- **Which live tables move into the query cache** is closed too (decision 339): the event's Orders
+  list and nothing else, and it keeps its first paint. Server-side hydration was not introduced —
+  `prefetchQuery` would have keyed the rows where the browser never looks, because the generated
+  key carries `baseUrl` and the server's `API_URL` is an internal address. `initialData` on the
+  client's own query needed neither.
 - **The event page's LCP is 4.72s against a 2.0s budget**, and the element is the cover image.
-  This is the same question wearing different clothes: on a 1.6Mbps phone the image is behind
-  311 KB of script.
-- **Which live tables move into the query cache** (doc 18's open question 9), and **whether
-  server-side hydration is introduced to do it**. Sized rather than guessed at: the
-  recommendation is the event's Orders list and nothing else, because it is the only table
-  anybody watches while tickets sell. The part that needs deciding is the cost — the dashboard
-  has no `prefetchQuery` or `HydrationBoundary` today, because every cached read so far starts
-  empty, so a table either gives up its first paint or that pattern gets built. Both are
-  defensible; neither should be chosen by a refactor.
+  **This is the one still open**, and it is now the only form the weight question takes: on a
+  1.6Mbps phone the image is behind ~300 KB of framework that no page owns. Closing it means
+  changing decision 003 (the App Router) or 041 (React Aria everywhere), or serving the cover
+  image so it does not queue behind script. The last of those is the only one that is not a
+  product decision, and nobody has measured it yet.
 - **How planned endpoints and modules are marked** was answered here rather than asked: a
   `(planned)` marker naming the phase of doc 12 that builds it, in docs 05 and 08.

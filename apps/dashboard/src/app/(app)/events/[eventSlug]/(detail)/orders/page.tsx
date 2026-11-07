@@ -1,10 +1,10 @@
 import { Receipt } from '@gravity-ui/icons';
 import { listOrdersQuerySchema, roleCan } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
 import { EmptyState } from '@ticketpulse/ui';
 import type { Metadata } from 'next';
 
-import { OrdersDownload, OrdersTable } from '../../../../../../components/orders/orders-table';
+import { EventOrdersTable } from '../../../../../../components/orders/event-orders-table';
+import { OrdersDownload } from '../../../../../../components/orders/orders-table';
 import { ORDER_STATUS_FILTER } from '../../../../../../lib/labels/order-labels';
 import { readListParams } from '../../../../../../lib/list-params';
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
@@ -53,18 +53,22 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
         <ListToolbar filters={[ORDER_STATUS_FILTER]} searchLabel="Search orders">
           <OrdersDownload eventId={event.id} organizationId={organization.id} />
         </ListToolbar>
-        <OrdersTable
+        {/*
+          The one table that reads from the query cache (doc 18 Phase 4, decision 339). Everything
+          above this line is still the server's: the organisation and the event, the role check,
+          the list parameters and this first page of rows, which `initial` seeds into the cache
+          under the key the browser reads. So the rows are in the HTML and update from the live
+          stream after it.
+        */}
+        <EventOrdersTable
           canReadHealth={roleCan(organization.role, 'read', 'SensitiveAnswer')}
           canRefund={roleCan(organization.role, 'refund', 'Order')}
+          eventId={eventId}
+          initial={orders}
           isFiltered={isFiltered}
           organizationId={organization.id}
-          page={{
-            ...orders,
-            items: orders.items.map((order) => ({
-              ...order,
-              when: formatDateTime(order.paidAt, { timeZone: event.timezone }),
-            })),
-          }}
+          query={query}
+          timeZone={event.timezone}
         />
       </ListScope>
     </ListPage>
