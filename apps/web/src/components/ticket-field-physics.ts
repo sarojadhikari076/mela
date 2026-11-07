@@ -124,15 +124,15 @@ const PEEL_LIFT = 0.032;
 const PEEL_TORQUE = 0.0062;
 const EDGE = 6;
 /**
- * The floor, seen in perspective: its front edge is this far above the bottom of the button and
- * its horizon this far. A stub lies somewhere between the two by its `depth`.
+ * The floor, seen in perspective: its front edge and its horizon, as shares of the button's own
+ * height so the space works at 44px as well as at 64. A stub lies between the two by its `depth`.
  *
  * `.ticket-floor` in `globals.css` paints the same two lines — lit along the front edge, falling
  * away into the dark at the horizon — so these numbers and that gradient have to agree or the
  * stubs rest on nothing.
  */
-export const FLOOR_NEAR = 4;
-export const FLOOR_FAR = 28;
+export const FLOOR_NEAR = 0.07;
+export const FLOOR_FAR = 0.44;
 /**
  * The camera's focal length, in the same units as `depth`. Smaller is a wider lens and a more
  * dramatic recession; this is about as strong as a 64px-tall box can carry before the far row
@@ -288,11 +288,16 @@ export function createStubs(count: number, box: Box): Stub[] {
   // Sorted back to front, so painting them in order puts the near ones over the far ones.
   return Array.from({ length: count }, (_, n) => {
     const seed = noise(n + 1);
-    const width = 20 + (n % 4) * 3;
+    /*
+     * Sized against the button rather than fixed. The same stubs that sit comfortably on a 64px
+     * floor crowd the label on a 44px one, because the floor is a share of the height and the
+     * tickets were not.
+     */
+    const width = (20 + (n % 4) * 3) * (box.height / 64);
 
     return {
       width,
-      height: Math.round(width * 0.6),
+      height: width * 0.6,
       x: EDGE + noise(n + 101) * (box.width - EDGE * 2),
       home: EDGE + noise(n + 101) * (box.width - EDGE * 2),
       y: 0,
@@ -395,8 +400,8 @@ export function scaleFor(stub: Stub): number {
  * reads as receding rather than as a list.
  */
 function floorAt(stub: Stub, box: Box): number {
-  const near = box.height - FLOOR_NEAR;
-  const far = box.height - FLOOR_FAR;
+  const near = box.height * (1 - FLOOR_NEAR);
+  const far = box.height * (1 - FLOOR_FAR);
   const reach = (1 - scaleFor(stub)) / (1 - FOCAL / (FOCAL + 1));
 
   return near + (far - near) * reach;

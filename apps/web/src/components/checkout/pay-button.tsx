@@ -36,8 +36,7 @@ export type PayButtonProps = {
 export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProps) {
   return (
     <Button
-      // Taller than every other button, because the stubs need a floor to settle on.
-      className="press ticket-floor h-16 text-base"
+      className="press ticket-floor"
       fullWidth
       isDisabled={!isReady}
       isPending={isPaying}

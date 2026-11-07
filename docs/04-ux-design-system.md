@@ -204,7 +204,9 @@ would wear it out.
 ### The field of stubs
 
 The two buttons a visitor is most asked to press — Pay in checkout, and Start selling on the
-marketing pages — are taller than the rest and hold a field of small stubs on a canvas.
+marketing pages — hold a field of small stubs on a canvas. They are the ordinary height: making
+them taller put them out of step with the button beside them, and the floor is a share of
+whatever height they have.
 They lie on its floor at rest; a moving pointer blows them about, and harder the faster it moves;
 while the bank is being asked they turn as a tornado; and a refusal drops them and they settle
 back down. Inside each is a shallow space seen in perspective: a floor lit along its front edge and falling

@@ -90,30 +90,19 @@
  * which decides where each stub rests by how far back it lies. The two have to agree or the
  * stubs rest on nothing. Above the horizon the dark lifts again, so the label is not sitting in a
  * hole, and a vignette rounds the corners of the space off.
- *
- * It is the only reason this button is taller than every other one.
  */
 .ticket-floor {
-  /*
-   * Darker than every other button. The interior is a lit space, and a space only reads as one
-   * against something deeper than the page's ordinary accent — at full brightness the floor and
-   * the back wall both washed out and the whole thing flattened.
-   */
-  --button-bg: color-mix(in oklab, var(--accent) 74%, black);
-  --button-bg-hover: color-mix(in oklab, var(--accent) 84%, black);
-  --button-bg-pressed: var(--button-bg-hover);
-
   --ticket-shade:
     radial-gradient(130% 150% at 50% 118%, transparent 38%, rgb(0 0 0 / 0.3) 100%),
     linear-gradient(
       to top,
       rgb(255 255 255 / 0.12) 0,
-      rgb(255 255 255 / 0.05) 3px,
-      rgb(0 0 0 / 0.22) 10px,
-      rgb(0 0 0 / 0.46) 21px,
-      rgb(0 0 0 / 0.56) 28px,
-      rgb(0 0 0 / 0.34) 34px,
-      rgb(0 0 0 / 0.08) 46px,
-      rgb(0 0 0 / 0) 58px
+      rgb(255 255 255 / 0.05) 7%,
+      rgb(0 0 0 / 0.22) 22%,
+      rgb(0 0 0 / 0.46) 44%,
+      rgb(0 0 0 / 0.56) 56%,
+      rgb(0 0 0 / 0.34) 68%,
+      rgb(0 0 0 / 0.08) 86%,
+      rgb(0 0 0 / 0) 100%
     );
 }

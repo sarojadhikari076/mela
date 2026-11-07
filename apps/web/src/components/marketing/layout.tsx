@@ -77,7 +77,7 @@ export function StartLink({ children = 'Start selling, free' }: StartLinkProps) 
     <a
       className={buttonVariants({
         size: 'lg',
-        className: 'press ticket-floor h-16 min-w-72 text-base',
+        className: 'press ticket-floor min-w-72',
       })}
       href={dashboardUrl()}
     >
