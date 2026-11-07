@@ -63,13 +63,34 @@ function stubPath(context: CanvasRenderingContext2D, width: number, height: numb
 }
 
 /**
- * How much light reaches a stub: the front of the floor is lit, the horizon is not.
+ * Where the lamp's pool lands on the floor and how far it reaches, as fractions of the button.
+ * `.ticket-floor` in `globals.css` paints the same ellipse; if the two drift apart the tickets
+ * stop belonging to the light they are standing in.
+ */
+const LAMP = { x: 0.5, y: 0.82, reachX: 0.44, reachY: 0.4 };
+/** Outside the pool a stub is still a shape, just an unlit one. */
+const SHADOW = 0.1;
+
+/**
+ * How much of the lamp reaches a point on the floor. An ellipse, falling off smoothly, so a stub
+ * is brightest where the pool is brightest and almost gone at the edges.
+ */
+function lit(x: number, y: number, box: Box): number {
+  const dx = (x - box.width * LAMP.x) / (box.width * LAMP.reachX);
+  const dy = (y - box.height * LAMP.y) / (box.height * LAMP.reachY);
+  const away = Math.min(1, Math.hypot(dx, dy));
+
+  return SHADOW + (1 - SHADOW) * (1 - away) ** 2;
+}
+
+/**
+ * How much light reaches a stub: how far back it lies, and how much of the lamp falls on it.
  *
  * Kept low because these overlap. Translucent white stacked four deep is just white, and a heap
- * of stubs against a wall should still read as stubs.
+ * of stubs should still read as stubs.
  */
-function brightness(depth: number): number {
-  return 0.46 - 0.26 * depth;
+function brightness(stub: Stub, x: number, box: Box): number {
+  return (0.72 - 0.26 * stub.depth) * lit(x, stub.y, box);
 }
 
 /**
@@ -99,7 +120,8 @@ function paint(context: CanvasRenderingContext2D, stubs: Stub[], box: Box): void
 
     if (lift < 0.95) {
       context.save();
-      context.globalAlpha = (1 - lift) * 0.4;
+      // A shadow only exists where there is light to block.
+      context.globalAlpha = (1 - lift) * 0.46 * lit(x, stub.y, box);
       context.fillStyle = '#000';
       context.beginPath();
       context.ellipse(
@@ -119,7 +141,7 @@ function paint(context: CanvasRenderingContext2D, stubs: Stub[], box: Box): void
     context.translate(x, stub.y);
     context.scale(scale, scale * squash);
     context.rotate(stub.angle);
-    context.fillStyle = `rgba(255, 255, 255, ${String(brightness(stub.depth))})`;
+    context.fillStyle = `rgba(255, 255, 255, ${String(brightness(stub, x, box))})`;
     stubPath(context, stub.width, stub.height);
     context.fill();
     context.restore();

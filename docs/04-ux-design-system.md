@@ -209,9 +209,12 @@ them taller put them out of step with the button beside them, and the floor is a
 whatever height they have.
 They lie on its floor at rest; a moving pointer blows them about, and harder the faster it moves;
 while the bank is being asked they turn as a tornado; and a refusal drops them and they settle
-back down. Inside each is a shallow space seen in perspective: a floor lit along its front edge and falling
-into the dark at a horizon, with the stubs lying on it at their own distances — further back means
-higher up, smaller, and dimmer. Doc 14, decisions 343 to 345; `ticket-field.tsx` and
+back down. Inside each is a shallow space seen in perspective, with a lamp over it: a dark floor and an oval
+pool of light thrown down onto it, with the stubs lying at their own distances — further back
+means higher up, smaller and dimmer, and away from the middle means out of the light. The lamp is
+an ellipse rather than a band because that is what a light on a floor is; a horizontal gradient
+says the bottom is darker, where this says something is shining down in there. The stubs and the
+floor are lit by the same lamp, from the same numbers in two places that have to agree. Doc 14, decisions 343 to 345; `ticket-field.tsx` and
 `ticket-field-physics.ts` have the code. The marketing link has no pending state, so its field
 only ever rests and answers the pointer.
 

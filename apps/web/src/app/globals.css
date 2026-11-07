@@ -92,17 +92,33 @@
  * hole, and a vignette rounds the corners of the space off.
  */
 .ticket-floor {
+  /*
+   * A lamp above the button, throwing a pool of light down onto the floor.
+   *
+   * The pool is an ellipse rather than a band because that is what a light does: a circle of
+   * light on a floor, seen from in front, is an oval that is widest at the front and narrows as
+   * it goes back. A horizontal gradient says "the bottom is darker"; this says "something is
+   * shining down in there", which is the difference between shading and lighting.
+   *
+   * The three layers, front to back: the pool itself, a wash that darkens everything the pool
+   * does not reach, and the floor plane falling away into the dark. `LAMP` in `ticket-field.tsx`
+   * carries the same geometry so the stubs are lit by the same lamp the floor is — if these two
+   * drift, the tickets stop belonging to the light they are standing in.
+   */
   --ticket-shade:
-    radial-gradient(130% 150% at 50% 118%, transparent 38%, rgb(0 0 0 / 0.3) 100%),
+    radial-gradient(
+      40% 34% at 50% 82%,
+      rgb(255 246 240 / 0.52) 0%,
+      rgb(255 243 237 / 0.3) 32%,
+      rgb(255 240 234 / 0.08) 62%,
+      rgb(255 240 234 / 0) 82%
+    ),
     linear-gradient(
       to top,
-      rgb(255 255 255 / 0.12) 0,
-      rgb(255 255 255 / 0.05) 7%,
-      rgb(0 0 0 / 0.22) 22%,
-      rgb(0 0 0 / 0.46) 44%,
-      rgb(0 0 0 / 0.56) 56%,
-      rgb(0 0 0 / 0.34) 68%,
-      rgb(0 0 0 / 0.08) 86%,
-      rgb(0 0 0 / 0) 100%
+      rgb(0 0 0 / 0.8) 0,
+      rgb(0 0 0 / 0.76) 38%,
+      rgb(0 0 0 / 0.54) 58%,
+      rgb(0 0 0 / 0.18) 78%,
+      rgb(0 0 0 / 0) 94%
     );
 }
