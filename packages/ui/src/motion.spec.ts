@@ -68,8 +68,12 @@ describe('the motion stylesheet', () => {
 
   it.each(UTILITIES.map(({ name }) => name))('%s takes its timing from the scale', (name) => {
     const { body = '' } = UTILITIES.find((utility) => utility.name === name) ?? {};
+    // Comments are not declarations. `press` documents the 250ms HeroUI ships on `.button`, which
+    // is the reason that utility exists, and a rule that forbade saying so would be a rule against
+    // writing down what the code is working around.
+    const declarations = body.replace(/\/\*[\s\S]*?\*\//g, '');
     // Zero is not a duration, and it is the only sane fallback for a variable set from JavaScript.
-    const literals = [...body.matchAll(/(?<![\w-])(\d+(?:\.\d+)?)(ms|s)(?![\w-])/g)].filter(
+    const literals = [...declarations.matchAll(/(?<![\w-])(\d+(?:\.\d+)?)(ms|s)(?![\w-])/g)].filter(
       ([, amount]) => Number(amount) !== 0,
     );
 

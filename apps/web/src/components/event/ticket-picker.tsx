@@ -11,6 +11,8 @@ import {
   type EventPageTicket,
   EventTicketList,
   Problem,
+  Shown,
+  swapFrom,
 } from '@ticketpulse/ui';
 import type { Route } from 'next';
 import dynamic from 'next/dynamic';
@@ -151,6 +153,9 @@ export type TicketPickerProps = {
 };
 
 /** Prices stay the API's. This only says what the buyer wants, and the hold decides the truth. */
+/** The arrow goes out the way the buyer is going, not upwards. */
+const LEAVES_RIGHT = swapFrom({ x: '0.5625rem' });
+
 export function TicketPicker({
   eventSlug,
   fromPrice,
@@ -353,22 +358,41 @@ export function TicketPicker({
                     <span className="text-sm font-normal text-muted"> all fees included</span>
                   </span>
                 </div>
+                {/*
+                  This button does not secure anything — it holds the tickets and leaves — so the
+                  arrow goes out to the right rather than up, and it carries no stub: nothing is
+                  being made yet (doc 14, decision 341). The arrow is after the label here, as it
+                  is on `StartLink`, because an arrow meaning "onward" belongs at the end.
+                */}
                 <Button
-                  className="shrink-0"
+                  className="press shrink-0"
                   isPending={isSending || isLeaving}
                   size="lg"
                   onPress={() => void checkout()}
                 >
-                  {({ isPending }) => (
-                    <>
-                      {isPending ? (
-                        <Spinner color="current" size="sm" />
-                      ) : (
-                        <ArrowRight aria-hidden />
-                      )}
-                      Continue
-                    </>
-                  )}
+                  {({ isPending }) => {
+                    const showing = isPending ? 'working' : 'ready';
+
+                    return (
+                      <>
+                        <span className="swap-label">
+                          <Shown is="ready" showing={showing}>
+                            Continue
+                          </Shown>
+                          <Shown is="working" showing={showing}>
+                            Holding&hellip;
+                          </Shown>
+                        </span>
+                        <span className="swap-slot">
+                          <Shown as={ArrowRight} from={LEAVES_RIGHT} is="ready" showing={showing} />
+                          <Shown is="working" showing={showing}>
+                            <Spinner color="current" size="sm" />
+                          </Shown>
+                        </span>
+                        <span aria-hidden className="work-rail" />
+                      </>
+                    );
+                  }}
                 </Button>
               </>
             )}

@@ -22,7 +22,7 @@ import {
   type CheckoutDetails,
   type CheckoutView,
 } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { FormTextField, Problem, Shown, swapFrom } from '@ticketpulse/ui';
 import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Controller, useForm, type Control } from 'react-hook-form';
 
@@ -151,6 +151,9 @@ export type DetailsFormProps = {
   onSaved: (checkout: CheckoutView) => Promise<void>;
   onPromoRemoved: () => Promise<void>;
 };
+
+/** A step towards payment, so the arrow goes the way the buyer is going. */
+const LEAVES_RIGHT = swapFrom({ x: '0.5625rem' });
 
 export function DetailsForm({
   checkout,
@@ -393,13 +396,48 @@ export function DetailsForm({
       )}
 
       {isFree && <AcceptanceNote />}
-      <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <ArrowRight aria-hidden />}
-            {isFree ? 'Get tickets' : 'Continue to payment'}
-          </>
-        )}
+      {/*
+        A free order is placed by this button, so on a free checkout it is the commit and carries
+        the stub, exactly where a ticket is really being made. On a paid one it is a step towards
+        the Pay button and carries only the rail (doc 14, decision 341).
+      */}
+      <Button
+        className="press"
+        fullWidth
+        isPending={formState.isSubmitting}
+        size="lg"
+        type="submit"
+      >
+        {({ isPending }) => {
+          const showing = isPending ? 'working' : 'ready';
+
+          return (
+            <>
+              <span className="swap-slot">
+                <Shown as={ArrowRight} from={LEAVES_RIGHT} is="ready" showing={showing} />
+                <Shown is="working" showing={showing}>
+                  <Spinner color="current" size="sm" />
+                </Shown>
+              </span>
+              <span className="swap-label">
+                <Shown is="ready" showing={showing}>
+                  {isFree ? 'Get tickets' : 'Continue to payment'}
+                </Shown>
+                <Shown is="working" showing={showing}>
+                  {isFree ? 'Getting your tickets…' : 'Starting payment…'}
+                </Shown>
+              </span>
+              <span aria-hidden className="work-rail" />
+              {isFree && (
+                <>
+                  <span aria-hidden className="stub-punch" />
+                  <span aria-hidden className="stub-notch -left-2" />
+                  <span aria-hidden className="stub-notch -right-2" />
+                </>
+              )}
+            </>
+          );
+        }}
       </Button>
     </Form>
   );

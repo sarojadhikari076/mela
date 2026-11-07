@@ -15,7 +15,8 @@ export { Segmented, type SegmentedOption } from './segmented.js';
 export { StatusScreen } from './status-screen.js';
 export { SystemStatus, SystemStatusSkeleton } from './system-status.js';
 export { ThemeSegment } from './theme-segment.js';
-export { arriveAfter, DURATION } from './motion.js';
+export { arriveAfter, DURATION, swapFrom } from './motion.js';
+export { Shown, type ShownProps } from './swap.js';
 export { useReducedMotion } from './use-reduced-motion.js';
 export { useBrowserValue, useIsBrowser } from './use-browser-value.js';
 export {

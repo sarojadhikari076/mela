@@ -11,6 +11,16 @@ export function arriveAfter(milliseconds: number): CSSProperties & Record<`--${s
   return { '--arrive-delay': `${String(milliseconds)}ms` };
 }
 
+/**
+ * The inline half of `swap-slot` in `motion.css`: where one layer waits while another is on
+ * screen. Only the layer that leaves needs one, and the direction is the message.
+ */
+export type SwapFromArgs = { x?: string; y?: string };
+
+export function swapFrom(offset: SwapFromArgs): CSSProperties & Record<`--${string}`, string> {
+  return { '--swap-x': offset.x ?? '0', '--swap-y': offset.y ?? '0' };
+}
+
 /** Fast first, settling at the end, so the figure it lands on is the one the eye reads. */
 export function easeOut(progress: number): number {
   return 1 - (1 - progress) ** 3;

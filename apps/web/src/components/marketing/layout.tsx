@@ -66,9 +66,15 @@ export type StartLinkProps = { children?: ReactNode };
 /** Sign-up lives on the dashboard, so this is a plain link, not a client-side route. */
 export function StartLink({ children = 'Start selling, free' }: StartLinkProps) {
   return (
-    <a className={buttonVariants({ size: 'lg' })} href={dashboardUrl()}>
+    <a className={buttonVariants({ size: 'lg', className: 'press' })} href={dashboardUrl()}>
       {children}
-      <ArrowRight aria-hidden />
+      {/*
+        A full page load, so there is no pending state to design and a spinner here would be one
+        nobody ever sees. The arrow leans where the link goes, and that is all (decision 341).
+      */}
+      <span className="lean">
+        <ArrowRight aria-hidden />
+      </span>
     </a>
   );
 }

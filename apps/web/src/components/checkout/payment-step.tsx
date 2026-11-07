@@ -1,7 +1,7 @@
 'use client';
 
-import { Lock, LockFill } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, Spinner } from '@heroui/react';
+import { LockFill } from '@gravity-ui/icons';
+import { Form, Paragraph } from '@heroui/react';
 import {
   Elements,
   ExpressCheckoutElement,
@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { stripeAppearance } from '../../lib/stripe-appearance';
 
 import { AcceptanceNote } from './acceptance-note';
+import { PayButton } from './pay-button';
 
 /** Shows nothing on a device without them, or until the domain is registered with Stripe. */
 const EXPRESS_METHODS = {
@@ -141,14 +142,12 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
         }}
       />
       <AcceptanceNote />
-      <Button fullWidth isDisabled={!stripe} isPending={isPaying} size="lg" type="submit">
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <Lock aria-hidden />}
-            Pay {total}
-          </>
-        )}
-      </Button>
+      <PayButton
+        hasFailed={error !== null}
+        isPaying={isPaying}
+        isReady={Boolean(stripe)}
+        total={total}
+      />
       <Paragraph size="sm" className="flex items-center justify-center gap-1.5 text-muted">
         <LockFill aria-hidden className="size-3.5" />
         Paid securely through Stripe. We never see your card number.
