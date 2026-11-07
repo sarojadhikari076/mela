@@ -1,5 +1,5 @@
 {
-  "name": "@ticketpulse/pricing",
+  "name": "@mela/pricing",
   "version": "0.0.0",
   "private": true,
   "license": "UNLICENSED",
@@ -19,7 +19,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@ticketpulse/config": "workspace:*",
+    "@mela/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "fast-check": "catalog:",

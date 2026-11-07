@@ -2,7 +2,7 @@ import type {
   checkoutDetailsSchema,
   eventInputSchema,
   ticketTypeInputSchema,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import type { z } from 'zod';
 
 /**

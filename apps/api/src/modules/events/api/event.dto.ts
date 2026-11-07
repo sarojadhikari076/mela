@@ -1,4 +1,4 @@
-import { eventSchema } from '@ticketpulse/contracts';
+import { eventSchema } from '@mela/contracts';
 import { createZodDto } from 'nestjs-zod';
 
 /**

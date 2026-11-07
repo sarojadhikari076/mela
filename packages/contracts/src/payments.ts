@@ -5,7 +5,7 @@ export const PAYOUT_STATUSES = [
   'ACTION_NEEDED',
   'IN_REVIEW',
   'ACTIVE',
-  /** Closed by the organiser, or TicketPulse disconnected. Connecting again makes a new account. */
+  /** Closed by the organiser, or Mela disconnected. Connecting again makes a new account. */
   'DISCONNECTED',
 ] as const;
 

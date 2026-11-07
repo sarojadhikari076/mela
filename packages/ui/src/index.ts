@@ -8,7 +8,13 @@ export {
   type GlobalErrorProps,
 } from './global-error-document.js';
 export { HydrationMarker } from './hydration-marker.js';
-export { Logo } from './logo.js';
+export {
+  CanopyMark,
+  Logo,
+  SMALL_MASTER_BELOW,
+  type CanopyMarkProps,
+  type LogoProps,
+} from './logo.js';
 export { Problem, type ProblemProps } from './problem.js';
 export { saveBlob } from './save-blob.js';
 export { Segmented, type SegmentedOption } from './segmented.js';

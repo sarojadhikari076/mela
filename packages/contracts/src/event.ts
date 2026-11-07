@@ -128,7 +128,7 @@ export const eventDetailsSchema = z.strictObject({
   /** Left out, an edit keeps what's set and a new event passes the fee on (doc 14, decision 056). */
   feeMode: z.enum(FEE_MODES).optional(),
   /**
-   * Whether the organiser wants the event listed on TicketPulse's own pages. Off by default: a
+   * Whether the organiser wants the event listed on Mela's own pages. Off by default: a
    * private event sells through its link and must not appear on the home page. Staff still have
    * to approve it, so this is permission to be considered, not a listing.
    */
@@ -178,9 +178,9 @@ export const eventSchema = z.object({
   version: z.number().int(),
   /** Whether the organiser has asked to be listed. Nothing is listed without it. */
   isListed: z.boolean(),
-  /** Whether TicketPulse lists it on its own pages, once published. Its link works either way. */
+  /** Whether Mela lists it on its own pages, once published. Its link works either way. */
   discovery: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
-  /** Set when TicketPulse has taken it down, which stops its page and its sales. */
+  /** Set when Mela has taken it down, which stops its page and its sales. */
   takedown: z.object({ at: z.iso.datetime(), reason: z.string() }).nullable(),
 });
 

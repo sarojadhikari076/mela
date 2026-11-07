@@ -6,7 +6,7 @@ import { APPLE_SECRET_LIFETIME_SECONDS, appleClientSecret } from './apple-client
 
 const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const pem = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
-const key = { clientId: 'com.ticketpulse.signin', teamId: 'TEAM123456', keyId: 'KEY1234567' };
+const key = { clientId: 'com.mela.signin', teamId: 'TEAM123456', keyId: 'KEY1234567' };
 const NOW = Date.UTC(2026, 10, 3, 12);
 
 function parts(token: string) {
@@ -29,7 +29,7 @@ describe('appleClientSecret', () => {
     expect(header).toEqual({ alg: 'ES256', kid: 'KEY1234567', typ: 'JWT' });
     expect(payload).toEqual({
       iss: 'TEAM123456',
-      sub: 'com.ticketpulse.signin',
+      sub: 'com.mela.signin',
       aud: 'https://appleid.apple.com',
       iat: NOW / 1000,
       exp: NOW / 1000 + APPLE_SECRET_LIFETIME_SECONDS,

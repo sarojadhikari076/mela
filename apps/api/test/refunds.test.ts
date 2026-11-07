@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
-import type { INestApplication } from '@nestjs/common';
 import {
   attentionListSchema,
   createdCheckoutSchema,
   orderDetailSchema,
   refundRunSchema,
   type OrderDetail,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -576,11 +576,11 @@ describe('refunds and cancelling', () => {
     });
     expect(timeline.at(-2)?.data).toEqual({ count: '2' });
     expect(timeline.find(({ type }) => type === 'REFUND_REQUESTED')).toMatchObject({
-      actorName: expect.not.stringMatching(/^TicketPulse$/) as string,
+      actorName: expect.not.stringMatching(/^Mela$/) as string,
       data: { amountMinor: '500', kind: 'AMOUNT', reason: 'REQUESTED_BY_CUSTOMER' },
     });
     expect(timeline.find(({ type }) => type === 'REFUND_SUCCEEDED')).toMatchObject({
-      actorName: 'TicketPulse',
+      actorName: 'Mela',
       data: { amountMinor: '500', status: 'PARTIALLY_REFUNDED' },
     });
 
@@ -657,7 +657,7 @@ describe('refunds and cancelling', () => {
     expect(send).toHaveBeenCalledTimes(2);
     expect(
       (await read(order.id)).timeline.filter(({ type }) => type === 'REFUND_EMAILED'),
-    ).toMatchObject([{ actorName: 'TicketPulse', data: { to: buyer.email, amountMinor: '200' } }]);
+    ).toMatchObject([{ actorName: 'Mela', data: { to: buyer.email, amountMinor: '200' } }]);
     expect(
       (await read(cancelled.id)).timeline.filter(({ type }) => type === 'CANCELLATION_EMAILED'),
     ).toMatchObject([{ data: { to: buyer.email } }]);

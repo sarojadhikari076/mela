@@ -1,6 +1,3 @@
-import { Body, Controller, Get, Header, HttpCode, Param, Post, Query } from '@nestjs/common';
-import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import {
   checkinSearchQuerySchema,
   checkinSearchSchema,
@@ -16,7 +13,10 @@ import {
   type Manifest,
   type SyncResult,
   type ScanResult,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Body, Controller, Get, Header, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { AllowWhileSuspended, RequireAbility } from '#core/authorization/policy.js';

@@ -1,5 +1,5 @@
-import { Logo } from '@ticketpulse/ui';
-import { HeroField } from '@ticketpulse/ui/hero-field';
+import { Logo } from '@mela/ui';
+import { HeroField } from '@mela/ui/hero-field';
 import type { ReactNode } from 'react';
 
 export type AuthShellProps = { children: ReactNode };
@@ -10,10 +10,10 @@ export type AuthShellProps = { children: ReactNode };
  * One centred column on the storefront's field, rather than the half-page photograph this used
  * to be. The photograph was a stock stage: it said nothing about the product, it was the one
  * image in the whole system nobody could change, and it left the form crowded into half a
- * screen. The field says what TicketPulse does — an event selling out — and it is the same
+ * screen. The field says what Mela does — an event selling out — and it is the same
  * field as the two front doors, so arriving here from the marketing pages is continuous.
  *
- * Signing in is TicketPulse's own surface, so the accent stays the house red (doc 04): there is
+ * Signing in is Mela's own surface, so the accent stays the house red (doc 04): there is
  * no organiser yet to be branded for.
  */
 export function AuthShell({ children }: AuthShellProps) {

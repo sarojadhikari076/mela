@@ -38,7 +38,7 @@ Two buckets, with `STORAGE_*` settings pointing at them. `STORAGE_UPLOADS_BUCKET
 | Environment | Purpose | Data |
 |---|---|---|
 | Local | Docker Compose: Postgres, PgBouncer, Redis, Mailpit, SeaweedFS, Stripe CLI | Seed data |
-| Local tests | The same containers, a `ticketpulse_e2e` database behind its own PgBouncer on port 6545, Redis database 1 and `ticketpulse-e2e-*` buckets | Created and dropped per run |
+| Local tests | The same containers, a `mela_e2e` database behind its own PgBouncer on port 6545, Redis database 1 and `mela-e2e-*` buckets | Created and dropped per run |
 | Staging | Mirrors production, Stripe test mode. Only production accepts a live Stripe key | Synthetic data |
 | Production | Live | Real data |
 

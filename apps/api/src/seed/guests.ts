@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import type { PrismaClient } from '@ticketpulse/db';
-import { PRICING_VERSION } from '@ticketpulse/pricing';
+import type { PrismaClient } from '@mela/db';
+import { PRICING_VERSION } from '@mela/pricing';
 
 import { DAY_MS, seededCode } from './orders.js';
 
@@ -96,7 +96,7 @@ export async function seedGuests(prisma: PrismaClient, organizationId: string) {
         kind: 'GUEST',
         organizationId,
         eventId: event.id,
-        code: `TP-${seededCode(900 + index, 6, 3)}`,
+        code: `ME-${seededCode(900 + index, 6, 3)}`,
         ...guest,
         guestNote: note,
         guestImportId: file ? upload.id : null,
@@ -139,7 +139,7 @@ export async function seedGuests(prisma: PrismaClient, organizationId: string) {
             },
             {
               type: 'TICKETS_ISSUED',
-              actorName: 'TicketPulse',
+              actorName: 'Mela',
               data: { count: String(quantity) },
               occurredAt: addedAt,
             },

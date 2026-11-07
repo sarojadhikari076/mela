@@ -49,7 +49,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 **HTTP**
 
 - Allow-listed CORS origins.
-- Helmet headers and HSTS on the API. Every Next.js app sends a CSP from `@ticketpulse/ui/content-security-policy`: nonce-based on the dashboard, and on the storefront and door app, whose pages are cached, inline scripts are allowed while everything else stays locked down. Stripe's required domains are allow-listed on the storefront (doc 14, decision 280).
+- Helmet headers and HSTS on the API. Every Next.js app sends a CSP from `@mela/ui/content-security-policy`: nonce-based on the dashboard, and on the storefront and door app, whose pages are cached, inline scripts are allowed while everything else stays locked down. Stripe's required domains are allow-listed on the storefront (doc 14, decision 280).
 - CSRF protection for cookie-authenticated mutations, via Origin checks.
 - Global rate limit per route, by session or address, with tighter limits on auth, lookup, promo, checkout and invitations (doc 14, decision 189).
 - Body size limits.
@@ -59,7 +59,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 
 - TLS everywhere, with encryption at rest from the hosting providers.
 - Sensitive fields such as API keys hashed.
-- TicketPulse staff work in the platform console with a platform role, `ADMIN` or `SUPPORT`, need 2FA wherever owners do, and every change they make is in an append-only platform log with a reason. Nobody can change their own access, and job failures are shown with keys removed (decisions 270 and 276).
+- Mela staff work in the platform console with a platform role, `ADMIN` or `SUPPORT`, need 2FA wherever owners do, and every change they make is in an append-only platform log with a reason. Nobody can change their own access, and job failures are shown with keys removed (decisions 270 and 276).
 - Audit logs for refunds, role changes, exports, impersonation and payout changes. Team changes, event lifecycle actions, refunds, cancelled orders, buyer edits, resent emails, organiser ticket downloads and every CSV of orders, attendees, guests or sales are recorded today, each with its row count and never its rows (doc 14, decision 263). The rest join as they're built, by adding to `AUDIT_ACTIONS`.
 - Exports expire, and are downloaded through signed URLs.
 - Least-privilege database roles, with separate migration and runtime users.
@@ -93,7 +93,7 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 - Find My Tickets answers the same for any address, in the same time, because the email is sent by a worker. A code has 6 characters from 31, works once, lasts 15 minutes and allows 5 guesses. One email a minute goes to an address, and only if it has orders.
 - The door app keeps an event's names, door codes and order codes on the phone, sealed with a non-extractable AES-GCM key in IndexedDB, and deletes them at sign-out, a day after the event, or when someone is taken off the event. That protects against copying the browser's files, not against someone holding the unlocked phone while signed in. Only public signing keys reach the phone, so a lost one can check tickets and never make them.
 - A buyer can give a ticket holder's name and email. That person's email holds only their own tickets, says who gave the address, and has no link to the order.
-- TicketPulse is the processor for that data, and controller for its own organiser accounts and platform operations.
+- Mela is the processor for that data, and controller for its own organiser accounts and platform operations.
 
 **Requirements**
 

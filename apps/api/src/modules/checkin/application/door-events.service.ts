@@ -1,6 +1,6 @@
+import type { DoorEventList } from '@mela/contracts';
+import { usableGates } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { DoorEventList } from '@ticketpulse/contracts';
-import { usableGates } from '@ticketpulse/contracts';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';

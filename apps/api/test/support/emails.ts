@@ -1,4 +1,4 @@
-import type { EmailSite } from '@ticketpulse/emails';
+import type { EmailSite } from '@mela/emails';
 import { type Mock, vi } from 'vitest';
 
 import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';

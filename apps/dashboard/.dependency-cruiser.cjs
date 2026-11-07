@@ -89,7 +89,7 @@ module.exports = {
     },
     {
       name: 'ui-package-not-bypassed',
-      comment: 'Shared components come from @ticketpulse/ui, never by reaching into its source.',
+      comment: 'Shared components come from @mela/ui, never by reaching into its source.',
       severity: 'error',
       from: {},
       to: { path: 'packages/(ui|contracts|pricing|i18n|api-client)/src/' },

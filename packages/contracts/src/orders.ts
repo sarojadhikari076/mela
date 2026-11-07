@@ -172,7 +172,7 @@ export const ORDER_EVENT_TYPES = [
 export const orderEventSchema = z.object({
   id: z.uuid(),
   type: z.enum(ORDER_EVENT_TYPES),
-  /** The buyer, a member of the team, or TicketPulse for what happened by itself. */
+  /** The buyer, a member of the team, or Mela for what happened by itself. */
   actorName: z.string(),
   /** What the type needs to read as a sentence. Never an answer or a changed value. */
   data: z.record(z.string(), z.string()),
@@ -191,7 +191,7 @@ export const orderDetailSchema = orderSummarySchema.extend({
   discount: moneySchema,
   promoCode: orNull(z.string()),
   bookingFee: moneySchema,
-  /** What TicketPulse keeps, after any given back by a refund. */
+  /** What Mela keeps, after any given back by a refund. */
   platformFee: moneySchema,
   vat: moneySchema,
   /** What reaches the organiser's Stripe balance, before Stripe's own processing fee. */

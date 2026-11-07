@@ -1,4 +1,4 @@
-import type { Manifest } from '@ticketpulse/contracts';
+import type { Manifest } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -21,7 +21,7 @@ const ticket = (id: string, change: object = {}) => ({
   holderName: 'Ada Byron',
   buyerName: 'Ada Byron',
   manualCode: `CODE${id}`,
-  orderCode: 'TP-ABC123',
+  orderCode: 'ME-ABC123',
   choices: [],
   status: 'VALID',
   ...change,
@@ -254,7 +254,7 @@ describe('offline door rules', () => {
 
     expect(searchTickets(state, 'ada byron')).toHaveLength(3);
     expect(searchTickets(state, 'code2').map(({ id }) => id)).toEqual(['2']);
-    expect(searchTickets(state, 'tp-abc')).toHaveLength(3);
+    expect(searchTickets(state, 'me-abc')).toHaveLength(3);
     expect(searchTickets(state, '  ')).toEqual([]);
   });
 });

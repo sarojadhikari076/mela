@@ -1,6 +1,6 @@
 import { Check } from '@gravity-ui/icons';
 import { Heading, Paragraph } from '@heroui/react';
-import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
+import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 import type { Metadata } from 'next';
 
 import { FeeCalculator } from '../../components/marketing/fee-calculator';
@@ -30,7 +30,7 @@ const feeOn = (priceMinor: number) => {
 };
 
 export const metadata: Metadata = {
-  title: 'Pricing | TicketPulse',
+  title: 'Pricing',
   description: `${FEE} per paid ticket, capped at ${CAP}. Free events are free. No monthly fee, no contract and no feature gates.`,
   alternates: { canonical: '/pricing' },
   openGraph: { url: '/pricing' },

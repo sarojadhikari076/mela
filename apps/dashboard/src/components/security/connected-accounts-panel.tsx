@@ -2,8 +2,8 @@
 
 import { Link as LinkIcon, TrashBin } from '@gravity-ui/icons';
 import { Button, Chip, Spinner, toast } from '@heroui/react';
-import { SOCIAL_PROVIDERS, type SignInMethods, type SocialProvider } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+import { SOCIAL_PROVIDERS, type SignInMethods, type SocialProvider } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import { useEffect, useState } from 'react';
 
 import { authClient, runAuthCall, runAuthCallFor } from '../../lib/browser/auth-client';

@@ -11,13 +11,9 @@ import {
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  attempt,
-  doorControllerCreateGate,
-  doorControllerUpdateGate,
-} from '@ticketpulse/api-client';
-import { gateInputSchema, type GateInput, type GateView } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { attempt, doorControllerCreateGate, doorControllerUpdateGate } from '@mela/api-client';
+import { gateInputSchema, type GateInput, type GateView } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 

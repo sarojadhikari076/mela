@@ -1,9 +1,9 @@
-import { StatusScreen } from '@ticketpulse/ui';
+import { StatusScreen } from '@mela/ui';
 import type { Metadata } from 'next';
 
 import { ButtonLink } from '../shared/button-link';
 
-export const metadata: Metadata = { title: 'Page not found · TicketPulse' };
+export const metadata: Metadata = { title: 'Page not found · Mela' };
 
 export default function NotFound() {
   return (

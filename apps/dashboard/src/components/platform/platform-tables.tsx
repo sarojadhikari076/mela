@@ -9,10 +9,10 @@ import type {
   PlatformOrder,
   PlatformOrganization,
   PlatformUser,
-} from '@ticketpulse/contracts';
-import { ORDER_STATUS_LABELS, PLATFORM_ROLE_LABELS } from '@ticketpulse/contracts';
-import { formatCount, formatMoney } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { ORDER_STATUS_LABELS, PLATFORM_ROLE_LABELS } from '@mela/contracts';
+import { formatCount, formatMoney } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 

@@ -1,5 +1,5 @@
 import { Alert, Chip, Paragraph } from '@heroui/react';
-import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
 import {
   formatCount,
   formatDate,
@@ -7,7 +7,7 @@ import {
   formatLongDate,
   formatMoney,
   formatPlural,
-} from '@ticketpulse/i18n';
+} from '@mela/i18n';
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
@@ -21,7 +21,7 @@ import { Kpi, KpiGroup } from '../../../../../shared/charts/kpi';
 import { Panel } from '../../../../../shared/panel';
 import { PageHeader } from '../../../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Organisation · Platform · TicketPulse' };
+export const metadata: Metadata = { title: 'Organisation · Platform · Mela' };
 
 const LONDON = { timeZone: 'Europe/London' };
 
@@ -121,7 +121,7 @@ export default async function PlatformOrganizationPage({ params }: PlatformOrgan
           </ul>
         </Panel>
 
-        <Panel description="Only TicketPulse staff see these" title="Support notes">
+        <Panel description="Only Mela staff see these" title="Support notes">
           <div className="flex flex-col gap-4">
             <NoteForm organizationId={organization.id} />
             {notes.length > 0 && (
@@ -143,7 +143,7 @@ export default async function PlatformOrganizationPage({ params }: PlatformOrgan
         </Panel>
       </div>
 
-      <Panel description="What TicketPulse staff changed here, and on its events" title="History">
+      <Panel description="What Mela staff changed here, and on its events" title="History">
         {history.length === 0 ? (
           <Paragraph size="sm" className="text-muted">
             Nothing yet.

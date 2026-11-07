@@ -1,4 +1,3 @@
-import { Injectable, Logger } from '@nestjs/common';
 import {
   ISSUE_KIND_LABELS,
   issueReferenceSchema,
@@ -6,7 +5,8 @@ import {
   type ReporterIssue,
   type ReporterMessageInput,
   type ReportIssue,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';
@@ -193,7 +193,7 @@ export class ReporterIssuesService {
       messages.push({
         authorType: 'SYSTEM',
         authorId: null,
-        authorName: 'TicketPulse',
+        authorName: 'Mela',
         body: `${issue.reporterName} replied, so this opened again`,
         isInternal: false,
       });

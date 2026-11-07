@@ -8,10 +8,10 @@
  * trading name and an address instead.
  */
 export const LEGAL = {
-  entityName: process.env.LEGAL_ENTITY_NAME ?? 'TicketPulse',
+  entityName: process.env.LEGAL_ENTITY_NAME ?? 'Mela',
   entityDetails: process.env.LEGAL_ENTITY_DETAILS ?? '',
-  contactEmail: process.env.LEGAL_CONTACT_EMAIL ?? 'support@ticketpulse.co.uk',
-  privacyEmail: process.env.LEGAL_PRIVACY_EMAIL ?? 'privacy@ticketpulse.co.uk',
+  contactEmail: process.env.LEGAL_CONTACT_EMAIL ?? 'support@mela.co.uk',
+  privacyEmail: process.env.LEGAL_PRIVACY_EMAIL ?? 'privacy@mela.co.uk',
 } as const;
 
 /** The date on every legal page. One date, so they can't claim different versions. */

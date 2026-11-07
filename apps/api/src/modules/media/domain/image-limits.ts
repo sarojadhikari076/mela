@@ -1,4 +1,4 @@
-import type { ImageKind } from '@ticketpulse/contracts';
+import type { ImageKind } from '@mela/contracts';
 
 export type ImageLimits = { maxWidth: number; maxHeight: number };
 

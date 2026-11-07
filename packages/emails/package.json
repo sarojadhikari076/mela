@@ -1,5 +1,5 @@
 {
-  "name": "@ticketpulse/emails",
+  "name": "@mela/emails",
   "version": "0.0.0",
   "private": true,
   "license": "UNLICENSED",
@@ -20,13 +20,13 @@
     "preview": "tsc -p tsconfig.build.json && node scripts/preview.mjs"
   },
   "dependencies": {
-    "@ticketpulse/contracts": "workspace:*",
+    "@mela/contracts": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-email": "catalog:"
   },
   "devDependencies": {
-    "@ticketpulse/config": "workspace:*",
+    "@mela/config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

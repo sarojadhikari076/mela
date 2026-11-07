@@ -1,11 +1,6 @@
+import type { CategoryInput, CategoryList, CategoryStarter, CategoryView } from '@mela/contracts';
+import { CATEGORY_STARTERS } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type {
-  CategoryInput,
-  CategoryList,
-  CategoryStarter,
-  CategoryView,
-} from '@ticketpulse/contracts';
-import { CATEGORY_STARTERS } from '@ticketpulse/contracts';
 
 import { parseVersion } from '#core/http/if-match.js';
 

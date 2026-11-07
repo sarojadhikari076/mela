@@ -13,7 +13,7 @@ import {
   TextField,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, checkoutsControllerSaveDetails } from '@ticketpulse/api-client';
+import { attempt, checkoutsControllerSaveDetails } from '@mela/api-client';
 import {
   checkoutDetailsSchema,
   checkoutSchema,
@@ -21,8 +21,8 @@ import {
   suggestEmail,
   type CheckoutDetails,
   type CheckoutView,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem, Shown, swapFrom } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField, Problem, Shown, swapFrom } from '@mela/ui';
 import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Controller, useForm, type Control } from 'react-hook-form';
 

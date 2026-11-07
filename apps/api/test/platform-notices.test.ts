@@ -192,18 +192,18 @@ describe('who hears it, and whether anyone does', () => {
   });
 
   it('tells the people who answer for the organisation, and where to appeal', async () => {
-    await handlerWith('support@ticketpulse.test').send({ ...suspended, organizationId });
+    await handlerWith('support@mela.test').send({ ...suspended, organizationId });
 
     expect(sent.map(({ to }) => to)).toEqual([owner.email]);
     expect(sent[0]?.subject).toContain('Harbour Sound Co.');
-    expect(sent[0]?.html).toContain('support@ticketpulse.test');
+    expect(sent[0]?.html).toContain('support@mela.test');
     expect(sent[0]?.html).toContain('Chargebacks over the threshold');
   });
 
   it('tells the person themselves when it is their account', async () => {
     const person = await createAccount(app);
 
-    await handlerWith('support@ticketpulse.test').send({
+    await handlerWith('support@mela.test').send({
       kind: 'ACCOUNT_DISABLED',
       userId: person.id,
       reason: 'Signed up to resell',
@@ -211,7 +211,7 @@ describe('who hears it, and whether anyone does', () => {
     });
 
     expect(sent.map(({ to }) => to)).toEqual([person.email]);
-    expect(sent[0]?.html).toContain('support@ticketpulse.test');
+    expect(sent[0]?.html).toContain('support@mela.test');
   });
 
   it('never tells finance or door staff that the organisation was suspended', async () => {
@@ -224,7 +224,7 @@ describe('who hears it, and whether anyone does', () => {
       .set('X-Forwarded-For', anyAddress())
       .send({ userId: member.id, role: 'finance' });
 
-    await handlerWith('support@ticketpulse.test').send({ ...suspended, organizationId });
+    await handlerWith('support@mela.test').send({ ...suspended, organizationId });
 
     expect(sent.map(({ to }) => to)).not.toContain(member.email);
   });

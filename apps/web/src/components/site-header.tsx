@@ -1,4 +1,4 @@
-import { Logo, ThemeSegment } from '@ticketpulse/ui';
+import { Logo, ThemeSegment } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 
@@ -12,7 +12,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-separator bg-background/90 backdrop-blur-sm print:hidden">
       <div className="mx-auto flex h-14 w-full max-w-site items-center justify-between gap-4 px-4 sm:px-8">
-        <Link aria-label="TicketPulse home" className="rounded-md" href="/">
+        <Link aria-label="Mela home" className="rounded-md" href="/">
           <Logo />
         </Link>
         <div className="flex items-center gap-4 sm:gap-6">

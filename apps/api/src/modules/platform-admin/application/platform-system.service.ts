@@ -1,5 +1,5 @@
+import type { PlatformQueue, PlatformSystem } from '@mela/contracts';
 import { Injectable, type OnModuleDestroy } from '@nestjs/common';
-import type { PlatformQueue, PlatformSystem } from '@ticketpulse/contracts';
 import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 

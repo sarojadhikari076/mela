@@ -18,7 +18,7 @@ import { defineConfig } from 'vitest/config';
  * reach is a component test.
  *
  * It needs the Chromium that `pnpm test:e2e` already asks for:
- * `pnpm --filter @ticketpulse/web exec playwright install chromium`.
+ * `pnpm --filter @mela/web exec playwright install chromium`.
  */
 export default defineConfig({
   /**
@@ -39,7 +39,7 @@ export default defineConfig({
     /**
      * Named so Vite does not discover them mid-run and reload the page under a test, which it
      * warns about and which would be a flake on every cold cache — so, in CI, every run.
-     * `@casl/ability` reaches here through `@ticketpulse/contracts` rather than directly, so it
+     * `@casl/ability` reaches here through `@mela/contracts` rather than directly, so it
      * is named through its importer, which is how Vite can resolve it.
      */
     include: [
@@ -47,7 +47,7 @@ export default defineConfig({
       'zod',
       'react',
       'react-dom/client',
-      '@ticketpulse/contracts > @casl/ability',
+      '@mela/contracts > @casl/ability',
     ],
   },
   test: {

@@ -10,8 +10,8 @@ import {
   TableRow,
   TableScrollContainer,
 } from '@heroui/react';
-import type { PlatformQueue } from '@ticketpulse/contracts';
-import { formatCount } from '@ticketpulse/i18n';
+import type { PlatformQueue } from '@mela/contracts';
+import { formatCount } from '@mela/i18n';
 
 import { RetryQueueButton } from './platform-actions';
 

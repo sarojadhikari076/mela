@@ -1,6 +1,6 @@
 # 17. Credentials Setup
 
-How to get every outside key TicketPulse needs, where it goes, and how to check it worked. Written for someone who has never set these up before. Each section says what you get, why, the steps, and how to test.
+How to get every outside key Mela needs, where it goes, and how to check it worked. Written for someone who has never set these up before. Each section says what you get, why, the steps, and how to test.
 
 ## How secrets work here
 
@@ -19,7 +19,7 @@ If you'd rather not paste a secret into a chat with Claude, put it in `.env` you
 
 **How it works.** When you turn it on, the API makes a secret, shows it as a QR code, and your app stores it. Every 30 seconds, your app and the API each work out a 6-digit code from that secret and the time, so they agree without talking to each other. The secret and the backup codes are stored encrypted with `BETTER_AUTH_SECRET`. Ten wrong codes lock the account for 15 minutes.
 
-**`TWO_FACTOR_REQUIRED`.** Doc 09 requires it for owners, admins and finance. It's on unless set to `off`. Local `.env` files set it to `off`, so the seeded accounts sign in with a password alone. To see the rule working, set it to `on` and restart `pnpm dev`: signing in as `admin@ticketpulse.com` goes straight to Security, and nothing else opens until 2FA is set up. Set it back to `off` afterwards, or turn 2FA off again on Security, because the browser tests sign in as admin with a password.
+**`TWO_FACTOR_REQUIRED`.** Doc 09 requires it for owners, admins and finance. It's on unless set to `off`. Local `.env` files set it to `off`, so the seeded accounts sign in with a password alone. To see the rule working, set it to `on` and restart `pnpm dev`: signing in as `admin@mela.com` goes straight to Security, and nothing else opens until 2FA is set up. Set it back to `off` afterwards, or turn 2FA off again on Security, because the browser tests sign in as admin with a password.
 
 **Accounts that only use Google or Apple** aren't asked for a code, because Google or Apple has already checked who it is. Doc 14, decision 249.
 
@@ -28,17 +28,17 @@ If you'd rather not paste a secret into a chat with Claude, put it in `.env` you
 **What you get:** a client ID and a client secret. **Cost:** free. **Works on localhost:** yes.
 
 1. Go to https://console.cloud.google.com and sign in with your Google account.
-2. At the top, open the project picker and choose **New project**. Name it `TicketPulse`, then select it.
+2. At the top, open the project picker and choose **New project**. Name it `Mela`, then select it.
 3. Open the menu, then **Google Auth Platform**. If it asks you to get started, fill in:
-   - **App name:** TicketPulse
+   - **App name:** Mela
    - **User support email:** your email
    - **Audience:** External
    - **Contact email:** your email
 4. Under **Audience**, leave it in **Testing**, and add your own Gmail address under **Test users**. Only test users can sign in while it's in testing, which is what you want for now.
-5. Under **Data access**, nothing needs adding. TicketPulse only asks for `openid`, `email` and `profile`, which need no review by Google.
+5. Under **Data access**, nothing needs adding. Mela only asks for `openid`, `email` and `profile`, which need no review by Google.
 6. Under **Clients**, choose **Create client**:
    - **Application type:** Web application
-   - **Name:** TicketPulse local
+   - **Name:** Mela local
    - **Authorised JavaScript origins:** `http://localhost:3001`
    - **Authorised redirect URIs:** `http://localhost:4000/v1/auth/callback/google`
 7. Choose **Create**. Copy the **Client ID** and **Client secret**. Google only shows the secret in full now, so copy it before closing.
@@ -60,7 +60,7 @@ If you'd rather not paste a secret into a chat with Claude, put it in `.env` you
 3. Sign out. Sign up with a password using the same Gmail address: it says the account exists. Sign in with Google instead.
 4. Make a password account with a different address, sign in, and open **Security** from the account menu. **Connected accounts** lists Google. **Connect** only works with a Google account whose email matches.
 
-**At the release gate:** create a second client, `TicketPulse production`, with `https://app.<domain>` as the origin and `https://api.<domain>/v1/auth/callback/google` as the redirect URI. Then choose **Publish app** under **Audience**, so anyone can sign in. Google asks for a privacy policy and terms link on **Branding** first.
+**At the release gate:** create a second client, `Mela production`, with `https://app.<domain>` as the origin and `https://api.<domain>/v1/auth/callback/google` as the redirect URI. Then choose **Publish app** under **Audience**, so anyone can sign in. Google asks for a privacy policy and terms link on **Branding** first.
 
 ## Sign in with Apple
 
@@ -70,22 +70,22 @@ If you'd rather not paste a secret into a chat with Claude, put it in `.env` you
 2. Your **Team ID** is at the top right of https://developer.apple.com/account, under your name. It's 10 characters.
 3. Go to **Certificates, Identifiers & Profiles**, then **Identifiers**, then **+**:
    - Choose **App IDs**, then **App**.
-   - **Description:** TicketPulse. **Bundle ID:** explicit, `com.ticketpulse.app` or your own reverse domain.
+   - **Description:** Mela. **Bundle ID:** explicit, `com.mela.app` or your own reverse domain.
    - Tick **Sign in with Apple** under Capabilities. Continue and register.
 4. **Identifiers**, then **+** again:
-   - Choose **Services IDs**. **Description:** TicketPulse web sign-in. **Identifier:** `com.ticketpulse.signin`. This identifier is your `APPLE_CLIENT_ID`.
+   - Choose **Services IDs**. **Description:** Mela web sign-in. **Identifier:** `com.mela.signin`. This identifier is your `APPLE_CLIENT_ID`.
    - Register it, open it, tick **Sign in with Apple**, and choose **Configure**:
      - **Primary App ID:** the one from step 3.
-     - **Domains and Subdomains:** your API's domain, such as `api.staging.ticketpulse.co.uk`. No `https://`.
-     - **Return URLs:** `https://api.staging.ticketpulse.co.uk/v1/auth/callback/apple`
+     - **Domains and Subdomains:** your API's domain, such as `api.staging.mela.co.uk`. No `https://`.
+     - **Return URLs:** `https://api.staging.mela.co.uk/v1/auth/callback/apple`
    - Save, then Continue and Save.
 5. **Keys**, then **+**:
-   - **Key name:** TicketPulse sign in. Tick **Sign in with Apple**, choose **Configure**, and pick the App ID from step 3.
+   - **Key name:** Mela sign in. Tick **Sign in with Apple**, choose **Configure**, and pick the App ID from step 3.
    - Register, then **Download**. You get a file named `AuthKey_XXXXXXXXXX.p8`. **Apple lets you download it only once**, so keep it in a password manager. The 10 characters in its name are your **Key ID**.
 6. Add all four to the environment. The key has line breaks, which an environment variable can carry as `\n`:
 
    ```
-   APPLE_CLIENT_ID=com.ticketpulse.signin
+   APPLE_CLIENT_ID=com.mela.signin
    APPLE_TEAM_ID=ABCDE12345
    APPLE_KEY_ID=XXXXXXXXXX
    APPLE_PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\nMIGT...\n-----END PRIVATE KEY-----
@@ -97,7 +97,7 @@ If you'd rather not paste a secret into a chat with Claude, put it in `.env` you
 
 **Why there are four values.** Google gives a fixed secret. Apple instead has the API sign a short token with your `.p8` key each time it starts, naming your team and Services ID, and that token acts as the secret. Apple accepts one for up to six months, so the API makes one lasting 180 days, and **the API must restart at least every 180 days**. Every deploy restarts it. Doc 16 has the risk.
 
-**What's different about Apple.** People can choose **Hide My Email**, so the address you see is a random `@privaterelay.appleid.com` one that forwards to them. Apple sends the person's name only the first time they sign in, and TicketPulse uses the start of the email if it never arrives.
+**What's different about Apple.** People can choose **Hide My Email**, so the address you see is a random `@privaterelay.appleid.com` one that forwards to them. Apple sends the person's name only the first time they sign in, and Mela uses the start of the email if it never arrives.
 
 **Test it, on staging.** **Continue with Apple** appears on sign-in. It opens Apple's page, and returns signed in.
 
@@ -105,7 +105,7 @@ If you'd rather not paste a secret into a chat with Claude, put it in `.env` you
 
 **What you get:** nothing to copy. **Cost:** free, with Stripe's usual card fees. **Works on localhost:** no. Both need HTTPS and a domain registered with Stripe.
 
-TicketPulse charges on each organiser's own Stripe account (doc 14, decision 008), so Stripe shows the wallet buttons only on a domain registered on that organiser's account, not just ours. **The API does this for you.** When an organiser's account can take payments, the next account refresh, from the webhook or the hourly run, registers the storefront's domain on it and saves it in `payment_account.wallet_domain`. If Stripe refuses, it logs a warning and tries again the next hour.
+Mela charges on each organiser's own Stripe account (doc 14, decision 008), so Stripe shows the wallet buttons only on a domain registered on that organiser's account, not just ours. **The API does this for you.** When an organiser's account can take payments, the next account refresh, from the webhook or the hourly run, registers the storefront's domain on it and saves it in `payment_account.wallet_domain`. If Stripe refuses, it logs a warning and tries again the next hour.
 
 The domain is `WEB_URL`'s host. Set `STRIPE_WALLET_DOMAIN` only when the storefront is served from somewhere else. Locally, `localhost` is skipped, because Stripe can't reach it to check.
 

@@ -14,9 +14,9 @@ import {
   Label,
   toast,
 } from '@heroui/react';
-import type { OrganizationRole, PlatformRole } from '@ticketpulse/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
-import { ThemeSegment } from '@ticketpulse/ui';
+import type { OrganizationRole, PlatformRole } from '@mela/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
+import { ThemeSegment } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
@@ -34,7 +34,7 @@ export type UserMenuProps = {
   email: string;
   /** Missing during setup, before there's an organisation. */
   role?: OrganizationRole;
-  /** TicketPulse staff, who can open the platform console from here. */
+  /** Mela staff, who can open the platform console from here. */
   platformRole?: PlatformRole | null;
 };
 

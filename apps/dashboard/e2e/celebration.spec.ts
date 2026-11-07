@@ -47,7 +47,7 @@ test.describe('the confirmation', () => {
       await expect(page.locator('main canvas')).toHaveCount(0);
 
       // The page that says the purchase worked was never waiting on any of it.
-      await expect(page.getByText(/TP-[A-Z2-9]{6}/)).toBeVisible();
+      await expect(page.getByText(/ME-[A-Z2-9]{6}/)).toBeVisible();
       await expect(page.getByRole('link', { name: 'View your tickets' })).toBeVisible();
     });
   });

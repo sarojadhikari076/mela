@@ -1,9 +1,9 @@
 'use client';
 
 import { Disclosure, Paragraph } from '@heroui/react';
-import type { CheckoutView } from '@ticketpulse/contracts';
-import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
-import { AnimatedNumber } from '@ticketpulse/ui';
+import type { CheckoutView } from '@mela/contracts';
+import { formatLongDate, formatMoney, formatTime } from '@mela/i18n';
+import { AnimatedNumber } from '@mela/ui';
 import { useState } from 'react';
 
 import { EventImage } from '../event-image';

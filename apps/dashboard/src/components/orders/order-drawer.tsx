@@ -9,14 +9,14 @@ import {
   Paragraph,
   Skeleton,
 } from '@heroui/react';
-import { useQueries, useQueryClient } from '@tanstack/react-query';
-import { problemOf } from '@ticketpulse/api-client';
+import { problemOf } from '@mela/api-client';
 import {
   ordersControllerFindOptions,
   ordersControllerSensitiveAnswersOptions,
-} from '@ticketpulse/api-client/query';
-import { orderDetailSchema } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+} from '@mela/api-client/query';
+import { orderDetailSchema } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 

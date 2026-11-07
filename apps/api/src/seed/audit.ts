@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@ticketpulse/db';
+import type { PrismaClient } from '@mela/db';
 
 type SeedAuditLogArgs = { id: string; name: string; email: string };
 

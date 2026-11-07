@@ -1,6 +1,6 @@
+import type { CategoryInput, CategoryView } from '@mela/contracts';
+import { MAX_CATEGORIES_PER_EVENT } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { CategoryInput, CategoryView } from '@ticketpulse/contracts';
-import { MAX_CATEGORIES_PER_EVENT } from '@ticketpulse/contracts';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';

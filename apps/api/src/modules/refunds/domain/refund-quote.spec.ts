@@ -1,4 +1,4 @@
-import type { RefundSelection } from '@ticketpulse/contracts';
+import type { RefundSelection } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { RefundSelectionInvalidError } from './refund-errors.js';

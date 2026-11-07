@@ -1,7 +1,3 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
-import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
-import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import {
   invitationListSchema,
   invitationPreviewSchema,
@@ -9,13 +5,17 @@ import {
   invitationTokenSchema,
   inviteMemberSchema,
   membershipSchema,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import type {
   InvitationList,
   InvitationPreview,
   InvitationView,
   Membership,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Authenticated, Public, RequireAbility } from '#core/authorization/policy.js';

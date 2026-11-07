@@ -1,6 +1,6 @@
+import { describeRefundPolicy } from '@mela/contracts';
+import { formatLongDate, formatTime } from '@mela/i18n';
 import { Injectable, Logger } from '@nestjs/common';
-import { describeRefundPolicy } from '@ticketpulse/contracts';
-import { formatLongDate, formatTime } from '@ticketpulse/i18n';
 import { ClsService } from 'nestjs-cls';
 import sharp from 'sharp';
 

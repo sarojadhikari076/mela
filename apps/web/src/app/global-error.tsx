@@ -1,6 +1,6 @@
 'use client';
 
-import { GlobalErrorDocument, type GlobalErrorProps } from '@ticketpulse/ui';
+import { GlobalErrorDocument, type GlobalErrorProps } from '@mela/ui';
 
 import './globals.css';
 

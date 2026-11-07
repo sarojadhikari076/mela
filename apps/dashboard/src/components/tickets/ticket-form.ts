@@ -9,9 +9,9 @@ import {
   TICKET_VISIBILITIES,
   DEFAULT_MAX_PER_ORDER,
   type TicketTypeInput,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
-import { formatAmount, money, parseAmount } from '@ticketpulse/pricing';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
+import { formatAmount, money, parseAmount } from '@mela/pricing';
 import { z } from 'zod';
 
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';

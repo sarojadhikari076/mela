@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { buyerDataExportSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import { buyerDataExportSchema } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -52,7 +52,7 @@ describe('a buyer asks for their own data', () => {
         organizationId,
         eventId,
         checkoutId: randomUUID(),
-        code: `TP-${randomUUID().slice(0, 6).toUpperCase()}`,
+        code: `ME-${randomUUID().slice(0, 6).toUpperCase()}`,
         status: 'PAID',
         firstName: 'Ada',
         lastName: 'Byron',

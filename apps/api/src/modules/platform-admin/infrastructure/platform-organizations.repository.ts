@@ -1,5 +1,4 @@
-import { Injectable } from '@nestjs/common';
-import { organizationRoleSchema } from '@ticketpulse/contracts';
+import { organizationRoleSchema } from '@mela/contracts';
 import type {
   ListPlatformEventsQuery,
   ListPlatformOrganizationsQuery,
@@ -8,8 +7,9 @@ import type {
   PlatformOrganization,
   PlatformOrganizationDetail,
   PlatformOrganizationList,
-} from '@ticketpulse/contracts';
-import { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
@@ -43,7 +43,7 @@ const ORGANIZATION_SELECT = {
 type OrganizationRow = Prisma.OrganizationGetPayload<{ select: typeof ORGANIZATION_SELECT }>;
 
 /**
- * Who sells on TicketPulse, and what they have on sale. Staff search these across every
+ * Who sells on Mela, and what they have on sale. Staff search these across every
  * organisation, so nothing here is tenant-scoped; the writes that suspend an organisation or take
  * an event down belong to the modules that own those tables (doc 14, decision 271).
  */

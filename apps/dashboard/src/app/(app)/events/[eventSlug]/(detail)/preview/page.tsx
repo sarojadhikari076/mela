@@ -1,12 +1,12 @@
-import { roleCan } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { roleCan } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { EventPreviewWorkspace } from '../../../../../../components/events/event-preview-workspace';
 import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 import { getCategories, getTicketTypes } from '../../../../../../lib/server/session';
 
-export const metadata: Metadata = { title: 'Preview · TicketPulse' };
+export const metadata: Metadata = { title: 'Preview · Mela' };
 
 const EDITABLE_STATUSES = new Set(['DRAFT', 'PUBLISHED']);
 

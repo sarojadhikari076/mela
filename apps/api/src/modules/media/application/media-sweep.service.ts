@@ -1,5 +1,5 @@
+import type { Prisma } from '@mela/db';
 import { Injectable, Logger } from '@nestjs/common';
-import type { Prisma } from '@ticketpulse/db';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { Clock } from '#core/time/clock.js';

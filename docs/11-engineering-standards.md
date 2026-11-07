@@ -70,9 +70,9 @@ they did by hand. Each suite gets a database of its own, created for the run and
 | Suite | Database | Redis | Storage |
 |---|---|---|---|
 | `pnpm test:integration` | A Postgres container per run, behind its own PgBouncer, through Testcontainers | Its own container | Its own container |
-| `pnpm test:e2e` | `ticketpulse_e2e`, dropped and recreated by `scripts/e2e.sh`, pooled by `pgbouncer-e2e` on port 6545 | Database 1 on the shared container, flushed each run | `ticketpulse-e2e-*` buckets |
+| `pnpm test:e2e` | `mela_e2e`, dropped and recreated by `scripts/e2e.sh`, pooled by `pgbouncer-e2e` on port 6545 | Database 1 on the shared container, flushed each run | `mela-e2e-*` buckets |
 | `pnpm test:e2e:dev` | The development database | The development Redis | The development buckets |
-| `pnpm dev` | `ticketpulse` | Database 0 | `ticketpulse-*` buckets |
+| `pnpm dev` | `mela` | Database 0 | `mela-*` buckets |
 
 The browser suite's settings live in `.env.e2e`, which `scripts/e2e.sh` exports over `.env`. Node's
 env-file loading never overwrites a variable that is already set, so an exported value wins; a task

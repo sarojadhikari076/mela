@@ -1,8 +1,8 @@
+import { onboardingLinkSchema, payoutAccountSchema } from '@mela/contracts';
+import type { OnboardingLink, PayoutAccount } from '@mela/contracts';
 import { Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
-import { onboardingLinkSchema, payoutAccountSchema } from '@ticketpulse/contracts';
-import type { OnboardingLink, PayoutAccount } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

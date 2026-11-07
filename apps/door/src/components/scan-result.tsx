@@ -6,8 +6,8 @@ import {
   CloudSlash,
   TriangleExclamationFill,
 } from '@gravity-ui/icons';
-import type { ScanOutcome, ScanResult } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import type { ScanOutcome, ScanResult } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 
 type Tone = 'good' | 'warn' | 'bad';
 

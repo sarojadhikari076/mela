@@ -14,8 +14,7 @@ import {
   Paragraph,
   Skeleton,
 } from '@heroui/react';
-import { useQuery } from '@tanstack/react-query';
-import { ordersControllerTicketSalesOptions } from '@ticketpulse/api-client/query';
+import { ordersControllerTicketSalesOptions } from '@mela/api-client/query';
 import {
   type CategoryView,
   type OptionGroupView,
@@ -23,8 +22,9 @@ import {
   type PoolView,
   type TicketSales,
   ticketSalesSchema,
-} from '@ticketpulse/contracts';
-import { formatCount, formatLongDate, formatMoney } from '@ticketpulse/i18n';
+} from '@mela/contracts';
+import { formatCount, formatLongDate, formatMoney } from '@mela/i18n';
+import { useQuery } from '@tanstack/react-query';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { type ReactNode } from 'react';

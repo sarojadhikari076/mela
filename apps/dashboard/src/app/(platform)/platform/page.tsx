@@ -1,6 +1,6 @@
 import { CircleCheck, TriangleExclamation } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
-import { formatCount, formatMoney } from '@ticketpulse/i18n';
+import { formatCount, formatMoney } from '@mela/i18n';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
@@ -21,7 +21,7 @@ export default async function PlatformOverviewPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        description="How TicketPulse is doing, across every organisation, over the last 30 days."
+        description="How Mela is doing, across every organisation, over the last 30 days."
         title="Platform overview"
       />
 

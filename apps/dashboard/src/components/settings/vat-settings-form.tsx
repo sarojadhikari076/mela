@@ -3,16 +3,16 @@
 import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, organizationsControllerSetVatSettings } from '@ticketpulse/api-client';
+import { attempt, organizationsControllerSetVatSettings } from '@mela/api-client';
 import {
   VAT_RATES_BP,
   vatNumberSchema,
   vatSettingsSchema,
   type VatSettings,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
-import { calculatePrice, money, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
+import { calculatePrice, money, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';

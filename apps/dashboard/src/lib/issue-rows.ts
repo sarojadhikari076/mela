@@ -1,5 +1,5 @@
-import type { IssueList } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import type { IssueList } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 
 /** "Last activity", formatted here so the server and browser agree. */
 export function withWhen(page: IssueList) {

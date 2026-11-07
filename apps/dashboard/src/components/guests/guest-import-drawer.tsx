@@ -19,15 +19,15 @@ import {
   guestsControllerConfirmImport,
   guestsControllerPreview,
   guestsControllerTemplate,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   GUEST_IMPORT_MAX_BYTES,
   guestImportPreviewSchema,
   type GuestImportPreview,
   type GuestImportRow,
-} from '@ticketpulse/contracts';
-import { formatCount } from '@ticketpulse/i18n';
-import { Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatCount } from '@mela/i18n';
+import { Problem } from '@mela/ui';
 import { useEffect, useState } from 'react';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';
 import { useForm, useWatch } from 'react-hook-form';

@@ -1,4 +1,4 @@
-import type { CheckoutView } from '@ticketpulse/contracts';
+import type { CheckoutView } from '@mela/contracts';
 
 /**
  * Doc 18's Phase 5, item 5. A checkout as the API sends it, with an override for what a test is

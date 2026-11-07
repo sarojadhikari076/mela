@@ -1,6 +1,6 @@
 # 00. Start Here
 
-TicketPulse is a self-serve ticketing platform for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices. Festivals get something the cheap tools rarely do well: real payment plans.
+Mela is a self-serve ticketing platform for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices. Festivals get something the cheap tools rarely do well: real payment plans.
 
 **The `docs/` folder in this repository is the single source of truth for people and AI.** Check the relevant doc before planning or working on any feature, and update it in the same commits as the change. There is no other copy of these docs.
 
@@ -95,4 +95,4 @@ what phase it's in and what comes next. Docs 19 and 20 hold the detail it points
 | Ticket | One issued admission for one attendee, with a signed QR code. `IssuedTicket` in code |
 | Payment plan | An order paid through a deposit and scheduled instalments |
 | Scan | One attempt to admit a ticket at the door |
-| Platform fee | TicketPulse's revenue on each sale |
+| Platform fee | Mela's revenue on each sale |

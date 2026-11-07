@@ -1,6 +1,6 @@
+import type { BrandColorId, PublicEventCard } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
-import type { BrandColorId, PublicEventCard } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
@@ -18,7 +18,7 @@ type TakedownResult = {
 };
 
 /**
- * The reads and writes that cross organisations: what a buyer sees, and what TicketPulse's own
+ * The reads and writes that cross organisations: what a buyer sees, and what Mela's own
  * staff decide about it. Every one of these is unscoped on purpose, which is why they are here and
  * not on `EventsRepository`, where the tenant client refuses anything it cannot scope.
  */
@@ -100,7 +100,7 @@ export class PublicEventsRepository {
   }
 
   /**
-   * For TicketPulse staff, in their transaction so the platform log is written with the change.
+   * For Mela staff, in their transaction so the platform log is written with the change.
    * Null if there's no such event.
    */
   async setDiscovery(

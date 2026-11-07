@@ -1,5 +1,5 @@
+import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@ticketpulse/db';
 
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 

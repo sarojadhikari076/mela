@@ -1,5 +1,5 @@
 import { Paragraph } from '@heroui/react';
-import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
+import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 import type { Metadata } from 'next';
 
 import {
@@ -21,9 +21,9 @@ const EXAMPLE = gbp(
 );
 
 export const metadata: Metadata = {
-  title: 'Organiser terms | TicketPulse',
+  title: 'Organiser terms',
   description:
-    'The agreement between TicketPulse and an organiser selling tickets through it: what we each do, what we charge, and how it ends.',
+    'The agreement between Mela and an organiser selling tickets through it: what we each do, what we charge, and how it ends.',
   alternates: { canonical: '/organiser-terms' },
   openGraph: { url: '/organiser-terms' },
 };
@@ -33,7 +33,7 @@ const SECTIONS: readonly LegalSection[] = [
     heading: 'This agreement',
     clauses: [
       text(
-        `These terms are the agreement between you and ${LEGAL.entityName} for selling tickets through TicketPulse. They apply from the moment you create an organisation, and they are accepted by using the service.`,
+        `These terms are the agreement between you and ${LEGAL.entityName} for selling tickets through Mela. They apply from the moment you create an organisation, and they are accepted by using the service.`,
       ),
       text(
         <>
@@ -75,7 +75,7 @@ const SECTIONS: readonly LegalSection[] = [
         'Money from your ticket sales is taken on your Stripe account, not ours. To sell a paid ticket you have to connect a Stripe account and accept Stripe’s own Connected Account Agreement, and Stripe decides whether to accept you.',
       ),
       text(
-        'Payouts are between you and Stripe, on Stripe’s schedule. We never hold your money, which is deliberate: if TicketPulse disappeared tomorrow, your takings would still be yours and still be with Stripe.',
+        'Payouts are between you and Stripe, on Stripe’s schedule. We never hold your money, which is deliberate: if Mela disappeared tomorrow, your takings would still be yours and still be with Stripe.',
       ),
       text(
         'Refunds are made from your balance. You need enough in it, or the refund fails and has to be retried.',
@@ -117,7 +117,7 @@ const SECTIONS: readonly LegalSection[] = [
   {
     heading: 'What you may not sell',
     clauses: [
-      text('You may not use TicketPulse for anything illegal, or for:'),
+      text('You may not use Mela for anything illegal, or for:'),
       bullets([
         'an event you have no right to sell tickets for',
         'anything that promotes hatred, violence or discrimination',
@@ -182,7 +182,7 @@ const SECTIONS: readonly LegalSection[] = [
     heading: 'Ending it',
     clauses: [
       text(
-        'You can stop using TicketPulse at any time. If you have sold tickets to an event that has not happened yet, you have to see it through or refund the buyers: ending this agreement does not end your contracts with them.',
+        'You can stop using Mela at any time. If you have sold tickets to an event that has not happened yet, you have to see it through or refund the buyers: ending this agreement does not end your contracts with them.',
       ),
       text(
         'We can end this agreement with 30 days’ notice, or immediately if you break the clause on what you may not sell, or if we are required to.',
@@ -209,7 +209,7 @@ export default function OrganiserTermsPage() {
   return (
     <LegalDocument
       sections={SECTIONS}
-      summary="The agreement between TicketPulse and an organiser selling tickets through it. You are the seller; we are the ticketing."
+      summary="The agreement between Mela and an organiser selling tickets through it. You are the seller; we are the ticketing."
       title="Organiser terms"
     >
       {LEGAL.entityDetails && (

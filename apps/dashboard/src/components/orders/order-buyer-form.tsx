@@ -2,15 +2,15 @@
 
 import { Button, Form, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, ordersControllerUpdateBuyer } from '@ticketpulse/api-client';
+import { attempt, ordersControllerUpdateBuyer } from '@mela/api-client';
 import {
   type OrderDetail,
   orderDetailSchema,
   splitName,
   type UpdateOrderBuyer,
   updateOrderBuyerSchema,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';

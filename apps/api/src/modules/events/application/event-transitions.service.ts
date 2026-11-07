@@ -1,11 +1,6 @@
+import { READINESS_LABELS } from '@mela/contracts';
+import type { EventAction, EventInput, EventReadinessCheck, EventView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import { READINESS_LABELS } from '@ticketpulse/contracts';
-import type {
-  EventAction,
-  EventInput,
-  EventReadinessCheck,
-  EventView,
-} from '@ticketpulse/contracts';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';

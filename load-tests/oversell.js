@@ -42,7 +42,7 @@ function asAdmin(path, body, extra = {}) {
 }
 
 export function setup() {
-  asAdmin('/v1/auth/sign-in/email', { email: 'admin@ticketpulse.com', password: 'Admin@123' });
+  asAdmin('/v1/auth/sign-in/email', { email: 'admin@mela.com', password: 'Admin@123' });
 
   const [organization] = http.get(`${API}/v1/organizations`).json().items;
   const base = `/v1/organizations/${organization.id}/events`;

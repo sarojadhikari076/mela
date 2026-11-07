@@ -23,9 +23,9 @@ import {
   ordersControllerResendEmail,
   organizationOrderTicketsControllerPdf,
   refundsControllerCancel,
-} from '@ticketpulse/api-client';
-import type { OrderDetail } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+} from '@mela/api-client';
+import type { OrderDetail } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';

@@ -3,7 +3,7 @@ import {
   ISSUE_KINDS,
   ISSUE_STATUS_LABELS,
   type IssueStatus,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 
 import type { ListFilter } from '../../shared/data/list-toolbar';
 

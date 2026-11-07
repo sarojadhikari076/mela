@@ -1,6 +1,6 @@
 'use client';
 
-import { useReducedMotion } from '@ticketpulse/ui';
+import { useReducedMotion } from '@mela/ui';
 import { useEffect, useRef, type RefObject } from 'react';
 
 import {

@@ -1,4 +1,4 @@
-import { HydrationMarker } from '@ticketpulse/ui';
+import { HydrationMarker } from '@mela/ui';
 import type { Metadata } from 'next';
 import { Archivo, Inter } from 'next/font/google';
 import { headers } from 'next/headers';
@@ -17,9 +17,9 @@ const displayFont = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: 'TicketPulse Dashboard',
+  title: 'Mela Dashboard',
   description: 'Set up events, sell tickets and run the door.',
-  applicationName: 'TicketPulse',
+  applicationName: 'Mela',
   robots: { index: false, follow: false },
 };
 

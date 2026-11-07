@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import type {
   OrganizationRole,
   CreateOrganizationInput,
@@ -9,9 +8,10 @@ import type {
   UpdateOrganizationInput,
   UpdateMemberRoleInput,
   VatSettings,
-} from '@ticketpulse/contracts';
-import { brandColor, canGrantRole, canManageMember, isUuid } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import { brandColor, canGrantRole, canManageMember, isUuid } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -280,7 +280,7 @@ export class OrganizationsService {
 
   /**
    * Who speaks for an organisation, for a notice that is about the organisation rather than about
-   * one person: the owner and the admins. TicketPulse staff use this to tell a team that their
+   * one person: the owner and the admins. Mela staff use this to tell a team that their
    * organisation was suspended or an event taken down (doc 18, Phase 7 item 6), so it takes the
    * id rather than reading the tenant context — staff are not a member of it.
    */
@@ -290,7 +290,7 @@ export class OrganizationsService {
     return members.filter(({ role }) => RESPONSIBLE.includes(role)).map(({ userId }) => userId);
   }
 
-  /** TicketPulse staff only. See `OrganizationsRepository.setSuspension`. */
+  /** Mela staff only. See `OrganizationsRepository.setSuspension`. */
   setSuspension(
     transaction: Prisma.TransactionClient,
     organizationId: string,

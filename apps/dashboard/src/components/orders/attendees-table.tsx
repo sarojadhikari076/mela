@@ -2,9 +2,9 @@
 
 import { Persons } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
-import { ordersControllerExportAttendees } from '@ticketpulse/api-client';
-import type { Attendee, Page } from '@ticketpulse/contracts';
-import { EmptyState } from '@ticketpulse/ui';
+import { ordersControllerExportAttendees } from '@mela/api-client';
+import type { Attendee, Page } from '@mela/contracts';
+import { EmptyState } from '@mela/ui';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';

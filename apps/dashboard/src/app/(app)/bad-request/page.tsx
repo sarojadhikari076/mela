@@ -1,9 +1,9 @@
-import { StatusScreen } from '@ticketpulse/ui';
+import { StatusScreen } from '@mela/ui';
 import type { Metadata } from 'next';
 
 import { ButtonLink } from '../../../shared/button-link';
 
-export const metadata: Metadata = { title: 'That link is broken · TicketPulse' };
+export const metadata: Metadata = { title: 'That link is broken · Mela' };
 
 /** Where an address that can't be right lands, such as a cut-off event link. */
 export default function BadRequest() {

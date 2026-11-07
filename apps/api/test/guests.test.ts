@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { INestApplication } from '@nestjs/common';
 import {
   attendeeListSchema,
   guestImportPreviewSchema,
@@ -11,7 +10,8 @@ import {
   orderListSchema,
   salesSummarySchema,
   type GuestView,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';

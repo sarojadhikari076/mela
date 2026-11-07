@@ -1,10 +1,10 @@
-import { Logo } from '@ticketpulse/ui';
+import { Logo } from '@mela/ui';
 import type { Metadata } from 'next';
 
 import { InvitationPanel } from '../../../components/team/invitation-panel';
 import { getCurrentUser } from '../../../lib/server/session';
 
-export const metadata: Metadata = { title: 'Your invitation · TicketPulse' };
+export const metadata: Metadata = { title: 'Your invitation · Mela' };
 
 /** Outside the app group, because someone new has no organisation yet and would be sent to setup. */
 export default async function InvitePage() {

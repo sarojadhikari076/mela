@@ -1,6 +1,6 @@
 import { FindTickets } from '../../components/find-tickets';
 
-export const metadata = { title: 'Find your tickets · TicketPulse', robots: { index: false } };
+export const metadata = { title: 'Find your tickets', robots: { index: false } };
 
 export default function FindTicketsPage() {
   return (

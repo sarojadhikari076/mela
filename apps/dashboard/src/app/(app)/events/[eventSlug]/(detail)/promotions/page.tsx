@@ -1,4 +1,4 @@
-import { listPromoCodesQuerySchema, roleCan } from '@ticketpulse/contracts';
+import { listPromoCodesQuerySchema, roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 
 import { PromoCodesManager } from '../../../../../../components/promotions/promo-codes-manager';
@@ -11,7 +11,7 @@ import {
 } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Promotions · TicketPulse' };
+export const metadata: Metadata = { title: 'Promotions · Mela' };
 
 export default async function EventPromotionsPage({ params, searchParams }: EventListRouteProps) {
   const { eventSlug } = await params;

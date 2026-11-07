@@ -1,8 +1,8 @@
 'use client';
 
 import { ClockArrowRotateLeft } from '@gravity-ui/icons';
-import type { AuditEntry, Page } from '@ticketpulse/contracts';
-import { EmptyState } from '@ticketpulse/ui';
+import type { AuditEntry, Page } from '@mela/contracts';
+import { EmptyState } from '@mela/ui';
 
 import { describeAuditEntry } from '../../lib/labels/audit-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';

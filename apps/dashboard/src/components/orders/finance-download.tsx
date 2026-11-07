@@ -1,6 +1,6 @@
 'use client';
 
-import { ordersControllerExportSalesByEvent } from '@ticketpulse/api-client';
+import { ordersControllerExportSalesByEvent } from '@mela/api-client';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { DownloadButton } from '../../shared/data/download-button';

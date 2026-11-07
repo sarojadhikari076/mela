@@ -1,4 +1,4 @@
-import type { Page, PageQuery } from '@ticketpulse/contracts';
+import type { Page, PageQuery } from '@mela/contracts';
 
 export const pageWindow = ({ page, pageSize }: PageQuery) => ({
   skip: (page - 1) * pageSize,

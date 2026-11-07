@@ -1,9 +1,9 @@
 'use client';
 
 import { Skeleton } from '@heroui/react';
-import type { SalesPoint } from '@ticketpulse/contracts';
-import { formatCount, formatDayMonth, formatMoney, formatMoneyCompact } from '@ticketpulse/i18n';
-import { DURATION, Segmented, useIsBrowser } from '@ticketpulse/ui';
+import type { SalesPoint } from '@mela/contracts';
+import { formatCount, formatDayMonth, formatMoney, formatMoneyCompact } from '@mela/i18n';
+import { DURATION, Segmented, useIsBrowser } from '@mela/ui';
 import { useId, useState } from 'react';
 import {
   Area,

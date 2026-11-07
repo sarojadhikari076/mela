@@ -1,6 +1,6 @@
 import { Circle, CircleCheckFill } from '@gravity-ui/icons';
 import { Card, Heading, Paragraph } from '@heroui/react';
-import type { EventReadiness, EventReadinessCheck, EventView } from '@ticketpulse/contracts';
+import type { EventReadiness, EventReadinessCheck, EventView } from '@mela/contracts';
 import type { Route } from 'next';
 
 import { READINESS_LABELS } from '../../lib/labels/event-status';

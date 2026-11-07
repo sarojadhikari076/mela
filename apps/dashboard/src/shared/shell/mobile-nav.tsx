@@ -12,7 +12,7 @@ import {
   DrawerHeading,
   DrawerRoot,
 } from '@heroui/react';
-import { Logo } from '@ticketpulse/ui';
+import { Logo } from '@mela/ui';
 import { useCallback, useState, type ReactNode } from 'react';
 
 import { ExpandedSidebarScope } from './sidebar-state';

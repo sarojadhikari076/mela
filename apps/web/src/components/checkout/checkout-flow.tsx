@@ -7,15 +7,15 @@ import {
   checkoutsControllerCancel,
   checkoutsControllerFind,
   checkoutsControllerStartPayment,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   checkoutPaymentSchema,
   checkoutSchema,
   type CheckoutPayment,
   type CheckoutView,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
-import { Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
+import { Problem } from '@mela/ui';
 import type { Route } from 'next';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';

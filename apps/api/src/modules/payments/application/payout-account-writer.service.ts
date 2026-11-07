@@ -1,6 +1,6 @@
+import type { PayoutStatus } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
-import type { PayoutStatus } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';

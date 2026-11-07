@@ -1,10 +1,5 @@
+import type { EventAction, EventReadiness, EventScheduleInput, EventView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type {
-  EventAction,
-  EventReadiness,
-  EventScheduleInput,
-  EventView,
-} from '@ticketpulse/contracts';
 
 import { Clock } from '#core/time/clock.js';
 

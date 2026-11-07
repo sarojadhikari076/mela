@@ -9,9 +9,9 @@ import {
 } from '../../components/legal/legal-document';
 
 export const metadata: Metadata = {
-  title: 'Cookies | TicketPulse',
+  title: 'Cookies',
   description:
-    'TicketPulse sets no cookies on its ticket pages and uses no analytics or advertising cookies, which is why nothing asks you to accept any.',
+    'Mela sets no cookies on its ticket pages and uses no analytics or advertising cookies, which is why nothing asks you to accept any.',
   alternates: { canonical: '/cookies' },
   openGraph: { url: '/cookies' },
 };

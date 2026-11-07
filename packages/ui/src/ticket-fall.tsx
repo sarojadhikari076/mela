@@ -31,7 +31,7 @@ export type TicketFallProps = {
  * - **It stops.** The scene says when its last stub lands and the loop ends there, leaving a
  *   still drift. This page is one a buyer leaves open — it has their order code on it — and a
  *   confetti animation looping behind it would spend a battery for as long as they do.
- * - **Only an app that wants it pays for it.** Reached at `@ticketpulse/ui/ticket-fall` rather
+ * - **Only an app that wants it pays for it.** Reached at `@mela/ui/ticket-fall` rather
  *   than through the package's barrel, and loaded with an `import()`, so three.js stays in a
  *   chunk of its own and out of any app that never shows a burst.
  * - **Nothing is lost when it cannot run.** No WebGL, data saver, a weak device or a chunk that

@@ -1,3 +1,4 @@
+import { problemSchema } from '@mela/contracts';
 import { applyDecorators } from '@nestjs/common';
 import {
   ApiConflictResponse,
@@ -9,7 +10,6 @@ import {
   ApiUnauthorizedResponse,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
-import { problemSchema } from '@ticketpulse/contracts';
 import { createZodDto } from 'nestjs-zod';
 
 /**

@@ -39,7 +39,7 @@ enum RefundPolicy {
   @@map("refund_policy")
 }
 
-// Whether TicketPulse lists a published event on its own pages. Its link works either way.
+// Whether Mela lists a published event on its own pages. Its link works either way.
 enum EventDiscovery {
   PENDING
   APPROVED
@@ -73,7 +73,7 @@ model Event {
   // link must not appear on the home page just because staff approved it (doc 03).
   isListed            Boolean        @default(false) @map("is_listed")
   discovery           EventDiscovery @default(PENDING)
-  // Taken down by TicketPulse: its page and sales stop until it's restored.
+  // Taken down by Mela: its page and sales stop until it's restored.
   takenDownAt         DateTime?      @map("taken_down_at") @db.Timestamptz
   takedownReason      String?        @map("takedown_reason")
   coverImageId        String?        @map("cover_image_id") @db.Uuid

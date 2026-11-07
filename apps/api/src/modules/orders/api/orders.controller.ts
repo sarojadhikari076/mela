@@ -1,4 +1,33 @@
 import {
+  attendeeListSchema,
+  audienceListSchema,
+  eventSalesListSchema,
+  exportOrdersQuerySchema,
+  listAttendeesQuerySchema,
+  listAudienceQuerySchema,
+  listOrdersQuerySchema,
+  listOrganizationOrdersQuerySchema,
+  orderDetailSchema,
+  orderListSchema,
+  salesSummarySchema,
+  salesTrendQuerySchema,
+  salesTrendSchema,
+  sensitiveAnswersSchema,
+  ticketSalesSchema,
+  updateOrderBuyerSchema,
+} from '@mela/contracts';
+import type {
+  AttendeeList,
+  AudienceList,
+  EventSalesList,
+  OrderDetail,
+  OrderList,
+  SalesSummary,
+  SalesTrend,
+  SensitiveAnswers,
+  TicketSales,
+} from '@mela/contracts';
+import {
   Body,
   Controller,
   Get,
@@ -19,35 +48,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import {
-  attendeeListSchema,
-  audienceListSchema,
-  eventSalesListSchema,
-  exportOrdersQuerySchema,
-  listAttendeesQuerySchema,
-  listAudienceQuerySchema,
-  listOrdersQuerySchema,
-  listOrganizationOrdersQuerySchema,
-  orderDetailSchema,
-  orderListSchema,
-  salesSummarySchema,
-  salesTrendQuerySchema,
-  salesTrendSchema,
-  sensitiveAnswersSchema,
-  ticketSalesSchema,
-  updateOrderBuyerSchema,
-} from '@ticketpulse/contracts';
-import type {
-  AttendeeList,
-  AudienceList,
-  EventSalesList,
-  OrderDetail,
-  OrderList,
-  SalesSummary,
-  SalesTrend,
-  SensitiveAnswers,
-  TicketSales,
-} from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

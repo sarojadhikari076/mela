@@ -1,5 +1,5 @@
-import type { EventView, PoolView, TicketSalesState, TicketTypeView } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import type { EventView, PoolView, TicketSalesState, TicketTypeView } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
 const COMING_UP_LIMIT = 5;

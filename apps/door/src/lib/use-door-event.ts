@@ -6,7 +6,7 @@ import {
   checkinControllerStats,
   checkinControllerSync,
   checkinControllerUndo,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   checkinStatsSchema,
   manifestSchema,
@@ -15,7 +15,7 @@ import {
   syncResultSchema,
   type CheckinStats,
   type ScanResult,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
@@ -33,7 +33,7 @@ import { ticketIdFrom } from './verify';
 /** Often enough that two doors rarely disagree, and rarely enough to spare a weak signal. */
 const SYNC_EVERY_MS = 15_000;
 const SYNC_TIMEOUT_MS = 20_000;
-const DEVICE_KEY = 'ticketpulse-door-device';
+const DEVICE_KEY = 'mela-door-device';
 
 export type ScanInput = { credential: string } | { ticketId: string };
 

@@ -31,7 +31,7 @@ import {
   listPromoBatches,
   listPromoCodes,
   listTicketTypes,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   attendeeListSchema,
   attentionListSchema,
@@ -45,7 +45,7 @@ import {
   issueListSchema,
   salesTrendSchema,
   vatSettingsSchema,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import type {
   ListAttendeesQuery,
   ListAudienceQuery,
@@ -57,8 +57,8 @@ import type {
   ListPromoCodesQuery,
   ListGuestsQuery,
   ListIssuesQuery,
-} from '@ticketpulse/contracts';
-import { formatLongDate } from '@ticketpulse/i18n';
+} from '@mela/contracts';
+import { formatLongDate } from '@mela/i18n';
 import { headers } from 'next/headers';
 import { cache } from 'react';
 

@@ -5,7 +5,7 @@
 # It runs on its own ports, from `.env.e2e`, so it does not need `pnpm dev` stopped: the owner can
 # keep testing while a run goes on. Only another run of this script clashes with it.
 #
-# The run gets its own environment, from `.env.e2e`: a `ticketpulse_e2e` database dropped and
+# The run gets its own environment, from `.env.e2e`: a `mela_e2e` database dropped and
 # recreated here, Redis database 1 and its own buckets. So a run always starts from the seed alone,
 # nothing it writes reaches the database the owner is looking at, and nothing is left to clean up.
 # `pnpm test:e2e:dev` is the exception: it drives a running `pnpm dev`, on the owner's own data.
@@ -14,7 +14,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 COMPOSE=(docker compose -f infra/compose.yaml)
-E2E_DATABASE=ticketpulse_e2e
+E2E_DATABASE=mela_e2e
 E2E_REDIS_DATABASE=1
 
 # Every process below inherits these, and they beat the values in `.env`, because neither Node's
@@ -43,13 +43,25 @@ done
 # failure to read: the product did the right thing and the wrong worker did it.
 #
 # `pnpm dev`'s own worker is fine and expected, because this script runs on its own ports so the
-# owner can keep testing (CLAUDE.md). It runs under `node --watch`; a run's worker does not, which
-# is what tells them apart.
-if pgrep -f 'dist/main-worker\.js' | while read -r pid; do
-  ps -o command= -p "$pid" | grep -qv -- '--watch' && echo "$pid"
-done | grep -q .; then
+# owner can keep testing (CLAUDE.md).
+#
+# Telling them apart needs the PARENT. `node --watch` runs the script in a child process, and that
+# child's own argv carries no `--watch` -- so a check that reads only the worker's own command line
+# marks every dev worker as a leftover and refuses to run whenever `pnpm dev` is up, which is
+# exactly the case the separate ports exist to allow.
+stray_workers() {
+  pgrep -f 'dist/main-worker\.js' | while read -r pid; do
+    parent=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+    case "$(ps -o command= -p "$pid" 2>/dev/null)$(ps -o command= -p "${parent:-1}" 2>/dev/null)" in
+      *--watch*) ;;
+      *) ps -o pid=,command= -p "$pid" ;;
+    esac
+  done
+}
+
+if [ -n "$(stray_workers)" ]; then
   echo "A worker from an earlier browser run is still going. Stop it before running again:" >&2
-  pgrep -lf 'dist/main-worker\.js' | grep -v -- '--watch' >&2
+  stray_workers >&2
   exit 1
 fi
 
@@ -67,11 +79,11 @@ case "$DATABASE_URL" in
 esac
 
 psql_postgres() {
-  "${COMPOSE[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U ticketpulse -d postgres -q "$@"
+  "${COMPOSE[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U mela -d postgres -q "$@"
 }
 
 psql_e2e() {
-  "${COMPOSE[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U ticketpulse -d "$E2E_DATABASE" -tAq "$@"
+  "${COMPOSE[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U mela -d "$E2E_DATABASE" -tAq "$@"
 }
 
 echo "Resetting the $E2E_DATABASE database and Redis database $E2E_REDIS_DATABASE"
@@ -88,8 +100,8 @@ if [[ "$(psql_e2e -c 'SELECT count(*) FROM organization')" == 0 ]]; then
   exit 1
 fi
 
-pnpm turbo run build --filter=@ticketpulse/api --filter=@ticketpulse/web \
-  --filter=@ticketpulse/dashboard --filter=@ticketpulse/door
+pnpm turbo run build --filter=@mela/api --filter=@mela/web \
+  --filter=@mela/dashboard --filter=@mela/door
 
 LOGS="$(mktemp -d)"
 pids=()
@@ -134,7 +146,7 @@ pids+=($!)
 # `exec next start` rather than each app's `start` script, which has the dev port baked into it.
 for app_port in "web:$WEB_PORT" "dashboard:$DASHBOARD_PORT" "door:$DOOR_PORT"; do
   app="${app_port%%:*}"
-  pnpm --filter "@ticketpulse/$app" exec next start --port "${app_port##*:}" \
+  pnpm --filter "@mela/$app" exec next start --port "${app_port##*:}" \
     >"$LOGS/$app.log" 2>&1 &
   pids+=($!)
 done
@@ -165,6 +177,6 @@ if [[ -n "${E2E_SHARD:-}" ]]; then
 fi
 
 # shellcheck disable=SC2086 # deliberately unquoted: empty must expand to no argument at all
-pnpm --filter @ticketpulse/dashboard test:e2e $SHARD "$@"
+pnpm --filter @mela/dashboard test:e2e $SHARD "$@"
 # shellcheck disable=SC2086 # same
-pnpm --filter @ticketpulse/door test:e2e $SHARD
+pnpm --filter @mela/door test:e2e $SHARD

@@ -1,14 +1,14 @@
 import { randomUUIDv7 } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
-import { isEventScoped } from '@ticketpulse/contracts';
+import { isEventScoped } from '@mela/contracts';
 import type {
   EventArtworkInput,
   EventInput,
   EventList,
   EventView,
   ListEventsQuery,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';

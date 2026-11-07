@@ -1,4 +1,4 @@
-import { artworkGradient } from '@ticketpulse/ui';
+import { artworkGradient } from '@mela/ui';
 import Image from 'next/image';
 
 export type EventArtworkProps = {

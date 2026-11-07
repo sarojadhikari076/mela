@@ -1,5 +1,5 @@
 {
-  "extends": "@ticketpulse/config/tsconfig/library.json",
+  "extends": "@mela/config/tsconfig/library.json",
   "compilerOptions": { "noEmit": true },
   "include": ["src", "prisma.config.ts"]
 }

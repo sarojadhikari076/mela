@@ -1,6 +1,6 @@
 import { Persons } from '@gravity-ui/icons';
-import { listAttendeesQuerySchema, roleCan } from '@ticketpulse/contracts';
-import { EmptyState } from '@ticketpulse/ui';
+import { listAttendeesQuerySchema, roleCan } from '@mela/contracts';
+import { EmptyState } from '@mela/ui';
 import type { Metadata } from 'next';
 
 import {
@@ -15,7 +15,7 @@ import { ListScope } from '../../../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Attendees · TicketPulse' };
+export const metadata: Metadata = { title: 'Attendees · Mela' };
 
 const TITLE = 'Attendees';
 const DESCRIPTION = 'Everyone with a ticket to this event.';

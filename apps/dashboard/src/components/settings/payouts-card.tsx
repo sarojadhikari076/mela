@@ -11,13 +11,9 @@ import {
   Paragraph,
   Spinner,
 } from '@heroui/react';
-import {
-  attempt,
-  stripeControllerOnboardingLink,
-  stripeControllerRefresh,
-} from '@ticketpulse/api-client';
-import type { PayoutAccount, PayoutStatus } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+import { attempt, stripeControllerOnboardingLink, stripeControllerRefresh } from '@mela/api-client';
+import type { PayoutAccount, PayoutStatus } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
@@ -34,7 +30,7 @@ const STATUS: Record<
     label: 'Not connected',
     color: 'default',
     description:
-      'Connect Stripe so ticket money reaches your bank account. Stripe checks your details, and TicketPulse never sees your bank account or ID.',
+      'Connect Stripe so ticket money reaches your bank account. Stripe checks your details, and Mela never sees your bank account or ID.',
   },
   ACTION_NEEDED: {
     label: 'Needs your details',
@@ -55,7 +51,7 @@ const STATUS: Record<
     label: 'Disconnected',
     color: 'danger',
     description:
-      "The Stripe account was closed or disconnected from TicketPulse, so paid tickets can't be sold. Connecting again sets up a new account. Earlier orders stay with the old one.",
+      "The Stripe account was closed or disconnected from Mela, so paid tickets can't be sold. Connecting again sets up a new account. Earlier orders stay with the old one.",
   },
 };
 

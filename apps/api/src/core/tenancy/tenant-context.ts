@@ -1,5 +1,5 @@
+import type { OrganizationRole } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { OrganizationRole } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 
 const ORGANIZATION_ID = 'organizationId';

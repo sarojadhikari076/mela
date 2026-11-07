@@ -6,8 +6,8 @@ import {
   Heading,
   Paragraph,
 } from '@heroui/react';
-import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
-import { Problem } from '@ticketpulse/ui';
+import { getApiClient, getSignInMethods } from '@mela/api-client';
+import { Problem } from '@mela/ui';
 import type { Metadata } from 'next';
 
 import { SignInForm } from '../../../components/auth/sign-in-form';
@@ -16,7 +16,7 @@ import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { SocialSignIn } from '../../../shared/social-sign-in';
 import { TextLink } from '../../../shared/text-link';
 
-export const metadata: Metadata = { title: 'Sign in · TicketPulse' };
+export const metadata: Metadata = { title: 'Sign in · Mela' };
 
 export type SignInPageProps = { searchParams: Promise<AuthParams> };
 
@@ -51,7 +51,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
       <SignInForm next={next} />
 
       <Paragraph size="sm">
-        New to TicketPulse?{' '}
+        New to Mela?{' '}
         <TextLink href={next === '/' ? '/sign-up' : '/sign-up?next=invite'}>
           Create an account
         </TextLink>

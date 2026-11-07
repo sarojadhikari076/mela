@@ -1,6 +1,6 @@
 import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
 import { Chip, Paragraph } from '@heroui/react';
-import { formatCount, formatDateTime } from '@ticketpulse/i18n';
+import { formatCount, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { QueueTable } from '../../../../components/platform/queue-table';
@@ -11,7 +11,7 @@ import { Kpi, KpiGroup } from '../../../../shared/charts/kpi';
 import { Panel } from '../../../../shared/panel';
 import { PageHeader } from '../../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'System · Platform · TicketPulse' };
+export const metadata: Metadata = { title: 'System · Platform · Mela' };
 
 const LONDON = { timeZone: 'Europe/London' };
 

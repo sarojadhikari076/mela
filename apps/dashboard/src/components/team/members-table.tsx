@@ -11,15 +11,15 @@ import {
   Label,
   toast,
 } from '@heroui/react';
-import { attempt, organizationsControllerRemoveMember } from '@ticketpulse/api-client';
+import { attempt, organizationsControllerRemoveMember } from '@mela/api-client';
 import {
   canManageMember,
   type Member,
   ORGANIZATION_ROLE_LABELS,
   type OrganizationRole,
   type Page,
-} from '@ticketpulse/contracts';
-import { EmptyState } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

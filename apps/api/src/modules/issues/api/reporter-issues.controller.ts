@@ -1,6 +1,3 @@
-import { Body, Controller, Get, Header, Headers, HttpCode, Param, Post } from '@nestjs/common';
-import { ApiHeader, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import {
   reportedIssueSchema,
   reporterIssueSchema,
@@ -8,7 +5,10 @@ import {
   reportIssueSchema,
   type ReportedIssue,
   type ReporterIssue,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Body, Controller, Get, Header, Headers, HttpCode, Param, Post } from '@nestjs/common';
+import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';

@@ -1,5 +1,5 @@
-import { formatCount, formatPercent } from '@ticketpulse/i18n';
-import { arriveAfter } from '@ticketpulse/ui';
+import { formatCount, formatPercent } from '@mela/i18n';
+import { arriveAfter } from '@mela/ui';
 
 import type { CapacityRow } from '../../lib/event-summary';
 

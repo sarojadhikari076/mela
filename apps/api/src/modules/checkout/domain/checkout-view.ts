@@ -1,6 +1,6 @@
-import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
-import type { CheckoutView, EventView } from '@ticketpulse/contracts';
-import { inCurrency } from '@ticketpulse/pricing';
+import { SUPPORTED_CURRENCIES } from '@mela/contracts';
+import type { CheckoutView, EventView } from '@mela/contracts';
+import { inCurrency } from '@mela/pricing';
 import { z } from 'zod';
 
 import type { BasketGroup } from '../../catalog/index.js';

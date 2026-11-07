@@ -1,8 +1,8 @@
 'use client';
 
 import { Button, Heading, Label, Paragraph, ProgressBar } from '@heroui/react';
-import type { CheckinStats } from '@ticketpulse/contracts';
-import { formatDateTime, formatTime } from '@ticketpulse/i18n';
+import type { CheckinStats } from '@mela/contracts';
+import { formatDateTime, formatTime } from '@mela/i18n';
 
 import { arrivals, type DoorState } from '../lib/door-state';
 

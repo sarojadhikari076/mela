@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@ticketpulse/db';
+import type { PrismaClient } from '@mela/db';
 
 import { hashPassword } from '../modules/identity/infrastructure/password.js';
 import { createStorageClient } from '../modules/media/infrastructure/object-storage.js';

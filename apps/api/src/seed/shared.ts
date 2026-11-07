@@ -1,14 +1,14 @@
-import type { PrismaClient } from '@ticketpulse/db';
+import type { PrismaClient } from '@mela/db';
 
 export const PASSWORD = 'Admin@123';
 
 export const TIMEZONE = 'Europe/London';
 
 export const USERS = [
-  { name: 'Admin', email: 'admin@ticketpulse.com', role: 'owner' },
-  { name: 'Eve Manager', email: 'manager@ticketpulse.com', role: 'event_manager' },
-  { name: 'Finn Finance', email: 'finance@ticketpulse.com', role: 'finance' },
-  { name: 'Dee Door', email: 'door@ticketpulse.com', role: 'door_staff' },
+  { name: 'Admin', email: 'admin@mela.com', role: 'owner' },
+  { name: 'Eve Manager', email: 'manager@mela.com', role: 'event_manager' },
+  { name: 'Finn Finance', email: 'finance@mela.com', role: 'finance' },
+  { name: 'Dee Door', email: 'door@mela.com', role: 'door_staff' },
 ] as const;
 
 /** Browser tests name their events with this, so each run can remove what it made. */

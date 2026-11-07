@@ -13,20 +13,20 @@ import {
   Paragraph,
   Skeleton,
 } from '@heroui/react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { problemOf } from '@ticketpulse/api-client';
+import { problemOf } from '@mela/api-client';
 import {
   issuesControllerAssigneesOptions,
   issuesControllerFindOptions,
   issuesControllerListOptions,
-} from '@ticketpulse/api-client/query';
+} from '@mela/api-client/query';
 import {
   issueDetailSchema,
   issueListSchema,
   type IssueDetail,
   type IssueKind,
-} from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+} from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';

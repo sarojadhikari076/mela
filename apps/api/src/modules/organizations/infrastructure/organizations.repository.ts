@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import {
   organizationRoleSchema,
   vatSettingsSchema,
@@ -9,8 +8,9 @@ import {
   type OrganizationRole,
   type UpdateOrganizationInput,
   type VatSettings,
-} from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import type { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -82,7 +82,7 @@ export class OrganizationsRepository {
     return member && organizationRoleSchema.parse(member.role);
   }
 
-  /** The role, and whether TicketPulse has suspended the organisation, for the policy guard. */
+  /** The role, and whether Mela has suspended the organisation, for the policy guard. */
   async findAccess(
     organizationId: string,
     userId: string,
@@ -120,7 +120,7 @@ export class OrganizationsRepository {
   }
 
   /**
-   * For TicketPulse staff: a reason suspends, and null reinstates. In their transaction, so the
+   * For Mela staff: a reason suspends, and null reinstates. In their transaction, so the
    * platform log is written with it. Null if there's no such organisation.
    */
   async setSuspension(

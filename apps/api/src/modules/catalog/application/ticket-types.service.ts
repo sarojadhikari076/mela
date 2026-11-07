@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import type {
   EntryWindow,
   EventView,
@@ -10,8 +9,9 @@ import type {
   TicketTypeInput,
   TicketTypeList,
   TicketTypeView,
-} from '@ticketpulse/contracts';
-import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
+} from '@mela/contracts';
+import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { Injectable } from '@nestjs/common';
 
 import { parseVersion } from '#core/http/if-match.js';
 import { Clock } from '#core/time/clock.js';

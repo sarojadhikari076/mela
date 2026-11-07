@@ -7,10 +7,10 @@ import {
   type EventView,
   type PoolView,
   type TicketKind,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
-import { money, parseAmount, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import { FormTextField } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
+import { money, parseAmount, quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { FormTextField } from '@mela/ui';
 import { Controller, type Control } from 'react-hook-form';
 
 import { TICKET_KIND_LABELS } from '../../lib/labels/ticket-labels';

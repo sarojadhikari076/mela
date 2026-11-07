@@ -1,5 +1,5 @@
+import type { CategoryView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { CategoryView } from '@ticketpulse/contracts';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';

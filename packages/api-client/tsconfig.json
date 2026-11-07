@@ -1,5 +1,5 @@
 {
-  "extends": "@ticketpulse/config/tsconfig/library.json",
+  "extends": "@mela/config/tsconfig/library.json",
   "compilerOptions": {
     "noEmit": true,
     "lib": ["es2024", "dom", "dom.iterable"]

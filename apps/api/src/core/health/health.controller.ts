@@ -1,8 +1,8 @@
+import { livenessSchema, readinessSchema } from '@mela/contracts';
+import type { Liveness, Readiness } from '@mela/contracts';
 import { Controller, Get, Res } from '@nestjs/common';
 import { ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
-import { livenessSchema, readinessSchema } from '@ticketpulse/contracts';
-import type { Liveness, Readiness } from '@ticketpulse/contracts';
 import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 

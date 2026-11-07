@@ -1,4 +1,4 @@
-import type { Prisma } from '@ticketpulse/db';
+import type { Prisma } from '@mela/db';
 import { z } from 'zod';
 
 import { writeOutboxEvent } from '#core/outbox/outbox.js';

@@ -80,7 +80,7 @@ export const organizationSchema = z.object({
 /** An organization as seen by one of its members. */
 export const membershipSchema = organizationSchema.extend({
   role: organizationRoleSchema,
-  /** Set by TicketPulse. The team can read and refund, and nothing sells. */
+  /** Set by Mela. The team can read and refund, and nothing sells. */
   suspension: z.object({ at: z.iso.datetime(), reason: z.string() }).nullable(),
 });
 

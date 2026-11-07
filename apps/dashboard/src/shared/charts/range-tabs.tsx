@@ -1,7 +1,7 @@
 'use client';
 
-import { SALES_RANGES } from '@ticketpulse/contracts';
-import { Segmented } from '@ticketpulse/ui';
+import { SALES_RANGES } from '@mela/contracts';
+import { Segmented } from '@mela/ui';
 
 import { useList } from '../data/list-scope';
 

@@ -1,9 +1,5 @@
-import {
-  organizationRoleSchema,
-  PAYOUT_STATUSES,
-  SUPPORTED_CURRENCIES,
-} from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+import { organizationRoleSchema, PAYOUT_STATUSES, SUPPORTED_CURRENCIES } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
 import { z } from 'zod';
 
 import { writeOutboxEvent } from '#core/outbox/outbox.js';

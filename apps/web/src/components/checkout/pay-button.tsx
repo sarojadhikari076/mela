@@ -2,7 +2,7 @@
 
 import { CircleXmark, Lock } from '@gravity-ui/icons';
 import { Button, Spinner } from '@heroui/react';
-import { Shown, swapFrom } from '@ticketpulse/ui';
+import { Shown, swapFrom } from '@mela/ui';
 
 import { TicketField } from '../ticket-field';
 

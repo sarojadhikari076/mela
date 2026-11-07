@@ -20,7 +20,7 @@ import {
   promoCodesControllerExportCodes,
   promoCodesControllerGenerate,
   promoCodesControllerUpdate,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   MAX_PROMO_BATCH,
   type PromoBatchInput,
@@ -28,10 +28,10 @@ import {
   type PromoCodeInput,
   type PromoCodeView,
   type TicketTypeView,
-} from '@ticketpulse/contracts';
-import { formatCount, formatPlural } from '@ticketpulse/i18n';
-import { formatAmount, parseAmount } from '@ticketpulse/pricing';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatCount, formatPlural } from '@mela/i18n';
+import { formatAmount, parseAmount } from '@mela/pricing';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';

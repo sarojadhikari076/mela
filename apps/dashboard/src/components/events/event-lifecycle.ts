@@ -5,8 +5,8 @@ import {
   eventLifecycleControllerClearSchedule,
   eventLifecycleControllerPublish,
   eventLifecycleControllerUnpublish,
-} from '@ticketpulse/api-client';
-import type { EventAction, EventView } from '@ticketpulse/contracts';
+} from '@mela/api-client';
+import type { EventAction, EventView } from '@mela/contracts';
 
 import { browserApi } from '../../lib/browser/browser-api';
 

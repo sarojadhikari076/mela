@@ -1,5 +1,3 @@
-import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post } from '@nestjs/common';
-import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   ticketBoardOrderSchema,
   ticketMoveSchema,
@@ -7,8 +5,10 @@ import {
   ticketTypeInputSchema,
   ticketTypeListSchema,
   ticketTypeSchema,
-} from '@ticketpulse/contracts';
-import type { TicketBoardOrder, TicketTypeList, TicketTypeView } from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { TicketBoardOrder, TicketTypeList, TicketTypeView } from '@mela/contracts';
+import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

@@ -1,5 +1,5 @@
 import { Chip } from '@heroui/react';
-import { formatCount } from '@ticketpulse/i18n';
+import { formatCount } from '@mela/i18n';
 
 import type { SalesStateCount } from '../../lib/event-summary';
 import {

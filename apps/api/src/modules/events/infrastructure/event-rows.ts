@@ -1,5 +1,5 @@
-import type { EventInput, EventView } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+import type { EventInput, EventView } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
 
 import { type MediaService } from '../../media/index.js';
 
@@ -11,7 +11,7 @@ export const WITH_OCCURRENCES = {
 export const SEARCHED_FIELDS = ['name', 'venueName', 'city'] as const;
 
 /**
- * What buyers can reach: not taken down by TicketPulse, from an organisation that isn't
+ * What buyers can reach: not taken down by Mela, from an organisation that isn't
  * suspended. Doc 14, decision 272.
  */
 export const REACHABLE = {

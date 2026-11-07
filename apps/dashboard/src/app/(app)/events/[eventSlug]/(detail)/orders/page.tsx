@@ -1,6 +1,6 @@
 import { Receipt } from '@gravity-ui/icons';
-import { listOrdersQuerySchema, roleCan } from '@ticketpulse/contracts';
-import { EmptyState } from '@ticketpulse/ui';
+import { listOrdersQuerySchema, roleCan } from '@mela/contracts';
+import { EmptyState } from '@mela/ui';
 import type { Metadata } from 'next';
 
 import { EventOrdersTable } from '../../../../../../components/orders/event-orders-table';
@@ -14,7 +14,7 @@ import { ListScope } from '../../../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Orders · TicketPulse' };
+export const metadata: Metadata = { title: 'Orders · Mela' };
 
 const TITLE = 'Orders';
 const DESCRIPTION = 'Everyone who has bought from this event.';

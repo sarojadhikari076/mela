@@ -1,7 +1,7 @@
+import { SUPPORTED_CURRENCIES, type BrandColorId } from '@mela/contracts';
+import { renderOrderNoticeEmail, renderTicketHolderRefundEmail } from '@mela/emails';
+import { formatMoney } from '@mela/i18n';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { SUPPORTED_CURRENCIES, type BrandColorId } from '@ticketpulse/contracts';
-import { renderOrderNoticeEmail, renderTicketHolderRefundEmail } from '@ticketpulse/emails';
-import { formatMoney } from '@ticketpulse/i18n';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 

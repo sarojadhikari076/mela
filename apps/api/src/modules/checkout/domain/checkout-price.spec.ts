@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { priceOf } from './checkout-price.js';
 
 /**
- * Doc 18's Phase 5, item 4. `@ticketpulse/pricing` has its own specs for the arithmetic, and
+ * Doc 18's Phase 5, item 4. `@mela/pricing` has its own specs for the arithmetic, and
  * `calculate.spec.ts` is thorough about fees, VAT and rounding. What nothing covered is the one
  * decision this file makes: **which lines a promo code reaches**.
  *

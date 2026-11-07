@@ -43,7 +43,7 @@ CI regenerates the OpenAPI document and fails on an unintended breaking change.
 
 ```json
 {
-  "type": "https://ticketpulse.co.uk/errors/insufficient-capacity",
+  "type": "https://mela.co.uk/errors/insufficient-capacity",
   "title": "Not enough tickets left",
   "status": 409,
   "code": "INSUFFICIENT_CAPACITY",
@@ -63,7 +63,7 @@ Which events a member may touch is not part of the ability: it needs a per-reque
 
 A user outside the organization gets 404 `ORGANIZATION_NOT_FOUND`, while a member with the wrong role gets 403 `FORBIDDEN`. `apps/api/test/authorization.test.ts` builds its tenant checks from the OpenAPI route list, so a new `:orgId` route is covered automatically. It also walks the live route list and asserts that every tenant route's grant is a published action and subject that at least one role holds, so a route can't quietly ask for something nobody can have.
 
-A member of a suspended organisation can make reads, and only the writes marked `@AllowWhileSuspended()`: refunds, cancelling orders, door scans and replies to attendees. Anything else is 403 `ORGANIZATION_SUSPENDED` (decision 272). `@RequirePlatformRole()` routes answer anyone who isn't TicketPulse staff with 404 (decision 270).
+A member of a suspended organisation can make reads, and only the writes marked `@AllowWhileSuspended()`: refunds, cancelling orders, door scans and replies to attendees. Anything else is 403 `ORGANIZATION_SUSPENDED` (decision 272). `@RequirePlatformRole()` routes answer anyone who isn't Mela staff with 404 (decision 270).
 
 Cookie-authenticated mutations must come from an allow-listed `Origin`, enforced by `OriginGuard`.
 

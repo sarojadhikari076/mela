@@ -1,4 +1,4 @@
-import { createApiClient } from '@ticketpulse/api-client';
+import { createApiClient } from '@mela/api-client';
 
 /** The session cookie is the API's, so it has to travel with every call. */
 export const browserApi = createApiClient({

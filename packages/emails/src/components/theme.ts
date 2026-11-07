@@ -66,16 +66,16 @@ export const text = {
  * block and support dark mode, such as Apple Mail, so the `!important` rules can win over them.
  */
 export const CLASS = {
-  page: 'tp-page',
+  page: 'ml-page',
   /** The header, hero and card together: one sheet, which dark mode gives an edge. */
-  frame: 'tp-frame',
-  header: 'tp-header',
-  card: 'tp-card',
-  ink: 'tp-ink',
-  muted: 'tp-muted',
-  rule: 'tp-rule',
-  panel: 'tp-panel',
-  secondary: 'tp-secondary',
+  frame: 'ml-frame',
+  header: 'ml-header',
+  card: 'ml-card',
+  ink: 'ml-ink',
+  muted: 'ml-muted',
+  rule: 'ml-rule',
+  panel: 'ml-panel',
+  secondary: 'ml-secondary',
 };
 
 export const DARK_MODE_CSS = `
@@ -92,9 +92,9 @@ export const DARK_MODE_CSS = `
     .${CLASS.secondary} { color: ${COLORS.stageInk} !important; border-color: ${COLORS.stageMuted} !important; }
   }
   @media only screen and (max-width: 480px) {
-    .tp-pad { padding-left: 20px !important; padding-right: 20px !important; }
-    table.tp-pad { padding-left: 0 !important; padding-right: 0 !important; }
-    table.tp-pad > tbody > tr > td { padding-left: 20px !important; padding-right: 20px !important; }
-    .tp-hero-title { font-size: 28px !important; line-height: 32px !important; }
+    .ml-pad { padding-left: 20px !important; padding-right: 20px !important; }
+    table.ml-pad { padding-left: 0 !important; padding-right: 0 !important; }
+    table.ml-pad > tbody > tr > td { padding-left: 20px !important; padding-right: 20px !important; }
+    .ml-hero-title { font-size: 28px !important; line-height: 32px !important; }
   }
 `;

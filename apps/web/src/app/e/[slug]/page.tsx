@@ -1,7 +1,7 @@
 import { CircleQuestion, CircleXmark, Ticket } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Paragraph, Skeleton } from '@heroui/react';
-import type { PublicEvent } from '@ticketpulse/contracts';
-import { EmptyState, EventPage } from '@ticketpulse/ui';
+import type { PublicEvent } from '@mela/contracts';
+import { EmptyState, EventPage } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -18,7 +18,7 @@ import {
   toAddOnRows,
   toSections,
 } from '../../../lib/public-events';
-import { siteUrl } from '../../../lib/site';
+import { SITE_NAME, siteUrl } from '../../../lib/site';
 
 /**
  * Cache Components needs one path to check the route against at build time, when no API is
@@ -40,10 +40,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = slug === BUILD_CHECK_SLUG ? null : await getPublicEvent(slug);
 
   if (!event) {
-    return { title: 'Event not found · TicketPulse' };
+    return { title: 'Event not found' };
   }
 
-  const title = `${event.name} · TicketPulse`;
+  const title = event.name;
+  // openGraph and twitter titles do not go through `title.template`, so they carry the
+  // brand themselves or a shared card reads as a bare event name.
+  const shareTitle = `${event.name} · ${SITE_NAME}`;
   const description = event.summary || `${event.name}, by ${event.organiserName}.`;
   const images = event.coverImageUrl ? [event.coverImageUrl] : undefined;
 
@@ -51,8 +54,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/e/${slug}` },
-    openGraph: { title, description, type: 'website', url: `/e/${slug}`, images },
-    twitter: { card: images ? 'summary_large_image' : 'summary', title, description, images },
+    openGraph: { title: shareTitle, description, type: 'website', url: `/e/${slug}`, images },
+    twitter: {
+      card: images ? 'summary_large_image' : 'summary',
+      title: shareTitle,
+      description,
+      images,
+    },
   };
 }
 
@@ -85,6 +93,7 @@ async function LiveTickets({ event }: LiveTicketsProps) {
       dangerouslySetInnerHTML={{
         __html: toScriptJson(eventStructuredData(event, availability, `${siteUrl()}/e/${slug}`)),
       }}
+      id="event-ld"
       type="application/ld+json"
     />
   );

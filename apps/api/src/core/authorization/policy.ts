@@ -1,14 +1,14 @@
-import { applyDecorators, SetMetadata } from '@nestjs/common';
-import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 import {
   PLATFORM_ROLES,
   type AbilityAction,
   type AbilitySubject,
   type PlatformRole,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { applyDecorators, SetMetadata } from '@nestjs/common';
+import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 
-export const POLICY_KEY = 'ticketpulse:policy';
-export const SUSPENSION_KEY = 'ticketpulse:allowed-while-suspended';
+export const POLICY_KEY = 'mela:policy';
+export const SUSPENSION_KEY = 'mela:allowed-while-suspended';
 
 export type Policy =
   | { kind: 'public' }
@@ -36,7 +36,7 @@ export const RequireAbility = (action: AbilityAction, subject: AbilitySubject) =
   SetMetadata(POLICY_KEY, { kind: 'organization', action, subject } satisfies Policy);
 
 /**
- * Only TicketPulse's own staff with one of these roles may call this route. With no roles listed,
+ * Only Mela's own staff with one of these roles may call this route. With no roles listed,
  * any of them may. Doc 14, decision 270.
  */
 export const RequirePlatformRole = (...roles: PlatformRole[]) =>

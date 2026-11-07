@@ -14,7 +14,7 @@ type RenderWelcomeEmailArgs = {
 };
 
 export function renderWelcomeEmail(props: RenderWelcomeEmailArgs): Promise<RenderedEmail> {
-  return renderEmail('Welcome to TicketPulse', <WelcomeEmail {...props} />);
+  return renderEmail('Welcome to Mela', <WelcomeEmail {...props} />);
 }
 
 type RenderPasswordResetEmailArgs = {
@@ -31,7 +31,7 @@ export function renderPasswordResetEmail({
   minutes,
 }: RenderPasswordResetEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
-    'Reset your TicketPulse password',
+    'Reset your Mela password',
     <NoticeEmail
       action={{ label: 'Choose a new password', url }}
       audience="organiser"
@@ -64,7 +64,7 @@ export function renderPasswordChangedEmail({
   resetUrl,
 }: RenderPasswordChangedEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
-    'Your TicketPulse password was changed',
+    'Your Mela password was changed',
     <NoticeEmail
       action={{ label: 'Reset my password', url: resetUrl }}
       audience="organiser"
@@ -77,7 +77,7 @@ export function renderPasswordChangedEmail({
       footer={SECURITY_FOOTER}
       heading="Your password was changed"
       paragraphs={[
-        `Hi ${name}, the password for your TicketPulse account was just changed, and every device was signed out.`,
+        `Hi ${name}, the password for your Mela account was just changed, and every device was signed out.`,
       ]}
       preview="Your password was just changed, and every device was signed out."
       site={site}

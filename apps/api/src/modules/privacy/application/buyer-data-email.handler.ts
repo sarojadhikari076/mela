@@ -1,6 +1,6 @@
+import { BUYER_DATA_PURPOSES, type BuyerDataPurpose } from '@mela/contracts';
+import { renderBuyerDataEmail, renderErasureCodeEmail } from '@mela/emails';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { BUYER_DATA_PURPOSES, type BuyerDataPurpose } from '@ticketpulse/contracts';
-import { renderBuyerDataEmail, renderErasureCodeEmail } from '@ticketpulse/emails';
 import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';

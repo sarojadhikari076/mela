@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * An organiser's brand colour: the one choice they make about how TicketPulse looks for them.
+ * An organiser's brand colour: the one choice they make about how Mela looks for them.
  *
  * Ten colours, not a colour picker, because a free hex is a promise we can't keep. Each was
  * chosen in OKLCH at a lightness where white text on it passes WCAG AA (4.5:1), and where the
@@ -54,7 +54,7 @@ export const BRAND_COLORS: Record<BrandColorId, BrandColor> = {
   SLATE: { label: 'Slate', lightness: 55.75, chroma: 0.035, hue: 255, hex: '#667588' },
 };
 
-/** TicketPulse's own red. An organiser who never chooses keeps the house colour. */
+/** Mela's own red. An organiser who never chooses keeps the house colour. */
 export const DEFAULT_BRAND_COLOR: BrandColorId = 'RED';
 
 /** Text on the brand colour, in every theme: the preset's `--accent-foreground`. */

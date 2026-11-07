@@ -21,14 +21,14 @@ import {
   attempt,
   optionGroupsControllerCreate,
   optionGroupsControllerUpdate,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   OPTION_GROUP_SCOPES,
   OPTION_GROUP_TYPES,
   type OptionGroupPreset,
   type OptionGroupView,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';

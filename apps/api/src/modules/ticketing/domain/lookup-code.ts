@@ -1,6 +1,6 @@
 import { createHmac, randomInt } from 'node:crypto';
 
-import { LOOKUP_CODE_ALPHABET, LOOKUP_CODE_LENGTH } from '@ticketpulse/contracts';
+import { LOOKUP_CODE_ALPHABET, LOOKUP_CODE_LENGTH } from '@mela/contracts';
 
 /** Letters too, because attempts are limited per code and a new code can always be asked for. */
 export function newLookupCode(): string {

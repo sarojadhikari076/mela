@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@heroui/react';
-import { StatusScreen, type ErrorBoundaryProps } from '@ticketpulse/ui';
+import { StatusScreen, type ErrorBoundaryProps } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { startTransition, useEffect } from 'react';
 

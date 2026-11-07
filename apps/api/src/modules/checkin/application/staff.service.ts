@@ -1,6 +1,6 @@
+import type { AssignStaff, EventStaffList } from '@mela/contracts';
+import { isUuid } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { AssignStaff, EventStaffList } from '@ticketpulse/contracts';
-import { isUuid } from '@ticketpulse/contracts';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';

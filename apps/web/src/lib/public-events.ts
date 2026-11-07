@@ -3,22 +3,22 @@ import {
   getPublicAvailability,
   getPublicEvent as fetchPublicEvent,
   listPublicEvents,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   describeRefundPolicy,
   googleCalendarUrl,
   publicAvailabilitySchema,
   publicEventListSchema,
   publicEventSchema,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import type {
   PublicAvailability,
   PublicEvent,
   PublicEventCard,
   PublicTicket,
-} from '@ticketpulse/contracts';
-import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
-import type { EventPageContent, EventPageSection, EventPageTicket } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatDateTime, formatMoney } from '@mela/i18n';
+import type { EventPageContent, EventPageSection, EventPageTicket } from '@mela/ui';
 import { cacheLife, cacheTag } from 'next/cache';
 import { connection } from 'next/server';
 import { cache } from 'react';

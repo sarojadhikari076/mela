@@ -1,3 +1,5 @@
+import { optionGroupInputSchema, optionGroupListSchema, optionGroupSchema } from '@mela/contracts';
+import type { OptionGroupList, OptionGroupView } from '@mela/contracts';
 import {
   Body,
   Controller,
@@ -10,12 +12,6 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
-import {
-  optionGroupInputSchema,
-  optionGroupListSchema,
-  optionGroupSchema,
-} from '@ticketpulse/contracts';
-import type { OptionGroupList, OptionGroupView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

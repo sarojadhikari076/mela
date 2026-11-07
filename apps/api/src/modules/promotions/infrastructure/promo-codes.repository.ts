@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import type {
   ExportPromoCodesQuery,
   ListPromoCodesQuery,
@@ -6,8 +5,9 @@ import type {
   PromoCodeInput,
   PromoDiscountType,
   PromoState,
-} from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import type { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { isForeignKeyViolation, isUniqueViolation } from '#core/database/prisma-errors.js';
 import { pageWindow } from '#core/http/pagination.js';

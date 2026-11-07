@@ -20,11 +20,11 @@ Object.assign(process.env, {
   STRIPE_PUBLISHABLE_KEY: 'pk_test_integration',
   STORAGE_ENDPOINT: inject('storageEndpoint'),
   STORAGE_REGION: 'auto',
-  STORAGE_ACCESS_KEY_ID: 'ticketpulse',
-  STORAGE_SECRET_ACCESS_KEY: 'ticketpulse-local-only',
-  STORAGE_UPLOADS_BUCKET: 'ticketpulse-uploads',
-  STORAGE_PUBLIC_BUCKET: 'ticketpulse-public',
-  STORAGE_PUBLIC_URL: `${inject('storageEndpoint')}/ticketpulse-public`,
+  STORAGE_ACCESS_KEY_ID: 'mela',
+  STORAGE_SECRET_ACCESS_KEY: 'mela-local-only',
+  STORAGE_UPLOADS_BUCKET: 'mela-uploads',
+  STORAGE_PUBLIC_BUCKET: 'mela-public',
+  STORAGE_PUBLIC_URL: `${inject('storageEndpoint')}/mela-public`,
 });
 
 // Tests pretend to be many buyers with X-Forwarded-For, sent from this machine.

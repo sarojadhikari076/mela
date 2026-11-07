@@ -20,7 +20,7 @@ import { PlatformOrganizationsRepository } from './infrastructure/platform-organ
 import { PlatformOverviewRepository } from './infrastructure/platform-overview.repository.js';
 import { PlatformPeopleRepository } from './infrastructure/platform-people.repository.js';
 
-/** TicketPulse's back office: the routes under /v1/platform, for its own staff only. */
+/** Mela's back office: the routes under /v1/platform, for its own staff only. */
 @Module({
   imports: [HealthModule, IdentityModule, OrganizationsModule, EventsModule],
   controllers: [

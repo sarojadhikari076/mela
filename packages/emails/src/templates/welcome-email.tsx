@@ -19,7 +19,7 @@ export function WelcomeEmail({ site, name }: WelcomeEmailProps) {
   return (
     <EmailLayout
       audience="organiser"
-      footer="You made a TicketPulse account with this address. If that wasn’t you, ignore this email, or reset the password from the sign-in page."
+      footer="You made a Mela account with this address. If that wasn’t you, ignore this email, or reset the password from the sign-in page."
       preview="Your account is ready. Three steps to your first sale."
       site={site}
     >
@@ -27,8 +27,8 @@ export function WelcomeEmail({ site, name }: WelcomeEmailProps) {
         <Eyebrow>Welcome</Eyebrow>
         <Heading>Your account is ready, {name}</Heading>
         <Paragraph>
-          TicketPulse sells tickets for festivals and independent events, with honest all-in prices
-          and money paid straight to you through Stripe.
+          Mela sells tickets for festivals and independent events, with honest all-in prices and
+          money paid straight to you through Stripe.
         </Paragraph>
         <Actions>
           <Button href={site.dashboardUrl}>Open your dashboard</Button>

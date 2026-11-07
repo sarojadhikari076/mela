@@ -20,9 +20,9 @@ import {
   Spinner,
   useFilter,
 } from '@heroui/react';
-import { eventsControllerList, ordersControllerListAll } from '@ticketpulse/api-client';
-import { orderListSchema, type EventView, type OrderSummary } from '@ticketpulse/contracts';
-import { useBrowserValue } from '@ticketpulse/ui';
+import { eventsControllerList, ordersControllerListAll } from '@mela/api-client';
+import { orderListSchema, type EventView, type OrderSummary } from '@mela/contracts';
+import { useBrowserValue } from '@mela/ui';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';

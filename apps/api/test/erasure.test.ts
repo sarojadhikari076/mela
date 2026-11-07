@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { erasureResultSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import { erasureResultSchema } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -56,7 +56,7 @@ describe('a buyer asks to be forgotten', () => {
         organizationId,
         eventId,
         checkoutId: randomUUID(),
-        code: `TP-${randomUUID().slice(0, 6).toUpperCase()}`,
+        code: `ME-${randomUUID().slice(0, 6).toUpperCase()}`,
         status: 'PAID',
         firstName: FIRST_NAME,
         lastName: LAST_NAME,

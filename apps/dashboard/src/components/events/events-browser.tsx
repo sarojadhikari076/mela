@@ -21,10 +21,10 @@ import {
   Label,
   Paragraph,
 } from '@heroui/react';
-import { EVENT_STATUSES } from '@ticketpulse/contracts';
-import type { EventSales, EventView, Page } from '@ticketpulse/contracts';
-import { formatCount, formatMoney } from '@ticketpulse/i18n';
-import { EmptyState, Segmented } from '@ticketpulse/ui';
+import { EVENT_STATUSES } from '@mela/contracts';
+import type { EventSales, EventView, Page } from '@mela/contracts';
+import { formatCount, formatMoney } from '@mela/i18n';
+import { EmptyState, Segmented } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';

@@ -1,5 +1,5 @@
-import type { PromoCodeView, PromoState } from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
+import type { PromoCodeView, PromoState } from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
 
 const BASIS_POINTS_PER_PERCENT = 100;
 

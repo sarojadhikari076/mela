@@ -1,4 +1,4 @@
-import type { Prisma } from '@ticketpulse/db';
+import type { Prisma } from '@mela/db';
 
 /**
  * Records that something happened, in the caller's transaction. A crash can't then leave the

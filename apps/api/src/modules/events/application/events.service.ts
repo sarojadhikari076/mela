@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
 import type {
   EventAction,
   EventArtworkInput,
@@ -13,9 +12,10 @@ import type {
   PublicEventCard,
   ImageView,
   ListEventsQuery,
-} from '@ticketpulse/contracts';
-import { isUuid, toSlug } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import { isUuid, toSlug } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { parseVersion } from '#core/http/if-match.js';
@@ -204,7 +204,7 @@ export class EventsService {
     return this.events.setArtwork(id, input);
   }
 
-  /** TicketPulse's decision on listing an event. See `PublicEventsRepository.setDiscovery`. */
+  /** Mela's decision on listing an event. See `PublicEventsRepository.setDiscovery`. */
   setDiscovery(
     transaction: Prisma.TransactionClient,
     id: string,

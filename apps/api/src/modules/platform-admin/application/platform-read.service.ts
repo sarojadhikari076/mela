@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
 import type {
   PlatformOrganizationDetail,
   PlatformOverview,
   PlatformUserDetail,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 
 import { HealthService } from '#core/health/health.service.js';
 import { Clock } from '#core/time/clock.js';

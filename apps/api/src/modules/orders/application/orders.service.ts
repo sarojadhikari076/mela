@@ -1,5 +1,4 @@
-import { Injectable } from '@nestjs/common';
-import { isUuid, minorToDecimal, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+import { isUuid, minorToDecimal, SUPPORTED_CURRENCIES } from '@mela/contracts';
 import type {
   AttendeeList,
   ExportOrdersQuery,
@@ -10,8 +9,9 @@ import type {
   OrderList,
   OrderSummary,
   SensitiveAnswers,
-} from '@ticketpulse/contracts';
-import { inCurrency } from '@ticketpulse/pricing';
+} from '@mela/contracts';
+import { inCurrency } from '@mela/pricing';
+import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
 import { AuditLog } from '#core/audit/audit-log.js';

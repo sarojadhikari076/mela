@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { googleCalendarUrl, toIcs, type CalendarEvent } from './calendar.js';
 
 const event: CalendarEvent = {
-  id: 'TP-ABC123',
+  id: 'ME-ABC123',
   title: 'Riverside, by the river; day one',
   startsAt: '2027-07-02T15:00:00.000Z',
   endsAt: '2027-07-04T21:00:00.000Z',
   location: 'Riverside Park, Bristol',
   description: 'Line one\nLine two',
-  url: 'https://example.com/orders/TP-ABC123',
+  url: 'https://example.com/orders/ME-ABC123',
 };
 
 describe('toIcs', () => {
@@ -19,7 +19,7 @@ describe('toIcs', () => {
     expect(ics).toContain('DTSTART:20270702T150000Z');
     expect(ics).toContain('SUMMARY:Riverside\\, by the river\\; day one');
     expect(ics).toContain('DESCRIPTION:Line one\\nLine two');
-    expect(ics).toContain('UID:TP-ABC123@ticketpulse');
+    expect(ics).toContain('UID:ME-ABC123@mela');
   });
 
   it('folds long lines, as calendars expect', () => {

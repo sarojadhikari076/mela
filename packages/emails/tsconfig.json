@@ -1,5 +1,5 @@
 {
-  "extends": "@ticketpulse/config/tsconfig/react-library.json",
+  "extends": "@mela/config/tsconfig/react-library.json",
   "compilerOptions": { "noEmit": true },
   "include": ["src"]
 }

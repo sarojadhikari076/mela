@@ -3,7 +3,7 @@ import {
   INVITABLE_ROLES,
   ORGANIZATION_ROLE_LABELS,
   type OrganizationRole,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 
 const ROLE_HINTS = {
   admin: 'Everything, including the team',

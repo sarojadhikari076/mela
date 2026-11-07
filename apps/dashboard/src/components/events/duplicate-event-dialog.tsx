@@ -3,9 +3,9 @@
 import { Copy } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, eventLifecycleControllerDuplicate } from '@ticketpulse/api-client';
-import { eventDuplicateSchema, type EventView } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { attempt, eventLifecycleControllerDuplicate } from '@mela/api-client';
+import { eventDuplicateSchema, type EventView } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

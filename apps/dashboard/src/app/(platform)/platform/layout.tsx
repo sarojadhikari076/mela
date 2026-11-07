@@ -1,6 +1,6 @@
 import { Chip, ToastProvider } from '@heroui/react';
-import { PLATFORM_ROLE_LABELS } from '@ticketpulse/contracts';
-import { Logo } from '@ticketpulse/ui';
+import { PLATFORM_ROLE_LABELS } from '@mela/contracts';
+import { Logo } from '@mela/ui';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
@@ -17,12 +17,12 @@ import { SidebarBrand } from '../../../shared/shell/sidebar-brand';
 import { SidebarProvider } from '../../../shared/shell/sidebar-state';
 import { UserMenu } from '../../../shared/shell/user-menu';
 
-export const metadata: Metadata = { title: 'Platform · TicketPulse', robots: { index: false } };
+export const metadata: Metadata = { title: 'Platform · Mela', robots: { index: false } };
 
 export type PlatformLayoutProps = { children: ReactNode };
 
 /**
- * TicketPulse's own back office, for its staff, outside any organisation. Anyone else gets Not
+ * Mela's own back office, for its staff, outside any organisation. Anyone else gets Not
  * found, as the API answers them, so the console's address tells an outsider nothing.
  */
 export default async function PlatformLayout({ children }: PlatformLayoutProps) {

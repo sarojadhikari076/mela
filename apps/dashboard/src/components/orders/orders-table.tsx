@@ -2,15 +2,10 @@
 
 import { Receipt } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
-import { ordersControllerExportOrders } from '@ticketpulse/api-client';
-import {
-  ORDER_STATUS_LABELS,
-  ORDER_STATUSES,
-  type OrderSummary,
-  type Page,
-} from '@ticketpulse/contracts';
-import { formatCount, formatMoney } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import { ordersControllerExportOrders } from '@mela/api-client';
+import { ORDER_STATUS_LABELS, ORDER_STATUSES, type OrderSummary, type Page } from '@mela/contracts';
+import { formatCount, formatMoney } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import type { MouseEvent } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';

@@ -1,8 +1,8 @@
 'use client';
 
 import { ListBox, Pagination, Select } from '@heroui/react';
-import { PAGE_SIZES, type Page } from '@ticketpulse/contracts';
-import { formatCount } from '@ticketpulse/i18n';
+import { PAGE_SIZES, type Page } from '@mela/contracts';
+import { formatCount } from '@mela/i18n';
 
 import { useList } from './list-scope';
 

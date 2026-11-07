@@ -5,7 +5,7 @@ import {
   type AuthFailure,
   type AuthMessages,
   type AuthResult,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import { organizationClient, twoFactorClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 

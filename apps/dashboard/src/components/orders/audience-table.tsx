@@ -1,9 +1,9 @@
 'use client';
 
 import { Persons } from '@gravity-ui/icons';
-import type { AudienceMember, Page } from '@ticketpulse/contracts';
-import { formatCount, formatMoney } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import type { AudienceMember, Page } from '@mela/contracts';
+import { formatCount, formatMoney } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 

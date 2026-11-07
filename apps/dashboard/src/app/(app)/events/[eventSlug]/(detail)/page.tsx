@@ -1,8 +1,8 @@
 import { ChartAreaStacked, Ticket } from '@gravity-ui/icons';
 import { Alert, Heading, Link, Paragraph } from '@heroui/react';
-import { roleCan } from '@ticketpulse/contracts';
-import { formatCount, formatDateTime, formatMoney, formatPercent } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import { roleCan } from '@mela/contracts';
+import { formatCount, formatDateTime, formatMoney, formatPercent } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
@@ -48,7 +48,7 @@ import { Fact } from '../../../../../shared/fact';
 import { Panel } from '../../../../../shared/panel';
 import { TextLink } from '../../../../../shared/text-link';
 
-export const metadata: Metadata = { title: 'Event · TicketPulse' };
+export const metadata: Metadata = { title: 'Event · Mela' };
 
 export type EventPageProps = EventRouteProps & {
   searchParams: Promise<{ days?: string | string[] }>;
@@ -347,7 +347,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
                     ? event.refundPolicyDetails
                     : REFUND_POLICY_LABELS[event.refundPolicy]}
               </Fact>
-              <Fact label="TicketPulse fee">{FEE_MODE_LABELS[event.feeMode]}</Fact>
+              <Fact label="Mela fee">{FEE_MODE_LABELS[event.feeMode]}</Fact>
               {event.summary && <Fact label="Summary">{event.summary}</Fact>}
               {event.description && (
                 <Fact label="About">

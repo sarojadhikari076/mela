@@ -1,6 +1,6 @@
+import type { OrderDetail, UpdateOrderBuyer } from '@mela/contracts';
+import { isUuid } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { OrderDetail, UpdateOrderBuyer } from '@ticketpulse/contracts';
-import { isUuid } from '@ticketpulse/contracts';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';

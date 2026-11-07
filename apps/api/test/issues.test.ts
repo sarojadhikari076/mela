@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { INestApplication } from '@nestjs/common';
 import {
   attentionListSchema,
   issueCountsSchema,
@@ -8,7 +7,8 @@ import {
   issueListSchema,
   reporterIssueSchema,
   type IssueDetail,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -250,7 +250,7 @@ describe('attendee issue reports', () => {
     });
 
     it('links a report to the buyer’s order only when its token proves it', async () => {
-      const code = `TP-${randomUUID()
+      const code = `ME-${randomUUID()
         .replace(/[^A-Z2-9]/gi, '')
         .slice(0, 6)
         .toUpperCase()}`;

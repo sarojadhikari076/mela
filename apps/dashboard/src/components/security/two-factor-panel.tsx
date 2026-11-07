@@ -3,8 +3,8 @@
 import { ArrowDownToLine, Copy, Key, ShieldCheck, TrashBin } from '@gravity-ui/icons';
 import { Button, Chip, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { confirmPasswordSchema, type ConfirmPasswordInput } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { confirmPasswordSchema, type ConfirmPasswordInput } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import { useState } from 'react';
@@ -56,10 +56,7 @@ function BackupCodes({ codes, onDone }: BackupCodesProps) {
           size="sm"
           variant="secondary"
           onPress={() => {
-            saveBlob(
-              'ticketpulse-backup-codes.txt',
-              new Blob([`${text}\n`], { type: 'text/plain' }),
-            );
+            saveBlob('mela-backup-codes.txt', new Blob([`${text}\n`], { type: 'text/plain' }));
           }}
         >
           <ArrowDownToLine aria-hidden />
@@ -166,7 +163,7 @@ function ScanStep({ step, onVerified }: ScanStepProps) {
           1Password or Authy.
         </li>
         <li>Scan this code, or type the key under it.</li>
-        <li>Enter the 6 digits it shows for TicketPulse.</li>
+        <li>Enter the 6 digits it shows for Mela.</li>
       </ol>
       <div className="flex flex-col items-start gap-4 sm:flex-row">
         {/* A light background, because scanners can't read a QR code on dark. */}
@@ -376,7 +373,7 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
       <div className="flex flex-col items-start gap-4">
         <Paragraph size="sm">
           {isRequired
-            ? 'Owners, admins and finance can move money and change the team, so TicketPulse asks for a code from an app on your phone as well as your password.'
+            ? 'Owners, admins and finance can move money and change the team, so Mela asks for a code from an app on your phone as well as your password.'
             : 'Ask for a code from an app on your phone as well as your password, so a stolen password isn’t enough.'}
         </Paragraph>
         <Button

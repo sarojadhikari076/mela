@@ -1,4 +1,4 @@
-import { lineAttendeeSchema, type CheckoutDetails } from '@ticketpulse/contracts';
+import { lineAttendeeSchema, type CheckoutDetails } from '@mela/contracts';
 import { z } from 'zod';
 
 import { AttendeeNotValidError } from './checkout-errors.js';

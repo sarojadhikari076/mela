@@ -6,7 +6,7 @@ import {
   contentSecurityPolicy,
   originsOf,
   securityHeaders,
-} from '@ticketpulse/ui/content-security-policy';
+} from '@mela/ui/content-security-policy';
 import type { NextConfig } from 'next';
 
 // Local settings live in one file at the repository root. Hosts set real environment variables.

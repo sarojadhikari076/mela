@@ -3,9 +3,9 @@
 import { Clock } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, eventLifecycleControllerSchedule } from '@ticketpulse/api-client';
-import type { EventView } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+import { attempt, eventLifecycleControllerSchedule } from '@mela/api-client';
+import type { EventView } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

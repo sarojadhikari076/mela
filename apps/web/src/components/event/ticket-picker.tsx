@@ -2,9 +2,9 @@
 
 import { ArrowRight, Minus, Plus, Ticket } from '@gravity-ui/icons';
 import { Button, buttonVariants, Paragraph, Spinner } from '@heroui/react';
-import { attempt, checkoutsControllerCreate } from '@ticketpulse/api-client';
-import type { PublicAddOn, PublicTicket } from '@ticketpulse/contracts';
-import { formatMoney, formatPlural } from '@ticketpulse/i18n';
+import { attempt, checkoutsControllerCreate } from '@mela/api-client';
+import type { PublicAddOn, PublicTicket } from '@mela/contracts';
+import { formatMoney, formatPlural } from '@mela/i18n';
 import {
   AnimatedNumber,
   type EventPageSection,
@@ -13,7 +13,7 @@ import {
   Problem,
   Shown,
   swapFrom,
-} from '@ticketpulse/ui';
+} from '@mela/ui';
 import type { Route } from 'next';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';

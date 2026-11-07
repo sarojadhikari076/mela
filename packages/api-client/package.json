@@ -1,5 +1,5 @@
 {
-  "name": "@ticketpulse/api-client",
+  "name": "@mela/api-client",
   "version": "0.0.0",
   "private": true,
   "license": "UNLICENSED",
@@ -25,11 +25,11 @@
   },
   "dependencies": {
     "@tanstack/react-query": "catalog:",
-    "@ticketpulse/contracts": "workspace:*"
+    "@mela/contracts": "workspace:*"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "catalog:",
-    "@ticketpulse/config": "workspace:*",
+    "@mela/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

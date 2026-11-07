@@ -10,9 +10,9 @@ import {
 import { LEGAL } from '../../lib/legal';
 
 export const metadata: Metadata = {
-  title: 'Ticket terms | TicketPulse',
+  title: 'Ticket terms',
   description:
-    'The terms you agree to when you buy a ticket through TicketPulse: who you are buying from, what you pay, and when you can get a refund.',
+    'The terms you agree to when you buy a ticket through Mela: who you are buying from, what you pay, and when you can get a refund.',
   alternates: { canonical: '/terms' },
   openGraph: { url: '/terms' },
 };
@@ -22,10 +22,10 @@ const SECTIONS: readonly LegalSection[] = [
     heading: 'Who you are buying from',
     clauses: [
       text(
-        'Your ticket is sold to you by the event organiser, not by TicketPulse. The organiser decides the event, the prices, the entry conditions and the refund policy, and they are the one you have a contract with. Their name is on the event page, on your order and on your ticket.',
+        'Your ticket is sold to you by the event organiser, not by Mela. The organiser decides the event, the prices, the entry conditions and the refund policy, and they are the one you have a contract with. Their name is on the event page, on your order and on your ticket.',
       ),
       text(
-        `TicketPulse is the platform they use. ${LEGAL.entityName} acts as the organiser's agent for taking your payment, issuing your ticket and emailing it to you. Our booking fee, where there is one, is what we charge for that service.`,
+        `Mela is the platform they use. ${LEGAL.entityName} acts as the organiser's agent for taking your payment, issuing your ticket and emailing it to you. Our booking fee, where there is one, is what we charge for that service.`,
       ),
       text(
         'This matters when something goes wrong: the organiser is responsible for the event, and we are responsible for the ticketing.',
@@ -166,7 +166,7 @@ export default function TermsPage() {
   return (
     <LegalDocument
       sections={SECTIONS}
-      summary="These are the terms you agree to when you buy a ticket through TicketPulse. They are written to be read, so please do."
+      summary="These are the terms you agree to when you buy a ticket through Mela. They are written to be read, so please do."
       title="Ticket terms"
     >
       {LEGAL.entityDetails && (

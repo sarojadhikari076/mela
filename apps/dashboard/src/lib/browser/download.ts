@@ -1,5 +1,5 @@
-import { attempt } from '@ticketpulse/api-client';
-import { saveBlob } from '@ticketpulse/ui';
+import { attempt } from '@mela/api-client';
+import { saveBlob } from '@mela/ui';
 
 const toFileName = (text: string) =>
   text

@@ -3,14 +3,14 @@
 import { Plus } from '@gravity-ui/icons';
 import { Button, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, organizationsControllerCreate } from '@ticketpulse/api-client';
+import { attempt, organizationsControllerCreate } from '@mela/api-client';
 import {
   createOrganizationSchema,
   ORGANIZATION_SLUG_MAX_LENGTH,
   toSlug,
   type CreateOrganizationInput,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -83,7 +83,7 @@ export function CreateOrganizationForm() {
         name="slug"
         label="Web address"
         autoComplete="off"
-        description={`How you're identified on TicketPulse: ${slug || 'your-name'}`}
+        description={`How you're identified on Mela: ${slug || 'your-name'}`}
       />
 
       <Button fullWidth type="submit" isPending={formState.isSubmitting}>

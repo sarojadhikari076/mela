@@ -1,7 +1,7 @@
+import { poolInputSchema, poolListSchema, poolSchema } from '@mela/contracts';
+import type { PoolList, PoolView } from '@mela/contracts';
 import { Body, Controller, Get, Headers, Param, Patch, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
-import { poolInputSchema, poolListSchema, poolSchema } from '@ticketpulse/contracts';
-import type { PoolList, PoolView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

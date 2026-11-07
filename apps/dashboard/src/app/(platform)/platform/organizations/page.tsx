@@ -1,5 +1,5 @@
-import { listPlatformOrganizationsQuerySchema } from '@ticketpulse/contracts';
-import { formatDate } from '@ticketpulse/i18n';
+import { listPlatformOrganizationsQuerySchema } from '@mela/contracts';
+import { formatDate } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { OrganizationsTable } from '../../../../components/platform/platform-tables';
@@ -10,7 +10,7 @@ import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Organisations · Platform · TicketPulse' };
+export const metadata: Metadata = { title: 'Organisations · Platform · Mela' };
 
 export type PlatformOrganizationsPageProps = {
   searchParams: Promise<ListQuery>;
@@ -25,7 +25,7 @@ export default async function PlatformOrganizationsPage({
   return (
     <ListPage>
       <PageHeader
-        description="Every organiser on TicketPulse, with what they sell and how they're paid."
+        description="Every organiser on Mela, with what they sell and how they're paid."
         title="Organisations"
       />
       <ListScope>

@@ -1,5 +1,5 @@
+import type { CheckoutPayment, CheckoutView } from '@mela/contracts';
 import { Injectable, Logger } from '@nestjs/common';
-import type { CheckoutPayment, CheckoutView } from '@ticketpulse/contracts';
 
 import { Clock } from '#core/time/clock.js';
 

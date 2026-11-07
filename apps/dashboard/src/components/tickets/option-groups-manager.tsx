@@ -21,14 +21,14 @@ import {
   Paragraph,
   toast,
 } from '@heroui/react';
-import { attempt, optionGroupsControllerRemove } from '@ticketpulse/api-client';
+import { attempt, optionGroupsControllerRemove } from '@mela/api-client';
 import {
   OPTION_GROUP_PRESETS,
   type OptionGroupPreset,
   type OptionGroupView,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

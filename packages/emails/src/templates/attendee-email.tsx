@@ -46,7 +46,7 @@ export function AttendeeEmail({
     <EmailLayout
       audience="buyer"
       brand={brand}
-      footer={`Sold by ${organiserName}. TicketPulse issues these tickets on their behalf, and sent this because ${buyerName} gave us your address. Please keep this email private: anyone with its QR codes can use your tickets.`}
+      footer={`Sold by ${organiserName}. Mela issues these tickets on their behalf, and sent this because ${buyerName} gave us your address. Please keep this email private: anyone with its QR codes can use your tickets.`}
       hero={
         <EventHero
           eventName={eventName}

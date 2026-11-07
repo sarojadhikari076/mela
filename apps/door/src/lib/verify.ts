@@ -1,4 +1,4 @@
-import type { Manifest } from '@ticketpulse/contracts';
+import type { Manifest } from '@mela/contracts';
 
 const VERSION = 'tp1';
 

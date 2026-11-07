@@ -1,7 +1,7 @@
+import { eventInputSchema, eventListSchema, listEventsQuerySchema } from '@mela/contracts';
+import type { EventList, EventView } from '@mela/contracts';
 import { Body, Controller, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
-import { eventInputSchema, eventListSchema, listEventsQuerySchema } from '@ticketpulse/contracts';
-import type { EventList, EventView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

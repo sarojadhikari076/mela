@@ -1,11 +1,11 @@
-import type { PrismaClient } from '@ticketpulse/db';
+import type { PrismaClient } from '@mela/db';
 
 /**
  * Dee works Riverside at the main gate, and Moonlight at any door, so the scanner has something to
  * show door staff. Gates and assignments are only added once, and never reset.
  */
 export async function seedDoor(prisma: PrismaClient, organizationId: string) {
-  const door = await prisma.user.findUniqueOrThrow({ where: { email: 'door@ticketpulse.com' } });
+  const door = await prisma.user.findUniqueOrThrow({ where: { email: 'door@mela.com' } });
   const riverside = await prisma.event.findUniqueOrThrow({
     where: { slug: 'riverside-festival-2027' },
   });
@@ -57,7 +57,7 @@ export async function seedDoor(prisma: PrismaClient, organizationId: string) {
  * an event manager sees only their own events (doc 03). Added once, and never reset.
  */
 export async function seedEventManagers(prisma: PrismaClient, organizationId: string) {
-  const eve = await prisma.user.findUniqueOrThrow({ where: { email: 'manager@ticketpulse.com' } });
+  const eve = await prisma.user.findUniqueOrThrow({ where: { email: 'manager@mela.com' } });
   const events = await prisma.event.findMany({
     where: { slug: { in: ['riverside-festival-2027', 'community-picnic'] } },
     select: { id: true },

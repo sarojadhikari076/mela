@@ -47,7 +47,7 @@ describe('order email', () => {
 
     expect(subject).toBe('Your tickets for Riverside Festival 2027');
     expect(html).toContain(`href="${ORDER_FIXTURE.url}"`);
-    expect(text).toContain('TP-7K3M9Q');
+    expect(text).toContain('ME-7K3M9Q');
     expect(text).toContain('2 × Weekend Pass');
     expect(text).toContain('£269.30');
   });
@@ -170,7 +170,7 @@ describe('event reminder', () => {
     calendarUrl: 'https://calendar.example.com',
     firstName: 'Ada',
     organiserName: 'Riverside Events',
-    orderCode: 'TP-7K3M9Q',
+    orderCode: 'ME-7K3M9Q',
     startsIn: 'tomorrow',
     ticketCount: 2,
     url: ORDER_FIXTURE.url,
@@ -228,7 +228,7 @@ describe('buyer notices', () => {
   it('shows the lookup code as text', async () => {
     const { subject, text } = await renderTicketLookupEmail({ site, code: 'K7M2QX', minutes: 15 });
 
-    expect(subject).toBe('K7M2QX is your TicketPulse code');
+    expect(subject).toBe('K7M2QX is your Mela code');
     expect(text).toContain('K7M2QX');
     expect(text).toContain('15 minutes');
   });
@@ -238,7 +238,7 @@ describe('account emails', () => {
   it('welcomes a new person with the steps to a first sale', async () => {
     const { subject, html, text } = await renderWelcomeEmail({ site, name: 'Alex' });
 
-    expect(subject).toBe('Welcome to TicketPulse');
+    expect(subject).toBe('Welcome to Mela');
     expect(html).toContain(`href="${site.dashboardUrl}"`);
     expect(text).toContain('Connect Stripe');
   });
@@ -251,7 +251,7 @@ describe('account emails', () => {
       minutes: 30,
     });
 
-    expect(subject).toBe('Reset your TicketPulse password');
+    expect(subject).toBe('Reset your Mela password');
     expect(html).toContain(`href="${site.dashboardUrl}/reset-password#token"`);
     expect(text).toContain('30 minutes');
     expect(text).toContain("If you didn't ask for this");
@@ -264,7 +264,7 @@ describe('account emails', () => {
       resetUrl: `${site.dashboardUrl}/forgot-password`,
     });
 
-    expect(subject).toBe('Your TicketPulse password was changed');
+    expect(subject).toBe('Your Mela password was changed');
     expect(html).toContain(`href="${site.dashboardUrl}/forgot-password"`);
     expect(text).toContain('every device was signed out');
   });
@@ -298,7 +298,7 @@ describe('team emails', () => {
       url: `${site.dashboardUrl}/invite#token`,
     });
 
-    expect(subject).toBe('Join Riverside Events on TicketPulse');
+    expect(subject).toBe('Join Riverside Events on Mela');
     expect(html).toContain(`href="${site.dashboardUrl}/invite#token"`);
     expect(text).toContain('Alex invited you');
     expect(text).toContain('door staff');

@@ -1,13 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
+import { ABILITY_ACTIONS, ABILITY_SUBJECTS, problemSchema, rolesWith } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
-import {
-  ABILITY_ACTIONS,
-  ABILITY_SUBJECTS,
-  problemSchema,
-  rolesWith,
-} from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

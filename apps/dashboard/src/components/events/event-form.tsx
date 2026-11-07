@@ -3,7 +3,7 @@
 import { Calendar, CircleInfo, FloppyDisk, Picture, Receipt } from '@gravity-ui/icons';
 import { Button, Card, Form, Paragraph, Spinner, Tabs, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, eventsControllerCreate, eventsControllerUpdate } from '@ticketpulse/api-client';
+import { attempt, eventsControllerCreate, eventsControllerUpdate } from '@mela/api-client';
 import {
   DEFAULT_TIMEZONE,
   EVENT_SUMMARY_MAX_LENGTH,
@@ -13,10 +13,10 @@ import {
   REFUND_POLICIES,
   type EventInput,
   type EventView,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
-import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
+import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
@@ -374,16 +374,16 @@ export function EventForm({
       <FormSelectField
         control={control}
         name="feeMode"
-        label="TicketPulse fee"
+        label="Mela fee"
         description={feeExample(feeMode)}
         options={FEE_OPTIONS}
         isDisabled={isDisabled}
       />
       <FormSwitch
         control={control}
-        description="Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks TicketPulse to list it; we check each one first."
+        description="Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks Mela to list it; we check each one first."
         isDisabled={isDisabled}
-        label="List this event on TicketPulse"
+        label="List this event on Mela"
         name="isListed"
       />
     </>

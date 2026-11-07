@@ -1,4 +1,4 @@
-import { LOOKUP_CODE_ALPHABET, LOOKUP_CODE_LENGTH } from '@ticketpulse/contracts';
+import { LOOKUP_CODE_ALPHABET, LOOKUP_CODE_LENGTH } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { hashLookupCode, hashLookupEmail, LOOKUP_PURPOSES, newLookupCode } from './lookup-code.js';

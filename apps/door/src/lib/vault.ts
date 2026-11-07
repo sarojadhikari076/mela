@@ -1,6 +1,6 @@
 import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
-const DATABASE = 'ticketpulse-door';
+const DATABASE = 'mela-door';
 const KEY_ID = 'device';
 
 type Sealed = { iv: Uint8Array<ArrayBuffer>; data: ArrayBuffer };

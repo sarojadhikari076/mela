@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
 import type {
   OptionGroupInput,
   OptionGroupList,
   OptionGroupView,
   TicketStock,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 
 import { parseVersion } from '#core/http/if-match.js';
 

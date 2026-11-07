@@ -3,8 +3,8 @@
 import { ArrowRightToSquare } from '@gravity-ui/icons';
 import { Button, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { signInSchema, type SignInInput } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { signInSchema, type SignInInput } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

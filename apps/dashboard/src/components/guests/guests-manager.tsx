@@ -11,14 +11,10 @@ import {
   Label,
   toast,
 } from '@heroui/react';
-import {
-  attempt,
-  guestsControllerExportGuests,
-  guestsControllerRevoke,
-} from '@ticketpulse/api-client';
-import { fullName, GUEST_STATUSES, type GuestList, type GuestView } from '@ticketpulse/contracts';
-import { formatCount } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import { attempt, guestsControllerExportGuests, guestsControllerRevoke } from '@mela/api-client';
+import { fullName, GUEST_STATUSES, type GuestList, type GuestView } from '@mela/contracts';
+import { formatCount } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

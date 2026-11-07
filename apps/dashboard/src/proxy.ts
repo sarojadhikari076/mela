@@ -1,4 +1,4 @@
-import { contentSecurityPolicy, originsOf } from '@ticketpulse/ui/content-security-policy';
+import { contentSecurityPolicy, originsOf } from '@mela/ui/content-security-policy';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { RETURN_PATH_HEADER } from './lib/server/return-path';

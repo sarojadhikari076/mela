@@ -4,9 +4,9 @@ import {
   promoBatchNameSchema,
   promoBatchPrefixSchema,
   promoCodeTextSchema,
-} from '@ticketpulse/contracts';
-import { formatCount } from '@ticketpulse/i18n';
-import { parseAmount } from '@ticketpulse/pricing';
+} from '@mela/contracts';
+import { formatCount } from '@mela/i18n';
+import { parseAmount } from '@mela/pricing';
 import { z } from 'zod';
 
 /**

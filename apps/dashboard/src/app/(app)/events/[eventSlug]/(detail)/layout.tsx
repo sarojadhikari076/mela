@@ -1,6 +1,6 @@
 import { Alert, Chip, Paragraph } from '@heroui/react';
-import { roleCan } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { roleCan } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 import type { ReactNode } from 'react';
 
 import { EventHeaderActions } from '../../../../../components/events/event-header-actions';
@@ -11,11 +11,11 @@ import { getEventReadiness } from '../../../../../lib/server/session';
 import { EventArtwork } from '../../../../../shared/event-artwork';
 import { PageHeader } from '../../../../../shared/shell/page-header';
 
-/** Whether TicketPulse lists it on its own pages. Its link works either way. */
+/** Whether Mela lists it on its own pages. Its link works either way. */
 const LISTING = {
   PENDING: { label: 'In review for listing', color: 'warning' },
-  APPROVED: { label: 'Listed on TicketPulse', color: 'success' },
-  REJECTED: { label: 'Not listed on TicketPulse', color: 'default' },
+  APPROVED: { label: 'Listed on Mela', color: 'success' },
+  REJECTED: { label: 'Not listed on Mela', color: 'default' },
 } as const;
 
 export type EventLayoutProps = EventRouteProps & { children: ReactNode };
@@ -68,10 +68,10 @@ export default async function EventLayout({ params, children }: EventLayoutProps
         <Alert status="danger">
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Title>TicketPulse has taken this event down</Alert.Title>
+            <Alert.Title>Mela has taken this event down</Alert.Title>
             <Alert.Description>
               “{event.takedown.reason}” Its page is gone and nobody can buy. Tickets already sold
-              still scan at the door. Reply to TicketPulse support to put it right.
+              still scan at the door. Reply to Mela support to put it right.
             </Alert.Description>
           </Alert.Content>
         </Alert>

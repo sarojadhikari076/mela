@@ -1,6 +1,6 @@
+import type { PlatformRole } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
-import type { PlatformRole } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
 
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
@@ -9,7 +9,7 @@ import { TWO_FACTOR_CHANGED_TOPIC } from '../infrastructure/account-outbox.js';
 export type AccountTarget = { name: string; email: string };
 
 /**
- * What TicketPulse staff can do to someone's account. Each takes the caller's transaction, so the
+ * What Mela staff can do to someone's account. Each takes the caller's transaction, so the
  * platform log is written with the change, and returns null if there's no such person.
  */
 @Injectable()

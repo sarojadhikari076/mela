@@ -1,4 +1,15 @@
 import {
+  createOrganizationSchema,
+  listMembersQuerySchema,
+  memberListSchema,
+  membershipListSchema,
+  organizationSchema,
+  updateOrganizationSchema,
+  updateMemberRoleSchema,
+  vatSettingsSchema,
+} from '@mela/contracts';
+import type { MemberList, MembershipList, Organization, VatSettings } from '@mela/contracts';
+import {
   Body,
   Controller,
   Delete,
@@ -12,17 +23,6 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
-import {
-  createOrganizationSchema,
-  listMembersQuerySchema,
-  memberListSchema,
-  membershipListSchema,
-  organizationSchema,
-  updateOrganizationSchema,
-  updateMemberRoleSchema,
-  vatSettingsSchema,
-} from '@ticketpulse/contracts';
-import type { MemberList, MembershipList, Organization, VatSettings } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Authenticated, RequireAbility } from '#core/authorization/policy.js';

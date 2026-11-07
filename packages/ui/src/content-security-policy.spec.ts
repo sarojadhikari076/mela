@@ -10,7 +10,7 @@ const directive = (policy: string, name: string) =>
     .slice(1);
 
 describe('content security policy', () => {
-  const deployed = { connect: ['https://api.ticketpulse.com'], isDevelopment: false };
+  const deployed = { connect: ['https://api.mela.com'], isDevelopment: false };
 
   it('lets only scripts with the nonce run, and what they load', () => {
     const policy = contentSecurityPolicy({ ...deployed, nonce: 'abc123' });
@@ -39,7 +39,7 @@ describe('content security policy', () => {
   it('reaches only the API it was given', () => {
     expect(directive(contentSecurityPolicy(deployed), 'connect-src')).toEqual([
       "'self'",
-      'https://api.ticketpulse.com',
+      'https://api.mela.com',
     ]);
   });
 
@@ -61,8 +61,8 @@ describe('content security policy', () => {
   });
 
   it.each([
-    ['https://api.ticketpulse.com/v1/', 'https://api.ticketpulse.com'],
-    ['http://localhost:8334/ticketpulse-public', 'http://localhost:8334'],
+    ['https://api.mela.com/v1/', 'https://api.mela.com'],
+    ['http://localhost:8334/mela-public', 'http://localhost:8334'],
     ['not a url', null],
     [undefined, null],
   ])('reads the origin of %j as %j', (url, origin) => {
@@ -70,8 +70,8 @@ describe('content security policy', () => {
   });
 
   it('skips URLs that are missing or broken', () => {
-    expect(originsOf('https://api.ticketpulse.com/v1', undefined, 'nope')).toEqual([
-      'https://api.ticketpulse.com',
+    expect(originsOf('https://api.mela.com/v1', undefined, 'nope')).toEqual([
+      'https://api.mela.com',
     ]);
   });
 });

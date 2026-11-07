@@ -145,7 +145,7 @@ export const CHECKED_STANDARDS = {
   'import-x/no-duplicates': 'error',
   /**
    * The order the repository already wrote by hand: Node's own modules, then everything from
-   * `node_modules` including our `@ticketpulse/*` packages, then `apps/api`'s `#core/*` subpath
+   * `node_modules` including our `@mela/*` packages, then `apps/api`'s `#core/*` subpath
    * imports, then parent and then sibling imports, each block sorted and separated by a blank
    * line. It is entirely auto-fixable, which is why it is an error rather than a ratchet: Phase
    * 2's folder moves rewrote 500 relative paths, and a rule that sorts them means a move can never

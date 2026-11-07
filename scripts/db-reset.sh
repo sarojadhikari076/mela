@@ -52,7 +52,7 @@ COMPOSE=(docker compose -f infra/compose.yaml)
 pnpm services:up
 
 psql_postgres() {
-  "${COMPOSE[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U ticketpulse -d postgres -q "$@"
+  "${COMPOSE[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -U mela -d postgres -q "$@"
 }
 
 # FORCE closes the pooler's cached connections, which would otherwise hold the database open.
@@ -61,6 +61,6 @@ psql_postgres -c "CREATE DATABASE $DATABASE"
 "${COMPOSE[@]}" exec -T redis redis-cli -n 0 flushdb >/dev/null
 
 pnpm db:deploy
-pnpm turbo run seed --filter=@ticketpulse/api -- --reset-storage
+pnpm turbo run seed --filter=@mela/api -- --reset-storage
 
 echo "The \"$DATABASE\" database is back to the seed. Start pnpm dev again."

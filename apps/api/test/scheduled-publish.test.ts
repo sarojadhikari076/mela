@@ -1,6 +1,6 @@
+import type { EventView } from '@mela/contracts';
+import { attentionListSchema, auditListSchema, eventSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import type { EventView } from '@ticketpulse/contracts';
-import { attentionListSchema, auditListSchema, eventSchema } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -303,7 +303,7 @@ describe('scheduled publish', () => {
         'EVENT_PUBLISHED',
         'EVENT_PUBLISH_SCHEDULED',
       ]);
-      expect(entries[0]?.actorName).toBe('TicketPulse');
+      expect(entries[0]?.actorName).toBe('Mela');
     });
 
     it('stays a draft and asks for attention if it is no longer ready', async () => {
@@ -329,7 +329,7 @@ describe('scheduled publish', () => {
       expect(await audited(id)).toMatchObject([
         {
           action: 'EVENT_PUBLISH_FAILED',
-          actorName: 'TicketPulse',
+          actorName: 'Mela',
           after: { missing: 'SELLABLE_TICKET' },
         },
         { action: 'EVENT_PUBLISH_SCHEDULED' },

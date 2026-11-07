@@ -1,4 +1,13 @@
 import {
+  applyPromoCodeSchema,
+  checkoutDetailsSchema,
+  checkoutPaymentSchema,
+  checkoutSchema,
+  createCheckoutSchema,
+  createdCheckoutSchema,
+} from '@mela/contracts';
+import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@mela/contracts';
+import {
   Body,
   Controller,
   Delete,
@@ -11,15 +20,6 @@ import {
 } from '@nestjs/common';
 import { ApiHeader, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import {
-  applyPromoCodeSchema,
-  checkoutDetailsSchema,
-  checkoutPaymentSchema,
-  checkoutSchema,
-  createCheckoutSchema,
-  createdCheckoutSchema,
-} from '@ticketpulse/contracts';
-import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';

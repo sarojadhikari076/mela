@@ -11,7 +11,7 @@ import { ScannerScreen } from './scanner-screen';
 import { SignInScreen } from './sign-in-screen';
 import { SignOutDialog } from './sign-out-dialog';
 
-const PLACE_KEY = 'ticketpulse-door-place';
+const PLACE_KEY = 'mela-door-place';
 
 /** Where this phone was scanning, so a reload or a crash goes straight back there. */
 type Place = { eventId: string; gateId: string | null };

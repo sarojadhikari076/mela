@@ -1,4 +1,3 @@
-import type { MessageEvent } from '@nestjs/common';
 import {
   LIVE_EVENT_READY,
   LIVE_EVENT_SIGNAL,
@@ -6,7 +5,8 @@ import {
   roleCan,
   type LiveSignal,
   type OrganizationRole,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { MessageEvent } from '@nestjs/common';
 import { Observable } from 'rxjs';
 
 import type { LiveListener } from './live-hub.js';

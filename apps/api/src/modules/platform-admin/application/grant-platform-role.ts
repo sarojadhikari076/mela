@@ -1,5 +1,5 @@
-import type { PlatformRole } from '@ticketpulse/contracts';
-import type { PrismaClient } from '@ticketpulse/db';
+import type { PlatformRole } from '@mela/contracts';
+import type { PrismaClient } from '@mela/db';
 
 import { SYSTEM_ACTOR } from '#core/audit/audit-log.js';
 
@@ -12,7 +12,7 @@ export type GrantResult =
 type GrantPlatformRoleArgs = { email: string; role: PlatformRole; operator: string };
 
 /**
- * How TicketPulse gets its first platform admin, which the console can't make because only an
+ * How Mela gets its first platform admin, which the console can't make because only an
  * admin may grant roles. Whoever can run this already reaches the database, so it adds no power,
  * only checks and a platform log entry naming who ran it. The person must already have signed up.
  */

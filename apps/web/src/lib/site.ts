@@ -1,4 +1,4 @@
-export const SITE_NAME = 'TicketPulse';
+export const SITE_NAME = 'Mela';
 
 export const SITE_DESCRIPTION =
   'Tickets for festivals and independent events, with honest all-in prices.';

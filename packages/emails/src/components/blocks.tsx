@@ -14,7 +14,7 @@ export type BlockProps = {
 export function Block({ isFirst = false, isLast = false, children }: BlockProps) {
   return (
     <Section
-      className="tp-pad"
+      className="ml-pad"
       style={{
         padding: `${isFirst ? CARD_PADDING : '0'} ${CARD_PADDING} ${isLast ? CARD_PADDING : '0'}`,
       }}

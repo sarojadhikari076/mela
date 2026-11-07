@@ -1,4 +1,4 @@
-import type { EventType, EventView } from '@ticketpulse/contracts';
+import type { EventType, EventView } from '@mela/contracts';
 
 export const EVENT_STATUS_LABELS: Record<EventView['status'], string> = {
   DRAFT: 'Draft',
@@ -40,6 +40,6 @@ export const FEE_MODE_LABELS: Record<EventView['feeMode'], string> = {
   ABSORB: 'Taken from your price',
 };
 
-export { REFUND_POLICY_LABELS } from '@ticketpulse/contracts';
+export { REFUND_POLICY_LABELS } from '@mela/contracts';
 
-export { READINESS_LABELS } from '@ticketpulse/contracts';
+export { READINESS_LABELS } from '@mela/contracts';

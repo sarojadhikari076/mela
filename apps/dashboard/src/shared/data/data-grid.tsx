@@ -1,7 +1,7 @@
 'use client';
 
 import { Skeleton, Table, type SortDescriptor } from '@heroui/react';
-import type { Page } from '@ticketpulse/contracts';
+import type { Page } from '@mela/contracts';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';

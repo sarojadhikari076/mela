@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import {
   platformAuditEntrySchema,
   platformNoteSchema,
@@ -8,8 +7,9 @@ import {
   type PlatformAuditList,
   type PlatformNote,
   type PlatformTarget,
-} from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import type { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';

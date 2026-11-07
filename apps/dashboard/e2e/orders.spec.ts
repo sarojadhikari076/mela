@@ -14,7 +14,7 @@ test.describe('as the owner', () => {
     const header = page.getByRole('columnheader', { name: 'Buyer' });
 
     await expect(page.getByRole('navigation', { name: 'Pages' })).toBeInViewport();
-    await expect(page.getByRole('link', { name: /^TP-/ }).last()).not.toBeInViewport();
+    await expect(page.getByRole('link', { name: /^ME-/ }).last()).not.toBeInViewport();
     expect(
       await main.evaluate(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight),
     ).toBe(0);
@@ -35,13 +35,13 @@ test.describe('as the owner', () => {
 
     await page.getByRole('link', { name: 'Orders', exact: true }).first().click();
     await expect(page.getByRole('grid', { name: 'Orders' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /^TP-/ })).toHaveCount(25);
+    await expect(page.getByRole('link', { name: /^ME-/ })).toHaveCount(25);
 
     await page.getByRole('searchbox', { name: SEARCH }).fill('grace hopper');
     await expect(page).toHaveURL(/q=grace/);
-    await expect(page.getByRole('link', { name: /^TP-/ }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /^ME-/ }).first()).toBeVisible();
 
-    const first = page.getByRole('link', { name: /^TP-/ }).first();
+    const first = page.getByRole('link', { name: /^ME-/ }).first();
     const code = (await first.textContent()) ?? '';
 
     await first.click();
@@ -67,7 +67,7 @@ test.describe('as the owner', () => {
     await openEvent(page, 'Riverside Festival 2027');
     await page.goto(`${page.url()}/orders?sort=code&dir=asc&pageSize=50`);
 
-    const orders = page.getByRole('link', { name: /^TP-/ });
+    const orders = page.getByRole('link', { name: /^ME-/ });
 
     // Seeded answers sit on the first orders by code, and a test's own order can land among them.
     await expect(async () => {
@@ -125,7 +125,7 @@ test.describe('as the owner', () => {
     }).toPass();
     await search.fill('grace');
 
-    const result = page.getByRole('option', { name: /^TP-.*Grace/ }).first();
+    const result = page.getByRole('option', { name: /^ME-.*Grace/ }).first();
 
     await result.click();
     await expect(page).toHaveURL(/\/orders\?order=/);
@@ -142,7 +142,7 @@ test.describe('as the owner', () => {
   test('orders page, sort and filter, and each view has its own address', async ({ page }) => {
     await page.goto('/orders');
 
-    const rows = page.getByRole('link', { name: /^TP-/ });
+    const rows = page.getByRole('link', { name: /^ME-/ });
 
     await expect(rows).toHaveCount(25);
     await page.getByRole('button', { name: 'Page 2', exact: true }).click();

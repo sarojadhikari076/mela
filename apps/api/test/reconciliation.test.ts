@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { createdCheckoutSchema, type CreatedCheckout } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import { createdCheckoutSchema, type CreatedCheckout } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -240,7 +240,7 @@ describe('reconciling with Stripe', () => {
   });
 
   describe('accounts', () => {
-    it('catches a change whose webhook never came, and records it as TicketPulse', async () => {
+    it('catches a change whose webhook never came, and records it as Mela', async () => {
       stripe.state = { chargesEnabled: false, payoutsEnabled: false, detailsDue: true };
       await app.get(AccountReconciliation).refresh(STRIPE_ACCOUNT);
 
@@ -253,7 +253,7 @@ describe('reconciling with Stripe', () => {
         orderBy: { createdAt: 'desc' },
       });
 
-      expect(entry).toMatchObject({ actorId: SYSTEM_ACTOR.id, actorName: 'TicketPulse' });
+      expect(entry).toMatchObject({ actorId: SYSTEM_ACTOR.id, actorName: 'Mela' });
 
       stripe.state = { chargesEnabled: true, payoutsEnabled: true, detailsDue: false };
       await app.get(AccountReconciliation).refresh(STRIPE_ACCOUNT);

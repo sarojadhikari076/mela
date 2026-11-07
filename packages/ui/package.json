@@ -1,5 +1,5 @@
 {
-  "name": "@ticketpulse/ui",
+  "name": "@mela/ui",
   "version": "0.0.0",
   "private": true,
   "license": "UNLICENSED",
@@ -35,8 +35,8 @@
     "@gravity-ui/icons": "catalog:",
     "@heroui/react": "catalog:",
     "@heroui/styles": "catalog:",
-    "@ticketpulse/contracts": "workspace:*",
-    "@ticketpulse/i18n": "workspace:*",
+    "@mela/contracts": "workspace:*",
+    "@mela/i18n": "workspace:*",
     "next-themes": "catalog:",
     "react-aria-components": "catalog:",
     "react-hook-form": "catalog:",
@@ -48,7 +48,7 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@ticketpulse/config": "workspace:*",
+    "@mela/config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

@@ -1,12 +1,12 @@
-import { Body, Controller, HttpCode, Param, Post, Put } from '@nestjs/common';
-import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   eventArtworkInputSchema,
   imageSchema,
   imageUploadInputSchema,
   imageUploadSchema,
-} from '@ticketpulse/contracts';
-import type { EventView, ImageUpload, ImageView } from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { EventView, ImageUpload, ImageView } from '@mela/contracts';
+import { Body, Controller, HttpCode, Param, Post, Put } from '@nestjs/common';
+import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

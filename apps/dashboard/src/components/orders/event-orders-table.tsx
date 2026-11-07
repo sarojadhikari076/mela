@@ -1,10 +1,10 @@
 'use client';
 
+import type { OrdersControllerListResponse } from '@mela/api-client';
+import { ordersControllerListOptions } from '@mela/api-client/query';
+import { orderListSchema, type ListOrdersQuery, type OrderSummary } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 import { useQuery } from '@tanstack/react-query';
-import type { OrdersControllerListResponse } from '@ticketpulse/api-client';
-import { ordersControllerListOptions } from '@ticketpulse/api-client/query';
-import { orderListSchema, type ListOrdersQuery, type OrderSummary } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
 import { useMemo } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';

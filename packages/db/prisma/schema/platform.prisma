@@ -1,4 +1,4 @@
-// Owned by the platform-admin module. TicketPulse's own back office, across every organisation.
+// Owned by the platform-admin module. Mela's own back office, across every organisation.
 
 // Append-only, like audit_log: a trigger refuses every change after insert, and there are no
 // foreign keys, because history must outlive what it describes.

@@ -1,4 +1,4 @@
-import { ORGANIZATION_ROLE_LABELS, type OrganizationRole } from '@ticketpulse/contracts';
+import { ORGANIZATION_ROLE_LABELS, type OrganizationRole } from '@mela/contracts';
 
 import type { EmailSite } from './components/layout.js';
 import { renderEmail, type RenderedEmail } from './render.js';
@@ -48,7 +48,7 @@ export function renderInvitationEmail({
   url,
 }: RenderInvitationEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
-    `Join ${organizationName} on TicketPulse`,
+    `Join ${organizationName} on Mela`,
     <NoticeEmail
       action={{ label: 'Accept invitation', url }}
       audience="organiser"
@@ -64,7 +64,7 @@ export function renderInvitationEmail({
       paragraphs={[
         `${inviterName} invited you to help run events at ${organizationName} as ${ROLES[role].article}. Accept with this address, or make an account with it first.`,
       ]}
-      preview={`${inviterName} invited you to ${organizationName} on TicketPulse.`}
+      preview={`${inviterName} invited you to ${organizationName} on Mela.`}
       site={site}
     />,
   );
@@ -129,7 +129,7 @@ export function renderRemovedFromTeamEmail({
       audience="organiser"
       callout={{
         tone: 'neutral',
-        body: 'Your TicketPulse account still works, along with any other teams you’re on. Tickets you bought aren’t affected.',
+        body: 'Your Mela account still works, along with any other teams you’re on. Tickets you bought aren’t affected.',
       }}
       eyebrow={organizationName}
       footer={`You were on the team at ${organizationName}. If this is a mistake, ask its owner to invite you again.`}
@@ -137,7 +137,7 @@ export function renderRemovedFromTeamEmail({
       paragraphs={[
         `Hi ${name}, ${removedBy} removed you from ${organizationName}, so you can no longer see or change its events, orders or settings.`,
       ]}
-      preview={`${removedBy} removed you from ${organizationName} on TicketPulse.`}
+      preview={`${removedBy} removed you from ${organizationName} on Mela.`}
       site={site}
     />,
   );
@@ -301,7 +301,7 @@ const PAYOUT_COPY: Record<PayoutState, PayoutCopy> = {
     subject: (organization) => `${organization} can't take payments any more`,
     heading: 'Your Stripe account is disconnected',
     body: (name, organization) =>
-      `Hi ${name}, the Stripe account for ${organization} was closed or disconnected from TicketPulse. Paid tickets can't be sold until the owner connects Stripe again.`,
+      `Hi ${name}, the Stripe account for ${organization} was closed or disconnected from Mela. Paid tickets can't be sold until the owner connects Stripe again.`,
     callout: {
       tone: 'danger',
       title: 'Paid sales have stopped',

@@ -79,7 +79,7 @@ Each was small, isolated and on a path the owner is about to exercise.
 | 0.7 | 5 of 11 forms that send `If-Match` have no 409 handling, so three "someone changed it" messages promised in `STATUS.md` do not exist | dashboard drawers and forms | Medium |
 | 0.8 | `Problem`, the shared error surface for ten `attempt` sites, has no `role="alert"` | `apps/web/src/components/problem.tsx` | Medium, accessibility |
 | 0.9 | Six `api-client` wrappers use `data ?? null`, so a 500 or a 403 silently becomes "no sales" | `packages/api-client/src/index.ts` | Medium |
-| 0.10 | The dashboard advertises `ticketpulse.co.uk/o/<slug>` in two places; no such route exists | settings page, create-organisation form | Medium, user-facing |
+| 0.10 | The dashboard advertises `mela.co.uk/o/<slug>` in two places; no such route exists | settings page, create-organisation form | Medium, user-facing |
 
 0.1, 0.2, 0.5 and 0.6 are all symptoms of one cause: the checkout is not a state machine. It has nine state variables and a seven-branch early-return ladder, with the authoritative `checkout.status` shadowed by three local booleans. Phase 5 replaces it; Phase 0 fixes the defects where they are.
 
@@ -152,7 +152,7 @@ One cross-area import is left and is correct: the guest list opens the order dra
 
 **The package graph.** The root config encodes doc 05's direction: `contracts`, `pricing` and `db` are leaves, `ui` and `emails` reach no server, no app imports another app, and no frontend imports `apps/api`. Zero violations.
 
-Two things worth knowing for anyone editing these. A workspace import is reported by its bare specifier, `@ticketpulse/pricing`, not by a path, because pnpm links it and `doNotFollow` stops the cruise at the link. An earlier version of the root config matched only paths, so it passed while not one rule had ever fired; the matcher now covers all three spellings and was proven by making a rule fire on a real edge. And cruising whole workspaces needed an 8 GB heap, while scoping to `apps/*/src packages/*/src` covers the same graph in 744 modules with no special heap.
+Two things worth knowing for anyone editing these. A workspace import is reported by its bare specifier, `@mela/pricing`, not by a path, because pnpm links it and `doNotFollow` stops the cruise at the link. An earlier version of the root config matched only paths, so it passed while not one rule had ever fired; the matcher now covers all three spellings and was proven by making a rule fire on a real edge. And cruising whole workspaces needed an 8 GB heap, while scoping to `apps/*/src packages/*/src` covers the same graph in 744 modules with no special heap.
 
 ### Slice 3, done on 6 November 2026: the four guardrails, and three defects
 
@@ -558,7 +558,7 @@ it isn't.
 
 Two things worth recording.
 
-- **The query options live behind `@ticketpulse/api-client/query`.** Re-exporting them from `.`
+- **The query options live behind `@mela/api-client/query`.** Re-exporting them from `.`
   put `@tanstack/react-query` in reach of the storefront's import graph and added 84 KB to its
   chunks — on the app that has the byte budget. With the split the storefront builds to 1,944 KB,
   441 KB gzipped, exactly what it was before this phase.
@@ -607,7 +607,7 @@ formatted in the browser on every read after the first, and `formatDateTime` ask
 zone's short name — which comes from whichever ICU the runtime was built with. Node's says `GMT`
 for `Europe/London` in winter and Chromium's says `GMT+0`. One hydration mismatch per row, on the
 screen this change exists to improve. `OrderRow`'s comment had said "formatted on the server,
-because browsers name timezones differently" and it was right. `@ticketpulse/i18n` normalises the
+because browsers name timezones differently" and it was right. `@mela/i18n` normalises the
 zero offset now, and the same six assertions are made in Node and in Chromium so a future ICU
 upgrade fails a test rather than a page (decision 340).
 

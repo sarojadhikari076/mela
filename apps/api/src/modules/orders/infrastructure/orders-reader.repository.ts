@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import type {
   AudienceMember,
   ExportOrdersQuery,
@@ -7,8 +6,9 @@ import type {
   ListOrdersQuery,
   ListOrganizationOrdersQuery,
   OrderStatus,
-} from '@ticketpulse/contracts';
-import { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { everyWord, pageWindow } from '#core/http/pagination.js';

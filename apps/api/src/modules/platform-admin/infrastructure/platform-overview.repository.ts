@@ -1,5 +1,5 @@
+import type { PlatformOverview } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { PlatformOverview } from '@ticketpulse/contracts';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 

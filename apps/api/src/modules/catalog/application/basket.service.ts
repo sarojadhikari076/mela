@@ -1,5 +1,5 @@
+import type { CheckoutLineInput } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { CheckoutLineInput } from '@ticketpulse/contracts';
 
 import { orderQuestions, resolveBasket, type Basket, type BasketGroup } from '../domain/basket.js';
 import { OptionGroupsRepository } from '../infrastructure/option-groups.repository.js';

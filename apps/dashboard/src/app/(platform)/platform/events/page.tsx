@@ -1,5 +1,5 @@
-import { EVENT_STATUSES, listPlatformEventsQuerySchema } from '@ticketpulse/contracts';
-import { formatLongDate } from '@ticketpulse/i18n';
+import { EVENT_STATUSES, listPlatformEventsQuerySchema } from '@mela/contracts';
+import { formatLongDate } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { EventsTable } from '../../../../components/platform/platform-tables';
@@ -12,7 +12,7 @@ import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Events · Platform · TicketPulse' };
+export const metadata: Metadata = { title: 'Events · Platform · Mela' };
 
 const STATUS_LABELS = {
   DRAFT: 'Draft',
@@ -32,7 +32,7 @@ export default async function PlatformEventsPage({ searchParams }: PlatformEvent
   return (
     <ListPage>
       <PageHeader
-        description="Published events wait for review before TicketPulse lists them. Their own links work either way."
+        description="Published events wait for review before Mela lists them. Their own links work either way."
         title="Events"
       />
       <ListScope>

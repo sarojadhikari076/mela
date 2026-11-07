@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { LIVE_TOPICS } from '@ticketpulse/contracts';
+import { LIVE_TOPICS } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {

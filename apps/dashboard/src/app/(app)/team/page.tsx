@@ -2,7 +2,7 @@ import {
   listMembersQuerySchema,
   ORGANIZATION_ROLE_LABELS,
   ORGANIZATION_ROLES,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import type { Metadata } from 'next';
 
 import { InviteButton } from '../../../components/team/invite-button';
@@ -16,7 +16,7 @@ import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Team · TicketPulse' };
+export const metadata: Metadata = { title: 'Team · Mela' };
 
 const TITLE = 'Team';
 const DESCRIPTION = 'Choose who can help run your events.';

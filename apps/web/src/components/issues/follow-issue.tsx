@@ -7,7 +7,7 @@ import {
   attempt,
   reporterIssuesControllerFind,
   reporterIssuesControllerReply,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   ISSUE_KIND_LABELS,
   ISSUE_STATUS_LABELS,
@@ -15,9 +15,9 @@ import {
   reporterMessageInputSchema,
   type ReporterIssue,
   type ReporterMessageInput,
-} from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
-import { EmptyState, FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
+import { EmptyState, FormTextField, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';

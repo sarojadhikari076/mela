@@ -1,5 +1,5 @@
 {
-  "extends": "@ticketpulse/config/tsconfig/next.json",
+  "extends": "@mela/config/tsconfig/next.json",
   "include": [
     "next-env.d.ts",
     "next.config.ts",

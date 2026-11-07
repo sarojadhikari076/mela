@@ -6,10 +6,10 @@ import {
   attempt,
   invitationsControllerAccept,
   invitationsControllerPreview,
-} from '@ticketpulse/api-client';
-import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
-import type { InvitationPreview } from '@ticketpulse/contracts';
-import { Problem, useBrowserValue } from '@ticketpulse/ui';
+} from '@mela/api-client';
+import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
+import type { InvitationPreview } from '@mela/contracts';
+import { Problem, useBrowserValue } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -39,7 +39,7 @@ function Message({ title, body }: MessageProps) {
       </Heading>
       <Paragraph>{body}</Paragraph>
       <Paragraph size="sm">
-        <TextLink href="/">Go to TicketPulse</TextLink>
+        <TextLink href="/">Go to Mela</TextLink>
       </Paragraph>
     </div>
   );

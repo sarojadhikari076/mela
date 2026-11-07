@@ -1,3 +1,3 @@
-import { react } from '@ticketpulse/config/eslint/react';
+import { react } from '@mela/config/eslint/react';
 
 export default react;

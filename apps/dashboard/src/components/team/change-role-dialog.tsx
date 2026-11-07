@@ -2,9 +2,9 @@
 
 import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
-import { attempt, organizationsControllerChangeRole } from '@ticketpulse/api-client';
-import type { InvitableRole, Member, OrganizationRole } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+import { attempt, organizationsControllerChangeRole } from '@mela/api-client';
+import type { InvitableRole, Member, OrganizationRole } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

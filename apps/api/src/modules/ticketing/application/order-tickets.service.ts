@@ -1,11 +1,11 @@
-import { Injectable } from '@nestjs/common';
 import {
   describeRefundPolicy,
   isUuid,
   type OrderTickets,
   SUPPORTED_CURRENCIES,
   type TicketAttendee,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 

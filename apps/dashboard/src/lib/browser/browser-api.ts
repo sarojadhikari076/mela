@@ -1,4 +1,4 @@
-import { createApiClient } from '@ticketpulse/api-client';
+import { createApiClient } from '@mela/api-client';
 
 /** For client components. Server components use `getApiClient` and forward the cookie. */
 export const browserApi = createApiClient({

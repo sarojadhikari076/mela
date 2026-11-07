@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { INestApplication } from '@nestjs/common';
 import {
   MAX_OPTION_GROUPS_PER_EVENT,
   optionGroupListSchema,
@@ -10,7 +9,8 @@ import {
   ticketTypeListSchema,
   ticketTypeSchema,
   type OptionGroupView,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { Card, Chip, Meter, Paragraph } from '@heroui/react';
-import { formatMoney } from '@ticketpulse/i18n';
+import { formatMoney } from '@mela/i18n';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 

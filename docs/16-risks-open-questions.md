@@ -74,8 +74,8 @@
 | Is a Stripe Tax setup needed? | Saroj | Before M2 |
 | Which real event is the alpha? | Saroj | Phase 2 |
 | When does the design partner's 2028 on-sale begin? | Saroj, with the organiser | Before M3 |
-| Brand identity and logo. The dashboard uses a provisional ticket wordmark and an Unsplash concert photo until then | Saroj | Phase 0 |
-| Where the brand's six hex constants live. The organiser palette settled this for itself: `packages/contracts/src/branding.ts` holds the ten colours as OKLCH and hex, and `packages/emails` reads it, because contracts was already a dependency and carries no React. The six *preset* constants are still duplicated in `packages/emails/src/components/theme.ts` and the storefront's Stripe appearance, and the same place would take them. Neither medium can read `packages/ui/theme.css`, and they share the accent, its foreground, the danger red and three greys; doc 18, Phase 2, slice 5 has the measurements. Worth doing with the brand change, not before | Saroj + Claude | With the brand work |
+| **Answered by building it** (decisions 347 to 349). The product is Mela, the mark is the canopy in `packages/ui/src/logo.tsx`, marigold is the dark-surface brand colour and red stays the action colour. What is still a placeholder is the Unsplash concert photo on the dashboard's sign-in | Saroj | Phase 0 |
+| Where the brand's six hex constants live. The organiser palette settled this for itself: `packages/contracts/src/branding.ts` holds the ten colours as OKLCH and hex, and `packages/emails` reads it, because contracts was already a dependency and carries no React. The six *preset* constants are still duplicated in `packages/emails/src/components/theme.ts` and the storefront's Stripe appearance, and the same place would take them. Neither medium can read `packages/ui/theme.css`, and they share the accent, its foreground, the danger red and three greys; doc 18, Phase 2, slice 5 has the measurements. **The brand change has now happened and the accent did not move** (decision 349 kept red), so the duplication is exactly as it was and this is no longer blocked by anything | Saroj + Claude | With the brand work |
 | Do payment plans require a credit licence in our specific form? | Solicitor | Before Phase 5 goes live |
 | Does collecting health-related answers need more controls, and is 30 days after the event the right retention period? See decision 082 | Solicitor | Before M3 |
 | Are the refund policy options and the wording "You must refund everyone if you cancel" right for UK consumer law, including the "No refunds" option? | Solicitor | Before M3 |
@@ -89,11 +89,14 @@
 | Must a buyer get the booking fee back on a refund, and when does an order cancelled without a refund breach their rights? The dashboard leaves both to the organiser (decisions 197 and 198) | Solicitor | Before M2 |
 | Insurance | Broker | Before M3 |
 | Which docs stay out of the public repo, such as pricing and partner details? | Saroj | Before the repo goes public |
-| Which reply-to address should buyer emails carry? Organisations have no support email yet, so replies go to TicketPulse's sending address | Saroj | Release gate |
+| Which reply-to address should buyer emails carry? Organisations have no support email yet, so replies go to Mela's sending address | Saroj | Release gate |
 | What must the email footer say about the company? UK business email needs the company's name, number and registered office once the company exists | Solicitor | Release gate |
 | Should suspending an organisation or taking down an event email its owner, and say who to contact? Today they only see it in the dashboard | Owner | Before real organisers |
 | How long is the platform log kept, and may support notes hold personal data? Both outlive the organisation they describe | Solicitor | Release gate |
-| Who at TicketPulse holds platform roles, and how is identity checked before a 2FA reset? The console asks for the reason, and nothing checks it | Owner | Before real organisers |
+| Who at Mela holds platform roles, and how is identity checked before a 2FA reset? The console asks for the reason, and nothing checks it | Owner | Before real organisers |
+| Which domain is Mela's? Every single-word `.com` and `.co.uk` is taken, and the three best-designed platforms in this market all run on non-`.com` domains (`dice.fm`, `lu.ma`, `shotgun.live`). Nothing in the code needs it — `WEB_URL` is an environment variable — but doc 17 and `runbooks/first-deployment.md` should name one | Saroj | Release gate |
+| Trademark clearance for "Mela" in classes 35, 41 and 42 across the UK, EU and Nepal. Desk research cannot settle it, and the word being an ordinary noun for a gathering is exactly why: a term that describes the goods is a weak mark. There are 1,435 UK Companies House matches and a dissolved MELA EVENTS LTD | Solicitor or trademark attorney | Before the name is used publicly |
+| **Nepal is a payments problem wearing a branding problem.** Stripe does not operate in Nepal, so Connect cannot settle there at all; the market runs on eSewa, Khalti and ConnectIPS. Expanding means a second payment provider behind the same checkout and payout model, not a translation pass. Nothing in the architecture assumes Stripe is the only provider, but nothing proves it either | Saroj + Claude | Before any Nepal work |
 
 ## Reviewing this page
 

@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 
 import { OrderTicketsView } from '../../../components/order-tickets';
 
-export const metadata = { title: 'Your tickets · TicketPulse', robots: { index: false } };
+export const metadata = { title: 'Your tickets', robots: { index: false } };
 
 /** Cache Components needs one path to check the route against at build time. */
 export function generateStaticParams() {

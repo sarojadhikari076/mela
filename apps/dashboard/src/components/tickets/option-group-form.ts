@@ -7,9 +7,9 @@ import {
   type OptionGroupInput,
   type OptionGroupPreset,
   type OptionGroupView,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
-import { formatAmount, money, parseAmount } from '@ticketpulse/pricing';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
+import { formatAmount, money, parseAmount } from '@mela/pricing';
 import { z } from 'zod';
 
 /**

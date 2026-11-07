@@ -1,7 +1,7 @@
 // Owned by the identity module. Better Auth reads and writes these tables, so the
 // field names must match its schema. Database names stay snake_case through @map.
 
-// Staff of TicketPulse itself, not of any organisation. Granted by another platform admin, or by
+// Staff of Mela itself, not of any organisation. Granted by another platform admin, or by
 // `pnpm platform:grant`. Doc 14, decision 270.
 enum PlatformRole {
   ADMIN

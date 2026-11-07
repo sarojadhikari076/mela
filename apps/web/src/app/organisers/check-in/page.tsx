@@ -14,7 +14,7 @@ import {
 import { DoorVisual } from '../../../components/marketing/product-visuals';
 
 export const metadata: Metadata = {
-  title: 'Door app: check-in that works with no signal | TicketPulse',
+  title: 'Door app: check-in that works with no signal',
   description:
     'Scan tickets on any phone, with or without signal. Gates, door staff, live arrivals and conflicts flagged when signal returns. Included with every event.',
   alternates: { canonical: '/organisers/check-in' },
@@ -95,12 +95,12 @@ export default function CheckInPage() {
               The door doesn&apos;t need signal
             </Heading>
             <Paragraph className="max-w-xl text-xl text-pretty text-muted">
-              Festival fields, basements and packed streets all lose signal. The TicketPulse door
-              app keeps scanning, keeps the queue moving, and sorts it out when the bars come back.
+              Festival fields, basements and packed streets all lose signal. The Mela door app keeps
+              scanning, keeps the queue moving, and sorts it out when the bars come back.
             </Paragraph>
             <div className="flex flex-wrap gap-3">
               <StartLink />
-              <SecondaryLink href="/organisers">Everything TicketPulse does</SecondaryLink>
+              <SecondaryLink href="/organisers">Everything Mela does</SecondaryLink>
             </div>
           </div>
           <DoorVisual />

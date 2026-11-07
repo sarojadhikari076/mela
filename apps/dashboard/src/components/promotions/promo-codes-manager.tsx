@@ -26,11 +26,11 @@ import {
   promoCodesControllerExportCodes,
   promoCodesControllerRemove,
   promoCodesControllerSetBatchStatus,
-} from '@ticketpulse/api-client';
-import { PROMO_STATES } from '@ticketpulse/contracts';
-import type { Page, PromoBatchList, PromoCodeView, TicketTypeView } from '@ticketpulse/contracts';
-import { formatCount } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+} from '@mela/api-client';
+import { PROMO_STATES } from '@mela/contracts';
+import type { Page, PromoBatchList, PromoCodeView, TicketTypeView } from '@mela/contracts';
+import { formatCount } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

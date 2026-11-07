@@ -21,7 +21,7 @@ import {
   TextField,
   toast,
 } from '@heroui/react';
-import { attempt, refundsControllerCreate, refundsControllerQuote } from '@ticketpulse/api-client';
+import { attempt, refundsControllerCreate, refundsControllerQuote } from '@mela/api-client';
 import {
   refundQuoteSchema,
   refundSchema,
@@ -29,10 +29,10 @@ import {
   type OrderDetail,
   type RefundQuote,
   type RefundReason,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
-import { parseAmount } from '@ticketpulse/pricing';
-import { Problem, Segmented } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
+import { parseAmount } from '@mela/pricing';
+import { Problem, Segmented } from '@mela/ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -276,7 +276,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
             />
           )}
           <SwitchRow
-            description="Also gives the TicketPulse fee back, in proportion to the refund."
+            description="Also gives the Mela fee back, in proportion to the refund."
             isSelected={includeFees}
             label="Refund the booking fee"
             onChange={setIncludeFees}

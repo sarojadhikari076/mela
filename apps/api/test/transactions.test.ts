@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
+import type { Prisma } from '@mela/db';
 import { Injectable, type INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import type { Prisma } from '@ticketpulse/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { CoreModule } from '#core/core.module.js';

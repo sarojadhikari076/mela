@@ -15,8 +15,8 @@ import {
   Paragraph,
   TextField,
 } from '@heroui/react';
-import type { EventAction, EventView } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+import type { EventAction, EventView } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import { useState } from 'react';
 
 import { runEventAction } from './event-lifecycle';

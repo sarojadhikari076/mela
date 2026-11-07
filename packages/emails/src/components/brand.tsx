@@ -1,4 +1,4 @@
-import { brandColor, type BrandColorId } from '@ticketpulse/contracts';
+import { brandColor, type BrandColorId } from '@mela/contracts';
 import { createContext, use, type ReactNode } from 'react';
 
 import { COLORS } from './theme.js';
@@ -8,7 +8,7 @@ import { COLORS } from './theme.js';
  * variables nor a class on an ancestor, so every accent has to be written into the element's own
  * style attribute: a context is how a button four levels down learns which hex to write.
  *
- * TicketPulse's own emails — a password reset, a sign-in notice — pass no organiser and keep the
+ * Mela's own emails — a password reset, a sign-in notice — pass no organiser and keep the
  * house red, because they come from us, not from an organiser.
  */
 const AccentContext = createContext<string>(COLORS.accent);

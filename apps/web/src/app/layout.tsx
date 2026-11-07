@@ -1,4 +1,4 @@
-import { HydrationMarker } from '@ticketpulse/ui';
+import { HydrationMarker } from '@mela/ui';
 import type { Metadata, Viewport } from 'next';
 import { Archivo, Space_Grotesk } from 'next/font/google';
 import { ThemeProvider } from 'next-themes';
@@ -6,7 +6,9 @@ import type { ReactNode } from 'react';
 
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
+import { toScriptJson } from '../lib/event-structured-data';
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '../lib/site';
+import { siteStructuredData } from '../lib/site-structured-data';
 
 import './globals.css';
 
@@ -19,7 +21,11 @@ const displayFont = Archivo({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${SITE_NAME}: tickets for festivals and independent events`, template: '%s' },
+  title: {
+    default: `${SITE_NAME}: tickets for festivals and independent events`,
+    // A bare '%s' is a no-op. With the suffix here, a page sets only its own title.
+    template: `%s · ${SITE_NAME}`,
+  },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   alternates: { canonical: '/' },
@@ -46,6 +52,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
       suppressHydrationWarning
     >
       <body className="flex min-h-dvh flex-col bg-background text-foreground">
+        {/* Who is selling, on every page. An event's own Event data is emitted by its page. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: toScriptJson(siteStructuredData()) }}
+          id="site-ld"
+          type="application/ld+json"
+        />
         <ThemeProvider disableTransitionOnChange attribute="class" defaultTheme="dark">
           <SiteHeader />
           <div className="flex flex-1 flex-col">{children}</div>

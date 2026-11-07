@@ -10,9 +10,9 @@ import {
 import { LEGAL } from '../../lib/legal';
 
 export const metadata: Metadata = {
-  title: 'Privacy notice | TicketPulse',
+  title: 'Privacy notice',
   description:
-    'What TicketPulse does with your personal information, who we share it with, how long we keep it, and the rights you have over it.',
+    'What Mela does with your personal information, who we share it with, how long we keep it, and the rights you have over it.',
   alternates: { canonical: '/privacy' },
   openGraph: { url: '/privacy' },
 };
@@ -22,10 +22,10 @@ const SECTIONS: readonly LegalSection[] = [
     heading: 'Who is responsible for your information',
     clauses: [
       text(
-        `${LEGAL.entityName} runs TicketPulse. There are two different roles here, and which one applies changes who answers to you.`,
+        `${LEGAL.entityName} runs Mela. There are two different roles here, and which one applies changes who answers to you.`,
       ),
       bullets([
-        'For your TicketPulse account, if you are an organiser, and for running the platform itself, we are the data controller. We decide what we hold and why.',
+        'For your Mela account, if you are an organiser, and for running the platform itself, we are the data controller. We decide what we hold and why.',
         'For the people who buy tickets to an event, the organiser is the controller and we are their processor. We hold buyer and attendee information on their behalf and under their instructions, and we only use it to run their ticketing.',
       ]),
       text(
@@ -70,7 +70,7 @@ const SECTIONS: readonly LegalSection[] = [
       text(
         'The organiser of the event you bought from sees your order, your contact details and your answers. That is the point of the service.',
       ),
-      text('We use these companies to run TicketPulse, and each one only gets what it needs:'),
+      text('We use these companies to run Mela, and each one only gets what it needs:'),
       bullets([
         'Stripe — taking payments, refunds and paying organisers. Stripe is a controller in its own right for fraud prevention.',
         'Resend — sending email, including your tickets.',

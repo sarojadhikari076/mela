@@ -1,6 +1,6 @@
+import type { PoolInput, PoolList, PoolView } from '@mela/contracts';
+import { isUuid } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { PoolInput, PoolList, PoolView } from '@ticketpulse/contracts';
-import { isUuid } from '@ticketpulse/contracts';
 
 import { parseVersion } from '#core/http/if-match.js';
 import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';

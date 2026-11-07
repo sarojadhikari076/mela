@@ -60,7 +60,7 @@ CREATE INDEX "platform_note_organization_id_id_idx" ON "platform_note"("organiza
 -- Events already on sale were listed before review existed, so they stay listed.
 UPDATE "event" SET "discovery" = 'APPROVED' WHERE "status" IN ('PUBLISHED', 'CANCELLED');
 
--- History of what TicketPulse staff did can't be rewritten, even by them.
+-- History of what Mela staff did can't be rewritten, even by them.
 CREATE FUNCTION "platform_audit_is_append_only"() RETURNS trigger AS $$
 BEGIN
   RAISE EXCEPTION 'platform_audit_entry is append-only';

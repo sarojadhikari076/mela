@@ -2,7 +2,7 @@
 
 import { PersonPlus } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
-import type { OrganizationRole } from '@ticketpulse/contracts';
+import type { OrganizationRole } from '@mela/contracts';
 import { useState } from 'react';
 
 import { InviteDialog } from './invite-dialog';

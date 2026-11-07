@@ -1,14 +1,14 @@
 import { randomBytes } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
 import type {
   InvitationPreview,
   InvitationState,
   InvitationView,
   InviteMemberInput,
   Membership,
-} from '@ticketpulse/contracts';
-import { canGrantRole, isUuid } from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { canGrantRole, isUuid } from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { EnvService } from '#core/config/env.service.js';

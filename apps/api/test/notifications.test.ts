@@ -122,7 +122,7 @@ describe('notification emails', () => {
 
       await handler.signedUp(row?.payload);
 
-      expect(sent).toMatchObject([{ to: account.email, subject: 'Welcome to TicketPulse' }]);
+      expect(sent).toMatchObject([{ to: account.email, subject: 'Welcome to Mela' }]);
     });
 
     it('tells someone when two-step verification is turned on, then off', async () => {

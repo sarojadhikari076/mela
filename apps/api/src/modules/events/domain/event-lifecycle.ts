@@ -1,4 +1,4 @@
-import type { AuditAction, EventAction, EventView } from '@ticketpulse/contracts';
+import type { AuditAction, EventAction, EventView } from '@mela/contracts';
 
 type EventStatus = EventView['status'];
 

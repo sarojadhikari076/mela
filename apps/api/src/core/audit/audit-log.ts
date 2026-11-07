@@ -1,5 +1,5 @@
+import type { AuditAction } from '@mela/contracts';
 import { Global, Injectable, Module } from '@nestjs/common';
-import type { AuditAction } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 
 const ACTOR = 'auditActor';
@@ -9,7 +9,7 @@ export type AuditActor = { id: string; name: string; email: string; ip: string |
 /** For scheduled work, which nobody is doing at that moment. Scheduling it has its own entry. */
 export const SYSTEM_ACTOR: AuditActor = {
   id: '00000000-0000-0000-0000-000000000000',
-  name: 'TicketPulse',
+  name: 'Mela',
   email: 'Automatic',
   ip: null,
 };

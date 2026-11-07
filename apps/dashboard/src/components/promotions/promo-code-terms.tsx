@@ -1,7 +1,7 @@
 'use client';
 
-import type { PromoDiscountType, TicketTypeView } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import type { PromoDiscountType, TicketTypeView } from '@mela/contracts';
+import { FormTextField } from '@mela/ui';
 import type { Control } from 'react-hook-form';
 
 import { DateTimeField } from '../../shared/forms/date-time-field';

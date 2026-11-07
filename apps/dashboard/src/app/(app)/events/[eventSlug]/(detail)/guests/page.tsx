@@ -1,4 +1,4 @@
-import { listGuestsQuerySchema, roleCan } from '@ticketpulse/contracts';
+import { listGuestsQuerySchema, roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 
 import { GuestsManager } from '../../../../../../components/guests/guests-manager';
@@ -8,7 +8,7 @@ import { requireEvent, type EventListRouteProps } from '../../../../../../lib/se
 import { getGuests, getTicketTypes } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Guest list · TicketPulse' };
+export const metadata: Metadata = { title: 'Guest list · Mela' };
 
 const CLOSED = new Set(['CANCELLED', 'ARCHIVED']);
 

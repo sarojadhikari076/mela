@@ -15,7 +15,7 @@ test.describe('as the owner', () => {
     await page.getByRole('tab', { name: 'Sales rules' }).click();
 
     await expect(page.getByText('buyers pay £20.65 and you receive £20.00')).toBeVisible();
-    await page.getByRole('button', { name: /TicketPulse fee/ }).click();
+    await page.getByRole('button', { name: /Mela fee/ }).click();
     await page.getByRole('option', { name: 'Taken from your price' }).click();
     await expect(page.getByText('buyers pay £20.00 and you receive £19.35')).toBeVisible();
     await page.getByRole('button', { name: 'Save changes' }).click();

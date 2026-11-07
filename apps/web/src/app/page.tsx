@@ -1,8 +1,8 @@
 import { Calendar } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Paragraph, Skeleton } from '@heroui/react';
-import type { PublicEventCard } from '@ticketpulse/contracts';
-import { formatLongDate } from '@ticketpulse/i18n';
-import { arriveAfter, artworkGradient, EmptyState } from '@ticketpulse/ui';
+import type { PublicEventCard } from '@mela/contracts';
+import { formatLongDate } from '@mela/i18n';
+import { arriveAfter, artworkGradient, EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -206,7 +206,7 @@ export default function HomePage() {
             </Paragraph>
           </div>
           <Link className={buttonVariants({ variant: 'tertiary' })} href="/organisers">
-            Sell tickets with TicketPulse
+            Sell tickets with Mela
           </Link>
         </aside>
       </div>

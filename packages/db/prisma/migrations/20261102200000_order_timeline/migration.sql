@@ -34,19 +34,19 @@ SELECT gen_random_uuid(), organization_id, id, 'ORDER_PLACED', first_name || ' '
 FROM "order";
 
 INSERT INTO "order_event" ("id", "organization_id", "order_id", "type", "actor_name", "data", "occurred_at")
-SELECT gen_random_uuid(), organization_id, order_id, 'TICKETS_ISSUED', 'TicketPulse',
+SELECT gen_random_uuid(), organization_id, order_id, 'TICKETS_ISSUED', 'Mela',
        jsonb_build_object('count', count(*)::text), min(created_at)
 FROM "ticket"
 GROUP BY organization_id, order_id;
 
 INSERT INTO "order_event" ("id", "organization_id", "order_id", "type", "actor_name", "data", "occurred_at")
-SELECT gen_random_uuid(), organization_id, id, 'TICKETS_EMAILED', 'TicketPulse',
+SELECT gen_random_uuid(), organization_id, id, 'TICKETS_EMAILED', 'Mela',
        jsonb_build_object('to', email), email_sent_at
 FROM "order"
 WHERE email_sent_at IS NOT NULL;
 
 INSERT INTO "order_event" ("id", "organization_id", "order_id", "type", "actor_name", "data", "occurred_at")
-SELECT gen_random_uuid(), organization_id, id, 'CANCELLATION_EMAILED', 'TicketPulse',
+SELECT gen_random_uuid(), organization_id, id, 'CANCELLATION_EMAILED', 'Mela',
        jsonb_build_object('to', email), cancel_email_sent_at
 FROM "order"
 WHERE cancel_email_sent_at IS NOT NULL;
@@ -60,7 +60,7 @@ FROM "refund";
 INSERT INTO "order_event" ("id", "organization_id", "order_id", "type", "actor_name", "data", "occurred_at")
 SELECT gen_random_uuid(), refund.organization_id, refund.order_id,
        CASE refund.status WHEN 'SUCCEEDED' THEN 'REFUND_SUCCEEDED' ELSE 'REFUND_FAILED' END,
-       'TicketPulse',
+       'Mela',
        CASE refund.status
          WHEN 'SUCCEEDED' THEN jsonb_build_object('amountMinor', refund.amount_minor::text, 'status', "order".status::text)
          ELSE jsonb_build_object('amountMinor', refund.amount_minor::text, 'reason', coalesce(refund.failure_reason, ''))
@@ -71,7 +71,7 @@ JOIN "order" ON "order".id = refund.order_id
 WHERE refund.finished_at IS NOT NULL;
 
 INSERT INTO "order_event" ("id", "organization_id", "order_id", "type", "actor_name", "data", "occurred_at")
-SELECT gen_random_uuid(), refund.organization_id, refund.order_id, 'REFUND_EMAILED', 'TicketPulse',
+SELECT gen_random_uuid(), refund.organization_id, refund.order_id, 'REFUND_EMAILED', 'Mela',
        jsonb_build_object('to', "order".email, 'amountMinor', refund.amount_minor::text),
        refund.notice_sent_at
 FROM "refund"

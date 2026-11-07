@@ -16,7 +16,7 @@ test.describe('as the owner', () => {
 
     const row = page.getByRole('row', { name: new RegExp(`Archived ${name}`) });
 
-    await expect(row).toContainText('admin@ticketpulse.com');
+    await expect(row).toContainText('admin@mela.com');
 
     await chooseFilter(page, 'Filter by category', 'Team');
     await expect(page).toHaveURL(/category=TEAM/);

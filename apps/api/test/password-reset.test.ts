@@ -159,7 +159,7 @@ describe('forgotten passwords', () => {
 
     expect(sent.at(-1)).toMatchObject({
       to: account.email,
-      subject: 'Your TicketPulse password was changed',
+      subject: 'Your Mela password was changed',
     });
   });
 

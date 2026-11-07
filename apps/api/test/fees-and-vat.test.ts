@@ -1,11 +1,11 @@
-import type { INestApplication } from '@nestjs/common';
 import {
   auditListSchema,
   eventSchema,
   problemSchema,
   ticketTypeListSchema,
   vatSettingsSchema,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

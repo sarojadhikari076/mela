@@ -122,7 +122,7 @@ test('the account menu shows who you are and how to leave', async ({ page }) => 
   await page.getByRole('button', { name: 'Account menu' }).click();
 
   await expect(page.getByText('Owner', { exact: true })).toBeVisible();
-  await expect(page.getByText('admin@ticketpulse.com')).toBeVisible();
+  await expect(page.getByText('admin@mela.com')).toBeVisible();
   await page.getByRole('menuitem', { name: 'Team' }).click();
   await expect(page).toHaveURL('/team');
 });

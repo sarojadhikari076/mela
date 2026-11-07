@@ -9,7 +9,7 @@ import { shouldDraw } from './scene-support.js';
  * The organisers' hero, in three dimensions (doc 14, decision 316). `hero-field-scene` holds the
  * three.js; this holds the rules about when a page is allowed to run it:
  *
- * - **Only an app that wants it pays for it.** It is reached at `@ticketpulse/ui/hero-field`
+ * - **Only an app that wants it pays for it.** It is reached at `@mela/ui/hero-field`
  *   rather than through the package's barrel, so three.js enters an app's build only where a
  *   page actually asks for a field. On the barrel it was emitted into the door app's output too,
  *   130 KB that an offline scanner at a gate can never use.

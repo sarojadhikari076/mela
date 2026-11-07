@@ -15,7 +15,7 @@ import {
   Spinner,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, reporterIssuesControllerReport } from '@ticketpulse/api-client';
+import { attempt, reporterIssuesControllerReport } from '@mela/api-client';
 import {
   ISSUE_KIND_LABELS,
   ISSUE_KINDS,
@@ -25,8 +25,8 @@ import {
   URGENT_KINDS,
   type ReportIssue,
   type ReportIssueInput,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';

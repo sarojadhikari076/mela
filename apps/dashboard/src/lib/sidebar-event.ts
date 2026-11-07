@@ -1,4 +1,4 @@
-import type { EventView } from '@ticketpulse/contracts';
+import type { EventView } from '@mela/contracts';
 
 export type SidebarEvent = Pick<
   EventView,

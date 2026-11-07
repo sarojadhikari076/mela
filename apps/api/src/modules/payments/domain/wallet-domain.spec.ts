@@ -15,7 +15,7 @@ describe('walletDomain', () => {
     'http://localhost:3000',
     'http://127.0.0.1:3000',
     'http://web.localhost',
-    'https://ticketpulse.test',
+    'https://mela.test',
   ])('is null for %s, which Stripe could never reach', (url) => {
     expect(walletDomain(url)).toBeNull();
   });

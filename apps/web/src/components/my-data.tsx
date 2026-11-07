@@ -8,7 +8,7 @@ import {
   buyerDataControllerErase,
   buyerDataControllerExportFor,
   buyerDataControllerRequest,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   buyerDataExportSchema,
   type BuyerDataPurpose,
@@ -20,8 +20,8 @@ import {
   requestBuyerDataSchema,
   type VerifyBuyerData,
   verifyBuyerDataSchema,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem, saveBlob } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField, Problem, saveBlob } from '@mela/ui';
 import { type ReactNode, useState } from 'react';
 import { Controller, type Control, type FieldValues, type Path, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -146,7 +146,7 @@ function DownloadStep({ email }: DownloadStepProps) {
     const data = buyerDataExportSchema.parse(result.data);
 
     saveBlob(
-      'my-ticketpulse-data.json',
+      'my-mela-data.json',
       new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
     );
     setIsDone(true);

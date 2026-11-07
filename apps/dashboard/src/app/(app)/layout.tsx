@@ -1,7 +1,7 @@
 import { TriangleExclamation } from '@gravity-ui/icons';
 import { Paragraph, ToastProvider } from '@heroui/react';
-import { needsTwoFactor, roleCan } from '@ticketpulse/contracts';
-import { Logo } from '@ticketpulse/ui';
+import { needsTwoFactor, roleCan } from '@mela/contracts';
+import { Logo } from '@mela/ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -125,9 +125,9 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                   <TriangleExclamation aria-hidden className="mt-0.5 size-4 shrink-0" />
                   {/* The banner owns the colour and the size; see `report-issue-form.tsx`. */}
                   <Paragraph size="sm" className="text-inherit">
-                    <strong>TicketPulse has suspended {active.name}.</strong> “
-                    {active.suspension.reason}” Nothing sells, and you can only read, refund and
-                    scan until it’s lifted. Reply to TicketPulse support to sort it out.
+                    <strong>Mela has suspended {active.name}.</strong> “{active.suspension.reason}”
+                    Nothing sells, and you can only read, refund and scan until it’s lifted. Reply
+                    to Mela support to sort it out.
                   </Paragraph>
                 </div>
               )}

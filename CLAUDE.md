@@ -1,4 +1,4 @@
-# TicketPulse
+# Mela
 
 Self-serve ticketing SaaS for festivals and independent events. AI builds the product, and the owner (Saroj) tests it and inspects the code. Read this file and act on it without asking the owner to explain the project.
 
@@ -42,8 +42,8 @@ Live project state: @docs/STATUS.md
 - Check current library docs with Context7 before using a library API.
 - Write tests first for anything touching money, inventory, auth or tenancy.
 - Don't start the next feature until the current one is verified, unless the owner says so.
-- Test as the seeded account, `admin@ticketpulse.com` with `Admin@123`, so the owner sees the same data. Other roles use `manager@`, `finance@` and `door@ticketpulse.com` with the same password. Admin is also a platform admin, and `support@ticketpulse.com` is platform support, for the console at `/platform`. New features add realistic data to `apps/api/src/seed/`, and `pnpm test:e2e` signs in as admin. Only journeys that need a brand-new user create one.
-- **Tests never write to the development database.** `pnpm test:e2e` creates and drops its own `ticketpulse_e2e` database for each run, from `.env.e2e`, and `pnpm test:integration` runs its own containers. So a test may change seeded data freely, and must not depend on anything a person did by hand. `pnpm test:e2e:dev` is the one exception, and the owner's data is why it exists only for quick iteration.
+- Test as the seeded account, `admin@mela.com` with `Admin@123`, so the owner sees the same data. Other roles use `manager@`, `finance@` and `door@mela.com` with the same password. Admin is also a platform admin, and `support@mela.com` is platform support, for the console at `/platform`. New features add realistic data to `apps/api/src/seed/`, and `pnpm test:e2e` signs in as admin. Only journeys that need a brand-new user create one.
+- **Tests never write to the development database.** `pnpm test:e2e` creates and drops its own `mela_e2e` database for each run, from `.env.e2e`, and `pnpm test:integration` runs its own containers. So a test may change seeded data freely, and must not depend on anything a person did by hand. `pnpm test:e2e:dev` is the one exception, and the owner's data is why it exists only for quick iteration.
 - The seed keeps one event in each state, so every screen can be seen full, partial and empty. Keep it that way: don't add tickets or orders to Community Picnic, or events to Lantern Rooms.
 
 ## Every slice commit must update the docs
@@ -71,10 +71,10 @@ Run these from the repository root.
 | `pnpm install` | Installs everything. A peer conflict fails the install on purpose |
 | `pnpm dev` | Starts services, applies migrations and runs every app in watch mode |
 | `pnpm check` | Formatting, migration SQL, lint, types, module boundaries and unit tests. **Stop `pnpm dev` first:** it rebuilds `apps/api`, and a running dev stack shares that output |
-| `pnpm test` | Unit tests, plus the storefront's component tests in a real Chromium. First run on a machine: `pnpm --filter @ticketpulse/web exec playwright install chromium` |
+| `pnpm test` | Unit tests, plus the storefront's component tests in a real Chromium. First run on a machine: `pnpm --filter @mela/web exec playwright install chromium` |
 | `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker, and `pnpm dev` stopped |
 | `pnpm coverage` | The unit and integration suites together, failing if money, inventory, auth or tenancy has lost coverage. Needs Docker. The floors live in `apps/api/vitest.config.ts` |
-| `pnpm test:e2e` | Playwright tests in a real browser, for the dashboard and the door app, against production builds it starts itself, 3 files at a time, on a `ticketpulse_e2e` database it creates and drops each run. About 5 minutes plus the build. Needs Docker. **It runs on its own ports, 3100 to 3102 and 4100, so `pnpm dev` can stay up and the owner can keep testing; the dev API restarts for a couple of seconds during the run's build.** First run on a machine: `pnpm --filter @ticketpulse/dashboard exec playwright install chromium` |
+| `pnpm test:e2e` | Playwright tests in a real browser, for the dashboard and the door app, against production builds it starts itself, 3 files at a time, on a `mela_e2e` database it creates and drops each run. About 5 minutes plus the build. Needs Docker. **It runs on its own ports, 3100 to 3102 and 4100, so `pnpm dev` can stay up and the owner can keep testing; the dev API restarts for a couple of seconds during the run's build.** First run on a machine: `pnpm --filter @mela/dashboard exec playwright install chromium` |
 | `pnpm test:e2e:dev` | The same tests one at a time against a running `pnpm dev`. Slower, but needs no build. **This one writes to the development database.** Pass a spec's path to run one file |
 | `pnpm build` | Builds every package and app. Needs `pnpm dev` stopped, for the reason above |
 | `pnpm format` | Formats the repository |
@@ -87,6 +87,6 @@ Run these from the repository root.
 | `pnpm prove:payment-plan <acct_id>` | Runs a whole payment plan on a connected account in Stripe test mode, with a test clock |
 | `pnpm demo:record` | Records the captioned walkthrough to `apps/dashboard/demo/output`. Needs `pnpm dev` and `pnpm stripe:listen` |
 | `pnpm openapi` | Regenerates `packages/api-client/openapi.json` after an endpoint changes |
-| `pnpm --filter <package> <script>` | Runs one script in one package, such as `pnpm --filter @ticketpulse/api test` |
+| `pnpm --filter <package> <script>` | Runs one script in one package, such as `pnpm --filter @mela/api test` |
 
 Versions live in the `catalog:` in `pnpm-workspace.yaml`. Don't keep a `minimumReleaseAgeExclude` entry: if pnpm adds one, pin the newest version that passes the age gate instead.

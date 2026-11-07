@@ -4,7 +4,7 @@ import { cleanupOpenApiDoc } from 'nestjs-zod';
 
 export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle('TicketPulse API')
+    .setTitle('Mela API')
     .setVersion('1')
     .addCookieAuth('better-auth.session_token')
     .build();

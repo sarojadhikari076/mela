@@ -2,6 +2,8 @@
 
 import { LockFill } from '@gravity-ui/icons';
 import { Form, Paragraph } from '@heroui/react';
+import type { CheckoutPayment, CheckoutView } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import {
   Elements,
   ExpressCheckoutElement,
@@ -10,8 +12,6 @@ import {
   useStripe,
 } from '@stripe/react-stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
-import type { CheckoutPayment, CheckoutView } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
 import { useTheme } from 'next-themes';
 import { useState } from 'react';
 

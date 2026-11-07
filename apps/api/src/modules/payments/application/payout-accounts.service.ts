@@ -1,5 +1,5 @@
+import type { OnboardingLink, PayoutAccount } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { OnboardingLink, PayoutAccount } from '@ticketpulse/contracts';
 
 import { EnvService } from '#core/config/env.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';

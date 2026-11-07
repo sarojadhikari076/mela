@@ -1,4 +1,4 @@
-import type { EventView, TicketSalesState, TicketStatus } from '@ticketpulse/contracts';
+import type { EventView, TicketSalesState, TicketStatus } from '@mela/contracts';
 
 export type SalesTicket = {
   id: string;

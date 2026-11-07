@@ -8,8 +8,8 @@
  */
 import { userInfo } from 'node:os';
 
-import { PLATFORM_ROLES } from '@ticketpulse/contracts';
-import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
+import { PLATFORM_ROLES } from '@mela/contracts';
+import { createDatabaseAdapter, PrismaClient } from '@mela/db';
 import { z } from 'zod';
 
 import { grantPlatformRole } from './modules/platform-admin/application/grant-platform-role.js';

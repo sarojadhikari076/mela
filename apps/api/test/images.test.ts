@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { INestApplication } from '@nestjs/common';
 import {
   eventSchema,
   imageSchema,
@@ -9,7 +8,8 @@ import {
   MAX_IMAGES_PER_EVENT,
   problemSchema,
   ticketTypeSchema,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
 import sharp from 'sharp';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';

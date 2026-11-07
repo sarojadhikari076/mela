@@ -11,7 +11,7 @@ import { PaymentGateway } from '../infrastructure/payment-gateway.js';
 import { PayoutAccountWriter } from './payout-account-writer.service.js';
 
 /**
- * Stripe's word on a connected account, saved and recorded as TicketPulse. The webhook calls this
+ * Stripe's word on a connected account, saved and recorded as Mela. The webhook calls this
  * for one account, and the hourly run for all of them, so a missed webhook is caught within the hour.
  */
 @Injectable()
@@ -87,7 +87,7 @@ export class AccountReconciliation {
       this.audit.enter(SYSTEM_ACTOR);
       await this.writer.disconnect(stripeAccountId, name, at);
     });
-    this.logger.warn({ stripeAccountId }, 'A connected account left Stripe or TicketPulse');
+    this.logger.warn({ stripeAccountId }, 'A connected account left Stripe or Mela');
 
     return true;
   }

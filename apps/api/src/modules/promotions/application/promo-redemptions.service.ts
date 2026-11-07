@@ -1,7 +1,7 @@
+import { promoCodeTextSchema } from '@mela/contracts';
+import type { PromoDiscountType } from '@mela/contracts';
+import type { Discount } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
-import { promoCodeTextSchema } from '@ticketpulse/contracts';
-import type { PromoDiscountType } from '@ticketpulse/contracts';
-import type { Discount } from '@ticketpulse/pricing';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';

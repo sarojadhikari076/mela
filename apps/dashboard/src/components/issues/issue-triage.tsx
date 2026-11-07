@@ -8,7 +8,7 @@ import {
   Xmark,
 } from '@gravity-ui/icons';
 import { Button, Label, ListBox, Select, Spinner } from '@heroui/react';
-import { attempt, issuesControllerUpdate } from '@ticketpulse/api-client';
+import { attempt, issuesControllerUpdate } from '@mela/api-client';
 import {
   issueDetailSchema,
   ITEM_KINDS,
@@ -16,8 +16,8 @@ import {
   type IssueStatus,
   type IssueSummary,
   type UpdateIssue,
-} from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';

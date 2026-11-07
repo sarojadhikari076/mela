@@ -12,7 +12,7 @@ import {
   Button,
   Paragraph,
 } from '@heroui/react';
-import { Problem } from '@ticketpulse/ui';
+import { Problem } from '@mela/ui';
 import { useState } from 'react';
 
 export type ConfirmDialogProps = {

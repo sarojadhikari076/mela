@@ -21,7 +21,7 @@ import {
   Label,
   toast,
 } from '@heroui/react';
-import type { EventAction, EventReadiness, EventView } from '@ticketpulse/contracts';
+import type { EventAction, EventReadiness, EventView } from '@mela/contracts';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';

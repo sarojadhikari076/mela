@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@ticketpulse/contracts';
+import type { OrderStatus } from '@mela/contracts';
 
 /**
  * What a refund leaves an order in, by doc 06's states: every item gone, or all the money back.

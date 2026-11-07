@@ -1,5 +1,5 @@
+import { liveSignalSchema, type LiveSignal } from '@mela/contracts';
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import { liveSignalSchema, type LiveSignal } from '@ticketpulse/contracts';
 import type { Redis } from 'ioredis';
 
 import { DomainError } from '../errors/domain-error.js';

@@ -1,5 +1,5 @@
+import type { LiveSignal } from '@mela/contracts';
 import type { MessageEvent } from '@nestjs/common';
-import type { LiveSignal } from '@ticketpulse/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LiveListener } from './live-hub.js';

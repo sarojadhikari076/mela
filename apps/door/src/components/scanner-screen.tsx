@@ -2,8 +2,8 @@
 
 import { ArrowLeft, ChartColumn, CloudSlash, Magnifier, QrCode } from '@gravity-ui/icons';
 import { Button, Chip, Heading, Paragraph, Tabs } from '@heroui/react';
-import type { ScanResult } from '@ticketpulse/contracts';
-import { formatTime } from '@ticketpulse/i18n';
+import type { ScanResult } from '@mela/contracts';
+import { formatTime } from '@mela/i18n';
 import { useCallback, useRef, useState } from 'react';
 
 import { arrivals } from '../lib/door-state';

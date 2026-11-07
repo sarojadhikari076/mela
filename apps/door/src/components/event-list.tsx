@@ -2,8 +2,8 @@
 
 import { ArrowRightFromSquare, ChevronRight } from '@gravity-ui/icons';
 import { Button, Heading, Paragraph, Spinner } from '@heroui/react';
-import { formatLongDate, formatTime } from '@ticketpulse/i18n';
-import { Logo } from '@ticketpulse/ui';
+import { formatLongDate, formatTime } from '@mela/i18n';
+import { Logo } from '@mela/ui';
 
 import type { DoorUser, ScannableEvent } from '../lib/use-session';
 

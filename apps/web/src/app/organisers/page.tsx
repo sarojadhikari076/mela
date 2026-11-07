@@ -13,8 +13,8 @@ import {
   Ticket,
 } from '@gravity-ui/icons';
 import { Heading, Paragraph } from '@heroui/react';
-import { formatMoney } from '@ticketpulse/i18n';
-import { STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
+import { formatMoney } from '@mela/i18n';
+import { STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
@@ -42,7 +42,7 @@ const FEE = `${String(percentBp / 100)}% + ${String(fixedMinor)}p`;
 const CAP = formatMoney({ amountMinor: capMinor, currency: 'GBP' });
 
 export const metadata: Metadata = {
-  title: 'Ticketing for festivals and independent events | TicketPulse',
+  title: 'Ticketing for festivals and independent events',
   description: `Sell tickets with honest all-in prices, shared capacity, live sales and a door app that works with no signal. ${FEE} per paid ticket, capped at ${CAP}. Free events are free.`,
   alternates: { canonical: '/organisers' },
   openGraph: { url: '/organisers' },
@@ -181,7 +181,7 @@ export default function OrganisersPage() {
         </div>
       </HeroSection>
 
-      <section aria-label="TicketPulse in numbers" className="border-b border-separator">
+      <section aria-label="Mela in numbers" className="border-b border-separator">
         <Container>
           <dl className="grid grid-cols-2 lg:grid-cols-4">
             {FACTS.map(({ value, label }, index) => (

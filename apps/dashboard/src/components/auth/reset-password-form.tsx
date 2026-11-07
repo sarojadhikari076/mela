@@ -3,12 +3,8 @@
 import { Key } from '@gravity-ui/icons';
 import { Button, Form, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  PASSWORD_MIN_LENGTH,
-  resetPasswordSchema,
-  type ResetPasswordInput,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { PASSWORD_MIN_LENGTH, resetPasswordSchema, type ResetPasswordInput } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';

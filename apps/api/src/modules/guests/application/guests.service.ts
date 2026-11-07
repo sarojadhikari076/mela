@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import {
   fullName,
   GUEST_CSV_COLUMNS,
@@ -7,7 +6,8 @@ import {
   type GuestUpdate,
   type GuestView,
   type ListGuestsQuery,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';

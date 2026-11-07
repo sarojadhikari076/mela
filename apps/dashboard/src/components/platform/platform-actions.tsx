@@ -42,9 +42,9 @@ import {
   platformUsersControllerResetTwoFactor,
   platformUsersControllerSetRole,
   platformUsersControllerSignOut,
-} from '@ticketpulse/api-client';
-import type { PlatformEvent, PlatformRole, PlatformUser } from '@ticketpulse/contracts';
-import { PLATFORM_ROLE_LABELS } from '@ticketpulse/contracts';
+} from '@mela/api-client';
+import type { PlatformEvent, PlatformRole, PlatformUser } from '@mela/contracts';
+import { PLATFORM_ROLE_LABELS } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -278,9 +278,9 @@ export function EventActions({ event, canAct, webUrl }: EventActionsProps) {
             {canAct ? (
               <DropdownSection>
                 {event.discovery !== 'APPROVED' ? (
-                  <DropdownItem id="approve" textValue="List on TicketPulse">
+                  <DropdownItem id="approve" textValue="List on Mela">
                     <CircleCheck aria-hidden />
-                    <Label>List on TicketPulse</Label>
+                    <Label>List on Mela</Label>
                   </DropdownItem>
                 ) : null}
                 {event.discovery !== 'REJECTED' ? (
@@ -308,7 +308,7 @@ export function EventActions({ event, canAct, webUrl }: EventActionsProps) {
 
       {dialog === 'reject' && (
         <ReasonDialog
-          body="Its link keeps working and it stays on sale. It just won’t appear in TicketPulse’s own listings."
+          body="Its link keeps working and it stays on sale. It just won’t appear in Mela’s own listings."
           confirm="Don’t list"
           reasonHint="For the log, such as “Duplicate of another listing”."
           title={`Don’t list ${event.name}?`}
@@ -533,7 +533,7 @@ export type PlatformRoleSelectProps = {
   isDisabled: boolean;
 };
 
-/** Who on TicketPulse's own team can open the console, and what they can do there. */
+/** Who on Mela's own team can open the console, and what they can do there. */
 export function PlatformRoleSelect({ user, isDisabled }: PlatformRoleSelectProps) {
   const done = useDone();
   const [isBusy, setIsBusy] = useState(false);

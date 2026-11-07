@@ -167,6 +167,10 @@ export function FaqStructuredData({ items }: FaqStructuredDataProps) {
   };
 
   return (
-    <script dangerouslySetInnerHTML={{ __html: toScriptJson(data) }} type="application/ld+json" />
+    <script
+      dangerouslySetInnerHTML={{ __html: toScriptJson(data) }}
+      id="faq-ld"
+      type="application/ld+json"
+    />
   );
 }

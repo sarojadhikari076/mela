@@ -1,4 +1,4 @@
-import { roleCan } from '@ticketpulse/contracts';
+import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 
 import { DoorManager } from '../../../../../../components/door/door-manager';
@@ -11,7 +11,7 @@ import {
 } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Door · TicketPulse' };
+export const metadata: Metadata = { title: 'Door · Mela' };
 
 export default async function EventDoorPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;

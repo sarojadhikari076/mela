@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
+import type { ImageKind, ImageUpload, ImageUploadInput, ImageView } from '@mela/contracts';
+import { isUuid, MAX_IMAGE_BYTES } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { ImageKind, ImageUpload, ImageUploadInput, ImageView } from '@ticketpulse/contracts';
-import { isUuid, MAX_IMAGE_BYTES } from '@ticketpulse/contracts';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';

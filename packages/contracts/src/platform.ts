@@ -10,7 +10,7 @@ import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 import { PAYOUT_STATUSES } from './payments.js';
 
 /**
- * TicketPulse's own staff. Admins act, and support reads everything and keeps notes, so most of the
+ * Mela's own staff. Admins act, and support reads everything and keeps notes, so most of the
  * team can help organisers without being able to suspend one. Doc 14, decision 270.
  */
 export const PLATFORM_ROLES = ['ADMIN', 'SUPPORT'] as const;
@@ -82,7 +82,7 @@ const totalsSchema = z.object({
   orders: z.number().int(),
   /** What buyers paid. */
   gross: moneySchema,
-  /** TicketPulse's revenue. */
+  /** Mela's revenue. */
   platformFee: moneySchema,
 });
 

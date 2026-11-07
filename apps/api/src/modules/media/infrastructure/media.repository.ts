@@ -1,6 +1,6 @@
+import type { ImageKind } from '@mela/contracts';
+import { MAX_IMAGES_PER_EVENT } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { ImageKind } from '@ticketpulse/contracts';
-import { MAX_IMAGES_PER_EVENT } from '@ticketpulse/contracts';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {

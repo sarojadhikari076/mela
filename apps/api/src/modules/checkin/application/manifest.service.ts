@@ -1,6 +1,6 @@
+import type { Manifest, ManifestQuery } from '@mela/contracts';
+import { usableGates } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { Manifest, ManifestQuery } from '@ticketpulse/contracts';
-import { usableGates } from '@ticketpulse/contracts';
 
 import { EnvService } from '#core/config/env.service.js';
 import { Clock } from '#core/time/clock.js';

@@ -3,7 +3,7 @@ import { renderEmail, type RenderedEmail } from './render.js';
 import { NoticeEmail } from './templates/notice-email.js';
 
 /**
- * What TicketPulse itself tells somebody when staff act on their organisation, their event or
+ * What Mela itself tells somebody when staff act on their organisation, their event or
  * their account. Doc 18's Phase 7, item 6.
  *
  * Three rules shape every one of these, and they are why the item waited for a support address
@@ -37,7 +37,7 @@ export function renderOrganizationSuspendedEmail({
   supportEmail,
 }: RenderOrganizationSuspendedEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
-    `${organizationName} is suspended on TicketPulse`,
+    `${organizationName} is suspended on Mela`,
     <NoticeEmail
       audience="organiser"
       callout={{
@@ -53,7 +53,7 @@ export function renderOrganizationSuspendedEmail({
       footer={`Reply to this email or write to ${supportEmail} and a person will read it.`}
       heading="We've suspended your organisation"
       paragraphs={[
-        `Hi ${name}, TicketPulse has suspended ${organizationName}. You can still sign in and see your orders and your attendees, but nothing can be sold while the suspension is in place.`,
+        `Hi ${name}, Mela has suspended ${organizationName}. You can still sign in and see your orders and your attendees, but nothing can be sold while the suspension is in place.`,
         `If you think this is wrong, tell us at ${supportEmail} and we'll look again.`,
       ]}
       preview={`${organizationName} has been suspended: ${reason}`}
@@ -96,7 +96,7 @@ export function renderEventTakenDownEmail({
       footer={`Reply to this email or write to ${supportEmail} and a person will read it.`}
       heading={`We've taken ${eventName} down`}
       paragraphs={[
-        `Hi ${name}, TicketPulse has taken ${eventName} down. Buyers can no longer find it or buy from it.`,
+        `Hi ${name}, Mela has taken ${eventName} down. Buyers can no longer find it or buy from it.`,
         `If you think this is wrong, tell us at ${supportEmail} and we'll look again.`,
       ]}
       preview={`${eventName} has been taken down: ${reason}`}
@@ -118,7 +118,7 @@ export function renderAccountDisabledEmail({
   supportEmail,
 }: RenderAccountDisabledEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
-    'Your TicketPulse account has been disabled',
+    'Your Mela account has been disabled',
     <NoticeEmail
       audience="organiser"
       callout={{
@@ -131,7 +131,7 @@ export function renderAccountDisabledEmail({
       footer={`Reply to this email or write to ${supportEmail} and a person will read it.`}
       heading="We've disabled your account"
       paragraphs={[
-        `Hi ${name}, TicketPulse has disabled your account and signed you out everywhere.`,
+        `Hi ${name}, Mela has disabled your account and signed you out everywhere.`,
         `If you think this is wrong, tell us at ${supportEmail} and we'll look again.`,
       ]}
       preview={`Your account has been disabled: ${reason}`}
@@ -166,7 +166,7 @@ export function renderTwoFactorResetEmail({
       footer={`Reply to this email or write to ${supportEmail} and a person will read it.`}
       heading="Two-step verification was reset"
       paragraphs={[
-        `Hi ${name}, TicketPulse support turned off two-step verification on your account, and your old backup codes no longer work.`,
+        `Hi ${name}, Mela support turned off two-step verification on your account, and your old backup codes no longer work.`,
         `If this wasn't you asking, tell us at ${supportEmail} straight away.`,
       ]}
       preview="Two-step verification was turned off on your account."

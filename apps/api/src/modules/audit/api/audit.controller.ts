@@ -1,7 +1,7 @@
+import { auditListSchema, listAuditQuerySchema } from '@mela/contracts';
+import type { AuditList } from '@mela/contracts';
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
-import { auditListSchema, listAuditQuerySchema } from '@ticketpulse/contracts';
-import type { AuditList } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

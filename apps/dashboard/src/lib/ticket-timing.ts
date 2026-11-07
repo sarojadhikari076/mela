@@ -1,5 +1,5 @@
-import type { EventView, TicketTypeView } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import type { EventView, TicketTypeView } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 
 /** Formatted on the server, because browsers name timezones differently. */
 export type BoardTicket = TicketTypeView & { timing: string | null; entry: string | null };

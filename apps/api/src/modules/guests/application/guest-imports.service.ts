@@ -1,11 +1,11 @@
-import { Injectable } from '@nestjs/common';
 import {
   GUEST_CSV_COLUMNS,
   type ConfirmGuestImport,
   type GuestImportPreview,
   type GuestImportRequest,
   type GuestImportResult,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { isUniqueViolation } from '#core/database/prisma-errors.js';

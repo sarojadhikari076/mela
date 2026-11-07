@@ -1,4 +1,4 @@
-import { safeReturnPath } from '@ticketpulse/contracts';
+import { safeReturnPath } from '@mela/contracts';
 import type { Route } from 'next';
 import { headers } from 'next/headers';
 

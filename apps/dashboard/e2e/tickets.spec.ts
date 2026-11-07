@@ -429,7 +429,7 @@ test('a ticket opens with its figures, and its editor is one step on', async ({ 
   await expect(details.getByTestId('ticket-sales-loading')).toBeHidden();
   await expect(details.getByText('Revenue')).toBeVisible();
   await expect(details.getByText('Orders', { exact: true })).toBeVisible();
-  await expect(details.getByRole('region', { name: 'Latest orders' })).toContainText('TP-');
+  await expect(details.getByRole('region', { name: 'Latest orders' })).toContainText('ME-');
   await expect(details).toContainText('shared with other tickets');
 
   await details.getByRole('button', { name: 'Edit ticket' }).click();

@@ -1,4 +1,4 @@
-import { refundSchema, type Refund } from '@ticketpulse/contracts';
+import { refundSchema, type Refund } from '@mela/contracts';
 
 type RefundRow = {
   id: string;

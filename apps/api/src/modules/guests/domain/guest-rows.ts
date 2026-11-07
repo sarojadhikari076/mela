@@ -5,7 +5,7 @@ import {
   splitName,
   startsLikeFormula,
   type GuestImportRow,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 
 export type GuestTicket = { id: string; name: string };
 

@@ -1,5 +1,5 @@
 import { Lock } from '@gravity-ui/icons';
-import { EmptyState } from '@ticketpulse/ui';
+import { EmptyState } from '@mela/ui';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { PageFill } from './page-fill';

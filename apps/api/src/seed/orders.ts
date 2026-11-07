@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import type { PrismaClient } from '@ticketpulse/db';
-import { STANDARD_FEE_SCHEDULE, calculatePrice } from '@ticketpulse/pricing';
+import type { PrismaClient } from '@mela/db';
+import { STANDARD_FEE_SCHEDULE, calculatePrice } from '@mela/pricing';
 
 import type { SeedEvent } from './event-data.js';
 import { SEEDED_STRIPE_ACCOUNT, SEEDED_VAT } from './shared.js';
@@ -135,7 +135,7 @@ export async function seedOrders(prisma: PrismaClient, organizationId: string, s
         organizationId,
         eventId: event.id,
         checkoutId: randomUUID(),
-        code: `TP-${seededCode(index, 6, salt)}`,
+        code: `ME-${seededCode(index, 6, salt)}`,
         firstName,
         lastName,
         email: `${firstName}.${lastName}.${String(index)}@example.com`.toLowerCase(),
@@ -194,7 +194,7 @@ export async function seedOrders(prisma: PrismaClient, organizationId: string, s
           organizationId,
           orderId,
           type: 'TICKETS_ISSUED',
-          actorName: 'TicketPulse',
+          actorName: 'Mela',
           data: { count: String(quantity) },
           occurredAt: paidAt,
         },
@@ -202,7 +202,7 @@ export async function seedOrders(prisma: PrismaClient, organizationId: string, s
           organizationId,
           orderId,
           type: 'TICKETS_EMAILED',
-          actorName: 'TicketPulse',
+          actorName: 'Mela',
           data: { to: `${firstName}.${lastName}.${String(index)}@example.com`.toLowerCase() },
           occurredAt: paidAt,
         },

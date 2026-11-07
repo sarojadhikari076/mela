@@ -39,10 +39,10 @@ async function buyFreeTicket(page: Page, email: string): Promise<string> {
 
   const code = (
     await buyer
-      .getByText(/TP-[A-Z0-9]+/)
+      .getByText(/ME-[A-Z0-9]+/)
       .first()
       .textContent()
-  )?.match(/TP-[A-Z0-9]+/);
+  )?.match(/ME-[A-Z0-9]+/);
 
   await buyer.close();
 
@@ -152,10 +152,10 @@ test.describe('order actions', () => {
 
     const code = (
       await buyer
-        .getByText(/TP-[A-Z0-9]+/)
+        .getByText(/ME-[A-Z0-9]+/)
         .first()
         .textContent()
-    )?.match(/TP-[A-Z0-9]+/)?.[0];
+    )?.match(/ME-[A-Z0-9]+/)?.[0];
 
     await buyer.close();
     await expect
@@ -196,7 +196,7 @@ test.describe('order actions', () => {
 
     await expect.poll(async () => (await mailTo(email)).length, { timeout: 15_000 }).toBe(2);
 
-    const found = (await mailTo(email)).find(({ Subject }) => Subject.endsWith('TicketPulse code'));
+    const found = (await mailTo(email)).find(({ Subject }) => Subject.endsWith('Mela code'));
 
     await finder.getByLabel('Code').fill('AAAAAA');
     await finder.getByRole('button', { name: 'Show my tickets' }).click();
@@ -215,8 +215,8 @@ test.describe('order actions', () => {
   test('each change reaches the audit log', async ({ page }) => {
     await page.goto('/audit-log?category=ORDERS');
 
-    await expect(page.getByText(/Cancelled order TP-/).first()).toBeVisible();
-    await expect(page.getByText(/Downloaded the tickets for TP-/).first()).toBeVisible();
+    await expect(page.getByText(/Cancelled order ME-/).first()).toBeVisible();
+    await expect(page.getByText(/Downloaded the tickets for ME-/).first()).toBeVisible();
   });
 
   test('a cancelled event is refunded from its page, once someone chooses to', async ({ page }) => {

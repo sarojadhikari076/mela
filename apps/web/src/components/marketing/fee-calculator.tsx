@@ -1,13 +1,8 @@
 'use client';
 
 import { FieldError, Input, Label, Paragraph, TextField } from '@heroui/react';
-import {
-  parseAmount,
-  quoteTicket,
-  STANDARD_FEE_SCHEDULE,
-  type FeeMode,
-} from '@ticketpulse/pricing';
-import { Segmented } from '@ticketpulse/ui';
+import { parseAmount, quoteTicket, STANDARD_FEE_SCHEDULE, type FeeMode } from '@mela/pricing';
+import { Segmented } from '@mela/ui';
 import { useState } from 'react';
 
 import { gbp } from './gbp';
@@ -80,9 +75,9 @@ export function FeeCalculator() {
           <FieldError>Enter a whole number from 1</FieldError>
         </TextField>
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">TicketPulse fee</span>
+          <span className="text-sm font-medium">Mela fee</span>
           <Segmented
-            label="TicketPulse fee"
+            label="Mela fee"
             options={MODES}
             size="md"
             value={mode}

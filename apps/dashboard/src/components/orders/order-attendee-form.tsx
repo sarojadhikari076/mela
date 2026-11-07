@@ -6,13 +6,9 @@ import {
   attempt,
   organizationOrderTicketsControllerSendToAttendee,
   organizationOrderTicketsControllerUpdateAttendee,
-} from '@ticketpulse/api-client';
-import {
-  ticketAttendeeSchema,
-  type OrderDetail,
-  type TicketAttendee,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/api-client';
+import { ticketAttendeeSchema, type OrderDetail, type TicketAttendee } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 

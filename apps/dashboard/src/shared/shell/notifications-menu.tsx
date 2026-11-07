@@ -14,7 +14,7 @@ import {
   PopoverRoot,
   ScrollShadow,
 } from '@heroui/react';
-import type { AttentionItem, IssueCounts } from '@ticketpulse/contracts';
+import type { AttentionItem, IssueCounts } from '@mela/contracts';
 import NextLink from 'next/link';
 import { useState } from 'react';
 

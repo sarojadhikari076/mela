@@ -1,6 +1,6 @@
 import { CardContent, CardHeader, CardRoot, CardTitle, Chip, Skeleton } from '@heroui/react';
-import type { Readiness } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import type { Readiness } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 
 const DISPLAY_TIME_ZONE = 'Europe/London';
 

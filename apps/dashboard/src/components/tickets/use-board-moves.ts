@@ -12,11 +12,8 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { toast } from '@heroui/react';
-import {
-  ticketCategoriesControllerReorder,
-  ticketTypesControllerMove,
-} from '@ticketpulse/api-client';
-import type { CategoryView } from '@ticketpulse/contracts';
+import { ticketCategoriesControllerReorder, ticketTypesControllerMove } from '@mela/api-client';
+import type { CategoryView } from '@mela/contracts';
 import { useRef, useState, type KeyboardEvent } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';

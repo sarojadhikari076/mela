@@ -4,14 +4,14 @@ import type {
   OrderStatus,
   Refund,
   RefundReason,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import {
   ORDER_STATUS_LABELS,
   ORDER_STATUSES,
   REFUND_REASONS,
   SUPPORTED_CURRENCIES,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
 
 export const ORDER_STATUS_COLORS: Record<
   OrderStatus,

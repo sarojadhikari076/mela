@@ -9,7 +9,7 @@ import {
   platformOrganizationsControllerList,
   platformUsersControllerFind,
   platformUsersControllerList,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   platformAuditListSchema,
   platformEventListSchema,
@@ -25,7 +25,7 @@ import {
   type ListPlatformOrdersQuery,
   type ListPlatformOrganizationsQuery,
   type ListPlatformUsersQuery,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { z } from 'zod';

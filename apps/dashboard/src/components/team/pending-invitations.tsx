@@ -6,10 +6,10 @@ import {
   attempt,
   invitationsControllerResend,
   invitationsControllerRevoke,
-} from '@ticketpulse/api-client';
-import type { InvitationView } from '@ticketpulse/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
-import { formatDate } from '@ticketpulse/i18n';
+} from '@mela/api-client';
+import type { InvitationView } from '@mela/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
+import { formatDate } from '@mela/i18n';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

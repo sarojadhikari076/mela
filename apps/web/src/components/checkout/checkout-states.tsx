@@ -2,11 +2,11 @@
 
 import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
 import { Button, buttonVariants, Heading, Paragraph, Spinner } from '@heroui/react';
-import { checkoutsControllerConfirmPayment } from '@ticketpulse/api-client';
-import { checkoutSchema, type CheckoutView } from '@ticketpulse/contracts';
-import { formatPlural } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
-import { TicketFall } from '@ticketpulse/ui/ticket-fall';
+import { checkoutsControllerConfirmPayment } from '@mela/api-client';
+import { checkoutSchema, type CheckoutView } from '@mela/contracts';
+import { formatPlural } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
+import { TicketFall } from '@mela/ui/ticket-fall';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';

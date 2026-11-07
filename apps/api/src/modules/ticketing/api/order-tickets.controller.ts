@@ -1,3 +1,4 @@
+import { orderTicketsSchema, ticketAttendeeSchema, type OrderTickets } from '@mela/contracts';
 import {
   Body,
   Controller,
@@ -21,11 +22,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import {
-  orderTicketsSchema,
-  ticketAttendeeSchema,
-  type OrderTickets,
-} from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public, RequireAbility } from '#core/authorization/policy.js';

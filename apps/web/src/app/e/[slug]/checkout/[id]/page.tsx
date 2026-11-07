@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { CheckoutFlow, CheckoutSkeleton } from '../../../../../components/checkout/checkout-flow';
 import { getPublicEvent } from '../../../../../lib/public-events';
 
-export const metadata = { title: 'Checkout · TicketPulse', robots: { index: false } };
+export const metadata = { title: 'Checkout', robots: { index: false } };
 
 /** Cache Components needs one path to check the route against at build time. */
 export function generateStaticParams() {

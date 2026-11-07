@@ -1,4 +1,4 @@
-import { roleCan } from '@ticketpulse/contracts';
+import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -6,7 +6,7 @@ import { EventForm } from '../../../../components/events/event-form';
 import { getActiveMembership } from '../../../../lib/server/session';
 import { PageHeader } from '../../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Create event · TicketPulse' };
+export const metadata: Metadata = { title: 'Create event · Mela' };
 
 export default async function NewEventPage() {
   const organization = await getActiveMembership();

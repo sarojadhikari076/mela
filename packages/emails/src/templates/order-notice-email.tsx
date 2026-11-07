@@ -1,4 +1,4 @@
-import type { BrandColorId } from '@ticketpulse/contracts';
+import type { BrandColorId } from '@mela/contracts';
 
 import {
   Actions,
@@ -55,7 +55,7 @@ export function OrderNoticeEmail({
     <EmailLayout
       audience="buyer"
       brand={brand}
-      footer={`Questions about this booking? Ask ${organiserName}, who runs ${eventName}. TicketPulse sells tickets on their behalf.`}
+      footer={`Questions about this booking? Ask ${organiserName}, who runs ${eventName}. Mela sells tickets on their behalf.`}
       {...(orderCode && { label: orderCode })}
       preview={paragraphs[0] ? `${heading}. ${paragraphs[0]}` : heading}
       site={site}

@@ -12,15 +12,15 @@ import {
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, issuesControllerLog } from '@ticketpulse/api-client';
+import { attempt, issuesControllerLog } from '@mela/api-client';
 import {
   ISSUE_KINDS,
   issueDetailSchema,
   logIssueSchema,
   type LogIssue,
   type LogIssueInput,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 

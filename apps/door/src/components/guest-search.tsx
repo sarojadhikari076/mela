@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Input, Label, Paragraph, TextField } from '@heroui/react';
-import { formatTime } from '@ticketpulse/i18n';
+import { formatTime } from '@mela/i18n';
 import { useState } from 'react';
 
 import { liveAdmission, searchTickets, type DoorState } from '../lib/door-state';

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await getPublicEvent((await params).slug);
 
   return {
-    title: event ? `Report a problem · ${event.name} · TicketPulse` : 'TicketPulse',
+    title: event ? `Report a problem · ${event.name}` : 'Report a problem',
     robots: { index: false },
   };
 }

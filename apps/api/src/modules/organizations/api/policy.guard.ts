@@ -1,3 +1,4 @@
+import { abilityFor, isEventScoped } from '@mela/contracts';
 import {
   ForbiddenException,
   Injectable,
@@ -7,7 +8,6 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { abilityFor, isEventScoped } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
 import { AuditLog } from '#core/audit/audit-log.js';
@@ -101,7 +101,7 @@ export class PolicyGuard implements CanActivate {
   }
 
   /**
-   * TicketPulse staff. Anyone else gets a 404, as for an organisation they're not in, so the
+   * Mela staff. Anyone else gets a 404, as for an organisation they're not in, so the
    * console's existence tells an outsider nothing. Doc 14, decision 270.
    */
   private async authorizeStaff(user: SessionUser, roles: readonly string[]): Promise<void> {

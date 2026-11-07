@@ -1,6 +1,6 @@
+import type { ErasureResult } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
-import type { ErasureResult } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 

@@ -7,7 +7,7 @@ import { EnvService } from '../config/env.service.js';
  * Written by the API on every request, from the address Express worked out. Better Auth reads only
  * this, so its limits and ours count the same client, and nobody can send it themselves.
  */
-export const CLIENT_ADDRESS_HEADER = 'x-ticketpulse-client-address';
+export const CLIENT_ADDRESS_HEADER = 'x-mela-client-address';
 
 /**
  * `TRUSTED_PROXIES` is Express's `trust proxy`: empty trusts nobody, a number trusts that many hops,

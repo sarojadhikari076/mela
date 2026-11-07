@@ -1,4 +1,4 @@
-import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
+import { createDatabaseAdapter, PrismaClient } from '@mela/db';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import { seed } from '../src/seed/run.js';
@@ -12,7 +12,7 @@ import { seed } from '../src/seed/run.js';
  * nested input type — but the generated type is `create?: XOR<A, B> | A[] | B[]`, and
  * TypeScript's excess-property check does not reach the elements of the array form, so `tsc`
  * accepted a key the query engine refuses at run time. `pnpm check`, `pnpm build`, the whole
- * integration suite and `pnpm --filter @ticketpulse/api typecheck` all passed on the broken code.
+ * integration suite and `pnpm --filter @mela/api typecheck` all passed on the broken code.
  *
  * **Only a seed against an empty database fails**, which means `pnpm test:e2e` or `pnpm db:reset`
  * — and `pnpm db:seed` on an already-seeded development database skips the guest path entirely,
@@ -28,7 +28,7 @@ import { seed } from '../src/seed/run.js';
  * made on screen.
  */
 
-const DATABASE = 'ticketpulse_seed_check';
+const DATABASE = 'mela_seed_check';
 
 function withDatabase(url: string, name: string): string {
   const parsed = new URL(url);

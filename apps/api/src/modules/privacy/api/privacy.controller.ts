@@ -1,6 +1,3 @@
-import { Body, Controller, Header, HttpCode, Post } from '@nestjs/common';
-import { ApiAcceptedResponse, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import {
   buyerDataExportSchema,
   erasureResultSchema,
@@ -8,7 +5,10 @@ import {
   verifyBuyerDataSchema,
   type BuyerDataExport,
   type ErasureResult,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Body, Controller, Header, HttpCode, Post } from '@nestjs/common';
+import { ApiAcceptedResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';

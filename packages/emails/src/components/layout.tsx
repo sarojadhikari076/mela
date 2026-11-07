@@ -1,4 +1,4 @@
-import type { BrandColorId } from '@ticketpulse/contracts';
+import type { BrandColorId } from '@mela/contracts';
 import type { ReactNode } from 'react';
 import {
   Body,
@@ -30,7 +30,7 @@ const FOOTER_LINKS: Record<EmailAudience, { label: string; path: string; isDashb
   buyer: [
     { label: 'Find my tickets', path: '/find-tickets' },
     { label: 'What’s on', path: '/' },
-    { label: 'Sell tickets with TicketPulse', path: '/organisers' },
+    { label: 'Sell tickets with Mela', path: '/organisers' },
   ],
   organiser: [
     { label: 'Dashboard', path: '/', isDashboard: true },
@@ -68,7 +68,7 @@ function Wordmark({ site, isLarge = false }: WordmarkProps) {
                 margin: 0,
               }}
             >
-              TicketPulse
+              Mela
             </Text>
           </td>
         </tr>
@@ -87,7 +87,7 @@ export type EmailLayoutProps = {
   hero?: ReactNode;
   /** Why this person got it, and who to ask. */
   footer: ReactNode;
-  /** The organiser's colour. Left out by TicketPulse's own emails, which stay red. */
+  /** The organiser's colour. Left out by Mela's own emails, which stay red. */
   brand?: BrandColorId;
   children: ReactNode;
 };
@@ -150,7 +150,7 @@ export function EmailLayout({
               }}
             >
               <Row>
-                <Column className="tp-pad" style={{ padding: '20px 32px' }}>
+                <Column className="ml-pad" style={{ padding: '20px 32px' }}>
                   <Link href={site.webUrl} style={{ textDecoration: 'none' }}>
                     <Wordmark isLarge site={site} />
                   </Link>
@@ -158,7 +158,7 @@ export function EmailLayout({
                 {label && (
                   <Column
                     align="right"
-                    className="tp-pad"
+                    className="ml-pad"
                     style={{ padding: '20px 32px', verticalAlign: 'middle' }}
                   >
                     <Text
@@ -187,7 +187,7 @@ export function EmailLayout({
             </Section>
           </Section>
 
-          <Section style={{ padding: '28px 32px 0' }} className="tp-pad">
+          <Section style={{ padding: '28px 32px 0' }} className="ml-pad">
             <Wordmark site={site} />
             <Text
               className={CLASS.muted}
@@ -213,8 +213,8 @@ export function EmailLayout({
               className={CLASS.muted}
               style={{ ...text.small, fontSize: '12px', lineHeight: '18px', marginTop: '16px' }}
             >
-              A service email from TicketPulse, about something you did or that affects you. It
-              carries no marketing, so there’s nothing to unsubscribe from.
+              A service email from Mela, about something you did or that affects you. It carries no
+              marketing, so there’s nothing to unsubscribe from.
             </Text>
           </Section>
         </Container>

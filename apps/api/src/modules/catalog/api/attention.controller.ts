@@ -1,7 +1,7 @@
+import { attentionListSchema } from '@mela/contracts';
+import type { AttentionList } from '@mela/contracts';
 import { Controller, Get } from '@nestjs/common';
 import { ApiCookieAuth, ApiParam, ApiTags } from '@nestjs/swagger';
-import { attentionListSchema } from '@ticketpulse/contracts';
-import type { AttentionList } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

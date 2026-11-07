@@ -39,7 +39,7 @@ export function GlobalErrorDocument({
         <StatusScreen
           actions={<Button onPress={onRetry}>Try again</Button>}
           code="500"
-          title="TicketPulse didn’t load"
+          title="Mela didn’t load"
         >
           {children}
         </StatusScreen>

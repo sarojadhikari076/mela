@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { ForgotPasswordForm } from '../../../components/auth/forgot-password-form';
 import { TextLink } from '../../../shared/text-link';
 
-export const metadata: Metadata = { title: 'Forgot your password · TicketPulse' };
+export const metadata: Metadata = { title: 'Forgot your password · Mela' };
 
 export default function ForgotPasswordPage() {
   return (

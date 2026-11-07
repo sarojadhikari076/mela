@@ -1,5 +1,5 @@
+import { isUuid } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import { isUuid } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';

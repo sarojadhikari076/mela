@@ -1,4 +1,4 @@
-import type { EventImageProps } from '@ticketpulse/ui';
+import type { EventImageProps } from '@mela/ui';
 import Image from 'next/image';
 
 /**

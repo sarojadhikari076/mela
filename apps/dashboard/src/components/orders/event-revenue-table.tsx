@@ -11,8 +11,8 @@ import {
   TableRow,
   TableScrollContainer,
 } from '@heroui/react';
-import type { EventSales, Page } from '@ticketpulse/contracts';
-import { formatCount, formatMoney } from '@ticketpulse/i18n';
+import type { EventSales, Page } from '@mela/contracts';
+import { formatCount, formatMoney } from '@mela/i18n';
 import type { Route } from 'next';
 
 import { ListPagination } from '../../shared/data/list-pagination';

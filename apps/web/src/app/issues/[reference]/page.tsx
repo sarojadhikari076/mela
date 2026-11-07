@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { FollowIssue } from '../../../components/issues/follow-issue';
 
 export const metadata: Metadata = {
-  title: 'Your report · TicketPulse',
+  title: 'Your report',
   robots: { index: false },
   // The link's fragment is the reporter's key, so it must never leave in a Referer.
   referrer: 'no-referrer',

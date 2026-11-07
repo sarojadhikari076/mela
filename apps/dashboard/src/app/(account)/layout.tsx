@@ -1,5 +1,5 @@
 import { ToastProvider } from '@heroui/react';
-import { Logo } from '@ticketpulse/ui';
+import { Logo } from '@mela/ui';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 

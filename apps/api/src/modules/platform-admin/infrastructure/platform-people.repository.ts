@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import {
   organizationRoleSchema,
   SIGN_IN_METHODS,
@@ -8,8 +7,9 @@ import {
   type PlatformUser,
   type PlatformUserDetail,
   type PlatformUserList,
-} from '@ticketpulse/contracts';
-import { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';

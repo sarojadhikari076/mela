@@ -1,4 +1,4 @@
-import type { TicketStatus } from '@ticketpulse/contracts';
+import type { TicketStatus } from '@mela/contracts';
 
 export type CopyTicket = {
   id: string;

@@ -1,9 +1,5 @@
+import type { RequestTicketLookup, TicketLookupResult, VerifyTicketLookup } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type {
-  RequestTicketLookup,
-  TicketLookupResult,
-  VerifyTicketLookup,
-} from '@ticketpulse/contracts';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';

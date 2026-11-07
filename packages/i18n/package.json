@@ -1,5 +1,5 @@
 {
-  "name": "@ticketpulse/i18n",
+  "name": "@mela/i18n",
   "version": "0.0.0",
   "private": true,
   "license": "UNLICENSED",
@@ -19,10 +19,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@ticketpulse/pricing": "workspace:*"
+    "@mela/pricing": "workspace:*"
   },
   "devDependencies": {
-    "@ticketpulse/config": "workspace:*",
+    "@mela/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

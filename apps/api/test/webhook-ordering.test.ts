@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import type { CreatedCheckout } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import type { CreatedCheckout } from '@ticketpulse/contracts';
 import Stripe from 'stripe';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';

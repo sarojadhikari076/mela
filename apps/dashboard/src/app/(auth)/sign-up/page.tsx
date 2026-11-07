@@ -1,6 +1,6 @@
 import { Heading, Paragraph } from '@heroui/react';
-import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
-import { Problem } from '@ticketpulse/ui';
+import { getApiClient, getSignInMethods } from '@mela/api-client';
+import { Problem } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 
 import { SignUpForm } from '../../../components/auth/sign-up-form';
@@ -9,7 +9,7 @@ import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { SocialSignIn } from '../../../shared/social-sign-in';
 import { TextLink } from '../../../shared/text-link';
 
-export const metadata: Metadata = { title: 'Create your account · TicketPulse' };
+export const metadata: Metadata = { title: 'Create your account · Mela' };
 
 export type SignUpPageProps = { searchParams: Promise<AuthParams> };
 

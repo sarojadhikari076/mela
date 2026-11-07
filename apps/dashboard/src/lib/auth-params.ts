@@ -1,4 +1,4 @@
-import { safeReturnPath } from '@ticketpulse/contracts';
+import { safeReturnPath } from '@mela/contracts';
 import type { Route } from 'next';
 
 /** `error` is set by Better Auth when Google or Apple sends someone back without signing in. */

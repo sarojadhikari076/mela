@@ -1,6 +1,6 @@
+import { signInMethodsSchema, type SignInMethods } from '@mela/contracts';
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { signInMethodsSchema, type SignInMethods } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';

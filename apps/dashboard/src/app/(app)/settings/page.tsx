@@ -1,7 +1,7 @@
 import { CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
-import { getApiClient, getReadiness } from '@ticketpulse/api-client';
-import { ORGANIZATION_ROLE_LABELS, roleCan } from '@ticketpulse/contracts';
-import { SystemStatus, SystemStatusSkeleton } from '@ticketpulse/ui';
+import { getApiClient, getReadiness } from '@mela/api-client';
+import { ORGANIZATION_ROLE_LABELS, roleCan } from '@mela/contracts';
+import { SystemStatus, SystemStatusSkeleton } from '@mela/ui';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
@@ -20,7 +20,7 @@ import { Panel } from '../../../shared/panel';
 import { PageHeader } from '../../../shared/shell/page-header';
 import { UrlTabs } from '../../../shared/url-tabs';
 
-export const metadata: Metadata = { title: 'Settings · TicketPulse' };
+export const metadata: Metadata = { title: 'Settings · Mela' };
 
 const TAB_ICON = 'size-4';
 
@@ -59,7 +59,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             )}
             <dl className="flex flex-col gap-4">
               {/*
-                The slug alone, not ticketpulse.co.uk/o/<slug>: doc 05 reserves that address for the
+                The slug alone, not mela.co.uk/o/<slug>: doc 05 reserves that address for the
                 organiser profile, and until that page exists, showing it hands every organiser a
                 link that can't be opened. It never changes with the name, because links to an
                 address that moves break.

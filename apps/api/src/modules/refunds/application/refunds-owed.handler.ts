@@ -1,5 +1,5 @@
+import { SUPPORTED_CURRENCIES } from '@mela/contracts';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 import { z } from 'zod';
 
 import { PrismaService } from '#core/database/prisma.service.js';

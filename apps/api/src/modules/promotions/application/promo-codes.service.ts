@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import {
   type ExportPromoCodesQuery,
   isUuid,
@@ -11,7 +10,8 @@ import {
   promoCodeInputSchema,
   type PromoCodeList,
   type PromoCodeView,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { toCsv } from '#core/http/csv.js';

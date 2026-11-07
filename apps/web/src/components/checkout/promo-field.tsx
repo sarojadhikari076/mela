@@ -15,8 +15,8 @@ import {
   attempt,
   checkoutsControllerApplyPromoCode,
   checkoutsControllerRemovePromoCode,
-} from '@ticketpulse/api-client';
-import { checkoutSchema, type CheckoutView } from '@ticketpulse/contracts';
+} from '@mela/api-client';
+import { checkoutSchema, type CheckoutView } from '@mela/contracts';
 import { useState, type SyntheticEvent } from 'react';
 
 import { browserApi } from '../../lib/browser-api';

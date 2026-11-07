@@ -1,5 +1,5 @@
+import type { PoolInput, PoolView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { PoolInput, PoolView } from '@ticketpulse/contracts';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import {

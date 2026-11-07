@@ -1,5 +1,5 @@
+import type { ErasureResult, VerifyBuyerData } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { ErasureResult, VerifyBuyerData } from '@ticketpulse/contracts';
 
 import { EnvService } from '#core/config/env.service.js';
 import { Clock } from '#core/time/clock.js';

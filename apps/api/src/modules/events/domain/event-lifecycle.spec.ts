@@ -1,4 +1,4 @@
-import type { EventAction, EventView } from '@ticketpulse/contracts';
+import type { EventAction, EventView } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { availableActions, nextStatus } from './event-lifecycle.js';

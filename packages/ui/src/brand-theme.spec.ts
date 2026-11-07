@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { BRAND_COLORS, BRAND_COLOR_IDS, brandCss } from '@ticketpulse/contracts';
+import { BRAND_COLORS, BRAND_COLOR_IDS, brandCss } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 /**

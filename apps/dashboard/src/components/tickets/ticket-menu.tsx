@@ -11,7 +11,7 @@ import {
   Header,
   Label,
 } from '@heroui/react';
-import type { CategoryView } from '@ticketpulse/contracts';
+import type { CategoryView } from '@mela/contracts';
 
 import type { BoardTicket } from '../../lib/ticket-timing';
 

@@ -1,5 +1,5 @@
-import { listPlatformUsersQuerySchema } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { listPlatformUsersQuerySchema } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { UsersTable } from '../../../../components/platform/platform-tables';
@@ -10,7 +10,7 @@ import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'People · Platform · TicketPulse' };
+export const metadata: Metadata = { title: 'People · Platform · Mela' };
 
 export type PlatformUsersPageProps = {
   searchParams: Promise<ListQuery>;
@@ -23,7 +23,7 @@ export default async function PlatformUsersPage({ searchParams }: PlatformUsersP
   return (
     <ListPage>
       <PageHeader
-        description="Everyone with a TicketPulse account: organisers, their teams and our own staff."
+        description="Everyone with a Mela account: organisers, their teams and our own staff."
         title="People"
       />
       <ListScope>
@@ -34,7 +34,7 @@ export default async function PlatformUsersPage({ searchParams }: PlatformUsersP
               label: 'Show',
               allLabel: 'Everyone',
               options: [
-                { value: 'staff', label: 'TicketPulse staff' },
+                { value: 'staff', label: 'Mela staff' },
                 { value: 'disabled', label: 'Disabled' },
                 { value: 'no-organization', label: 'In no organisation' },
               ],

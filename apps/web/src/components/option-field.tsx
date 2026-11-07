@@ -11,8 +11,8 @@ import {
   Select,
   TextField,
 } from '@heroui/react';
-import { MAX_ANSWER_LENGTH, type OptionGroupType } from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
+import { MAX_ANSWER_LENGTH, type OptionGroupType } from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
 
 import type { Answer } from '../lib/basket';
 

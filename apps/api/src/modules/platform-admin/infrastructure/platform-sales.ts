@@ -1,5 +1,5 @@
-import { Prisma } from '@ticketpulse/db';
-import { inCurrency } from '@ticketpulse/pricing';
+import { Prisma } from '@mela/db';
+import { inCurrency } from '@mela/pricing';
 
 /** Only GBP is sold today (SUPPORTED_CURRENCIES), so platform totals are in pounds. */
 const CURRENCY = 'GBP';

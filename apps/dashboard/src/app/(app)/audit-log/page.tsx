@@ -1,5 +1,5 @@
-import { AUDIT_CATEGORIES, listAuditQuerySchema } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { AUDIT_CATEGORIES, listAuditQuerySchema } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { AuditLogTable } from '../../../components/audit/audit-log-table';
@@ -12,7 +12,7 @@ import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Audit log · TicketPulse' };
+export const metadata: Metadata = { title: 'Audit log · Mela' };
 
 const TITLE = 'Audit log';
 const DESCRIPTION = 'A permanent record of sensitive changes. Entries can’t be edited or removed.';

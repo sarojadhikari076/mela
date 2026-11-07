@@ -31,7 +31,7 @@ module.exports = {
       to: {
         path: [
           'node_modules/(@nestjs|@nestjs-cls|@prisma|@thallesp|bullmq|express|nestjs-[^/]+|prisma)/',
-          '@ticketpulse/db',
+          '@mela/db',
           'packages/db/',
           '^src/modules/[^/]+/(api|application|infrastructure)/',
         ],

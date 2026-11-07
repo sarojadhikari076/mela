@@ -1,13 +1,13 @@
 {
   "identities": [
     {
-      "name": "ticketpulse",
-      "credentials": [{ "accessKey": "ticketpulse", "secretKey": "ticketpulse-local-only" }],
+      "name": "mela",
+      "credentials": [{ "accessKey": "mela", "secretKey": "mela-local-only" }],
       "actions": ["Admin", "Read", "List", "Tagging", "Write"]
     },
     {
       "name": "anonymous",
-      "actions": ["Read:ticketpulse-public", "Read:ticketpulse-e2e-public"]
+      "actions": ["Read:mela-public", "Read:mela-e2e-public"]
     }
   ]
 }

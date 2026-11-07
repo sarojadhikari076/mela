@@ -1,5 +1,4 @@
-import { Injectable } from '@nestjs/common';
-import { isOfferedAddOn, isPubliclyListed } from '@ticketpulse/contracts';
+import { isOfferedAddOn, isPubliclyListed } from '@mela/contracts';
 import type {
   BrandColorId,
   OptionGroupView,
@@ -8,7 +7,8 @@ import type {
   PublicEventList,
   PublicTicket,
   TicketTypeView,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';

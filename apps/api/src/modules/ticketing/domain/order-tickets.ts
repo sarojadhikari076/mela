@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 
-import { lineAttendeeSchema } from '@ticketpulse/contracts';
+import { lineAttendeeSchema } from '@mela/contracts';
 import { z } from 'zod';
 
 const ADMISSION = 'ADMISSION';

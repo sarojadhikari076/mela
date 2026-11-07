@@ -35,7 +35,7 @@ for (const [name, render] of Object.entries(EMAIL_FIXTURES)) {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        From: { Email: 'tickets@ticketpulse.local', Name: 'TicketPulse' },
+        From: { Email: 'tickets@mela.local', Name: 'Mela' },
         To: [{ Email: 'preview@example.com' }],
         Subject: email.subject,
         HTML: email.html,
@@ -65,7 +65,7 @@ const links = rendered
 
 await writeFile(
   join(out, 'index.html'),
-  `<!doctype html><meta charset="utf-8"><title>TicketPulse emails</title>
+  `<!doctype html><meta charset="utf-8"><title>Mela emails</title>
 <style>body{margin:0;display:grid;grid-template-columns:300px 1fr;height:100vh;font:14px system-ui}
 ul{margin:0;padding:12px;list-style:none;overflow:auto;border-right:1px solid #ddd}
 li{padding:8px}a{font-weight:600;color:#111}small{display:block;color:#666;margin-top:2px}

@@ -1,7 +1,7 @@
 import type { AddressInfo, Server } from 'node:net';
 
+import type { LiveSignal } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import type { LiveSignal } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

@@ -80,8 +80,8 @@ export { expect };
 export type { Page };
 
 /** The shared local account from `pnpm db:seed`, so anyone can see what these tests create. */
-export const ADMIN = { email: 'admin@ticketpulse.com', password: 'Admin@123' };
-export const FINANCE = { email: 'finance@ticketpulse.com', password: 'Admin@123' };
+export const ADMIN = { email: 'admin@mela.com', password: 'Admin@123' };
+export const FINANCE = { email: 'finance@mela.com', password: 'Admin@123' };
 export const SEEDED_ORGANIZATION = { name: 'Riverside Events', slug: 'riverside-events' };
 
 export const STORAGE_STATE = '.playwright/admin.json';

@@ -1,8 +1,8 @@
 'use client';
 
 import { Chip, Paragraph } from '@heroui/react';
-import type { PlatformEvent } from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
+import type { PlatformEvent } from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
 
 import { DISCOVERY_COLORS, DISCOVERY_LABELS } from '../../lib/labels/platform-labels';
 

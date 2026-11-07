@@ -48,7 +48,7 @@ module.exports = {
         'The rules take what they are given and the screen does the talking to the server.',
       severity: 'error',
       from: { path: '^src/lib/(door-state|verify)\\.ts$' },
-      to: { path: ['node_modules/@ticketpulse/api-client/', '^packages/api-client/'] },
+      to: { path: ['node_modules/@mela/api-client/', '^packages/api-client/'] },
     },
   ],
   options: {

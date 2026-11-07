@@ -1,3 +1,3 @@
-import { base } from '@ticketpulse/config/eslint/base';
+import { base } from '@mela/config/eslint/base';
 
 export default base;

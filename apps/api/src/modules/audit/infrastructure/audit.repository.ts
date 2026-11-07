@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
 import {
   AUDIT_CATEGORY_ACTIONS,
   auditEntrySchema,
   type AuditList,
   type ListAuditQuery,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 
 import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';

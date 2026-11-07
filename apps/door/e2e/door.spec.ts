@@ -115,7 +115,7 @@ test('a ticket let in elsewhere while this phone had no signal is flagged after 
   }
 
   const signedIn = await admin.request.post(`${API}/auth/sign-in/email`, {
-    data: { email: 'admin@ticketpulse.com', password: 'Admin@123' },
+    data: { email: 'admin@mela.com', password: 'Admin@123' },
     headers: { Origin: DOOR_APP },
   });
 
@@ -177,7 +177,7 @@ test('signing out with unsent scans says so first, then leaves nothing behind', 
     (await indexedDB.databases()).map(({ name }) => name),
   );
 
-  expect(databases).not.toContain('ticketpulse-door');
+  expect(databases).not.toContain('mela-door');
 });
 
 test('installs as an app that opens on the scanner', async ({ page }) => {
@@ -189,6 +189,6 @@ test('installs as an app that opens on the scanner', async ({ page }) => {
   expect(manifest).toMatchObject({
     start_url: '/',
     display: 'standalone',
-    name: 'TicketPulse Door',
+    name: 'Mela Door',
   });
 });

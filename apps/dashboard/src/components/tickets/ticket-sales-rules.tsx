@@ -6,8 +6,8 @@ import {
   type EventView,
   type OptionGroupView,
   type TicketTypeView,
-} from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField } from '@mela/ui';
 import type { Route } from 'next';
 import type { Control } from 'react-hook-form';
 

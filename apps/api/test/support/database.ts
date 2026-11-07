@@ -1,4 +1,4 @@
-import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
+import { createDatabaseAdapter, PrismaClient } from '@mela/db';
 import { inject } from 'vitest';
 
 /**
@@ -31,7 +31,7 @@ import { inject } from 'vitest';
 export async function useOwnDatabase(name: string): Promise<() => Promise<void>> {
   const adminUrl = inject('directDatabaseUrl');
   const template = inject('templateDatabase');
-  const database = `ticketpulse_${name}`;
+  const database = `mela_${name}`;
   const admin = new PrismaClient({ adapter: createDatabaseAdapter(adminUrl) });
 
   await admin.$executeRawUnsafe(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);

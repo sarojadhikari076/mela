@@ -1,4 +1,4 @@
-import type { BrandColorId } from '@ticketpulse/contracts';
+import type { BrandColorId } from '@mela/contracts';
 import { Column, Img, Row, Section, Text } from 'react-email';
 
 import { Details, Eyebrow, TextLink } from './blocks.js';
@@ -8,7 +8,7 @@ import { CLASS, COLORS, FONTS, text } from './theme.js';
 /** What every email about an event says about it. */
 export type EventFacts = {
   eventName: string;
-  /** The organiser's colour. Left out keeps the house red, as TicketPulse's own emails do. */
+  /** The organiser's colour. Left out keeps the house red, as Mela's own emails do. */
   brand?: BrandColorId;
   /** Null when the event has no artwork. */
   imageUrl: string | null;
@@ -40,10 +40,10 @@ export function EventHero({
           width="600"
         />
       )}
-      <Section className="tp-pad" style={{ padding: '28px 32px 30px' }}>
+      <Section className="ml-pad" style={{ padding: '28px 32px 30px' }}>
         <Eyebrow>{eyebrow}</Eyebrow>
         <Text
-          className="tp-hero-title"
+          className="ml-hero-title"
           style={{
             color: COLORS.stageInk,
             fontFamily: FONTS.display,

@@ -1,5 +1,5 @@
+import { eventReadinessSchema, eventSchema, problemSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import { eventReadinessSchema, eventSchema, problemSchema } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';

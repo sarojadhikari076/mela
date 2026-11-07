@@ -20,7 +20,7 @@ async function codeFor(page: Page, to: string, since: Date): Promise<string> {
 
   await expect(async () => {
     const search = await page.request.get(
-      `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${to}" subject:"TicketPulse code"`)}`,
+      `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${to}" subject:"Mela code"`)}`,
     );
     const { messages } = (await search.json()) as {
       messages: { Subject: string; Created: string }[];
@@ -62,7 +62,7 @@ test('a buyer downloads everything held about them', async ({ page }) => {
 
   const file = await download;
 
-  expect(file.suggestedFilename()).toBe('my-ticketpulse-data.json');
+  expect(file.suggestedFilename()).toBe('my-mela-data.json');
 
   const stream = await file.createReadStream();
   const chunks: Buffer[] = [];

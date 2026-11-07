@@ -1,5 +1,5 @@
+import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@ticketpulse/db';
 
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';

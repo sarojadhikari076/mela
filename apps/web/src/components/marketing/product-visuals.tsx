@@ -1,7 +1,7 @@
 import { CircleCheckFill, Signal } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
-import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import { arriveAfter } from '@ticketpulse/ui';
+import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { arriveAfter } from '@mela/ui';
 import type { ReactNode } from 'react';
 
 import { gbp } from './gbp';
@@ -46,21 +46,21 @@ function LiveDot() {
 
 const ORDERS = [
   {
-    code: 'TP-8KQ2MD',
+    code: 'ME-8KQ2MD',
     name: 'Priya Shah',
     items: '2 × Weekend Pass',
     pence: 24430,
     when: 'Just now',
   },
   {
-    code: 'TP-4HX7RA',
+    code: 'ME-4HX7RA',
     name: 'Tom Ellis',
     items: 'Weekend + Camping',
     pence: 16485,
     when: '12s ago',
   },
-  { code: 'TP-Z3N9WE', name: 'Amara Okafor', items: '4 × Day Pass', pence: 18260, when: '40s ago' },
-  { code: 'TP-6TB1QC', name: 'Liam Walsh', items: 'VIP Weekend', pence: 22590, when: '1m ago' },
+  { code: 'ME-Z3N9WE', name: 'Amara Okafor', items: '4 × Day Pass', pence: 18260, when: '40s ago' },
+  { code: 'ME-6TB1QC', name: 'Liam Walsh', items: 'VIP Weekend', pence: 22590, when: '1m ago' },
 ];
 
 export type LiveOrdersVisualProps = { className?: string };
@@ -166,7 +166,7 @@ export function FeeVisual({ priceMinor = 2_000, className = '' }: FeeVisualProps
       <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-3 p-4 text-sm">
         <dt className="text-muted">Your price</dt>
         <dd className="text-right tabular-nums">{gbp(priceMinor)}</dd>
-        <dt className="text-muted">TicketPulse fee</dt>
+        <dt className="text-muted">Mela fee</dt>
         <dd className="text-right tabular-nums">{gbp(fee)}</dd>
         <dt className="border-t border-separator pt-3 font-semibold">
           Buyers see, from the first screen

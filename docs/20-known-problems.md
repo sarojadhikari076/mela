@@ -9,6 +9,76 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **`platform.spec.ts` "takes an event down and restores it" fails about a quarter of the time.**
+  Measured, not guessed: 2 failures in 8 runs of that test alone, plus 1 of 2 full suite runs.
+  **Not caused by the rename** — the diff of `apps/dashboard/src` contains nothing but renamed
+  strings and import blocks reflowing because `@mela/...` is shorter than `@ticketpulse/...`, and
+  the test passed on one full run with exactly the dashboard code it fails on now.
+
+  **What actually happens.** After Restore is clicked the page shows "Error 500 — This page didn't
+  load", and the row the assertion reads is a stale snapshot still saying "Taken down". There is no
+  4xx or 5xx in the browser's network trace; the only error is a client-side crash caught by the
+  error boundary:
+
+  ```
+  Error: Cannot change the id of an item   (React Aria Components collection)
+  ```
+
+  **What has been ruled out.** `EventsTable` keys rows with `getRowId={({ id }) => id}`, a stable
+  event id, and every `DropdownItem` in `platform-actions.tsx` carries a fixed string id (`view`,
+  `approve`, `reject`, `restore`, `take-down`). So it is neither the row keys nor the menu item
+  ids, which is where this error usually comes from. It needs someone to open the trace in
+  `apps/dashboard/test-results/` and find which collection is rebuilding when the event's state
+  flips from taken-down to published.
+
+  Until then the suite is red roughly one run in two, and a red run here does **not** mean the
+  change under test broke something.
+
+- **Seeded orders in the development database still read `TP-…`.** The order-code prefix became
+  `ME-` (decision 352), but `pnpm db:seed` upserts rather than regenerating, so rows written
+  before the change kept their codes. Only the seed data is affected and only in development:
+  every *new* order gets `ME-`, and the e2e suite builds its own database from scratch so its
+  codes are correct. **`pnpm db:reset` fixes it**, which needs `pnpm dev` stopped first — the
+  script refuses while the ports are held, because open connections keep the database open.
+  Left for the owner rather than done automatically, since a reset also throws away anything
+  made by hand.
+
+- **`pnpm test:e2e` refused to start whenever `pnpm dev` was running. Fixed.** The guard added to
+  `scripts/e2e.sh` to catch a leftover worker told a dev worker from a run's worker by looking for
+  `--watch` in the worker's own command line. But `node --watch` runs the script in a **child**
+  process, and that child's argv carries no `--watch` — so the dev stack always presents a worker
+  that looks like a leftover, and every run was refused with "A worker from an earlier browser run
+  is still going". That defeats the separate ports, which exist precisely so the owner can keep
+  testing during a run. The guard now reads the worker's **parent** command line too, and only
+  reports a worker when neither it nor its parent is under `--watch`. Pre-existing; found because
+  the rename slice ran the suite with `pnpm dev` up for the first time.
+
+- **The sitemap has no `lastModified`, and giving it one needs an API change.** Every entry in
+  `apps/web/src/app/sitemap.ts` omits it, so a crawler has nothing to tell it an event page has
+  changed. The fix is not local to the storefront: `publicEventCardSchema` in
+  `packages/contracts/src/event.ts` does not carry `updatedAt`, so adding it means the contract,
+  the API's list query and a `pnpm openapi` regeneration. Left out of the rename slice
+  deliberately to keep a branding change from touching the public API contract.
+
+- **The old `ticketpulse_*` Docker volumes are still on disk.** The rename changed the Compose
+  project name from `ticketpulse` to `mela`, so Docker treats the stack as a new one and made
+  fresh volumes. Nothing was destroyed: the pre-rename development database, Redis data and
+  uploaded files are all still in `ticketpulse_postgres-data`, `ticketpulse_redis-data` and
+  `ticketpulse_storage-data`, just not mounted by anything. They cost disk and nothing else.
+  `docker volume ls | grep ticketpulse` lists them and
+  `docker volume rm ticketpulse_postgres-data ticketpulse_redis-data ticketpulse_storage-data`
+  removes them **permanently** — only do it once you are sure nothing in the old dev data matters.
+
+- **The dashboard's sign-in still uses an Unsplash concert photo.** It was a placeholder waiting on
+  the brand identity, and the identity has now landed (decisions 347 to 349) without replacing it.
+  The canopy and the bay texture are what should be there instead.
+
+- **The rename silently reordered imports, and lint caught only some of it at first.** `@mela`
+  sorts before `@playwright`, `@prisma` and `@stripe` where `@ticketpulse` sorted after all three,
+  so `import-x/order` failed in files that had been correct for a year. `eslint --fix` across
+  every workspace package settled it, and `pnpm check` passes — but if a future session renames
+  anything scoped, expect the same and run the fixer rather than hand-editing.
+
 - **`pnpm test:e2e` leaked its worker, and `my-data.spec.ts`'s erasure test then failed on an
   email that never arrived.** Two separate findings, and only the first is proven.
   **Proven: the script could leave a worker running.** Its cleanup was `kill` and `wait`; BullMQ
@@ -53,7 +123,7 @@ whole register, and it is not loaded into an AI session automatically.
   `src/**/*.ts` and the loaded file was in `dist/`. Reading that as a test gap is the mistake this
   entry exists to prevent: `core/tenancy` is 94%, `core/authorization` is 100%. The whole API
   measures 94.4% statements now, where the same suites measured 89.6%.
-  **What to check if it comes back.** `pnpm --filter @ticketpulse/api test:coverage`, then look at
+  **What to check if it comes back.** `pnpm --filter @mela/api test:coverage`, then look at
   `src/core/tenancy/tenant-context.ts` in `apps/api/coverage/coverage-summary.json`. A 0 there
   means the alias has stopped matching.
 
@@ -224,7 +294,7 @@ whole register, and it is not loaded into an AI session automatically.
   composite relation, and the schema has forty such relations — every `@relation(fields: [` line
   naming `organizationId` is a composite one.
   **Why nothing caught it.** `pnpm check`, `pnpm build`, 817 integration tests and
-  `pnpm --filter @ticketpulse/api typecheck` all pass on the broken code. The generated nested
+  `pnpm --filter @mela/api typecheck` all pass on the broken code. The generated nested
   type is `create?: XOR<A, B> | A[] | B[]`, and TypeScript's excess-property check does not reach
   the elements of the array form, so `tsc` accepts a key the engine refuses. Only a seed against
   an **empty** database fails, which means `pnpm test:e2e` or `pnpm db:reset` — and `pnpm db:seed`
@@ -313,7 +383,7 @@ whole register, and it is not loaded into an AI session automatically.
 - **The review queue includes suspended organisations' events,** so staff can decide on them before reinstating.
 - **Platform totals add every order as pounds,** because only GBP is sold (SUPPORTED_CURRENCIES). A second currency needs totals per currency.
 - **Urgent attendee reports on the overview link to Organisations,** because the console has no issues page across organisations yet.
-- **The owner's "New festival" organisation is gone,** with its real Stripe test-mode orders, including TP-9KTU5U and TP-F93T5E. `pnpm db:reset` was run on 6 November 2026 at the owner's request, which cleared 292 organisations, 319 users and 70 events of accumulated test data along with it. Connecting a Stripe test account again is a new organisation and Stripe's onboarding, as doc 19's "Stripe payouts" describes.
+- **The owner's "New festival" organisation is gone,** with its real Stripe test-mode orders, including ME-9KTU5U and ME-F93T5E. `pnpm db:reset` was run on 6 November 2026 at the owner's request, which cleared 292 organisations, 319 users and 70 events of accumulated test data along with it. Connecting a Stripe test account again is a new organisation and Stripe's onboarding, as doc 19's "Stripe payouts" describes.
 - **A `pnpm test:e2e` run leaves the Next.js builds pointing at the test buckets,** because the storefront bakes `STORAGE_PUBLIC_URL` into its image settings at build time. `next dev` recompiles, so `pnpm dev` is unaffected, but a `pnpm build` straight afterwards rebuilds rather than hitting the cache. Separate output directories per environment would settle it.
 - **Changing `infra/seaweedfs/s3.json` needs `docker compose restart storage`.** The file is mounted read-only and read at boot, so `pnpm services:up` won't pick up a new bucket rule. It bit the addition of the test buckets.
 - **Mailpit is shared with the browser suite.** A `pnpm test:e2e` run fills the inbox at http://localhost:8025 alongside the owner's own emails. Each email carries a tag, so Mailpit's tag filter still finds the one being looked for.
@@ -395,16 +465,16 @@ whole register, and it is not loaded into an AI session automatically.
 - **Organisation logos (doc 03) aren't built.** The event page shows the event's own logo.
 - **Local data needs a matching volume.** Deleting the `storage-data` Docker volume alone leaves seeded events pointing at missing images.
 - **Wallet buttons are built, and have never appeared.** They need HTTPS and a phone or browser with a wallet. The API now registers the storefront's domain on each connected account during its refresh, skipping localhost, and that has only run against a stand-in for Stripe. If Stripe wants Apple's domain file, doc 17 says where it goes.
-- **Only plain card payments have run on real Stripe.** Order TP-9KTU5U paid £20.65 with Stripe's test card, with a 65p application fee on New festival's account. Order TP-F93T5E applied a code after payment had started: Stripe's first payment was replaced, and it charged £18.62 with a 62p fee. 3D Secure and declined cards are unproven in the buyer's flow.
+- **Only plain card payments have run on real Stripe.** Order ME-9KTU5U paid £20.65 with Stripe's test card, with a 65p application fee on New festival's account. Order ME-F93T5E applied a code after payment had started: Stripe's first payment was replaced, and it charged £18.62 with a 62p fee. 3D Secure and declined cards are unproven in the buyer's flow.
 - **Stripe's form also offers Pay by Bank, Klarna, Revolut Pay and Amazon Pay,** because `automatic_payment_methods` follows the organiser's account. Doc 03 only plans cards and wallets for M1. Decide which to allow.
-- **Orders paid before ticketing existed have no tickets or email.** Their `order.paid` was published with nobody listening. This only affects local test orders such as TP-9KTU5U.
+- **Orders paid before ticketing existed have no tickets or email.** Their `order.paid` was published with nobody listening. This only affects local test orders such as ME-9KTU5U.
 - **Anyone with an order's link can see its tickets,** and a stolen link can't be revoked yet, which Find My Tickets doesn't change, because its tokens are the same ones.
 - **Find My Tickets misses orders under an old address.** After an organiser edits a buyer's email, only the new one finds the order. Attendees can't use it at all (decision 211).
 - **Lookup requests put the address in the outbox** as plain text, because the handler has to email it. The row is deleted 7 days after it is published (decision 300), so the address doesn't stay for good.
 - **`TICKET_SIGNING_SECRET` must never change.** Losing it voids every ticket. It needs careful backup at the release gate.
 - **The QR code is plain, with no rotating anti-screenshot option** or wallet pass yet.
 - **Order timelines stop at the newest 200 entries.** Only downloading an order's PDF over and over could reach that. Orders older than the timeline show one email however many went.
-- **Riverside can read 1,239 sold, not the seeded 1,240,** until a `pnpm db:reset`, which put it back to 1,240 on 6 November. Order TP-EG5K8B was cancelled by hand as Admin with its place returned, and `pnpm db:seed` alone doesn't put it back: `seedOrders` writes orders straight to the tables to add up to the hand-set `pool.sold`, and skips an event that already has them. Browser tests read the figure rather than expecting 1,240.
+- **Riverside can read 1,239 sold, not the seeded 1,240,** until a `pnpm db:reset`, which put it back to 1,240 on 6 November. Order ME-EG5K8B was cancelled by hand as Admin with its place returned, and `pnpm db:seed` alone doesn't put it back: `seedOrders` writes orders straight to the tables to add up to the hand-set `pool.sold`, and skips an event that already has them. Browser tests read the figure rather than expecting 1,240.
 - **The payment step's heading focus hasn't run in a browser test,** because Riverside's stand-in Stripe account never reaches it. The owner's test covers it on First Real Sale.
 - **No screen reader pass has been done on checkout.** axe and a keyboard-only test pass. Doc 04's VoiceOver pass is in the owner's test, and Phase 8's audit.
 - **Buyers can't change attendees after paying.** Only organisers can, from the drawer. Changing an email doesn't withdraw the ticket already sent, because decision 209 leaves every copy working, and the first scan wins.
@@ -428,7 +498,7 @@ whole register, and it is not loaded into an AI session automatically.
 - **Unlisted tickets have no link yet.** A code can be limited to an unlisted ticket, but nothing reveals that ticket to a buyer until the storefront exists.
 - **Ticket types and pools can't be deleted yet.** Edits fix mistakes for now. Deleting needs rules for tickets that have sold, so it comes with orders.
 - **With several shared pools, the overview's Sold figure shows the largest one only.** Coming up leaves out releases, which have no date.
-- **The VAT a booking fee carries is still open** (doc 16). The organisation's rate is captured when a checkout is created and stored on the order and each item, and `packages/pricing` works out the portion inside the ticket price; a rate changed afterwards doesn't touch orders already taken, which a test in `checkout-payment.test.ts` proves. The booking fee is left out of that figure, because it is TicketPulse's supply, not the organiser's.
+- **The VAT a booking fee carries is still open** (doc 16). The organisation's rate is captured when a checkout is created and stored on the order and each item, and `packages/pricing` works out the portion inside the ticket price; a rate changed afterwards doesn't touch orders already taken, which a test in `checkout-payment.test.ts` proves. The booking fee is left out of that figure, because it is Mela's supply, not the organiser's.
 - **VAT numbers are checked for format only,** and there's one rate per organisation, so a ticket and an add-on can't differ. Both are for the accountant (doc 16). The rates are hard-coded, so a change in the law needs a release.
 - **New events always start by passing the fee on.** There's no organisation-wide default, and it can only be chosen per event.
 - **Seeded VAT only applies until the VAT settings are first changed.** `pnpm db:seed` sees the audit entry and leaves the owner's choice alone.

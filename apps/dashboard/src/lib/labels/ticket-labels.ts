@@ -6,7 +6,7 @@ import type {
   TicketKind,
   TicketSalesState,
   TicketVisibility,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import type { ComponentType, SVGProps } from 'react';
 
 export const TICKET_KIND_LABELS: Record<TicketKind, string> = {

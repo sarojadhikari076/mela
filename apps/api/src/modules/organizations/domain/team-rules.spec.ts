@@ -3,7 +3,7 @@ import {
   canManageMember,
   type InvitableRole,
   type OrganizationRole,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 const STAFF: InvitableRole[] = ['event_manager', 'finance', 'door_staff'];

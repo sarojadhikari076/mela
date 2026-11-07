@@ -2,8 +2,8 @@
 
 import { Plus } from '@gravity-ui/icons';
 import { toast } from '@heroui/react';
-import type { Membership } from '@ticketpulse/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
+import type { Membership } from '@mela/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';

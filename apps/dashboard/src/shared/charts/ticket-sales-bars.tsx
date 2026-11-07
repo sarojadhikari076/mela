@@ -1,6 +1,6 @@
-import type { SalesSummary } from '@ticketpulse/contracts';
-import { formatCount, formatMoney } from '@ticketpulse/i18n';
-import { arriveAfter } from '@ticketpulse/ui';
+import type { SalesSummary } from '@mela/contracts';
+import { formatCount, formatMoney } from '@mela/i18n';
+import { arriveAfter } from '@mela/ui';
 
 const SHOWN = 6;
 

@@ -11,9 +11,9 @@ import {
   RadioGroup,
   toast,
 } from '@heroui/react';
-import { attempt, organizationsControllerUpdate } from '@ticketpulse/api-client';
-import { BRAND_COLORS, BRAND_COLOR_IDS, type BrandColorId } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+import { attempt, organizationsControllerUpdate } from '@mela/api-client';
+import { BRAND_COLORS, BRAND_COLOR_IDS, type BrandColorId } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

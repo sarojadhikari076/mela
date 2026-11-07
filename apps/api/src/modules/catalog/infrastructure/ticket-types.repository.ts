@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import {
   SUPPORTED_CURRENCIES,
   type EntryWindow,
@@ -9,7 +8,8 @@ import {
   type TicketStatus,
   type TicketTypeInput,
   type TicketVisibility,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';

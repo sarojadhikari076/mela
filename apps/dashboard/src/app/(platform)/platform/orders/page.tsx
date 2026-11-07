@@ -1,5 +1,5 @@
-import { listPlatformOrdersQuerySchema } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { listPlatformOrdersQuerySchema } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { OrdersTable } from '../../../../components/platform/platform-tables';
@@ -11,13 +11,13 @@ import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Orders · Platform · TicketPulse' };
+export const metadata: Metadata = { title: 'Orders · Platform · Mela' };
 
 export type PlatformOrdersPageProps = {
   searchParams: Promise<ListQuery>;
 };
 
-/** For a buyer who writes to TicketPulse rather than the organiser. */
+/** For a buyer who writes to Mela rather than the organiser. */
 export default async function PlatformOrdersPage({ searchParams }: PlatformOrdersPageProps) {
   const query = readListParams(listPlatformOrdersQuerySchema, await searchParams);
   const page = await getPlatformOrders(query);

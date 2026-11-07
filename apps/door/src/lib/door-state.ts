@@ -8,7 +8,7 @@ import {
   type ManifestTicket,
   type ScanResult,
   type SyncResult,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 
 /** A scan made here and not yet confirmed by the server. */
 export type QueuedScan = {

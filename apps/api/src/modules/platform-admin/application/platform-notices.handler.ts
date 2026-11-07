@@ -1,11 +1,11 @@
-import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import {
   renderAccountDisabledEmail,
   renderEventTakenDownEmail,
   renderOrganizationSuspendedEmail,
   renderTwoFactorResetEmail,
   type RenderedEmail,
-} from '@ticketpulse/emails';
+} from '@mela/emails';
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
 import { EmailSender } from '#core/email/email-sender.js';
@@ -22,7 +22,7 @@ import {
 type Letter = RenderedEmail & { tag: string };
 
 /**
- * Doc 18's Phase 7, item 6: telling somebody when TicketPulse staff act on their organisation,
+ * Doc 18's Phase 7, item 6: telling somebody when Mela staff act on their organisation,
  * their event or their account. Until now the only sign was a banner in the dashboard, and for a
  * disabled account not even that — they simply could not sign in.
  *

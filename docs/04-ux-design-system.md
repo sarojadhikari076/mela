@@ -4,7 +4,7 @@
 
 **Calm for organisers, exciting for fans, invisible at checkout.**
 
-TicketPulse should feel like a well-made physical ticket: tactile, confident and a little bit special. It should not look like an admin template.
+Mela should feel like a well-made physical ticket: tactile, confident and a little bit special. It should not look like an admin template.
 
 ## Principles
 
@@ -42,11 +42,53 @@ TicketPulse should feel like a well-made physical ticket: tactile, confident and
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
 | Dark mode | Public pages start dark, and a control in the header offers System, Light and Dark |
 | Dashboard | The Netflix preset with Inter. It follows the system's light or dark setting until the account menu's System, Light and Dark control says otherwise. Pages use the full width, with no centred column |
-| Sign-in and sign-up | One centred column on the hero field: the logo above a plain form, with the page's own colour pooled under it so the words always have clean ground. The same shape at every width. TicketPulse red, never an organiser's colour, because there is no organiser yet (doc 14, decision 318) |
+| Sign-in and sign-up | One centred column on the hero field: the logo above a plain form, with the page's own colour pooled under it so the words always have clean ground. The same shape at every width. Mela red, never an organiser's colour, because there is no organiser yet (doc 14, decision 318) |
 
 **Avoid:** purple gradients, glassmorphism everywhere, generic hero illustrations, stock dashboard card grids, and icons in coloured circles.
 
 **Worth using on event pages:** a bar pinned to the bottom on phones with the all-in price and the buy button (DICE), and add to calendar with one clear host line (Humanitix). That bar is `StickyActionBar`: it measures itself into `--sticky-bar-height`, and the site footer leaves that much room below itself, so the bar never covers the end of the page (decision 313).
+
+## The mark
+
+**The canopy** (doc 14, decision 348): two bays of a market stall, on two poles, with a scalloped
+valance. A mela is a market and a market is a row of stalls, so the mark is a picture of the
+product rather than of a festival. It lives in `packages/ui/src/logo.tsx` and is drawn in
+`currentColor`, which is what makes it correct in both themes, in monochrome, and on top of an
+organiser's own brand colour without anything having to know which.
+
+Geometry, in a 64-unit box: ridge 16, valley 29, eave 36, valance 36–43, poles 43–59.
+
+| Rule | Why it is not decoration |
+|---|---|
+| **The valance overhangs the roof by 4 units each side** (roof `x 6–58`, valance `x 2–62`) | Drawn flush, the shape reads as two mountains. Five proportion studies showed this is the fix, not the pitch: an awning overhangs its frame and a mountain does not. Remove the overhang and the mark becomes generic |
+| **The valance's 8 bites are the ticket notch** | `stubPath()` in `apps/web/src/components/ticket-field.tsx` takes a semicircle out of each stub edge at half that edge's depth. The valance takes eight out of a 7-deep band at `r=3.75`, also half. Same gesture, two scales |
+| **Two masters, switched at 24px** (`SMALL_MASTER_BELOW`) | A bite is 3.75 units deep in a 64-unit box, which at 16px is **0.94px** — under one device pixel, so it renders as a grey smear. Below the threshold the bites go, the valance deepens 7→8 and the poles thicken 6.5→8 |
+| **Lockup: the ridge sits on the cap line, the pole feet on the baseline** | Measured, not eyeballed: Archivo 800's cap height is 0.687em and the mark spans ridge-to-feet across 43 of its 64 units, so the mark is sized `0.687/0.672` of the font size. Its feet sit 5/64 above its own bottom edge, and a replaced element's baseline is synthesised from its **border** box — a negative margin is ignored — so a `translateY` drops the feet onto the baseline |
+| **Devanagari is set 1.07× (0.687/0.642)** | Mukta 800's shirorekha is 0.642em. At 1.07× it lands on the same line as the Latin cap, so one rule covers both scripts instead of two. This matters for Nepal |
+
+**The M is a resemblance, not a device.** The silhouette has an M's topology — stem, diagonal,
+vertex, diagonal, stem — but its vertex sits 30% down where a letter M's sits at 60–70%, and it
+cannot be moved: the deepest a valley can legally go is the eave line at 47%, because a roof
+valley below its own eaves would pool water. Don't rebuild the mark to force the letter.
+
+**Marigold** (doc 14, decision 349). `--brand-marigold` is `oklch(78% 0.167 72)` and
+`--brand-marigold-ink` is its text, in `packages/ui/theme.css`.
+
+| Colour | Ink on it | White on it | vs light page | vs dark page |
+|---|---|---|---|---|
+| House red `#e50914` | 3.93 | **4.67** | 3.95 | 3.28 |
+| Marigold `#f8a300` | **8.60** | 2.01 | **1.89** | 9.86 |
+| Marigold forced dark `#a96b00` | 4.28 | 4.29 | 4.30 | 3.00 |
+
+**Marigold is never a fill on a light surface, and its text is never white.** Not a near miss:
+1.89 against the light page is under the 3:1 WCAG 1.4.11 asks of a control's own edge, so on
+white it does not read as a *shape*. There is no compromise shade either — at `#a96b00` white is
+4.29 and ink is 4.28 and both fail. Marigold is what the brand looks like on dark surfaces: the
+mark, the hero, the bay texture, the app icon. **Red is still what you press**, because it is the
+only warm colour that carries white at 4.5:1.
+
+**A bay tiles.** One bay is 32 units wide with the valley on both edges, so a row joins seamlessly
+at any width. Two bays is the logo; N bays is the marketplace texture; one bay per category.
 
 ## Theming
 
@@ -60,7 +102,7 @@ Our only changes to the preset are the text contrast fixes in the second block o
 
 The colour is `--accent` inside a `data-brand` scope, so it reaches every HeroUI component at once: primary buttons, links, focus rings, chips and charts. In the dashboard that scope is `<html>`, decided from the path `proxy.ts` records, because HeroUI's popovers, drawers, dialogs and toasts portal to the body; in the storefront it is the page's own element, which is why doc 20 still lists its popovers. `packages/ui/theme.css` holds the ten blocks and re-derives the accent family the preset derives on `:root`; `brand-theme.spec.ts` checks the stylesheet against the list. It also fills the page glow when an event has no artwork, and the accent in that organiser's emails.
 
-| Carries the organiser's colour | Stays TicketPulse red |
+| Carries the organiser's colour | Stays Mela red |
 |---|---|
 | The dashboard shell, and everything in it | Sign-in, sign-up and password pages |
 | An event's public page, its checkout and its help page | The platform console |
@@ -81,7 +123,7 @@ Every email uses one frame from `packages/emails/src/components` (doc 14, decisi
 - **Tickets** are stubs: "Admit one", the name and holder, a dashed tear, the QR code on white in every theme, and the door code as text for blocked images.
 - **Footer:** the wordmark, why this person got it and who to ask, links for buyers or for organisers, and a line saying it's a service email with no marketing.
 - **Dark mode:** the page stays light by default. Apple Mail and others that read a style block get dark surfaces through classes, and the QR code stays on white. On a dark page the sheet would otherwise be the same near-black as the page behind it, so it sits a step above it and takes a hairline edge, which is what the grey page does for it in light mode.
-- **The accent is the organiser's brand colour,** from the same list as the pages, written as hex because mail clients read no variables. TicketPulse's own emails keep the house red.
+- **The accent is the organiser's brand colour,** from the same list as the pages, written as hex because mail clients read no variables. Mela's own emails keep the house red.
 - **Phones:** 600px wide at most, with less side padding and a smaller hero title below 480px.
 
 Run `pnpm emails:preview` to render every email to `packages/emails/preview/`, and `--send` to see them in Mailpit.
@@ -182,7 +224,7 @@ The storefront's two heroes — `/` and `/organisers` — and the dashboard's si
 
 It is a background, never the message: masked to the foot of whatever it sits behind, quieter on a light page than a dark one, and leaning towards the pointer. It is the canvas and nothing else, so each page brings its own ground — the storefront hero's red glow, or the pool of page colour under a centred auth form. Where it cannot or should not run — no WebGL, data saver, a weak device, or a visitor who never scrolls to it — every one of those pages is already complete without it.
 
-It is reached at `@ticketpulse/ui/hero-field`, not through the package's barrel, so three.js enters only the builds that ask for it. On the barrel it was emitted into the door app too: 130 KB an offline scanner at a gate can never use.
+It is reached at `@mela/ui/hero-field`, not through the package's barrel, so three.js enters only the builds that ask for it. On the barrel it was emitted into the door app too: 130 KB an offline scanner at a gate can never use.
 
 ### The storefront's buttons are tickets
 
@@ -258,7 +300,7 @@ The order code seeds it, so a buyer's burst is their own and the same every time
 opened. The size of the burst grows with the order, from a crowd for one ticket to a cap, because
 counting the stubs out would make two tickets a disappointment and fifty a blizzard.
 
-It is reached at `@ticketpulse/ui/ticket-fall`, on the same terms as the hero field, and shares
+It is reached at `@mela/ui/ticket-fall`, on the same terms as the hero field, and shares
 its three.js chunk: the second scene in the storefront costs **2.8 KB** on top of the first.
 
 ## Buyer experience

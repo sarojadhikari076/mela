@@ -1,6 +1,6 @@
+import type { DependencyStatus, Readiness } from '@mela/contracts';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
-import type { DependencyStatus, Readiness } from '@ticketpulse/contracts';
 import { Queue } from 'bullmq';
 
 import { EnvService } from '../config/env.service.js';

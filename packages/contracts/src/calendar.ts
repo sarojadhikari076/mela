@@ -33,11 +33,11 @@ export function toIcs({ id, title, startsAt, endsAt, location, description, url 
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//TicketPulse//Tickets//EN',
+    'PRODID:-//Mela//Tickets//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${id}@ticketpulse`,
+    `UID:${id}@mela`,
     `DTSTAMP:${compact(startsAt)}`,
     `DTSTART:${compact(startsAt)}`,
     `DTEND:${compact(endsAt)}`,

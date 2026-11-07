@@ -1,3 +1,3 @@
-import { next } from '@ticketpulse/config/eslint/next';
+import { next } from '@mela/config/eslint/next';
 
 export default next;

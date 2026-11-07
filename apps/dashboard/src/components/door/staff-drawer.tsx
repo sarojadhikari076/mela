@@ -11,10 +11,10 @@ import {
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, doorControllerAssign } from '@ticketpulse/api-client';
-import type { EventStaffList, EventStaffView } from '@ticketpulse/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+import { attempt, doorControllerAssign } from '@mela/api-client';
+import type { EventStaffList, EventStaffView } from '@mela/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';

@@ -27,12 +27,12 @@ describe('return paths', () => {
   it('links through the switch page, so the right organisation opens', () => {
     expect(
       switchLink(
-        'https://dashboard.ticketpulse.com',
+        'https://dashboard.mela.com',
         '01a192fa-0f4c-73ba-961f-86e85963853b',
         '/settings?tab=payouts',
       ),
     ).toBe(
-      'https://dashboard.ticketpulse.com/switch?org=01a192fa-0f4c-73ba-961f-86e85963853b&to=%2Fsettings%3Ftab%3Dpayouts',
+      'https://dashboard.mela.com/switch?org=01a192fa-0f4c-73ba-961f-86e85963853b&to=%2Fsettings%3Ftab%3Dpayouts',
     );
   });
 });

@@ -7,17 +7,17 @@ import { RedisContainer } from '@testcontainers/redis';
 import { GenericContainer, Network, Wait } from 'testcontainers';
 import type { TestProject } from 'vitest/node';
 
-const DATABASE = { user: 'ticketpulse', password: 'ticketpulse', name: 'ticketpulse' };
-const TEMPLATE_DATABASE = 'ticketpulse_template';
+const DATABASE = { user: 'mela', password: 'mela', name: 'mela' };
+const TEMPLATE_DATABASE = 'mela_template';
 const STORAGE_CONFIG = path.resolve(import.meta.dirname, '../../../../infra/seaweedfs/s3.json');
 const STORAGE_PORT = 8333;
 
 /** The same image and access rules as local development. */
 export const TEST_STORAGE = {
-  accessKeyId: 'ticketpulse',
-  secretAccessKey: 'ticketpulse-local-only',
-  uploadsBucket: 'ticketpulse-uploads',
-  publicBucket: 'ticketpulse-public',
+  accessKeyId: 'mela',
+  secretAccessKey: 'mela-local-only',
+  uploadsBucket: 'mela-uploads',
+  publicBucket: 'mela-public',
 };
 
 declare module 'vitest' {
@@ -97,7 +97,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
     await storageClient.send(new CreateBucketCommand({ Bucket }));
   }
 
-  execFileSync('pnpm', ['--filter', '@ticketpulse/db', 'migrate:deploy'], {
+  execFileSync('pnpm', ['--filter', '@mela/db', 'migrate:deploy'], {
     env: { ...process.env, DIRECT_DATABASE_URL: postgres.getConnectionUri() },
     stdio: 'pipe',
   });

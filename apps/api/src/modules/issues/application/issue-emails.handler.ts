@@ -1,6 +1,6 @@
+import { ISSUE_KIND_LABELS } from '@mela/contracts';
+import { renderIssueReceivedEmail, renderIssueUpdateEmail } from '@mela/emails';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { ISSUE_KIND_LABELS } from '@ticketpulse/contracts';
-import { renderIssueReceivedEmail, renderIssueUpdateEmail } from '@ticketpulse/emails';
 import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';

@@ -7,5 +7,5 @@ const LENGTH = 6;
 export function newOrderCode(): string {
   const letters = Array.from({ length: LENGTH }, () => ALPHABET[randomInt(ALPHABET.length)]);
 
-  return `TP-${letters.join('')}`;
+  return `ME-${letters.join('')}`;
 }

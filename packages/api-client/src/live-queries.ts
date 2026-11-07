@@ -1,4 +1,4 @@
-import { LIVE_TOPICS, type LiveTopic } from '@ticketpulse/contracts';
+import { LIVE_TOPICS, type LiveTopic } from '@mela/contracts';
 
 /**
  * Which cached reads a live signal makes stale.

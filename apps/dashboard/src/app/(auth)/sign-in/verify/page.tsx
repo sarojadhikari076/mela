@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { TwoFactorChallenge } from '../../../../components/auth/two-factor-challenge';
 import { nextPage, type AuthParams } from '../../../../lib/auth-params';
 
-export const metadata: Metadata = { title: 'Two-step verification · TicketPulse' };
+export const metadata: Metadata = { title: 'Two-step verification · Mela' };
 
 export type VerifyPageProps = { searchParams: Promise<AuthParams> };
 
@@ -17,7 +17,7 @@ export default async function VerifyPage({ searchParams }: VerifyPageProps) {
         <Heading level={1} className="text-2xl">
           Two-step verification
         </Heading>
-        <Paragraph>Open your authenticator app and enter the code for TicketPulse.</Paragraph>
+        <Paragraph>Open your authenticator app and enter the code for Mela.</Paragraph>
       </div>
 
       <TwoFactorChallenge next={next} />

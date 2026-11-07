@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp } from '@gravity-ui/icons';
-import { formatPercent } from '@ticketpulse/i18n';
+import { formatPercent } from '@mela/i18n';
 
 /** How far a figure moved. Nothing to compare with shows nothing, not a made-up percentage. */
 export function describeChange(current: number, previous: number) {

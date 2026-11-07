@@ -1,4 +1,4 @@
-import { startsLikeFormula } from '@ticketpulse/contracts';
+import { startsLikeFormula } from '@mela/contracts';
 
 export function toCsvCell(value: string | number): string {
   const text = String(value);

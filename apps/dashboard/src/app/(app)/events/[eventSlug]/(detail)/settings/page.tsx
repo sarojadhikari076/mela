@@ -1,5 +1,5 @@
 import { Alert } from '@heroui/react';
-import { roleCan } from '@ticketpulse/contracts';
+import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -7,7 +7,7 @@ import { EventForm } from '../../../../../../components/events/event-form';
 import { EventImages } from '../../../../../../components/events/event-images';
 import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 
-export const metadata: Metadata = { title: 'Event settings · TicketPulse' };
+export const metadata: Metadata = { title: 'Event settings · Mela' };
 
 /** Everything about an event that isn't a ticket, split up so nothing is a long scroll. */
 export default async function EventSettingsPage({ params }: EventRouteProps) {

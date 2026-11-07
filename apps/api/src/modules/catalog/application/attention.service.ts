@@ -1,11 +1,6 @@
+import type { AttentionItem, AttentionKind, AttentionList, IssueCounts } from '@mela/contracts';
+import { roleCan, SUPPORTED_CURRENCIES } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type {
-  AttentionItem,
-  AttentionKind,
-  AttentionList,
-  IssueCounts,
-} from '@ticketpulse/contracts';
-import { roleCan, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';

@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import {
   isEventScoped,
   ISSUE_PRIORITIES,
@@ -13,7 +12,8 @@ import {
   type ListIssuesQuery,
   type LogIssue,
   type UpdateIssue,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { isUniqueViolation } from '#core/database/prisma-errors.js';

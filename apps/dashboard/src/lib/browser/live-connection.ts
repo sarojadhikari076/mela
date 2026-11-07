@@ -3,7 +3,7 @@ import {
   LIVE_EVENT_SIGNAL,
   liveSignalSchema,
   type LiveSignal,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 
 export type LiveStatus = 'connecting' | 'live' | 'reconnecting' | 'offline';
 
@@ -42,7 +42,7 @@ export function connectLive(
   organizationId: string,
   onMessage: (message: LiveMessage) => void,
 ): () => void {
-  const name = `ticketpulse-live:${organizationId}`;
+  const name = `mela-live:${organizationId}`;
   const stop = new AbortController();
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel(name) : null;
   let status: LiveStatus = 'connecting';

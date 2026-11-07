@@ -138,7 +138,7 @@ export function OrderEmail({
     <EmailLayout
       audience="buyer"
       brand={brand}
-      footer={`${isGuest ? 'Given' : 'Sold'} by ${organiserName}. TicketPulse issues these tickets on their behalf. Please keep this email private: anyone with its link or QR codes can use your tickets.`}
+      footer={`${isGuest ? 'Given' : 'Sold'} by ${organiserName}. Mela issues these tickets on their behalf. Please keep this email private: anyone with its link or QR codes can use your tickets.`}
       hero={
         <EventHero
           eventName={eventName}

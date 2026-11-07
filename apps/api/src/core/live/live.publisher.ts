@@ -1,5 +1,5 @@
+import type { LiveSignal } from '@mela/contracts';
 import { Injectable, Logger } from '@nestjs/common';
-import type { LiveSignal } from '@ticketpulse/contracts';
 
 import { RedisService } from '../redis/redis.service.js';
 

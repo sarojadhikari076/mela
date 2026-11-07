@@ -1,5 +1,5 @@
+import type { Prisma } from '@mela/db';
 import { Logger } from '@nestjs/common';
-import type { Prisma } from '@ticketpulse/db';
 
 import type { PrismaService } from '#core/database/prisma.service.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';

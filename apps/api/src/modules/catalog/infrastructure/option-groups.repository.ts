@@ -1,11 +1,11 @@
-import { Injectable } from '@nestjs/common';
 import type {
   OptionChoiceInput,
   OptionGroupInput,
   OptionGroupScope,
   OptionGroupType,
-} from '@ticketpulse/contracts';
-import { MAX_OPTION_GROUPS_PER_EVENT, SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { MAX_OPTION_GROUPS_PER_EVENT, SUPPORTED_CURRENCIES } from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';

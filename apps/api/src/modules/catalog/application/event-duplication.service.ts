@@ -1,5 +1,5 @@
+import type { EventDuplicateInput, EventView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { EventDuplicateInput, EventView } from '@ticketpulse/contracts';
 
 import { Clock } from '#core/time/clock.js';
 

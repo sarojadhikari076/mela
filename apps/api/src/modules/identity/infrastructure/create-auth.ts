@@ -4,7 +4,7 @@ import {
   PASSWORD_MIN_LENGTH,
   changePasswordRequestSchema,
   signUpSchema,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
@@ -90,7 +90,7 @@ function socialProviders(env: EnvService) {
 
 export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvService) {
   return betterAuth({
-    appName: 'TicketPulse',
+    appName: 'Mela',
     baseURL: env.get('API_URL'),
     basePath: AUTH_BASE_PATH,
     secret: env.get('BETTER_AUTH_SECRET'),
@@ -127,7 +127,7 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     socialProviders: socialProviders(env),
     // Each runs after Better Auth's write commits, and only queues an email. Decision 257.
     databaseHooks: {
-      // TicketPulse staff can disable an account. Its sessions are removed then, and this stops
+      // Mela staff can disable an account. Its sessions are removed then, and this stops
       // any new one, whichever way they sign in. Decision 273.
       session: {
         create: {
@@ -140,7 +140,7 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
             if (user?.disabledAt) {
               throw new APIError('FORBIDDEN', {
                 code: 'ACCOUNT_DISABLED',
-                message: 'This account is disabled. Contact TicketPulse support.',
+                message: 'This account is disabled. Contact Mela support.',
               });
             }
           },
@@ -276,7 +276,7 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       // An authenticator app, with backup codes. Email codes stay off: they'd only be as safe as
       // the inbox the password reset will one day use. Doc 14, decision 247.
       twoFactor({
-        issuer: 'TicketPulse',
+        issuer: 'Mela',
         backupCodeOptions: { storeBackupCodes: 'encrypted' },
       }),
     ],

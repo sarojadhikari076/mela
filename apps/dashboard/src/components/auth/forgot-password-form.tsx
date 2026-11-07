@@ -12,8 +12,8 @@ import {
   Spinner,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { forgotPasswordSchema, type ForgotPasswordInput } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { forgotPasswordSchema, type ForgotPasswordInput } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -54,8 +54,8 @@ export function ForgotPasswordForm() {
         <AlertContent>
           <AlertTitle>Check your email</AlertTitle>
           <AlertDescription>
-            If {sentTo} has a TicketPulse account, a link to choose a new password is on its way. It
-            works once, for 30 minutes. Nothing there? Check spam, or try again in a minute.
+            If {sentTo} has a Mela account, a link to choose a new password is on its way. It works
+            once, for 30 minutes. Nothing there? Check spam, or try again in a minute.
           </AlertDescription>
         </AlertContent>
       </AlertRoot>

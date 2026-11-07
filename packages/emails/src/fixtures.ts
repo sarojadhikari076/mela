@@ -47,7 +47,7 @@ export const PREVIEW_SITE: EmailSite = {
 };
 
 /** A stand-in for `SUPPORT_EMAIL`, which is unset until there is a domain (doc 16). */
-const SUPPORT_EMAIL = 'support@ticketpulse.local';
+const SUPPORT_EMAIL = 'support@mela.local';
 
 const GRACE = {
   name: 'Weekend Pass',
@@ -71,7 +71,7 @@ export const ORDER_FIXTURE: OrderEmailProps = {
   ...event,
   firstName: 'Ada',
   organiserName: 'Riverside Events',
-  orderCode: 'TP-7K3M9Q',
+  orderCode: 'ME-7K3M9Q',
   paidOn: '1 Nov 2026',
   lines: [
     { name: 'Weekend Pass', quantity: 2, choices: [], total: '£240.00' },
@@ -85,7 +85,7 @@ export const ORDER_FIXTURE: OrderEmailProps = {
     GRACE,
   ],
   ticketsLeftOut: 0,
-  url: `${PREVIEW_SITE.webUrl}/orders/TP-7K3M9Q#token`,
+  url: `${PREVIEW_SITE.webUrl}/orders/ME-7K3M9Q#token`,
   refundPolicy: 'Refunds up to 14 days before the event.',
   minimumAge: 18,
 };
@@ -162,7 +162,7 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       ...event,
       firstName: 'Ada',
       organiserName: 'Riverside Events',
-      orderCode: 'TP-7K3M9Q',
+      orderCode: 'ME-7K3M9Q',
       startsIn: 'tomorrow',
       ticketCount: 2,
       url: ORDER_FIXTURE.url,
@@ -181,19 +181,19 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       highlight: { label: 'Refunded', value: '£120.00' },
       eventName: event.eventName,
       organiserName: 'Riverside Events',
-      orderCode: 'TP-7K3M9Q',
+      orderCode: 'ME-7K3M9Q',
       url: ORDER_FIXTURE.url,
     }),
   'order-cancelled': () =>
     renderOrderNoticeEmail({
       site: PREVIEW_SITE,
-      subject: 'Your order TP-7K3M9Q was cancelled',
+      subject: 'Your order ME-7K3M9Q was cancelled',
       eyebrow: 'Order cancelled',
       heading: 'Your order was cancelled',
       paragraphs: ['This event has been cancelled.', 'Your tickets for this order no longer work.'],
       eventName: event.eventName,
       organiserName: 'Riverside Events',
-      orderCode: 'TP-7K3M9Q',
+      orderCode: 'ME-7K3M9Q',
       url: null,
     }),
   'late-payment-refund': () =>

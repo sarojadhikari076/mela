@@ -4,7 +4,7 @@ import { createPrivateKey, sign } from 'node:crypto';
 export const APPLE_SECRET_LIFETIME_SECONDS = 180 * 24 * 60 * 60;
 
 export type AppleSigningKey = {
-  /** The Services ID, such as `com.ticketpulse.signin`. */
+  /** The Services ID, such as `com.mela.signin`. */
   clientId: string;
   teamId: string;
   keyId: string;

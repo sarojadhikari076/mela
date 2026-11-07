@@ -12,9 +12,9 @@ import {
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, guestsControllerCreate, guestsControllerUpdate } from '@ticketpulse/api-client';
-import { GUEST_MAX_QUANTITY, guestUpdateSchema, type GuestView } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { attempt, guestsControllerCreate, guestsControllerUpdate } from '@mela/api-client';
+import { GUEST_MAX_QUANTITY, guestUpdateSchema, type GuestView } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';

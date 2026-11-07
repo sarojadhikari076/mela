@@ -5,7 +5,7 @@ import {
   rectIntersection,
   type CollisionDetection,
 } from '@dnd-kit/core';
-import type { CategoryView } from '@ticketpulse/contracts';
+import type { CategoryView } from '@mela/contracts';
 
 import type { BoardTicket } from '../../lib/ticket-timing';
 

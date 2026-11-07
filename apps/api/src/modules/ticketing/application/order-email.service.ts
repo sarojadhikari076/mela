@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import {
   describeRefundPolicy,
   googleCalendarUrl,
@@ -7,15 +6,16 @@ import {
   type BrandColorId,
   type CalendarEvent,
   type EventView,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import {
   renderAttendeeEmail,
   renderEventReminderEmail,
   renderOrderEmail,
   type OrderEmailProps,
-} from '@ticketpulse/emails';
-import { formatDate, formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
-import { inCurrency } from '@ticketpulse/pricing';
+} from '@mela/emails';
+import { formatDate, formatLongDate, formatMoney, formatTime } from '@mela/i18n';
+import { inCurrency } from '@mela/pricing';
+import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 

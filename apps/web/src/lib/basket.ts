@@ -1,4 +1,4 @@
-import type { CheckoutLineInput, PublicAddOn, PublicTicket } from '@ticketpulse/contracts';
+import type { CheckoutLineInput, PublicAddOn, PublicTicket } from '@mela/contracts';
 
 /** One answer: the choices picked, or the words typed. */
 export type Answer = { choiceIds: string[]; text: string };

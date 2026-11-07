@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
 import type {
   IssueKind,
   IssuePriority,
   IssueSource,
   IssueStatus,
   ListIssuesQuery,
-} from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import type { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { pageWindow } from '#core/http/pagination.js';

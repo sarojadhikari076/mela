@@ -2,8 +2,8 @@
 
 import { ArrowUp, TrashBin } from '@gravity-ui/icons';
 import { Button, Paragraph } from '@heroui/react';
-import { MAX_CHOICES_PER_OPTION_GROUP, type OptionGroupScope } from '@ticketpulse/contracts';
-import { FormTextField } from '@ticketpulse/ui';
+import { MAX_CHOICES_PER_OPTION_GROUP, type OptionGroupScope } from '@mela/contracts';
+import { FormTextField } from '@mela/ui';
 import { useFieldArray, type Control } from 'react-hook-form';
 
 import { FormSection } from '../../shared/forms/form-section';

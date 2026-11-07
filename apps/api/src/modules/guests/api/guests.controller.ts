@@ -1,4 +1,16 @@
 import {
+  confirmGuestImportSchema,
+  guestImportPreviewSchema,
+  guestImportRequestSchema,
+  guestImportResultSchema,
+  guestInputSchema,
+  guestListSchema,
+  guestSchema,
+  guestUpdateSchema,
+  listGuestsQuerySchema,
+} from '@mela/contracts';
+import type { GuestImportPreview, GuestImportResult, GuestList, GuestView } from '@mela/contracts';
+import {
   Body,
   Controller,
   Get,
@@ -19,23 +31,6 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
-import {
-  confirmGuestImportSchema,
-  guestImportPreviewSchema,
-  guestImportRequestSchema,
-  guestImportResultSchema,
-  guestInputSchema,
-  guestListSchema,
-  guestSchema,
-  guestUpdateSchema,
-  listGuestsQuerySchema,
-} from '@ticketpulse/contracts';
-import type {
-  GuestImportPreview,
-  GuestImportResult,
-  GuestList,
-  GuestView,
-} from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

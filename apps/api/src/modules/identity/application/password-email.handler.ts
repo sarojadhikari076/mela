@@ -1,5 +1,5 @@
+import { renderPasswordChangedEmail, renderPasswordResetEmail } from '@mela/emails';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { renderPasswordChangedEmail, renderPasswordResetEmail } from '@ticketpulse/emails';
 import { symmetricDecrypt } from 'better-auth/crypto';
 import { z } from 'zod';
 

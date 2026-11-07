@@ -1,5 +1,5 @@
+import type { BuyerDataExport, RequestBuyerData, VerifyBuyerData } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { BuyerDataExport, RequestBuyerData, VerifyBuyerData } from '@ticketpulse/contracts';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';

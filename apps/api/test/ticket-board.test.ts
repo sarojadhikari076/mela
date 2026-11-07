@@ -1,4 +1,3 @@
-import type { INestApplication } from '@nestjs/common';
 import {
   attentionListSchema,
   categoryListSchema,
@@ -8,7 +7,8 @@ import {
   ticketBoardOrderSchema,
   ticketTypeListSchema,
   ticketTypeSchema,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';

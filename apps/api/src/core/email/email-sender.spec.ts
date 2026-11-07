@@ -8,8 +8,8 @@ const BASE = {
   WEB_URL: 'http://localhost:3000',
   DASHBOARD_URL: 'http://localhost:3001',
   MAILPIT_URL: 'http://localhost:8025',
-  EMAIL_FROM: 'hello@ticketpulse.test',
-  EMAIL_FROM_NAME: 'TicketPulse',
+  EMAIL_FROM: 'hello@mela.test',
+  EMAIL_FROM_NAME: 'Mela',
 };
 
 function sender(values: Record<string, string | undefined>) {
@@ -73,7 +73,7 @@ describe('EmailSender', () => {
 
     await sender({ RESEND_API_KEY: 're_test_key' }).send(email);
 
-    expect(sentBody(fetched).from).toBe('TicketPulse <hello@ticketpulse.test>');
+    expect(sentBody(fetched).from).toBe('Mela <hello@mela.test>');
   });
 
   it("sends an inline image's content id, so the logo shows instead of a broken image", async () => {
@@ -104,10 +104,8 @@ describe('EmailSender', () => {
     vi.restoreAllMocks();
     const withReplyTo = stubFetch(ok());
 
-    await sender({ RESEND_API_KEY: 're_test_key', EMAIL_REPLY_TO: 'help@ticketpulse.test' }).send(
-      email,
-    );
-    expect(sentBody(withReplyTo).reply_to).toBe('help@ticketpulse.test');
+    await sender({ RESEND_API_KEY: 're_test_key', EMAIL_REPLY_TO: 'help@mela.test' }).send(email);
+    expect(sentBody(withReplyTo).reply_to).toBe('help@mela.test');
   });
 
   it('throws with the refusal, so the job retries and the reason is in the log', async () => {

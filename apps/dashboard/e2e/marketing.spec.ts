@@ -57,7 +57,7 @@ test.describe('marketing pages', () => {
     await page.getByText('Is there a monthly fee or a contract?').click();
     await expect(page.getByText('You pay our fee on paid tickets as they sell')).toBeVisible();
 
-    const data = await page.locator('script[type="application/ld+json"]').first().textContent();
+    const data = await page.locator('#faq-ld').textContent();
 
     expect(JSON.parse(data ?? '{}')).toMatchObject({ '@type': 'FAQPage' });
     await context.close();

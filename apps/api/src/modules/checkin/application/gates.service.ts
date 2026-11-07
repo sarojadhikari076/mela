@@ -1,11 +1,5 @@
+import { type GateInput, type GateList, type GateView, isUuid, MAX_GATES } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import {
-  type GateInput,
-  type GateList,
-  type GateView,
-  isUuid,
-  MAX_GATES,
-} from '@ticketpulse/contracts';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';

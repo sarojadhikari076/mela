@@ -1,4 +1,4 @@
-import type { LiveSignal, LiveTopic } from '@ticketpulse/contracts';
+import type { LiveSignal, LiveTopic } from '@mela/contracts';
 
 type Interest = { topics: readonly LiveTopic[]; eventId: string | null };
 

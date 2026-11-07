@@ -5,7 +5,7 @@ const BACKGROUND = '#000000';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'TicketPulse Door',
+    name: 'Mela Door',
     short_name: 'Door',
     description: 'Scan tickets and find guests at the door, with or without signal.',
     start_url: '/',

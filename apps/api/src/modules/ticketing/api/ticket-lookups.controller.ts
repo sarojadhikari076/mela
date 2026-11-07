@@ -1,12 +1,12 @@
-import { Body, Controller, Header, HttpCode, Post } from '@nestjs/common';
-import { ApiAcceptedResponse, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import {
   requestTicketLookupSchema,
   ticketLookupResultSchema,
   verifyTicketLookupSchema,
   type TicketLookupResult,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Body, Controller, Header, HttpCode, Post } from '@nestjs/common';
+import { ApiAcceptedResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';

@@ -1,7 +1,7 @@
 import { Heading, Paragraph } from '@heroui/react';
-import { getApiClient, getSignInMethods } from '@ticketpulse/api-client';
-import { needsTwoFactor, TWO_FACTOR_ROLES } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+import { getApiClient, getSignInMethods } from '@mela/api-client';
+import { needsTwoFactor, TWO_FACTOR_ROLES } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
@@ -12,7 +12,7 @@ import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { getCurrentUser, getMemberships } from '../../../lib/server/session';
 import { BackLink } from '../../../shared/action-link';
 
-export const metadata: Metadata = { title: 'Security · TicketPulse' };
+export const metadata: Metadata = { title: 'Security · Mela' };
 
 export type SecurityPageProps = {
   searchParams: Promise<{ error?: string }>;
@@ -44,9 +44,7 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
         <Heading level={1} className="text-2xl">
           Security
         </Heading>
-        <Paragraph className="text-muted">
-          How you sign in to TicketPulse, for {user.email}.
-        </Paragraph>
+        <Paragraph className="text-muted">How you sign in to Mela, for {user.email}.</Paragraph>
       </div>
 
       {blocked.length > 0 && (

@@ -1,20 +1,20 @@
 # Local services for `pnpm dev`. Host ports are project-specific, so they can't
 # collide with a Postgres or Redis already running on the machine.
-name: ticketpulse
+name: mela
 
 services:
   postgres:
     image: postgres:18.6-alpine
     environment:
-      POSTGRES_USER: ticketpulse
-      POSTGRES_PASSWORD: ticketpulse
-      POSTGRES_DB: ticketpulse
+      POSTGRES_USER: mela
+      POSTGRES_PASSWORD: mela
+      POSTGRES_DB: mela
     ports:
       - 127.0.0.1:5544:5432
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: [CMD-SHELL, pg_isready -U ticketpulse -d ticketpulse]
+      test: [CMD-SHELL, pg_isready -U mela -d mela]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -26,9 +26,9 @@ services:
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USER: ticketpulse
-      DB_PASSWORD: ticketpulse
-      DB_NAME: ticketpulse
+      DB_USER: mela
+      DB_PASSWORD: mela
+      DB_NAME: mela
       AUTH_TYPE: scram-sha-256
       POOL_MODE: transaction
       MAX_CLIENT_CONN: 200
@@ -44,7 +44,7 @@ services:
       timeout: 3s
       retries: 30
 
-  # The same pooler again, for the throwaway `ticketpulse_e2e` database that `pnpm test:e2e`
+  # The same pooler again, for the throwaway `mela_e2e` database that `pnpm test:e2e`
   # creates for each run. A separate service because pgbouncer serves one database per instance,
   # and browser tests must never write to the database the owner is looking at. It boots before
   # that database exists, and connects lazily when the test stack first asks.
@@ -53,9 +53,9 @@ services:
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USER: ticketpulse
-      DB_PASSWORD: ticketpulse
-      DB_NAME: ticketpulse_e2e
+      DB_USER: mela
+      DB_PASSWORD: mela
+      DB_NAME: mela_e2e
       AUTH_TYPE: scram-sha-256
       POOL_MODE: transaction
       MAX_CLIENT_CONN: 200

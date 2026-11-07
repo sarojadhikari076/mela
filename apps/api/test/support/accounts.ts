@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
+import type { OrganizationRole } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import type { OrganizationRole } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 

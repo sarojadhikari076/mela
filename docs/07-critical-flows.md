@@ -136,10 +136,10 @@ await stripe.paymentIntents.create(
 - Organisers need a Stripe account and full onboarding before selling.
 - Stripe statements show the organiser, which is right because they are the seller.
 - Customers and saved cards live on the connected account.
-- Organisers manage their own disputes, supported by evidence export from TicketPulse.
+- Organisers manage their own disputes, supported by evidence export from Mela.
 - Webhooks use a Connect endpoint and carry the `account` id. The handler must verify it matches the expected organization.
 
-Accounts are created with `dashboard: 'full'`, GB as the country, GBP as the currency, and Stripe collecting fees and carrying losses, with `card_payments` requested. An account is Active only when `card_payments` and `stripe_balance.payouts` are both active. Thin `v2.core.account` events carry no data, so the worker fetches the account each time. Publishing anything paid needs an Active account. Checkout checks again when a paid checkout is created and before payment, because an account can be restricted after publishing. An account closed by the organiser, or one that removes TicketPulse, reads Disconnected for good, and connecting again makes a new account (doc 14, decision 277).
+Accounts are created with `dashboard: 'full'`, GB as the country, GBP as the currency, and Stripe collecting fees and carrying losses, with `card_payments` requested. An account is Active only when `card_payments` and `stripe_balance.payouts` are both active. Thin `v2.core.account` events carry no data, so the worker fetches the account each time. Publishing anything paid needs an Active account. Checkout checks again when a paid checkout is created and before payment, because an account can be restricted after publishing. An account closed by the organiser, or one that removes Mela, reads Disconnected for good, and connecting again makes a new account (doc 14, decision 277).
 
 Confirm these settings against real Stripe, and Stripe Tax requirements, during Phase 1.
 
@@ -317,7 +317,7 @@ Disabled by default, and enabled for each high-demand on-sale.
 
 **Reconciling payments.** A checkout whose payment started over 5 minutes ago, and that has no order and wasn't refunded, is asked about at Stripe through the same path as the `payment_intent.succeeded` webhook. So it ends the same way: an order, or a refund if the tickets have gone, and a race with a late webhook still writes one order. Each one found is logged as an error, because it means a webhook went missing (doc 10). A payment still unpaid an hour after it started, on a checkout that expired or was cancelled, is cancelled at Stripe and taken off the checkout, so a buyer who left can't pay for places they no longer hold, and the job stops asking about it. Stripe refuses to cancel once money is moving, so those are asked about again on the next run. Each organisation is handled in its own context, 200 payments a run, and one organisation's error doesn't stop the rest.
 
-**Reconciling accounts.** Every connected account is fetched from Stripe each hour, through the same code as the account webhooks, and a change of status is recorded as TicketPulse in the audit log. Without a Stripe key, it does nothing.
+**Reconciling accounts.** Every connected account is fetched from Stripe each hour, through the same code as the account webhooks, and a change of status is recorded as Mela in the audit log. Without a Stripe key, it does nothing.
 
 The nightly financial reconciliation, comparing totals with Stripe's balance transactions, comes with the financial reports in Phase 4.
 

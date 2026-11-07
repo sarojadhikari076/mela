@@ -1,8 +1,8 @@
 'use client';
 
 import { Button, Separator, Spinner } from '@heroui/react';
-import type { SignInMethods, SocialProvider } from '@ticketpulse/contracts';
-import { Problem } from '@ticketpulse/ui';
+import type { SignInMethods, SocialProvider } from '@mela/contracts';
+import { Problem } from '@mela/ui';
 import type { Route } from 'next';
 import { useState } from 'react';
 

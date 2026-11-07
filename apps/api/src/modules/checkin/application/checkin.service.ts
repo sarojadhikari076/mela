@@ -1,4 +1,3 @@
-import { Injectable } from '@nestjs/common';
 import type {
   CheckinSearch,
   CheckinStats,
@@ -7,7 +6,7 @@ import type {
   ScanResult,
   SyncResult,
   SyncScans,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import {
   admitsTicketType,
   chooseGate,
@@ -15,8 +14,9 @@ import {
   gatesFor,
   isUuid,
   isWithinEntryWindow,
-} from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
+} from '@mela/contracts';
+import type { Prisma } from '@mela/db';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { EnvService } from '#core/config/env.service.js';

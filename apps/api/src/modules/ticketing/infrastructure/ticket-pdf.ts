@@ -170,7 +170,7 @@ export function renderTicketPdf(details: TicketPdfDetails): Promise<Buffer> {
       size: 'A4',
       margin: MARGIN,
       autoFirstPage: false,
-      info: { Title: `Tickets for ${printable(details.eventName)}`, Author: 'TicketPulse' },
+      info: { Title: `Tickets for ${printable(details.eventName)}`, Author: 'Mela' },
     });
     const chunks: Buffer[] = [];
 

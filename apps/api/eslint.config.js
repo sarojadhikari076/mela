@@ -1,3 +1,3 @@
-import { nest } from '@ticketpulse/config/eslint/nest';
+import { nest } from '@mela/config/eslint/nest';
 
 export default nest;

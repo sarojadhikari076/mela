@@ -1,6 +1,6 @@
+import type { GuestUpdate, ListGuestsQuery } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
-import type { GuestUpdate, ListGuestsQuery } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
 
 import { everyWord, pageWindow } from '#core/http/pagination.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';

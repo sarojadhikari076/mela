@@ -3,10 +3,10 @@ import {
   type CategoryView,
   type EventView,
   type TicketTypeView,
-} from '@ticketpulse/contracts';
-import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
-import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@ticketpulse/pricing';
-import type { EventPageContent, EventPageSection } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatDateTime, formatMoney } from '@mela/i18n';
+import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import type { EventPageContent, EventPageSection } from '@mela/ui';
 
 import { wallClockToInstant } from './event-times';
 import { REFUND_POLICY_LABELS } from './labels/event-status';

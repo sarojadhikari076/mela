@@ -14,9 +14,9 @@ import {
   TableRow,
   TableScrollContainer,
 } from '@heroui/react';
-import type { PoolView } from '@ticketpulse/contracts';
-import { formatCount } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import type { PoolView } from '@mela/contracts';
+import { formatCount } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import { useState } from 'react';
 
 import { PoolDialog } from './pool-dialog';

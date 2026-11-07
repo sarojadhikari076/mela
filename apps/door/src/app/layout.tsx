@@ -1,4 +1,4 @@
-import { HydrationMarker } from '@ticketpulse/ui';
+import { HydrationMarker } from '@mela/ui';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -10,9 +10,9 @@ import './globals.css';
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'TicketPulse Door',
+  title: 'Mela Door',
   description: 'Scan tickets and find guests at the door, with or without signal.',
-  applicationName: 'TicketPulse Door',
+  applicationName: 'Mela Door',
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: 'Door', statusBarStyle: 'black' },
 };

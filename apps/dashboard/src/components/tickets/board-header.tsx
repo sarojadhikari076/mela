@@ -2,15 +2,15 @@
 
 import { CircleInfo } from '@gravity-ui/icons';
 import { Button, Paragraph, Tooltip } from '@heroui/react';
-import type { EventView, TicketSalesState } from '@ticketpulse/contracts';
+import type { EventView, TicketSalesState } from '@mela/contracts';
 import { useState } from 'react';
 
 import { TICKET_SALES_STATE_LABELS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 
 const FEE_NOTES: Record<EventView['feeMode'], string> = {
-  PASS_ON: "TicketPulse's fee is added to the price buyers pay, so you receive your full price.",
-  ABSORB: "TicketPulse's fee comes out of your price, so buyers pay exactly what you set.",
+  PASS_ON: "Mela's fee is added to the price buyers pay, so you receive your full price.",
+  ABSORB: "Mela's fee comes out of your price, so buyers pay exactly what you set.",
 };
 
 export type FeeInfoProps = { feeMode: EventView['feeMode'] };

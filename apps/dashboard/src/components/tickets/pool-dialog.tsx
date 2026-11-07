@@ -3,9 +3,9 @@
 import { FloppyDisk, Plus } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, poolsControllerCreate, poolsControllerUpdate } from '@ticketpulse/api-client';
-import { MAX_POOL_CAPACITY, type PoolView } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { attempt, poolsControllerCreate, poolsControllerUpdate } from '@mela/api-client';
+import { MAX_POOL_CAPACITY, type PoolView } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

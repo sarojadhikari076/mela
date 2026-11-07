@@ -1,7 +1,7 @@
 import { CreditCard } from '@gravity-ui/icons';
 import { Heading } from '@heroui/react';
-import { pageQuerySchema } from '@ticketpulse/contracts';
-import { formatCount, formatMoney } from '@ticketpulse/i18n';
+import { pageQuerySchema } from '@mela/contracts';
+import { formatCount, formatMoney } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { EventRevenueTable } from '../../../components/orders/event-revenue-table';
@@ -24,7 +24,7 @@ import { Panel } from '../../../shared/panel';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Finance · TicketPulse' };
+export const metadata: Metadata = { title: 'Finance · Mela' };
 
 const TITLE = 'Finance';
 const DESCRIPTION = 'Track sales, fees and what reaches your bank.';
@@ -100,7 +100,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
             label="You receive"
             value={formatMoney(sales.organiserReceives)}
           />
-          <Kpi detail="All time" label="TicketPulse fees" value={formatMoney(platformFee)} />
+          <Kpi detail="All time" label="Mela fees" value={formatMoney(platformFee)} />
           <Kpi
             detail={`${formatCount(sales.itemCount)} tickets and items`}
             label="Orders"

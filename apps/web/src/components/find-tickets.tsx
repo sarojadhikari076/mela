@@ -17,7 +17,7 @@ import {
   attempt,
   ticketLookupsControllerRequest,
   ticketLookupsControllerVerify,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   LOOKUP_CODE_LENGTH,
   ORDER_STATUS_LABELS,
@@ -27,9 +27,9 @@ import {
   ticketLookupResultSchema,
   type VerifyTicketLookup,
   verifyTicketLookupSchema,
-} from '@ticketpulse/contracts';
-import { formatLongDate, formatTime } from '@ticketpulse/i18n';
-import { Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { formatLongDate, formatTime } from '@mela/i18n';
+import { Problem } from '@mela/ui';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';

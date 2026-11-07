@@ -1,4 +1,4 @@
-import { SALES_RANGES } from '@ticketpulse/contracts';
+import { SALES_RANGES } from '@mela/contracts';
 
 const DEFAULT_DAYS = 30;
 

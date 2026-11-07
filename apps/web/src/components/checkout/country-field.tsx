@@ -1,7 +1,7 @@
 'use client';
 
 import { Autocomplete, FieldError, Label, ListBox, SearchField, useFilter } from '@heroui/react';
-import { COUNTRY_CODES, DEFAULT_COUNTRY } from '@ticketpulse/contracts';
+import { COUNTRY_CODES, DEFAULT_COUNTRY } from '@mela/contracts';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
 const names = new Intl.DisplayNames(['en-GB'], { type: 'region' });

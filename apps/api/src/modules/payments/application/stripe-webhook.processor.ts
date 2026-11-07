@@ -17,7 +17,7 @@ const ACCOUNT_EVENTS = new Set([
   'v2.core.account[configuration.merchant].updated',
   'v2.core.account[configuration.merchant].capability_status_updated',
 ]);
-/** The organiser closed the account, or (v1, for accounts with a dashboard) removed TicketPulse. */
+/** The organiser closed the account, or (v1, for accounts with a dashboard) removed Mela. */
 const DISCONNECT_EVENTS = new Set(['v2.core.account.closed', 'account.application.deauthorized']);
 
 /**

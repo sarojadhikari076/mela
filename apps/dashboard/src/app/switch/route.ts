@@ -1,4 +1,4 @@
-import { safeReturnPath } from '@ticketpulse/contracts';
+import { safeReturnPath } from '@mela/contracts';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { nextQuery } from '../../lib/auth-params';

@@ -5,7 +5,7 @@ with how to tell whether you are in that situation, then what to do, in order.
 
 | Runbook | When |
 |---|---|
-| [first-deployment.md](first-deployment.md) | Taking TicketPulse live for the first time |
+| [first-deployment.md](first-deployment.md) | Taking Mela live for the first time |
 | [bad-deployment.md](bad-deployment.md) | A deploy broke something and you need it back |
 | [database-restore.md](database-restore.md) | Data is wrong or gone |
 | [stuck-queue.md](stuck-queue.md) | Jobs are not running: no ticket emails, no publishes |

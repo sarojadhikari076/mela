@@ -5,7 +5,7 @@ import { CreateOrganizationForm } from '../../../../components/organizations/cre
 import { getMemberships } from '../../../../lib/server/session';
 import { TextLink } from '../../../../shared/text-link';
 
-export const metadata: Metadata = { title: 'Create your organisation · TicketPulse' };
+export const metadata: Metadata = { title: 'Create your organisation · Mela' };
 
 export default async function NewOrganizationPage() {
   const memberships = await getMemberships();

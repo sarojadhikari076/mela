@@ -1,4 +1,21 @@
 import {
+  exportPromoCodesQuerySchema,
+  listPromoCodesQuerySchema,
+  promoBatchInputSchema,
+  promoBatchListSchema,
+  promoBatchResultSchema,
+  promoBatchStatusSchema,
+  promoCodeInputSchema,
+  promoCodeListSchema,
+  promoCodeSchema,
+} from '@mela/contracts';
+import type {
+  PromoBatchList,
+  PromoBatchResult,
+  PromoCodeList,
+  PromoCodeView,
+} from '@mela/contracts';
+import {
   Body,
   Controller,
   Delete,
@@ -20,23 +37,6 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
-import {
-  exportPromoCodesQuerySchema,
-  listPromoCodesQuerySchema,
-  promoBatchInputSchema,
-  promoBatchListSchema,
-  promoBatchResultSchema,
-  promoBatchStatusSchema,
-  promoCodeInputSchema,
-  promoCodeListSchema,
-  promoCodeSchema,
-} from '@ticketpulse/contracts';
-import type {
-  PromoBatchList,
-  PromoBatchResult,
-  PromoCodeList,
-  PromoCodeView,
-} from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

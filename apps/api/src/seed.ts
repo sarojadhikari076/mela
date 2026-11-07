@@ -1,4 +1,4 @@
-import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
+import { createDatabaseAdapter, PrismaClient } from '@mela/db';
 
 import { assertLocalDevelopment } from './seed/local-database.js';
 import { seed } from './seed/run.js';

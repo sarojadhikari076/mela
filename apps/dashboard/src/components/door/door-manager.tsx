@@ -9,17 +9,17 @@ import {
   TrashBin,
 } from '@gravity-ui/icons';
 import { Button, Chip, Label, Link, Paragraph, ProgressBar } from '@heroui/react';
-import { attempt, doorControllerArchiveGate, doorControllerRemove } from '@ticketpulse/api-client';
+import { attempt, doorControllerArchiveGate, doorControllerRemove } from '@mela/api-client';
 import type {
   EventScopedRole,
   CheckinStats,
   EventStaffList,
   EventStaffView,
   GateView,
-} from '@ticketpulse/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@ticketpulse/contracts';
-import { formatCount } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
+import { formatCount } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

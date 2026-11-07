@@ -8,7 +8,7 @@ The ticketing platform independent organisers actually enjoy using, and the fair
 
 **For** festival and independent event organisers in the UK\
 **who** need more than a basic ticket shop but can't justify enterprise ticketing,\
-**TicketPulse** is a self-serve platform\
+**Mela** is a self-serve platform\
 **that** handles the hard parts of festival sales, including payment plans, add-ons, capacity limits and door operations,\
 **unlike** high-fee marketplaces that own the customer, or low-fee tools that stop at the basics.
 

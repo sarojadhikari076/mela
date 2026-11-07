@@ -6,8 +6,8 @@ import {
   organizationRoleSchema,
   PAYOUT_STATUSES,
   type PayoutStatus,
-} from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
+} from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
 
 import { EVENT_STATUS_LABELS, FEE_MODE_LABELS } from './event-status';
 

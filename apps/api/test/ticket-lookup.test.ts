@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { ticketLookupResultSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import { ticketLookupResultSchema } from '@ticketpulse/contracts';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -39,7 +39,7 @@ describe('find my tickets', () => {
     send.mock.calls.findLast(([email]) => email.to === to)?.[0].subject.slice(0, 6) ?? '';
 
   async function addOrder(email: string, status: 'PAID' | 'CANCELLED' = 'PAID') {
-    const code = `TP-${randomUUID().slice(0, 6).toUpperCase()}`;
+    const code = `ME-${randomUUID().slice(0, 6).toUpperCase()}`;
 
     return prisma.order.create({
       data: {

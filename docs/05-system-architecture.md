@@ -59,10 +59,10 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Forms | React Hook Form + Zod | 7.91 / 4.6 | Same schema on client and server |
 | Charts | Recharts | 3.10 | For interactive time series. Static bars are divs with a width |
 | Motion | None. `packages/ui/motion.css` and two helpers | n/a | CSS covers everything the apps need and weighs nothing, so no animation library is installed in any app (decision 317) |
-| 3D | three.js | 0.187 | The hero field only, in `packages/ui`, reached at `@ticketpulse/ui/hero-field` and behind a dynamic import: a chunk of its own that only the storefront heroes and the auth pages pull in, and that none of them pays for until a field is on screen (decisions 316 and 318). No React Three Fiber and no drei: one mesh and one shader buy nothing from a component tree |
+| 3D | three.js | 0.187 | The hero field only, in `packages/ui`, reached at `@mela/ui/hero-field` and behind a dynamic import: a chunk of its own that only the storefront heroes and the auth pages pull in, and that none of them pays for until a field is on screen (decisions 316 and 318). No React Three Fiber and no drei: one mesh and one shader buy nothing from a component tree |
 | API | NestJS | 11.2 | Structured modules, dependency injection |
 | Validation | Zod via nestjs-zod | 5.5 | One schema family, and it generates OpenAPI |
-| API client | @hey-api/openapi-ts | 0.99 | Generates the typed client from OpenAPI, and supports TypeScript 6. Its `@tanstack/react-query` plugin generates query options, behind the `@ticketpulse/api-client/query` entry point so only the dashboard imports them |
+| API client | @hey-api/openapi-ts | 0.99 | Generates the typed client from OpenAPI, and supports TypeScript 6. Its `@tanstack/react-query` plugin generates query options, behind the `@mela/api-client/query` entry point so only the dashboard imports them |
 | Authorization rules | @casl/ability | 7.1 | One ability table the API and the dashboard both read. The plain `Ability` class, never `createMongoAbility`, so the Mongo matcher never reaches a bundle (decision 294) |
 | Dashboard data fetching | @tanstack/react-query | 5.106 | Server components still do the first paint. The cache serves the drawers, the live tables and anything that polls, and a live signal drops the reads it made stale (decision 296) |
 | ORM | Prisma | 7.10 | Strong tooling, latest stable line |
@@ -110,7 +110,7 @@ These are not permanent. Move up once the blocking package supports the new vers
 ## Repository layout
 
 ```
-ticketpulse/
+mela/
 ├── apps/
 │   ├── web/              # Storefront, discovery, buyer tickets
 │   ├── dashboard/        # Organiser dashboard and platform admin
@@ -180,7 +180,7 @@ which this table did not answer: it listed 23 modules as though all were built.
 | `assistant` | **(planned, doc 12 Phase 7)** AI features |
 | `audit` | Audit log |
 | `privacy` | A person's own record, under UK GDPR: the self-service export at `/v1/buyer-data`, proved with an emailed code. Crosses organisations on purpose, because a buyer is not a tenant, and reads through the owning modules' repositories |
-| `platform-admin` | TicketPulse's back office under `/v1/platform`: overview, organisations, events, people, orders, the platform log, support notes and system health. Reads across every table through its own read model, and changes things only through the owning module (decision 271). The console is `/platform` in the dashboard |
+| `platform-admin` | Mela's back office under `/v1/platform`: overview, organisations, events, people, orders, the platform log, support notes and system health. Reads across every table through its own read model, and changes things only through the owning module (decision 271). The console is `/platform` in the dashboard |
 
 ### Module structure
 
@@ -271,11 +271,11 @@ The storefront and the door app have the same idea in a smaller shape, with thei
 
 | URL | Purpose |
 |---|---|
-| `ticketpulse.co.uk/` | Discovery |
-| `ticketpulse.co.uk/o/<org-slug>` | Organiser profile |
-| `ticketpulse.co.uk/e/<event-slug>` | Event page |
-| `app.ticketpulse.co.uk` | Dashboard |
-| `api.ticketpulse.co.uk` | API |
+| `mela.co.uk/` | Discovery |
+| `mela.co.uk/o/<org-slug>` | Organiser profile |
+| `mela.co.uk/e/<event-slug>` | Event page |
+| `app.mela.co.uk` | Dashboard |
+| `api.mela.co.uk` | API |
 | Custom domains | After launch |
 
 ## Scaling path

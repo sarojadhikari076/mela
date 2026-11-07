@@ -12,7 +12,7 @@ import type {
   PayoutStatus,
   PlatformAction,
   PlatformAttentionKind,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import type { Route } from 'next';
 
 import type { NavIcon } from '../navigation';

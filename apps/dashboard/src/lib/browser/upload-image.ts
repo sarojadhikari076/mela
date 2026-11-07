@@ -2,14 +2,14 @@ import {
   eventImagesControllerComplete,
   eventImagesControllerPrepareUpload,
   problemMessage,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   IMAGE_CONTENT_TYPES,
   MAX_IMAGE_BYTES,
   type ImageContentType,
   type ImageKind,
   type ImageView,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 
 import { browserApi } from './browser-api';
 

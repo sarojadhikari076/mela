@@ -18,14 +18,14 @@
 
 /**
  * Every spelling one of our packages appears under. A workspace dependency is reported by its bare
- * specifier, `@ticketpulse/pricing`, because pnpm links it and `doNotFollow` stops the cruise at
+ * specifier, `@mela/pricing`, because pnpm links it and `doNotFollow` stops the cruise at
  * the link; the path forms are there for a file reached directly. Matching only the paths is why an
  * earlier version of this file passed without a single rule ever firing.
  */
 const ours = (...names) => {
   const group = names.length === 1 ? names[0] : `(${names.join('|')})`;
 
-  return [`^@ticketpulse/${group}$`, `^packages/${group}/`, `node_modules/@ticketpulse/${group}/`];
+  return [`^@mela/${group}$`, `^packages/${group}/`, `node_modules/@mela/${group}/`];
 };
 
 module.exports = {

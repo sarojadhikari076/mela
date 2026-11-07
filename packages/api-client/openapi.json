@@ -12321,7 +12321,7 @@
     }
   },
   "info": {
-    "title": "TicketPulse API",
+    "title": "Mela API",
     "description": "",
     "version": "1",
     "contact": {}
@@ -17284,7 +17284,7 @@
           },
           "orderCode": {
             "type": "string",
-            "pattern": "^TP-[A-Z2-9]{6}$"
+            "pattern": "^ME-[A-Z2-9]{6}$"
           },
           "website": {
             "default": "",

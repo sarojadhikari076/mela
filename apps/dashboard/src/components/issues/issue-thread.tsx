@@ -12,10 +12,10 @@ import {
   TextField,
   toast,
 } from '@heroui/react';
-import { attempt, issuesControllerAddMessage } from '@ticketpulse/api-client';
-import { ISSUE_TEXT_MAX, issueDetailSchema, type IssueDetail } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
-import { Problem } from '@ticketpulse/ui';
+import { attempt, issuesControllerAddMessage } from '@mela/api-client';
+import { ISSUE_TEXT_MAX, issueDetailSchema, type IssueDetail } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
+import { Problem } from '@mela/ui';
 import { useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';

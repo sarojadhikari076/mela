@@ -1,4 +1,4 @@
-import type { AttentionKind, TicketSalesState } from '@ticketpulse/contracts';
+import type { AttentionKind, TicketSalesState } from '@mela/contracts';
 
 const LOW_STOCK_FRACTION = 0.1;
 const SALES_ENDING_MS = 7 * 24 * 60 * 60 * 1_000;

@@ -1,8 +1,8 @@
 'use client';
 
 import { Button, Card, Paragraph } from '@heroui/react';
-import type { BrandColorId, CategoryView, EventView, TicketTypeView } from '@ticketpulse/contracts';
-import { EventPage, EventTicketList } from '@ticketpulse/ui';
+import type { BrandColorId, CategoryView, EventView, TicketTypeView } from '@mela/contracts';
+import { EventPage, EventTicketList } from '@mela/ui';
 import { useState } from 'react';
 
 import { buildEventPage } from '../../lib/event-preview';

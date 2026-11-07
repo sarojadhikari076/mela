@@ -1,6 +1,6 @@
 import { Persons } from '@gravity-ui/icons';
-import { listAudienceQuerySchema } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { listAudienceQuerySchema } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { AudienceTable } from '../../../components/orders/audience-table';
@@ -12,7 +12,7 @@ import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Audience · TicketPulse' };
+export const metadata: Metadata = { title: 'Audience · Mela' };
 
 const TITLE = 'Audience';
 const DESCRIPTION = 'Everyone who has bought from you, across all your events.';

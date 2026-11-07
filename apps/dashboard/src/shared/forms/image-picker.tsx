@@ -2,7 +2,7 @@
 
 import { ArrowUpFromLine, Picture, TrashBin } from '@gravity-ui/icons';
 import { Button, Paragraph, Spinner } from '@heroui/react';
-import { IMAGE_CONTENT_TYPES, MAX_IMAGE_BYTES } from '@ticketpulse/contracts';
+import { IMAGE_CONTENT_TYPES, MAX_IMAGE_BYTES } from '@mela/contracts';
 import Image from 'next/image';
 import { useState, type ReactNode } from 'react';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';

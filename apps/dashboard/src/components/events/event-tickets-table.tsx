@@ -11,8 +11,8 @@ import {
   TableRow,
   TableScrollContainer,
 } from '@heroui/react';
-import type { CategoryView, TicketTypeView } from '@ticketpulse/contracts';
-import { formatCount, formatMoney } from '@ticketpulse/i18n';
+import type { CategoryView, TicketTypeView } from '@mela/contracts';
+import { formatCount, formatMoney } from '@mela/i18n';
 
 import {
   TICKET_SALES_STATE_COLORS,

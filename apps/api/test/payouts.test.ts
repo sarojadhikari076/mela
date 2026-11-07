@@ -334,7 +334,7 @@ describe('Stripe payouts', () => {
       const body: unknown = (await asOwner('get', '').expect(200)).body;
 
       expect(body).toMatchObject({ status: 'ACTIVE' });
-      expect(await auditActions()).toContainEqual(['PAYOUTS_STATUS_CHANGED', 'TicketPulse']);
+      expect(await auditActions()).toContainEqual(['PAYOUTS_STATUS_CHANGED', 'Mela']);
       expect(await prisma.webhookEvent.findFirst({ where: { providerEventId: event.id } })).toEqual(
         expect.objectContaining({ status: 'PROCESSED', processedAt: expect.any(Date) as Date }),
       );
@@ -387,7 +387,7 @@ describe('Stripe payouts', () => {
       it.each([
         ['the account is closed', () => signedRelated('v2.core.account.closed', stripeAccountId())],
         [
-          'they disconnect TicketPulse',
+          'they disconnect Mela',
           () => signedSnapshot('account.application.deauthorized', stripeAccountId()),
         ],
       ])('reads Disconnected when %s, once, however often it arrives', async (_name, make) => {

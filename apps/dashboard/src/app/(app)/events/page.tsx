@@ -1,5 +1,5 @@
-import { listEventsQuerySchema, roleCan } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { listEventsQuerySchema, roleCan } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -12,7 +12,7 @@ import { ListPage } from '../../../shared/data/list-page';
 import { ListScope } from '../../../shared/data/list-scope';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Events · TicketPulse' };
+export const metadata: Metadata = { title: 'Events · Mela' };
 
 type DatePartArgs = { startsAt: string; timezone: string };
 

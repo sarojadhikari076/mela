@@ -1,18 +1,4 @@
 import {
-  applyDecorators,
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Injectable,
-  Param,
-  Post,
-  Put,
-  Query,
-  type PipeTransform,
-} from '@nestjs/common';
-import { ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
-import {
   discoveryDecisionSchema,
   isUuid,
   listPlatformAuditQuerySchema,
@@ -34,7 +20,7 @@ import {
   platformSystemSchema,
   platformUserDetailSchema,
   platformUserListSchema,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import type {
   PlatformAuditList,
   PlatformEventList,
@@ -46,7 +32,21 @@ import type {
   PlatformSystem,
   PlatformUserDetail,
   PlatformUserList,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import {
+  applyDecorators,
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Injectable,
+  Param,
+  Post,
+  Put,
+  Query,
+  type PipeTransform,
+} from '@nestjs/common';
+import { ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 

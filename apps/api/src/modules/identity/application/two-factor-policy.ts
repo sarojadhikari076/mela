@@ -1,5 +1,5 @@
+import { needsTwoFactor, type CurrentUser, type OrganizationRole } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import { needsTwoFactor, type CurrentUser, type OrganizationRole } from '@ticketpulse/contracts';
 
 import { EnvService } from '#core/config/env.service.js';
 
@@ -38,7 +38,7 @@ export class TwoFactorPolicy {
   }
 
   /**
-   * TicketPulse staff can see every organisation, so they need 2FA wherever owners do, whatever
+   * Mela staff can see every organisation, so they need 2FA wherever owners do, whatever
    * their own organisations. Doc 14, decision 270.
    */
   async assertForPlatform(user: SessionUser): Promise<void> {

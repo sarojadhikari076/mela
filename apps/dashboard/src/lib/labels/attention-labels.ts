@@ -1,6 +1,6 @@
 import { ArrowUturnCcwLeft, CircleExclamation, Clock, Pause, Ticket } from '@gravity-ui/icons';
-import type { AttentionItem, AttentionKind } from '@ticketpulse/contracts';
-import { formatMoney } from '@ticketpulse/i18n';
+import type { AttentionItem, AttentionKind } from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
 import type { Route } from 'next';
 
 import { eventHref, type NavIcon } from '../navigation';

@@ -1,3 +1,4 @@
+import type { Problem } from '@mela/contracts';
 import {
   Catch,
   HttpException,
@@ -8,14 +9,13 @@ import {
 } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
 import * as Sentry from '@sentry/nestjs';
-import type { Problem } from '@ticketpulse/contracts';
 import type { Request, Response } from 'express';
 import { ZodValidationException } from 'nestjs-zod';
 import { ZodError } from 'zod';
 
 import { DomainError } from '../errors/domain-error.js';
 
-const PROBLEM_TYPE_BASE = 'https://ticketpulse.co.uk/errors';
+const PROBLEM_TYPE_BASE = 'https://mela.co.uk/errors';
 
 type ProblemBody = Omit<Problem, 'type' | 'requestId'>;
 

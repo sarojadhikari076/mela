@@ -1,8 +1,8 @@
 'use client';
 
 import { Card } from '@heroui/react';
-import { eventImagesControllerSetArtwork, problemMessage } from '@ticketpulse/api-client';
-import type { EventView } from '@ticketpulse/contracts';
+import { eventImagesControllerSetArtwork, problemMessage } from '@mela/api-client';
+import type { EventView } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
 
 import { browserApi } from '../../lib/browser/browser-api';

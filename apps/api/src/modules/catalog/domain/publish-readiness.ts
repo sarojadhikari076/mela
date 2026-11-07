@@ -3,7 +3,7 @@ import type {
   EventReadinessCheck,
   EventView,
   TicketTypeView,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 
 export type ReadinessEvent = Pick<EventView, 'description' | 'summary' | 'coverImageUrl'> &
   Pick<EventView, 'refundPolicy'> & { endsAt: Date };

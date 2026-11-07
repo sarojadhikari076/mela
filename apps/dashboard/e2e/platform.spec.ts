@@ -146,7 +146,7 @@ test.describe('the platform console, as a platform admin', () => {
   });
 
   test('shows a person, and won’t let you change your own access', async ({ page }) => {
-    await page.goto('/platform/users?q=admin%40ticketpulse.com');
+    await page.goto('/platform/users?q=admin%40mela.com');
     await page.getByRole('link', { name: 'Admin', exact: true }).click();
 
     await expect(page.getByText('Another admin changes your own access.')).toBeVisible();

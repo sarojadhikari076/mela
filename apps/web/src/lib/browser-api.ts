@@ -1,4 +1,4 @@
-import { createApiClient } from '@ticketpulse/api-client';
+import { createApiClient } from '@mela/api-client';
 
 /** For client components. Buyers have no session, so a checkout's token proves who they are. */
 export const browserApi = createApiClient({ baseUrl: process.env.NEXT_PUBLIC_API_URL ?? '' });
@@ -22,7 +22,7 @@ export function readCheckoutToken(checkoutId: string): string | null {
   }
 }
 
-const DEVICE_KEY = 'ticketpulse:device';
+const DEVICE_KEY = 'mela:device';
 
 /**
  * One key per browser, kept so a buyer's hold limit follows the device rather than the tab. Where

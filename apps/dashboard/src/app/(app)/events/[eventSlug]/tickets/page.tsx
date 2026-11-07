@@ -1,4 +1,4 @@
-import { roleCan } from '@ticketpulse/contracts';
+import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 
 import { EventTabs } from '../../../../../components/events/event-tabs';
@@ -13,7 +13,7 @@ import {
 import { toBoardTickets } from '../../../../../lib/ticket-timing';
 import { PageFill } from '../../../../../shared/shell/page-fill';
 
-export const metadata: Metadata = { title: 'Tickets · TicketPulse' };
+export const metadata: Metadata = { title: 'Tickets · Mela' };
 
 export default async function EventTicketsPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;

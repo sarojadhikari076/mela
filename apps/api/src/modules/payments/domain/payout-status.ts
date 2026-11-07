@@ -1,4 +1,4 @@
-import type { PayoutStatus } from '@ticketpulse/contracts';
+import type { PayoutStatus } from '@mela/contracts';
 
 export type StripeAccountState = {
   chargesEnabled: boolean;

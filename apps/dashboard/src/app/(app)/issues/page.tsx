@@ -1,4 +1,4 @@
-import { listIssuesQuerySchema } from '@ticketpulse/contracts';
+import { listIssuesQuerySchema } from '@mela/contracts';
 import type { Metadata } from 'next';
 
 import { IssuesManager } from '../../../components/issues/issues-manager';
@@ -13,7 +13,7 @@ import {
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Issues · TicketPulse' };
+export const metadata: Metadata = { title: 'Issues · Mela' };
 
 const TITLE = 'Issues';
 const DESCRIPTION = 'Lost property and problems that attendees report, across your events.';

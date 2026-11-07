@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { orderTicketsSchema } from '@mela/contracts';
 import { test as base, expect, type Page } from '@playwright/test';
-import { orderTicketsSchema } from '@ticketpulse/contracts';
 import QRCode from 'qrcode';
 
 export { expect };
@@ -16,7 +16,7 @@ export const DOOR_APP = process.env.DOOR_URL ?? 'http://localhost:3002';
 export const API = `${process.env.API_URL ?? 'http://localhost:4000'}/v1`;
 
 /** From `pnpm db:seed`: on Riverside at the Main gate, and on Moonlight at any gate. */
-export const DOOR = { email: 'door@ticketpulse.com', password: 'Admin@123', name: 'Dee Door' };
+export const DOOR = { email: 'door@mela.com', password: 'Admin@123', name: 'Dee Door' };
 
 /**
  * Stands in for the camera with a canvas showing whatever `window.showQr` was last given, so the
@@ -98,7 +98,7 @@ export async function buyTicket(page: Page) {
   await buyer.getByLabel('Postcode').fill('BS1 5TR');
   await buyer.getByRole('button', { name: 'Get tickets' }).click();
   await buyer.getByRole('link', { name: 'View your tickets' }).click();
-  await expect(buyer).toHaveURL(/\/orders\/TP-/);
+  await expect(buyer).toHaveURL(/\/orders\/ME-/);
 
   const { pathname, hash } = new URL(buyer.url());
   const code = pathname.split('/').pop() ?? '';

@@ -1,4 +1,4 @@
-import type { GuestView } from '@ticketpulse/contracts';
+import type { GuestView } from '@mela/contracts';
 
 /**
  * The parts of a guest's order this reads. Structural, because `domain/` holds plain rules and so

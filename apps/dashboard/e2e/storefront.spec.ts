@@ -38,7 +38,7 @@ test('a buyer can choose light or dark, and the choice stays', async ({ page }) 
 test('anyone can open a published event, with all-in prices', async ({ page }) => {
   await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
 
-  await expect(page).toHaveTitle('Riverside Festival 2027 · TicketPulse');
+  await expect(page).toHaveTitle('Riverside Festival 2027 · Mela');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Riverside Festival 2027' }),
   ).toBeVisible();
@@ -57,7 +57,7 @@ test('a share preview has a title and image', async ({ page }) => {
 
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     'content',
-    'Riverside Festival 2027 · TicketPulse',
+    'Riverside Festival 2027 · Mela',
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
 });
@@ -102,12 +102,22 @@ test('search engines can read the storefront, and not private pages', async ({ p
 
   await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
 
-  const data = await page.locator('script[type="application/ld+json"]').textContent();
+  const data = await page.locator('#event-ld').textContent();
 
   expect(JSON.parse(data ?? '{}')).toMatchObject({
     '@type': 'Event',
     name: 'Riverside Festival 2027',
     offers: { priceCurrency: 'GBP' },
+  });
+
+  // The publisher, on every page, so a crawler can tell every event comes from one seller.
+  const site = await page.locator('#site-ld').textContent();
+
+  expect(JSON.parse(site ?? '{}')).toMatchObject({
+    '@graph': [
+      { '@type': 'Organization', name: 'Mela' },
+      { '@type': 'WebSite', name: 'Mela' },
+    ],
   });
 });
 
@@ -192,7 +202,7 @@ test.describe('checkout', () => {
     await page.getByRole('button', { name: 'Get tickets' }).click();
 
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();
-    await expect(page.getByText(/TP-[A-Z2-9]{6}/)).toBeVisible();
+    await expect(page.getByText(/ME-[A-Z2-9]{6}/)).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole('heading', { name: "You're going!" })).toBeVisible();

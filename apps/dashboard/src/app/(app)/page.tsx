@@ -1,13 +1,7 @@
 import { Calendar, ChartAreaStacked, Receipt } from '@gravity-ui/icons';
-import { roleCan, type EventView, type SalesTrend } from '@ticketpulse/contracts';
-import {
-  formatCount,
-  formatDateTime,
-  formatLongDate,
-  formatMoney,
-  formatPlural,
-} from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import { roleCan, type EventView, type SalesTrend } from '@mela/contracts';
+import { formatCount, formatDateTime, formatLongDate, formatMoney, formatPlural } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { redirect } from 'next/navigation';

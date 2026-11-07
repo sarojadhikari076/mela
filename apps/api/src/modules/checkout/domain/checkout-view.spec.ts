@@ -1,4 +1,4 @@
-import type { EventView } from '@ticketpulse/contracts';
+import type { EventView } from '@mela/contracts';
 import { describe, expect, it } from 'vitest';
 
 import type { BasketGroup } from '../../catalog/index.js';

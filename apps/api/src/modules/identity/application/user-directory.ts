@@ -1,5 +1,5 @@
+import type { PlatformRole } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { PlatformRole } from '@ticketpulse/contracts';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
@@ -33,7 +33,7 @@ export class UserDirectory {
     return user?.createdAt ?? null;
   }
 
-  /** Whether they're TicketPulse staff, and whether their account works at all. */
+  /** Whether they're Mela staff, and whether their account works at all. */
   async platformAccess(
     id: string,
   ): Promise<{ role: PlatformRole | null; isDisabled: boolean } | null> {

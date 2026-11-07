@@ -129,7 +129,7 @@ const { messages } = await search.json();
 await open(`${MAILPIT}/view/${messages[0]?.ID ?? ''}`, 'The confirmation email, from the worker');
 
 await page.goto(`${DASHBOARD}/sign-in`);
-await page.getByLabel('Email').fill('admin@ticketpulse.com');
+await page.getByLabel('Email').fill('admin@mela.com');
 await page.getByLabel('Password').fill('Admin@123');
 await page.getByRole('button', { name: 'Sign in' }).click();
 await page.waitForURL(`${DASHBOARD}/`);
@@ -146,7 +146,7 @@ await page.mouse.wheel(0, 600);
 await wait(2_500);
 await open(`${overview}/tickets`, 'A ticket board for releases, add-ons and limits');
 await open(`${overview}/orders`, 'Every order, searchable');
-await page.getByRole('link', { name: /^TP-/ }).first().click();
+await page.getByRole('link', { name: /^ME-/ }).first().click();
 await page.getByText('You receive', { exact: true }).waitFor();
 await show('What the buyer paid, and what the organiser receives', 8_000);
 await open(`${DASHBOARD}/finance`, 'Totals across every event', 3_000);

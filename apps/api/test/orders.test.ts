@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { INestApplication } from '@nestjs/common';
 import {
   audienceListSchema,
   eventSalesListSchema,
@@ -10,7 +9,8 @@ import {
   salesTrendSchema,
   ticketSalesSchema,
   type OrderStatus,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -72,7 +72,7 @@ describe('orders in the dashboard', () => {
   };
 
   async function addOrder(change: SeededOrder = {}) {
-    const code = `TP-${randomUUID().slice(0, 6).toUpperCase()}`;
+    const code = `ME-${randomUUID().slice(0, 6).toUpperCase()}`;
     const checkoutId = randomUUID();
     const order = await prisma.order.create({
       data: {
@@ -225,7 +225,7 @@ describe('orders in the dashboard', () => {
             await addOrder({ eventId: event, firstName: 'Grace', email: 'grace@example.com' }),
           ),
           checkoutId: randomUUID(),
-          code: `TP-${randomUUID().slice(0, 6).toUpperCase()}`,
+          code: `ME-${randomUUID().slice(0, 6).toUpperCase()}`,
           paymentIntentId: null,
           lastName: 'Unrelated',
           firstName: 'Bob',
@@ -602,9 +602,7 @@ describe('orders in the dashboard', () => {
       const [header, ...rows] = text.trim().split('\r\n');
 
       expect(headers['content-type']).toContain('text/csv');
-      expect(header).toBe(
-        'Event,Orders,Items sold,Buyers paid,You receive,TicketPulse fee,Currency',
-      );
+      expect(header).toBe('Event,Orders,Items sold,Buyers paid,You receive,Mela fee,Currency');
 
       const riverside = rows.find((row) => row.startsWith('Riverside Festival'));
       const [, , , gross, net, fee, currency] = (riverside ?? '').split(',');
@@ -672,9 +670,7 @@ describe('orders in the dashboard', () => {
       const [header, row, ...rest] = text.trim().split('\r\n');
 
       expect(headers['content-type']).toContain('text/csv');
-      expect(header).toBe(
-        'Event,Orders,Items sold,Buyers paid,You receive,TicketPulse fee,Currency',
-      );
+      expect(header).toBe('Event,Orders,Items sold,Buyers paid,You receive,Mela fee,Currency');
       // Refunded orders are out, as on the page.
       expect(rest).toHaveLength(0);
 

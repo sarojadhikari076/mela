@@ -31,7 +31,7 @@ module.exports = {
       name: 'area-islands',
       comment:
         'An area never reaches into another area. The checkout and the event page share through ' +
-        'the components directly under components/, or through @ticketpulse/ui.',
+        'the components directly under components/, or through @mela/ui.',
       severity: 'error',
       from: { path: AREAS },
       to: { path: AREAS, pathNot: ['^src/components/$1/', '^src/components/[^/]+$'] },
@@ -58,7 +58,7 @@ module.exports = {
         'illustrations, but nothing a buyer pays may be worked out in their browser.',
       severity: 'error',
       from: { path: '^src/components/(checkout|event)/' },
-      to: { path: ['node_modules/@ticketpulse/pricing/', '^packages/pricing/'] },
+      to: { path: ['node_modules/@mela/pricing/', '^packages/pricing/'] },
     },
   ],
   options: {

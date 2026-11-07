@@ -1,5 +1,5 @@
 import { Heading, Link, Paragraph } from '@heroui/react';
-import type { BrandColorId } from '@ticketpulse/contracts';
+import type { BrandColorId } from '@mela/contracts';
 import type { ComponentType, ReactNode } from 'react';
 
 export type EventPageTicket = {

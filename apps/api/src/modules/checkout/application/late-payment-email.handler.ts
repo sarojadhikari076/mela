@@ -1,7 +1,7 @@
+import { SUPPORTED_CURRENCIES } from '@mela/contracts';
+import { renderLatePaymentRefundEmail } from '@mela/emails';
+import { formatMoney } from '@mela/i18n';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { SUPPORTED_CURRENCIES } from '@ticketpulse/contracts';
-import { renderLatePaymentRefundEmail } from '@ticketpulse/emails';
-import { formatMoney } from '@ticketpulse/i18n';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
 

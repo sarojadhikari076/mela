@@ -1,4 +1,4 @@
-import type { EventType, RefundPolicy } from '@ticketpulse/contracts';
+import type { EventType, RefundPolicy } from '@mela/contracts';
 
 type SeedTicket = {
   name: string;

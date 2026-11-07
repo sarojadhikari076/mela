@@ -1,11 +1,11 @@
-import type { BrandColorId } from '@ticketpulse/contracts';
+import type { BrandColorId } from '@mela/contracts';
 import { headers } from 'next/headers';
 
 import { RETURN_PATH_HEADER } from './return-path';
 import { getActiveMembership } from './session';
 
 /**
- * TicketPulse's own pages, which keep the house red whoever is signed in: the ways into the
+ * Mela's own pages, which keep the house red whoever is signed in: the ways into the
  * product, and the console its staff run it from. Everything else belongs to an organisation.
  */
 const UNBRANDED = [

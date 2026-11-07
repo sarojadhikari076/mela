@@ -1,4 +1,4 @@
-import { HeroField } from '@ticketpulse/ui/hero-field';
+import { HeroField } from '@mela/ui/hero-field';
 import type { ReactNode } from 'react';
 
 export type HeroSectionProps = { children: ReactNode };

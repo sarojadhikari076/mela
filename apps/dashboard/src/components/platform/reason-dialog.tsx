@@ -17,7 +17,7 @@ import {
   TextArea,
   TextField,
 } from '@heroui/react';
-import { Problem } from '@ticketpulse/ui';
+import { Problem } from '@mela/ui';
 import { useState } from 'react';
 
 const REASON_MIN_LENGTH = 10;

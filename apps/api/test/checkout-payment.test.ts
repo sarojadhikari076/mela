@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { createdCheckoutSchema, type CreatedCheckout } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
-import { createdCheckoutSchema, type CreatedCheckout } from '@ticketpulse/contracts';
 import { ClsService } from 'nestjs-cls';
 import Stripe from 'stripe';
 import request from 'supertest';
@@ -317,7 +317,7 @@ describe('paying for a checkout', () => {
       const started = await checkout(ticket);
       const body: unknown = (await startPayment(started).expect(200)).body;
 
-      expect((body as { orderCode: string }).orderCode).toMatch(/^TP-/);
+      expect((body as { orderCode: string }).orderCode).toMatch(/^ME-/);
       expect(stripe.payments.has(intentOf(started))).toBe(false);
       expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2 });
       expect(await orderOf(started)).toMatchObject({ totalMinor: 0, paymentIntentId: null });
@@ -386,7 +386,7 @@ describe('paying for a checkout', () => {
       const order = await orderOf(started);
 
       // The portion inside the £40 of tickets, which includes VAT: 4000 * 2000 / 12000. The
-      // £1.30 booking fee is left out, because it is TicketPulse's supply and not the
+      // £1.30 booking fee is left out, because it is Mela's supply and not the
       // organiser's. What VAT that fee itself carries is doc 16's open question.
       expect(order).toMatchObject({
         vatRateBp: 2000,
@@ -437,7 +437,7 @@ describe('paying for a checkout', () => {
       const body: unknown = (await confirm(started).expect(200)).body;
 
       expect(body).toMatchObject({ status: 'COMPLETED' });
-      expect((body as { orderCode: string }).orderCode).toMatch(/^TP-/);
+      expect((body as { orderCode: string }).orderCode).toMatch(/^ME-/);
     });
 
     it('takes no order while the payment has not gone through', async () => {

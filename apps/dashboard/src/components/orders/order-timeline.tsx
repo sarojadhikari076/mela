@@ -1,5 +1,5 @@
-import type { OrderEvent } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import type { OrderEvent } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 
 import {
   describeOrderEvent,

@@ -17,7 +17,7 @@ vendor's documentation, so expect to correct it as you go — and please correct
 ## 1. The repository
 
 ```bash
-gh repo create ticketpulse --private --source=. --remote=origin
+gh repo create mela --private --source=. --remote=origin
 git push -u origin main
 ```
 
@@ -44,7 +44,7 @@ Then prove it, which the release gate asks for:
 
 ```bash
 DATABASE_URL=<neon pooled> DIRECT_DATABASE_URL=<neon direct> \
-  pnpm --filter @ticketpulse/api exec vitest run --project integration test/transactions.test.ts
+  pnpm --filter @mela/api exec vitest run --project integration test/transactions.test.ts
 ```
 
 That file is the one that proves interactive transactions, parallel queries and advisory locks

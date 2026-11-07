@@ -1,11 +1,11 @@
-import { PROMO_DISCOUNT_TYPES } from '@ticketpulse/contracts';
+import { PROMO_DISCOUNT_TYPES } from '@mela/contracts';
 import {
   calculatePrice,
   STANDARD_FEE_SCHEDULE,
   type Discount,
   type FeeMode,
   type PriceResult,
-} from '@ticketpulse/pricing';
+} from '@mela/pricing';
 import { z } from 'zod';
 
 import { discountOf } from '../../promotions/index.js';

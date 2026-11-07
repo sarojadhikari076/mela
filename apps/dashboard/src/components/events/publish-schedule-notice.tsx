@@ -2,7 +2,7 @@
 
 import { Clock, Xmark } from '@gravity-ui/icons';
 import { Alert, Button, toast } from '@heroui/react';
-import type { EventView } from '@ticketpulse/contracts';
+import type { EventView } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

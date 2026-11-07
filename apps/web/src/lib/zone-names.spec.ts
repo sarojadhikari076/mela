@@ -1,4 +1,4 @@
-import { formatDateTime } from '@ticketpulse/i18n';
+import { formatDateTime } from '@mela/i18n';
 import { describe, expect, it } from 'vitest';
 
 /**

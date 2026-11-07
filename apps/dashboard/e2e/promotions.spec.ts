@@ -10,7 +10,7 @@ import {
   test,
 } from './support';
 
-const DOOR = { email: 'door@ticketpulse.com', password: 'Admin@123' };
+const DOOR = { email: 'door@mela.com', password: 'Admin@123' };
 
 async function openPromotions(page: Page) {
   await page.getByRole('link', { name: 'Promotions', exact: true }).first().click();

@@ -2,8 +2,8 @@
 
 import { Pencil } from '@gravity-ui/icons';
 import { Button, Chip, Heading, Link, Paragraph } from '@heroui/react';
-import { ORDER_STATUS_LABELS, type OrderDetail } from '@ticketpulse/contracts';
-import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
+import { ORDER_STATUS_LABELS, type OrderDetail } from '@mela/contracts';
+import { formatDateTime, formatMoney } from '@mela/i18n';
 import type { ReactNode } from 'react';
 
 import {
@@ -144,7 +144,7 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           {order.refunded.amountMinor > 0 && (
             <Row label="Refunded" value={`−${formatMoney(order.refunded)}`} />
           )}
-          <Row label="TicketPulse fee" value={formatMoney(order.platformFee)} />
+          <Row label="Mela fee" value={formatMoney(order.platformFee)} />
           <Row isStrong label="You receive" value={formatMoney(order.organiserReceives)} />
           <Row label="VAT included" value={formatMoney(order.vat)} />
         </dl>

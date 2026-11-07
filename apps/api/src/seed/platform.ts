@@ -1,14 +1,14 @@
-import type { PrismaClient } from '@ticketpulse/db';
+import type { PrismaClient } from '@mela/db';
 
 import { EVENTS } from './event-data.js';
 import { DAY_MS } from './orders.js';
 import { TIMEZONE } from './shared.js';
 import { seedUser } from './users.js';
 
-/** TicketPulse's own staff, who use the platform console. The owner runs it as admin. */
+/** Mela's own staff, who use the platform console. The owner runs it as admin. */
 const PLATFORM_STAFF = [
-  { email: 'admin@ticketpulse.com', role: 'ADMIN' },
-  { name: 'Sam Support', email: 'support@ticketpulse.com', role: 'SUPPORT' },
+  { email: 'admin@mela.com', role: 'ADMIN' },
+  { name: 'Sam Support', email: 'support@mela.com', role: 'SUPPORT' },
 ] as const;
 
 /** Two more organisers, so the console has a review queue and a suspension to look at. */

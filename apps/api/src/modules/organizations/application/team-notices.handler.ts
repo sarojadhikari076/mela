@@ -1,5 +1,4 @@
-import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { switchLink, type OrganizationRole } from '@ticketpulse/contracts';
+import { switchLink, type OrganizationRole } from '@mela/contracts';
 import {
   renderPayoutsChangedEmail,
   renderPublishFailedEmail,
@@ -8,8 +7,9 @@ import {
   renderRoleChangedEmail,
   renderUrgentIssueEmail,
   type RenderedEmail,
-} from '@ticketpulse/emails';
-import { formatDateTime, formatMoney } from '@ticketpulse/i18n';
+} from '@mela/emails';
+import { formatDateTime, formatMoney } from '@mela/i18n';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 
 import { EmailSender } from '#core/email/email-sender.js';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';

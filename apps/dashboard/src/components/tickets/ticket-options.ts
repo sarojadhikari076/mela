@@ -1,4 +1,4 @@
-import type { OptionGroupView } from '@ticketpulse/contracts';
+import type { OptionGroupView } from '@mela/contracts';
 
 import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/labels/ticket-labels';
 

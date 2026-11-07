@@ -1,5 +1,5 @@
+import { createDatabaseAdapter, PrismaClient } from '@mela/db';
 import { Injectable, type OnModuleDestroy } from '@nestjs/common';
-import { createDatabaseAdapter, PrismaClient } from '@ticketpulse/db';
 
 import { EnvService } from '../config/env.service.js';
 

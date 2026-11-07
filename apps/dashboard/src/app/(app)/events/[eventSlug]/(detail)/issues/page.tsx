@@ -1,4 +1,4 @@
-import { listIssuesQuerySchema } from '@ticketpulse/contracts';
+import { listIssuesQuerySchema } from '@mela/contracts';
 import type { Metadata } from 'next';
 
 import { IssuesManager } from '../../../../../../components/issues/issues-manager';
@@ -8,7 +8,7 @@ import { requireEvent, type EventListRouteProps } from '../../../../../../lib/se
 import { getIssueCounts, getIssues } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Issues · TicketPulse' };
+export const metadata: Metadata = { title: 'Issues · Mela' };
 
 export default async function EventIssuesPage({ params, searchParams }: EventListRouteProps) {
   const { eventSlug } = await params;

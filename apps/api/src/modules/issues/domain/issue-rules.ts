@@ -6,7 +6,7 @@ import {
   type IssueKind,
   type IssuePriority,
   type IssueStatus,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

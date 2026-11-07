@@ -1,7 +1,7 @@
+import { isUuid, type EventView, type GuestInput } from '@mela/contracts';
+import type { Prisma } from '@mela/db';
+import { PRICING_VERSION } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
-import { isUuid, type EventView, type GuestInput } from '@ticketpulse/contracts';
-import type { Prisma } from '@ticketpulse/db';
-import { PRICING_VERSION } from '@ticketpulse/pricing';
 
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { LivePublisher } from '#core/live/live.publisher.js';

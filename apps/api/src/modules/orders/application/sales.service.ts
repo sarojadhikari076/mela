@@ -1,11 +1,10 @@
-import { Injectable } from '@nestjs/common';
 import {
   DEFAULT_TIMEZONE,
   isUuid,
   minorToDecimal,
   SUPPORTED_CURRENCIES,
   TICKET_SALES_DAYS,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import type {
   AudienceList,
   EventSalesList,
@@ -14,8 +13,9 @@ import type {
   SalesTrend,
   SalesTrendQuery,
   TicketSales,
-} from '@ticketpulse/contracts';
-import { inCurrency } from '@ticketpulse/pricing';
+} from '@mela/contracts';
+import { inCurrency } from '@mela/pricing';
+import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -180,15 +180,7 @@ export class SalesService {
   async exportSalesByEvent(): Promise<string> {
     const rows = await this.orders.byEventWithNames();
     const csv = toCsv([
-      [
-        'Event',
-        'Orders',
-        'Items sold',
-        'Buyers paid',
-        'You receive',
-        'TicketPulse fee',
-        'Currency',
-      ],
+      ['Event', 'Orders', 'Items sold', 'Buyers paid', 'You receive', 'Mela fee', 'Currency'],
       ...rows.map(({ name, orders, items, gross, net }) => [
         name,
         orders,

@@ -31,8 +31,8 @@ const envSchema = z
     // deployed environment has, because production refuses to boot without one.
     MAILPIT_URL: z.url().default('http://localhost:8025'),
     RESEND_API_KEY: z.string().min(1).optional(),
-    EMAIL_FROM: z.string().min(1).default('hello@ticketpulse.local'),
-    EMAIL_FROM_NAME: z.string().min(1).default('TicketPulse'),
+    EMAIL_FROM: z.string().min(1).default('hello@mela.local'),
+    EMAIL_FROM_NAME: z.string().min(1).default('Mela'),
     // Where a buyer's reply goes. Organisations have no support address yet (doc 16), so unset
     // means replies reach whatever EMAIL_FROM accepts.
     EMAIL_REPLY_TO: z.string().min(1).optional(),

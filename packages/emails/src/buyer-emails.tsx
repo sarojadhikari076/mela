@@ -1,4 +1,4 @@
-import type { BrandColorId } from '@ticketpulse/contracts';
+import type { BrandColorId } from '@mela/contracts';
 
 import type { EmailSite } from './components/layout.js';
 import { renderEmail, type RenderedEmail } from './render.js';
@@ -54,7 +54,7 @@ export function renderTicketLookupEmail({
   minutes,
 }: RenderTicketLookupEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
-    `${code} is your TicketPulse code`,
+    `${code} is your Mela code`,
     <NoticeEmail
       audience="buyer"
       code={{ value: code, caption: `Works once, for ${String(minutes)} minutes` }}
@@ -81,7 +81,7 @@ export function renderBuyerDataEmail({
   minutes,
 }: RenderBuyerDataEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
-    `${code} is your TicketPulse code`,
+    `${code} is your Mela code`,
     <NoticeEmail
       audience="buyer"
       code={{ value: code, caption: `Works once, for ${String(minutes)} minutes` }}
@@ -113,7 +113,7 @@ export function renderErasureCodeEmail({
   minutes,
 }: RenderErasureCodeEmailArgs): Promise<RenderedEmail> {
   return renderEmail(
-    `${code} is your TicketPulse code`,
+    `${code} is your Mela code`,
     <NoticeEmail
       audience="buyer"
       code={{ value: code, caption: `Works once, for ${String(minutes)} minutes` }}

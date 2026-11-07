@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import type { INestApplication } from '@nestjs/common';
 import {
   checkoutSchema,
   createdCheckoutSchema,
   orderTicketsSchema,
   type CreatedCheckout,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -372,7 +372,7 @@ describe('tickets', () => {
     expect(send.mock.calls.length).toBeLessThanOrEqual(2);
     await expect(
       prisma.orderEvent.findMany({ where: { orderId: order.id, type: 'TICKETS_ISSUED' } }),
-    ).resolves.toMatchObject([{ actorName: 'TicketPulse', data: { count: '2' } }]);
+    ).resolves.toMatchObject([{ actorName: 'Mela', data: { count: '2' } }]);
 
     send.mockClear();
     await handler.handle({ orderId: order.id });
@@ -434,7 +434,7 @@ describe('tickets', () => {
 
     await read(code).expect(404);
     await read(code, other.token).expect(404);
-    await read('TP-NOPE99', other.token).expect(404);
+    await read('ME-NOPE99', other.token).expect(404);
   });
 
   it('is never cached', async () => {

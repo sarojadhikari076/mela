@@ -1,5 +1,5 @@
+import type { DiscoveryDecision, PlatformNote, PlatformRole } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
-import type { DiscoveryDecision, PlatformNote, PlatformRole } from '@ticketpulse/contracts';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -20,7 +20,7 @@ import { writePlatformNotice } from '../infrastructure/platform-notices.js';
 import { PlatformSystemService } from './platform-system.service.js';
 
 /**
- * Every change TicketPulse staff can make. Each goes through the module that owns the table, in
+ * Every change Mela staff can make. Each goes through the module that owns the table, in
  * one transaction with its platform log entry, so nothing happens unrecorded. Doc 03: "every
  * action audited".
  */
@@ -226,7 +226,7 @@ export class PlatformActionsService {
 
   /**
    * Only an admin can call this, and never on themselves, so whoever calls it stays an admin and
-   * TicketPulse can't be left with none.
+   * Mela can't be left with none.
    */
   setPlatformRole(userId: string, role: PlatformRole | null): Promise<void> {
     this.refuseSelf(userId);

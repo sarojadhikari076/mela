@@ -3,8 +3,8 @@ import {
   NO_PLATFORM_ACCESS_LABEL,
   ORGANIZATION_ROLE_LABELS,
   PLATFORM_ROLE_LABELS,
-} from '@ticketpulse/contracts';
-import { formatDate, formatDateTime } from '@ticketpulse/i18n';
+} from '@mela/contracts';
+import { formatDate, formatDateTime } from '@mela/i18n';
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
@@ -18,7 +18,7 @@ import { getCurrentUser } from '../../../../../lib/server/session';
 import { Panel } from '../../../../../shared/panel';
 import { PageHeader } from '../../../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Person · Platform · TicketPulse' };
+export const metadata: Metadata = { title: 'Person · Platform · Mela' };
 
 const LONDON = { timeZone: 'Europe/London' };
 
@@ -79,9 +79,9 @@ export default async function PlatformUserPage({ params }: PlatformUserPageProps
           description={
             isSelf
               ? 'Another admin changes your own access.'
-              : 'Who on TicketPulse’s own team can open this console'
+              : 'Who on Mela’s own team can open this console'
           }
-          title="TicketPulse staff"
+          title="Mela staff"
         >
           {isAdmin ? (
             <PlatformRoleSelect isDisabled={isSelf} user={user} />
@@ -123,7 +123,7 @@ export default async function PlatformUserPage({ params }: PlatformUserPageProps
         )}
       </Panel>
 
-      <Panel description="What TicketPulse staff changed on this account" title="History">
+      <Panel description="What Mela staff changed on this account" title="History">
         {history.length === 0 ? (
           <Paragraph size="sm" className="text-muted">
             Nothing yet.

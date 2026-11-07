@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@ticketpulse/db';
+import type { PrismaClient } from '@mela/db';
 
 import { seedAddedTickets, seedCatalog, seedOptions } from './catalog.js';
 import type { SeedEvent } from './event-data.js';

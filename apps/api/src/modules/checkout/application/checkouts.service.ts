@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
 import {
   MAX_ACTIVE_CHECKOUTS_PER_ADDRESS,
   MAX_ACTIVE_CHECKOUTS_PER_DEVICE,
@@ -8,7 +7,8 @@ import {
   type CheckoutView,
   type CreateCheckoutInput,
   type CreatedCheckout,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
 import { EnvService } from '#core/config/env.service.js';

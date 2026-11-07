@@ -1,4 +1,4 @@
-import { money } from '@ticketpulse/pricing';
+import { money } from '@mela/pricing';
 import { describe, expect, it } from 'vitest';
 
 import { formatDate, formatDateTime, formatMoney } from './format.js';

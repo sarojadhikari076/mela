@@ -1,4 +1,4 @@
-# TicketPulse
+# Mela
 
 Self-serve ticketing for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices, and festivals get real payment plans.
 

@@ -1,12 +1,12 @@
 'use client';
 
-import { doorControllerEvents, organizationsControllerList } from '@ticketpulse/api-client';
+import { doorControllerEvents, organizationsControllerList } from '@mela/api-client';
 import {
   type DoorEvent,
   doorEventListSchema,
   membershipListSchema,
   roleCan,
-} from '@ticketpulse/contracts';
+} from '@mela/contracts';
 import { useCallback, useEffect, useState } from 'react';
 
 import { authClient, runAuthCall, signInWithPassword } from './auth-client';

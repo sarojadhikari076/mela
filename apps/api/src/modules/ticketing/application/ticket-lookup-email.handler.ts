@@ -1,5 +1,5 @@
+import { renderTicketLookupEmail } from '@mela/emails';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
-import { renderTicketLookupEmail } from '@ticketpulse/emails';
 import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';

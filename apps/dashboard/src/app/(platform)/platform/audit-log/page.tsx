@@ -1,5 +1,5 @@
-import { listPlatformAuditQuerySchema } from '@ticketpulse/contracts';
-import { formatDateTime } from '@ticketpulse/i18n';
+import { listPlatformAuditQuerySchema } from '@mela/contracts';
+import { formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { AuditTable } from '../../../../components/platform/platform-tables';
@@ -10,7 +10,7 @@ import { ListScope } from '../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../shared/data/list-toolbar';
 import { PageHeader } from '../../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Platform log · TicketPulse' };
+export const metadata: Metadata = { title: 'Platform log · Mela' };
 
 export type PlatformAuditPageProps = {
   searchParams: Promise<ListQuery>;
@@ -23,7 +23,7 @@ export default async function PlatformAuditPage({ searchParams }: PlatformAuditP
   return (
     <ListPage>
       <PageHeader
-        description="Everything TicketPulse staff have changed, with who, when and why. Nobody can edit or delete it."
+        description="Everything Mela staff have changed, with who, when and why. Nobody can edit or delete it."
         title="Platform log"
       />
       <ListScope>

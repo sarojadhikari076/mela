@@ -1,4 +1,12 @@
 import {
+  categoryInputSchema,
+  categoryListSchema,
+  categoryOrderSchema,
+  categorySchema,
+  categoryStarterSchema,
+} from '@mela/contracts';
+import type { CategoryList, CategoryView } from '@mela/contracts';
+import {
   Body,
   Controller,
   Delete,
@@ -11,14 +19,6 @@ import {
   Put,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiHeader, ApiNoContentResponse, ApiParam, ApiTags } from '@nestjs/swagger';
-import {
-  categoryInputSchema,
-  categoryListSchema,
-  categoryOrderSchema,
-  categorySchema,
-  categoryStarterSchema,
-} from '@ticketpulse/contracts';
-import type { CategoryList, CategoryView } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';

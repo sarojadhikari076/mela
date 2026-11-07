@@ -18,18 +18,18 @@ test.describe('the door', () => {
 
     await page.getByRole('button', { name: 'Add someone' }).click();
     await page.getByRole('button', { name: /Who/ }).click();
-    await page.getByRole('option', { name: /door@ticketpulse.com/ }).click();
+    await page.getByRole('option', { name: /door@mela.com/ }).click();
     await page.getByRole('button', { name: 'Add to this event' }).click();
-    await expect(page.getByText('door@ticketpulse.com', { exact: true })).toBeVisible();
+    await expect(page.getByText('door@mela.com', { exact: true })).toBeVisible();
     await expect(page.getByText('Any gate', { exact: true })).toBeVisible();
 
     // Managers run the whole event, so they're not asked for gates.
     await page.getByRole('button', { name: 'Add someone' }).click();
     await page.getByRole('button', { name: /Who/ }).click();
-    await page.getByRole('option', { name: /manager@ticketpulse.com/ }).click();
+    await page.getByRole('option', { name: /manager@mela.com/ }).click();
     await expect(page.getByRole('dialog').getByLabel('Gates')).toHaveCount(0);
     await page.getByRole('button', { name: 'Add to this event' }).click();
-    await expect(page.getByText('manager@ticketpulse.com', { exact: true })).toBeVisible();
+    await expect(page.getByText('manager@mela.com', { exact: true })).toBeVisible();
     await expect(page.getByText('Event manager', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Close Main gate' }).click();

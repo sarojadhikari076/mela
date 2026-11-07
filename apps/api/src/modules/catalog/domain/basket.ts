@@ -1,4 +1,4 @@
-import type { CheckoutLineInput, OrderAnswerInput, TicketTypeView } from '@ticketpulse/contracts';
+import type { CheckoutLineInput, OrderAnswerInput, TicketTypeView } from '@mela/contracts';
 
 import { BasketInvalidError, TicketsUnavailableError } from './basket-errors.js';
 

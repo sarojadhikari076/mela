@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "pnpm install --frozen-lockfile --filter @ticketpulse/dashboard...",
-  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@ticketpulse/dashboard",
+  "installCommand": "pnpm install --frozen-lockfile --filter @mela/dashboard...",
+  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@mela/dashboard",
   "ignoreCommand": "npx turbo-ignore --fallback=HEAD^1"
 }

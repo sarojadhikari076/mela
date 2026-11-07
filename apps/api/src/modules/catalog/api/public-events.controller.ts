@@ -1,12 +1,12 @@
-import { Controller, Get, Header, Param } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
-import { SkipThrottle } from '@nestjs/throttler';
 import {
   publicAvailabilitySchema,
   publicEventListSchema,
   publicEventSchema,
-} from '@ticketpulse/contracts';
-import type { PublicAvailability, PublicEvent, PublicEventList } from '@ticketpulse/contracts';
+} from '@mela/contracts';
+import type { PublicAvailability, PublicEvent, PublicEventList } from '@mela/contracts';
+import { Controller, Get, Header, Param } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Public } from '#core/authorization/policy.js';

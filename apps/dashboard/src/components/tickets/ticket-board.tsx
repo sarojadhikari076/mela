@@ -23,7 +23,7 @@ import {
   ticketCategoriesControllerRemove,
   ticketTypesControllerDuplicate,
   ticketTypesControllerSetStatus,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   CATEGORY_STARTERS,
   type CategoryStarter,
@@ -33,8 +33,8 @@ import {
   type PoolView,
   type TicketSalesState,
   type TicketStatus,
-} from '@ticketpulse/contracts';
-import { EmptyState } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 

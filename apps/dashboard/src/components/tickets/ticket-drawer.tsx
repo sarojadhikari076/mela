@@ -17,15 +17,15 @@ import {
   attempt,
   ticketTypesControllerCreate,
   ticketTypesControllerUpdate,
-} from '@ticketpulse/api-client';
+} from '@mela/api-client';
 import {
   TICKET_ITEM_TYPES,
   type CategoryView,
   type EventView,
   type OptionGroupView,
   type PoolView,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';

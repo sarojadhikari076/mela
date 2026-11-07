@@ -7,9 +7,9 @@ import {
   attempt,
   ticketCategoriesControllerCreate,
   ticketCategoriesControllerUpdate,
-} from '@ticketpulse/api-client';
-import { categoryInputSchema, type CategoryInput, type CategoryView } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/api-client';
+import { categoryInputSchema, type CategoryInput, type CategoryView } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

@@ -13,7 +13,7 @@ import {
   TextField,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Logo } from '@ticketpulse/ui';
+import { Logo } from '@mela/ui';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -76,7 +76,7 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
           Door scanner
         </Heading>
         <Paragraph className="text-neutral-300">
-          Sign in with your TicketPulse account. You’ll see the events you’ve been put on.
+          Sign in with your Mela account. You’ll see the events you’ve been put on.
         </Paragraph>
       </div>
       <Form
@@ -91,7 +91,7 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
         )}
         {needsCode && (
           <Paragraph className="text-neutral-300">
-            Open your authenticator app and enter the code for TicketPulse.
+            Open your authenticator app and enter the code for Mela.
           </Paragraph>
         )}
         {fields.map((name) => (

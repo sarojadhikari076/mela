@@ -1,5 +1,5 @@
+import type { EmailSite } from '@mela/emails';
 import { Injectable } from '@nestjs/common';
-import type { EmailSite } from '@ticketpulse/emails';
 
 import { EnvService } from '../config/env.service.js';
 

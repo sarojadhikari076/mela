@@ -3,9 +3,9 @@
 import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { attempt, organizationsControllerUpdate } from '@ticketpulse/api-client';
-import { organizationNameSchema, type OrganizationNameInput } from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+import { attempt, organizationsControllerUpdate } from '@mela/api-client';
+import { organizationNameSchema, type OrganizationNameInput } from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

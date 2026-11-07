@@ -195,6 +195,23 @@
 }
 
 /*
+ * Mela's own brand tokens. These are NOT part of the HeroUI preset above and must not be folded
+ * into it. Doc 04 carries the measurements; the short version is:
+ *
+ * - `--brand-marigold` is the identity colour, used on dark surfaces: the mark, the hero, the
+ *   bay texture, the app icon. Ink on it is 8.60:1, but **white on it is 2.01:1 and it is only
+ *   1.89:1 against the light page** -- under the 3:1 that WCAG 1.4.11 asks of a control's own
+ *   edge, so on a light background it does not even read as a shape. It is therefore never a
+ *   fill on a light surface, and text on it is always `--brand-marigold-ink`, never white.
+ * - The accent stays red, because red is the only warm colour here that carries white at 4.5:1.
+ *   Marigold is what the brand looks like; red is what you press.
+ */
+:root {
+  --brand-marigold: oklch(78% 0.167 72);
+  --brand-marigold-ink: oklch(18% 0.02 72);
+}
+
+/*
  * Organiser branding (doc 04). An organisation picks one of the ten colours in
  * `packages/contracts/src/branding.ts`, and `data-brand` on the shell says which, so the whole
  * subtree — buttons, links, focus rings, chips, charts — takes that colour instead of the house

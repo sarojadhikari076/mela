@@ -2,11 +2,11 @@
 
 import { ArrowDownToLine, Calendar, CircleExclamation, MapPin, Printer } from '@gravity-ui/icons';
 import { Button, buttonVariants, Heading, Link, Paragraph, Skeleton, Spinner } from '@heroui/react';
-import { orderTicketsControllerFind, orderTicketsControllerPdf } from '@ticketpulse/api-client';
-import { googleCalendarUrl, orderTicketsSchema, toIcs } from '@ticketpulse/contracts';
-import type { CalendarEvent, OrderTickets } from '@ticketpulse/contracts';
-import { formatLongDate, formatMoney, formatTime } from '@ticketpulse/i18n';
-import { arriveAfter, EmptyState } from '@ticketpulse/ui';
+import { orderTicketsControllerFind, orderTicketsControllerPdf } from '@mela/api-client';
+import { googleCalendarUrl, orderTicketsSchema, toIcs } from '@mela/contracts';
+import type { CalendarEvent, OrderTickets } from '@mela/contracts';
+import { formatLongDate, formatMoney, formatTime } from '@mela/i18n';
+import { arriveAfter, EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { useParams } from 'next/navigation';

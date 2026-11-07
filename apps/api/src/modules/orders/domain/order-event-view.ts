@@ -1,4 +1,4 @@
-import { orderEventSchema, type OrderEvent } from '@ticketpulse/contracts';
+import { orderEventSchema, type OrderEvent } from '@mela/contracts';
 
 type OrderEventRow = {
   id: string;

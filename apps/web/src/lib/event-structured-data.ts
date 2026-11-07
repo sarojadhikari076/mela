@@ -1,4 +1,4 @@
-import type { PublicAvailability, PublicEvent } from '@ticketpulse/contracts';
+import type { PublicAvailability, PublicEvent } from '@mela/contracts';
 
 const SALE_STATUS = {
   OPEN: 'https://schema.org/EventScheduled',

@@ -1,10 +1,10 @@
-import { Injectable, type OnModuleInit } from '@nestjs/common';
 import {
   renderSignInMethodEmail,
   renderTwoFactorChangedEmail,
   renderWelcomeEmail,
-} from '@ticketpulse/emails';
-import { formatDateTime, HOME_TIME_ZONE } from '@ticketpulse/i18n';
+} from '@mela/emails';
+import { formatDateTime, HOME_TIME_ZONE } from '@mela/i18n';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
 
 import { EmailSender } from '#core/email/email-sender.js';

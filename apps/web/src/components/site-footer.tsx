@@ -1,5 +1,5 @@
 import { Heading, Link, Paragraph } from '@heroui/react';
-import { Logo } from '@ticketpulse/ui';
+import { Logo } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
@@ -19,7 +19,7 @@ const COLUMNS: readonly { title: string; links: readonly { href: Route; label: s
   {
     title: 'Organisers',
     links: [
-      { href: '/organisers', label: 'Why TicketPulse' },
+      { href: '/organisers', label: 'Why Mela' },
       { href: '/pricing', label: 'Pricing' },
       { href: '/organisers/check-in', label: 'The door app' },
     ],
@@ -51,7 +51,7 @@ export function SiteFooter() {
             Tickets for festivals and independent events, with honest all-in prices.
           </Paragraph>
           <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
-            Organisers sell their own tickets. TicketPulse issues them on their behalf.
+            Organisers sell their own tickets. Mela issues them on their behalf.
           </Paragraph>
           {LEGAL.entityDetails && (
             <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">

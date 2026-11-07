@@ -1,8 +1,8 @@
+import { currentUserSchema } from '@mela/contracts';
+import type { CurrentUser } from '@mela/contracts';
 import { Controller, Get } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
-import { currentUserSchema } from '@ticketpulse/contracts';
-import type { CurrentUser } from '@ticketpulse/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { Authenticated } from '#core/authorization/policy.js';

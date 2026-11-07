@@ -2,9 +2,9 @@
 
 import { Flag, Plus } from '@gravity-ui/icons';
 import { Button, Chip } from '@heroui/react';
-import type { IssueCounts, IssueList, IssueSummary } from '@ticketpulse/contracts';
-import { formatCount } from '@ticketpulse/i18n';
-import { EmptyState } from '@ticketpulse/ui';
+import type { IssueCounts, IssueList, IssueSummary } from '@mela/contracts';
+import { formatCount } from '@mela/i18n';
+import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 

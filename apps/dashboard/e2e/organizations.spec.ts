@@ -1,4 +1,4 @@
-import { BRAND_COLORS, BRAND_COLOR_IDS, brandColorId } from '@ticketpulse/contracts';
+import { BRAND_COLORS, BRAND_COLOR_IDS, brandColorId } from '@mela/contracts';
 
 import {
   ADMIN,
@@ -104,8 +104,8 @@ test.describe('the brand colour', () => {
     await expect(root).toHaveAttribute('data-brand', current);
   });
 
-  test("TicketPulse's own pages keep the house colour", async ({ page }) => {
-    // The console is TicketPulse's, not an organiser's, even for someone who belongs to one.
+  test("Mela's own pages keep the house colour", async ({ page }) => {
+    // The console is Mela's, not an organiser's, even for someone who belongs to one.
     await page.goto('/platform');
     await expect(page.locator('html')).not.toHaveAttribute('data-brand');
   });

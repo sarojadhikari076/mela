@@ -7,8 +7,8 @@ import {
   changePasswordSchema,
   PASSWORD_MIN_LENGTH,
   type ChangePasswordInput,
-} from '@ticketpulse/contracts';
-import { FormTextField, Problem } from '@ticketpulse/ui';
+} from '@mela/contracts';
+import { FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
