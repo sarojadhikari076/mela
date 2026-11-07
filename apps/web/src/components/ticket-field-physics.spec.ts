@@ -4,6 +4,7 @@ import {
   AT_REST,
   createStubs,
   energy,
+  restingY,
   stepStubs,
   type Box,
   type FieldState,
@@ -21,9 +22,10 @@ const BOX: Box = { width: 320, height: 64 };
 
 const STILL: Wind = { x: 0, y: 0, vx: 0, vy: 0, inside: false };
 
-function run(stubs: Stub[], state: FieldState, frames: number, wind: Wind = STILL): void {
-  for (let frame = 0; frame < frames; frame += 1) {
-    stepStubs(stubs, BOX, state, wind, frame * 0.075);
+/** `time` is seconds, and one step is one sixtieth of one, exactly as the component runs it. */
+function run(stubs: Stub[], state: FieldState, steps: number, wind: Wind = STILL): void {
+  for (let step = 0; step < steps; step += 1) {
+    stepStubs(stubs, BOX, state, wind, step / 60);
   }
 }
 
@@ -32,7 +34,8 @@ describe('a fresh field', () => {
     const stubs = createStubs(30, BOX);
 
     for (const stub of stubs) {
-      expect(stub.y).toBeGreaterThan(BOX.height - 12);
+      // On its own floor line, which depends on how far back it lies.
+      expect(stub.y).toBeCloseTo(restingY(stub, BOX), 1);
       expect(stub.y).toBeLessThanOrEqual(BOX.height);
       expect(stub.x).toBeGreaterThanOrEqual(0);
       expect(stub.x).toBeLessThanOrEqual(BOX.width);
@@ -80,7 +83,8 @@ describe('the wind', () => {
     expect(energy(stubs)).toBeLessThan(AT_REST);
 
     for (const stub of stubs) {
-      expect(stub.y).toBeGreaterThan(BOX.height - 12);
+      // On the floor line itself, which is what the painted floor in `globals.css` matches.
+      expect(stub.y).toBeCloseTo(restingY(stub, BOX), 1);
     }
   });
 });
@@ -134,7 +138,8 @@ describe('a refusal', () => {
     expect(energy(stubs)).toBeLessThan(AT_REST);
 
     for (const stub of stubs) {
-      expect(stub.y).toBeGreaterThan(BOX.height - 12);
+      // On the floor line itself, which is what the painted floor in `globals.css` matches.
+      expect(stub.y).toBeCloseTo(restingY(stub, BOX), 1);
     }
   });
 });

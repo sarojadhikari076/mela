@@ -39,6 +39,9 @@
       #000 var(--ticket-notch)
     );
 
+  /* A little depth, so a ticket is a thing with a top and a bottom rather than a flat slab. */
+  --ticket-shade: linear-gradient(to top, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0) 62%);
+
   background: transparent;
 
   &::before {
@@ -47,7 +50,12 @@
     z-index: -1;
     inset: 0;
     border-radius: inherit;
-    background: var(--button-bg);
+    /*
+     * Colour and shading are separate properties on purpose: hover changes only the colour, and
+     * repeating the shading in the hover rule is how the two drift apart.
+     */
+    background-color: var(--button-bg);
+    background-image: var(--ticket-shade);
     mask-image: var(--ticket-mask);
     mask-composite: intersect;
     -webkit-mask-composite: source-in;
@@ -72,4 +80,40 @@
   mask-image: var(--ticket-mask);
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
+}
+
+/*
+ * The Pay button's floor, seen in perspective.
+ *
+ * The inside of this button is a shallow space with a lit front edge and a floor that falls away
+ * into the dark at a horizon 21px up — `FLOOR_NEAR` and `FLOOR_FAR` in `ticket-field-physics.ts`,
+ * which decides where each stub rests by how far back it lies. The two have to agree or the
+ * stubs rest on nothing. Above the horizon the dark lifts again, so the label is not sitting in a
+ * hole, and a vignette rounds the corners of the space off.
+ *
+ * It is the only reason this button is taller than every other one.
+ */
+.ticket-floor {
+  /*
+   * Darker than every other button. The interior is a lit space, and a space only reads as one
+   * against something deeper than the page's ordinary accent — at full brightness the floor and
+   * the back wall both washed out and the whole thing flattened.
+   */
+  --button-bg: color-mix(in oklab, var(--accent) 74%, black);
+  --button-bg-hover: color-mix(in oklab, var(--accent) 84%, black);
+  --button-bg-pressed: var(--button-bg-hover);
+
+  --ticket-shade:
+    radial-gradient(130% 150% at 50% 118%, transparent 38%, rgb(0 0 0 / 0.3) 100%),
+    linear-gradient(
+      to top,
+      rgb(255 255 255 / 0.12) 0,
+      rgb(255 255 255 / 0.05) 3px,
+      rgb(0 0 0 / 0.22) 10px,
+      rgb(0 0 0 / 0.46) 21px,
+      rgb(0 0 0 / 0.56) 28px,
+      rgb(0 0 0 / 0.34) 34px,
+      rgb(0 0 0 / 0.08) 46px,
+      rgb(0 0 0 / 0) 58px
+    );
 }

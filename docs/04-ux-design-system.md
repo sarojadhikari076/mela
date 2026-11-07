@@ -201,12 +201,23 @@ share `theme.css`, and an admin table's Save button is not a ticket. Ghost and o
 Change tickets, Report a problem — stay plain, because spending the shape on every small action
 would wear it out.
 
-### The Pay button's field
+### The field of stubs
 
-The one button that moves money is taller than the rest and holds thirty small stubs on a canvas.
+The two buttons a visitor is most asked to press — Pay in checkout, and Start selling on the
+marketing pages — are taller than the rest and hold a field of small stubs on a canvas.
 They lie on its floor at rest; a moving pointer blows them about, and harder the faster it moves;
 while the bank is being asked they turn as a tornado; and a refusal drops them and they settle
-back down. Doc 14, decision 343; `ticket-field.tsx` and `ticket-field-physics.ts` have the code.
+back down. Inside each is a shallow space seen in perspective: a floor lit along its front edge and falling
+into the dark at a horizon, with the stubs lying on it at their own distances — further back means
+higher up, smaller, and dimmer. Doc 14, decisions 343 to 345; `ticket-field.tsx` and
+`ticket-field-physics.ts` have the code. The marketing link has no pending state, so its field
+only ever rests and answers the pointer.
+
+**It is a falling-plate model, not a particle toy** (decision 344). Air is a velocity field and
+drag acts on motion relative to it; a plate's drag and lift depend on its angle to the flow, which
+is why a stub swoops rather than dropping; its own spin drives the flutter; and the turbulence is
+curl noise, so nothing collects in a gutter. One call is one fixed 1/60s step, so the field moves
+at the same speed on a 120Hz phone as on a 60Hz laptop.
 
 It keeps the same three rules the confirmation burst keeps. **It ends:** frames are only asked for
 while something is moving, and the physics has a spec that proves the field comes to rest — the

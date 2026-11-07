@@ -7,17 +7,30 @@ import {
   AT_REST,
   createStubs,
   energy,
+  liftOf,
+  LYING_FLAT,
+  restingY,
+  scaleFor,
   stepStubs,
+  STEP_HZ,
   type Box,
   type FieldState,
   type Stub,
   type Wind,
 } from './ticket-field-physics';
 
-const COUNT = 30;
-const TURN_PER_FRAME = 0.075;
-/** How much of the pointer's last move survives into the next frame, so a gust decays. */
+/**
+ * How many stubs a button gets, from how wide it is. The Pay button is around 420px and the
+ * marketing link 186px, and one fixed number makes one of them sparse and the other a solid mat.
+ */
+const PER_PIXEL = 1 / 10;
+const FEWEST = 14;
+const MOST = 60;
+/** How much of the pointer's last move survives into the next step, so a gust dies away. */
 const GUST_DECAY = 0.72;
+const STEP = 1 / STEP_HZ;
+/** A tab that was in the background hands back an enormous delta; spending it would teleport. */
+const LONGEST_CATCH_UP = 0.1;
 
 export type TicketFieldProps = { state: FieldState };
 
@@ -49,18 +62,72 @@ function stubPath(context: CanvasRenderingContext2D, width: number, height: numb
   context.closePath();
 }
 
+/**
+ * How much light reaches a stub: the front of the floor is lit, the horizon is not.
+ *
+ * Kept low because these overlap. Translucent white stacked four deep is just white, and a heap
+ * of stubs against a wall should still read as stubs.
+ */
+function brightness(depth: number): number {
+  return 0.46 - 0.26 * depth;
+}
+
+/**
+ * The whole of the perspective, and why it reads as a floor rather than as a wall of cards.
+ *
+ * - **Foreshortening.** A ticket lying on the ground, seen from a low camera, is a sliver. Drawing
+ *   it at full height is what made the field look like cards standing up and facing the reader.
+ *   As a stub lifts off the floor it stands up out of the squash, which is also what a real one
+ *   does as it turns into view.
+ * - **Convergence.** The floor narrows towards the horizon, so a stub's drawn position is pulled
+ *   towards the middle by its own scale. Without it, the far row is as wide as the near one and
+ *   the eye reads the whole thing as flat.
+ * - **Contact.** Something resting on a floor darkens the floor beneath it. Without a shadow,
+ *   every stub looks pasted on rather than lying down.
+ */
 function paint(context: CanvasRenderingContext2D, stubs: Stub[], box: Box): void {
   context.clearRect(0, 0, box.width, box.height);
-  context.fillStyle = 'rgba(255, 255, 255, 0.3)';
 
+  const middle = box.width / 2;
+
+  // `stubs` is sorted back to front, so drawing in order lets the near ones cover the far ones.
   for (const stub of stubs) {
+    const scale = scaleFor(stub);
+    const lift = liftOf(stub, box);
+    const squash = LYING_FLAT + (1 - LYING_FLAT) * lift;
+    const x = middle + (stub.x - middle) * scale;
+
+    if (lift < 0.95) {
+      context.save();
+      context.globalAlpha = (1 - lift) * 0.4;
+      context.fillStyle = '#000';
+      context.beginPath();
+      context.ellipse(
+        x,
+        restingY(stub, box) + stub.height * scale * LYING_FLAT * 0.4,
+        stub.width * scale * 0.5,
+        stub.height * scale * LYING_FLAT * 0.6,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      context.fill();
+      context.restore();
+    }
+
     context.save();
-    context.translate(stub.x, stub.y);
+    context.translate(x, stub.y);
+    context.scale(scale, scale * squash);
     context.rotate(stub.angle);
+    context.fillStyle = `rgba(255, 255, 255, ${String(brightness(stub.depth))})`;
     stubPath(context, stub.width, stub.height);
     context.fill();
     context.restore();
   }
+}
+
+function countFor(box: Box): number {
+  return Math.max(FEWEST, Math.min(MOST, Math.round(box.width * PER_PIXEL)));
 }
 
 type Live = { state: FieldState; isReduced: boolean };
@@ -79,7 +146,9 @@ function startField(
   const wind: Wind = { x: 0, y: 0, vx: 0, vy: 0, inside: false };
   let stubs: Stub[] = [];
   let frame: number | null = null;
-  let turn = 0;
+  let time = 0;
+  let last = 0;
+  let carry = 0;
 
   const measure = () => {
     const rect = button.getBoundingClientRect();
@@ -92,18 +161,34 @@ function startField(
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
   };
 
-  const run = () => {
+  /**
+   * A fixed step, with the leftover carried. The model is written in units of one step, so a
+   * 120Hz display would otherwise run the whole field at double speed, and a frame dropped under
+   * load would make a gust skip.
+   */
+  const run = (now: number) => {
     const { state, isReduced } = live.current;
 
-    turn += state === 'working' ? TURN_PER_FRAME : 0;
-    stepStubs(stubs, box, state, wind, turn);
+    carry += last === 0 ? STEP : Math.min((now - last) / 1000, LONGEST_CATCH_UP);
+    last = now;
+
+    while (carry >= STEP) {
+      time += STEP;
+      stepStubs(stubs, box, state, wind, time);
+      wind.vx *= GUST_DECAY;
+      wind.vy *= GUST_DECAY;
+      carry -= STEP;
+    }
+
     paint(context, stubs, box);
-    wind.vx *= GUST_DECAY;
-    wind.vy *= GUST_DECAY;
 
     const busy = !isReduced && (state === 'working' || wind.inside || energy(stubs) > AT_REST);
 
     frame = busy ? requestAnimationFrame(run) : null;
+
+    if (frame === null) {
+      last = 0;
+    }
   };
 
   const wake = () => {
@@ -147,7 +232,7 @@ function startField(
   });
 
   measure();
-  stubs = createStubs(COUNT, box);
+  stubs = createStubs(countFor(box), box);
   paint(context, stubs, box);
   resize.observe(button);
   button.addEventListener('pointermove', onMove);
@@ -189,7 +274,8 @@ export function TicketField({ state }: TicketFieldProps) {
 
   useEffect(() => {
     const element = canvas.current;
-    const button = element?.closest('button');
+    // A link on the marketing pages, a button in checkout; both are the box the field lies in.
+    const button = element?.closest<HTMLElement>('button, a');
     const context = element?.getContext('2d');
 
     if (!element || !button || !context) {

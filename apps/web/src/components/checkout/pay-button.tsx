@@ -4,7 +4,7 @@ import { CircleXmark, Lock } from '@gravity-ui/icons';
 import { Button, Spinner } from '@heroui/react';
 import { Shown, swapFrom } from '@ticketpulse/ui';
 
-import { TicketField } from './ticket-field';
+import { TicketField } from '../ticket-field';
 
 type Showing = 'ready' | 'working' | 'failed';
 
@@ -37,7 +37,7 @@ export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProp
   return (
     <Button
       // Taller than every other button, because the stubs need a floor to settle on.
-      className="press h-16 text-base"
+      className="press ticket-floor h-16 text-base"
       fullWidth
       isDisabled={!isReady}
       isPending={isPaying}

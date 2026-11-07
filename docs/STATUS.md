@@ -21,18 +21,20 @@ measured rather than argued:
 - **Swapping a padlock for a spinner moved the label 4px as a buyer committed**, because HeroUI
   gives icons `-mx-0.5` and excludes the spinner. `swap-slot` and `swap-label` are fixed stacks.
 - **The notched stub was never used where a ticket is actually bought.** Every primary and
-  tertiary storefront button now wears it, as a `mask` on a layer *behind* the button — masking
-  the button itself would clip the focus ring off every keyboard user's primary action.
+  tertiary storefront button wears it now, as a `mask` on a layer *behind* the button: masking the
+  button itself would clip the focus ring off every keyboard user's primary action.
 
-**The Pay button holds a field of thirty stubs** on a canvas: on the floor at rest, blown by a
-moving pointer, a tornado while the bank is asked, settling when a card is refused. Canvas 2D and
-no dependency, because decisions 316 and 318 keep three.js off checkout. Two specs cover it, and
-writing them found three defects — a field that never came to rest, a `Loading` leaking into the
-button's accessible name from HeroUI's spinner, and a cleared canvas left blank because nothing
-was moving to redraw it.
+**Pay and Start selling hold a field of stubs** on a canvas, in a shallow space seen in
+perspective: on the floor at rest, blown by a moving pointer, a tornado while the bank is asked,
+settling when a card is refused (decisions 343 to 345). Canvas 2D and
+no dependency, and a falling-plate model rather than a particle toy (decision 344): orientation
+decides a stub's drag and lift, its own spin drives the flutter, turbulence is curl noise. Two
+specs cover it, and writing them found three defects — a field that never came to rest, a
+`Loading` leaking into the button's accessible name from HeroUI's spinner, and a cleared canvas
+left blank because nothing was moving to redraw it.
 
-**Doc 18 is complete** (decisions 332 to 340), including the finding that **every test run before
-it exercised `apps/api/dist/core/**` and not the source**.
+**Doc 18 is complete** (decisions 332 to 340), including that **every test run before it
+exercised `apps/api/dist/core/**` and not the source**.
 
 ## Next step
 
