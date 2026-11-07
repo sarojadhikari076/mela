@@ -39,6 +39,14 @@ Fixes from that review are new local commits. Record what was tested and any kno
 
 Coverage percentage is not a target. Confidence in the riskiest behaviour is.
 
+**Which is why only four areas have a coverage floor.** `pnpm coverage` runs the API's unit and
+integration suites together and fails if money, inventory, auth or tenancy has lost coverage, at
+the numbers in `apps/api/vitest.config.ts`. Each is the integer floor of what was measured, so a
+fall fails the build and a rise has to be recorded there — the diff is the evidence, the same
+bargain as `.eslint-ratchet.json`. A threshold on a module nobody has thought about is a number
+somebody raises to make a build pass, so the rest of the codebase has only a floor for the whole.
+It needs Docker, as the integration suite does, and CI runs it in place of `test:integration`.
+
 | Layer | Tool | Scope |
 |---|---|---|
 | Static | TypeScript, ESLint, dependency-cruiser | Types and module boundaries |

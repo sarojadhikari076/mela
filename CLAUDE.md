@@ -73,6 +73,7 @@ Run these from the repository root.
 | `pnpm check` | Formatting, migration SQL, lint, types, module boundaries and unit tests. **Stop `pnpm dev` first:** it rebuilds `apps/api`, and a running dev stack shares that output |
 | `pnpm test` | Unit tests |
 | `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker, and `pnpm dev` stopped |
+| `pnpm coverage` | The unit and integration suites together, failing if money, inventory, auth or tenancy has lost coverage. Needs Docker. The floors live in `apps/api/vitest.config.ts` |
 | `pnpm test:e2e` | Playwright tests in a real browser, for the dashboard and the door app, against production builds it starts itself, 3 files at a time, on a `ticketpulse_e2e` database it creates and drops each run. About 5 minutes plus the build. Needs Docker. **It runs on its own ports, 3100 to 3102 and 4100, so `pnpm dev` can stay up and the owner can keep testing; the dev API restarts for a couple of seconds during the run's build.** First run on a machine: `pnpm --filter @ticketpulse/dashboard exec playwright install chromium` |
 | `pnpm test:e2e:dev` | The same tests one at a time against a running `pnpm dev`. Slower, but needs no build. **This one writes to the development database.** Pass a spec's path to run one file |
 | `pnpm build` | Builds every package and app. Needs `pnpm dev` stopped, for the reason above |

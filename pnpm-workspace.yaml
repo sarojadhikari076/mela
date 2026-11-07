@@ -148,6 +148,8 @@ catalog:
 
   # Testing
   vitest: 5.0.5
+  # Matches vitest exactly: it is published from the same repository on the same day.
+  '@vitest/coverage-v8': 5.0.5
   fast-check: 4.10.2
   '@playwright/test': 1.64.1
   '@axe-core/playwright': 4.14.0

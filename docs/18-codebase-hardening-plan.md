@@ -671,7 +671,32 @@ Target about 1,560 tests, with integration deliberately held flat near 800, beca
   pricing package is never told; `checkout/domain/checkout-view.spec.ts` holds that a lapsed hold
   reads as expired on the server's clock and that each line total lands against its own line.
 
-**Still to do: items 5, 6, 7.**
+- **Item 7 found that the suites were testing the build output, not the source.** Setting up the
+  per-glob thresholds meant reading the numbers, and 26 files in `src/core/**` read 0% —
+  `tenant-context.ts`, `clock.ts`, `policy.ts`, all of them exercised by every test in the suite.
+  The cause is in doc 20 and it is not a coverage bug: `#core/*` resolved to `dist/`, because
+  `resolve.conditions` is Vite's *client* environment and a `node` project reads
+  `ssr.resolve.conditions`. A `resolve.alias` for that one specifier fixes it, and the suites now
+  need no build: with `dist` moved aside they pass, where before they could not even load. The
+  same 1281 tests measure **94.4% statements against 89.6%**.
+- **The floors are in `apps/api/vitest.config.ts`, on the four areas item 7 names and nothing
+  else**, each the integer floor of the measurement: money (`payments` 84/69, `refunds` 96/85,
+  `orders` 98/90, `checkout` 96/85 statements/branches), inventory (99/88), auth
+  (`core/authorization` **100 across the board**, `identity` 88/66), tenancy (94/85), plus 94/81
+  for everything. `pnpm coverage` runs it and CI runs that in place of `test:integration`. Proved
+  by raising the tenancy floor to 99 and watching three lines fail.
+- **Item 6's premise does not hold, and the measurement is why.** `catalog/domain` is 95 of the
+  API's 401 unit tests, not "142 ... a third", and it is the **best-covered** part of the
+  codebase: 97.6% statements, 98.2% branches. Read through, each of those tests names a distinct
+  rule — a boundary (low stock *at* a tenth of capacity, not above), a precedence (low stock
+  before a closing window), a release chain one link at a time, a cycle that must not hang, health
+  data kept off a printed ticket while still being charged for. There is nothing to delete that
+  would not lose a rule, and deleting good tests to move a ratio is how a suite stops being worth
+  running. The `emails.spec.tsx` half is 22 exact assertions, 15 of them subject lines — which are
+  the specification of what lands in an inbox, not incidental copy — and item 6 made it
+  conditional on a copy review that has not happened.
+
+**Still to do: item 5.**
 
 1. **Fix the latent order-dependence first.** `HoldsRepository.expireDue` is a global unscoped sweep, correct for production, called in tests with a clock mocked 16 minutes forward while 43 other files run in parallel on one database. `RefundSettlement.sweep()` and `RefundRunsService.advance()` are likewise global. `refunds.test.ts`, 1,352 lines, reassigns its file-level fixtures mid-file and hides must-have test 8 inside itself.
 2. **Shared factories.** 131 of 205 clones are integration-test setup, with 14 files sharing one identical 14-line block and the ticket-type payload repeated 20 times. `test/support` already exists. This deletes about 900 lines and 21 casts.

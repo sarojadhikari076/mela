@@ -20,7 +20,7 @@ import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
  * and keeps the resolved value, which `mockReset()` alone does not — that drops the
  * implementation, and the next send returns `undefined` where a `Promise` was awaited.
  */
-export const EMAIL_SITE: EmailSite = {
+const EMAIL_SITE: EmailSite = {
   webUrl: 'http://localhost:3000',
   dashboardUrl: 'http://localhost:3001',
 };

@@ -12,19 +12,20 @@
     }
   },
   "scripts": {
+    "boundaries": "depcruise src --config .dependency-cruiser.cjs",
     "build": "bash build.sh",
     "dev": "tsc -p tsconfig.build.json && concurrently --kill-others --names build,http,worker \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch --env-file-if-exists=../../.env dist/main-http.js\" \"node --watch --env-file-if-exists=../../.env dist/main-worker.js\"",
-    "start:http": "node dist/main-http.js",
-    "start:worker": "node dist/main-worker.js",
+    "lint": "eslint .",
+    "openapi": "node --env-file=../../.env.example dist/openapi.js ../../packages/api-client/openapi.json",
+    "platform:grant": "node --env-file-if-exists=../../.env dist/grant-platform-role.js",
     "seed": "node --env-file-if-exists=../../.env dist/seed.js",
     "seed:clean": "node --env-file-if-exists=../../.env dist/seed.js --remove-test-data",
-    "openapi": "node --env-file=../../.env.example dist/openapi.js ../../packages/api-client/openapi.json",
-    "lint": "eslint .",
-    "typecheck": "tsc",
-    "boundaries": "depcruise src --config .dependency-cruiser.cjs",
+    "start:http": "node dist/main-http.js",
+    "start:worker": "node dist/main-worker.js",
     "test": "vitest run --project unit",
+    "test:coverage": "vitest run --coverage",
     "test:integration": "vitest run --project integration",
-    "platform:grant": "node --env-file-if-exists=../../.env dist/grant-platform-role.js"
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
@@ -75,6 +76,7 @@
     "@types/pdfkit": "catalog:",
     "@types/qrcode": "catalog:",
     "@types/supertest": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "concurrently": "catalog:",
     "dependency-cruiser": "catalog:",
     "eslint": "catalog:",

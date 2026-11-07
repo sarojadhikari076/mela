@@ -34,8 +34,8 @@ export type EventPayload = z.input<typeof eventInputSchema>;
 export type TicketTypePayload = z.input<typeof ticketTypeInputSchema>;
 export type BuyerPayload = z.input<typeof checkoutDetailsSchema>;
 
-export const EVENT_STARTS_AT = '2030-07-02T15:00:00.000Z';
-export const EVENT_ENDS_AT = '2030-07-04T22:00:00.000Z';
+const EVENT_STARTS_AT = '2030-07-02T15:00:00.000Z';
+const EVENT_ENDS_AT = '2030-07-04T22:00:00.000Z';
 
 /** A valid event, in draft: it has no refund policy, so it cannot be published yet. */
 export const eventPayload = (change: Partial<EventPayload> = {}): EventPayload => ({

@@ -41,10 +41,10 @@ building that pattern.
 
 **Still to do, in order:**
 
-1. **Doc 18's Phase 5 remainder**: component tests with Vitest browser mode and msw, trimming
-   the over-tested `catalog/domain`, and per-glob coverage thresholds. Items 1 to 4 are done:
-   shared test support took 830 lines and 29 casts, and item 4's named gaps were mostly a coverage
-   artefact — but `exportSalesByEvent` was formatting money as a float, six times in four services.
+1. **Doc 18's Phase 5 remainder is item 5 alone**: component tests with Vitest browser mode and
+   msw. Items 1 to 4, 6 and 7 are done, and **item 7 found that every suite was testing
+   `apps/api/dist/core/**` and not the source** (doc 20). Fixed with an alias; the suites need no
+   build now, and the same 1281 tests measure 94.4% statements against 89.6%.
 2. **Phase 1's last two ratchets**: `jsx-no-leaked-render` (304) and `naming-convention` (35).
 3. **The release gate** (doc 12). `docs/runbooks/first-deployment.md` has every step; what is
    left needs the owner's accounts and a domain.

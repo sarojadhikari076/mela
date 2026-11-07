@@ -29,7 +29,8 @@ jobs:
       - name: Fail if a package imports in the wrong direction
         run: pnpm boundaries
       - run: pnpm turbo run lint typecheck boundaries test build
-      - run: pnpm turbo run test:integration
+      - name: Integration tests, with the coverage floors for money, inventory, auth and tenancy
+        run: pnpm coverage
       - name: Fail if the API changed without regenerating its contract
         run: |
           pnpm openapi

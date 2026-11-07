@@ -41,7 +41,8 @@
     "knip": "knip",
     "duplicates": "jscpd apps packages",
     "lint:ratchet": "node scripts/lint-ratchet.mjs",
-    "measure:js": "node scripts/measure-page-js.mjs"
+    "measure:js": "node scripts/measure-page-js.mjs",
+    "coverage": "turbo run test:coverage"
   },
   "//lint-staged": "Configured in lint-staged.config.mjs, which needs a function to group files by workspace.",
   "devDependencies": {

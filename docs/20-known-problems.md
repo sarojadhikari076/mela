@@ -9,6 +9,30 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
+- **Every test run before 7 November 2026 exercised `apps/api/dist/core/**`, not the source.**
+  `#core/*` is a Node subpath import whose `package.json` entry is
+  `{ "source": "./src/core/*.ts", "default": "./dist/core/*.js" }`, and `vitest.config.ts` set
+  `resolve.conditions` to ask for `source`. That setting is Vite's **client** environment —
+  browser mode and jsdom. A Vitest project in the `node` environment resolves through
+  `ssr.resolve.conditions`, which defaults to `import` and `default` and inherits nothing, so
+  `source` was never asked for and `default` won.
+  **Proved, not inferred**: `dist/core/time/clock.js` was edited to export a different value from
+  the source's, and the test read the `dist` one. With the setting removed and `dist` moved aside,
+  every suite failed with `Cannot find module '#core/tenancy/tenant-context.js'`.
+  **Fixed** with a `resolve.alias` for that one specifier, so the suites run the TypeScript and
+  need no build at all. `ssr.resolve.conditions` is the documented fix and breaks 57 suites with
+  `Class extends value [object Module] is not a constructor`, because the condition reaches every
+  dependency and not only ours.
+  **What it cost.** Nothing visibly: `pnpm dev`'s watcher keeps `dist` within a second of the
+  source, so in practice the two matched, and all 1281 tests pass either way. What it hid was the
+  coverage of 26 files in `src/core/**` — they read 0% because the report's `include` names
+  `src/**/*.ts` and the loaded file was in `dist/`. Reading that as a test gap is the mistake this
+  entry exists to prevent: `core/tenancy` is 94%, `core/authorization` is 100%. The whole API
+  measures 94.4% statements now, where the same suites measured 89.6%.
+  **What to check if it comes back.** `pnpm --filter @ticketpulse/api test:coverage`, then look at
+  `src/core/tenancy/tenant-context.ts` in `apps/api/coverage/coverage-summary.json`. A 0 there
+  means the alias has stopped matching.
+
 - **The event page's LCP is 4.72s against doc 11's 2.0s budget.** Measured on 6 November 2026
   from a production build with Lighthouse's mobile throttling — a 412 by 823 phone, four times
   slower CPU, 150ms latency and 1.6Mbps. Doc 11 used to record 1.68s, which does not reproduce.
