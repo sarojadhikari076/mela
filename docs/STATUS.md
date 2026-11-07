@@ -51,8 +51,8 @@ decision 003 or 041 — or serving the image so it does not queue, which nobody 
 **Still to do: the release gate** (doc 12, `runbooks/first-deployment.md`): the owner's accounts,
 a domain, Turnstile's two keys and `SUPPORT_EMAIL`.
 
-**For the owner:** doc 19's "The buttons that commit, and the ticket shape" section says what to
-look at, including what reduced motion should leave behind.
+**For the owner:** doc 19's two sections, "The buttons that commit, and the ticket shape" and
+"The field of stubs inside a button", say what to look at and how to tell it has broken.
 
 ## Local data and test data
 
