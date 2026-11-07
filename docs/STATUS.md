@@ -12,7 +12,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The storefront's buttons were rebuilt** (decisions 341 to 345). Three findings drove it, each
+**The storefront's buttons were rebuilt** (decisions 341 to 346). Three findings drove it, each
 measured rather than argued:
 
 - **Every button in all three apps answered a finger 3.5x slower than our own rule.** HeroUI
@@ -24,13 +24,13 @@ measured rather than argued:
   tertiary storefront button wears it now, as a `mask` on a layer *behind* the button: masking the
   button itself would clip the focus ring off every keyboard user's primary action.
 
-**Pay and Start selling hold a field of stubs** on a canvas, in a shallow space seen in
-perspective: on the floor at rest, blown by a moving pointer, a tornado while the bank is asked,
-settling when a card is refused. Canvas 2D, no dependency, and a falling-plate model rather than a
-particle toy (decisions 343 to 345) — orientation decides a stub's drag and lift, its own spin
-drives the flutter, turbulence is curl noise. Two specs cover it, and writing them found three
-defects: a field that never came to rest, a `Loading` leaking into the button's accessible name
-from HeroUI's spinner, and a cleared canvas left blank because nothing was moving to redraw it.
+**Pay and Start selling hold a field of stubs** on a canvas, in a lamplit space seen in
+perspective — an oval pool thrown onto a dark floor, lighting the stubs and the floor from one
+source. They lie there at rest, blow about under a moving pointer, turn as a tornado while the
+bank is asked, and settle when a card is refused. Canvas 2D, no dependency, and a falling-plate
+model rather than a particle toy (decisions 343 to 346). Two specs cover it, and writing them
+found three defects: a field that never came to rest, a `Loading` leaking into the button's
+accessible name from HeroUI's spinner, and a canvas left blank because nothing redrew it.
 
 **Doc 18 is complete** (decisions 332 to 340), including that **every test run before it used
 `apps/api/dist/core/**` and not the source**.
@@ -71,7 +71,7 @@ Newest first. Keep the last three, a sentence or two each. `git log` is the full
 - Rebuilt the storefront's buttons: the press HeroUI had wrong, fixed-width stacks so a button
   cannot resize under a finger, the notched ticket shape on every call to action, and a canvas
   field of stubs inside Pay and Start selling — a floor seen in perspective, blown by the pointer
-  and turning as a tornado while the bank is asked. Decisions 341 to 345.
+  and turning as a tornado while the bank is asked. Decisions 341 to 346.
 - Finished doc 18: Phase 5's test work, Phase 1's last two rules — one adopted as an error, one
   rejected with the measurement — Phase 6's budget measured properly, and Phase 4's one live
   table, which found a hydration mismatch and an e2e worker leak. Decisions 332 to 340.
