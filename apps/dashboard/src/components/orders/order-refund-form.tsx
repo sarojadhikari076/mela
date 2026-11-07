@@ -107,7 +107,9 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
     if (kind === 'AMOUNT') {
       const amountMinor = parseAmount(typedAmount);
 
-      return amountMinor ? { kind, amountMinor } : null;
+      // Null is "not a number yet" and zero is "£0.00", and both leave nothing to refund — but
+      // they are different things, and truthiness said so only by accident.
+      return amountMinor !== null && amountMinor > 0 ? { kind, amountMinor } : null;
     }
 
     if (kind === 'FULL') {

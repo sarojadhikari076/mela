@@ -194,15 +194,25 @@ fall fails too, so slack cannot accumulate. Today's baseline is **272 across 148
 |---|---|---|
 | Inline parameter object types | 419, measured again at 422 | **Done** in Phase 2, slice 2, and now an error |
 | Native semantic JSX (`p`, headings, `dl`, `ul`) | 372 | Allow-list the justified cases; the target is the 43 typography ones |
-| `jsx-no-leaked-render` | 304 | Use the default, not the ternary-only option |
+| `jsx-no-leaked-render` | 304, measured again at 326 | **Rejected** on 7 November 2026. See below |
 | `import-x/order` | 110 | **Done** in Phase 2, slice 2, and now an error |
 | `max-lines-per-function` | 108 | |
 | `max-lines` at 300 | 43 files | |
 | `complexity` | 41 | |
-| `naming-convention` | 35 | |
+| `naming-convention` | 35, and **zero** once the vocabulary that is not ours is left alone | **Done** on 7 November 2026, as an error rather than a ratchet |
 | `max-params` | 52 | Exclude Nest constructors, which are 50 of them |
 
 ### Rejected, with reasons
+
+**`jsx-no-leaked-render`** (326 violations, no bug class that is not already caught). The bug is
+`{count && <Thing/>}` rendering a literal `0` above an empty table, which this product hits
+constantly — and the relaxed `strict-boolean-expressions` already on the ratchet catches exactly
+that. Proved with a three-line component: on `{count && …}` and `{items.length && …}` both rules
+fire, and on the safe `{name && …}` only `jsx-no-leaked-render` does. So all 326 of its extra
+warnings are the case that cannot leak anything, because React renders `''` as nothing. It is also
+auto-fixable, and the fix rewrites every one of them to `{name ? <X/> : null}` — wordier at 326
+call sites for no change in behaviour. `eslint-plugin-react` was added for this one rule and
+removed again with it.
 
 `explicit-module-boundary-types` (506 violations, no bug class), strict `strict-boolean-expressions` (447), `noPropertyAccessFromIndexSignature` (134, route params only). The **relaxed** boolean form is 40 violations and keeps the one real bug class, truthiness on nullable numbers, which matters for zero quantities and zero prices: adopt that instead.
 
@@ -716,6 +726,33 @@ Target about 1,560 tests, with integration deliberately held flat near 800, beca
   storefront's build, so the worker lives in `test/public` and Vite's `publicDir` points there.
 
 **Phase 5 is complete.**
+
+### Phase 6's finding, corrected on 7 November 2026
+
+Phase 6 concluded that "the gap is not closable by configuration" and that closing it meant the
+event page not using HeroUI. The first half is right and the second half was aimed at the wrong
+page. Setting doc 11's budgets properly meant measuring what each page actually owns:
+
+| Page | Its own first-load JS |
+|---|---|
+| `/organisers` | 1.2 KB |
+| `/pricing` | 3.5 KB |
+| `/` | 6.6 KB |
+| the event page | **18.1 KB** |
+| `/find-tickets` | **45.6 KB** |
+
+Against a **shared baseline of 293.2 KB** that every storefront page loads. Three measurements
+settle it: thirteen of the event page's seventeen chunks are shared; a route rendering one
+`<main>` and importing nothing is **301.4 KB**; and removing the header, the footer and
+`ThemeProvider` from the shared layout made `/terms` **bigger**, at 300.3 KB. Deferring the theme
+switcher with `next/dynamic` — the lever that worked for `OptionField` — moved nothing either.
+
+So the 200 KB budget was 100 KB below an empty page of this stack, and no change to the event
+page could ever have reached it. Decision 338 replaces it with the two numbers above, and
+`scripts/measure-page-js.mjs --shared-with` is how they are measured. **The next real lever is
+`/find-tickets`**, where 35.7 KB of its 45.6 is Zod's whole runtime, shipped so one email field is
+checked against the shared schema; `zod/mini` keeps doc 00's rule 8 and loses most of the bytes,
+and it is a change to every schema in `packages/contracts` rather than a budget decision.
 
 1. **Fix the latent order-dependence first.** `HoldsRepository.expireDue` is a global unscoped sweep, correct for production, called in tests with a clock mocked 16 minutes forward while 43 other files run in parallel on one database. `RefundSettlement.sweep()` and `RefundRunsService.advance()` are likewise global. `refunds.test.ts`, 1,352 lines, reassigns its file-level fixtures mid-file and hides must-have test 8 inside itself.
 2. **Shared factories.** 131 of 205 clones are integration-test setup, with 14 files sharing one identical 14-line block and the ticket-type payload repeated 20 times. `test/support` already exists. This deletes about 900 lines and 21 casts.

@@ -24,10 +24,10 @@ statements, 22 storefront component tests, 176 browser tests, `pnpm check`, `pnp
   machine, six operations shipped in `openapi.json` with no success response, and 201 native
   `<p>`/`<h*>` tags at a different line height from the wrappers beside them. Phase 5 found a
   fourth: `(minor / 100).toFixed(2)` formatted money as a float in four services.
-- **Phase 6's finding is a negative one.** Two of doc 18's three levers make the event page
-  *bigger* — measured and reverted. It is 311.3 KB against a 200 KB budget and **its LCP is 4.72s
-  against 2.0s**, not the 1.68s doc 11 claimed. Closing the gap means the event page not using
-  HeroUI, which is the owner's call.
+- **Phase 6's budget was measuring the wrong thing, and is fixed.** The event page's own
+  JavaScript is **18.1 KB**; the other 293 KB is a baseline every storefront page shares and no
+  page can change. The 200 KB budget was 100 KB below an empty Next.js page. Two numbers now
+  (decision 338), both gated. **LCP is still 4.72s against 2.0s.**
 - **Phase 7 is complete, both owner-blocked items built behind settings**: Turnstile guards
   checkout once its keys exist, platform actions email once `SUPPORT_EMAIL` does. Both are tested
   in the off position first, which is every deployment today.

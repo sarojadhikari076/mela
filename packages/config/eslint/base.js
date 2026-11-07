@@ -71,6 +71,54 @@ export const CHECKED_STANDARDS = {
         'for every inline parameter shape.',
     },
   ],
+  /**
+   * Doc 18's Phase 1 listed this at 35 violations and expected a ratchet. Measured properly it is
+   * **zero**, so it is an error like the rest of this set — but only once the vocabulary that is
+   * not ours is left alone, and that is most of the rule's configuration:
+   *
+   * - **Every key and method of an object or type**, because those names come from somewhere else
+   *   far more often than from us: Prisma's `_sum` and `_count`, Turnstile's `expired-callback`,
+   *   the kebab-case email template names that Resend sees as tags, and a `Record` keyed by a
+   *   contract's enum values. A first pass without these flagged 50 things and every one of them
+   *   was a name we do not own.
+   * - **`UPPER_CASE` on a parameter**, for the destructured environment: `{ NODE_ENV }` and
+   *   `{ STRIPE_SECRET_KEY }` are shouted by universal convention, which `env.ts` follows.
+   * - **`PascalCase` on a variable, function and parameter**, because a React component is one.
+   *
+   * What is left is the part that is ours: a type is `PascalCase`, a value is `camelCase` or a
+   * constant, an enum member is shouted. An `I`-prefixed interface or a `snake_case` local now
+   * fails the build.
+   */
+  '@typescript-eslint/naming-convention': [
+    'error',
+    { selector: 'default', format: ['camelCase'], leadingUnderscore: 'allow' },
+    {
+      selector: 'variable',
+      format: ['camelCase', 'UPPER_CASE', 'PascalCase'],
+      leadingUnderscore: 'allow',
+    },
+    { selector: 'function', format: ['camelCase', 'PascalCase'] },
+    {
+      selector: 'parameter',
+      format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
+      leadingUnderscore: 'allow',
+    },
+    { selector: 'parameterProperty', format: ['camelCase'], trailingUnderscore: 'allow' },
+    { selector: 'typeLike', format: ['PascalCase'] },
+    { selector: 'typeParameter', format: ['PascalCase'] },
+    { selector: 'enumMember', format: ['UPPER_CASE'] },
+    {
+      selector: [
+        'objectLiteralProperty',
+        'objectLiteralMethod',
+        'typeProperty',
+        'typeMethod',
+        'classProperty',
+      ],
+      format: null,
+    },
+    { selector: 'import', format: ['camelCase', 'PascalCase'] },
+  ],
   // Pino is the only logger (doc 10). A stray console line reaches no log aggregator.
   'no-console': 'error',
   'max-depth': ['error', 4],

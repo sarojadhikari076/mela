@@ -14,7 +14,15 @@
  * figure is what a browser downloads. A link's prefetch is deliberately not counted — it is the
  * next page's weight, not this one's.
  *
+ * **Two numbers, not one** (added 7 November 2026). Thirteen of the event page's seventeen chunks
+ * are the same files every other page loads, so a single total says almost nothing about the
+ * page: a route rendering one `<main>` and nothing else measured 301.4 KB, and the event page
+ * 311.6 KB. `--shared-with <url>` names a reference route, and the output then separates what the
+ * whole storefront costs from what this page adds — which is the figure a regression shows up in.
+ *
  *   node scripts/measure-page-js.mjs http://localhost:3000/e/riverside-festival-2027
+ *   node scripts/measure-page-js.mjs http://localhost:3000/e/riverside-festival-2027 \
+ *     --shared-with http://localhost:3000/terms --max 20
  */
 import { gzipSync } from 'node:zlib';
 
@@ -35,46 +43,85 @@ async function sizeOf(url) {
   return gzipSync(Buffer.from(await response.arrayBuffer()), { level: 6 }).byteLength;
 }
 
+/** The script URLs a document asks for: its own `<script src>` and the chunks it preloads. */
+async function scriptsOf(pageUrl) {
+  const page = await fetch(pageUrl, { headers: { 'Accept-Encoding': 'gzip' } });
+
+  if (!page.ok) {
+    throw new Error(`${pageUrl} answered ${String(page.status)}`);
+  }
+
+  const html = await page.text();
+  const origin = new URL(pageUrl).origin;
+  const urls = new Set();
+
+  for (const [, src] of html.matchAll(SCRIPT)) {
+    urls.add(new URL(src, origin).href);
+  }
+
+  for (const [whole, href] of html.matchAll(PRELOAD)) {
+    if (AS_SCRIPT.test(whole)) {
+      urls.add(new URL(href, origin).href);
+    }
+  }
+
+  return urls;
+}
+
 const args = process.argv.slice(2);
 const pageUrl = args.find((arg) => !arg.startsWith('--'));
-const maxAt = args.indexOf('--max');
-const maxKb = maxAt === -1 ? null : Number(args[maxAt + 1]);
+const numberAfter = (flag) => {
+  const at = args.indexOf(flag);
 
-if (!pageUrl || (maxAt !== -1 && !Number.isFinite(maxKb))) {
-  console.error('Usage: node scripts/measure-page-js.mjs <url> [--max <kilobytes>]');
+  return at === -1 ? null : Number(args[at + 1]);
+};
+const valueAfter = (flag) => {
+  const at = args.indexOf(flag);
+
+  return at === -1 ? null : args[at + 1];
+};
+const maxKb = numberAfter('--max');
+const sharedWith = valueAfter('--shared-with');
+
+if (!pageUrl || (maxKb !== null && !Number.isFinite(maxKb))) {
+  console.error(
+    'Usage: node scripts/measure-page-js.mjs <url> [--shared-with <url>] [--max <kilobytes>]',
+  );
   process.exit(2);
 }
 
-const page = await fetch(pageUrl, { headers: { 'Accept-Encoding': 'gzip' } });
-const html = await page.text();
-const origin = new URL(pageUrl).origin;
-const urls = new Set();
-
-for (const [, src] of html.matchAll(SCRIPT)) {
-  urls.add(new URL(src, origin).href);
-}
-
-for (const [whole, href] of html.matchAll(PRELOAD)) {
-  if (AS_SCRIPT.test(whole)) {
-    urls.add(new URL(href, origin).href);
-  }
-}
-
+const urls = await scriptsOf(pageUrl);
+const shared = sharedWith === null ? new Set() : await scriptsOf(sharedWith);
 const sizes = await Promise.all([...urls].map(async (url) => ({ url, bytes: await sizeOf(url) })));
-const total = sizes.reduce((sum, { bytes }) => sum + bytes, 0);
 
 for (const { url, bytes } of sizes.sort((a, b) => b.bytes - a.bytes)) {
-  console.log(`${(bytes / 1024).toFixed(1).padStart(8)} KB  ${url.split('/').pop()}`);
+  const mark = shared.has(url) ? ' ·' : ' +';
+
+  console.log(`${(bytes / 1024).toFixed(1).padStart(8)} KB${mark} ${url.split('/').pop()}`);
 }
 
-const kb = total / 1024;
+const kbOf = (keep) =>
+  sizes.filter(({ url }) => keep(url)).reduce((sum, { bytes }) => sum + bytes, 0) / 1024;
+const total = kbOf(() => true);
+const own = kbOf((url) => !shared.has(url));
 
 console.log('—'.repeat(12));
-console.log(`${kb.toFixed(1).padStart(8)} KB gzip over ${String(urls.size)} files`);
+console.log(`${total.toFixed(1).padStart(8)} KB gzip over ${String(urls.size)} files`);
 console.log(`           ${pageUrl}`);
 
-if (maxKb !== null && kb > maxKb) {
-  console.error(`\nOver budget: ${kb.toFixed(1)} KB against ${String(maxKb)} KB.`);
-  console.error('Doc 11 holds the budgets and doc 18 Phase 6 the work to meet them.');
+if (sharedWith !== null) {
+  console.log(
+    `${own.toFixed(1).padStart(8)} KB of that is this page's own (+), the rest (·) is shared`,
+  );
+  console.log(`           with ${sharedWith}`);
+}
+
+// With a reference route the budget is on the page's own weight, because the shared baseline is
+// the framework's and no change to this page moves it. See doc 11.
+const measured = sharedWith === null ? total : own;
+
+if (maxKb !== null && measured > maxKb) {
+  console.error(`\nOver budget: ${measured.toFixed(1)} KB against ${String(maxKb)} KB.`);
+  console.error('Doc 11 holds the budgets and what each one is measured against.');
   process.exit(1);
 }

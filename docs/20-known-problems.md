@@ -40,13 +40,28 @@ whole register, and it is not loaded into an AI session automatically.
   of fonts. The Lighthouse job warns at 2.0s and fails only on a regression, so this is visible
   without being a red build every day.
 
-- **The event page is 311.3 KB of JavaScript against a 200 KB budget, and configuration cannot
-  close the gap.** Doc 18's Phase 6 measured all three of its levers: `optimizePackageImports`
-  for `@heroui/react` made it **8 KB bigger**, `sideEffects: false` on four workspace packages
-  made it **12 KB bigger** by splitting the page from 18 chunks into 24, and only `next/dynamic`
-  on `OptionField` helped, by 7.5 KB. What is left is React DOM at 71.9 KB gzip and React Aria at
-  about 97 KB, so reaching 200 KB means the event page not using HeroUI — against decision 041,
-  and the owner's call (doc 14, decisions 328 and 329).
+- **The storefront's shared JavaScript is 293.2 KB gzip, and no page can change it.** Every
+  storefront page loads it: React DOM at 71.9 KB, Next's App Router runtime at 44.8 KB, and a 73 KB
+  chunk of React Aria and `Intl` formatting. Thirteen of the event page's seventeen chunks are
+  those shared files, so its 311.2 KB total was never a measurement of the page — its own
+  contribution is **18.1 KB**.
+  **This supersedes the entry that said the event page was 311.3 KB against a 200 KB budget.**
+  That budget was 100 KB below a route rendering one `<main>` and importing nothing, which
+  measures 301.4 KB, so it was unreachable; and the remedy doc 11 recorded — the event page not
+  using HeroUI — was aimed at the wrong page. Decision 338 replaces it with a 300 KB shared
+  baseline and a 25 KB budget for the event page's own weight, both gated in CI.
+  **What is still true from Phase 6**: none of its three configuration levers helped, and two made
+  the page bigger. Deferring the theme switcher with `next/dynamic` moved nothing either, and
+  stripping the header, footer and `ThemeProvider` out of the shared layout made `/terms`
+  **bigger** at 300.3 KB — fewer shared chunks, less deduplication. Getting under the baseline
+  means changing decision 003 (the App Router) or 041 (React Aria everywhere).
+
+- **`/find-tickets` ships Zod's whole runtime, 35.7 KB gzip of its 45.6 KB.** It is the heaviest
+  page in the storefront, and all it validates on the client is one email address and one
+  six-character code — against the shared schema, which is doc 00's rule 8 and the reason the
+  runtime is there at all. `zod/mini` keeps the rule and loses most of the bytes, and it changes
+  how every schema in `packages/contracts` is written, so it needs deciding rather than doing.
+  Gated at 48 KB so it cannot grow.
 
 - **The storefront home page downloads three.js.** 132 KB more script than the event page,
   because the hero field is on screen at load. Nothing preloads or blocks on it and it reaches
