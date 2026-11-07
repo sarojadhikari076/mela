@@ -289,13 +289,26 @@ export function EventActions({ event, canAct, webUrl }: EventActionsProps) {
                     <Label>Don’t list</Label>
                   </DropdownItem>
                 ) : null}
+                {/*
+                 * The keys are load-bearing. These two are the same element type in the same
+                 * position, so without them React reuses the instance and only updates its props
+                 * — including `id`. A React Aria collection node cannot change id, so it throws
+                 * "Cannot change the id of an item", the whole page falls into the error boundary,
+                 * and the row the caller was looking at freezes on its old state. The pair above
+                 * is safe because `x ? <Item/> : null` unmounts rather than reuses.
+                 */}
                 {event.takenDownAt ? (
-                  <DropdownItem id="restore" textValue="Restore">
+                  <DropdownItem key="restore" id="restore" textValue="Restore">
                     <ArrowUturnCcwLeft aria-hidden />
                     <Label>Restore</Label>
                   </DropdownItem>
                 ) : (
-                  <DropdownItem id="take-down" textValue="Take down" variant="danger">
+                  <DropdownItem
+                    key="take-down"
+                    id="take-down"
+                    textValue="Take down"
+                    variant="danger"
+                  >
                     <StopFill aria-hidden />
                     <Label>Take down</Label>
                   </DropdownItem>

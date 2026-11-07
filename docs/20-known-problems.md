@@ -9,30 +9,39 @@ whole register, and it is not loaded into an AI session automatically.
 
 ## Known problems
 
-- **`platform.spec.ts` "takes an event down and restores it" fails about a quarter of the time.**
-  Measured, not guessed: 2 failures in 8 runs of that test alone, plus 1 of 2 full suite runs.
-  **Not caused by the rename** — the diff of `apps/dashboard/src` contains nothing but renamed
-  strings and import blocks reflowing because `@mela/...` is shorter than `@ticketpulse/...`, and
-  the test passed on one full run with exactly the dashboard code it fails on now.
+- **A React Aria collection item cannot change its `id`, and a bare ternary made one do it.
+  Fixed.** `platform.spec.ts` "takes an event down and restores it" failed about a quarter of the
+  time: 2 in 8 runs of that test alone, and 1 of 2 full suite runs.
 
-  **What actually happens.** After Restore is clicked the page shows "Error 500 — This page didn't
-  load", and the row the assertion reads is a stale snapshot still saying "Taken down". There is no
-  4xx or 5xx in the browser's network trace; the only error is a client-side crash caught by the
-  error boundary:
+  **What happened.** The event actions menu rendered its last item as a ternary between two
+  elements of the same type in the same position:
 
-  ```
-  Error: Cannot change the id of an item   (React Aria Components collection)
+  ```tsx
+  {event.takenDownAt ? <DropdownItem id="restore" .../> : <DropdownItem id="take-down" .../>}
   ```
 
-  **What has been ruled out.** `EventsTable` keys rows with `getRowId={({ id }) => id}`, a stable
-  event id, and every `DropdownItem` in `platform-actions.tsx` carries a fixed string id (`view`,
-  `approve`, `reject`, `restore`, `take-down`). So it is neither the row keys nor the menu item
-  ids, which is where this error usually comes from. It needs someone to open the trace in
-  `apps/dashboard/test-results/` and find which collection is rebuilding when the event's state
-  flips from taken-down to published.
+  React reconciles siblings by type and position, so when `takenDownAt` cleared it reused the
+  mounted instance and only updated its props -- including `id`. A React Aria collection node's id
+  is fixed for its lifetime, so `setProps` threw `Cannot change the id of an item`, the page fell
+  into its error boundary showing "Error 500", and the row the test was reading froze on its old
+  "Taken down" text. There was never a 4xx or 5xx: the failure was entirely client-side, which is
+  why the network trace looked clean.
 
-  Until then the suite is red roughly one run in two, and a red run here does **not** mean the
-  change under test broke something.
+  **Why it was intermittent.** It only throws when the previous render's collection node is still
+  mounted. If the popover had already been torn down, the next render built a fresh node and
+  nothing complained.
+
+  **The fix** is a `key` on each arm, so React unmounts one and mounts the other instead of
+  reusing. The two items above it were always safe, because `x ? <Item/> : null` unmounts rather
+  than reuses -- the hazard is specifically two *elements of the same type* in the two arms.
+
+  **Where else to look.** A scan of every `.tsx` for the same shape across `DropdownItem`,
+  `MenuItem`, `ListBox.Item`, `Table.Row`, `Table.Cell` and friends found one other match, in
+  `shared/shell/sidebar-picker.tsx`. That one is **not** affected: it is the render function of a
+  dynamic collection (`items={...}`), where React Aria keys each node by the item's own `id`
+  rather than by sibling position, so no node's id can change. Keys were deliberately not added
+  there, because they would imply that form needs them.
+
 
 - **Seeded orders in the development database still read `TP-…`.** The order-code prefix became
   `ME-` (decision 352), but `pnpm db:seed` upserts rather than regenerating, so rows written

@@ -33,8 +33,8 @@ pages hand-appended the name with two different separators; an `Organization` an
 say who is selling; the door app had no `robots.ts` at all, so `/robots.txt` was a 404, which
 means "crawl everything"; and every icon was regenerated from the mark.
 
-`pnpm check` (46/46), `pnpm build` (16/16) and `pnpm test:integration` (880) pass. `pnpm test:e2e`
-is 169 of 170: one platform test flakes on a React Aria crash that predates this work (doc 20).
+`pnpm check` (46/46), `pnpm build` (16/16), `pnpm test:integration` (880) and `pnpm test:e2e`
+all pass. The platform test that flaked a quarter of the time is fixed (decision 354).
 
 ## Next step
 
@@ -71,9 +71,9 @@ Newest first. Keep the last three, a sentence or two each. `git log` is the full
 
 - Renamed the product to Mela and rebuilt the identity around it: the canopy mark and its two
   masters, marigold as a measured dark-surface token with red kept as the action colour, all
-  fifteen app icons regenerated, and four SEO fixes. Decisions 347 to 351.
-- Rebuilt the storefront's buttons: the press HeroUI had wrong, fixed-width stacks so a button
-  cannot resize under a finger, the notched ticket shape on every call to action, and a canvas
-  field of stubs inside Pay and Start selling. Decisions 341 to 346.
+  fifteen app icons regenerated, four SEO fixes, and the React Aria collection bug that had
+  `platform.spec.ts` failing a quarter of the time. Decisions 347 to 354.
+- Rebuilt the storefront's buttons: the press HeroUI had wrong, fixed-width stacks, the notched
+  ticket shape on every call to action, and a canvas field of stubs inside Pay. Decisions 341-346.
 - Finished doc 18: Phase 5's test work, Phase 1's last two rules, Phase 6's budget measured
   properly, and Phase 4's one live table. Decisions 332 to 340.
