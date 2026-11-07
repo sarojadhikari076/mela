@@ -696,7 +696,26 @@ Target about 1,560 tests, with integration deliberately held flat near 800, beca
   the specification of what lands in an inbox, not incidental copy — and item 6 made it
   conditional on a copy review that has not happened.
 
-**Still to do: item 5.**
+- **Item 5 is done, and `apps/web` has test tooling of its own.** Vitest 5 browser mode with
+  `playwright()` from `@vitest/browser-playwright`, plus msw, in `apps/web/vitest.config.ts`. Two
+  components to start, 22 tests in three seconds: `hold-timer.spec.tsx` for the countdown a buyer
+  watches while deciding to pay, and `promo-field.spec.tsx` for every way a code can be refused.
+  **Each spec was checked by breaking the code it covers** — drop the once-per-hold guard and
+  three fail, warn only in colour and one fails, show a generic message instead of the server's
+  and three fail, drop the checkout-token header and two fail.
+- **The division with e2e is written down** (doc 11): a journey a buyer takes is e2e, a state a
+  buyer can reach is a component test. A hold that runs out is fifteen real minutes in Playwright
+  and a prop here; a promo code refused for the wrong event is a second seeded event there and an
+  msw handler here.
+- **Four things worth knowing before writing one of these from memory.** `render` from
+  `vitest-browser-react` is **async**, and so is `rerender`. msw 3's strict setting is
+  `onUnhandledFrame`, not `onUnhandledRequest` — the old name type-checks nowhere and silently
+  does nothing. `shouldAdvanceTime` makes a timer test flake, because `expect.element` polls while
+  the clock moves and a test that asks for `3:09` is shown `2:41`, so time moves only where a test
+  moves it. And `msw init public` would have shipped a request interceptor to buyers in the
+  storefront's build, so the worker lives in `test/public` and Vite's `publicDir` points there.
+
+**Phase 5 is complete.**
 
 1. **Fix the latent order-dependence first.** `HoldsRepository.expireDue` is a global unscoped sweep, correct for production, called in tests with a clock mocked 16 minutes forward while 43 other files run in parallel on one database. `RefundSettlement.sweep()` and `RefundRunsService.advance()` are likewise global. `refunds.test.ts`, 1,352 lines, reassigns its file-level fixtures mid-file and hides must-have test 8 inside itself.
 2. **Shared factories.** 131 of 205 clones are integration-test setup, with 14 files sharing one identical 14-line block and the ticket-type payload repeated 20 times. `test/support` already exists. This deletes about 900 lines and 21 casts.

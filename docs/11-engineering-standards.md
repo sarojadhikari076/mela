@@ -51,6 +51,7 @@ It needs Docker, as the integration suite does, and CI runs it in place of `test
 |---|---|---|
 | Static | TypeScript, ESLint, dependency-cruiser | Types and module boundaries |
 | Unit | Vitest, fast-check | Pricing, state machines, schedule calculation |
+| Component | Vitest browser mode (Chromium through `@vitest/browser-playwright`) with msw, in `apps/web` | One storefront component at a time, in a real browser rather than jsdom because HeroUI is React Aria and React Aria answers from what the browser reports. **The division with e2e: a journey a buyer takes is e2e, a state a buyer can reach is a component test.** A hold that runs out is fifteen real minutes in Playwright and a prop here; a promo code refused for the wrong event is a second seeded event there and an msw handler here. The worker is strict, so a request no handler names fails the test |
 | Integration | Vitest, Testcontainers | Real Postgres and Redis: repositories, use cases, transactions |
 | API | Supertest | Auth, validation, tenancy, error shapes |
 | Contract | OpenAPI diff, which **does not exist**. CI fails a push whose API changed without `pnpm openapi` being rerun, which catches a forgotten regeneration but not a breaking change in the document itself. `nullable-spelling.spec.ts` covers the one conversion gap that has bitten us (doc 14, decision 297) | No accidental breaking changes |

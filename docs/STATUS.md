@@ -12,21 +12,22 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**Doc 18 was taken end to end in one session: Phases 0, 1, 2, 3, 6 and 7 are complete**, with
-Phase 5 part done and Phase 4's tables left for the owner. 19 commits, decisions 322 to 331.
-**Everything is verified green**: 880 integration tests, 176 browser tests, `pnpm check` and
+**Doc 18 is complete except Phase 4's tables, which are left for the owner.** Phase 5 finished in
+a second session, decisions 332 to 336. **Everything is verified green**: 1281 API tests at 94.4%
+statements, 22 storefront component tests, 176 browser tests, `pnpm check`, `pnpm coverage` and
 `pnpm build`. Nothing is pushed.
 
-- **Phase 1's four guardrails found three real defects.** `refunds` and `ticketing` were writing
-  `order.status` and `order.version`, so orders did not own its state machine; **six operations
-  shipped in `openapi.json` with no success response**, because documenting a route's errors
-  silently removes the one `@nestjs/swagger` infers; and 201 native `<p>`/`<h*>` tags set body
-  copy at a different line height from the 105 wrappers beside them.
+- **Every test run before this was exercising `apps/api/dist/core/**`, not the source** — doc 20
+  has how that was proved and fixed. It is why `pnpm test` needs no build now.
+
+- **Phase 1's four guardrails found three real defects**: orders not owning its own state
+  machine, six operations shipped in `openapi.json` with no success response, and 201 native
+  `<p>`/`<h*>` tags at a different line height from the wrappers beside them. Phase 5 found a
+  fourth: `(minor / 100).toFixed(2)` formatted money as a float in four services.
 - **Phase 6's finding is a negative one.** Two of doc 18's three levers make the event page
   *bigger* — measured and reverted. It is 311.3 KB against a 200 KB budget and **its LCP is 4.72s
   against 2.0s**, not the 1.68s doc 11 claimed. Closing the gap means the event page not using
-  HeroUI, which is the owner's call. The byte budget is measured by `scripts/measure-page-js.mjs`
-  now, because Lighthouse's metric counts link prefetches and would not hold still.
+  HeroUI, which is the owner's call.
 - **Phase 7 is complete, both owner-blocked items built behind settings**: Turnstile guards
   checkout once its keys exist, platform actions email once `SUPPORT_EMAIL` does. Both are tested
   in the off position first, which is every deployment today.
@@ -41,12 +42,10 @@ building that pattern.
 
 **Still to do, in order:**
 
-1. **Doc 18's Phase 5 remainder is item 5 alone**: component tests with Vitest browser mode and
-   msw. Items 1 to 4, 6 and 7 are done, and **item 7 found that every suite was testing
-   `apps/api/dist/core/**` and not the source** (doc 20). Fixed with an alias; the suites need no
-   build now, and the same 1281 tests measure 94.4% statements against 89.6%.
-2. **Phase 1's last two ratchets**: `jsx-no-leaked-render` (304) and `naming-convention` (35).
-3. **The release gate** (doc 12). `docs/runbooks/first-deployment.md` has every step; what is
+1. **Phase 1's last two ratchets**: `jsx-no-leaked-render` (304) and `naming-convention` (35).
+   **Doc 18's Phase 5 is now complete**: `pnpm coverage` holds floors on money, inventory, auth
+   and tenancy, and the storefront has component tests in a real Chromium with msw.
+2. **The release gate** (doc 12). `docs/runbooks/first-deployment.md` has every step; what is
    left needs the owner's accounts and a domain.
 
 **The dev API on port 4000 is a process this session started**, after `pnpm build` wedged the one
@@ -70,10 +69,11 @@ one page deliberately left alone, and that the bot check and platform emails are
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
+- Finished doc 18's Phase 5: shared test factories (830 lines and 29 casts), the money-as-a-float
+  defect, three specs each checked by breaking the code, coverage floors — which found the suites
+  testing `dist/` — and the storefront's first component tests. Decisions 332 to 336.
 - Took doc 18 end to end: Phase 1's four missing guardrails and the three defects they found, the
-  ratchets and CI jobs, Phase 6's measurement and negative result, Phase 7's two owner-blocked
-  items behind settings, Phase 5's order-dependence and missing must-have, and the doc
-  corrections. 19 commits, decisions 322 to 331.
+  ratchets and CI jobs, Phase 6's negative result, and Phase 7's two owner-blocked items behind
+  settings. 19 commits, decisions 322 to 331.
 - Enforced entry windows at the door: an `OUTSIDE_WINDOW` outcome, one shared rule the server and
   an offline phone both run, and a synced scan judged on when the person arrived.
-- Built the confirmation's celebration: a burst of ticket stubs that provably ends.

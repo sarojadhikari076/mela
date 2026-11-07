@@ -25,6 +25,8 @@ coverage/
 playwright-report/
 .playwright/
 test-results/
+# Where Vitest browser mode puts a failing test's screenshot.
+.vitest/
 
 # Environment files. Only the committed examples hold no secrets.
 .env

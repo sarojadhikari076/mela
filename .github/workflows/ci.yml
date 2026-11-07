@@ -28,6 +28,8 @@ jobs:
         run: pnpm check:migrations
       - name: Fail if a package imports in the wrong direction
         run: pnpm boundaries
+      - name: Chromium for the storefront's component tests, which `test` runs
+        run: pnpm --filter @ticketpulse/web exec playwright install --with-deps chromium
       - run: pnpm turbo run lint typecheck boundaries test build
       - name: Integration tests, with the coverage floors for money, inventory, auth and tenancy
         run: pnpm coverage
