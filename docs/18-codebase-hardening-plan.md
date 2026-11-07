@@ -571,11 +571,11 @@ Two things worth recording.
   in contracts is the spelling that survives, and `nullable-spelling.spec.ts` walks every exported
   schema so another one can't appear.
 
-### Still to do in Phase 4
+### What Phase 4 deliberately left alone
 
 `attempt` is down from 55 sites to 49 and `router.refresh()` from 51 to 50, well short of the
-plan's "about 35" and "roughly 20". That estimate counted every site; what is actually left is
-narrower, because the remaining ones are not reads:
+plan's "about 35" and "roughly 20". That estimate counted every site; what remains is narrower,
+because the rest are not reads:
 
 - The four other client components that fetch in an effect are mutations in all but name: the
   payouts card's one-shot refresh after returning from Stripe, the refund form's debounced quote,
@@ -584,10 +584,11 @@ narrower, because the remaining ones are not reads:
   which sits outside the app layout and so has no provider. Moving it means deciding where the
   provider belongs first.
 - The 50 `router.refresh()` calls are server-component reads, which decision 296 keeps. They
-  become fewer only where a page's table itself moves into the cache, and that is the piece left:
-  the live tables. None of them has been moved yet.
-
-So the honest figure is: the drawers and the polling are done, the tables are not.
+  become fewer only where a page's table itself moves into the cache — and **the one table that
+  moved did not reduce them**, because the rest of that page is still server-rendered, so the
+  refresh stays and what changed is that the rows no longer wait for it. That was sized correctly
+  below and is the honest figure: the numbers in this phase's estimate were never reachable by
+  moving reads, because most of the sites are not reads.
 
 **Done on 7 November 2026: the event's Orders list, and nothing else.** The recommendation below
 was taken, and the crux it describes turned out to have a third way out that costs nothing.
@@ -807,9 +808,11 @@ Doc 18 estimated the three levers would reach 215 to 240 KB. Measured:
 | `next/dynamic` on `OptionField` | **7.5 KB saved**, and right anyway |
 
 Both losing levers are reverted, with the measurements kept in doc 11 so nobody tries them again.
-The event page is **311.3 KB against a 200 KB budget**, and what is left is React DOM at 71.9 KB
-gzip and React Aria at about 97 KB. **Reaching 200 KB means the event page not using HeroUI**,
-which is against decision 041 and is the owner's call rather than a refactor's (decision 329).
+What is left is React DOM at 71.9 KB gzip, Next's App Router runtime at 44.8 KB and React Aria at
+about 73 KB — **all of it in a baseline every storefront page shares**, which is why none of these
+three levers could have worked and why "the event page not using HeroUI" was the wrong remedy.
+The correction, and the budget that replaced the 200 KB one, are in the section at the end of this
+doc and in decision 338; the event page's own weight is **18.1 KB**.
 
 Two things the measuring turned up. The event page's **LCP is 4.72s against doc 11's 2.0s**, not
 the 1.68s doc 11 recorded; the element is the cover image, behind 311 KB of script and 111 KB of
