@@ -480,27 +480,39 @@ whole register, and it is not loaded into an AI session automatically.
 - **Module boundary rule 2 has no automated check.** See doc 16.
 
 
-### The Pay button's field has never been seen in a real checkout
+### The payment step cannot be reached at all, so the Pay button is unreviewable
 
-**What is proven.** The physics has a spec of its own,
-`apps/web/src/components/checkout/ticket-field-physics.spec.ts`: the field starts on the floor and
-is already at rest, a still pointer does nothing, a moving one lifts the stubs and harder the
-faster it moves, the tornado turns without throwing a stub outside the button, and both a refusal
-and a pointer leaving end with everything landed and the loop asleep. That spec found the bug that
-mattered — gravity was being re-applied to stubs already lying still, leaving a permanent bounce
-of about 0.06 per stub, so thirty of them would have asked for animation frames for as long as the
-checkout stayed open.
+**This is the blocker, and it is not about the button.** `pnpm db:seed` connects Riverside Events
+to `acct_seeded_riverside` (`apps/api/src/seed/shared.ts`), which is not a Stripe account. Stripe
+refuses a PaymentIntent on behalf of it, `checkout-payments.service.ts` catches that and throws
+`PaymentsUnavailableError(NOT_CHARGED)`, and the buyer gets a 409:
 
-**What is not proven.** Nobody has watched it run in a browser on the real Pay button. Reaching
-that button needs a checkout with Stripe behind it, and the screenshots taken so far stop at the
-event page. So the canvas sizing against the button's box, the mask that cuts the field to the
-ticket shape, how the stubs read against the accent colour, and whether the tornado looks like a
-tornado at 64px tall are all unverified.
+```
+{"code":"PAYMENTS_UNAVAILABLE","title":"This organiser can't take payments right now",
+ "detail":"You haven't been charged. Try again shortly.","status":409}
+```
 
-**How to settle it.** Start a checkout as the seeded admin, reach the payment step, and watch the
-button: stubs on the floor, a pointer sweep blowing them up, the tornado while Stripe is asked,
-and the field settling when a declined test card comes back. `4000000000000002` is Stripe's
-decline card.
+Measured, not inferred: that body came off the wire on 7 November 2026 after filling the details
+form on `/e/riverside-festival-2027`. So **no paid checkout in development can get past "Your
+details"**, and nothing downstream of it — the Pay button, Stripe Elements, the express wallets,
+the confirming screen, the real confirmation burst — has ever been seen by anyone. This is older
+than the button work and affects every future change to that half of checkout.
+
+**What covers the button meanwhile.** `apps/web/src/components/checkout/pay-button.spec.tsx`
+renders it in real Chromium and asserts what it promises: one accessible name at a time, a width
+that cannot change between states, a canvas sized to the button, and something actually drawn on
+its floor. It writes the three states to `.vitest/pay-button/` for a person to look at.
+`ticket-field-physics.spec.ts` covers the motion itself. Between them they found three defects —
+the field never coming to rest, a "Loading" leaking into the accessible name from HeroUI's
+spinner, and a cleared canvas that stayed blank because nothing was moving to redraw it.
+
+**What is still unknown.** How the button reads in the page rather than on a test harness: against
+the order summary beside it, under the hold timer, and with Stripe's own Elements above it.
+
+**How to settle it.** The owner connects a Stripe **test mode** Connect account to the seeded
+organisation and the seed points at it instead of `acct_seeded_riverside`. Doc 17 has how to get
+one. `pnpm prove:payment-plan <acct_id>` already takes a real account id, so the project assumes
+one exists for other work.
 
 ## Waiting on the owner
 

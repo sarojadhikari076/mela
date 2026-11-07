@@ -15,39 +15,40 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 **The storefront's buttons were rebuilt** (decisions 341 to 343). Three findings drove it, each
 measured rather than argued:
 
-- **Every button in all three apps answered a finger 3.5x slower than our own rule.** HeroUI's
-  `.button` ships `transform 250ms var(--ease-smooth)`, and `--ease-smooth` is plain `ease`; doc
-  04 gives a press 70ms. `press` now spends two curves on the two directions and wins on layer
-  order, not specificity.
-- **Swapping a padlock for a spinner moved the label 4px at the moment a buyer commits**, because
-  HeroUI gives icons `-mx-0.5` and excludes the spinner. `swap-slot` and `swap-label` are fixed
-  stacks, so a control is never a different width while it works.
+- **Every button in all three apps answered a finger 3.5x slower than our own rule.** HeroUI
+  ships `transform 250ms var(--ease-smooth)`, and `--ease-smooth` is plain `ease`; doc 04 gives a
+  press 70ms. `press` spends two curves on the two directions and wins on layer order.
+- **Swapping a padlock for a spinner moved the label 4px as a buyer committed**, because HeroUI
+  gives icons `-mx-0.5` and excludes the spinner. `swap-slot` and `swap-label` are fixed stacks.
 - **The notched stub was never used where a ticket is actually bought.** Every primary and
   tertiary storefront button now wears it, as a `mask` on a layer *behind* the button — masking
   the button itself would clip the focus ring off every keyboard user's primary action.
 
 **The Pay button holds a field of thirty stubs** on a canvas: on the floor at rest, blown by a
 moving pointer, a tornado while the bank is asked, settling when a card is refused. Canvas 2D and
-no dependency, because decisions 316 and 318 keep three.js off checkout. **Its physics is proven
-and its appearance is not** — see the next step.
+no dependency, because decisions 316 and 318 keep three.js off checkout. Two specs cover it, and
+writing them found three defects — a field that never came to rest, a `Loading` leaking into the
+button's accessible name from HeroUI's spinner, and a cleared canvas left blank because nothing
+was moving to redraw it.
 
 **Doc 18 is complete** (decisions 332 to 340), including the finding that **every test run before
 it exercised `apps/api/dist/core/**` and not the source**.
 
 ## Next step
 
-**Watch the Pay button's field in a real checkout.** Its physics has a spec that proves the field
-settles and the loop sleeps — that spec caught gravity being re-applied to stubs already lying
-still, which would have kept thirty of them asking for frames for as long as a checkout stayed
-open. But nobody has seen it draw. Reaching that button needs a checkout with Stripe behind it;
-doc 20 has the exact steps and the decline card.
+**No paid checkout in development gets past "Your details", and this is older than any of the
+work above.** The seed connects Riverside to `acct_seeded_riverside`, which is not a Stripe
+account, so Stripe refuses the PaymentIntent and the API answers 409 `PAYMENTS_UNAVAILABLE`,
+measured off the wire. So the Pay button, Stripe Elements, the express wallets, the confirming
+screen and the real confirmation burst have never been seen by anyone. **It needs the owner:** a
+Stripe test-mode Connect account on the seeded organisation (doc 17); doc 20 has the detail.
 
 **Then the event page's LCP of 4.72s against 2.0s** (doc 16), the one open engineering question.
 The cover image queues behind ~300 KB of framework no page owns, so closing it means changing
 decision 003 or 041 — or serving the image so it does not queue, which nobody has measured.
 
-**Still to do: the release gate** (doc 12). `docs/runbooks/first-deployment.md` has every step;
-what is left needs the owner's accounts, a domain, Turnstile's two keys and `SUPPORT_EMAIL`.
+**Still to do: the release gate** (doc 12, `runbooks/first-deployment.md`): the owner's accounts,
+a domain, Turnstile's two keys and `SUPPORT_EMAIL`.
 
 **For the owner:** doc 19's "The buttons that commit, and the ticket shape" section says what to
 look at, including what reduced motion should leave behind.
