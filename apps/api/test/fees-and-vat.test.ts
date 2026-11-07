@@ -21,17 +21,9 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload, ticketTypePayload } from './support/payloads.js';
 
-const details = {
-  name: 'Fee Festival',
-  description: 'By the river.',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
+const details = eventPayload({ name: 'Fee Festival', description: 'By the river.' });
 
 const REGISTERED = { vatNumber: 'GB123456789', vatRateBp: 2000 };
 
@@ -149,31 +141,7 @@ describe('fee modes and VAT settings', () => {
         .expect(201);
 
       await send('post', owner, `${orgPath()}/events/${id}/ticket-types`)
-        .send({
-          categoryId: (category.body as { id: string }).id,
-          name: 'Standard',
-          description: '',
-          itemType: 'ADMISSION',
-          saleMode: 'STANDALONE',
-          visibility: 'PUBLIC',
-          kind: 'PAID',
-          priceMinor: 2000,
-          currency: 'GBP',
-          ownCapacity: 100,
-          poolIds: [],
-          salesStartsAt: null,
-          salesEndsAt: null,
-          validFrom: null,
-          validUntil: null,
-          releaseAfterId: null,
-          minPerOrder: 1,
-          maxPerOrder: 10,
-          maxPerParent: null,
-          minimumAge: null,
-          parentIds: [],
-          optionGroupIds: [],
-          imageId: null,
-        })
+        .send(ticketTypePayload((category.body as { id: string }).id, { name: 'Standard' }))
         .expect(201);
 
       const quote = async () => {

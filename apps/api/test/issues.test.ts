@@ -37,19 +37,11 @@ import {
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { EMAIL_SITE } from './support/email-site.js';
+import { eventPayload } from './support/payloads.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const details = {
-  name: 'Issue Festival',
-  description: 'By the river.',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
+const details = eventPayload({ name: 'Issue Festival', description: 'By the river.' });
 
 const lost = {
   kind: 'LOST_ITEM',

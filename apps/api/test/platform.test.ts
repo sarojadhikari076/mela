@@ -26,19 +26,18 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload } from './support/payloads.js';
 
 const PASSWORD = 'correct-horse-battery-staple';
 
-const details = {
+const details = eventPayload({
   name: 'Harbour Lights Weekender',
   description: 'Two days on the quay.',
   venueName: 'The Quay',
   venueAddress: '1 Harbour Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
   startsAt: '2027-08-06T15:00:00.000Z',
   endsAt: '2027-08-08T22:00:00.000Z',
-};
+});
 
 describe('platform console', () => {
   let app: INestApplication<App>;

@@ -28,17 +28,9 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload } from './support/payloads.js';
 
-const details = {
-  name: 'Riverside Festival',
-  description: 'By the river.',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
+const details = eventPayload({ description: 'By the river.' });
 
 /** The fields a test varies on a seeded order; everything else comes from the default row. */
 type SeededOrder = {

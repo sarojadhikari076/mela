@@ -15,6 +15,7 @@ import { StripeWebhookProcessor } from '../src/modules/payments/application/stri
 import { createAccount, createOrganization, DASHBOARD_ORIGIN } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { FakeStripe } from './support/fake-stripe.js';
+import { buyerPayload, eventPayload, ticketTypePayload } from './support/payloads.js';
 
 /**
  * Doc 11's must-have test 2: **each event delivered twice and out of order.**
@@ -36,31 +37,14 @@ const STRIPE_ACCOUNT = 'acct_ordering_test';
 
 type PostOptions = { id?: string; account?: string };
 
-const buyer = {
-  firstName: 'Ada',
-  lastName: 'Byron',
-  email: 'ada@example.com',
-  phone: '07700 900123',
-  addressLine1: '1 Clifton Road',
-  addressLine2: '',
-  city: 'Bristol',
-  postcode: 'BS1 5TR',
-  country: 'GB',
-  ageConfirmed: false,
-  answers: [],
-  attendees: [],
-};
+const buyer = buyerPayload();
 
-const details = {
+const details = eventPayload({
   name: 'Out of order',
   description: 'For webhook ordering.',
   venueName: 'Venue',
   venueAddress: 'Address',
-  city: 'Bristol',
-  timezone: 'Europe/London',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
+});
 
 let app: INestApplication<App>;
 let prisma: PrismaService;
@@ -182,31 +166,7 @@ beforeAll(async () => {
     .send({ name: 'General', description: '' })
     .expect(201);
   const ticket = await as(`/organizations/${organizationId}/events/${event.id}/ticket-types`)
-    .send({
-      categoryId: (category.body as { id: string }).id,
-      name: 'Weekend Pass',
-      description: '',
-      itemType: 'ADMISSION',
-      saleMode: 'STANDALONE',
-      visibility: 'PUBLIC',
-      kind: 'PAID',
-      priceMinor: 2000,
-      currency: 'GBP',
-      ownCapacity: 100,
-      poolIds: [],
-      salesStartsAt: null,
-      salesEndsAt: null,
-      validFrom: null,
-      validUntil: null,
-      releaseAfterId: null,
-      minPerOrder: 1,
-      maxPerOrder: 10,
-      maxPerParent: null,
-      minimumAge: null,
-      parentIds: [],
-      optionGroupIds: [],
-      imageId: null,
-    })
+    .send(ticketTypePayload((category.body as { id: string }).id))
     .expect(201);
 
   ticketTypeId = (ticket.body as { id: string }).id;

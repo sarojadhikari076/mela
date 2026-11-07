@@ -42,6 +42,7 @@ import {
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { EMAIL_SITE } from './support/email-site.js';
+import { ticketTypePayload } from './support/payloads.js';
 
 const details = {
   description: 'By the river.',
@@ -108,31 +109,14 @@ describe('guest lists', () => {
 
     return (
       await post(`${orgPath()}/events/${event.id}/ticket-types`)
-        .send({
-          categoryId: category.id,
-          name,
-          description: '',
-          itemType: 'ADMISSION',
-          saleMode: 'STANDALONE',
-          visibility: 'UNLISTED',
-          kind: 'PAID',
-          priceMinor: 6000,
-          currency: 'GBP',
-          ownCapacity: capacity,
-          poolIds: [],
-          salesStartsAt: null,
-          salesEndsAt: null,
-          validFrom: null,
-          validUntil: null,
-          releaseAfterId: null,
-          minPerOrder: 1,
-          maxPerOrder: 10,
-          maxPerParent: null,
-          minimumAge: null,
-          parentIds: [],
-          optionGroupIds: [],
-          imageId: null,
-        })
+        .send(
+          ticketTypePayload(category.id, {
+            name: name,
+            visibility: 'UNLISTED',
+            priceMinor: 6000,
+            ownCapacity: capacity,
+          }),
+        )
         .expect(201)
     ).body as { id: string; name: string };
   }

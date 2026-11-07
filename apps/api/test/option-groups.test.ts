@@ -30,17 +30,9 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload, ticketTypePayload, type TicketTypePayload } from './support/payloads.js';
 
-const eventDetails = {
-  name: 'Riverside Festival',
-  description: '',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
+const eventDetails = eventPayload({ description: '' });
 
 const choice = (name: string, change: object = {}) => ({
   id: null,
@@ -125,32 +117,7 @@ describe('option groups', () => {
     ...change,
   });
 
-  const ticket = (change: object = {}) => ({
-    categoryId,
-    name: 'Weekend Pass',
-    description: '',
-    itemType: 'ADMISSION',
-    saleMode: 'STANDALONE',
-    visibility: 'PUBLIC',
-    kind: 'PAID',
-    priceMinor: 2000,
-    currency: 'GBP',
-    ownCapacity: 100,
-    poolIds: [],
-    salesStartsAt: null,
-    salesEndsAt: null,
-    validFrom: null,
-    validUntil: null,
-    releaseAfterId: null,
-    minPerOrder: 1,
-    maxPerOrder: 10,
-    maxPerParent: null,
-    minimumAge: null,
-    parentIds: [],
-    optionGroupIds: [],
-    imageId: null,
-    ...change,
-  });
+  const ticket = (change: Partial<TicketTypePayload> = {}) => ticketTypePayload(categoryId, change);
 
   async function createTicket(change: object = {}) {
     const response = await send('post', owner, `${eventPath()}/ticket-types`)

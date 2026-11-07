@@ -22,32 +22,26 @@ import {
 import { createHttpApp } from './support/create-http-app.js';
 import { useOwnDatabase } from './support/database.js';
 import { FakeStripe } from './support/fake-stripe.js';
+import { buyerPayload, eventPayload, ticketTypePayload } from './support/payloads.js';
 
-const details = {
+const details = eventPayload({
   name: 'Harbour Lights',
   description: 'A night on the quay.',
   venueName: 'The Quay',
   venueAddress: '2 Harbour Walk',
-  city: 'Bristol',
-  timezone: 'Europe/London',
   refundPolicy: 'UP_TO_7_DAYS',
   startsAt: '2030-08-02T18:00:00.000Z',
   endsAt: '2030-08-02T23:00:00.000Z',
-};
-const buyer = {
+});
+const buyer = buyerPayload({
   firstName: 'Mary',
   lastName: 'Anning',
   email: 'mary@example.com',
   phone: '07700 900456',
   addressLine1: '3 Broad Street',
-  addressLine2: '',
   city: 'Lyme Regis',
   postcode: 'DT7 3QD',
-  country: 'GB',
-  ageConfirmed: false,
-  answers: [],
-  attendees: [],
-};
+});
 const STRIPE_ACCOUNT = `acct_${randomUUID()}`;
 const MINUTE_MS = 60_000;
 
@@ -126,31 +120,12 @@ describe('reconciling with Stripe', () => {
       .send({ name: 'General', description: '' })
       .expect(201);
     const ticket = await as(`${orgPath()}/events/${event.id}/ticket-types`)
-      .send({
-        categoryId: (category.body as { id: string }).id,
-        name: 'Quayside',
-        description: '',
-        itemType: 'ADMISSION',
-        saleMode: 'STANDALONE',
-        visibility: 'PUBLIC',
-        kind: 'PAID',
-        priceMinor: 1500,
-        currency: 'GBP',
-        ownCapacity: 100,
-        poolIds: [],
-        salesStartsAt: null,
-        salesEndsAt: null,
-        validFrom: null,
-        validUntil: null,
-        releaseAfterId: null,
-        minPerOrder: 1,
-        maxPerOrder: 10,
-        maxPerParent: null,
-        minimumAge: null,
-        parentIds: [],
-        optionGroupIds: [],
-        imageId: null,
-      })
+      .send(
+        ticketTypePayload((category.body as { id: string }).id, {
+          name: 'Quayside',
+          priceMinor: 1500,
+        }),
+      )
       .expect(201);
 
     ticketId = (ticket.body as { id: string }).id;

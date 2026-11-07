@@ -23,18 +23,13 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload, ticketTypePayload } from './support/payloads.js';
 
-const details = {
+const details = eventPayload({
   name: 'Audit Festival',
   description: 'By the river.',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
   refundPolicy: 'UP_TO_7_DAYS',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
+});
 
 describe('audit log', () => {
   let app: INestApplication<App>;
@@ -114,31 +109,9 @@ describe('audit log', () => {
       .expect(201);
 
     await send('post', owner, `${path}/ticket-types`)
-      .send({
-        categoryId: (category.body as { id: string }).id,
-        name: 'Pass',
-        description: '',
-        itemType: 'ADMISSION',
-        saleMode: 'STANDALONE',
-        visibility: 'PUBLIC',
-        kind: 'PAID',
-        priceMinor: 2000,
-        currency: 'GBP',
-        ownCapacity: 10,
-        poolIds: [],
-        salesStartsAt: null,
-        salesEndsAt: null,
-        validFrom: null,
-        validUntil: null,
-        releaseAfterId: null,
-        minPerOrder: 1,
-        maxPerOrder: 10,
-        maxPerParent: null,
-        minimumAge: null,
-        parentIds: [],
-        optionGroupIds: [],
-        imageId: null,
-      })
+      .send(
+        ticketTypePayload((category.body as { id: string }).id, { name: 'Pass', ownCapacity: 10 }),
+      )
       .expect(201);
 
     return { event, path };

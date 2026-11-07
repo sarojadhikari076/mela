@@ -613,7 +613,7 @@ accept the lost first paint, or build the hydration — are a real choice, and i
 
 Target about 1,560 tests, with integration deliberately held flat near 800, because with real Postgres and a transactional outbox that is where this product's risk lives.
 
-**Items 1 and 3 are done, and part of 4.** On 6 November 2026:
+**Items 1, 2 and 3 are done, and part of 4.** On 6 and 7 November 2026:
 
 - **The order-dependence is fixed.** Three files drove a global sweep with a mocked clock on a
   database shared with 48 others, and each now gets one of its own, cloned from a migrated
@@ -634,7 +634,16 @@ Target about 1,560 tests, with integration deliberately held flat near 800, beca
   race between two doors is settled; a phone has no race and looks first. `SCAN_ADMISSION_ORDER`
   names both, and the spec asserts that this is the only difference.
 
-**Still to do: items 2, 5, 6, 7, and the rest of 4.**
+- **The shared factories have landed.** `test/support/payloads.ts` holds `eventPayload`,
+  `ticketTypePayload` and `buyerPayload`, each typed as its contract schema's input type, and
+  **702 lines of copied setup went with them**. Duplication across `apps/` and `packages/` fell
+  from 2.68% to 1.85%, and `.jscpd.json` is gated at 2.0% now rather than 2.8%. Each file's
+  overrides were computed by diffing its own literal against the factory's base, so the rewrite
+  preserved behaviour by construction: 880 tests passed with no edit to an assertion. What a call
+  site shows now is the test's subject — a free Community Pass, a ticket backed by a pool and
+  nothing of its own — instead of 22 fields of `null`.
+
+**Still to do: items 5, 6, 7, and the rest of 4.**
 
 1. **Fix the latent order-dependence first.** `HoldsRepository.expireDue` is a global unscoped sweep, correct for production, called in tests with a clock mocked 16 minutes forward while 43 other files run in parallel on one database. `RefundSettlement.sweep()` and `RefundRunsService.advance()` are likewise global. `refunds.test.ts`, 1,352 lines, reassigns its file-level fixtures mid-file and hides must-have test 8 inside itself.
 2. **Shared factories.** 131 of 205 clones are integration-test setup, with 14 files sharing one identical 14-line block and the ticket-type payload repeated 20 times. `test/support` already exists. This deletes about 900 lines and 21 casts.

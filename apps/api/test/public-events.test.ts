@@ -20,42 +20,13 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload, ticketTypePayload, type TicketTypePayload } from './support/payloads.js';
 
-const details = {
+const details = eventPayload({
   name: 'Public Festival',
   description: 'By the river.',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
   refundPolicy: 'UP_TO_7_DAYS',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
-
-const ticket = {
-  description: '',
-  itemType: 'ADMISSION',
-  saleMode: 'STANDALONE',
-  visibility: 'PUBLIC',
-  kind: 'PAID',
-  priceMinor: 2000,
-  currency: 'GBP',
-  ownCapacity: 100,
-  poolIds: [],
-  salesStartsAt: null,
-  salesEndsAt: null,
-  validFrom: null,
-  validUntil: null,
-  releaseAfterId: null,
-  minPerOrder: 1,
-  maxPerOrder: 10,
-  maxPerParent: null,
-  minimumAge: null,
-  parentIds: [],
-  optionGroupIds: [],
-  imageId: null,
-};
+});
 
 describe('public event pages', () => {
   let app: INestApplication<App>;
@@ -93,9 +64,13 @@ describe('public event pages', () => {
     return { ...event, categoryId: (category.body as { id: string }).id };
   }
 
-  const addTicket = async (eventId: string, categoryId: string, fields: object) => {
+  const addTicket = async (
+    eventId: string,
+    categoryId: string,
+    fields: Partial<TicketTypePayload>,
+  ) => {
     const response = await send('post', `${eventPath(eventId)}/ticket-types`)
-      .send({ ...ticket, categoryId, ...fields })
+      .send(ticketTypePayload(categoryId, fields))
       .expect(201);
 
     return response.body as { id: string; version: number };
@@ -110,7 +85,7 @@ describe('public event pages', () => {
     return eventSchema.parse(response.body).version;
   };
 
-  async function published(fields: object = { name: 'Standard' }) {
+  async function published(fields: Partial<TicketTypePayload> = { name: 'Standard' }) {
     const event = await draft();
 
     await addTicket(event.id, event.categoryId, fields);

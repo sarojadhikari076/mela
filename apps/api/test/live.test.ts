@@ -18,6 +18,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload } from './support/payloads.js';
 
 type Frame = { event: string; data: string };
 
@@ -155,17 +156,7 @@ describe('live updates', () => {
         .post(`/v1/organizations/${organizationId}/events`)
         .set('Cookie', owner.cookie)
         .set('Origin', DASHBOARD_ORIGIN)
-        .send({
-          name,
-          description: '',
-          venueName: 'Riverside Park',
-          venueAddress: '1 River Road',
-          city: 'Bristol',
-          timezone: 'Europe/London',
-          refundPolicy: 'UP_TO_7_DAYS',
-          startsAt: '2030-07-02T15:00:00.000Z',
-          endsAt: '2030-07-04T22:00:00.000Z',
-        })
+        .send(eventPayload({ name: name, description: '', refundPolicy: 'UP_TO_7_DAYS' }))
         .expect(201);
 
       ids.push((event.body as { id: string }).id);

@@ -24,6 +24,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { buyerPayload, ticketTypePayload } from './support/payloads.js';
 
 const details = {
   description: 'By the river.',
@@ -35,20 +36,7 @@ const details = {
   startsAt: '2030-07-02T15:00:00.000Z',
   endsAt: '2030-07-04T22:00:00.000Z',
 };
-const buyer = {
-  firstName: 'Ada',
-  lastName: 'Byron',
-  email: 'ada@example.com',
-  phone: '07700 900123',
-  addressLine1: '1 Clifton Road',
-  addressLine2: '',
-  city: 'Bristol',
-  postcode: 'BS1 5TR',
-  country: 'GB',
-  ageConfirmed: false,
-  answers: [],
-  attendees: [],
-};
+const buyer = buyerPayload();
 
 type Event = { id: string; slug: string; name: string };
 
@@ -94,31 +82,7 @@ describe('event managers', () => {
     ).body as { id: string };
 
     await send('post', `${orgPath()}/events/${event.id}/ticket-types`, account)
-      .send({
-        categoryId: category.id,
-        name: 'Day Pass',
-        description: '',
-        itemType: 'ADMISSION',
-        saleMode: 'STANDALONE',
-        visibility: 'PUBLIC',
-        kind: 'FREE',
-        priceMinor: 0,
-        currency: 'GBP',
-        ownCapacity: 100,
-        poolIds: [],
-        salesStartsAt: null,
-        salesEndsAt: null,
-        validFrom: null,
-        validUntil: null,
-        releaseAfterId: null,
-        minPerOrder: 1,
-        maxPerOrder: 10,
-        maxPerParent: null,
-        minimumAge: null,
-        parentIds: [],
-        optionGroupIds: [],
-        imageId: null,
-      })
+      .send(ticketTypePayload(category.id, { name: 'Day Pass', kind: 'FREE', priceMinor: 0 }))
       .expect(201);
 
     const { version } = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });

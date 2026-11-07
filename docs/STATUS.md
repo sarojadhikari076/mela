@@ -41,10 +41,10 @@ building that pattern.
 
 **Still to do, in order:**
 
-1. **Doc 18's Phase 5 remainder**: shared integration-test factories (jscpd is gated at 2.8%
-   against a measured 2.68%, most of it test setup), component tests with Vitest browser mode and
-   msw, trimming the over-tested `catalog/domain`, and per-glob coverage thresholds on money,
-   inventory, auth and tenancy. Items 1 and 3 and part of 4 are done.
+1. **Doc 18's Phase 5 remainder**: component tests with Vitest browser mode and msw, trimming
+   the over-tested `catalog/domain`, per-glob coverage thresholds on money, inventory, auth and
+   tenancy, and the rest of its unit tests. Items 1, 2 and 3 and part of 4 are done — the shared
+   payload factories took 702 lines with them, so jscpd is gated at 2.0% against 1.85%.
 2. **Phase 1's last two ratchets**: `jsx-no-leaked-render` (304) and `naming-convention` (35).
 3. **The release gate** (doc 12). `docs/runbooks/first-deployment.md` has every step; what is
    left needs the owner's accounts and a domain.

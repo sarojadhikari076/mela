@@ -24,18 +24,13 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload, ticketTypePayload } from './support/payloads.js';
 
-const details = {
+const details = eventPayload({
   name: 'Scheduled Festival',
   description: 'By the river.',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
   refundPolicy: 'UP_TO_7_DAYS',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
+});
 
 const PUBLISH_AT = '2030-06-01T09:00:00.000Z';
 const BEFORE = new Date('2030-06-01T08:59:00.000Z');
@@ -99,31 +94,7 @@ describe('scheduled publish', () => {
       .send({ name: 'Tickets', description: '' })
       .expect(201);
     const ticket = await send('post', owner, `${eventPath(id)}/ticket-types`)
-      .send({
-        categoryId: (category.body as { id: string }).id,
-        name: 'Standard',
-        description: '',
-        itemType: 'ADMISSION',
-        saleMode: 'STANDALONE',
-        visibility: 'PUBLIC',
-        kind: 'PAID',
-        priceMinor: 2000,
-        currency: 'GBP',
-        ownCapacity: 100,
-        poolIds: [],
-        salesStartsAt: null,
-        salesEndsAt: null,
-        validFrom: null,
-        validUntil: null,
-        releaseAfterId: null,
-        minPerOrder: 1,
-        maxPerOrder: 10,
-        maxPerParent: null,
-        minimumAge: null,
-        parentIds: [],
-        optionGroupIds: [],
-        imageId: null,
-      })
+      .send(ticketTypePayload((category.body as { id: string }).id, { name: 'Standard' }))
       .expect(201);
 
     return ticket.body as { id: string; version: number };

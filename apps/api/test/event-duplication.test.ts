@@ -18,22 +18,17 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload, ticketTypePayload, type TicketTypePayload } from './support/payloads.js';
 
-const details = {
+const details = eventPayload({
   name: 'Riverside Festival 2030',
   summary: 'Three days by the river.',
   description: 'Music and camping.',
   eventType: 'FESTIVAL',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
   minimumAge: 16,
   refundPolicy: 'CUSTOM',
   refundPolicyDetails: 'Ask us.',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
+});
 
 const NEW_START = '2031-07-02T15:00:00.000Z';
 const YEAR_SHIFT_MS = Date.parse(NEW_START) - Date.parse(details.startsAt);
@@ -70,32 +65,8 @@ describe('duplicating an event', () => {
 
   const eventPath = (id: string, org = organizationId) => `/v1/organizations/${org}/events/${id}`;
 
-  const ticketBody = (categoryId: string, change: object = {}) => ({
-    categoryId,
-    name: 'Weekend Pass',
-    description: 'All three days.',
-    itemType: 'ADMISSION',
-    saleMode: 'STANDALONE',
-    visibility: 'PUBLIC',
-    kind: 'PAID',
-    priceMinor: 2000,
-    currency: 'GBP',
-    ownCapacity: null,
-    poolIds: [],
-    salesStartsAt: null,
-    salesEndsAt: null,
-    validFrom: null,
-    validUntil: null,
-    releaseAfterId: null,
-    minPerOrder: 1,
-    maxPerOrder: 10,
-    maxPerParent: null,
-    minimumAge: null,
-    parentIds: [],
-    optionGroupIds: [],
-    imageId: null,
-    ...change,
-  });
+  const ticketBody = (categoryId: string, change: Partial<TicketTypePayload> = {}) =>
+    ticketTypePayload(categoryId, { description: 'All three days.', ownCapacity: null, ...change });
 
   /** One of everything that points at something else. */
   async function buildSource() {

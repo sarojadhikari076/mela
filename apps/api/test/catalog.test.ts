@@ -19,17 +19,13 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload, ticketTypePayload, type TicketTypePayload } from './support/payloads.js';
 
-const eventDetails = {
-  name: 'Riverside Festival',
+const eventDetails = eventPayload({
   description: '',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
   startsAt: '2027-07-02T15:00:00.000Z',
   endsAt: '2027-07-04T22:00:00.000Z',
-};
+});
 
 describe('capacity pools and ticket types', () => {
   let app: INestApplication<App>;
@@ -78,32 +74,19 @@ describe('capacity pools and ticket types', () => {
     return (response.body as { id: string }).id;
   }
 
-  const ticket = (change: object = {}) => ({
-    categoryId,
-    name: 'Weekend Pass',
-    description: 'All three days.',
-    itemType: 'ADMISSION',
-    saleMode: 'STANDALONE',
-    visibility: 'PUBLIC',
-    kind: 'PAID',
-    priceMinor: 2000,
-    currency: 'GBP',
-    ownCapacity: null,
-    poolIds: [poolId],
-    salesStartsAt: null,
-    salesEndsAt: null,
-    validFrom: null,
-    validUntil: null,
-    releaseAfterId: null,
-    minPerOrder: 1,
-    maxPerOrder: 10,
-    maxPerParent: null,
-    minimumAge: null,
-    parentIds: [],
-    optionGroupIds: [],
-    imageId: null,
-    ...change,
-  });
+  const ticket = (change: Partial<TicketTypePayload> = {}) =>
+    ticketTypePayload(categoryId, {
+      description: 'All three days.',
+      ownCapacity: null,
+      poolIds: [poolId],
+      ...change,
+    });
+
+  /**
+   * A body the factory's type would refuse, which is the point: these rows prove the server says
+   * no to what the compiler says no to, so they go round the type rather than through it.
+   */
+  const invalidTicket = (change: object) => ({ ...ticket(), ...change });
 
   const createTicket = (body: object = ticket()) =>
     send('post', owner, `${eventPath()}/ticket-types`).send(body);
@@ -267,7 +250,7 @@ describe('capacity pools and ticket types', () => {
       ['an unsupported currency', { currency: 'USD' }, 'currency'],
       ['nothing to limit it', { poolIds: [] }, 'ownCapacity'],
     ])('rejects %s', async (_case, change, field) => {
-      const response = await createTicket(ticket(change)).expect(422);
+      const response = await createTicket(invalidTicket(change)).expect(422);
 
       expect(problemSchema.parse(response.body)).toMatchObject({
         code: 'VALIDATION_FAILED',

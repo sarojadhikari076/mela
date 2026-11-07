@@ -45,6 +45,7 @@ import {
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { EMAIL_SITE } from './support/email-site.js';
+import { ticketTypePayload } from './support/payloads.js';
 import { secretFrom, totpCode } from './support/totp.js';
 
 const PASSWORD = 'correct-horse-battery-staple';
@@ -401,31 +402,14 @@ describe('notification emails', () => {
         `/v1/organizations/${organizationId}/events/${id}/ticket-types`,
         owner,
       )
-        .send({
-          categoryId: category.id,
-          name: 'Entry',
-          description: '',
-          itemType: 'ADMISSION',
-          saleMode: 'STANDALONE',
-          visibility: 'PUBLIC',
-          kind: 'FREE',
-          priceMinor: 0,
-          currency: 'GBP',
-          ownCapacity: 50,
-          poolIds: [],
-          salesStartsAt: null,
-          salesEndsAt: null,
-          validFrom: null,
-          validUntil: null,
-          releaseAfterId: null,
-          minPerOrder: 1,
-          maxPerOrder: 10,
-          maxPerParent: null,
-          minimumAge: null,
-          parentIds: [],
-          optionGroupIds: [],
-          imageId: null,
-        })
+        .send(
+          ticketTypePayload(category.id, {
+            name: 'Entry',
+            kind: 'FREE',
+            priceMinor: 0,
+            ownCapacity: 50,
+          }),
+        )
         .expect(201);
 
       await prisma.event.update({ where: { id }, data: { status: 'PUBLISHED' } });

@@ -22,6 +22,7 @@ import {
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { EMAIL_SITE } from './support/email-site.js';
+import { eventPayload } from './support/payloads.js';
 
 /**
  * Doc 18's Phase 7, item 6: the four platform actions that change what somebody can do and told
@@ -34,16 +35,14 @@ import { EMAIL_SITE } from './support/email-site.js';
  * worse than the dashboard banner they already see.
  */
 
-const EVENT = {
+const EVENT = eventPayload({
   name: 'Harbour Lights Weekender',
   description: 'Two days on the quay.',
   venueName: 'The Quay',
   venueAddress: '1 Harbour Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
   startsAt: '2027-08-06T15:00:00.000Z',
   endsAt: '2027-08-08T22:00:00.000Z',
-};
+});
 
 const NO_REGISTRY = { on: () => undefined } as unknown as DomainEventRegistry;
 

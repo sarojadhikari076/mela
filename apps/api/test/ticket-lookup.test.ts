@@ -20,6 +20,7 @@ import { TicketLookupsRepository } from '../src/modules/ticketing/infrastructure
 import { connectPayouts, createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { EMAIL_SITE } from './support/email-site.js';
+import { eventPayload } from './support/payloads.js';
 
 /** Only the parts of a queued email these tests read. */
 type SentEmail = { to: string; subject: string };
@@ -92,17 +93,9 @@ describe('find my tickets', () => {
       .post(`/v1/organizations/${organizationId}/events`)
       .set('Cookie', owner.cookie)
       .set('Origin', 'http://localhost:3001')
-      .send({
-        name: 'Lookup Festival',
-        description: '',
-        venueName: 'Riverside Park',
-        venueAddress: '1 River Road',
-        city: 'Bristol',
-        timezone: 'Europe/London',
-        refundPolicy: 'UP_TO_7_DAYS',
-        startsAt: '2030-07-02T15:00:00.000Z',
-        endsAt: '2030-07-04T22:00:00.000Z',
-      })
+      .send(
+        eventPayload({ name: 'Lookup Festival', description: '', refundPolicy: 'UP_TO_7_DAYS' }),
+      )
       .expect(201);
 
     eventId = (created.body as { id: string }).id;

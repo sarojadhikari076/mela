@@ -15,17 +15,12 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { eventPayload } from './support/payloads.js';
 
-const details = {
-  name: 'Riverside Festival',
-  description: 'Three days by the river.',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
+const details = eventPayload({
   startsAt: '2027-07-02T15:00:00.000Z',
   endsAt: '2027-07-04T22:00:00.000Z',
-};
+});
 
 describe('events', () => {
   let app: INestApplication<App>;

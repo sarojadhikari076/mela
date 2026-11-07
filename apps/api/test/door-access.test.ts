@@ -28,6 +28,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { buyerPayload } from './support/payloads.js';
 
 const details = {
   description: 'By the river.',
@@ -39,20 +40,7 @@ const details = {
   startsAt: '2030-07-02T15:00:00.000Z',
   endsAt: '2030-07-04T22:00:00.000Z',
 };
-const buyer = {
-  firstName: 'Ada',
-  lastName: 'Byron',
-  email: 'ada@example.com',
-  phone: '07700 900123',
-  addressLine1: '1 Clifton Road',
-  addressLine2: '',
-  city: 'Bristol',
-  postcode: 'BS1 5TR',
-  country: 'GB',
-  ageConfirmed: false,
-  answers: [],
-  attendees: [],
-};
+const buyer = buyerPayload();
 
 type Event = { id: string; slug: string; name: string };
 

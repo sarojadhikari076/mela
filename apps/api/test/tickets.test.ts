@@ -37,32 +37,15 @@ import {
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { EMAIL_SITE } from './support/email-site.js';
+import {
+  buyerPayload,
+  eventPayload,
+  ticketTypePayload,
+  type TicketTypePayload,
+} from './support/payloads.js';
 
-const details = {
-  name: 'Riverside Festival',
-  description: 'Three days by the river.',
-  venueName: 'Riverside Park',
-  venueAddress: '1 River Road',
-  city: 'Bristol',
-  timezone: 'Europe/London',
-  refundPolicy: 'UP_TO_7_DAYS',
-  startsAt: '2030-07-02T15:00:00.000Z',
-  endsAt: '2030-07-04T22:00:00.000Z',
-};
-const buyer = {
-  firstName: 'Ada',
-  lastName: 'Byron',
-  email: 'ada@example.com',
-  phone: '07700 900123',
-  addressLine1: '1 Clifton Road',
-  addressLine2: '',
-  city: 'Bristol',
-  postcode: 'BS1 5TR',
-  country: 'GB',
-  ageConfirmed: false,
-  answers: [],
-  attendees: [],
-};
+const details = eventPayload({ refundPolicy: 'UP_TO_7_DAYS' });
+const buyer = buyerPayload();
 
 type Ticket = { id: string };
 
@@ -81,35 +64,17 @@ describe('tickets', () => {
     http().post(path).set('Cookie', owner.cookie).set('Origin', DASHBOARD_ORIGIN);
   const orgPath = () => `/v1/organizations/${organizationId}`;
 
-  async function addTicket(change: object = {}): Promise<Ticket> {
+  async function addTicket(change: Partial<TicketTypePayload> = {}): Promise<Ticket> {
     const body: unknown = (
       await as(`${orgPath()}/events/${event.id}/ticket-types`)
-        .send({
-          categoryId,
-          name: 'Community Pass',
-          description: '',
-          itemType: 'ADMISSION',
-          saleMode: 'STANDALONE',
-          visibility: 'PUBLIC',
-          kind: 'FREE',
-          priceMinor: 0,
-          currency: 'GBP',
-          ownCapacity: 100,
-          poolIds: [],
-          salesStartsAt: null,
-          salesEndsAt: null,
-          validFrom: null,
-          validUntil: null,
-          releaseAfterId: null,
-          minPerOrder: 1,
-          maxPerOrder: 10,
-          maxPerParent: null,
-          minimumAge: null,
-          parentIds: [],
-          optionGroupIds: [],
-          imageId: null,
-          ...change,
-        })
+        .send(
+          ticketTypePayload(categoryId, {
+            name: 'Community Pass',
+            kind: 'FREE',
+            priceMinor: 0,
+            ...change,
+          }),
+        )
         .expect(201)
     ).body;
 
