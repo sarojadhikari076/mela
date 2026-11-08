@@ -30,21 +30,23 @@ link click was **lost, not slow**, React having suppressed the navigation before
 the `<a href>`. `followLink` presses again until the page moves, and `data-hydrated` reports the
 **shell, not the page** — which docs 11 and 20 now say, because believing otherwise wrote that test.
 
-**The code is on GitHub**, `sarojadhikari076/mela`, **private**. Green locally too: `pnpm test:e2e`
-170 dashboard and 6 door, plus lint, types, boundaries, migrations and the ratchet; the last full
-`pnpm check` was 46/46, `pnpm build` 16/16 and `pnpm test:integration` 885.
+**The code is on GitHub**, `sarojadhikari076/mela`, **private**, and **the history is rewritten**:
+222 commits, the partner's name and the career plan gone from every one (decision 383). Green
+locally too: `pnpm test:e2e` 170 dashboard and 6 door, plus lint, types, boundaries, migrations and
+the ratchet; the last full `pnpm check` was 46/46, `pnpm build` 16/16, `pnpm test:integration` 885.
 
 ## Next step
 
-**Rewrite the history before the repository goes public.** The partner's name and
-`docs/15-portfolio-career-plan.md` are out of the tree but **still in all 222 commits**, so going
-public exposes both. Squash or `git filter-repo`, then force-push. Decision 020 wants it public;
-CodeQL stays skipped while it is private, by design.
+**A Stripe test-mode Connect account, which only the owner can make (doc 17).** No paid checkout in
+development gets past "Your details": Riverside is seeded against `acct_seeded_riverside`, which is
+not a Stripe account, so Stripe refuses the PaymentIntent and the API answers 409. The Pay button,
+Elements, the wallets and the confirmation burst have never been seen. Then the deployment, in
+`runbooks/first-deployment.md`.
 
-**Then: no paid checkout in development gets past "Your details."** Riverside is seeded against
-`acct_seeded_riverside`, which is not a Stripe account, so Stripe refuses the PaymentIntent and the
-API answers 409 — the Pay button, Elements, the wallets and the confirmation burst have never been
-seen. **It needs the owner:** a Stripe test-mode account (doc 17). Then `runbooks/first-deployment.md`.
+**Before going public, get GitHub to drop the pre-rewrite objects.** They stay reachable by their
+old SHAs until GitHub garbage-collects, so the rewrite is only wholly done once it has: their route
+is Support, and deleting and recreating the repository is the one guarantee. It stays **private**
+until that is settled. Decision 020 wants it public; CodeQL stays skipped meanwhile, by design.
 
 **The event page's LCP** is the one open engineering question: 3.87s in the stored trace, 4.72s
 across three runs, against 2.0s. The cause is request contention, not JavaScript weight — a 5.2 KB
@@ -66,7 +68,7 @@ Newest first. Keep the last three, a sentence or two each. `git log` is the full
 - Audited the codebase for launch and fixed it: the rate-limit bypass, the event-scope hole on
   ticket PDFs, the 3-D Secure dead end, refund inflation, PII in the logs, production booting with
   its controls off, queue concurrency, three unindexed sweeps and an unbuildable API image. Rewrote
-  the README, added `LICENSE`, pushed to GitHub and got CI green. Decisions 021, 364-382.
+  the README, added `LICENSE`, pushed, got CI green, and rewrote the history. Decisions 021, 364-383.
 - Made the interface work at small widths: full-bleed drawers, room for a close button, breadcrumbs
   off the navbar, and the event page no longer sliding 19px left. Decisions 359 to 363.
 - Took the ticket-shaped buttons back out, and settled where a button's icon goes. Decisions 355-358.
