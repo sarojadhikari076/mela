@@ -60,21 +60,21 @@ blockers**, all the owner's.
 
 ## Local data and test data
 
-- `pnpm db:seed` fills the dev database: two organisations the owner is in, two for the console,
-  five role accounts, three Riverside events — full, partial, empty. Doc 19 lists what is in them.
+- `pnpm db:seed` fills the dev database: 4 organisations, 5 role accounts, 3 Riverside events, each
+  full, partial or empty so every screen can be seen in each state (doc 19).
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
   **`pnpm db:reset` restores the seed and takes anything made by hand with it.**
 - A stray `test:e2e:dev` run left 4 accounts, 3 `Riverside <digits>` orgs and 1 note (doc 20).
+- **The deployed database is separate**, and holds two demo events: the design partner's 2027
+  festival with its real tiers, and an invented Nepalese one. `scripts/demo-data.local.mjs` loads
+  them and is **gitignored**, because it names the partner (decision 383).
 
 ## Recent sessions
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
 - Audited the codebase for launch and fixed it: the rate-limit bypass, the event-scope hole on
-  ticket PDFs, the 3-D Secure dead end, refund inflation, PII in the logs, production booting with
-  its controls off, queue concurrency, three unindexed sweeps and an unbuildable API image. Rewrote
-  the README, added `LICENSE`, got CI green, and rewrote the history into a fresh repository.
-  Decisions 021, 364-383.
-- Made the interface work at small widths: full-bleed drawers, room for a close button, breadcrumbs
-  off the navbar, and the event page no longer sliding 19px left. Decisions 359 to 363.
-- Took the ticket-shaped buttons back out, and settled where a button's icon goes. Decisions 355-358.
+  ticket PDFs, the 3-D Secure dead end, refund inflation, PII in the logs, queue concurrency, three
+  unindexed sweeps, an unbuildable image. Got CI green, rewrote the history, deployed. 021, 364-387.
+- Made the interface work at small widths: drawers, breadcrumbs, the event page's 19px slide. 359-363.
+- Took the ticket-shaped buttons back out, and settled where a button's icon goes. 355-358.

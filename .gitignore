@@ -60,3 +60,6 @@ packages/emails/preview/
 
 # A personal career plan, kept locally rather than published with a public repository.
 docs/15-portfolio-career-plan.md
+
+# Demo data for the deployed database. Names a design partner, so it stays out of the repository.
+scripts/demo-data.local.mjs
