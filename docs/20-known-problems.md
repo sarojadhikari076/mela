@@ -180,6 +180,24 @@ the rule goes in the doc that owns it.
   and only its contents change, `role="status"` on that element is the better shape and is what
   `list-pagination.tsx` uses.
 
+- **A link click can be lost rather than slow, and `data-hydrated` does not protect you. Fixed
+  where it bit, and the helper is general.** A link inside a client component is a real `<a href>`
+  in the server's HTML long before `next/link` has mounted and claimed it. React's delegated
+  listener at the root suppresses the browser's own navigation in that window, but the Link handler
+  that should have taken its place does not exist yet, so the press does nothing at all: no URL
+  change, no request, no retry, and a 10-second assertion that reads as a missing element.
+  `data-hydrated` cannot gate it, because `HydrationMarker` sits in the root layout and reports the
+  **shell** — the CI trace that found this has the mark at 0.98s, the click at 1.32s and that row's
+  own Link mounting at 1.91s. `followLink` in `apps/dashboard/e2e/support.ts` presses again until
+  the page moves, and `platform.spec.ts`, `openEvent` and `openHarbour` go through it.
+  **About forty other link clicks are still bare.** Most are sidebar and breadcrumb links, which
+  hydrate with the shell and have never flaked; a link inside a grid, a card or a panel is the
+  at-risk shape, so use `followLink` there and reach for it the moment one of them fails this way.
+  Reproduce it with `Emulation.setCPUThrottlingRate` at 20 rather than guessing (decision 382).
+  **This is not only a test problem:** at that throttle a real press on a grid's row link is
+  lost the same way, which is a second reason to care about how much script a page ships
+  before its content can answer (Performance, above). Only the dashboard was measured.
+
 ## Local development traps
 
 | Trap | What to do |

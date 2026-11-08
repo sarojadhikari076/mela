@@ -13,8 +13,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **In progress: getting CI green**, below. Before that, a pre-launch audit of the whole codebase —
-security, performance, accessibility, docs — and its fixes (decisions 364 to 380; doc 20 holds what
-was deliberately left undone).
+security, performance, accessibility and docs — and its fixes (decisions 364 to 382).
 
 **Two findings were serious, and both have a test that fails if they return** (decisions 364 and
 368): a rate limit's tracker read the session cookie *without verifying it*, so varying it opened a
@@ -25,24 +24,26 @@ an event they do not work and mail the live ticket wherever they liked.
 **The release gate is open and the code is on GitHub**, `sarojadhikari076/mela`, **private** —
 decision 020 wants it public, and the trademark question and the history note below come first.
 
-`pnpm check` 46/46, `pnpm build` 16/16, `pnpm test:integration` 885. `pnpm test:e2e` was 169 of 170,
-the failure being a spec racing the product; the two specs fixed for it were re-run green, but the
-whole suite has not run locally since.
+`pnpm test:e2e` is green locally, 170 dashboard and 6 door. Lint, types, boundaries, migrations and
+the ratchet pass on this change; the last full `pnpm check` was 46/46, `pnpm build` 16/16 and
+`pnpm test:integration` 885, all before it.
 
 ## Next step
 
-**Finish getting CI green.** It had never run anywhere, and six of its seven jobs now pass: the API
-image, the performance budgets, secrets, dead code, and two of three browser shards. Three CI-only
-faults are fixed — `api-client`'s and `db`'s `turbo.json` **replaced** the root tasks and so lost
-`^build`, which only breaks on a never-built checkout; the browser job had no `.env`, so the seed
-refused with "only runs in development, not undefined"; and the checks job was **OOM-killed** rather
-than failing, because `turbo.json` runs 20 tasks at once and a private runner has 2 cores and 7 GB
-(`TURBO_CONCURRENCY` caps CI only).
+**Finish getting CI green.** It had never run anywhere, and **six faults are fixed, not one of them
+a product defect** (decisions 381 and 382): two `turbo.json` files replaced the root tasks and lost
+`^build`; the browser job had no `.env`; the checks job was OOM-killed rather than failing; `lint`
+judged `as Route` against route types it never generated; the browser jobs uploaded nothing, because
+`reporter: 'list'` never writes `playwright-report`; and a link click in a browser test was lost.
 
-**What is left is one browser test:** `platform.spec.ts`'s "shows a person, and won't let you
-change your own access" fails on shard 2 while passing locally and on the other two. Doc 20 records
-this spec as historically flaky from a remount race, so it was deliberately not patched blind —
-**check the newest run** (`gh run list`), and if it failed again work from the trace.
+**That last one is understood, from the trace the artifact fix finally kept.** A link inside a client
+component is a real `<a href>` long before `next/link` claims it, and a click in that window is
+**lost, not slow**: React suppresses the browser's own navigation and the handler meant to replace it
+does not exist yet. `data-hydrated`, which every test waits on, reports the **shell, not the page** —
+the trace has it set at 0.98s, the click at 1.32s, and that row's Link mounting at 1.91s. So
+`followLink` in `apps/dashboard/e2e/support.ts` presses again until the page moves, **reproduced at
+20x CPU throttling**, where a bare click never arrives and `followLink` does. The one-worker guess
+before it is reverted: the failure repeated with a single worker.
 
 **Before it can go public:** the design partner's name and `docs/15-portfolio-career-plan.md` are
 out of the tree but **still in the history**, so going public exposes both unless the history is
@@ -72,9 +73,8 @@ Newest first. Keep the last three, a sentence or two each. `git log` is the full
 
 - Audited the codebase for launch and fixed it: the rate-limit bypass, the event-scope hole on
   ticket PDFs, the 3-D Secure dead end, refund inflation, PII in the logs, production booting with
-  its controls off, queue concurrency, three unindexed sweeps, an unbuildable API image, and an
-  accessibility pass. Rewrote the README, cut docs 18 to 20 from 2,708 lines to 1,540, corrected the
-  LCP diagnosis, added `LICENSE`, and pushed to a private GitHub repository. Decisions 021, 364-380.
+  its controls off, queue concurrency, three unindexed sweeps and an unbuildable API image. Rewrote
+  the README, added `LICENSE`, pushed to GitHub, then got CI green. Decisions 021, 364-382.
 - Made the interface work at small widths: full-bleed drawers, room for a close button, breadcrumbs
   off the navbar, and the event page no longer sliding 19px left. Decisions 359 to 363.
 - Took the ticket-shaped buttons back out, and settled where a button's icon goes. Decisions 355-358.

@@ -16,9 +16,15 @@ export const MAILPIT_API = `${MAILPIT}/api/v1`;
 const HYDRATED_ORIGINS = new Set([STOREFRONT, DASHBOARD, DOOR_APP]);
 
 /**
- * Waits until React has hydrated and every streamed section has arrived. Typing into a form before
- * hydration is lost, and a section still streaming exists twice for a moment: once hidden, waiting
- * to be swapped in.
+ * Waits until React has hydrated the shell and every streamed section has arrived. Typing into a
+ * form before hydration is lost, and a section still streaming exists twice for a moment: once
+ * hidden, waiting to be swapped in.
+ *
+ * **It reports the shell, not the page.** `data-hydrated` is set from the root layout, so it turns
+ * true as soon as React takes over the chrome, while a route's own client components are still
+ * fetching their chunks and have not yet claimed the DOM the server sent. Pressing a control that
+ * one of those renders — a grid's row link, a filter, a row menu — needs `followLink` or a
+ * `toPass` retry on top of this.
  */
 async function untilHydrated(page: Page): Promise<void> {
   if (HYDRATED_ORIGINS.has(new URL(page.url()).origin)) {
@@ -146,10 +152,34 @@ export async function chooseFilter(page: Page, label: string, option: string) {
   await page.getByRole('option', { name: option, exact: true }).click();
 }
 
+/**
+ * Clicks a link and waits for the page to actually leave, pressing again if it did not.
+ *
+ * A link inside a client component is a real `<a href>` in the server's HTML long before
+ * `next/link` has mounted and claimed it, and a click in that window is lost rather than slow:
+ * React's delegated listener at the root suppresses the browser's own navigation, and the Link
+ * handler that should have taken its place does not exist yet. Nothing moves, and nothing retries.
+ *
+ * `data-hydrated` cannot close that window, because it reports the shell (see `untilHydrated`). In
+ * the CI trace this helper was written from, the mark was set at 0.98s, the click went in at
+ * 1.32s, and the row's own Link first prefetched — so first mounted — at 1.91s.
+ */
+export async function followLink(page: Page, link: Locator) {
+  const from = page.url();
+
+  await expect(async () => {
+    if (page.url() === from) {
+      await link.click({ timeout: 2_000 });
+    }
+
+    await page.waitForURL((url) => url.href !== from, { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
 /** Opens a seeded event from its card, as an organiser would. */
 export async function openEvent(page: Page, name: string) {
   await page.goto('/events');
-  await page.getByRole('link', { name, exact: true }).click();
+  await followLink(page, page.getByRole('link', { name, exact: true }));
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 

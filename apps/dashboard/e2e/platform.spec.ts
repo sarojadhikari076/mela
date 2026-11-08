@@ -1,6 +1,16 @@
 import type { APIRequestContext } from '@playwright/test';
 
-import { API, DASHBOARD, expect, FINANCE, signIn, STORAGE_STATE, test, type Page } from './support';
+import {
+  API,
+  DASHBOARD,
+  expect,
+  FINANCE,
+  followLink,
+  signIn,
+  STORAGE_STATE,
+  test,
+  type Page,
+} from './support';
 
 /** Seeded by `pnpm db:seed`: another organiser, so nothing here touches Riverside's data. */
 const HARBOUR = { name: 'Harbour Sound Co.', event: 'Harbour Lights Weekender' };
@@ -45,9 +55,7 @@ async function openEventMenu(page: Page) {
 
 async function openHarbour(page: Page) {
   await page.goto('/platform/organizations?q=harbour');
-  const href = await page.getByRole('link', { name: HARBOUR.name }).getAttribute('href');
-
-  await page.goto(href ?? '');
+  await followLink(page, page.getByRole('link', { name: HARBOUR.name }));
   // The first visit compiles the page in development.
   await expect(page.getByRole('heading', { level: 1, name: HARBOUR.name })).toBeVisible({
     timeout: 20_000,
@@ -147,7 +155,7 @@ test.describe('the platform console, as a platform admin', () => {
 
   test('shows a person, and won’t let you change your own access', async ({ page }) => {
     await page.goto('/platform/users?q=admin%40mela.com');
-    await page.getByRole('link', { name: 'Admin', exact: true }).click();
+    await followLink(page, page.getByRole('link', { name: 'Admin', exact: true }));
 
     await expect(page.getByText('Another admin changes your own access.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Disable account' })).toBeHidden();
