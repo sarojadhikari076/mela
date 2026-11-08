@@ -37,17 +37,17 @@ repository recreated from it**, so the partner's name and the career plan are go
 
 ## Next step
 
-**The owner is making the deployment accounts.** Doc 17 lists them in two stages, and **stage 1
-needs no domain and no trademark decision**: Neon, Railway, Cloudflare R2, Vercel Pro, Resend,
-Sentry and Stripe test mode, with each token in a gitignored `.env.deploy`. Then
-`runbooks/first-deployment.md`, which has never been run. The Vercel, Railway, Neon and Wrangler
-CLIs are not on this machine yet; `stripe`, `gh` and `docker` are.
+**The accounts exist; the tokens are what is outstanding.** Doc 17 names the exact page for each
+one, and **stage 1 needs no domain and no trademark decision**: Neon, Railway, Cloudflare R2, Vercel
+Pro, Resend, Sentry, Stripe test mode. They go in a gitignored `.env.deploy`. Then
+`runbooks/first-deployment.md`, **never run**, starting at Neon — if `test/transactions.test.ts`
+fails on its pooled endpoint, stop there. The Vercel, Railway, Neon and Wrangler CLIs are not
+installed yet; `stripe`, `gh` and `docker` are.
 
 **Stage 1 still cannot sell to a stranger**, which is expected, not broken: Resend delivers only to
 the account's own address until a domain is verified, and **no paid checkout has ever got past "Your
 details"** — Riverside is seeded against `acct_seeded_riverside`, which is not a Stripe account, so
-Stripe refuses the PaymentIntent and the API answers 409. One test-mode Connect onboarding fixes it,
-and the Pay button, Elements, the wallets and the confirmation burst get seen for the first time.
+the API answers 409. One test-mode Connect onboarding finally shows the Pay button and the wallets.
 
 **Going public now waits on the name, not on the code.** The history is clean and GitHub has
 forgotten the old objects (decision 383). What is left is doc 16's **trademark question** for "Mela"
