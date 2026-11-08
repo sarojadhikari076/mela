@@ -4,6 +4,22 @@ import { randomBytes } from 'node:crypto';
 
 import { inject } from 'vitest';
 
+/**
+ * The containers' pooled endpoint, unless a run deliberately names another database.
+ *
+ * `Object.assign` below overwrites whatever the caller passed, which quietly broke the one proof
+ * `runbooks/first-deployment.md` asks for at the release gate: that command passed Neon's pooled
+ * endpoint to `transactions.test.ts`, the suite tested a local container instead, and it passed. A
+ * proof that cannot fail proves nothing, and this one stands in front of every sale.
+ *
+ * `TARGET_DATABASE_URL` is a separate name on purpose. `DATABASE_URL` is in every `.env` on every
+ * machine, so honouring that one would mean a stray value could silently point the whole suite at
+ * a real database; this has to be typed on the command line that means it. The containers still
+ * start, and `globalSetup` still migrates *them*, so a remote target has to be migrated first --
+ * the runbook does that in the line above.
+ */
+const databaseUrl = process.env.TARGET_DATABASE_URL ?? inject('databaseUrl');
+
 Object.assign(process.env, {
   NODE_ENV: 'test',
   LOG_LEVEL: 'silent',
@@ -11,7 +27,7 @@ Object.assign(process.env, {
   WEB_URL: 'http://localhost:3000',
   DASHBOARD_URL: 'http://localhost:3001',
   DOOR_URL: 'http://localhost:3002',
-  DATABASE_URL: inject('databaseUrl'),
+  DATABASE_URL: databaseUrl,
   REDIS_URL: inject('redisUrl'),
   BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
   TICKET_SIGNING_SECRET: randomBytes(32).toString('hex'),

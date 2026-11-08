@@ -22,12 +22,8 @@ fresh bucket per request and every limit fell at once; and an organiser's ticket
 organisation but not the event, so an event manager could pull a PDF of working QR credentials for
 an event they do not work and mail the live ticket wherever they liked.
 
-**CI had never run anywhere, and six faults came out of it, not one of them a product defect**
-(decisions 381 and 382): two `turbo.json` files lost `^build`, the browser job had no `.env`, the
-checks job was OOM-killed rather than failing, `lint` judged `as Route` against route types it never
-generated, the browser jobs uploaded no traces, and a test's link click was **lost, not slow**,
-suppressed before `next/link` claimed the `<a href>`. `data-hydrated` reports the **shell, not the
-page**, which docs 11 and 20 now say.
+**CI's six faults are fixed and recorded** (decisions 381 and 382). Not one was a product defect,
+and every one was invisible on a machine that had already built the repository once.
 
 **The code is on GitHub**, `sarojadhikari076/mela`, **private**. **The history is rewritten and the
 repository recreated from it**, so the partner's name and the career plan are gone from every commit
@@ -37,12 +33,16 @@ repository recreated from it**, so the partner's name and the career plan are go
 
 ## Next step
 
-**The accounts exist; the tokens are what is outstanding.** Doc 17 names the exact page for each
-one, and **stage 1 needs no domain and no trademark decision**: Neon, Railway, Cloudflare R2, Vercel
-Pro, Resend, Sentry, Stripe test mode. They go in a gitignored `.env.deploy`. Then
-`runbooks/first-deployment.md`, **never run**, starting at Neon — if `test/transactions.test.ts`
-fails on its pooled endpoint, stop there. The Vercel, Railway, Neon and Wrangler CLIs are not
-installed yet; `stripe`, `gh` and `docker` are.
+**Neon is done and proven** (decision 384): `meladb` on **PostgreSQL 18.6** in `aws-eu-west-2`, 42
+migrations applied, and `transactions.test.ts` green on its pooled endpoint — 5 of 5, checked from
+the rows it left rather than from its exit code, because the harness overwrote the database that
+command named. It is on Neon's **free** plan; doc 10 budgets £15 for a paid one.
+
+**Two things need the owner before this can go on.** **R2 is not switched on** — Cloudflare answers
+"Please enable R2 through the Cloudflare Dashboard", so `STORAGE_ACCESS_KEY_ID` and
+`STORAGE_SECRET_ACCESS_KEY` are missing and the API cannot boot without them. And **Sentry needs its
+DSN, not an auth token**: an organisation token cannot create a project, by Sentry's own design, so
+the project is made by hand. Neon, Railway, Vercel, Resend and Cloudflare's account all answer 200.
 
 **Stage 1 still cannot sell to a stranger**, which is expected, not broken: Resend delivers only to
 the account's own address until a domain is verified, and **no paid checkout has ever got past "Your

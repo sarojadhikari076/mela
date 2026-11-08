@@ -148,7 +148,7 @@ it is there.
 | Cloudflare | R2 turned on, and an **R2 API token** with Admin Read & Write | `CLOUDFLARE_ACCOUNT_ID`, and that token's Access Key ID and Secret Access Key — which are `STORAGE_ACCESS_KEY_ID` and `STORAGE_SECRET_ACCESS_KEY` |
 | Vercel | A **Pro** team, because commercial use needs a paid plan (doc 10) | `VERCEL_TOKEN` |
 | Resend | An account. The domain comes in stage 2 | `RESEND_API_KEY` |
-| Sentry | An organisation. Claude makes the project in it | `SENTRY_AUTH_TOKEN` |
+| Sentry | An organisation **and the project** — an organisation token cannot create one, by Sentry's design | `SENTRY_DSN`, from the project's own settings |
 | Stripe | **Test mode only.** Finish Connect onboarding once, for one organisation, so paid checkout can be run for the first time (doc 20) | Nothing to paste. Say when it exists |
 
 #### Where each key is
@@ -162,7 +162,7 @@ Every link below was checked. Each page asks you to sign in first.
 - **Cloudflare, an ordinary API token** *(optional)* — [dash.cloudflare.com/profile/api-tokens](https://dash.cloudflare.com/profile/api-tokens), Create token, **Workers R2 Storage: Edit** → `CLOUDFLARE_API_TOKEN`. Only so Claude can switch on public access for the public bucket, which the S3 keys cannot do. Skip it and flip that one toggle yourself
 - **Vercel** — [vercel.com/account/settings/tokens](https://vercel.com/account/settings/tokens), scoped to the Pro team → `VERCEL_TOKEN`
 - **Resend** — [resend.com/api-keys](https://resend.com/api-keys), Create API key with **Full access** → `RESEND_API_KEY`
-- **Sentry** — [sentry.io/settings/account/api/auth-tokens/](https://sentry.io/settings/account/api/auth-tokens/), with `project:write` and `org:read` → `SENTRY_AUTH_TOKEN`. An organisation token under Settings → Auth Tokens does the same job
+- **Sentry** — make the project in the dashboard yourself, then **Settings → Projects → your project → Client Keys (DSN)** → `SENTRY_DSN`. Keep the `sntrys_` organisation token: it is the right thing for uploading source maps from CI later, and it **cannot** create a project — Sentry's docs send that job to an internal integration, which is broader access than this needs
 - **Stripe** — [dashboard.stripe.com/test/apikeys](https://dashboard.stripe.com/test/apikeys), in **test mode**. Nothing to paste: `.env` already holds test keys. What is missing is the Connect onboarding above
 
 Claude generates `BETTER_AUTH_SECRET` and `TICKET_SIGNING_SECRET` itself and writes them straight

@@ -40,12 +40,20 @@ Two connection strings:
   transaction mode exists to be the same thing.
 - `DIRECT_DATABASE_URL` — the direct endpoint. Migrations cannot run through the pooler.
 
-Then prove it, which the release gate asks for:
+Then prove it, which the release gate asks for. Migrate Neon first: the test needs a schema, and
+the integration suite only ever migrates the containers it starts itself.
 
 ```bash
-DATABASE_URL=<neon pooled> DIRECT_DATABASE_URL=<neon direct> \
-  pnpm --filter @mela/api exec vitest run --project integration test/transactions.test.ts
+DIRECT_DATABASE_URL=<neon direct> pnpm --filter @mela/db migrate:deploy
 ```
+
+```bash
+TARGET_DATABASE_URL=<neon pooled> pnpm --filter @mela/api exec vitest run --project integration test/transactions.test.ts
+```
+
+**`TARGET_DATABASE_URL`, not `DATABASE_URL`.** `test/support/env.ts` assigns `DATABASE_URL` from the
+container it started, so the command this file used to give here tested a local container and
+passed, whatever was passed in — a gate that could not fail (decision 384).
 
 That file is the one that proves interactive transactions, parallel queries and advisory locks
 behave behind a transaction-mode pooler. If it fails on Neon, stop and fix it before anything else:
@@ -167,7 +175,7 @@ It writes a platform log entry naming the operator. There is no other way in, by
 
 ## 11. The proofs the gate asks for
 
-- [ ] `test/transactions.test.ts` passes against Neon's pooled endpoint (step 2)
+- [x] `test/transactions.test.ts` passes against Neon's pooled endpoint (step 2) — 5 of 5 on PostgreSQL 18.6, `aws-eu-west-2`, verified from the rows it left rather than its exit code (decision 384)
 - [ ] The oversell test passes against the deployed stack: `BUYERS=100 CAPACITY=1 pnpm load:oversell`
       pointed at the deployed API. Exactly one sale, or stop
 - [ ] Image upload on R2 behaves (step 4)
