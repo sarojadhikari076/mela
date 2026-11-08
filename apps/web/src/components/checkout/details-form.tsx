@@ -413,18 +413,20 @@ export function DetailsForm({
 
           return (
             <>
-              <span aria-hidden className="swap-slot">
-                <Shown as={ArrowRight} from={LEAVES_RIGHT} is="ready" showing={showing} />
-                <Shown is="working" showing={showing}>
-                  <Spinner color="current" size="sm" />
-                </Shown>
-              </span>
+              {/*
+                The icon sits inside the wording, not in a slot beside the stack. This button is
+                full width and its widest wording is `Getting your tickets…`, so a slot outside
+                the stack left the arrow about 50px from the words it belongs to, and on the
+                left at that. It goes out to the right, which is what decision 341 asked for.
+              */}
               <span className="swap-label">
-                <Shown is="ready" showing={showing}>
+                <Shown from={LEAVES_RIGHT} is="ready" showing={showing}>
                   {isFree ? 'Get tickets' : 'Continue to payment'}
+                  <ArrowRight aria-hidden />
                 </Shown>
                 <Shown is="working" showing={showing}>
                   {isFree ? 'Getting your tickets…' : 'Starting payment…'}
+                  <Spinner color="current" size="sm" />
                 </Shown>
               </span>
               <span aria-hidden className="work-rail" />

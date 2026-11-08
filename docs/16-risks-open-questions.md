@@ -126,3 +126,6 @@ Doc 18 was taken end to end on 6 and 7 November 2026. Two of the three questions
   product decision, and nobody has measured it yet.
 - **How planned endpoints and modules are marked** was answered here rather than asked: a
   `(planned)` marker naming the phase of doc 12 that builds it, in docs 05 and 08.
+- **The app icon stays marigold, though the interface is red** (decision 358). The owner was asked
+  directly and chose to keep it. The split decision 349 set up holds: marigold is the identity and
+  red is the action colour, and an icon is identity, not an action.

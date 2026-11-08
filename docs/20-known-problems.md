@@ -578,12 +578,11 @@ the confirming screen, the real confirmation burst — has ever been seen by any
 than the button work and affects every future change to that half of checkout.
 
 **What covers the button meanwhile.** `apps/web/src/components/checkout/pay-button.spec.tsx`
-renders it in real Chromium and asserts what it promises: one accessible name at a time, a width
-that cannot change between states, a canvas sized to the button, and something actually drawn on
-its floor. It writes the three states to `.vitest/pay-button/` for a person to look at.
-`ticket-field-physics.spec.ts` covers the motion itself. Between them they found three defects —
-the field never coming to rest, a "Loading" leaking into the accessible name from HeroUI's
-spinner, and a cleared canvas that stayed blank because nothing was moving to redraw it.
+renders it in real Chromium and asserts what it promises: one accessible name at a time, and a
+width that cannot change between states. It writes the three states to `.vitest/pay-button/` for
+a person to look at. The canvas assertions went with the field itself (doc 14, decision 355); of
+the three defects that work found, the one that still matters is the "Loading" that leaked into
+the accessible name from HeroUI's spinner, and that is still covered here.
 
 **What is still unknown.** How the button reads in the page rather than on a test harness: against
 the order summary beside it, under the hold timer, and with Stripe's own Elements above it.

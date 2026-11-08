@@ -19,9 +19,9 @@ export const SMALL_MASTER_BELOW = 24;
  * units on each side**. That overhang is the whole reason the shape reads as an awning and not
  * as two mountains: an awning overhangs its frame and a mountain does not.
  *
- * The valance's eight bites are the product's own ticket notch. `stubPath()` in the storefront's
- * `ticket-field.tsx` takes a semicircle out of each stub edge at half the edge's depth; this
- * takes eight out of the valance, also at half its depth (r=3.75 in a 7.5-deep band).
+ * The valance's eight bites are the product's own ticket notch. `STUB_SDF` in `stub-sdf.ts` takes
+ * a semicircle out of each stub edge at half the edge's depth; this takes eight out of the
+ * valance, also at half its depth (r=3.75 in a 7.5-deep band).
  */
 const ROOF = 'M6 36L19 16L32 29L45 16L58 36Z';
 const VALANCE = `M2 36H62V43${'a3.75 3.75 0 0 0-7.5 0'.repeat(8)}Z`;

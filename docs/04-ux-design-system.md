@@ -61,7 +61,7 @@ Geometry, in a 64-unit box: ridge 16, valley 29, eave 36, valance 36–43, poles
 | Rule | Why it is not decoration |
 |---|---|
 | **The valance overhangs the roof by 4 units each side** (roof `x 6–58`, valance `x 2–62`) | Drawn flush, the shape reads as two mountains. Five proportion studies showed this is the fix, not the pitch: an awning overhangs its frame and a mountain does not. Remove the overhang and the mark becomes generic |
-| **The valance's 8 bites are the ticket notch** | `stubPath()` in `apps/web/src/components/ticket-field.tsx` takes a semicircle out of each stub edge at half that edge's depth. The valance takes eight out of a 7-deep band at `r=3.75`, also half. Same gesture, two scales |
+| **The valance's 8 bites are the ticket notch** | `STUB_SDF` in `packages/ui/src/stub-sdf.ts` takes a semicircle out of each stub edge at half that edge's depth. The valance takes eight out of a 7-deep band at `r=3.75`, also half. Same gesture, two scales |
 | **Two masters, switched at 24px** (`SMALL_MASTER_BELOW`) | A bite is 3.75 units deep in a 64-unit box, which at 16px is **0.94px** — under one device pixel, so it renders as a grey smear. Below the threshold the bites go, the valance deepens 7→8 and the poles thicken 6.5→8 |
 | **Lockup: the ridge sits on the cap line, the pole feet on the baseline** | Measured, not eyeballed: Archivo 800's cap height is 0.687em and the mark spans ridge-to-feet across 43 of its 64 units, so the mark is sized `0.687/0.672` of the font size. Its feet sit 5/64 above its own bottom edge, and a replaced element's baseline is synthesised from its **border** box — a negative margin is ignored — so a `translateY` drops the feet onto the baseline |
 | **Devanagari is set 1.07× (0.687/0.642)** | Mukta 800's shirorekha is 0.642em. At 1.07× it lands on the same line as the Latin cap, so one rule covers both scripts instead of two. This matters for Nepal |
@@ -226,52 +226,31 @@ It is a background, never the message: masked to the foot of whatever it sits be
 
 It is reached at `@mela/ui/hero-field`, not through the package's barrel, so three.js enters only the builds that ask for it. On the barrel it was emitted into the door app too: 130 KB an offline scanner at a gate can never use.
 
-### The storefront's buttons are tickets
+### The storefront's buttons
 
-Every primary and tertiary button on the storefront has two notches bitten out of its sides. The
-shape language is already a notched stub — the hero field's crowd is drawn with it, the
-confirmation's confetti is made of it, `print-ticket` tears one off — and the place a visitor is
-actually being asked to buy a ticket was the one place it had never been used. Doc 14, decision
-342; `apps/web/src/app/globals.css` has the code.
+They are ordinary buttons. For a while every primary and tertiary call to action had two notches
+bitten out of its sides, and the two most-pressed buttons — Pay, and Start selling — held a field
+of small stubs on a canvas that answered the pointer and turned as a tornado while the bank was
+asked. The owner did not want either, and both are gone (doc 14, decision 355). The shape language
+stays where it is earned: the hero field's crowd, the confirmation's burst, `print-ticket`, and
+the eight bites in the logo's valance.
 
-The bites are a `mask` on a layer **behind** the button, never on the button itself: a mask clips
-everything an element paints, the focus ring included, and the ring belongs to every keyboard
-user's primary action. They are real cut-outs rather than circles the colour of the page, which is
-why the hero field shows through them on the marketing pages, and why the shape holds wherever a
-button is put. It lives in the storefront's own stylesheet because the dashboard and the door app
-share `theme.css`, and an admin table's Save button is not a ticket. Ghost and outline buttons —
-Change tickets, Report a problem — stay plain, because spending the shape on every small action
-would wear it out.
+What survives from that work is the part that was a fix rather than a flourish, in
+`packages/ui/motion.css`: `press` gives every committing control the 70ms this doc asks for
+instead of HeroUI's 250ms, `swap-slot` and `swap-label` are fixed stacks so a control cannot
+resize under a finger while it works, and `work-rail` is an indeterminate rail.
 
-### The field of stubs
+**An icon that means "onward" goes after the words; an icon that names a thing goes before
+them.** Continue, Continue to payment, Get tickets and Email me a code carry a trailing arrow,
+because the arrow is where the button goes. A padlock, an envelope or a bin leads, because it
+says what the thing is. Going back takes a leading left arrow — "Change tickets", "Use a
+different address". Doc 14, decision 356.
 
-The two buttons a visitor is most asked to press — Pay in checkout, and Start selling on the
-marketing pages — hold a field of small stubs on a canvas. They are the ordinary height: making
-them taller put them out of step with the button beside them, and the floor is a share of
-whatever height they have.
-They lie on its floor at rest; a moving pointer blows them about, and harder the faster it moves;
-while the bank is being asked they turn as a tornado; and a refusal drops them and they settle
-back down. Inside each is a shallow space seen in perspective, with a lamp over it: a dark floor and an oval
-pool of light thrown down onto it, with the stubs lying at their own distances — further back
-means higher up, smaller and dimmer, and away from the middle means out of the light. The lamp is
-an ellipse rather than a band because that is what a light on a floor is; a horizontal gradient
-says the bottom is darker, where this says something is shining down in there. The stubs and the
-floor are lit by the same lamp, from the same numbers in two places that have to agree. Doc 14, decisions 343 to 345; `ticket-field.tsx` and
-`ticket-field-physics.ts` have the code. The marketing link has no pending state, so its field
-only ever rests and answers the pointer.
+**An icon rides inside its wording, not beside the stack, wherever the wordings differ much in
+length.** `swap-label` is as wide as its widest wording, so an icon parked outside it sits a fixed
+distance from the box and a variable distance from the words: on the checkout's Get tickets
+against "Getting your tickets…" that was about 50px of nothing between the arrow and the text.
 
-**It is a falling-plate model, not a particle toy** (decision 344). Air is a velocity field and
-drag acts on motion relative to it; a plate's drag and lift depend on its angle to the flow, which
-is why a stub swoops rather than dropping; its own spin drives the flutter; and the turbulence is
-curl noise, so nothing collects in a gutter. One call is one fixed 1/60s step, so the field moves
-at the same speed on a 120Hz phone as on a 60Hz laptop.
-
-It keeps the same three rules the confirmation burst keeps. **It ends:** frames are only asked for
-while something is moving, and the physics has a spec that proves the field comes to rest — the
-first version did not, and left every stub with a permanent 0.06 bounce. **Less movement means a
-still field,** not a frozen tornado: stubs lying in a ticket still say what the button is.
-**It costs nothing it does not need to:** Canvas 2D and no dependency, because the three.js the
-storefront already owns is deliberately kept off checkout (decisions 316 and 318).
 
 ### The confirmation burst
 

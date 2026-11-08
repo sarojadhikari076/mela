@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDownToLine, ArrowRight, Envelope, TrashBin } from '@gravity-ui/icons';
+import { ArrowDownToLine, ArrowLeft, Envelope, TrashBin } from '@gravity-ui/icons';
 import { Button, Checkbox, Form, Heading, Label, Paragraph, Spinner, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -323,7 +323,7 @@ function Flow({ purpose, submitLabel, children }: FlowProps) {
               setEmail(null);
             }}
           >
-            <ArrowRight aria-hidden />
+            <ArrowLeft aria-hidden />
             Use a different address
           </Button>
         </>

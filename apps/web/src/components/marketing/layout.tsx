@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 
 import { toScriptJson } from '../../lib/event-structured-data';
 import { dashboardUrl } from '../../lib/site';
-import { TicketField } from '../ticket-field';
 
 export type ContainerProps = {
   children: ReactNode;
@@ -67,26 +66,19 @@ export type StartLinkProps = { children?: ReactNode };
 /**
  * Sign-up lives on the dashboard, so this is a plain link, not a client-side route.
  *
- * It carries the same field of stubs as the Pay button (decision 345): a floor receding into the
- * dark with tickets lying on it, which lift when a pointer crosses them. There is no pending
- * state here — pressing it is a full page load — so the field only ever rests and answers the
- * pointer, and the arrow still leans where the link goes.
+ * It carried the Pay button's field of stubs; the owner did not want it, so it is an ordinary
+ * link again (decision 355). The arrow still leans where the link goes.
  */
 export function StartLink({ children = 'Start selling, free' }: StartLinkProps) {
   return (
-    <a
-      className={buttonVariants({
-        size: 'lg',
-        className: 'press ticket-floor min-w-72',
-      })}
-      href={dashboardUrl()}
-    >
-      <TicketField state="ready" />
-      <span className="relative flex items-center gap-2">
-        {children}
-        <span className="lean">
-          <ArrowRight aria-hidden />
-        </span>
+    <a className={buttonVariants({ size: 'lg', className: 'press' })} href={dashboardUrl()}>
+      {children}
+      {/*
+        A full page load, so there is no pending state to design and a spinner here would be one
+        nobody ever sees. The arrow leans where the link goes, and that is all (decision 341).
+      */}
+      <span className="lean">
+        <ArrowRight aria-hidden />
       </span>
     </a>
   );

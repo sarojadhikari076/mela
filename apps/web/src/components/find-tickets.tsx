@@ -45,8 +45,8 @@ function Submit({ isPending, label }: SubmitProps) {
     <Button fullWidth isPending={isPending} size="lg" type="submit">
       {({ isPending: pending }) => (
         <>
-          {pending ? <Spinner color="current" size="sm" /> : <ArrowRight aria-hidden />}
           {label}
+          {pending ? <Spinner color="current" size="sm" /> : <ArrowRight aria-hidden />}
         </>
       )}
     </Button>

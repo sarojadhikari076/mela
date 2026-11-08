@@ -4,8 +4,6 @@ import { CircleXmark, Lock } from '@gravity-ui/icons';
 import { Button, Spinner } from '@heroui/react';
 import { Shown, swapFrom } from '@mela/ui';
 
-import { TicketField } from '../ticket-field';
-
 type Showing = 'ready' | 'working' | 'failed';
 
 /** The padlock leaves upwards; the spinner and the refusal rise from below. */
@@ -28,15 +26,16 @@ export type PayButtonProps = {
  *
  * `press` gives it the 70ms doc 04 asks for, over the 250ms HeroUI ships. The slot and the label
  * are fixed-width stacks, so nothing shifts at the moment of commitment — before this, swapping a
- * padlock for a spinner grew the icon slot by 4px and slid the label sideways. And while the bank
- * thinks, the button becomes the thing being bought: bites out of its sides and a perforation
- * punched along its foot, the same notched stub the hero field is drawn with and the confirmation
- * throws confetti made of. A refusal runs the whole thing backwards.
+ * padlock for a spinner grew the icon slot by 4px and slid the label sideways.
+ *
+ * It is an ordinary button. It wore the notched ticket shape and held a canvas field of stubs;
+ * the owner did not want either, so both are gone (decision 355). What is left is the part that
+ * was a fix rather than a flourish: the press timing and the stacks that hold the width still.
  */
 export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProps) {
   return (
     <Button
-      className="press ticket-floor"
+      className="press"
       fullWidth
       isDisabled={!isReady}
       isPending={isPaying}
@@ -49,7 +48,6 @@ export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProp
 
         return (
           <>
-            <TicketField state={showing} />
             <span aria-hidden className="swap-slot">
               <Shown as={Lock} from={LEAVES_UP} is="ready" showing={showing} />
               <Shown is="working" showing={showing}>
