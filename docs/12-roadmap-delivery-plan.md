@@ -145,7 +145,7 @@ flowchart LR
 Everything stays local until the MVP is built end to end. The MVP is the feature set of Phases 1 to 3. The owner opens this gate, and can move it to a later phase if the product needs more first.
 
 - [ ] Create the GitHub repository, private until the licence is decided
-- [ ] First push, and CI on push: full tests and security scans (workflows are written and linted, but have never run)
+- [x] First push, and CI on push: full tests and security scans — green on all eight jobs
 - [ ] Deploy all apps to staging, with Sentry and health checks
 - [ ] Prove Prisma on Neon's pooled endpoint, by repeating `apps/api/test/transactions.test.ts` against it
 - [ ] Repeat the M1 oversell test on staging

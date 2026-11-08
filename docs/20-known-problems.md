@@ -200,6 +200,15 @@ the rule goes in the doc that owns it.
 
 ## Local development traps
 
+- **`pnpm test:e2e:dev` takes no arguments, and silently runs everything against the owner's data.**
+  The script is two filtered runs joined by `&&`, so a spec path given to it lands after the join
+  and is never read: the whole suite runs, on the development database, and the cleanup teardown
+  only tidies the events it made. One such run left four `e2e-…@example.com` accounts, three
+  `Riverside <digits>` organisations and a stray support note behind — harmless, additive, and
+  visible in the organisation picker until `pnpm db:reset`. CLAUDE.md used to promise the argument
+  worked and now gives the form that does: `pnpm --filter @mela/dashboard exec playwright test
+  e2e/<file>`.
+
 | Trap | What to do |
 |---|---|
 | A nested Prisma `create` can set a tenant column the query engine rejects, and `tsc` accepts it | `OrderEvent.order` is `@relation(fields: [orderId, organizationId], …)`, so Prisma treats `organizationId` as relation-managed and leaves it out of `OrderEventCreateWithoutOrderInput` — while a caller passing it in a nested `create` type-checks, because the generated `XOR<A, B> \| A[] \| B[]` defeats the excess-property check on the array form. The schema has forty composite relations: every `@relation(fields: [` naming `organizationId`. Only a seed against an **empty** database fails, which is `pnpm test:e2e` or `pnpm db:reset`. `apps/api/test/seed.test.ts` is the guardrail, and it exists because a guardrail here has to *run* the seed, not read types |

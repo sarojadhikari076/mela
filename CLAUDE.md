@@ -75,7 +75,7 @@ Run these from the repository root.
 | `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker, and `pnpm dev` stopped |
 | `pnpm coverage` | The unit and integration suites together, failing if money, inventory, auth or tenancy has lost coverage. Needs Docker. The floors live in `apps/api/vitest.config.ts` |
 | `pnpm test:e2e` | Playwright tests in a real browser, for the dashboard and the door app, against production builds it starts itself, 3 files at a time, on a `mela_e2e` database it creates and drops each run. About 5 minutes plus the build. Needs Docker. **It runs on its own ports, 3100 to 3102 and 4100, so `pnpm dev` can stay up and the owner can keep testing; the dev API restarts for a couple of seconds during the run's build.** First run on a machine: `pnpm --filter @mela/dashboard exec playwright install chromium` |
-| `pnpm test:e2e:dev` | The same tests one at a time against a running `pnpm dev`. Slower, but needs no build. **This one writes to the development database.** Pass a spec's path to run one file |
+| `pnpm test:e2e:dev` | The same tests one at a time against a running `pnpm dev`. Slower, but needs no build. **This one writes to the development database.** It takes no arguments: an extra path lands after the `&&` and the whole suite runs anyway, against the owner's data. For one file, `pnpm --filter @mela/dashboard exec playwright test e2e/<file>` (or `@mela/door`) |
 | `pnpm build` | Builds every package and app. Needs `pnpm dev` stopped, for the reason above |
 | `pnpm format` | Formats the repository |
 | `pnpm db:seed` | Adds the shared local test accounts and data. Safe to repeat, and `pnpm dev` runs it. Refuses anything but a local development database |
