@@ -72,12 +72,18 @@ which configuration is live is the startup log.
 
 ## 4. Object storage
 
-Two Cloudflare R2 buckets:
+Two Cloudflare R2 buckets. **R2 has to be switched on in the dashboard first** — until it is, the
+API refuses to create a token, so the two keys below cannot exist.
 
 | Bucket | Access | Rules |
 |---|---|---|
-| `STORAGE_UPLOADS_BUCKET` | Private | CORS allowing `PUT` from the dashboard's origin. A lifecycle rule deleting objects after one day |
-| `STORAGE_PUBLIC_BUCKET` | Public, served at `STORAGE_PUBLIC_URL` | None |
+| `mela-uploads` (`STORAGE_UPLOADS_BUCKET`) | Private | CORS allowing `PUT` from the dashboard's origin, `https://mela-dashboard-nine.vercel.app`. A lifecycle rule deleting objects after one day |
+| `mela-public` (`STORAGE_PUBLIC_BUCKET`) | Public, served at `STORAGE_PUBLIC_URL` | None |
+
+`STORAGE_ENDPOINT` is `https://<account id>.r2.cloudflarestorage.com` and `STORAGE_REGION` is
+`auto`; both are settled already. So the only three values still to come from here are
+`STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` — the R2 API token's own pair, shown once — and
+the public bucket's URL. They are the last of the API's required variables.
 
 `STORAGE_PUBLIC_URL` is baked into the storefront at **build time**, because it decides which image
 hosts Next.js may resize. Set it in Vercel before the first build, not after.
