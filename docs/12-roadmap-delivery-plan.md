@@ -278,4 +278,4 @@ Never cut: tests on money and inventory, security controls, or legal review.
 - Confirm the exit test passed
 - Update this page and any docs that changed
 - Record new decisions in doc 14 and new risks in doc 16
-- Add an entry to the portfolio plan in doc 15
+- Add an entry to the portfolio plan, which is kept outside this repository

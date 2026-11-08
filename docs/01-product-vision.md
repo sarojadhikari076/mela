@@ -71,7 +71,10 @@ Organisers choose whether to absorb the fee or pass it to the buyer. Either way,
 
 ## Design partner
 
-[design partner redacted] is the first design partner. It is a multi-day festival with camping, add-ons, payment plans and donations, so it exercises nearly every differentiator.
+The first design partner is a multi-day festival with camping, add-ons, payment plans and
+donations, so it exercises nearly every differentiator. It is deliberately not named here:
+this repository is public and nothing has been signed, so naming a prospective customer is
+theirs to do, not ours.
 
 The plan is to onboard it for its **2028** sales cycle, after its August 2027 event. A smaller real event should run on the platform first, to prove it before a large sale depends on it.
 

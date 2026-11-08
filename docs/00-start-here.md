@@ -26,7 +26,6 @@ Every doc is written so that a person or a Claude session can start from it with
 | 12 | Roadmap & Delivery Plan | Phases in build order, with exit tests and checklists |
 | 13 | AI-Assisted Workflow | How to build this with Claude |
 | 14 | Decision Log | Architecture decisions and why they were made |
-| 15 | Portfolio & Career Plan | Turning the build into senior-level evidence |
 | 16 | Risks & Open Questions | What could go wrong, what is still undecided |
 | 17 | Credentials Setup | How to get Google, Apple and Stripe keys, where they go, and how to test them |
 | 18 | Codebase Hardening | The code audit's verdict, the guardrails that now enforce the standards, and what was rejected |

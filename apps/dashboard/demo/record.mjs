@@ -1,4 +1,4 @@
-// Records the two-minute walkthrough in doc 15, against the running local stack, with Stripe's
+// Records the two-minute walkthrough, against the running local stack, with Stripe's
 // test card. Needs `pnpm dev`. Paying needs an organisation that reached Active on Stripe, so
 // set DEMO_EVENT to one of its events.
 import { mkdir, rm } from 'node:fs/promises';
