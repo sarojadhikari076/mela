@@ -25,6 +25,13 @@ describe('rate limits', () => {
   const from = (call: request.Test, address: string) => call.set('X-Forwarded-For', address);
   const address = () =>
     Array.from({ length: 4 }, () => String(Math.floor(Math.random() * 250) + 1)).join('.');
+  /** The tightest limit here at 10 a minute, so the fewest requests settle anything. */
+  const guess = (checkoutId: string, client: string, cookie?: readonly string[]) => {
+    const call = from(http().post(`/v1/checkouts/${checkoutId}/promo-code`), client);
+
+    return (cookie ? call.set('Cookie', [...cookie]) : call).send({ code: 'GUESS' });
+  };
+  const refusals = (statuses: number[]) => statuses.filter((status) => status === 429).length;
 
   beforeAll(async () => {
     app = await createHttpApp();
@@ -62,30 +69,20 @@ describe('rate limits', () => {
     const statuses = [];
 
     for (let index = 0; index < 12; index += 1) {
-      const { status } = await from(http().post(`/v1/checkouts/${id}/promo-code`), buyer).send({
-        code: 'GUESS',
-      });
-
-      statuses.push(status);
+      statuses.push((await guess(id, buyer)).status);
     }
 
-    expect(statuses.filter((status) => status === 429)).toHaveLength(2);
+    expect(refusals(statuses)).toBe(2);
   });
 
   it('counts each address on its own', async () => {
-    const first = address();
-    const second = address();
-    const id = randomUUID();
+    const [first, second, id] = [address(), address(), randomUUID()];
 
     for (let index = 0; index < 11; index += 1) {
-      await from(http().post(`/v1/checkouts/${id}/promo-code`), first).send({ code: 'GUESS' });
+      await guess(id, first);
     }
 
-    const other = await from(http().post(`/v1/checkouts/${id}/promo-code`), second).send({
-      code: 'GUESS',
-    });
-
-    expect(other.status).not.toBe(429);
+    expect((await guess(id, second)).status).not.toBe(429);
   });
 
   it('counts the address the trusted proxy saw, not one the client added', async () => {

@@ -6,7 +6,7 @@ import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
-import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 import {
   OrderHasNoTicketsError,
@@ -28,17 +28,22 @@ export class OrderChangesService {
     private readonly orders: OrdersService,
     private readonly repository: OrdersRepository,
     private readonly audit: AuditLog,
-    private readonly tenant: TenantContext,
+    private readonly tenantPrisma: TenantPrismaService,
     private readonly live: LivePublisher,
   ) {}
 
-  private find(id: string) {
-    return this.prisma.order.findFirst({
-      where: {
-        id: isUuid(id) ? id : undefined,
-        organizationId: this.tenant.organizationId,
-      },
-    });
+  /**
+   * A non-UUID must not become "any order in this organisation". Prisma drops an `undefined`
+   * filter, so `id: isUuid(id) ? id : undefined` collapsed the `where` to the organisation alone
+   * and `findFirst` answered with an arbitrary order — enough to resend someone else's tickets or
+   * rewrite their buyer details. `strictUndefinedChecks` is still a Prisma preview flag, so the
+   * guard belongs here rather than in the query.
+   *
+   * Read through the tenant client, which adds the event scope as well as the organisation, so an
+   * event manager reaches only the orders of events they are assigned to (doc 03).
+   */
+  private async find(id: string) {
+    return isUuid(id) ? this.tenantPrisma.client.order.findFirst({ where: { id } }) : null;
   }
 
   /** Records which fields changed and never their values, which are in the order. */

@@ -121,6 +121,26 @@ describe('quoteRefund', () => {
     );
   });
 
+  // Named twice used to be valued twice: one £90 pass quoted at £186.50, while settlement voided
+  // the single ticket. The order's refunded total moved by the inflated figure.
+  it('refuses the same ticket chosen twice, rather than pricing it twice', () => {
+    expect(() => quoteRefund(order, choose({ ticketIds: [FIRST, FIRST] }))).toThrow(
+      RefundSelectionInvalidError,
+    );
+  });
+
+  it('refuses the same add-on in two entries, which each fit but together do not', () => {
+    const twice = selection({
+      kind: 'ITEMS',
+      items: [
+        { orderItemId: SHIRT, quantity: 2 },
+        { orderItemId: SHIRT, quantity: 2 },
+      ],
+    });
+
+    expect(() => quoteRefund(order, twice)).toThrow(RefundSelectionInvalidError);
+  });
+
   it('refuses an empty choice', () => {
     expect(() => quoteRefund(order, choose({}))).toThrow(RefundSelectionInvalidError);
   });

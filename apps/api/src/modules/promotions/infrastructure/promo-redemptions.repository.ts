@@ -200,9 +200,13 @@ export class PromoRedemptionsRepository {
 
     for (const { id, promoCodeId } of confirmed) {
       await transaction.promoRedemption.update({ where: { id }, data: { status: 'RELEASED' } });
+      // `used > 0` because the increment is deliberately skipped when a code is already full,
+      // so a giving-back that assumed symmetry could drive the count below zero — and
+      // `promo_code_uses_not_negative` would then abort the whole cancel or refund with a 500.
       await transaction.$executeRaw`
         UPDATE promo_code SET used = used - 1
         WHERE id = ${promoCodeId}::uuid AND organization_id = ${organizationId}::uuid
+          AND used > 0
       `;
     }
   }

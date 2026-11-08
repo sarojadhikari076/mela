@@ -114,6 +114,23 @@ const envSchema = z
     path: ['RESEND_API_KEY'],
     message: 'Production must send real email: set RESEND_API_KEY, or buyers get no tickets',
   })
+  // Both default to `on`, so forgetting them is safe — but `.env.example` ships both `off` for
+  // local work, and a deployment made by copying it would have started with no sign-in limits and
+  // no two-step verification for owners, admins and finance. Refusing the boot is the only way
+  // that gets noticed, because nothing about a running API looks wrong.
+  .refine(({ NODE_ENV, RATE_LIMITS }) => NODE_ENV !== 'production' || RATE_LIMITS === 'on', {
+    path: ['RATE_LIMITS'],
+    message: 'Production cannot run with rate limits off: leave RATE_LIMITS unset',
+  })
+  .refine(
+    ({ NODE_ENV, TWO_FACTOR_REQUIRED }) =>
+      NODE_ENV !== 'production' || TWO_FACTOR_REQUIRED === 'on',
+    {
+      path: ['TWO_FACTOR_REQUIRED'],
+      message:
+        'Production cannot run without two-step verification: leave TWO_FACTOR_REQUIRED unset',
+    },
+  )
   .refine(
     ({ NODE_ENV, STRIPE_SECRET_KEY }) =>
       NODE_ENV === 'production' || !STRIPE_SECRET_KEY || /^(sk|rk)_test_/.test(STRIPE_SECRET_KEY),

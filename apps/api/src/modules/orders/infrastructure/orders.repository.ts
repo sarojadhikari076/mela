@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
 const BUYER_ORDERS_LIMIT = 100;
@@ -46,6 +47,7 @@ type TimelineEntry = {
 export class OrdersRepository {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly tenantPrisma: TenantPrismaService,
     private readonly audit: AuditLog,
     private readonly clock: Clock,
   ) {}
@@ -115,6 +117,17 @@ export class OrdersRepository {
 
   find(id: string) {
     return this.prisma.order.findUnique({ where: { id }, include: WITH_ITEMS });
+  }
+
+  /**
+   * The same row, but only if the member asking may see it. `find` is unscoped because the buyer
+   * paths reach it with a signed token rather than a session, so an organiser route that used it
+   * and then compared `organizationId` by hand was checking the organisation and not the event —
+   * and an event manager is scoped to the events they are assigned (doc 03). The tenant client
+   * adds both, so this answers nothing for an event they do not work.
+   */
+  findForOrganizer(id: string) {
+    return this.tenantPrisma.client.order.findFirst({ where: { id }, include: WITH_ITEMS });
   }
 
   findByCode(code: string) {

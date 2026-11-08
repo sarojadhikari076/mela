@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 
@@ -9,7 +10,6 @@ import { OriginGuard } from '#core/http/origin.guard.js';
 import { ProblemDetailsFilter } from '#core/http/problem-details.filter.js';
 import { LiveStreamModule } from '#core/live/live.module.js';
 import { RateLimitModule } from '#core/rate-limit/rate-limit.module.js';
-import { SessionThrottlerGuard } from '#core/rate-limit/session-throttler.guard.js';
 
 import { AuditModule } from './modules/audit/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
@@ -54,7 +54,8 @@ import { TicketingModule } from './modules/ticketing/index.js';
     PlatformAdminModule,
   ],
   providers: [
-    { provide: APP_GUARD, useClass: SessionThrottlerGuard },
+    // Who a request is counted as is set by `RateLimitModule`'s `getTracker`, not by subclassing.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: OriginGuard },
     { provide: APP_PIPE, useClass: ZodValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },

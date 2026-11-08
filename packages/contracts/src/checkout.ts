@@ -310,6 +310,12 @@ export const orderTicketsSchema = z.object({
   tickets: z.array(
     z.object({
       id: z.uuid(),
+      /**
+       * Which line of the order this ticket was issued for. Carried because the buyer's ticket
+       * page lists "Also in your order" by taking the tickets away from the items, and matching
+       * those two by *name* hid any add-on that happened to share a ticket type's name.
+       */
+      orderItemId: z.uuid(),
       name: z.string(),
       manualCode: z.string(),
       status: z.string(),

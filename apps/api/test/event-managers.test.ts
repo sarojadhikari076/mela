@@ -15,6 +15,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
+import { OrdersRepository } from '../src/modules/orders/index.js';
+import { TicketIssuer } from '../src/modules/ticketing/index.js';
+
 import {
   addMember,
   connectPayouts,
@@ -195,6 +198,53 @@ describe('event managers', () => {
     expect(sales.orderCount).toBe(1);
     expect(sales.byTicket).toHaveLength(1);
     expect(byEvent.items.map(({ eventId }) => eventId)).toEqual([festival.id]);
+  });
+
+  /**
+   * A ticket PDF carries working signed QR credentials, and the attendee routes rewrite the
+   * address a live ticket is mailed to. None of the three paths carries an `:eventId`, so
+   * `PolicyGuard` never gets to check the event: the tenant client is the only thing standing
+   * there. Before it did, an organisation check alone let a manager reach any event's tickets.
+   */
+  it('reaches no tickets of an event it does not manage', async () => {
+    // Issued by hand, because the worker that normally does it isn't running here.
+    const issuer = app.get(TicketIssuer, { strict: false });
+    const orders = app.get(OrdersRepository, { strict: false });
+    const issue = async (eventId: string) => {
+      const { id } = await prisma.order.findFirstOrThrow({ where: { eventId } });
+
+      await issuer.issue((await orders.find(id)) as never);
+
+      return id;
+    };
+    const managed = await issue(festival.id);
+    const unmanaged = await issue(other.id);
+    const ticket = await prisma.issuedTicket.findFirstOrThrow({
+      where: { orderId: unmanaged },
+    });
+    const attendee = { name: 'Taken Over', email: 'attacker@example.com' };
+
+    await get(`${orgPath()}/orders/${unmanaged}/tickets.pdf`, manager).expect(404);
+    await http()
+      .patch(`${orgPath()}/orders/${unmanaged}/tickets/${ticket.id}`)
+      .set('Cookie', manager.cookie)
+      .set('Origin', DASHBOARD_ORIGIN)
+      .set('If-Match', '1')
+      .send(attendee)
+      .expect(404);
+    await send(
+      'post',
+      `${orgPath()}/orders/${unmanaged}/tickets/${ticket.id}/send`,
+      manager,
+    ).expect(404);
+
+    // The address on that ticket is untouched, so no refusal leaked a write on the way out.
+    const after = await prisma.issuedTicket.findUniqueOrThrow({ where: { id: ticket.id } });
+
+    expect(after.attendeeEmail).not.toBe(attendee.email);
+
+    // And the manager still reaches their own event's tickets, so this is scope, not a lock-out.
+    await get(`${orgPath()}/orders/${managed}/tickets.pdf`, manager).expect(200);
   });
 
   it('keeps every event in view for owners and admins', async () => {

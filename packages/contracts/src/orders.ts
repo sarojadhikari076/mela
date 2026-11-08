@@ -73,14 +73,25 @@ export const refundSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 
+/** Chosen twice is counted twice, and what is counted here is money. See `refund-quote.ts`. */
+const isDistinct = (values: string[]) => new Set(values).size === values.length;
+
 const refundSelectionShape = z.strictObject({
   /** Everything left, chosen tickets and add-ons, or money only with the tickets left valid. */
   kind: z.enum(REFUND_KINDS),
-  ticketIds: z.array(z.uuid()).max(200).default([]),
+  ticketIds: z
+    .array(z.uuid())
+    .max(200)
+    .refine(isDistinct, 'Each ticket can only be chosen once')
+    .default([]),
   /** Add-ons, which have no ticket to choose. */
   items: z
     .array(z.strictObject({ orderItemId: z.uuid(), quantity: z.number().int().min(1) }))
     .max(50)
+    .refine(
+      (items) => isDistinct(items.map(({ orderItemId }) => orderItemId)),
+      'Each item can only be chosen once',
+    )
     .default([]),
   includeFees: z.boolean().default(false),
   returnToSale: z.boolean().default(false),

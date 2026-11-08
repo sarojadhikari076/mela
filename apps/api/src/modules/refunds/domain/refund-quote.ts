@@ -131,6 +131,19 @@ export function quoteRefund(order: QuoteOrder, selection: RefundSelection): Refu
     };
   }
 
+  // The contract refuses duplicates, and so does this, because what follows turns a list into an
+  // amount: one ticket named twice was valued twice, and the same add-on in two entries passed the
+  // `left` check separately while summing past it. Money is not somewhere to trust one boundary.
+  if (new Set(selection.ticketIds).size !== selection.ticketIds.length) {
+    throw new RefundSelectionInvalidError('Each ticket can only be chosen once.');
+  }
+
+  const chosenItems = selection.items.map(({ orderItemId }) => orderItemId);
+
+  if (new Set(chosenItems).size !== chosenItems.length) {
+    throw new RefundSelectionInvalidError('Each item can only be chosen once.');
+  }
+
   const tickets = selection.ticketIds.map((ticketId) => {
     const ticket = open.find(({ id }) => id === ticketId);
 

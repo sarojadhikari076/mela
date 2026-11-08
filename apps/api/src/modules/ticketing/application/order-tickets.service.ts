@@ -15,6 +15,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
 import { EventsService } from '../../events/index.js';
 import {
@@ -42,6 +43,7 @@ export class OrderTicketsService {
     private readonly pdfs: TicketPdfService,
     private readonly audit: AuditLog,
     private readonly prisma: PrismaService,
+    private readonly tenantPrisma: TenantPrismaService,
     private readonly live: LivePublisher,
   ) {}
 
@@ -67,11 +69,20 @@ export class OrderTicketsService {
     return pdf;
   }
 
-  /** For an organiser helping a buyer. It holds working QR codes, so it goes in the audit log. */
+  /**
+   * For an organiser helping a buyer. It holds working QR codes, so it goes in the audit log.
+   *
+   * Read through the tenant client, not by comparing `organizationId` afterwards: that comparison
+   * is the organisation half of the check and leaves out the event half. An event manager is
+   * scoped to the events they are assigned (doc 03), and no route here carries an `:eventId` for
+   * `PolicyGuard` to check, so the only thing standing between a manager and another event's
+   * working tickets is this query. `Order` is in `EVENT_SCOPED_FIELDS`, so the client answers
+   * nothing for an event they do not work, which reads as a missing order — as it should.
+   */
   async pdfForOrganizer(orderId: string): Promise<Buffer> {
-    const order = isUuid(orderId) ? await this.orders.find(orderId) : null;
+    const order = isUuid(orderId) ? await this.orders.findForOrganizer(orderId) : null;
 
-    if (order?.organizationId !== this.tenant.organizationId) {
+    if (!order) {
       throw new OrderNotFoundError();
     }
 
@@ -96,12 +107,13 @@ export class OrderTicketsService {
     return pdf;
   }
 
+  /** Through the tenant client, so an event manager reaches only their own events' tickets. */
   private async organizerTicket(orderId: string, ticketId: string) {
     const ids = z.uuid();
     const ticket =
       ids.safeParse(orderId).success && ids.safeParse(ticketId).success
-        ? await this.prisma.issuedTicket.findFirst({
-            where: { id: ticketId, orderId, organizationId: this.tenant.organizationId },
+        ? await this.tenantPrisma.client.issuedTicket.findFirst({
+            where: { id: ticketId, orderId },
             include: { order: { select: { code: true } } },
           })
         : null;
@@ -229,15 +241,18 @@ export class OrderTicketsService {
           quantity,
         })),
         isReady: tickets.length === ticketCount(order),
-        tickets: tickets.map(({ id, name, manualCode, keyId, status, eventId, attendeeName }) => ({
-          id,
-          name,
-          manualCode,
-          status,
-          holderName: attendeeName || `${order.firstName} ${order.lastName}`,
-          credential:
-            status === 'VALID' ? signTicket(secret, { eventId, ticketId: id, keyId }) : null,
-        })),
+        tickets: tickets.map(
+          ({ id, orderItemId, name, manualCode, keyId, status, eventId, attendeeName }) => ({
+            id,
+            orderItemId,
+            name,
+            manualCode,
+            status,
+            holderName: attendeeName || `${order.firstName} ${order.lastName}`,
+            credential:
+              status === 'VALID' ? signTicket(secret, { eventId, ticketId: id, keyId }) : null,
+          }),
+        ),
       };
     });
   }

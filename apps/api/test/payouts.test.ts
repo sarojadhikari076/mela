@@ -478,6 +478,14 @@ describe('Stripe payouts', () => {
   });
 });
 
+/**
+ * What a deployment's environment looks like. The suite runs with `RATE_LIMITS` and
+ * `TWO_FACTOR_REQUIRED` off — one address pretending to be many buyers, and accounts signing in
+ * with a password alone — and both default to `on`, so a production environment simply leaves them
+ * unset. They are named here because production now refuses to boot with either off.
+ */
+const DEPLOYED = { NODE_ENV: 'production', RATE_LIMITS: 'on', TWO_FACTOR_REQUIRED: 'on' };
+
 describe('Stripe keys', () => {
   it('refuses a live key outside production', () => {
     const env = {
@@ -489,13 +497,28 @@ describe('Stripe keys', () => {
 
     expect(() => parseEnv({ ...env, NODE_ENV: 'development' })).toThrow('test key');
     expect(() => parseEnv({ ...env, NODE_ENV: 'staging' })).toThrow('test key');
-    expect(() => parseEnv({ ...env, NODE_ENV: 'production' })).not.toThrow();
+    expect(() => parseEnv({ ...env, ...DEPLOYED })).not.toThrow();
   });
 
   it('refuses production with no way to send email, because a buyer would get no ticket', () => {
-    const env = { ...process.env, NODE_ENV: 'production' };
+    const env = { ...process.env, ...DEPLOYED };
 
     expect(() => parseEnv(env)).toThrow('RESEND_API_KEY');
     expect(() => parseEnv({ ...env, RESEND_API_KEY: 're_example' })).not.toThrow();
   });
+
+  /**
+   * Both switches exist for a laptop, and `.env.example` ships both `off`. A deployment made by
+   * copying that file would have run with no sign-in limits and no two-step verification for
+   * owners, admins and finance — and nothing about a running API would have looked wrong.
+   */
+  it.each(['RATE_LIMITS', 'TWO_FACTOR_REQUIRED'])(
+    'refuses production with %s switched off',
+    (name) => {
+      const env = { ...process.env, ...DEPLOYED, RESEND_API_KEY: 're_example' };
+
+      expect(() => parseEnv({ ...env, [name]: 'off' })).toThrow(name);
+      expect(() => parseEnv(env)).not.toThrow();
+    },
+  );
 });
