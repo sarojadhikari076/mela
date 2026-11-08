@@ -33,11 +33,11 @@ had been starting perfectly and then being killed, because **`PORT` was unset** 
 check never found the port — a clean startup followed by `Stopping Container`, and nothing in the
 logs to say why. `RELEASE` is empty: `${{RAILWAY_GIT_COMMIT_SHA}}` resolved to nothing.
 
-**All three frontends answer 200.** Signing in bounced back to the sign-in page because the apps
-and the API are on unrelated public-suffix domains, so the `sameSite: "lax"` session cookie was
-stored cross-site and never sent back. **Each app now proxies `/v1` to the API through its own
-origin**, making the cookie first-party with no domain needed (doc 20). `sameSite: 'none'` was
-rejected: Safari and Firefox block third-party cookies, so it would demo well and fail buyers.
+**All three frontends answer 200, and signing in works.** It used to bounce back, because the apps
+and the API are on unrelated public-suffix domains and the `sameSite: "lax"` cookie was stored
+cross-site and never sent back. **Each app now proxies `/v1` through its own origin**, making the
+cookie first-party with no domain needed (doc 20), proven by `pnpm test:e2e` before it shipped.
+`admin@mela.com` is a platform ADMIN and owns both demo organisations.
 
 **R2 is set up and all 15 required variables are in place** on both services: `mela-uploads` with
 CORS and a one-day lifecycle rule, `mela-public` with a managed public domain. The pre-deploy
@@ -64,9 +64,10 @@ blockers**, all the owner's.
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
   **`pnpm db:reset` restores the seed and takes anything made by hand with it.**
 - A stray `test:e2e:dev` run left 4 accounts, 3 `Riverside <digits>` orgs and 1 note (doc 20).
-- **The deployed database is separate**, and holds two demo events: the design partner's 2027
-  festival with its real tiers, and an invented Nepalese one. `scripts/demo-data.local.mjs` loads
-  them and is **gitignored**, because it names the partner (decision 383).
+- **The deployed database is separate**, and holds two demo events with generated cover art: the
+  design partner's 2027 festival with its real tiers, and an invented Nepalese one. The
+  `scripts/demo-*.local.*` helpers load and illustrate them, and are **gitignored** because they
+  name the partner (decision 383).
 
 ## Recent sessions
 
