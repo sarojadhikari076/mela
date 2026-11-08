@@ -12,42 +12,42 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**CI is green on GitHub Actions**, all eight jobs, and again on the recreated repository. Its six
-faults were every one environmental rather than a product defect (decisions 381, 382). Before that,
-a pre-launch audit of the codebase: security, performance, accessibility, docs (364 to 382). Its
-two serious findings — an unverified session cookie in a rate limiter, and ticket reads scoped to
-the organisation but not the event — each have a test that fails if they return.
+**CI is green on GitHub Actions**, all eight jobs, and again on the recreated repository: its six
+faults were environmental, not product defects (381, 382). Before that a pre-launch audit, whose two
+serious findings each have a test that fails if they return (decisions 364 to 382).
 
 **The code is on GitHub**, `sarojadhikari076/mela`, **private**, with the history rewritten and the
 repository recreated from it, so the partner's name and the career plan are gone from every commit
 *and* from GitHub's old objects (decision 383). Local gates: `pnpm check` 46/46, `build` 16/16,
-`test:integration` 885, `test:e2e` 170 and 6.
+`test:integration` 890, `test:e2e` 170 and 6.
 
 ## Next step
 
 **Neon is done and proven** (decision 384): `meladb` on **PostgreSQL 18.6** in `aws-eu-west-2`, 42
-migrations applied, and `transactions.test.ts` green on its pooled endpoint — 5 of 5, checked from
-the rows it left rather than from its exit code, because the harness overwrote the database that
-command named. It is on Neon's **free** plan; doc 10 budgets £15 for a paid one.
+migrations, and `transactions.test.ts` green on its pooled endpoint — 5 of 5, checked from the rows
+it left, not its exit code. On the **free** plan; doc 10 budgets £15 for a paid one.
 
-**Railway's Redis is up and verified** (decision 385): project `mela`, `redis:8.10-alpine` with
-`noeviction`, AOF persistence on a `/data` volume, a password, no sleeping. Proven from its startup
-log, which first showed **no password at all** — `serviceInstanceUpdate` configures without
-redeploying, so what is set is not what is running until you redeploy and read the log.
+**Railway has all three services** (decision 385). `redis` is **running**: `noeviction`, AOF on a
+`/data` volume, a password, no sleeping — proven from its startup log, which first showed *no
+password at all*, because `serviceInstanceUpdate` configures without redeploying. `api` and `worker`
+are configured from `infra/docker/api.Dockerfile`, 18 variables each, watch patterns,
+`/health/ready` and a `prisma migrate deploy` pre-deploy step — but **neither has ever deployed**:
+Railway answers "Repository not found or is not accessible". `serviceCreate` accepts a repo name
+without checking it, and `serviceInstanceDeploy` is where access is actually tested.
 
 **Vercel is scaffolded and linked** to the repository on `main`: `mela-web`, `mela-dashboard` and
 `mela-door`, root directories set, at `mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on
 `vercel.app` — the API's `WEB_URL`, `DASHBOARD_URL` and `DOOR_URL`, already in `.env.deploy`.
 
-**Three things need the owner**, all in doc 17, and the API and worker wait on the first two.
-**Enable R2**, or its two keys cannot exist and the API will not boot. **Connect Railway to
-GitHub**, so the API and worker can build from the Dockerfile — a workspace token cannot grant that.
-**Sentry's DSN**, not a token, though the API boots without it. Separately, **Vercel is on Hobby**,
-which doc 10 says commercial use may not use.
+**Two things block the first deployment.** **Enable R2** and make its API token: without
+`STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` and `STORAGE_PUBLIC_URL` the API refuses to
+boot, and they are the only 3 of the schema's 15 required variables still missing. **Share this
+repository with Railway's GitHub App**, as Vercel's now is. After that: **Vercel is on Hobby**, which
+doc 10 says commercial use may not use, and Sentry's DSN is absent but optional.
 
-**Stage 1 cannot sell to a stranger**, which is expected: Resend delivers only to the account's own
-address until a domain is verified, and **no paid checkout has ever got past "Your details"** —
-Riverside is seeded against a Stripe account that does not exist, so the API answers 409.
+**Stage 1 cannot sell to a stranger**: Resend delivers only to the account's own address until a
+domain is verified, and **no paid checkout has ever got past "Your details"** — Riverside is seeded
+against a Stripe account that does not exist, so the API answers 409.
 
 **Going public now waits on the name, not on the code.** The history is clean and GitHub has
 forgotten the old objects (decision 383). What is left is doc 16's **trademark question** for "Mela"
