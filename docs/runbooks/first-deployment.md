@@ -154,9 +154,16 @@ things to set are the root directory and the environment variables.
 
 | Project | Root directory | Needs |
 |---|---|---|
-| web (storefront) | `apps/web` | `API_URL`, `STORAGE_PUBLIC_URL`, `DASHBOARD_URL`, `LEGAL_*`, `SENTRY_DSN` |
-| dashboard | `apps/dashboard` | `API_URL`, `SENTRY_DSN` |
-| door | `apps/door` | `API_URL`, `SENTRY_DSN` |
+| web (storefront) | `apps/web` | `API_URL`, **`NEXT_PUBLIC_API_URL`**, `STORAGE_PUBLIC_URL`, `DASHBOARD_URL`, `LEGAL_*`, `SENTRY_DSN` |
+| dashboard | `apps/dashboard` | `API_URL`, **`NEXT_PUBLIC_API_URL`**, `SENTRY_DSN` |
+| door | `apps/door` | `API_URL`, **`NEXT_PUBLIC_API_URL`**, `SENTRY_DSN` |
+
+**`API_URL` and `NEXT_PUBLIC_API_URL` are both needed, and they are not the same thing.** The first
+is read on the server; the second is **inlined into the browser bundle at build time**, which is
+what `authClient`, `browser-api.ts` and the live stream use. Set only the first and the apps render
+perfectly, every server-rendered page works, and every call the *browser* makes goes to the app's
+own origin instead of the API — so signing in appears to succeed and then bounces straight back to
+the sign-in page. Being a build-time value, setting it is not enough: the apps have to be rebuilt.
 
 **The first deployment needs the ignore step overridden.** Each `vercel.json` sets
 `ignoreCommand: npx turbo-ignore --fallback=HEAD^1` — Vercel's own recommendation for Turborepo —

@@ -33,18 +33,17 @@ had been starting perfectly and then being killed, because **`PORT` was unset** 
 check never found the port — a clean startup followed by `Stopping Container`, and nothing in the
 logs to say why. `RELEASE` is empty: `${{RAILWAY_GIT_COMMIT_SHA}}` resolved to nothing.
 
-**All three frontends answer 200**: `mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on
-`vercel.app`. **Linking a Vercel project does not build it:** `turbo-ignore` compares against the
-last successful deployment, there was none, and every commit had been docs-only — so all three were
-CANCELED and the domains answered `404 DEPLOYMENT_NOT_FOUND`, which reads as broken rather than
-never built. `vercel deploy --prod` from the CLI broke the deadlock.
+**All three frontends answer 200**, and **signing in to the deployed dashboard bounces back to the
+sign-in page** (doc 20). Two causes stacked: `NEXT_PUBLIC_API_URL` was never set, so every browser
+call went to the app's own origin — fixed, and it is inlined at build time so it needed a rebuild.
+Under that, the apps and the API are on unrelated public-suffix domains, so the `sameSite: "lax"`
+session cookie is stored cross-site and never sent back. **A domain is the real fix.**
 
 **R2 is set up and all 15 required variables are in place** on both services: `mela-uploads` with
 CORS and a one-day lifecycle rule, `mela-public` with a managed public domain. The pre-deploy
 migration runs, after decision 387 found Railway execs that string as argv, so `cd … && …` could
-never work. **Next is the release gate's own proof**: `BUYERS=100 CAPACITY=1 pnpm load:oversell` against the
-deployed API — exactly one sale, or stop. Then a stranger buying a ticket, which still waits on
-Stripe and a domain.
+never work. Two demo events are loaded and render. **Next: the release gate's own proof**,
+`BUYERS=100 CAPACITY=1 pnpm load:oversell` against the deployed API — exactly one sale, or stop.
 
 **Stage 1 cannot sell to a stranger**: Resend delivers only to its own account's address until a
 domain is verified, and **no paid checkout has got past "Your details"** (doc 20).

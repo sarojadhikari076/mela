@@ -10,6 +10,20 @@ the rule goes in the doc that owns it.
 
 ## Blocking a feature from being seen at all
 
+- **Signing in to the deployed dashboard bounces back to the sign-in page, and a domain is the
+  real fix.** The apps are on `*.vercel.app` and the API on `*.up.railway.app` — not subdomains of
+  one another, and both on the public suffix list, so every browser call is **cross-site**. Better
+  Auth defaults to `sameSite: "lax"` (`create-auth.ts` sets no cookie attributes), and a Lax cookie
+  is stored on a cross-site response but **never sent back** on one. So sign-in succeeds, the
+  session cookie exists, nothing carries it, and the app bounces you out. CORS is not the problem:
+  the API already answers the dashboard's origin with `access-control-allow-credentials: true`.
+  The options, worst to best: `advanced.defaultCookieAttributes` with `sameSite: 'none'`, which
+  Chrome allows today and Safari and Firefox block outright; proxying the API through each app's
+  own origin with Next.js rewrites, which makes the cookie first-party and works everywhere; or a
+  real domain with the API and the apps on subdomains of it, which is what
+  `runbooks/first-deployment.md` has always said a domain is needed for. **Nothing about this is
+  wrong in development**, where everything is `localhost` and therefore same-site.
+
 - **No paid checkout in development gets past "Your details".** `pnpm db:seed` connects Riverside
   Events to `acct_seeded_riverside` (`apps/api/src/seed/shared.ts`), which is not a Stripe account,
   so Stripe refuses the PaymentIntent, `checkout-payments.service.ts` throws
