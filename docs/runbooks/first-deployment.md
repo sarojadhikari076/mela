@@ -154,9 +154,21 @@ things to set are the root directory and the environment variables.
 
 | Project | Root directory | Needs |
 |---|---|---|
-| web (storefront) | `apps/web` | `API_URL`, `STORAGE_PUBLIC_URL`, `DASHBOARD_URL`, `LEGAL_*`, `SENTRY_DSN` |
-| dashboard | `apps/dashboard` | `API_URL`, `SENTRY_DSN` |
+| web (storefront) | `apps/web` | `API_URL`, `WEB_URL`, `DASHBOARD_URL`, `STORAGE_PUBLIC_URL`, `LEGAL_*`, `TURNSTILE_SITE_KEY`, `SENTRY_DSN` |
+| dashboard | `apps/dashboard` | `API_URL`, `WEB_URL`, `DOOR_URL`, **`STORAGE_PUBLIC_URL`**, **`STORAGE_ENDPOINT`**, `SENTRY_DSN` |
 | door | `apps/door` | `API_URL`, `SENTRY_DSN` |
+
+**The dashboard needs both storage variables, and the symptoms are not obvious.** `src/proxy.ts`
+builds the Content Security Policy from them: `STORAGE_PUBLIC_URL` goes into `img-src`, so without
+it **every event cover is blocked by the browser while the storefront shows the same image
+perfectly**; `STORAGE_ENDPOINT` goes into `connect-src`, so without it an image upload fails,
+because uploads go straight from the browser to storage. Neither produces a server error — the
+image is simply absent and the console says CSP.
+
+A quicker way to find the next one: compare `grep -rhoE "process\.env\.[A-Z_]+" apps/<app>/src`
+against the project's variables. That is how `WEB_URL` and `DOOR_URL` turned up missing on the
+dashboard, where they fill the links to an event's public page, the door app, and the platform
+console's links out to the storefront — all of which were rendering empty.
 
 **`API_URL` is the only one to set.** Each app's `next.config.ts` reads it at build time and proxies
 `/v1` to it, so the browser only ever calls the app's own origin. Do **not** set
