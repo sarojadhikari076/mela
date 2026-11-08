@@ -91,7 +91,11 @@ describe('BullMQ jobs on real Redis', () => {
     expect(job.opts).toMatchObject({
       attempts: 5,
       backoff: { type: 'exponential', delay: 1_000 },
-      removeOnFail: false,
+      // Bounded, not `false`. Redis runs `noeviction`, so a failed set that is never trimmed
+      // fills the instance and takes the queue down rather than degrading; a week and a ceiling
+      // keep the diagnosis and lose the outage. `ReportingWorkerHost` has already reported the
+      // last attempt to Sentry by then, so nothing depends on the record itself.
+      removeOnFail: { age: 7 * 24 * 60 * 60, count: 10_000 },
     });
 
     await job.waitUntilFinished(events);

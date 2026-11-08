@@ -40,7 +40,26 @@ export class PublicEventsRepository {
       },
       orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
       take: limit,
-      include: { event: { include: { organization: { select: { name: true } } } } },
+      // Named rather than included. `include` on the event pulled all of its columns to populate
+      // nine fields, and one of them is `description`, which has no length limit — so a listing of
+      // cards carried every listed event's full prose across the wire and then dropped it.
+      select: {
+        startsAt: true,
+        event: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            summary: true,
+            venueName: true,
+            city: true,
+            timezone: true,
+            organizationId: true,
+            coverImageId: true,
+            organization: { select: { name: true } },
+          },
+        },
+      },
     });
 
     return rows.map(({ startsAt, event }) => ({

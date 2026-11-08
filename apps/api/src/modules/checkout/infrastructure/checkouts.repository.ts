@@ -1,5 +1,5 @@
 import type { CheckoutDetails } from '@mela/contracts';
-import type { Prisma } from '@mela/db';
+import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -169,12 +169,19 @@ export class CheckoutsRepository {
     });
   }
 
-  /** Organisations with a payment that started before `startedBefore` and has no order yet. */
+  /**
+   * Organisations with a payment that started before `startedBefore` and has no order yet.
+   *
+   * `groupBy` rather than `findMany` with `distinct`, because this wants a handful of ids and
+   * Prisma's `distinct` is not always pushed into the query — without an `orderBy` it can read
+   * every matching row and reduce them in the client, which on a reconciliation tick is the whole
+   * backlog in memory to produce a short list. `GROUP BY` is unambiguous, and
+   * `checkout_open_payment_idx` is what makes it cheap.
+   */
   async organizationsWithOpenPayments(startedBefore: Date): Promise<string[]> {
-    const rows = await this.prisma.checkout.findMany({
+    const rows = await this.prisma.checkout.groupBy({
+      by: ['organizationId'],
       where: openPayment(startedBefore),
-      distinct: ['organizationId'],
-      select: { organizationId: true },
     });
 
     return rows.map(({ organizationId }) => organizationId);
@@ -250,11 +257,25 @@ export class CheckoutsRepository {
         return false;
       }
 
-      for (const [itemId, line] of attendees) {
-        await transaction.checkoutItem.update({
-          where: { id: itemId },
-          data: { attendees: line },
-        });
+      const lines = [...attendees];
+
+      // One statement, not one per line. This sits inside an interactive transaction on the
+      // checkout's hot path, so each extra round trip held a PgBouncer server connection for
+      // another network hop — a six-line basket took seven, and the pool is twenty wide.
+      //
+      // It is also scoped to the checkout now. `where: { id: itemId }` on its own trusted the
+      // caller's item ids, so an id belonging to someone else's checkout would have been written.
+      if (lines.length > 0) {
+        await transaction.$executeRaw`
+          UPDATE "checkout_item" AS item
+          SET attendees = source.attendees
+          FROM (VALUES ${Prisma.join(
+            lines.map(
+              ([itemId, line]) => Prisma.sql`(${itemId}::uuid, ${JSON.stringify(line)}::jsonb)`,
+            ),
+          )}) AS source(id, attendees)
+          WHERE item.id = source.id AND item.checkout_id = ${id}::uuid
+        `;
       }
 
       return true;

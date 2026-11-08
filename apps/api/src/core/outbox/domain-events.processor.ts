@@ -5,10 +5,15 @@ import type { Job } from 'bullmq';
 import { ReportingWorkerHost } from '../queue/reporting-worker-host.js';
 
 import { DomainEventRegistry } from './domain-event-registry.js';
-import { DOMAIN_EVENTS_QUEUE } from './outbox.constants.js';
+import { DOMAIN_EVENTS_CONCURRENCY, DOMAIN_EVENTS_QUEUE } from './outbox.constants.js';
 
-/** A handler that throws fails the job, so the queue retries it. */
-@Processor(DOMAIN_EVENTS_QUEUE)
+/**
+ * A handler that throws fails the job, so the queue retries it.
+ *
+ * This is the only queue given a concurrency: the rest are periodic sweeps, where BullMQ's default
+ * of one at a time is what you want, because a sweep must not overlap itself.
+ */
+@Processor(DOMAIN_EVENTS_QUEUE, { concurrency: DOMAIN_EVENTS_CONCURRENCY })
 export class DomainEventsProcessor extends ReportingWorkerHost {
   private readonly logger = new Logger(DomainEventsProcessor.name);
 
