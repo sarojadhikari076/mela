@@ -126,10 +126,17 @@ Settings that matter and are easy to miss:
 
 - `TRUSTED_PROXIES=1` — Railway's edge is one hop. Leave it unset and every client in the world
   shares one rate limit, including the sign-in limit.
+- **`PORT`** — set it to `4000`, the same as `API_PORT`. Without it the api starts perfectly, logs
+  `Nest application successfully started`, and Railway kills the container anyway because its health
+  check never finds the port. Nothing in the logs says so: you get a clean startup, then `Stopping
+  Container`. This is the single most confusing failure in this runbook.
 - `RATE_LIMITS` and `TWO_FACTOR_REQUIRED` — leave both unset. They default to on. Never set either
   to `off` anywhere that is not a laptop.
 - `RESEND_API_KEY` — production refuses to boot without it.
-- `RELEASE` — the commit SHA. Railway exposes it as `RAILWAY_GIT_COMMIT_SHA`.
+- `RELEASE` — the commit SHA, and **`${{RAILWAY_GIT_COMMIT_SHA}}` resolved to nothing** on a
+  deployment triggered through the API: no `RAILWAY_GIT_*` variable existed on the service at
+  all, and `/health/ready` duly reported `"version": ""`. Set it to the SHA explicitly, or check
+  the reference again after the first deployment that a push triggers.
 - Health check path `/health/ready` on the api service. It answers 503 when the database or Redis is
   down, and reports the worker's heartbeat without taking the API out of rotation, because the API
   can still sell tickets while the worker restarts.
