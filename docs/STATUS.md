@@ -35,15 +35,15 @@ command named. It is on Neon's **free** plan; doc 10 budgets £15 for a paid one
 log, which first showed **no password at all** — `serviceInstanceUpdate` configures without
 redeploying, so what is set is not what is running until you redeploy and read the log.
 
-**Vercel is scaffolded:** `mela-web`, `mela-dashboard`, `mela-door` with root directories, at
-`mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on `vercel.app` — the API's `WEB_URL`,
-`DASHBOARD_URL` and `DOOR_URL`, already in `.env.deploy`.
+**Vercel is scaffolded and linked** to the repository on `main`: `mela-web`, `mela-dashboard` and
+`mela-door`, root directories set, at `mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on
+`vercel.app` — the API's `WEB_URL`, `DASHBOARD_URL` and `DOOR_URL`, already in `.env.deploy`.
 
-**Four things need the owner**, all in doc 17. **Enable R2**, or its two keys cannot exist and the
-API cannot boot. **Sentry's DSN**, not a token. **Connect GitHub to both Vercel and Railway** — the
-App cannot see this repository, and a Railway *workspace* token cannot grant it either. **Vercel is
-on Hobby**, which doc 10 says commercial use may not use. The API and worker wait on the first and
-third of those.
+**Three things need the owner**, all in doc 17, and the API and worker wait on the first two.
+**Enable R2**, or its two keys cannot exist and the API will not boot. **Connect Railway to
+GitHub**, so the API and worker can build from the Dockerfile — a workspace token cannot grant that.
+**Sentry's DSN**, not a token, though the API boots without it. Separately, **Vercel is on Hobby**,
+which doc 10 says commercial use may not use.
 
 **Stage 1 cannot sell to a stranger**, which is expected: Resend delivers only to the account's own
 address until a domain is verified, and **no paid checkout has ever got past "Your details"** —
