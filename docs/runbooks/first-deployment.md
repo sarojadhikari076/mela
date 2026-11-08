@@ -113,8 +113,14 @@ Set the **pre-deploy command** on the api service only, so migrations run once b
 version rolls out:
 
 ```bash
-cd /repo/packages/db && node_modules/.bin/prisma migrate deploy
+/repo/packages/db/node_modules/.bin/prisma migrate deploy --config /repo/packages/db/prisma.config.ts
 ```
+
+**No `cd`, no `&&`, and that is not a style choice.** Railway splits this string into arguments and
+executes it directly; there is no shell, so a shell builtin or operator simply fails. The earlier
+`cd … && …` form killed every deployment in the pre-deploy step **with no logs at all**, while the
+same command ran perfectly inside the image. A bare `echo` reached `DEPLOYING`, which is what proved
+it was the shell and not the command (decision 387).
 
 Settings that matter and are easy to miss:
 
