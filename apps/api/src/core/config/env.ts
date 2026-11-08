@@ -138,6 +138,25 @@ const envSchema = z
       path: ['STRIPE_SECRET_KEY'],
       message: 'Only a Stripe test key can be used outside production',
     },
+  )
+  /**
+   * The sender has a default, `hello@mela.local`, and that is the problem. The two switches above
+   * default to the strict side, so forgetting them is safe; forgetting this one is not. A
+   * deployment that never set it booted, answered `/health/ready`, and then failed at Resend on
+   * every ticket, confirmation and refund email — the failure as far from its cause as it gets.
+   *
+   * `.local`, `.localhost`, `.test` and `.invalid` are reserved by RFC 2606 and RFC 6762 and can
+   * never carry mail, so refusing them names a certainty rather than guessing at deliverability.
+   * Whether a real domain is *verified* is Resend's to answer, not ours.
+   */
+  .refine(
+    ({ NODE_ENV, EMAIL_FROM }) =>
+      NODE_ENV !== 'production' || !/\.(local|localhost|test|invalid)>?$/i.test(EMAIL_FROM.trim()),
+    {
+      path: ['EMAIL_FROM'],
+      message:
+        'Production cannot send from a reserved domain: set EMAIL_FROM to an address Resend will deliver',
+    },
   );
 
 export type Env = z.infer<typeof envSchema>;

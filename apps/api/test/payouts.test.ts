@@ -483,8 +483,16 @@ describe('Stripe payouts', () => {
  * `TWO_FACTOR_REQUIRED` off — one address pretending to be many buyers, and accounts signing in
  * with a password alone — and both default to `on`, so a production environment simply leaves them
  * unset. They are named here because production now refuses to boot with either off.
+ *
+ * `EMAIL_FROM` is named for the same reason: it *defaults*, to `hello@mela.local`, so a deployment
+ * that forgets it boots cleanly and then cannot deliver a single ticket.
  */
-const DEPLOYED = { NODE_ENV: 'production', RATE_LIMITS: 'on', TWO_FACTOR_REQUIRED: 'on' };
+const DEPLOYED = {
+  NODE_ENV: 'production',
+  RATE_LIMITS: 'on',
+  TWO_FACTOR_REQUIRED: 'on',
+  EMAIL_FROM: 'tickets@example.com',
+};
 
 describe('Stripe keys', () => {
   it('refuses a live key outside production', () => {
@@ -521,4 +529,26 @@ describe('Stripe keys', () => {
       expect(() => parseEnv(env)).not.toThrow();
     },
   );
+
+  /**
+   * The one switch in this group that is **not** safe to forget. `RATE_LIMITS` and
+   * `TWO_FACTOR_REQUIRED` default to the strict side; `EMAIL_FROM` defaults to `hello@mela.local`,
+   * a reserved name that can never receive or send mail. So the API booted, reported itself ready,
+   * and every ticket email failed at Resend — the failure furthest from the cause.
+   */
+  it.each(['hello@mela.local', 'tickets@mela.localhost', 'x@mela.test', 'x@mela.invalid'])(
+    'refuses production sending from %s, which can never be delivered',
+    (from) => {
+      const env = { ...process.env, ...DEPLOYED, RESEND_API_KEY: 're_example' };
+
+      expect(() => parseEnv({ ...env, EMAIL_FROM: from })).toThrow('EMAIL_FROM');
+      expect(() => parseEnv(env)).not.toThrow();
+    },
+  );
+
+  it('leaves the default alone outside production, because that is what it is for', () => {
+    const env = { ...process.env, NODE_ENV: 'development', EMAIL_FROM: 'hello@mela.local' };
+
+    expect(() => parseEnv(env)).not.toThrow();
+  });
 });

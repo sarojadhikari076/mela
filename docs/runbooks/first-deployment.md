@@ -142,6 +142,11 @@ In Resend: verify the sending domain, and send from a subdomain such as `mail.yo
 bounce cannot hurt the main domain's reputation. Add SPF, DKIM and DMARC exactly as Resend gives
 them.
 
+**Set `EMAIL_FROM`.** It defaults to `hello@mela.local`, which can never deliver, so production now
+refuses to boot on a reserved domain rather than failing later at Resend (decision 386). Before a
+domain exists, `onboarding@resend.dev` is Resend's own sender and reaches the account's own address
+— enough to see the emails, and not enough to sell to anyone.
+
 Then send one of each email to a real inbox and read it in Gmail, Outlook and Apple Mail. None of
 them has ever been tried (doc 20), and they render differently.
 
