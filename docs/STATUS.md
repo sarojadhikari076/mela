@@ -12,18 +12,14 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**CI is green on GitHub Actions**, all eight jobs, and again on the recreated repository.
-Before it, a pre-launch audit of the codebase — security, performance, accessibility and docs — and
-its fixes (decisions 364 to 382).
+**CI is green on GitHub Actions**, all eight jobs, and again on the recreated repository. Its six
+faults were every one environmental rather than a product defect (decisions 381, 382). Before that,
+a pre-launch audit of the codebase: security, performance, accessibility, docs (364 to 382).
 
 **Two findings were serious, and both have a test that fails if they return** (decisions 364 and
-368): a rate limit's tracker read the session cookie *without verifying it*, so varying it opened a
-fresh bucket per request and every limit fell at once; and an organiser's ticket reads checked the
-organisation but not the event, so an event manager could pull a PDF of working QR credentials for
-an event they do not work and mail the live ticket wherever they liked.
-
-**CI's six faults are fixed and recorded** (decisions 381 and 382). Not one was a product defect,
-and every one was invisible on a machine that had already built the repository once.
+368): a rate limit's tracker read the session cookie *without verifying it*, so every limit fell at
+once; and an organiser's ticket reads checked the organisation but not the event, so a manager could
+pull working QR credentials for an event they do not work.
 
 **The code is on GitHub**, `sarojadhikari076/mela`, **private**. **The history is rewritten and the
 repository recreated from it**, so the partner's name and the career plan are gone from every commit
@@ -38,16 +34,19 @@ migrations applied, and `transactions.test.ts` green on its pooled endpoint — 
 the rows it left rather than from its exit code, because the harness overwrote the database that
 command named. It is on Neon's **free** plan; doc 10 budgets £15 for a paid one.
 
-**Two things need the owner before this can go on.** **R2 is not switched on** — Cloudflare answers
-"Please enable R2 through the Cloudflare Dashboard", so `STORAGE_ACCESS_KEY_ID` and
-`STORAGE_SECRET_ACCESS_KEY` are missing and the API cannot boot without them. And **Sentry needs its
-DSN, not an auth token**: an organisation token cannot create a project, by Sentry's own design, so
-the project is made by hand. Neon, Railway, Vercel, Resend and Cloudflare's account all answer 200.
+**Five things need the owner**, all in doc 17. **Railway's token is not authorized** — Bearer and
+`Project-Access-Token` both refuse it, and Railway's docs say that is the whole set, so remake it.
+**Vercel's GitHub App cannot see the repository**, so the projects exist but are unlinked. **Vercel
+is on the Hobby plan**, which doc 10 says commercial use may not use. **R2 is not switched on**, so
+its two keys are missing and the API cannot boot. **Sentry needs its DSN**, not a token.
 
-**Stage 1 still cannot sell to a stranger**, which is expected, not broken: Resend delivers only to
-the account's own address until a domain is verified, and **no paid checkout has ever got past "Your
-details"** — Riverside is seeded against `acct_seeded_riverside`, which is not a Stripe account, so
-the API answers 409. One test-mode Connect onboarding finally shows the Pay button and the wallets.
+**Vercel is scaffolded:** `mela-web`, `mela-dashboard`, `mela-door`, root directories set, at
+`mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on `vercel.app` — which are the API's
+`WEB_URL`, `DASHBOARD_URL` and `DOOR_URL`, already in `.env.deploy`.
+
+**Stage 1 cannot sell to a stranger**, which is expected: Resend delivers only to the account's own
+address until a domain is verified, and **no paid checkout has ever got past "Your details"** —
+Riverside is seeded against a Stripe account that does not exist, so the API answers 409.
 
 **Going public now waits on the name, not on the code.** The history is clean and GitHub has
 forgotten the old objects (decision 383). What is left is doc 16's **trademark question** for "Mela"
