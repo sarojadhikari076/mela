@@ -12,56 +12,59 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**Nothing is in progress.** The last slice audited the whole codebase for launch — security,
-performance, accessibility, the docs — and fixed what it found (decisions 364 to 380, with the
-reasoning; doc 20 holds what was deliberately left).
+**In progress: getting CI green**, below. Before that, a pre-launch audit of the whole codebase —
+security, performance, accessibility, docs — and its fixes (decisions 364 to 380; doc 20 holds what
+was deliberately left undone).
 
-**Two findings were serious, and both have a test that fails if they return.** A rate limit's
-tracker read the session cookie *without verifying it*, so varying it opened a fresh bucket per
-request and every limit in the API fell at once. And an organiser's ticket reads checked the
+**Two findings were serious, and both have a test that fails if they return** (decisions 364 and
+368): a rate limit's tracker read the session cookie *without verifying it*, so varying it opened a
+fresh bucket per request and every limit fell at once; and an organiser's ticket reads checked the
 organisation but not the event, so an event manager could pull a PDF of working QR credentials for
-an event they do not work, rewrite that attendee's address and mail the live ticket to it.
+an event they do not work and mail the live ticket wherever they liked.
 
 **The release gate is open and the code is on GitHub**, `sarojadhikari076/mela`, **private** —
 decision 020 wants it public, and the trademark question and the history note below come first.
 
-`pnpm check` 46/46, `pnpm build` 16/16, `pnpm test:integration` 885. `pnpm test:e2e` was 169 of 170;
-the failure was a spec racing the product, and the two specs fixed for it were re-run green (26
-dashboard, 6 door) — but **the full browser suite has not run end to end since**, so run it first.
+`pnpm check` 46/46, `pnpm build` 16/16, `pnpm test:integration` 885. `pnpm test:e2e` was 169 of 170,
+the failure being a spec racing the product; the two specs fixed for it were re-run green, but the
+whole suite has not run locally since.
 
 ## Next step
 
-**Watch the first CI run and expect to fix it, not to watch it pass.** It has never run anywhere.
-`Secrets and dependencies` passed — gitleaks over the whole history, and `pnpm audit`. The other
-six were still going: checks, the API image, dead code and duplicates, three browser shards, the
-performance budgets. `gh run list`. Note the API image **could not be built at all** before this
-slice (`bash build.sh` on Alpine), so that job had never had a chance to pass (decision 380).
+**Finish getting CI green.** It had never run anywhere, and six of its seven jobs now pass: the API
+image, the performance budgets, secrets, dead code, and two of three browser shards. Three CI-only
+faults are fixed — `api-client`'s and `db`'s `turbo.json` **replaced** the root tasks and so lost
+`^build`, which only breaks on a never-built checkout; the browser job had no `.env`, so the seed
+refused with "only runs in development, not undefined"; and the checks job was **OOM-killed** rather
+than failing, because `turbo.json` runs 20 tasks at once and a private runner has 2 cores and 7 GB
+(`TURBO_CONCURRENCY` caps CI only).
 
-**Before the repository can go public:** the design partner's name and
-`docs/15-portfolio-career-plan.md` are out of the current tree but **still in all 214 commits of
-history**. Going public exposes both unless the history is rewritten first — a squashed initial
-commit, or `git filter-repo`. CodeQL stays skipped while it is private, by design.
+**What is left is one browser test:** `platform.spec.ts`'s "shows a person, and won't let you
+change your own access" fails on shard 2 while passing locally and on the other two. Doc 20 records
+this spec as historically flaky from a remount race, so it was deliberately not patched blind —
+**check the newest run** (`gh run list`), and if it failed again work from the trace.
 
-**Then: no paid checkout in development gets past "Your details."** The seed connects Riverside to
+**Before it can go public:** the design partner's name and `docs/15-portfolio-career-plan.md` are
+out of the tree but **still in the history**, so going public exposes both unless the history is
+rewritten first. CodeQL stays skipped while it is private, by design.
+
+**Then: no paid checkout in development gets past "Your details."** Riverside is seeded against
 `acct_seeded_riverside`, which is not a Stripe account, so Stripe refuses the PaymentIntent and the
-API answers 409 `PAYMENTS_UNAVAILABLE` — so the Pay button, Stripe Elements, the wallets and the
-confirmation burst have never been seen. **It needs the owner:** a Stripe test-mode Connect account
-(doc 17). Then the deployment itself, in `runbooks/first-deployment.md`.
+API answers 409 — the Pay button, Stripe Elements, the wallets and the confirmation burst have never
+been seen. **It needs the owner:** a Stripe test-mode Connect account (doc 17). Then the deployment,
+in `runbooks/first-deployment.md`.
 
-**The event page's LCP** is the one open engineering question: 3.87s in the stored trace and 4.72s
+**The event page's LCP** is the one open engineering question: 3.87s in the stored trace, 4.72s
 across three runs, against 2.0s. The cause is request contention, not JavaScript weight — a 5.2 KB
-cover image spends 1,988ms in flight behind 27 scripts, 112 KB of fonts and 53 KB of CSS. Docs 11
-and 20 have it. **Doc 16 marks fourteen launch blockers**, every one needing the owner or a
-solicitor: the domain, the trading entity, trademark clearance, consumer law, retention, ICO.
+image waits behind 27 scripts, 112 KB of fonts and 53 KB of CSS (docs 11 and 20). **Doc 16 marks
+fourteen launch blockers**, every one the owner's or a solicitor's: domain, entity, trademark, ICO.
 
 ## Local data and test data
 
-- `pnpm db:seed` fills the dev database: two organisations the owner is in (Riverside red, Lantern
-  Rooms teal), two for the console, five role accounts, three Riverside events: full, partial, empty.
-- Accounts are `admin@mela.com`, `manager@`, `finance@`, `door@` and `support@mela.com`, all
-  `Admin@123`. **`pnpm db:reset` restores the seed, empties the buckets and takes anything made by
-  hand with it.** The old `ticketpulse_*` Docker volumes still hold pre-rename data (doc 20).
-- Neither test suite touches it: `test/support/database.ts` explains which files get their own.
+- `pnpm db:seed` fills the dev database: two organisations the owner is in, two for the console,
+  five role accounts, three Riverside events — full, partial, empty. Doc 19 lists what is in them.
+- `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
+  **`pnpm db:reset` restores the seed and takes anything made by hand with it.**
 
 ## Recent sessions
 
@@ -72,9 +75,6 @@ Newest first. Keep the last three, a sentence or two each. `git log` is the full
   its controls off, queue concurrency, three unindexed sweeps, an unbuildable API image, and an
   accessibility pass. Rewrote the README, cut docs 18 to 20 from 2,708 lines to 1,540, corrected the
   LCP diagnosis, added `LICENSE`, and pushed to a private GitHub repository. Decisions 021, 364-380.
-- Made every drawer full-bleed on a phone, gave overlay headings room for their close button and
-  that button a finger-sized hit area, stopped the breadcrumbs painting over the navbar at tablet
-  width, and stopped the event page sliding 19px left. Decisions 359 to 363.
-- Took the ticket shape and the in-button stub field back out at the owner's word, kept the press
-  and stacks that were fixes, settled where a button's icon goes (onward trails, naming leads,
-  back is a left arrow), killed a 4px icon drop, and kept the icon marigold. Decisions 355 to 358.
+- Made the interface work at small widths: full-bleed drawers, room for a close button, breadcrumbs
+  off the navbar, and the event page no longer sliding 19px left. Decisions 359 to 363.
+- Took the ticket-shaped buttons back out, and settled where a button's icon goes. Decisions 355-358.
