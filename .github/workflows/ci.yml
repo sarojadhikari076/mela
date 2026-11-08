@@ -112,13 +112,19 @@ jobs:
         run: pnpm test:e2e
         env:
           E2E_SHARD: ${{ matrix.shard }}/3
+      # `test-results`, not `playwright-report`: both configs use `reporter: 'list'`, so the HTML
+      # report is never written and these two jobs uploaded nothing at all — which is how the first
+      # failing browser test in CI came with no trace to read it from. `trace: 'retain-on-failure'`
+      # puts a `trace.zip` and an `error-context.md` per failed test under `test-results`, and a
+      # green run leaves that empty, hence `if-no-files-found: ignore`.
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-traces-${{ matrix.shard }}
           path: |
-            apps/dashboard/playwright-report
-            apps/door/playwright-report
+            apps/dashboard/test-results
+            apps/door/test-results
+          if-no-files-found: ignore
           retention-days: 7
 
   budget:

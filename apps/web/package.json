@@ -9,7 +9,7 @@
     "boundaries": "depcruise src --config .dependency-cruiser.cjs",
     "build": "next build",
     "dev": "next dev --port 3000",
-    "lint": "eslint .",
+    "lint": "next typegen && eslint .",
     "start": "next start --port 3000",
     "test": "vitest run",
     "typecheck": "next typegen && tsc"
