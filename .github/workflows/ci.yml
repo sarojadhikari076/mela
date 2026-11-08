@@ -15,6 +15,15 @@ jobs:
   checks:
     name: Lint, types, boundaries, tests, build
     runs-on: ubuntu-latest
+    env:
+      # `turbo.json` runs 20 tasks at once, which suits the machine this is developed on and
+      # **OOM-killed a runner**: a private repository gets 2 cores and 7 GB, and this job is the
+      # one that builds all three Next.js apps and runs eight Vitest projects that fork workers of
+      # their own. The first run here died at 7m24s with "Force killed Turborepo tasks" and then
+      # "Killed", 39 of 49 tasks in and not one error reported. Turborepo's own guidance is
+      # turbo.json for the default and an environment variable for a per-environment override, so
+      # the repository keeps its 20 and the runner gets what it can hold. Doc 20 predicted this.
+      TURBO_CONCURRENCY: 2
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
