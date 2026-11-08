@@ -171,6 +171,34 @@
   }
 
   /*
+   * An overlay's close button is positioned over its own header, and nothing reserves room for
+   * it, so a long title runs under the cross. The header stops short of it instead: 32px clears
+   * the 24px button at both paddings a dialog uses, `p-6` and the drawer's `p-4` on a phone.
+   */
+  .drawer__dialog:has(> .drawer__close-trigger) .drawer__header,
+  .modal__dialog:has(> .modal__close-trigger) .modal__header,
+  .alert-dialog__dialog:has(> .alert-dialog__close-trigger) .alert-dialog__header {
+    @apply pe-8;
+  }
+
+  /*
+   * That button is 24px, under the 44px doc 04 asks of a touch target, and on a phone it is the
+   * only way out of a full-screen drawer. The square keeps its size, so nothing moves and no
+   * layout shifts; an invisible `::after` widens only what a finger can hit, and only where the
+   * pointer is coarse. `.close-button` is already `relative`.
+   */
+  @media (pointer: coarse) {
+    .drawer__close-trigger::after,
+    .modal__close-trigger::after,
+    .alert-dialog__close-trigger::after,
+    .sheet__close-trigger::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+    }
+  }
+
+  /*
    * An alert reads as a sentence with a mark beside it, not as two columns. The preset pads the
    * mark on all four sides and leaves a 16px gap, which drops it half a line below the text it
    * belongs to and opens a channel between them. Giving the mark the height of the first line and

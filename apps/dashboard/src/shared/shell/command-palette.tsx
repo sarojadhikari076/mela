@@ -259,18 +259,22 @@ export function CommandPalette({
 
   return (
     <>
-      {/* A button dressed as HeroUI's search field, so it reads as a place to type. */}
+      {/*
+        A button dressed as HeroUI's search field, so it reads as a place to type. It opens out at
+        `lg`, not `md`, because the breadcrumbs appear at `md` too and a 256px field left them
+        nothing: on a tablet the event's name was cut to a letter. A tablet has no ⌘K either.
+      */}
       <AriaButton
         aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
         aria-label="Search"
-        className="search-field__group w-10 cursor-(--cursor-interactive) justify-center gap-2 px-3 md:w-64 md:justify-start"
+        className="search-field__group w-10 shrink-0 cursor-(--cursor-interactive) justify-center gap-2 px-3 lg:w-64 lg:justify-start"
         onPress={() => {
           setIsOpen(true);
         }}
       >
         <Magnifier aria-hidden="true" className="size-4 shrink-0 text-field-placeholder" />
-        <span className="hidden flex-1 text-left text-field-placeholder md:inline">Search</span>
-        <KbdRoot className="hidden md:inline-flex">
+        <span className="hidden flex-1 text-left text-field-placeholder lg:inline">Search</span>
+        <KbdRoot className="hidden lg:inline-flex">
           <KbdContent>{isMac ? '⌘K' : 'Ctrl K'}</KbdContent>
         </KbdRoot>
       </AriaButton>

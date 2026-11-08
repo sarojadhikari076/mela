@@ -12,27 +12,26 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The storefront's buttons are ordinary again** (decisions 355 to 358). The owner did not want
-the notched ticket shape or the canvas field of stubs inside Pay and Start selling. Both are gone:
-`globals.css` is back to a single `@import`, and `ticket-field.tsx` and its physics module are
-deleted. What stays is the part that fixed real defects — `press` (70ms, against HeroUI's 250ms),
-the `swap-slot`/`swap-label` fixed stacks, and `work-rail`. `StartLink` hugs its words at ~146px
-again, not the 288px the field needed.
+**Every drawer is the whole screen on a phone** (decision 359). HeroUI's right panel is
+`w-80 max-w-[85vw]`, so inside its padding a 375px phone had 271px of content: the order drawer's
+actions took three rows and an email broke after `@example.co`. `SideDrawer` is now
+`max-sm:w-full max-sm:max-w-full max-sm:p-4` — 343px and the page's own gutter. Phone
+**navigation** stays 85vw: you are navigating away from the page behind it.
 
-**Three buttons had an arrow at the front,** pinned to the left of a full-width button with the
-words centred. Decision 341 had already said Continue's arrow "goes out to the right" and the
-event page did that, so the checkout's own Continue was a bug against a recorded decision. One
-rule now covers it: an onward icon goes after the words, a naming icon before them, back is a
-leading left arrow. Doc 04 has it.
+**Two defects in HeroUI's overlays went with it** (decision 360). Nothing reserved room for the
+close button, so a long heading ran under the cross — `pe-8` clears it at both `p-6` and `p-4`.
+That button is 24px and now the only exit from a full-screen sheet, so an invisible `::after` at
+`inset: -10px` widens its hit area where the pointer is coarse.
 
-**Every slotted icon sat 4px below its label** — HeroUI's `margin: 4px -2px` on an svg in a
-button, whose `-2px` decision 341 worked around and whose `4px` it never did. Now 0. A
-`swap-label` wording may also carry its own trailing icon, because a stack is as wide as its
-widest wording, so an icon beside the *stack* sat ~50px from the *words*.
+**At tablet width the breadcrumbs painted over the navbar** (decision 361): a crumb is `shrink-0`
+in HeroUI, so 222px of trail sat in a 206px box. They truncate now, and the one that gives way is
+whichever is *between* the section and the page you are on. The squeeze was the search field
+opening at `md`, where the crumbs appear; it opens at `lg`, and 768px fits the trail whole.
 
-**The app icon stays marigold** (decision 358): the owner was asked and chose to keep it, because
-marigold is the identity colour and red is the action colour. The tab not matching the product is
-an accepted cost.
+**The storefront's event page slid 19px left** (decision 362) whenever anything was focused or
+`#tickets` was followed: the glow is `scale-110` and `overflow-hidden` still makes a scroll
+container, so the article scrolled and stayed, eating the left gutter. `overflow-clip` cannot.
+A toolbar's filters also fill their row on a phone now (decision 363).
 
 `pnpm check` 46/46, `pnpm build` 16/16, `pnpm test:integration` 880, `pnpm test:e2e` 170.
 
@@ -47,8 +46,9 @@ needs the owner:** a Stripe test-mode Connect account on the seeded organisation
 **Then the event page's LCP of 4.72s against 2.0s** (doc 16), the one open engineering question.
 The cover image queues behind ~300 KB of framework no page owns.
 
-**Two new owner decisions:** the domain the docs should name as intended, and trademark clearance
-in classes 35, 41 and 42 across the UK, EU and Nepal. Doc 16 carries both.
+**Three owner decisions:** the domain the docs should name, trademark clearance in classes 35, 41
+and 42, and whether a `DataGrid` becomes cards below `sm` — a phone sees three columns and an
+email shredded mid-word, which doc 20 says cannot be fixed inside a table. Doc 16 has all three.
 
 **Still to do: the release gate** (doc 12, `runbooks/first-deployment.md`).
 
@@ -68,6 +68,9 @@ in classes 35, 41 and 42 across the UK, EU and Nepal. Doc 16 carries both.
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
+- Made every drawer full-bleed on a phone, gave overlay headings room for their close button and
+  that button a finger-sized hit area, stopped the breadcrumbs painting over the navbar at tablet
+  width, and stopped the event page sliding 19px left. Decisions 359 to 363.
 - Took the ticket shape and the in-button stub field back out at the owner's word, kept the press
   and stacks that were fixes, settled where a button's icon goes (onward trails, naming leads,
   back is a left arrow), killed a 4px icon drop, and kept the icon marigold. Decisions 355 to 358.
@@ -75,5 +78,3 @@ Newest first. Keep the last three, a sentence or two each. `git log` is the full
   masters, marigold as a measured dark-surface token with red kept as the action colour, all
   fifteen app icons regenerated, four SEO fixes, and the React Aria collection bug that had
   `platform.spec.ts` failing a quarter of the time. Decisions 347 to 354.
-- Rebuilt the storefront's buttons: the press HeroUI had wrong, fixed-width stacks, the notched
-  ticket shape on every call to action, and a canvas field of stubs inside Pay. Decisions 341-346.

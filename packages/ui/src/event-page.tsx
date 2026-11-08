@@ -160,7 +160,13 @@ export function EventPage({
    */
   return (
     <article
-      className="@container relative isolate z-10 overflow-hidden bg-background text-foreground"
+      /*
+       * `overflow-clip`, not `overflow-hidden`: the glow below is `scale-110`, so it reaches 5%
+       * past each edge, and a hidden box with overflow is still a scroll container. Jumping to
+       * `#tickets` or focusing a quantity button scrolled it 19px right and left it there, which
+       * on a phone ate the whole left gutter and cut the headings. `clip` never scrolls.
+       */
+      className="@container relative isolate z-10 overflow-clip bg-background text-foreground"
       data-brand={brand}
     >
       {coverImageUrl ? (

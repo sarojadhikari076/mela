@@ -6,6 +6,27 @@ import { useRouter } from 'next/navigation';
 
 export type PageBreadcrumbsProps = { items: { label: string; href?: Route }[] };
 
+/**
+ * HeroUI makes every crumb `shrink-0`, so a long event name doesn't shorten in a narrow navbar:
+ * it runs out of its own box and paints under the search field and the account menu beside it,
+ * which is what a tablet-width window looked like. These crumbs truncate instead.
+ *
+ * Which one gives way is the whole point. The first is the section and the last is the page
+ * you're on, and both are short and worth reading, so the loss goes to whatever sits between
+ * them — in this app, the event's name. The weights say that: a middle crumb shrinks 9999 times
+ * faster than the last, so the last only starts to go once the middle has nothing left. The
+ * first never shrinks.
+ */
+const TRUNCATES = 'min-w-0 [&>[data-slot=link]]:truncate [&>svg]:shrink-0';
+
+function itemClassName(index: number, count: number) {
+  if (index === 0) {
+    return '';
+  }
+
+  return `${TRUNCATES} ${index === count - 1 ? 'shrink' : 'shrink-[9999]'}`;
+}
+
 /** The last item is the current page, so it has no link. */
 export function PageBreadcrumbs({ items }: PageBreadcrumbsProps) {
   const router = useRouter();
@@ -16,10 +37,10 @@ export function PageBreadcrumbs({ items }: PageBreadcrumbsProps) {
         router.push(href as Route);
       }}
     >
-      <nav aria-label="Breadcrumb">
-        <BreadcrumbsRoot>
-          {items.map(({ label, href }) => (
-            <BreadcrumbsItem key={label} href={href}>
+      <nav aria-label="Breadcrumb" className="min-w-0">
+        <BreadcrumbsRoot className="min-w-0 flex-nowrap">
+          {items.map(({ label, href }, index) => (
+            <BreadcrumbsItem key={label} className={itemClassName(index, items.length)} href={href}>
               {label}
             </BreadcrumbsItem>
           ))}

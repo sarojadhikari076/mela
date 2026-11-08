@@ -380,7 +380,7 @@ whole register, and it is not loaded into an AI session automatically.
   its workers. Leave a moment between runs.
 
 - **`pnpm check` failed once with "[vitest-pool]: Worker forks emitted error",** on 5 November 2026, and passed unchanged on an immediate re-run. `turbo.json` runs 20 tasks at a time and eight are Vitest projects that fork their own workers, so a loaded machine can run out. A second apparent sighting the same day was something else entirely, a real lint error that killed its sibling tasks, and three consecutive runs after that passed 44 of 44. So it is rare rather than routine: if it returns, cap Vitest's workers or turbo's concurrency, with a measurement rather than a guess.
-- **`pnpm check`, `pnpm build` and `pnpm test:integration` restart a running `pnpm dev`'s API.** They used to wedge it: `apps/api`'s build began `rm -rf dist`, so the `node --watch dist/main-http.js` the dev stack runs lost its entry point and stopped listening, which happened on 5 November 2026 and cost a browser-test run. `build.sh` now compiles into `dist.next` and renames it into place, so the watcher sees one change and restarts cleanly instead of losing its entry point. What is left is a restart of the dev API and worker of about two seconds, which recovers on its own, and `pnpm test:e2e` causes the same during its build. Building the API somewhere else was tried and did not help: Node's `--watch` restarts on the new directory appearing under `apps/api/` regardless (doc 14, decision 314). Stopping `pnpm dev` first still avoids it.
+- **`pnpm check`, `pnpm build` and `pnpm test:integration` restart a running `pnpm dev`'s API.** They used to wedge it: `apps/api`'s build began `rm -rf dist`, so the `node --watch dist/main-http.js` the dev stack runs lost its entry point and stopped listening, which happened on 5 November 2026 and cost a browser-test run. `build.sh` now compiles into `dist.next` and renames it into place, so the watcher sees one change and restarts cleanly instead of losing its entry point. What is left is a restart of the dev API and worker of about two seconds, and `pnpm test:e2e` causes the same during its build. **It does not always recover.** On 8 November 2026 a `pnpm test:e2e` run finished green and left the dev API dead: every dashboard page served "Error 500 — We couldn't reach the server", `curl :4000/health/live` answered nothing, and `ps` showed the worker restarted at 13:40 during the build while the `main-http.js` child was still the one started at 12:33 and no longer listening — so the watcher restarted one process and not the other. Seen once. If it happens, restart `pnpm dev`; there is nothing to recover, because the test run has its own database. Building the API somewhere else was tried and did not help: Node's `--watch` restarts on the new directory appearing under `apps/api/` regardless (doc 14, decision 314). Stopping `pnpm dev` first still avoids it.
 - **`pnpm test:e2e` used to refuse to start while anything held port 3000.** It now runs on 3100 to 3102 and 4100, from `.env.e2e`, so a `pnpm dev` can stay up through a run. Only a second browser run clashes, and the guard says so. If you do need to stop a dev stack left by another session, find it with `lsof -nP -iTCP:3000 -sTCP:LISTEN` and stop the `pnpm turbo run dev` process, not the Next.js ones, or the watcher restarts them.
 - **The integration suite proves migrations on PostgreSQL 18 only.** `apps/api/test/support/global-setup.ts` uses `postgres:18.6-alpine`, which is why a backfill that called `uuidv7()`, an 18-only function, passed every run while it would have stopped a first deploy on 17. `pnpm check:migrations` now reads the migration SQL and fails on anything newer than 17, but that is a check on vocabulary, not behaviour. Replaying the chain against the floor version is the real proof, and it needs the owner's answer on which PostgreSQL Neon gives them.
 
@@ -591,6 +591,33 @@ the order summary beside it, under the hold timer, and with Stripe's own Element
 organisation and the seed points at it instead of `acct_seeded_riverside`. Doc 17 has how to get
 one. `pnpm prove:payment-plan <acct_id>` already takes a real account id, so the project assumes
 one exists for other work.
+
+### Small widths: what the responsive pass did not fix
+
+The drawers, the breadcrumbs, the event page's sideways slide and the toolbar filters were fixed
+(doc 14, decisions 359 to 363). These were found in the same pass and deliberately left:
+
+- **A long email shreds mid-word in a list.** Every table that shows one — Orders, Audience,
+  Attendees, Guest list, Audit log, the platform tables — puts it under the name with
+  `break-all`, so `sam.seacole.379@example.com` becomes three or four lines on a phone, and a
+  cramped Buyer column even on a desktop. `break-all` is doing that on purpose: it makes the
+  column's minimum width one character, which is the only reason the table fits a phone at all.
+  Swapping it for `break-words` would size the column to the whole address and push every mobile
+  table into sideways scrolling, which is worse. The honest fix is a card layout for a table below
+  `sm`, which is its own piece of work.
+- **Touch targets below 44px.** Doc 04 asks for 44px. The navbar's menu, notifications and account
+  buttons are 36, 36 and 32; a table's row-action button is 36; the storefront's theme control is
+  28 a segment. All clear WCAG 2.5.8's 24px minimum, so this is the project's own standard, not a
+  conformance failure. Decision 360 widened the one that mattered most — an overlay's close
+  button, now the only exit from a full-screen sheet. Doing it everywhere needs care: these
+  controls sit 8px apart, so a blanket invisible hit area would overlap its neighbour and the
+  wrong thing would be tapped.
+- **A landscape phone has very little drawer left.** At 812 x 375 the order drawer's header and
+  actions take about 150px of the 375px height, leaving 163px of scrolling body. It works, and no
+  change was made, because `sm` applies at that width and a dashboard in phone landscape is rare.
+- **Nothing automated checks any of this.** No test asserts a viewport width other than the two
+  `test.use({ viewport: { width: 375 ... } })` blocks in `shell.spec.ts` and `storefront.spec.ts`,
+  and neither looks at layout. Everything above was measured by hand in a browser.
 
 ## Waiting on the owner
 

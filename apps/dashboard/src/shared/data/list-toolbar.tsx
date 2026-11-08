@@ -25,7 +25,12 @@ function FilterSelect({ param, label, allLabel, options }: ListFilter) {
   return (
     <Select
       aria-label={label}
-      className="w-auto min-w-40"
+      /*
+       * `basis-40` is what the row wraps on, so two filters sit side by side from about 350px and
+       * stack below that, and `grow` fills the line either way instead of leaving a ragged edge
+       * beside the full-width search. From `sm` they are their own width again, as before.
+       */
+      className="min-w-40 grow basis-40 sm:w-auto sm:grow-0 sm:basis-auto"
       // A value that isn't offered, from an old link, reads as no filter.
       value={options.some(({ value }) => value === current) ? current : EVERYTHING}
       onChange={(value) => {
