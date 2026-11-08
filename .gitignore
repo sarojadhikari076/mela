@@ -62,4 +62,4 @@ packages/emails/preview/
 docs/15-portfolio-career-plan.md
 
 # Demo data for the deployed database. Names a design partner, so it stays out of the repository.
-scripts/demo-data.local.mjs
+scripts/demo-*.local.*
