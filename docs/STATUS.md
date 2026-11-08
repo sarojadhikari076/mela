@@ -27,26 +27,28 @@ repository recreated from it, so the partner's name and the career plan are gone
 migrations, and `transactions.test.ts` green on its pooled endpoint — 5 of 5, checked from the rows
 it left, not its exit code. On the **free** plan; doc 10 budgets £15 for a paid one.
 
-**Railway has all three services** (decision 385). `redis` is **running** — `noeviction`, AOF on a
-`/data` volume, a password, no sleeping, proven from its startup log, which first showed *no
-password at all* because `serviceInstanceUpdate` configures without redeploying. `api` and `worker`
-build from `infra/docker/api.Dockerfile`, 18 variables each, watch patterns, no sleeping.
+**`redis` and `worker` are running on Railway** (decision 385) — the worker's log shows Nest up
+with Prisma, Redis and BullMQ, the first Mela process to run anywhere but a laptop. **The `api`
+starts and is then killed**: it logs "Nest application successfully started", `/health/ready` never
+answers, and Railway stops the container. `PORT` was unset, so Railway did not know the app listens
+on 4000 — set now, redeploying. Nothing in its logs errors, which is why this took a while to see.
 
-**Vercel is scaffolded and linked** to the repository on `main`: `mela-web`, `mela-dashboard` and
-`mela-door`, root directories set, at `mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on
-`vercel.app` — the API's `WEB_URL`, `DASHBOARD_URL` and `DOOR_URL`, already in `.env.deploy`.
+**The storefront is live** at `mela-web-ivory.vercel.app`; the other two are being deployed the
+same way. **Linking a Vercel project does not build it:** `turbo-ignore` compares against the last
+successful deployment, there was none, and every commit had been docs-only — so all three were
+CANCELED and the domains answered `404 DEPLOYMENT_NOT_FOUND`, which reads as broken rather than as
+never built. A `vercel deploy --prod` from the CLI is what broke the deadlock.
 
-**R2 is set up and every required variable is in place**: `mela-uploads` with CORS and a one-day
-lifecycle rule, `mela-public` with a managed public domain, and the token's two keys. All 15 the
-schema requires are now set on both services. **The api's pre-deploy failure is solved** (decision
-387): Railway execs that string as argv, so the runbook's `cd … && …` could never run, and `sh -c`
-is rejected outright — it uses prisma's `--config` flag now, checked inside the image first.
-**Nothing has answered on the internet yet.** The next thing to see is `/health/ready` returning 200
-at `api-production-7f48.up.railway.app`, then the oversell test against the live stack.
+**R2 is set up and all 15 required variables are in place** on both services: `mela-uploads` with
+CORS and a one-day lifecycle rule, `mela-public` with a managed public domain. The pre-deploy
+migration runs, after decision 387 found Railway execs that string as argv, so `cd … && …` could
+never work. **The next thing to see is `/health/ready` returning 200** at
+`api-production-7f48.up.railway.app`; then the storefront can reach the API, and then the oversell
+test against the live stack — 100 buyers, one ticket, exactly one sale.
 
-**Stage 1 cannot sell to a stranger**: Resend delivers only to the account's own address until a
-domain is verified, and **no paid checkout has ever got past "Your details"** — Riverside is seeded
-against a Stripe account that does not exist, so the API answers 409.
+**Stage 1 cannot sell to a stranger**: Resend delivers only to its own account's address until a
+domain is verified, and **no paid checkout has got past "Your details"** — Riverside is seeded
+against a Stripe account that does not exist.
 
 **Going public now waits on the name, not on the code.** The history is clean and GitHub has
 forgotten the old objects (decision 383). What is left is doc 16's **trademark question** for "Mela"
