@@ -54,8 +54,8 @@ email shredded mid-word, which doc 20 says cannot be fixed inside a table. Doc 1
 
 ## Local data and test data
 
-- `pnpm db:seed` fills the dev database: two organisations the owner belongs to (Riverside red,
-  Lantern Rooms teal), two for the console, six role accounts, three events — full, partial, empty.
+- `pnpm db:seed` fills the dev database: two organisations the owner is in (Riverside red, Lantern
+  Rooms teal), two for the console, six role accounts, three Riverside events: full, partial, empty.
 - Accounts are `admin@mela.com`, `manager@`, `finance@`, `door@` and `support@mela.com`, all
   `Admin@123`. The Compose project is `mela`, so the old `ticketpulse_*` volumes still hold
   pre-rename data; doc 20 removes them. **`pnpm db:reset` restores the seed, empties the buckets
