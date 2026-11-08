@@ -55,9 +55,9 @@ forgotten the old objects (decision 383). What is left is doc 16's **trademark q
 in classes 35, 41 and 42, which is a solicitor's and marked *before the name is used publicly*.
 Decision 020 wants it public; CodeQL stays skipped while it is private, by design.
 
-**The event page's LCP** is the one open engineering question: 3.87s stored, 4.72s over three runs,
-against 2.0s — request contention, not JavaScript weight: a 5.2 KB image behind 27 scripts, 112 KB
-of fonts, 53 KB of CSS (docs 11, 20). **Doc 16 marks fourteen launch blockers**, all the owner's.
+**The event page's LCP** is the open engineering question: 3.87s stored, 4.72s over three runs
+against 2.0s — request contention, not script weight (docs 11, 20). **Doc 16 marks fourteen launch
+blockers**, all the owner's.
 
 ## Local data and test data
 
