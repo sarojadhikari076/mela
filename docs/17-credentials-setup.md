@@ -125,6 +125,49 @@ If the buttons don't appear, the device has no wallet, the page isn't on HTTPS, 
 
 Already set up. `docs/STATUS.md` and `.env.example` describe them, and `pnpm stripe:listen` forwards webhooks.
 
+## Deploying: what Claude needs from you
+
+`runbooks/first-deployment.md` is the deployment itself, and assumes the accounts below exist.
+
+**None of this needs a domain, on purpose.** Resend delivers only to the account's own address until
+a sending domain is verified (doc 10), and doc 16 marks trademark clearance for "Mela" as needed
+*before the name is used publicly*. So the whole stack can be stood up and proved on the vendors'
+own addresses, and the name and the domain wait for the solicitor instead of being paid for ahead of
+them.
+
+### Stage 1: the stack, on vendor addresses
+
+Make each account, then put its token in **`.env.deploy`** at the repository root. Git ignores
+`.env.*`, so it stays on your machine, and the rule above still holds: Claude only needs to be told
+it is there.
+
+| Account | What to make | What Claude needs from it |
+|---|---|---|
+| Neon | A project on PostgreSQL 18 if it is offered, 17 if not | `NEON_API_KEY`, and which version you got — doc 16 asks for that |
+| Railway | A workspace on a paid plan: a container that stays up is not free | `RAILWAY_TOKEN` |
+| Cloudflare | R2 turned on, and an API token with R2 read and write | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` |
+| Vercel | A **Pro** team, because commercial use needs a paid plan (doc 10) | `VERCEL_TOKEN` |
+| Resend | An account. The domain comes in stage 2 | `RESEND_API_KEY` |
+| Sentry | An organisation. Claude makes the project in it | `SENTRY_AUTH_TOKEN` |
+| Stripe | **Test mode only.** Finish Connect onboarding once, for one organisation, so paid checkout can be run for the first time (doc 20) | Nothing to paste. Say when it exists |
+
+Claude generates `BETTER_AUTH_SECRET` and `TICKET_SIGNING_SECRET` itself and writes them straight
+into the host's secrets. **Put `TICKET_SIGNING_SECRET` in your password manager as well:** lose it
+and every ticket ever issued stops verifying.
+
+About £45-60 a month once all of it runs (doc 10). Billing is yours, on each vendor's own pages —
+Claude is never given a card.
+
+### Stage 2: what waits on you rather than on the code
+
+| | What it blocks |
+|---|---|
+| Trademark clearance for "Mela" | Using the name publicly at all. The repository stays private until it is settled |
+| A domain, once the name is cleared | Real email to anyone but you, Sign in with Apple, the wallet buttons, HTTPS end to end |
+| The trading entity | The legal pages, which show nothing until `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS` are set |
+| Apple Developer Program, £79 a year | Sign in with Apple, and nothing else. It is all four `APPLE_` values or none, so skipping it is safe |
+| Live Stripe keys | Taking real money. The schema refuses a live key outside production |
+
 ## What Claude needs from you
 
 | For | Values | How to share |
