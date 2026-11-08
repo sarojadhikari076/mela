@@ -36,14 +36,13 @@ build from `infra/docker/api.Dockerfile`, 18 variables each, watch patterns, no 
 `mela-door`, root directories set, at `mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on
 `vercel.app` — the API's `WEB_URL`, `DASHBOARD_URL` and `DOOR_URL`, already in `.env.deploy`.
 
-**R2 is on and set up**: `mela-uploads` with its CORS and one-day lifecycle rules, `mela-public`
-with a managed public domain, which settled `STORAGE_PUBLIC_URL`. **The last two required variables
-are the R2 token's keys** — make a scoped R2 API token in the dashboard; the trick of deriving them
-from a Cloudflare API token could not be verified here, because this network cannot reach
-`*.r2.cloudflarestorage.com` at all. **The `api` service's build succeeds and its deployment fails**
-in the pre-deploy step, with no container logs to read; `prisma` is a production dependency of
-`@mela/db`, so the path is not the cause and it is being reproduced in the image. `worker` builds,
-starts, and fails only on the three storage variables — which proved the other 18 are right.
+**R2 is set up and every required variable is in place**: `mela-uploads` with CORS and a one-day
+lifecycle rule, `mela-public` with a managed public domain, and the token's two keys. All 15 the
+schema requires are now set on both services. **The api's pre-deploy failure is solved** (decision
+387): Railway execs that string as argv, so the runbook's `cd … && …` could never run, and `sh -c`
+is rejected outright — it uses prisma's `--config` flag now, checked inside the image first.
+**Nothing has answered on the internet yet.** The next thing to see is `/health/ready` returning 200
+at `api-production-7f48.up.railway.app`, then the oversell test against the live stack.
 
 **Stage 1 cannot sell to a stranger**: Resend delivers only to the account's own address until a
 domain is verified, and **no paid checkout has ever got past "Your details"** — Riverside is seeded
