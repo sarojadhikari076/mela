@@ -1,12 +1,12 @@
 # 00. Start Here
 
-Mela is a self-serve ticketing platform for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices. Festivals get something the cheap tools rarely do well: real payment plans.
+Mela is a self-serve ticketing platform for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices. The differentiator the roadmap is aimed at is the one cheap tools rarely do well: real payment plans (doc 12, Phase 5 — not built yet).
 
 **The `docs/` folder in this repository is the single source of truth for people and AI.** Check the relevant doc before planning or working on any feature, and update it in the same commits as the change. There is no other copy of these docs.
 
 Every doc is written so that a person or a Claude session can start from it with no other context.
 
-**Status:** Building Phase 1, backend and dashboard first. The build follows doc 12, in the order set by doc 14, decision 042.
+**Status:** Phases 0 to 3 of doc 12 are built — foundations, the walking skeleton, the organiser product and the buyer experience — along with parts of Phase 4 and work from Phases 7 and 8 brought forward at the owner's request. The release gate has not been opened, so nothing is pushed or deployed. `STATUS.md` has the live state and the precise next step.
 
 ## Read in this order
 
@@ -29,7 +29,7 @@ Every doc is written so that a person or a Claude session can start from it with
 | 15 | Portfolio & Career Plan | Turning the build into senior-level evidence |
 | 16 | Risks & Open Questions | What could go wrong, what is still undecided |
 | 17 | Credentials Setup | How to get Google, Apple and Stripe keys, where they go, and how to test them |
-| 18 | Codebase Hardening Plan | The pre-launch quality pass: what the audit found, the guardrails, and the phased plan |
+| 18 | Codebase Hardening | The code audit's verdict, the guardrails that now enforce the standards, and what was rejected |
 | 19 | Owner Test Guide | How to test every built feature, step by step |
 | 20 | Known Problems and Open Requests | Everything broken, unfinished, or waiting on the owner |
 
@@ -43,7 +43,8 @@ what phase it's in and what comes next. Docs 19 and 20 hold the detail it points
 | Area | Decision |
 |---|---|
 | Product | Self-serve multi-organiser SaaS, UK-first |
-| First release includes | Core ticketing, payment plans, reserved seating, public discovery, AI assistant |
+| Built today | Core ticketing end to end: events, tickets, capacity pools, options, promo codes, checkout, orders, refunds, guest lists, attendee reports, the door scanner, the platform console, and a buyer's own data export and erasure |
+| Planned for the first release | **Payment plans** (doc 12, Phase 5), **reserved seating** (Phase 6), and **public discovery and the AI assistant** (Phase 7). None of the three exists in the code: payment plans appear only in marketing copy, correctly marked "Coming soon". Discovery is partly there — an event is listed on the home page once its organiser asks and staff approve — while browse, filters and search are not |
 | Check-in | Installable web scanner (PWA) at launch, native Expo app afterwards |
 | Monorepo | pnpm + Turborepo |
 | Frontend | Next.js 16, React 19, HeroUI 3, Tailwind 4 |

@@ -1,83 +1,199 @@
 # Mela
 
-Self-serve ticketing for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices, and festivals get real payment plans.
+**Self-serve ticketing for festivals and independent events.** Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices.
 
-Plans, architecture and decisions live in [`docs/`](docs/00-start-here.md). The current state of the build is in [`docs/STATUS.md`](docs/STATUS.md).
+A single-developer, production-intent SaaS: multi-tenant, real money, UK consumer and data law. Built as a modular monolith with the hard parts — not overselling a ticket, not charging twice, not leaking one organiser's data to another — enforced by the database rather than by good intentions.
 
-## Prerequisites
+> **Status.** Feature-complete through Phase 3 of [the delivery plan](docs/12-roadmap-delivery-plan.md) and running locally. **Not yet deployed**, and no real money has moved. Payment plans, reserved seating and the AI assistant are designed but **not built** — see [What's built](#whats-built). [`docs/STATUS.md`](docs/STATUS.md) is the live state.
 
-| Tool                             | Version | Used for                              |
-| -------------------------------- | ------- | ------------------------------------- |
-| [Node.js](https://nodejs.org)    | 24      | Everything                            |
-| [pnpm](https://pnpm.io)          | 11      | Packages. `corepack enable` is enough |
-| [Docker](https://www.docker.com) | Current | Local services and integration tests  |
-| [Gitleaks](https://gitleaks.io)  | 8       | Secret scanning in the commit hook    |
+|                 |                                                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Stack**       | TypeScript 6 · NestJS 11 · Next.js 16 · React 19 · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect · Better Auth |
+| **Scale of it** | 1,103 TypeScript files · 45 tables · 42 migrations · 165 API operations                                                     |
+| **Tested by**   | 104 unit specs · 54 integration suites against real Postgres, PgBouncer and Redis · 30 browser specs                        |
+| **Decisions**   | [363 recorded](docs/14-decision-log.md), with the rejected options and why                                                  |
+| **Licence**     | [AGPL-3.0](LICENSE)                                                                                                         |
 
-## Getting started
+---
+
+## The four interesting problems
+
+If you're reviewing this, start here. Each one is a real constraint with a measurable answer, not a framework tour.
+
+### 1. The last ticket can only be sold once
+
+Capacity is never checked-then-written. Every reservation is a single conditional `UPDATE` that keeps the invariant inside the statement, and a database `CHECK` is the final guard — so even a bug in the application cannot oversell.
+
+```sql
+-- packages/db/prisma/migrations/20261031171032_ticket_types_and_pools/migration.sql
+ALTER TABLE "inventory_pool"
+  ADD CONSTRAINT "pool_not_oversold" CHECK ("held" + "sold" <= "capacity");
+```
+
+Pools are always locked in id order, so concurrent baskets touching the same pools can't deadlock, and the expiry sweep uses `FOR UPDATE SKIP LOCKED` against a partial index. `pnpm load:oversell` runs 100 concurrent buyers at one ticket with k6 and asserts the database holds exactly one sale.
+
+→ [`holds.repository.ts`](apps/api/src/modules/inventory/infrastructure/holds.repository.ts) · [`checkout.test.ts`](apps/api/test/checkout.test.ts)
+
+### 2. One organiser can never see another's data
+
+Tenancy is enforced in three independent places, so no single mistake exposes a tenant:
+
+- **In the schema.** Child rows carry a composite foreign key to `(id, organization_id)`, so a row physically cannot reference a parent in another organisation.
+- **In the client.** A Prisma `$extends` adds the organisation — and, for event-scoped staff, the events they're assigned to — to every query, and **fails closed**: an unknown model or an unrecognised operation throws rather than running unscoped.
+- **In the tests.** [`authorization.test.ts`](apps/api/test/authorization.test.ts) walks the live route list and asserts every controller method declares a policy, then derives tenant-isolation cases from the OpenAPI paths — so a new endpoint is covered the day it's added.
+
+→ [`tenant-prisma.service.ts`](apps/api/src/core/tenancy/tenant-prisma.service.ts) · [`event-scope.ts`](apps/api/src/core/tenancy/event-scope.ts)
+
+### 3. Money is integers, and the server owns every price
+
+Amounts are integers in minor units with a currency, never floats. The client sends ticket ids and quantities — never a price — and the server recomputes the total at payment time and compares it against Stripe's own figure before accepting anything. Fees, discounts and VAT are pure functions with property tests.
+
+Replay safety is an index, not a lookup: webhook events are inserted against a unique `(provider, event_id)` and the handler only acts on a row it actually created, so a duplicate delivery does nothing even under a race. Every Stripe mutation carries an idempotency key, and re-pricing a basket bumps the attempt so the new charge gets a new key. A reconciliation job catches whatever a missed webhook left behind, within about fifteen minutes.
+
+→ [`packages/pricing`](packages/pricing) · [`checkout-completion.service.ts`](apps/api/src/modules/checkout/application/checkout-completion.service.ts)
+
+### 4. A ticket can't be forged, and the door works without signal
+
+Each event's signing key is derived with HKDF from one secret and **never stored**, so a copy of the database doesn't let you mint tickets. Verification derives the key from the ticket's own event and requires the signature to resolve to that ticket id, so a swapped id fails. Replay is decided by a unique index, not a lookup — and the scanner keeps admitting people offline, then syncs and flags anything let in at two doors.
+
+→ [`ticket-credential.ts`](apps/api/src/modules/ticketing/domain/ticket-credential.ts) · [`apps/door`](apps/door)
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TB
+  buyer([Buyer]):::person
+  organiser([Organiser]):::person
+  staff([Door staff]):::person
+
+  buyer --> web["web<br/>storefront"]
+  organiser --> dash["dashboard<br/>+ /platform console"]
+  staff --> door["door<br/>installable scanner"]
+
+  web --> api
+  dash --> api
+  door --> api
+
+  subgraph one["One codebase, two processes"]
+    api["api — HTTP<br/>NestJS, 18 modules"]
+    worker["api — worker<br/>jobs and schedules"]
+  end
+
+  api -- "writes events in<br/>the same transaction" --> pg[(PostgreSQL)]
+  api --> redis[(Redis)]
+  redis -- "outbox relay" --> worker
+  worker --> pg
+  worker --> stripe[Stripe Connect]
+  worker --> email[Resend]
+  api <--> stripe
+  api --> r2[(Object storage)]
+
+  classDef person fill:#1f2937,stroke:#9ca3af,color:#f9fafb
+```
+
+The API is a **modular monolith**: 18 modules with enforced boundaries, run as an HTTP process and a worker process from one image, so what was tested is what runs. Writes publish to a **transactional outbox** in the same transaction as the change, and the worker relays them — a sale and the email about it can't disagree.
+
+Module boundaries aren't a convention here; [`module-tables.spec.ts`](apps/api/src/module-tables.spec.ts) asserts that a module touches only its own tables, with every exception listed and given a reason, and fails if an exception outlives the code that needed it.
+
+→ [`docs/05-system-architecture.md`](docs/05-system-architecture.md) · [`docs/07-critical-flows.md`](docs/07-critical-flows.md)
+
+---
+
+## What's built
+
+| Built and working                                                  | Designed, not built                                                                       |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Accounts, organisations, roles, 2FA, event-scoped staff            | **Payment plans** — deposit and instalments ([Phase 5](docs/12-roadmap-delivery-plan.md)) |
+| Events, ticket types, categories, add-ons, releases, option groups | **Reserved seating** (Phase 6)                                                            |
+| Promo codes, fee modes, VAT, organiser branding                    | **AI event drafting and sales questions** (Phase 7)                                       |
+| Checkout, holds, Stripe Connect payments, webhooks, refunds        | **Discovery browse, filters and search** (Phase 7)                                        |
+| Signed QR tickets, PDFs, transactional email, Find My Tickets      | Box office mode, attendee messaging, waiting room                                         |
+| Offline door scanner, gates, guest lists, attendee issue reports   |                                                                                           |
+| Dashboard reporting, CSV exports, live updates                     |                                                                                           |
+| Platform admin console, event moderation, audit logs               |                                                                                           |
+| Buyer data export and erasure (UK GDPR)                            |                                                                                           |
+
+The marketing site says "Coming soon" for anything in the right-hand column. [`docs/20-known-problems.md`](docs/20-known-problems.md) is the full register of what's unfinished, deliberately left out, or waiting on me.
+
+**The one thing a reader should know:** the server side of paid checkout is covered by integration tests against a Stripe fake, but the _browser_ half — Stripe Elements, the Pay button, Apple and Google Pay — has never run, because the seeded organisation isn't a real Stripe account. That needs a Stripe test-mode account, and it's the first item at the release gate.
+
+---
+
+## Running it
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-`pnpm dev` creates `.env` from `.env.example` if needed, starts the local services, applies migrations, and runs every app in watch mode.
+`pnpm dev` writes `.env` from `.env.example` if needed, starts the local services in Docker, applies migrations, seeds data and runs every app in watch mode. Nothing reaches the internet: email goes to a local Mailpit inbox and object storage is a local SeaweedFS.
 
-| What                     | Where                      |
-| ------------------------ | -------------------------- |
-| Storefront               | http://localhost:3000      |
-| Dashboard                | http://localhost:3001      |
-| Door scanner             | http://localhost:3002      |
-| API                      | http://localhost:4000      |
-| API reference            | http://localhost:4000/docs |
-| Email inbox (Mailpit)    | http://localhost:8025      |
-| Postgres, direct         | `localhost:5544`           |
-| Postgres, through pooler | `localhost:6544`           |
-| Redis                    | `localhost:6380`           |
-| Object storage (S3 API)  | http://localhost:8334      |
+|                 |                                 |
+| --------------- | ------------------------------- |
+| Storefront      | http://localhost:3000           |
+| Dashboard       | http://localhost:3001           |
+| Door scanner    | http://localhost:3002           |
+| API · reference | http://localhost:4000 · `/docs` |
+| Email inbox     | http://localhost:8025           |
 
-The ports are specific to this project, so they don't collide with a Postgres or Redis already running on the machine.
+Sign in as `admin@mela.com` / `Admin@123`. The seed keeps one event in each state — full, partially sold and empty — so every screen can be seen with and without data. `pnpm demo:record` records a captioned walkthrough.
 
-## Commands
+**Prerequisites:** Node 24, pnpm 11 (`corepack enable`), Docker, and [Gitleaks](https://gitleaks.io) for the commit hook.
 
-| Command                 | What it does                                                   |
-| ----------------------- | -------------------------------------------------------------- |
-| `pnpm dev`              | Starts everything for local development                        |
-| `pnpm check`            | Formatting, lint, types, module boundaries and unit tests      |
-| `pnpm test`             | Unit tests                                                     |
-| `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis   |
-| `pnpm test:e2e`         | Playwright tests, on a throwaway database it creates and drops |
-| `pnpm db:reset`         | Puts the development database and its buckets back to the seed |
-| `pnpm build`            | Builds every package and app                                   |
-| `pnpm format`           | Formats the repository                                         |
-| `pnpm db:migrate`       | Creates and applies a migration after a schema change          |
-| `pnpm db:studio`        | Opens Prisma Studio                                            |
-| `pnpm openapi`          | Regenerates the API contract after an endpoint changes         |
-| `pnpm services:down`    | Stops the local services                                       |
+---
+
+## Quality gates
+
+Every one of these runs in CI on each push, and most run in the commit hook on the files you touched.
+
+| Command                         | What it holds                                                                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                    | Formatting, migration SQL version, lint, types, module boundaries, unit tests, and a lint ratchet whose per-file warning counts may fall and may not rise |
+| `pnpm test:integration`         | Real Postgres, PgBouncer in transaction mode, and Redis. Several suites get a database of their own                                                       |
+| `pnpm test:e2e`                 | Playwright against production builds, on a throwaway database it creates and drops per run                                                                |
+| `pnpm coverage`                 | Coverage floors for money, inventory, auth and tenancy specifically                                                                                       |
+| `pnpm knip` · `pnpm duplicates` | Fails on an unused file, export or dependency; fails if copy-and-paste grows                                                                              |
+| `pnpm measure:js` · `lhci`      | Byte budgets per page and Lighthouse timings on a simulated mid-range phone                                                                               |
+| `pnpm load:oversell`            | k6: 100 buyers, 1 ticket, exactly 1 sale                                                                                                                  |
+| `pnpm boundaries`               | Dependency direction between packages                                                                                                                     |
+
+Versions live in one catalog in `pnpm-workspace.yaml`, and `strictPeerDependencies` makes a conflict fail the install rather than print a warning.
+
+---
 
 ## Repository layout
 
 ```
 apps/
-  api/          NestJS: one codebase, run as an HTTP process and a worker process
-  web/          Storefront, discovery and buyer tickets
-  dashboard/    Organiser dashboard and platform admin
-  door/         The door scanner, an installable web app that works without signal
+  api/          NestJS: 18 modules, run as an HTTP process and a worker
+  web/          Storefront: discovery, event pages, checkout, buyer tickets
+  dashboard/    Organiser dashboard and the platform admin console
+  door/         Installable scanner that works without signal
 packages/
   api-client/   Typed client generated from the OpenAPI document
-  config/       Shared TypeScript and ESLint configuration
-  contracts/    Zod schemas shared by the API and its clients
-  db/           Prisma schema, migrations and client
-  emails/       React Email templates
-  i18n/         Formatting for money, dates and timezones
+  contracts/    Zod schemas shared by the API and every client
+  db/           Prisma schema, migrations, generated client
   pricing/      Pure pricing calculations and the Money type
-  ui/           Theme, tokens and shared components
+  emails/       React Email templates
+  ui/           Theme, tokens, shared components
+  i18n/         Money, date and timezone formatting
+  config/       Shared TypeScript and ESLint configuration
 infra/          Docker Compose and the API image
-docs/           The single source of truth for the project
-  runbooks/     What to do when something is wrong
+docs/           The single source of truth — plans, decisions, runbooks
 ```
 
-## How work happens
+## Documentation
 
-There is one branch, `main`. Each slice is committed locally, and the commit hook runs lint, types, module boundaries, secret scanning and affected tests. See [`docs/11-engineering-standards.md`](docs/11-engineering-standards.md).
+`docs/` is written so that a person or an AI session can start from it with no other context, and it's updated in the same commit as the code it describes.
 
-Versions are pinned in one place, the catalog in `pnpm-workspace.yaml`, and strict peer dependencies make any conflict fail the install. See the version policy in [`docs/05-system-architecture.md`](docs/05-system-architecture.md).
+[**Start here**](docs/00-start-here.md) · [Architecture](docs/05-system-architecture.md) · [Critical flows](docs/07-critical-flows.md) · [Security and privacy](docs/09-security-privacy-compliance.md) · [Engineering standards](docs/11-engineering-standards.md) · [Decision log](docs/14-decision-log.md) · [Risks and open questions](docs/16-risks-open-questions.md) · [Runbooks](docs/runbooks)
+
+## How this was built
+
+AI writes the code; I review it, test it and own the decisions. One `main` branch, no pull requests — each vertical slice is committed with its documentation in the same commit. [`docs/13-ai-assisted-workflow.md`](docs/13-ai-assisted-workflow.md) describes the workflow, and the decision log records where I disagreed with it.
+
+## Licence
+
+[AGPL-3.0](LICENSE). Read it, learn from it, run it yourself. If you run a modified copy as a network service, section 13 obliges you to publish your source.

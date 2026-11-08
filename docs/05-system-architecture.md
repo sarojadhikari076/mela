@@ -151,9 +151,8 @@ A modular monolith has the clean boundaries of services without network failures
 
 Each module lives in `apps/api/src/modules/<name>`. Shared infrastructure that isn't a business module, such as configuration, the database, queues, logging, health and the error filter, lives in `apps/api/src/core`. Modules may import `core`, and `core` may never import a module.
 
-**18 of these exist today.** Six are marked **(planned)** with the phase of doc 12 that builds
-them, so a reader can tell intent from reality — which doc 18's open question 6 asked for, and
-which this table did not answer: it listed 23 modules as though all were built.
+**18 of these exist today.** The other six are marked **(planned)** with the phase of doc 12 that
+builds them, so a reader can tell intent from reality.
 
 | Module | Owns |
 |---|---|

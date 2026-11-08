@@ -13,9 +13,10 @@ of unknowns on the day, not about trusting a number.
   a day, and the first is the one that needs planning.
 - **Check the event is actually ready**: the setup checklist in the dashboard, the tickets' sales
   windows, and the refund policy showing on the event page.
-- **Read the event page on a phone, on mobile data.** It downloads about 311 KB of JavaScript,
-  nearly all of it the framework every storefront page shares, and its LCP on a mid-range phone is
-  **4.72s** (doc 11). That is the open performance question and this is the one moment it matters.
+- **Read the event page on a phone, on mobile data.** Its LCP on a simulated mid-range phone is
+  **3.87s to 4.72s** against a 2.0s budget (doc 11). The cover image is the element, and the cause
+  is 40 requests contending on one origin rather than JavaScript weight. That is the open
+  performance question and this is the one moment it matters.
 
 ## The day before
 

@@ -208,9 +208,16 @@ One row for each thing that happened to an order, written in the same transactio
 outbox_event     id, topic, payload, created_at, published_at
 webhook_event    provider, provider_event_id, event_type, account_id, status, received_at, processed_at   UNIQUE(provider, provider_event_id)
 payment_account  organization_id, stripe_account_id, charges_enabled, payouts_enabled, details_due   UNIQUE(organization_id), UNIQUE(stripe_account_id)
-idempotency_key  key, scope, request_hash, response, expires_at UNIQUE(key, scope)
 audit_log        organization_id, actor_id, actor_name, actor_email, action, target_id, target_label, before, after, ip, created_at
 ```
+
+**There is no `idempotency_key` table, and this page used to list one.** Nothing needed it. Replay
+safety on the way *in* is `UNIQUE(provider, provider_event_id)` on `webhook_event`, with the
+handler acting only on a row it inserted itself. On the way *out*, every Stripe mutation carries a
+key derived from the thing it is doing — `checkout-payment-{checkoutId}-{attempt}`,
+`refund-{refundId}`, `cancel-payment-{paymentIntentId}` — so the key is reproducible from the
+entity rather than stored against a request, and re-pricing a basket bumps `payment_attempt` so
+the next charge gets a new one. See `modules/payments/infrastructure/stripe-gateway.ts`.
 
 `audit_log` and financial tables are append-only. For `audit_log`, triggers refuse UPDATE, DELETE and TRUNCATE for every role, because locally there's only one database role. Application roles will also lose those grants when roles are separated at the release gate.
 

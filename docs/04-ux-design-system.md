@@ -441,6 +441,8 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
 
 1. **Phase 0, done:** a moodboard of real ticketing sites, then the owner picked Stage, applied as a small set of tokens on top of HeroUI's defaults.
 2. Add new tokens only when a screen needs them.
-3. Build screens directly in code, using Storybook for shared components.
+3. Build screens directly in code. **Storybook does not exist** (doc 11). Components are covered by
+   Vitest browser-mode tests in a real Chromium instead — `apps/web/src/components/checkout` has
+   the first three — plus the specs in `packages/ui` that hold the motion and theme rules.
 4. Run each major flow through `/web-design-guidelines` and a real phone before marking it verified.
 5. Test checkout with five real people before M2.

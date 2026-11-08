@@ -222,11 +222,11 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 
 ## Phase 8: Hardening and launch
 
-The pre-launch quality pass has its own plan and its own progress in doc 18. Phases 0, 1, 2, 3, 6
-and 7 are done, along with Phase 4's groundwork, drawers and polling. **Phase 4's live tables and
-most of Phase 5 are not.** Phase 6 finished with a negative result: the event page's 200 KB
-budget is not reachable by configuration, and closing the gap is a product decision the owner
-still has to make.
+The pre-launch quality pass is **finished**, and doc 18 records what it found, the guardrails it
+left behind and what is still open. Its one negative result still binds: the storefront's shared
+JavaScript baseline is not reachable by configuration, so decision 338 replaced the old event-page
+budget with a 300 KB shared baseline and 25 KB for a page's own weight. What is left on that front
+is the event page's LCP, which doc 11 and doc 16 carry.
 
 - [ ] Waiting room, tested
 - [ ] k6 runs at target load, with results published

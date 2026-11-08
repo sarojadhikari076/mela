@@ -18,14 +18,20 @@
  *
  * | Page | First-load JS | LCP | Doc 11 asks for |
  * |---|---|---|---|
- * | Event page | 311.3 KB gzip | 4.72s | 200 KB, 2.0s |
- * | Find my tickets | — | 3.31s | — |
- * | Home | — | 3.71s | — (three.js by decision 316) |
+ * | Event page | 18.1 KB own, 293.2 KB shared | 4.72s | 25 KB own, 300 KB shared, 2.0s |
+ * | Find my tickets | 45.6 KB own | 3.31s | 50 KB own |
+ * | Home | 6.6 KB own | 3.71s | 12 KB own (three.js by decision 316) |
  *
- * The event page's LCP is **4.72s against doc 11's 2.0s**, not the 1.68s doc 11 records. The
- * element is the cover image, and on a 1.6Mbps simulation it is behind 311 KB of script and
- * 111 KB of fonts. Setting the gate at the target would be red on every commit, which teaches
- * people to ignore it, so it warns at 2.0s and fails only on a regression.
+ * The event page's LCP is **4.72s across three runs against doc 11's 2.0s**, and 3.87s in the
+ * single stored trace. The element is the cover image, and the reason is **not** that it queues
+ * behind the framework, which is what this comment used to say: the trace puts the image at
+ * `priority: High`, 5.3 KB transferred, and the 2.0s it costs is spent *in flight*. What it waits
+ * for is the rest of the page on one connection — 27 scripts and 442 KB, two fonts and 114 KB,
+ * two stylesheets and 54 KB — so the levers are request count and font bytes, not script
+ * kilobytes. Doc 11 and doc 20 hold the full measurement.
+ *
+ * Setting the gate at the target would be red on every commit, which teaches people to ignore it,
+ * so it warns at 2.0s and fails only on a regression.
  */
 /** Lighthouse's mobile defaults, written out so an upgrade changing them is visible here. */
 const MOBILE = {
@@ -74,7 +80,8 @@ module.exports = {
           assertions: {
             ...shared,
             // Doc 11 asks for 2.0s and the page is at 4.72s, so this warns at the budget and
-            // fails only on a regression. Phase 6 is where the two numbers meet.
+            // fails only on a regression. Closing the gap means fewer requests and fewer font
+            // bytes ahead of the cover image; doc 11 records what has been tried.
             'largest-contentful-paint': ['warn', { maxNumericValue: 2000 }],
             'first-contentful-paint': ['error', { maxNumericValue: 3000 }],
           },

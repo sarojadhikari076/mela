@@ -9,7 +9,7 @@ The ticketing platform independent organisers actually enjoy using, and the fair
 **For** festival and independent event organisers in the UK\
 **who** need more than a basic ticket shop but can't justify enterprise ticketing,\
 **Mela** is a self-serve platform\
-**that** handles the hard parts of festival sales, including payment plans, add-ons, capacity limits and door operations,\
+**that** handles the hard parts of festival sales — add-ons, capacity limits and door operations today, payment plans at doc 12's Phase 5 —\
 **unlike** high-fee marketplaces that own the customer, or low-fee tools that stop at the basics.
 
 ## Goals
@@ -41,6 +41,10 @@ The usage numbers are targets to steer by. They are not forecasts.
 3. **Later:** recurring events, memberships, multi-currency and EU expansion.
 
 ## Differentiators
+
+This is the strategy, not the build state. Of the seven below, **3, 4 and 5 are built**; 1 is doc
+12's Phase 5, 6 is after launch, and 2 and 7 are properties of what exists. Doc 00's table and
+`STATUS.md` say what is in the code.
 
 1. **Payment plans built in.** Deposits, schedules, retries and clear buyer self-service, all configured by the organiser.
 2. **All-in pricing by default.** Compliance becomes a selling point.

@@ -1,5 +1,9 @@
 # 03. Product Requirements
 
+**This doc states requirements, not what is built.** A row here is something the product should do by
+the milestone named; doc 12's checklists and `docs/STATUS.md` say what exists. Payment plans,
+reserved seating and the AI assistant are requirements with no code behind them yet.
+
 Priority: **M** must have for launch, **S** should have, **L** later.\
 Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **M3** public launch, **Post** after launch.
 

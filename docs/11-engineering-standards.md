@@ -167,8 +167,29 @@ fails that install rather than warning (doc 14, decision 326).
 | Home page's own JS | 12 KB gzip | 6.6 KB |
 | `/find-tickets`'s own JS | 50 KB gzip | **45.6 KB**, which is Zod's runtime |
 | Checkout JS, excluding Stripe | 25 KB gzip own | Not measured: its URL needs a live checkout |
-| LCP on mid-range mobile | 2.0s | **4.72s** on the event page |
+| LCP on mid-range mobile | 2.0s | **3.87s to 4.72s** on the event page — see below |
 | API query count per request | Investigated above 10 | |
+
+**The event page's LCP misses its budget, and the cause is request contention rather than
+JavaScript weight.** Measured 6 November 2026 from a production build under the mobile settings in
+`lighthouserc.cjs`: the stored trace, `.lighthouseci/lhr-1794003343958.json`, records **3.87s**, and
+the three-run assertion recorded **4.72s**. The element is the cover image, and the trace's phase
+breakdown is what matters:
+
+| Phase | Timing |
+|---|---|
+| TTFB | 465ms |
+| Load delay | 1,191ms |
+| **Load time** | **1,988ms** |
+| Render delay | 225ms |
+
+The image itself transfers **5.2 KB**. So almost two seconds of the LCP is a 5 KB image *in flight*,
+on one origin against **27 script requests (432 KB)**, **112 KB of woff2 in two files** and 53 KB of
+CSS — 40 requests and 637 KB in all, with the image already at `priority: High` in the observed
+waterfall. **The levers are request count, font bytes and when the image is discovered**, not the
+shared framework's kilobytes: that framework is in the baseline below, already parsed, and shrinking
+it would not move a queue of 40 requests. An earlier reading of this that blamed the cover image
+queueing "behind 311 KB of script" is not supported by the trace.
 
 **One page's JavaScript is two numbers, and the old budget confused them.** Thirteen of the event
 page's seventeen chunks are files every other page loads too, so its 311.2 KB total says almost
@@ -178,9 +199,8 @@ and removing the header, the footer and `ThemeProvider` from the shared layout m
 separates the two, and the per-page budgets above are on the part a page can actually change.
 
 So the single 200 KB "event page" budget was **100 KB below an empty Next.js 16 page** and could
-never have been met. Doc 18's Phase 6 recorded the remedy as "the event page not using HeroUI";
-that was wrong, because the event page's own contribution is 18.1 KB and HeroUI is in the shared
-baseline. **Getting under 300 KB means changing the stack** — the App Router (decision 003) or
+never have been met. The remedy once recorded for it — "the event page not using HeroUI" — was
+wrong, because the event page's own contribution is 18.1 KB and HeroUI is in the shared baseline. **Getting under 300 KB means changing the stack** — the App Router (decision 003) or
 React Aria everywhere (decision 041) — and is nothing a page or a bundler setting reaches.
 
 `/find-tickets` is the heaviest page in the storefront, at 45.6 KB of its own, and 35.7 KB of
@@ -190,8 +210,8 @@ would keep the rule and lose most of the bytes. That is a change to how every sc
 `packages/contracts` is written, so it is not a budget decision.
 
 The CI gates sit a little above those measurements, not at the budgets, so they catch a
-regression rather than failing on every commit. Doc 18's Phase 6 is the work to close the gap,
-and its honest finding is that **the gap is not closable by configuration**:
+regression rather than failing on every commit. The honest finding of the pass that tried to close
+the gap is that **it is not closable by configuration**:
 
 - `optimizePackageImports` for `@heroui/react` and `@gravity-ui/icons` made the event page
   **8 KB bigger**, not smaller.
@@ -205,8 +225,8 @@ and its honest finding is that **the gap is not closable by configuration**:
 What is left is React, Next.js and the component library, and **all of it is in the shared
 baseline rather than on the event page**: React DOM is 71.9 KB gzip, Next's App Router runtime
 44.8 KB, and a 73 KB chunk of React Aria and `Intl` formatting. The budget was rewritten around
-that measurement on 7 November 2026 (decision 338), which is also why the three configuration
-levers Phase 6 tried could not have worked: none of them touches a shared chunk.
+that measurement (decision 338), which is also why none of the three configuration levers could
+have worked: none of them touches a shared chunk.
 
 The hero field is the one deliberate exception to the spirit of these, and it is not an exception
 to them: three.js is 129.8 KB gzip in a chunk of its own, and it reaches neither of the two pages
@@ -230,6 +250,6 @@ Update dependencies deliberately, as their own task. A major upgrade happens onl
 | Live build state | `docs/STATUS.md` |
 | Repo basics | `README.md` for setup, and `CLAUDE.md` for AI session instructions |
 | API | Generated OpenAPI |
-| Components | Storybook, which **does not exist**. Either build it in Phase 8 or drop this line (doc 18's open question 5) |
+| Components | Storybook, which **does not exist**. Either build it in Phase 8 or drop this line (doc 18's open questions) |
 
 `docs/` is the single source of truth for people and AI. Never keep plans or design docs anywhere else. Check it before starting work, and update it in the same commits as the code it describes.
