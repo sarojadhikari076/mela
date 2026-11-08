@@ -14,18 +14,14 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 **CI is green on GitHub Actions**, all eight jobs, and again on the recreated repository. Its six
 faults were every one environmental rather than a product defect (decisions 381, 382). Before that,
-a pre-launch audit of the codebase: security, performance, accessibility, docs (364 to 382).
+a pre-launch audit of the codebase: security, performance, accessibility, docs (364 to 382). Its
+two serious findings — an unverified session cookie in a rate limiter, and ticket reads scoped to
+the organisation but not the event — each have a test that fails if they return.
 
-**Two findings were serious, and both have a test that fails if they return** (decisions 364 and
-368): a rate limit's tracker read the session cookie *without verifying it*, so every limit fell at
-once; and an organiser's ticket reads checked the organisation but not the event, so a manager could
-pull working QR credentials for an event they do not work.
-
-**The code is on GitHub**, `sarojadhikari076/mela`, **private**. **The history is rewritten and the
-repository recreated from it**, so the partner's name and the career plan are gone from every commit
-*and* from GitHub's old objects, which 404 now (decision 383). Green locally too: `pnpm test:e2e`
-170 dashboard and 6 door, plus lint, types, boundaries, migrations and the ratchet; the last full
-`pnpm check` was 46/46, `pnpm build` 16/16, `pnpm test:integration` 885.
+**The code is on GitHub**, `sarojadhikari076/mela`, **private**, with the history rewritten and the
+repository recreated from it, so the partner's name and the career plan are gone from every commit
+*and* from GitHub's old objects (decision 383). Local gates: `pnpm check` 46/46, `build` 16/16,
+`test:integration` 885, `test:e2e` 170 and 6.
 
 ## Next step
 
@@ -34,15 +30,20 @@ migrations applied, and `transactions.test.ts` green on its pooled endpoint — 
 the rows it left rather than from its exit code, because the harness overwrote the database that
 command named. It is on Neon's **free** plan; doc 10 budgets £15 for a paid one.
 
-**Five things need the owner**, all in doc 17. **Railway's token is not authorized** — Bearer and
-`Project-Access-Token` both refuse it, and Railway's docs say that is the whole set, so remake it.
-**Vercel's GitHub App cannot see the repository**, so the projects exist but are unlinked. **Vercel
-is on the Hobby plan**, which doc 10 says commercial use may not use. **R2 is not switched on**, so
-its two keys are missing and the API cannot boot. **Sentry needs its DSN**, not a token.
+**Railway's Redis is up and verified** (decision 385): project `mela`, `redis:8.10-alpine` with
+`noeviction`, AOF persistence on a `/data` volume, a password, no sleeping. Proven from its startup
+log, which first showed **no password at all** — `serviceInstanceUpdate` configures without
+redeploying, so what is set is not what is running until you redeploy and read the log.
 
-**Vercel is scaffolded:** `mela-web`, `mela-dashboard`, `mela-door`, root directories set, at
-`mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on `vercel.app` — which are the API's
-`WEB_URL`, `DASHBOARD_URL` and `DOOR_URL`, already in `.env.deploy`.
+**Vercel is scaffolded:** `mela-web`, `mela-dashboard`, `mela-door` with root directories, at
+`mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on `vercel.app` — the API's `WEB_URL`,
+`DASHBOARD_URL` and `DOOR_URL`, already in `.env.deploy`.
+
+**Four things need the owner**, all in doc 17. **Enable R2**, or its two keys cannot exist and the
+API cannot boot. **Sentry's DSN**, not a token. **Connect GitHub to both Vercel and Railway** — the
+App cannot see this repository, and a Railway *workspace* token cannot grant it either. **Vercel is
+on Hobby**, which doc 10 says commercial use may not use. The API and worker wait on the first and
+third of those.
 
 **Stage 1 cannot sell to a stranger**, which is expected: Resend delivers only to the account's own
 address until a domain is verified, and **no paid checkout has ever got past "Your details"** —

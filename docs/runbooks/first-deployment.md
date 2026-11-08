@@ -61,8 +61,14 @@ every sale depends on it.
 
 ## 3. Redis
 
-A Railway Redis instance. One `REDIS_URL` for the API and the worker. BullMQ polls constantly, which
-is why this is a fixed-cost instance and not a per-request one.
+**Done.** One `REDIS_URL` for the API and the worker. BullMQ polls constantly, which is why this is
+a fixed-cost instance and not a per-request one.
+
+Not Railway's Redis template: a plain `redis:8.10-alpine` service with an explicit start command, so
+`noeviction` and persistence are written down rather than inherited (decision 385). A volume on
+`/data`, `sleepApplication` off, restart always. **After changing a service's configuration, redeploy
+it** — `serviceInstanceUpdate` alone leaves the old container running, and the only way to know
+which configuration is live is the startup log.
 
 ## 4. Object storage
 
