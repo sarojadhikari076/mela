@@ -47,8 +47,7 @@ never work. **The next thing to see is `/health/ready` returning 200** at
 test against the live stack — 100 buyers, one ticket, exactly one sale.
 
 **Stage 1 cannot sell to a stranger**: Resend delivers only to its own account's address until a
-domain is verified, and **no paid checkout has got past "Your details"** — Riverside is seeded
-against a Stripe account that does not exist.
+domain is verified, and **no paid checkout has got past "Your details"** (doc 20).
 
 **Going public now waits on the name, not on the code.** The history is clean and GitHub has
 forgotten the old objects (decision 383). What is left is doc 16's **trademark question** for "Mela"
