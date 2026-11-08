@@ -37,7 +37,7 @@ export const config = {
   // Static files carry no scripts of their own, and prefetches don't need a policy.
   matcher: [
     {
-      source: '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|jpg|webp|ico)$).*)',
+      source: '/((?!v1/|_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|jpg|webp|ico)$).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

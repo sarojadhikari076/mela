@@ -11,10 +11,20 @@ if (existsSync(rootEnvFile)) {
   loadEnvFile(rootEnvFile);
 }
 
+const apiUrl = process.env.API_URL ?? '';
+
+/**
+ * The browser never calls the API's origin. It calls this app's, and Next proxies `/v1` on, which
+ * keeps the session cookie **first-party** — the only arrangement that works in every browser.
+ * Safari and Firefox block third-party cookies outright, and on hosts like Vercel and Railway the
+ * app and the API are not even relatives, so a `SameSite=Lax` cookie is stored and never sent
+ * back. Doc 20, and the sign-in loop it describes.
+ */
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The browser calls Better Auth directly. Server code reads API_URL at request time.
-  env: { NEXT_PUBLIC_API_URL: process.env.API_URL ?? '' },
+  env: { NEXT_PUBLIC_API_URL: '' },
+  rewrites: () =>
+    Promise.resolve(apiUrl ? [{ source: '/v1/:path*', destination: `${apiUrl}/v1/:path*` }] : []),
   typedRoutes: true,
 };
 

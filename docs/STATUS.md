@@ -33,11 +33,11 @@ had been starting perfectly and then being killed, because **`PORT` was unset** 
 check never found the port — a clean startup followed by `Stopping Container`, and nothing in the
 logs to say why. `RELEASE` is empty: `${{RAILWAY_GIT_COMMIT_SHA}}` resolved to nothing.
 
-**All three frontends answer 200**, and **signing in to the deployed dashboard bounces back to the
-sign-in page** (doc 20). Two causes stacked: `NEXT_PUBLIC_API_URL` was never set, so every browser
-call went to the app's own origin — fixed, and it is inlined at build time so it needed a rebuild.
-Under that, the apps and the API are on unrelated public-suffix domains, so the `sameSite: "lax"`
-session cookie is stored cross-site and never sent back. **A domain is the real fix.**
+**All three frontends answer 200.** Signing in bounced back to the sign-in page because the apps
+and the API are on unrelated public-suffix domains, so the `sameSite: "lax"` session cookie was
+stored cross-site and never sent back. **Each app now proxies `/v1` to the API through its own
+origin**, making the cookie first-party with no domain needed (doc 20). `sameSite: 'none'` was
+rejected: Safari and Firefox block third-party cookies, so it would demo well and fail buyers.
 
 **R2 is set up and all 15 required variables are in place** on both services: `mela-uploads` with
 CORS and a one-day lifecycle rule, `mela-public` with a managed public domain. The pre-deploy

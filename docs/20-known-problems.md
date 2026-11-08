@@ -10,19 +10,24 @@ the rule goes in the doc that owns it.
 
 ## Blocking a feature from being seen at all
 
-- **Signing in to the deployed dashboard bounces back to the sign-in page, and a domain is the
-  real fix.** The apps are on `*.vercel.app` and the API on `*.up.railway.app` — not subdomains of
-  one another, and both on the public suffix list, so every browser call is **cross-site**. Better
-  Auth defaults to `sameSite: "lax"` (`create-auth.ts` sets no cookie attributes), and a Lax cookie
-  is stored on a cross-site response but **never sent back** on one. So sign-in succeeds, the
-  session cookie exists, nothing carries it, and the app bounces you out. CORS is not the problem:
-  the API already answers the dashboard's origin with `access-control-allow-credentials: true`.
-  The options, worst to best: `advanced.defaultCookieAttributes` with `sameSite: 'none'`, which
-  Chrome allows today and Safari and Firefox block outright; proxying the API through each app's
-  own origin with Next.js rewrites, which makes the cookie first-party and works everywhere; or a
-  real domain with the API and the apps on subdomains of it, which is what
-  `runbooks/first-deployment.md` has always said a domain is needed for. **Nothing about this is
-  wrong in development**, where everything is `localhost` and therefore same-site.
+- **Signing in to a deployed dashboard bounced back to the sign-in page. Fixed, by proxying.** The
+  apps are on `*.vercel.app` and the API on `*.up.railway.app` — not subdomains of one another, and
+  both on the public suffix list, so every browser call was **cross-site**. Better Auth defaults to
+  `sameSite: "lax"`, and a Lax cookie is stored on a cross-site response but **never sent back** on
+  one: the session existed and nothing carried it. CORS was never the problem — the API already
+  answered the dashboard's origin with `access-control-allow-credentials: true`.
+
+  Each app's `next.config.ts` now rewrites `/v1/:path*` to `API_URL`, and `NEXT_PUBLIC_API_URL` is
+  deliberately empty, so **the browser only ever calls its own origin and the cookie is
+  first-party**. `sameSite: 'none'` was rejected: Chrome allows it today while Safari and Firefox
+  block third-party cookies outright, so it would have demoed well and failed real buyers. A shared
+  domain would also work, and needs a domain.
+
+  **A wrong turn worth remembering:** the first diagnosis was that `NEXT_PUBLIC_API_URL` had never
+  been set. It is set — each `next.config.ts` derives it from `API_URL` — and the API's address was
+  in the deployed bundle all along. Reading the built JavaScript rather than the page's HTML is
+  what settled it. **None of this is wrong in development**, where everything is `localhost` and
+  therefore same-site, which is why no test could have caught it.
 
 - **No paid checkout in development gets past "Your details".** `pnpm db:seed` connects Riverside
   Events to `acct_seeded_riverside` (`apps/api/src/seed/shared.ts`), which is not a Stripe account,

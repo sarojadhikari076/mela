@@ -9,7 +9,8 @@ import { twoFactorClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  // Empty, so Better Auth uses this app's own origin and Next proxies `/v1` to the API.
+  baseURL: process.env.NEXT_PUBLIC_API_URL || undefined,
   basePath: AUTH_BASE_PATH,
   fetchOptions: { credentials: 'include' },
   plugins: [twoFactorClient()],
