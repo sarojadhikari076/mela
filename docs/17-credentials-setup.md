@@ -145,11 +145,25 @@ it is there.
 |---|---|---|
 | Neon | A project on PostgreSQL 18 if it is offered, 17 if not | `NEON_API_KEY`, and which version you got — doc 16 asks for that |
 | Railway | A workspace on a paid plan: a container that stays up is not free | `RAILWAY_TOKEN` |
-| Cloudflare | R2 turned on, and an API token with R2 read and write | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` |
+| Cloudflare | R2 turned on, and an **R2 API token** with Admin Read & Write | `CLOUDFLARE_ACCOUNT_ID`, and that token's Access Key ID and Secret Access Key — which are `STORAGE_ACCESS_KEY_ID` and `STORAGE_SECRET_ACCESS_KEY` |
 | Vercel | A **Pro** team, because commercial use needs a paid plan (doc 10) | `VERCEL_TOKEN` |
 | Resend | An account. The domain comes in stage 2 | `RESEND_API_KEY` |
 | Sentry | An organisation. Claude makes the project in it | `SENTRY_AUTH_TOKEN` |
 | Stripe | **Test mode only.** Finish Connect onboarding once, for one organisation, so paid checkout can be run for the first time (doc 20) | Nothing to paste. Say when it exists |
+
+#### Where each key is
+
+Every link below was checked. Each page asks you to sign in first.
+
+- **Neon** — [console.neon.tech/app/settings/api-keys](https://console.neon.tech/app/settings/api-keys), Create new API key → `NEON_API_KEY`
+- **Railway** — [railway.com/account/tokens](https://railway.com/account/tokens) → `RAILWAY_TOKEN`. No workspace scope is needed. `railway.app` redirects here now
+- **Cloudflare, the S3 keys** — R2 → **Manage R2 API Tokens** → Create API token, **Admin Read & Write** (it has to create buckets, not just use them). The Access Key ID and Secret Access Key are shown **once**: they are `STORAGE_ACCESS_KEY_ID` and `STORAGE_SECRET_ACCESS_KEY`
+- **Cloudflare, the account ID** — on R2's overview, and in the dashboard's own address bar → `CLOUDFLARE_ACCOUNT_ID`. `STORAGE_ENDPOINT` and `STORAGE_REGION` come from it, so there is nothing else to find
+- **Cloudflare, an ordinary API token** *(optional)* — [dash.cloudflare.com/profile/api-tokens](https://dash.cloudflare.com/profile/api-tokens), Create token, **Workers R2 Storage: Edit** → `CLOUDFLARE_API_TOKEN`. Only so Claude can switch on public access for the public bucket, which the S3 keys cannot do. Skip it and flip that one toggle yourself
+- **Vercel** — [vercel.com/account/settings/tokens](https://vercel.com/account/settings/tokens), scoped to the Pro team → `VERCEL_TOKEN`
+- **Resend** — [resend.com/api-keys](https://resend.com/api-keys), Create API key with **Full access** → `RESEND_API_KEY`
+- **Sentry** — [sentry.io/settings/account/api/auth-tokens/](https://sentry.io/settings/account/api/auth-tokens/), with `project:write` and `org:read` → `SENTRY_AUTH_TOKEN`. An organisation token under Settings → Auth Tokens does the same job
+- **Stripe** — [dashboard.stripe.com/test/apikeys](https://dashboard.stripe.com/test/apikeys), in **test mode**. Nothing to paste: `.env` already holds test keys. What is missing is the Connect onboarding above
 
 Claude generates `BETTER_AUTH_SECRET` and `TICKET_SIGNING_SECRET` itself and writes them straight
 into the host's secrets. **Put `TICKET_SIGNING_SECRET` in your password manager as well:** lose it
