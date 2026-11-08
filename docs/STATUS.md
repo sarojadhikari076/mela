@@ -12,7 +12,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**CI is green on GitHub Actions**, all eight jobs, on the first run that had the whole set fixed.
+**CI is green on GitHub Actions**, all eight jobs, and again on the recreated repository.
 Before it, a pre-launch audit of the codebase — security, performance, accessibility and docs — and
 its fixes (decisions 364 to 382).
 
@@ -23,12 +23,11 @@ organisation but not the event, so an event manager could pull a PDF of working 
 an event they do not work and mail the live ticket wherever they liked.
 
 **CI had never run anywhere, and six faults came out of it, not one of them a product defect**
-(decisions 381 and 382): two `turbo.json` files replaced the root tasks and lost `^build`; the
-browser job had no `.env`; the checks job was OOM-killed rather than failing; `lint` judged
-`as Route` against route types it never generated; the browser jobs uploaded no traces; and a test's
-link click was **lost, not slow**, React having suppressed the navigation before `next/link` claimed
-the `<a href>`. `followLink` presses again until the page moves, and `data-hydrated` reports the
-**shell, not the page** — which docs 11 and 20 now say, because believing otherwise wrote that test.
+(decisions 381 and 382): two `turbo.json` files lost `^build`, the browser job had no `.env`, the
+checks job was OOM-killed rather than failing, `lint` judged `as Route` against route types it never
+generated, the browser jobs uploaded no traces, and a test's link click was **lost, not slow**,
+suppressed before `next/link` claimed the `<a href>`. `data-hydrated` reports the **shell, not the
+page**, which docs 11 and 20 now say.
 
 **The code is on GitHub**, `sarojadhikari076/mela`, **private**. **The history is rewritten and the
 repository recreated from it**, so the partner's name and the career plan are gone from every commit
@@ -38,21 +37,26 @@ repository recreated from it**, so the partner's name and the career plan are go
 
 ## Next step
 
-**A Stripe test-mode Connect account, which only the owner can make (doc 17).** No paid checkout in
-development gets past "Your details": Riverside is seeded against `acct_seeded_riverside`, which is
-not a Stripe account, so Stripe refuses the PaymentIntent and the API answers 409. The Pay button,
-Elements, the wallets and the confirmation burst have never been seen. Then the deployment, in
-`runbooks/first-deployment.md`.
+**The owner is making the deployment accounts.** Doc 17 lists them in two stages, and **stage 1
+needs no domain and no trademark decision**: Neon, Railway, Cloudflare R2, Vercel Pro, Resend,
+Sentry and Stripe test mode, with each token in a gitignored `.env.deploy`. Then
+`runbooks/first-deployment.md`, which has never been run. The Vercel, Railway, Neon and Wrangler
+CLIs are not on this machine yet; `stripe`, `gh` and `docker` are.
+
+**Stage 1 still cannot sell to a stranger**, which is expected, not broken: Resend delivers only to
+the account's own address until a domain is verified, and **no paid checkout has ever got past "Your
+details"** — Riverside is seeded against `acct_seeded_riverside`, which is not a Stripe account, so
+Stripe refuses the PaymentIntent and the API answers 409. One test-mode Connect onboarding fixes it,
+and the Pay button, Elements, the wallets and the confirmation burst get seen for the first time.
 
 **Going public now waits on the name, not on the code.** The history is clean and GitHub has
 forgotten the old objects (decision 383). What is left is doc 16's **trademark question** for "Mela"
 in classes 35, 41 and 42, which is a solicitor's and marked *before the name is used publicly*.
 Decision 020 wants it public; CodeQL stays skipped while it is private, by design.
 
-**The event page's LCP** is the one open engineering question: 3.87s in the stored trace, 4.72s
-across three runs, against 2.0s. The cause is request contention, not JavaScript weight — a 5.2 KB
-image waits behind 27 scripts, 112 KB of fonts and 53 KB of CSS (docs 11 and 20). **Doc 16 marks
-fourteen launch blockers**, every one the owner's or a solicitor's: domain, entity, trademark, ICO.
+**The event page's LCP** is the one open engineering question: 3.87s stored, 4.72s over three runs,
+against 2.0s — request contention, not JavaScript weight: a 5.2 KB image behind 27 scripts, 112 KB
+of fonts, 53 KB of CSS (docs 11, 20). **Doc 16 marks fourteen launch blockers**, all the owner's.
 
 ## Local data and test data
 
