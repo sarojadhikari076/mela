@@ -93,6 +93,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @mela/dashboard exec playwright install --with-deps chromium
+      # `.env.e2e` holds the run's own database, Redis, buckets and ports, and is layered *over*
+      # `.env` rather than replacing it — so the secrets and `NODE_ENV` still come from `.env`,
+      # which a fresh checkout does not have. Without it the seed refused with "The seed only runs
+      # in development, not undefined", which is the seed's local-only guard working correctly.
+      # `scripts/e2e.sh` brings the containers up itself, so there is no `services:up` here.
+      - run: cp .env.example .env
       - name: Run the suite against production builds, on its own database
         run: pnpm test:e2e
         env:

@@ -7,19 +7,19 @@
       "outputs": ["src/generated/**"]
     },
     "build": {
-      "dependsOn": ["generate"],
+      "dependsOn": ["^build", "generate"],
       "outputs": ["dist/**"]
     },
     "dev": {
-      "dependsOn": ["generate"],
+      "dependsOn": ["^build", "generate"],
       "cache": false,
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["^build", "generate"]
     },
     "typecheck": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["^build", "generate"]
     }
   }
 }
