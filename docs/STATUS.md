@@ -57,10 +57,9 @@ email shredded mid-word, which doc 20 says cannot be fixed inside a table. Doc 1
 - `pnpm db:seed` fills the development database: two organisations the owner belongs to (Riverside
   red, Lantern Rooms teal), two more for the platform console, six role accounts, three Riverside
   events — full, partial, empty. Doc 19 lists them.
-- **Accounts are now `admin@mela.com`, `manager@`, `finance@`, `door@` and `support@mela.com`,**
-  password `Admin@123` as before.
-- The Compose project is `mela`; the old `ticketpulse_*` volumes still hold pre-rename dev data
-  and doc 20 says how to remove them. `pnpm db:reset` restores the seed and empties the buckets.
+- Accounts are `admin@mela.com`, `manager@`, `finance@`, `door@` and `support@mela.com`, password
+  `Admin@123`. The Compose project is `mela`; the old `ticketpulse_*` volumes still hold
+  pre-rename dev data and doc 20 says how to remove them. `pnpm db:reset` restores the seed.
 - Neither test suite touches it. `holds`, `refunds` and `reconciliation` each get a database of
   their own through `test/support/database.ts`, and `seed` clones the same migrated template.
 
