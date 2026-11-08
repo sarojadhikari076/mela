@@ -151,6 +151,21 @@ things to set are the root directory and the environment variables.
 | dashboard | `apps/dashboard` | `API_URL`, `SENTRY_DSN` |
 | door | `apps/door` | `API_URL`, `SENTRY_DSN` |
 
+**The first deployment needs the ignore step overridden.** Each `vercel.json` sets
+`ignoreCommand: npx turbo-ignore --fallback=HEAD^1` — Vercel's own recommendation for Turborepo —
+which is right every time but the first. `turbo-ignore` compares against the last *successful*
+deployment, there has never been one, so it falls back to `HEAD^1`; unless that single commit
+touched the app, it exits 0 and Vercel aborts the build as **CANCELED**. The domain then answers
+`404 DEPLOYMENT_NOT_FOUND`, which reads like a broken app rather than one that was never built.
+
+`vercel --force` does **not** help: that flag drops the build cache, not the ignore step. Pass a
+one-deployment override instead — `projectSettings: { commandForIgnoringBuildStep: "exit 1" }` on
+`POST /v13/deployments` — or let the first commit that touches each app do it naturally. Linking a
+project is not a deployment, and **the only proof is the production URL answering 200**.
+
+`STORAGE_PUBLIC_URL` must be on the storefront project **before** that first build, for the reason
+above: it decides which image hosts Next.js may resize, and it is read at build time, not run time.
+
 Turn on Vercel's Git integration check so a failing CI run blocks promotion to production.
 
 Then set the API's own `WEB_URL`, `DASHBOARD_URL` and `DOOR_URL` to the three real addresses. The
