@@ -13,7 +13,7 @@
   },
   "scripts": {
     "boundaries": "depcruise src --config .dependency-cruiser.cjs",
-    "build": "bash build.sh",
+    "build": "sh build.sh",
     "dev": "tsc -p tsconfig.build.json && concurrently --kill-others --names build,http,worker \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch --env-file-if-exists=../../.env dist/main-http.js\" \"node --watch --env-file-if-exists=../../.env dist/main-worker.js\"",
     "lint": "eslint .",
     "openapi": "node --env-file=../../.env.example dist/openapi.js ../../packages/api-client/openapi.json",

@@ -16,8 +16,14 @@
     "./eslint/react": "./eslint/react.js",
     "./tsconfig/*.json": "./tsconfig/*.json"
   },
-  "dependencies": {
+  "peerDependencies": {
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  },
+  "//devDependencies": "The plugins the shared configs import live here, not in `dependencies`, and the reason is the API's production image. `turbo prune @mela/api` keeps this package because the API lists it to lint with, and `pnpm install --prod` then installs this package's own `dependencies` — so `eslint-config-next` put Next.js and its SWC binary into a container that never loads either: 295 MB of the 1.09 GB image. `dependencies` would be right for a package somebody installs to lint with, because `--prod` would have to leave them resolvable. Nothing installs this one: it is `private`, it is never published, and linting a repository installed with `--prod` is not a thing anyone does. See docs/14-decision-log.md, decision 380.",
+  "devDependencies": {
     "@eslint/js": "catalog:",
+    "eslint": "catalog:",
     "eslint-config-next": "catalog:",
     "eslint-config-prettier": "catalog:",
     "eslint-import-resolver-node": "catalog:",
@@ -27,14 +33,7 @@
     "eslint-plugin-react-hooks": "catalog:",
     "eslint-plugin-unicorn": "catalog:",
     "globals": "catalog:",
+    "typescript": "catalog:",
     "typescript-eslint": "catalog:"
-  },
-  "peerDependencies": {
-    "eslint": "catalog:",
-    "typescript": "catalog:"
-  },
-  "devDependencies": {
-    "eslint": "catalog:",
-    "typescript": "catalog:"
   }
 }

@@ -23,6 +23,12 @@ COPY --from=pruned /pruned/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruned /pruned/full/ .
 RUN pnpm turbo run build --filter=@mela/api
+
+# Reinstalls production dependencies only. `turbo prune` keeps `@mela/config` here because the API
+# lists it to lint with, so whatever that package calls a `dependency` lands in this image too —
+# which is why its ESLint plugins are devDependencies (decision 380). A `--filter` cannot help:
+# pnpm materialises the pruned lockfile's packages into `.pnpm` whether a selected project links
+# them or not, so the manifest is the only place to fix it.
 RUN rm -rf .turbo node_modules apps/*/node_modules packages/*/node_modules \
   && pnpm install --frozen-lockfile --prod
 
