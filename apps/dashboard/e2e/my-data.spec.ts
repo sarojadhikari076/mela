@@ -7,31 +7,41 @@ import { expect, MAILPIT_API, STOREFRONT, test, type Page } from './support';
  */
 const BUYER = 'priya.okafor.15@example.com';
 
+type Mailbox = { messages: { ID: string; Subject: string }[] };
+
+const inboxFor = (page: Page, to: string) =>
+  page.request
+    .get(`${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${to}" subject:"Mela code"`)}`)
+    .then((response) => response.json() as Promise<Mailbox>);
+
+/** Which code emails this address already has, to be read **before** asking for another. */
+async function codesAlreadySent(page: Page, to: string): Promise<Set<string>> {
+  return new Set((await inboxFor(page, to)).messages.map(({ ID }) => ID));
+}
+
 /**
  * Reads the real email, which also proves the outbox, the worker and delivery all ran.
  *
- * Only messages sent after `since` count. `.env.e2e` gives a run its own database, Redis and
- * buckets, but Mailpit is shared with whatever `pnpm dev` is doing, and this is the one spec that
- * reads email for a fixed seeded address rather than one it invented, so an older message for the
- * same buyer is a real possibility — it is what made this test fail the first time (doc 20).
+ * Identified by message id against a set taken before the request, **not** by timestamp. Every
+ * code email to one address has the same recipient and a subject that is only the code, and
+ * `.env.e2e` gives a run its own database, Redis and buckets but **not** its own Mailpit (doc 20).
+ * So the two tests here that ask the same seeded buyer for a code — a copy and an erasure — are
+ * indistinguishable by anything but identity: the old "anything newer than a second before this
+ * test started" window let the erasure read the copy's code, which the server then refused because
+ * a code is spent once and scoped to what it was asked for. That is a clock race, and it failed
+ * only when the tests before it happened to run quickly.
  */
-async function codeFor(page: Page, to: string, since: Date): Promise<string> {
+async function codeFor(page: Page, to: string, sent: ReadonlySet<string>): Promise<string> {
   let code = '';
 
   await expect(async () => {
-    const search = await page.request.get(
-      `${MAILPIT_API}/search?query=${encodeURIComponent(`to:"${to}" subject:"Mela code"`)}`,
-    );
-    const { messages } = (await search.json()) as {
-      messages: { Subject: string; Created: string }[];
-    };
-    const newest = messages.find(({ Created }) => new Date(Created) > since);
+    const fresh = (await inboxFor(page, to)).messages.find(({ ID }) => !sent.has(ID));
 
-    if (!newest) {
-      throw new Error('No email sent since this test started');
+    if (!fresh) {
+      throw new Error('No new code email for this address since the request');
     }
 
-    code = newest.Subject.slice(0, 6);
+    code = fresh.Subject.slice(0, 6);
     expect(code).toHaveLength(6);
   }).toPass({ timeout: 20_000 });
 
@@ -39,18 +49,18 @@ async function codeFor(page: Page, to: string, since: Date): Promise<string> {
 }
 
 test('a buyer downloads everything held about them', async ({ page }) => {
-  // A second behind, because Mailpit's timestamps and this clock are not the same clock.
-  const since = new Date(Date.now() - 1_000);
-
   await page.goto(`${STOREFRONT}/my-data`);
 
   await page.getByLabel('Email address').fill(BUYER);
+
+  const alreadySent = await codesAlreadySent(page, BUYER);
+
   await page.getByRole('button', { name: 'Email me a code' }).click();
 
   // The same words whatever the address is, so nobody can test who has bought what.
   await expect(page.getByText(BUYER)).toBeVisible();
 
-  await page.getByLabel('Your code').fill(await codeFor(page, BUYER, since));
+  await page.getByLabel('Your code').fill(await codeFor(page, BUYER, alreadySent));
 
   const download = page.waitForEvent('download');
 
@@ -80,7 +90,11 @@ test('a buyer downloads everything held about them', async ({ page }) => {
   expect(data.orders.length).toBeGreaterThan(0);
   expect(data.orders.every((order) => order.email === BUYER)).toBe(true);
 
-  await expect(page.getByText('Downloaded')).toBeVisible();
+  // By role, because the words are deliberately in the page twice: the paragraph a reader sees,
+  // and the polite live region that announces it (decision 379). A live region has to be mounted
+  // before its text arrives to be spoken, so it cannot be the visible element here, and
+  // `getByText` matches both.
+  await expect(page.getByRole('paragraph').filter({ hasText: 'Downloaded' })).toBeVisible();
 });
 
 test('an address nobody has heard of is told the same thing, and gets nothing', async ({
@@ -132,8 +146,6 @@ test('says what is wrong with an address instead of doing nothing', async ({ pag
  * this spec that way really does erase this buyer from the owner's data, until `pnpm db:reset`.
  */
 test('a buyer asks to be forgotten, and the money stays', async ({ page }) => {
-  const since = new Date(Date.now() - 1_000);
-
   await page.goto(`${STOREFRONT}/my-data`);
   await page.getByRole('tab', { name: 'Delete it' }).click();
 
@@ -141,10 +153,14 @@ test('a buyer asks to be forgotten, and the money stays', async ({ page }) => {
   await expect(page.getByText('Your orders stay, with nobody attached to them')).toBeVisible();
 
   await page.getByLabel('Email address').fill(BUYER);
+
+  // Taken before the request, so the code read below cannot be the download test's (see `codeFor`).
+  const alreadySent = await codesAlreadySent(page, BUYER);
+
   await page.getByRole('button', { name: 'Email me a code' }).click();
 
   await expect(page.getByText(BUYER)).toBeVisible();
-  await page.getByLabel('Your code').fill(await codeFor(page, BUYER, since));
+  await page.getByLabel('Your code').fill(await codeFor(page, BUYER, alreadySent));
 
   // Not without the box, however good the code is.
   await page.getByRole('button', { name: 'Delete my data' }).click();

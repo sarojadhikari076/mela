@@ -17,6 +17,7 @@ import {
   checkoutsControllerRemovePromoCode,
 } from '@mela/api-client';
 import { checkoutSchema, type CheckoutView } from '@mela/contracts';
+import { Announce } from '@mela/ui';
 import { useState, type SyntheticEvent } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
@@ -59,9 +60,19 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
     void send(() => checkoutsControllerApplyPromoCode({ ...request, headers, body: { code } }));
   }
 
+  /*
+   * A failure is said out loud and a success wasn't: the total changes elsewhere on the page and
+   * this field is replaced by the chip, so nothing told anyone it had worked. It is in all three
+   * branches because a live region that arrives with its own words is often missed.
+   */
+  const applied = (
+    <Announce message={checkout.promoCode ? `Promo code ${checkout.promoCode} applied.` : ''} />
+  );
+
   if (checkout.promoCode) {
     return (
       <div className="flex flex-col gap-1">
+        {applied}
         <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2 text-sm">
           <span className="flex min-w-0 items-center gap-2">
             <Tag aria-hidden className="size-4 shrink-0 text-muted" />
@@ -93,53 +104,59 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
 
   if (!isOpen) {
     return (
-      <Button
-        className="self-start"
-        size="sm"
-        variant="ghost"
-        onPress={() => {
-          setIsOpen(true);
-        }}
-      >
-        <Tag aria-hidden />
-        Add a promo code
-      </Button>
+      <>
+        {applied}
+        <Button
+          className="self-start"
+          size="sm"
+          variant="ghost"
+          onPress={() => {
+            setIsOpen(true);
+          }}
+        >
+          <Tag aria-hidden />
+          Add a promo code
+        </Button>
+      </>
     );
   }
 
   return (
-    <Form method="post" onSubmit={apply}>
-      <TextField
-        fullWidth
-        autoFocus
-        isInvalid={error !== null}
-        name="promoCode"
-        validationBehavior="aria"
-        value={code}
-        onChange={(value) => {
-          setCode(value);
-          setError(null);
-        }}
-      >
-        <Label>Promo code</Label>
-        <div className="flex gap-2">
-          <Input autoCapitalize="characters" autoComplete="off" className="min-w-0 flex-1" />
-          <Button
-            isDisabled={code.trim() === ''}
-            isPending={isSending}
-            type="submit"
-            variant="secondary"
-          >
-            {({ isPending }) => (
-              <>
-                {isPending && <Spinner color="current" size="sm" />}
-                Apply
-              </>
-            )}
-          </Button>
-        </div>
-        <FieldError>{error}</FieldError>
-      </TextField>
-    </Form>
+    <>
+      {applied}
+      <Form method="post" onSubmit={apply}>
+        <TextField
+          fullWidth
+          autoFocus
+          isInvalid={error !== null}
+          name="promoCode"
+          validationBehavior="aria"
+          value={code}
+          onChange={(value) => {
+            setCode(value);
+            setError(null);
+          }}
+        >
+          <Label>Promo code</Label>
+          <div className="flex gap-2">
+            <Input autoCapitalize="characters" autoComplete="off" className="min-w-0 flex-1" />
+            <Button
+              isDisabled={code.trim() === ''}
+              isPending={isSending}
+              type="submit"
+              variant="secondary"
+            >
+              {({ isPending }) => (
+                <>
+                  {isPending && <Spinner color="current" size="sm" />}
+                  Apply
+                </>
+              )}
+            </Button>
+          </div>
+          <FieldError>{error}</FieldError>
+        </TextField>
+      </Form>
+    </>
   );
 }

@@ -1,12 +1,19 @@
 'use client';
 
-import { ArrowDownToLine, Calendar, CircleExclamation, MapPin, Printer } from '@gravity-ui/icons';
+import {
+  ArrowDownToLine,
+  Calendar,
+  CircleExclamation,
+  Clock,
+  MapPin,
+  Printer,
+} from '@gravity-ui/icons';
 import { Button, buttonVariants, Heading, Link, Paragraph, Skeleton, Spinner } from '@heroui/react';
-import { orderTicketsControllerFind, orderTicketsControllerPdf } from '@mela/api-client';
+import { attempt, orderTicketsControllerFind, orderTicketsControllerPdf } from '@mela/api-client';
 import { googleCalendarUrl, orderTicketsSchema, toIcs } from '@mela/contracts';
 import type { CalendarEvent, OrderTickets } from '@mela/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@mela/i18n';
-import { arriveAfter, EmptyState } from '@mela/ui';
+import { arriveAfter, EmptyState, Problem, saveBlob } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { useParams } from 'next/navigation';
@@ -17,6 +24,7 @@ import { browserApi } from '../lib/browser-api';
 
 const REFRESH_MS = 2_000;
 const MAX_REFRESHES = 30;
+const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
 
 export type TicketCodeProps = { credential: string; name: string };
 
@@ -123,74 +131,106 @@ function calendarEventOf(order: OrderTickets, url: string): CalendarEvent {
   };
 }
 
-/** The token stays in the fragment and a header, so it never reaches a URL a server logs. */
-async function downloadPdf(code: string) {
-  const { data } = await orderTicketsControllerPdf({
-    client: browserApi,
-    path: { code },
-    headers: { 'x-order-token': window.location.hash.slice(1) },
-    parseAs: 'blob',
-  }).catch(() => ({ data: undefined }));
+/**
+ * The token stays in the fragment and a header, so it never reaches a URL a server logs.
+ *
+ * Null when it worked, or what went wrong, as the dashboard's `downloadCsv` does: a swallowed
+ * failure left the button looking as though it had saved the file.
+ */
+async function downloadPdf(code: string): Promise<string | null> {
+  const result = await attempt(
+    () =>
+      orderTicketsControllerPdf({
+        client: browserApi,
+        path: { code },
+        headers: { 'x-order-token': window.location.hash.slice(1) },
+        parseAs: 'blob',
+      }),
+    UNREACHABLE,
+  );
 
-  if (!(data instanceof Blob)) {
-    return;
+  if (!result.ok) {
+    return result.message;
   }
 
-  const url = URL.createObjectURL(data);
-  const link = document.createElement('a');
+  if (!(result.data instanceof Blob)) {
+    return 'That download didn’t work. Try again.';
+  }
 
-  link.href = url;
-  link.download = `tickets-${code}.pdf`;
-  link.click();
-  // After the browser has picked the file up, which a click doesn't wait for.
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 10_000);
+  saveBlob(`tickets-${code}.pdf`, result.data);
+
+  return null;
 }
 
 export type OrderActionsProps = { order: OrderTickets };
 
 function OrderActions({ order }: OrderActionsProps) {
+  const [isSaving, setIsSaving] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const calendar = calendarEventOf(order, window.location.href);
   const place = [order.venueName, order.venueAddress, order.city].join(', ');
   const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(toIcs(calendar))}`;
   const secondary = buttonVariants({ size: 'sm', variant: 'secondary' });
 
+  // `isPending` is what stops a second press while the first is still being made.
+  async function save() {
+    setFailure(null);
+    setIsSaving(true);
+    setFailure(await downloadPdf(order.code));
+    setIsSaving(false);
+  }
+
   return (
-    <div className="flex flex-wrap gap-2 print:hidden">
-      <a className={secondary} href={googleCalendarUrl(calendar)} rel="noreferrer" target="_blank">
-        <Calendar aria-hidden />
-        Google Calendar
-      </a>
-      <a className={secondary} download={`${order.code}.ics`} href={ics}>
-        <ArrowDownToLine aria-hidden />
-        Apple or Outlook
-      </a>
-      <a
-        className={secondary}
-        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
-        rel="noreferrer"
-        target="_blank"
-      >
-        <MapPin aria-hidden />
-        Directions
-      </a>
-      {order.tickets.some(({ status }) => status === 'VALID') && (
-        <Button size="sm" variant="secondary" onPress={() => void downloadPdf(order.code)}>
+    <div className="flex flex-col gap-2 print:hidden">
+      <div className="flex flex-wrap gap-2">
+        <a
+          className={secondary}
+          href={googleCalendarUrl(calendar)}
+          rel="noreferrer"
+          target="_blank"
+        >
+          <Calendar aria-hidden />
+          Google Calendar
+        </a>
+        <a className={secondary} download={`${order.code}.ics`} href={ics}>
           <ArrowDownToLine aria-hidden />
-          Download PDF
+          Apple or Outlook
+        </a>
+        <a
+          className={secondary}
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
+          rel="noreferrer"
+          target="_blank"
+        >
+          <MapPin aria-hidden />
+          Directions
+        </a>
+        {order.tickets.some(({ status }) => status === 'VALID') && (
+          <Button isPending={isSaving} size="sm" variant="secondary" onPress={() => void save()}>
+            {({ isPending }) => (
+              <>
+                {isPending ? (
+                  <Spinner color="current" size="sm" />
+                ) : (
+                  <ArrowDownToLine aria-hidden />
+                )}
+                Download PDF
+              </>
+            )}
+          </Button>
+        )}
+        <Button
+          size="sm"
+          variant="secondary"
+          onPress={() => {
+            window.print();
+          }}
+        >
+          <Printer aria-hidden />
+          Print
         </Button>
-      )}
-      <Button
-        size="sm"
-        variant="secondary"
-        onPress={() => {
-          window.print();
-        }}
-      >
-        <Printer aria-hidden />
-        Print
-      </Button>
+      </div>
+      {failure && <Problem message={failure} />}
     </div>
   );
 }
@@ -199,6 +239,9 @@ export function OrderTicketsView() {
   const { code } = useParams<{ code: string }>();
   const [order, setOrder] = useState<OrderTickets | null>(null);
   const [isMissing, setIsMissing] = useState(false);
+  // Asking again is a whole new minute of it, so the effect runs again rather than reaching in.
+  const [reloads, setReloads] = useState(0);
+  const [hasGivenUp, setHasGivenUp] = useState(false);
 
   useEffect(() => {
     const token = window.location.hash.slice(1);
@@ -221,10 +264,19 @@ export function OrderTicketsView() {
 
       setOrder(loaded);
 
-      if (!loaded.isReady && refreshes < MAX_REFRESHES) {
-        refreshes += 1;
-        timer = setTimeout(() => void load(), REFRESH_MS);
+      if (loaded.isReady) {
+        return;
       }
+
+      // Doc 04: every state is designed, and a spinner that never stops is not one of them. After
+      // a minute the tickets are behind rather than coming, so the page says so and offers a go.
+      if (refreshes >= MAX_REFRESHES) {
+        setHasGivenUp(true);
+        return;
+      }
+
+      refreshes += 1;
+      timer = setTimeout(() => void load(), REFRESH_MS);
     }
 
     void load();
@@ -232,16 +284,18 @@ export function OrderTicketsView() {
     return () => {
       clearTimeout(timer);
     };
-  }, [code]);
+  }, [code, reloads]);
 
   if (isMissing) {
     return (
+      // The only heading on the page once this replaces the order, and the footer's are all `h2`.
       <EmptyState
         action={
           <NextLink className={buttonVariants()} href="/find-tickets">
             Find my tickets
           </NextLink>
         }
+        headingLevel="h1"
         icon={CircleExclamation}
         size="lg"
         title="We can't open this order"
@@ -261,7 +315,11 @@ export function OrderTicketsView() {
   }
 
   const { eventName, eventSlug, startsAt, timezone: timeZone, venueName, city, tickets } = order;
-  const others = order.items.filter(({ name }) => !tickets.some((ticket) => ticket.name === name));
+  // By the line each ticket was issued for, not by name: an add-on named the same as a ticket
+  // type — "Weekend Pass" parking beside a "Weekend Pass" — was taken for a ticket and hidden.
+  const others = order.items.filter(
+    ({ id }) => !tickets.some((ticket) => ticket.orderItemId === id),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -292,6 +350,31 @@ export function OrderTicketsView() {
             />
           ))}
         </ul>
+      ) : hasGivenUp ? (
+        <EmptyState
+          action={
+            <>
+              <Button
+                onPress={() => {
+                  // Both here rather than in the effect: clearing the given-up state is this
+                  // press's doing, and a `setState` in an effect body is a render-phase write.
+                  setHasGivenUp(false);
+                  setReloads((count) => count + 1);
+                }}
+              >
+                Try again
+              </Button>
+              <NextLink className={buttonVariants({ variant: 'secondary' })} href="/find-tickets">
+                Find my tickets
+              </NextLink>
+            </>
+          }
+          icon={Clock}
+          title="Your tickets are taking longer than usual"
+        >
+          Your order is safe and paid for. Try again in a moment, or come back from the link in your
+          confirmation email.
+        </EmptyState>
       ) : (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <Spinner />

@@ -1,4 +1,4 @@
-import { HydrationMarker } from '@mela/ui';
+import { HydrationMarker, SkipLink } from '@mela/ui';
 import type { Metadata, Viewport } from 'next';
 import { Archivo, Space_Grotesk } from 'next/font/google';
 import { ThemeProvider } from 'next-themes';
@@ -13,11 +13,15 @@ import { siteStructuredData } from '../lib/site-structured-data';
 import './globals.css';
 
 const bodyFont = Space_Grotesk({ subsets: ['latin'], variable: '--font-sans' });
-const displayFont = Archivo({
-  subsets: ['latin'],
-  axes: ['wdth'],
-  variable: '--font-display-face',
-});
+/**
+ * Weight only. `next/font` includes just the `wght` axis by default precisely to keep the file
+ * small, and `axes: ['wdth']` asked for a width axis that nothing uses — there is no
+ * `font-stretch`, no `font-variation-settings` and no width utility anywhere in the repository, so
+ * every byte of that axis was downloaded and ignored. It matters here because the storefront's
+ * fonts are two of the requests racing the event page's cover image, which is the LCP element
+ * (doc 11): the image is only 5 KB and spends its time waiting for bandwidth, not for bytes.
+ */
+const displayFont = Archivo({ subsets: ['latin'], variable: '--font-display-face' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -52,6 +56,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
       suppressHydrationWarning
     >
       <body className="flex min-h-dvh flex-col bg-background text-foreground">
+        {/* First in the body, so it is the first thing a keyboard reaches (WCAG 2.4.1). */}
+        <SkipLink />
         {/* Who is selling, on every page. An event's own Event data is emitted by its page. */}
         <script
           dangerouslySetInnerHTML={{ __html: toScriptJson(siteStructuredData()) }}
@@ -60,7 +66,15 @@ export default function RootLayout({ children }: RootLayoutProps) {
         />
         <ThemeProvider disableTransitionOnChange attribute="class" defaultTheme="dark">
           <SiteHeader />
-          <div className="flex flex-1 flex-col">{children}</div>
+          {/*
+            The anchor lives on this wrapper rather than on a `main`, which is the one difference
+            from the dashboard and the door app. Every storefront route renders its own `main`, so
+            an id per route is an id that a new route can forget; the wrapper is the only element
+            that is always here, so the link can never dangle.
+          */}
+          <div className="flex flex-1 flex-col" id="main">
+            {children}
+          </div>
           <SiteFooter />
         </ThemeProvider>
         <HydrationMarker />

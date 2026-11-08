@@ -18,7 +18,7 @@ export type EventListProps = {
 /** Live events this person may scan. Door staff only see the ones they've been put on. */
 export function EventList({ user, events, problem, onChoose, onSignOut }: EventListProps) {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4">
+    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4" id="main">
       <header className="flex items-center justify-between gap-4 pt-2">
         <Logo />
         <Button size="sm" variant="ghost" onPress={onSignOut}>

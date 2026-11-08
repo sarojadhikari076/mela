@@ -104,7 +104,10 @@ export function ScannerScreen({
 
   if (status === 'removed') {
     return (
-      <main className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+      <main
+        className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center"
+        id="main"
+      >
         <Paragraph className="text-lg">
           You’ve been taken off {event.name}, so its tickets have been removed from this phone.
         </Paragraph>
@@ -130,124 +133,132 @@ export function ScannerScreen({
   );
 
   return (
-    <div className="flex h-dvh flex-col">
-      <header className="flex items-center gap-2 p-3">
-        <Button
-          isIconOnly
-          aria-label="Choose another event"
-          size="lg"
-          variant="ghost"
-          onPress={onBack}
-        >
-          <ArrowLeft aria-hidden className="size-6" />
-        </Button>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Heading level={1} className="truncate font-semibold">
-            {event.name}
-          </Heading>
-          {gateName && (
-            <Paragraph size="sm" className="truncate text-neutral-300">
-              {gateName}
+    <>
+      {/*
+        Everything behind the full-screen answer goes inert while it is up: the tab bar and the
+        camera below it stayed in the tab order and in a screen reader’s way (WCAG 2.4.3).
+        `scan-result.tsx` takes the focus and hands it back on the way out.
+      */}
+      <main className="flex h-dvh flex-col" id="main" inert={shown !== null}>
+        <header className="flex items-center gap-2 p-3">
+          <Button
+            isIconOnly
+            aria-label="Choose another event"
+            size="lg"
+            variant="ghost"
+            onPress={onBack}
+          >
+            <ArrowLeft aria-hidden className="size-6" />
+          </Button>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Heading level={1} className="truncate font-semibold">
+              {event.name}
+            </Heading>
+            {gateName && (
+              <Paragraph size="sm" className="truncate text-neutral-300">
+                {gateName}
+              </Paragraph>
+            )}
+          </div>
+          {counts && (
+            <Paragraph size="sm" className="shrink-0 tabular-nums">
+              <span className="sr-only">Let in so far: </span>
+              {Math.max(door.serverStats?.admitted ?? 0, counts.admitted).toLocaleString(
+                'en-GB',
+              )}{' '}
+              of {counts.total.toLocaleString('en-GB')}
             </Paragraph>
           )}
-        </div>
-        {counts && (
-          <Paragraph size="sm" className="shrink-0 tabular-nums">
-            <span className="sr-only">Let in so far: </span>
-            {Math.max(door.serverStats?.admitted ?? 0, counts.admitted).toLocaleString(
-              'en-GB',
-            )} of {counts.total.toLocaleString('en-GB')}
+        </header>
+
+        <Paragraph
+          className={`flex items-center justify-center gap-2 px-3 py-1.5 text-center text-sm ${
+            isOnline ? 'bg-neutral-900 text-neutral-300' : 'bg-amber-700 text-white'
+          }`}
+          role="status"
+        >
+          {!isOnline && <CloudSlash aria-hidden />}
+          {isOnline
+            ? door.lastSyncAt
+              ? `Online. Up to date at ${formatTime(door.lastSyncAt, { timeZone: event.timezone })}`
+              : 'Online'
+            : `No signal. Checking tickets on this phone${
+                state && state.queue.length > 0 ? `, ${String(state.queue.length)} to send` : ''
+              }.`}
+        </Paragraph>
+
+        {problem && (
+          <Paragraph className="bg-red-700 p-3 text-center font-medium" role="alert">
+            {problem}
           </Paragraph>
         )}
-      </header>
 
-      <Paragraph
-        className={`flex items-center justify-center gap-2 px-3 py-1.5 text-center text-sm ${
-          isOnline ? 'bg-neutral-900 text-neutral-300' : 'bg-amber-700 text-white'
-        }`}
-        role="status"
-      >
-        {!isOnline && <CloudSlash aria-hidden />}
-        {isOnline
-          ? door.lastSyncAt
-            ? `Online. Up to date at ${formatTime(door.lastSyncAt, { timeZone: event.timezone })}`
-            : 'Online'
-          : `No signal. Checking tickets on this phone${
-              state && state.queue.length > 0 ? `, ${String(state.queue.length)} to send` : ''
-            }.`}
-      </Paragraph>
+        <Tabs
+          className="flex min-h-0 flex-1 flex-col gap-0"
+          selectedKey={tab}
+          onSelectionChange={(key) => {
+            const chosen = TABS.find(({ id }) => id === key);
 
-      {problem && (
-        <Paragraph className="bg-red-700 p-3 text-center font-medium" role="alert">
-          {problem}
-        </Paragraph>
-      )}
+            if (chosen) {
+              setTab(chosen.id);
+            }
+          }}
+        >
+          <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="scan">
+            {needsSignal ?? <CameraReader isPaused={shown !== null || isChecking} onCode={read} />}
+          </Tabs.Panel>
+          <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="search">
+            {needsSignal ??
+              (state ? (
+                <GuestSearch
+                  isBusy={isChecking}
+                  state={state}
+                  timeZone={event.timezone}
+                  onAdmit={(ticketId) => void check({ ticketId })}
+                  onUndo={(ticketId) =>
+                    void door.undo(ticketId).then((failure) => {
+                      setProblem(failure);
+                    })
+                  }
+                />
+              ) : (
+                gettingList
+              ))}
+          </Tabs.Panel>
+          <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="stats">
+            {needsSignal ??
+              (state ? (
+                <StatsPanel
+                  lastSyncAt={door.lastSyncAt}
+                  serverStats={door.serverStats}
+                  state={state}
+                  timeZone={event.timezone}
+                  onDismissConflicts={() => void door.dismissConflicts()}
+                />
+              ) : (
+                gettingList
+              ))}
+          </Tabs.Panel>
 
-      <Tabs
-        className="flex min-h-0 flex-1 flex-col gap-0"
-        selectedKey={tab}
-        onSelectionChange={(key) => {
-          const chosen = TABS.find(({ id }) => id === key);
-
-          if (chosen) {
-            setTab(chosen.id);
-          }
-        }}
-      >
-        <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="scan">
-          {needsSignal ?? <CameraReader isPaused={shown !== null || isChecking} onCode={read} />}
-        </Tabs.Panel>
-        <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="search">
-          {needsSignal ??
-            (state ? (
-              <GuestSearch
-                isBusy={isChecking}
-                state={state}
-                timeZone={event.timezone}
-                onAdmit={(ticketId) => void check({ ticketId })}
-                onUndo={(ticketId) =>
-                  void door.undo(ticketId).then((failure) => {
-                    setProblem(failure);
-                  })
-                }
-              />
-            ) : (
-              gettingList
-            ))}
-        </Tabs.Panel>
-        <Tabs.Panel className="flex min-h-0 flex-1 flex-col" id="stats">
-          {needsSignal ??
-            (state ? (
-              <StatsPanel
-                lastSyncAt={door.lastSyncAt}
-                serverStats={door.serverStats}
-                state={state}
-                timeZone={event.timezone}
-                onDismissConflicts={() => void door.dismissConflicts()}
-              />
-            ) : (
-              gettingList
-            ))}
-        </Tabs.Panel>
-
-        {/* At the bottom, where a thumb reaches them, and big enough for gloves. */}
-        <Tabs.ListContainer className="pb-[env(safe-area-inset-bottom)]">
-          <Tabs.List aria-label="Scanner" className="w-full">
-            {TABS.map(({ id, label, icon: Icon }) => (
-              <Tabs.Tab key={id} className="h-16 flex-1 gap-2 text-lg font-semibold" id={id}>
-                <Icon aria-hidden />
-                {label}
-                {id === 'stats' && state && state.conflicts.length > 0 && (
-                  <Chip color="warning" size="sm">
-                    {state.conflicts.length}
-                  </Chip>
-                )}
-                <Tabs.Indicator />
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
-        </Tabs.ListContainer>
-      </Tabs>
+          {/* At the bottom, where a thumb reaches them, and big enough for gloves. */}
+          <Tabs.ListContainer className="pb-[env(safe-area-inset-bottom)]">
+            <Tabs.List aria-label="Scanner" className="w-full">
+              {TABS.map(({ id, label, icon: Icon }) => (
+                <Tabs.Tab key={id} className="h-16 flex-1 gap-2 text-lg font-semibold" id={id}>
+                  <Icon aria-hidden />
+                  {label}
+                  {id === 'stats' && state && state.conflicts.length > 0 && (
+                    <Chip color="warning" size="sm">
+                      {state.conflicts.length}
+                    </Chip>
+                  )}
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Tabs.ListContainer>
+        </Tabs>
+      </main>
 
       {shown && (
         <ScanResultScreen
@@ -257,6 +268,6 @@ export function ScannerScreen({
           onDone={dismiss}
         />
       )}
-    </div>
+    </>
   );
 }

@@ -111,9 +111,13 @@ async function LiveTickets({ event }: LiveTicketsProps) {
 
   if (availability.categories.length === 0) {
     return (
-      <EmptyState icon={Ticket} title="No tickets are on sale yet">
-        Check back soon, or follow the organiser for news.
-      </EmptyState>
+      <>
+        {/* An event with nothing on sale yet is still an event, as the cancelled branch is. */}
+        {structuredData}
+        <EmptyState icon={Ticket} title="No tickets are on sale yet">
+          Check back soon, or follow the organiser for news.
+        </EmptyState>
+      </>
     );
   }
 

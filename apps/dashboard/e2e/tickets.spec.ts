@@ -253,10 +253,21 @@ test('columns can be reordered, and a drag can be cancelled', async ({ page }) =
   await page.mouse.up();
   await expect.poll(titles).toEqual(['Tickets', 'Merchandise', 'Access']);
 
+  // Set up before the key, because the board moves the column optimistically: the order on screen
+  // and the focus assertion below both pass before anything has been written, so reloading on the
+  // strength of them raced the save and sometimes beat it.
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'PUT' &&
+      response.url().endsWith('/ticket-categories/order') &&
+      response.ok(),
+  );
+
   await access.focus();
   await page.keyboard.press('ArrowLeft');
   await expect.poll(titles).toEqual(['Tickets', 'Access', 'Merchandise']);
   await expect(access).toBeFocused();
+  await saved;
 
   await page.reload();
   await expect.poll(titles).toEqual(['Tickets', 'Access', 'Merchandise']);

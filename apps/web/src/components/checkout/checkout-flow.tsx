@@ -37,6 +37,22 @@ import { PromoField } from './promo-field';
 
 const NO_PAYMENT = "We couldn't start your payment. You haven't been charged.";
 
+/**
+ * Coming back from a bank that refused. Stripe appends `redirect_status` — `succeeded`, `pending`
+ * or `failed` — and reading its *presence* rather than its value used to dead-end a declined
+ * buyer: `failed` entered the confirmation poll, which waits for the checkout to leave `OPEN`, and
+ * a declined payment never does. After thirty seconds the page said their tickets would be emailed
+ * to them, which was untrue; the parameter stayed in the address, so a reload went straight back
+ * in; and nothing led to the payment form again, so the hold simply ran out.
+ *
+ * The poll's own timeout copy is right for what it was written for — a slow bank or a late webhook
+ * on a payment that did go through — so it is left alone. Guessing "declined" there is how
+ * somebody gets charged twice.
+ */
+const DECLINED =
+  'Your bank didn’t approve that payment, and nothing has left your account. ' +
+  'Check your details and try again, or use another card.';
+
 /** Shaped like the page, so nothing jumps when the buyer's checkout arrives. */
 export function CheckoutSkeleton() {
   return (
@@ -80,7 +96,7 @@ function BuyerRecap({ checkout, onEdit }: BuyerRecapProps) {
 
 export function CheckoutFlow() {
   const { slug, id } = useParams<{ slug: string; id: string }>();
-  const hasPaid = useSearchParams().has('redirect_status');
+  const redirectStatus = useSearchParams().get('redirect_status');
   const router = useRouter();
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [checkout, setCheckout] = useState<CheckoutView | null>(null);
@@ -110,6 +126,11 @@ export function CheckoutFlow() {
   }, [id]);
   const heading = useRef<HTMLHeadingElement>(null);
   const shownStep = useRef(step);
+
+  const isAwaitingPayment = redirectStatus === 'succeeded' || redirectStatus === 'pending';
+  // Derived rather than stored, so reloading the same address says the same thing, and it clears
+  // itself once starting a fresh payment has given us a new client secret.
+  const problem = paymentError ?? (redirectStatus === 'failed' && !payment ? DECLINED : null);
 
   // Keyboard and screen reader users start the new step at its top, not on a button that's gone.
   useEffect(() => {
@@ -191,7 +212,7 @@ export function CheckoutFlow() {
     );
   }
 
-  if (isPaying || (hasPaid && checkout.status === 'OPEN')) {
+  if (isPaying || (isAwaitingPayment && checkout.status === 'OPEN')) {
     return <ConfirmingPayment id={id} token={token} onDone={setCheckout} />;
   }
 
@@ -306,7 +327,7 @@ export function CheckoutFlow() {
             >
               {isPaymentStep ? 'Payment' : 'Your details'}
             </Heading>
-            {paymentError && <Problem message={paymentError} />}
+            {problem && <Problem message={problem} />}
             {isPaymentStep ? (
               <>
                 <BuyerRecap

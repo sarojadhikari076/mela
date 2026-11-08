@@ -18,7 +18,10 @@ export type AuthShellProps = { children: ReactNode };
  */
 export function AuthShell({ children }: AuthShellProps) {
   return (
-    <main className="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-12">
+    <main
+      className="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-12"
+      id="main"
+    >
       <HeroField />
       {/*
         The page's own colour, pooled under the form. On the storefront the words sit above the

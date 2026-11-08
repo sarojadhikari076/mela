@@ -1,4 +1,4 @@
-import { HydrationMarker } from '@mela/ui';
+import { HydrationMarker, SkipLink } from '@mela/ui';
 import type { Metadata } from 'next';
 import { Archivo, Inter } from 'next/font/google';
 import { headers } from 'next/headers';
@@ -39,6 +39,8 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       suppressHydrationWarning
     >
       <body className="bg-background text-foreground">
+        {/* First in the body, so it is the first thing a keyboard reaches (WCAG 2.4.1). */}
+        <SkipLink />
         <ThemeProvider disableTransitionOnChange attribute="class" nonce={nonce}>
           {children}
         </ThemeProvider>

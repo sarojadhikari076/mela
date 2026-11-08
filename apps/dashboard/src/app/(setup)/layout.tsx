@@ -23,7 +23,10 @@ export default async function SetupLayout({ children }: SetupLayoutProps) {
         <Logo />
         <UserMenu name={user.name} email={user.email} />
       </header>
-      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-12">
+      <main
+        className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-12"
+        id="main"
+      >
         {children}
       </main>
       <ToastProvider />

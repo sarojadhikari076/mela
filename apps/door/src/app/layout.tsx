@@ -1,4 +1,4 @@
-import { HydrationMarker } from '@mela/ui';
+import { HydrationMarker, SkipLink } from '@mela/ui';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -31,6 +31,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en-GB" className={`dark ${bodyFont.variable}`}>
       <body className="flex min-h-dvh flex-col bg-black text-white">
+        {/* First in the body, so it is the first thing a keyboard reaches (WCAG 2.4.1). */}
+        <SkipLink />
         {children}
         <ServiceWorker />
         <HydrationMarker />

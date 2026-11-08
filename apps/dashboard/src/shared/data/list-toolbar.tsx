@@ -59,7 +59,7 @@ export type ListSearchProps = { label: string };
 
 /** Typing waits for a pause, so a word isn't one server render per letter. */
 function ListSearch({ label }: ListSearchProps) {
-  const { params, change } = useList();
+  const { params, replace } = useList();
   const current = params.get('q') ?? '';
   const [text, setText] = useState(current);
   const [seen, setSeen] = useState(current);
@@ -81,8 +81,10 @@ function ListSearch({ label }: ListSearchProps) {
   function type(value: string) {
     setText(value);
     clearTimeout(timer.current);
+    // `replace`, because each pause in a word would otherwise be its own history entry. The scope
+    // reads the live address when this fires, so a filter chosen inside the wait isn't dropped.
     timer.current = setTimeout(() => {
-      change({ q: value.trim() === '' ? null : value.trim() });
+      replace({ q: value.trim() === '' ? null : value.trim() });
     }, SEARCH_DELAY_MS);
   }
 

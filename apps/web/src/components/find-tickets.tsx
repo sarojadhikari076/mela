@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Envelope } from '@gravity-ui/icons';
+import { ArrowLeft, ArrowRight, Envelope } from '@gravity-ui/icons';
 import {
   Button,
   FieldError,
@@ -29,9 +29,9 @@ import {
   verifyTicketLookupSchema,
 } from '@mela/contracts';
 import { formatLongDate, formatTime } from '@mela/i18n';
-import { Problem } from '@mela/ui';
+import { Announce, EmptyState, Problem } from '@mela/ui';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
@@ -144,7 +144,8 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(verify)(event)}
     >
-      <Paragraph size="sm" aria-live="polite" className="text-muted">
+      {/* Said out loud by the one live region in `FindTickets`, which outlives this step. */}
+      <Paragraph size="sm" className="text-muted">
         If {email} has bought tickets, a code is on its way. It can take a minute, and it may be in
         spam.
       </Paragraph>
@@ -210,17 +211,52 @@ function Orders({ orders }: TicketLookupResult) {
   );
 }
 
+type Step = 'email' | 'code' | 'orders' | 'none';
+
+/** What each step just did, which the heading above it doesn't say. */
+const SAID: Record<Step, string> = {
+  email: '',
+  code: 'We’ve emailed a code. Enter it to see your tickets.',
+  orders: 'We found your orders.',
+  none: 'We found no orders on that email.',
+};
+
 /** Nothing is kept: a reload starts again, and the links only live on this page. */
 export function FindTickets() {
   const [email, setEmail] = useState<string | null>(null);
   const [result, setResult] = useState<TicketLookupResult | null>(null);
+  const heading = useRef<HTMLElement>(null);
+  const isFirst = useRef(true);
+  const hasOrders = result !== null && result.orders.length > 0;
+  const step: Step = result ? (hasOrders ? 'orders' : 'none') : email ? 'code' : 'email';
+
+  /*
+   * This page is one step at a time and swaps the whole of itself, so a step change takes the
+   * focus to the new heading. Without it a reader is left standing where a form used to be, and
+   * the next Tab starts again from the top of the site.
+   */
+  useEffect(() => {
+    if (isFirst.current) {
+      isFirst.current = false;
+      return;
+    }
+
+    heading.current?.focus();
+  }, [step]);
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Outside the steps, so it is already on the page when the words it carries arrive. */}
+      <Announce message={SAID[step]} />
       <div className="flex flex-col gap-1">
-        <Heading level={1} className="flex items-center gap-2 text-2xl font-bold">
+        <Heading
+          ref={heading}
+          level={1}
+          className="flex items-center gap-2 text-2xl font-bold"
+          tabIndex={-1}
+        >
           <Envelope aria-hidden />
-          {result ? 'Your orders' : 'Find your tickets'}
+          {hasOrders ? 'Your orders' : 'Find your tickets'}
         </Heading>
         {!result && !email && (
           <Paragraph className="text-muted">
@@ -229,7 +265,29 @@ export function FindTickets() {
         )}
       </div>
       {result ? (
-        <Orders orders={result.orders} />
+        hasOrders ? (
+          <Orders orders={result.orders} />
+        ) : (
+          <EmptyState
+            action={
+              <Button
+                variant="secondary"
+                onPress={() => {
+                  setResult(null);
+                  setEmail(null);
+                }}
+              >
+                <ArrowLeft aria-hidden />
+                Try another email
+              </Button>
+            }
+            icon={Envelope}
+            size="lg"
+            title="Nothing on this email"
+          >
+            We hold no orders for {email}. If you bought with a different address, try that one.
+          </EmptyState>
+        )
       ) : email ? (
         <CodeStep
           email={email}

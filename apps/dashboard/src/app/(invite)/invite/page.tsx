@@ -11,7 +11,7 @@ export default async function InvitePage() {
   const user = await getCurrentUser();
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-12">
+    <main className="flex min-h-dvh items-center justify-center px-4 py-12" id="main">
       <div className="flex w-full max-w-sm flex-col gap-8">
         <Logo />
         <InvitationPanel signedInEmail={user?.email ?? null} />

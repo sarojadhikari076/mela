@@ -185,7 +185,11 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
     const { status, failureReason } = refundSchema.parse(result.data);
 
     if (status === 'FAILED') {
-      setProblem(failureReason ?? 'Stripe refused this refund.');
+      // A toast, not `setProblem`: `onDone` takes the drawer back to the order, so this form
+      // unmounts in the same commit and the `Problem` panel below it never reached the screen.
+      // The organiser was returned to an order still reading Paid with nothing said at all —
+      // on the one path where money was supposed to move and didn't.
+      toast.danger(failureReason ?? 'Stripe refused this refund.');
       onDone();
       return;
     }

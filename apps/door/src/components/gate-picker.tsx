@@ -14,7 +14,7 @@ export type GatePickerProps = {
 /** Every scan names its gate, so the person at it chooses once, before they start. */
 export function GatePicker({ event, onChoose, onBack }: GatePickerProps) {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4">
+    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4" id="main">
       <header className="flex items-center gap-3 pt-2">
         <Button
           isIconOnly

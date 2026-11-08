@@ -69,7 +69,10 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
   const fields = needsCode ? (['code'] as const) : (['email', 'password'] as const);
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 p-6">
+    <main
+      className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 p-6"
+      id="main"
+    >
       <div className="flex flex-col gap-3">
         <Logo />
         <Heading level={1} className="text-3xl font-bold">

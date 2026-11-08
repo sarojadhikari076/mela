@@ -21,7 +21,7 @@ import {
   type VerifyBuyerData,
   verifyBuyerDataSchema,
 } from '@mela/contracts';
-import { FormTextField, Problem, saveBlob } from '@mela/ui';
+import { Announce, FormTextField, Problem, saveBlob } from '@mela/ui';
 import { type ReactNode, useState } from 'react';
 import { Controller, type Control, type FieldValues, type Path, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -29,6 +29,9 @@ import { z } from 'zod';
 import { browserApi } from '../lib/browser-api';
 
 const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
+const DOWNLOADED = 'Downloaded. Ask again whenever you like.';
+/** One on the page: the erasure half is the only thing that renders it. */
+const CONFIRM_ERROR_ID = 'erasure-confirm-error';
 
 export type EmailStepProps = {
   purpose: BuyerDataPurpose;
@@ -161,9 +164,11 @@ function DownloadStep({ email }: DownloadStepProps) {
       <CodeSent email={email} />
       <CodeField control={control} name="code" />
       {error && <Problem message={error} />}
+      {/* A file saving is the one thing on this page with nothing on screen to show it. */}
+      <Announce message={isDone ? DOWNLOADED : ''} />
       {isDone && (
         <Paragraph size="sm" className="text-success-soft-foreground">
-          Downloaded. Ask again whenever you like.
+          {DOWNLOADED}
         </Paragraph>
       )}
       <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
@@ -228,7 +233,21 @@ function DeleteStep({ email }: DeleteStepProps) {
         name="confirmed"
         render={({ field, fieldState }) => (
           <div className="flex flex-col gap-1">
-            <Checkbox isSelected={field.value} onChange={field.onChange}>
+            {/*
+              This box is the gate on an erasure that can't be undone, so the reason for a refused
+              submit has to reach the box itself: a paragraph beside it left a screen reader with
+              a ticked-looking control and no word about why nothing happened.
+            */}
+            <Checkbox
+              aria-describedby={fieldState.error ? CONFIRM_ERROR_ID : undefined}
+              // React Aria's own ref to the input, which is what the resolver's focus needs.
+              inputRef={field.ref}
+              isInvalid={fieldState.invalid}
+              isSelected={field.value}
+              validationBehavior="aria"
+              onBlur={field.onBlur}
+              onChange={field.onChange}
+            >
               <Checkbox.Content>
                 <Checkbox.Control>
                   <Checkbox.Indicator />
@@ -236,8 +255,14 @@ function DeleteStep({ email }: DeleteStepProps) {
                 <Label>I understand this can’t be undone.</Label>
               </Checkbox.Content>
             </Checkbox>
+            {/* Not FieldError, which only shows inside a form field (see `code-input.tsx`). */}
             {fieldState.error && (
-              <Paragraph size="sm" className="text-danger-soft-foreground">
+              <Paragraph
+                size="sm"
+                className="text-danger-soft-foreground"
+                id={CONFIRM_ERROR_ID}
+                role="alert"
+              >
                 {fieldState.error.message}
               </Paragraph>
             )}

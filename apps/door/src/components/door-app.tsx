@@ -50,7 +50,7 @@ export function DoorApp() {
 
   if (session.kind === 'loading') {
     return (
-      <main className="flex flex-1 items-center justify-center">
+      <main className="flex flex-1 items-center justify-center" id="main">
         <Spinner aria-label="Starting" size="lg" />
       </main>
     );

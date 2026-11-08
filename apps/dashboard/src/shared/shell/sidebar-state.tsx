@@ -14,6 +14,31 @@ import { SIDEBAR_COOKIE } from '../../lib/navigation';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
+/** Where Cmd or Ctrl B means bold, or moves a cursor, and never "collapse the sidebar". */
+const TEXT_INPUT_TYPES = new Set([
+  'text',
+  'search',
+  'email',
+  'url',
+  'tel',
+  'password',
+  'number',
+  'date',
+  'time',
+]);
+
+function isTyping(target: EventTarget | null): boolean {
+  if (target instanceof HTMLTextAreaElement) {
+    return true;
+  }
+
+  if (target instanceof HTMLInputElement) {
+    return TEXT_INPUT_TYPES.has(target.type);
+  }
+
+  return target instanceof HTMLElement && target.isContentEditable;
+}
+
 type SidebarState = {
   isCollapsed: boolean;
   toggle: () => void;
@@ -36,20 +61,28 @@ export type SidebarProviderProps = {
 export function SidebarProvider({ defaultCollapsed, children }: SidebarProviderProps) {
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
 
+  // The cookie is written here and not inside the updater: React may call an updater twice, and
+  // a reducer that has a side effect in it is a reducer that runs it twice.
   const toggle = useCallback(() => {
-    setIsCollapsed((collapsed) => {
-      document.cookie = `${SIDEBAR_COOKIE}=${collapsed ? 'expanded' : 'collapsed'}; path=/; max-age=${String(COOKIE_MAX_AGE_SECONDS)}; samesite=lax`;
+    const next = !isCollapsed;
 
-      return !collapsed;
-    });
-  }, []);
+    document.cookie = `${SIDEBAR_COOKIE}=${next ? 'collapsed' : 'expanded'}; path=/; max-age=${String(COOKIE_MAX_AGE_SECONDS)}; samesite=lax`;
+    setIsCollapsed(next);
+  }, [isCollapsed]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'b') {
-        event.preventDefault();
-        toggle();
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'b') {
+        return;
       }
+
+      // Not while something is being typed in: there the shortcut belongs to the text, not to us.
+      if (isTyping(event.target)) {
+        return;
+      }
+
+      event.preventDefault();
+      toggle();
     }
 
     window.addEventListener('keydown', onKeyDown);

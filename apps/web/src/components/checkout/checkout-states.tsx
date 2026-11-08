@@ -28,12 +28,14 @@ export type CheckoutClosedProps = {
 export function CheckoutClosed({ slug, title, hint }: CheckoutClosedProps) {
   return (
     <main className="mx-auto w-full max-w-lg flex-1 px-4 py-16">
+      {/* The page's only heading: nothing above it, and the site footer's are all `h2`. */}
       <EmptyState
         action={
           <Link className={buttonVariants()} href={`/e/${slug}` as Route}>
             Back to the event
           </Link>
         }
+        headingLevel="h1"
         icon={CircleXmark}
         size="lg"
         title={title}
@@ -62,6 +64,7 @@ export function CheckoutUnreachable() {
             Try again
           </Button>
         }
+        headingLevel="h1"
         icon={CircleXmark}
         size="lg"
         title="We couldn't reach the server"

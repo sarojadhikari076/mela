@@ -21,7 +21,11 @@ export type EmptyStateProps = {
    * looks deliberate instead of a small box above a field of nothing.
    */
   isFill?: boolean;
-  headingLevel?: 'h2' | 'h3';
+  /**
+   * `h1` where this *is* the page — a closed checkout, an order that can't be opened — because a
+   * screen with no `h1` under a footer full of `h2`s has no first heading to jump to.
+   */
+  headingLevel?: 'h1' | 'h2' | 'h3';
 };
 
 /**

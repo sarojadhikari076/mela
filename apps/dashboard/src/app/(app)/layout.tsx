@@ -131,7 +131,9 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
                   </Paragraph>
                 </div>
               )}
-              <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
+              <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6" id="main">
+                {children}
+              </main>
             </div>
 
             <ToastProvider />

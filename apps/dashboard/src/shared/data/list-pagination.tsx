@@ -36,7 +36,14 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
   return (
     <Pagination aria-label="Pages" size="sm">
       <Pagination.Summary className="gap-3">
-        <span className="whitespace-nowrap tabular-nums">
+        {/*
+          What a filter found is said out loud, because the rows change under a reader with no
+          word about it. This figure is the one that already says it, so it is the live region
+          rather than a second copy of it (doc 11). The prefix is only for the spoken form, which
+          arrives with no table around it.
+        */}
+        <span className="whitespace-nowrap tabular-nums" role="status">
+          <span className="sr-only">Showing </span>
           {formatCount(first)}–{formatCount(last)} of {formatCount(total)}
         </span>
         {total > PAGE_SIZES[0] && (
