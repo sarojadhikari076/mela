@@ -72,8 +72,16 @@ which configuration is live is the startup log.
 
 ## 4. Object storage
 
-Two Cloudflare R2 buckets. **R2 has to be switched on in the dashboard first** — until it is, the
-API refuses to create a token, so the two keys below cannot exist.
+**Mostly done.** Two Cloudflare R2 buckets, both created in `weur`: `mela-uploads` with the CORS
+rule and the one-day lifecycle rule, and `mela-public` with its managed public domain switched on,
+which is where `STORAGE_PUBLIC_URL` comes from. **R2 has to be switched on in the dashboard first** —
+until it is, the API refuses to create a bucket or a token at all.
+
+What is still missing is the token's two keys. R2 derives them from a Cloudflare API token — the
+access key is the token's id, the secret is the SHA-256 of its value — but **that was not verifiable
+from the development machine**, because this network cannot reach `*.r2.cloudflarestorage.com` even
+with curl, while `api.cloudflare.com` answers normally. So make a purpose-built R2 API token in the
+dashboard instead: it is scoped to R2 rather than the whole account, and it is the documented path.
 
 | Bucket | Access | Rules |
 |---|---|---|
