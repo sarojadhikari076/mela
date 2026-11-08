@@ -31,19 +31,19 @@ it left, not its exit code. On the **free** plan; doc 10 budgets £15 for a paid
 `/data` volume, a password, no sleeping — proven from its startup log, which first showed *no
 password at all*, because `serviceInstanceUpdate` configures without redeploying. `api` and `worker`
 are configured from `infra/docker/api.Dockerfile`, 18 variables each, watch patterns,
-`/health/ready` and a `prisma migrate deploy` pre-deploy step — but **neither has ever deployed**:
-Railway answers "Repository not found or is not accessible". `serviceCreate` accepts a repo name
-without checking it, and `serviceInstanceDeploy` is where access is actually tested.
+`/health/ready` and a `prisma migrate deploy` pre-deploy step, and **the repository is shared with
+Railway now**, so a deploy is accepted and the image builds. Worth keeping: `serviceCreate` takes a
+repo name *without checking access*, so only `serviceInstanceDeploy` ever tests it.
 
 **Vercel is scaffolded and linked** to the repository on `main`: `mela-web`, `mela-dashboard` and
 `mela-door`, root directories set, at `mela-web-ivory`, `mela-dashboard-nine` and `mela-door` on
 `vercel.app` — the API's `WEB_URL`, `DASHBOARD_URL` and `DOOR_URL`, already in `.env.deploy`.
 
-**Two things block the first deployment.** **Enable R2** and make its API token: without
+**One thing blocks the first boot: enable R2** and make its API token. Without
 `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` and `STORAGE_PUBLIC_URL` the API refuses to
-boot, and they are the only 3 of the schema's 15 required variables still missing. **Share this
-repository with Railway's GitHub App**, as Vercel's now is. After that: **Vercel is on Hobby**, which
-doc 10 says commercial use may not use, and Sentry's DSN is absent but optional.
+start, and they are the last 3 of the schema's 15 required variables. `API_URL` is set on all three
+Vercel apps, `DASHBOARD_URL` and `WEB_URL` on the storefront. After that: **Vercel is on Hobby**,
+which doc 10 says commercial use may not use, and Sentry's DSN is absent but optional.
 
 **Stage 1 cannot sell to a stranger**: Resend delivers only to the account's own address until a
 domain is verified, and **no paid checkout has ever got past "Your details"** — Riverside is seeded
