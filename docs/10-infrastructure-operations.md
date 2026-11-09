@@ -25,7 +25,8 @@ These are planning estimates. Confirm against each vendor's pricing during setup
 | Vercel Pro, because commercial use needs a paid plan | £16 |
 | Railway: API, worker, Redis | £15-25 |
 | Neon | £15 |
-| Domain, R2, Resend, Sentry, Grafana, PostHog | £0-5 on free tiers |
+| R2, Resend, Sentry, Grafana, PostHog | £0-5 on free tiers |
+| Domain: `melatickets.com` and `melatickets.co.uk`, at Cloudflare Registrar (decision 388) | About £15 a year for both, at cost |
 | **Total** | **About £45-60** |
 | Claude API | Usage based, with a per-organization budget |
 

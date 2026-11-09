@@ -21,40 +21,37 @@ repository recreated from it, so the partner's name and the career plan are gone
 *and* from GitHub's old objects (decision 383). Local gates: `pnpm check` 46/46, `build` 16/16,
 `test:integration` 890, `test:e2e` 170 and 6.
 
+**The whole stack is deployed and working**: Neon on PostgreSQL 18.6 with 42 migrations and
+`transactions.test.ts` green on its pooled endpoint (384), `api`, `worker` and `redis` all SUCCESS
+on Railway with `/health/ready` 200, all three frontends answering and sign-in holding through each
+app's own `/v1` proxy, R2 with both buckets, and two demo events rendering. Every trap it cost — an
+unset `PORT`, an empty `RELEASE`, an argv pre-deploy command, the cross-site cookie — is written
+down in `runbooks/first-deployment.md` and decisions 384 to 387.
+
 ## Next step
 
-**Neon is done and proven** (decision 384): `meladb` on **PostgreSQL 18.6** in `aws-eu-west-2`, 42
-migrations, and `transactions.test.ts` green on its pooled endpoint — 5 of 5, checked from the rows
-it left, not its exit code. On the **free** plan; doc 10 budgets £15 for a paid one.
+**Buy the domain, then follow `runbooks/domain-setup.md`.** `melatickets.com` and
+`melatickets.co.uk`, at Cloudflare Registrar, both confirmed free at Verisign and Nominet
+(decision 388). Every short `mela.*` is taken, `mela.co.uk` included, and `mela.tickets` renews at
+$350 to $760 a year. The runbook is the whole job: Cloudflare DNS, the three Vercel projects,
+Railway's `CNAME` **and** `TXT`, the env vars on both hosts, Resend on `mail.`, Email Routing for
+`support@`, the `.co.uk` redirect, and ten proofs at the end. **Every record is DNS only** — a
+proxied one breaks Vercel, Railway and Resend, each in a way that hides its own cause.
 
-**The whole stack is up.** `api`, `worker` and `redis` are all SUCCESS on Railway, and
-`/health/ready` answers 200 with `database: up`, `redis: up` and a live worker heartbeat. The api
-had been starting perfectly and then being killed, because **`PORT` was unset** so Railway's health
-check never found the port — a clean startup followed by `Stopping Container`, and nothing in the
-logs to say why. `RELEASE` is empty: `${{RAILWAY_GIT_COMMIT_SHA}}` resolved to nothing.
+**It is what Stage 1 is blocked on.** Resend delivers only to its own account's address until a
+domain is verified, so no stranger can be sold a ticket, and an unset `SUPPORT_EMAIL` means four
+platform emails queue a notice and drop it (330). **Still also true: no paid checkout has got past
+"Your details"**, because the seeded organisation has no real Stripe account (doc 20).
 
-**All three frontends answer 200, and signing in works.** It used to bounce back, because the apps
-and the API are on unrelated public-suffix domains and the `sameSite: "lax"` cookie was stored
-cross-site and never sent back. **Each app now proxies `/v1` through its own origin**, making the
-cookie first-party with no domain needed (doc 20), proven by `pnpm test:e2e` before it shipped.
-`admin@mela.com` is a platform ADMIN and owns both demo organisations.
+**Then the release gate's own proof**: `BUYERS=100 CAPACITY=1 pnpm load:oversell` against the
+deployed API — exactly one sale, or stop.
 
-**R2 is set up and all 15 required variables are in place** on both services: `mela-uploads` with
-CORS and a one-day lifecycle rule, `mela-public` with a managed public domain. The pre-deploy
-migration runs, after decision 387 found Railway execs that string as argv, so `cd … && …` could
-never work. Two demo events are loaded and render. **Next: the release gate's own proof**,
-`BUYERS=100 CAPACITY=1 pnpm load:oversell` against the deployed API — exactly one sale, or stop.
-
-**Stage 1 cannot sell to a stranger**: Resend delivers only to its own account's address until a
-domain is verified, and **no paid checkout has got past "Your details"** (doc 20).
-
-**Going public now waits on the name, not on the code.** The history is clean and GitHub has
-forgotten the old objects (decision 383). What is left is doc 16's **trademark question** for "Mela"
-in classes 35, 41 and 42, which is a solicitor's and marked *before the name is used publicly*.
-Decision 020 wants it public; CodeQL stays skipped while it is private, by design.
+**Going public still waits on the name.** Owning the domain is not clearance: doc 16's **trademark
+question** for "Mela" in classes 35, 41 and 42 is a solicitor's, and marked *before the name is used
+publicly*. Decision 020 wants the repository public; CodeQL stays skipped while it is private.
 
 **The event page's LCP** is the open engineering question: 3.87s stored, 4.72s over three runs
-against 2.0s — request contention, not script weight (docs 11, 20). **Doc 16 marks fourteen launch
+against 2.0s — request contention, not script weight (docs 11, 20). **Doc 16 marks thirteen launch
 blockers**, all the owner's.
 
 ## Local data and test data

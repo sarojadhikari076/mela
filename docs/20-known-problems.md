@@ -51,14 +51,16 @@ the rule goes in the doc that owns it.
   capacity, and a device that blocks `localStorage` looks new each time.
 - **Platform actions email nobody until `SUPPORT_EMAIL` exists** (decision 330). Suspending an
   organisation, taking an event down, disabling an account and resetting 2FA each queue a notice
-  that the handler drops with a log line. It needs a domain and a support address first (doc 16).
+  that the handler drops with a log line. `runbooks/domain-setup.md` step 6 is the fix: Cloudflare
+  Email Routing forwards `support@melatickets.com` to a real inbox for free.
 - **Apple sign-in has never run.** Apple only returns to HTTPS on a registered domain, so it is
   proven at staging and needs the Apple Developer Program. Its client secret is made at boot and
   lasts 180 days, so the API must restart within that (doc 16).
 - **Resend has never sent a real email from this codebase.** The transport is unit-tested against a
   stubbed `fetch`; email goes to Mailpit wherever `RESEND_API_KEY` is unset (decisions 096, 302).
   Until a domain is verified Resend delivers only to the Resend account's own address, so a real
-  buyer would get nothing. Emails have only been seen in Mailpit and a browser — Gmail, Outlook and
+  buyer would get nothing. `runbooks/domain-setup.md` step 5 has the records, the `mail.` subdomain
+  and the DMARC record Resend does not generate for you. Emails have only been seen in Mailpit and a browser — Gmail, Outlook and
   Apple Mail render differently and none has been tried.
 
 ## Performance
@@ -381,7 +383,7 @@ Each row is a thing the product does not do, with what a reader needs to know be
 | The audit log covers team changes, event lifecycle and scheduling, promo codes, fee mode, VAT, order actions and exports only | Ticket price changes and other event edits are not recorded. Each new action must call `AuditLog.record` in its own transaction |
 | The audit log keeps personal data with no retention rule | Doc 16 has it with the solicitor |
 | IP addresses depend on `TRUSTED_PROXIES` | Unset, the API trusts no forwarded address, which is right locally. Behind a host's proxy it must be set at the release gate (doc 10), or every audit entry and limit uses the proxy's address — including the per-address hold limit, so the tenth open checkout anywhere would refuse everyone |
-| Not wired up yet, on purpose | The parent-domain session cookie (`crossSubDomainCookies`), needed once the dashboard and API are on separate subdomains, and HSTS on the Next apps, which comes from the host |
+| Not wired up yet, on purpose | The parent-domain session cookie (`crossSubDomainCookies`). Decision 388 keeps the `/v1` proxy instead, so the only thing the cookie would buy is one sign-in covering `app.` and `door.` rather than one each. Also HSTS on the Next apps, which comes from the host |
 | The storefront and door app allow inline scripts | Their pages are cached, so they cannot carry a nonce (decision 280). The policy still limits where scripts, frames and connections come from, and stops framing. Next's hash-based SRI is experimental |
 
 ### Live updates and the platform console
@@ -447,7 +449,7 @@ These do not block local development. Each is needed at the point shown.
 |---|---|
 | A Stripe test-mode Connect account on the seeded organisation, so a paid checkout can be seen at all (doc 17) | Now |
 | Google OAuth client id and secret, in `.env` (doc 17) | Google sign-in, now |
-| The domain the docs should name (doc 16) | Now — `SUPPORT_EMAIL`, Resend and the legal pages all wait on it |
+| Buy `melatickets.com` and `melatickets.co.uk` at Cloudflare Registrar, then follow `runbooks/domain-setup.md` (decision 388) | Now — Resend, `SUPPORT_EMAIL` and the legal pages all wait on it |
 | Trademark clearance for "Mela" in classes 35, 41 and 42 (doc 16) | Before the name is used publicly |
 | Whether a `DataGrid` becomes cards below `sm` (doc 16) | Before real organisers |
 | Choose whether buyers may use Klarna, Revolut Pay, Amazon Pay and Pay by Bank | Before release |

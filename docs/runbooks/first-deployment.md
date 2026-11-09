@@ -9,7 +9,7 @@ vendor's documentation, so expect to correct it as you go — and please correct
 
 | | Why it blocks |
 |---|---|
-| A domain | Resend will not deliver to anyone but you until a domain is verified, so a real buyer gets no ticket. Cookies cannot span subdomains. Apple sign-in and wallets need HTTPS on a registered domain |
+| A domain | Resend will not deliver to anyone but you until a domain is verified, so a real buyer gets no ticket. Cookies cannot span subdomains. Apple sign-in and wallets need HTTPS on a registered domain. **`domain-setup.md` is that job, start to finish** |
 | A decision on the trading entity | A UK trading website must name it, and the legal pages show nothing until `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS` are set |
 | Accounts: GitHub, Vercel, Railway, Neon, Cloudflare, Resend, Sentry, Stripe | Each step below needs one |
 | A password manager entry for every secret below | `TICKET_SIGNING_SECRET` especially: lose it and every ticket is void |
@@ -199,7 +199,8 @@ API uses them for CORS, for sign-in redirects, and for every link in every email
 
 In Resend: verify the sending domain, and send from a subdomain such as `mail.yourdomain`, so a
 bounce cannot hurt the main domain's reputation. Add SPF, DKIM and DMARC exactly as Resend gives
-them.
+them. **`domain-setup.md` step 5 has the records and the traps**, including DMARC, which Resend
+does not generate for you.
 
 **Set `EMAIL_FROM`.** It defaults to `hello@mela.local`, which can never deliver, so production now
 refuses to boot on a reserved domain rather than failing later at Resend (decision 386). Before a

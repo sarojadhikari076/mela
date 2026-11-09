@@ -45,7 +45,7 @@ describe('ProblemDetailsFilter', () => {
     expect(status).toBe(409);
     expect(contentType).toBe('application/problem+json');
     expect(body).toEqual({
-      type: 'https://mela.co.uk/errors/insufficient-capacity',
+      type: 'https://melatickets.com/errors/insufficient-capacity',
       title: 'Not enough tickets left',
       status: 409,
       code: 'INSUFFICIENT_CAPACITY',

@@ -15,7 +15,7 @@ import { ZodError } from 'zod';
 
 import { DomainError } from '../errors/domain-error.js';
 
-const PROBLEM_TYPE_BASE = 'https://mela.co.uk/errors';
+const PROBLEM_TYPE_BASE = 'https://melatickets.com/errors';
 
 type ProblemBody = Omit<Problem, 'type' | 'requestId'>;
 

@@ -1,0 +1,313 @@
+# Setting up the domain
+
+Mela's addresses, from two unregistered names to HTTPS on every app, email a stranger can receive,
+and a session that survives a sign-in. Everything here is done once.
+
+**You are in the right place if** the apps still answer on `*.vercel.app` and the API on
+`*.up.railway.app`, Resend delivers only to your own address, or `SUPPORT_EMAIL` is unset.
+
+Nothing in this file has ever been run. It is written from each vendor's current documentation and
+from this repository's own configuration, so expect to correct it as you go — and please correct it
+as you go.
+
+## What you have at the end
+
+| Address | What answers | Where it is hosted |
+|---|---|---|
+| `melatickets.com` | The storefront, and every buyer's link | Vercel, `apps/web` |
+| `www.melatickets.com` | A redirect to the apex | Vercel |
+| `app.melatickets.com` | The organiser dashboard | Vercel, `apps/dashboard` |
+| `door.melatickets.com` | The door scanner | Vercel, `apps/door` |
+| `api.melatickets.com` | The API | Railway, the `api` service |
+| `mail.melatickets.com` | Nothing you visit. The sending domain for every email | Resend |
+| `melatickets.co.uk` | A redirect to `melatickets.com` | Cloudflare |
+
+The name was chosen in doc 14, decision 388. Both names were confirmed free at Verisign and Nominet
+before it was taken; every short `mela.*` is registered to somebody else, `mela.co.uk` included.
+
+**`mela.tickets` was rejected on price,** not on taste: the registry prices `.tickets` as a premium
+TLD at roughly $310 the first year and $350 to $760 every year after, forever.
+
+## Before you start
+
+| | Why |
+|---|---|
+| A Cloudflare account | You already have one, for R2. The registrar, DNS and the mail forwarding all live in it |
+| A card on it | About £9-10 a year for the `.com` and a few pounds for the `.co.uk`, at cost. Billing is yours; Claude is never given a card |
+| The Vercel and Railway dashboards open | Both hand you values that cannot be guessed, for the reason in each step |
+
+### The one rule that breaks everything
+
+**Every record in this runbook is DNS only — the grey cloud, never the orange one.** Cloudflare's
+proxy in front of these hosts breaks each of them differently, and none of the three failures names
+its cause:
+
+- **Vercel** issues the certificate itself. Proxied, with Cloudflare's SSL/TLS mode on **Flexible**,
+  the apex answers `ERR_TOO_MANY_REDIRECTS`.
+- **Railway** detects the proxy and tells you so, after the domain has already failed to verify.
+- **Resend** will not verify a proxied `CNAME` at all, and says so in its own documentation.
+
+When something in this file does not work, check the cloud is grey before you check anything else.
+
+## 1. Buy the two names
+
+Cloudflare dashboard → **Domain Registration** → **Register Domains**. Buy `melatickets.com` and
+`melatickets.co.uk`. Each one arrives as a zone with Cloudflare's own nameservers already set, so
+there is nothing to delegate and nothing to wait for.
+
+**The `.co.uk` may not be buyable there.** Cloudflare's documentation confirms it *transfers* `.uk`,
+`.co.uk`, `.org.uk` and `.me.uk`, and lists `co.uk` among its supported TLDs, but whether new
+registrations are open has moved around since the rollout. If the search comes back empty, buy it at
+any UK registrar, then add it to Cloudflare as a zone and set the registrar's nameservers to the two
+Cloudflare gives you. Nothing else in this runbook changes — only the `.com` is load-bearing.
+
+Turn on **WHOIS privacy** (it is free and on by default) and **auto-renew**. A ticketing platform
+whose domain lapses stops selling and stops delivering tickets in the same minute.
+
+**Proof:** `dig +short NS melatickets.com` answers with two `*.ns.cloudflare.com` names.
+
+## 2. The three apps, on Vercel
+
+Do this for each of the three projects, in this order: **add the domain to the project first, then
+read the records off Vercel.**
+
+| Vercel project | Domain to add |
+|---|---|
+| web (storefront) | `melatickets.com`, and `www.melatickets.com` |
+| dashboard | `app.melatickets.com` |
+| door | `door.melatickets.com` |
+
+Project → **Settings** → **Domains** → **Add**. Vercel then shows you the exact record it wants.
+
+**Do not paste an IP address out of a guide, including this one.** Vercel assigns anycast addresses
+**per project**: many show `76.76.21.21`, newer ones show addresses like `216.198.79.1`, and a value
+copied from another project leaves the domain stuck on *Invalid Configuration* or *DNS Change
+Required* — a status that reads like a DNS fault rather than a wrong number. The same is true of the
+`CNAME` targets, which are per-project hostnames like `d1d4fc829fe7bc7c.vercel-dns-017.com`.
+
+So the records are, with **Vercel's own values** in the right-hand column:
+
+| Type | Name | Value | Proxy |
+|---|---|---|---|
+| `A` | `@` | The apex `A` value shown in the web project's Settings → Domains | DNS only |
+| `CNAME` | `www` | The `www` target shown in the same place | DNS only |
+| `CNAME` | `app` | The target shown in the dashboard project | DNS only |
+| `CNAME` | `door` | The target shown in the door project | DNS only |
+
+Remove any other `A` or `AAAA` record on the apex first. Cloudflare will have added none, but a
+parked-domain record is the kind of thing that survives a purchase.
+
+Then make the apex the primary domain on the web project and **redirect `www` to it**, so there is
+one canonical address for share cards, emails and Stripe. Vercel prefers `www` as primary, because a
+`CNAME` gives it more routing freedom than a fixed `A` record; the apex is the better brand and the
+`A` record is supported, so this takes the apex deliberately.
+
+**Proof:** `melatickets.com`, `app.` and `door.` each answer 200 over HTTPS with a valid
+certificate, `www` answers a redirect to the apex, and `vercel certs ls` lists a certificate.
+
+## 3. The API, on Railway
+
+Railway's `api` service → **Settings** → **Public Networking** → **+ Custom Domain** →
+`api.melatickets.com`. Railway hands you **two** records.
+
+| Type | Name | Value | Proxy |
+|---|---|---|---|
+| `CNAME` | `api` | The `*.up.railway.app` target Railway shows | DNS only |
+| `TXT` | As Railway shows it | The verification token Railway shows | n/a |
+
+**Both are required, and leaving out the `TXT` fails in the most misleading way there is:** the
+`CNAME` resolves, the domain looks right, and every request answers **404**. Railway will not route
+traffic to a domain it has not confirmed you own, so a missing `TXT` record looks exactly like a
+broken application. Railway publishes no static IP, so there is no `A` record to fall back on.
+
+Wait for the green tick beside the domain before going on.
+
+**Proof:** `curl https://api.melatickets.com/health/ready` answers 200, with `database: up`,
+`redis: up` and a live worker heartbeat.
+
+## 4. Point everything at the new addresses
+
+Until this step the apps are reachable on the new names and still talking to the old ones.
+
+**On Vercel**, per project:
+
+| Project | Set |
+|---|---|
+| web | `API_URL=https://api.melatickets.com`, `WEB_URL=https://melatickets.com`, `DASHBOARD_URL=https://app.melatickets.com` |
+| dashboard | `API_URL=https://api.melatickets.com`, `WEB_URL=https://melatickets.com`, `DOOR_URL=https://door.melatickets.com` |
+| door | `API_URL=https://api.melatickets.com` |
+
+**Never set `NEXT_PUBLIC_API_URL`.** It is an empty string on purpose. Each app's `next.config.ts`
+reads `API_URL` at build time and proxies `/v1` to it, so the browser only ever calls the app's own
+origin and the session cookie stays first-party. Setting it sends the browser straight to the API
+and breaks sign-in in the exact way doc 20 describes. A shared parent domain would now make a
+cross-site cookie workable, but the proxy already works and is proven by `pnpm test:e2e`, so this
+changes nothing in the code.
+
+**On Railway**, on both the `api` and `worker` services:
+
+```
+WEB_URL=https://melatickets.com
+DASHBOARD_URL=https://app.melatickets.com
+DOOR_URL=https://door.melatickets.com
+```
+
+The API uses these three for CORS, for the `OriginGuard`'s CSRF check, for Better Auth's trusted
+origins and sign-in redirects, and for every link in every email. A stale value here does not fail
+at boot: it fails later, as a 403 on a form submission or a link in a buyer's inbox pointing at
+`*.vercel.app`.
+
+`STRIPE_WALLET_DOMAIN` needs nothing. It defaults to `WEB_URL`'s host, and the account refresh
+registers it on each connected account within the hour.
+
+**Redeploy all five services**, because Next.js reads `API_URL` at build time and the Vercel
+projects will not pick it up otherwise.
+
+**Proof:** sign in at `app.melatickets.com`, reload, and stay signed in. Then open an event's public
+page from the dashboard and land on `melatickets.com`.
+
+## 5. Email that reaches a stranger
+
+This is the step that turns a demo into a product. Until it is done Resend delivers only to the
+address your Resend account was created with, so a real buyer gets no ticket.
+
+Resend → **Domains** → **Add Domain** → `mail.melatickets.com`.
+
+**Send from the subdomain, not the apex.** A bounce or a spam complaint damages the reputation of
+the domain that sent it, and keeping that off `melatickets.com` means a bad week for marketing mail
+can never stop a ticket arriving.
+
+Resend generates the records — a `TXT` for SPF, `CNAME`s for DKIM, and an `MX` on the sending
+subdomain pointing at `feedback-smtp.<region>.amazonses.com`. **Copy and paste them; do not retype
+them, and do not proxy the `CNAME`s.** The `MX` on `mail.` does not conflict with mail on the apex,
+because it applies only to that subdomain.
+
+Then add DMARC yourself, which Resend does not generate:
+
+| Type | Name | Value |
+|---|---|---|
+| `TXT` | `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@melatickets.com` |
+
+Start at `p=none` and read the reports. Tighten to `p=quarantine` only once they are clean —
+publishing a policy your own mail fails is how you make every ticket email disappear silently.
+
+Then set, on both Railway services:
+
+```
+EMAIL_FROM=tickets@mail.melatickets.com
+EMAIL_FROM_NAME=Mela
+```
+
+Production refuses to boot while `EMAIL_FROM` is on a reserved domain such as the default
+`hello@mela.local` (decision 386), so a successful boot is itself part of the proof.
+
+**Proof:** buy a ticket as a stranger. Use an address that is not your Resend account's, and read
+the confirmation in **Gmail, Outlook and Apple Mail** — none of the three has ever been tried, and
+they render differently (doc 20).
+
+## 6. A mailbox to reply to
+
+Four settings want an address a person actually reads. Cloudflare **Email Routing** forwards them to
+your own inbox for free, and needs no mail host.
+
+Cloudflare → the `melatickets.com` zone → **Email** → **Email Routing** → **Get started**. It adds
+its own `MX` and `TXT` records to the apex; accept them. They do not clash with step 5, which is on
+`mail.`.
+
+Create forwarding addresses for `support@`, `privacy@` and `dmarc@`, all pointing at your own inbox.
+Verify the destination from the mail Cloudflare sends you.
+
+Then set, on both Railway services:
+
+```
+SUPPORT_EMAIL=support@melatickets.com
+EMAIL_REPLY_TO=support@melatickets.com
+```
+
+and on the Vercel **web** project:
+
+```
+LEGAL_CONTACT_EMAIL=support@melatickets.com
+LEGAL_PRIVACY_EMAIL=privacy@melatickets.com
+```
+
+`SUPPORT_EMAIL` is what unblocks the four platform emails that currently queue a notice and drop it
+with a log line: suspending an organisation, taking an event down, disabling an account and
+resetting two-step verification (decision 330). Each of those tells somebody something of theirs has
+stopped working, and one with nowhere to reply is worse than no email at all, which is why it was
+built behind this setting.
+
+The two `LEGAL_` values have defaults, and a default is not good enough here: the privacy page says
+"Email ... about anything on this page", so an unset value publishes an address on a domain you do
+not own. Set them.
+
+**The legal pages still name no company.** `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS` wait on
+the trading entity, which is a separate launch blocker in doc 16, and the pages show nothing where
+the details belong until they are set.
+
+## 7. The .co.uk
+
+Nothing is hosted on it. It exists so nobody else sells tickets under the name in your home market,
+and so a typed `.co.uk` finds you.
+
+A redirect rule only runs on proxied traffic, so the zone needs a record to match against even
+though no server exists. Cloudflare's own documentation gives the shape: `192.0.2.1`, from the
+RFC 5737 documentation range, which exists to be unreachable.
+
+| Type | Name | Value | Proxy |
+|---|---|---|---|
+| `A` | `@` | `192.0.2.1` | **Proxied** — the orange cloud |
+| `A` | `www` | `192.0.2.1` | **Proxied** |
+
+This is the only place in this runbook that is proxied, and it is proxied *because* nothing is
+there: Cloudflare answers the request itself and never looks for an origin.
+
+Then the `melatickets.co.uk` zone → **Rules** → **Redirect Rules** → **Create rule**:
+
+- **When incoming requests match**, wildcard pattern, Request URL `http*://*melatickets.co.uk/*`
+- **Then**, Target URL `https://melatickets.com/${2}`, status **301**, **Preserve query string** on
+
+`${2}` is the third wildcard — the path — so a link keeps its path and its query across the
+redirect. The pattern covers `www` and any other subdomain in one rule.
+
+**Proof:** `curl -I https://melatickets.co.uk/o/riverside` answers 301 to the `.com`.
+
+## 8. What the domain unlocks elsewhere
+
+| | What to do |
+|---|---|
+| **Google sign-in** | In the Google Cloud console, create the `Mela production` client with `https://app.melatickets.com` as the origin and `https://api.melatickets.com/v1/auth/callback/google` as the redirect URI, then **Publish app** under Audience. Google wants the privacy and terms links on Branding first, and they now exist |
+| **Apple sign-in** | Needs the Apple Developer Program, £79 a year. The Services ID's domain is `api.melatickets.com`, with no `https://`. It has never run, because Apple only returns to HTTPS on a registered domain (doc 17) |
+| **Apple Pay and Google Pay** | Nothing to do. The API registers `WEB_URL`'s host on each connected account at the next refresh and saves it in `payment_account.wallet_domain`. If Stripe shows Apple Pay inactive, download its association file from the account's **Payment method domains** page, save it as `apps/web/public/.well-known/apple-developer-merchantid-domain-association`, and deploy (decision 250) |
+| **Turnstile** | Cloudflare Turnstile is built and switched off (decision 331). The site is now on Cloudflare, so a widget and its two keys are a few clicks, and nothing currently proves a buyer is a person |
+
+## 9. Proof the whole thing works
+
+In order. Each one has failed for somebody for a reason this runbook explains.
+
+1. `dig +short NS melatickets.com` → two Cloudflare nameservers.
+2. All four app addresses answer 200 over HTTPS, with a valid certificate.
+3. `curl https://api.melatickets.com/health/ready` → 200, `database: up`, `redis: up`, a worker
+   heartbeat, and the right `version`.
+4. Sign in at `app.melatickets.com`, reload, still signed in.
+5. A form submission in the dashboard succeeds — that is `OriginGuard` accepting the new origin.
+6. An event cover renders on both the storefront and the dashboard. Two different Content Security
+   Policies, and the dashboard's needs `STORAGE_PUBLIC_URL` and `STORAGE_ENDPOINT` both set.
+7. Resend shows `mail.melatickets.com` **verified**.
+8. A full paid checkout as a stranger, on an address that is not your Resend account's, and the
+   ticket arrives. Read it in Gmail, Outlook and Apple Mail.
+9. Scan that ticket in the door app at `door.melatickets.com`, on a phone, over HTTPS.
+10. `BUYERS=100 CAPACITY=1 pnpm load:oversell` against the deployed API: exactly one sale.
+
+## What this does not fix
+
+- **One sign-in does not cover `app.` and `door.`.** Each app's cookie is first-party to its own
+  origin, by the proxy's design, so door staff sign in to the door app separately. Now that the apps
+  share a parent domain, Better Auth's `crossSubDomainCookies` would make one session cover both —
+  doc 20 lists it as deliberately not wired up, and it is a code change with tests, not a setting
+  here.
+- **The name is not cleared.** Owning `melatickets.com` is not a trademark, and doc 16 still marks
+  clearance for "Mela" in classes 35, 41 and 42 as a launch blocker: the word is an ordinary noun
+  for a gathering, which is exactly what makes a weak mark. A domain is cheap insurance against
+  losing the name while that is settled, and it is not the clearance.
+- **The repository stays private** until the name is settled (decision 383).

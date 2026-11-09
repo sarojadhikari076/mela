@@ -70,7 +70,6 @@ decision in doc 14 if it changes the design.
 
 | Question | Owner | Needed by |
 |---|---|---|
-| 🔴 Which domain is Mela's? Every single-word `.com` and `.co.uk` is taken, and the three best-designed platforms in this market all run on non-`.com` domains (`dice.fm`, `lu.ma`, `shotgun.live`). Nothing in the code needs it — `WEB_URL` is an environment variable — but doc 17 and `runbooks/first-deployment.md` should name one, and `SUPPORT_EMAIL`, Resend and the legal pages all wait on it | Saroj | Release gate |
 | 🔴 Trademark clearance for "Mela" in classes 35, 41 and 42 across the UK, EU and Nepal. Desk research cannot settle it, and the word being an ordinary noun for a gathering is exactly why: a term that describes the goods is a weak mark. There are 1,435 UK Companies House matches and a dissolved MELA EVENTS LTD | Solicitor or trademark attorney | Before the name is used publicly |
 | 🔴 Trading entity: limited company or sole trader. The legal pages name no company until it exists | Saroj, with an accountant | Before M2 |
 | 🔴 Are the refund policy options and the wording "You must refund everyone if you cancel" right for UK consumer law, including the "No refunds" option? | Solicitor | Before M3 |

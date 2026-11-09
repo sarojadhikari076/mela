@@ -129,11 +129,15 @@ Already set up. `docs/STATUS.md` and `.env.example` describe them, and `pnpm str
 
 `runbooks/first-deployment.md` is the deployment itself, and assumes the accounts below exist.
 
-**None of this needs a domain, on purpose.** Resend delivers only to the account's own address until
-a sending domain is verified (doc 10), and doc 16 marks trademark clearance for "Mela" as needed
-*before the name is used publicly*. So the whole stack can be stood up and proved on the vendors'
-own addresses, and the name and the domain wait for the solicitor instead of being paid for ahead of
-them.
+**Stage 1 needs no domain, on purpose.** Resend delivers only to the account's own address until a
+sending domain is verified (doc 10), so the whole stack can be stood up and proved on the vendors'
+own addresses.
+
+**Stage 2 is the domain, and decision 388 settled which:** `melatickets.com`, with
+`melatickets.co.uk` beside it, at Cloudflare Registrar. `runbooks/domain-setup.md` is that job start
+to finish. Buying it does **not** wait on doc 16's trademark question — a registration is not use of
+the name in public, and £10 a year holds the name while the solicitor answers — but *using* the name
+publicly still does.
 
 ### Stage 1: the stack, on vendor addresses
 
@@ -177,7 +181,7 @@ Claude is never given a card.
 | | What it blocks |
 |---|---|
 | Trademark clearance for "Mela" | Using the name publicly at all. The repository stays private until it is settled |
-| A domain, once the name is cleared | Real email to anyone but you, Sign in with Apple, the wallet buttons, HTTPS end to end |
+| **The domain** — buy `melatickets.com` and `melatickets.co.uk`, then follow `runbooks/domain-setup.md` | Real email to anyone but you, `SUPPORT_EMAIL`, the legal pages' contact addresses, Sign in with Apple, the wallet buttons, HTTPS end to end |
 | The trading entity | The legal pages, which show nothing until `LEGAL_ENTITY_NAME` and `LEGAL_ENTITY_DETAILS` are set |
 | Apple Developer Program, £79 a year | Sign in with Apple, and nothing else. It is all four `APPLE_` values or none, so skipping it is safe |
 | Live Stripe keys | Taking real money. The schema refuses a live key outside production |

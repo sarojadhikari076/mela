@@ -59,7 +59,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             )}
             <dl className="flex flex-col gap-4">
               {/*
-                The slug alone, not mela.co.uk/o/<slug>: doc 05 reserves that address for the
+                The slug alone, not melatickets.com/o/<slug>: doc 05 reserves that address for the
                 organiser profile, and until that page exists, showing it hands every organiser a
                 link that can't be opened. It never changes with the name, because links to an
                 address that moves break.
