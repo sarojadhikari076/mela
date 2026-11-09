@@ -87,32 +87,26 @@ the rule goes in the doc that owns it.
   domain changes the required `CNAME` target, so re-read it before blaming DNS
   (`runbooks/domain-setup.md` step 3).
 
-- **The storefront serves a build older than every piece of the domain work.** `/privacy` publishes
-  `privacy@mela.co.uk` and the "Start selling, free" button points at `mela-dashboard-nine.vercel.app`.
-  **Two causes, and the first was a process failure worth naming:** the Vercel half of the env
-  cutover was written as a script and never run — only Railway's half was done, which is why
-  sign-in started working while every *link* stayed stale. `WEB_URL` and `DASHBOARD_URL` are now
-  set on `mela-web`, `WEB_URL` and `DOOR_URL` on `mela-dashboard`, each **verified by reading them
-  back rather than trusting the write's own reply**. `API_URL` stays on Railway's generated URL
-  while the custom hostname has no certificate.
+- ~~**The storefront served a build older than the domain work.**~~ **Fixed and verified from the
+  rendered HTML**: `/privacy` names `privacy@melatickets.com`, the organiser links point at
+  `app.melatickets.com`, and no `*.vercel.app` string survives on the page. Three diagnoses, two
+  wrong, and all three were real faults worth knowing about:
 
-  **The second cause still blocks it:** `vercel.json` sets `ignoreCommand: npx turbo-ignore
-  --fallback=HEAD^1`, which compares against the last *successful* deployment. `mela-web` has never
-  had one, so it falls back to `HEAD^1` and cancels unless that single commit touched `apps/web`.
-  Every deployment in the chain is CANCELED. **A commit touching `apps/web` is what breaks the
-  cycle**, after which comparisons work normally. A redeploy by id cannot: `projectSettings`
-  overrides the ignore step only on a fresh build from git.
+  1. **The Vercel env cutover was written as a script and never run** — only Railway's half was
+     done, which is why sign-in started working while every rendered *link* stayed stale. Set now
+     and verified by reading the values back, not by trusting the write's own reply.
+  2. **`turbo-ignore` cancels a build when nothing in that app changed**, and `mela-web` had never
+     had a successful deployment to compare against, so it fell back to `HEAD^1` and cancelled
+     everything. A commit touching `apps/web` broke the cycle; a redeploy by id never can, because
+     `projectSettings` overrides the ignore step only on a fresh build from git.
+  3. **The actual cause: `turbo.json` ran tasks in strict env mode** with `typecheck` declaring no
+     variables and `build` omitting `LEGAL_*`, so `LEGAL_PRIVACY_EMAIL` was stripped from every
+     build however often it was set on the host (decision 390).
 
-  **The real cause was neither of those, and it was `turbo.json`.** Strict env mode gives a task
-  only the variables it declares; `typecheck` declared none and `build` omitted `LEGAL_*`, so
-  `LEGAL_PRIVACY_EMAIL` was stripped from every build no matter how often it was set on the host.
-  All fifteen build-time variables are now declared on both tasks (decision 390).
-
-  **What guards it now.** Decision 389 refuses a production storefront build missing `API_URL`,
-  `WEB_URL`, `DASHBOARD_URL` or `STORAGE_PUBLIC_URL`, naming the setting and what it would have
-  broken. **It would not have caught the `LEGAL_*` bug** — those are optional by design, and it
-  does not catch a *stale* value either, only an absent one. A wrong URL still builds happily, so
-  the proof is still looking at the rendered page.
+  **What guards it now, and what does not.** Decision 389 refuses a production storefront build
+  missing `API_URL`, `WEB_URL`, `DASHBOARD_URL` or `STORAGE_PUBLIC_URL`. **It would not have caught
+  the `LEGAL_*` bug** — those are optional by design — and it does not catch a *stale* value, only
+  an absent one. A wrong URL still builds happily, so the proof is always the rendered page.
 
 ## Performance
 
