@@ -38,9 +38,8 @@ cost — an unset `PORT`, an empty `RELEASE`, an argv pre-deploy, the cross-site
 storefront renders the domain everywhere — the cause was **`turbo.json`'s strict env mode**
 stripping `LEGAL_*` from every build (389, 390).
 
-**`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`. **Do not re-test the DNS** (doc 20);
-it blocks nothing. **Railway is on the entry plan**, and **its API token cannot write
-credential-shaped values** — set every secret by hand and read it back (doc 20).
+**`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`; **don't re-test the DNS**. **Railway
+is on the entry plan and its API refuses writes unpredictably** — set secrets by hand (doc 20).
 
 **A paid checkout has run on the deployment** — Connect onboarding done and Stripe shows
 `application_fee.created`, so the platform fee works. Completion is **synchronous** via
