@@ -20,6 +20,14 @@ if (existsSync(rootEnvFile)) {
 /**
  * What the storefront bakes in, and will not build without. `@mela/ui/required-build-env` says why.
  * `next dev` is left forgiving on purpose: a missing value there is visible in seconds.
+ *
+ * **This also fires during `lint` and `typecheck`**, because both run `next typegen`, which loads
+ * this file. There is no way to tell them apart from here — during `next build` and during
+ * `next typegen` alike, `NEXT_PHASE` is undefined and `NODE_ENV` is `production` (measured, after
+ * a `NEXT_PHASE` gate silently disabled the guard altogether and let a blank `DASHBOARD_URL`
+ * build). So every task that loads this config needs the settings, which is why `turbo.json`
+ * declares them on `lint`, `typecheck` and `build`, and why CI copies `.env.example` before
+ * running them — the same thing a fresh clone does.
  */
 const REQUIRED = {
   API_URL: 'the browser calls this app and Next proxies /v1 to it, so without it every call 404s',

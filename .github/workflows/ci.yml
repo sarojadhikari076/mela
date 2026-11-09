@@ -32,6 +32,10 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # `lint` and `typecheck` run `next typegen`, which loads each app's next.config.ts, and the
+      # storefront's refuses a production build without its settings (decision 389). The same file
+      # a fresh clone develops against, as the budget job below already does.
+      - run: cp .env.example .env
       - run: pnpm format:check
       - name: Fail if a migration needs a newer PostgreSQL than we deploy on
         run: pnpm check:migrations

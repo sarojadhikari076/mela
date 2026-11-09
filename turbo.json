@@ -31,7 +31,24 @@
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "env": [
+        "NODE_ENV",
+        "API_URL",
+        "WEB_URL",
+        "DASHBOARD_URL",
+        "DOOR_URL",
+        "STORAGE_PUBLIC_URL",
+        "STORAGE_ENDPOINT",
+        "LEGAL_ENTITY_NAME",
+        "LEGAL_ENTITY_DETAILS",
+        "LEGAL_CONTACT_EMAIL",
+        "LEGAL_PRIVACY_EMAIL",
+        "TURNSTILE_SITE_KEY",
+        "SENTRY_DSN",
+        "SENTRY_TRACES_SAMPLE_RATE",
+        "RELEASE"
+      ]
     },
     "typecheck": {
       "dependsOn": ["^build"],
