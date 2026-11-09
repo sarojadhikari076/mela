@@ -449,7 +449,8 @@ These do not block local development. Each is needed at the point shown.
 |---|---|
 | A Stripe test-mode Connect account on the seeded organisation, so a paid checkout can be seen at all (doc 17) | Now |
 | Google OAuth client id and secret, in `.env` (doc 17) | Google sign-in, now |
-| Buy `melatickets.com` and `melatickets.co.uk` at Cloudflare Registrar, then follow `runbooks/domain-setup.md` (decision 388) | Now — Resend, `SUPPORT_EMAIL` and the legal pages all wait on it |
+| **A Cloudflare API token with `Zone → DNS → Edit`.** The `CLOUDFLARE_API_TOKEN` in `.env.deploy` is rejected by every Cloudflare endpoint, R2 included, so it is expired or mistyped rather than merely under-scoped. The deployment's R2 is unaffected, because that uses the separate S3 access keys | Now — all ten DNS records wait on it |
+| Buy `melatickets.co.uk` and do step 7 of `runbooks/domain-setup.md` | At launch — the owner's call (decision 388) |
 | Trademark clearance for "Mela" in classes 35, 41 and 42 (doc 16) | Before the name is used publicly |
 | Whether a `DataGrid` becomes cards below `sm` (doc 16) | Before real organisers |
 | Choose whether buyers may use Klarna, Revolut Pay, Amazon Pay and Pay by Bank | Before release |

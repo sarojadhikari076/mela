@@ -20,13 +20,17 @@ as you go.
 | `door.melatickets.com` | The door scanner | Vercel, `apps/door` |
 | `api.melatickets.com` | The API | Railway, the `api` service |
 | `mail.melatickets.com` | Nothing you visit. The sending domain for every email | Resend |
-| `melatickets.co.uk` | A redirect to `melatickets.com` | Cloudflare |
+| `melatickets.co.uk` | A redirect to `melatickets.com` | Cloudflare — **not registered yet**, see step 7 |
 
 The name was chosen in doc 14, decision 388. Both names were confirmed free at Verisign and Nominet
 before it was taken; every short `mela.*` is registered to somebody else, `mela.co.uk` included.
 
 **`mela.tickets` was rejected on price,** not on taste: the registry prices `.tickets` as a premium
 TLD at roughly $310 the first year and $350 to $760 every year after, forever.
+
+**`melatickets.com` was registered on 9 November 2026** and is live on Cloudflare's `paityn` and
+`eric` nameservers. **`melatickets.co.uk` was deliberately left for launch** — nothing here needs it,
+and step 7 is the only step that does.
 
 ## Before you start
 
@@ -49,7 +53,34 @@ its cause:
 
 When something in this file does not work, check the cloud is grey before you check anything else.
 
-## 1. Buy the two names
+## The records, in full
+
+These are the values the three vendors returned for **this** domain, read from their APIs rather
+than from a guide. Each step below says where its own came from and what breaks if it is wrong.
+**Every one is DNS only — the grey cloud.**
+
+| Type | Name | Value | Priority |
+|---|---|---|---|
+| `A` | `@` | `216.198.79.1` | |
+| `A` | `@` | `64.29.17.1` | |
+| `CNAME` | `www` | `10b646d5f77f2576.vercel-dns-017.com` | |
+| `CNAME` | `app` | `2ff565e17909eb41.vercel-dns-017.com` | |
+| `CNAME` | `door` | `9f96c26556f0b803.vercel-dns-017.com` | |
+| `CNAME` | `api` | `1vr640ko.up.railway.app` | |
+| `TXT` | `resend._domainkey.mail` | the DKIM `p=MIGfMA0…` value from Resend's dashboard | |
+| `MX` | `send.mail` | `feedback-smtp.eu-west-1.amazonses.com` | `10` |
+| `TXT` | `send.mail` | `v=spf1 include:amazonses.com ~all` | |
+| `CNAME` | `rsend.mail` | `send.forge.rmta.net` | |
+| `TXT` | `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@melatickets.com` | |
+
+**The apex is two `A` records, and neither is `76.76.21.21`.** Vercel ranks
+`216.198.79.1`/`64.29.17.1` first for this project and offers `76.76.21.21` only as a lower-ranked
+fallback — which is exactly the value every older guide tells you to paste.
+
+The DKIM value is a public key, not a secret, but it is 392 characters, so copy it from Resend's own
+**Records** tab rather than retyping it.
+
+## 1. Buy the names
 
 Cloudflare dashboard → **Domain Registration** → **Register Domains**. Buy `melatickets.com` and
 `melatickets.co.uk`. Each one arrives as a zone with Cloudflare's own nameservers already set, so
@@ -112,13 +143,14 @@ Railway's `api` service → **Settings** → **Public Networking** → **+ Custo
 
 | Type | Name | Value | Proxy |
 |---|---|---|---|
-| `CNAME` | `api` | The `*.up.railway.app` target Railway shows | DNS only |
-| `TXT` | As Railway shows it | The verification token Railway shows | n/a |
+| `CNAME` | `api` | `1vr640ko.up.railway.app` | DNS only |
 
-**Both are required, and leaving out the `TXT` fails in the most misleading way there is:** the
-`CNAME` resolves, the domain looks right, and every request answers **404**. Railway will not route
-traffic to a domain it has not confirmed you own, so a missing `TXT` record looks exactly like a
-broken application. Railway publishes no static IP, so there is no `A` record to fall back on.
+**For this domain Railway asked for that one record and no `TXT`** — its API returned a single
+`DNS_RECORD_PURPOSE_TRAFFIC_ROUTE` entry. Railway's documentation describes a `TXT` ownership record
+alongside the `CNAME`, and is emphatic that **a missing `TXT` answers 404 on a resolving `CNAME`**,
+which looks exactly like a broken application. Wildcard domains certainly get one. So: add whatever
+Railway shows you, and if a `TXT` appears beside the domain later, add it then. Railway publishes no
+static IP, so there is no `A` record to fall back on.
 
 Wait for the green tick beside the domain before going on.
 
@@ -177,9 +209,13 @@ Resend → **Domains** → **Add Domain** → `mail.melatickets.com`.
 the domain that sent it, and keeping that off `melatickets.com` means a bad week for marketing mail
 can never stop a ticket arriving.
 
-Resend generates the records — a `TXT` for SPF, `CNAME`s for DKIM, and an `MX` on the sending
-subdomain pointing at `feedback-smtp.<region>.amazonses.com`. **Copy and paste them; do not retype
-them, and do not proxy the `CNAME`s.** The `MX` on `mail.` does not conflict with mail on the apex,
+**The domain is created in `eu-west-1`**, Resend's Irish region, because the buyers are UK-first and
+a ticket email carries a name and an address: keeping delivery inside the EU is one less thing for
+the privacy notice to explain.
+
+Resend generated four records for it — DKIM, SPF as both an `MX` and a `TXT`, and a `CNAME` — all
+four in the table at the top of this file. **Do not proxy the `CNAME`s**, and copy the DKIM value
+rather than retyping 392 characters. The `MX` on `send.mail` does not conflict with mail on the apex,
 because it applies only to that subdomain.
 
 Then add DMARC yourself, which Resend does not generate:
@@ -245,10 +281,14 @@ not own. Set them.
 the trading entity, which is a separate launch blocker in doc 16, and the pages show nothing where
 the details belong until they are set.
 
-## 7. The .co.uk
+## 7. The .co.uk — deferred to launch
 
-Nothing is hosted on it. It exists so nobody else sells tickets under the name in your home market,
-and so a typed `.co.uk` finds you.
+**Not done, on purpose.** `melatickets.co.uk` is not registered: the `.com` carries everything, and
+the owner's call was to buy the `.co.uk` at launch rather than hold it through the trademark
+question. Doc 20 tracks it. Nothing above or below depends on this step.
+
+When it is bought: nothing is hosted on it. It exists so nobody else sells tickets under the name in
+your home market, and so a typed `.co.uk` finds you.
 
 A redirect rule only runs on proxied traffic, so the zone needs a record to match against even
 though no server exists. Cloudflare's own documentation gives the shape: `192.0.2.1`, from the

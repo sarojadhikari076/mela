@@ -26,7 +26,7 @@ These are planning estimates. Confirm against each vendor's pricing during setup
 | Railway: API, worker, Redis | £15-25 |
 | Neon | £15 |
 | R2, Resend, Sentry, Grafana, PostHog | £0-5 on free tiers |
-| Domain: `melatickets.com` and `melatickets.co.uk`, at Cloudflare Registrar (decision 388) | About £15 a year for both, at cost |
+| Domain: `melatickets.com`, at Cloudflare Registrar (decision 388). `melatickets.co.uk` waits for launch | About £10 a year, at cost |
 | **Total** | **About £45-60** |
 | Claude API | Usage based, with a per-organization budget |
 
