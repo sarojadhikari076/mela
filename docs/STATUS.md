@@ -50,9 +50,9 @@ the signature path works end to end and the secrets are not swapped. Stripe is n
 configured: keys, Connect, both destinations, both secrets.
 
 **Google sign-in is wired**: the API returns an `accounts.google.com` URL whose `redirect_uri` is
-`https://app.melatickets.com/v1/auth/callback/google`, and the button renders. **`API_URL` on the
-api is the dashboard origin, not the Railway host** — Better Auth builds the callback from it, and
-one on the API's own host sets the cookie cross-site. **No consent screen completed yet.**
+`https://app.melatickets.com/v1/auth/callback/google`, and the button renders. **`API_URL` is the
+dashboard origin, not the Railway host** — the callback is built from it, and one on the API's own
+host sets the cookie cross-site. **No consent screen completed yet.**
 **The whole buyer loop runs on the domain**: paid checkout, ticket email delivered, and a **scan
 at the door**. Mail is **read in Gmail** — right sender, inbox not spam, template intact. **Next
 step**: `BUYERS=100 CAPACITY=1 pnpm load:oversell` against the deployment — exactly one sale, or
