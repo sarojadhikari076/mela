@@ -73,9 +73,14 @@ the rule goes in the doc that owns it.
   `SUCCESS` deployment; and Railway's API asked for no `TXT` either time. While stuck, `http://`
   answers 301 and `curl -k https://` answers 404. **It blocks nothing**: every app proxies `/v1`
   server-side to Railway's generated `*.up.railway.app` URL, which is healthy, so the custom API
-  hostname only matters for Sign in with Apple and the wallet buttons. Next step is Railway support
-  with domain id `7dd139f7-8b5b-45d2-9739-a37c51e0a176`. Recreating the domain changes the required
-  `CNAME` target, so re-read it before blaming DNS (`runbooks/domain-setup.md` step 3).
+  hostname only matters for Sign in with Apple and the wallet buttons. **The owner's call was to
+  leave it**, so do not spend another session re-testing the DNS: about 25 minutes of polling across
+  two separate domain records already did. Two avenues remain, neither tried. Open a Railway support
+  ticket with domain id `7dd139f7-8b5b-45d2-9739-a37c51e0a176`; or add a *different* hostname such
+  as `api2.melatickets.com` and see whether the block follows the name or the service, which
+  distinguishes a wedged domain record from something wrong with the service itself. Recreating the
+  domain changes the required `CNAME` target, so re-read it before blaming DNS
+  (`runbooks/domain-setup.md` step 3).
 
 ## Performance
 
@@ -464,6 +469,8 @@ These do not block local development. Each is needed at the point shown.
 | A Stripe test-mode Connect account on the seeded organisation, so a paid checkout can be seen at all (doc 17) | Now |
 | Google OAuth client id and secret, in `.env` (doc 17) | Google sign-in, now |
 | Buy `melatickets.co.uk` and do step 7 of `runbooks/domain-setup.md` | At launch — the owner's call (decision 388) |
+| Cloudflare Email Routing for `support@` and `privacy@`, then `SUPPORT_EMAIL` on both Railway services. Only the owner can verify the destination inbox | Now — it unblocks the four platform emails (330) and the legal pages' contact addresses |
+| If the Cloudflare DNS token was created with an expiry, note when it lapses. Nothing warns you: DNS automation simply starts failing, and the symptom is "Invalid API Token" on every endpoint — which is also what an under-scoped token looks like | Whenever DNS next changes |
 | Trademark clearance for "Mela" in classes 35, 41 and 42 (doc 16) | Before the name is used publicly |
 | Whether a `DataGrid` becomes cards below `sm` (doc 16) | Before real organisers |
 | Choose whether buyers may use Klarna, Revolut Pay, Amazon Pay and Pay by Bank | Before release |
