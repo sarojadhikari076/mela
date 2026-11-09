@@ -30,31 +30,33 @@ cost — an unset `PORT`, an empty `RELEASE`, an argv pre-deploy, the cross-site
 ## Next step
 
 **Mela is live on `melatickets.com`** (388; `.co.uk` waits for launch). Eleven Cloudflare records,
-**every one DNS only**; storefront, `www` and `app.` serve HTTPS; sign-in works. **The old
-`*.vercel.app` URLs now answer 403 `INVALID_ORIGIN`** — the API trusts exactly three origins.
+**every one DNS only**; all four hosts serve HTTPS and sign-in works. **The old `*.vercel.app` URLs
+answer 403 `INVALID_ORIGIN`** — the API trusts exactly three origins.
 
 **Mail works end to end**: Resend verified on `mail.melatickets.com`, Cloudflare routing
-`support@`, `privacy@` and `dmarc@` to a real inbox, proven by a live send read in Gmail.
-`SUPPORT_EMAIL` is set, unblocking the 330 emails.
+`support@`, `privacy@` and `dmarc@` to a real inbox, proven by a live send. `SUPPORT_EMAIL` is
+set, unblocking the 330 emails.
 
 **`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`. **Do not re-test the DNS**; doc 20
 has the elimination list, and it blocks nothing. **Railway is on the entry plan** (`USER`, $5
 usage, 1 custom domain), not the tier doc 17 assumed — check the card before an on-sale (doc 20).
 
-**The storefront is on the domain too**, confirmed from the rendered HTML: `/privacy` names
-`privacy@melatickets.com`, the organiser links point at `app.melatickets.com/sign-up`, and no
-`*.vercel.app` string survives anywhere on the page. It took three diagnoses — a stale build, then
-`turbo-ignore`, then the real one: **`turbo.json` ran tasks in strict env mode**, `typecheck`
-declared no variables and `build` omitted `LEGAL_*`, so those were stripped from every build
-however often they were set on the host (390). Decision 389's guard surfaced it by failing loudly.
+**The storefront is on the domain too**, confirmed from the rendered HTML — no `*.vercel.app`
+survives on the page. It took three diagnoses; the real one was **`turbo.json`'s strict env mode**
+stripping `LEGAL_*` from every build however often it was set on the host (389, 390).
 
-**Next step**: a paid checkout by a stranger, the ticket email read in Gmail, Outlook and Apple
-Mail, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`, exactly one sale or stop. **No paid checkout
-has got past "Your details"** — check Settings → Payouts on the demo organisation first (doc 20).
+**Stripe is half-wired.** The deployment had no keys at all; both services now have test keys and
+the dashboard offers **Connect Stripe**. Both webhook destinations exist, built from the six event
+types the processor handles. **Their signing secrets are create-time only**, so
+`STRIPE_WEBHOOK_SECRET` and `STRIPE_ACCOUNT_WEBHOOK_SECRET` must be revealed in Stripe and pasted
+on **`api`** alone — the worker never verifies a signature (doc 20).
 
-**Going public waits on the name**: owning the domain is not clearance, and doc 16's **trademark
-question** for "Mela" in classes 35, 41 and 42 is a solicitor's. CodeQL stays skipped while the
-repo is private (020). **The event page's LCP** misses 2.0s at 4.72s. **Doc 16: 13 blockers.**
+**Next step**: paste those two, run Connect onboarding, then **a paid checkout by a stranger** with
+`4242 4242 4242 4242`, the ticket email read in Gmail, Outlook and Apple Mail, and
+`BUYERS=100 CAPACITY=1 pnpm load:oversell`. **Nothing past "Your details" has ever run here.**
+
+**Going public waits on the name**: owning a domain is not clearance, and doc 16's **trademark
+question** is a solicitor's. **LCP** misses 2.0s at 4.72s. **Doc 16: 13 blockers.**
 
 ## Local data and test data
 
