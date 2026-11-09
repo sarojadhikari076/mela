@@ -103,6 +103,11 @@ the rule goes in the doc that owns it.
   cycle**, after which comparisons work normally. A redeploy by id cannot: `projectSettings`
   overrides the ignore step only on a fresh build from git.
 
+  **It cannot recur silently.** Decision 389 refuses a production storefront build missing
+  `API_URL`, `WEB_URL`, `DASHBOARD_URL` or `STORAGE_PUBLIC_URL`, naming the setting and what it
+  would have broken. It does not catch a *stale* value, only an absent one — a wrong URL still
+  builds happily, so the proof is still looking at the page.
+
 ## Performance
 
 - **The event page's LCP misses doc 11's 2.0s budget.** Measured 6 November 2026 from a production

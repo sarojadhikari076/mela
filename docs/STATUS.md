@@ -29,29 +29,29 @@ cost — an unset `PORT`, an empty `RELEASE`, an argv pre-deploy, the cross-site
 
 ## Next step
 
-**Mela is live on `melatickets.com`** (decision 388; `.co.uk` waits for launch, the owner's call).
-Eleven Cloudflare records, **every one DNS only**; storefront, `www` and `app.` serve HTTPS; sign-in
-works at `app.melatickets.com`. **The old `*.vercel.app` URLs now answer 403 `INVALID_ORIGIN`** —
-the API trusts exactly three origins, so that is a switch, not an overlap.
+**Mela is live on `melatickets.com`** (388; `.co.uk` waits for launch). Eleven Cloudflare records,
+**every one DNS only**; storefront, `www` and `app.` serve HTTPS; sign-in works. **The old
+`*.vercel.app` URLs now answer 403 `INVALID_ORIGIN`** — the API trusts exactly three origins.
 
-**Mail works end to end**: Resend verified on `mail.melatickets.com`, sending as
-`tickets@mail.melatickets.com`, Cloudflare routing `support@`, `privacy@` and `dmarc@` to a real
-inbox — proven by a live send read in Gmail. `SUPPORT_EMAIL` is set, unblocking the 330 emails.
+**Mail works end to end**: Resend verified on `mail.melatickets.com`, Cloudflare routing
+`support@`, `privacy@` and `dmarc@` to a real inbox, proven by a live send read in Gmail.
+`SUPPORT_EMAIL` is set, unblocking the 330 emails.
 
-**`api.melatickets.com` is parked** — stuck at `VALIDATING_OWNERSHIP`. **Do not re-test the DNS**;
-25 minutes of polling did, and doc 20 has the elimination list. It blocks nothing. **Railway's
-workspace is on the entry plan** (`USER`, $5 included usage, 1 custom domain), not the paid tier
-doc 17 assumed and doc 10 budgets for — check the card before a real on-sale (doc 20).
+**`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`. **Do not re-test the DNS**; doc 20
+has the elimination list, and it blocks nothing. **Railway is on the entry plan** (`USER`, $5
+usage, 1 custom domain), not the tier doc 17 assumed — check the card before an on-sale (doc 20).
 
-**The storefront serves a pre-domain build**: `/privacy` names someone else's domain and "Start
-selling, free" points at `*.vercel.app`. The Vercel env cutover was scripted and **never run** —
-Railway's half only — now done and read back. **`mela-web` has never deployed successfully, so
-`turbo-ignore` cancels every build**; a commit touching `apps/web` breaks the cycle (doc 20).
+**The storefront still serves a pre-domain build**: `/privacy` names someone else's domain and
+"Start selling, free" points at `*.vercel.app`. The Vercel env cutover was scripted and **never
+run** — Railway's half only — now done and read back; `mela-web` has never deployed successfully,
+so `turbo-ignore` cancelled every build. **Decision 389 adds a guard** refusing a storefront build
+missing `API_URL`, `WEB_URL`, `DASHBOARD_URL` or `STORAGE_PUBLIC_URL`, proven in both directions —
+and because it touches `apps/web`, it is also the commit that breaks the cancel cycle. **Confirm
+`/privacy` and "Start selling, free" actually changed**; a stale value still builds happily.
 
-**Next step**: a paid checkout by a stranger on `melatickets.com`, the ticket email read in Gmail,
-Outlook and Apple Mail, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`, exactly one sale or stop.
-**No paid checkout has got past "Your details"** — the seeded organisation has no Stripe account,
-so check Settings → Payouts on the demo organisation first (doc 20).
+**Next step**: a paid checkout by a stranger, the ticket email read in Gmail, Outlook and Apple
+Mail, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`, exactly one sale or stop. **No paid checkout
+has got past "Your details"** — check Settings → Payouts on the demo organisation first (doc 20).
 
 **Going public waits on the name**: owning the domain is not clearance, and doc 16's **trademark
 question** for "Mela" in classes 35, 41 and 42 is a solicitor's. CodeQL stays skipped while the

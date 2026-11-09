@@ -7,6 +7,7 @@ import {
   originsOf,
   securityHeaders,
 } from '@mela/ui/content-security-policy';
+import { missingBuildEnv, missingBuildEnvMessage } from '@mela/ui/required-build-env';
 import type { NextConfig } from 'next';
 
 // Local settings live in one file at the repository root. Hosts set real environment variables.
@@ -14,6 +15,25 @@ const rootEnvFile = path.resolve(process.cwd(), '../../.env');
 
 if (existsSync(rootEnvFile)) {
   loadEnvFile(rootEnvFile);
+}
+
+/**
+ * What the storefront bakes in, and will not build without. `@mela/ui/required-build-env` says why.
+ * `next dev` is left forgiving on purpose: a missing value there is visible in seconds.
+ */
+const REQUIRED = {
+  API_URL: 'the browser calls this app and Next proxies /v1 to it, so without it every call 404s',
+  WEB_URL: "this app's own address, for canonical links, share cards and Stripe's wallet domain",
+  DASHBOARD_URL: 'where "Start selling, free" and every other organiser link point',
+  STORAGE_PUBLIC_URL: 'the image host Next may resize from, and the img-src that lets covers load',
+};
+
+if (process.env.NODE_ENV === 'production') {
+  const missing = missingBuildEnv(REQUIRED, process.env);
+
+  if (missing.length > 0) {
+    throw new Error(missingBuildEnvMessage('The storefront', REQUIRED, missing));
+  }
 }
 
 // Stripe's Payment Element, as Stripe's own CSP guide lists it.

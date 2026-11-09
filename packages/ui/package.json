@@ -22,6 +22,10 @@
     "./content-security-policy": {
       "types": "./dist/content-security-policy.d.ts",
       "default": "./dist/content-security-policy.js"
+    },
+    "./required-build-env": {
+      "types": "./dist/required-build-env.d.ts",
+      "default": "./dist/required-build-env.js"
     }
   },
   "scripts": {
