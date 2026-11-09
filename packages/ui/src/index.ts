@@ -1,5 +1,6 @@
 export { artworkGradient } from './artwork.js';
 export { AnimatedNumber, type AnimatedNumberProps } from './animated-number.js';
+export { Breakable, type BreakableProps } from './breakable.js';
 export { Announce, type AnnounceProps } from './announce.js';
 export { EmptyState } from './empty-state.js';
 export { FormTextField, type FormTextFieldProps } from './form-text-field.js';

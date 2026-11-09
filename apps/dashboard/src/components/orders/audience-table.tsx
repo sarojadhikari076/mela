@@ -3,7 +3,7 @@
 import { Persons } from '@gravity-ui/icons';
 import type { AudienceMember, Page } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
-import { EmptyState } from '@mela/ui';
+import { Breakable, EmptyState } from '@mela/ui';
 
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
@@ -19,7 +19,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
     cell: ({ name, email }) => (
       <>
         <span className="font-medium">{name}</span>
-        <span className="block text-xs break-all text-muted">{email}</span>
+        <Breakable className="block text-xs text-muted" value={email} />
       </>
     ),
   },
@@ -34,7 +34,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
     id: 'items',
     header: 'Items',
     align: 'end',
-    from: 'md',
+    from: 'wide',
     cell: ({ items }) => <span className="tabular-nums">{formatCount(items)}</span>,
   },
   {
@@ -47,7 +47,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   {
     id: 'lastOrderAt',
     header: 'Last order',
-    from: 'sm',
+    from: 'roomy',
     allowsSorting: true,
     cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
   },

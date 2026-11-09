@@ -58,7 +58,13 @@ export function SidebarPicker({
       }}
     >
       <Autocomplete.Trigger className={isCollapsed ? 'justify-center px-0' : 'gap-2 px-2'}>
-        <Autocomplete.Value className="min-w-0">
+        {/*
+          The preset gives the value `flex: 1 1 0%`, so it fills the trigger and the trigger's own
+          `justify-center` never reaches the thumbnail inside it. On the collapsed rail that left
+          the thumbnail against the start edge, 7.5px off the centre every nav icon sits on. The
+          value centres its own contents instead.
+        */}
+        <Autocomplete.Value className={`min-w-0 ${isCollapsed ? 'flex justify-center' : ''}`}>
           {({ defaultChildren }) =>
             selected ? (
               <span className="flex min-w-0 items-center gap-2">

@@ -26,6 +26,7 @@ import {
   type IssueKind,
 } from '@mela/contracts';
 import { formatDateTime } from '@mela/i18n';
+import { Breakable } from '@mela/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
 import NextLink from 'next/link';
@@ -209,8 +210,8 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
                     </span>
                   </Fact>
                   <Fact label="Contact">
-                    <Link className="break-all" href={`mailto:${issue.reporterEmail}`}>
-                      {issue.reporterEmail}
+                    <Link href={`mailto:${issue.reporterEmail}`}>
+                      <Breakable value={issue.reporterEmail} />
                     </Link>
                     {issue.reporterPhone && (
                       <Link className="block" href={`tel:${issue.reporterPhone}`}>

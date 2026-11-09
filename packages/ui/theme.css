@@ -220,6 +220,31 @@
   .alert__content {
     @apply gap-0.5;
   }
+
+  /*
+   * A chip is a pill with a word on it, and the preset leaves it `white-space: normal`. In a
+   * table cell or any column under width pressure it breaks mid-label -- "On sale" stacks as
+   * "On" over "sale" and the pill becomes a tall blob, because `rounded-2xl` keeps the radius
+   * while the box doubles in height. A status never reads better on two lines, so it stays on
+   * one and the cell handles the overflow.
+   */
+  .chip,
+  .chip__label {
+    @apply whitespace-nowrap;
+  }
+
+  /*
+   * Every `Paragraph`, `Heading` and `Label` defaults to `align="start"`, and that default sets
+   * `text-align: start` on the element itself. A class on the element beats inheritance, so a
+   * centred container never reached its own text: `EmptyState` centres its box, its icon and its
+   * action and left-aligned the sentence between them, and so did every "nothing here yet" panel
+   * built the same way. The default inherits instead, which is what a container that says
+   * `text-center` means. `align="center"`, `"end"` and `"justify"` are unchanged, and anything
+   * that wants to start against a centred parent says `text-start` for itself.
+   */
+  .typography--align-start {
+    text-align: inherit;
+  }
 }
 
 /*

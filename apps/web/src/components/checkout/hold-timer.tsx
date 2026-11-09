@@ -86,15 +86,25 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
 
   return (
     <>
+      {/*
+        `Paragraph` aligns to the start, and the warning below makes this long enough to wrap: at
+        320px it became a three-line pill of ragged left-aligned text with the ring floating at its
+        middle. Centred, a wrapped pill still reads as one deliberate thing, and `text-balance`
+        splits the lines evenly rather than leaving a single orphaned word.
+      */}
       <Paragraph
-        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium tabular-nums ${
+        className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1 text-center text-sm font-medium text-balance tabular-nums ${
           isEnding ? 'bg-danger text-danger-foreground' : 'bg-default text-foreground'
         }`}
         role="timer"
       >
         <DrainingRing key={expiresAt} millisecondsLeft={new Date(expiresAt).getTime() - openedAt} />
         {/* Said in words too, because colour alone doesn't tell everyone (doc 04). */}
-        {isEnding && 'Almost out of time. '}Tickets held for {clock}
+        <span>
+          {isEnding && 'Almost out of time. '}Tickets held for{' '}
+          {/* The countdown is one reading, and a line break through it makes it two. */}
+          <span className="whitespace-nowrap">{clock}</span>
+        </span>
       </Paragraph>
       {/*
         A timer is never read out by itself, so a screen reader hears once when time is short.

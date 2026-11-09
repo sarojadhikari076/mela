@@ -1,14 +1,38 @@
 // Doc 12's M1 exit test: however many buyers race for the last ticket, one of them gets it.
-// Run with `pnpm load:oversell`, which needs `pnpm dev` running. Sign-in uses the seeded admin,
-// so this must only ever point at a local stack. Docker Desktop's bridge drops connections above
-// about 100 at once, so larger bursts need k6 on the host, or they measure the bridge.
+//
+// Locally: `pnpm load:oversell`, with `pnpm dev` running. Against a deployment, which is what
+// `runbooks/first-deployment.md` and `on-sale-day.md` actually ask for, set all three:
+//
+//   API_URL=https://<api host> ORIGIN=https://<dashboard host> BUYER_EMAIL=<a real inbox> \
+//     pnpm load:oversell
+//
+// `ORIGIN` has to be one the API trusts — it checks the header against WEB_URL, DASHBOARD_URL and
+// DOOR_URL, so a hardcoded localhost origin is refused by anything deployed. `BUYER_EMAIL` gets a
+// real ticket email, so point it at an inbox that exists: the default is an RFC 2606 address that
+// hard-bounces, which is fine locally against Mailpit and damages a sending domain anywhere else.
+//
+// `ADMIN_EMAIL` and `ADMIN_PASSWORD` default to the seed, which only exists locally — a deployment
+// has whatever password its owner set. **Use an organiser account with two-step verification off**:
+// this signs in with a password alone and cannot answer a 2FA challenge. A dedicated load-test
+// member of the organisation is the right thing, rather than the owner's own account.
+//
+// It creates and publishes an event and leaves it there. Against a deployment that is visible on
+// the public storefront, so delete the event and its order afterwards.
+//
+// Docker Desktop's bridge drops connections above about 100 at once, so larger local bursts need
+// k6 on the host, or they measure the bridge.
 import { check } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
 import http from 'k6/http';
 import exec from 'k6/execution';
 
-const API = __ENV.API_URL ?? 'http://host.docker.internal:4000';
-const ORIGIN = 'http://localhost:3001';
+// `||`, not `??`: the runner always passes these through, so an unset one arrives as '' rather
+// than undefined, and `??` would hand the empty string straight to k6.
+const API = __ENV.API_URL || 'http://host.docker.internal:4000';
+const ORIGIN = __ENV.ORIGIN || 'http://localhost:3001';
+const BUYER_EMAIL = __ENV.BUYER_EMAIL || 'load-test@example.com';
+const ADMIN_EMAIL = __ENV.ADMIN_EMAIL || 'admin@mela.com';
+const ADMIN_PASSWORD = __ENV.ADMIN_PASSWORD || 'Admin@123';
 const BUYERS = Number(__ENV.BUYERS ?? 100);
 const CAPACITY = Number(__ENV.CAPACITY ?? 1);
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -42,7 +66,7 @@ function asAdmin(path, body, extra = {}) {
 }
 
 export function setup() {
-  asAdmin('/v1/auth/sign-in/email', { email: 'admin@mela.com', password: 'Admin@123' });
+  asAdmin('/v1/auth/sign-in/email', { email: ADMIN_EMAIL, password: ADMIN_PASSWORD });
 
   const [organization] = http.get(`${API}/v1/organizations`).json().items;
   const base = `/v1/organizations/${organization.id}/events`;
@@ -145,7 +169,7 @@ export default function ({ slug, ticketTypeId }) {
     JSON.stringify({
       firstName: 'Load',
       lastName: 'Test',
-      email: 'load-test@example.com',
+      email: BUYER_EMAIL,
       phone: '07700900123',
       addressLine1: '1 Test Road',
       addressLine2: '',

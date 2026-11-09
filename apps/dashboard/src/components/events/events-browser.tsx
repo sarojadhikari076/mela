@@ -277,13 +277,13 @@ export function EventsBrowser({
       id: 'startsAt',
       header: 'Starts',
       allowsSorting: true,
-      from: 'sm',
+      from: 'roomy',
       cell: ({ startsLabel }) => <span className="whitespace-nowrap">{startsLabel}</span>,
     },
     {
       id: 'venue',
       header: 'Venue',
-      from: 'lg',
+      from: 'widest',
       cell: ({ venueName, city }) => `${venueName}, ${city}`,
     },
     ...(showSales
@@ -291,7 +291,7 @@ export function EventsBrowser({
           {
             id: 'sold',
             header: 'Sold',
-            from: 'md' as const,
+            from: 'wide' as const,
             align: 'end' as const,
             cell: ({ sales }: EventRow) => (
               <span className="tabular-nums">{formatCount(sales?.items ?? 0)}</span>
@@ -300,7 +300,7 @@ export function EventsBrowser({
           {
             id: 'gross',
             header: 'Revenue',
-            from: 'md' as const,
+            from: 'wide' as const,
             align: 'end' as const,
             cell: ({ sales }: EventRow) => (
               <span className="tabular-nums">

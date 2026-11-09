@@ -93,7 +93,7 @@ export function IssuesManager({
           {
             id: 'event',
             header: 'Event',
-            from: 'lg' as const,
+            from: 'widest' as const,
             cell: ({ eventName }: IssueSummary) => (
               <span className="whitespace-normal">{eventName}</span>
             ),
@@ -103,7 +103,7 @@ export function IssuesManager({
     {
       id: 'reporter',
       header: 'From',
-      from: 'md',
+      from: 'wide',
       cell: ({ reporterName, source }) => (
         <span className="whitespace-normal">{source === 'STAFF' ? 'Your team' : reporterName}</span>
       ),
@@ -111,7 +111,7 @@ export function IssuesManager({
     {
       id: 'assignee',
       header: 'Assigned',
-      from: 'md',
+      from: 'wide',
       cell: ({ assigneeName }) => assigneeName || <span className="text-muted">Nobody</span>,
     },
     {
@@ -131,7 +131,7 @@ export function IssuesManager({
     {
       id: 'activity',
       header: 'Last activity',
-      from: 'sm',
+      from: 'roomy',
       cell: ({ when }) => <span className="text-sm tabular-nums">{when}</span>,
     },
   ];

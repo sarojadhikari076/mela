@@ -433,8 +433,16 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
 
 - WCAG 2.2 AA on buyer journeys. HeroUI's React Aria foundation helps, but doesn't finish the job.
 - Full keyboard flows, and visible focus states.
-- Touch targets of at least 44px.
-- Status never shown by colour alone.
+- Touch targets of at least 44px. Where a control cannot grow without overlapping its neighbour,
+  WCAG 2.5.8's 24px is the floor and doc 20 lists what is still short. A control that **stacks** has
+  no such excuse: grow the row with `pointer-coarse:min-h-11`, which leaves a mouse the density it
+  had (decision 392).
+- Status never shown by colour alone, and never on two lines: `.chip` is `nowrap` here, because
+  HeroUI lets a pill wrap and a wrapped pill is a blob (decision 391).
+- **Alignment is set by the container, not the component.** HeroUI's `Paragraph`, `Heading` and
+  `Label` default to `align="start"` and write it on the element, which beats a parent's
+  `text-center`; `theme.css` makes that default inherit, so `text-center` on a wrapper works the way
+  it reads. Pass `align` only when a component really must differ from the block it is in.
 - Automated checks with axe in Playwright, plus manual VoiceOver passes on checkout.
 
 ## Design process

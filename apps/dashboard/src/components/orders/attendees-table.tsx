@@ -4,7 +4,7 @@ import { Persons } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
 import { ordersControllerExportAttendees } from '@mela/api-client';
 import type { Attendee, Page } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { Breakable, EmptyState } from '@mela/ui';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
@@ -25,7 +25,7 @@ const COLUMNS: DataColumn<Attendee>[] = [
             Guest
           </Chip>
         )}
-        <span className="block text-xs break-all text-muted">{email}</span>
+        <Breakable className="block text-xs text-muted" value={email} />
         {holderName !== buyerName && (
           <span className="block text-xs text-muted">Booked by {buyerName}</span>
         )}
@@ -36,14 +36,14 @@ const COLUMNS: DataColumn<Attendee>[] = [
   {
     id: 'manualCode',
     header: 'Door code',
-    from: 'sm',
+    from: 'roomy',
     cell: ({ manualCode }) => <span className="font-mono text-xs">{manualCode}</span>,
   },
-  { id: 'orderCode', header: 'Order', from: 'md', cell: ({ orderCode }) => orderCode },
+  { id: 'orderCode', header: 'Order', from: 'wide', cell: ({ orderCode }) => orderCode },
   {
     id: 'status',
     header: 'Status',
-    from: 'sm',
+    from: 'roomy',
     cell: ({ status }) => (
       <Chip color={status === 'VALID' ? 'success' : 'default'} size="sm" variant="soft">
         {status === 'VALID' ? 'Valid' : 'Void'}

@@ -27,7 +27,7 @@ import {
   type GuestImportRow,
 } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
-import { Problem } from '@mela/ui';
+import { Breakable, Problem } from '@mela/ui';
 import { useEffect, useState } from 'react';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';
 import { useForm, useWatch } from 'react-hook-form';
@@ -124,7 +124,7 @@ function Rows({ rows }: RowsProps) {
                     {`${row.firstName} ${row.lastName}`.trim() || 'No name'}
                   </span>
                   {row.email && (
-                    <span className="block text-xs break-all text-muted">{row.email}</span>
+                    <Breakable className="block text-xs text-muted" value={row.email} />
                   )}
                   {row.note && <span className="block text-xs text-muted">{row.note}</span>}
                 </Table.Cell>

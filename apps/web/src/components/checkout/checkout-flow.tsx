@@ -15,7 +15,7 @@ import {
   type CheckoutView,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { Problem } from '@mela/ui';
+import { Breakable, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -83,7 +83,7 @@ function BuyerRecap({ checkout, onEdit }: BuyerRecapProps) {
         <span className="font-medium">
           {firstName} {lastName}
         </span>
-        <span className="break-all text-muted">{email}</span>
+        <Breakable className="text-muted" value={email} />
         <span className="text-muted">{phone}</span>
       </div>
       <Button size="sm" variant="ghost" onPress={onEdit}>

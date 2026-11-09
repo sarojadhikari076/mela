@@ -20,8 +20,13 @@ export function SiteHeader() {
             <ul className="flex items-center gap-4 sm:gap-6">
               {LINKS.map(({ href, label, wide }) => (
                 <li key={href} className={wide ? 'hidden sm:block' : undefined}>
+                  {/*
+                    Doc 04 asks 44px of a touch target, and a bare `text-sm` link is 18px tall.
+                    The header is already 56px, so the taller box costs no layout and moves no
+                    text: it only gives a thumb something to hit.
+                  */}
                   <Link
-                    className="text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground"
+                    className="inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground"
                     href={href}
                   >
                     {label}

@@ -239,7 +239,7 @@ export function PromoCodesManager({
     {
       id: 'tickets',
       header: 'Applies to',
-      from: 'md',
+      from: 'wide',
       cell: (code) => <span className="whitespace-normal">{appliesTo(code, tickets)}</span>,
     },
     {

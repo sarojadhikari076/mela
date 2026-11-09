@@ -4,6 +4,7 @@ import { Pencil } from '@gravity-ui/icons';
 import { Button, Chip, Heading, Link, Paragraph } from '@heroui/react';
 import { ORDER_STATUS_LABELS, type OrderDetail } from '@mela/contracts';
 import { formatDateTime, formatMoney } from '@mela/i18n';
+import { Breakable } from '@mela/ui';
 import type { ReactNode } from 'react';
 
 import {
@@ -99,8 +100,8 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
       >
         <div className="flex flex-col text-sm">
           <span className="font-medium">{order.buyerName}</span>
-          <Link className="break-all" href={`mailto:${order.email}`}>
-            {order.email}
+          <Link href={`mailto:${order.email}`}>
+            <Breakable value={order.email} />
           </Link>
           {phone && <span>{phone}</span>}
           {address.length > 0 && (

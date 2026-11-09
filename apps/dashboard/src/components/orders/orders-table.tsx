@@ -5,7 +5,7 @@ import { Chip } from '@heroui/react';
 import { ordersControllerExportOrders } from '@mela/api-client';
 import { ORDER_STATUS_LABELS, ORDER_STATUSES, type OrderSummary, type Page } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
-import { EmptyState } from '@mela/ui';
+import { Breakable, EmptyState } from '@mela/ui';
 import type { MouseEvent } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -49,14 +49,14 @@ const COLUMNS: DataColumn<OrderRow>[] = [
     cell: ({ buyerName, email }) => (
       <>
         {buyerName}
-        <span className="block text-xs break-all text-muted">{email}</span>
+        <Breakable className="block text-xs text-muted" value={email} />
       </>
     ),
   },
   {
     id: 'items',
     header: 'Items',
-    from: 'md',
+    from: 'wide',
     align: 'end',
     cell: ({ itemCount }) => <span className="tabular-nums">{formatCount(itemCount)}</span>,
   },
@@ -70,7 +70,7 @@ const COLUMNS: DataColumn<OrderRow>[] = [
   {
     id: 'status',
     header: 'Status',
-    from: 'sm',
+    from: 'roomy',
     cell: ({ status }) => (
       <Chip color={ORDER_STATUS_COLORS[status]} size="sm" variant="soft">
         {ORDER_STATUS_LABELS[status]}
@@ -80,7 +80,7 @@ const COLUMNS: DataColumn<OrderRow>[] = [
   {
     id: 'paidAt',
     header: 'Paid',
-    from: 'sm',
+    from: 'roomy',
     allowsSorting: true,
     cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
   },
@@ -117,7 +117,7 @@ export function OrdersDownload({ organizationId, eventId }: OrdersDownloadProps)
 const EVENT_COLUMN: DataColumn<OrderRow> = {
   id: 'event',
   header: 'Event',
-  from: 'lg',
+  from: 'widest',
   cell: ({ eventName }) => eventName,
 };
 

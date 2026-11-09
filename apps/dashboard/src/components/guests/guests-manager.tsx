@@ -14,7 +14,7 @@ import {
 import { attempt, guestsControllerExportGuests, guestsControllerRevoke } from '@mela/api-client';
 import { fullName, GUEST_STATUSES, type GuestList, type GuestView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
-import { EmptyState } from '@mela/ui';
+import { Breakable, EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -129,7 +129,7 @@ export function GuestsManager({
       cell: (guest) => (
         <>
           <span className="font-medium">{fullName(guest)}</span>
-          {guest.email && <span className="block text-xs break-all text-muted">{guest.email}</span>}
+          {guest.email && <Breakable className="block text-xs text-muted" value={guest.email} />}
           {guest.note && (
             <span className="block text-xs whitespace-normal text-muted">{guest.note}</span>
           )}
@@ -148,7 +148,7 @@ export function GuestsManager({
     {
       id: 'checkedIn',
       header: 'Arrived',
-      from: 'sm',
+      from: 'roomy',
       cell: ({ checkedIn, quantity }) => (
         <span className="tabular-nums">
           {formatCount(checkedIn)}
@@ -159,7 +159,7 @@ export function GuestsManager({
     {
       id: 'source',
       header: 'Added',
-      from: 'md',
+      from: 'wide',
       cell: ({ importName, isEmailed }) => (
         <span className="text-sm whitespace-normal">
           {importName ?? 'By hand'}

@@ -2,7 +2,7 @@
 
 import { ClockArrowRotateLeft } from '@gravity-ui/icons';
 import type { AuditEntry, Page } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { Breakable, EmptyState } from '@mela/ui';
 
 import { describeAuditEntry } from '../../lib/labels/audit-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
@@ -28,17 +28,17 @@ const COLUMNS: DataColumn<AuditRow>[] = [
     cell: ({ actorName, actorEmail, ip }) => (
       <>
         {actorName}
-        <span className="block text-xs break-all text-muted">
-          {actorEmail}
-          {ip && ` · ${ip}`}
-        </span>
+        <Breakable
+          className="block text-xs text-muted"
+          value={actorEmail + (ip ? ` · ${ip}` : '')}
+        />
       </>
     ),
   },
   {
     id: 'when',
     header: 'When',
-    from: 'sm',
+    from: 'roomy',
     cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
   },
 ];

@@ -19,7 +19,7 @@ import {
   type OrganizationRole,
   type Page,
 } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { Breakable, EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -66,11 +66,11 @@ export function MembersTable({ organizationId, page, actorRole }: MembersTablePr
       cell: ({ name, email }) => (
         <>
           {name}
-          <span className="block text-xs break-all text-muted sm:hidden">{email}</span>
+          <Breakable className="block text-xs text-muted sm:hidden" value={email} />
         </>
       ),
     },
-    { id: 'email', header: 'Email', from: 'sm', cell: ({ email }) => email },
+    { id: 'email', header: 'Email', from: 'roomy', cell: ({ email }) => email },
     {
       id: 'role',
       header: 'Role',

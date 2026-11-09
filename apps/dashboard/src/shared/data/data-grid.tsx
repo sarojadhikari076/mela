@@ -9,8 +9,54 @@ import type { ReactNode } from 'react';
 import { ListPagination } from './list-pagination';
 import { useList } from './list-scope';
 
-/** The width a column needs before it's worth showing. Below it, the row header carries it. */
-const FROM = { sm: 'hidden sm:table-cell', md: 'hidden md:table-cell', lg: 'hidden lg:table-cell' };
+/**
+ * How much room a column needs before it earns its place -- measured against **the table's own
+ * width**, not the window's.
+ *
+ * The window was the wrong ruler, and the arithmetic says why. The table sits in the shell, so its
+ * width is the window less the sidebar (`w-60`, 240px, and only from `lg`) and the page's padding
+ * (`p-4`, then `lg:p-6`):
+ *
+ * | Window | Sidebar | The table gets |
+ * |--------|---------|----------------|
+ * | 768    | none    | 736px          |
+ * | 1024   | 240px   | 736px          |
+ * | 1024   | collapsed | 920px        |
+ * | 1440   | 240px   | 1152px         |
+ *
+ * At 768 and at 1024 the table is **the same 736px**, because the sidebar arrives at exactly the
+ * width that was meant to pay for more columns. So `lg:table-cell` revealed a column into a space
+ * that had not grown by one pixel -- that is the cramping, and it was worst on a laptop. The other
+ * half of it: collapsing the sidebar hands the table 184px back and no window breakpoint notices,
+ * so the room appears and nothing uses it.
+ *
+ * A container query asks the table instead, which is the thing that actually has the space.
+ *
+ * The numbers are Material 3's window size classes -- compact under 600, medium to 839, expanded
+ * to 1199, large above -- and they are the right numbers precisely because Material defines them
+ * against *the window an app has been given* rather than the device it is on, which is the same
+ * correction this makes. A phone and a laptop whose sidebar is open are both handed 736px, and
+ * neither should pretend otherwise. The useful consequence: collapsing the sidebar now moves the
+ * table a whole class, from medium to expanded, so the 184px it hands back buys a column.
+ *
+ * Doc 04 carries the rule; the short version is that the page skeleton is still media queries and
+ * what fills a cell of it is not.
+ */
+const FROM = {
+  /** Medium and up. The first tier a tablet, or a laptop with the sidebar out, can afford. */
+  roomy: 'hidden @min-[600px]/grid:table-cell',
+  /** Expanded and up: a wide window, or 1024px with the sidebar collapsed. */
+  wide: 'hidden @min-[840px]/grid:table-cell',
+  /** Large and up. There is room for everything and the row can be read across. */
+  widest: 'hidden @min-[1200px]/grid:table-cell',
+};
+
+/**
+ * Compact: the table stops being a table. Three columns in 358px is not a table, it is a table's
+ * remains, and it is where `break-all` was shredding addresses to keep the columns alive.
+ */
+const AS_TABLE = 'hidden @min-[600px]/grid:grid';
+const AS_CARDS = '@min-[600px]/grid:hidden';
 
 export type DataColumn<Row> = {
   /** The address's `sort` value, when the column sorts. */
@@ -23,7 +69,27 @@ export type DataColumn<Row> = {
   isRowHeader?: boolean;
   allowsSorting?: boolean;
   from?: keyof typeof FROM;
+  /**
+   * What this column becomes once the table is a list of cards. Worked out from the column itself
+   * unless it's said here: the row header is the card's `title`, an `end`-aligned column is the
+   * figure that sits opposite it, and everything else is a labelled line underneath. `omit` is for
+   * a column that only repeats something the card already shows.
+   */
+  card?: 'title' | 'trailing' | 'line' | 'omit';
 };
+
+/** The row header names the row, a figure sits opposite it, and the rest are lines under both. */
+function cardRole<Row>(column: DataColumn<Row>): NonNullable<DataColumn<Row>['card']> {
+  if (column.card) {
+    return column.card;
+  }
+
+  if (column.isRowHeader) {
+    return 'title';
+  }
+
+  return column.align === 'end' || column.isHeaderHidden ? 'trailing' : 'line';
+}
 
 const alignment = (align: DataColumn<never>['align']) => (align === 'end' ? 'text-end' : '');
 
@@ -33,6 +99,85 @@ function classes<Row>({ align, from }: DataColumn<Row>) {
 
 /** Opaque, so rows scrolling underneath don't show through the header. */
 const STICKY_HEADER = 'sticky top-0 z-10 bg-surface-secondary';
+
+export type DataCardsProps<Row> = {
+  label: string;
+  columns: readonly DataColumn<Row>[];
+  rows: readonly Row[];
+  getRowId: (row: Row) => string;
+  open?: (row: Row) => void;
+  empty: ReactNode;
+};
+
+/**
+ * The same rows, once the table is too narrow to be one. Not a fallback and not less information:
+ * a card has vertical room where a column has none, so it carries **every** field, including the
+ * ones a wide table only shows at `widest`. A phone stops being the place that knows least.
+ *
+ * Each card reads as the row does -- what it is, the figure that matters opposite it, and the rest
+ * labelled underneath -- so moving between a phone and a desk is the same screen at two sizes
+ * rather than two screens.
+ */
+function DataCards<Row>({ label, columns, rows, getRowId, open, empty }: DataCardsProps<Row>) {
+  if (rows.length === 0) {
+    return empty;
+  }
+
+  const title = columns.find((column) => cardRole(column) === 'title');
+  const trailing = columns.filter((column) => cardRole(column) === 'trailing');
+  const lines = columns.filter((column) => cardRole(column) === 'line');
+
+  return (
+    <ul aria-label={label} className="flex flex-col gap-2 p-2">
+      {rows.map((row) => {
+        const card = (
+          <>
+            <span className="flex items-start justify-between gap-3">
+              <span className="min-w-0 flex-1 font-medium">{title?.cell(row)}</span>
+              {trailing.length > 0 && (
+                <span className="flex shrink-0 items-center gap-2 text-end">
+                  {trailing.map((column) => (
+                    <span key={column.id}>{column.cell(row)}</span>
+                  ))}
+                </span>
+              )}
+            </span>
+            {lines.length > 0 && (
+              <span className="flex flex-col gap-1">
+                {lines.map((column) => (
+                  <span key={column.id} className="flex items-baseline justify-between gap-3">
+                    <span className="shrink-0 text-xs text-muted">{column.header}</span>
+                    <span className="min-w-0 text-end text-sm">{column.cell(row)}</span>
+                  </span>
+                ))}
+              </span>
+            )}
+          </>
+        );
+
+        return (
+          <li key={getRowId(row)}>
+            {open ? (
+              // A card is one target, so the whole of it opens the row rather than a link inside
+              // it that a thumb has to find. 44px is doc 04's floor and a card clears it easily.
+              <button
+                className="flex w-full flex-col gap-2 rounded-xl bg-default/40 p-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                type="button"
+                onClick={() => {
+                  open(row);
+                }}
+              >
+                {card}
+              </button>
+            ) : (
+              <span className="flex w-full flex-col gap-2 rounded-xl bg-default/40 p-3">{card}</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 /**
  * The one table in the dashboard, shaped after HeroUI Pro's Data Grid on free HeroUI parts. The
@@ -71,11 +216,35 @@ export function DataGrid<Row>({
     ? { column: sorted, direction: direction === 'asc' ? 'ascending' : 'descending' }
     : undefined;
 
+  const open =
+    onRowAction ??
+    (rowHref
+      ? (row: Row) => {
+          router.push(rowHref(row) as Route);
+        }
+      : undefined);
+
   return (
+    // `@container/grid` is what every column tier above is measured against, and it is named so a
+    // card or a drawer nested inside a cell can have a container of its own without stealing this
+    // one. Both shapes are rendered and one is `display: none`, which keeps the swap in CSS: there
+    // is no width to measure in JavaScript, so nothing flashes on hydration and nothing is wrong
+    // for a frame. `hidden` takes the other shape out of the accessibility tree with it, so a
+    // screen reader is never read both.
     <Table
-      className={`min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`}
+      className={`@container/grid min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`}
     >
-      <Table.ScrollContainer className="min-h-0 overflow-auto overscroll-contain">
+      <div className={`${AS_CARDS} min-h-0 overflow-auto overscroll-contain`}>
+        <DataCards
+          columns={columns}
+          empty={empty}
+          getRowId={getRowId}
+          label={label}
+          open={open}
+          rows={page.items}
+        />
+      </div>
+      <Table.ScrollContainer className={`${AS_TABLE} min-h-0 overflow-auto overscroll-contain`}>
         <Table.Content
           aria-busy={isPending}
           aria-label={label}
@@ -111,15 +280,11 @@ export function DataGrid<Row>({
             {page.items.map((row) => (
               <Table.Row
                 key={getRowId(row)}
-                className={rowHref || onRowAction ? 'cursor-pointer' : ''}
+                className={open ? 'cursor-pointer' : ''}
                 id={getRowId(row)}
-                {...((rowHref || onRowAction) && {
+                {...(open && {
                   onAction: () => {
-                    if (onRowAction) {
-                      onRowAction(row);
-                    } else if (rowHref) {
-                      router.push(rowHref(row) as Route);
-                    }
+                    open(row);
                   },
                 })}
               >

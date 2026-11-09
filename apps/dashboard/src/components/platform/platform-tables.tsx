@@ -12,7 +12,7 @@ import type {
 } from '@mela/contracts';
 import { ORDER_STATUS_LABELS, PLATFORM_ROLE_LABELS } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
-import { EmptyState } from '@mela/ui';
+import { Breakable, EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
@@ -70,12 +70,12 @@ export function OrganizationsTable({ page }: OrganizationsTableProps) {
     {
       id: 'owner',
       header: 'Owner',
-      from: 'lg',
+      from: 'widest',
       cell: ({ ownerName, ownerEmail }) =>
         ownerName ? (
           <span className="flex flex-col whitespace-normal">
             <span>{ownerName}</span>
-            <span className="text-xs break-all text-muted">{ownerEmail}</span>
+            {ownerEmail && <Breakable className="text-xs text-muted" value={ownerEmail} />}
           </span>
         ) : (
           <span className="text-muted">Nobody</span>
@@ -84,7 +84,7 @@ export function OrganizationsTable({ page }: OrganizationsTableProps) {
     {
       id: 'payouts',
       header: 'Payouts',
-      from: 'md',
+      from: 'wide',
       cell: ({ payouts }) => (
         <Chip className="whitespace-nowrap" color={PAYOUT_COLORS[payouts]} size="sm" variant="soft">
           {PAYOUT_LABELS[payouts]}
@@ -95,7 +95,7 @@ export function OrganizationsTable({ page }: OrganizationsTableProps) {
       id: 'events',
       header: 'Events',
       align: 'end',
-      from: 'md',
+      from: 'wide',
       cell: ({ eventCount, publishedEventCount }) => (
         <span className="tabular-nums">
           {formatCount(publishedEventCount)}
@@ -118,13 +118,13 @@ export function OrganizationsTable({ page }: OrganizationsTableProps) {
       id: 'fee',
       header: 'Our fees',
       align: 'end',
-      from: 'sm',
+      from: 'roomy',
       cell: ({ platformFee }) => <span className="tabular-nums">{formatMoney(platformFee)}</span>,
     },
     {
       id: 'joined',
       header: 'Joined',
-      from: 'lg',
+      from: 'widest',
       cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
     },
   ];
@@ -179,7 +179,7 @@ function eventColumns({
           {
             id: 'organization',
             header: 'Organisation',
-            from: 'lg' as const,
+            from: 'widest' as const,
             cell: ({ organizationId, organizationName }: PlatformEvent) => (
               <NextLink
                 className="whitespace-normal hover:underline"
@@ -194,7 +194,7 @@ function eventColumns({
     {
       id: 'status',
       header: 'Status',
-      from: 'md',
+      from: 'wide',
       cell: ({ status }) => <span className="capitalize">{status.toLowerCase()}</span>,
     },
     {
@@ -214,14 +214,14 @@ function eventColumns({
     {
       id: 'starts',
       header: 'Starts',
-      from: 'sm',
+      from: 'roomy',
       cell: ({ when }) => <span className="whitespace-nowrap">{when}</span>,
     },
     {
       id: 'gross',
       header: 'Buyers paid',
       align: 'end',
-      from: 'md',
+      from: 'wide',
       cell: ({ gross }) => <span className="tabular-nums">{formatMoney(gross)}</span>,
     },
     {
@@ -277,14 +277,14 @@ export function UsersTable({ page }: UsersTableProps) {
               </Chip>
             )}
           </span>
-          <span className="text-xs break-all text-muted">{email}</span>
+          <Breakable className="text-xs text-muted" value={email} />
         </span>
       ),
     },
     {
       id: 'methods',
       header: 'Signs in with',
-      from: 'md',
+      from: 'wide',
       cell: ({ signInMethods, twoFactorEnabled }) => (
         <span className="flex flex-col">
           <span className="capitalize">{signInMethods.join(', ') || 'Nothing yet'}</span>
@@ -298,7 +298,7 @@ export function UsersTable({ page }: UsersTableProps) {
       id: 'organizations',
       header: 'Organisations',
       align: 'end',
-      from: 'sm',
+      from: 'roomy',
       cell: ({ organizations }) => (
         <span className="tabular-nums">{formatCount(organizations)}</span>
       ),
@@ -306,7 +306,7 @@ export function UsersTable({ page }: UsersTableProps) {
     {
       id: 'joined',
       header: 'Last sign-in',
-      from: 'lg',
+      from: 'widest',
       cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
     },
   ];
@@ -348,14 +348,14 @@ export function OrdersTable({ page }: OrdersTableProps) {
       cell: ({ buyerName, buyerEmail }) => (
         <span className="flex flex-col whitespace-normal">
           <span>{buyerName}</span>
-          <span className="text-xs break-all text-muted">{buyerEmail}</span>
+          <Breakable className="text-xs text-muted" value={buyerEmail} />
         </span>
       ),
     },
     {
       id: 'event',
       header: 'Event',
-      from: 'md',
+      from: 'wide',
       cell: ({ eventName, organizationId, organizationName }) => (
         <span className="flex flex-col whitespace-normal">
           <span>{eventName}</span>
@@ -382,7 +382,7 @@ export function OrdersTable({ page }: OrdersTableProps) {
     {
       id: 'status',
       header: 'Status',
-      from: 'sm',
+      from: 'roomy',
       cell: ({ status }) => (
         <Chip color={ORDER_STATUS_COLORS[status]} size="sm" variant="soft">
           {ORDER_STATUS_LABELS[status]}
@@ -392,10 +392,10 @@ export function OrdersTable({ page }: OrdersTableProps) {
     {
       id: 'stripe',
       header: 'Stripe payment',
-      from: 'lg',
+      from: 'widest',
       cell: ({ stripePaymentIntentId }) =>
         stripePaymentIntentId ? (
-          <span className="font-mono text-xs break-all">{stripePaymentIntentId}</span>
+          <Breakable className="font-mono text-xs" value={stripePaymentIntentId} />
         ) : (
           <span className="text-muted">Free</span>
         ),
@@ -403,7 +403,7 @@ export function OrdersTable({ page }: OrdersTableProps) {
     {
       id: 'paid',
       header: 'Paid',
-      from: 'lg',
+      from: 'widest',
       cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
     },
   ];
@@ -432,18 +432,18 @@ export function AuditTable({ page }: AuditTableProps) {
     {
       id: 'who',
       header: 'Who',
-      from: 'md',
+      from: 'wide',
       cell: ({ actorName, actorEmail }) => (
         <span className="flex flex-col whitespace-normal">
           <span>{actorName}</span>
-          <span className="text-xs break-all text-muted">{actorEmail}</span>
+          <Breakable className="text-xs text-muted" value={actorEmail} />
         </span>
       ),
     },
     {
       id: 'when',
       header: 'When',
-      from: 'sm',
+      from: 'roomy',
       cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
     },
   ];

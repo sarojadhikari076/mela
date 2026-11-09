@@ -19,7 +19,7 @@ import type {
 } from '@mela/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
-import { EmptyState } from '@mela/ui';
+import { Breakable, EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -235,7 +235,7 @@ export function DoorManager({
                 <li key={person.userId} className="flex items-center justify-between gap-4 py-3">
                   <span className="min-w-0">
                     <span className="block font-medium">{person.name}</span>
-                    <span className="block text-sm break-all text-muted">{person.email}</span>
+                    <Breakable className="block text-sm text-muted" value={person.email} />
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
                     <Chip size="sm" variant="soft">

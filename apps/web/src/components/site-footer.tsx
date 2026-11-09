@@ -35,6 +35,15 @@ const COLUMNS: readonly { title: string; links: readonly { href: Route; label: s
   },
 ];
 
+/*
+ * A footer link is 18px tall, under the 44px doc 04 asks of a touch target, and these sit in
+ * stacked lists 8px apart -- fiddly for a thumb on the one part of the page a buyer reaches for
+ * when something has gone wrong. The taller box applies only where the pointer is coarse, so a
+ * phone gets a real target and the footer keeps its density under a mouse.
+ */
+const FOOTER_LINK =
+  'text-muted transition-colors pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center hover:text-foreground';
+
 /** Sellers are the organisers, so it says so wherever a buyer might look for who they paid. */
 export function SiteFooter() {
   return (
@@ -70,10 +79,7 @@ export function SiteFooter() {
             <ul className="flex flex-col gap-2">
               {links.map(({ href, label }) => (
                 <li key={href}>
-                  <NextLink
-                    className="text-muted transition-colors hover:text-foreground"
-                    href={href}
-                  >
+                  <NextLink className={FOOTER_LINK} href={href}>
                     {label}
                   </NextLink>
                 </li>
@@ -90,18 +96,12 @@ export function SiteFooter() {
           </Heading>
           <ul className="flex flex-col gap-2">
             <li>
-              <Link
-                className="text-muted transition-colors hover:text-foreground"
-                href={dashboardUrl('/sign-in')}
-              >
+              <Link className={FOOTER_LINK} href={dashboardUrl('/sign-in')}>
                 Organiser sign in
               </Link>
             </li>
             <li>
-              <Link
-                className="text-muted transition-colors hover:text-foreground"
-                href={dashboardUrl()}
-              >
+              <Link className={FOOTER_LINK} href={dashboardUrl()}>
                 Start selling
               </Link>
             </li>
