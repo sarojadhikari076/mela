@@ -30,32 +30,31 @@ cost — an unset `PORT`, an empty `RELEASE`, an argv pre-deploy, the cross-site
 ## Next step
 
 **Mela is live on `melatickets.com`** (388; `.co.uk` waits for launch). Eleven Cloudflare records,
-**every one DNS only**; all four hosts serve HTTPS. **The old `*.vercel.app` URLs answer 403
-`INVALID_ORIGIN`** — the API trusts exactly three origins.
+**all DNS only**; four hosts on HTTPS. **The old `*.vercel.app` URLs 403** — three trusted origins.
 
 **Mail works**: Resend verified on `mail.melatickets.com`, Cloudflare routing `support@`,
-`privacy@` and `dmarc@` to a real inbox. `SUPPORT_EMAIL` is set, unblocking the 330 emails. The
-storefront renders the domain everywhere — the cause was **`turbo.json`'s strict env mode**
-stripping `LEGAL_*` from every build (389, 390).
+`privacy@`, `dmarc@` to a real inbox; `SUPPORT_EMAIL` set, unblocking the 330 emails. The
+storefront renders the domain — **`turbo.json`'s strict env mode** had stripped `LEGAL_*` (389, 390).
 
 **`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`; **don't re-test the DNS**. **Railway
 is on the entry plan and its API refuses writes unpredictably** — set secrets by hand (doc 20).
 
-**A paid checkout has run on the deployment** — Connect onboarding done and Stripe shows
-`application_fee.created`, so the platform fee works. Completion is **synchronous** via
-`/checkouts/:id/payment/confirm`; the webhook is a backstop for a buyer who closes the tab.
-**Both webhook secrets are set** on `api`, and a **real Stripe test delivery verified green**, so
-the signature path works end to end and the secrets are not swapped. Stripe is now fully
-configured: keys, Connect, both destinations, both secrets.
+**Stripe is fully configured and proven**: keys, Connect onboarding, a real charge with
+`application_fee.created`, both destinations, both secrets, a **test delivery green**. Completion
+is **synchronous** via `/checkouts/:id/payment/confirm`; the webhook backstops a closed tab.
 
-**Google sign-in is wired**: the API returns an `accounts.google.com` URL whose `redirect_uri` is
+**Google sign-in is wired**: the API returns a Google URL with `redirect_uri`
 `https://app.melatickets.com/v1/auth/callback/google`, and the button renders. **`API_URL` is the
-dashboard origin, not the Railway host** — the callback is built from it, and one on the API's own
-host sets the cookie cross-site. **No consent screen completed yet.**
-**The whole buyer loop runs on the domain**: paid checkout, ticket email delivered, and a **scan
-at the door**. Mail is **read in Gmail** — right sender, inbox not spam, template intact. **Next
-step**: `BUYERS=100 CAPACITY=1 pnpm load:oversell` against the deployment — exactly one sale, or
-stop. Then Outlook and Apple Mail, which render differently and are untried (doc 20).
+dashboard origin** — one on the API's host goes cross-site. **The whole buyer loop runs on the
+domain**: paid checkout, ticket email, **scan at the door**, mail **read in Gmail**, inbox not spam.
+
+**The oversell gate could not be run at all** and now can: it hardcoded a localhost `ORIGIN` the
+API refuses, and a buyer email that hard-bounces. **Next step**: an organiser account on the
+deployment with **2FA off** (it signs in with a password alone), then
+`BUYERS=100 CAPACITY=1 pnpm load:oversell` against it. Then Outlook and Apple Mail (doc 20).
+
+**Other sessions share this checkout.** Stage explicit paths; `git add -A` swept a peer's
+in-progress UI work into commit `deb212a` and pushed it under the wrong message.
 
 **Going public waits on the name** — doc 16's **trademark question** is a solicitor's. **LCP**
 misses 2.0s. **Doc 16: 13 blockers.**
