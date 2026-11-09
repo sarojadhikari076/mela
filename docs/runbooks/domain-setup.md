@@ -89,11 +89,35 @@ being issued. Railway says so plainly — its custom domain sits at
 `CERTIFICATE_STATUS_TYPE_VALIDATING_OWNERSHIP` while the `CNAME` already reads
 `DNS_RECORD_STATUS_PROPAGATED`.
 
-**The apex can look missing from your own machine for half an hour.** If you ran `dig` against the
-domain before the record existed, your resolver cached the negative answer, and Cloudflare's SOA
-minimum is `1800` — so `dig melatickets.com` stays empty locally while `dig @1.1.1.1` and
-`dig @8.8.8.8` both answer correctly. Check a public resolver before believing a record is missing,
-and use `curl --resolve melatickets.com:443:216.198.79.1` to test through it.
+**The apex can look missing from your own machine for half an hour, and it caches at three
+levels.** Anything that looked the name up before the record existed cached the "no such record"
+answer, and Cloudflare's SOA minimum is `1800`. In this setup that happened on **your Mac, your
+ISP's resolvers, and in `dig`'s own path independently** — so flushing the Mac while the ISP was
+still stale just re-fetched the stale answer, which looks exactly like the flush not working.
+
+Diagnose it in this order, because each step rules out a layer:
+
+```bash
+dig +short @1.1.1.1 melatickets.com      # the truth
+dig +short melatickets.com               # your ISP's resolver (dig skips the macOS cache)
+curl -s -o /dev/null -w '%{http_code}\n' https://melatickets.com   # the macOS cache
+```
+
+The live countdown is in the SOA that comes back with the empty answer — `dig melatickets.com |
+grep SOA`, where the first number is seconds remaining. Only flush the Mac once a public resolver
+*and* your ISP both answer, or you will just cache the bad answer again:
+
+```bash
+sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder
+```
+
+To test the site through all of it, `curl --resolve melatickets.com:443:216.198.79.1`.
+
+**Never point a tight polling loop at a Vercel hostname.** Watching one every 15 seconds for a few
+minutes trips Vercel's bot mitigation, and the host then answers **403** with
+`x-vercel-mitigated: challenge` and a `Vercel Security Checkpoint` page. It looks exactly like a
+broken deployment, it is not, and a real browser passes the challenge invisibly. Poll no faster
+than every 30 seconds, and prefer probing the origin service directly over going through Vercel.
 
 ### If you drive this through the APIs rather than the dashboards
 
@@ -168,11 +192,29 @@ Railway's `api` service → **Settings** → **Public Networking** → **+ Custo
 | `CNAME` | `api` | `1vr640ko.up.railway.app` | DNS only |
 
 **For this domain Railway asked for that one record and no `TXT`** — its API returned a single
-`DNS_RECORD_PURPOSE_TRAFFIC_ROUTE` entry. Railway's documentation describes a `TXT` ownership record
-alongside the `CNAME`, and is emphatic that **a missing `TXT` answers 404 on a resolving `CNAME`**,
-which looks exactly like a broken application. Wildcard domains certainly get one. So: add whatever
-Railway shows you, and if a `TXT` appears beside the domain later, add it then. Railway publishes no
-static IP, so there is no `A` record to fall back on.
+`DNS_RECORD_PURPOSE_TRAFFIC_ROUTE` entry, both times it was created. Railway's documentation
+describes a `TXT` ownership record alongside the `CNAME`, and is emphatic that **a missing `TXT`
+answers 404 on a resolving `CNAME`**, which looks exactly like a broken application. Wildcard
+domains certainly get one. So: add whatever Railway shows you, and if a `TXT` appears beside the
+domain later, add it then. Railway publishes no static IP, so there is no `A` record to fall back
+on.
+
+**The certificate can stick at `CERTIFICATE_STATUS_TYPE_VALIDATING_OWNERSHIP`, and it did here** —
+through two domain creations and an explicit `customDomainIssueCertificate` (which returns `true`
+and changes nothing), with the `CNAME` reading `DNS_RECORD_STATUS_PROPAGATED`, no CAA record on the
+zone, and a healthy `SUCCESS` deployment on the service. While it is stuck the edge answers: plain
+`http://` gives a 301, and `curl -k https://` gives a **404**, because the route exists but the host
+is not claimed.
+
+**If you delete and recreate the domain, Railway hands you a different `CNAME` target.** Ours went
+from `1vr640ko.up.railway.app` to `l3tdtey6.up.railway.app`, and Railway still reported the record
+`PROPAGATED` while it pointed at the old one — so the status is not proof that the value is right.
+Re-read `requiredValue` after any recreate and update Cloudflare to match.
+
+**None of this blocks the product.** The browser only ever calls each app's own origin, and Next
+proxies `/v1` server-side to Railway's generated `*.up.railway.app` URL, which is healthy
+throughout. The custom API hostname matters for Sign in with Apple and the wallet buttons, not for
+selling a ticket.
 
 Wait for the green tick beside the domain before going on.
 
@@ -210,6 +252,24 @@ The API uses these three for CORS, for the `OriginGuard`'s CSRF check, for Bette
 origins and sign-in redirects, and for every link in every email. A stale value here does not fail
 at boot: it fails later, as a 403 on a form submission or a link in a buyer's inbox pointing at
 `*.vercel.app`.
+
+**This is a switch, not an overlap.** The API trusts exactly these three origins, so the moment it
+trusts the new hostnames the old `*.vercel.app` ones start answering **403 `INVALID_ORIGIN`** —
+which the dashboard renders as *"We couldn't reach the server. Check your connection"*, a message
+that reads like the API is down when it is perfectly healthy. Tell whoever is testing which URL to
+use, before you change it. The one-line test, which needs no real password:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<api host>/v1/auth/sign-in/email \
+  -H 'Content-Type: application/json' -H 'Origin: https://app.melatickets.com' \
+  -d '{"email":"probe@example.invalid","password":"wrong"}'
+```
+
+**401 means the origin is trusted** and auth rejected the fake password. **403 means it is not.**
+
+Changing any variable on Railway triggers a deployment by itself, so `serviceInstanceRedeploy` will
+refuse with *"Cannot redeploy yet"* — that is the redeploy you wanted already running, not an
+error.
 
 `STRIPE_WALLET_DOMAIN` needs nothing. It defaults to `WEB_URL`'s host, and the account refresh
 registers it on each connected account within the hour.

@@ -58,10 +58,24 @@ the rule goes in the doc that owns it.
   lasts 180 days, so the API must restart within that (doc 16).
 - **Resend has never sent a real email from this codebase.** The transport is unit-tested against a
   stubbed `fetch`; email goes to Mailpit wherever `RESEND_API_KEY` is unset (decisions 096, 302).
-  Until a domain is verified Resend delivers only to the Resend account's own address, so a real
-  buyer would get nothing. `runbooks/domain-setup.md` step 5 has the records, the `mail.` subdomain
-  and the DMARC record Resend does not generate for you. Emails have only been seen in Mailpit and a browser — Gmail, Outlook and
+  **`mail.melatickets.com` is now verified at Resend** (`eu-west-1`, all four records), and the
+  deployment sends as `tickets@mail.melatickets.com`, so the account-address limit is gone — but
+  **no real email has been sent or read yet**. Gmail, Outlook and Apple Mail all render differently
+  and none has been tried. `runbooks/domain-setup.md` step 5 has the records and the DMARC entry
+  Resend does not generate for you. Emails have only been seen in Mailpit and a browser — Gmail, Outlook and
   Apple Mail render differently and none has been tried.
+
+- **`api.melatickets.com` has no certificate, and nothing on our side explains why.** Railway has
+  held it at `CERTIFICATE_STATUS_TYPE_VALIDATING_OWNERSHIP` through two domain creations and an
+  explicit `customDomainIssueCertificate` that returned `true`. Ruled out from here: the `CNAME`
+  matches `requiredValue` exactly and reads `DNS_RECORD_STATUS_PROPAGATED`; the record is DNS only,
+  not proxied; there is **no CAA record** on the zone to block issuance; the service has a healthy
+  `SUCCESS` deployment; and Railway's API asked for no `TXT` either time. While stuck, `http://`
+  answers 301 and `curl -k https://` answers 404. **It blocks nothing**: every app proxies `/v1`
+  server-side to Railway's generated `*.up.railway.app` URL, which is healthy, so the custom API
+  hostname only matters for Sign in with Apple and the wallet buttons. Next step is Railway support
+  with domain id `7dd139f7-8b5b-45d2-9739-a37c51e0a176`. Recreating the domain changes the required
+  `CNAME` target, so re-read it before blaming DNS (`runbooks/domain-setup.md` step 3).
 
 ## Performance
 
