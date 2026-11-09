@@ -85,15 +85,21 @@ the rule goes in the doc that owns it.
   domain changes the required `CNAME` target, so re-read it before blaming DNS
   (`runbooks/domain-setup.md` step 3).
 
-- **The storefront still publishes `privacy@mela.co.uk` on `/privacy`, a domain somebody else
-  owns.** `LEGAL_CONTACT_EMAIL` and `LEGAL_PRIVACY_EMAIL` are set correctly on the `mela-web` Vercel
-  project, and the code default was fixed (decision 388), but **neither is in the running build**.
-  A redeploy by `deploymentId` came back **CANCELED**: `vercel.json` sets
-  `ignoreCommand: npx turbo-ignore`, and passing `projectSettings.commandForIgnoringBuildStep` does
-  not override it on a redeploy-by-id, only on a fresh build from git. Creating that build was
-  refused by this environment's permission classifier. **Any push to `main` that touches
-  `apps/web` fixes it**, as will a manual redeploy from the Vercel dashboard with the ignore step
-  overridden. Until then the privacy page names the wrong domain.
+- **The storefront serves a build older than every piece of the domain work.** `/privacy` publishes
+  `privacy@mela.co.uk` and the "Start selling, free" button points at `mela-dashboard-nine.vercel.app`.
+  **Two causes, and the first was a process failure worth naming:** the Vercel half of the env
+  cutover was written as a script and never run — only Railway's half was done, which is why
+  sign-in started working while every *link* stayed stale. `WEB_URL` and `DASHBOARD_URL` are now
+  set on `mela-web`, `WEB_URL` and `DOOR_URL` on `mela-dashboard`, each **verified by reading them
+  back rather than trusting the write's own reply**. `API_URL` stays on Railway's generated URL
+  while the custom hostname has no certificate.
+
+  **The second cause still blocks it:** `vercel.json` sets `ignoreCommand: npx turbo-ignore
+  --fallback=HEAD^1`, which compares against the last *successful* deployment. `mela-web` has never
+  had one, so it falls back to `HEAD^1` and cancels unless that single commit touched `apps/web`.
+  Every deployment in the chain is CANCELED. **A commit touching `apps/web` is what breaks the
+  cycle**, after which comparisons work normally. A redeploy by id cannot: `projectSettings`
+  overrides the ignore step only on a fresh build from git.
 
 ## Performance
 

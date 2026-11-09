@@ -42,20 +42,20 @@ inbox — proven by a live send read in Gmail. `SUPPORT_EMAIL` is set, unblockin
 **Do not re-test the DNS**; 25 minutes of polling did, and doc 20 has the elimination list. It
 blocks nothing: the apps proxy `/v1` to Railway's generated URL.
 
-**Everything is pushed**, the apps are rebuilding and CI is running. **Confirm
-`melatickets.com/privacy` shows `privacy@melatickets.com`** — it served somebody else's domain from
-a build older than the `LEGAL_` vars and the code fix, because `turbo-ignore` CANCELs a redeploy by
-id and only a git build applies them (doc 20).
+**The storefront still serves a pre-domain build**: `/privacy` names someone else's domain and
+"Start selling, free" points at `*.vercel.app`. The Vercel env cutover was scripted and **never
+run** — Railway's half only — and is now done and read back. **`mela-web` has never had a
+successful deployment, so `turbo-ignore` cancels every one**; a commit touching `apps/web` breaks
+the cycle (doc 20).
 
 **Next step**: a paid checkout by a stranger on `melatickets.com`, the ticket email read in Gmail,
 Outlook and Apple Mail, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`, exactly one sale or stop.
 **No paid checkout has got past "Your details"** — the seeded organisation has no Stripe account,
 so check Settings → Payouts on the demo organisation first (doc 20).
 
-**Going public waits on the name, not the code**: owning the domain is not clearance, and doc 16's
-**trademark question** for "Mela" in classes 35, 41 and 42 is a solicitor's, marked *before the
-name is used publicly*. CodeQL stays skipped while the repo is private (020). **The event page's
-LCP** misses the 2.0s budget at 4.72s (11, 20). **Doc 16 marks 13 blockers**, all yours.
+**Going public waits on the name**: owning the domain is not clearance, and doc 16's **trademark
+question** for "Mela" in classes 35, 41 and 42 is a solicitor's. CodeQL stays skipped while the
+repo is private (020). **The event page's LCP** misses 2.0s at 4.72s. **Doc 16: 13 blockers.**
 
 ## Local data and test data
 
