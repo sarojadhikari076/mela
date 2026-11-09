@@ -488,6 +488,27 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 
 ## Waiting on the owner
 
+**Stripe on the deployment, part done.** `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` are set
+on `api` and `worker` (test mode), and the dashboard now offers **Connect Stripe** instead of
+"Stripe isn't set up on this server yet". Both webhook destinations exist in Stripe test mode,
+created from the event types `stripe-webhook.processor.ts` actually handles rather than a guess:
+
+| Destination | Route | Events |
+|---|---|---|
+| `we_1UZtROECZrm0jHIFl2wz74xX` (v1, **Connect**) | `/v1/webhooks/stripe` | `payment_intent.succeeded`, `account.application.deauthorized` |
+| `ed_test_61VjHPSLxlXkYXiDG16TX5yTN5E9rAziR73wnTOGO0Wm` (v2, thin) | `/v1/webhooks/stripe/accounts` | the three `v2.core.account[...]` updates and `v2.core.account.closed` |
+
+**Their signing secrets are not set yet, and Stripe only returns them at creation**, so they have
+to be revealed in the dashboard and pasted as `STRIPE_WEBHOOK_SECRET` and
+`STRIPE_ACCOUNT_WEBHOOK_SECRET` on the **`api`** service only — the worker never verifies a
+signature, it processes events the api has already stored. Until then a charge succeeds at Stripe
+and the order never finalises, which is what `runbooks/webhook-backlog.md` is for.
+
+**A trap worth keeping:** a variable pasted into Railway as `" STRIPE_SECRET_KEY"` with a leading
+space reads as absent to `env.get`, and the two look identical in Railway's UI. Check names with
+`repr()` against the API, not by eye.
+
+
 **Railway is on the entry plan, and doc 17 assumed a paid one.** The workspace reports
 `subscriptionModel: USER` with `includedUsageDollars: 5` and `networking.customDomains: 1`. Whether
 that is Hobby (paid, $5 a month) or a trial cannot be told from that field alone, but it is not the
