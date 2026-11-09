@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { addDays, dayRange, eachDay, localDate, startOfDay } from './sales-calendar.js';
 
@@ -53,6 +53,23 @@ describe('startOfDay', () => {
     expect(startOfDay('2027-10-31', 'Europe/London').toISOString()).toBe(
       '2027-10-30T23:00:00.000Z',
     );
+  });
+
+  /**
+   * The offset is read out of a string `Intl` formats, and nothing in the spec pins that string's
+   * spelling. Every zone on this runtime answers "GMT+00:00" or the like, so this is the one path
+   * no real timezone reaches -- which is exactly why it is worth pinning. If a future ICU spells
+   * it differently, a day has to start somewhere defensible instead of at `Invalid Date`, and
+   * every list that filters by day keeps working while the spelling is fixed.
+   */
+  it('falls back to UTC when the platform will not say what a zone is offset by', () => {
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockReturnValue([]);
+
+    expect(startOfDay('2027-07-15', 'Europe/London').toISOString()).toBe(
+      '2027-07-15T00:00:00.000Z',
+    );
+
+    vi.restoreAllMocks();
   });
 });
 

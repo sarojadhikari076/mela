@@ -30,8 +30,9 @@ export function eachDay(first: string, last: string): string[] {
  * What a timezone's clocks are ahead of UTC at one instant, in milliseconds.
  *
  * `longOffset` is the only part of `Intl` that states it outright -- "GMT+01:00", "GMT-05:00",
- * "GMT+05:45" for the zones that are not a whole hour out. A zone sitting exactly on UTC reports
- * a bare "GMT", which is zero.
+ * "GMT+05:45" for the zones that are not a whole hour out, and "GMT+00:00" for one sitting on
+ * UTC. Nothing in the spec pins that spelling, though, so a name this cannot read means UTC
+ * rather than `NaN`: a date filter that is an hour out beats one that returns nothing at all.
  */
 function offsetMs(at: Date, timeZone: string): number {
   const name = new Intl.DateTimeFormat('en-GB', { timeZone, timeZoneName: 'longOffset' })

@@ -12,15 +12,14 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**CI is green on GitHub Actions**, all eight jobs, at `b3305ef`. Decision 389's build guard fires
-whenever `next.config.ts` loads, which `lint` and `typecheck` do through `next typegen`, so
-`turbo.json` declares the settings on all three and CI copies `.env.example` first. Before that, a
-pre-launch audit whose two serious findings each have a test that fails if they return (364-382).
+**The gate now matches CI.** `b31d104` went red on `main` for two things no local command asked
+about: two unused exports, and orders branch coverage 1.19 under its floor. `pnpm check` ends with
+`knip` and `duplicates`, and the gate is **`check`, `coverage`, `test:e2e`, `build`** (407, 408).
 
 **The code is on GitHub**, `sarojadhikari076/mela`, **private**, history rewritten and the
 repository recreated from it, so the partner's name and the career plan are gone from every commit
-*and* from GitHub's old objects (383). Gates: `check` 46/46, `build` 16/16, `test:integration` 890,
-`test:e2e` 170 and 6.
+*and* from GitHub's old objects (383). Gates: `check` 46/46, `build` 16/16, 890 integration, 176
+browser.
 
 **The whole stack is deployed and working**: Neon on PostgreSQL 18.6 with 42 migrations (384),
 `api`, `worker` and `redis` SUCCESS on Railway with `/health/ready` 200, all three frontends
@@ -70,10 +69,11 @@ misses 2.0s. **Doc 16: 13 blockers.**
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
+- Checked the deploy on the live site: ledger rows, the Orders day filter and the console all
+  render. CI was red, so the gate now runs what CI runs, and the console's 40-character release
+  SHA no longer draws over the cell beside it. 407-409.
 - A phone row is a **ledger line**, not labelled pairs: name, amount and status on one line, the
   rest muted below, across every list and the platform console. Plus a toolbar that stays one
   row, Capacity as a list, Orders by day, and one close button per drawer. 397-406.
 - Rebuilt the dashboard's responsive model on container queries and Material 3's size classes: a
   table is sized by its own width, a phone row is a card, a list's chrome is one row. 394-396.
-- Fixed the owner's UI faults, three of them one HeroUI preset writing alignment and wrapping onto
-  the element: centred text, flat chips, a straight rail, 44px taps, better breaks. 391-393.

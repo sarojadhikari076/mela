@@ -200,7 +200,6 @@ the rule goes in the doc that owns it.
 
 | What | Note |
 |---|---|
-| CI has never run, and will not until the release gate | The workflows pass `actionlint`; `knip`, `jscpd` and the budget job have never executed. Until then, run `pnpm check`, `pnpm test:integration`, `pnpm test:e2e` and `pnpm build` before each owner test |
 | Neon is unproven | Prisma transactions, parallel queries and advisory locks pass behind local PgBouncer in transaction mode, the same mode as Neon's pooled endpoint, but Neon itself has not been tested |
 | The integration suite proves migrations on PostgreSQL 18 only | `postgres:18.6` in `test/support/global-setup.ts`. `pnpm check:migrations` fails on SQL newer than 17, but that is a check on vocabulary, not behaviour. Replaying the chain against the floor version is the real proof, and it needs the owner's answer on which PostgreSQL Neon gives them |
 | Sentry has never run | The API's two processes and the three Next apps report server-side once `SENTRY_DSN` is set. No app has a browser SDK by decision 301, so a buyer's own JavaScript error is invisible. Source maps are not uploaded, so a stack trace will name built files until `withSentryConfig` is added with a `SENTRY_AUTH_TOKEN`. A missed webhook reaches Sentry through `ReportingWorkerHost`, but nothing alerts anyone until the DSN and an alert rule exist |
@@ -270,6 +269,17 @@ the rule goes in the doc that owns it.
 
 ## Local development traps
 
+- **The four-command gate was not what CI runs, and `b31d104` went red on `main` because of it.
+  Fixed.** `pnpm check` left out `knip` and `jscpd`, and the gate named `pnpm test:integration`,
+  which runs the integration suite without the coverage floors. CI has a job for each, so the
+  first commit pushed after the release gate opened failed on two of them at once: two exports
+  nothing imported (`toOrderRow`, `POOL_SORTS`), and `src/modules/orders/**` at 88.81% branches
+  against a floor of 90, from one defensive line in `sales-calendar.ts` that no real timezone
+  reaches. Neither is subtle; nothing local was asking. `pnpm check` now ends with `knip` and
+  `duplicates`, and the gate is `check`, `coverage`, `test:e2e`, `build` -- `coverage` in place of
+  `test:integration`, because it runs that same suite and holds the floors as well. **A guardrail
+  that only fires after a push is a guardrail that fires too late.**
+
 - **`pnpm test:e2e:dev` takes no arguments, and silently runs everything against the owner's data.**
   The script is two filtered runs joined by `&&`, so a spec path given to it lands after the join
   and is never read: the whole suite runs, on the development database, and the cleanup teardown
@@ -288,7 +298,7 @@ the rule goes in the doc that owns it.
 | `pnpm test:e2e` shares Mailpit with `pnpm dev` | `.env.e2e` gives a run its own database, PgBouncer, Redis database and buckets, but not its own mail: both deliver to port 8025. It only matters for a spec reading email for a **seeded** address, which `my-data.spec.ts` is; it ignores anything sent before it started. A second Mailpit for the run is the real fix if another spec needs one |
 | Only `pnpm test:e2e:dev` leaves anything behind | `pnpm test:e2e` works in a database it drops, so its `e2e-*@example.com` users, events and audit entries go with it. The dev run adds them to the owner's database, and its audit entries are append-only, so `pnpm db:reset` is the only way back. **This is why these tests may never run against a production database** |
 | A `pnpm test:e2e` run leaves the Next builds pointing at the test buckets | The storefront bakes `STORAGE_PUBLIC_URL` into its image settings at build time. `next dev` recompiles, so `pnpm dev` is unaffected, but a `pnpm build` straight afterwards rebuilds rather than hitting the cache |
-| Browser and integration tests can fail on a busy machine | Every failure so far has been load, never the same test twice; limits are 10 seconds a step and 60 a test. Two to know: `checkout.test.ts`'s "100 parallel buyers" and `checkout-payment.test.ts`'s "extends the hold once" failed together once under load and each passes alone, and running `pnpm test:integration` twice back to back can fail to start with "No test files found". Leave a moment between runs |
+| Browser and integration tests can fail on a busy machine | Every failure so far has been load, never the same test twice; limits are 10 seconds a step and 60 a test. Two to know: `checkout.test.ts`'s "100 parallel buyers" and `checkout-payment.test.ts`'s "extends the hold once" failed together once under load and each passes alone, and running `pnpm test:integration` twice back to back can fail to start with "No test files found". Leave a moment between runs. **The browser suite does it too, and its snapshot says so plainly:** `buyer-accessibility.spec.ts` and `issues.spec.ts` failed together in one 170-test run, and the checkout page in the saved error context was still the event page carrying `We couldn't reach the server. Try again in a moment.` — the request never reached the API with three workers on it. The same spec's dark-theme twin had passed the identical flow seconds before, and both files passed alone. **Read `test-results/<test>/error-context.md` before calling a browser failure flaky; a new run wipes that folder** |
 | Renaming a file that `instrumentation.ts` imports needs a `pnpm dev` restart | Until then **every route in that app answers 500**, not just the one that changed, because Next loads that file once at server start. If all three Next apps 500 everywhere while the API is healthy, this is why |
 | New routes can 404 under a running `pnpm dev`, and a stale Turbopack cache can reload pages forever | The cache sends `HMR hash mismatch` and forms never hydrate. Restart `pnpm dev`; for the cache, delete `apps/dashboard/.next` first. Production builds are unaffected |
 | `pnpm db:seed` under a running `pnpm dev` can leave the API without a port | Seeding rebuilds `apps/api/dist`. Touch `apps/api/dist/main-http.js`, or restart `pnpm dev` |

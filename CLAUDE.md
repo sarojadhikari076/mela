@@ -36,7 +36,7 @@ Live project state: @docs/STATUS.md
 - Work only on `main`. No feature branches and no pull requests.
 - Build one vertical slice, make it pass, commit it locally, then start the next.
 - Everything stays on this machine for now. Don't create a GitHub repository, push or deploy until the owner opens the release gate in doc 12.
-- Nothing runs CI yet, so run `pnpm check`, `pnpm test:integration`, `pnpm test:e2e` and `pnpm build` before asking the owner to test a feature.
+- Run `pnpm check`, `pnpm coverage`, `pnpm test:e2e` and `pnpm build` before asking the owner to test a feature. Together they are what CI runs on every push, so a red build is something these four would have told you first. **`pnpm coverage`, not `pnpm test:integration`:** it runs that same suite and holds the coverage floors for money, inventory, auth and tenancy, which CI checks and `test:integration` does not.
 - Follow the tested versions in doc 05. No overrides, forced installs or pre-release versions.
 - Plans use phases and exit tests. Never add dates or time estimates.
 - Check current library docs with Context7 before using a library API.
@@ -70,7 +70,7 @@ Run these from the repository root.
 |---|---|
 | `pnpm install` | Installs everything. A peer conflict fails the install on purpose |
 | `pnpm dev` | Starts services, applies migrations and runs every app in watch mode |
-| `pnpm check` | Formatting, migration SQL, lint, types, module boundaries and unit tests. **Stop `pnpm dev` first:** it rebuilds `apps/api`, and a running dev stack shares that output |
+| `pnpm check` | Formatting, migration SQL, lint, types, module boundaries, unit tests, the warning ratchet, dead code and duplication — everything CI can tell you without Docker or a browser. **Stop `pnpm dev` first:** it rebuilds `apps/api`, and a running dev stack shares that output |
 | `pnpm test` | Unit tests, plus the storefront's component tests in a real Chromium. First run on a machine: `pnpm --filter @mela/web exec playwright install chromium` |
 | `pnpm test:integration` | Integration tests against real Postgres, PgBouncer and Redis. Needs Docker, and `pnpm dev` stopped |
 | `pnpm coverage` | The unit and integration suites together, failing if money, inventory, auth or tenancy has lost coverage. Needs Docker. The floors live in `apps/api/vitest.config.ts` |

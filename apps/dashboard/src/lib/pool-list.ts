@@ -1,12 +1,3 @@
-import {
-  pageQuerySchema,
-  searchTextSchema,
-  sortQuery,
-  type Page,
-  type PoolView,
-} from '@mela/contracts';
-import { z } from 'zod';
-
 /**
  * The capacity list's search, filter, sort and page.
  *
@@ -28,7 +19,17 @@ import { z } from 'zod';
  * `available` is why this is pleasant here and awkward there: it is `capacity - held - sold`, so
  * sorting or filtering on it in Postgres needs raw SQL or a generated column.
  */
-export const POOL_SORTS = ['name', 'capacity', 'sold', 'held', 'available'] as const;
+import {
+  pageQuerySchema,
+  searchTextSchema,
+  sortQuery,
+  type Page,
+  type PoolView,
+} from '@mela/contracts';
+import { z } from 'zod';
+
+/** The columns a capacity list can be ordered by. `available` is the derived one. */
+const POOL_SORTS = ['name', 'capacity', 'sold', 'held', 'available'] as const;
 
 /** Whether anything is left. The one question a capacity list is opened to answer. */
 export const POOL_STATES = ['available', 'soldout'] as const;

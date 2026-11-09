@@ -1,5 +1,6 @@
 import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
 import { Chip, Paragraph } from '@heroui/react';
+import type { PlatformSystem } from '@mela/contracts';
 import { formatCount, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
@@ -28,6 +29,33 @@ function Status({ isUp, up, down }: StatusProps) {
       {isUp ? up : down}
     </span>
   );
+}
+
+type ConfigurationRow = { label: string; value: string; valueClass?: string };
+
+/**
+ * The deployment's own facts, as a list rather than six hand-written cells.
+ *
+ * **`min-w-0` on the cell and `break-all` on the release are both load-bearing.** A grid item's
+ * minimum width is its content's, so a 40-character commit SHA -- which has nowhere to break --
+ * made its cell wider than its column and drew straight over "Production" in the cell beside it.
+ * The release is an identifier like the migration name under Services, so it wraps the same way.
+ */
+function configuration(environment: PlatformSystem['environment']): ConfigurationRow[] {
+  return [
+    { label: 'Release', value: environment.release, valueClass: 'font-mono text-xs break-all' },
+    { label: 'Environment', value: environment.nodeEnv },
+    { label: 'Node.js', value: environment.nodeVersion },
+    { label: 'Up for', value: describeDuration(environment.uptimeSeconds) },
+    {
+      label: 'Stripe',
+      value: environment.stripe === 'off' ? 'Not set up' : `${environment.stripe} mode`,
+    },
+    {
+      label: 'Email',
+      value: environment.email === 'mailpit' ? 'Mailpit, on this machine' : 'Resend',
+    },
+  ];
 }
 
 export type OnOffProps = { isOn: boolean };
@@ -108,22 +136,10 @@ export default async function PlatformSystemPage() {
 
         <Panel title="Configuration">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-            {(
-              [
-                ['Release', environment.release],
-                ['Environment', environment.nodeEnv],
-                ['Node.js', environment.nodeVersion],
-                ['Up for', describeDuration(environment.uptimeSeconds)],
-                [
-                  'Stripe',
-                  environment.stripe === 'off' ? 'Not set up' : `${environment.stripe} mode`,
-                ],
-                ['Email', environment.email === 'mailpit' ? 'Mailpit, on this machine' : 'Resend'],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="flex flex-col gap-0.5">
+            {configuration(environment).map(({ label, value, valueClass = '' }) => (
+              <div key={label} className="flex min-w-0 flex-col gap-0.5">
                 <dt className="text-muted">{label}</dt>
-                <dd>{value}</dd>
+                <dd className={valueClass}>{value}</dd>
               </div>
             ))}
             {(
