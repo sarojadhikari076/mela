@@ -51,16 +51,19 @@ the rule goes in the doc that owns it.
   capacity, and a device that blocks `localStorage` looks new each time.
 - **Platform actions email nobody until `SUPPORT_EMAIL` exists** (decision 330). Suspending an
   organisation, taking an event down, disabling an account and resetting 2FA each queue a notice
-  that the handler drops with a log line. `runbooks/domain-setup.md` step 6 is the fix: Cloudflare
-  Email Routing forwards `support@melatickets.com` to a real inbox for free.
+  that the handler drops with a log line. **Fixed on the deployment:** `support@melatickets.com`
+  forwards to a real inbox through Cloudflare Email Routing, and `SUPPORT_EMAIL` and
+  `EMAIL_REPLY_TO` are set on both Railway services. None of the four has been *seen* yet — doing
+  that means suspending something in the platform console and reading the mail.
 - **Apple sign-in has never run.** Apple only returns to HTTPS on a registered domain, so it is
   proven at staging and needs the Apple Developer Program. Its client secret is made at boot and
   lasts 180 days, so the API must restart within that (doc 16).
 - **Resend has never sent a real email from this codebase.** The transport is unit-tested against a
   stubbed `fetch`; email goes to Mailpit wherever `RESEND_API_KEY` is unset (decisions 096, 302).
-  **`mail.melatickets.com` is now verified at Resend** (`eu-west-1`, all four records), and the
-  deployment sends as `tickets@mail.melatickets.com`, so the account-address limit is gone — but
-  **no real email has been sent or read yet**. Gmail, Outlook and Apple Mail all render differently
+  **`mail.melatickets.com` is verified at Resend** (`eu-west-1`, all four records), the deployment
+  sends as `tickets@mail.melatickets.com`, and **one real email has now gone end to end** — Resend
+  to Cloudflare's MX to a Gmail inbox, `last_event: delivered`. **No ticket email has been read**,
+  and that is the test that matters. Gmail, Outlook and Apple Mail all render differently
   and none has been tried. `runbooks/domain-setup.md` step 5 has the records and the DMARC entry
   Resend does not generate for you. Emails have only been seen in Mailpit and a browser — Gmail, Outlook and
   Apple Mail render differently and none has been tried.
@@ -81,6 +84,16 @@ the rule goes in the doc that owns it.
   distinguishes a wedged domain record from something wrong with the service itself. Recreating the
   domain changes the required `CNAME` target, so re-read it before blaming DNS
   (`runbooks/domain-setup.md` step 3).
+
+- **The storefront still publishes `privacy@mela.co.uk` on `/privacy`, a domain somebody else
+  owns.** `LEGAL_CONTACT_EMAIL` and `LEGAL_PRIVACY_EMAIL` are set correctly on the `mela-web` Vercel
+  project, and the code default was fixed (decision 388), but **neither is in the running build**.
+  A redeploy by `deploymentId` came back **CANCELED**: `vercel.json` sets
+  `ignoreCommand: npx turbo-ignore`, and passing `projectSettings.commandForIgnoringBuildStep` does
+  not override it on a redeploy-by-id, only on a fresh build from git. Creating that build was
+  refused by this environment's permission classifier. **Any push to `main` that touches
+  `apps/web` fixes it**, as will a manual redeploy from the Vercel dashboard with the ignore step
+  overridden. Until then the privacy page names the wrong domain.
 
 ## Performance
 

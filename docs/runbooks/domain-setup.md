@@ -332,8 +332,47 @@ Cloudflare → the `melatickets.com` zone → **Email** → **Email Routing** �
 its own `MX` and `TXT` records to the apex; accept them. They do not clash with step 5, which is on
 `mail.`.
 
-Create forwarding addresses for `support@`, `privacy@` and `dmarc@`, all pointing at your own inbox.
-Verify the destination from the mail Cloudflare sends you.
+**Cloudflare keeps two separate lists, and getting them the wrong way round is a silent deadlock.**
+
+| List | What belongs in it |
+|---|---|
+| **Destination addresses** | Inboxes you already own *somewhere else* — a Gmail account. Account-wide, each needs verifying |
+| **Routing rules** | The `@melatickets.com` addresses that receive, each pointing at a verified destination |
+
+Putting `support@melatickets.com` in **Destinations** cannot work: Cloudflare emails a verification
+link *to that address*, nothing receives there because no rule exists yet, and it sits on **Pending**
+forever. The Overview page shows the shape of the mistake — *Destination addresses 3, Routing
+rules 0*.
+
+So: add **your own inbox** as the destination first. **The account's own email address verifies
+instantly**, with no link to click. Then create one routing rule per address — `support`, `privacy`
+and `dmarc` — each **Send to an email** at that destination. A rule's destination picker only offers
+*verified* destinations, which is the same fact seen from the other side.
+
+**Leave the catch-all rule on Drop and Disabled.** Enabling it forwards every made-up address at the
+domain to you, and a public ticketing domain attracts exactly that.
+
+**Then delete any `@melatickets.com` entries left in Destinations.** Not merely untidy: once the
+rules exist those verification emails *do* arrive, and clicking one makes `support@melatickets.com`
+a valid destination as well as a valid rule, which is how a mail loop starts.
+
+**Proof, and this tests the whole chain rather than half of it:** send through Resend *from* the
+verified domain *to* the routed address.
+
+```bash
+curl -s -X POST https://api.resend.com/emails -H "Authorization: Bearer $RESEND_API_KEY" \
+  -H 'Content-Type: application/json' -d '{
+    "from": "Mela <tickets@mail.melatickets.com>",
+    "to": ["support@melatickets.com"],
+    "subject": "end-to-end mail test",
+    "text": "proves the sending domain, the MX and the forwarding at once"
+  }'
+```
+
+Then `GET https://api.resend.com/emails/<id>` until `last_event` reads **`delivered`** — that is
+Cloudflare's MX accepting the message, the hop that proves routing exists. The final forward to your
+inbox is the one part only you can confirm. Cloudflare's **Activity log** shows it too, but lags
+about two minutes, so an empty log straight after sending means nothing.
 
 Then set, on both Railway services:
 

@@ -30,26 +30,26 @@ cost — an unset `PORT`, an empty `RELEASE`, an argv pre-deploy, the cross-site
 ## Next step
 
 **Mela is live on `melatickets.com`** (decision 388; `.co.uk` waits for launch, the owner's call).
-Eleven Cloudflare records, **every one DNS only**; storefront, `www` (308 to apex) and `app.` serve
-HTTPS; sign-in works at `app.melatickets.com`. **The old `*.vercel.app` URLs now answer 403
-`INVALID_ORIGIN`** — the API trusts exactly `WEB_URL`, `DASHBOARD_URL` and `DOOR_URL`, so that is a
-switch, not an overlap.
+Eleven Cloudflare records, **every one DNS only**; storefront, `www` and `app.` serve HTTPS; sign-in
+works at `app.melatickets.com`. **The old `*.vercel.app` URLs now answer 403 `INVALID_ORIGIN`** —
+the API trusts exactly three origins, so that is a switch, not an overlap.
 
-**Resend is fully verified** on `mail.melatickets.com` (`eu-west-1`, 4 of 4) and both services send
-as `tickets@mail.melatickets.com` — the account-address limit that stopped Stage 1 selling to a
-stranger is gone, though **no real email has been read** in Gmail, Outlook or Apple Mail.
+**Mail works end to end**: Resend verified on `mail.melatickets.com` (`eu-west-1`), sending as
+`tickets@mail.melatickets.com`, Cloudflare routing `support@`, `privacy@` and `dmarc@` to a real
+inbox — proven by a live send read in Gmail. `SUPPORT_EMAIL` and `EMAIL_REPLY_TO` are set, so the
+four platform emails (330) are unblocked. **No ticket email has been read.**
 
-**`api.melatickets.com` is parked, by the owner's call.** Railway held it at
-`VALIDATING_OWNERSHIP` through two creations with the `CNAME` propagated, no CAA and a healthy
-deployment. **Do not re-test the DNS** — 25 minutes of polling did. Doc 20 has the elimination list
-and the two untried avenues. It blocks nothing: every app proxies `/v1` server-side to Railway's
-generated URL, where `API_URL` stays.
+**`api.melatickets.com` is parked, by the owner's call** — Railway stuck at `VALIDATING_OWNERSHIP`.
+**Do not re-test the DNS**; 25 minutes of polling did, and doc 20 has the elimination list. It
+blocks nothing: the apps proxy `/v1` to Railway's generated URL.
 
-**Next step is the owner's**: Cloudflare Email Routing for `support@` and `privacy@`, which needs
-an inbox only they can verify, then `SUPPORT_EMAIL` on both Railway services — that unblocks the
-four platform emails (330) and the legal pages' addresses. **Then the real proof**: a paid checkout
-by a stranger, read in Gmail, Outlook and Apple Mail, and the gate's own `BUYERS=100 CAPACITY=1 pnpm
-load:oversell`, exactly one sale or stop. **No paid checkout has got past "Your details"** — the
+**The storefront serves a stale build**: `/privacy` still publishes `privacy@mela.co.uk`, somebody
+else's domain. The `LEGAL_` vars are set and the code default fixed, but neither is in the running
+build — a redeploy by id came back CANCELED on `turbo-ignore` (doc 20). **A push touching
+`apps/web` fixes it.**
+
+**Next step**: a paid checkout by a stranger on `melatickets.com`, the ticket email read in Gmail,
+Outlook and Apple Mail, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`, exactly one sale or stop. **No paid checkout has got past "Your details"** — the
 seeded organisation has no real Stripe account (doc 20).
 
 **Going public waits on the name, not the code**: owning the domain is not clearance, and doc 16's
