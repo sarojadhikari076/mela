@@ -34,23 +34,23 @@ Eleven Cloudflare records, **every one DNS only**; storefront, `www` and `app.` 
 works at `app.melatickets.com`. **The old `*.vercel.app` URLs now answer 403 `INVALID_ORIGIN`** —
 the API trusts exactly three origins, so that is a switch, not an overlap.
 
-**Mail works end to end**: Resend verified on `mail.melatickets.com` (`eu-west-1`), sending as
+**Mail works end to end**: Resend verified on `mail.melatickets.com`, sending as
 `tickets@mail.melatickets.com`, Cloudflare routing `support@`, `privacy@` and `dmarc@` to a real
-inbox — proven by a live send read in Gmail. `SUPPORT_EMAIL` and `EMAIL_REPLY_TO` are set, so the
-four platform emails (330) are unblocked. **No ticket email has been read.**
+inbox — proven by a live send read in Gmail. `SUPPORT_EMAIL` is set, unblocking the 330 emails.
 
 **`api.melatickets.com` is parked, by the owner's call** — Railway stuck at `VALIDATING_OWNERSHIP`.
 **Do not re-test the DNS**; 25 minutes of polling did, and doc 20 has the elimination list. It
 blocks nothing: the apps proxy `/v1` to Railway's generated URL.
 
-**The storefront serves a stale build**: `/privacy` still publishes `privacy@mela.co.uk`, somebody
-else's domain. The `LEGAL_` vars are set and the code default fixed, but neither is in the running
-build — a redeploy by id came back CANCELED on `turbo-ignore` (doc 20). **A push touching
-`apps/web` fixes it.**
+**Everything is pushed**, the apps are rebuilding and CI is running. **Confirm
+`melatickets.com/privacy` shows `privacy@melatickets.com`** — it served somebody else's domain from
+a build older than the `LEGAL_` vars and the code fix, because `turbo-ignore` CANCELs a redeploy by
+id and only a git build applies them (doc 20).
 
 **Next step**: a paid checkout by a stranger on `melatickets.com`, the ticket email read in Gmail,
-Outlook and Apple Mail, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`, exactly one sale or stop. **No paid checkout has got past "Your details"** — the
-seeded organisation has no real Stripe account (doc 20).
+Outlook and Apple Mail, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`, exactly one sale or stop.
+**No paid checkout has got past "Your details"** — the seeded organisation has no Stripe account,
+so check Settings → Payouts on the demo organisation first (doc 20).
 
 **Going public waits on the name, not the code**: owning the domain is not clearance, and doc 16's
 **trademark question** for "Mela" in classes 35, 41 and 42 is a solicitor's, marked *before the
