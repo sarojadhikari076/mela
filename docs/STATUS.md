@@ -56,13 +56,12 @@ on both hosts, same as before the change. **Nobody has completed a Google consen
 `4242 4242 4242 4242`, the ticket email read in Gmail, Outlook and Apple Mail, then
 `BUYERS=100 CAPACITY=1 pnpm load:oversell`. **Nothing past "Your details" has run here.**
 
-**Going public waits on the name** — doc 16's **trademark question** is a solicitor's. **LCP**
-misses 2.0s at 4.72s. **Doc 16: 13 blockers.**
+**Going public waits on the name** — doc 16's **trademark question** is a solicitor's. **LCP** misses 2.0s. **Doc 16: 13 blockers.**
 
 ## Local data and test data
 
-- `pnpm db:seed` fills the dev database: 4 organisations, 5 role accounts, 3 Riverside events, each
-  full, partial or empty so every screen can be seen in each state (doc 19).
+- `pnpm db:seed` fills the dev database: 4 organisations, 5 role accounts, 3 Riverside events,
+  each full, partial or empty so every screen can be seen in each state (doc 19).
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
   **`pnpm db:reset` restores the seed and takes anything made by hand with it.**
 - **The deployed database is separate**, holding two demo events. The `scripts/demo-*.local.*`
