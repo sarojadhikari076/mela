@@ -6,7 +6,7 @@ Mela is a self-serve ticketing platform for festivals and independent events. Or
 
 Every doc is written so that a person or a Claude session can start from it with no other context.
 
-**Status:** Phases 0 to 3 of doc 12 are built — foundations, the walking skeleton, the organiser product and the buyer experience — along with parts of Phase 4 and work from Phases 7 and 8 brought forward at the owner's request. The release gate has not been opened, so nothing is pushed or deployed. `STATUS.md` has the live state and the precise next step.
+**Status:** Phases 0 to 3 of doc 12 are built — foundations, the walking skeleton, the organiser product and the buyer experience — along with parts of Phase 4 and work from Phases 7 and 8 brought forward at the owner's request. The release gate is open: the code is on GitHub (private) and deployed, on `melatickets.com` (decision 388). `STATUS.md` has the live state and the precise next step.
 
 ## Read in this order
 
@@ -56,7 +56,7 @@ what phase it's in and what comes next. Docs 19 and 20 hold the detail it points
 | Language | TypeScript 6 |
 | Versions | Newest stable set that works together, with no workarounds. See doc 05 |
 | Delivery | AI builds, the owner tests and inspects. Phases in sequence, with no dates |
-| Source control | One `main` branch, no PRs. Everything stays local until the release gate in doc 12 |
+| Source control | One `main` branch, no PRs. The gate is open, and a push to `main` deploys |
 | Documentation | Markdown in `docs/`, in this repository |
 | Repository | Public, under the owner's personal GitHub account |
 

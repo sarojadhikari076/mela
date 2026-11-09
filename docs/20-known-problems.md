@@ -471,9 +471,20 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 | ESLint is held at 9, which npm marks as unsupported | Decision 034, doc 16 |
 | `@lhci/cli` is pinned at 0.15.1, not 0.16.0 | 0.16.0 pulls `proxy-agent` 6.5.0 while `@puppeteer/browsers` wants `>=8.0.1`, and `strictPeerDependencies` fails that install rather than warning (decision 326) |
 | The API image is 990 MB, about 295 MB of it Next.js | `better-auth` lists `next` as an optional peer and pnpm links it from the web apps. `autoInstallPeers: false` and re-resolving the pruned workspace did not remove it. Look at this again with the deployment work, without using overrides |
-| The code exists only on this machine until the release gate | Doc 16 has the backup advice |
+| ~~The code exists only on this machine~~ — it is on GitHub, private, and deployed | Resolved at the release gate |
 
 ## Waiting on the owner
+
+**`CLAUDE.md` line 38 is stale and contradicts reality.** It still says *"Everything stays on this
+machine for now. Don't create a GitHub repository, push or deploy until the owner opens the release
+gate"*, when the repository exists, is deployed, and a push to `main` ships. Claude cannot edit
+`CLAUDE.md` — the harness blocks it as self-modification — so the owner has to. Suggested wording:
+
+> - **The release gate is open.** The code is on GitHub at `sarojadhikari076/mela`, private, and
+>   deployed on Neon, Railway, Vercel and Cloudflare. **A push to `main` ships**: it runs CI and
+>   Vercel rebuilds all three apps from it, so push when work is ready to be live, not as a
+>   checkpoint. Commit locally as you go, and ask the owner before pushing.
+
 
 These do not block local development. Each is needed at the point shown.
 

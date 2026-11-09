@@ -142,7 +142,7 @@ flowchart LR
 
 ## Release gate: first push and deployment
 
-Everything stays local until the MVP is built end to end. The MVP is the feature set of Phases 1 to 3. The owner opens this gate, and can move it to a later phase if the product needs more first.
+Everything stayed local until the MVP was built end to end — the feature set of Phases 1 to 3. **The owner opened this gate**: the code is on GitHub, private, and deployed on `melatickets.com` (decision 388).
 
 - [ ] Create the GitHub repository, private until the licence is decided
 - [x] First push, and CI on push: full tests and security scans — green on all eight jobs
