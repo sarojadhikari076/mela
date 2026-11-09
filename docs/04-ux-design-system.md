@@ -401,6 +401,81 @@ A table of plain sentences, newest first, such as "Changed Finn Finance's role f
 
 It answers in five seconds: How are sales? Do I need to do anything? When is my next event? It leads with a sentence, such as "142 tickets sold this week, up 18%", then three KPIs with sparklines, a chart, what's coming up, what needs attention and the latest orders. System status moved to Settings.
 
+## Layout across devices
+
+The rule, in one line: **the page skeleton is set by the window, and everything that fills a cell
+of it is set by its own width.** Media queries for the skeleton, container queries for the parts.
+
+### Why the window is the wrong ruler for a part
+
+A dashboard component is not on the window, it is in a slot the shell hands it. The shell's main
+area is the window less the sidebar (`w-60`, 240px, appearing only from `lg`) and its padding
+(`p-4`, then `lg:p-6`), so a table's actual width is:
+
+| Window | Sidebar | The table gets |
+|---|---|---|
+| 390 | none | 358px |
+| 768 | none | **736px** |
+| 1024 | 240px | **736px** |
+| 1024 | collapsed | 920px |
+| 1440 | 240px | 1152px |
+| 1440 | collapsed | 1336px |
+
+Two rows of that table carry the whole lesson. **768 and 1024 give the component exactly the same
+736px**, because the sidebar arrives at the width that was supposed to pay for more columns — so
+every `lg:` rule revealed a column into a space that had not grown by one pixel, and a laptop was
+the worst place to read a table. And **collapsing the sidebar hands back 184px that nothing could
+spend**, because no window breakpoint notices a sidebar.
+
+### The size classes
+
+The thresholds are Material 3's window size classes, used because Material defines them against
+*the window an app has been given* rather than the device it is on — the same correction. Applied
+to a component's own width:
+
+| Class | Width | What a list does | What a form does |
+|---|---|---|---|
+| Compact | < 600 | Cards, one per row | One column |
+| Medium | 600–839 | Table: the row header and the `roomy` tier | One column |
+| Expanded | 840–1199 | adds the `wide` tier | Two columns where fields pair |
+| Large | ≥ 1200 | adds the `widest` tier | Two columns |
+
+`DataGrid` names its container `@container/grid`, and a column says how much room it is worth with
+`from: 'roomy' | 'wide' | 'widest'`. The names are deliberately not `sm`/`md`/`lg`: those read as
+window breakpoints, and reading them that way is what caused the cramping.
+
+### Compact is not a smaller table, it is a different shape
+
+Below 600px a row becomes a card, because three columns in 358px is a table's remains rather than
+a table — and keeping those columns alive is what forced `break-all` to shred addresses down the
+page. A card says what the row is, puts the figure that matters opposite it, and labels the rest
+underneath.
+
+**A card carries more than the narrow table did, not less.** It has vertical room where a column
+has none, so it shows every field including the ones only a `large` table reaches. Information
+parity is the standard: a phone is a different shape, never a worse account of the same data.
+
+### Rules
+
+- **Never put a window breakpoint on a component that sits in the shell.** `sm:`/`lg:` belong to
+  the skeleton: the sidebar, the drawer-versus-page decision, the page gutters.
+- **Give a component a named container** and query that, so a component nested in a cell can own a
+  container without stealing its parent's.
+- **Restyle one markup; never render the shape twice.** The card and the row are the same cells
+  told to sit differently, not a table and a list with one hidden. Rendering both puts every value
+  in the document twice, and `display: none` does not undo that — anything reading the page finds
+  two of each. The test suite said so in the plainest words available, "strict mode violation:
+  resolved to 2 elements", and a test runner tripping over it is the cheap version of a screen
+  reader or a scraper doing the same.
+- **Label a card's lines with `content: attr(data-label)`,** not a `<span>` per cell, for the same
+  reason: a pseudo-element paints the column's name without adding it to the document once a row.
+- **Decide the shape in CSS, not JavaScript.** A `ResizeObserver` measures after paint, so every
+  load shows a frame of the wrong layout; a container query has the answer before the first paint.
+- **A container must not resize itself from its own query**, or it oscillates. Query the wrapper,
+  size the children.
+- **Test by the component's width, not the window's.** The same table at window 1024 is a
+  different size class with the sidebar open and closed, and both need looking at.
+
 ## Marketing pages
 
 The organiser-facing pages live in `apps/web`, beside the storefront, so they share its domain, header and Stage type: `/organisers`, `/pricing` and `/organisers/check-in`. Buyers keep `/`, which links organisers on.

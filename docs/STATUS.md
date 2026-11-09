@@ -70,10 +70,9 @@ misses 2.0s. **Doc 16: 13 blockers.**
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
+- Rebuilt the dashboard's responsive model on container queries and Material 3's size classes, so
+  a table is sized by its own width, not the window's, and a phone row is a card. 394, 395.
 - Fixed the owner's UI faults, three of them one HeroUI preset writing alignment and wrapping onto
   the element: centred text, flat chips, a straight rail, 44px taps, better breaks. 391-393.
 - Took `melatickets.com` live end to end: DNS, the three apps, Resend, Email Routing, Stripe keys
   and webhooks, Google sign-in, and a build guard. Railway's API certificate is stuck. 388-390.
-- Audited the codebase for launch and fixed it: the rate-limit bypass, the event-scope hole on
-  ticket PDFs, the 3-D Secure dead end, refund inflation, PII in the logs, queue concurrency, three
-  unindexed sweeps, an unbuildable image. Got CI green, rewrote the history, deployed. 021, 364-387.

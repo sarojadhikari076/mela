@@ -43,20 +43,26 @@ import { useList } from './list-scope';
  * what fills a cell of it is not.
  */
 const FROM = {
-  /** Medium and up. The first tier a tablet, or a laptop with the sidebar out, can afford. */
-  roomy: 'hidden @min-[600px]/grid:table-cell',
+  /** A column wherever there is a table at all, and a labelled line on the card below that. */
+  roomy: '',
   /** Expanded and up: a wide window, or 1024px with the sidebar collapsed. */
-  wide: 'hidden @min-[840px]/grid:table-cell',
+  wide: '@min-[600px]/grid:hidden @min-[840px]/grid:table-cell',
   /** Large and up. There is room for everything and the row can be read across. */
-  widest: 'hidden @min-[1200px]/grid:table-cell',
+  widest: '@min-[600px]/grid:hidden @min-[1200px]/grid:table-cell',
 };
 
 /**
- * Compact: the table stops being a table. Three columns in 358px is not a table, it is a table's
- * remains, and it is where `break-all` was shredding addresses to keep the columns alive.
+ * Compact: the row stops being a row and the table becomes a stack of cards. Three columns in
+ * 358px is a table's remains, and keeping them alive is what forced `break-all` to shred
+ * addresses down the page.
+ *
+ * The shape lives in `globals.css`, keyed on `data-cards`, because it is the same markup
+ * restyled rather than a second copy of the rows -- and because `pools-manager` and any other
+ * table that is not a `DataGrid` can then opt in with the same two attributes.
+ *
+ * A column kept off the card is hidden only where the card is the shape.
  */
-const AS_TABLE = 'hidden @min-[600px]/grid:grid';
-const AS_CARDS = '@min-[600px]/grid:hidden';
+const CARD_HIDE = '@max-[599.98px]/grid:hidden';
 
 export type DataColumn<Row> = {
   /** The address's `sort` value, when the column sorts. */
@@ -69,27 +75,9 @@ export type DataColumn<Row> = {
   isRowHeader?: boolean;
   allowsSorting?: boolean;
   from?: keyof typeof FROM;
-  /**
-   * What this column becomes once the table is a list of cards. Worked out from the column itself
-   * unless it's said here: the row header is the card's `title`, an `end`-aligned column is the
-   * figure that sits opposite it, and everything else is a labelled line underneath. `omit` is for
-   * a column that only repeats something the card already shows.
-   */
-  card?: 'title' | 'trailing' | 'line' | 'omit';
+  /** Leaves this column off the card, for one that only repeats what the card already shows. */
+  offCard?: boolean;
 };
-
-/** The row header names the row, a figure sits opposite it, and the rest are lines under both. */
-function cardRole<Row>(column: DataColumn<Row>): NonNullable<DataColumn<Row>['card']> {
-  if (column.card) {
-    return column.card;
-  }
-
-  if (column.isRowHeader) {
-    return 'title';
-  }
-
-  return column.align === 'end' || column.isHeaderHidden ? 'trailing' : 'line';
-}
 
 const alignment = (align: DataColumn<never>['align']) => (align === 'end' ? 'text-end' : '');
 
@@ -100,91 +88,15 @@ function classes<Row>({ align, from }: DataColumn<Row>) {
 /** Opaque, so rows scrolling underneath don't show through the header. */
 const STICKY_HEADER = 'sticky top-0 z-10 bg-surface-secondary';
 
-export type DataCardsProps<Row> = {
-  label: string;
-  columns: readonly DataColumn<Row>[];
-  rows: readonly Row[];
-  getRowId: (row: Row) => string;
-  open?: (row: Row) => void;
-  empty: ReactNode;
-};
-
-/**
- * The same rows, once the table is too narrow to be one. Not a fallback and not less information:
- * a card has vertical room where a column has none, so it carries **every** field, including the
- * ones a wide table only shows at `widest`. A phone stops being the place that knows least.
- *
- * Each card reads as the row does -- what it is, the figure that matters opposite it, and the rest
- * labelled underneath -- so moving between a phone and a desk is the same screen at two sizes
- * rather than two screens.
- */
-function DataCards<Row>({ label, columns, rows, getRowId, open, empty }: DataCardsProps<Row>) {
-  if (rows.length === 0) {
-    return empty;
-  }
-
-  const title = columns.find((column) => cardRole(column) === 'title');
-  const trailing = columns.filter((column) => cardRole(column) === 'trailing');
-  const lines = columns.filter((column) => cardRole(column) === 'line');
-
-  return (
-    <ul aria-label={label} className="flex flex-col gap-2 p-2">
-      {rows.map((row) => {
-        const card = (
-          <>
-            <span className="flex items-start justify-between gap-3">
-              <span className="min-w-0 flex-1 font-medium">{title?.cell(row)}</span>
-              {trailing.length > 0 && (
-                <span className="flex shrink-0 items-center gap-2 text-end">
-                  {trailing.map((column) => (
-                    <span key={column.id}>{column.cell(row)}</span>
-                  ))}
-                </span>
-              )}
-            </span>
-            {lines.length > 0 && (
-              <span className="flex flex-col gap-1">
-                {lines.map((column) => (
-                  <span key={column.id} className="flex items-baseline justify-between gap-3">
-                    <span className="shrink-0 text-xs text-muted">{column.header}</span>
-                    <span className="min-w-0 text-end text-sm">{column.cell(row)}</span>
-                  </span>
-                ))}
-              </span>
-            )}
-          </>
-        );
-
-        return (
-          <li key={getRowId(row)}>
-            {open ? (
-              // A card is one target, so the whole of it opens the row rather than a link inside
-              // it that a thumb has to find. 44px is doc 04's floor and a card clears it easily.
-              <button
-                className="flex w-full flex-col gap-2 rounded-xl bg-default/40 p-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                type="button"
-                onClick={() => {
-                  open(row);
-                }}
-              >
-                {card}
-              </button>
-            ) : (
-              <span className="flex w-full flex-col gap-2 rounded-xl bg-default/40 p-3">{card}</span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
+/** A heading cell: the same tiers, and it never becomes a card line because the head is gone. */
+function headClasses<Row>(column: DataColumn<Row>) {
+  return `${STICKY_HEADER} ${classes(column)}`.trim();
 }
 
-/**
- * The one table in the dashboard, shaped after HeroUI Pro's Data Grid on free HeroUI parts. The
- * server sorts and pages, so this only says what was asked for (doc 14, decision 151). Inside a
- * `ListPage` it fills the height left over: rows scroll under a fixed header, and the footer stays
- * in view on the table's own surface.
- */
+function cellClasses<Row>(column: DataColumn<Row>) {
+  return `${classes(column)} ${column.offCard ? CARD_HIDE : ''}`.trim();
+}
+
 export type DataGridProps<Row> = {
   label: string;
   columns: readonly DataColumn<Row>[];
@@ -225,26 +137,18 @@ export function DataGrid<Row>({
       : undefined);
 
   return (
-    // `@container/grid` is what every column tier above is measured against, and it is named so a
-    // card or a drawer nested inside a cell can have a container of its own without stealing this
-    // one. Both shapes are rendered and one is `display: none`, which keeps the swap in CSS: there
-    // is no width to measure in JavaScript, so nothing flashes on hydration and nothing is wrong
-    // for a frame. `hidden` takes the other shape out of the accessibility tree with it, so a
-    // screen reader is never read both.
+    // `@container/grid` is what every tier above is measured against, and it is named so that a
+    // drawer or a card nested inside a cell can own a container without stealing this one. The
+    // container is on the root rather than the scroll container because a container must not be
+    // resized by its own query, and the root is sized by the shell.
+    //
+    // Nothing is measured in JavaScript: a container query has the shape before the first paint,
+    // where a `ResizeObserver` would only have it after one.
     <Table
+      data-cards
       className={`@container/grid min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`}
     >
-      <div className={`${AS_CARDS} min-h-0 overflow-auto overscroll-contain`}>
-        <DataCards
-          columns={columns}
-          empty={empty}
-          getRowId={getRowId}
-          label={label}
-          open={open}
-          rows={page.items}
-        />
-      </div>
-      <Table.ScrollContainer className={`${AS_TABLE} min-h-0 overflow-auto overscroll-contain`}>
+      <Table.ScrollContainer className="min-h-0 overflow-auto overscroll-contain">
         <Table.Content
           aria-busy={isPending}
           aria-label={label}
@@ -258,7 +162,7 @@ export function DataGrid<Row>({
               <Table.Column
                 key={column.id}
                 allowsSorting={column.allowsSorting ?? false}
-                className={`${STICKY_HEADER} ${classes(column)}`}
+                className={headClasses(column)}
                 id={column.id}
                 isRowHeader={column.isRowHeader ?? false}
               >
@@ -289,8 +193,12 @@ export function DataGrid<Row>({
                 })}
               >
                 {columns.map((column) => (
-                  <Table.Cell key={column.id} className={classes(column)}>
-                    {column.cell(row)}
+                  <Table.Cell
+                    key={column.id}
+                    className={cellClasses(column)}
+                    data-label={column.isHeaderHidden || column.isRowHeader ? '' : column.header}
+                  >
+                    <span className="cell-value">{column.cell(row)}</span>
                   </Table.Cell>
                 ))}
               </Table.Row>

@@ -1,1 +1,81 @@
 @import '@mela/ui/theme.css';
+
+/*
+ * A table that becomes a stack of cards when its own container is too narrow to be a table.
+ *
+ * It is the **same markup**, restyled -- not a second copy of the rows. Rendering a table and a
+ * list and hiding one puts every value in the document twice, so anything reading the page finds
+ * two of each; the e2e suite said so in the plainest words available, "strict mode violation:
+ * resolved to 2 elements". One row, one set of values, told to sit differently.
+ *
+ * A table opts in with `@container/grid` and `data-cards` on its root, and gives each cell a
+ * `data-label`. Doc 04's "Layout across devices" has the reasoning and the size classes; 600px is
+ * Material 3's compact boundary, measured against the table rather than the window.
+ */
+@container grid (max-width: 599.98px) {
+  [data-cards] {
+    & .table__content,
+    & .table__body {
+      @apply block;
+    }
+
+    /* The heading row is gone, so each value says its own name below. */
+    & .table__header {
+      @apply hidden;
+    }
+
+    & .table__row {
+      @apply mb-2 block rounded-xl border-0 bg-default/40 p-3;
+    }
+
+    & .table__cell {
+      @apply flex items-baseline justify-between gap-3 border-0 bg-transparent px-0 py-1 text-end;
+    }
+
+    /*
+     * The label is painted from `data-label` rather than written as a `<span>`: a pseudo-element
+     * is not in the document, so a column's name is shown once per card without being *added* to
+     * the page once per row, where a screen reader, a scraper or a test's `getByText` would find
+     * a crowd of them.
+     */
+    & .table__cell[data-label]:not([data-label=''])::before {
+      content: attr(data-label);
+      @apply shrink-0 text-start text-xs font-normal text-muted;
+    }
+
+    /* The row header names the card, so it leads it rather than sitting in the label column. */
+    & .table__cell[data-label=''] {
+      @apply block pb-1 text-start text-base font-medium;
+    }
+
+    /*
+     * A cell's value is one thing opposite its label, however many elements say it. Without this
+     * a buyer's name and their address became two flex items and sat side by side, each squeezed
+     * into half a line.
+     */
+    & .table__cell > .cell-value {
+      @apply flex min-w-0 flex-col items-end;
+    }
+
+    & .table__cell[data-label=''] > .cell-value {
+      @apply items-start;
+    }
+
+    /* The preset rounds the table's outer corners through the first and last cells. Those cells
+       are lines inside a card now, so the rounding belongs to the card. */
+    & .table__body tr:first-child td:first-child,
+    & .table__body tr:last-child td:last-child {
+      @apply rounded-none;
+    }
+  }
+}
+
+/*
+ * A column heading is a label, not prose. HeroUI leaves it `white-space: normal`, so a narrow
+ * column broke "On hold" into "On" over "hold" and gave every heading in the row that height --
+ * the same fault as the chip in `theme.css`, in the one place where the text is guaranteed to be
+ * two or three words. A heading that does not fit widens its column or scrolls with it.
+ */
+.table__column {
+  @apply whitespace-nowrap;
+}

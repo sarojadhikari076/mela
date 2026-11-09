@@ -1,6 +1,13 @@
 'use client';
 
-import { ArrowDownToLine, ArrowRotateLeft, CircleXmark, Envelope, Pencil } from '@gravity-ui/icons';
+import {
+  ArrowDownToLine,
+  ArrowRotateLeft,
+  CircleXmark,
+  Ellipsis,
+  Envelope,
+  Pencil,
+} from '@gravity-ui/icons';
 import {
   AlertDialogBackdrop,
   AlertDialogBody,
@@ -12,6 +19,11 @@ import {
   AlertDialogIcon,
   Button,
   Description,
+  DropdownItem,
+  DropdownMenu,
+  DropdownPopover,
+  DropdownRoot,
+  DropdownSection,
   Label,
   Paragraph,
   Spinner,
@@ -184,27 +196,22 @@ export function OrderActions({
     }
   }
 
+  const canCancel =
+    canRefund && order.kind === 'SALE' && order.status === 'PAID' && !isRefundInProgress;
+
+  /*
+   * Five buttons in a drawer wrapped onto three lines, which reads as five equally weighty
+   * choices and is none of them. Refunding and resending are what someone opens an order to do,
+   * so they stay in the open; downloading, editing a buyer and cancelling are occasional, and
+   * occasional work belongs behind one button rather than in front of the frequent work. It also
+   * means the row is one line at any width instead of three at a drawer's.
+   */
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Order actions">
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Order actions">
       {canRefund && order.refundable.amountMinor > 0 && (
         <Button size="sm" variant="secondary" onPress={onRefund}>
           <ArrowRotateLeft aria-hidden />
           Refund
-        </Button>
-      )}
-      {hasTickets && (
-        <Button
-          isPending={isDownloading}
-          size="sm"
-          variant="secondary"
-          onPress={() => void download()}
-        >
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <ArrowDownToLine aria-hidden />}
-              Download tickets
-            </>
-          )}
         </Button>
       )}
       {isLive && hasTickets && (
@@ -217,22 +224,48 @@ export function OrderActions({
           )}
         </Button>
       )}
-      <Button size="sm" variant="secondary" onPress={onEdit}>
-        <Pencil aria-hidden />
-        Edit buyer
-      </Button>
-      {canRefund && order.kind === 'SALE' && order.status === 'PAID' && !isRefundInProgress && (
-        <Button
-          size="sm"
-          variant="danger-soft"
-          onPress={() => {
-            setIsCancelling(true);
-          }}
-        >
-          <CircleXmark aria-hidden />
-          Cancel order
+      <DropdownRoot>
+        <Button isIconOnly aria-label="More order actions" size="sm" variant="ghost">
+          <Ellipsis aria-hidden />
         </Button>
-      )}
+        <DropdownPopover>
+          <DropdownMenu
+            aria-label="More order actions"
+            onAction={(key) => {
+              if (key === 'download') {
+                void download();
+              } else if (key === 'edit') {
+                onEdit();
+              } else if (key === 'cancel') {
+                setIsCancelling(true);
+              }
+            }}
+          >
+            <DropdownSection>
+              {hasTickets ? (
+                <DropdownItem id="download" textValue="Download tickets">
+                  {isDownloading ? (
+                    <Spinner color="current" size="sm" />
+                  ) : (
+                    <ArrowDownToLine aria-hidden />
+                  )}
+                  <Label>Download tickets</Label>
+                </DropdownItem>
+              ) : null}
+              <DropdownItem id="edit" textValue="Edit buyer">
+                <Pencil aria-hidden />
+                <Label>Edit buyer</Label>
+              </DropdownItem>
+              {canCancel ? (
+                <DropdownItem id="cancel" textValue="Cancel order" variant="danger">
+                  <CircleXmark aria-hidden />
+                  <Label>Cancel order</Label>
+                </DropdownItem>
+              ) : null}
+            </DropdownSection>
+          </DropdownMenu>
+        </DropdownPopover>
+      </DropdownRoot>
       {isCancelling && (
         <CancelDialog
           order={order}

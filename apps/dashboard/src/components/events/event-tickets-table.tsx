@@ -19,8 +19,16 @@ import {
   TICKET_SALES_STATE_LABELS,
 } from '../../lib/labels/ticket-labels';
 
-const WIDE_ONLY = 'hidden lg:table-cell';
-const SMALL_UP = 'hidden sm:table-cell';
+/*
+ * This table is its own, not a `DataGrid`, but it sits in the same shell and so had the same
+ * fault: window breakpoints on a component whose width is the window less the sidebar. Doc 04's
+ * "Layout across devices" has the reasoning; the numbers are Material 3's size classes, measured
+ * against `@container/tickets` below.
+ */
+const WIDE_ONLY = 'hidden @min-[840px]/tickets:table-cell';
+const SMALL_UP = 'hidden @min-[600px]/tickets:table-cell';
+/** The ticket's own cell carries status and stock while the columns for them are away. */
+const COMPACT_ONLY = '@min-[600px]/tickets:hidden';
 
 function priceOf({ kind, buyerPays }: TicketTypeView): string {
   if (kind === 'DONATION') {
@@ -81,7 +89,7 @@ export function EventTicketsTable({ categories, tickets, soldByTicket }: EventTi
   const columnCount = soldByTicket ? 6 : 5;
 
   return (
-    <TableRoot>
+    <TableRoot className="@container/tickets">
       <TableScrollContainer>
         <TableContent aria-label="Tickets by category">
           <TableHeader>
@@ -107,7 +115,7 @@ export function EventTicketsTable({ categories, tickets, soldByTicket }: EventTi
                   <TableCell>
                     <div className="flex min-w-0 flex-col items-start gap-1">
                       <span className="font-medium">{ticket.name}</span>
-                      <span className="flex flex-wrap items-center gap-2 sm:hidden">
+                      <span className={`flex flex-wrap items-center gap-2 ${COMPACT_ONLY}`}>
                         <StateChip ticket={ticket} />
                         <span className="text-xs text-muted tabular-nums">
                           {formatCount(ticket.stock.available)} left

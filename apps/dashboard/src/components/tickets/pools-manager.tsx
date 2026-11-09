@@ -63,7 +63,11 @@ export function PoolsManager({ organizationId, eventId, pools, canEdit }: PoolsM
           You only need this if several tickets draw on the same limit.
         </EmptyState>
       ) : (
-        <TableRoot>
+        // Six numeric columns do not fit a phone, and scrolling sideways to read a figure is not
+        // reading it. Same opt-in as `DataGrid`: `@container/grid` plus `data-cards`, and a
+        // `data-label` per cell for the card to name its lines with. Doc 04, "Layout across
+        // devices".
+        <TableRoot data-cards className="@container/grid">
           <TableScrollContainer>
             <TableContent aria-label="Capacity pools">
               <TableHeader>
@@ -77,12 +81,20 @@ export function PoolsManager({ organizationId, eventId, pools, canEdit }: PoolsM
               <TableBody>
                 {pools.map((pool) => (
                   <TableRow key={pool.id} id={pool.id}>
-                    <TableCell>{pool.name}</TableCell>
-                    <TableCell className={NUMBER}>{formatCount(pool.capacity)}</TableCell>
-                    <TableCell className={NUMBER}>{formatCount(pool.sold)}</TableCell>
-                    <TableCell className={NUMBER}>{formatCount(pool.held)}</TableCell>
-                    <TableCell className={NUMBER}>{formatCount(pool.available)}</TableCell>
-                    <TableCell className="text-end">
+                    <TableCell data-label="">{pool.name}</TableCell>
+                    <TableCell className={NUMBER} data-label="Capacity">
+                      {formatCount(pool.capacity)}
+                    </TableCell>
+                    <TableCell className={NUMBER} data-label="Sold">
+                      {formatCount(pool.sold)}
+                    </TableCell>
+                    <TableCell className={NUMBER} data-label="On hold">
+                      {formatCount(pool.held)}
+                    </TableCell>
+                    <TableCell className={NUMBER} data-label="Available">
+                      {formatCount(pool.available)}
+                    </TableCell>
+                    <TableCell className="text-end" data-label="">
                       {canEdit && (
                         <Button
                           aria-label={`Edit ${pool.name}`}

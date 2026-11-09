@@ -80,14 +80,25 @@ test.describe('order actions', () => {
 
     await expect(actions.getByRole('button', { name: 'Refund' })).toHaveCount(0);
 
-    await actions.getByRole('button', { name: 'Edit buyer' }).click();
+    /**
+     * Editing, downloading and cancelling live behind "More order actions" now: five buttons in a
+     * drawer wrapped onto three lines, so the occasional ones went into a menu and refunding and
+     * resending stayed in the open (decision 395). The menu closes on each choice, so it is
+     * opened again for each one.
+     */
+    const more = async (name: string) => {
+      await actions.getByRole('button', { name: 'More order actions' }).click();
+      await page.getByRole('menuitem', { name }).click();
+    };
+
+    await more('Edit buyer');
     await page.getByRole('textbox', { name: 'Last name' }).fill('Lovelace');
     await page.getByRole('button', { name: 'Save details' }).click();
     await expect(page.getByRole('dialog').getByText('Ada Lovelace').first()).toBeVisible();
 
     const download = page.waitForEvent('download');
 
-    await actions.getByRole('button', { name: 'Download tickets' }).click();
+    await more('Download tickets');
 
     const file = await (await download).path();
 
@@ -97,7 +108,7 @@ test.describe('order actions', () => {
     await actions.getByRole('button', { name: 'Resend email' }).click();
     await expect.poll(async () => (await mailTo(email)).length, { timeout: 15_000 }).toBe(2);
 
-    await actions.getByRole('button', { name: 'Cancel order' }).click();
+    await more('Cancel order');
 
     const dialog = page.getByRole('alertdialog');
 
@@ -105,7 +116,9 @@ test.describe('order actions', () => {
     await dialog.getByRole('button', { name: 'Cancel order' }).click();
 
     await expect(page.getByText('(void)')).toBeVisible();
-    await expect(actions.getByRole('button', { name: 'Cancel order' })).toHaveCount(0);
+    await actions.getByRole('button', { name: 'More order actions' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Cancel order' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
 
     const timeline = page.getByRole('list', { name: 'Order timeline' });
 
