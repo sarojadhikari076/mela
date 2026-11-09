@@ -58,15 +58,19 @@ the rule goes in the doc that owns it.
 - **Apple sign-in has never run.** Apple only returns to HTTPS on a registered domain, so it is
   proven at staging and needs the Apple Developer Program. Its client secret is made at boot and
   lasts 180 days, so the API must restart within that (doc 16).
-- **Resend has never sent a real email from this codebase.** The transport is unit-tested against a
-  stubbed `fetch`; email goes to Mailpit wherever `RESEND_API_KEY` is unset (decisions 096, 302).
-  **`mail.melatickets.com` is verified at Resend** (`eu-west-1`, all four records), the deployment
-  sends as `tickets@mail.melatickets.com`, and **one real email has now gone end to end** — Resend
-  to Cloudflare's MX to a Gmail inbox, `last_event: delivered`. **No ticket email has been read**,
-  and that is the test that matters. Gmail, Outlook and Apple Mail all render differently
-  and none has been tried. `runbooks/domain-setup.md` step 5 has the records and the DMARC entry
-  Resend does not generate for you. Emails have only been seen in Mailpit and a browser — Gmail, Outlook and
-  Apple Mail render differently and none has been tried.
+- ~~**Resend has never sent a real email from this codebase.**~~ **Mail works.**
+  `mail.melatickets.com` is verified at Resend (`eu-west-1`, all four records), the deployment sends
+  as `tickets@mail.melatickets.com`, and real mail has been **read in Gmail**: correct sender,
+  **inbox not spam**, and the template renders — logo, header rule, detail table, callout, button
+  and footer all intact. `runbooks/domain-setup.md` step 5 has the records and the DMARC entry
+  Resend does not generate for you.
+
+  **Two gaps remain, both narrow.** Only **Gmail** has been tried — doc 11 asks for Outlook and
+  Apple Mail too, and they render HTML differently, Outlook especially. And the email read was a
+  **two-step verification notice**, not a ticket: the ticket email is the one carrying a **PDF
+  attachment and a cover image**, which is where attachment handling and image blocking show up.
+  A ticket was scanned successfully at the door, so one was delivered; nobody has reported reading
+  it in a client.
 
 - **`api.melatickets.com` has no certificate, and nothing on our side explains why.** Railway has
   held it at `CERTIFICATE_STATUS_TYPE_VALIDATING_OWNERSHIP` through two domain creations and an

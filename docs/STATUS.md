@@ -33,10 +33,10 @@ cost — an unset `PORT`, an empty `RELEASE`, an argv pre-deploy, the cross-site
 **every one DNS only**; all four hosts serve HTTPS. **The old `*.vercel.app` URLs answer 403
 `INVALID_ORIGIN`** — the API trusts exactly three origins.
 
-**Mail works end to end**: Resend verified on `mail.melatickets.com`, Cloudflare routing
-`support@`, `privacy@` and `dmarc@` to a real inbox, proven by a live send. `SUPPORT_EMAIL` is set,
-unblocking the 330 emails. The storefront renders the domain everywhere — three diagnoses, the real
-one being **`turbo.json`'s strict env mode** stripping `LEGAL_*` from every build (389, 390).
+**Mail works**: Resend verified on `mail.melatickets.com`, Cloudflare routing `support@`,
+`privacy@` and `dmarc@` to a real inbox. `SUPPORT_EMAIL` is set, unblocking the 330 emails. The
+storefront renders the domain everywhere — the cause was **`turbo.json`'s strict env mode**
+stripping `LEGAL_*` from every build (389, 390).
 
 **`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`. **Do not re-test the DNS** (doc 20);
 it blocks nothing. **Railway is on the entry plan**, and **its API token cannot write
@@ -53,9 +53,10 @@ configured: keys, Connect, both destinations, both secrets.
 `https://app.melatickets.com/v1/auth/callback/google`, and the button renders. **`API_URL` on the
 api is the dashboard origin, not the Railway host** — Better Auth builds the callback from it, and
 one on the API's own host sets the cookie cross-site. **No consent screen completed yet.**
-**Next step**: those two secrets, then **read the ticket email in Gmail, Outlook and Apple Mail**
-(never done), scan it at `door.melatickets.com`, and run
-`BUYERS=100 CAPACITY=1 pnpm load:oversell` against the deployment — exactly one sale, or stop.
+**The whole buyer loop runs on the domain**: paid checkout, ticket email delivered, and a **scan
+at the door**. Mail is **read in Gmail** — right sender, inbox not spam, template intact. **Next
+step**: `BUYERS=100 CAPACITY=1 pnpm load:oversell` against the deployment — exactly one sale, or
+stop. Then Outlook and Apple Mail, which render differently and are untried (doc 20).
 
 **Going public waits on the name** — doc 16's **trademark question** is a solicitor's. **LCP**
 misses 2.0s. **Doc 16: 13 blockers.**
