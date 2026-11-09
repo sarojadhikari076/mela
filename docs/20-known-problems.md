@@ -495,7 +495,7 @@ created from the event types `stripe-webhook.processor.ts` actually handles rath
 
 | Destination | Route | Events |
 |---|---|---|
-| `we_1UZtROECZrm0jHIFl2wz74xX` (v1, **Connect**) | `/v1/webhooks/stripe` | `payment_intent.succeeded`, `account.application.deauthorized` |
+| `we_1UZu5AECZrm0jHIFkJssXo4t` (v1, **Connect**) | `/v1/webhooks/stripe` | `payment_intent.succeeded`, `account.application.deauthorized` |
 | `ed_test_61VjHPSLxlXkYXiDG16TX5yTN5E9rAziR73wnTOGO0Wm` (v2, thin) | `/v1/webhooks/stripe/accounts` | the three `v2.core.account[...]` updates and `v2.core.account.closed` |
 
 **Their signing secrets are not set yet, and Stripe only returns them at creation**, so they have
@@ -510,14 +510,20 @@ and the order never finalises, which is what `runbooks/webhook-backlog.md` is fo
 to `env.get`, and the two are indistinguishable in Railway's UI. Check names with `repr()` against
 the API rather than by eye — that one cost a round trip during a demo.
 
-**The Railway API token cannot write credential-shaped values.** Observed repeatedly: short plain
-values go through (`API_URL`, `WEB_URL`, `EMAIL_FROM`, `SUPPORT_EMAIL`, a one-character probe),
-while `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` and `GOOGLE_CLIENT_ID` were refused with
-`Not Authorized` across a dozen attempts at 3- and 20-second spacing, in both `variableUpsert` and
-`variableCollectionUpsert`. Reads and `serviceInstanceRedeploy` kept working throughout, so it is
-not the token dying. Railway's reason is unknown and the message is unhelpful. **The refusal is at
-least honest** — nothing was written when it said it was not. So plan on setting any secret through
-the dashboard by hand, and have Claude verify it by reading it back.
+**Railway's API refuses variable writes unpredictably, and the pattern is not what it looks like.**
+`variableUpsert` and `variableCollectionUpsert` return `Not Authorized` for long stretches while
+reads and `serviceInstanceRedeploy` keep working, then accept a write minutes later with nothing
+changed. It looked at first like credential-shaped values being blocked — `STRIPE_SECRET_KEY`,
+`STRIPE_PUBLISHABLE_KEY` and `GOOGLE_CLIENT_ID` were all refused where short plain values went
+through — **but that theory is wrong**: a `whsec_…`-shaped probe was accepted immediately
+afterwards, and `STRIPE_WEBHOOK_SECRET` was refused five times at 8-second spacing after that.
+The only consistent reading is throttling or flakiness, with no useful signal in the message.
+**The refusal is at least honest** — nothing is written when it says it was not.
+
+**So set deployment secrets through the Railway dashboard by hand** and have Claude read them back
+to confirm. Do not let it burn attempts retrying; that appears to make it worse, and a Stripe
+signing secret is **returned only at creation**, so an endpoint recreated to capture one and then
+not persisted is pure churn.
 
 
 **Railway is on the entry plan, and doc 17 assumed a paid one.** The workspace reports
