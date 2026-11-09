@@ -30,19 +30,19 @@ down in `runbooks/first-deployment.md` and decisions 384 to 387.
 
 ## Next step
 
-**`melatickets.com` is bought and half-wired** (decision 388; `.co.uk` waits for launch, the
-owner's call). The four hostnames are on the three Vercel projects, `api.melatickets.com` is a
-Railway custom domain, `mail.melatickets.com` is a Resend domain in `eu-west-1`. **All ten DNS
-records wait on one thing: `CLOUDFLARE_API_TOKEN` is rejected by every Cloudflare endpoint, R2
-included** — expired or mistyped, not under-scoped. A `Zone → DNS → Edit` token finishes it; the
-records are listed in full atop `runbooks/domain-setup.md` to paste either way.
+**`melatickets.com` is bought and its DNS is written** (decision 388; `.co.uk` waits for launch,
+the owner's call). Eleven Cloudflare records, **every one DNS only**, from the values the three
+vendors returned — the apex is `216.198.79.1`/`64.29.17.1`, not the `76.76.21.21` older guides
+paste. All four Vercel hostnames read `misconfigured = false`, and apex, `www` and `door` serve
+HTTPS. Railway sits at `VALIDATING_OWNERSHIP` for `api.`; Resend has 1 of 4 records verified.
+**Nothing is cut over, deliberately** — the apps' `/v1` proxy calls `API_URL` server-side, so
+moving it before that certificate exists breaks a deployment that works today.
 
-**Then:** env vars on both hosts, redeploy all five, Resend verification, Email Routing for
-`support@`, the proofs, and then the release gate's own: `BUYERS=100 CAPACITY=1 pnpm
-load:oversell` against the deployed API, exactly one sale or stop. **Nothing is cut over yet** — `*.vercel.app` still works, and
-moving `WEB_URL`, `DASHBOARD_URL` and `DOOR_URL` before DNS resolves breaks CORS and `OriginGuard`
-on a working deployment. **Every record is DNS only**, or Vercel, Railway and Resend each fail
-differently.
+**Next, once `https://api.melatickets.com/health/live` answers 200:** step 4 of
+`runbooks/domain-setup.md` (the four URL vars on three Vercel projects and both Railway services),
+redeploy all five, `EMAIL_FROM=tickets@mail.melatickets.com` once Resend verifies, Email Routing
+for `support@`, then the proofs and the gate's own: `BUYERS=100 CAPACITY=1 pnpm load:oversell`,
+exactly one sale or stop.
 
 **It is what Stage 1 is blocked on.** Resend delivers only to its own account's address until a
 domain is verified, so no stranger can be sold a ticket, and an unset `SUPPORT_EMAIL` means four

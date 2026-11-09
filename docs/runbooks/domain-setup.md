@@ -80,6 +80,28 @@ fallback — which is exactly the value every older guide tells you to paste.
 The DKIM value is a public key, not a secret, but it is 392 characters, so copy it from Resend's own
 **Records** tab rather than retyping it.
 
+## Two things that look like failure and are not
+
+**HTTPS answers nothing for a few minutes after the records land.** Vercel and Railway each issue
+their own certificate *after* DNS validates, and until it exists `curl` fails with exit 60 and an
+empty status while plain `http://` already answers 200. Nothing is misconfigured; the certificate is
+being issued. Railway says so plainly — its custom domain sits at
+`CERTIFICATE_STATUS_TYPE_VALIDATING_OWNERSHIP` while the `CNAME` already reads
+`DNS_RECORD_STATUS_PROPAGATED`.
+
+**The apex can look missing from your own machine for half an hour.** If you ran `dig` against the
+domain before the record existed, your resolver cached the negative answer, and Cloudflare's SOA
+minimum is `1800` — so `dig melatickets.com` stays empty locally while `dig @1.1.1.1` and
+`dig @8.8.8.8` both answer correctly. Check a public resolver before believing a record is missing,
+and use `curl --resolve melatickets.com:443:216.198.79.1` to test through it.
+
+### If you drive this through the APIs rather than the dashboards
+
+A Cloudflare token scoped to `Zone → DNS → Edit` plus `Zone → Read` is enough for every record here.
+**It will still fail `/user/tokens/verify` with "Invalid API Token"** — that endpoint needs
+`User → API Tokens → Read`, which this token has no business holding. Verify it by listing the zone
+instead: `GET /zones?name=melatickets.com`. A token that answers that one works.
+
 ## 1. Buy the names
 
 Cloudflare dashboard → **Domain Registration** → **Register Domains**. Buy `melatickets.com` and
