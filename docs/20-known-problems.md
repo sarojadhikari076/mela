@@ -503,10 +503,9 @@ signature, it processes events the api has already stored. Proven loaded rather 
 deliberately bogus `stripe-signature` gets `400 WEBHOOK_SIGNATURE_INVALID` on both routes, where
 before it reported Stripe unconfigured.
 
-**Still unproven: a real delivery.** `Event deliveries` reads 0 on both destinations, and the one
-failure this cannot rule out is the two secrets being pasted into each other's variable — they are
-both 38-character `whsec_` values and look identical. **Send test events** in Stripe's Workbench
-settles it; a 2xx means the right secret is in the right place.
+**A real delivery has now verified green** from Stripe's Workbench, which also rules out the two
+secrets having been pasted into each other's variable — they are both 38-character `whsec_` values
+and nothing short of a real signature distinguishes them.
 
 **The earlier warning here was wrong and is corrected:** a charge does *not* go unfinalised without
 webhooks. `/checkouts/:id/payment/confirm` completes synchronously through `CheckoutCompletion`,
