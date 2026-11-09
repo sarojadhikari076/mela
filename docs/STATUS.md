@@ -50,10 +50,9 @@ the dashboard offers **Connect Stripe**. Both webhook destinations exist, built 
 types the processor handles. **Their signing secrets are create-time only**, so
 `STRIPE_WEBHOOK_SECRET` and `STRIPE_ACCOUNT_WEBHOOK_SECRET` must be revealed in Stripe and pasted
 on **`api`** alone — the worker never verifies a signature (doc 20).
-
-**Next step**: paste those two, run Connect onboarding, then **a paid checkout by a stranger** with
-`4242 4242 4242 4242`, the ticket email read in Gmail, Outlook and Apple Mail, and
-`BUYERS=100 CAPACITY=1 pnpm load:oversell`. **Nothing past "Your details" has ever run here.**
+**Next step**: paste those two, run Connect onboarding, then **a paid checkout by a stranger** on
+`4242 4242 4242 4242`, the ticket email read in Gmail, Outlook and Apple Mail, then
+`BUYERS=100 CAPACITY=1 pnpm load:oversell`. **Nothing past "Your details" has run here.**
 
 **Going public waits on the name**: owning a domain is not clearance, and doc 16's **trademark
 question** is a solicitor's. **LCP** misses 2.0s at 4.72s. **Doc 16: 13 blockers.**
