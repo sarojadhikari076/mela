@@ -38,15 +38,15 @@ the API trusts exactly three origins, so that is a switch, not an overlap.
 `tickets@mail.melatickets.com`, Cloudflare routing `support@`, `privacy@` and `dmarc@` to a real
 inbox — proven by a live send read in Gmail. `SUPPORT_EMAIL` is set, unblocking the 330 emails.
 
-**`api.melatickets.com` is parked, by the owner's call** — Railway stuck at `VALIDATING_OWNERSHIP`.
-**Do not re-test the DNS**; 25 minutes of polling did, and doc 20 has the elimination list. It
-blocks nothing: the apps proxy `/v1` to Railway's generated URL.
+**`api.melatickets.com` is parked** — stuck at `VALIDATING_OWNERSHIP`. **Do not re-test the DNS**;
+25 minutes of polling did, and doc 20 has the elimination list. It blocks nothing. **Railway's
+workspace is on the entry plan** (`USER`, $5 included usage, 1 custom domain), not the paid tier
+doc 17 assumed and doc 10 budgets for — check the card before a real on-sale (doc 20).
 
-**The storefront still serves a pre-domain build**: `/privacy` names someone else's domain and
-"Start selling, free" points at `*.vercel.app`. The Vercel env cutover was scripted and **never
-run** — Railway's half only — and is now done and read back. **`mela-web` has never had a
-successful deployment, so `turbo-ignore` cancels every one**; a commit touching `apps/web` breaks
-the cycle (doc 20).
+**The storefront serves a pre-domain build**: `/privacy` names someone else's domain and "Start
+selling, free" points at `*.vercel.app`. The Vercel env cutover was scripted and **never run** —
+Railway's half only — now done and read back. **`mela-web` has never deployed successfully, so
+`turbo-ignore` cancels every build**; a commit touching `apps/web` breaks the cycle (doc 20).
 
 **Next step**: a paid checkout by a stranger on `melatickets.com`, the ticket email read in Gmail,
 Outlook and Apple Mail, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`, exactly one sale or stop.
