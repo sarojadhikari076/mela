@@ -65,16 +65,15 @@ misses 2.0s at 4.72s. **Doc 16: 13 blockers.**
   full, partial or empty so every screen can be seen in each state (doc 19).
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
   **`pnpm db:reset` restores the seed and takes anything made by hand with it.**
-- **The deployed database is separate**, holding two demo events with generated cover art: the
-  design partner's 2027 festival with its real tiers, and an invented Nepalese one. The
-  `scripts/demo-*.local.*` helpers load them, **gitignored** because they name the partner (383).
+- **The deployed database is separate**, holding two demo events. The `scripts/demo-*.local.*`
+  helpers load them, **gitignored** because they name the design partner (383).
 
 ## Recent sessions
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
-- Took `melatickets.com` live: the name, eleven DNS records, the apps, Resend verified, and the
-  three defaults that named someone else's domain. Railway's API certificate is stuck. 388.
+- Took `melatickets.com` live end to end: DNS, the three apps, Resend, Email Routing, Stripe keys
+  and webhooks, Google sign-in, and a build guard. Railway's API certificate is stuck. 388-390.
 - Audited the codebase for launch and fixed it: the rate-limit bypass, the event-scope hole on
   ticket PDFs, the 3-D Secure dead end, refund inflation, PII in the logs, queue concurrency, three
   unindexed sweeps, an unbuildable image. Got CI green, rewrote the history, deployed. 021, 364-387.
