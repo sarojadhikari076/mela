@@ -31,7 +31,7 @@ export default async function EventTicketsPage({ params }: EventRouteProps) {
   return (
     <PageFill>
       <div className="lg:hidden">
-        <EventTabs canEdit={canEdit} eventId={event.id} />
+        <EventTabs canEdit={canEdit} eventSlug={event.slug} />
       </div>
       <TicketBoard
         organizationId={organization.id}

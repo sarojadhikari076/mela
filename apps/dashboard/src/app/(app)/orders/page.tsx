@@ -1,11 +1,11 @@
 import { Receipt } from '@gravity-ui/icons';
-import { listOrganizationOrdersQuerySchema, roleCan } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { DEFAULT_TIMEZONE, listOrganizationOrdersQuerySchema, roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 
 import { OrdersDownload, OrdersTable } from '../../../components/orders/orders-table';
-import { ORDER_STATUS_FILTER } from '../../../lib/labels/order-labels';
+import { ORDER_PAID_FILTER, ORDER_STATUS_FILTER } from '../../../lib/labels/order-labels';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
+import { toOrderPage } from '../../../lib/order-rows';
 import {
   getActiveMembership,
   getEventOptions,
@@ -41,7 +41,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     );
   }
 
-  const isFiltered = Boolean(query.q ?? query.status ?? query.eventId);
+  const isFiltered = Boolean(query.q ?? query.status ?? query.eventId ?? query.from ?? query.to);
 
   if (orders.total === 0 && !isFiltered) {
     return (
@@ -67,7 +67,10 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     <ListPage>
       <PageHeader title={TITLE} description={DESCRIPTION} />
       <ListScope>
-        <ListToolbar filters={[eventFilter, ORDER_STATUS_FILTER]} searchLabel="Search orders">
+        <ListToolbar
+          filters={[eventFilter, ORDER_STATUS_FILTER, ORDER_PAID_FILTER]}
+          searchLabel="Search orders"
+        >
           <OrdersDownload organizationId={organization.id} />
         </ListToolbar>
         <OrdersTable
@@ -76,13 +79,8 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           canRefund={roleCan(organization.role, 'refund', 'Order')}
           isFiltered={isFiltered}
           organizationId={organization.id}
-          page={{
-            ...orders,
-            items: orders.items.map((order) => ({
-              ...order,
-              when: formatDateTime(order.paidAt, { timeZone: 'Europe/London' }),
-            })),
-          }}
+          // Across an organisation every stamp is the UK's, whatever event it came from.
+          page={toOrderPage(orders, DEFAULT_TIMEZONE)}
         />
       </ListScope>
     </ListPage>

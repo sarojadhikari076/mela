@@ -71,19 +71,29 @@ export function SalesChart({ points, measures = ORGANISER_METRICS }: SalesChartP
           }}
         />
       </div>
-      <table className="sr-only">
-        <caption>{label} by day. Quiet days are left out.</caption>
-        <tbody>
-          {data
-            .filter(({ value }) => value > 0)
-            .map(({ date, value }) => (
-              <tr key={date}>
-                <th scope="row">{dayLabel(date)}</th>
-                <td>{METRICS[metric].format(value)}</td>
-              </tr>
-            ))}
-        </tbody>
-      </table>
+      {/*
+        The table is wrapped rather than hidden itself. `sr-only` works by shrinking a box to 1px
+        and clipping it, and a `<table>` does not obey either: `height` is only a minimum to table
+        layout, which grows to fit its rows, and `overflow` on a table box does not clip them. So
+        a month of sales stayed **744px tall** behind the chart, and because `sr-only` is also
+        `position: absolute` that height went on contributing to the page's scroll -- 137px of
+        blank under the last card on Finance, scrollable and empty. A `div` obeys both.
+      */}
+      <div className="sr-only">
+        <table>
+          <caption>{label} by day. Quiet days are left out.</caption>
+          <tbody>
+            {data
+              .filter(({ value }) => value > 0)
+              .map(({ date, value }) => (
+                <tr key={date}>
+                  <th scope="row">{dayLabel(date)}</th>
+                  <td>{METRICS[metric].format(value)}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

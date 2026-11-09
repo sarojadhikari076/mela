@@ -48,9 +48,17 @@ export function EventPreviewWorkspace({
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    /*
+     * **The split is this workspace's own width, not the window's** (doc 04, decision 394). It
+     * was `lg`, the window's 1024px -- which on an iPad is 1024 less a 240px sidebar and 48px of
+     * padding, so the page had 736px and handed the preview 296 of it: a form and a sliver, with
+     * the event's name broken across four lines. The form is a fixed 26rem, so the two of them
+     * need 840px before the preview has a column worth reading, and `--container-expanded` is
+     * exactly that number.
+     */
+    <div className="@container/workspace flex flex-col gap-4">
       {canEdit && (
-        <div className="flex gap-1 lg:hidden">
+        <div className="flex gap-1 @expanded/workspace:hidden">
           {(['edit', 'preview'] as const).map((option) => (
             <Button
               key={option}
@@ -68,13 +76,15 @@ export function EventPreviewWorkspace({
       <div
         className={
           canEdit
-            ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]'
+            ? 'grid items-start gap-6 @expanded/workspace:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]'
             : 'mx-auto w-full max-w-3xl'
         }
       >
         {canEdit && (
           // Hidden rather than removed, so switching panes on a phone keeps what's been typed.
-          <Card className={`p-4 ${pane === 'edit' ? '' : 'max-lg:hidden'}`}>
+          // Written as "hidden, then shown once it splits", because Tailwind 4.3.3 emits no CSS
+          // at all for a `@max-[…]` container query (`list-toolbar.tsx` has the full story).
+          <Card className={`p-4 ${pane === 'edit' ? '' : 'hidden @expanded/workspace:flex'}`}>
             <EventForm
               layout="panel"
               event={event}
@@ -85,7 +95,7 @@ export function EventPreviewWorkspace({
         )}
         <section
           aria-label="Preview of your event page"
-          className={`flex min-w-0 flex-col gap-2 ${pane === 'preview' ? '' : 'max-lg:hidden'}`}
+          className={`min-w-0 flex-col gap-2 ${pane === 'preview' ? 'flex' : 'hidden @expanded/workspace:flex'}`}
         >
           <Paragraph size="sm" className="text-muted">
             What buyers will see. Changes show here as you type, and only go live once they&apos;re

@@ -3,7 +3,6 @@
 import {
   Button,
   DrawerBody,
-  DrawerCloseTrigger,
   DrawerHeader,
   DrawerHeading,
   Paragraph,
@@ -159,7 +158,6 @@ export function OrderDrawer({
 
   return (
     <SideDrawer label={order ? `Order ${order.code}` : 'Order'} width="md" onClose={onClose}>
-      <DrawerCloseTrigger />
       <DrawerHeader>
         <DrawerHeading>
           {view === 'details'

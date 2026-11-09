@@ -98,7 +98,8 @@ test.describe('order actions', () => {
 
     const download = page.waitForEvent('download');
 
-    await more('Download tickets');
+    // Out of the `...` and into the row: on a free order it was the only thing the menu held.
+    await actions.getByRole('button', { name: 'Download' }).click();
 
     const file = await (await download).path();
 

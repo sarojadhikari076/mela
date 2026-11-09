@@ -6,6 +6,8 @@ import { useState } from 'react';
 
 import { downloadCsv } from '../../lib/browser/download';
 
+import { ToolbarLabel } from './list-toolbar';
+
 export type DownloadButtonProps = {
   fileName: string;
   request: Parameters<typeof downloadCsv>[1];
@@ -32,7 +34,7 @@ export function DownloadButton({ fileName, request }: DownloadButtonProps) {
       {({ isPending }) => (
         <>
           {isPending ? <Spinner color="current" size="sm" /> : <ArrowDownToLine aria-hidden />}
-          Download
+          <ToolbarLabel>Download</ToolbarLabel>
         </>
       )}
     </Button>

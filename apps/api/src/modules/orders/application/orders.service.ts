@@ -1,4 +1,4 @@
-import { isUuid, minorToDecimal, SUPPORTED_CURRENCIES } from '@mela/contracts';
+import { DEFAULT_TIMEZONE, isUuid, minorToDecimal, SUPPORTED_CURRENCIES } from '@mela/contracts';
 import type {
   AttendeeList,
   ExportOrdersQuery,
@@ -91,14 +91,22 @@ export class OrdersService {
       : { scopeId: organizationId, scopeLabel: 'every event' };
   }
 
+  /**
+   * A day in `from` or `to` means the event's own calendar day, because that is the clock these
+   * rows are shown on. Across an organisation it is the UK's, for the same reason: the list
+   * formats every `paidAt` in `Europe/London` whatever event it came from.
+   */
   async list(eventId: string, query: ListOrdersQuery): Promise<OrderList> {
-    await this.events.find(eventId);
+    const { timezone } = await this.events.find(eventId);
 
-    return this.listAcrossEvents({ ...query, eventId });
+    return this.listAcrossEvents({ ...query, eventId }, timezone);
   }
 
-  async listAcrossEvents(query: ListOrganizationOrdersQuery): Promise<OrderList> {
-    const { rows, total } = await this.orders.list(query);
+  async listAcrossEvents(
+    query: ListOrganizationOrdersQuery,
+    timeZone: string = DEFAULT_TIMEZONE,
+  ): Promise<OrderList> {
+    const { rows, total } = await this.orders.list(query, timeZone);
 
     return toPage(rows.map(toSummary), total, query);
   }
@@ -106,7 +114,11 @@ export class OrdersService {
   /** Health-related answers are never in a download. See doc 09. */
   async exportCsv(query: ExportOrdersQuery): Promise<string> {
     const scope = await this.exportScope(query.eventId);
-    const rows = await this.orders.listForExport(query);
+    // A download is the list it was started from, so the day range has to read the same clock.
+    const timeZone = query.eventId
+      ? (await this.events.find(query.eventId)).timezone
+      : DEFAULT_TIMEZONE;
+    const rows = await this.orders.listForExport(query, timeZone);
     const csv = toCsv([
       [
         'Order',

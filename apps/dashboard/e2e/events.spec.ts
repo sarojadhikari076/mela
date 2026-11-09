@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import {
   expect,
@@ -8,6 +8,7 @@ import {
   fillEvent,
   openEvent,
   STORAGE_STATE,
+  submitEvent,
 } from './support';
 
 test.use({ storageState: STORAGE_STATE });
@@ -20,22 +21,18 @@ async function openEditor(page: Page, tab: string) {
   return page.getByRole('main');
 }
 
-test('an organiser creates a draft from a drawer, and it appears in the list', async ({ page }) => {
+test('an organiser creates a draft from the list, and it appears in it', async ({ page }) => {
   const name = `E2E Festival ${String(Date.now())}`;
 
   await page.goto('/events');
-  await expect(async () => {
-    await page.getByRole('button', { name: 'Create event' }).click();
-    await expect(page.getByRole('dialog', { name: 'Create event' })).toBeVisible({
-      timeout: 1_000,
-    });
-  }).toPass();
-  await expectAgainstRightEdge(page.getByRole('dialog', { name: 'Create event' }));
+  // A link to a page of its own, not a drawer: creating an event is a form with three steps and
+  // an address, so it can be reloaded, shared and backed out of.
+  await page.getByRole('link', { name: 'Create event' }).click();
+  await expect(page).toHaveURL(/\/events\/new$/);
+  await expect(page.getByText('Step 1 of 3')).toBeVisible();
+
   await fillEvent(page, name);
-  await page
-    .getByRole('dialog', { name: 'Create event' })
-    .getByRole('button', { name: 'Create event' })
-    .click();
+  await submitEvent(page);
 
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await expect(page.getByText('Draft', { exact: true })).toBeVisible();
@@ -78,16 +75,6 @@ test('the list remembers its view and can be searched and filtered', async ({ pa
   await expect(page.getByText('No events match')).toBeVisible();
 });
 
-/** A drawer's width belongs on its panel. On HeroUI's wrapper, it lands on the left of the page. */
-async function expectAgainstRightEdge(drawer: Locator) {
-  await expect(async () => {
-    const box = await drawer.boundingBox();
-    const viewport = drawer.page().viewportSize();
-
-    expect((box?.x ?? 0) + (box?.width ?? 0)).toBe(viewport?.width);
-  }).toPass();
-}
-
 test('a card opens the event, and its menu goes to its settings', async ({ page }) => {
   await page.goto('/events');
 
@@ -104,16 +91,32 @@ test('a card opens the event, and its menu goes to its settings', async ({ page 
   await expect(page.getByRole('dialog')).toBeHidden();
 });
 
-test('the form explains what is missing or wrong', async ({ page }) => {
+test('the form explains what is missing or wrong, on the step it is missing from', async ({
+  page,
+}) => {
   await page.goto('/events/new');
-  await page.getByRole('main').getByRole('button', { name: 'Create event' }).click();
 
+  const main = page.getByRole('main');
+
+  // Next checks this step only, so an empty name stops it here rather than listing every fault
+  // in the form at once.
+  await main.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Enter the event name')).toBeVisible();
+  await expect(page.getByText('Step 1 of 3')).toBeVisible();
+
+  // The form revalidates on blur (`mode: 'onTouched'`), so leave the field before asking to move
+  // on -- a filled box the form has not been told about yet is still an empty one to it.
+  await page.getByLabel('Event name').fill(`E2E Checks ${String(Date.now())}`);
+  await page.getByLabel('Event name').press('Tab');
+  await main.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Step 2 of 3')).toBeVisible();
+
+  await main.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Choose when the event starts')).toBeVisible();
 
   await fillDateTime(page, 'Starts', '020720271900');
   await fillDateTime(page, 'Ends', '010720271900');
-  await page.getByRole('main').getByRole('button', { name: 'Create event' }).click();
+  await main.getByRole('button', { name: 'Next' }).click();
 
   await expect(page.getByText('End the event after it starts')).toBeVisible();
 });
@@ -126,7 +129,7 @@ test('times stay as typed in the event timezone', async ({ page }) => {
   await page.getByRole('group').filter({ hasText: 'Europe/London' }).click();
   await page.getByRole('searchbox', { name: 'Search timezones' }).fill('Paris');
   await page.getByRole('option', { name: 'Europe/Paris' }).click();
-  await page.getByRole('main').getByRole('button', { name: 'Create event' }).click();
+  await submitEvent(page);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   await expect(page.getByRole('main')).toContainText('19:00 CEST');
 

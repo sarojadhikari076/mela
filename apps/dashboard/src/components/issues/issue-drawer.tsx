@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   DrawerBody,
-  DrawerCloseTrigger,
   DrawerHeader,
   DrawerHeading,
   Heading,
@@ -149,7 +148,6 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
 
   return (
     <SideDrawer label={issue ? `Report ${issue.reference}` : 'Report'} width="lg" onClose={onClose}>
-      <DrawerCloseTrigger />
       <DrawerHeader>
         <DrawerHeading>{issue?.summary ?? 'Report'}</DrawerHeading>
         {issue && (
@@ -198,7 +196,7 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
               onChange={changed}
             />
 
-            <dl className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-2">
+            <dl className="@container/facts grid gap-3 rounded-lg border border-border p-4 @medium/facts:grid-cols-2">
               {issue.source === 'STAFF' ? (
                 <Fact label="From">{ISSUE_SOURCE_LABELS.STAFF}</Fact>
               ) : (

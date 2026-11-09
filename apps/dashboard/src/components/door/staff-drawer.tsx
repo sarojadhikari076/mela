@@ -3,7 +3,6 @@
 import {
   Button,
   DrawerBody,
-  DrawerCloseTrigger,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
@@ -95,7 +94,6 @@ export function StaffDrawer({
 
   return (
     <SideDrawer label={title} width="sm" onClose={onClose}>
-      <DrawerCloseTrigger />
       <DrawerHeader>
         <DrawerHeading>{title}</DrawerHeading>
       </DrawerHeader>

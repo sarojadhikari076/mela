@@ -3,7 +3,6 @@
 import {
   Button,
   DrawerBody,
-  DrawerCloseTrigger,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
@@ -75,7 +74,6 @@ export function GateDrawer({
 
   return (
     <SideDrawer label={gate ? `Edit ${gate.name}` : 'Add a gate'} width="sm" onClose={onClose}>
-      <DrawerCloseTrigger />
       <DrawerHeader>
         <DrawerHeading>{gate ? `Edit ${gate.name}` : 'Add a gate'}</DrawerHeading>
       </DrawerHeader>

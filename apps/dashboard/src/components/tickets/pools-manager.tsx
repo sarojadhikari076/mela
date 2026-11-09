@@ -1,120 +1,196 @@
 'use client';
 
-import { Pencil, Plus } from '@gravity-ui/icons';
-import {
-  Button,
-  Heading,
-  Paragraph,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableContent,
-  TableHeader,
-  TableRoot,
-  TableRow,
-  TableScrollContainer,
-} from '@heroui/react';
-import type { PoolView } from '@mela/contracts';
+import { Layers, Pencil, Plus } from '@gravity-ui/icons';
+import { Button } from '@heroui/react';
+import type { Page, PoolView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import { useState } from 'react';
 
+import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
+import { ListPage } from '../../shared/data/list-page';
+import { ListScope } from '../../shared/data/list-scope';
+import { ListToolbar } from '../../shared/data/list-toolbar';
+import { SectionHeader } from '../../shared/section-header';
+
 import { PoolDialog } from './pool-dialog';
 
-const NUMBER = 'text-end tabular-nums';
+const DESCRIPTION =
+  'For limits several tickets share, like the site licence or a camping field. A ticket can also have its own limit, which you set on the ticket.';
+
+/** What a capacity list is opened to answer, so it is the filter it offers. */
+const STATE_FILTER = {
+  param: 'state',
+  label: 'Filter by what is left',
+  allLabel: 'Anything left',
+  options: [
+    { value: 'available', label: 'Has space' },
+    { value: 'soldout', label: 'Nothing left' },
+  ],
+};
+
+const NUMBER = 'tabular-nums';
+
+export type PoolColumnsArgs = { canEdit: boolean; onEdit: (pool: PoolView) => void };
+
+/** Five short numbers and a name. Lifted out so the component is the page and not the table. */
+function poolColumns({ canEdit, onEdit }: PoolColumnsArgs): DataColumn<PoolView>[] {
+  return [
+    {
+      id: 'name',
+      header: 'Name',
+      isRowHeader: true,
+      allowsSorting: true,
+      cell: ({ name }) => <span className="font-medium">{name}</span>,
+    },
+    {
+      id: 'capacity',
+      card: 'meta',
+      header: 'Capacity',
+      align: 'end',
+      allowsSorting: true,
+      cell: ({ capacity }) => (
+        <span className={NUMBER}>
+          {formatCount(capacity)}
+          <span className="on-card-only"> in all</span>
+        </span>
+      ),
+    },
+    {
+      id: 'sold',
+      card: 'meta',
+      header: 'Sold',
+      align: 'end',
+      allowsSorting: true,
+      cell: ({ sold }) => (
+        <span className={NUMBER}>
+          {formatCount(sold)}
+          <span className="on-card-only"> sold</span>
+        </span>
+      ),
+    },
+    {
+      id: 'held',
+      card: 'off',
+      header: 'On hold',
+      align: 'end',
+      allowsSorting: true,
+      // Five short numbers fit where a buyer's name and address did not, so only the one that is
+      // usually zero waits for room.
+      from: 'wide',
+      cell: ({ held }) => <span className={NUMBER}>{formatCount(held)}</span>,
+    },
+    {
+      id: 'available',
+      card: 'amount',
+      header: 'Available',
+      align: 'end',
+      allowsSorting: true,
+      cell: ({ available }) => (
+        <span className={`${NUMBER} font-medium`}>
+          {formatCount(available)}
+          <span className="on-card-only"> left</span>
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      isHeaderHidden: true,
+      align: 'end',
+      cell: (pool) =>
+        canEdit && (
+          <Button
+            aria-label={`Edit ${pool.name}`}
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            onPress={() => {
+              onEdit(pool);
+            }}
+          >
+            <Pencil aria-hidden />
+          </Button>
+        ),
+    },
+  ];
+}
 
 export type PoolsManagerProps = {
   organizationId: string;
   eventId: string;
-  pools: PoolView[];
+  page: Page<PoolView>;
+  /** Pools exist but the address narrowed them away, which is a different page to no pools. */
+  isFiltered: boolean;
   canEdit: boolean;
 };
 
-export function PoolsManager({ organizationId, eventId, pools, canEdit }: PoolsManagerProps) {
+export function PoolsManager({
+  organizationId,
+  eventId,
+  page,
+  isFiltered,
+  canEdit,
+}: PoolsManagerProps) {
   const [dialog, setDialog] = useState<{ pool?: PoolView } | null>(null);
 
-  return (
-    <section aria-label="Shared capacity" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <Heading level={2} className="text-lg">
-            Shared capacity
-          </Heading>
-          <Paragraph size="sm" className="text-muted">
-            For limits several tickets share, like the site licence or a camping field. A ticket can
-            also have its own limit, which you set on the ticket.
-          </Paragraph>
-        </div>
-        {canEdit && (
-          <Button
-            variant="secondary"
-            onPress={() => {
-              setDialog({});
-            }}
-          >
-            <Plus aria-hidden />
-            Add pool
-          </Button>
-        )}
-      </div>
+  const addPool = canEdit && (
+    <Button
+      variant="secondary"
+      onPress={() => {
+        setDialog({});
+      }}
+    >
+      <Plus aria-hidden />
+      Add pool
+    </Button>
+  );
 
-      {pools.length === 0 ? (
-        <EmptyState headingLevel="h3" title="No shared capacity yet">
+  const columns = poolColumns({
+    canEdit,
+    onEdit: (pool) => {
+      setDialog({ pool });
+    },
+  });
+
+  return (
+    <ListPage aria-label="Shared capacity">
+      {/*
+        The description is what tells an organiser what a pool even is, so it stays on the page
+        and not only in the empty state. The action sits beside the title, which is the one
+        header shape the dashboard has (`SectionHeader`).
+      */}
+      <SectionHeader action={addPool} description={DESCRIPTION} title="Shared capacity" />
+
+      {/*
+        The empty state carries no button of its own: the header's is a few pixels above it, and
+        two "Add pool" buttons one over the other is worse than one in the place it always is.
+      */}
+      {page.total === 0 && !isFiltered ? (
+        <EmptyState headingLevel="h3" icon={Layers} size="lg" title="No shared capacity yet">
           You only need this if several tickets draw on the same limit.
         </EmptyState>
       ) : (
-        // Six numeric columns do not fit a phone, and scrolling sideways to read a figure is not
-        // reading it. Same opt-in as `DataGrid`: `@container/grid` plus `data-cards`, and a
-        // `data-label` per cell for the card to name its lines with. Doc 04, "Layout across
-        // devices".
-        <TableRoot data-cards className="@container/grid">
-          <TableScrollContainer>
-            <TableContent aria-label="Capacity pools">
-              <TableHeader>
-                <TableColumn isRowHeader>Name</TableColumn>
-                <TableColumn className="text-end">Capacity</TableColumn>
-                <TableColumn className="text-end">Sold</TableColumn>
-                <TableColumn className="text-end">On hold</TableColumn>
-                <TableColumn className="text-end">Available</TableColumn>
-                <TableColumn className="text-end">Actions</TableColumn>
-              </TableHeader>
-              <TableBody>
-                {pools.map((pool) => (
-                  <TableRow key={pool.id} id={pool.id}>
-                    <TableCell data-label="">{pool.name}</TableCell>
-                    <TableCell className={NUMBER} data-label="Capacity">
-                      {formatCount(pool.capacity)}
-                    </TableCell>
-                    <TableCell className={NUMBER} data-label="Sold">
-                      {formatCount(pool.sold)}
-                    </TableCell>
-                    <TableCell className={NUMBER} data-label="On hold">
-                      {formatCount(pool.held)}
-                    </TableCell>
-                    <TableCell className={NUMBER} data-label="Available">
-                      {formatCount(pool.available)}
-                    </TableCell>
-                    <TableCell className="text-end" data-label="">
-                      {canEdit && (
-                        <Button
-                          aria-label={`Edit ${pool.name}`}
-                          size="sm"
-                          variant="ghost"
-                          onPress={() => {
-                            setDialog({ pool });
-                          }}
-                        >
-                          <Pencil aria-hidden />
-                          Edit
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </TableContent>
-          </TableScrollContainer>
-        </TableRoot>
+        <ListScope>
+          <ListToolbar filters={[STATE_FILTER]} searchLabel="Search capacity" />
+          <DataGrid
+            columns={columns}
+            defaultSort={{ column: 'name', direction: 'asc' }}
+            empty={
+              <EmptyState isPlain icon={Layers} size="sm" title="No capacity matches">
+                Try another search, or choose Anything left.
+              </EmptyState>
+            }
+            getRowId={({ id }) => id}
+            label="Capacity pools"
+            page={page}
+            {...(canEdit && {
+              onRowAction: (pool: PoolView) => {
+                setDialog({ pool });
+              },
+            })}
+          />
+        </ListScope>
       )}
 
       {dialog && (
@@ -127,6 +203,6 @@ export function PoolsManager({ organizationId, eventId, pools, canEdit }: PoolsM
           }}
         />
       )}
-    </section>
+    </ListPage>
   );
 }

@@ -12,9 +12,10 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**CI is green on GitHub Actions**, all eight jobs, and again on the recreated repository: its six
-faults were environmental, not product defects (381, 382). Before that a pre-launch audit, whose two
-serious findings each have a test that fails if they return (364 to 382).
+**CI is green on GitHub Actions**, all eight jobs, at `b3305ef`. Decision 389's build guard fires
+whenever `next.config.ts` loads, which `lint` and `typecheck` do through `next typegen`, so
+`turbo.json` declares the settings on all three and CI copies `.env.example` first. Before that, a
+pre-launch audit whose two serious findings each have a test that fails if they return (364-382).
 
 **The code is on GitHub**, `sarojadhikari076/mela`, **private**, history rewritten and the
 repository recreated from it, so the partner's name and the career plan are gone from every commit
@@ -23,9 +24,8 @@ repository recreated from it, so the partner's name and the career plan are gone
 
 **The whole stack is deployed and working**: Neon on PostgreSQL 18.6 with 42 migrations (384),
 `api`, `worker` and `redis` SUCCESS on Railway with `/health/ready` 200, all three frontends
-answering and sign-in holding through each app's own `/v1` proxy, R2, two demo events. Every trap it
-cost — an unset `PORT`, an empty `RELEASE`, an argv pre-deploy, the cross-site cookie — is in
-`runbooks/first-deployment.md` and decisions 384 to 387.
+answering and sign-in holding through each app's own `/v1` proxy, R2, two demo events. Every trap
+it cost is in `runbooks/first-deployment.md` and decisions 384 to 387.
 
 ## Next step
 
@@ -50,11 +50,11 @@ domain**: paid checkout, ticket email, **scan at the door**, mail **read in Gmai
 
 **The oversell gate could not be run at all** and now can: it hardcoded a localhost `ORIGIN` the
 API refuses, and a buyer email that hard-bounces. **Next step**: an organiser account on the
-deployment with **2FA off** (it signs in with a password alone), then
-`BUYERS=100 CAPACITY=1 pnpm load:oversell` against it. Then Outlook and Apple Mail (doc 20).
+deployment with **2FA off**, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`; then Outlook and
+Apple Mail (doc 20).
 
-**Other sessions share this checkout.** Stage explicit paths; `git add -A` swept a peer's
-in-progress UI work into commit `deb212a` and pushed it under the wrong message.
+**Other sessions share this checkout.** Stage explicit paths: `git add -A` pushed a peer's
+unfinished work live (`deb212a`), a grid bug that made table rows half the window tall.
 
 **Going public waits on the name** — doc 16's **trademark question** is a solicitor's. **LCP**
 misses 2.0s. **Doc 16: 13 blockers.**
@@ -64,15 +64,16 @@ misses 2.0s. **Doc 16: 13 blockers.**
 - `pnpm db:seed` fills the dev database: 4 organisations, 5 role accounts, 3 Riverside events,
   each full, partial or empty so every screen is seen in each state (19).
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`. **`pnpm db:reset` restores the seed, taking anything made by hand with it.**
-- **The deployed database is separate**, holding two demo events; `scripts/demo-*.local.*` loads them, **gitignored** because they name the design partner (383).
+- **The deployed database is separate**, holding two demo events; `scripts/demo-*.local.*` loads them, **gitignored** (383).
 
 ## Recent sessions
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
-- Rebuilt the dashboard's responsive model on container queries and Material 3's size classes, so
-  a table is sized by its own width, not the window's, and a phone row is a card. 394, 395.
+- A phone row is a **ledger line**, not labelled pairs: name, amount and status on one line, the
+  rest muted below, across every list and the platform console. Plus a toolbar that stays one
+  row, Capacity as a list, Orders by day, and one close button per drawer. 397-406.
+- Rebuilt the dashboard's responsive model on container queries and Material 3's size classes: a
+  table is sized by its own width, a phone row is a card, a list's chrome is one row. 394-396.
 - Fixed the owner's UI faults, three of them one HeroUI preset writing alignment and wrapping onto
   the element: centred text, flat chips, a straight rail, 44px taps, better breaks. 391-393.
-- Took `melatickets.com` live end to end: DNS, the three apps, Resend, Email Routing, Stripe keys
-  and webhooks, Google sign-in, and a build guard. Railway's API certificate is stuck. 388-390.

@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   DrawerBody,
-  DrawerCloseTrigger,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
@@ -224,7 +223,6 @@ export function TicketDetailsDrawer({
 
   return (
     <SideDrawer label={name} width="md" onClose={onClose}>
-      <DrawerCloseTrigger />
       <DrawerHeader className="gap-2">
         <DrawerHeading>{name}</DrawerHeading>
         <div className="flex flex-wrap items-center gap-1">
@@ -264,7 +262,7 @@ export function TicketDetailsDrawer({
                 <Fact layout="apart" label="Buyers pay">
                   {formatMoney(buyerPays)}
                 </Fact>
-                <Fact layout="apart" label="You receive">
+                <Fact isTotal layout="apart" label="You receive">
                   {formatMoney(organiserReceives)}
                 </Fact>
               </>

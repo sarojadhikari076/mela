@@ -43,13 +43,25 @@ function Section({ title, action, children }: SectionProps) {
   );
 }
 
-export type RowProps = { label: string; value: string; isStrong?: boolean };
+/**
+ * A line of the payment breakdown.
+ *
+ * `total` is a figure the lines above it add up to, so it carries a rule and the weight; `minus`
+ * is money going the other way and is written as one. Seven lines set identically, with two of
+ * them bold, is a list to read rather than a sum to follow -- the rules say where each sum ends
+ * and the signs say which way each line goes.
+ */
+export type RowProps = { label: string; value: string; tone?: 'plain' | 'total' | 'minus' };
 
-function Row({ label, value, isStrong }: RowProps) {
+function Row({ label, value, tone = 'plain' }: RowProps) {
+  const isTotal = tone === 'total';
+
   return (
-    <div className={`flex justify-between gap-4 text-sm ${isStrong ? 'font-semibold' : ''}`}>
-      <dt className={isStrong ? '' : 'text-muted'}>{label}</dt>
-      <dd className="tabular-nums">{value}</dd>
+    <div
+      className={`flex justify-between gap-4 text-sm ${isTotal ? 'mt-1 border-t border-separator pt-2 font-semibold' : ''}`}
+    >
+      <dt className={isTotal ? '' : 'text-muted'}>{label}</dt>
+      <dd className={`tabular-nums ${tone === 'minus' ? 'text-muted' : ''}`}>{value}</dd>
     </div>
   );
 }
@@ -78,26 +90,38 @@ export type OrderDetailsProps = {
 export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps) {
   const { address, phone, tickets, items, answers } = order;
 
+  const status =
+    order.kind === 'GUEST' ? (
+      <Chip color={order.status === 'CANCELLED' ? 'default' : 'success'} size="sm" variant="soft">
+        {order.status === 'CANCELLED' ? 'Revoked guest' : 'Guest'}
+      </Chip>
+    ) : (
+      <Chip color={ORDER_STATUS_COLORS[order.status]} size="sm" variant="soft">
+        {ORDER_STATUS_LABELS[order.status]}
+      </Chip>
+    );
+
   return (
     <div className="flex flex-col gap-4">
-      <Section
-        action={
-          order.kind === 'GUEST' ? (
-            <Chip
-              color={order.status === 'CANCELLED' ? 'default' : 'success'}
-              size="sm"
-              variant="soft"
-            >
-              {order.status === 'CANCELLED' ? 'Revoked guest' : 'Guest'}
-            </Chip>
-          ) : (
-            <Chip color={ORDER_STATUS_COLORS[order.status]} size="sm" variant="soft">
-              {ORDER_STATUS_LABELS[order.status]}
-            </Chip>
-          )
-        }
-        title={order.kind === 'GUEST' ? 'Guest' : 'Buyer'}
-      >
+      {/*
+        **What this order is, in one glance.** The figure was the fourth of seven identical lines
+        in Payment, told apart only by being bold; a drawer is opened to find out what an order
+        came to and whether it went through, so those two lead and the breakdown follows.
+      */}
+      <header className="flex flex-col gap-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="font-display text-2xl font-semibold tabular-nums">
+            {formatMoney(order.total)}
+          </span>
+          {status}
+        </div>
+        <Paragraph size="sm" className="text-muted">
+          You receive {formatMoney(order.organiserReceives)}
+          {order.refunded.amountMinor > 0 && ` · ${formatMoney(order.refunded)} refunded`}
+        </Paragraph>
+      </header>
+
+      <Section title={order.kind === 'GUEST' ? 'Guest' : 'Buyer'}>
         <div className="flex flex-col text-sm">
           <span className="font-medium">{order.buyerName}</span>
           <Link href={`mailto:${order.email}`}>
@@ -137,16 +161,19 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           {order.discount.amountMinor > 0 && (
             <Row
               label={`Promo code ${order.promoCode ?? ''}`.trim()}
+              tone="minus"
               value={`−${formatMoney(order.discount)}`}
             />
           )}
           <Row label="Booking fee" value={formatMoney(order.bookingFee)} />
-          <Row isStrong label="Buyer paid" value={formatMoney(order.total)} />
+          <Row label="Buyer paid" tone="total" value={formatMoney(order.total)} />
           {order.refunded.amountMinor > 0 && (
-            <Row label="Refunded" value={`−${formatMoney(order.refunded)}`} />
+            <Row label="Refunded" tone="minus" value={`−${formatMoney(order.refunded)}`} />
           )}
-          <Row label="Mela fee" value={formatMoney(order.platformFee)} />
-          <Row isStrong label="You receive" value={formatMoney(order.organiserReceives)} />
+          {/* A subtraction, written as one: these are the lines between what the buyer paid and
+              what reaches the organiser, and a plain figure made them look like additions. */}
+          <Row label="Mela fee" tone="minus" value={`−${formatMoney(order.platformFee)}`} />
+          <Row label="You receive" tone="total" value={formatMoney(order.organiserReceives)} />
           <Row label="VAT included" value={formatMoney(order.vat)} />
         </dl>
         <Paragraph size="xs" className="text-muted">

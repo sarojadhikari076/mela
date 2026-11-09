@@ -43,95 +43,104 @@ function Empty({ icon, title }: EmptyProps) {
   );
 }
 
+/** Lifted out so the component is the table and not the column list. */
+const ORGANIZATION_COLUMNS: DataColumn<Dated<PlatformOrganization>>[] = [
+  {
+    id: 'name',
+    header: 'Organisation',
+    isRowHeader: true,
+    cell: ({ id, name, slug, suspendedAt }) => (
+      <span className="flex flex-col whitespace-normal">
+        <span className="flex flex-wrap items-center gap-2">
+          <NextLink className={LINK} href={`/platform/organizations/${id}` as Route}>
+            {name}
+          </NextLink>
+          {suspendedAt && (
+            <Chip color="danger" size="sm" variant="soft">
+              Suspended
+            </Chip>
+          )}
+        </span>
+        <span className="on-card-hidden text-xs text-muted">{slug}</span>
+      </span>
+    ),
+  },
+  {
+    id: 'owner',
+    card: 'meta',
+    header: 'Owner',
+    from: 'widest',
+    cell: ({ ownerName, ownerEmail }) =>
+      ownerName ? (
+        <span className="flex flex-col whitespace-normal">
+          <span>{ownerName}</span>
+          {ownerEmail && (
+            <Breakable className="on-card-hidden text-xs text-muted" value={ownerEmail} />
+          )}
+        </span>
+      ) : (
+        <span className="text-muted">Nobody</span>
+      ),
+  },
+  {
+    id: 'payouts',
+    card: 'state',
+    header: 'Payouts',
+    from: 'wide',
+    cell: ({ payouts }) => (
+      <Chip className="whitespace-nowrap" color={PAYOUT_COLORS[payouts]} size="sm" variant="soft">
+        {PAYOUT_LABELS[payouts]}
+      </Chip>
+    ),
+  },
+  {
+    id: 'events',
+    card: 'meta',
+    header: 'Events',
+    align: 'end',
+    from: 'wide',
+    cell: ({ eventCount, publishedEventCount }) => (
+      <span className="tabular-nums">
+        {formatCount(publishedEventCount)}
+        <span className="text-muted"> of {formatCount(eventCount)}</span>
+      </span>
+    ),
+  },
+  {
+    id: 'gross',
+    card: 'amount',
+    header: 'Buyers paid',
+    align: 'end',
+    cell: ({ gross, orders }) => (
+      <span className="flex flex-col items-end tabular-nums">
+        <span>{formatMoney(gross)}</span>
+        <span className="on-card-hidden text-xs text-muted">{formatCount(orders)} orders</span>
+      </span>
+    ),
+  },
+  {
+    id: 'fee',
+    card: 'off',
+    header: 'Our fees',
+    align: 'end',
+    from: 'roomy',
+    cell: ({ platformFee }) => <span className="tabular-nums">{formatMoney(platformFee)}</span>,
+  },
+  {
+    id: 'joined',
+    card: 'meta',
+    header: 'Joined',
+    from: 'widest',
+    cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
+  },
+];
+
 export type OrganizationsTableProps = { page: Page<Dated<PlatformOrganization>> };
 
 export function OrganizationsTable({ page }: OrganizationsTableProps) {
-  const columns: DataColumn<Dated<PlatformOrganization>>[] = [
-    {
-      id: 'name',
-      header: 'Organisation',
-      isRowHeader: true,
-      cell: ({ id, name, slug, suspendedAt }) => (
-        <span className="flex flex-col whitespace-normal">
-          <span className="flex flex-wrap items-center gap-2">
-            <NextLink className={LINK} href={`/platform/organizations/${id}` as Route}>
-              {name}
-            </NextLink>
-            {suspendedAt && (
-              <Chip color="danger" size="sm" variant="soft">
-                Suspended
-              </Chip>
-            )}
-          </span>
-          <span className="text-xs text-muted">{slug}</span>
-        </span>
-      ),
-    },
-    {
-      id: 'owner',
-      header: 'Owner',
-      from: 'widest',
-      cell: ({ ownerName, ownerEmail }) =>
-        ownerName ? (
-          <span className="flex flex-col whitespace-normal">
-            <span>{ownerName}</span>
-            {ownerEmail && <Breakable className="text-xs text-muted" value={ownerEmail} />}
-          </span>
-        ) : (
-          <span className="text-muted">Nobody</span>
-        ),
-    },
-    {
-      id: 'payouts',
-      header: 'Payouts',
-      from: 'wide',
-      cell: ({ payouts }) => (
-        <Chip className="whitespace-nowrap" color={PAYOUT_COLORS[payouts]} size="sm" variant="soft">
-          {PAYOUT_LABELS[payouts]}
-        </Chip>
-      ),
-    },
-    {
-      id: 'events',
-      header: 'Events',
-      align: 'end',
-      from: 'wide',
-      cell: ({ eventCount, publishedEventCount }) => (
-        <span className="tabular-nums">
-          {formatCount(publishedEventCount)}
-          <span className="text-muted"> of {formatCount(eventCount)}</span>
-        </span>
-      ),
-    },
-    {
-      id: 'gross',
-      header: 'Buyers paid',
-      align: 'end',
-      cell: ({ gross, orders }) => (
-        <span className="flex flex-col items-end tabular-nums">
-          <span>{formatMoney(gross)}</span>
-          <span className="text-xs text-muted">{formatCount(orders)} orders</span>
-        </span>
-      ),
-    },
-    {
-      id: 'fee',
-      header: 'Our fees',
-      align: 'end',
-      from: 'roomy',
-      cell: ({ platformFee }) => <span className="tabular-nums">{formatMoney(platformFee)}</span>,
-    },
-    {
-      id: 'joined',
-      header: 'Joined',
-      from: 'widest',
-      cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
-    },
-  ];
-
   return (
     <DataGrid
-      columns={columns}
+      columns={ORGANIZATION_COLUMNS}
       empty={<Empty icon={Briefcase} title="No organisations match" />}
       getRowId={({ id }) => id}
       label="Organisations"
@@ -168,7 +177,7 @@ function eventColumns({
               </Chip>
             )}
           </span>
-          <span className="text-xs text-muted">
+          <span className="on-card-hidden text-xs text-muted">
             {takenDownAt ? takedownReason : [venueName, city].filter(Boolean).join(', ')}
           </span>
         </span>
@@ -178,6 +187,7 @@ function eventColumns({
       ? [
           {
             id: 'organization',
+            card: 'meta' as const,
             header: 'Organisation',
             from: 'widest' as const,
             cell: ({ organizationId, organizationName }: PlatformEvent) => (
@@ -193,12 +203,14 @@ function eventColumns({
       : []),
     {
       id: 'status',
+      card: 'state' as const,
       header: 'Status',
       from: 'wide',
       cell: ({ status }) => <span className="capitalize">{status.toLowerCase()}</span>,
     },
     {
       id: 'discovery',
+      card: 'off' as const,
       header: 'Listing',
       cell: ({ discovery }) => (
         <Chip
@@ -213,12 +225,14 @@ function eventColumns({
     },
     {
       id: 'starts',
+      card: 'meta' as const,
       header: 'Starts',
       from: 'roomy',
       cell: ({ when }) => <span className="whitespace-nowrap">{when}</span>,
     },
     {
       id: 'gross',
+      card: 'amount' as const,
       header: 'Buyers paid',
       align: 'end',
       from: 'wide',
@@ -277,18 +291,19 @@ export function UsersTable({ page }: UsersTableProps) {
               </Chip>
             )}
           </span>
-          <Breakable className="text-xs text-muted" value={email} />
+          <Breakable className="on-card-hidden text-xs text-muted" value={email} />
         </span>
       ),
     },
     {
       id: 'methods',
+      card: 'meta',
       header: 'Signs in with',
       from: 'wide',
       cell: ({ signInMethods, twoFactorEnabled }) => (
         <span className="flex flex-col">
           <span className="capitalize">{signInMethods.join(', ') || 'Nothing yet'}</span>
-          <span className="text-xs text-muted">
+          <span className="on-card-hidden text-xs text-muted">
             {twoFactorEnabled ? 'Two-step on' : 'Two-step off'}
           </span>
         </span>
@@ -296,6 +311,7 @@ export function UsersTable({ page }: UsersTableProps) {
     },
     {
       id: 'organizations',
+      card: 'meta',
       header: 'Organisations',
       align: 'end',
       from: 'roomy',
@@ -305,6 +321,7 @@ export function UsersTable({ page }: UsersTableProps) {
     },
     {
       id: 'joined',
+      card: 'meta',
       header: 'Last sign-in',
       from: 'widest',
       cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
@@ -329,6 +346,12 @@ export function OrdersTable({ page }: OrdersTableProps) {
   const columns: DataColumn<Dated<PlatformOrder>>[] = [
     {
       id: 'code',
+      /*
+       * Off the card. A ledger line holds about two pieces before it wraps, and on a console
+       * that spans every organiser the event an order belongs to is worth more than its code --
+       * which is what the search box above is for, and which the row still carries as its link.
+       */
+      card: 'off',
       header: 'Order',
       isRowHeader: true,
       cell: ({ code, kind }) => (
@@ -344,23 +367,25 @@ export function OrdersTable({ page }: OrdersTableProps) {
     },
     {
       id: 'buyer',
+      card: 'title',
       header: 'Buyer',
       cell: ({ buyerName, buyerEmail }) => (
         <span className="flex flex-col whitespace-normal">
           <span>{buyerName}</span>
-          <Breakable className="text-xs text-muted" value={buyerEmail} />
+          <Breakable className="on-card-hidden text-xs text-muted" value={buyerEmail} />
         </span>
       ),
     },
     {
       id: 'event',
+      card: 'meta',
       header: 'Event',
       from: 'wide',
       cell: ({ eventName, organizationId, organizationName }) => (
         <span className="flex flex-col whitespace-normal">
           <span>{eventName}</span>
           <NextLink
-            className="text-xs text-muted hover:underline"
+            className="on-card-hidden text-xs text-muted hover:underline"
             href={`/platform/organizations/${organizationId}` as Route}
           >
             {organizationName}
@@ -370,17 +395,19 @@ export function OrdersTable({ page }: OrdersTableProps) {
     },
     {
       id: 'total',
+      card: 'amount',
       header: 'Total',
       align: 'end',
       cell: ({ total, platformFee }) => (
         <span className="flex flex-col items-end tabular-nums">
           <span>{formatMoney(total)}</span>
-          <span className="text-xs text-muted">{formatMoney(platformFee)} fee</span>
+          <span className="on-card-hidden text-xs text-muted">{formatMoney(platformFee)} fee</span>
         </span>
       ),
     },
     {
       id: 'status',
+      card: 'state',
       header: 'Status',
       from: 'roomy',
       cell: ({ status }) => (
@@ -391,6 +418,7 @@ export function OrdersTable({ page }: OrdersTableProps) {
     },
     {
       id: 'stripe',
+      card: 'off',
       header: 'Stripe payment',
       from: 'widest',
       cell: ({ stripePaymentIntentId }) =>
@@ -402,6 +430,7 @@ export function OrdersTable({ page }: OrdersTableProps) {
     },
     {
       id: 'paid',
+      card: 'meta',
       header: 'Paid',
       from: 'widest',
       cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
@@ -436,7 +465,7 @@ export function AuditTable({ page }: AuditTableProps) {
       cell: ({ actorName, actorEmail }) => (
         <span className="flex flex-col whitespace-normal">
           <span>{actorName}</span>
-          <Breakable className="text-xs text-muted" value={actorEmail} />
+          <Breakable className="on-card-hidden text-xs text-muted" value={actorEmail} />
         </span>
       ),
     },
@@ -485,7 +514,7 @@ export function AuditSentence({ entry }: AuditSentenceProps) {
       </span>
       {entry.reason && <span className="text-sm text-muted">“{entry.reason}”</span>}
       {details.length > 0 && (
-        <span className="text-xs text-muted">
+        <span className="on-card-hidden text-xs text-muted">
           {details.map(([key, value]) => `${humanize(key)}: ${value}`).join(' · ')}
         </span>
       )}

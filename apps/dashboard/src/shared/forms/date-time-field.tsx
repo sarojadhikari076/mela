@@ -59,11 +59,16 @@ export function DateTimeField<Values extends FieldValues>({
               }}
             >
               <Label>{label}</Label>
+              {/*
+                The group clips what does not fit, and the calendar button is at the end of it, so
+                it is what disappears. The segments give way first instead: they can scroll inside
+                their own box, and the suffix keeps its 24px whatever happens.
+              */}
               <DateField.Group fullWidth>
-                <DateField.Input>
+                <DateField.Input className="min-w-0 overflow-x-auto">
                   {(segment) => <DateField.Segment segment={segment} />}
                 </DateField.Input>
-                <DateField.Suffix className="gap-1">
+                <DateField.Suffix className="shrink-0 gap-1">
                   {canClear && (
                     // No slot, or the picker would treat this as a second calendar button.
                     <CloseButton

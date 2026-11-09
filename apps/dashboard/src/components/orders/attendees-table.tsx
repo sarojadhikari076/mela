@@ -35,6 +35,7 @@ const COLUMNS: DataColumn<Attendee>[] = [
   { id: 'ticketName', header: 'Ticket', cell: ({ ticketName }) => ticketName },
   {
     id: 'manualCode',
+    card: 'meta',
     header: 'Door code',
     from: 'roomy',
     cell: ({ manualCode }) => <span className="font-mono text-xs">{manualCode}</span>,
@@ -42,6 +43,7 @@ const COLUMNS: DataColumn<Attendee>[] = [
   { id: 'orderCode', header: 'Order', from: 'wide', cell: ({ orderCode }) => orderCode },
   {
     id: 'status',
+    card: 'state',
     header: 'Status',
     from: 'roomy',
     cell: ({ status }) => (

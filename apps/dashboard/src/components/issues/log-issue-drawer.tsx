@@ -3,7 +3,6 @@
 import {
   Button,
   DrawerBody,
-  DrawerCloseTrigger,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
@@ -72,7 +71,6 @@ export function LogIssueDrawer({ organizationId, eventId, onClose, onSaved }: Lo
 
   return (
     <SideDrawer label="Log an item or problem" width="sm" onClose={onClose}>
-      <DrawerCloseTrigger />
       <DrawerHeader>
         <DrawerHeading>Log an item or problem</DrawerHeading>
       </DrawerHeader>

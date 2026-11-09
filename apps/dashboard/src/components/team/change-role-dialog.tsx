@@ -60,7 +60,7 @@ export function ChangeRoleDialog({
   return (
     <FormDialog title={`Change ${member.name}'s role`} onClose={onClose}>
       <Form
-        className="flex flex-col gap-4 p-1"
+        className="flex flex-col gap-4"
         validationBehavior="aria"
         onSubmit={(event) => void handleSubmit(save)(event)}
       >

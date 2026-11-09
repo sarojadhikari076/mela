@@ -36,10 +36,22 @@ export const orderSummarySchema = z.object({
 
 export const orderListSchema = pageSchema(orderSummarySchema);
 
+/**
+ * A calendar day, as `YYYY-MM-DD`, in the timezone the list is read in -- the event's own on an
+ * event's orders, and the UK's across an organisation, which is the timezone those rows are
+ * already shown in. A day, not an instant, because an organiser reconciling a weekend thinks in
+ * days and because an instant would make the same link mean different orders to two people.
+ */
+export const daySchema = z.iso.date().optional();
+
 export const listOrdersQuerySchema = pageQuerySchema.extend({
   /** Matches a code, a name or an email. */
   q: searchTextSchema,
   status: z.enum(ORDER_STATUSES).optional(),
+  /** Paid on or after this day. */
+  from: daySchema,
+  /** Paid on or before this day, the whole of it included. */
+  to: daySchema,
   ...sortQuery(ORDER_SORTS, 'paidAt', 'desc'),
 });
 
@@ -294,6 +306,8 @@ export const exportOrdersQuerySchema = z.object({
   q: searchTextSchema,
   status: z.enum(ORDER_STATUSES).optional(),
   eventId: z.uuid().optional(),
+  from: daySchema,
+  to: daySchema,
 });
 
 export const listAttendeesQuerySchema = pageQuerySchema.extend({

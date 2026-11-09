@@ -46,23 +46,40 @@ const FROM = {
   /** A column wherever there is a table at all, and a labelled line on the card below that. */
   roomy: '',
   /** Expanded and up: a wide window, or 1024px with the sidebar collapsed. */
-  wide: '@min-[600px]/grid:hidden @min-[840px]/grid:table-cell',
+  wide: '@medium/grid:hidden @expanded/grid:table-cell',
   /** Large and up. There is room for everything and the row can be read across. */
-  widest: '@min-[600px]/grid:hidden @min-[1200px]/grid:table-cell',
+  widest: '@medium/grid:hidden @large/grid:table-cell',
 };
 
 /**
- * Compact: the row stops being a row and the table becomes a stack of cards. Three columns in
- * 358px is a table's remains, and keeping them alive is what forced `break-all` to shred
- * addresses down the page.
+ * What a cell becomes once the row is a card.
  *
- * The shape lives in `globals.css`, keyed on `data-cards`, because it is the same markup
- * restyled rather than a second copy of the rows -- and because `pools-manager` and any other
- * table that is not a `DataGrid` can then opt in with the same two attributes.
+ * Compact: the row stops being a row. Three columns in 358px is a table's remains, and keeping
+ * them alive is what forced `break-all` to shred addresses down the page. The shape lives in
+ * `globals.css`, keyed on `data-cards`, because it is the same markup restyled rather than a
+ * second copy of the rows.
  *
- * A column kept off the card is hidden only where the card is the shape.
+ * **The card is a ledger line, not a list of labelled values.** Every responsive-table guide
+ * says to print the column's name beside each cell, and that is what this did: five labels a
+ * card, repeated down the page, with nothing to say which number mattered. It reads as a
+ * spreadsheet that has lost its grid. A transaction list -- which is what these are -- puts the
+ * most distinguishing thing on the left and the least on the right (Material's own guidance),
+ * and labels nothing, because position and type say what each piece is.
+ *
+ * So a card has four places:
+ *
+ * | Slot | Where it lands |
+ * |---|---|
+ * | `title` | first line, left, the name you would say out loud |
+ * | `amount` | first line, right, the figure the row is about |
+ * | `meta` | second line, muted; several columns join it with a `·` between them |
+ * | `state` | second line, right: a chip, or a word |
+ *
+ * plus `actions` for a row's menu and `off` for a column the card does without. Left alone, a
+ * column lands in `meta`, the row header is the `title` and a column of buttons is `actions`, so
+ * a table that says nothing still reads as a line rather than a form.
  */
-const CARD_HIDE = '@max-[599.98px]/grid:hidden';
+export type CardSlot = 'title' | 'amount' | 'meta' | 'state' | 'actions' | 'off';
 
 export type DataColumn<Row> = {
   /** The address's `sort` value, when the column sorts. */
@@ -75,8 +92,8 @@ export type DataColumn<Row> = {
   isRowHeader?: boolean;
   allowsSorting?: boolean;
   from?: keyof typeof FROM;
-  /** Leaves this column off the card, for one that only repeats what the card already shows. */
-  offCard?: boolean;
+  /** Where this column lands once the row is a card. `off` leaves it out of one. */
+  card?: CardSlot;
 };
 
 const alignment = (align: DataColumn<never>['align']) => (align === 'end' ? 'text-end' : '');
@@ -93,8 +110,52 @@ function headClasses<Row>(column: DataColumn<Row>) {
   return `${STICKY_HEADER} ${classes(column)}`.trim();
 }
 
-function cellClasses<Row>(column: DataColumn<Row>) {
-  return `${classes(column)} ${column.offCard ? CARD_HIDE : ''}`.trim();
+/** A column's own choice, or the one its shape implies. */
+function cardSlot<Row>(column: DataColumn<Row>): CardSlot {
+  if (column.card) {
+    return column.card;
+  }
+
+  if (column.isRowHeader) {
+    return 'title';
+  }
+
+  return column.isHeaderHidden ? 'actions' : 'meta';
+}
+
+const frameClasses = (isPending: boolean) =>
+  `@container/grid min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`;
+
+export type EmptyGridProps = {
+  empty: ReactNode;
+  isPending: boolean;
+  page: Omit<Page<unknown>, 'items'>;
+};
+
+/**
+ * **Nothing to show is not a table with no rows in it.** A heading row over an empty list names
+ * columns that have no values under them, and on a phone it is five headings wide in a 358px box,
+ * so it scrolls sideways over nothing.
+ *
+ * Taking the table out is also the only way the message is centred at every width. A table is as
+ * tall as its rows, so an empty one sits at the top of a scroll container that fills the page --
+ * and the fix that works on a desktop, giving the table `h-full` and letting the cell's
+ * `vertical-align` do the rest, does nothing in card mode, where `globals.css` has already made
+ * the table and its body `display: block` and left no table box for a percentage height to
+ * resolve against. That is why this looked right on a laptop and wrong on a phone.
+ *
+ * The frame, the footer and the pager stay, so a list does not change shape between one row and
+ * none.
+ */
+function EmptyGrid({ empty, isPending, page }: EmptyGridProps) {
+  return (
+    <Table aria-busy={isPending} className={frameClasses(isPending)}>
+      <div className="flex min-h-0 items-center justify-center p-6">{empty}</div>
+      <Table.Footer>
+        <ListPagination page={page.page} pageSize={page.pageSize} total={page.total} />
+      </Table.Footer>
+    </Table>
+  );
 }
 
 export type DataGridProps<Row> = {
@@ -122,6 +183,7 @@ export function DataGrid<Row>({
 }: DataGridProps<Row>) {
   const router = useRouter();
   const { params, isPending, change } = useList();
+  const isEmpty = page.items.length === 0;
   const sorted = params.get('sort') ?? defaultSort?.column;
   const direction = params.get('dir') ?? defaultSort?.direction;
   const sortDescriptor: SortDescriptor | undefined = sorted
@@ -136,6 +198,12 @@ export function DataGrid<Row>({
         }
       : undefined);
 
+  if (isEmpty) {
+    return <EmptyGrid empty={empty} isPending={isPending} page={page} />;
+  }
+
+  const frame = frameClasses(isPending);
+
   return (
     // `@container/grid` is what every tier above is measured against, and it is named so that a
     // drawer or a card nested inside a cell can own a container without stealing this one. The
@@ -144,10 +212,7 @@ export function DataGrid<Row>({
     //
     // Nothing is measured in JavaScript: a container query has the shape before the first paint,
     // where a `ResizeObserver` would only have it after one.
-    <Table
-      data-cards
-      className={`@container/grid min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`}
-    >
+    <Table data-cards className={frame}>
       <Table.ScrollContainer className="min-h-0 overflow-auto overscroll-contain">
         <Table.Content
           aria-busy={isPending}
@@ -170,7 +235,14 @@ export function DataGrid<Row>({
                   column.isHeaderHidden ? (
                     <span className="sr-only">{column.header}</span>
                   ) : column.allowsSorting ? (
-                    <Table.SortableColumnHeader sortDirection={sortDirection}>
+                    <Table.SortableColumnHeader
+                      // The preset is `flex justify-between`, which parks the label at the start
+                      // and the chevron at the end whatever the column says -- so a figures column
+                      // had a left heading over right-aligned numbers. A heading belongs over its
+                      // own values.
+                      className={column.align === 'end' ? 'justify-end gap-1' : ''}
+                      sortDirection={sortDirection}
+                    >
                       {column.header}
                     </Table.SortableColumnHeader>
                   ) : (
@@ -180,7 +252,7 @@ export function DataGrid<Row>({
               </Table.Column>
             ))}
           </Table.Header>
-          <Table.Body renderEmptyState={() => empty}>
+          <Table.Body>
             {page.items.map((row) => (
               <Table.Row
                 key={getRowId(row)}
@@ -195,8 +267,8 @@ export function DataGrid<Row>({
                 {columns.map((column) => (
                   <Table.Cell
                     key={column.id}
-                    className={cellClasses(column)}
-                    data-label={column.isHeaderHidden || column.isRowHeader ? '' : column.header}
+                    className={classes(column)}
+                    data-card={cardSlot(column)}
                   >
                     <span className="cell-value">{column.cell(row)}</span>
                   </Table.Cell>

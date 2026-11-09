@@ -3,21 +3,21 @@
 import { Receipt } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
 import { ordersControllerExportOrders } from '@mela/api-client';
-import { ORDER_STATUS_LABELS, ORDER_STATUSES, type OrderSummary, type Page } from '@mela/contracts';
+import { ORDER_STATUS_LABELS, ORDER_STATUSES, type Page } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
 import { Breakable, EmptyState } from '@mela/ui';
 import type { MouseEvent } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
+import type { OrderRow } from '../../lib/order-rows';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
 import { useList } from '../../shared/data/list-scope';
 
 import { OrderDrawer, useOpenOrder } from './order-drawer';
 
-/** Formatted on the server, because browsers name timezones differently. */
-export type OrderRow = OrderSummary & { when: string };
+export type { OrderRow };
 
 export type OrderLinkProps = { order: OrderRow; onOpen: (id: string) => void };
 
@@ -41,15 +41,21 @@ function OrderLink({ order, onOpen }: OrderLinkProps) {
   );
 }
 
+/**
+ * On a card this list reads as a ledger: the buyer's name leads, the total sits opposite it, and
+ * the code, the count and the time share the muted line underneath. The email is the one thing
+ * that cannot fit that line, so it steps off the card and stays in the table.
+ */
 const COLUMNS: DataColumn<OrderRow>[] = [
   {
     id: 'buyer',
     header: 'Buyer',
     allowsSorting: true,
+    card: 'title',
     cell: ({ buyerName, email }) => (
       <>
         {buyerName}
-        <Breakable className="block text-xs text-muted" value={email} />
+        <Breakable className="on-card-hidden block text-xs text-muted" value={email} />
       </>
     ),
   },
@@ -58,6 +64,9 @@ const COLUMNS: DataColumn<OrderRow>[] = [
     header: 'Items',
     from: 'wide',
     align: 'end',
+    // The one piece the line can do without: the drawer and the Items column both have it, and
+    // a wrapped ledger line costs more than a count is worth.
+    card: 'off',
     cell: ({ itemCount }) => <span className="tabular-nums">{formatCount(itemCount)}</span>,
   },
   {
@@ -65,12 +74,14 @@ const COLUMNS: DataColumn<OrderRow>[] = [
     header: 'Total',
     align: 'end',
     allowsSorting: true,
+    card: 'amount',
     cell: ({ total }) => <span className="tabular-nums">{formatMoney(total)}</span>,
   },
   {
     id: 'status',
     header: 'Status',
     from: 'roomy',
+    card: 'state',
     cell: ({ status }) => (
       <Chip color={ORDER_STATUS_COLORS[status]} size="sm" variant="soft">
         {ORDER_STATUS_LABELS[status]}
@@ -82,7 +93,13 @@ const COLUMNS: DataColumn<OrderRow>[] = [
     header: 'Paid',
     from: 'roomy',
     allowsSorting: true,
-    cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
+    card: 'meta',
+    cell: ({ when, whenShort }) => (
+      <span className="whitespace-nowrap text-muted">
+        <span className="on-card-hidden">{when}</span>
+        <span className="on-card-only">{whenShort}</span>
+      </span>
+    ),
   },
 ];
 
@@ -106,6 +123,8 @@ export function OrdersDownload({ organizationId, eventId }: OrdersDownloadProps)
             q: params.get('q') ?? undefined,
             status: ORDER_STATUSES.find((status) => status === params.get('status')),
             eventId: eventId ?? params.get('eventId') ?? undefined,
+            from: params.get('from') ?? undefined,
+            to: params.get('to') ?? undefined,
           },
           parseAs: 'text',
         })
@@ -118,6 +137,7 @@ const EVENT_COLUMN: DataColumn<OrderRow> = {
   id: 'event',
   header: 'Event',
   from: 'widest',
+  card: 'meta',
   cell: ({ eventName }) => eventName,
 };
 
@@ -146,6 +166,9 @@ export function OrdersTable({
     header: 'Order',
     isRowHeader: true,
     allowsSorting: true,
+    // The row header in the table, and the first thing on the muted line of the card: a buyer
+    // recognises their own name before a code, so the name takes the card's first line.
+    card: 'meta',
     cell: (order) => <OrderLink order={order} onOpen={open} />,
   };
 

@@ -4,7 +4,6 @@ import { FloppyDisk, Plus } from '@gravity-ui/icons';
 import {
   Button,
   DrawerBody,
-  DrawerCloseTrigger,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
@@ -129,13 +128,12 @@ export function TicketDrawer({
 
   return (
     <SideDrawer label={title} width="md" onClose={onClose}>
-      <DrawerCloseTrigger />
       <DrawerHeader>
         <DrawerHeading>{title}</DrawerHeading>
       </DrawerHeader>
       <DrawerBody>
         <Form
-          className="flex flex-col gap-8 p-1"
+          className="flex flex-col gap-8"
           id={FORM_ID}
           validationBehavior="aria"
           onSubmit={(submitEvent) => {

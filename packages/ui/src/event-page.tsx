@@ -67,7 +67,7 @@ function TicketRow({ ticket }: TicketRowProps) {
 
   return (
     <li
-      className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 p-4 sm:p-5 @xl:grid-cols-[minmax(0,1fr)_auto_9rem] @xl:items-center ${
+      className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-3 p-4 @medium:p-5 @xl:grid-cols-[minmax(0,1fr)_auto_9rem] @xl:items-center ${
         isUnavailable ? 'bg-surface/50' : ''
       }`}
     >
@@ -186,7 +186,7 @@ export function EventPage({
         />
       )}
 
-      <div className="mx-auto flex w-full max-w-site flex-col gap-10 px-4 py-6 sm:px-8 sm:py-10">
+      <div className="mx-auto flex w-full max-w-site flex-col gap-10 px-4 py-6 @medium:px-8 @medium:py-10">
         {coverImageUrl ? (
           <div className="relative aspect-[5/2] max-h-96 w-full overflow-hidden rounded-lg">
             <Image
@@ -203,7 +203,15 @@ export function EventPage({
               {when}
               <span className="text-muted"> · {venue}</span>
             </Paragraph>
-            <Heading level={1} className="text-3xl leading-[1.05] break-words sm:text-5xl">
+            {/*
+              **Measured against this page's own width, not the window's.** The storefront gives
+              it the whole window, but the dashboard's Preview gives it a column beside a form,
+              and a 48px headline in a 296px column broke "RIVERSIDE" into "RIVERSI" over "DE".
+              `break-words` is right either way -- a word that cannot fit has to go somewhere --
+              but it should not be reached because the type is sized for a screen the component
+              was never given. The root is already a `@container` (doc 04, decision 394).
+            */}
+            <Heading level={1} className="text-3xl leading-[1.05] break-words @medium:text-5xl">
               {name}
             </Heading>
             {summary && (

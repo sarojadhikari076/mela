@@ -25,6 +25,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   },
   {
     id: 'orders',
+    card: 'meta',
     header: 'Orders',
     align: 'end',
     allowsSorting: true,
@@ -32,6 +33,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   },
   {
     id: 'items',
+    card: 'off',
     header: 'Items',
     align: 'end',
     from: 'wide',
@@ -39,6 +41,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   },
   {
     id: 'spent',
+    card: 'amount',
     header: 'Spent',
     align: 'end',
     allowsSorting: true,
@@ -46,6 +49,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   },
   {
     id: 'lastOrderAt',
+    card: 'meta',
     header: 'Last order',
     from: 'roomy',
     allowsSorting: true,

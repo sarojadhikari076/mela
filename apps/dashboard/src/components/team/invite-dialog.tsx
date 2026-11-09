@@ -55,7 +55,7 @@ export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialo
   return (
     <FormDialog title="Invite someone" onClose={onClose}>
       <Form
-        className="flex flex-col gap-4 p-1"
+        className="flex flex-col gap-4"
         validationBehavior="aria"
         onSubmit={(event) => void handleSubmit(invite)(event)}
       >

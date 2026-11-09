@@ -68,7 +68,7 @@ export function CategoryDialog({
   return (
     <FormDialog title={category ? 'Edit category' : 'Add category'} onClose={onClose}>
       <Form
-        className="flex flex-col gap-4 p-1"
+        className="flex flex-col gap-4"
         validationBehavior="aria"
         onSubmit={(event) => void handleSubmit(save)(event)}
       >

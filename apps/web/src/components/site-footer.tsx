@@ -36,13 +36,27 @@ const COLUMNS: readonly { title: string; links: readonly { href: Route; label: s
 ];
 
 /*
- * A footer link is 18px tall, under the 44px doc 04 asks of a touch target, and these sit in
- * stacked lists 8px apart -- fiddly for a thumb on the one part of the page a buyer reaches for
- * when something has gone wrong. The taller box applies only where the pointer is coarse, so a
- * phone gets a real target and the footer keeps its density under a mouse.
+ * **44px is the size of a control, not of a word in a list**, and that is the distinction two
+ * goes at this got wrong. Doc 04 asks 44px of a touch target, so a phone first got 44px links on
+ * top of the list's own 8px -- a 52px pitch -- and then 44px with the gap taken away. Both are
+ * wrong for the same reason: a footer link is 18px of text, so a 44px box pads it with 13px of
+ * nothing above and below, and the space *between* two links ends up larger than the space
+ * between a heading and the list it belongs to. The grouping inverts, and the column reads as a
+ * scatter of links rather than three lists.
+ *
+ * WCAG 2.2 has the right size for this: 2.5.8 Target Size (Minimum, AA) asks **24px**, and it is
+ * the criterion written for exactly this case -- text links packed into a list. 2.5.5's 44px is
+ * AAA and is what buttons, nav items and the header's controls use.
+ *
+ * So the box is 24px at every pointer and the list keeps its 8px: a 32px pitch that is the same
+ * on a phone and under a mouse, sits inside the heading's 12px, and can be seen by resizing a
+ * window -- which a `pointer-coarse` rule cannot, so nobody can check it on the machine they are
+ * building on.
  */
+const FOOTER_LIST = 'flex flex-col gap-2';
+
 const FOOTER_LINK =
-  'text-muted transition-colors pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center hover:text-foreground';
+  'inline-flex min-h-6 items-center text-muted transition-colors hover:text-foreground';
 
 /** Sellers are the organisers, so it says so wherever a buyer might look for who they paid. */
 export function SiteFooter() {
@@ -76,7 +90,7 @@ export function SiteFooter() {
             >
               {title}
             </Heading>
-            <ul className="flex flex-col gap-2">
+            <ul className={FOOTER_LIST}>
               {links.map(({ href, label }) => (
                 <li key={href}>
                   <NextLink className={FOOTER_LINK} href={href}>
@@ -94,7 +108,7 @@ export function SiteFooter() {
           >
             Your account
           </Heading>
-          <ul className="flex flex-col gap-2">
+          <ul className={FOOTER_LIST}>
             <li>
               <Link className={FOOTER_LINK} href={dashboardUrl('/sign-in')}>
                 Organiser sign in

@@ -2,12 +2,12 @@
 
 import type { OrdersControllerListResponse } from '@mela/api-client';
 import { ordersControllerListOptions } from '@mela/api-client/query';
-import { orderListSchema, type ListOrdersQuery, type OrderSummary } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { orderListSchema, type ListOrdersQuery } from '@mela/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { toOrderPage } from '../../lib/order-rows';
 
 import { OrdersTable } from './orders-table';
 
@@ -81,13 +81,7 @@ export function EventOrdersTable({
       canRefund={canRefund}
       isFiltered={isFiltered}
       organizationId={organizationId}
-      page={{
-        ...page,
-        items: page.items.map((order: OrderSummary) => ({
-          ...order,
-          when: formatDateTime(order.paidAt, { timeZone }),
-        })),
-      }}
+      page={toOrderPage(page, timeZone)}
     />
   );
 }

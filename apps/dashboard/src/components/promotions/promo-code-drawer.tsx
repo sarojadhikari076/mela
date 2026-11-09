@@ -4,7 +4,6 @@ import { ArrowDownToLine } from '@gravity-ui/icons';
 import {
   Button,
   DrawerBody,
-  DrawerCloseTrigger,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
@@ -185,7 +184,6 @@ export function PromoCodeDrawer({
   if (generated) {
     return (
       <SideDrawer label="Codes ready" width="md" onClose={onClose}>
-        <DrawerCloseTrigger />
         <DrawerHeader>
           <DrawerHeading>{formatPlural(generated.created, 'code')} ready</DrawerHeading>
         </DrawerHeader>
@@ -219,13 +217,12 @@ export function PromoCodeDrawer({
 
   return (
     <SideDrawer label={title} width="md" onClose={onClose}>
-      <DrawerCloseTrigger />
       <DrawerHeader>
         <DrawerHeading>{title}</DrawerHeading>
       </DrawerHeader>
       <DrawerBody>
         <Form
-          className="flex flex-col gap-4 p-1"
+          className="flex flex-col gap-4"
           id={FORM_ID}
           validationBehavior="aria"
           onSubmit={(submitEvent) => void handleSubmit(save)(submitEvent)}

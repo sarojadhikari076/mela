@@ -15,6 +15,8 @@ import { everyWord, pageWindow } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
+import { dayRange } from '../domain/sales-calendar.js';
+
 const WITH_ITEMS = {
   items: { orderBy: { id: 'asc' } },
   event: { select: { name: true, timezone: true } },
@@ -112,11 +114,19 @@ export class OrdersReaderRepository {
     });
   }
 
-  async list(query: ListOrganizationOrdersQuery) {
+  /**
+   * The day range is turned into instants here rather than compared in SQL, because this read
+   * goes through the tenant client -- `(paid_at AT TIME ZONE ...)::date`, which the sales
+   * queries below use, needs raw SQL, and raw SQL has no tenant scoping. Two bounds on an
+   * indexed column are also the faster of the two.
+   */
+  async list(query: ListOrganizationOrdersQuery, timeZone: string) {
+    const paidAt = dayRange(query.from, query.to, timeZone);
     const where: Prisma.OrderWhereInput = {
       kind: 'SALE',
       ...(query.eventId && { eventId: query.eventId }),
       ...(query.status && { status: query.status }),
+      ...(paidAt && { paidAt }),
       AND: everyWord(query.q, SEARCHED_FIELDS),
     };
     const [rows, total] = await Promise.all([
@@ -136,12 +146,15 @@ export class OrdersReaderRepository {
     return this.prisma.client.order.findFirst({ where: { id }, include: WITH_DETAIL });
   }
 
-  listForExport(query: ExportOrdersQuery) {
+  listForExport(query: ExportOrdersQuery, timeZone: string) {
+    const paidAt = dayRange(query.from, query.to, timeZone);
+
     return this.prisma.client.order.findMany({
       where: {
         kind: 'SALE',
         ...(query.eventId && { eventId: query.eventId }),
         ...(query.status && { status: query.status }),
+        ...(paidAt && { paidAt }),
         AND: everyWord(query.q, SEARCHED_FIELDS),
       },
       include: WITH_ITEMS,

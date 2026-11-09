@@ -5,7 +5,6 @@ import {
   Button,
   Chip,
   DrawerBody,
-  DrawerCloseTrigger,
   DrawerFooter,
   DrawerHeader,
   DrawerHeading,
@@ -278,7 +277,6 @@ export function GuestImportDrawer({
 
   return (
     <SideDrawer label="Upload guests" width="lg" onClose={onClose}>
-      <DrawerCloseTrigger />
       <DrawerHeader>
         <DrawerHeading>Upload guests</DrawerHeading>
       </DrawerHeader>

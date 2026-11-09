@@ -25,10 +25,10 @@ import {
  * "Layout across devices" has the reasoning; the numbers are Material 3's size classes, measured
  * against `@container/tickets` below.
  */
-const WIDE_ONLY = 'hidden @min-[840px]/tickets:table-cell';
-const SMALL_UP = 'hidden @min-[600px]/tickets:table-cell';
+const WIDE_ONLY = 'hidden @expanded/tickets:table-cell';
+const SMALL_UP = 'hidden @medium/tickets:table-cell';
 /** The ticket's own cell carries status and stock while the columns for them are away. */
-const COMPACT_ONLY = '@min-[600px]/tickets:hidden';
+const COMPACT_ONLY = '@medium/tickets:hidden';
 
 function priceOf({ kind, buyerPays }: TicketTypeView): string {
   if (kind === 'DONATION') {

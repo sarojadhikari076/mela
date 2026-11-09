@@ -31,14 +31,13 @@ import { useState, type ReactNode } from 'react';
 
 import { EVENTS_VIEW_COOKIE, type EventsView } from '../../lib/event-view';
 import { EVENT_STATUS_LABELS, eventStatusChip } from '../../lib/labels/event-status';
+import { ButtonLink } from '../../shared/button-link';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { ListPagination } from '../../shared/data/list-pagination';
 import { useList } from '../../shared/data/list-scope';
 import { ListToolbar } from '../../shared/data/list-toolbar';
 import { EventArtwork } from '../../shared/event-artwork';
 import { HoverPrefetchLink } from '../../shared/hover-prefetch-link';
-
-import { CreateEventDrawer } from './create-event-drawer';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
@@ -204,7 +203,6 @@ function ViewToggle({ view, onChange }: ViewToggleProps) {
 }
 
 export type EventsBrowserProps = {
-  organizationId: string;
   page: Page<EventRow>;
   canEdit: boolean;
   defaultView: EventsView;
@@ -213,7 +211,6 @@ export type EventsBrowserProps = {
 };
 
 export function EventsBrowser({
-  organizationId,
   page,
   canEdit,
   defaultView,
@@ -222,22 +219,22 @@ export function EventsBrowser({
 }: EventsBrowserProps) {
   const { isPending } = useList();
   const [view, setView] = useState(defaultView);
-  const [isCreating, setIsCreating] = useState(false);
 
   function changeView(next: EventsView) {
     setView(next);
     document.cookie = `${EVENTS_VIEW_COOKIE}=${next}; path=/; max-age=${String(COOKIE_MAX_AGE_SECONDS)}; samesite=lax`;
   }
 
+  /**
+   * A link to `/events/new`, not a drawer. Creating an event is a multi-step form with its own
+   * address, so it is a page: it can be linked to, reloaded, shared and backed out of, and the
+   * steps are reachable without a sheet on top of the list that started it.
+   */
   const createButton = canEdit && (
-    <Button
-      onPress={() => {
-        setIsCreating(true);
-      }}
-    >
+    <ButtonLink href="/events/new">
       <Plus aria-hidden />
       Create event
-    </Button>
+    </ButtonLink>
   );
 
   const noResults: ReactNode = isFiltered ? (
@@ -275,6 +272,7 @@ export function EventsBrowser({
     },
     {
       id: 'startsAt',
+      card: 'meta' as const,
       header: 'Starts',
       allowsSorting: true,
       from: 'roomy',
@@ -282,6 +280,7 @@ export function EventsBrowser({
     },
     {
       id: 'venue',
+      card: 'meta' as const,
       header: 'Venue',
       from: 'widest',
       cell: ({ venueName, city }) => `${venueName}, ${city}`,
@@ -290,6 +289,7 @@ export function EventsBrowser({
       ? [
           {
             id: 'sold',
+            card: 'meta' as const,
             header: 'Sold',
             from: 'wide' as const,
             align: 'end' as const,
@@ -299,6 +299,7 @@ export function EventsBrowser({
           },
           {
             id: 'gross',
+            card: 'amount' as const,
             header: 'Revenue',
             from: 'wide' as const,
             align: 'end' as const,
@@ -312,6 +313,7 @@ export function EventsBrowser({
       : []),
     {
       id: 'status',
+      card: 'state' as const,
       header: 'Status',
       allowsSorting: true,
       cell: (event) => <StatusChip event={event} />,
@@ -354,15 +356,6 @@ export function EventsBrowser({
           label="Events"
           page={page}
           rowHref={eventHref}
-        />
-      )}
-
-      {isCreating && (
-        <CreateEventDrawer
-          organizationId={organizationId}
-          onClose={() => {
-            setIsCreating(false);
-          }}
         />
       )}
     </>

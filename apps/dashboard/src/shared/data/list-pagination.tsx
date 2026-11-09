@@ -9,6 +9,15 @@ import { useList } from './list-scope';
 const GAP = 'gap';
 const SIBLINGS = 1;
 
+/**
+ * Numbered links need room; previous and next do not, so below this only they are shown.
+ *
+ * Not one of the size-class tokens in `theme.css`: those say how much room a *component* has been
+ * given, and this says how much room *these links* need, which is a fact about this footer and
+ * nothing else.
+ */
+const NUMBERS = 'hidden @min-[480px]/pager:flex';
+
 /** Always the first and last page and the ones either side of this one, with gaps between. */
 function pageNumbers(current: number, count: number): (number | typeof GAP)[] {
   const shown = [...new Set([1, current - SIBLINGS, current, current + SIBLINGS, count])]
@@ -34,8 +43,23 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
   }
 
   return (
-    <Pagination aria-label="Pages" size="sm">
-      <Pagination.Summary className="gap-3">
+    /*
+     * Three things in a footer that a phone gives one line to: how much there is, how much to show
+     * at once, and how to move. PatternFly's guidance for a narrow pagination bar is previous and
+     * next with the per-page selector, and **no numbered links** -- they are what wrapped this on
+     * to a second and third row, and they are the part a thumb is worst at anyway. The numbers
+     * come back as soon as the footer is wide enough to hold them.
+     *
+     * Measured against the footer's own width, not the window's (doc 04, "Layout across devices").
+     */
+    <Pagination
+      aria-label="Pages"
+      // `theme.css` is what stops the preset stacking this below the window's `sm`. This names
+      // the container the tiers below are measured against, and sets the spacing.
+      className="@container/pager items-center gap-x-3 gap-y-2"
+      size="sm"
+    >
+      <Pagination.Summary className="gap-2 self-center">
         {/*
           What a filter found is said out loud, because the rows change under a reader with no
           word about it. This figure is the one that already says it, so it is the live region
@@ -55,7 +79,12 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
               change({ pageSize: String(value) });
             }}
           >
-            <Select.Trigger className="gap-1 py-1 md:min-h-8">
+            {/*
+              A field's height, `min-h-10`, next to 32px pagination buttons is what read as the
+              odd one out -- a tall pill beside small text. In a footer this is a small control,
+              not a form field, so it takes the buttons' height at every width.
+            */}
+            <Select.Trigger className="min-h-9 gap-1 py-1 md:min-h-8">
               <Select.Value className="text-sm whitespace-nowrap" />
               <Select.Indicator />
             </Select.Trigger>
@@ -74,7 +103,7 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
       </Pagination.Summary>
 
       {pageCount > 1 && (
-        <Pagination.Content>
+        <Pagination.Content className="ml-auto self-center">
           <Pagination.Item>
             <Pagination.Previous
               isDisabled={page === 1}
@@ -88,11 +117,11 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
           </Pagination.Item>
           {pageNumbers(page, pageCount).map((number, index) =>
             number === GAP ? (
-              <Pagination.Item key={`gap-${String(index)}`}>
+              <Pagination.Item key={`gap-${String(index)}`} className={NUMBERS}>
                 <Pagination.Ellipsis />
               </Pagination.Item>
             ) : (
-              <Pagination.Item key={number}>
+              <Pagination.Item key={number} className={NUMBERS}>
                 <Pagination.Link
                   aria-label={`Page ${String(number)}`}
                   isActive={number === page}

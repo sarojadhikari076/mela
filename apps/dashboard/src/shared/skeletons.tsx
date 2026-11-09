@@ -145,6 +145,40 @@ export function DashboardSkeleton() {
   );
 }
 
+/**
+ * The event's own header and tab strip, standing in for `(detail)/layout.tsx` while it loads.
+ *
+ * Without this, opening an event showed **the events list's card grid**: the layout is async, so
+ * its nearest loading boundary was `events/loading.tsx` one segment up, and that is six event
+ * cards. A skeleton is a promise about the layout, and that one promised the wrong page -- cards
+ * that then vanished and became a header, a tab strip and a row of figures. This sits at the
+ * `[eventSlug]` segment so the layout has a boundary of its own.
+ */
+export function EventPageSkeleton() {
+  return (
+    <Page>
+      {/* `EventArtwork` beside the name, its chips and the date line. */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <Skeleton className="hidden h-16 w-24 shrink-0 rounded-xl sm:block" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <Skeleton className="h-8 w-64 max-w-full rounded-md" />
+            <Skeleton className="h-6 w-80 max-w-full rounded-md" />
+          </div>
+        </div>
+        <Skeleton className="h-9 w-10 rounded-xl lg:w-72" />
+      </div>
+      {/* `EventTabs`, one segmented track below `lg`, where the sidebar does not carry them. */}
+      <Skeleton className="h-10 w-full rounded-3xl lg:hidden" />
+      <Kpis columns={4} hasChart={false} />
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <ChartPanel className="xl:col-span-2" />
+        <RowsPanel rows={3} />
+      </div>
+    </Page>
+  );
+}
+
 export function EventOverviewSkeleton() {
   return (
     <Page>
@@ -165,7 +199,7 @@ export function EventCardsSkeleton() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {Array.from({ length: CARD_COUNT }, (_, index) => (
           <Card key={index} className="overflow-hidden p-0">
-            <Skeleton className="aspect-[2/1] w-full rounded-none" />
+            <Skeleton className="aspect-2/1 w-full rounded-none" />
             <div className="flex flex-col gap-2 p-4">
               <Skeleton className="h-5 w-3/4 rounded-md" />
               <Skeleton className="h-4 w-1/2 rounded-md" />

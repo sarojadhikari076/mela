@@ -70,7 +70,7 @@ export function DuplicateEventDialog({
   return (
     <FormDialog title="Duplicate event" onClose={onClose}>
       <Form
-        className="flex flex-col gap-4 p-1"
+        className="flex flex-col gap-4"
         validationBehavior="aria"
         onSubmit={(submitEvent) => void handleSubmit(duplicate)(submitEvent)}
       >

@@ -1,16 +1,27 @@
 @import '@mela/ui/theme.css';
 
 /*
- * A table that becomes a stack of cards when its own container is too narrow to be a table.
+ * A table whose rows become **ledger lines** when its own container is too narrow to be a table.
  *
  * It is the **same markup**, restyled -- not a second copy of the rows. Rendering a table and a
  * list and hiding one puts every value in the document twice, so anything reading the page finds
  * two of each; the e2e suite said so in the plainest words available, "strict mode violation:
  * resolved to 2 elements". One row, one set of values, told to sit differently.
  *
- * A table opts in with `@container/grid` and `data-cards` on its root, and gives each cell a
- * `data-label`. Doc 04's "Layout across devices" has the reasoning and the size classes; 600px is
- * Material 3's compact boundary, measured against the table rather than the window.
+ * **Why a ledger and not labelled pairs.** Printing the column's name beside every cell is what
+ * every responsive-table guide recommends, and it is what this did first: five labels a card,
+ * repeated down the page, with nothing to say which number mattered. These lists are transaction
+ * lists, and a transaction list puts the most distinguishing thing on the left and the least on
+ * the right -- Material's own wording -- and labels none of it, because where a thing sits and
+ * how it is set already say what it is.
+ *
+ * The row is a wrapping flex line and `data-card` places each cell in it: `title` and `amount`
+ * take the first line, the container's own `::after` forces the break, and `meta`, `state` and
+ * `actions` take the second. `data-grid.tsx` has the table of slots.
+ *
+ * A table opts in with `@container/grid` and `data-cards` on its root. Doc 04's "Layout across
+ * devices" has the reasoning; 600px is Material 3's compact boundary, measured against the table
+ * rather than the window.
  */
 @container grid (max-width: 599.98px) {
   [data-cards] {
@@ -19,55 +30,107 @@
       @apply block;
     }
 
-    /* The heading row is gone, so each value says its own name below. */
+    /*
+     * The heading row leaves the screen but **stays in the accessibility tree**: `display: none`
+     * would take the column names with it, and a grid whose cells no longer have headers to be
+     * read against is a worse card than a labelled one. `sr-only` keeps the association and
+     * spends no pixels on it, which is the whole reason the visible labels can go.
+     */
     & .table__header {
-      @apply hidden;
+      @apply sr-only;
     }
 
     & .table__row {
-      @apply mb-2 block rounded-xl border-0 bg-default/40 p-3;
+      @apply flex flex-wrap items-baseline gap-x-2 gap-y-1 border-0 border-b border-separator-tertiary/60 bg-transparent px-1 py-3;
+    }
+
+    & .table__body tr:last-child {
+      @apply border-b-0;
+    }
+
+    /* A zero-height flex item between the first line and the second, so the two never share. */
+    & .table__row::after {
+      content: '';
+      @apply order-3 w-full;
     }
 
     & .table__cell {
-      @apply flex items-baseline justify-between gap-3 border-0 bg-transparent px-0 py-1 text-end;
+      @apply border-0 bg-transparent p-0 text-start;
+    }
+
+    & .table__cell[data-card='title'] {
+      @apply order-1 min-w-0 flex-1 truncate text-base font-medium;
+    }
+
+    & .table__cell[data-card='amount'] {
+      @apply order-2 ml-auto shrink-0 font-medium tabular-nums;
+    }
+
+    & .table__cell[data-card='meta'] {
+      @apply order-4 min-w-0 truncate text-xs text-muted;
     }
 
     /*
-     * The label is painted from `data-label` rather than written as a `<span>`: a pseudo-element
-     * is not in the document, so a column's name is shown once per card without being *added* to
-     * the page once per row, where a screen reader, a scraper or a test's `getByText` would find
-     * a crowd of them.
+     * A column that is empty for this row leaves the line entirely, separator and all. Without
+     * this the platform console read "Riverside · · £0.00 · · 9 Nov" -- a middot for every
+     * nullable column that happened to be null. `:empty` cannot see it, because every cell wraps
+     * its value in `.cell-value`, so the test is on the wrapper.
      */
-    & .table__cell[data-label]:not([data-label=''])::before {
-      content: attr(data-label);
-      @apply shrink-0 text-start text-xs font-normal text-muted;
-    }
-
-    /* The row header names the card, so it leads it rather than sitting in the label column. */
-    & .table__cell[data-label=''] {
-      @apply block pb-1 text-start text-base font-medium;
+    & .table__cell[data-card='meta']:has(> .cell-value:empty) {
+      @apply hidden;
     }
 
     /*
-     * A cell's value is one thing opposite its label, however many elements say it. Without this
-     * a buyer's name and their address became two flex items and sat side by side, each squeezed
-     * into half a line.
+     * Several columns share the second line, so a piece with another piece before it says where
+     * it starts. Both halves of the test matter: a column that is empty for this row is hidden
+     * above, and a mark that counted it would float at the head of the line with nothing in
+     * front of it -- which is exactly what the platform console showed, a `·` on a line of its
+     * own under every order.
+     */
+    &
+      .table__cell[data-card='meta']:not(:has(> .cell-value:empty))
+      ~ .table__cell[data-card='meta']:not(:has(> .cell-value:empty))::before {
+      content: '·';
+      @apply mr-1.5;
+    }
+
+    & .table__cell[data-card='state'] {
+      @apply order-2 shrink-0 text-xs;
+    }
+
+    & .table__cell[data-card='actions'] {
+      @apply order-6 ml-auto shrink-0;
+    }
+
+    & .table__cell[data-card='off'] {
+      @apply hidden;
+    }
+
+    /*
+     * The wrapper is transparent here, so a cell's own `truncate` reaches the text. A cell with
+     * more inside it than a line can hold says so itself with `on-card-hidden`.
      */
     & .table__cell > .cell-value {
-      @apply flex min-w-0 flex-col items-end;
+      @apply contents;
     }
 
-    & .table__cell[data-label=''] > .cell-value {
-      @apply items-start;
+    & .on-card-hidden {
+      @apply hidden;
     }
 
-    /* The preset rounds the table's outer corners through the first and last cells. Those cells
-       are lines inside a card now, so the rounding belongs to the card. */
-    & .table__body tr:first-child td:first-child,
-    & .table__body tr:last-child td:last-child {
-      @apply rounded-none;
+    & .on-card-only {
+      @apply inline;
     }
   }
+}
+
+/*
+ * The other half of the pair: a word that only earns its place once the column's heading is off
+ * the screen. "4" under a Tickets heading needs no noun; "4" on a ledger line does. It is shown
+ * inside the one container query above, so the card's width is written down once.
+ */
+.on-card-only {
+  @apply hidden;
 }
 
 /*
@@ -79,3 +142,21 @@
 .table__column {
   @apply whitespace-nowrap;
 }
+
+/*
+ * `theme.css` keeps a 40px lane clear beside every overlay's close button. Below `sm` a drawer's
+ * is a 44px touch target at a 16px inset, so the lane there is wider.
+ */
+.drawer__header {
+  @apply max-sm:pe-12;
+}
+
+/*
+ * **Room for a focus ring belongs on the element that scrolls, not inside it.** Ten forms carried
+ * `p-1` for that, with no negative margin to pay it back, which set every field 4px inside the
+ * heading above it. The first fix was worse: `-m-1 p-1` on the form pulls its edges 4px past the
+ * body it sits in, and a box wider than the box it scrolls in is a scrollbar -- a horizontal one,
+ * and then a vertical one to go with it. HeroUI already does this correctly one level up, on
+ * `.drawer__body` itself (`p-[3px]` with `-m-[3px]`), where the negative margin lands on the
+ * scroller and overlays the dialog's own padding. So the forms carry nothing at all.
+ */

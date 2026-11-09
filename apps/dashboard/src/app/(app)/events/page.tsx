@@ -52,7 +52,6 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
           canEdit={roleCan(organization.role, 'write', 'Event')}
           defaultView={cookieStore.get(EVENTS_VIEW_COOKIE)?.value === 'table' ? 'table' : 'cards'}
           isFiltered={Boolean(query.q ?? query.status)}
-          organizationId={organization.id}
           page={{
             ...events,
             items: events.items.map((event) => ({

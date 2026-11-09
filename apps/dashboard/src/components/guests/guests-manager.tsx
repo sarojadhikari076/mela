@@ -24,7 +24,7 @@ import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
 import { ListPage } from '../../shared/data/list-page';
 import { ListScope } from '../../shared/data/list-scope';
-import { ListToolbar } from '../../shared/data/list-toolbar';
+import { ListToolbar, ToolbarLabel } from '../../shared/data/list-toolbar';
 import { OrderDrawer, useOpenOrder } from '../orders/order-drawer';
 
 import { GuestDrawer, type GuestTicket } from './guest-drawer';
@@ -98,28 +98,35 @@ export function GuestsManager({
     return null;
   }
 
-  const addButtons = canAdd && (
-    <>
-      <Button
-        variant="secondary"
-        onPress={() => {
-          setIsImporting(true);
-        }}
-      >
-        <ArrowUpFromLine aria-hidden />
-        Upload CSV
-      </Button>
-      <Button
-        variant="secondary"
-        onPress={() => {
-          setEditing({ guest: null });
-        }}
-      >
-        <PersonPlus aria-hidden />
-        Add guest
-      </Button>
-    </>
-  );
+  /**
+   * The same two buttons in two places. In the toolbar their words are `ToolbarLabel`'s, so they
+   * drop with every other toolbar word on a narrow row and leave the icons -- Download beside
+   * them already did, and one labelled button next to an unlabelled one is the thing that looked
+   * wrong. In the empty state the words stay: there is no row to save and nothing else to read.
+   */
+  const addButtons = (isToolbar: boolean) =>
+    canAdd && (
+      <>
+        <Button
+          variant="secondary"
+          onPress={() => {
+            setIsImporting(true);
+          }}
+        >
+          <ArrowUpFromLine aria-hidden />
+          {isToolbar ? <ToolbarLabel>Upload CSV</ToolbarLabel> : 'Upload CSV'}
+        </Button>
+        <Button
+          variant="secondary"
+          onPress={() => {
+            setEditing({ guest: null });
+          }}
+        >
+          <PersonPlus aria-hidden />
+          {isToolbar ? <ToolbarLabel>Add guest</ToolbarLabel> : 'Add guest'}
+        </Button>
+      </>
+    );
 
   const columns: DataColumn<GuestView>[] = [
     {
@@ -129,7 +136,9 @@ export function GuestsManager({
       cell: (guest) => (
         <>
           <span className="font-medium">{fullName(guest)}</span>
-          {guest.email && <Breakable className="block text-xs text-muted" value={guest.email} />}
+          {guest.email && (
+            <Breakable className="on-card-hidden block text-xs text-muted" value={guest.email} />
+          )}
           {guest.note && (
             <span className="block text-xs whitespace-normal text-muted">{guest.note}</span>
           )}
@@ -138,6 +147,7 @@ export function GuestsManager({
     },
     {
       id: 'ticket',
+      card: 'meta',
       header: 'Tickets',
       cell: ({ quantity, ticketName }) => (
         <span className="whitespace-normal">
@@ -147,6 +157,7 @@ export function GuestsManager({
     },
     {
       id: 'checkedIn',
+      card: 'meta',
       header: 'Arrived',
       from: 'roomy',
       cell: ({ checkedIn, quantity }) => (
@@ -158,6 +169,7 @@ export function GuestsManager({
     },
     {
       id: 'source',
+      card: 'off',
       header: 'Added',
       from: 'wide',
       cell: ({ importName, isEmailed }) => (
@@ -169,6 +181,7 @@ export function GuestsManager({
     },
     {
       id: 'status',
+      card: 'state',
       header: 'Status',
       cell: ({ status }) => (
         <Chip color={status === 'ACTIVE' ? 'success' : 'default'} size="sm" variant="soft">
@@ -223,7 +236,7 @@ export function GuestsManager({
   return (
     <ListPage aria-label="Guest list">
       {page.total === 0 && !isFiltered ? (
-        <EmptyState action={addButtons} icon={PersonPlus} size="lg" title="No guests yet">
+        <EmptyState action={addButtons(false)} icon={PersonPlus} size="lg" title="No guests yet">
           {canAdd
             ? 'Add artists, crew, press and friends one by one, or upload a spreadsheet. Each gets a real ticket for the door.'
             : 'Guests added by your team appear here, each with a real ticket for the door.'}
@@ -245,7 +258,7 @@ export function GuestsManager({
                 })
               }
             />
-            {addButtons}
+            {addButtons(true)}
           </ListToolbar>
           <DataGrid
             columns={columns}

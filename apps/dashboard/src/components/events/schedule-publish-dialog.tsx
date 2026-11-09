@@ -70,7 +70,7 @@ export function SchedulePublishDialog({
   return (
     <FormDialog title="Schedule publish" onClose={onClose}>
       <Form
-        className="flex flex-col gap-4 p-1"
+        className="flex flex-col gap-4"
         validationBehavior="aria"
         onSubmit={(submitEvent) => void handleSubmit(schedule)(submitEvent)}
       >

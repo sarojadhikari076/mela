@@ -45,7 +45,7 @@ import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
 import { ListPage } from '../../shared/data/list-page';
 import { ListScope, useList } from '../../shared/data/list-scope';
-import { ListToolbar } from '../../shared/data/list-toolbar';
+import { ListToolbar, ToolbarLabel } from '../../shared/data/list-toolbar';
 
 import { PromoCodeDrawer } from './promo-code-drawer';
 
@@ -103,7 +103,7 @@ function ListActions({ organizationId, eventId, canEdit }: ListActionsProps) {
         <DropdownRoot>
           <Button isDisabled={isBusy} variant="ghost">
             {isBusy ? <Spinner color="current" size="sm" /> : <Ellipsis aria-hidden />}
-            This batch
+            <ToolbarLabel>This batch</ToolbarLabel>
           </Button>
           <DropdownPopover>
             <DropdownMenu
@@ -197,7 +197,7 @@ export function PromoCodesManager({
         }}
       >
         <Shapes3 aria-hidden />
-        Generate codes
+        <ToolbarLabel>Generate codes</ToolbarLabel>
       </Button>
       <Button
         variant="secondary"
@@ -206,7 +206,7 @@ export function PromoCodesManager({
         }}
       >
         <Plus aria-hidden />
-        Add promo code
+        <ToolbarLabel>Add promo code</ToolbarLabel>
       </Button>
     </>
   );
@@ -238,12 +238,14 @@ export function PromoCodesManager({
     },
     {
       id: 'tickets',
+      card: 'off',
       header: 'Applies to',
       from: 'wide',
       cell: (code) => <span className="whitespace-normal">{appliesTo(code, tickets)}</span>,
     },
     {
       id: 'used',
+      card: 'meta',
       header: 'Used',
       cell: ({ used, maxUses }) => (
         <span className="tabular-nums">
@@ -254,6 +256,7 @@ export function PromoCodesManager({
     },
     {
       id: 'state',
+      card: 'state',
       header: 'Status',
       cell: ({ state }) => (
         <Chip color={PROMO_STATE_COLORS[state]} size="sm" variant="soft">
@@ -324,6 +327,15 @@ export function PromoCodesManager({
             getRowId={({ id }) => id}
             label="Promo codes"
             page={page}
+            // Every other list in the dashboard opens its row, and a card that looks pressable
+            // and does nothing is worse than one that does not. Editing was reachable only from
+            // the row's own menu, which is a column on a wide table and a line at the foot of a
+            // card. The menu keeps Delete, which should stay deliberate.
+            {...(canEdit && {
+              onRowAction: (code: PromoCodeView) => {
+                setEditing({ promoCode: code });
+              },
+            })}
           />
         </ListScope>
       )}

@@ -1,6 +1,12 @@
 'use client';
 
-import { DrawerBackdrop, DrawerContent, DrawerDialog, DrawerRoot } from '@heroui/react';
+import {
+  DrawerBackdrop,
+  DrawerCloseTrigger,
+  DrawerContent,
+  DrawerDialog,
+  DrawerRoot,
+} from '@heroui/react';
 import type { ReactNode } from 'react';
 
 /**
@@ -46,6 +52,37 @@ export function SideDrawer({ label, width, className = '', onClose, children }: 
             aria-label={label}
             className={`${FULL_BLEED} ${WIDTHS[width]} ${className}`}
           >
+            {/*
+              **Every drawer gets its cross from here, and exactly one.** Twelve drawers each
+              rendered their own and the filters sheet did not, which is the whole of the bug: on
+              a phone `FULL_BLEED` above makes a drawer the entire screen, so there is no page
+              behind it to press, and a phone has no Escape key -- the sheet had nothing on it
+              that would shut it. Twelve copies is also why one could be missed, so the copies are
+              gone and this is the only one. HeroUI positions it `absolute end-4 top-4` over the
+              dialog and wires it to the dialog's own close, so it works whatever a drawer puts in
+              its header, and `drawer__header` keeps that corner clear in `globals.css`.
+
+              `mobile-nav` builds its drawer from HeroUI directly rather than through this, and
+              keeps its own.
+            */}
+            <DrawerCloseTrigger
+              /*
+               * Just "Close". Naming it `Close ${label}` put the drawer's own name inside its
+               * close button, so "Close Add option" and the Add option button that submits the
+               * form became two controls with the same words in them -- ambiguous to anything
+               * matching by name, which the e2e suite found at once and a screen reader user
+               * would meet as two things called the same thing. The dialog already carries the
+               * name; the button inside it only has to say what it does.
+               */
+              aria-label="Close"
+              // HeroUI's is 24px. Below `sm` this is the only way out of a sheet that covers the
+              // screen, on the kind of screen that is pressed with a thumb, so there it is a
+              // 44px target -- doc 04's size for a control. From `sm` the drawer is a panel
+              // beside a page that can also be pressed, and it goes back to being small.
+              // `theme.css` puts it at the dialog's own `p-6`; `FULL_BLEED` above makes that
+              // `p-4` below `sm`, so the cross follows the padding it is aligning to.
+              className="size-11 p-3.5 max-sm:end-4 max-sm:top-4 sm:size-8 sm:p-2"
+            />
             {children}
           </DrawerDialog>
         </DrawerContent>

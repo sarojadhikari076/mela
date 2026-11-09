@@ -19,6 +19,12 @@ export type EmptyStateProps = {
   /**
    * Takes the height its parent has left and centres itself in it, so a page with nothing in it
    * looks deliberate instead of a small box above a field of nothing.
+   *
+   * **Defaults to true at `lg`,** because `lg` is already how this component says "I am the whole
+   * page": every `lg` in the dashboard is a list's stand-in, inside a `ListPage`. Leaving the two
+   * to be paired by hand is what left Issues, Guests, Promotions, Events and two event tabs as a
+   * short dashed box at the top of a tall empty page. Pass `isFill={false}` for an `lg` that is
+   * genuinely a section.
    */
   isFill?: boolean;
   /**
@@ -42,7 +48,7 @@ export function EmptyState({
   action,
   size = 'md',
   isPlain = false,
-  isFill = false,
+  isFill = size === 'lg',
   headingLevel: Heading = 'h2',
 }: EmptyStateProps) {
   return (

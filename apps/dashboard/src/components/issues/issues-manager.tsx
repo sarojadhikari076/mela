@@ -92,6 +92,7 @@ export function IssuesManager({
       ? [
           {
             id: 'event',
+            card: 'meta' as const,
             header: 'Event',
             from: 'widest' as const,
             cell: ({ eventName }: IssueSummary) => (
@@ -102,6 +103,7 @@ export function IssuesManager({
       : []),
     {
       id: 'reporter',
+      card: 'meta' as const,
       header: 'From',
       from: 'wide',
       cell: ({ reporterName, source }) => (
@@ -110,12 +112,14 @@ export function IssuesManager({
     },
     {
       id: 'assignee',
+      card: 'off' as const,
       header: 'Assigned',
       from: 'wide',
       cell: ({ assigneeName }) => assigneeName || <span className="text-muted">Nobody</span>,
     },
     {
       id: 'status',
+      card: 'state' as const,
       header: 'Status',
       cell: ({ status, needsReply }) => (
         <span className="flex flex-col items-start gap-1">
@@ -130,6 +134,7 @@ export function IssuesManager({
     },
     {
       id: 'activity',
+      card: 'meta' as const,
       header: 'Last activity',
       from: 'roomy',
       cell: ({ when }) => <span className="text-sm tabular-nums">{when}</span>,

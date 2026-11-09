@@ -504,14 +504,49 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
 | Error occurred | We couldn't reach the server. Your card hasn't been charged. |
 | No data | No orders yet. Share your event link to start selling. |
 
+### A list's own furniture
+
+- **A section's action sits beside its title, and the description runs under both** -- one
+  `SectionHeader`, used by `Panel` and by any page with the same shape. A title and an action are
+  short and always fit a row together; the prose is what wants the full width, and a wrapping row
+  drops the action below it at the start of a line (decision 399).
+- **A toolbar is one row at every width, and it buys that row in a fixed order.** The search
+  flexes between 8rem and 18rem and gives first; then an action's word goes, because its icon and
+  accessible name still say what it does; a filter's *value* goes last, and only as far as the
+  sheet, because it is the one thing in the row that says what the list is showing. Filters come
+  inline at the toolbar's medium width while there are two and wait for expanded at three or
+  more; words on buttons wait for large (decision 403).
+- **On a phone a row is a ledger line.** Name on the left, the figure and its status on the
+  right, the rest muted underneath and joined by `·`. A column says where it lands with `card`:
+  `title`, `amount`, `meta`, `state`, `actions`, `off`. No labels: the heading row goes `sr-only`
+  so a screen reader still has them, and position and type do the rest (decision 404).
+- **A drawer keeps its labels and leads with its figure.** One record read in detail is where a
+  label belongs, so a drawer is not a ledger. What it does borrow is weight: the amount and its
+  status open it, and a breakdown groups into sums with a rule on each total and subtractions
+  written as subtractions (decision 405).
+- **A list with nothing in it renders no table.** The frame, the footer and the pager stay, so the
+  page does not change shape between one row and none, and the message is centred in the room that
+  is left -- which a table cannot be, at any width, once the card layout has made it a block
+  (decision 398).
+- **A list's parameters live in the address**, whether the API cuts the list or the page does. The
+  capacity list is cut in the page, because the same read serves two other pages that need every
+  pool; nothing about the page gives that away (decision 400).
+
 ## Accessibility
 
 - WCAG 2.2 AA on buyer journeys. HeroUI's React Aria foundation helps, but doesn't finish the job.
 - Full keyboard flows, and visible focus states.
-- Touch targets of at least 44px. Where a control cannot grow without overlapping its neighbour,
-  WCAG 2.5.8's 24px is the floor and doc 20 lists what is still short. A control that **stacks** has
-  no such excuse: grow the row with `pointer-coarse:min-h-11`, which leaves a mouse the density it
-  had (decision 392).
+- **44px is the size of a control; 24px is the size of a word in a list.** A button, a nav item,
+  a menu row, a tab or a drawer's close button is a control and takes 44px (WCAG 2.5.5, AAA);
+  where one cannot grow without overlapping its neighbour, WCAG 2.5.8's 24px is the floor and doc
+  20 lists what is still short. A **list of text links**, such as the footer's columns, takes
+  2.5.8's 24px instead and keeps its own 8px gap: a 44px box around 18px of text pads it with 13px
+  of nothing, so the space between two links grows larger than the space between a heading and its
+  own list, and the grouping inverts (decision 397). Prefer a size every pointer gets over a
+  `pointer-coarse:` one, which cannot be seen by resizing the window it is built in.
+- **A drawer carries its own close button.** Below `sm` a drawer is the whole screen, so there is
+  no page behind it to press and a phone has no Escape key. `SideDrawer` renders HeroUI's
+  `DrawerCloseTrigger` for every drawer, so a new one never has to remember (decision 402).
 - Status never shown by colour alone, and never on two lines: `.chip` is `nowrap` here, because
   HeroUI lets a pill wrap and a wrapped pill is a blob (decision 391).
 - **Alignment is set by the container, not the component.** HeroUI's `Paragraph`, `Heading` and

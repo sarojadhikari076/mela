@@ -245,6 +245,55 @@
   .typography--align-start {
     text-align: inherit;
   }
+
+  /*
+   * The preset stacks a pagination bar below the window's `sm`, which is the same mistake the
+   * column tiers had: a window breakpoint deciding the shape of something that sits in a cell of
+   * the page. In a list's footer it put the count and the page size on one line and the arrows on
+   * another, on every screen under 640px. It stays a row and wraps only when it has to; what a
+   * footer does with the room it has is then its own business, measured against itself.
+   */
+  .pagination {
+    @apply flex-row flex-wrap;
+  }
+
+  /*
+   * A select's trigger is `inline-flex` with no `align-items`, so its value and its chevron sit
+   * against the top of it. That reads as centred only by coincidence: the preset's own `min-h-9`
+   * and `py-2` leave a content box exactly one `text-sm` line tall, so there is no slack for the
+   * text to be wrong in. Change either -- a shorter padding, a taller minimum, a two-line value
+   * -- and the words ride to the top of the box while the border stays where it was. The page
+   * size in a list's footer is `min-h-9 py-1` for the pagination buttons beside it, and that is
+   * where it showed: "25 per page" sitting 8px above the middle of its own field.
+   *
+   * A trigger is a row of a value and an indicator, so it centres them, and a caller can then
+   * set whatever height it needs.
+   */
+  .select__trigger {
+    @apply items-center;
+  }
+
+  /*
+   * **A close button on the column everything else lines up on.** Every overlay pads its dialog
+   * `p-6` and then pins its cross `absolute end-4 top-4`, so the button sits 8px outside the
+   * heading below it and the fields below that -- visible as soon as a drawer is a form, which
+   * is most of them. The dialog's own padding is the only edge in the box worth aligning to.
+   *
+   * Where a dialog changes that padding, it moves its own trigger with it: `side-drawer.tsx`
+   * goes full-bleed at `p-4` below `sm` and puts the cross at `end-4 top-4` there.
+   */
+  .drawer__close-trigger,
+  .modal__close-trigger,
+  .alert-dialog__close-trigger {
+    @apply end-6 top-6;
+  }
+
+  /* And the header keeps that corner clear, whatever it puts in it. */
+  .drawer__header,
+  .modal__header,
+  .alert-dialog__header {
+    @apply pe-10;
+  }
 }
 
 /*
@@ -357,6 +406,25 @@
  */
 @theme {
   --container-site: 72rem;
+
+  /*
+   * The size classes a component is measured against, named rather than typed out. Doc 04's
+   * "Layout across devices" has the reasoning; the values are Material 3's window size classes,
+   * which are defined against *the window an app has been given* rather than the device -- the
+   * same thing a container query asks.
+   *
+   * They are tokens because they are a system, not a number: `600` appeared fourteen times across
+   * five components before this, so the boundary between compact and medium lived in five places
+   * and could drift in four of them. Tailwind reads the `--container-*` namespace for its own
+   * container variants, so these spell `@medium/grid:`, `@expanded/grid:` and `@large/grid:`.
+   *
+   * Compact has no token: it is everything below `medium`, and a container query cannot read a
+   * custom property in its condition, so the one place that needs the number literally is the
+   * card layout in each app's `globals.css`. If these change, that changes with them.
+   */
+  --container-medium: 600px;
+  --container-expanded: 840px;
+  --container-large: 1200px;
 }
 
 @theme inline {

@@ -116,15 +116,26 @@ export function organizationName(): string {
 export const organizationPicker = (scope: Page | Locator) =>
   scope.locator('[data-slot="autocomplete-trigger"]').first();
 
+/** The create form's steps: Details, Date and place, Sales rules. */
+const STEP_LIMIT = 3;
+
 /** Types into a segmented date field: day, month, year, hour, minute. */
 export async function fillDateTime(page: Page, label: string, digits: string) {
   await page.getByRole('group', { name: label }).getByRole('spinbutton').first().click();
   await page.keyboard.type(digits);
 }
 
+/**
+ * Everything a draft needs, across the create form's first two steps. It stops on **Date and
+ * place**, because that is where the timezone is and a test that changes it needs to still be
+ * there; `submitEvent` walks the rest.
+ */
 export async function fillEvent(page: Page, name: string) {
   await page.getByLabel('Event name').fill(name);
   await page.getByLabel('Description').fill('Three days by the river.');
+  await page.getByRole('main').getByRole('button', { name: 'Next' }).click();
+  // The panel swaps a beat after the press, and these fields live in the one that arrives.
+  await expect(page.getByText('Step 2 of 3')).toBeVisible();
   await fillDateTime(page, 'Starts', '020720271900');
   await fillDateTime(page, 'Ends', '040720272200');
   await page.getByLabel('Venue').fill('Riverside Park');
@@ -132,10 +143,33 @@ export async function fillEvent(page: Page, name: string) {
   await page.getByLabel('City').fill('Bristol');
 }
 
+/**
+ * Next until the last step, then Create event.
+ *
+ * **Each pass waits for the footer to name a new step before asking for another Next.**
+ * `isVisible` is a question about this instant and does not retry, so without the wait the loop
+ * read the step it had just left, pressed Next a second time, and then sat for the whole test
+ * timeout waiting for a button that the last step does not have.
+ */
+export async function submitEvent(page: Page) {
+  const main = page.getByRole('main');
+  const create = main.getByRole('button', { name: 'Create event' });
+  const step = page.getByText(/^Step \d of \d$/);
+
+  for (let pass = 0; pass < STEP_LIMIT && !(await create.isVisible()); pass += 1) {
+    const before = await step.innerText();
+
+    await main.getByRole('button', { name: 'Next' }).click();
+    await expect(step).not.toHaveText(before);
+  }
+
+  await create.click();
+}
+
 export async function createEvent(page: Page, name: string) {
   await page.goto('/events/new');
   await fillEvent(page, name);
-  await page.getByRole('main').getByRole('button', { name: 'Create event' }).click();
+  await submitEvent(page);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 

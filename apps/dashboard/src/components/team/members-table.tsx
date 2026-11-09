@@ -73,6 +73,7 @@ export function MembersTable({ organizationId, page, actorRole }: MembersTablePr
     { id: 'email', header: 'Email', from: 'roomy', cell: ({ email }) => email },
     {
       id: 'role',
+      card: 'state',
       header: 'Role',
       cell: ({ role }) => (
         <Chip className="whitespace-nowrap" size="sm">

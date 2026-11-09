@@ -34,6 +34,7 @@ import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/labels/ticket-labels';
+import { SectionHeader } from '../../shared/section-header';
 import { PageFill } from '../../shared/shell/page-fill';
 
 import { OptionGroupDrawer } from './option-group-drawer';
@@ -255,24 +256,20 @@ export function OptionGroupsManager({
 
   return (
     <PageFill aria-label="Options" role="region">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <Heading level={2} className="text-lg">
-            Options
-          </Heading>
-          <Paragraph size="sm" className="text-muted">
-            What you ask buyers, like a size or access needs. Create an option once, then pick it on
-            each ticket that needs it.
-          </Paragraph>
-        </div>
-        {canEdit && groups.length > 0 && (
-          <AddOptionMenu
-            onPick={(preset) => {
-              setPanel({ preset });
-            }}
-          />
-        )}
-      </div>
+      <SectionHeader
+        action={
+          canEdit &&
+          groups.length > 0 && (
+            <AddOptionMenu
+              onPick={(preset) => {
+                setPanel({ preset });
+              }}
+            />
+          )
+        }
+        description="What you ask buyers, like a size or access needs. Create an option once, then pick it on each ticket that needs it."
+        title="Options"
+      />
 
       {groups.length === 0 ? (
         <EmptyState

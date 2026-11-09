@@ -201,10 +201,16 @@ export function OrderActions({
 
   /*
    * Five buttons in a drawer wrapped onto three lines, which reads as five equally weighty
-   * choices and is none of them. Refunding and resending are what someone opens an order to do,
-   * so they stay in the open; downloading, editing a buyer and cancelling are occasional, and
-   * occasional work belongs behind one button rather than in front of the frequent work. It also
-   * means the row is one line at any width instead of three at a drawer's.
+   * choices and is none of them. Refunding, resending and downloading are what someone opens an
+   * order to do, so they stay in the open; editing a buyer and cancelling are occasional, and
+   * occasional work belongs behind one button rather than in front of the frequent work.
+   *
+   * **Download came back out of the menu.** On a free order there is nothing to refund, which
+   * left Resend email alone beside the `...` and half a row of nothing: a menu is worth its own
+   * button when it is hiding several things from a full row, and not when it is hiding the only
+   * other thing there is. Its word is "Download" rather than "Download tickets" because the
+   * drawer it sits in has already said what the tickets are, and the three words would have put
+   * a paid order's row on two lines at a drawer's width.
    */
   return (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Order actions">
@@ -224,6 +230,21 @@ export function OrderActions({
           )}
         </Button>
       )}
+      {hasTickets && (
+        <Button
+          isPending={isDownloading}
+          size="sm"
+          variant="secondary"
+          onPress={() => void download()}
+        >
+          {({ isPending }) => (
+            <>
+              {isPending ? <Spinner color="current" size="sm" /> : <ArrowDownToLine aria-hidden />}
+              Download
+            </>
+          )}
+        </Button>
+      )}
       <DropdownRoot>
         <Button isIconOnly aria-label="More order actions" size="sm" variant="ghost">
           <Ellipsis aria-hidden />
@@ -232,9 +253,7 @@ export function OrderActions({
           <DropdownMenu
             aria-label="More order actions"
             onAction={(key) => {
-              if (key === 'download') {
-                void download();
-              } else if (key === 'edit') {
+              if (key === 'edit') {
                 onEdit();
               } else if (key === 'cancel') {
                 setIsCancelling(true);
@@ -242,16 +261,6 @@ export function OrderActions({
             }}
           >
             <DropdownSection>
-              {hasTickets ? (
-                <DropdownItem id="download" textValue="Download tickets">
-                  {isDownloading ? (
-                    <Spinner color="current" size="sm" />
-                  ) : (
-                    <ArrowDownToLine aria-hidden />
-                  )}
-                  <Label>Download tickets</Label>
-                </DropdownItem>
-              ) : null}
               <DropdownItem id="edit" textValue="Edit buyer">
                 <Pencil aria-hidden />
                 <Label>Edit buyer</Label>

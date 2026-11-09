@@ -197,3 +197,18 @@ export const ORDER_STATUS_FILTER = {
   allLabel: 'All statuses',
   options: ORDER_STATUSES.map((value) => ({ value, label: ORDER_STATUS_LABELS[value] })),
 };
+
+/**
+ * When an order was paid for, as a range of days.
+ *
+ * Two parameters rather than one, because the alternative -- a name like `range=7d` -- would mean
+ * a different week to whoever opened the link, and a download taken from the list would not match
+ * the list. The presets write the dates out; see `day-range-filter.tsx`.
+ */
+export const ORDER_PAID_FILTER = {
+  kind: 'days',
+  fromParam: 'from',
+  toParam: 'to',
+  label: 'Paid',
+  allLabel: 'Any time',
+} as const;

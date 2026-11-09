@@ -105,10 +105,17 @@ export function EventHeaderActions({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+      {/*
+        Both of these are navigation, and below `lg` the tab row sits directly under this header
+        with Tickets and Settings in it -- so on a phone they were a second copy of two things
+        already one tap away, taking a whole row of a screen that has none to spare. They show
+        from `lg`, where the tab row is gone and the sidebar is the only other way through.
+        Publishing is a real action rather than a destination, so it stays at every width.
+      */}
       {canEdit && isEditable && !pathname.endsWith('/settings') && (
         <NextLink
-          className={buttonVariants({ variant: 'secondary' })}
+          className={`${buttonVariants({ variant: 'secondary' })} max-lg:hidden`}
           href={`/events/${event.slug}/settings` as Route}
         >
           <Pencil aria-hidden />
@@ -116,8 +123,7 @@ export function EventHeaderActions({
         </NextLink>
       )}
       <NextLink
-        // Tabs reach the tickets on a phone, so a draft's header keeps to one row there.
-        className={`${buttonVariants({ variant: canPublish ? 'secondary' : 'primary' })} ${canPublish ? 'max-sm:hidden' : ''}`}
+        className={`${buttonVariants({ variant: canPublish ? 'secondary' : 'primary' })} max-lg:hidden`}
         href={`/events/${event.slug}/tickets` as Route}
       >
         <Ticket aria-hidden />

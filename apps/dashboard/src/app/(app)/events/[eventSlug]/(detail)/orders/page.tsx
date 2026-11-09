@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 
 import { EventOrdersTable } from '../../../../../../components/orders/event-orders-table';
 import { OrdersDownload } from '../../../../../../components/orders/orders-table';
-import { ORDER_STATUS_FILTER } from '../../../../../../lib/labels/order-labels';
+import { ORDER_PAID_FILTER, ORDER_STATUS_FILTER } from '../../../../../../lib/labels/order-labels';
 import { readListParams } from '../../../../../../lib/list-params';
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getOrders } from '../../../../../../lib/server/session';
@@ -37,7 +37,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
     );
   }
 
-  const isFiltered = Boolean(query.q ?? query.status);
+  const isFiltered = Boolean(query.q ?? query.status ?? query.from ?? query.to);
 
   if (orders.total === 0 && !isFiltered) {
     return (
@@ -50,7 +50,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
   return (
     <ListPage>
       <ListScope>
-        <ListToolbar filters={[ORDER_STATUS_FILTER]} searchLabel="Search orders">
+        <ListToolbar filters={[ORDER_STATUS_FILTER, ORDER_PAID_FILTER]} searchLabel="Search orders">
           <OrdersDownload eventId={event.id} organizationId={organization.id} />
         </ListToolbar>
         {/*

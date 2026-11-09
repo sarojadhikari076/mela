@@ -18,7 +18,7 @@ export default async function NewEventPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Create event" description="It stays a draft until you publish it." />
-      <EventForm organizationId={organization.id} />
+      <EventForm layout="steps" organizationId={organization.id} />
     </div>
   );
 }

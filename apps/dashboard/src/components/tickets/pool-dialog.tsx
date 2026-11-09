@@ -79,7 +79,7 @@ export function PoolDialog({ organizationId, eventId, pool, onClose }: PoolDialo
   return (
     <FormDialog title={pool ? 'Edit capacity pool' : 'Add capacity pool'} onClose={onClose}>
       <Form
-        className="flex flex-col gap-4 p-1"
+        className="flex flex-col gap-4"
         validationBehavior="aria"
         onSubmit={(event) => void handleSubmit(save)(event)}
       >

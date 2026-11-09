@@ -15,23 +15,31 @@ const LAYOUTS = {
   apart: {
     row: 'flex items-baseline justify-between gap-6',
     label: 'shrink-0 text-sm text-muted',
-    value: 'text-right text-sm break-words',
+    // Figures stacked one above another only line up if their digits are the same width.
+    value: 'text-right text-sm break-words tabular-nums',
   },
 } as const;
 
 export type FactProps = {
   label: string;
   layout?: keyof typeof LAYOUTS;
+  /**
+   * The line the ones above it add up to: it takes a rule and the weight, so a run of facts
+   * reads as a sum rather than a list. The order drawer's payment breakdown marks its totals
+   * the same way.
+   */
+  isTotal?: boolean;
   children: ReactNode;
 };
 
 /** One labelled value in a `<dl>`, such as an event's start or a report's contact details. */
-export function Fact({ label, layout = 'stacked', children }: FactProps) {
+export function Fact({ label, layout = 'stacked', isTotal = false, children }: FactProps) {
   const classes = LAYOUTS[layout];
+  const total = isTotal ? 'mt-1 border-t border-separator pt-2 font-semibold' : '';
 
   return (
-    <div className={classes.row}>
-      <dt className={classes.label}>{label}</dt>
+    <div className={`${classes.row} ${total}`.trim()}>
+      <dt className={isTotal ? classes.label.replace('text-muted', '') : classes.label}>{label}</dt>
       <dd className={classes.value}>{children}</dd>
     </div>
   );
