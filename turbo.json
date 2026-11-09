@@ -7,7 +7,23 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"],
-      "env": ["NODE_ENV", "API_URL", "STORAGE_PUBLIC_URL", "WEB_URL", "DASHBOARD_URL", "DOOR_URL"]
+      "env": [
+        "NODE_ENV",
+        "API_URL",
+        "WEB_URL",
+        "DASHBOARD_URL",
+        "DOOR_URL",
+        "STORAGE_PUBLIC_URL",
+        "STORAGE_ENDPOINT",
+        "LEGAL_ENTITY_NAME",
+        "LEGAL_ENTITY_DETAILS",
+        "LEGAL_CONTACT_EMAIL",
+        "LEGAL_PRIVACY_EMAIL",
+        "TURNSTILE_SITE_KEY",
+        "SENTRY_DSN",
+        "SENTRY_TRACES_SAMPLE_RATE",
+        "RELEASE"
+      ]
     },
     "dev": {
       "dependsOn": ["^build"],
@@ -18,7 +34,24 @@
       "dependsOn": ["^build"]
     },
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "env": [
+        "NODE_ENV",
+        "API_URL",
+        "WEB_URL",
+        "DASHBOARD_URL",
+        "DOOR_URL",
+        "STORAGE_PUBLIC_URL",
+        "STORAGE_ENDPOINT",
+        "LEGAL_ENTITY_NAME",
+        "LEGAL_ENTITY_DETAILS",
+        "LEGAL_CONTACT_EMAIL",
+        "LEGAL_PRIVACY_EMAIL",
+        "TURNSTILE_SITE_KEY",
+        "SENTRY_DSN",
+        "SENTRY_TRACES_SAMPLE_RATE",
+        "RELEASE"
+      ]
     },
     "boundaries": {
       "dependsOn": ["^build"]

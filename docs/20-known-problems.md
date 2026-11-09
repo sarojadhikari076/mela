@@ -103,10 +103,16 @@ the rule goes in the doc that owns it.
   cycle**, after which comparisons work normally. A redeploy by id cannot: `projectSettings`
   overrides the ignore step only on a fresh build from git.
 
-  **It cannot recur silently.** Decision 389 refuses a production storefront build missing
-  `API_URL`, `WEB_URL`, `DASHBOARD_URL` or `STORAGE_PUBLIC_URL`, naming the setting and what it
-  would have broken. It does not catch a *stale* value, only an absent one — a wrong URL still
-  builds happily, so the proof is still looking at the page.
+  **The real cause was neither of those, and it was `turbo.json`.** Strict env mode gives a task
+  only the variables it declares; `typecheck` declared none and `build` omitted `LEGAL_*`, so
+  `LEGAL_PRIVACY_EMAIL` was stripped from every build no matter how often it was set on the host.
+  All fifteen build-time variables are now declared on both tasks (decision 390).
+
+  **What guards it now.** Decision 389 refuses a production storefront build missing `API_URL`,
+  `WEB_URL`, `DASHBOARD_URL` or `STORAGE_PUBLIC_URL`, naming the setting and what it would have
+  broken. **It would not have caught the `LEGAL_*` bug** — those are optional by design, and it
+  does not catch a *stale* value either, only an absent one. A wrong URL still builds happily, so
+  the proof is still looking at the rendered page.
 
 ## Performance
 

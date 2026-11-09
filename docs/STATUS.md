@@ -41,13 +41,13 @@ cost — an unset `PORT`, an empty `RELEASE`, an argv pre-deploy, the cross-site
 has the elimination list, and it blocks nothing. **Railway is on the entry plan** (`USER`, $5
 usage, 1 custom domain), not the tier doc 17 assumed — check the card before an on-sale (doc 20).
 
-**The storefront still serves a pre-domain build**: `/privacy` names someone else's domain and
-"Start selling, free" points at `*.vercel.app`. The Vercel env cutover was scripted and **never
-run** — Railway's half only — now done and read back; `mela-web` has never deployed successfully,
-so `turbo-ignore` cancelled every build. **Decision 389 adds a guard** refusing a storefront build
-missing `API_URL`, `WEB_URL`, `DASHBOARD_URL` or `STORAGE_PUBLIC_URL`, proven in both directions —
-and because it touches `apps/web`, it is also the commit that breaks the cancel cycle. **Confirm
-`/privacy` and "Start selling, free" actually changed**; a stale value still builds happily.
+**The storefront still serves a pre-domain build**, and the cause was **`turbo.json`, not Vercel**.
+Turbo runs tasks in strict env mode, so a task sees only what it declares — and `typecheck`
+declared nothing while `build` omitted `LEGAL_*`. So `LEGAL_PRIVACY_EMAIL` was stripped from
+**every** build however often it was set, which is why `/privacy` kept naming someone else's
+domain. All fifteen build-time variables are now declared on both tasks, found by grepping
+`process.env` across the three apps. Decision 389's guard is what surfaced it, by failing the
+Vercel build. **Uncommitted, gate re-running. Then confirm both pages actually changed.**
 
 **Next step**: a paid checkout by a stranger, the ticket email read in Gmail, Outlook and Apple
 Mail, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`, exactly one sale or stop. **No paid checkout
