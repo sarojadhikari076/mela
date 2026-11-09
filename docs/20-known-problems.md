@@ -79,9 +79,11 @@ the rule goes in the doc that owns it.
   hostname only matters for Sign in with Apple and the wallet buttons. **The owner's call was to
   leave it**, so do not spend another session re-testing the DNS: about 25 minutes of polling across
   two separate domain records already did. Two avenues remain, neither tried. Open a Railway support
-  ticket with domain id `7dd139f7-8b5b-45d2-9739-a37c51e0a176`; or add a *different* hostname such
-  as `api2.melatickets.com` and see whether the block follows the name or the service, which
-  distinguishes a wedged domain record from something wrong with the service itself. Recreating the
+  ticket with domain id `7dd139f7-8b5b-45d2-9739-a37c51e0a176`; or add a *different* hostname such as
+  `api2.melatickets.com` and see whether the block follows the name or the service, which
+  distinguishes a wedged domain record from something wrong with the service itself. **That second
+  one needs the existing domain deleted first**: the workspace plan allows
+  `networking.customDomains: 1` per service, and creating a second is refused outright. Recreating the
   domain changes the required `CNAME` target, so re-read it before blaming DNS
   (`runbooks/domain-setup.md` step 3).
 
@@ -480,6 +482,15 @@ suite. Four things it deliberately does not do, each an open question in doc 16:
 | ~~The code exists only on this machine~~ — it is on GitHub, private, and deployed | Resolved at the release gate |
 
 ## Waiting on the owner
+
+**Railway is on the entry plan, and doc 17 assumed a paid one.** The workspace reports
+`subscriptionModel: USER` with `includedUsageDollars: 5` and `networking.customDomains: 1`. Whether
+that is Hobby (paid, $5 a month) or a trial cannot be told from that field alone, but it is not the
+tier doc 10 budgets £15-25 a month against, and **three containers running continuously will pass $5
+of usage quickly**. `sleepApplication` is correctly `false`, so nothing idles away — which means
+usage accrues rather than stopping. Check the plan and the card before a real on-sale: an API that
+stops mid-event for billing is indistinguishable from an outage.
+
 
 **`CLAUDE.md` line 38 is stale and contradicts reality.** It still says *"Everything stays on this
 machine for now. Don't create a GitHub repository, push or deploy until the owner opens the release
