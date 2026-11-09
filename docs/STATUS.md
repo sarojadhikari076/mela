@@ -45,9 +45,9 @@ credential-shaped values** — set every secret by hand and read it back (doc 20
 **A paid checkout has run on the deployment** — Connect onboarding done and Stripe shows
 `application_fee.created`, so the platform fee works. Completion is **synchronous** via
 `/checkouts/:id/payment/confirm`; the webhook is a backstop for a buyer who closes the tab.
-**Both webhook secrets are still absent**: create-time only, so `STRIPE_WEBHOOK_SECRET`
-(`we_1UZu5AECZrm0jHIFkJssXo4t`) and `STRIPE_ACCOUNT_WEBHOOK_SECRET` must be revealed in Stripe and
-pasted on **`api`** alone (doc 20).
+**Both webhook secrets are set** on `api`, and the routes now answer `WEBHOOK_SIGNATURE_INVALID`
+to a bogus signature instead of reporting Stripe unconfigured — so verification runs. **Untested
+with a real delivery**: `Event deliveries` is still 0, and a swapped pair would fail only then.
 
 **Google sign-in is wired**: the API returns an `accounts.google.com` URL whose `redirect_uri` is
 `https://app.melatickets.com/v1/auth/callback/google`, and the button renders. **`API_URL` on the

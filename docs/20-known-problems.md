@@ -498,11 +498,20 @@ created from the event types `stripe-webhook.processor.ts` actually handles rath
 | `we_1UZu5AECZrm0jHIFkJssXo4t` (v1, **Connect**) | `/v1/webhooks/stripe` | `payment_intent.succeeded`, `account.application.deauthorized` |
 | `ed_test_61VjHPSLxlXkYXiDG16TX5yTN5E9rAziR73wnTOGO0Wm` (v2, thin) | `/v1/webhooks/stripe/accounts` | the three `v2.core.account[...]` updates and `v2.core.account.closed` |
 
-**Their signing secrets are not set yet, and Stripe only returns them at creation**, so they have
-to be revealed in the dashboard and pasted as `STRIPE_WEBHOOK_SECRET` and
-`STRIPE_ACCOUNT_WEBHOOK_SECRET` on the **`api`** service only — the worker never verifies a
-signature, it processes events the api has already stored. Until then a charge succeeds at Stripe
-and the order never finalises, which is what `runbooks/webhook-backlog.md` is for.
+**Both signing secrets are now set** on the **`api`** service only — the worker never verifies a
+signature, it processes events the api has already stored. Proven loaded rather than assumed: a
+deliberately bogus `stripe-signature` gets `400 WEBHOOK_SIGNATURE_INVALID` on both routes, where
+before it reported Stripe unconfigured.
+
+**Still unproven: a real delivery.** `Event deliveries` reads 0 on both destinations, and the one
+failure this cannot rule out is the two secrets being pasted into each other's variable — they are
+both 38-character `whsec_` values and look identical. **Send test events** in Stripe's Workbench
+settles it; a 2xx means the right secret is in the right place.
+
+**The earlier warning here was wrong and is corrected:** a charge does *not* go unfinalised without
+webhooks. `/checkouts/:id/payment/confirm` completes synchronously through `CheckoutCompletion`,
+and the webhook is the backstop for a buyer who closes the tab before that call lands —
+`payment-reconciliation.service.ts` is the other half of that net.
 
 **Two traps worth keeping.**
 
