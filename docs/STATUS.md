@@ -30,32 +30,34 @@ cost — an unset `PORT`, an empty `RELEASE`, an argv pre-deploy, the cross-site
 ## Next step
 
 **Mela is live on `melatickets.com`** (388; `.co.uk` waits for launch). Eleven Cloudflare records,
-**every one DNS only**; all four hosts serve HTTPS and sign-in works. **The old `*.vercel.app` URLs
-answer 403 `INVALID_ORIGIN`** — the API trusts exactly three origins.
+**every one DNS only**; all four hosts serve HTTPS. **The old `*.vercel.app` URLs answer 403
+`INVALID_ORIGIN`** — the API trusts exactly three origins.
 
 **Mail works end to end**: Resend verified on `mail.melatickets.com`, Cloudflare routing
-`support@`, `privacy@` and `dmarc@` to a real inbox, proven by a live send. `SUPPORT_EMAIL` is
-set, unblocking the 330 emails.
+`support@`, `privacy@` and `dmarc@` to a real inbox, proven by a live send. `SUPPORT_EMAIL` is set,
+unblocking the 330 emails. The storefront renders the domain everywhere — three diagnoses, the real
+one being **`turbo.json`'s strict env mode** stripping `LEGAL_*` from every build (389, 390).
 
-**`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`. **Do not re-test the DNS**; doc 20
-has the elimination list, and it blocks nothing. **Railway is on the entry plan** (`USER`, $5
-usage, 1 custom domain), not the tier doc 17 assumed — check the card before an on-sale (doc 20).
+**`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`. **Do not re-test the DNS** (doc 20);
+it blocks nothing. **Railway is on the entry plan**, and **its API token cannot write
+credential-shaped values** — set every secret by hand and read it back (doc 20).
 
-**The storefront is on the domain too**, confirmed from the rendered HTML — no `*.vercel.app`
-survives on the page. It took three diagnoses; the real one was **`turbo.json`'s strict env mode**
-stripping `LEGAL_*` from every build however often it was set on the host (389, 390).
+**Stripe is half-wired.** Both services have test keys and the dashboard offers **Connect
+Stripe**. Both webhook destinations exist, for the six events the processor handles. **Their
+signing secrets are create-time only**, so `STRIPE_WEBHOOK_SECRET` and
+`STRIPE_ACCOUNT_WEBHOOK_SECRET` must be revealed in Stripe and pasted on **`api`** alone (doc 20).
 
-**Stripe is half-wired.** The deployment had no keys at all; both services now have test keys and
-the dashboard offers **Connect Stripe**. Both webhook destinations exist, built from the six event
-types the processor handles. **Their signing secrets are create-time only**, so
-`STRIPE_WEBHOOK_SECRET` and `STRIPE_ACCOUNT_WEBHOOK_SECRET` must be revealed in Stripe and pasted
-on **`api`** alone — the worker never verifies a signature (doc 20).
+**Google sign-in is wired and the API agrees**: it returns an `accounts.google.com` URL whose
+`redirect_uri` is `https://app.melatickets.com/v1/auth/callback/google`. **`API_URL` on the api is
+the dashboard origin, not the Railway host** — Better Auth builds the callback from it, and a
+callback on the API's own host would set the cookie cross-site. Password sign-in still answers 401
+on both hosts, same as before the change. **Nobody has completed a Google consent screen yet.**
 **Next step**: paste those two, run Connect onboarding, then **a paid checkout by a stranger** on
 `4242 4242 4242 4242`, the ticket email read in Gmail, Outlook and Apple Mail, then
 `BUYERS=100 CAPACITY=1 pnpm load:oversell`. **Nothing past "Your details" has run here.**
 
-**Going public waits on the name**: owning a domain is not clearance, and doc 16's **trademark
-question** is a solicitor's. **LCP** misses 2.0s at 4.72s. **Doc 16: 13 blockers.**
+**Going public waits on the name** — doc 16's **trademark question** is a solicitor's. **LCP**
+misses 2.0s at 4.72s. **Doc 16: 13 blockers.**
 
 ## Local data and test data
 

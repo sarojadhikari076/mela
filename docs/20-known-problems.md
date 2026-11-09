@@ -504,9 +504,20 @@ to be revealed in the dashboard and pasted as `STRIPE_WEBHOOK_SECRET` and
 signature, it processes events the api has already stored. Until then a charge succeeds at Stripe
 and the order never finalises, which is what `runbooks/webhook-backlog.md` is for.
 
-**A trap worth keeping:** a variable pasted into Railway as `" STRIPE_SECRET_KEY"` with a leading
-space reads as absent to `env.get`, and the two look identical in Railway's UI. Check names with
-`repr()` against the API, not by eye.
+**Two traps worth keeping.**
+
+**A variable pasted into Railway as `" STRIPE_SECRET_KEY"`, with a leading space, reads as absent**
+to `env.get`, and the two are indistinguishable in Railway's UI. Check names with `repr()` against
+the API rather than by eye — that one cost a round trip during a demo.
+
+**The Railway API token cannot write credential-shaped values.** Observed repeatedly: short plain
+values go through (`API_URL`, `WEB_URL`, `EMAIL_FROM`, `SUPPORT_EMAIL`, a one-character probe),
+while `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` and `GOOGLE_CLIENT_ID` were refused with
+`Not Authorized` across a dozen attempts at 3- and 20-second spacing, in both `variableUpsert` and
+`variableCollectionUpsert`. Reads and `serviceInstanceRedeploy` kept working throughout, so it is
+not the token dying. Railway's reason is unknown and the message is unhelpful. **The refusal is at
+least honest** — nothing was written when it said it was not. So plan on setting any secret through
+the dashboard by hand, and have Claude verify it by reading it back.
 
 
 **Railway is on the entry plan, and doc 17 assumed a paid one.** The workspace reports
