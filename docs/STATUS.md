@@ -42,19 +42,20 @@ one being **`turbo.json`'s strict env mode** stripping `LEGAL_*` from every buil
 it blocks nothing. **Railway is on the entry plan**, and **its API token cannot write
 credential-shaped values** — set every secret by hand and read it back (doc 20).
 
-**Stripe is half-wired.** Both services have test keys and the dashboard offers **Connect
-Stripe**. Both webhook destinations exist, for the six events the processor handles. **Their
-signing secrets are create-time only**, so `STRIPE_WEBHOOK_SECRET` and
-`STRIPE_ACCOUNT_WEBHOOK_SECRET` must be revealed in Stripe and pasted on **`api`** alone (doc 20).
+**A paid checkout has run on the deployment** — Connect onboarding done and Stripe shows
+`application_fee.created`, so the platform fee works. Completion is **synchronous** via
+`/checkouts/:id/payment/confirm`; the webhook is a backstop for a buyer who closes the tab.
+**Both webhook secrets are still absent**: create-time only, so `STRIPE_WEBHOOK_SECRET`
+(`we_1UZu5AECZrm0jHIFkJssXo4t`) and `STRIPE_ACCOUNT_WEBHOOK_SECRET` must be revealed in Stripe and
+pasted on **`api`** alone (doc 20).
 
-**Google sign-in is wired and the API agrees**: it returns an `accounts.google.com` URL whose
-`redirect_uri` is `https://app.melatickets.com/v1/auth/callback/google`. **`API_URL` on the api is
-the dashboard origin, not the Railway host** — Better Auth builds the callback from it, and a
-callback on the API's own host would set the cookie cross-site. Password sign-in still answers 401
-on both hosts, same as before the change. **Nobody has completed a Google consent screen yet.**
-**Next step**: paste those two, run Connect onboarding, then **a paid checkout by a stranger** on
-`4242 4242 4242 4242`, the ticket email read in Gmail, Outlook and Apple Mail, then
-`BUYERS=100 CAPACITY=1 pnpm load:oversell`. **Nothing past "Your details" has run here.**
+**Google sign-in is wired**: the API returns an `accounts.google.com` URL whose `redirect_uri` is
+`https://app.melatickets.com/v1/auth/callback/google`, and the button renders. **`API_URL` on the
+api is the dashboard origin, not the Railway host** — Better Auth builds the callback from it, and
+one on the API's own host sets the cookie cross-site. **No consent screen completed yet.**
+**Next step**: those two secrets, then **read the ticket email in Gmail, Outlook and Apple Mail**
+(never done), scan it at `door.melatickets.com`, and run
+`BUYERS=100 CAPACITY=1 pnpm load:oversell` against the deployment — exactly one sale, or stop.
 
 **Going public waits on the name** — doc 16's **trademark question** is a solicitor's. **LCP** misses 2.0s. **Doc 16: 13 blockers.**
 
