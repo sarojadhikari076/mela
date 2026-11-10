@@ -205,6 +205,9 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
       // else may have made with that address and a password. Linking happens from Security, while
       // signed in. Doc 14, decision 248.
       accountLinking: { disableImplicitLinking: true },
+      // Google's and Apple's tokens are stored by Better Auth and read by nothing here. Encrypted,
+      // a copy of the database holds nothing that can be replayed at the provider.
+      encryptOAuthTokens: true,
     },
     // On wherever ours are: everywhere deployed, and off locally, where every browser test signs in
     // from one address. Better Auth's own default is production only.

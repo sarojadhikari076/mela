@@ -104,6 +104,39 @@ describe('StripeGateway', () => {
   });
 });
 
+type RequestOptions = { idempotencyKey: string };
+
+describe('createAccount', () => {
+  it('asks under a new key when it replaces a closed account', async () => {
+    const made = configured();
+    const keys: string[] = [];
+
+    vi.spyOn(made as unknown as { stripe: unknown }, 'stripe', 'get').mockReturnValue({
+      v2: {
+        core: {
+          accounts: {
+            create: (_body: unknown, { idempotencyKey }: RequestOptions) => {
+              keys.push(idempotencyKey);
+
+              return Promise.resolve({ id: 'acct_new' });
+            },
+          },
+        },
+      },
+    });
+
+    const account = { organizationId: 'org-1', name: 'Riverside', email: 'a@example.com' };
+
+    await made.createAccount({ ...account, replaces: null });
+    await made.createAccount({ ...account, replaces: null });
+    await made.createAccount({ ...account, replaces: 'acct_closed' });
+
+    // The same key twice is what stops a double click making two accounts.
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[0]);
+  });
+});
+
 describe('createRefund', () => {
   const refund = {
     refundId: 'refund-1',

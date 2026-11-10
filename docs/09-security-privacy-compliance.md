@@ -19,11 +19,12 @@ Use **OWASP ASVS Level 2** as the checklist, and the **OWASP API Security Top 10
 | Cross-tenant access | Reading another organiser's orders | Tenant scoping and automated isolation tests |
 | Broken authorization | Unguarded endpoint | Deny by default, with a test that fails if a route has no policy. A route names what it does, `@RequireAbility(action, subject)`, and one `GRANTS` table decides who may, so the API and the dashboard can't disagree (doc 14, decision 294) |
 | Data exposure | Returning a password hash or other private fields | Explicit response schemas: only declared fields are serialised |
-| Account takeover | Credential stuffing | Rate limits, passkeys, 2FA for organisers, breached-password check |
+| Account takeover | Credential stuffing | Rate limits and 2FA for organisers. Passkeys and a breached-password check are (planned) |
 | Inventory hoarding | Bots holding capacity | Hold limits, rate limits, bot detection, waiting room |
 | Card testing | Bots trying stolen cards | Stripe Radar, rate limits, Turnstile on risky flows |
 | Promo abuse | Guessing or reusing codes | Atomic usage counters, per-customer limits, rate limits |
 | Email enumeration | Probing who has tickets | Identical responses, rate limits |
+| Limit evasion | Making sessions to multiply an allowance | A public route is counted by address and a signed-in route by verified session (decision 418) |
 | Fraudulent organiser | Fake event collects money | Stripe KYC, moderation before discovery listing, payout delay rules, report-a-listing flow |
 | Prompt injection | Malicious text in AI input | AI has no write tools, output is reviewed, tools are read-only and tenant-scoped |
 | Secret leakage | Key committed to git | Secret scanning in the local commit hook and CI, env-managed secrets, short rotation runbook |

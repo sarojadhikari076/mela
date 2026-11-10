@@ -39,11 +39,16 @@ const NEEDS_DETAILS: StripeAccountState = {
 
 type CreateOnboardingLinkArgs = { returnUrl: string; refreshUrl: string };
 
-type CreateAccountArgs = { organizationId: string; name: string; email: string };
+type CreateAccountArgs = {
+  organizationId: string;
+  name: string;
+  email: string;
+  replaces: string | null;
+};
 
 /** Adds account creation to the shared stand-in. */
 class FakeAccounts extends FakeStripe {
-  created: { organizationId: string; name: string; email: string }[] = [];
+  created: CreateAccountArgs[] = [];
   links: { accountId: string; returnUrl: string; refreshUrl: string }[] = [];
   isDown = false;
 
@@ -192,7 +197,7 @@ describe('Stripe payouts', () => {
 
     expect((first.body as { url: string }).url).toContain(stripeAccountId());
     expect(stripe.created).toEqual([
-      { organizationId, name: 'Riverside Festival', email: owner.email },
+      { organizationId, name: 'Riverside Festival', email: owner.email, replaces: null },
     ]);
     expect(stripe.links).toHaveLength(2);
     expect(stripe.links[0]).toMatchObject({
@@ -449,6 +454,8 @@ describe('Stripe payouts', () => {
         });
 
         expect(stripe.created).toHaveLength(1);
+        // Named, so Stripe is asked under a new key and cannot answer with the closed account.
+        expect(stripe.created[0]?.replaces).toMatch(/^acct_/);
         expect((link.body as { url: string }).url).toContain(account.stripeAccountId);
         expect(account).toMatchObject({ disconnectedAt: null, chargesEnabled: false });
         expect(await asOwner('get', '').expect(200)).toMatchObject({

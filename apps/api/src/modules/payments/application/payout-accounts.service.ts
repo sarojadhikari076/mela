@@ -10,7 +10,7 @@ import {
   PaymentAccountsRepository,
   type PaymentAccountRecord,
 } from '../infrastructure/payment-accounts.repository.js';
-import { PaymentGateway } from '../infrastructure/payment-gateway.js';
+import { PaymentGateway, type NewStripeAccount } from '../infrastructure/payment-gateway.js';
 
 import { PayoutAccountWriter } from './payout-account-writer.service.js';
 
@@ -49,7 +49,12 @@ export class PayoutAccountsService {
     const stripeAccountId =
       account && !account.disconnectedAt
         ? account.stripeAccountId
-        : await this.connect(organizationId, name, email, account !== null);
+        : await this.connect({
+            organizationId,
+            name,
+            email,
+            replaces: account?.stripeAccountId ?? null,
+          });
     const settings = `${this.env.get('DASHBOARD_URL')}/settings`;
 
     return {
@@ -61,18 +66,14 @@ export class PayoutAccountsService {
   }
 
   /**
-   * A disconnected organisation gets a new account in place of the old one. Parallel clicks can
-   * each make one at Stripe, and only the first is kept, so the rest are never used.
+   * A disconnected organisation gets a new account in place of the old one. Parallel clicks
+   * share one idempotency key, so Stripe makes one account and answers the rest with it.
    */
-  private async connect(
-    organizationId: string,
-    name: string,
-    email: string,
-    isReconnecting: boolean,
-  ): Promise<string> {
-    const stripeAccountId = await this.gateway.createAccount({ organizationId, name, email });
+  private async connect(account: NewStripeAccount): Promise<string> {
+    const { organizationId, name, replaces } = account;
+    const stripeAccountId = await this.gateway.createAccount(account);
 
-    if (isReconnecting) {
+    if (replaces !== null) {
       await this.writer.reconnect(organizationId, name, stripeAccountId);
     } else {
       await this.writer.connect(organizationId, name, stripeAccountId);

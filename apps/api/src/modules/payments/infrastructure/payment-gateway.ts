@@ -1,6 +1,12 @@
 import type { StripeAccountState } from '../domain/payout-status.js';
 
-export type NewStripeAccount = { organizationId: string; name: string; email: string };
+export type NewStripeAccount = {
+  organizationId: string;
+  name: string;
+  email: string;
+  /** The closed account this one takes the place of, or null for an organisation's first. */
+  replaces: string | null;
+};
 
 export type OnboardingUrls = { returnUrl: string; refreshUrl: string };
 

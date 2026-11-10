@@ -21,25 +21,26 @@ what the first settled; nothing it rejected is reopened. **All local, nothing pu
   the apps; `Intl` formatters are cached; the API client is seven modules, not one.
 - **Door app (415).** Its service worker was caching the API: attendee names in plain cache, and
   the 12-hour offline limit never arriving. Excluded by path. A failed scan no longer freezes it.
+- **Abuse and money (417, 418).** Payment won't start on an event that stopped selling; public
+  routes are rate-limited by address, not session; a Stripe reconnect gets a new account;
+  OAuth tokens are encrypted. **Sign in with Google once after the next deploy** (doc 20).
 - **API (416).** One refund can no longer stall the sweeper; calendar links no longer carry the
   order token; error logs print the error; an event manager's bell no longer 404s.
 
 **Every file has been read. What is not yet fixed is in doc 20, "Found by the whole-repository
 pass"**, about 60 items.
 
-**Seven commits are local and not pushed**, from `bb32e93` (412). **Stage explicit
+**Nine commits are local and not pushed**, from `bb32e93` (412). **Stage explicit
 paths, never `git add -A`** (`deb212a`).
 
 ## Next step
 
-**The gate, run on this commit:** `check`, `coverage` and `build` pass. `test:e2e` is 173 of
-174 on the dashboard and **7 of 7 on the door**, the new service-worker test among them. The one
-failure is `issues.spec.ts`, the issue-drawer flake doc 20 already records from before this pass;
-the run before it failed a different test and passed this one. `scripts/e2e.sh` now runs the door
-suite even when the dashboard's fails, which it did not, twice.
+**The gate on the last commit:** `check` and `coverage` pass. `test:e2e` was last run one commit
+earlier: door 7 of 7, dashboard 173 of 174, the one failure being `issues.spec.ts`, the
+issue-drawer flake doc 20 records from before this pass. Nothing since touched a frontend.
 
 **Then work down doc 20's "Found by the whole-repository pass"**: first the paid checkout
-ignored on an amount mismatch, then the rate-limit bucket per session cookie.
+ignored on an amount mismatch, then the single-batch sweeps, then the oversized files.
 
 Behind it, as before: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser,
 then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and Apple Mail, LCP. **Going public

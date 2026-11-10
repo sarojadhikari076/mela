@@ -1,7 +1,9 @@
-import { Module } from '@nestjs/common';
+import { Module, type ExecutionContext } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { ThrottlerModule, minutes } from '@nestjs/throttler';
 import type { Request } from 'express';
 
+import { POLICY_KEY, type Policy } from '../authorization/policy.js';
 import { EnvService } from '../config/env.service.js';
 
 import { RedisThrottlerStorage } from './redis-throttler-storage.js';
@@ -10,23 +12,31 @@ import { verifiedSessionToken } from './session-cookie.js';
 /** Each route has its own count. Routes worth guessing at set tighter limits with `@Throttle`. */
 const REQUESTS_PER_MINUTE = 600;
 
+type TrackerArgs = { request: Record<string, unknown>; isPublic: boolean; secret: string };
+
 /**
- * Who a request is counted as. Pages render on the Next server, so every organiser's server-side
- * read arrives from one address; a verified session tells them apart, and anyone without one is
- * counted by address, as a buyer calling directly is.
+ * Who a request is counted as.
  *
- * It must be the *verified* session — see `session-cookie.ts` for why the unverified cookie this
- * used to return defeated every limit in this file.
+ * **A route anyone may call is counted by address.** A session costs nothing to make and its
+ * cookie stays signed after it expires, so counting those routes by session gave a caller a fresh
+ * allowance for every sign-in: the report form, the ticket lookup and the promo code box are all
+ * public, and all are limits on guessing or on sending email.
+ *
+ * **A route that needs signing in is counted by session.** Pages render on the Next server, so
+ * every organiser's server-side read arrives from one address, and only the session tells them
+ * apart. It must be the *verified* session; `session-cookie.ts` says why the unverified cookie
+ * this once returned defeated every limit in this file.
  */
-function trackerFor(request: Record<string, unknown>, secret: string): string {
+function trackerFor({ request, isPublic, secret }: TrackerArgs): string {
   // `@nestjs/throttler` types the request as `Record<string, unknown>`, while what it passes is an
   // Express request. `Record<string, unknown>` is not a supertype of `Request`, so there is no
   // narrowing that gets from one to the other; the alternative is reading the properties back out
   // as `unknown` and type-guarding a shape we already know.
   // eslint-disable-next-line no-restricted-syntax -- forced by @nestjs/throttler's signature
   const { headers, ip } = request as unknown as Pick<Request, 'headers' | 'ip'>;
+  const session = isPublic ? null : verifiedSessionToken(headers.cookie, secret);
 
-  return verifiedSessionToken(headers.cookie, secret) ?? ip ?? 'unknown';
+  return session ?? ip ?? 'unknown';
 }
 
 @Module({ providers: [RedisThrottlerStorage], exports: [RedisThrottlerStorage] })
@@ -36,16 +46,24 @@ class ThrottlerStorageModule {}
   imports: [
     ThrottlerModule.forRootAsync({
       imports: [ThrottlerStorageModule],
-      inject: [EnvService, RedisThrottlerStorage],
-      useFactory: (env: EnvService, storage: RedisThrottlerStorage) => ({
+      inject: [EnvService, RedisThrottlerStorage, Reflector],
+      useFactory: (env: EnvService, storage: RedisThrottlerStorage, reflector: Reflector) => ({
         throttlers: [{ ttl: minutes(1), limit: REQUESTS_PER_MINUTE }],
         storage,
         skipIf: () => env.get('RATE_LIMITS') === 'off',
         // Supplied here rather than by subclassing the guard, because this is the one place the
         // signing secret is already to hand. The guard that resolves sessions properly runs after
         // the throttler, so it cannot be the source of identity for it.
-        getTracker: (request: Record<string, unknown>) =>
-          trackerFor(request, env.get('BETTER_AUTH_SECRET')),
+        getTracker: (request: Record<string, unknown>, context: ExecutionContext) =>
+          trackerFor({
+            request,
+            isPublic:
+              reflector.getAllAndOverride<Policy | undefined>(POLICY_KEY, [
+                context.getHandler(),
+                context.getClass(),
+              ])?.kind === 'public',
+            secret: env.get('BETTER_AUTH_SECRET'),
+          }),
       }),
     }),
   ],

@@ -263,8 +263,17 @@ export class StripeGateway extends PaymentGateway {
     return this.client;
   }
 
-  /** Keyed on the organisation, so a double click can't leave a second account at Stripe. */
-  async createAccount({ organizationId, name, email }: NewStripeAccount): Promise<string> {
+  /**
+   * Keyed on the organisation, so a double click can't leave a second account at Stripe, and on
+   * the account being replaced, so connecting again after a disconnect is a new request. Without
+   * that, Stripe answers the reconnect from memory with the account that was just closed.
+   */
+  async createAccount({
+    organizationId,
+    name,
+    email,
+    replaces,
+  }: NewStripeAccount): Promise<string> {
     const { id } = await this.stripe.v2.core.accounts.create(
       {
         contact_email: email,
@@ -277,7 +286,7 @@ export class StripeGateway extends PaymentGateway {
           responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
         },
       },
-      { idempotencyKey: `connect-account-${organizationId}` },
+      { idempotencyKey: `connect-account-${organizationId}-${replaces ?? 'first'}` },
     );
 
     return id;

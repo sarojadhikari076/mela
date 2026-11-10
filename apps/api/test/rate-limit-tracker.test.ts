@@ -60,19 +60,41 @@ describe('who a rate limit counts', () => {
     expect(statuses.filter((status) => status === 429)).toHaveLength(2);
   });
 
-  it('still counts two signed-in people at one address apart', async () => {
+  /** A signed-in route at 20 a minute. The organisation need not exist: counting comes first. */
+  const invite = (client: string, cookie: readonly string[]) =>
+    http()
+      .post(`/v1/organizations/${randomUUID()}/invitations`)
+      .set('X-Forwarded-For', client)
+      .set('Origin', process.env.DASHBOARD_URL ?? '')
+      .set('Cookie', [...cookie])
+      .send({});
+
+  it('still counts two signed-in people at one address apart, where signing in is required', async () => {
     // The half that proves a *verified* session is what the tracker reads, and that our own HMAC
     // agrees with the one Better Auth signed the cookie with: if either were wrong, both accounts
     // would fall back to the shared address and the second would inherit the first one's count.
     const shared = address();
+    const [first, second] = await Promise.all([createAccount(app), createAccount(app)]);
+
+    for (let index = 0; index < 20; index += 1) {
+      expect((await invite(shared, first.cookie)).status).not.toBe(429);
+    }
+
+    expect((await invite(shared, second.cookie)).status).not.toBe(429);
+    expect((await invite(shared, first.cookie)).status).toBe(429);
+  });
+
+  it('counts a public route by address, however many real sessions the caller holds', async () => {
+    // A session is free to make, and a signed cookie stays signed after it expires. On a route
+    // anyone may call, counting by session would hand out a fresh allowance with each one.
+    const attacker = address();
     const id = randomUUID();
     const [first, second] = await Promise.all([createAccount(app), createAccount(app)]);
 
     for (let index = 0; index < 10; index += 1) {
-      expect((await guess(id, shared, first.cookie)).status).not.toBe(429);
+      expect((await guess(id, attacker, first.cookie)).status).not.toBe(429);
     }
 
-    expect((await guess(id, shared, second.cookie)).status).not.toBe(429);
-    expect((await guess(id, shared, first.cookie)).status).toBe(429);
+    expect((await guess(id, attacker, second.cookie)).status).toBe(429);
   });
 });
