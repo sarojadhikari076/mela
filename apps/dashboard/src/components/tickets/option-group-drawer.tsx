@@ -3,15 +3,15 @@
 import { FloppyDisk, Plus } from '@gravity-ui/icons';
 import {
   Button,
-  DrawerBody,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeading,
   FieldError,
   Form,
   Label,
   Radio,
   RadioGroup,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
+  SheetHeading,
   Spinner,
   toast,
 } from '@heroui/react';
@@ -27,7 +27,7 @@ import {
   type OptionGroupPreset,
   type OptionGroupView,
 } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -36,7 +36,6 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { OPTION_SCOPE_LABELS, OPTION_TYPE_LABELS } from '../../lib/labels/ticket-labels';
 import { FormSection } from '../../shared/forms/form-section';
 import { FormSwitch } from '../../shared/forms/form-switch';
-import { SideDrawer } from '../../shared/side-drawer';
 
 import { OptionChoices } from './option-choices';
 import {
@@ -113,11 +112,11 @@ export function OptionGroupDrawer({
   const title = group ? 'Edit option' : 'Add option';
 
   return (
-    <SideDrawer label={title} width="md" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>{title}</DrawerHeading>
-      </DrawerHeader>
-      <DrawerBody>
+    <SheetPanel label={title} width="md" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>{title}</SheetHeading>
+      </SheetHeader>
+      <SheetBody>
         <Form
           className="flex flex-col gap-8"
           id={FORM_ID}
@@ -204,8 +203,8 @@ export function OptionGroupDrawer({
 
           {type !== 'TEXT' && <OptionChoices control={control} scope={scope} taken={taken} />}
         </Form>
-      </DrawerBody>
-      <DrawerFooter className="flex-col items-stretch">
+      </SheetBody>
+      <SheetFooter className="flex-col items-stretch">
         {/* Beside the button, because a long list can scroll the top of the form out of view. `Problem` is the alert itself, so it needs no wrapper to announce it. */}
         {footerError && <Problem message={footerError} />}
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
@@ -222,7 +221,7 @@ export function OptionGroupDrawer({
             </>
           )}
         </Button>
-      </DrawerFooter>
-    </SideDrawer>
+      </SheetFooter>
+    </SheetPanel>
   );
 }

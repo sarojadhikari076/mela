@@ -1,23 +1,7 @@
 'use client';
 
-import {
-  AlertDialogBackdrop,
-  AlertDialogBody,
-  AlertDialogContainer,
-  AlertDialogDialog,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogHeading,
-  AlertDialogIcon,
-  Button,
-  Description,
-  FieldError,
-  Label,
-  Paragraph,
-  TextArea,
-  TextField,
-} from '@heroui/react';
-import { Problem } from '@mela/ui';
+import { Description, FieldError, Label, Paragraph, TextArea, TextField } from '@heroui/react';
+import { ConfirmSheet, Problem } from '@mela/ui';
 import { useState } from 'react';
 
 const REASON_MIN_LENGTH = 10;
@@ -78,56 +62,35 @@ export function ReasonDialog({
   }
 
   return (
-    <AlertDialogBackdrop
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose();
-        }
+    <ConfirmSheet
+      cancel="Cancel"
+      confirm={confirm}
+      isPending={isBusy}
+      status={tone}
+      title={title}
+      onClose={onClose}
+      onConfirm={() => {
+        void run();
       }}
     >
-      <AlertDialogContainer>
-        <AlertDialogDialog aria-label={title}>
-          <AlertDialogHeader>
-            <AlertDialogIcon status={tone === 'danger' ? 'danger' : 'accent'} />
-            <AlertDialogHeading>{title}</AlertDialogHeading>
-          </AlertDialogHeader>
-          <AlertDialogBody className="flex flex-col gap-4">
-            <Paragraph size="sm">{body}</Paragraph>
-            <TextField
-              fullWidth
-              isInvalid={isTouched && isTooShort}
-              isRequired={!isReasonOptional}
-              validationBehavior="aria"
-              value={reason}
-              onBlur={() => {
-                setIsTouched(true);
-              }}
-              onChange={setReason}
-            >
-              <Label>{reasonLabel}</Label>
-              <TextArea rows={3} />
-              {reasonHint && !(isTouched && isTooShort) && <Description>{reasonHint}</Description>}
-              <FieldError>Say why, in at least {REASON_MIN_LENGTH} characters</FieldError>
-            </TextField>
-            {problem && <Problem message={problem} />}
-          </AlertDialogBody>
-          <AlertDialogFooter>
-            <Button slot="close" variant="tertiary">
-              Cancel
-            </Button>
-            <Button
-              isPending={isBusy}
-              variant={tone === 'danger' ? 'danger' : 'primary'}
-              onPress={() => {
-                void run();
-              }}
-            >
-              {confirm}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogDialog>
-      </AlertDialogContainer>
-    </AlertDialogBackdrop>
+      <Paragraph size="sm">{body}</Paragraph>
+      <TextField
+        fullWidth
+        isInvalid={isTouched && isTooShort}
+        isRequired={!isReasonOptional}
+        validationBehavior="aria"
+        value={reason}
+        onBlur={() => {
+          setIsTouched(true);
+        }}
+        onChange={setReason}
+      >
+        <Label>{reasonLabel}</Label>
+        <TextArea rows={3} />
+        {reasonHint && !(isTouched && isTooShort) && <Description>{reasonHint}</Description>}
+        <FieldError>Say why, in at least {REASON_MIN_LENGTH} characters</FieldError>
+      </TextField>
+      {problem && <Problem message={problem} />}
+    </ConfirmSheet>
   );
 }

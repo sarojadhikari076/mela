@@ -3,11 +3,11 @@
 import { FloppyDisk, Plus } from '@gravity-ui/icons';
 import {
   Button,
-  DrawerBody,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeading,
   Form,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
+  SheetHeading,
   Spinner,
   toast,
 } from '@heroui/react';
@@ -24,7 +24,7 @@ import {
   type OptionGroupView,
   type PoolView,
 } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
@@ -36,7 +36,6 @@ import type { BoardTicket } from '../../lib/ticket-timing';
 import { FormSection } from '../../shared/forms/form-section';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { ImagePicker } from '../../shared/forms/image-picker';
-import { SideDrawer } from '../../shared/side-drawer';
 
 import { TicketAdvancedFields } from './ticket-advanced-fields';
 import { ticketFormSchema, toFormValues, toInput, type TicketFormValues } from './ticket-form';
@@ -127,11 +126,11 @@ export function TicketDrawer({
   const title = ticket ? 'Edit ticket' : `Add to ${category.name}`;
 
   return (
-    <SideDrawer label={title} width="md" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>{title}</DrawerHeading>
-      </DrawerHeader>
-      <DrawerBody>
+    <SheetPanel label={title} width="md" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>{title}</SheetHeading>
+      </SheetHeader>
+      <SheetBody>
         <Form
           className="flex flex-col gap-8"
           id={FORM_ID}
@@ -209,8 +208,8 @@ export function TicketDrawer({
             onExpandedChange={setAdvancedOpen}
           />
         </Form>
-      </DrawerBody>
-      <DrawerFooter className="flex-col items-stretch">
+      </SheetBody>
+      <SheetFooter className="flex-col items-stretch">
         {/* Beside the button, because a long form can scroll its top out of view. `Problem` is the alert itself, so it needs no wrapper to announce it. */}
         {formError && <Problem message={formError} />}
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
@@ -227,7 +226,7 @@ export function TicketDrawer({
             </>
           )}
         </Button>
-      </DrawerFooter>
-    </SideDrawer>
+      </SheetFooter>
+    </SheetPanel>
   );
 }

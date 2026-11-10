@@ -2,18 +2,18 @@
 
 import {
   Button,
-  DrawerBody,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeading,
   Form,
   Paragraph,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
+  SheetHeading,
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, guestsControllerCreate, guestsControllerUpdate } from '@mela/api-client';
 import { GUEST_MAX_QUANTITY, guestUpdateSchema, type GuestView } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -21,7 +21,6 @@ import { z } from 'zod';
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
-import { SideDrawer } from '../../shared/side-drawer';
 
 const FORM_ID = 'guest-form';
 
@@ -133,11 +132,11 @@ export function GuestDrawer({
   });
 
   return (
-    <SideDrawer label={title} width="sm" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>{title}</DrawerHeading>
-      </DrawerHeader>
-      <DrawerBody>
+    <SheetPanel label={title} width="sm" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>{title}</SheetHeading>
+      </SheetHeader>
+      <SheetBody>
         <Form className="flex flex-col gap-4" id={FORM_ID} onSubmit={(event) => void save(event)}>
           <FormTextField autoComplete="off" control={control} label="First name" name="firstName" />
           <FormTextField
@@ -198,15 +197,15 @@ export function GuestDrawer({
           )}
           {problem && <Problem message={problem} />}
         </Form>
-      </DrawerBody>
-      <DrawerFooter>
+      </SheetBody>
+      <SheetFooter>
         <Button variant="tertiary" onPress={onClose}>
           Cancel
         </Button>
         <Button form={FORM_ID} isPending={isSubmitting} type="submit">
           {guest ? 'Save guest' : 'Add guest'}
         </Button>
-      </DrawerFooter>
-    </SideDrawer>
+      </SheetFooter>
+    </SheetPanel>
   );
 }

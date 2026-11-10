@@ -9,13 +9,12 @@ import {
   ticketCategoriesControllerUpdate,
 } from '@mela/api-client';
 import { categoryInputSchema, type CategoryInput, type CategoryView } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormSheet, FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormDialog } from '../../shared/forms/form-dialog';
 
 const CONFLICT = 'Someone else changed this category. Close this and open it again.';
 
@@ -66,7 +65,7 @@ export function CategoryDialog({
   }
 
   return (
-    <FormDialog title={category ? 'Edit category' : 'Add category'} onClose={onClose}>
+    <FormSheet title={category ? 'Edit category' : 'Add category'} onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
@@ -101,6 +100,6 @@ export function CategoryDialog({
           )}
         </Button>
       </Form>
-    </FormDialog>
+    </FormSheet>
   );
 }

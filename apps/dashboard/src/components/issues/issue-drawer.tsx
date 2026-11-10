@@ -4,12 +4,12 @@ import { Link as LinkIcon, Receipt } from '@gravity-ui/icons';
 import {
   Button,
   Chip,
-  DrawerBody,
-  DrawerHeader,
-  DrawerHeading,
   Heading,
   Link,
   Paragraph,
+  SheetBody,
+  SheetHeader,
+  SheetHeading,
   Skeleton,
 } from '@heroui/react';
 import { problemOf } from '@mela/api-client';
@@ -25,7 +25,7 @@ import {
   type IssueKind,
 } from '@mela/contracts';
 import { formatDateTime } from '@mela/i18n';
-import { Breakable } from '@mela/ui';
+import { Breakable, SheetPanel } from '@mela/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
 import NextLink from 'next/link';
@@ -34,7 +34,6 @@ import { useCallback, useMemo } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { Fact } from '../../shared/fact';
-import { SideDrawer } from '../../shared/side-drawer';
 
 import {
   ISSUE_KIND_LABELS,
@@ -147,9 +146,9 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
   };
 
   return (
-    <SideDrawer label={issue ? `Report ${issue.reference}` : 'Report'} width="lg" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>{issue?.summary ?? 'Report'}</DrawerHeading>
+    <SheetPanel label={issue ? `Report ${issue.reference}` : 'Report'} width="lg" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>{issue?.summary ?? 'Report'}</SheetHeading>
         {issue && (
           <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
             <Chip color={ISSUE_STATUS_COLORS[issue.status]} size="sm" variant="soft">
@@ -166,8 +165,8 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
             </span>
           </div>
         )}
-      </DrawerHeader>
-      <DrawerBody>
+      </SheetHeader>
+      <SheetBody>
         {problem ? (
           <div className="flex flex-col items-start gap-3">
             <Paragraph size="sm">{problem}</Paragraph>
@@ -269,7 +268,7 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
             <Composer issue={issue} organizationId={organizationId} onSaved={changed} />
           </div>
         )}
-      </DrawerBody>
-    </SideDrawer>
+      </SheetBody>
+    </SheetPanel>
   );
 }

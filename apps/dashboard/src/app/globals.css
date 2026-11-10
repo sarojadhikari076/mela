@@ -144,19 +144,13 @@
 }
 
 /*
- * `theme.css` keeps a 40px lane clear beside every overlay's close button. Below `sm` a drawer's
- * is a 44px touch target at a 16px inset, so the lane there is wider.
- */
-.drawer__header {
-  @apply max-sm:pe-12;
-}
-
-/*
  * **Room for a focus ring belongs on the element that scrolls, not inside it.** Ten forms carried
  * `p-1` for that, with no negative margin to pay it back, which set every field 4px inside the
  * heading above it. The first fix was worse: `-m-1 p-1` on the form pulls its edges 4px past the
  * body it sits in, and a box wider than the box it scrolls in is a scrollbar -- a horizontal one,
- * and then a vertical one to go with it. HeroUI already does this correctly one level up, on
- * `.drawer__body` itself (`p-[3px]` with `-m-[3px]`), where the negative margin lands on the
- * scroller and overlays the dialog's own padding. So the forms carry nothing at all.
+ * and then a vertical one to go with it. HeroUI already does this correctly one level up: a
+ * `.sheet__body` carries its own `px-5` gutter *inside* the scroller, so a field has 20px of
+ * clear room before the clip edge and a ring has nowhere to be cut off. So the forms carry
+ * nothing at all. (The drawer this replaced reached the same end from the other direction, with
+ * `p-[3px]` and `-m-[3px]` against a gutter that sat on the dialog, outside the scroller.)
  */

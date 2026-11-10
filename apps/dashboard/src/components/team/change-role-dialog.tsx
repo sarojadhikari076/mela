@@ -4,13 +4,12 @@ import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Spinner, toast } from '@heroui/react';
 import { attempt, organizationsControllerChangeRole } from '@mela/api-client';
 import type { InvitableRole, Member, OrganizationRole } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { FormSheet, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormDialog } from '../../shared/forms/form-dialog';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 
 import { roleOptions } from './role-field';
@@ -58,7 +57,7 @@ export function ChangeRoleDialog({
   }
 
   return (
-    <FormDialog title={`Change ${member.name}'s role`} onClose={onClose}>
+    <FormSheet title={`Change ${member.name}'s role`} onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
@@ -80,6 +79,6 @@ export function ChangeRoleDialog({
           )}
         </Button>
       </Form>
-    </FormDialog>
+    </FormSheet>
   );
 }

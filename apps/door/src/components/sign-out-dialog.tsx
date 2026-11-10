@@ -1,15 +1,7 @@
 'use client';
 
-import {
-  AlertDialogBackdrop,
-  AlertDialogBody,
-  AlertDialogContainer,
-  AlertDialogDialog,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogHeading,
-  Button,
-} from '@heroui/react';
+import { Paragraph } from '@heroui/react';
+import { ConfirmSheet } from '@mela/ui';
 
 export type SignOutDialogProps = {
   unsent: number;
@@ -17,39 +9,30 @@ export type SignOutDialogProps = {
   onClose: () => void;
 };
 
-/** Signing out wipes the phone, so anything unsent would be lost. It says so first. */
+/**
+ * Signing out wipes the phone, so anything unsent would be lost. It says so first.
+ *
+ * The door app is a phone held at a gate, so this is always the bottom sheet: thumb-reachable, and
+ * swipeable away. It gains the status mark every other question in the suite has -- red when there
+ * are scans to lose, the plain accent mark when there is nothing at stake.
+ */
 export function SignOutDialog({ unsent, onConfirm, onClose }: SignOutDialogProps) {
+  const isRisky = unsent > 0;
+
   return (
-    <AlertDialogBackdrop
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose();
-        }
-      }}
+    <ConfirmSheet
+      cancel="Stay signed in"
+      confirm={isRisky ? 'Delete them and sign out' : 'Sign out'}
+      status={isRisky ? 'danger' : 'accent'}
+      title={isRisky ? `${String(unsent)} scans haven’t been sent` : 'Sign out?'}
+      onClose={onClose}
+      onConfirm={onConfirm}
     >
-      <AlertDialogContainer>
-        <AlertDialogDialog aria-label="Sign out">
-          <AlertDialogHeader>
-            <AlertDialogHeading>
-              {unsent > 0 ? `${String(unsent)} scans haven’t been sent` : 'Sign out?'}
-            </AlertDialogHeading>
-          </AlertDialogHeader>
-          <AlertDialogBody>
-            {unsent > 0
-              ? 'Signing out deletes them, and the server won’t know those people are in. Find signal and wait for them to send, unless you’re sure.'
-              : 'This removes every event’s guest list from this phone.'}
-          </AlertDialogBody>
-          <AlertDialogFooter>
-            <Button variant="tertiary" onPress={onClose}>
-              Stay signed in
-            </Button>
-            <Button variant={unsent > 0 ? 'danger' : 'primary'} onPress={onConfirm}>
-              {unsent > 0 ? 'Delete them and sign out' : 'Sign out'}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogDialog>
-      </AlertDialogContainer>
-    </AlertDialogBackdrop>
+      <Paragraph size="sm">
+        {isRisky
+          ? 'Signing out deletes them, and the server won’t know those people are in. Find signal and wait for them to send, unless you’re sure.'
+          : 'This removes every event’s guest list from this phone.'}
+      </Paragraph>
+    </ConfirmSheet>
   );
 }

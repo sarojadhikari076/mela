@@ -4,17 +4,16 @@ import { Funnel, Xmark } from '@gravity-ui/icons';
 import {
   Button,
   Chip,
-  DrawerBody,
-  DrawerHeader,
-  DrawerHeading,
   Label,
   ListBox,
   SearchField,
   Select,
+  SheetBody,
+  SheetHeader,
+  SheetHeading,
 } from '@heroui/react';
+import { SheetPanel } from '@mela/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-
-import { SideDrawer } from '../side-drawer';
 
 import { DayRangeFilter } from './day-range-filter';
 import { useList } from './list-scope';
@@ -299,17 +298,17 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
         )}
       </div>
       {isFiltering && (
-        <SideDrawer
+        <SheetPanel
           label="Filters"
           width="sm"
           onClose={() => {
             setIsFiltering(false);
           }}
         >
-          <DrawerHeader>
-            <DrawerHeading>Filters</DrawerHeading>
-          </DrawerHeader>
-          <DrawerBody className="flex flex-col gap-4">
+          <SheetHeader>
+            <SheetHeading>Filters</SheetHeading>
+          </SheetHeader>
+          <SheetBody className="flex flex-col gap-4">
             {filters.map((filter) => (
               <div key={keyOf(filter)} className="flex flex-col gap-1.5">
                 <Label>{filter.label}</Label>
@@ -328,8 +327,8 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
                 Clear filters
               </Button>
             )}
-          </DrawerBody>
-        </SideDrawer>
+          </SheetBody>
+        </SheetPanel>
       )}
     </div>
   );

@@ -1,22 +1,7 @@
 'use client';
 
 import { ArrowDownToLine, ArrowRotateLeft } from '@gravity-ui/icons';
-import {
-  AlertDialogBackdrop,
-  AlertDialogBody,
-  AlertDialogContainer,
-  AlertDialogDialog,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogHeading,
-  AlertDialogIcon,
-  Button,
-  Label,
-  Paragraph,
-  ProgressBar,
-  Skeleton,
-  Spinner,
-} from '@heroui/react';
+import { Button, Label, Paragraph, ProgressBar, Skeleton, Spinner } from '@heroui/react';
 import {
   attempt,
   problemOf,
@@ -27,7 +12,7 @@ import {
 import { refundRunsControllerViewOptions } from '@mela/api-client/query';
 import { refundRunSchema, type RefundRun } from '@mela/contracts';
 import { formatCount, formatMoney, formatPlural } from '@mela/i18n';
-import { Problem } from '@mela/ui';
+import { ConfirmSheet, Problem } from '@mela/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -55,38 +40,21 @@ function ConfirmDialog({ run, isBusy, onClose, onConfirm }: ConfirmDialogProps) 
   const amount = formatMoney(run.remaining);
 
   return (
-    <AlertDialogBackdrop
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose();
-        }
-      }}
+    <ConfirmSheet
+      cancel="Not yet"
+      confirm={`Refund ${amount}`}
+      isPending={isBusy}
+      status="danger"
+      title={`Refund ${amount} to everyone?`}
+      onClose={onClose}
+      onConfirm={onConfirm}
     >
-      <AlertDialogContainer>
-        <AlertDialogDialog aria-label="Confirm refunding everyone">
-          <AlertDialogHeader>
-            <AlertDialogIcon status="danger" />
-            <AlertDialogHeading>Refund {amount} to everyone?</AlertDialogHeading>
-          </AlertDialogHeader>
-          <AlertDialogBody>
-            <Paragraph size="sm">
-              {orders(run.remainingOrders)} get all their money back, including booking fees, and
-              every ticket stops working. The money leaves your Stripe balance, so check it covers
-              this. It can’t be undone.
-            </Paragraph>
-          </AlertDialogBody>
-          <AlertDialogFooter>
-            <Button variant="tertiary" onPress={onClose}>
-              Not yet
-            </Button>
-            <Button isPending={isBusy} variant="danger" onPress={onConfirm}>
-              Refund {amount}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogDialog>
-      </AlertDialogContainer>
-    </AlertDialogBackdrop>
+      <Paragraph size="sm">
+        {orders(run.remainingOrders)} get all their money back, including booking fees, and every
+        ticket stops working. The money leaves your Stripe balance, so check it covers this. It
+        can’t be undone.
+      </Paragraph>
+    </ConfirmSheet>
   );
 }
 

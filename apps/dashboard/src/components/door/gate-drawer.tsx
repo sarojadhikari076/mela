@@ -2,17 +2,17 @@
 
 import {
   Button,
-  DrawerBody,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeading,
   Form,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
+  SheetHeading,
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, doorControllerCreateGate, doorControllerUpdateGate } from '@mela/api-client';
 import { gateInputSchema, type GateInput, type GateView } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -21,7 +21,6 @@ import {
   FormMultiSelectField,
   type MultiSelectOption,
 } from '../../shared/forms/form-multi-select-field';
-import { SideDrawer } from '../../shared/side-drawer';
 
 const FORM_ID = 'gate-form';
 
@@ -73,11 +72,11 @@ export function GateDrawer({
   });
 
   return (
-    <SideDrawer label={gate ? `Edit ${gate.name}` : 'Add a gate'} width="sm" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>{gate ? `Edit ${gate.name}` : 'Add a gate'}</DrawerHeading>
-      </DrawerHeader>
-      <DrawerBody>
+    <SheetPanel label={gate ? `Edit ${gate.name}` : 'Add a gate'} width="sm" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>{gate ? `Edit ${gate.name}` : 'Add a gate'}</SheetHeading>
+      </SheetHeader>
+      <SheetBody>
         <Form className="flex flex-col gap-4" id={FORM_ID} onSubmit={(event) => void save(event)}>
           <FormTextField autoComplete="off" control={control} label="Name" name="name" />
           <FormMultiSelectField
@@ -90,15 +89,15 @@ export function GateDrawer({
           />
           {problem && <Problem message={problem} />}
         </Form>
-      </DrawerBody>
-      <DrawerFooter>
+      </SheetBody>
+      <SheetFooter>
         <Button variant="tertiary" onPress={onClose}>
           Cancel
         </Button>
         <Button form={FORM_ID} isPending={isSubmitting} type="submit">
           {gate ? 'Save gate' : 'Add gate'}
         </Button>
-      </DrawerFooter>
-    </SideDrawer>
+      </SheetFooter>
+    </SheetPanel>
   );
 }

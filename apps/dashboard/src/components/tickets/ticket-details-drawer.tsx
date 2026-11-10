@@ -4,13 +4,13 @@ import { Pencil } from '@gravity-ui/icons';
 import {
   Button,
   Chip,
-  DrawerBody,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeading,
   Heading,
   Meter,
   Paragraph,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
+  SheetHeading,
   Skeleton,
 } from '@heroui/react';
 import { ordersControllerTicketSalesOptions } from '@mela/api-client/query';
@@ -23,6 +23,7 @@ import {
   ticketSalesSchema,
 } from '@mela/contracts';
 import { formatCount, formatLongDate, formatMoney } from '@mela/i18n';
+import { SheetPanel } from '@mela/ui';
 import { useQuery } from '@tanstack/react-query';
 import type { Route } from 'next';
 import NextLink from 'next/link';
@@ -40,7 +41,6 @@ import type { BoardTicket } from '../../lib/ticket-timing';
 import { ActionLink } from '../../shared/action-link';
 import { Sparkline } from '../../shared/charts/sparkline';
 import { Fact } from '../../shared/fact';
-import { SideDrawer } from '../../shared/side-drawer';
 
 /** Still loading, or the figures themselves, or null for a role that can't read sales. */
 type SalesState = TicketSales | null | 'loading';
@@ -222,17 +222,17 @@ export function TicketDetailsDrawer({
   const releaseAfter = tickets.find(({ id }) => id === ticket.releaseAfterId)?.name;
 
   return (
-    <SideDrawer label={name} width="md" onClose={onClose}>
-      <DrawerHeader className="gap-2">
-        <DrawerHeading>{name}</DrawerHeading>
+    <SheetPanel label={name} width="md" onClose={onClose}>
+      <SheetHeader className="gap-2">
+        <SheetHeading>{name}</SheetHeading>
         <div className="flex flex-wrap items-center gap-1">
           <Chip color={TICKET_SALES_STATE_COLORS[ticket.salesState]} size="sm" variant="soft">
             {TICKET_SALES_STATE_LABELS[ticket.salesState]}
           </Chip>
           <Chip size="sm">{category.name}</Chip>
         </div>
-      </DrawerHeader>
-      <DrawerBody className="flex flex-col gap-6">
+      </SheetHeader>
+      <SheetBody className="flex flex-col gap-6">
         <SalesFigures available={stock.available} sales={sales} />
         <Stock ticket={ticket} />
 
@@ -322,15 +322,15 @@ export function TicketDetailsDrawer({
         {sales !== 'loading' && sales && (
           <RecentOrders eventSlug={eventSlug} sales={sales} timeZone={timeZone} />
         )}
-      </DrawerBody>
+      </SheetBody>
       {canEdit && (
-        <DrawerFooter>
+        <SheetFooter>
           <Button fullWidth onPress={onEdit}>
             <Pencil aria-hidden />
             Edit ticket
           </Button>
-        </DrawerFooter>
+        </SheetFooter>
       )}
-    </SideDrawer>
+    </SheetPanel>
   );
 }

@@ -2,12 +2,12 @@
 
 import {
   Button,
-  DrawerBody,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeading,
   Form,
   Paragraph,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
+  SheetHeading,
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,13 +19,12 @@ import {
   type LogIssue,
   type LogIssueInput,
 } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { FormSelectField } from '../../shared/forms/form-select-field';
-import { SideDrawer } from '../../shared/side-drawer';
 
 import { ISSUE_KIND_LABELS } from './issue-labels';
 
@@ -70,11 +69,11 @@ export function LogIssueDrawer({ organizationId, eventId, onClose, onSaved }: Lo
   });
 
   return (
-    <SideDrawer label="Log an item or problem" width="sm" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>Log an item or problem</DrawerHeading>
-      </DrawerHeader>
-      <DrawerBody>
+    <SheetPanel label="Log an item or problem" width="sm" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>Log an item or problem</SheetHeading>
+      </SheetHeader>
+      <SheetBody>
         <Form className="flex flex-col gap-4" id={FORM_ID} onSubmit={(event) => void save(event)}>
           <Paragraph size="sm" className="text-muted">
             For something handed in, or a problem the team spotted. Then match it to a lost report
@@ -97,15 +96,15 @@ export function LogIssueDrawer({ organizationId, eventId, onClose, onSaved }: Lo
           <FormTextField multiline control={control} label="Details" name="details" />
           {problem && <Problem message={problem} />}
         </Form>
-      </DrawerBody>
-      <DrawerFooter>
+      </SheetBody>
+      <SheetFooter>
         <Button variant="tertiary" onPress={onClose}>
           Cancel
         </Button>
         <Button form={FORM_ID} isPending={isSubmitting} type="submit">
           Log it
         </Button>
-      </DrawerFooter>
-    </SideDrawer>
+      </SheetFooter>
+    </SheetPanel>
   );
 }

@@ -2,14 +2,6 @@
 
 import { Ellipsis, Pencil, Plus, Sliders, TrashBin } from '@gravity-ui/icons';
 import {
-  AlertDialogBackdrop,
-  AlertDialogBody,
-  AlertDialogContainer,
-  AlertDialogDialog,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogHeading,
-  AlertDialogIcon,
   Button,
   Chip,
   DropdownItem,
@@ -28,7 +20,7 @@ import {
   type OptionGroupView,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { EmptyState } from '@mela/ui';
+import { ConfirmSheet, EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -177,39 +169,25 @@ function RemoveDialog({ group, onCancel, onConfirm }: RemoveDialogProps) {
   const count = group.ticketTypeIds.length;
 
   return (
-    <AlertDialogBackdrop
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onCancel();
-        }
-      }}
+    <ConfirmSheet
+      cancel="Cancel"
+      confirm={
+        <>
+          <TrashBin aria-hidden />
+          Remove option
+        </>
+      }
+      status="danger"
+      title={`Remove ${group.name}?`}
+      onClose={onCancel}
+      onConfirm={onConfirm}
     >
-      <AlertDialogContainer>
-        <AlertDialogDialog aria-label={`Remove ${group.name}?`}>
-          <AlertDialogHeader>
-            <AlertDialogIcon status="danger" />
-            <AlertDialogHeading>Remove {group.name}?</AlertDialogHeading>
-          </AlertDialogHeader>
-          <AlertDialogBody>
-            <Paragraph size="sm">
-              {count === 0
-                ? 'Buyers won’t be asked this any more.'
-                : `It comes off ${String(count)} ${count === 1 ? 'ticket' : 'tickets'}, and buyers won’t be asked this any more.`}
-            </Paragraph>
-          </AlertDialogBody>
-          <AlertDialogFooter>
-            <Button slot="close" variant="tertiary">
-              Cancel
-            </Button>
-            <Button variant="danger" onPress={onConfirm}>
-              <TrashBin aria-hidden />
-              Remove option
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogDialog>
-      </AlertDialogContainer>
-    </AlertDialogBackdrop>
+      <Paragraph size="sm">
+        {count === 0
+          ? 'Buyers won’t be asked this any more.'
+          : `It comes off ${String(count)} ${count === 1 ? 'ticket' : 'tickets'}, and buyers won’t be asked this any more.`}
+      </Paragraph>
+    </ConfirmSheet>
   );
 }
 

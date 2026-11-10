@@ -8,15 +8,16 @@ import {
   Label,
   ListBox,
   ListBoxSection,
-  ModalBackdrop,
-  ModalContainer,
-  ModalDialog,
   Paragraph,
   SearchFieldClearButton,
   SearchFieldGroup,
   SearchFieldInput,
   SearchFieldRoot,
   SearchFieldSearchIcon,
+  SheetBackdrop,
+  SheetContent,
+  SheetDialog,
+  SheetRoot,
   Spinner,
   useFilter,
 } from '@heroui/react';
@@ -279,8 +280,19 @@ export function CommandPalette({
         </KbdRoot>
       </AriaButton>
 
-      <ModalBackdrop
+      {/*
+        A sheet from the top, not the bottom. The button that opens it is in the navbar, so the
+        panel arrives from the edge it was asked for -- and a search field at the bottom of a
+        phone is a search field under the software keyboard. Capped and centred rather than
+        `isDetached`, for the reason given in `sheet.tsx`: detached is full width.
+
+        No cross and no handle, as the modal before it had none: Escape closes it, which its own
+        footer says, and so does the backdrop.
+      */}
+      <SheetRoot
+        isDetached
         isOpen={isOpen}
+        placement="top"
         onOpenChange={(open) => {
           setIsOpen(open);
 
@@ -289,53 +301,55 @@ export function CommandPalette({
           }
         }}
       >
-        <ModalContainer className="pt-[15vh]" placement="top" size="lg">
-          <ModalDialog aria-label="Search" className="gap-0 overflow-hidden p-0">
-            <Autocomplete filter={contains} inputValue={query} onInputChange={setQuery}>
-              <div className="p-3 pb-1">
-                <SearchFieldRoot autoFocus aria-label="Search events, pages and actions">
-                  <SearchFieldGroup>
-                    <SearchFieldSearchIcon />
-                    <SearchFieldInput placeholder="Search events, pages and actions" />
-                    <SearchFieldClearButton />
-                  </SearchFieldGroup>
-                </SearchFieldRoot>
-              </div>
-              <ListBox
-                aria-label="Results"
-                className="max-h-[min(24rem,50vh)] overflow-y-auto overscroll-contain p-2"
-                renderEmptyState={() => (
-                  <Paragraph size="sm" className="p-6 text-center text-muted">
-                    No results for &ldquo;{query}&rdquo;.
-                  </Paragraph>
-                )}
-                selectionMode="none"
-                onAction={run}
-              >
-                <CommandSection
-                  title={currentEvent ? `In ${currentEvent.name}` : ''}
-                  items={inThisEvent}
-                />
-                <CommandSection title="Orders" items={orderItems} />
-                <CommandSection title="Events" items={eventItems} />
-                <CommandSection title="Pages" items={pages} />
-                <CommandSection title="Actions" items={actions} />
-              </ListBox>
-              <footer className="flex items-center gap-4 border-t border-separator bg-default/40 px-4 py-2 text-xs text-muted">
-                <Hint keys="↑↓">Move</Hint>
-                <Hint keys="↵">Open</Hint>
-                <Hint keys="esc">Close</Hint>
-                {events === null && (
-                  <span className="ml-auto flex items-center gap-1.5">
-                    <Spinner size="sm" />
-                    Loading events
-                  </span>
-                )}
-              </footer>
-            </Autocomplete>
-          </ModalDialog>
-        </ModalContainer>
-      </ModalBackdrop>
+        <SheetBackdrop>
+          <SheetContent className="mx-auto w-[32rem] max-w-[calc(100%-1rem)]">
+            <SheetDialog aria-label="Search">
+              <Autocomplete filter={contains} inputValue={query} onInputChange={setQuery}>
+                <div className="p-3 pb-1">
+                  <SearchFieldRoot autoFocus aria-label="Search events, pages and actions">
+                    <SearchFieldGroup>
+                      <SearchFieldSearchIcon />
+                      <SearchFieldInput placeholder="Search events, pages and actions" />
+                      <SearchFieldClearButton />
+                    </SearchFieldGroup>
+                  </SearchFieldRoot>
+                </div>
+                <ListBox
+                  aria-label="Results"
+                  className="max-h-[min(24rem,50vh)] overflow-y-auto overscroll-contain p-2"
+                  renderEmptyState={() => (
+                    <Paragraph size="sm" className="p-6 text-center text-muted">
+                      No results for &ldquo;{query}&rdquo;.
+                    </Paragraph>
+                  )}
+                  selectionMode="none"
+                  onAction={run}
+                >
+                  <CommandSection
+                    title={currentEvent ? `In ${currentEvent.name}` : ''}
+                    items={inThisEvent}
+                  />
+                  <CommandSection title="Orders" items={orderItems} />
+                  <CommandSection title="Events" items={eventItems} />
+                  <CommandSection title="Pages" items={pages} />
+                  <CommandSection title="Actions" items={actions} />
+                </ListBox>
+                <footer className="flex items-center gap-4 border-t border-separator bg-default/40 px-4 py-2 text-xs text-muted">
+                  <Hint keys="↑↓">Move</Hint>
+                  <Hint keys="↵">Open</Hint>
+                  <Hint keys="esc">Close</Hint>
+                  {events === null && (
+                    <span className="ml-auto flex items-center gap-1.5">
+                      <Spinner size="sm" />
+                      Loading events
+                    </span>
+                  )}
+                </footer>
+              </Autocomplete>
+            </SheetDialog>
+          </SheetContent>
+        </SheetBackdrop>
+      </SheetRoot>
     </>
   );
 }

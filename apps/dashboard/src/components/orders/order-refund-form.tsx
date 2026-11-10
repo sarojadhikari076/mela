@@ -1,14 +1,6 @@
 'use client';
 
 import {
-  AlertDialogBackdrop,
-  AlertDialogBody,
-  AlertDialogContainer,
-  AlertDialogDialog,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogHeading,
-  AlertDialogIcon,
   Button,
   Checkbox,
   Description,
@@ -32,7 +24,7 @@ import {
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { parseAmount } from '@mela/pricing';
-import { Problem, Segmented } from '@mela/ui';
+import { ConfirmSheet, Problem, Segmented } from '@mela/ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -341,44 +333,24 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
       </div>
 
       {isConfirming && (
-        <AlertDialogBackdrop
-          isOpen
-          onOpenChange={(isOpen) => {
-            if (!isOpen) {
-              setIsConfirming(false);
-            }
+        <ConfirmSheet
+          cancel="Keep it"
+          confirm={`Refund ${amount}`}
+          isPending={isBusy}
+          status="danger"
+          title={`Refund ${amount} to ${order.buyerName}?`}
+          onClose={() => {
+            setIsConfirming(false);
+          }}
+          onConfirm={() => {
+            void refund();
           }}
         >
-          <AlertDialogContainer>
-            <AlertDialogDialog aria-label="Confirm refund">
-              <AlertDialogHeader>
-                <AlertDialogIcon status="danger" />
-                <AlertDialogHeading>
-                  Refund {amount} to {order.buyerName}?
-                </AlertDialogHeading>
-              </AlertDialogHeader>
-              <AlertDialogBody>
-                <Paragraph size="sm">
-                  The money leaves your Stripe balance, and this can’t be undone. They’ll get an
-                  email to say so.
-                </Paragraph>
-              </AlertDialogBody>
-              <AlertDialogFooter>
-                <Button
-                  variant="tertiary"
-                  onPress={() => {
-                    setIsConfirming(false);
-                  }}
-                >
-                  Keep it
-                </Button>
-                <Button isPending={isBusy} variant="danger" onPress={() => void refund()}>
-                  Refund {amount}
-                </Button>
-              </AlertDialogFooter>
-            </AlertDialogDialog>
-          </AlertDialogContainer>
-        </AlertDialogBackdrop>
+          <Paragraph size="sm">
+            The money leaves your Stripe balance, and this can’t be undone. They’ll get an email to
+            say so.
+          </Paragraph>
+        </ConfirmSheet>
       )}
     </div>
   );

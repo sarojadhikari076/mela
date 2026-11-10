@@ -1,18 +1,7 @@
 'use client';
 
-import {
-  AlertDialogBackdrop,
-  AlertDialogBody,
-  AlertDialogContainer,
-  AlertDialogDialog,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogHeading,
-  AlertDialogIcon,
-  Button,
-  Paragraph,
-} from '@heroui/react';
-import { Problem } from '@mela/ui';
+import { Paragraph } from '@heroui/react';
+import { ConfirmSheet, Problem } from '@mela/ui';
 import { useState } from 'react';
 
 export type ConfirmDialogProps = {
@@ -23,7 +12,18 @@ export type ConfirmDialogProps = {
   onClose: () => void;
 };
 
-/** `onConfirm` resolves to what went wrong, or null when it worked. */
+/**
+ * The shared "are you sure, and here's what went wrong if it didn't work" question: the shape five
+ * callers wanted, over `ConfirmSheet`, which is the sheet itself.
+ *
+ * `onConfirm` resolves to what went wrong, or null when it worked.
+ *
+ * **A confirmed action closes at once, without the exit animation.** Every other way out of the
+ * sheet -- the cancel button, Escape, a swipe down, the backdrop -- hands over after React Aria
+ * has finished scrolling the panel off its edge, which is the animation the drawers never had.
+ * Succeeding is different: the list behind this is already reloading, and sliding a sheet out over
+ * content that is changing underneath reads as a glitch rather than a flourish.
+ */
 export function ConfirmDialog({ title, body, confirm, onConfirm, onClose }: ConfirmDialogProps) {
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -42,40 +42,19 @@ export function ConfirmDialog({ title, body, confirm, onConfirm, onClose }: Conf
   }
 
   return (
-    <AlertDialogBackdrop
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose();
-        }
+    <ConfirmSheet
+      cancel="Keep"
+      confirm={confirm}
+      isPending={isBusy}
+      status="danger"
+      title={title}
+      onClose={onClose}
+      onConfirm={() => {
+        void run();
       }}
     >
-      <AlertDialogContainer>
-        <AlertDialogDialog aria-label={title}>
-          <AlertDialogHeader>
-            <AlertDialogIcon status="danger" />
-            <AlertDialogHeading>{title}</AlertDialogHeading>
-          </AlertDialogHeader>
-          <AlertDialogBody className="flex flex-col gap-3">
-            <Paragraph size="sm">{body}</Paragraph>
-            {problem && <Problem message={problem} />}
-          </AlertDialogBody>
-          <AlertDialogFooter>
-            <Button slot="close" variant="tertiary">
-              Keep
-            </Button>
-            <Button
-              isPending={isBusy}
-              variant="danger"
-              onPress={() => {
-                void run();
-              }}
-            >
-              {confirm}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogDialog>
-      </AlertDialogContainer>
-    </AlertDialogBackdrop>
+      <Paragraph size="sm">{body}</Paragraph>
+      {problem && <Problem message={problem} />}
+    </ConfirmSheet>
   );
 }

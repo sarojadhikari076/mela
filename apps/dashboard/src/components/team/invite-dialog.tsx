@@ -5,13 +5,12 @@ import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, invitationsControllerInvite } from '@mela/api-client';
 import { inviteMemberSchema, type InviteMemberInput, type OrganizationRole } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormSheet, FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormDialog } from '../../shared/forms/form-dialog';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 
 import { roleOptions } from './role-field';
@@ -53,7 +52,7 @@ export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialo
   }
 
   return (
-    <FormDialog title="Invite someone" onClose={onClose}>
+    <FormSheet title="Invite someone" onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
@@ -82,6 +81,6 @@ export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialo
           )}
         </Button>
       </Form>
-    </FormDialog>
+    </FormSheet>
   );
 }

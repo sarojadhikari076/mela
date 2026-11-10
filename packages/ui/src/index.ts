@@ -19,6 +19,14 @@ export {
 } from './logo.js';
 export { Problem, type ProblemProps } from './problem.js';
 export { saveBlob } from './save-blob.js';
+export {
+  ConfirmSheet,
+  FormSheet,
+  SheetPanel,
+  type ConfirmSheetProps,
+  type FormSheetProps,
+  type SheetPanelProps,
+} from './sheet.js';
 export { Segmented, type SegmentedOption } from './segmented.js';
 export { SkipLink } from './skip-link.js';
 export { StatusScreen } from './status-screen.js';
@@ -28,6 +36,7 @@ export { arriveAfter, DURATION, swapFrom } from './motion.js';
 export { Shown, type ShownProps } from './swap.js';
 export { useReducedMotion } from './use-reduced-motion.js';
 export { useBrowserValue, useIsBrowser } from './use-browser-value.js';
+export { useIsCompactWindow } from './use-compact-window.js';
 export {
   EventPage,
   EventTicketList,

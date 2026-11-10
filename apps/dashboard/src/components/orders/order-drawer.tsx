@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  Button,
-  DrawerBody,
-  DrawerHeader,
-  DrawerHeading,
-  Paragraph,
-  Skeleton,
-} from '@heroui/react';
+import { Button, Paragraph, SheetBody, SheetHeader, SheetHeading, Skeleton } from '@heroui/react';
 import { problemOf } from '@mela/api-client';
 import {
   ordersControllerFindOptions,
@@ -15,12 +8,12 @@ import {
 } from '@mela/api-client/query';
 import { orderDetailSchema } from '@mela/contracts';
 import { formatDateTime } from '@mela/i18n';
+import { SheetPanel } from '@mela/ui';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { SideDrawer } from '../../shared/side-drawer';
 
 import { OrderActions } from './order-actions';
 import { OrderAttendeeForm } from './order-attendee-form';
@@ -157,13 +150,13 @@ export function OrderDrawer({
   }
 
   return (
-    <SideDrawer label={order ? `Order ${order.code}` : 'Order'} width="md" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>
+    <SheetPanel label={order ? `Order ${order.code}` : 'Order'} width="md" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>
           {view === 'details'
             ? (order?.code ?? 'Order')
             : `${VIEW_TITLES[view]} ${order?.code ?? ''}`}
-        </DrawerHeading>
+        </SheetHeading>
         {order && (
           <Paragraph size="sm" className="text-muted">
             {order.eventName}, {formatDateTime(order.paidAt, { timeZone: order.timezone })}
@@ -185,8 +178,8 @@ export function OrderDrawer({
             />
           </div>
         )}
-      </DrawerHeader>
-      <DrawerBody>
+      </SheetHeader>
+      <SheetBody>
         {problem ? (
           <div className="flex flex-col items-start gap-3">
             <Paragraph size="sm">{problem}</Paragraph>
@@ -241,7 +234,7 @@ export function OrderDrawer({
         ) : (
           <DrawerSkeleton />
         )}
-      </DrawerBody>
-    </SideDrawer>
+      </SheetBody>
+    </SheetPanel>
   );
 }

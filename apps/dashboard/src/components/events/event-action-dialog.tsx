@@ -1,22 +1,8 @@
 'use client';
 
-import {
-  AlertDialogBackdrop,
-  AlertDialogBody,
-  AlertDialogContainer,
-  AlertDialogDialog,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogHeading,
-  AlertDialogIcon,
-  Button,
-  Input,
-  Label,
-  Paragraph,
-  TextField,
-} from '@heroui/react';
+import { Input, Label, Paragraph, TextField } from '@heroui/react';
 import type { EventAction, EventView } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { ConfirmSheet, Problem } from '@mela/ui';
 import { useState } from 'react';
 
 import { runEventAction } from './event-lifecycle';
@@ -86,47 +72,26 @@ export function EventActionDialog({
   }
 
   return (
-    <AlertDialogBackdrop
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose();
-        }
+    <ConfirmSheet
+      cancel="Keep event"
+      confirm={confirm}
+      isConfirmDisabled={needsName && typedName.trim() !== event.name}
+      isPending={isBusy}
+      status={status}
+      title={title}
+      onClose={onClose}
+      onConfirm={() => {
+        void run();
       }}
     >
-      <AlertDialogContainer>
-        <AlertDialogDialog aria-label={title}>
-          <AlertDialogHeader>
-            <AlertDialogIcon status={status} />
-            <AlertDialogHeading>{title}</AlertDialogHeading>
-          </AlertDialogHeader>
-          <AlertDialogBody className="flex flex-col gap-3">
-            <Paragraph size="sm">{body}</Paragraph>
-            {needsName && (
-              <TextField fullWidth value={typedName} onChange={setTypedName}>
-                <Label>Type {event.name} to confirm</Label>
-                <Input />
-              </TextField>
-            )}
-            {problem && <Problem message={problem} />}
-          </AlertDialogBody>
-          <AlertDialogFooter>
-            <Button slot="close" variant="tertiary">
-              Keep event
-            </Button>
-            <Button
-              isDisabled={needsName && typedName.trim() !== event.name}
-              isPending={isBusy}
-              variant={status === 'danger' ? 'danger' : 'primary'}
-              onPress={() => {
-                void run();
-              }}
-            >
-              {confirm}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogDialog>
-      </AlertDialogContainer>
-    </AlertDialogBackdrop>
+      <Paragraph size="sm">{body}</Paragraph>
+      {needsName && (
+        <TextField fullWidth value={typedName} onChange={setTypedName}>
+          <Label>Type {event.name} to confirm</Label>
+          <Input />
+        </TextField>
+      )}
+      {problem && <Problem message={problem} />}
+    </ConfirmSheet>
   );
 }

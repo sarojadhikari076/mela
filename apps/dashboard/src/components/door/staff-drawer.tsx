@@ -2,18 +2,18 @@
 
 import {
   Button,
-  DrawerBody,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeading,
   Form,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
+  SheetHeading,
   toast,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, doorControllerAssign } from '@mela/api-client';
 import type { EventStaffList, EventStaffView } from '@mela/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { Problem, SheetPanel } from '@mela/ui';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -24,7 +24,6 @@ import {
   type MultiSelectOption,
 } from '../../shared/forms/form-multi-select-field';
 import { FormSelectField } from '../../shared/forms/form-select-field';
-import { SideDrawer } from '../../shared/side-drawer';
 
 const FORM_ID = 'staff-form';
 
@@ -93,11 +92,11 @@ export function StaffDrawer({
   const title = person ? `Gates for ${person.name}` : 'Add to this event';
 
   return (
-    <SideDrawer label={title} width="sm" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>{title}</DrawerHeading>
-      </DrawerHeader>
-      <DrawerBody>
+    <SheetPanel label={title} width="sm" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>{title}</SheetHeading>
+      </SheetHeader>
+      <SheetBody>
         <Form className="flex flex-col gap-4" id={FORM_ID} onSubmit={(event) => void save(event)}>
           {!person && (
             <FormSelectField
@@ -123,15 +122,15 @@ export function StaffDrawer({
           )}
           {problem && <Problem message={problem} />}
         </Form>
-      </DrawerBody>
-      <DrawerFooter>
+      </SheetBody>
+      <SheetFooter>
         <Button variant="tertiary" onPress={onClose}>
           Cancel
         </Button>
         <Button form={FORM_ID} isPending={isSubmitting} type="submit">
           {person ? 'Save' : 'Add to this event'}
         </Button>
-      </DrawerFooter>
-    </SideDrawer>
+      </SheetFooter>
+    </SheetPanel>
   );
 }

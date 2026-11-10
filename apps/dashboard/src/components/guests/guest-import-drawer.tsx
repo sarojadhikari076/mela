@@ -4,11 +4,11 @@ import { ArrowDownToLine, ArrowUpFromLine, FileText, PersonPlus } from '@gravity
 import {
   Button,
   Chip,
-  DrawerBody,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeading,
   Paragraph,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
+  SheetHeading,
   Spinner,
   Table,
   toast,
@@ -26,7 +26,7 @@ import {
   type GuestImportRow,
 } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
-import { Breakable, Problem } from '@mela/ui';
+import { Breakable, Problem, SheetPanel } from '@mela/ui';
 import { useEffect, useState } from 'react';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';
 import { useForm, useWatch } from 'react-hook-form';
@@ -35,7 +35,6 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
-import { SideDrawer } from '../../shared/side-drawer';
 
 import type { GuestTicket } from './guest-drawer';
 
@@ -276,11 +275,11 @@ export function GuestImportDrawer({
     preview !== null && preview.fileProblem === null && preview.ready > 0 && preview.fits;
 
   return (
-    <SideDrawer label="Upload guests" width="lg" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>Upload guests</DrawerHeading>
-      </DrawerHeader>
-      <DrawerBody className="flex flex-col gap-4">
+    <SheetPanel label="Upload guests" width="lg" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>Upload guests</SheetHeading>
+      </SheetHeader>
+      <SheetBody className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <Paragraph size="sm" className="text-muted">
             A CSV with First name, Last name, Email, Ticket, Quantity and Note columns. Only a name
@@ -368,8 +367,8 @@ export function GuestImportDrawer({
           </>
         )}
         {problem && <Problem message={problem} />}
-      </DrawerBody>
-      <DrawerFooter>
+      </SheetBody>
+      <SheetFooter>
         <Button variant="tertiary" onPress={onClose}>
           Cancel
         </Button>
@@ -383,7 +382,7 @@ export function GuestImportDrawer({
             ? `Add ${plural(preview.ready, 'guest', 'guests')}`
             : 'Add guests'}
         </Button>
-      </DrawerFooter>
-    </SideDrawer>
+      </SheetFooter>
+    </SheetPanel>
   );
 }

@@ -5,7 +5,7 @@ import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, eventLifecycleControllerSchedule } from '@mela/api-client';
 import type { EventView } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { FormSheet, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -14,7 +14,6 @@ import { z } from 'zod';
 import { browserApi } from '../../lib/browser/browser-api';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../../shared/forms/date-time-field';
-import { FormDialog } from '../../shared/forms/form-dialog';
 
 const formSchema = z.object({ publishAt: z.string().min(1, 'Choose when to publish') });
 
@@ -68,7 +67,7 @@ export function SchedulePublishDialog({
   }
 
   return (
-    <FormDialog title="Schedule publish" onClose={onClose}>
+    <FormSheet title="Schedule publish" onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
@@ -90,6 +89,6 @@ export function SchedulePublishDialog({
           )}
         </Button>
       </Form>
-    </FormDialog>
+    </FormSheet>
   );
 }

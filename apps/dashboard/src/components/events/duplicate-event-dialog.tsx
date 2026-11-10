@@ -5,7 +5,7 @@ import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, eventLifecycleControllerDuplicate } from '@mela/api-client';
 import { eventDuplicateSchema, type EventView } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormSheet, FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -15,7 +15,6 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { suggestCopyName, suggestCopyStart } from '../../lib/event-copy';
 import { wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../../shared/forms/date-time-field';
-import { FormDialog } from '../../shared/forms/form-dialog';
 
 const formSchema = eventDuplicateSchema.extend({
   startsAt: z.string().min(1, 'Choose when the event starts'),
@@ -68,7 +67,7 @@ export function DuplicateEventDialog({
   }
 
   return (
-    <FormDialog title="Duplicate event" onClose={onClose}>
+    <FormSheet title="Duplicate event" onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
@@ -95,6 +94,6 @@ export function DuplicateEventDialog({
           )}
         </Button>
       </Form>
-    </FormDialog>
+    </FormSheet>
   );
 }

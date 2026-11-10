@@ -5,14 +5,13 @@ import { Button, Form, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, poolsControllerCreate, poolsControllerUpdate } from '@mela/api-client';
 import { MAX_POOL_CAPACITY, type PoolView } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormSheet, FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { FormDialog } from '../../shared/forms/form-dialog';
 
 const CONFLICT = 'Someone else changed this pool. Close this and open it again.';
 
@@ -77,7 +76,7 @@ export function PoolDialog({ organizationId, eventId, pool, onClose }: PoolDialo
   }
 
   return (
-    <FormDialog title={pool ? 'Edit capacity pool' : 'Add capacity pool'} onClose={onClose}>
+    <FormSheet title={pool ? 'Edit capacity pool' : 'Add capacity pool'} onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
@@ -111,6 +110,6 @@ export function PoolDialog({ organizationId, eventId, pool, onClose }: PoolDialo
           )}
         </Button>
       </Form>
-    </FormDialog>
+    </FormSheet>
   );
 }

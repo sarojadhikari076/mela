@@ -3,12 +3,12 @@
 import { ArrowDownToLine } from '@gravity-ui/icons';
 import {
   Button,
-  DrawerBody,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerHeading,
   Form,
   Paragraph,
+  SheetBody,
+  SheetFooter,
+  SheetHeader,
+  SheetHeading,
   Spinner,
   toast,
 } from '@heroui/react';
@@ -30,7 +30,7 @@ import {
 } from '@mela/contracts';
 import { formatCount, formatPlural } from '@mela/i18n';
 import { formatAmount, parseAmount } from '@mela/pricing';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -38,7 +38,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
-import { SideDrawer } from '../../shared/side-drawer';
 
 import {
   batchSchema,
@@ -183,18 +182,18 @@ export function PromoCodeDrawer({
 
   if (generated) {
     return (
-      <SideDrawer label="Codes ready" width="md" onClose={onClose}>
-        <DrawerHeader>
-          <DrawerHeading>{formatPlural(generated.created, 'code')} ready</DrawerHeading>
-        </DrawerHeader>
-        <DrawerBody className="flex flex-col gap-3">
+      <SheetPanel label="Codes ready" width="md" onClose={onClose}>
+        <SheetHeader>
+          <SheetHeading>{formatPlural(generated.created, 'code')} ready</SheetHeading>
+        </SheetHeader>
+        <SheetBody className="flex flex-col gap-3">
           <Paragraph size="sm" className="text-muted">
             Download them to print or mail merge. You can find them again any time under{' '}
             {generated.name} in Promotions.
           </Paragraph>
           {problem && <Problem message={problem} />}
-        </DrawerBody>
-        <DrawerFooter className="flex-col items-stretch">
+        </SheetBody>
+        <SheetFooter className="flex-col items-stretch">
           <Button fullWidth isPending={isDownloading} onPress={() => void download(generated.name)}>
             {({ isPending }) => (
               <>
@@ -210,17 +209,17 @@ export function PromoCodeDrawer({
           <Button fullWidth variant="ghost" onPress={onClose}>
             Done
           </Button>
-        </DrawerFooter>
-      </SideDrawer>
+        </SheetFooter>
+      </SheetPanel>
     );
   }
 
   return (
-    <SideDrawer label={title} width="md" onClose={onClose}>
-      <DrawerHeader>
-        <DrawerHeading>{title}</DrawerHeading>
-      </DrawerHeader>
-      <DrawerBody>
+    <SheetPanel label={title} width="md" onClose={onClose}>
+      <SheetHeader>
+        <SheetHeading>{title}</SheetHeading>
+      </SheetHeader>
+      <SheetBody>
         <Form
           className="flex flex-col gap-4"
           id={FORM_ID}
@@ -273,8 +272,8 @@ export function PromoCodeDrawer({
             tickets={tickets}
           />
         </Form>
-      </DrawerBody>
-      <DrawerFooter className="flex-col items-stretch">
+      </SheetBody>
+      <SheetFooter className="flex-col items-stretch">
         {problem && <Problem message={problem} />}
         <Button fullWidth form={FORM_ID} type="submit" isPending={formState.isSubmitting}>
           {({ isPending }) => (
@@ -284,7 +283,7 @@ export function PromoCodeDrawer({
             </>
           )}
         </Button>
-      </DrawerFooter>
-    </SideDrawer>
+      </SheetFooter>
+    </SheetPanel>
   );
 }

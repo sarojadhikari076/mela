@@ -9,14 +9,6 @@ import {
   Pencil,
 } from '@gravity-ui/icons';
 import {
-  AlertDialogBackdrop,
-  AlertDialogBody,
-  AlertDialogContainer,
-  AlertDialogDialog,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogHeading,
-  AlertDialogIcon,
   Button,
   Description,
   DropdownItem,
@@ -37,7 +29,7 @@ import {
   refundsControllerCancel,
 } from '@mela/api-client';
 import type { OrderDetail } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { ConfirmSheet, Problem } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -83,60 +75,45 @@ function CancelDialog({ organizationId, order, onClose, onDone }: CancelDialogPr
   }
 
   return (
-    <AlertDialogBackdrop
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose();
-        }
+    <ConfirmSheet
+      cancel="Keep order"
+      confirm="Cancel order"
+      isPending={isBusy}
+      status="danger"
+      title={`Cancel ${order.code}?`}
+      onClose={onClose}
+      onConfirm={() => {
+        void cancel();
       }}
     >
-      <AlertDialogContainer>
-        <AlertDialogDialog aria-label="Cancel order">
-          <AlertDialogHeader>
-            <AlertDialogIcon status="danger" />
-            <AlertDialogHeading>Cancel {order.code}?</AlertDialogHeading>
-          </AlertDialogHeader>
-          <AlertDialogBody className="flex flex-col gap-3">
-            <Paragraph size="sm">
-              {order.tickets.length > 0
-                ? 'Every ticket stops working, and the buyer gets an email. '
-                : 'The buyer gets an email. '}
-              {order.total.amountMinor > 0 &&
-                'No money goes back. To return it, refund the order instead.'}
-            </Paragraph>
-            {hasUsedTickets && (
-              <Switch isSelected={overrideScanned} onChange={setOverrideScanned}>
-                <Switch.Content>
-                  <Switch.Control>
-                    <Switch.Thumb />
-                  </Switch.Control>
-                  <Label>Cancel used tickets too</Label>
-                </Switch.Content>
-              </Switch>
-            )}
-            <Switch isSelected={returnToSale} onChange={setReturnToSale}>
-              <Switch.Content>
-                <Switch.Control>
-                  <Switch.Thumb />
-                </Switch.Control>
-                <Label>Sell these places again</Label>
-              </Switch.Content>
-              <Description>Leave off if you’d rather keep them out of sale.</Description>
-            </Switch>
-            {problem && <Problem message={problem} />}
-          </AlertDialogBody>
-          <AlertDialogFooter>
-            <Button variant="tertiary" onPress={onClose}>
-              Keep order
-            </Button>
-            <Button isPending={isBusy} variant="danger" onPress={() => void cancel()}>
-              Cancel order
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogDialog>
-      </AlertDialogContainer>
-    </AlertDialogBackdrop>
+      <Paragraph size="sm">
+        {order.tickets.length > 0
+          ? 'Every ticket stops working, and the buyer gets an email. '
+          : 'The buyer gets an email. '}
+        {order.total.amountMinor > 0 &&
+          'No money goes back. To return it, refund the order instead.'}
+      </Paragraph>
+      {hasUsedTickets && (
+        <Switch isSelected={overrideScanned} onChange={setOverrideScanned}>
+          <Switch.Content>
+            <Switch.Control>
+              <Switch.Thumb />
+            </Switch.Control>
+            <Label>Cancel used tickets too</Label>
+          </Switch.Content>
+        </Switch>
+      )}
+      <Switch isSelected={returnToSale} onChange={setReturnToSale}>
+        <Switch.Content>
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+          <Label>Sell these places again</Label>
+        </Switch.Content>
+        <Description>Leave off if you’d rather keep them out of sale.</Description>
+      </Switch>
+      {problem && <Problem message={problem} />}
+    </ConfirmSheet>
   );
 }
 

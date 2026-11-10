@@ -118,9 +118,7 @@
 .surface,
 .bg-surface,
 .table-root,
-.drawer__dialog,
-.modal__dialog,
-.alert-dialog__dialog,
+.sheet__dialog,
 .popover,
 .select__popover,
 .autocomplete__popover,
@@ -171,26 +169,80 @@
   }
 
   /*
-   * An overlay's close button is positioned over its own header, and nothing reserves room for
-   * it, so a long title runs under the cross. The header stops short of it instead: 32px clears
-   * the 24px button at both paddings a dialog uses, `p-6` and the drawer's `p-4` on a phone.
+   * **A toast must not swallow a press meant for a sheet.** The preset puts the toast layer at
+   * `--z-index-toast`, one above `--z-index-overlay`, so a toast paints over any sheet. That is a
+   * fair default where a dialog is centred and a toast is at the bottom, because the two never
+   * meet. Here they always do: decision 410 moved every question and short form to the bottom
+   * edge, and on a phone every panel is there too, so a toast lands exactly on a sheet's footer
+   * buttons.
+   *
+   * It is not only a visual overlap -- a toast is `pointer-events-auto`, so it *swallows the
+   * click*. Sixteen browser tests failed on it, every one of them "subtree intercepts pointer
+   * events" on a confirm button, and a person cancelling an order moments after an action that
+   * raised a toast would have met the same dead button.
+   *
+   * Moving the toasts was the alternative, and `top end` is where they would have gone. It does
+   * not work: HeroUI 3.2.7's top placements never clear their entry offset in Chromium, so the
+   * toast rests at `translateY(-100%)`, 32px above the viewport, with `--toast-enter` back at 0%
+   * and the computed transform still -48px. Measured in the browser, not guessed.
+   *
+   * **It is fixed with `pointer-events`, not with `z-index`.** Raising the sheet above the toast
+   * layer looks like the obvious answer and it breaks dropdowns, which is worse than the bug: the
+   * token's own comment in `@heroui/styles` explains why. React Aria gives every popover-level
+   * overlay -- Select, Dropdown, Popover, Tooltip -- a hard-coded `z-index: 100000`, and
+   * modal-level overlays are set to *match* it rather than beat it, so that **portal mount order**
+   * decides what paints on top. That equality is load-bearing in both directions: a modal opened
+   * from a dropdown covers the closing dropdown, and a Select opened inside a sheet renders above
+   * the sheet. Give the sheet a higher number and every Select, date picker and menu inside one
+   * disappears underneath it.
+   *
+   * So the stacking is left exactly as HeroUI wrote it and only the interception is removed. The
+   * toast still paints over a sheet, which is the preset's intent and is fine for the second or
+   * two it lasts; it simply stops swallowing a press meant for the sheet. It cannot be dismissed
+   * by hand while a sheet is open, which is a fair price and ends when the sheet closes.
+   *
+   * `:not([data-closed])` so a sheet still playing its exit animation has already given the toast
+   * back.
    */
-  .drawer__dialog:has(> .drawer__close-trigger) .drawer__header,
-  .modal__dialog:has(> .modal__close-trigger) .modal__header,
-  .alert-dialog__dialog:has(> .alert-dialog__close-trigger) .alert-dialog__header {
-    @apply pe-8;
+  body:has(.sheet__overlay:not([data-closed])) .toast {
+    pointer-events: none;
   }
 
   /*
-   * That button is 24px, under the 44px doc 04 asks of a touch target, and on a phone it is the
-   * only way out of a full-screen drawer. The square keeps its size, so nothing moves and no
-   * layout shifts; an invisible `::after` widens only what a finger can hit, and only where the
-   * pointer is coarse. `.close-button` is already `relative`.
+   * **A sheet's cross, on the column everything else lines up on.** HeroUI pins it `top-3 right-3`
+   * while the parts below it are `px-5`, so the button sat 8px outside the heading and the fields
+   * -- visible as soon as a sheet is a form, which most of them are. The header's own gutter is
+   * the only edge in the box worth aligning to, and `top-3.5` centres the 32px square on the
+   * 28px line of the heading beside it.
+   */
+  .sheet__close-trigger {
+    @apply end-5 top-3.5;
+  }
+
+  /*
+   * Below the drag handle when there is one. A handle is `py-3` around a 5px bar, so the header
+   * starts about 29px down and its heading centres at 43px; the cross follows it rather than
+   * sitting on top of the grip.
+   */
+  .sheet__dialog:has(> .sheet__handle) > .sheet__close-trigger {
+    @apply top-7;
+  }
+
+  /*
+   * Nothing reserves room for a cross that is positioned over the header, so a long title runs
+   * under it. The header stops short instead: 40px clears the button and the gutter it sits in.
+   * Only where there is a cross -- a question has none, and its heading gets the full width.
+   */
+  .sheet__dialog:has(> .sheet__close-trigger) .sheet__header {
+    @apply pe-10;
+  }
+
+  /*
+   * That button is 24px, under the 44px doc 04 asks of a touch target. The square keeps its size,
+   * so nothing moves and no layout shifts; an invisible `::after` widens only what a finger can
+   * hit, and only where the pointer is coarse. `.close-button` is already `relative`.
    */
   @media (pointer: coarse) {
-    .drawer__close-trigger::after,
-    .modal__close-trigger::after,
-    .alert-dialog__close-trigger::after,
     .sheet__close-trigger::after {
       content: '';
       position: absolute;
@@ -274,25 +326,18 @@
   }
 
   /*
-   * **A close button on the column everything else lines up on.** Every overlay pads its dialog
-   * `p-6` and then pins its cross `absolute end-4 top-4`, so the button sits 8px outside the
-   * heading below it and the fields below that -- visible as soon as a drawer is a form, which
-   * is most of them. The dialog's own padding is the only edge in the box worth aligning to.
+   * A sheet's body scrolls, and its header and footer don't, so a form that is longer than the
+   * window keeps its title and its buttons in view. HeroUI already does that -- but only once
+   * React Aria has reported the sheet fully expanded, through `[data-expanded]`, which it works
+   * out with an `IntersectionObserver` on the panel. A sheet that is *taller* than its window
+   * never reaches a ratio of 1, so the flag never arrives and the body never scrolls.
    *
-   * Where a dialog changes that padding, it moves its own trigger with it: `side-drawer.tsx`
-   * goes full-bleed at `p-4` below `sm` and puts the cross at `end-4 top-4` there.
+   * Nothing here opens taller than the window: a panel is `h-full` against the right edge, and a
+   * bottom sheet is capped at `calc(100% - 2rem)`. This says so out loud, so a future sheet that
+   * sets its own height finds the floor rather than a body that silently won't scroll.
    */
-  .drawer__close-trigger,
-  .modal__close-trigger,
-  .alert-dialog__close-trigger {
-    @apply end-6 top-6;
-  }
-
-  /* And the header keeps that corner clear, whatever it puts in it. */
-  .drawer__header,
-  .modal__header,
-  .alert-dialog__header {
-    @apply pe-10;
+  .sheet__dialog {
+    @apply max-h-full;
   }
 }
 
