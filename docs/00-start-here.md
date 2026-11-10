@@ -58,7 +58,7 @@ what phase it's in and what comes next. Docs 19 and 20 hold the detail it points
 | Delivery | AI builds, the owner tests and inspects. Phases in sequence, with no dates |
 | Source control | One `main` branch, no PRs. The gate is open, and a push to `main` deploys |
 | Documentation | Markdown in `docs/`, in this repository |
-| Repository | Public, under the owner's personal GitHub account |
+| Repository | Private for now, under the owner's personal GitHub account. It goes public once the name is cleared (doc 16) |
 
 ## Non-negotiable engineering rules
 

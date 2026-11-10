@@ -2,7 +2,7 @@
   "name": "@mela/pricing",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "description": "Pure pricing and fee calculations. Money is an integer in minor units.",
   "type": "module",
   "exports": {

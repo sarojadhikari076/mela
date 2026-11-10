@@ -2,7 +2,7 @@
   "name": "@mela/dashboard",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "description": "Organiser dashboard and platform admin.",
   "type": "module",
   "scripts": {

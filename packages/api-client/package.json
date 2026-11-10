@@ -2,7 +2,7 @@
   "name": "@mela/api-client",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "description": "Typed API client generated from the OpenAPI document.",
   "type": "module",
   "exports": {

@@ -252,6 +252,23 @@ unless it says so. Delete a line when it is fixed.
 - **Thirty files are over the 300-line limit**, led by `event-form.tsx` (670), `platform-actions.tsx` (654), `platform-tables.tsx` (529) and `ticket-board.tsx` (494).
 - **About a hundred comments narrate how a bug was found** rather than state what must stay true, which is what doc 14 is for. Two were false and are fixed.
 
+### Contracts, emails, tooling and the docs themselves
+
+- **Inputs with no upper bound.** No email input has a maximum length, so up to the 1 MB body limit reaches the database and the mail provider; passwords on sign-in, the VAT number, the phone number and the timezone are unbounded before their own checks. Single-line names accept line breaks and other control characters, which go into email subjects, PDFs and CSV cells. One `emailInput` and one `singleLine` helper in `packages/contracts` would close both.
+- **Query schemas are `z.object`, so a misspelt filter is dropped in silence**: `…/orders/export?evnetId=…` exports every event's orders. Write bodies are `strictObject`; queries are not.
+- **A refund request can contradict itself**: `kind: 'FULL'` with an amount, or `'ITEMS'` naming nothing, passes the schema (`orders.ts`).
+- **Editing a buyer re-splits their name.** The order drawer receives `buyerName` only and splits it on the first space, so "Mary Jane" + "Watson" saves as "Mary" + "Jane Watson" when only the phone changed.
+- **A calendar file breaks on an emoji at column 74.** `calendar.ts` folds by UTF-16 unit, not octet, so a surrogate pair can be cut in two, which throws `URIError` in the storefront's order page. `DTSTAMP` is the event's start, not when the file was made.
+- **Email accent, danger and muted text keep their light colours in dark mode**, at 2.4:1 to 3.6:1 on the dark card (`blocks.tsx` `Eyebrow`, `FallbackLink`, the footer wordmark). Every email also links a Google Fonts stylesheet, which tells Google the reader's address in clients that fetch it, and the privacy page does not say so.
+- **Three emails state a number the code owns**: "your 15 minutes to pay", "this link works for 7 days", "if you look under 25".
+- **The erasure and data-export code emails have no fixture and no test.**
+- **`email-suggestion.ts` corrects real providers**: `gmx.com`, `mail.com`, `msn.com` and `mac.com` are each within two edits of a listed domain.
+- **`db-reset.sh` checks for a local database with a glob** that a remote address containing `@localhost:` later in it would pass. The drop itself runs inside the local container, but the migration step that follows would run against the remote.
+- **The Lighthouse budget for the event page's LCP is a warning only**, so it cannot fail a build however far it slips.
+- **Two dependency rules may never fire**: the storefront's ban on importing `packages/pricing` in checkout, and the door app's equivalent, match a path where a workspace import is reported by its package name. Not tested; add a throwaway import and run `pnpm boundaries`.
+- **Docs that describe what is planned as if built**: passkeys, API keys and a breached-password check (docs 05 and 09); full-text search, a payments table, instalments and seats in the data model diagram (doc 06); signed, expiring export links (doc 09); a staging environment and its promotion step (doc 10); box office, reports, exports, seating and assistant endpoints (doc 08). Doc 08 also omits six routes that exist and lists several twice. Doc 05 still names `mela.co.uk` and a browser that calls the API directly.
+- **The docs are long because they narrate.** Doc 14 averages 105 words a row and six rows pass 400; doc 19 is 1,245 lines; this file opens with a problem that is fixed. A row capped at about 60 words, with the investigation left to the commit message, would cut doc 14 by a third.
+
 ### Infrastructure
 
 - **GitHub Actions are pinned by tag, not by commit**, and nothing proposes dependency updates. Dependabot opens pull requests, which this repository does not use, so it waits on the owner.

@@ -38,7 +38,7 @@ const messageFor = (tag) =>
     : `Use HeroUI’s \`Heading level={${tag[1]}}\`, not a native \`${tag}\`. ` +
       'Long-form prose goes inside `Prose` instead.';
 
-const RESTRICTED_TAGS = TAGS.map((tag) => ({
+export const RESTRICTED_TAGS = TAGS.map((tag) => ({
   selector: `JSXOpeningElement[name.type='JSXIdentifier'][name.name='${tag}']`,
   message: messageFor(tag),
 }));

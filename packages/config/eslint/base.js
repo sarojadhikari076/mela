@@ -174,14 +174,10 @@ export const CHECKED_STANDARDS = {
 };
 
 /**
- * Doc 18's ratchets. Unlike `CHECKED_STANDARDS`, these did **not** measure zero, so each is a
- * warning rather than an error — and `lint-staged.config.mjs` runs `eslint --max-warnings 0` per
- * workspace on the files in a commit. So the whole repository stays green while the count falls,
- * and a file cannot be touched without being left clean. That is the mechanism slice 1 built, and
- * this is what it was built for.
- *
- * Each number below is what the rule measured on 6 November 2026. They only go down:
- * `ratchets.spec.js` in this package counts them again and fails if one rises.
+ * Doc 18's ratchets. Unlike `CHECKED_STANDARDS`, these did not measure zero, so each is a warning
+ * rather than an error. `scripts/lint-ratchet.mjs` records each file's count in
+ * `.eslint-ratchet.json` and fails when one rises, so the repository stays green while the
+ * total falls.
  */
 export const RATCHETED = {
   /**

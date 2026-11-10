@@ -119,15 +119,20 @@ function TicketStub({
   );
 }
 
-function calendarEventOf(order: OrderTickets, url: string): CalendarEvent {
+/**
+ * Never this page's own address: its fragment is the credential that opens the tickets, and a
+ * calendar entry is sent to Google in a query string, synced and shared. The entry points at
+ * where a buyer proves their email instead, as the confirmation email's does.
+ */
+function calendarEventOf(order: OrderTickets, origin: string): CalendarEvent {
   return {
     id: order.code,
     title: order.eventName,
     startsAt: order.startsAt,
     endsAt: order.endsAt,
     location: [order.venueName, order.venueAddress, order.city].join(', '),
-    description: `Your tickets, order ${order.code}: ${url}`,
-    url,
+    description: `Your tickets are order ${order.code}. Open them from your confirmation email.`,
+    url: `${origin}/find-tickets`,
   };
 }
 
@@ -167,7 +172,7 @@ export type OrderActionsProps = { order: OrderTickets };
 function OrderActions({ order }: OrderActionsProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const calendar = calendarEventOf(order, window.location.href);
+  const calendar = calendarEventOf(order, window.location.origin);
   const place = [order.venueName, order.venueAddress, order.city].join(', ');
   const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(toIcs(calendar))}`;
   const secondary = buttonVariants({ size: 'sm', variant: 'secondary' });

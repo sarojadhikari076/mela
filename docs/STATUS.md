@@ -24,7 +24,8 @@ area by area. Doc 18 holds what the first pass settled; nothing it rejected is r
   the 12-hour offline limit never arriving. Excluded by path. A failed scan no longer freezes it.
 - **API (416).** One refund can no longer stall the sweeper; calendar links no longer carry the
   order token; error logs print the error; an event manager's bell no longer 404s.
-- **CI** runs the lint ratchet and has job timeouts.
+- **CI** runs the lint ratchet and has job timeouts. The README and `SECURITY.md` no longer say
+  the product is undeployed; `load:oversell` sends the bodies the contract now requires.
 
 **Audit agents have read both apps and the API in full. What they found and is not yet fixed is
 in doc 20, "Found by the whole-repository pass"**, about 45 items.

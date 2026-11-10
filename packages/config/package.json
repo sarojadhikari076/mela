@@ -2,7 +2,7 @@
   "name": "@mela/config",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "description": "Shared TypeScript, ESLint and test configuration.",
   "type": "module",
   "scripts": {

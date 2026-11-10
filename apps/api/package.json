@@ -2,7 +2,7 @@
   "name": "@mela/api",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "description": "NestJS modular monolith: one codebase, an HTTP process and a worker process.",
   "type": "module",
   "imports": {

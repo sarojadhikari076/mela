@@ -2,7 +2,7 @@
   "name": "@mela/db",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "description": "Prisma schema, migrations and the database client.",
   "type": "module",
   "exports": {

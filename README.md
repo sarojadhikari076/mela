@@ -4,14 +4,14 @@
 
 A single-developer, production-intent SaaS: multi-tenant, real money, UK consumer and data law. Built as a modular monolith with the hard parts — not overselling a ticket, not charging twice, not leaking one organiser's data to another — enforced by the database rather than by good intentions.
 
-> **Status.** Feature-complete through Phase 3 of [the delivery plan](docs/12-roadmap-delivery-plan.md) and running locally. **Not yet deployed**, and no real money has moved. Payment plans, reserved seating and the AI assistant are designed but **not built** — see [What's built](#whats-built). [`docs/STATUS.md`](docs/STATUS.md) is the live state.
+> **Status.** Feature-complete through Phase 3 of [the delivery plan](docs/12-roadmap-delivery-plan.md) and **deployed** on `melatickets.com`: paid checkout, the ticket email and a scan at the door have each been run end to end there, in Stripe test mode. Payment plans, reserved seating and the AI assistant are designed but **not built** — see [What's built](#whats-built). [`docs/STATUS.md`](docs/STATUS.md) is the live state.
 
 |                 |                                                                                                                             |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | **Stack**       | TypeScript 6 · NestJS 11 · Next.js 16 · React 19 · PostgreSQL 18 + Prisma 7 · Redis + BullMQ · Stripe Connect · Better Auth |
-| **Scale of it** | 1,103 TypeScript files · 45 tables · 42 migrations · 165 API operations                                                     |
-| **Tested by**   | 104 unit specs · 54 integration suites against real Postgres, PgBouncer and Redis · 30 browser specs                        |
-| **Decisions**   | [363 recorded](docs/14-decision-log.md), with the rejected options and why                                                  |
+| **Scale of it** | 1,052 TypeScript files · 45 tables · 44 migrations · 165 API operations                                                     |
+| **Tested by**   | 80 unit spec files · 54 integration suites against real Postgres, PgBouncer and Redis · 31 browser specs                    |
+| **Decisions**   | [416 recorded](docs/14-decision-log.md), with the rejected options and why                                                  |
 | **Licence**     | [AGPL-3.0](LICENSE)                                                                                                         |
 
 ---
@@ -117,7 +117,7 @@ Module boundaries aren't a convention here; [`module-tables.spec.ts`](apps/api/s
 
 The marketing site says "Coming soon" for anything in the right-hand column. [`docs/20-known-problems.md`](docs/20-known-problems.md) is the full register of what's unfinished, deliberately left out, or waiting on me.
 
-**The one thing a reader should know:** the server side of paid checkout is covered by integration tests against a Stripe fake, but the _browser_ half — Stripe Elements, the Pay button, Apple and Google Pay — has never run, because the seeded organisation isn't a real Stripe account. That needs a Stripe test-mode account, and it's the first item at the release gate.
+**The one thing a reader should know:** the product has been proved in Stripe test mode, on the deployment and by the integration suite against a Stripe fake. No real payment has been taken, and the oversell load test has been run locally and not yet against the deployment.
 
 ---
 
@@ -146,7 +146,7 @@ Sign in as `admin@mela.com` / `Admin@123`. The seed keeps one event in each stat
 
 ## Quality gates
 
-Every one of these runs in CI on each push, and most run in the commit hook on the files you touched.
+All but the load test run in CI on each push, and most run in the commit hook on the files you touched. `pnpm load:oversell` needs a running stack and is run by hand.
 
 | Command                         | What it holds                                                                                                                                             |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |

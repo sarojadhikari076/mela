@@ -136,6 +136,8 @@ export default function ({ slug, ticketTypeId }) {
     JSON.stringify({
       eventSlug: slug,
       clientKey: uuid(),
+      // One per buyer, as each real browser has its own.
+      deviceKey: uuid(),
       lines: [{ ticketTypeId, quantity: 1, choiceIds: [] }],
     }),
     {
@@ -178,6 +180,7 @@ export default function ({ slug, ticketTypeId }) {
       country: 'GB',
       ageConfirmed: false,
       answers: [],
+      attendees: [],
     }),
     params,
   );

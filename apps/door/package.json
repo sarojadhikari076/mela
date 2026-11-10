@@ -2,7 +2,7 @@
   "name": "@mela/door",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "description": "The door scanner: an installable app that scans tickets, online and off.",
   "type": "module",
   "scripts": {

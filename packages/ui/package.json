@@ -2,7 +2,7 @@
   "name": "@mela/ui",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "description": "Theme, tokens and shared components.",
   "type": "module",
   "exports": {

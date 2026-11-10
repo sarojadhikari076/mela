@@ -24,9 +24,9 @@ in the fix's commit; if you'd rather not be named, that's fine too.
 In scope is the code in this repository: the API, the three web apps, the shared packages, and the
 infrastructure definitions.
 
-**There is no deployment yet.** Nothing here is running on the internet, so there is no live site to
-test against. If and when there is, this section will name it, and testing will be limited to that
-environment.
+**The deployment at `melatickets.com` is in scope for reports and out of scope for testing.** It is
+one environment holding real organisers' data, so please reproduce a problem on your own copy,
+which `pnpm dev` starts in one command with seeded data, and report what you found there.
 
 Out of scope, and please don't do it:
 
