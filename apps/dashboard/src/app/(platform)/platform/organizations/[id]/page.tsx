@@ -1,6 +1,7 @@
 import { Alert, Chip, Paragraph } from '@heroui/react';
 import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
 import {
+  HOME_TIME_ZONE,
   formatCount,
   formatDate,
   formatDateTime,
@@ -23,7 +24,7 @@ import { PageHeader } from '../../../../../shared/shell/page-header';
 
 export const metadata: Metadata = { title: 'Organisation · Platform · Mela' };
 
-const LONDON = { timeZone: 'Europe/London' };
+const LONDON = { timeZone: HOME_TIME_ZONE };
 
 export type PlatformOrganizationPageProps = {
   params: Promise<{ id: string }>;

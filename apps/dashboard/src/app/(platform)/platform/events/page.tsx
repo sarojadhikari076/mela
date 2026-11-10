@@ -1,5 +1,5 @@
 import { EVENT_STATUSES, listPlatformEventsQuerySchema } from '@mela/contracts';
-import { formatLongDate } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatLongDate } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { EventsTable } from '../../../../components/platform/platform-tables';
@@ -77,7 +77,7 @@ export default async function PlatformEventsPage({ searchParams }: PlatformEvent
             ...page,
             items: page.items.map((event) => ({
               ...event,
-              when: formatLongDate(event.startsAt, { timeZone: 'Europe/London' }),
+              when: formatLongDate(event.startsAt, { timeZone: HOME_TIME_ZONE }),
             })),
           }}
           webUrl={process.env.WEB_URL ?? ''}

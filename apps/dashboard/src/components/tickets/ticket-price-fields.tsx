@@ -1,6 +1,7 @@
 'use client';
 
 import { Label, Paragraph, Radio, RadioGroup } from '@heroui/react';
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
   MAX_PRICE_MINOR,
   TICKET_KINDS,
@@ -19,7 +20,7 @@ import { FormSection } from '../../shared/forms/form-section';
 
 import type { TicketFormValues } from './ticket-form';
 
-const CURRENCY = 'GBP';
+const CURRENCY = DEFAULT_CURRENCY;
 
 const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
 

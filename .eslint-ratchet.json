@@ -4,7 +4,7 @@
     "A count may fall and may not rise. Refresh with `pnpm lint:ratchet` after fixing some,",
     "and the diff is the evidence that they went down. See scripts/lint-ratchet.mjs."
   ],
-  "total": 269,
+  "total": 267,
   "files": {
     "apps/api/src/modules/catalog/domain/basket.spec.ts": 1,
     "apps/api/src/modules/catalog/infrastructure/ticket-types.repository.ts": 1,
@@ -138,7 +138,6 @@
     "apps/web/src/components/my-data.tsx": 1,
     "apps/web/src/components/option-field.tsx": 2,
     "apps/web/src/components/order-tickets.tsx": 2,
-    "packages/api-client/src/index.ts": 2,
     "packages/contracts/src/catalog.ts": 1,
     "packages/contracts/src/orders.ts": 1,
     "packages/contracts/src/platform.ts": 1,

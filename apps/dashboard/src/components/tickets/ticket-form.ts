@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
   MAX_MINIMUM_AGE,
   MAX_PER_ORDER,
@@ -18,7 +19,7 @@ import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { NO_SELECTION } from '../../shared/forms/form-select-field';
 
-const CURRENCY = 'GBP';
+const CURRENCY = DEFAULT_CURRENCY;
 
 const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
 

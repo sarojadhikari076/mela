@@ -1,7 +1,7 @@
 import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
 import { Chip, Paragraph } from '@heroui/react';
 import type { PlatformSystem } from '@mela/contracts';
-import { formatCount, formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatCount, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { QueueTable } from '../../../../components/platform/queue-table';
@@ -14,7 +14,7 @@ import { PageHeader } from '../../../../shared/shell/page-header';
 
 export const metadata: Metadata = { title: 'System · Platform · Mela' };
 
-const LONDON = { timeZone: 'Europe/London' };
+const LONDON = { timeZone: HOME_TIME_ZONE };
 
 export type StatusProps = { isUp: boolean; up: string; down: string };
 

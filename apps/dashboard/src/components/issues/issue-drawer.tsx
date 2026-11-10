@@ -24,7 +24,7 @@ import {
   type IssueDetail,
   type IssueKind,
 } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import { Breakable, SheetPanel } from '@mela/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
@@ -45,8 +45,6 @@ import { Composer, Thread } from './issue-thread';
 import { Triage } from './issue-triage';
 
 const ISSUE_PARAM = 'issue';
-const LONDON = 'Europe/London';
-
 const LINK_CANDIDATES = 50;
 
 /** Lost and found are each other's candidates. Nothing else is matched. */
@@ -221,7 +219,9 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
               {issue.item && <Fact label="Item">{issue.item}</Fact>}
               {issue.location && <Fact label="Where">{issue.location}</Fact>}
               {issue.when && <Fact label="When">{issue.when}</Fact>}
-              <Fact label="Reported">{formatDateTime(issue.createdAt, { timeZone: LONDON })}</Fact>
+              <Fact label="Reported">
+                {formatDateTime(issue.createdAt, { timeZone: HOME_TIME_ZONE })}
+              </Fact>
               {issue.orderId && issue.orderCode && (
                 <Fact label="Order">
                   <NextLink

@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
   MAX_POOL_CAPACITY,
   MAX_PRICE_MINOR,
@@ -17,7 +18,7 @@ import { z } from 'zod';
  * form, because that is what someone types, and `toInput` is the one place they become minor units
  * — so the drawer never does arithmetic on them.
  */
-const CURRENCY = 'GBP';
+const CURRENCY = DEFAULT_CURRENCY;
 export const FORM_ID = 'option-form';
 export const CONFLICT = 'Someone else changed this option. Close this and open it again.';
 export const CHECK_FIELDS = 'Check the fields marked in red.';

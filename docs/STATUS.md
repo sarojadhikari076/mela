@@ -24,6 +24,10 @@ first pass settled; nothing it rejected is reopened.
   two missing indexes added, one redundant index dropped, `checkout_status` renamed to match the
   other enums. **It runs on the next deploy.** Applied to the dev database already.
 
+- **Shared packages (414).** `'GBP'` and `'Europe/London'` are each spelled once and lint-guarded
+  in the apps; `Intl` formatters are cached; the API client is seven modules instead of one.
+  `packages/contracts`, `emails` and `config` are **not read yet**.
+
 **Still open from before this pass:** `issues.spec.ts` fails in the gate on a drawer control torn
 down by its own save (doc 20); 412's live-beat fix is committed and **not yet pushed**.
 
@@ -31,7 +35,7 @@ down by its own save (doc 20); 412's live-beat fix is committed and **not yet pu
 
 ## Next step
 
-**Continue the pass at the shared packages**, then the API module by module. When every area is
+**Finish the shared packages** (`contracts`, `emails`, `config`), then the API module by module. When every area is
 done: `check`, `coverage`, `test:e2e`, `build`, then the owner decides when to push. Still waiting
 behind it, none started: the `issues.spec.ts` suspect, **the oversell gate** (an organiser account
 on the deployment with **2FA off**, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), **Outlook
@@ -63,8 +67,8 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Whole-repository pass, database area: tenant-pinned foreign keys, vocabulary CHECKs, two
-  indexes. 413.
+- Whole-repository pass, database and shared packages: tenant-pinned foreign keys, vocabulary
+  CHECKs, one home each for the currency and the home timezone. 413, 414.
 - Found why CI went red on the sheets push and fixed it: a live beat no longer throws away a
   navigation the person asked for. 412.
 - A **page rail** under the header says a page is coming: indeterminate per 341, fed by a counted

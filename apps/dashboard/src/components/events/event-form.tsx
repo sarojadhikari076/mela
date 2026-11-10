@@ -12,6 +12,7 @@ import {
 import { Button, Card, Form, Paragraph, Spinner, Tabs, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, eventsControllerCreate, eventsControllerUpdate } from '@mela/api-client';
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
   DEFAULT_TIMEZONE,
   EVENT_SUMMARY_MAX_LENGTH,
@@ -124,7 +125,7 @@ const REFUND_OPTIONS = [
 const FEE_OPTIONS = FEE_MODES.map((value) => ({ value, label: FEE_MODE_LABELS[value] }));
 
 const EXAMPLE_PRICE_MINOR = 2000;
-const CURRENCY = 'GBP';
+const CURRENCY = DEFAULT_CURRENCY;
 
 /** Worked out by the same code as the real prices, so the example can't drift from them. */
 function feeExample(feeMode: EventFormValues['feeMode']): string {

@@ -14,13 +14,11 @@ import {
 } from '@heroui/react';
 import { attempt, issuesControllerAddMessage } from '@mela/api-client';
 import { ISSUE_TEXT_MAX, issueDetailSchema, type IssueDetail } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import { Problem } from '@mela/ui';
 import { useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-
-const LONDON = 'Europe/London';
 
 export type ThreadProps = { issue: IssueDetail };
 
@@ -39,7 +37,7 @@ export function Thread({ issue }: ThreadProps) {
       {issue.messages.map((message) =>
         message.authorType === 'SYSTEM' ? (
           <li key={message.id} className="text-xs text-muted">
-            {message.body} · {formatDateTime(message.createdAt, { timeZone: LONDON })}
+            {message.body} · {formatDateTime(message.createdAt, { timeZone: HOME_TIME_ZONE })}
             {message.isInternal && ' · Team only'}
           </li>
         ) : (
@@ -60,7 +58,7 @@ export function Thread({ issue }: ThreadProps) {
                 : message.isInternal
                   ? 'Note for the team'
                   : 'Reply'}
-              <span>· {formatDateTime(message.createdAt, { timeZone: LONDON })}</span>
+              <span>· {formatDateTime(message.createdAt, { timeZone: HOME_TIME_ZONE })}</span>
             </span>
             <Paragraph size="sm" className="whitespace-pre-line break-words">
               {message.body}

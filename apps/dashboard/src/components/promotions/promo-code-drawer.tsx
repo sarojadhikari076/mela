@@ -20,6 +20,7 @@ import {
   promoCodesControllerGenerate,
   promoCodesControllerUpdate,
 } from '@mela/api-client';
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
   MAX_PROMO_BATCH,
   type PromoBatchInput,
@@ -109,7 +110,7 @@ export function PromoCodeDrawer({
     const terms = {
       discountType: values.discountType,
       value: parseAmount(values.value) ?? 0,
-      currency: promoCode?.currency ?? ('GBP' as const),
+      currency: promoCode?.currency ?? DEFAULT_CURRENCY,
       ticketTypeIds: values.ticketTypeIds,
       startsAt: toInstant(values.startsAt),
       endsAt: toInstant(values.endsAt),

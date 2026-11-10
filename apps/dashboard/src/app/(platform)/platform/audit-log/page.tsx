@@ -1,5 +1,5 @@
 import { listPlatformAuditQuerySchema } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { AuditTable } from '../../../../components/platform/platform-tables';
@@ -48,7 +48,7 @@ export default async function PlatformAuditPage({ searchParams }: PlatformAuditP
             ...page,
             items: page.items.map((entry) => ({
               ...entry,
-              when: formatDateTime(entry.createdAt, { timeZone: 'Europe/London' }),
+              when: formatDateTime(entry.createdAt, { timeZone: HOME_TIME_ZONE }),
             })),
           }}
         />

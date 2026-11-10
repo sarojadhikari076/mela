@@ -1,6 +1,13 @@
 import { Calendar, ChartAreaStacked, Receipt } from '@gravity-ui/icons';
 import { roleCan, type EventView, type SalesTrend } from '@mela/contracts';
-import { formatCount, formatDateTime, formatLongDate, formatMoney, formatPlural } from '@mela/i18n';
+import {
+  HOME_TIME_ZONE,
+  formatCount,
+  formatDateTime,
+  formatLongDate,
+  formatMoney,
+  formatPlural,
+} from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
@@ -273,7 +280,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                     <span className="shrink-0 text-right">
                       <span className="block text-sm tabular-nums">{formatMoney(total)}</span>
                       <span className="block text-xs text-muted">
-                        {formatDateTime(paidAt, { timeZone: 'Europe/London' })}
+                        {formatDateTime(paidAt, { timeZone: HOME_TIME_ZONE })}
                       </span>
                     </span>
                   </NextLink>

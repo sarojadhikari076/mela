@@ -1,5 +1,5 @@
 import { AUDIT_CATEGORIES, listAuditQuerySchema } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { AuditLogTable } from '../../../components/audit/audit-log-table';
@@ -54,7 +54,7 @@ export default async function AuditLogPage({ searchParams }: AuditLogPageProps) 
             ...log,
             items: log.items.map((entry) => ({
               ...entry,
-              when: formatDateTime(entry.at, { timeZone: 'Europe/London' }),
+              when: formatDateTime(entry.at, { timeZone: HOME_TIME_ZONE }),
             })),
           }}
         />

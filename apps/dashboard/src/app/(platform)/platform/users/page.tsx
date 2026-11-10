@@ -1,5 +1,5 @@
 import { listPlatformUsersQuerySchema } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { UsersTable } from '../../../../components/platform/platform-tables';
@@ -48,7 +48,7 @@ export default async function PlatformUsersPage({ searchParams }: PlatformUsersP
             items: page.items.map((user) => ({
               ...user,
               when: user.lastSignInAt
-                ? formatDateTime(user.lastSignInAt, { timeZone: 'Europe/London' })
+                ? formatDateTime(user.lastSignInAt, { timeZone: HOME_TIME_ZONE })
                 : 'Never',
             })),
           }}

@@ -4,6 +4,7 @@ import { FloppyDisk } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerSetVatSettings } from '@mela/api-client';
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
   VAT_RATES_BP,
   vatNumberSchema,
@@ -22,7 +23,7 @@ import { browserApi } from '../../lib/browser/browser-api';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 
-const CURRENCY = 'GBP';
+const CURRENCY = DEFAULT_CURRENCY;
 const EXAMPLE_PRICE_MINOR = 2400;
 const DEFAULT_RATE_BP = VAT_RATES_BP[0];
 

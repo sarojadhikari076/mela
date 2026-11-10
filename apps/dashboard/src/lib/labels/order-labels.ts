@@ -6,6 +6,7 @@ import type {
   RefundReason,
 } from '@mela/contracts';
 import {
+  DEFAULT_CURRENCY,
   ORDER_STATUS_LABELS,
   ORDER_STATUSES,
   REFUND_REASONS,
@@ -95,7 +96,7 @@ export function describeOrderEvent(
 ): { title: string; detail: string | null } {
   const amount = formatMoney({
     amountMinor: Number(data.amountMinor ?? data.totalMinor ?? 0),
-    currency: SUPPORTED_CURRENCIES.find((known) => known === currency) ?? 'GBP',
+    currency: SUPPORTED_CURRENCIES.find((known) => known === currency) ?? DEFAULT_CURRENCY,
   });
 
   switch (type) {

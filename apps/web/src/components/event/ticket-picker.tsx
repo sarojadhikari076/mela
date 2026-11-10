@@ -3,6 +3,7 @@
 import { ArrowRight, Minus, Plus, Ticket } from '@gravity-ui/icons';
 import { Button, buttonVariants, Paragraph, Spinner } from '@heroui/react';
 import { attempt, checkoutsControllerCreate } from '@mela/api-client';
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import type { PublicAddOn, PublicTicket } from '@mela/contracts';
 import { formatMoney, formatPlural } from '@mela/i18n';
 import {
@@ -41,7 +42,7 @@ import { BotCheck } from '../bot-check';
 const OptionField = dynamic(async () => (await import('../option-field')).OptionField);
 import { StickyActionBar } from '../sticky-action-bar';
 
-const asPounds = (amountMinor: number) => formatMoney({ amountMinor, currency: 'GBP' });
+const asPounds = (amountMinor: number) => formatMoney({ amountMinor, currency: DEFAULT_CURRENCY });
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.

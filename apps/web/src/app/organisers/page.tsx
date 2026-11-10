@@ -13,6 +13,7 @@ import {
   Ticket,
 } from '@gravity-ui/icons';
 import { Heading, Paragraph } from '@heroui/react';
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 import type { Metadata } from 'next';
@@ -39,7 +40,7 @@ import {
 
 const { percentBp, fixedMinor, capMinor } = STANDARD_FEE_SCHEDULE;
 const FEE = `${String(percentBp / 100)}% + ${String(fixedMinor)}p`;
-const CAP = formatMoney({ amountMinor: capMinor, currency: 'GBP' });
+const CAP = formatMoney({ amountMinor: capMinor, currency: DEFAULT_CURRENCY });
 
 export const metadata: Metadata = {
   title: 'Ticketing for festivals and independent events',

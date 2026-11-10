@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
   type AuditCategory,
   type AuditEntry,
@@ -41,7 +42,7 @@ function payoutName(values: AuditEntry['before']): string {
 }
 
 function moneyName(values: AuditEntry['after']): string {
-  return formatMoney({ amountMinor: Number(values?.amountMinor ?? 0), currency: 'GBP' });
+  return formatMoney({ amountMinor: Number(values?.amountMinor ?? 0), currency: DEFAULT_CURRENCY });
 }
 
 const EXPORT_NAMES: Record<string, [one: string, many: string]> = {

@@ -1,7 +1,8 @@
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import type { SalesPoint } from '@mela/contracts';
 import { formatCount, formatDayMonth, formatMoney, formatMoneyCompact } from '@mela/i18n';
 
-const CURRENCY = 'GBP';
+const CURRENCY = DEFAULT_CURRENCY;
 const money = (amountMinor: number) => ({ amountMinor, currency: CURRENCY });
 
 const count = (value: number) => formatCount(value);

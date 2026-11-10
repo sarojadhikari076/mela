@@ -1,5 +1,5 @@
 import { listPlatformOrdersQuerySchema } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { OrdersTable } from '../../../../components/platform/platform-tables';
@@ -35,7 +35,7 @@ export default async function PlatformOrdersPage({ searchParams }: PlatformOrder
             ...page,
             items: page.items.map((order) => ({
               ...order,
-              when: formatDateTime(order.paidAt, { timeZone: 'Europe/London' }),
+              when: formatDateTime(order.paidAt, { timeZone: HOME_TIME_ZONE }),
             })),
           }}
         />

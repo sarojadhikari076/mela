@@ -4,7 +4,7 @@ import {
   ORGANIZATION_ROLE_LABELS,
   PLATFORM_ROLE_LABELS,
 } from '@mela/contracts';
-import { formatDate, formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDate, formatDateTime } from '@mela/i18n';
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
@@ -20,7 +20,7 @@ import { PageHeader } from '../../../../../shared/shell/page-header';
 
 export const metadata: Metadata = { title: 'Person · Platform · Mela' };
 
-const LONDON = { timeZone: 'Europe/London' };
+const LONDON = { timeZone: HOME_TIME_ZONE };
 
 export type PlatformUserPageProps = { params: Promise<{ id: string }> };
 

@@ -1,6 +1,6 @@
 import { Persons } from '@gravity-ui/icons';
 import { listAudienceQuerySchema } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
 import { AudienceTable } from '../../../components/orders/audience-table';
@@ -58,7 +58,7 @@ export default async function AudiencePage({ searchParams }: AudiencePageProps) 
             ...audience,
             items: audience.items.map((buyer) => ({
               ...buyer,
-              when: formatDateTime(buyer.lastOrderAt, { timeZone: 'Europe/London' }),
+              when: formatDateTime(buyer.lastOrderAt, { timeZone: HOME_TIME_ZONE }),
             })),
           }}
         />

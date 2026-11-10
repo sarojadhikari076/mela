@@ -16,7 +16,7 @@ import {
   type ReporterIssue,
   type ReporterMessageInput,
 } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import { EmptyState, FormTextField, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -27,8 +27,6 @@ import { useForm } from 'react-hook-form';
 import { browserApi } from '../../lib/browser-api';
 
 /** UK-first (doc 00). Reporters have no saved timezone, and the event's isn't sent to them. */
-const LONDON = 'Europe/London';
-
 const STATUS_COLORS: Record<ReporterIssue['status'], 'default' | 'warning' | 'success'> = {
   OPEN: 'warning',
   IN_PROGRESS: 'warning',
@@ -179,7 +177,7 @@ export function FollowIssue() {
         {[
           ['Item', issue.item],
           ['Where', issue.location],
-          ['Reported', formatDateTime(issue.createdAt, { timeZone: LONDON })],
+          ['Reported', formatDateTime(issue.createdAt, { timeZone: HOME_TIME_ZONE })],
         ]
           .filter(([, value]) => value)
           .map(([label, value]) => (
@@ -212,7 +210,7 @@ export function FollowIssue() {
             {issue.messages.map((message) =>
               message.authorType === 'SYSTEM' ? (
                 <li key={message.id} className="text-center text-xs text-muted">
-                  {message.body} · {formatDateTime(message.createdAt, { timeZone: LONDON })}
+                  {message.body} · {formatDateTime(message.createdAt, { timeZone: HOME_TIME_ZONE })}
                 </li>
               ) : (
                 <li
@@ -225,7 +223,7 @@ export function FollowIssue() {
                 >
                   <span className="text-xs text-muted">
                     {message.authorType === 'REPORTER' ? 'You' : issue.organiserName} ·{' '}
-                    {formatDateTime(message.createdAt, { timeZone: LONDON })}
+                    {formatDateTime(message.createdAt, { timeZone: HOME_TIME_ZONE })}
                   </span>
                   <Paragraph className="whitespace-pre-line break-words">{message.body}</Paragraph>
                 </li>

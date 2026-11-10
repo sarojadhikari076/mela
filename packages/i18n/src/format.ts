@@ -4,34 +4,76 @@ const DEFAULT_LOCALE = 'en-GB';
 /** Where a time with no event of its own is shown, since Mela is UK-first. */
 export const HOME_TIME_ZONE = 'Europe/London';
 
-export function formatMoney(value: Money, locale: string = DEFAULT_LOCALE): string {
-  const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency: value.currency });
-  const { maximumFractionDigits = 0 } = formatter.resolvedOptions();
+/**
+ * Building an `Intl` formatter costs far more than using one, and a table formats the same shape
+ * once per row. Each distinct set of options is built once and kept; there are a few dozen at most.
+ */
+const numberFormats = new Map<string, Intl.NumberFormat>();
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
-  return formatter.format(value.amountMinor / 10 ** maximumFractionDigits);
+function numberFormat(locale: string, options: Intl.NumberFormatOptions = {}): Intl.NumberFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  const known = numberFormats.get(key);
+
+  if (known) {
+    return known;
+  }
+
+  const made = new Intl.NumberFormat(locale, options);
+
+  numberFormats.set(key, made);
+
+  return made;
+}
+
+function dateFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  const known = dateFormats.get(key);
+
+  if (known) {
+    return known;
+  }
+
+  const made = new Intl.DateTimeFormat(locale, options);
+
+  dateFormats.set(key, made);
+
+  return made;
+}
+
+/** Minor units as the currency's own major unit: 1250 is 12.5 in pounds and 1250 in yen. */
+function inMajorUnits({ amountMinor, currency }: Money, locale: string): number {
+  const { maximumFractionDigits = 0 } = numberFormat(locale, {
+    style: 'currency',
+    currency,
+  }).resolvedOptions();
+
+  return amountMinor / 10 ** maximumFractionDigits;
+}
+
+export function formatMoney(value: Money, locale: string = DEFAULT_LOCALE): string {
+  return numberFormat(locale, { style: 'currency', currency: value.currency }).format(
+    inMajorUnits(value, locale),
+  );
 }
 
 /** For an axis or a tight headline, where £154k reads faster than £154,300.50. */
 export function formatMoneyCompact(value: Money, locale: string = DEFAULT_LOCALE): string {
-  const formatter = new Intl.NumberFormat(locale, {
+  return numberFormat(locale, {
     style: 'currency',
     currency: value.currency,
     notation: 'compact',
     maximumFractionDigits: 1,
-  });
-
-  return formatter.format(value.amountMinor / 100);
+  }).format(inMajorUnits(value, locale));
 }
 
 export function formatCount(value: number, locale: string = DEFAULT_LOCALE): string {
-  return new Intl.NumberFormat(locale).format(value);
+  return numberFormat(locale).format(value);
 }
 
 /** Takes a share from 0 to 1. */
 export function formatPercent(share: number, locale: string = DEFAULT_LOCALE): string {
-  return new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(
-    share,
-  );
+  return numberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(share);
 }
 
 /** "1 ticket", "1,240 tickets". Pass `plural` where adding an s isn't right. */
@@ -41,7 +83,7 @@ export function formatPlural(count: number, singular: string, plural = `${singul
 
 /** For dates with no event to take a timezone from, in the UK's time. */
 export function formatDate(value: Date | string, locale: string = DEFAULT_LOCALE): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: HOME_TIME_ZONE }).format(
+  return dateFormat(locale, { dateStyle: 'medium', timeZone: HOME_TIME_ZONE }).format(
     new Date(value),
   );
 }
@@ -52,7 +94,7 @@ export function formatDateTime(
   value: Date | string,
   { timeZone, locale = DEFAULT_LOCALE }: ZonedOptions,
 ): string {
-  return new Intl.DateTimeFormat(locale, {
+  return dateFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone,
@@ -68,7 +110,7 @@ export function formatLongDate(
   value: Date | string,
   { timeZone, locale = DEFAULT_LOCALE }: ZonedOptions,
 ): string {
-  return new Intl.DateTimeFormat(locale, {
+  return dateFormat(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -81,7 +123,7 @@ export function formatTime(
   value: Date | string,
   { timeZone, locale = DEFAULT_LOCALE }: ZonedOptions,
 ): string {
-  return new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone }).format(new Date(value));
+  return dateFormat(locale, { timeStyle: 'short', timeZone }).format(new Date(value));
 }
 
 /** "2 Jul", for a chart's axis. */
@@ -89,9 +131,7 @@ export function formatDayMonth(
   value: Date | string,
   { timeZone, locale = DEFAULT_LOCALE }: ZonedOptions,
 ): string {
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone }).format(
-    new Date(value),
-  );
+  return dateFormat(locale, { day: 'numeric', month: 'short', timeZone }).format(new Date(value));
 }
 
 /**
@@ -113,7 +153,7 @@ const ZERO_OFFSET = /^GMT[+-]0(?::00)?$/;
  * future divergence fails a test instead of a page.
  */
 function timeZoneName(value: Date | string, timeZone: string, locale: string): string {
-  const parts = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'short' }).formatToParts(
+  const parts = dateFormat(locale, { timeZone, timeZoneName: 'short' }).formatToParts(
     new Date(value),
   );
   const name = parts.find((part) => part.type === 'timeZoneName')?.value ?? timeZone;
