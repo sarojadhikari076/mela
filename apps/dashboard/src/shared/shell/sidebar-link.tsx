@@ -1,12 +1,12 @@
 'use client';
 
 import { TooltipContent, TooltipRoot } from '@heroui/react';
-import NextLink from 'next/link';
+import type NextLink from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { Focusable } from 'react-aria-components';
 
 import type { NavIcon } from '../../lib/navigation';
-import { HoverPrefetchLink } from '../hover-prefetch-link';
+import { AppLink } from '../app-link';
 
 import { useSidebar } from './sidebar-state';
 
@@ -22,7 +22,7 @@ export type SidebarLinkProps = {
   icon?: NavIcon;
   isCurrent: boolean;
   trailing?: ReactNode;
-  /** For an event's pages, whose header costs API calls to prefetch. See `HoverPrefetchLink`. */
+  /** For an event's pages, whose header costs API calls to prefetch. See `AppLink`. */
   prefetchOnHover?: boolean;
 };
 
@@ -35,20 +35,20 @@ export function SidebarLink({
   prefetchOnHover = false,
 }: SidebarLinkProps) {
   const { isCollapsed, onNavigate } = useSidebar();
-  const Anchor = prefetchOnHover ? HoverPrefetchLink : NextLink;
 
   const link = (
-    <Anchor
+    <AppLink
       aria-current={isCurrent ? 'page' : undefined}
       aria-label={isCollapsed ? label : undefined}
       className={`${SIDEBAR_ROW} ${isCurrent ? SIDEBAR_ROW_CURRENT : ''} ${isCollapsed ? 'justify-center px-0' : ''}`}
       href={href}
+      prefetchOnHover={prefetchOnHover}
       onClick={onNavigate}
     >
       {Icon && <Icon aria-hidden className={`size-5 shrink-0 ${isCurrent ? '' : 'text-muted'}`} />}
       {!isCollapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
       {!isCollapsed && trailing}
-    </Anchor>
+    </AppLink>
   );
 
   if (!isCollapsed) {

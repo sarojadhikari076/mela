@@ -1,6 +1,8 @@
-import { Logo, ThemeSegment } from '@mela/ui';
+import { Logo, PageRail, ThemeSegment } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
+
+import { AppLink } from './app-link';
 
 const LINKS: readonly { href: Route; label: string; wide?: boolean }[] = [
   { href: '/organisers', label: 'For organisers', wide: true },
@@ -25,12 +27,12 @@ export function SiteHeader() {
                     The header is already 56px, so the taller box costs no layout and moves no
                     text: it only gives a thumb something to hit.
                   */}
-                  <Link
+                  <AppLink
                     className="inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground"
                     href={href}
                   >
                     {label}
-                  </Link>
+                  </AppLink>
                 </li>
               ))}
             </ul>
@@ -38,6 +40,7 @@ export function SiteHeader() {
           <ThemeSegment />
         </div>
       </div>
+      <PageRail />
     </header>
   );
 }

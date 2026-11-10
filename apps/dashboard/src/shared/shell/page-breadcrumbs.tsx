@@ -2,7 +2,8 @@
 
 import { BreadcrumbsItem, BreadcrumbsRoot, RouterProvider } from '@heroui/react';
 import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
+
+import { useProgressRouter } from '../use-progress-router';
 
 export type PageBreadcrumbsProps = { items: { label: string; href?: Route }[] };
 
@@ -29,7 +30,7 @@ function itemClassName(index: number, count: number) {
 
 /** The last item is the current page, so it has no link. */
 export function PageBreadcrumbs({ items }: PageBreadcrumbsProps) {
-  const router = useRouter();
+  const router = useProgressRouter();
 
   return (
     <RouterProvider

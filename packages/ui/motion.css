@@ -378,6 +378,50 @@
   }
 }
 
+/**
+ * The page-level twin of `work-rail`: a navigation or a filter is on its way and nobody knows for
+ * how long. Indeterminate for the same reason, and that reason is the whole argument of decision
+ * 341 — a route can take 200ms or four seconds and nothing in the browser knows which, so a bar
+ * that filled to a percentage would be inventing one. It borrows `rail-run` rather than bringing
+ * its own keyframes, so there is one sweep in the product and not two that nearly match.
+ *
+ * It is absolute against the header, with `-1px` putting it over that header's bottom border
+ * rather than under it: a rail that took up space would shift the whole page down on every slow
+ * click, which is the one thing a loading indicator must never do.
+ *
+ * Reduced motion gets a still rail rather than nothing. `work-rail` can hide itself because the
+ * button it sits in has a label that changes; this has no label anywhere near it, so hiding it
+ * would leave the people who asked for less movement with the frozen page they already had. A bar
+ * that is simply there says "working" without moving, which is the honest version of the same
+ * sentence.
+ */
+@utility page-rail {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 2px;
+  overflow: hidden;
+  background: var(--accent-soft);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inline-size: 38%;
+    background: var(--accent);
+    transform: translateX(-120%);
+    animation: rail-run calc(var(--duration-slow) * 4) var(--ease-move) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      inline-size: 100%;
+      transform: none;
+      animation: none;
+    }
+  }
+}
+
 /* ------------------------------------------------------------- the ticket */
 
 @keyframes print-ticket {

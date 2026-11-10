@@ -1,15 +1,15 @@
 'use client';
 
 import { Link } from '@heroui/react';
-import NextLink from 'next/link';
+import type NextLink from 'next/link';
 import type { ComponentProps, ReactNode, Ref } from 'react';
 
-import { HoverPrefetchLink } from './hover-prefetch-link';
+import { AppLink } from './app-link';
 
 export type TextLinkProps = {
   href: ComponentProps<typeof NextLink>['href'];
   className?: string;
-  /** For a row in a long list, such as events in a table. See `HoverPrefetchLink`. */
+  /** For a row in a long list, such as events in a table. See `AppLink`. */
   prefetchOnHover?: boolean;
   children: ReactNode;
 };
@@ -24,13 +24,16 @@ export function TextLink({
   prefetchOnHover = false,
   children,
 }: TextLinkProps) {
-  const Anchor = prefetchOnHover ? HoverPrefetchLink : NextLink;
-
   return (
     <Link
       className={`inline font-[inherit] ${className}`}
       render={({ ref, ...domProps }) => (
-        <Anchor {...domProps} ref={ref as Ref<HTMLAnchorElement>} href={href} />
+        <AppLink
+          {...domProps}
+          ref={ref as Ref<HTMLAnchorElement>}
+          href={href}
+          prefetchOnHover={prefetchOnHover}
+        />
       )}
     >
       {children}

@@ -26,18 +26,18 @@ import type { EventSales, EventView, Page } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
 import { EmptyState, Segmented } from '@mela/ui';
 import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
 import { EVENTS_VIEW_COOKIE, type EventsView } from '../../lib/event-view';
 import { EVENT_STATUS_LABELS, eventStatusChip } from '../../lib/labels/event-status';
+import { AppLink } from '../../shared/app-link';
 import { ButtonLink } from '../../shared/button-link';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { ListPagination } from '../../shared/data/list-pagination';
 import { useList } from '../../shared/data/list-scope';
 import { ListToolbar } from '../../shared/data/list-toolbar';
 import { EventArtwork } from '../../shared/event-artwork';
-import { HoverPrefetchLink } from '../../shared/hover-prefetch-link';
+import { useProgressRouter } from '../../shared/use-progress-router';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
@@ -74,7 +74,7 @@ function StatusChip({ event }: StatusChipProps) {
 export type EventMenuProps = { event: EventRow; canEdit: boolean };
 
 function EventMenu({ event, canEdit }: EventMenuProps) {
-  const router = useRouter();
+  const router = useProgressRouter();
 
   return (
     <DropdownRoot>
@@ -154,12 +154,13 @@ function EventCard({ event, canEdit, showSales }: EventCardProps) {
       <div className="flex flex-col gap-3 p-4">
         <div className="flex min-w-0 flex-col gap-1">
           {/* The whole card is the target, while this stays the one thing a keyboard stops on. */}
-          <HoverPrefetchLink
+          <AppLink
+            prefetchOnHover
             className="truncate font-semibold outline-none after:absolute after:inset-0 focus-visible:underline"
             href={eventHref(event) as Route}
           >
             {name}
-          </HoverPrefetchLink>
+          </AppLink>
           <Paragraph size="sm" className="truncate text-muted">
             {startsLabel}
           </Paragraph>
@@ -256,7 +257,8 @@ export function EventsBrowser({
       isRowHeader: true,
       allowsSorting: true,
       cell: (event) => (
-        <HoverPrefetchLink
+        <AppLink
+          prefetchOnHover
           className="flex items-center gap-3 font-medium outline-none hover:underline focus-visible:underline"
           href={eventHref(event) as Route}
         >
@@ -267,7 +269,7 @@ export function EventsBrowser({
             name={event.name}
           />
           {event.name}
-        </HoverPrefetchLink>
+        </AppLink>
       ),
     },
     {

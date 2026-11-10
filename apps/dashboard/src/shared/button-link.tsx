@@ -1,6 +1,8 @@
 import { buttonVariants } from '@heroui/react';
-import NextLink from 'next/link';
+import type NextLink from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
+
+import { AppLink } from './app-link';
 
 export type ButtonLinkProps = {
   href: ComponentProps<typeof NextLink>['href'];
@@ -11,8 +13,8 @@ export type ButtonLinkProps = {
 /** A link that looks like one of HeroUI's buttons. */
 export function ButtonLink({ href, variant = 'primary', children }: ButtonLinkProps) {
   return (
-    <NextLink className={buttonVariants({ variant })} href={href}>
+    <AppLink className={buttonVariants({ variant })} href={href}>
       {children}
-    </NextLink>
+    </AppLink>
   );
 }

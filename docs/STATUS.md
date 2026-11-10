@@ -12,51 +12,52 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The gate now matches CI.** `b31d104` went red on `main` for two things no local command asked
-about: two unused exports, and orders branch coverage 1.19 under its floor. `pnpm check` ends with
-`knip` and `duplicates`, and the gate is **`check`, `coverage`, `test:e2e`, `build`** (407, 408).
+**The tree holds two sessions' work, and the sheets half is UNCOMMITTED.** Every overlay is now
+HeroUI 3.2.7's **Sheet**: `Modal`, `Drawer` and `AlertDialog` are gone from the repo (410), and
+none of that has been committed. The **page rail is committed** (411). **Stage explicit paths;
+never `git add -A`**, or you ship a peer's half-built work as `deb212a` did — and note that
+`packages/ui/src/index.ts` carries a block from each session, so it is staged a hunk at a time.
 
-**The code is on GitHub**, `sarojadhikari076/mela`, **private**, history rewritten and the
-repository recreated from it, so the partner's name and the career plan are gone from every commit
-*and* from GitHub's old objects (383). Gates: `check` 46/46, `build` 16/16, 890 integration, 176
-browser.
+**Three sheets, one rule**, in `packages/ui/src/sheet.tsx` on one `SheetShell`: `SheetPanel`
+(right >=600, bottom <600) replaced `SideDrawer` and its 12 callers, `ConfirmSheet` replaced 7
+copies of the same AlertDialog (keeping `role="alertdialog"`, which the e2e suite selects on),
+and `FormSheet` replaced `FormDialog`. **HeroUI gives no responsive placement**, and `sheet.css`
+forbids moving a panel in CSS, so `useIsCompactWindow()` drives the prop. Two traps are in
+`sheet.tsx`'s own comments: **`isDetached` and `mx-auto` are needed together**, or a card is
+either full width or flush to the edge; and a sheet **taller than its window never scrolls its
+body**, because `[data-expanded]` never arrives.
 
-**The whole stack is deployed and working**: Neon on PostgreSQL 18.6 with 42 migrations (384),
-`api`, `worker` and `redis` SUCCESS on Railway with `/health/ready` 200, all three frontends
-answering and sign-in holding through each app's own `/v1` proxy, R2, two demo events. Every trap
-it cost is in `runbooks/first-deployment.md` and decisions 384 to 387.
+**The whole stack is deployed and working** on GitHub (`sarojadhikari076/mela`, private) and
+Railway: Neon on PostgreSQL 18.6 with 42 migrations, `api`, `worker` and `redis` SUCCESS, three
+frontends answering through each app's own `/v1` proxy, R2, two demo events. **The gate is
+`check`, `coverage`, `test:e2e`, `build`** — what CI runs (383-387, 407, 408);
+`runbooks/first-deployment.md` holds every trap it cost.
 
 ## Next step
 
+**Finish the sheets slice.** Checked by hand at 1440x900 and 375x812, every placement. Green:
+`check`'s lint 46/46, typecheck, boundaries, tests, `knip`, `duplicates`. **Still to run:
+`coverage`, `test:e2e`, `build`**, then docs **04** (its overlay section still says drawers and
+`SideDrawer`), **14** (410), **19**, **20**, then commit explicit paths. **Two gate failures are
+the other session's**: `prettier` on its `page-rail.tsx`, and `lint:ratchet` crashing on the
+`hover-prefetch-link.tsx` it deleted mid-write.
+
 **Mela is live on `melatickets.com`** (388; `.co.uk` waits for launch). Eleven Cloudflare records,
-**all DNS only**; four hosts on HTTPS. **The old `*.vercel.app` URLs 403** — three trusted origins.
+**all DNS only**; four hosts on HTTPS. **The old `*.vercel.app` URLs 403** — three origins.
 
-**Mail works**: Resend verified on `mail.melatickets.com`, Cloudflare routing `support@`,
-`privacy@`, `dmarc@` to a real inbox; `SUPPORT_EMAIL` set, unblocking the 330 emails. The
-storefront renders the domain — **`turbo.json`'s strict env mode** had stripped `LEGAL_*` (389, 390).
+**Mail, Stripe and Google sign-in all work on the domain**, and the whole buyer loop runs on it:
+paid checkout, ticket email, scan at the door, mail read in Gmail and not in spam. Stripe
+completes **synchronously** via `/checkouts/:id/payment/confirm`, webhook as backstop; `API_URL`
+is the **dashboard** origin, or Google goes cross-site (389, 390).
 
-**`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`; **don't re-test the DNS**. **Railway
-is on the entry plan and its API refuses writes unpredictably** — set secrets by hand (doc 20).
+**`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`; **don't re-test the DNS**. Railway
+is on the entry plan and **its API refuses writes unpredictably** — set secrets by hand (doc 20).
 
-**Stripe is fully configured and proven**: keys, Connect onboarding, a real charge with
-`application_fee.created`, both destinations, both secrets, a **test delivery green**. Completion
-is **synchronous** via `/checkouts/:id/payment/confirm`; the webhook backstops a closed tab.
+**The oversell gate** now runs (it hardcoded an `ORIGIN` the API refuses and a bouncing email). It
+needs an organiser account on the deployment with **2FA off**, then
+`BUYERS=100 CAPACITY=1 pnpm load:oversell`; then Outlook and Apple Mail (doc 20).
 
-**Google sign-in is wired**: the API returns a Google URL with `redirect_uri`
-`https://app.melatickets.com/v1/auth/callback/google`, and the button renders. **`API_URL` is the
-dashboard origin** — one on the API's host goes cross-site. **The whole buyer loop runs on the
-domain**: paid checkout, ticket email, **scan at the door**, mail **read in Gmail**, inbox not spam.
-
-**The oversell gate could not be run at all** and now can: it hardcoded a localhost `ORIGIN` the
-API refuses, and a buyer email that hard-bounces. **Next step**: an organiser account on the
-deployment with **2FA off**, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`; then Outlook and
-Apple Mail (doc 20).
-
-**Other sessions share this checkout.** Stage explicit paths: `git add -A` pushed a peer's
-unfinished work live (`deb212a`), a grid bug that made table rows half the window tall.
-
-**Going public waits on the name** — doc 16's **trademark question** is a solicitor's. **LCP**
-misses 2.0s. **Doc 16: 13 blockers.**
+**Going public waits on the name** — doc 16's **trademark question** is a solicitor's. **LCP** misses 2.0s. **Doc 16: 13 blockers.**
 
 ## Local data and test data
 
@@ -69,11 +70,11 @@ misses 2.0s. **Doc 16: 13 blockers.**
 
 Newest first. Keep the last three, a sentence or two each. `git log` is the full record.
 
+- A **page rail** under the header says a page is coming: indeterminate per 341, fed by a counted
+  registry `useLinkStatus` and `useTransition` publish to, silent under 180ms. `AppLink` is now
+  the one house anchor, so no link site can forget to report it. 411.
+- Every dialog, drawer and alert became one HeroUI Sheet, from the right on a pointer and up from
+  the bottom on a phone, over one media query because HeroUI has no responsive placement. 410.
 - Checked the deploy on the live site: ledger rows, the Orders day filter and the console all
   render. CI was red, so the gate now runs what CI runs, and the console's 40-character release
   SHA no longer draws over the cell beside it. 407-409.
-- A phone row is a **ledger line**, not labelled pairs: name, amount and status on one line, the
-  rest muted below, across every list and the platform console. Plus a toolbar that stays one
-  row, Capacity as a list, Orders by day, and one close button per drawer. 397-406.
-- Rebuilt the dashboard's responsive model on container queries and Material 3's size classes: a
-  table is sized by its own width, a phone row is a card, a list's chrome is one row. 394-396.

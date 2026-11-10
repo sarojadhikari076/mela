@@ -1,5 +1,6 @@
 'use client';
 
+import { usePendingWork } from '@mela/ui';
 import type { Route } from 'next';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { createContext, use, useEffect, useRef, useTransition, type ReactNode } from 'react';
@@ -28,6 +29,15 @@ export function ListScope({ children }: ListScopeProps) {
   const pathname = usePathname();
   const params = useSearchParams();
   const [isPending, startTransition] = useTransition();
+
+  /*
+   * The same `isPending` the rows dim on, told to the page rail as well. This is the case no
+   * loading boundary covers: a filter, a sort or a page keeps the same route segment, so Next
+   * re-renders in place and `loading.tsx` is never remounted. Dimmed rows answer the person
+   * looking at the table; the rail answers the one who has already looked back up at the toolbar
+   * they just used.
+   */
+  usePendingWork(isPending);
   /*
    * What the address is about to be, which is not always what it is. A change builds on this
    * rather than on the render it was called from, for two reasons: a debounced write fires long

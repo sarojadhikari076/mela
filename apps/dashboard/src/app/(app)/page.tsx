@@ -24,6 +24,7 @@ import {
   getOrganizationTrend,
 } from '../../lib/server/session';
 import { ActionLink } from '../../shared/action-link';
+import { AppLink } from '../../shared/app-link';
 import { ButtonLink } from '../../shared/button-link';
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
 import { RangeTabs } from '../../shared/charts/range-tabs';
@@ -32,7 +33,6 @@ import { Sparkline } from '../../shared/charts/sparkline';
 import { describeChange, TrendChip } from '../../shared/charts/trend-chip';
 import { ListScope } from '../../shared/data/list-scope';
 import { EventArtwork } from '../../shared/event-artwork';
-import { HoverPrefetchLink } from '../../shared/hover-prefetch-link';
 import { Panel } from '../../shared/panel';
 import { PageHeader } from '../../shared/shell/page-header';
 
@@ -59,7 +59,8 @@ function UpcomingEvent({ event, now }: UpcomingEventProps) {
 
   return (
     <li>
-      <HoverPrefetchLink
+      <AppLink
+        prefetchOnHover
         className="group flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus"
         href={eventHref(event)}
       >
@@ -79,7 +80,7 @@ function UpcomingEvent({ event, now }: UpcomingEventProps) {
           <span className="block">{label}</span>
           <span className="block font-medium text-foreground tabular-nums">{value}</span>
         </span>
-      </HoverPrefetchLink>
+      </AppLink>
     </li>
   );
 }
@@ -227,7 +228,8 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                       className="flex items-start gap-3"
                     >
                       <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
-                      <HoverPrefetchLink
+                      <AppLink
+                        prefetchOnHover
                         className="flex min-w-0 flex-col hover:underline"
                         href={attentionHref(item)}
                       >
@@ -235,7 +237,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                         <span className="truncate text-xs text-muted">
                           {describeAttention(item)} · {item.eventName}
                         </span>
-                      </HoverPrefetchLink>
+                      </AppLink>
                     </li>
                   );
                 })}

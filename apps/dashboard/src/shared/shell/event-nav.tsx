@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from '@gravity-ui/icons';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import {
@@ -12,6 +12,7 @@ import {
   SIDEBAR_EVENT_COOKIE,
 } from '../../lib/navigation';
 import type { SidebarEvent } from '../../lib/sidebar-event';
+import { useProgressRouter } from '../use-progress-router';
 
 import { EventPicker } from './event-picker';
 import { SidebarLink } from './sidebar-link';
@@ -31,7 +32,7 @@ export type EventNavProps = {
  */
 export function EventNav({ events, defaultEventId, canEditEvents }: EventNavProps) {
   const pathname = usePathname();
-  const router = useRouter();
+  const router = useProgressRouter();
   const { isCollapsed, onNavigate } = useSidebar();
   const inAddress = eventFromPath(pathname);
   const [remembered, setRemembered] = useState(defaultEventId);

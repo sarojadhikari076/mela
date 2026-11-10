@@ -1,4 +1,4 @@
-import { HydrationMarker, SkipLink } from '@mela/ui';
+import { HydrationMarker, PendingWorkProvider, SkipLink } from '@mela/ui';
 import type { Metadata, Viewport } from 'next';
 import { Archivo, Space_Grotesk } from 'next/font/google';
 import { ThemeProvider } from 'next-themes';
@@ -65,17 +65,24 @@ export default function RootLayout({ children }: RootLayoutProps) {
           type="application/ld+json"
         />
         <ThemeProvider disableTransitionOnChange attribute="class" defaultTheme="dark">
-          <SiteHeader />
           {/*
+            Around the header and the page both: the rail lives in the header, and the things that
+            report to it -- a link in the nav, an event card, the checkout changing its mind --
+            are below it.
+          */}
+          <PendingWorkProvider>
+            <SiteHeader />
+            {/*
             The anchor lives on this wrapper rather than on a `main`, which is the one difference
             from the dashboard and the door app. Every storefront route renders its own `main`, so
             an id per route is an id that a new route can forget; the wrapper is the only element
             that is always here, so the link can never dangle.
           */}
-          <div className="flex flex-1 flex-col" id="main">
-            {children}
-          </div>
-          <SiteFooter />
+            <div className="flex flex-1 flex-col" id="main">
+              {children}
+            </div>
+            <SiteFooter />
+          </PendingWorkProvider>
         </ThemeProvider>
         <HydrationMarker />
       </body>

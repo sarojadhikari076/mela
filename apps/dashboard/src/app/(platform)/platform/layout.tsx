@@ -1,6 +1,6 @@
 import { Chip, ToastProvider } from '@heroui/react';
 import { PLATFORM_ROLE_LABELS } from '@mela/contracts';
-import { Logo } from '@mela/ui';
+import { Logo, PageRail, PendingWorkProvider } from '@mela/ui';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
@@ -51,34 +51,38 @@ export default async function PlatformLayout({ children }: PlatformLayoutProps) 
 
   return (
     <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
-      <div className="flex h-dvh overflow-hidden">
-        <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>
+      <PendingWorkProvider>
+        <div className="flex h-dvh overflow-hidden">
+          <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
-            <div className="flex items-center gap-2 lg:hidden">
-              <MobileNav>{navigation}</MobileNav>
-              <Logo />
-            </div>
-            <SidebarToggle />
-            <Chip color="danger" size="sm" variant="soft">
-              {PLATFORM_ROLE_LABELS[user.platformRole]}
-            </Chip>
-            <span className="hidden text-sm text-muted md:inline">
-              Everything here is across every organisation, and every change is logged.
-            </span>
-            <div className="ml-auto flex items-center gap-2">
-              <UserMenu email={user.email} name={user.name} platformRole={user.platformRole} />
-            </div>
-          </header>
+          <div className="flex min-w-0 flex-1 flex-col">
+            {/* `relative` positions the page rail on this header's bottom border. */}
+            <header className="relative flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
+              <div className="flex items-center gap-2 lg:hidden">
+                <MobileNav>{navigation}</MobileNav>
+                <Logo />
+              </div>
+              <SidebarToggle />
+              <Chip color="danger" size="sm" variant="soft">
+                {PLATFORM_ROLE_LABELS[user.platformRole]}
+              </Chip>
+              <span className="hidden text-sm text-muted md:inline">
+                Everything here is across every organisation, and every change is logged.
+              </span>
+              <div className="ml-auto flex items-center gap-2">
+                <UserMenu email={user.email} name={user.name} platformRole={user.platformRole} />
+              </div>
+              <PageRail />
+            </header>
 
-          <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6" id="main">
-            {children}
-          </main>
+            <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6" id="main">
+              {children}
+            </main>
+          </div>
+
+          <ToastProvider />
         </div>
-
-        <ToastProvider />
-      </div>
+      </PendingWorkProvider>
     </SidebarProvider>
   );
 }

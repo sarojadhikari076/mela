@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 
+import { AppLink } from '../components/app-link';
 import { HeroSection } from '../components/hero-section';
 import { getUpcomingEvents } from '../lib/public-events';
 
@@ -33,7 +34,7 @@ async function FeaturedEvent() {
   const { id, slug, name, startsAt, timezone: timeZone, venueName, city, coverImageUrl } = event;
 
   return (
-    <Link
+    <AppLink
       className="group lift press block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-focus"
       href={`/e/${slug}` as Route}
     >
@@ -70,7 +71,7 @@ async function FeaturedEvent() {
           </Paragraph>
         </div>
       </article>
-    </Link>
+    </AppLink>
   );
 }
 
@@ -85,7 +86,7 @@ function EventCard({ event, position }: EventCardProps) {
 
   return (
     <li className="arrive" style={arriveAfter(position * 70)}>
-      <Link
+      <AppLink
         className="group lift press flex flex-col gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-focus"
         href={`/e/${slug}` as Route}
       >
@@ -114,7 +115,7 @@ function EventCard({ event, position }: EventCardProps) {
             {venueName}, {city}
           </Paragraph>
         </div>
-      </Link>
+      </AppLink>
     </li>
   );
 }

@@ -169,12 +169,31 @@ Each carries its own `prefers-reduced-motion` guard, so using one is always safe
 | `flash-accent` | A figure that just changed by itself, so a live update isn't missed |
 | `press`, `lift` | What a control owes a finger, and what a card owes a pointer |
 | `swap-slot`, `swap-label` | A fixed stack, so a control never resizes while it works |
-| `work-rail` | Work is happening and nobody knows for how long |
+| `work-rail` | Work is happening in this control and nobody knows for how long |
+| `page-rail` | A page is on its way and nobody knows for how long. The same sweep, under the header |
 | `lean` | A link saying where it goes, under a pointer |
 | `print-ticket` | The purchase is done and the ticket prints |
 | `drain-ring` | A hold draining away, timed by the browser from one duration |
 
 `reveal` is the one that needs care: everything sits inside `@supports (animation-timeline: view())`, so a browser without scroll timelines never applies the hidden starting state and simply shows the page. That is also what reduced motion gets.
+
+**The page rail is the one piece of motion that answers a wait nothing else sees.** A route that
+has not been prefetched shows nothing between the click and the paint, and a filter, sort, page or
+day range keeps the same route segment, so Next re-renders in place and no `loading.tsx` is ever
+remounted — the screen simply sits there. The rail is 2px on the header's bottom border, absolute
+so it shifts nothing, and it takes `--accent`, so an organiser's brand colour carries here too.
+
+It is indeterminate for the reason the button's rail is (decision 341): a route can take 200ms or
+four seconds and nothing in the browser knows which, so a bar that filled to a percentage would be
+inventing one. **It is also mostly invisible, on purpose.** Nothing paints for the first
+`--duration-base`, so the prefetched navigations that are most of them stay silent, and once it is
+up it stays for `--duration-slow * 2`, so work that finishes just after the delay cannot flash. A
+rail with neither threshold would blink on every click and mean nothing on the slow ones.
+
+Reduced motion is where it parts company with `work-rail`, which hides itself because the button
+it sits in has a label that changes. A page has no such label, so hiding the rail would leave the
+people who asked for less movement with exactly the frozen screen they already had. They get a
+still, full-width bar instead: it says "working" without moving.
 
 **The press is two curves.** Down on `--duration-instant` with `ease-exit`, because the finger is
 still on the control; up on `--duration-base` with `ease-overshoot`, which is the one job that
@@ -238,7 +257,7 @@ the eight bites in the logo's valance.
 What survives from that work is the part that was a fix rather than a flourish, in
 `packages/ui/motion.css`: `press` gives every committing control the 70ms this doc asks for
 instead of HeroUI's 250ms, `swap-slot` and `swap-label` are fixed stacks so a control cannot
-resize under a finger while it works, and `work-rail` is an indeterminate rail.
+resize under a finger while it works, and `work-rail` is an indeterminate rail, whose page-level twin `page-rail` came later (decision 411).
 
 **An icon that means "onward" goes after the words; an icon that names a thing goes before
 them.** Continue, Continue to payment, Get tickets and Email me a code carry a trailing arrow,

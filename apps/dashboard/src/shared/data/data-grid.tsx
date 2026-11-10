@@ -3,8 +3,9 @@
 import { Skeleton, Table, type SortDescriptor } from '@heroui/react';
 import type { Page } from '@mela/contracts';
 import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
+
+import { useProgressRouter } from '../use-progress-router';
 
 import { ListPagination } from './list-pagination';
 import { useList } from './list-scope';
@@ -181,7 +182,7 @@ export function DataGrid<Row>({
   defaultSort,
   empty,
 }: DataGridProps<Row>) {
-  const router = useRouter();
+  const router = useProgressRouter();
   const { params, isPending, change } = useList();
   const isEmpty = page.items.length === 0;
   const sorted = params.get('sort') ?? defaultSort?.column;

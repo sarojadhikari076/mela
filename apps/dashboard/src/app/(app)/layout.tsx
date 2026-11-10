@@ -1,7 +1,7 @@
 import { TriangleExclamation } from '@gravity-ui/icons';
 import { Paragraph, ToastProvider } from '@heroui/react';
 import { needsTwoFactor, roleCan } from '@mela/contracts';
-import { Logo } from '@mela/ui';
+import { Logo, PageRail, PendingWorkProvider } from '@mela/ui';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -88,57 +88,64 @@ export default async function AppLayout({ children, crumbs }: AppLayoutProps) {
   return (
     <SidebarProvider defaultCollapsed={cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'}>
       <QueryProvider>
-        <LiveProvider events={events} organizationId={active.id}>
-          <div className="flex h-dvh overflow-hidden">
-            <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>
+        <PendingWorkProvider>
+          <LiveProvider events={events} organizationId={active.id}>
+            <div className="flex h-dvh overflow-hidden">
+              <DesktopSidebar header={<SidebarBrand />}>{navigation}</DesktopSidebar>
 
-            <div className="flex min-w-0 flex-1 flex-col">
-              <header className="flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
-                <div className="flex items-center gap-2 lg:hidden">
-                  <MobileNav>{navigation}</MobileNav>
-                  <Logo />
-                </div>
-                <SidebarToggle />
-                <div className="hidden min-w-0 md:block">{crumbs}</div>
-                <div className="ml-auto flex items-center gap-2">
-                  <LiveIndicator />
-                  <CommandPalette
-                    canEditEvents={canEditEvents}
-                    canReadOrders={canReadOrders}
-                    organizationId={active.id}
-                  />
-                  <NotificationsMenu issues={bell.issues} items={bell.items} />
-                  <UserMenu
-                    email={user.email}
-                    name={user.name}
-                    platformRole={user.platformRole}
-                    role={active.role}
-                  />
-                </div>
-              </header>
+              <div className="flex min-w-0 flex-1 flex-col">
+                {/*
+                  `relative` is what the page rail is positioned against: it sits on this header's
+                  bottom border, so a slow page never pushes the one below it down.
+                */}
+                <header className="relative flex h-14 shrink-0 items-center gap-2 border-b border-separator bg-background px-4">
+                  <div className="flex items-center gap-2 lg:hidden">
+                    <MobileNav>{navigation}</MobileNav>
+                    <Logo />
+                  </div>
+                  <SidebarToggle />
+                  <div className="hidden min-w-0 md:block">{crumbs}</div>
+                  <div className="ml-auto flex items-center gap-2">
+                    <LiveIndicator />
+                    <CommandPalette
+                      canEditEvents={canEditEvents}
+                      canReadOrders={canReadOrders}
+                      organizationId={active.id}
+                    />
+                    <NotificationsMenu issues={bell.issues} items={bell.items} />
+                    <UserMenu
+                      email={user.email}
+                      name={user.name}
+                      platformRole={user.platformRole}
+                      role={active.role}
+                    />
+                  </div>
+                  <PageRail />
+                </header>
 
-              {active.suspension && (
-                <div
-                  className="flex items-start gap-2 border-b border-separator bg-danger-soft px-4 py-2.5 text-sm text-danger-soft-foreground"
-                  role="status"
-                >
-                  <TriangleExclamation aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  {/* The banner owns the colour and the size; see `report-issue-form.tsx`. */}
-                  <Paragraph size="sm" className="text-inherit">
-                    <strong>Mela has suspended {active.name}.</strong> “{active.suspension.reason}”
-                    Nothing sells, and you can only read, refund and scan until it’s lifted. Reply
-                    to Mela support to sort it out.
-                  </Paragraph>
-                </div>
-              )}
-              <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6" id="main">
-                {children}
-              </main>
+                {active.suspension && (
+                  <div
+                    className="flex items-start gap-2 border-b border-separator bg-danger-soft px-4 py-2.5 text-sm text-danger-soft-foreground"
+                    role="status"
+                  >
+                    <TriangleExclamation aria-hidden className="mt-0.5 size-4 shrink-0" />
+                    {/* The banner owns the colour and the size; see `report-issue-form.tsx`. */}
+                    <Paragraph size="sm" className="text-inherit">
+                      <strong>Mela has suspended {active.name}.</strong> “{active.suspension.reason}
+                      ” Nothing sells, and you can only read, refund and scan until it’s lifted.
+                      Reply to Mela support to sort it out.
+                    </Paragraph>
+                  </div>
+                )}
+                <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6" id="main">
+                  {children}
+                </main>
+              </div>
+
+              <ToastProvider />
             </div>
-
-            <ToastProvider />
-          </div>
-        </LiveProvider>
+          </LiveProvider>
+        </PendingWorkProvider>
       </QueryProvider>
     </SidebarProvider>
   );
