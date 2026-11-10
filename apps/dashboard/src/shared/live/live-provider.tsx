@@ -1,6 +1,7 @@
 'use client';
 
 import { EVERY_LIVE_OPERATION, liveQueryIds, operationOf } from '@mela/api-client/query';
+import { usePendingWorkStore } from '@mela/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -50,6 +51,7 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
+  const pendingWork = usePendingWorkStore();
   const eventIds = useMemo(() => new Map(events.map(({ slug, id }) => [slug, id])), [events]);
   const [status, setStatus] = useState<LiveStatus>('connecting');
   const refresh = useRef({
@@ -65,6 +67,8 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
    * cache goes first, so a part of the page that renders from both sees one change, not two.
    */
   const flush = useEffectEvent(() => {
+    isStale.current = false;
+
     const { operations, serverComponents } = pending.current;
 
     pending.current = { operations: new Set(), serverComponents: false };
@@ -98,7 +102,40 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
 
     refresh.current.timer = setTimeout(() => {
       refresh.current = { last: Date.now(), timer: undefined };
-      isStale.current = false;
+
+      /*
+       * Nobody asked for this beat, so it gives way to the page the person did ask for.
+       *
+       * `router.refresh()` refetches from the root, which makes it a new transition, and Next
+       * writes the new address only once React commits the navigation -- `useLinkStatus` reports
+       * pending "before history updates" for exactly this reason. So a beat landing before that
+       * commit supersedes the navigation.
+       *
+       * **One beat is not the bug.** Measured with this guard removed, a single signal cost the
+       * navigation one round trip and it still landed. What breaks it is a stream of beats while
+       * each refetch takes longer than `REFRESH_GAP_MS`: every beat supersedes the one before it
+       * before React can commit, so there is never a moment with nothing in flight and the
+       * address is never written at all. A refresh also clears the router cache, so each beat has
+       * the whole tree to fetch again and keeps itself slow. On a slow connection -- the case the
+       * page rail exists for -- a busy on-sale starves the navigation for as long as it keeps
+       * selling, and the click looks ignored.
+       *
+       * The page rail's counter already knows when the person is waiting, because every
+       * hand-rolled navigation in the dashboard reports to it through `useProgressRouter` or
+       * `ListScope`, so the beat asks it rather than guessing.
+       *
+       * The whole beat waits, the cached reads included, so the two still land together rather
+       * than showing one change and then another. Nothing is lost by waiting: a navigation is
+       * itself a server render, so the page it lands on is current anyway.
+       */
+      if (pendingWork?.isBusy()) {
+        // `flush` is an effect event, so this is the same function every time and the store's set
+        // holds one of it however many beats pass while the person is still waiting.
+        pendingWork.whenIdle(flush);
+
+        return;
+      }
+
       flush();
     }, wait);
   });

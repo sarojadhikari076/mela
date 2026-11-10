@@ -12,54 +12,52 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**The sheets work is UNCOMMITTED; the page rail (411) is committed.** Every overlay is now
-HeroUI 3.2.7's **Sheet** — `Modal`, `Drawer` and `AlertDialog` are gone from the repo (410).
+**CI was red on `main`, and it was a real bug rather than the load flake (412).** The sheets (410)
+and the page rail (411) went up in one push, so `page-rail.spec.ts` ran in CI for the first time
+and failed: `/audience` never became `?page=2`.
+
+**A live beat was eating the navigation.** `LiveProvider` reads the page again with
+`router.refresh()`, which refetches from the **root** and is therefore a new transition, and Next
+writes the new address only once React commits. **One beat is not the bug** -- measured with the
+guard removed, a single signal cost the navigation one round trip, 7.9s against 5.4s, and it still
+landed. A *stream* of beats, while each refetch outlasts `REFRESH_GAP_MS` (both 3s), means nothing
+ever commits and the address never changes at all. **CI supplied the stream for free:** 3 spec
+files run side by side on one organisation, so another file's orders were real signals.
+
+**The beat now gives way to the person.** It asks the page rail's counter -- `isBusy`, not
+`isShowing`, whose two thresholds would both answer wrongly -- and takes the next clear moment
+through `whenIdle`. Nothing is lost by waiting: a navigation is itself a server render.
+
+**The regression test drives the signals itself**, over the `mela-live:<org id>`
+`BroadcastChannel` `connectLive` already uses. Verified both ways: with the guard removed it
+fails with CI's exact error; with it, 11/11 twice, and the full suite 173/174.
+
+**`issues.spec.ts` failed again in the gate and the trace names it** (doc 20): **not** the live
+beat but a drawer control torn down by **its own save** -- three root refreshes 606ms and 373ms
+apart, inside the 3s beat, and a select that went disabled then detached. 412 does not touch it.
+
 **Stage explicit paths, never `git add -A`** (`deb212a`).
-
-**Three sheets, one rule**, in `packages/ui/src/sheet.tsx` on one `SheetShell`: `SheetPanel`
-(right >=600, bottom <600) replaced `SideDrawer` and its 12 callers, `ConfirmSheet` replaced 7
-copies of the same AlertDialog (keeping `role="alertdialog"`, which the e2e suite selects on),
-and `FormSheet` replaced `FormDialog`. **HeroUI gives no responsive placement** and `sheet.css`
-forbids doing it in CSS, so `useIsCompactWindow()` drives the prop; `sheet.tsx`'s comments carry
-the traps.
-
-**The whole stack is deployed and working** on GitHub (`sarojadhikari076/mela`, private) and
-Railway: Neon on PostgreSQL 18.6, 42 migrations, `api`, `worker` and `redis` SUCCESS, three
-frontends through each app's own `/v1` proxy, R2. **The gate is `check`, `coverage`, `test:e2e`,
-`build`** — what CI runs (383-387, 407, 408).
 
 ## Next step
 
-**Commit the sheets.** Docs 04, 14, 19, 20 written. Green: `build` 16/16, `coverage` 1315 with
-floors held, lint 46/46, typecheck 20/20, boundaries, `knip`, `duplicates`, `lint:ratchet`;
-`test:e2e` 172/173, its one failure the flake below.
+**Push, then check CI is green** -- `check`, `coverage`, `test:e2e`, `build` is the gate and is
+what CI runs (407, 408). Then, none of it started: the `issues.spec.ts` suspect above, **the
+oversell gate** (an organiser account on the deployment with **2FA off**, then
+`BUYERS=100 CAPACITY=1 pnpm load:oversell`), **Outlook and Apple Mail**, and **LCP**, which misses
+2.0s. **Going public waits on the name** (doc 16's trademark question). **Doc 16: 13 blockers.**
 
-**16 of the 17 failures were one real bug.** A toast is `--z-index-toast` (100001) and
-`.sheet__overlay` was `z-50`, so a toast painted over every sheet and, being `pointer-events-auto`,
-*swallowed the click* on a confirm button -- harmless while dialogs were centred, fatal once 410
-put them on the bottom edge. `theme.css` now puts the overlay above it. **Don't try `placement="top
-end"`:** HeroUI 3.2.7's top placements rest 32px above the viewport (measured).
+## The deployment
 
-**The one left, `issues.spec.ts`, is the load flake doc 20 records** — not a regression. It
-failed 1/6, then 2/6, then **passed 6/6 unchanged**; a `HEAD` worktree passed it but failed a door
-test instead, the same noise. Five sheet mechanisms were measured first and are all fine (doc 20).
-Its error context shows **no dialog on the page**, so when it fails the panel closes itself — look
-again if it ever fails twice running.
-
-**Mela is live on `melatickets.com`** (388; `.co.uk` waits for launch): eleven Cloudflare records
-**all DNS only**, four hosts on HTTPS, the old `*.vercel.app` URLs 403. **Mail, Stripe and Google
-sign-in all work on it**, and so does the whole buyer loop — paid checkout, ticket email, scan at
-the door, mail in Gmail not spam. Stripe completes **synchronously** via
-`/checkouts/:id/payment/confirm`; `API_URL` is the **dashboard** origin, or Google goes
-cross-site (389, 390).
-
-**`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`; **don't re-test the DNS**. Railway
-is on the entry plan and **its API refuses writes** — set secrets by hand (doc 20).
-
-**The oversell gate** now runs. It needs an organiser account on the deployment with **2FA off**,
-then `BUYERS=100 CAPACITY=1 pnpm load:oversell`; then Outlook and Apple Mail (doc 20). **Going
-public waits on the name** (doc 16's trademark question). **LCP** misses 2.0s. **Doc 16: 13
-blockers.**
+**The whole stack is live and working** on GitHub (`sarojadhikari076/mela`, private) and Railway:
+Neon on PostgreSQL 18.6, 42 migrations, `api`, `worker` and `redis` SUCCESS, three frontends
+through each app's own `/v1` proxy, R2. **Mela is on `melatickets.com`** (388; `.co.uk` waits for
+launch): eleven Cloudflare records **all DNS only**, four hosts on HTTPS, the old `*.vercel.app`
+URLs 403. Mail, Stripe and Google sign-in work on it, and so does the whole buyer loop -- paid
+checkout, ticket email, scan at the door, mail in Gmail not spam. Stripe completes
+**synchronously** via `/checkouts/:id/payment/confirm`; `API_URL` is the **dashboard** origin, or
+Google goes cross-site (389, 390). **`api.melatickets.com` is parked** at `VALIDATING_OWNERSHIP`;
+**don't re-test the DNS**. Railway is on the entry plan and **its API refuses writes** -- set
+secrets by hand (doc 20).
 
 ## Local data and test data
 
@@ -73,8 +71,9 @@ blockers.**
 
 Newest first. Keep the last three. `git log` is the full record.
 
+- Found why CI went red on the sheets push and fixed it: a live beat no longer throws away a
+  navigation the person asked for. 412.
 - A **page rail** under the header says a page is coming: indeterminate per 341, fed by a counted
   registry, silent under 180ms, with `AppLink` the one house anchor. 411.
 - Every dialog, drawer and alert became one HeroUI Sheet: right on a pointer, up from the bottom
   on a phone, over one media query because HeroUI has no responsive placement. 410.
-- Checked the deploy on the live site, and made the gate run what CI runs. 407-409.

@@ -169,6 +169,146 @@ describe('counting several things at once', () => {
   });
 });
 
+describe('whether anything is in flight at all', () => {
+  /*
+   * `isBusy` is not the rail's question. It is `LiveProvider`'s: it refreshes the page behind the
+   * person's back, and a refresh that lands on an uncommitted navigation supersedes it, so it has
+   * to know whether they are already waiting. Both of the rail's thresholds would answer wrongly,
+   * which is why this is a second reading of the same counter rather than a reuse of the first.
+   */
+  it('is busy the instant work starts, long before the rail would show', () => {
+    store.begin();
+
+    expect(store.isBusy()).toBe(true);
+    // The very case the delay hides from the eye, and the one that must still not be interrupted.
+    expect(store.isShowing()).toBe(false);
+  });
+
+  it('is idle the instant work ends, while the rail is still serving its minimum', () => {
+    const end = store.begin();
+
+    vi.advanceTimersByTime(SHOW_AFTER_MS);
+    end();
+
+    // Nothing is in anybody's way any more, so a refresh may go ahead -- even though the rail it
+    // owes the eye is still up.
+    expect(store.isBusy()).toBe(false);
+    expect(store.isShowing()).toBe(true);
+  });
+
+  it('stays busy until the last of several things is done', () => {
+    const endFirst = store.begin();
+    const endSecond = store.begin();
+
+    endFirst();
+
+    expect(store.isBusy()).toBe(true);
+
+    endSecond();
+
+    expect(store.isBusy()).toBe(false);
+  });
+
+  it('is idle before anything starts and after a provider stops', () => {
+    expect(store.isBusy()).toBe(false);
+
+    store.begin();
+    store.stop();
+
+    expect(store.isBusy()).toBe(false);
+  });
+});
+
+describe('waiting for a clear run', () => {
+  /*
+   * `whenIdle` is how `LiveProvider` gets out of the person's way: a refresh it starts while a
+   * navigation is uncommitted supersedes that navigation, so it waits for one of these instead.
+   */
+  it('runs at once when nothing is in flight', () => {
+    const run = vi.fn();
+
+    store.whenIdle(run);
+
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the last piece of work, then runs once', () => {
+    const endFirst = store.begin();
+    const endSecond = store.begin();
+    const run = vi.fn();
+
+    store.whenIdle(run);
+
+    expect(run).not.toHaveBeenCalled();
+
+    endFirst();
+
+    expect(run).not.toHaveBeenCalled();
+
+    endSecond();
+
+    expect(run).toHaveBeenCalledTimes(1);
+
+    // One-shot: the next thing the person does must not set it off again.
+    store.begin()();
+
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs before the rail has finished serving its minimum', () => {
+    store.begin()();
+
+    const end = store.begin();
+
+    vi.advanceTimersByTime(SHOW_AFTER_MS);
+
+    const run = vi.fn();
+
+    store.whenIdle(run);
+    end();
+
+    // The rail is still up, and that is the rail's business. Nothing is in the way, which is this
+    // caller's.
+    expect(store.isShowing()).toBe(true);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds one waiter however many times the same one is registered', () => {
+    const end = store.begin();
+    const run = vi.fn();
+
+    store.whenIdle(run);
+    store.whenIdle(run);
+    store.whenIdle(run);
+    end();
+
+    // A caller with a stable callback registers on every beat that passes while it waits.
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets a waiter withdraw', () => {
+    const end = store.begin();
+    const run = vi.fn();
+
+    store.whenIdle(run)();
+    end();
+
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('drops its waiters when the provider stops, rather than running them', () => {
+    store.begin();
+
+    const run = vi.fn();
+
+    store.whenIdle(run);
+    store.stop();
+
+    // There is no page left to read again.
+    expect(run).not.toHaveBeenCalled();
+  });
+});
+
 describe('telling the rail', () => {
   it('reports when the answer changes, and only then', () => {
     const listener = vi.fn();

@@ -81,6 +81,18 @@ export function usePendingWork(isPending: boolean): void {
   }, [store, isPending]);
 }
 
+/**
+ * The shell's counter, for the one kind of caller that has to *ask* rather than report.
+ *
+ * Everything else here publishes: it knows it is waiting and says so. `LiveProvider` is the other
+ * way round -- it is about to refresh the page behind the person's back, and what it needs to know
+ * first is whether they are already waiting for one they asked for. Null outside a provider, for
+ * the same reason `usePendingWork` does nothing there.
+ */
+export function usePendingWorkStore(): PendingWorkStore | null {
+  return use(PendingWorkContext);
+}
+
 export type PendingWorkProps = { isPending: boolean };
 
 /**

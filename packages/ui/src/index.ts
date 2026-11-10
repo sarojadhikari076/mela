@@ -50,6 +50,8 @@ export {
   PendingWork,
   PendingWorkProvider,
   usePendingWork,
+  usePendingWorkStore,
   type PendingWorkProps,
   type PendingWorkProviderProps,
 } from './page-rail.js';
+export { type PendingWorkStore } from './pending-work.js';

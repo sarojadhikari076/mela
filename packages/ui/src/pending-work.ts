@@ -39,6 +39,30 @@ export type PendingWorkStore = {
   begin: () => () => void;
   /** Whether the rail should be on screen *now*, the thresholds above already applied. */
   isShowing: () => boolean;
+  /**
+   * Whether anything is in flight *now*, with none of the display policy applied.
+   *
+   * Deliberately not `isShowing`. That one answers "should the rail be painted", which is late on
+   * purpose -- it waits `SHOW_AFTER_MS` -- and slow to go on purpose -- it owes `MIN_VISIBLE_MS`.
+   * Both of those are lies to a caller asking whether it may interrupt the person: work that will
+   * land in 50ms still must not be interrupted, and work that finished 200ms ago is no longer in
+   * anybody's way. `LiveProvider` is that caller.
+   */
+  isBusy: () => boolean;
+  /**
+   * Runs `run` once nothing is in flight: immediately when nothing is, otherwise at the moment
+   * the last piece of work ends. One-shot, and the returned function cancels the wait.
+   *
+   * A waiter is held in a set, so registering the same function twice -- which is what a caller
+   * with a stable callback does when several beats pass while one navigation is still in flight --
+   * leaves one waiter rather than a growing pile.
+   *
+   * Separate from `subscribe` on purpose. `subscribe` is the rail's, and the rail is told only
+   * when what it paints changes -- starting work is not news to it. A caller that wants to act in
+   * the gaps between the person's own work needs the opposite: the moments nothing is pending,
+   * which `subscribe` deliberately does not report.
+   */
+  whenIdle: (run: () => void) => () => void;
   /** `useSyncExternalStore`'s half of the contract. */
   subscribe: (listener: () => void) => () => void;
   /** Drops every timer and listener, for a provider leaving the page. */
@@ -54,6 +78,7 @@ export type PendingWorkStore = {
  */
 export function createPendingWorkStore(): PendingWorkStore {
   const listeners = new Set<() => void>();
+  const idleWaiters = new Set<() => void>();
   let count = 0;
   let isShowing = false;
   let shownAt = 0;
@@ -124,6 +149,20 @@ export function createPendingWorkStore(): PendingWorkStore {
         return;
       }
 
+      /*
+       * Before the rail's own bookkeeping, because the two answer to different clocks: the rail
+       * still owes the eye `MIN_VISIBLE_MS`, while anyone waiting for a clear run has one now.
+       */
+      if (idleWaiters.size > 0) {
+        const waiting = [...idleWaiters];
+
+        idleWaiters.clear();
+
+        for (const run of waiting) {
+          run();
+        }
+      }
+
       if (!isShowing) {
         // It never got as far as the screen, so there is nothing to take down.
         clearShowTimer();
@@ -138,6 +177,20 @@ export function createPendingWorkStore(): PendingWorkStore {
   return {
     begin,
     isShowing: () => isShowing,
+    isBusy: () => count > 0,
+    whenIdle: (run) => {
+      if (count === 0) {
+        run();
+
+        return () => undefined;
+      }
+
+      idleWaiters.add(run);
+
+      return () => {
+        idleWaiters.delete(run);
+      };
+    },
     subscribe: (listener) => {
       listeners.add(listener);
 
@@ -149,6 +202,8 @@ export function createPendingWorkStore(): PendingWorkStore {
       clearShowTimer();
       clearHideTimer();
       listeners.clear();
+      // Dropped rather than run: a provider leaving the page has no page left to refresh.
+      idleWaiters.clear();
       count = 0;
       isShowing = false;
     },

@@ -63,6 +63,66 @@ test('a slow filter raises the rail, and it goes when the rows arrive', async ({
   await expect(rail).toHaveCount(0);
 });
 
+/**
+ * The regression test for the starvation CI found on 10 November 2026, and the reason this one
+ * drives the live stream itself instead of waiting for a sale to happen.
+ *
+ * `LiveProvider` reads the page again with `router.refresh()` whenever the event stream says
+ * something the open route shows has changed. A refresh refetches from the root, so it is a new
+ * transition, and Next writes the new address only once React commits a navigation -- which means
+ * a beat landing before that commit supersedes the navigation.
+ *
+ * **One beat is not the bug; a stream of them is.** A single refresh only costs the navigation a
+ * round trip, and it still lands. What breaks it is beats arriving as fast as `REFRESH_GAP_MS`
+ * allows while each refetch takes longer than that gap, because then there is never a moment with
+ * nothing in flight for React to commit in, and the address never changes at all. On a slow
+ * connection -- the case the rail exists for -- a busy on-sale does exactly that, and the click
+ * looks ignored for as long as the selling goes on.
+ *
+ * CI hit it by accident: three spec files run side by side against one organisation, so another
+ * file's orders were a real stream of signals arriving while this file's navigation was
+ * deliberately slow. That is a test whose answer depends on what else is running, so the signals
+ * are delivered here on purpose. `connectLive` passes everything it hears to the organisation's
+ * other tabs over a `BroadcastChannel`, which is how a sale on another page would reach this one,
+ * so posting on a channel of that name is the real path rather than a hook into the provider.
+ */
+test('a busy on-sale does not throw away a slow navigation', async ({ page }) => {
+  // The channel is named after the organisation, and the stream's own address carries its id.
+  const stream = page.waitForRequest((request) => request.url().includes('/live'));
+
+  await page.goto('/audience');
+
+  const organizationId = /organizations\/([^/]+)\/live/.exec((await stream).url())?.[1];
+
+  expect(organizationId).toBeTruthy();
+
+  await onASlowConnection(page);
+
+  // Faster than the beat's own gap, so a beat is always due. Left running for the rest of the
+  // test: the page closes with it, and the point is that the selling does not stop.
+  await page.evaluate(
+    (name) => {
+      const channel = new BroadcastChannel(name);
+
+      setInterval(() => {
+        channel.postMessage({ kind: 'resync' });
+      }, 500);
+    },
+    `mela-live:${String(organizationId)}`,
+  );
+
+  await page.getByRole('button', { name: 'Page 2', exact: true }).click();
+
+  // The click still has to land. Before the fix the address stayed on page 1 for as long as the
+  // signals kept coming, which here is for ever.
+  await expect(page).toHaveURL(/page=2/);
+  // And the rows with it, rather than the address alone. The count is the list's own, not the
+  // header's live badge, so it is scoped to the pager it belongs to.
+  await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('status')).toContainText(
+    /Showing 26/,
+  );
+});
+
 test('a slow link raises the rail', async ({ page }) => {
   await page.goto('/audience');
   await onASlowConnection(page);
