@@ -26,6 +26,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
 import { fakeEmails } from './support/emails.js';
 import { FakeStripe } from './support/fake-stripe.js';
 import { NO_REGISTRY } from './support/handlers.js';
@@ -44,6 +45,7 @@ type Ticket = { id: string };
 
 describe('paying for a checkout', () => {
   let app: INestApplication<App>;
+  let dropDatabase: () => Promise<void>;
   let prisma: PrismaService;
   let stripe: FakeStripe;
   let owner: Account;
@@ -134,7 +136,11 @@ describe('paying for a checkout', () => {
 
   beforeAll(async () => {
     stripe = new FakeStripe();
+    // This file drives the global hold sweep, so it gets a database of its own rather than
+    // racing another file's sweep for the same rows. See `support/database.ts`.
+    dropDatabase = await useOwnDatabase('checkout_payment');
     app = await createHttpApp(stripe);
+    await assertOwnDatabase(app, 'checkout_payment');
     prisma = app.get(PrismaService);
     owner = await createAccount(app);
     ({ id: organizationId } = await createOrganization(app, owner));
@@ -176,6 +182,7 @@ describe('paying for a checkout', () => {
 
   afterAll(async () => {
     await app.close();
+    await dropDatabase();
   });
 
   describe('starting', () => {

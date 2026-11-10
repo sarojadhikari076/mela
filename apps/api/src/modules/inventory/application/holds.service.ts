@@ -49,12 +49,22 @@ export class HoldsService {
 
     try {
       await this.prisma.$transaction(async (transaction) => {
-        for (const { poolId, quantity } of items) {
-          const pool = { organizationId, eventId, poolId, quantity };
+        const pools = items.map(({ poolId, quantity }) => ({
+          organizationId,
+          eventId,
+          poolId,
+          quantity,
+        }));
 
+        // One at a time, in pool id order, so two baskets lock the same pools the same way round.
+        for (const pool of pools) {
           await this.holds.takeHeld(transaction, pool);
-          await this.holds.insertHold(transaction, { ...pool, checkoutId, expiresAt });
         }
+
+        await this.holds.insertHolds(
+          transaction,
+          pools.map((pool) => ({ ...pool, checkoutId, expiresAt })),
+        );
       }, TRANSACTION_OPTIONS);
     } catch (error) {
       // A partial-unique index allows one active hold per checkout and pool.

@@ -1,4 +1,9 @@
-import type { CheckoutLineInput, OrderAnswerInput, TicketTypeView } from '@mela/contracts';
+import {
+  DEFAULT_CURRENCY,
+  type CheckoutLineInput,
+  type OrderAnswerInput,
+  type TicketTypeView,
+} from '@mela/contracts';
 
 import { BasketInvalidError, TicketsUnavailableError } from './basket-errors.js';
 
@@ -67,6 +72,8 @@ export type Basket = {
   holdItems: { poolId: string; quantity: number }[];
   minimumAge: number | null;
   currency: string;
+  /** Asked once for the whole order on the details step. */
+  questions: BasketGroup[];
 };
 
 const isPerItem = ({ scope }: Pick<BasketGroup, 'scope'>) => scope === 'PER_ITEM';
@@ -224,7 +231,11 @@ export function resolveBasket(
     lines,
     holdItems,
     minimumAge: ages.length === 0 ? null : Math.max(...ages),
-    currency: tickets[0]?.currency ?? 'GBP',
+    currency: tickets[0]?.currency ?? DEFAULT_CURRENCY,
+    questions: orderQuestions(
+      groups,
+      input.map(({ ticketTypeId }) => ticketTypeId),
+    ),
   };
 }
 

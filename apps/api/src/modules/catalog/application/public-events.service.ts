@@ -15,9 +15,10 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
+import { TicketCategoriesRepository } from '../infrastructure/ticket-categories.repository.js';
 
-import { OptionGroupsService } from './option-groups.service.js';
-import { TicketCategoriesService } from './ticket-categories.service.js';
+import { CatalogSnapshots } from './catalog-snapshots.js';
+import { optionGroupViews } from './option-groups.service.js';
 import { TicketTypesService } from './ticket-types.service.js';
 
 const PUBLIC_STATES: Partial<Record<TicketTypeView['salesState'], PublicTicket['state']>> = {
@@ -63,8 +64,8 @@ export class PublicEventsService {
     private readonly tenant: TenantContext,
     private readonly events: EventsService,
     private readonly tickets: TicketTypesService,
-    private readonly categories: TicketCategoriesService,
-    private readonly optionGroups: OptionGroupsService,
+    private readonly snapshots: CatalogSnapshots,
+    private readonly categories: TicketCategoriesRepository,
     private readonly clock: Clock,
   ) {}
 
@@ -102,12 +103,14 @@ export class PublicEventsService {
         return { saleStatus: 'CANCELLED', fromPrice: null, categories: [], addOns: [] };
       }
 
-      const [{ items }, { items: categories }, prices, { items: groups }] = await Promise.all([
-        this.tickets.list(id),
+      // One snapshot serves the tickets, their prices and their options, which each read their own.
+      const [catalog, categories] = await Promise.all([
+        this.snapshots.of(id),
         this.categories.list(id),
-        this.tickets.allInPrices(event),
-        this.optionGroups.list(id),
       ]);
+      const items = this.tickets.viewsOf(event, catalog);
+      const prices = this.tickets.allInPrices(event, catalog);
+      const groups = optionGroupViews(catalog);
       const toPublic = (ticket: TicketTypeView): PublicTicket => {
         const { amountMinor, currency } = ticket.buyerPays;
 

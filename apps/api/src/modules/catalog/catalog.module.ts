@@ -16,6 +16,7 @@ import { TicketCategoriesController } from './api/ticket-categories.controller.j
 import { TicketTypesController } from './api/ticket-types.controller.js';
 import { AttentionService } from './application/attention.service.js';
 import { BasketService } from './application/basket.service.js';
+import { CatalogSnapshots } from './application/catalog-snapshots.js';
 import { EventCopier } from './application/event-copier.service.js';
 import { EventDuplicationService } from './application/event-duplication.service.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
@@ -50,6 +51,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
   providers: [
     AttentionService,
     BasketService,
+    CatalogSnapshots,
     EventCopier,
     EventDuplicationService,
     EventLifecycleService,

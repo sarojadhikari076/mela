@@ -285,6 +285,18 @@ describe('events', () => {
     expect(found.id).toBe(event.id);
   });
 
+  it.each(['orders', 'sales', 'guests', 'promo-codes', 'pools', 'refund-run', 'staff'])(
+    'answers a web address under %s as a missing event, not a server error',
+    async (path) => {
+      const event = await createEvent({ ...details, name: `Address Under ${path}` });
+      const { body } = (await get(owner, `${eventsPath()}/${event.slug}/${path}`).expect(404)) as {
+        body: { code: string };
+      };
+
+      expect(body.code).toBe('EVENT_NOT_FOUND');
+    },
+  );
+
   it('never gives an event the address of a dashboard page', async () => {
     const event = await createEvent({ ...details, name: 'New' });
 

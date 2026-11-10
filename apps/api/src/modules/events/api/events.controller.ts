@@ -4,7 +4,7 @@ import { Body, Controller, Get, Headers, Param, Patch, Post, Query } from '@nest
 import { ApiCookieAuth, ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
-import { RequireAbility } from '#core/authorization/policy.js';
+import { AcceptsEventSlug, RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
 import { EventsService } from '../application/events.service.js';
@@ -40,6 +40,7 @@ export class EventsController {
 
   @Get(':eventId')
   @RequireAbility('read', 'Event')
+  @AcceptsEventSlug()
   @ZodResponse({ type: EventDto })
   find(@Param('eventId') eventId: string): Promise<EventView> {
     return this.events.find(eventId);

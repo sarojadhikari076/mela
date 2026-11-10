@@ -1,4 +1,4 @@
-import type { CheckoutView } from '@mela/contracts';
+import type { CheckoutView, EventView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
@@ -9,6 +9,9 @@ import { EventsService } from '../../events/index.js';
 import { OrdersRepository, signOrder } from '../../orders/index.js';
 import { toCheckoutView } from '../domain/checkout-view.js';
 import type { CheckoutRecord } from '../infrastructure/checkouts.repository.js';
+
+/** Reads a view needs that its caller may have made already, on the same request. */
+type KnownParts = { event?: EventView; questions?: BasketGroup[] };
 
 /**
  * One checkout as its buyer's page reads it. The mapping itself is pure, in
@@ -25,12 +28,15 @@ export class CheckoutViews {
     private readonly clock: Clock,
   ) {}
 
-  /** The caller has already entered the checkout's organisation, so these reads are scoped. */
-  async of(record: CheckoutRecord): Promise<CheckoutView> {
+  /**
+   * The caller has already entered the checkout's organisation, so these reads are scoped. What it
+   * already holds it passes in, and only a finished checkout can have an order to look for.
+   */
+  async of(record: CheckoutRecord, known: KnownParts = {}): Promise<CheckoutView> {
     const [event, order, questions] = await Promise.all([
-      this.events.find(record.eventId),
-      this.orders.findByCheckout(record.id),
-      this.questionsFor(record),
+      known.event ?? this.events.find(record.eventId),
+      record.status === 'COMPLETED' ? this.orders.findByCheckout(record.id) : null,
+      known.questions ?? this.questionsFor(record),
     ]);
 
     return toCheckoutView({

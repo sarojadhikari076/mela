@@ -92,7 +92,7 @@ export class CheckoutsService {
         throw new TicketsUnavailableError();
       }
 
-      const basket = await this.baskets.resolve(eventId, lines);
+      const basket = await this.baskets.resolve(event, lines);
 
       // Refused before any hold, so a buyer never fills in details for a sale that can't finish.
       if (basket.lines.some(({ unitPriceMinor }) => unitPriceMinor > 0)) {
@@ -131,7 +131,7 @@ export class CheckoutsService {
         throw new TicketsUnavailableError();
       }
 
-      return this.created(record);
+      return this.created(record, { event, questions: basket.questions });
     });
   }
 
@@ -163,9 +163,12 @@ export class CheckoutsService {
       : error;
   }
 
-  private async created(record: CheckoutRecord): Promise<CreatedCheckout> {
+  private async created(
+    record: CheckoutRecord,
+    known?: Parameters<CheckoutViews['of']>[1],
+  ): Promise<CreatedCheckout> {
     return {
-      ...(await this.views.of(record)),
+      ...(await this.views.of(record, known)),
       token: this.access.tokenFor(record.id),
     };
   }
@@ -188,7 +191,8 @@ export class CheckoutsService {
 
       const { organizationId } = record;
       const { answers, attendees, ...contact } = details;
-      const orderAnswers = resolveOrderAnswers(await this.views.questionsFor(record), answers);
+      const questions = await this.views.questionsFor(record);
+      const orderAnswers = resolveOrderAnswers(questions, answers);
       const byItem = resolveAttendees(record.items, attendees);
 
       if (
@@ -206,12 +210,15 @@ export class CheckoutsService {
 
       await this.confirmPromoLimit(record, contact.email);
 
-      return this.views.of({
-        ...record,
-        ...contact,
-        orderAnswers,
-        items: record.items.map((item) => ({ ...item, attendees: byItem.get(item.id) ?? [] })),
-      });
+      return this.views.of(
+        {
+          ...record,
+          ...contact,
+          orderAnswers,
+          items: record.items.map((item) => ({ ...item, attendees: byItem.get(item.id) ?? [] })),
+        },
+        { questions },
+      );
     });
   }
 

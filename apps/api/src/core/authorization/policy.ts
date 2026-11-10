@@ -9,6 +9,7 @@ import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 
 export const POLICY_KEY = 'mela:policy';
 export const SUSPENSION_KEY = 'mela:allowed-while-suspended';
+export const EVENT_SLUG_KEY = 'mela:accepts-event-slug';
 
 export type Policy =
   | { kind: 'public' }
@@ -50,3 +51,10 @@ export const RequirePlatformRole = (...roles: PlatformRole[]) =>
  * back and letting paid ticket holders in. Doc 14, decision 272.
  */
 export const AllowWhileSuspended = () => SetMetadata(SUSPENSION_KEY, true);
+
+/**
+ * This route's `:eventId` may be the event's slug, as the dashboard's address for it is. Every
+ * other route names an event by id: a slug there passed the event lookup and then reached a uuid
+ * column, which answered 500.
+ */
+export const AcceptsEventSlug = () => SetMetadata(EVENT_SLUG_KEY, true);

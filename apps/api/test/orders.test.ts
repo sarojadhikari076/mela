@@ -17,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
+import { addDays, localDate, startOfDay } from '../src/modules/orders/domain/sales-calendar.js';
 import { OrdersRepository } from '../src/modules/orders/index.js';
 
 import {
@@ -335,6 +336,24 @@ describe('orders in the dashboard', () => {
       expect(body.points.filter(({ orders }) => orders === 0)).toHaveLength(6);
       expect(body.totals).toMatchObject({ orders: 2, items: 6, gross: { amountMinor: 8260 } });
       expect(body.previous).toMatchObject({ orders: 1, gross: { amountMinor: 4130 } });
+    });
+
+    it("starts its first day at the event's own midnight, not the server's", async () => {
+      const event = await newEvent(owner, organizationId);
+      const timeZone = details.timezone;
+      const midnight = startOfDay(addDays(localDate(new Date(), timeZone), -6), timeZone);
+
+      // A minute either side of the line between this week and the one before.
+      await addOrder({ eventId: event, paidAt: new Date(midnight.getTime() + 60_000) });
+      await addOrder({ eventId: event, paidAt: new Date(midnight.getTime() - 60_000) });
+
+      const body = salesTrendSchema.parse(
+        (await get(`/events/${event}/sales/trend?days=7`).expect(200)).body,
+      );
+
+      expect(body.points[0]).toMatchObject({ orders: 1 });
+      expect(body.totals.orders).toBe(1);
+      expect(body.previous).toMatchObject({ orders: 1 });
     });
 
     it('covers everything from the first sale when no range is asked for', async () => {

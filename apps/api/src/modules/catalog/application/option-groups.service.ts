@@ -16,6 +16,7 @@ import {
   type OptionGroupRecord,
 } from '../infrastructure/option-groups.repository.js';
 
+import type { CatalogSnapshot } from './catalog-snapshots.js';
 import { requireUuid } from './require-uuid.js';
 
 function stockOfChoice(
@@ -31,6 +32,11 @@ function stockOfChoice(
   const { capacity, sold, held, available } = pool;
 
   return { capacity, sold, held, available };
+}
+
+/** Every group's view from one snapshot, for a caller that already holds one. */
+export function optionGroupViews({ optionGroups, stock }: CatalogSnapshot): OptionGroupView[] {
+  return optionGroups.map((record) => toView(record, stock));
 }
 
 function toView(record: OptionGroupRecord, stock: ReadonlyMap<string, PoolStock>): OptionGroupView {

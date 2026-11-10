@@ -20,7 +20,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { useOwnDatabase } from './support/database.js';
+import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
 import { FakeStripe } from './support/fake-stripe.js';
 import { buyerPayload, eventPayload, ticketTypePayload } from './support/payloads.js';
 
@@ -101,6 +101,7 @@ describe('reconciling with Stripe', () => {
     // own rather than expiring other files' live rows. See `support/database.ts`.
     dropDatabase = await useOwnDatabase('reconciliation');
     app = await createHttpApp(stripe);
+    await assertOwnDatabase(app, 'reconciliation');
     prisma = app.get(PrismaService);
     owner = await createAccount(app);
     ({ id: organizationId } = await createOrganization(app, owner));

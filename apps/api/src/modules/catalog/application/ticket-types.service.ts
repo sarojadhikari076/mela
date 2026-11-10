@@ -37,6 +37,7 @@ import {
   type TicketTypeRecord,
 } from '../infrastructure/ticket-types.repository.js';
 
+import { CatalogSnapshots, type CatalogSnapshot } from './catalog-snapshots.js';
 import { requireUuid } from './require-uuid.js';
 
 const NO_STOCK: TicketStock = { capacity: 0, sold: 0, held: 0, available: 0 };
@@ -135,20 +136,19 @@ export class TicketTypesService {
   constructor(
     private readonly ticketTypes: TicketTypesRepository,
     private readonly optionGroups: OptionGroupsRepository,
+    private readonly snapshots: CatalogSnapshots,
     private readonly events: EventsService,
     private readonly pools: PoolsService,
     private readonly media: MediaService,
     private readonly clock: Clock,
   ) {}
 
-  /** Sales states depend on other tickets, so one ticket's view still needs the whole event. */
   private async views(event: EventView): Promise<TicketTypeView[]> {
-    const [records, poolStock, optionGroups] = await Promise.all([
-      this.ticketTypes.list(event.id),
-      this.pools.stock(event.id),
-      this.optionGroups.list(event.id),
-    ]);
-    const stock = new Map(poolStock.map((pool) => [pool.id, pool]));
+    return this.viewsOf(event, await this.snapshots.of(event.id));
+  }
+
+  /** Sales states depend on other tickets, so one ticket's view still needs the whole event. */
+  viewsOf(event: EventView, { records, stock, optionGroups }: CatalogSnapshot): TicketTypeView[] {
     const states = resolveSalesStates(
       records.map((record) => ({
         ...record,
@@ -237,13 +237,10 @@ export class TicketTypesService {
   }
 
   /** What a buyer pays first: each ticket's all-in price with its cheapest required options. */
-  async allInPrices(event: EventView): Promise<Map<string, number>> {
-    const [records, poolStock, optionGroups] = await Promise.all([
-      this.ticketTypes.list(event.id),
-      this.pools.stock(event.id),
-      this.optionGroups.list(event.id),
-    ]);
-    const stock = new Map(poolStock.map((pool) => [pool.id, pool]));
+  allInPrices(
+    event: EventView,
+    { records, stock, optionGroups }: CatalogSnapshot,
+  ): Map<string, number> {
     const available = (poolId: string) => stock.get(poolId)?.available ?? 0;
 
     return new Map(

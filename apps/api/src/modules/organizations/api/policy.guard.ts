@@ -11,8 +11,13 @@ import { Reflector } from '@nestjs/core';
 import { z } from 'zod';
 
 import { AuditLog } from '#core/audit/audit-log.js';
-import { POLICY_KEY, SUSPENSION_KEY, type Policy } from '#core/authorization/policy.js';
-import { EventNotAssignedError } from '#core/tenancy/event-scope.js';
+import {
+  EVENT_SLUG_KEY,
+  POLICY_KEY,
+  SUSPENSION_KEY,
+  type Policy,
+} from '#core/authorization/policy.js';
+import { EventIdRequiredError, EventNotAssignedError } from '#core/tenancy/event-scope.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
@@ -88,6 +93,9 @@ export class PolicyGuard implements CanActivate {
     }
 
     const access = await this.authorizeMember(request.params, request.user, policy);
+
+    // After the member checks, so an outsider learns nothing from the answer.
+    this.assertEventAddress(context, request.params.eventId);
     const allowedWhileSuspended = this.reflector.getAllAndOverride<boolean | undefined>(
       SUSPENSION_KEY,
       [context.getHandler(), context.getClass()],
@@ -98,6 +106,18 @@ export class PolicyGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  /** Only reading an event takes its web address. Every other route names it by id. */
+  private assertEventAddress(context: ExecutionContext, eventId: string | undefined): void {
+    const acceptsSlug = this.reflector.getAllAndOverride<boolean | undefined>(EVENT_SLUG_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (eventId !== undefined && !UUID.test(eventId) && acceptsSlug !== true) {
+      throw new EventIdRequiredError();
+    }
   }
 
   /**

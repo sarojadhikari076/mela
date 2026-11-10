@@ -18,7 +18,7 @@ import {
 
 import { createAccount, createOrganization } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { useOwnDatabase } from './support/database.js';
+import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
 
 const SIXTEEN_MINUTES_MS = 16 * 60 * 1_000;
 
@@ -93,6 +93,7 @@ describe('inventory holds', () => {
     // own rather than expiring other files' live rows. See `support/database.ts`.
     dropDatabase = await useOwnDatabase('holds');
     app = await createHttpApp();
+    await assertOwnDatabase(app, 'holds');
     organizationId = (await createOrganization(app, await createAccount(app))).id;
     eventId = await createEvent(organizationId);
   });

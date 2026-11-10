@@ -1,10 +1,11 @@
-import type { CheckoutLineInput } from '@mela/contracts';
+import type { CheckoutLineInput, EventView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { EventsService } from '../../events/index.js';
 import { orderQuestions, resolveBasket, type Basket, type BasketGroup } from '../domain/basket.js';
 import { OptionGroupsRepository } from '../infrastructure/option-groups.repository.js';
-import { TicketTypesRepository } from '../infrastructure/ticket-types.repository.js';
 
+import { CatalogSnapshots } from './catalog-snapshots.js';
 import { TicketTypesService } from './ticket-types.service.js';
 
 export type GuestTicketOption = {
@@ -21,31 +22,25 @@ export type GuestTicketOption = {
 export class BasketService {
   constructor(
     private readonly tickets: TicketTypesService,
-    private readonly ticketTypes: TicketTypesRepository,
+    private readonly snapshots: CatalogSnapshots,
+    private readonly events: EventsService,
     private readonly optionGroups: OptionGroupsRepository,
   ) {}
 
-  async resolve(eventId: string, lines: CheckoutLineInput[]): Promise<Basket> {
-    const [{ items }, records, groups] = await Promise.all([
-      this.tickets.list(eventId),
-      this.ticketTypes.list(eventId),
-      this.optionGroups.list(eventId),
-    ]);
-    const byId = new Map(records.map((record) => [record.id, record]));
+  /** For an event the caller has already read, so it is not read again here. */
+  async resolve(event: EventView, lines: CheckoutLineInput[]): Promise<Basket> {
+    const catalog = await this.snapshots.of(event.id);
+    const byId = new Map(catalog.records.map((record) => [record.id, record]));
 
     return resolveBasket(
       lines,
-      items.map((ticket) => {
-        const record = byId.get(ticket.id);
-
-        return {
-          ...ticket,
-          priceMinor: ticket.price.amountMinor,
-          currency: ticket.price.currency,
-          allPoolIds: record?.poolIds ?? [],
-        };
-      }),
-      groups,
+      this.tickets.viewsOf(event, catalog).map((ticket) => ({
+        ...ticket,
+        priceMinor: ticket.price.amountMinor,
+        currency: ticket.price.currency,
+        allPoolIds: byId.get(ticket.id)?.poolIds ?? [],
+      })),
+      catalog.optionGroups,
     );
   }
 
@@ -54,13 +49,14 @@ export class BasketService {
    * sale, because a guest pass is often unlisted or paused. Each comes with every pool it draws on.
    */
   async guestTickets(eventId: string): Promise<GuestTicketOption[]> {
-    const [{ items }, records] = await Promise.all([
-      this.tickets.list(eventId),
-      this.ticketTypes.list(eventId),
+    const [event, catalog] = await Promise.all([
+      this.events.find(eventId),
+      this.snapshots.of(eventId),
     ]);
-    const byId = new Map(records.map((record) => [record.id, record]));
+    const byId = new Map(catalog.records.map((record) => [record.id, record]));
 
-    return items
+    return this.tickets
+      .viewsOf(event, catalog)
       .filter(({ itemType, status }) => itemType === 'ADMISSION' && status !== 'ARCHIVED')
       .map(({ id, name, price, stock }) => ({
         id,

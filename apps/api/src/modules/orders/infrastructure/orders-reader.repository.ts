@@ -15,7 +15,7 @@ import { everyWord, pageWindow } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 
-import { dayRange } from '../domain/sales-calendar.js';
+import { dayRange, startOfDay } from '../domain/sales-calendar.js';
 
 const WITH_ITEMS = {
   items: { orderBy: { id: 'asc' } },
@@ -114,12 +114,7 @@ export class OrdersReaderRepository {
     });
   }
 
-  /**
-   * The day range is turned into instants here rather than compared in SQL, because this read
-   * goes through the tenant client -- `(paid_at AT TIME ZONE ...)::date`, which the sales
-   * queries below use, needs raw SQL, and raw SQL has no tenant scoping. Two bounds on an
-   * indexed column are also the faster of the two.
-   */
+  /** A range of calendar days is two instants on `paid_at`, as everywhere in this file. */
   async list(query: ListOrganizationOrdersQuery, timeZone: string) {
     const paidAt = dayRange(query.from, query.to, timeZone);
     const where: Prisma.OrderWhereInput = {
@@ -268,7 +263,7 @@ export class OrdersReaderRepository {
         FROM ${lines}`,
       this.database.$queryRaw<TicketDayRow[]>`
         SELECT to_char(${day}, 'YYYY-MM-DD') AS day, sum(${SOLD})::int AS sold
-        FROM ${lines} AND ${day} >= ${from}::date
+        FROM ${lines} AND o.paid_at >= ${startOfDay(from, timeZone)}
         GROUP BY 1`,
       this.database.$queryRaw<TicketOrderRow[]>`
         SELECT o.id, o.code, o.first_name AS "firstName", o.last_name AS "lastName",
@@ -283,11 +278,15 @@ export class OrdersReaderRepository {
     return { totals, days, recent };
   }
 
-  /** Days with no sales aren't here, so the caller fills them in. */
+  /**
+   * Days with no sales aren't here, so the caller fills them in. The range is two instants on
+   * `paid_at`, which its indexes serve; the local day is worked out only to group what they find.
+   */
   days(eventId: string | null, timeZone: string, from: string | null, to: string | null) {
     const day = Prisma.sql`(o.paid_at AT TIME ZONE ${timeZone})::date`;
-    const since = from === null ? Prisma.empty : Prisma.sql`AND ${day} >= ${from}::date`;
-    const until = to === null ? Prisma.empty : Prisma.sql`AND ${day} <= ${to}::date`;
+    const paidAt = dayRange(from ?? undefined, to ?? undefined, timeZone);
+    const since = paidAt?.gte ? Prisma.sql`AND o.paid_at >= ${paidAt.gte}` : Prisma.empty;
+    const until = paidAt?.lt ? Prisma.sql`AND o.paid_at < ${paidAt.lt}` : Prisma.empty;
 
     return this.database.$queryRaw<DayRow[]>`
       SELECT to_char(${day}, 'YYYY-MM-DD') AS day,

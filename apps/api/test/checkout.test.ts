@@ -18,6 +18,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
+import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
 import {
   buyerPayload,
   eventPayload,
@@ -34,6 +35,7 @@ type Ticket = { id: string };
 
 describe('checkout', () => {
   let app: INestApplication<App>;
+  let dropDatabase: () => Promise<void>;
   let prisma: PrismaService;
   let owner: Account;
   let organizationId: string;
@@ -101,7 +103,11 @@ describe('checkout', () => {
     });
 
   beforeAll(async () => {
+    // This file drives the global hold sweep, so it gets a database of its own rather than
+    // racing another file's sweep for the same rows. See `support/database.ts`.
+    dropDatabase = await useOwnDatabase('checkout');
     app = await createHttpApp();
+    await assertOwnDatabase(app, 'checkout');
     prisma = app.get(PrismaService);
     owner = await createAccount(app);
     ({ id: organizationId } = await createOrganization(app, owner));
@@ -111,6 +117,7 @@ describe('checkout', () => {
 
   afterAll(async () => {
     await app.close();
+    await dropDatabase();
   });
 
   it('holds capacity, and quotes from the server', async () => {

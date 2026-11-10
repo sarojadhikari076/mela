@@ -1,17 +1,60 @@
 import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import type { App } from 'supertest/types.js';
 
+import type { Env } from '#core/config/env.js';
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
 import { configureHttpApp } from '#core/http/configure-http-app.js';
 
 import { HttpAppModule } from '../../src/http-app.module.js';
 import { PaymentGateway } from '../../src/modules/payments/index.js';
 
-export async function createHttpApp(gateway?: PaymentGateway): Promise<INestApplication<App>> {
+import type { QueryLog } from './query-log.js';
+
+/**
+ * The database as it is when the app is built. `ConfigModule` validates the environment once, when
+ * its module is first imported, which is before `useOwnDatabase` points `DATABASE_URL` at a file's
+ * own database. Without this, those files' apps stayed on the shared one, and their sweeps, run with
+ * the clock moved forward, expired and refunded other files' rows mid-test.
+ */
+class EnvAtBuild extends EnvService {
+  constructor(
+    config: ConfigService<Env, true>,
+    private readonly databaseUrl: string,
+  ) {
+    super(config);
+  }
+
+  override get<Key extends keyof Env>(key: Key): Env[Key] {
+    return key === 'DATABASE_URL' ? (this.databaseUrl as Env[Key]) : super.get(key);
+  }
+}
+
+export async function createHttpApp(
+  gateway?: PaymentGateway,
+  queries?: QueryLog,
+): Promise<INestApplication<App>> {
   const builder = Test.createTestingModule({ imports: [HttpAppModule] });
+  const databaseUrl = process.env.DATABASE_URL ?? '';
+
+  builder.overrideProvider(EnvService).useFactory({
+    factory: (config: ConfigService<Env, true>) => new EnvAtBuild(config, databaseUrl),
+    inject: [ConfigService],
+  });
 
   if (gateway) {
     builder.overrideProvider(PaymentGateway).useValue(gateway);
+  }
+
+  if (queries) {
+    // Lifecycle hooks are called on the value, so `onModuleDestroy` reaches the log, not the client.
+    builder
+      .overrideProvider(PrismaService)
+      .useValue(
+        Object.assign(queries.client, { onModuleDestroy: () => queries.onModuleDestroy() }),
+      );
   }
 
   const moduleRef = await builder.compile();

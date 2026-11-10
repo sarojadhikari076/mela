@@ -41,7 +41,7 @@ import {
   type Account,
 } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
-import { useOwnDatabase } from './support/database.js';
+import { assertOwnDatabase, useOwnDatabase } from './support/database.js';
 import { fakeEmails } from './support/emails.js';
 import { FakeStripe } from './support/fake-stripe.js';
 import { NO_REGISTRY } from './support/handlers.js';
@@ -151,6 +151,7 @@ describe('refunds and cancelling', () => {
     // own rather than expiring other files' live rows. See `support/database.ts`.
     dropDatabase = await useOwnDatabase('refunds');
     app = await createHttpApp(stripe);
+    await assertOwnDatabase(app, 'refunds');
     prisma = app.get(PrismaService);
     owner = await createAccount(app);
     manager = await createAccount(app);

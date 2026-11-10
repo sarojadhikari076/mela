@@ -74,11 +74,17 @@ export class HoldsRepository {
     }
   }
 
-  async insertHold(transaction: Prisma.TransactionClient, hold: NewHold): Promise<void> {
-    const { organizationId, eventId, poolId, checkoutId, quantity, expiresAt } = hold;
-
-    await transaction.hold.create({
-      data: { organizationId, eventId, poolId, checkoutId, quantity, expiresAt },
+  /** One statement for a basket's holds, after every pool has been taken from. */
+  async insertHolds(transaction: Prisma.TransactionClient, holds: NewHold[]): Promise<void> {
+    await transaction.hold.createMany({
+      data: holds.map(({ organizationId, eventId, poolId, checkoutId, quantity, expiresAt }) => ({
+        organizationId,
+        eventId,
+        poolId,
+        checkoutId,
+        quantity,
+        expiresAt,
+      })),
     });
   }
 

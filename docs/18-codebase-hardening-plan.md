@@ -125,7 +125,7 @@ Keep these in mind so they are not reopened without new evidence.
 | `size-limit` for the budget | Reject in favour of Lighthouse CI | Doc 11 already names LHCI and it covers LCP in the same run |
 | `prefetchQuery` with a `HydrationBoundary` | Reject | The generated query key carries `baseUrl`, and the server's `API_URL` is an internal address, so a server prefetch keys the rows where the browser never looks. `initialData` on the client's own query needs neither (decision 339) |
 | Deleting `catalog/domain` tests to balance a ratio | Reject | It is the best-covered part of the codebase at 97.6% statements, and each test names a distinct rule. Deleting good tests to move a ratio is how a suite stops being worth running |
-| Scoping the global sweeps so tests can share a database | Reject | A parameter only tests pass makes the test prove something production never does. Each sweep test gets its own database instead |
+| Scoping the global sweeps so tests can share a database | Reject | A parameter only tests pass makes the test prove something production never does. Each sweep test gets its own database instead. **That did not take effect until decision 420**: the config had read `DATABASE_URL` at import, so the three files stayed on the shared database |
 
 Two configuration levers for the storefront bundle were tried and **reverted with their
 measurements**, so nobody tries them again: `optimizePackageImports` for `@heroui/react` made the

@@ -43,9 +43,44 @@ export class ScansRepository {
     });
   }
 
+  /** A batch's tickets in one read, for a sync that would otherwise read each one alone. */
+  findTickets(ids: readonly string[]) {
+    return this.prisma.client.issuedTicket.findMany({
+      where: { id: { in: [...ids] } },
+      include: WITH_DOOR_DETAILS,
+    });
+  }
+
   findByClientId(clientId: string) {
     return this.prisma.client.scan.findFirst({
       where: { clientId },
+      include: { gate: { select: { name: true } } },
+    });
+  }
+
+  /** The scans a device has already sent, which a sync answers as it did the first time. */
+  findByClientIds(clientIds: readonly string[]) {
+    return this.prisma.client.scan.findMany({
+      where: { clientId: { in: [...clientIds] } },
+      select: { clientId: true, ticketId: true, result: true },
+    });
+  }
+
+  /** Which of these were recorded as conflicts, for the phone to list under Check these. */
+  async conflictsAmong(clientIds: readonly string[]): Promise<Set<string>> {
+    const rows = await this.prisma.client.scan.findMany({
+      where: { clientId: { in: [...clientIds] }, isConflict: true },
+      select: { clientId: true },
+    });
+
+    return new Set(rows.flatMap(({ clientId }) => clientId ?? []));
+  }
+
+  /** The admission a scan lost to, read after losing, since it may be a moment old. */
+  firstAdmission(ticketId: string) {
+    return this.prisma.client.scan.findFirst({
+      where: { ticketId, ...LIVE_ADMISSION },
+      orderBy: { scannedAt: 'asc' },
       include: { gate: { select: { name: true } } },
     });
   }

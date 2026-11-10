@@ -7,6 +7,13 @@ export class EventNotAssignedError extends DomainError {
   readonly title = 'Event not found';
 }
 
+/** A slug where a route needs an event's id, answered as the missing event it names for them. */
+export class EventIdRequiredError extends DomainError {
+  readonly code = 'EVENT_NOT_FOUND';
+  readonly status = 404;
+  readonly title = 'Event not found';
+}
+
 /**
  * Each tenant-owned model that belongs to one event, and the field that says which. The tenant
  * client limits these to a member's assigned events, so a list can't show what a route refuses.

@@ -6,6 +6,7 @@ import { InventoryWorkerModule } from '../inventory/index.js';
 import { MediaModule } from '../media/index.js';
 import { PaymentsWorkerModule } from '../payments/index.js';
 
+import { CatalogSnapshots } from './application/catalog-snapshots.js';
 import { EventLifecycleService } from './application/event-lifecycle.service.js';
 import {
   PUBLISH_SCHEDULED_QUEUE,
@@ -26,6 +27,7 @@ import { TicketTypesRepository } from './infrastructure/ticket-types.repository.
     BullModule.registerQueue({ name: PUBLISH_SCHEDULED_QUEUE }),
   ],
   providers: [
+    CatalogSnapshots,
     EventLifecycleService,
     OptionGroupsRepository,
     PublishScheduledEventsProcessor,

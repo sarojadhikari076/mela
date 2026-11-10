@@ -2,6 +2,8 @@ import type {
   CheckinSearch,
   CheckinStats,
   CreateScan,
+  EntryWindow,
+  EventView,
   ScanOutcome,
   ScanResult,
   SyncResult,
@@ -41,6 +43,17 @@ import { DoorEventsService } from './door-events.service.js';
 
 type DoorTicket = NonNullable<Awaited<ReturnType<ScansRepository['findTicket']>>>;
 type Admission = { scannedAt: Date; actorName: string; gate: { name: string } | null };
+type Gates = Awaited<ReturnType<CheckinService['gateFor']>>;
+/** A scan already on record, which a repeat answers from. */
+type EarlierScan = { result: string };
+
+/** What judging any ticket at an event needs, read once however many scans there are. */
+type DoorContext = {
+  eventId: string;
+  status: string;
+  occurrenceId: string | null;
+  windows: EntryWindow[];
+};
 
 /** Where a scan happened, and how. Recorded with every row it writes. */
 export type ScanContext = {
@@ -76,6 +89,18 @@ const toDoorTicket = (ticket: DoorTicket) => ({
   manualCode: ticket.manualCode,
   choices: ticket.item.choiceNames,
 });
+
+/** What a repeat of `earlier` answers: the same outcome, and whose admission it lost to. */
+function replayOf(earlier: EarlierScan, ticket: DoorTicket): ScanResult {
+  return {
+    outcome: earlier.result as ScanOutcome,
+    ticket: toDoorTicket(ticket),
+    firstAdmission: earlier.result === 'ADMITTED' ? null : toAdmission(ticket.scans[0]),
+    otherEventName: null,
+    allowedGateNames: [],
+    entryWindow: null,
+  };
+}
 
 const toAdmission = (scan: Admission | undefined) =>
   scan
@@ -199,17 +224,30 @@ export class CheckinService {
     }
   }
 
+  private async doorContext(event: EventView): Promise<DoorContext> {
+    const [occurrence, windows] = await Promise.all([
+      this.scans.firstOccurrence(event.id),
+      this.ticketTypes.entryWindows(event.id),
+    ]);
+
+    return {
+      eventId: event.id,
+      status: event.status,
+      occurrenceId: occurrence?.id ?? null,
+      windows,
+    };
+  }
+
   /**
    * One ticket, judged at one gate. Shared by a live scan and an offline one being synced, which
    * differ only in what they record and in calling a lost race a conflict.
    */
-  async judge(
-    eventId: string,
+  private async judge(
     ticket: DoorTicket,
     context: Omit<ScanContext, 'occurrenceId' | 'gateId'>,
-    { open, gate }: Awaited<ReturnType<CheckinService['gateFor']>>,
+    { open, gate }: Gates,
+    { eventId, status, occurrenceId, windows }: DoorContext,
   ): Promise<ScanResult> {
-    const event = await this.events.find(eventId);
     const base = {
       ticket: toDoorTicket(ticket),
       firstAdmission: null,
@@ -222,17 +260,15 @@ export class CheckinService {
       return { ...base, outcome: 'WRONG_EVENT', otherEventName: ticket.event.name };
     }
 
-    if (event.status === CANCELLED) {
+    if (status === CANCELLED) {
       return { ...base, outcome: 'EVENT_CANCELLED' };
     }
 
-    const occurrence = await this.scans.firstOccurrence(eventId);
-
-    if (!occurrence) {
+    if (occurrenceId === null) {
       return notValid;
     }
 
-    const where = { ...context, occurrenceId: occurrence.id, gateId: gate?.id ?? null };
+    const where = { ...context, occurrenceId, gateId: gate?.id ?? null };
 
     if (ticket.status !== 'VALID') {
       // Offline, the door didn't know it had been refunded, so someone may be in on it.
@@ -251,10 +287,7 @@ export class CheckinService {
       };
     }
 
-    const window = entryWindowFor(
-      await this.ticketTypes.entryWindows(eventId),
-      ticket.item.ticketTypeId,
-    );
+    const window = entryWindowFor(windows, ticket.item.ticketTypeId);
 
     // When the person arrived, not when the scan reached us, so a scan made with no signal is
     // judged by the window it was really inside. Before admitting, so nobody goes in on the
@@ -276,12 +309,10 @@ export class CheckinService {
     // Offline, nobody at this door could have known, so staff are shown it after sync.
     await this.record(this.prisma, ticket, where, 'ALREADY_ADMITTED', context.isOffline);
 
-    const again = await this.scans.findTicket(ticket.id);
-
     return {
       ...base,
       outcome: 'ALREADY_ADMITTED',
-      firstAdmission: toAdmission(again?.scans[0]),
+      firstAdmission: toAdmission((await this.scans.firstAdmission(ticket.id)) ?? undefined),
     };
   }
 
@@ -290,44 +321,35 @@ export class CheckinService {
     const earlier = await this.scans.findByClientId(clientId);
     const ticket = earlier && (await this.scans.findTicket(earlier.ticketId));
 
-    if (!earlier || !ticket) {
-      return null;
-    }
-
-    return {
-      outcome: earlier.result as ScanOutcome,
-      ticket: toDoorTicket(ticket),
-      firstAdmission: earlier.result === 'ADMITTED' ? null : toAdmission(ticket.scans[0]),
-      otherEventName: null,
-      allowedGateNames: [],
-      entryWindow: null,
-    };
+    return earlier && ticket ? replayOf(earlier, ticket) : null;
   }
 
   async scan(eventId: string, input: CreateScan): Promise<ScanResult> {
-    await this.events.find(eventId);
-
+    const event = await this.events.find(eventId);
     const replayed = input.clientId ? await this.replay(input.clientId) : null;
 
     if (replayed) {
       return replayed;
     }
 
-    const gate = await this.gateFor(eventId, input.gateId);
     const isManual = input.ticketId !== undefined;
-    const ticket = input.ticketId
-      ? await this.scans.findTicket(input.ticketId)
-      : await this.ticketFromCredential(input.credential ?? '');
+    const [gate, door, ticket] = await Promise.all([
+      this.gateFor(eventId, input.gateId),
+      this.doorContext(event),
+      input.ticketId
+        ? this.scans.findTicket(input.ticketId)
+        : this.ticketFromCredential(input.credential ?? ''),
+    ]);
 
     if (!ticket || (isManual && ticket.eventId !== eventId)) {
       return notValid;
     }
 
     const result = await this.judge(
-      eventId,
       ticket,
       { method: isManual ? 'MANUAL' : 'QR', clientId: input.clientId, deviceId: input.deviceId },
       gate,
+      door,
     );
 
     this.published(eventId);
@@ -348,51 +370,71 @@ export class CheckinService {
    * Scans made with no signal, judged now as if they'd just happened. A device sends each until it
    * gets an answer, and `client_id` makes the second time a replay. A gate is taken as it was then,
    * closed or not, because the person has already walked through it.
+   *
+   * Everything a judgement reads is read once for the batch, so 500 scans cost their writes and a
+   * handful of reads, not a dozen reads apiece. They are still judged one after another, in the
+   * order they were made, so a ticket scanned twice in one batch is admitted once.
    */
   async sync(eventId: string, { deviceId, scans }: SyncScans): Promise<SyncResult> {
-    await this.events.find(eventId);
-
-    const gates = await this.gates.list(eventId, true);
+    const event = await this.events.find(eventId);
+    const clientIds = scans.map(({ clientId }) => clientId);
+    const [gates, door, earlier] = await Promise.all([
+      this.gates.list(eventId, true),
+      this.doorContext(event),
+      this.scans.findByClientIds(clientIds),
+    ]);
+    const tickets = await this.scans.findTickets([
+      ...new Set([...scans, ...earlier].map(({ ticketId }) => ticketId)),
+    ]);
+    const ticketById = new Map(tickets.map((ticket) => [ticket.id, ticket]));
+    const earlierById = new Map(earlier.map((scan) => [scan.clientId, scan]));
+    // A scan sent twice in one batch answers as the first did.
+    const answered = new Map<string, ScanResult>();
     const now = this.clock.now().getTime();
-    const results: SyncResult['results'] = [];
 
     for (const scan of scans) {
-      const replayed = await this.replay(scan.clientId);
-      const ticket = replayed ? null : await this.scans.findTicket(scan.ticketId);
-      const gate = gates.find(({ id }) => id === scan.gateId) ?? null;
+      const before = earlierById.get(scan.clientId);
+      const beforeTicket = before && ticketById.get(before.ticketId);
+      const ticket = ticketById.get(scan.ticketId);
       const scannedAt = new Date(
         Math.min(now, Math.max(now - OLDEST_SYNC_MS, Date.parse(scan.scannedAt))),
       );
-      const result =
-        replayed ??
-        (ticket
-          ? await this.judge(
-              eventId,
-              ticket,
-              {
-                method: scan.method,
-                clientId: scan.clientId,
-                deviceId,
-                isOffline: true,
-                scannedAt,
-              },
-              { open: gates, gate },
-            )
-          : notValid);
 
-      results.push({
-        clientId: scan.clientId,
-        outcome: result.outcome,
-        isConflict: (await this.scans.findByClientId(scan.clientId))?.isConflict ?? false,
-        firstAdmission: result.firstAdmission,
-      });
+      answered.set(
+        scan.clientId,
+        answered.get(scan.clientId) ??
+          (before && beforeTicket
+            ? replayOf(before, beforeTicket)
+            : ticket
+              ? await this.judge(
+                  ticket,
+                  {
+                    method: scan.method,
+                    clientId: scan.clientId,
+                    deviceId,
+                    isOffline: true,
+                    scannedAt,
+                  },
+                  { open: gates, gate: gates.find(({ id }) => id === scan.gateId) ?? null },
+                  door,
+                )
+              : notValid),
+      );
     }
+
+    const conflicts = await this.scans.conflictsAmong(clientIds);
 
     if (scans.length > 0) {
       this.published(eventId);
     }
 
-    return { results };
+    return {
+      results: scans.map(({ clientId }) => {
+        const { outcome, firstAdmission } = answered.get(clientId) ?? notValid;
+
+        return { clientId, outcome, isConflict: conflicts.has(clientId), firstAdmission };
+      }),
+    };
   }
 
   async search(eventId: string, q: string): Promise<CheckinSearch> {
