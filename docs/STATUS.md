@@ -13,7 +13,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **A second, whole-repository quality pass is under way**, at the owner's request. Doc 18 holds
-what the first settled; nothing it rejected is reopened. **Pushed through 420 (`d6095a6`).**
+what the first settled; nothing it rejected is reopened. **Pushed through 422; CI green.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
   Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
@@ -29,7 +29,7 @@ what the first settled; nothing it rejected is reopened. **Pushed through 420 (`
 - **Hot paths (420).** Ticket list 27 statements to 13, checkout 43 to 26, door sync 17 a scan to
   3, held by `query-budgets.test.ts`. The test databases of three sweep files were never their own.
 - **CI and size (421, 422).** CI on `d6095a6` failed twice: the ratchet ran unbuilt and the event
-  page took zod. Both fixed, local. All 47 files over the 300-line rule split; warnings 267 to 233.
+  page took zod. Fixed in `7571677`, green. 47 files over the 300-line rule split; warnings 267→233.
 
 **Every file has been read. What is not yet fixed is in doc 20, "Found by the whole-repository
 pass"**, about 45 items. **The push ran two migrations on deploy; sign in with Google once.**
@@ -40,8 +40,8 @@ pass"**, about 45 items. **The push ran two migrations on deploy; sign in with G
 of 174, the `issues.spec.ts` drawer flake (doc 20); door 7 of 7. The storefront has no browser
 suite, so its split is proved by its component tests only. **Stage explicit paths.**
 
-**Then push 421 and 422 (CI is red on `main` until then), and work down doc 20's "Found by the
-whole-repository pass"**: the frontend findings, then the history-narrating comments.
+**Then work down doc 20's "Found by the whole-repository pass"**: the frontend findings, then the
+history-narrating comments. Check the storefront's checkout and order page by hand once (422).
 
 Behind it, as before: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser,
 then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and Apple Mail, LCP. **Going public
