@@ -1,10 +1,11 @@
 import Stripe from 'stripe';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { EnvService } from '#core/config/env.service.js';
 
 import {
   PaymentsNotConfiguredError,
+  RefundRefusedError,
   WebhookSignatureInvalidError,
 } from '../domain/payment-errors.js';
 
@@ -100,6 +101,46 @@ describe('StripeGateway', () => {
     expect(() => empty.verifyWebhook(Buffer.from(body), sign(body))).toThrow(
       PaymentsNotConfiguredError,
     );
+  });
+});
+
+describe('createRefund', () => {
+  const refund = {
+    refundId: 'refund-1',
+    accountId: 'acct_test_1',
+    paymentIntentId: 'pi_test_1',
+    amountMinor: 500,
+    refundApplicationFee: true,
+    reason: null,
+  };
+
+  /** A gateway whose Stripe client fails every refund with `error`. */
+  function failingWith(error: Error) {
+    const made = configured();
+
+    vi.spyOn(made as unknown as { stripe: unknown }, 'stripe', 'get').mockReturnValue({
+      refunds: { create: () => Promise.reject(error) },
+    });
+
+    return made;
+  }
+
+  it.each([
+    ['a request Stripe refuses', new Stripe.errors.StripeInvalidRequestError({ message: 'No' })],
+    [
+      'an account that has disconnected',
+      new Stripe.errors.StripePermissionError({ message: 'No' }),
+    ],
+  ])('treats %s as final, so nothing sends it again', async (_name, error) => {
+    await expect(failingWith(error).createRefund(refund)).rejects.toBeInstanceOf(
+      RefundRefusedError,
+    );
+  });
+
+  it('leaves anything else to be tried again', async () => {
+    const down = new Stripe.errors.StripeConnectionError({ message: 'Unreachable' });
+
+    await expect(failingWith(down).createRefund(refund)).rejects.toBe(down);
   });
 });
 

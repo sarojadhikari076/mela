@@ -12,9 +12,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**A second, whole-repository quality pass is under way**, at the owner's request: every file read,
-area by area. Doc 18 holds what the first pass settled; nothing it rejected is reopened.
-**All local, nothing pushed.**
+**A second, whole-repository quality pass is under way**, at the owner's request. Doc 18 holds
+what the first settled; nothing it rejected is reopened. **All local, nothing pushed.**
 
 - **Database (413).** Four foreign keys now carry the tenant, CHECKs hold three text
   vocabularies, two indexes added. **Two migrations run on the next deploy.**
@@ -24,25 +23,30 @@ area by area. Doc 18 holds what the first pass settled; nothing it rejected is r
   the 12-hour offline limit never arriving. Excluded by path. A failed scan no longer freezes it.
 - **API (416).** One refund can no longer stall the sweeper; calendar links no longer carry the
   order token; error logs print the error; an event manager's bell no longer 404s.
-- **CI** runs the lint ratchet and has job timeouts. The README and `SECURITY.md` no longer say
-  the product is undeployed; `load:oversell` sends the bodies the contract now requires.
 
-**Audit agents have read both apps and the API in full. What they found and is not yet fixed is
-in doc 20, "Found by the whole-repository pass"**, about 45 items.
+**Every file has been read. What is not yet fixed is in doc 20, "Found by the whole-repository
+pass"**, about 60 items.
 
-**Still open from before:** `issues.spec.ts` fails in the gate on a drawer control torn down by
-its own save (doc 20); 412's live-beat fix is committed and **not yet pushed**.
-
-**Stage explicit paths, never `git add -A`** (`deb212a`).
+**Five commits are local and not pushed**, `bb32e93` (412) to `ef9dca2`. **Stage explicit
+paths, never `git add -A`** (`deb212a`).
 
 ## Next step
 
-**Work down doc 20's new section**, API money and abuse items first. When every area is
-done: `check`, `coverage`, `test:e2e`, `build`, then the owner decides when to push. Still waiting
-behind it, none started: the `issues.spec.ts` suspect, **the oversell gate** (an organiser account
-on the deployment with **2FA off**, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), **Outlook
-and Apple Mail**, and **LCP**, which misses 2.0s. **Going public waits on the name** (doc 16's
-trademark question). **Doc 16: 13 blockers.**
+**The full gate ran after `ef9dca2`: `check` and `build` passed, two steps did not.**
+`coverage` failed on payments branches, 68.62% against 69%: the new Stripe permission-error
+branch had no test. Three unit tests now cover it; **`pnpm coverage` has not been rerun**.
+`test:e2e` was 173 of 174: `tickets.spec.ts` "cards move with the arrow keys" timed out, in code
+this pass did not touch, and **the door suite never ran** because the dashboard's failed first. So
+the new door test, "the service worker keeps the app and never an answer from the API", is
+**still unproven**. Rerun `pnpm coverage` and `pnpm test:e2e` before anything else.
+
+**Then work down doc 20's "Found by the whole-repository pass"**, API money and abuse items
+first. The next frontend batch is read and not started: `StatusScreen`'s nested `<main>`, two
+`h1`s under an event, `ConfirmDialog` always red, `settings/page.tsx` awaiting in series.
+
+Behind it, as before: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser,
+then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and Apple Mail, LCP. **Going public
+waits on the name** (doc 16).
 
 ## The deployment
 
@@ -73,5 +77,4 @@ Newest first. Keep the last three. `git log` is the full record.
   cache, the refund sweeper. 413 to 416. Doc 20 lists what is left.
 - Found why CI went red on the sheets push and fixed it: a live beat no longer throws away a
   navigation the person asked for. 412.
-- A **page rail** under the header says a page is coming: indeterminate per 341, fed by a counted
-  registry, silent under 180ms, with `AppLink` the one house anchor. 411.
+- A **page rail** under the header says a page is coming. 411.

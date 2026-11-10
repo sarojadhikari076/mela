@@ -2,7 +2,7 @@
 
 ## Summary
 
-A pnpm and Turborepo monorepo holding two Next.js apps, one NestJS modular monolith that runs as an API process and a worker process, and shared packages. PostgreSQL is the source of truth. Redis handles queues and short-lived state. Stripe holds the money.
+A pnpm and Turborepo monorepo holding three Next.js apps (the storefront, the dashboard and the door scanner), one NestJS modular monolith that runs as an API process and a worker process, and shared packages. PostgreSQL is the source of truth. Redis handles queues and short-lived state. Stripe holds the money.
 
 ```mermaid
 flowchart TB
@@ -70,17 +70,17 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Database | PostgreSQL | 18 locally | Staging must match. If Neon only offers 17 stably, change the Compose and test images to match |
 | Queue | BullMQ, @nestjs/bullmq, ioredis | 6.5 / 11.0 / 6.0 | Delayed jobs and retries, official Nest module. BullMQ 6 made ioredis an optional peer, so it's a direct dependency |
 | Cache and ephemeral state | Redis | 7+ | Queues, rate limits, live update pub/sub, waiting room |
-| Auth | Better Auth with @thallesp/nestjs-better-auth | 1.7 / 2.8 | Self-hosted, organisations, passkeys, 2FA |
+| Auth | Better Auth with @thallesp/nestjs-better-auth | 1.7 / 2.8 | Self-hosted, organisations, 2FA. Passkeys are (planned) |
 | Password hashing | @node-rs/argon2 | 2.2 | Argon2id, as doc 09 requires. Prebuilt binaries, so no install script |
 | Payments | Stripe, Accounts v2 | SDK 23.1, Stripe.js 10.2, React Stripe.js 7.0 | See doc 07 |
 | Email | Resend + React Email | 6.35 / 6.11 | Templates in code. React Email 6 ships as one package |
 | Files | Cloudflare R2 | n/a | Cheap, no egress fees. SeaweedFS `chrislusf/seaweedfs:4.50` locally, because the MinIO images are gone from Docker Hub and quay.io |
-| Search | PostgreSQL full text + pg_trgm | n/a | Enough for launch, with no extra service |
-| AI | Claude API | Claude 5 family | See doc 13 |
+| Search | PostgreSQL `pg_trgm` | n/a | Contains-matching on orders and attendees today. Full text search is (planned), with discovery |
+| AI (planned) | Claude API | Claude 5 family | Not installed. Doc 12, Phase 7 |
 | Errors | Sentry | 11.10 | Errors plus release tracking |
 | Logs | Pino via nestjs-pino | 10 / 5.3 | Structured JSON with a request id |
-| Telemetry | OpenTelemetry + Grafana Cloud | n/a | Traces, metrics and logs |
-| Product analytics | PostHog | n/a | Funnels, with consent |
+| Telemetry (planned) | OpenTelemetry + Grafana Cloud | n/a | Not installed. Sentry and structured logs are what exists |
+| Product analytics (planned) | PostHog | n/a | Not installed |
 | Mobile, later | Expo | Choose when that phase starts | Native scanner, sharing the contract package |
 | Lint | ESLint, typescript-eslint | 9.39 / 8.72 | Strict type-checked rules |
 | Tests | Vitest, Testcontainers, Supertest | 5.0 / 12.2 / 7.3 | Unit and integration, with real services |
@@ -201,7 +201,7 @@ modules/orders/
 3. `domain/` imports no NestJS, Prisma or HTTP code.
 4. No circular dependencies between modules.
 
-Enforce these with dependency-cruiser, in `apps/api/.dependency-cruiser.cjs`. A rule that CI does not check will decay. Rule 2 is about tables, not imports, so dependency-cruiser can't see it. It needs its own check once two modules have repositories. See doc 16.
+Enforce these with dependency-cruiser, in `apps/api/.dependency-cruiser.cjs`. A rule that CI does not check will decay. Rule 2 is about tables, not imports, so dependency-cruiser can't see it. `apps/api/src/module-tables.spec.ts` is that check (doc 18). See doc 16.
 
 **Pragmatic exception:** a purchase confirmation spans inventory, orders and payments in one transaction. These modules expose transaction-aware methods, taking the transaction client as an argument, rather than pretending they are remote services.
 

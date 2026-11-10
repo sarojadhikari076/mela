@@ -47,11 +47,11 @@ Production data never leaves production. A single command, `pnpm dev`, must star
 
 ## CI/CD
 
-Nothing in this section runs until the release gate in doc 12. Until then, the local hook and the checks before each owner test do this job.
+The release gate in doc 12 is open, so all of this runs: a push to `main` runs CI and deploys.
 
 There is one branch, `main`, and no pull requests or preview environments. Checks run locally on every commit, and GitHub Actions runs the full suite on every push. CodeQL needs a public repository on the free plan, so it starts working when the repository goes public.
 
-Commits stay on the local machine until a whole feature flow is complete and the owner has tested it.
+Commits stay on the local machine until a whole feature flow is complete and the owner has tested it, and then they are pushed together.
 
 ```mermaid
 flowchart LR
@@ -149,15 +149,16 @@ Alert on symptoms that need a person:
 
 ## Runbooks
 
-`docs/runbooks/` holds them, written so a tired person can follow them. Eight exist: first
-deployment, bad deployment, database restore, stuck queue, webhook backlog, Stripe outage, leaked
+`docs/runbooks/` holds them, written so a tired person can follow them. Nine exist: first
+deployment, domain setup, bad deployment, database restore, stuck queue, webhook backlog, Stripe outage, leaked
 secret and a big on-sale day. The database restore one carries the 72-hour ICO duty.
 
 Three are not written, because each needs a decision or a person who does not exist yet: a security
 incident, a personal data breach beyond that duty, and event-day support. Doc 16 tracks them.
 
-**None of them has been rehearsed.** `first-deployment.md` is written from the code and each
-vendor's documentation, not from having done it, so it expects to be corrected on the way through.
+**`first-deployment.md` and `domain-setup.md` have been followed for real**, and were corrected
+on the way through. The other seven are written from the code and each vendor's documentation and
+have not been rehearsed.
 
 ## On-sale day checklist
 

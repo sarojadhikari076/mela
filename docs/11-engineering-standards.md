@@ -97,7 +97,7 @@ It keeps one example of each state a screen has to work in, so none of them has 
 
 | | |
 |---|---|
-| Riverside Events | The owner's main organisation: six role accounts, VAT, a stand-in Stripe account |
+| Riverside Events | The owner's main organisation: five seeded accounts, VAT, a stand-in Stripe account |
 | Riverside Festival 2027 | Full. Six categories, releases, add-ons, options, 1,240 sold, guests, promo codes, gates, reports |
 | Moonlight Jazz Night | Partial. Published, four tickets, 40 places sold, five guests |
 | Community Picnic | Empty. A draft with no categories, pools or tickets, and no refund policy |

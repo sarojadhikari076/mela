@@ -14,7 +14,7 @@ flowchart LR
   c --> w[web, dashboard, scanner]
 ```
 
-CI regenerates the OpenAPI document and fails on an unintended breaking change.
+CI regenerates the OpenAPI document and fails if the committed copy is out of date. It does not yet detect a breaking change in the document itself (doc 11).
 
 ## Conventions
 
@@ -260,7 +260,7 @@ POST  /v1/buyer-data/erasure      public, spends an erasure code, pseudonymises 
 /v1/organizations/:orgId/live    GET, text/event-stream, any member
 ```
 
-Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then sends `signal` messages holding a list of `{ topic, eventId }`, at most one a second, and a `ping` every 25 seconds. A `ready` with `resync: true` means signals may have been missed. Topics are `orders`, `inventory`, `checkin`, `refunds` and `events`, and `LIVE_TOPIC_ROLES` in `packages/contracts` says who hears each. Door staff limited to some events only hear those. A signal never carries data: the screen asks its usual route again. The stream ends after 5 minutes so the guard runs again, and each user may hold 10 at once (429 after that). See doc 14, decisions 225 to 231.
+Server-Sent Events. The stream opens with `ready`, carrying `retry: 3000`, then sends `signal` messages holding a list of `{ topic, eventId }`, at most one a second, and a `ping` every 25 seconds. A `ready` with `resync: true` means signals may have been missed. Topics are `orders`, `inventory`, `checkin`, `refunds`, `events` and `issues`, and `LIVE_TOPIC_ABILITY` in `packages/contracts` says who hears each. Door staff limited to some events only hear those. A signal never carries data: the screen asks its usual route again. The stream ends after 5 minutes so the guard runs again, and each user may hold 10 at once (429 after that). See doc 14, decisions 225 to 231.
 
 ### Platform console
 
