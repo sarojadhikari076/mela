@@ -70,7 +70,7 @@ type SeededEvent = { id: string; ticketTypeId: string };
 describe('notification emails', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
-  const { sender, sent, reset } = fakeEmails();
+  const { send, sender, sent, reset } = fakeEmails();
 
   const http = () => request(app.getHttpServer());
   const auth = (path: string, cookie: string[]) =>
@@ -480,6 +480,38 @@ describe('notification emails', () => {
       expect(
         await prisma.orderEvent.count({ where: { orderId: reminded, type: 'REMINDER_EMAILED' } }),
       ).toBe(1);
+    });
+
+    it('goes on past a reminder that fails, and tries it again on the next run', async () => {
+      const soon = await eventStartingIn(20, 'Bounce Festival');
+      const bounced = await orderFor(soon, 'bounce@example.com', 48);
+
+      await orderFor(soon, 'after-bounce@example.com', 48);
+
+      const deliver = send.getMockImplementation();
+
+      send.mockImplementation((email) =>
+        email.to === 'bounce@example.com'
+          ? Promise.reject(new Error('Mailbox full'))
+          : (deliver?.(email) ?? Promise.resolve()),
+      );
+
+      try {
+        await reminders.sendDue();
+      } finally {
+        if (deliver) {
+          send.mockImplementation(deliver);
+        }
+      }
+
+      expect(sent.map(({ to }) => to)).toContain('after-bounce@example.com');
+      expect(
+        (await prisma.order.findUniqueOrThrow({ where: { id: bounced } })).reminderSentAt,
+      ).toBeNull();
+
+      await reminders.sendDue();
+
+      expect(sent.filter(({ to }) => to === 'bounce@example.com')).toHaveLength(1);
     });
 
     it('leaves out a fresh order, a far-off event and a refunded one', async () => {

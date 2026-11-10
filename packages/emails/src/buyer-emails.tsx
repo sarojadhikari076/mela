@@ -138,9 +138,11 @@ type RenderLatePaymentRefundEmailArgs = {
   organiserName: string;
   amount: string;
   eventUrl: string;
+  /** `SOLD_OUT`: paid after the hold ran out, and the last places had gone. Otherwise unsaid. */
+  reason: 'SOLD_OUT' | 'NOT_ISSUED';
 };
 
-/** Paid after the hold ran out, when the last places had gone to someone else. */
+/** A payment that went through for a checkout that could not become an order. */
 export function renderLatePaymentRefundEmail({
   site,
   firstName,
@@ -148,14 +150,21 @@ export function renderLatePaymentRefundEmail({
   organiserName,
   amount,
   eventUrl,
+  reason,
 }: RenderLatePaymentRefundEmailArgs): Promise<RenderedEmail> {
+  const isSoldOut = reason === 'SOLD_OUT';
+
   return renderOrderNoticeEmail({
     site,
     subject: `We’ve refunded your ${amount} for ${eventName}`,
     eyebrow: 'Refund',
-    heading: 'Those tickets had gone, so we’ve refunded you',
+    heading: isSoldOut
+      ? 'Those tickets had gone, so we’ve refunded you'
+      : 'We couldn’t issue your tickets, so we’ve refunded you',
     paragraphs: [
-      `Hi ${firstName}, your payment went through after your 15 minutes to pay had ended, and by then someone else had bought the last of those tickets.`,
+      isSoldOut
+        ? `Hi ${firstName}, your payment went through after your time to pay had ended, and by then someone else had bought the last of those tickets.`
+        : `Hi ${firstName}, your payment went through, but we couldn’t issue tickets for it.`,
       `We’ve refunded the full ${amount}. It goes back to the card you paid with, and usually arrives within 5 to 10 working days.`,
     ],
     highlight: { label: 'Refunded', value: amount },

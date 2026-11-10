@@ -406,6 +406,45 @@ describe('a buyer asks to be forgotten', () => {
     expect(issue.linkVersion).toBe(2);
   });
 
+  it('erases a long history in one request', async () => {
+    const email = address();
+    const orders = await Promise.all(Array.from({ length: 20 }, () => addOrder(email)));
+
+    // A long-standing buyer's resends, each naming them, and some the team's own that don't. Too
+    // few to time out here, where a write takes well under a millisecond; the deployed database is
+    // a network hop away, and a write per entry is what ran past the transaction's five seconds.
+    await prisma.orderEvent.createMany({
+      data: orders.flatMap(({ id }) =>
+        Array.from({ length: 100 }, (_, index) => ({
+          organizationId,
+          orderId: id,
+          type: 'TICKETS_EMAILED',
+          actorName: index % 3 === 0 ? 'Box office' : FULL_NAME,
+          data: { to: email, note: `Rang ${PHONE} first` },
+          occurredAt: new Date(),
+        })),
+      ),
+    });
+
+    const result = erasureResultSchema.parse(
+      (await erase(email, await codeFor(email)).expect(200)).body,
+    );
+
+    expect(result.orders).toBe(20);
+
+    const timeline = JSON.stringify(
+      await prisma.orderEvent.findMany({
+        where: { orderId: { in: orders.map(({ id }) => id) } },
+        select: { actorName: true, data: true },
+      }),
+    );
+
+    expect(timeline).not.toContain(email);
+    expect(timeline).not.toContain(FIRST_NAME);
+    expect(timeline).not.toContain(PHONE);
+    expect(timeline).toContain('Box office');
+  });
+
   it('says on the order why the name changed', async () => {
     const email = address();
     const order = await addOrder(email);

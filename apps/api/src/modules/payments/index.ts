@@ -1,6 +1,6 @@
 export { payoutStatus } from './domain/payout-status.js';
 export { PayoutAccountsService } from './application/payout-accounts.service.js';
-export { PaymentGateway } from './infrastructure/payment-gateway.js';
+export { PaymentGateway, type PaymentState } from './infrastructure/payment-gateway.js';
 export {
   PAYMENT_SUCCEEDED_TOPIC,
   REFUND_CHANGED_TOPIC,

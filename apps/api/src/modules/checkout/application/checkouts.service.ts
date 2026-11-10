@@ -241,10 +241,25 @@ export class CheckoutsService {
     }
   }
 
+  /** Saved before the use is given back, so losing to a payment in another tab changes nothing. */
   private async dropPromo(record: CheckoutRecord): Promise<void> {
     await this.cancelPayment(record);
+
+    if (!(await this.checkouts.savePromo(record.organizationId, record.id, NO_PROMO))) {
+      throw await this.lostPromoChange(record.id);
+    }
+
     await this.promos.release(record.id);
-    await this.checkouts.savePromo(record.organizationId, record.id, NO_PROMO);
+  }
+
+  /**
+   * Why a promo change found the checkout moved on since it was read: closed, or a payment started
+   * in another tab, whose price has to stand.
+   */
+  private async lostPromoChange(id: string): Promise<DomainError> {
+    const current = await this.checkouts.find(id);
+
+    return current?.status === 'OPEN' ? new PaymentInProgressError() : new CheckoutClosedError();
   }
 
   /** Doc 07: a discount needs something to come off, so free items don't count. */
@@ -275,7 +290,10 @@ export class CheckoutsService {
         discountTicketTypeIds: promo.ticketTypeIds,
       };
 
-      await this.checkouts.savePromo(organizationId, id, applied);
+      if (!(await this.checkouts.savePromo(organizationId, id, applied))) {
+        await this.promos.release(id);
+        throw await this.lostPromoChange(id);
+      }
 
       return this.views.of({ ...record, ...applied, paymentIntentId: null });
     });
@@ -290,7 +308,6 @@ export class CheckoutsService {
     });
   }
 
-  /** Publishing checked this once, and Stripe can restrict an account after that (doc 16). */
   /** Repeating this is harmless, because only an open checkout has holds to give back. */
   async cancel(id: string, token: string | undefined): Promise<void> {
     await this.access.open(id, token, async ({ organizationId }) => {

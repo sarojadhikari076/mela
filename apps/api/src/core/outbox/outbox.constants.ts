@@ -11,11 +11,10 @@ export const OUTBOX_BATCH_SIZE = 100;
  * this queue strictly serial — and it is the queue a buyer waits on, because issuing tickets and
  * sending the confirmation are consumers of it.
  *
- * The arithmetic: the relay enqueues up to `OUTBOX_BATCH_SIZE` rows every
- * `OUTBOX_RELAY_INTERVAL_MS`, so it can offer 20 jobs a second. A job is a database write and
- * usually an email, 150-300ms, so one at a time drains 3 to 7 a second and the queue grows for as
- * long as an on-sale lasts. Ten drains 33 to 66 a second, which stays ahead of the relay with room
- * for a slow send.
+ * The arithmetic: the relay moves a backlog onto the queue within one tick, so the queue's own
+ * speed is what a buyer waits on. A job is a database write and usually an email, 150-300ms, so
+ * one at a time drains 3 to 7 a second and an on-sale's tickets queue for as long as it lasts.
+ * Ten drains 33 to 66 a second, with room for a slow send.
  *
  * Safe at this width because delivery is already at least once and every consumer is idempotent,
  * and because the two handlers that need a tenant open their own `cls.run()` scope rather than

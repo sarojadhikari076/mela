@@ -137,6 +137,53 @@ describe('createAccount', () => {
   });
 });
 
+describe('retrievePayment', () => {
+  function answering(latestCharge: unknown) {
+    const made = configured();
+    const asked: unknown[] = [];
+
+    vi.spyOn(made as unknown as { stripe: unknown }, 'stripe', 'get').mockReturnValue({
+      paymentIntents: {
+        retrieve: (_id: string, params: unknown) => {
+          asked.push(params);
+
+          return Promise.resolve({
+            id: 'pi_1',
+            status: 'succeeded',
+            amount: 4130,
+            metadata: { checkoutId: 'checkout-1' },
+            latest_charge: latestCharge,
+          });
+        },
+      },
+    });
+
+    return { made, asked };
+  }
+
+  it('reads what has been given back from the payment’s charge', async () => {
+    const { made, asked } = answering({ id: 'ch_1', amount_refunded: 4130 });
+
+    expect(await made.retrievePayment('acct_1', 'pi_1')).toEqual({
+      id: 'pi_1',
+      status: 'succeeded',
+      amountMinor: 4130,
+      refundedMinor: 4130,
+      checkoutId: 'checkout-1',
+    });
+    expect(asked).toEqual([{ expand: ['latest_charge'] }]);
+  });
+
+  it.each([
+    ['no charge yet', null],
+    ['a charge Stripe did not expand', 'ch_1'],
+  ])('reads %s as nothing given back', async (_name, latestCharge) => {
+    const { made } = answering(latestCharge);
+
+    expect((await made.retrievePayment('acct_1', 'pi_1')).refundedMinor).toBe(0);
+  });
+});
+
 describe('createRefund', () => {
   const refund = {
     refundId: 'refund-1',

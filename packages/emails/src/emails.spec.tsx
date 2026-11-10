@@ -195,19 +195,35 @@ describe('event reminder', () => {
 });
 
 describe('buyer notices', () => {
+  const lateRefund = {
+    site,
+    firstName: 'Ada',
+    eventName: 'Riverside Festival',
+    organiserName: 'Riverside Events',
+    amount: '£20.65',
+    eventUrl: `${site.webUrl}/e/riverside`,
+  };
+
   it('explains a refund for paying too late, with nothing to scan', async () => {
     const { subject, text } = await renderLatePaymentRefundEmail({
-      site,
-      firstName: 'Ada',
-      eventName: 'Riverside Festival',
-      organiserName: 'Riverside Events',
-      amount: '£20.65',
-      eventUrl: `${site.webUrl}/e/riverside`,
+      ...lateRefund,
+      reason: 'SOLD_OUT',
     });
 
     expect(subject).toBe('We’ve refunded your £20.65 for Riverside Festival');
-    expect(text).toContain('after your 15 minutes to pay had ended');
+    expect(text).toContain('after your time to pay had ended');
     expect(text).toContain('You don’t have tickets for this order');
+  });
+
+  it('explains a refund for a payment that could not become an order', async () => {
+    const { subject, text } = await renderLatePaymentRefundEmail({
+      ...lateRefund,
+      reason: 'NOT_ISSUED',
+    });
+
+    expect(subject).toBe('We’ve refunded your £20.65 for Riverside Festival');
+    expect(text).toContain('we couldn’t issue tickets for it');
+    expect(text).not.toContain('someone else');
   });
 
   it('tells a named holder their ticket no longer works, and who to ask', async () => {

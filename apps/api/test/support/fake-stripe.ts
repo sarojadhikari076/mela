@@ -16,7 +16,7 @@ import { StripeGateway } from '../../src/modules/payments/infrastructure/stripe-
 /** Signature checks stay real. Only the calls that would reach Stripe are replaced. */
 export class FakeStripe extends StripeGateway {
   state: StripeAccountState = { chargesEnabled: false, payoutsEnabled: false, detailsDue: true };
-  payments = new Map<string, NewPayment & { status: string }>();
+  payments = new Map<string, NewPayment & { status: string; refundedMinor?: number }>();
   refunds: string[] = [];
   refundRequests: NewRefund[] = [];
   /** Refunds Stripe won't describe, as when their account has disconnected. */
@@ -56,12 +56,19 @@ export class FakeStripe extends StripeGateway {
       id,
       status: payment?.status ?? 'canceled',
       amountMinor: payment?.amountMinor ?? 0,
+      refundedMinor: payment?.refundedMinor ?? 0,
       checkoutId: payment?.checkoutId ?? null,
     });
   }
 
   override refundPayment(_accountId: string, id: string): Promise<void> {
+    const payment = this.payments.get(id);
+
     this.refunds.push(id);
+
+    if (payment) {
+      this.payments.set(id, { ...payment, refundedMinor: payment.amountMinor });
+    }
 
     return Promise.resolve();
   }

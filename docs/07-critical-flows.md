@@ -58,7 +58,7 @@ This single conditional update is atomic, with no read-then-write gap. The CHECK
 - Lock pools in a stable order, sorted by id, so two checkouts cannot deadlock.
 - All pools in a basket succeed together in one transaction, or none do.
 - A hold lasts 15 minutes and is enforced by the server. The countdown in the browser is only a display.
-- A sweeper job releases expired holds every 30 seconds.
+- A sweeper job releases expired holds every 30 seconds, 500 to a transaction and batch after batch until none is due or 20 seconds have passed.
 - The number of open, unexpired checkouts is limited to three per device and ten per address, so capacity can't be hoarded (doc 14, decision 308). What counts as a device is a key the browser keeps; a script that clears it looks like a new device, which is what the address limit and a bot check are for. **The bot check isn't built** (doc 20).
 - A choice with stock adds its dedicated pool to the basket, so a size or wheelchair space is held in the same transaction as the ticket.
 - A partial unique index allows one active hold per checkout and pool, so a repeated request can't hold capacity twice.
@@ -107,6 +107,9 @@ sequenceDiagram
 | Hold expires during payment | Starting payment extends the hold once by 10 minutes. `hold` then has `CONVERTED` as its final state |
 | Event stops selling during checkout | Starting payment checks the event is still `PUBLISHED` and refuses with `TICKETS_UNAVAILABLE` before anything reaches Stripe, for free orders too (decision 417) |
 | Payment succeeds after hold expired | Try to re-acquire capacity. If it fails, refund automatically and tell the buyer |
+| Promo code applied in one tab while another starts payment | `savePromo` refuses once a payment is attached and starts a new `payment_attempt`; a payment is saved only under the attempt it was priced at. The code change loses with `PAYMENT_IN_PROGRESS`, or the payment is cancelled at Stripe and answers `CHECKOUT_CHANGED` (decision 419) |
+| Payment succeeds for a different amount than the checkout | Refunded in full and the checkout marked `REFUNDED`, with the buyer told what they paid. Logged as an error, because the fence above should make it impossible |
+| Payment already refunded at Stripe, checkout not marked | Any refund on the charge means no order. The checkout is marked and the buyer told; nothing is refunded twice. This is what a crash between refunding a late payment and recording it leaves |
 | Double click on pay | Idempotency key returns the same result |
 | Webhook arrives twice | `webhook_event` uniqueness turns the replay into a no-op |
 | Webhook arrives out of order | Handlers fetch the current object from Stripe and act on that state |
@@ -198,7 +201,7 @@ Rules that apply throughout:
 
 ### Reminders
 
-A job every 15 minutes finds published events starting 2 to 30 hours from now, across every organisation, and emails each order on them once: paid or partly refunded, with email on, and paid over 12 hours ago. `order.reminder_sent_at` and a `REMINDER_EMAILED` timeline entry record it. The email links to the tickets page and has no QR code. One failed address is logged and tried again on the next run (doc 14, decision 256).
+A job every 15 minutes finds published events starting 2 to 30 hours from now, across every organisation, and emails each order on them once: paid or partly refunded, with email on, and paid over 12 hours ago. `order.reminder_sent_at` and a `REMINDER_EMAILED` timeline entry record it. The email links to the tickets page and has no QR code. Each run walks every such event and every order still owed, a page at a time by id, for up to 12 minutes; the next run carries on. One failed address is logged, passed, and tried again on the next run (doc 14, decisions 256 and 419).
 
 ## Guest lists
 
@@ -308,7 +311,7 @@ Disabled by default, and enabled for each high-demand on-sale.
 
 | Job | Schedule |
 |---|---|
-| Outbox relay | Continuous |
+| Outbox relay | Every 5 seconds, 100 events to a transaction, until none is left or 4 seconds have passed |
 | Sweep expired holds | Every 30 seconds |
 | Charge due instalments | Every 15 minutes |
 | Instalment reminders | Hourly |

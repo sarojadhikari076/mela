@@ -9,6 +9,7 @@ import { HoldsService, PAYMENT_EXTENSION_MS } from '../../inventory/index.js';
 import { OrdersRepository } from '../../orders/index.js';
 import { PaymentAccountsRepository, PaymentGateway, payoutStatus } from '../../payments/index.js';
 import {
+  CheckoutChangedError,
   CheckoutNotFoundError,
   DetailsMissingError,
   PaymentsUnavailableError,
@@ -131,7 +132,17 @@ export class CheckoutPayments {
           throw new PaymentsUnavailableError(NOT_CHARGED);
         });
 
-      await this.checkouts.savePaymentIntent(organizationId, id, paymentIntentId);
+      const saved = await this.checkouts.savePaymentIntent(organizationId, id, {
+        paymentIntentId,
+        attempt: record.paymentAttempt,
+      });
+
+      // A code went on or came off in another tab while Stripe was asked. This payment is for the
+      // old price and its secret never left the server, so cancelling it can't catch a buyer out.
+      if (!saved) {
+        await this.gateway.cancelPayment(account.stripeAccountId, paymentIntentId);
+        throw new CheckoutChangedError();
+      }
 
       return {
         orderCode: null,

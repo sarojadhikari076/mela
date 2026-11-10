@@ -482,14 +482,51 @@ describe('paying for a checkout', () => {
       expect(await orderOf(started)).toBeNull();
     });
 
-    it('ignores a payment for the wrong amount', async () => {
-      const started = await checkout(await addTicket());
+    const noticeOf = ({ id }: CreatedCheckout) =>
+      prisma.outboxEvent.findMany({
+        where: {
+          topic: LATE_PAYMENT_REFUNDED_TOPIC,
+          payload: { path: ['checkoutId'], equals: id },
+        },
+      });
+
+    it('gives back a payment for the wrong amount, writes no order, and frees the tickets', async () => {
+      const ticket = await addTicket();
+      const started = await checkout(ticket);
 
       await startPayment(started).expect(200);
       stripe.pay(intentOf(started), { amountMinor: 1 });
-      await confirm(started).expect(200);
 
+      const body: unknown = (await confirm(started).expect(200)).body;
+
+      expect(body).toMatchObject({ status: 'REFUNDED', orderCode: null });
+      expect(stripe.refunds).toEqual([intentOf(started)]);
       expect(await orderOf(started)).toBeNull();
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 0 });
+
+      // The buyer is told what they paid, not what the basket said.
+      const notices = await noticeOf(started);
+
+      expect(notices.map(({ payload }) => payload)).toEqual([
+        { checkoutId: started.id, amountMinor: 1, reason: 'NOT_ISSUED' },
+      ]);
+    });
+
+    it('writes no order for a payment Stripe has already given back', async () => {
+      const ticket = await addTicket();
+      const started = await paid(ticket);
+
+      // As a crash between refunding and recording it leaves things: the money is back with the
+      // buyer, and the checkout still looks unfinished.
+      await stripe.refundPayment(STRIPE_ACCOUNT, intentOf(started));
+
+      const body: unknown = (await confirm(started).expect(200)).body;
+
+      expect(body).toMatchObject({ status: 'REFUNDED', orderCode: null });
+      expect(stripe.refunds).toEqual([intentOf(started)]);
+      expect(await orderOf(started)).toBeNull();
+      expect(await stock(ticket)).toMatchObject({ held: 0, sold: 0 });
+      expect(await noticeOf(started)).toHaveLength(1);
     });
 
     it("ignores a payment that says it's for another checkout", async () => {
@@ -547,15 +584,11 @@ describe('paying for a checkout', () => {
       expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2, capacity: 2 });
 
       // Confirmed twice, and the buyer still hears once, with the amount and nothing to scan.
-      const notices = await prisma.outboxEvent.findMany({
-        where: {
-          topic: LATE_PAYMENT_REFUNDED_TOPIC,
-          payload: { path: ['checkoutId'], equals: started.id },
-        },
-      });
+      const notices = await noticeOf(started);
       const { sent, sender } = fakeEmails();
 
       expect(notices).toHaveLength(1);
+      expect(notices[0]?.payload).toMatchObject({ reason: 'SOLD_OUT', amountMinor: 4130 });
 
       await new LatePaymentEmailHandler(
         NO_REGISTRY,
@@ -567,8 +600,25 @@ describe('paying for a checkout', () => {
       ).handle(notices[0]?.payload);
 
       expect(sent).toHaveLength(1);
-      expect(sent[0]?.subject).toMatch(/^We’ve refunded your £/);
+      expect(sent[0]?.subject).toMatch(/^We’ve refunded your £41\.30 /);
       expect(sent[0]?.html).not.toContain('cid:');
+    });
+
+    it('still emails a notice written before it carried an amount or a reason', async () => {
+      const started = await paid(await addTicket());
+      const { sent, sender } = fakeEmails();
+
+      await new LatePaymentEmailHandler(
+        NO_REGISTRY,
+        app.get(CheckoutsRepository, { strict: false }),
+        app.get(EventsService, { strict: false }),
+        sender,
+        app.get(TenantContext, { strict: false }),
+        app.get(ClsService, { strict: false }),
+      ).handle({ checkoutId: started.id });
+
+      expect(sent[0]?.subject).toMatch(/^We’ve refunded your £41\.30 /);
+      expect(sent[0]?.text).toContain('someone else had bought the last');
     });
   });
 });

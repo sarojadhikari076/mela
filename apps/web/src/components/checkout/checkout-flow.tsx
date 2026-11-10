@@ -248,7 +248,8 @@ export function CheckoutFlow() {
 
     if (!result.ok) {
       setPaymentError(result.message);
-      return;
+      // A refusal can mean another tab changed the basket, so the total shown is read again.
+      return refresh();
     }
 
     const started = checkoutPaymentSchema.parse(result.data);

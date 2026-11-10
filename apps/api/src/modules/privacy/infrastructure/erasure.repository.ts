@@ -1,5 +1,5 @@
 import type { ErasureResult } from '@mela/contracts';
-import type { Prisma } from '@mela/db';
+import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -14,6 +14,16 @@ type ErasureWrite = {
   terms: readonly ScrubTerm[];
   now: Date;
 };
+
+/**
+ * Erasure is rare and its code is spent before it starts, so it is given longer than Prisma's five
+ * seconds. The writes are a statement per table, not per row, so it rarely needs much of it.
+ */
+const ERASURE_TRANSACTION = { timeout: 30_000 };
+/** Timeline entries rewritten per statement, well inside Postgres's limit on parameters. */
+const REWRITE_CHUNK = 500;
+
+type TimelineEntry = { id: string; actorName: string; data: Prisma.JsonValue };
 
 /** The empty address fields an erased order and checkout are left with. */
 const NO_ADDRESS = {
@@ -113,7 +123,7 @@ export class ErasureRepository {
         reports,
         account,
       };
-    });
+    }, ERASURE_TRANSACTION);
   }
 
   /**
@@ -151,43 +161,75 @@ export class ErasureRepository {
       select: { id: true, actorName: true, data: true },
     });
 
-    for (const entry of timeline) {
-      await transaction.orderEvent.update({
-        where: { id: entry.id },
-        data: {
-          actorName: scrubText(entry.actorName, terms),
-          data: scrubData(entry.data, terms),
-        },
-      });
+    await this.rewriteTimeline(transaction, timeline, terms);
+    await transaction.order.updateMany({
+      where: { id: orderId },
+      data: {
+        firstName: pseudonym.firstName,
+        lastName: pseudonym.lastName,
+        email: pseudonym.email,
+        ...NO_ADDRESS,
+      },
+    });
+
+    // The organiser's own note about a guest, which is still about this person. Each differs.
+    for (const { id, guestNote } of orders) {
+      const scrubbed = scrubText(guestNote, terms);
+
+      if (scrubbed !== guestNote) {
+        await transaction.order.update({ where: { id }, data: { guestNote: scrubbed } });
+      }
     }
 
-    for (const order of orders) {
-      await transaction.order.update({
-        where: { id: order.id },
-        data: {
-          firstName: pseudonym.firstName,
-          lastName: pseudonym.lastName,
-          email: pseudonym.email,
-          ...NO_ADDRESS,
-          // The organiser's own note about a guest, which is still about this person.
-          guestNote: scrubText(order.guestNote, terms),
-        },
-      });
-
-      // So an organiser reading the timeline knows why the name changed, and when.
-      await transaction.orderEvent.create({
-        data: {
-          organizationId: order.organizationId,
-          orderId: order.id,
-          type: 'BUYER_DATA_ERASED',
-          actorName: ERASED_NAME,
-          data: {},
-          occurredAt: now,
-        },
-      });
-    }
+    // So an organiser reading the timeline knows why the name changed, and when.
+    await transaction.orderEvent.createMany({
+      data: orders.map((order) => ({
+        organizationId: order.organizationId,
+        orderId: order.id,
+        type: 'BUYER_DATA_ERASED',
+        actorName: ERASED_NAME,
+        data: {},
+        occurredAt: now,
+      })),
+    });
 
     return [orders.length, tickets, answers];
+  }
+
+  /**
+   * Only the entries that name them, a few hundred to a statement. A long-standing buyer's timeline
+   * is thousands of entries, and one write each is a network round trip apiece inside the
+   * transaction, which is how this ran out of time.
+   */
+  private async rewriteTimeline(
+    transaction: Prisma.TransactionClient,
+    timeline: readonly TimelineEntry[],
+    terms: readonly ScrubTerm[],
+  ): Promise<void> {
+    const changed = timeline.flatMap(({ id, actorName, data }) => {
+      const scrubbed = { actorName: scrubText(actorName, terms), data: scrubData(data, terms) };
+
+      return scrubbed.actorName === actorName &&
+        JSON.stringify(scrubbed.data) === JSON.stringify(data)
+        ? []
+        : [{ id, ...scrubbed }];
+    });
+
+    for (let start = 0; start < changed.length; start += REWRITE_CHUNK) {
+      const rows = changed
+        .slice(start, start + REWRITE_CHUNK)
+        .map(
+          ({ id, actorName, data }) =>
+            Prisma.sql`(${id}::uuid, ${actorName}, ${JSON.stringify(data)}::jsonb)`,
+        );
+
+      await transaction.$executeRaw`
+        UPDATE order_event AS entry
+        SET actor_name = source.actor_name, data = source.data
+        FROM (VALUES ${Prisma.join(rows)}) AS source(id, actor_name, data)
+        WHERE entry.id = source.id
+      `;
+    }
   }
 
   /**
@@ -277,16 +319,17 @@ export class ErasureRepository {
     });
 
     for (const message of messages) {
-      await transaction.issueMessage.update({
-        where: { id: message.id },
-        data: {
-          authorName:
-            message.authorType === 'REPORTER'
-              ? pseudonym.name
-              : scrubText(message.authorName, terms),
-          body: scrubText(message.body, terms),
-        },
-      });
+      const authorName =
+        message.authorType === 'REPORTER' ? pseudonym.name : scrubText(message.authorName, terms);
+      const body = scrubText(message.body, terms);
+
+      // Most of a thread is the team's, and most of that never names them.
+      if (authorName !== message.authorName || body !== message.body) {
+        await transaction.issueMessage.update({
+          where: { id: message.id },
+          data: { authorName, body },
+        });
+      }
     }
 
     return issues.length;

@@ -10,12 +10,16 @@ import { Clock } from '#core/time/clock.js';
 
 import { HoldsService, InsufficientCapacityError } from '../../inventory/index.js';
 import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository } from '../../orders/index.js';
-import { PaymentAccountsRepository, PaymentGateway } from '../../payments/index.js';
+import {
+  PaymentAccountsRepository,
+  PaymentGateway,
+  type PaymentState,
+} from '../../payments/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { parseItemAnswers, parseOrderAnswers, toOrderAnswer } from '../domain/checkout-answers.js';
 import { parseAttendees } from '../domain/checkout-attendees.js';
 import { priceOf } from '../domain/checkout-price.js';
-import { LATE_PAYMENT_REFUNDED_TOPIC } from '../domain/checkout-topics.js';
+import { LATE_PAYMENT_REFUNDED_TOPIC, type LateRefundReason } from '../domain/checkout-topics.js';
 import {
   CheckoutsRepository,
   type CheckoutRecord,
@@ -172,18 +176,27 @@ export class CheckoutCompletion {
         return 'ignored';
       }
 
-      const { status, amountMinor, checkoutId } = await this.gateway.retrievePayment(
-        stripeAccountId,
-        paymentIntentId,
-      );
+      const payment = await this.gateway.retrievePayment(stripeAccountId, paymentIntentId);
 
-      if (status !== SUCCEEDED) {
+      if (payment.status !== SUCCEEDED) {
         return 'unpaid';
       }
 
-      if (checkoutId !== record.id || amountMinor !== priceOf(record).totalMinor) {
-        this.logger.error({ paymentIntentId }, "Payment doesn't match its checkout");
+      if (payment.checkoutId !== record.id) {
+        this.logger.error({ paymentIntentId }, 'Payment names another checkout');
         return 'ignored';
+      }
+
+      // Money on its way back means no order, whoever sent it. Most often it is this method, run
+      // before and stopped between refunding and saying so; an order written now would be free.
+      if (payment.refundedMinor > 0) {
+        return this.giveBack(record, payment, stripeAccountId, 'NOT_ISSUED');
+      }
+
+      // Checks on both writes keep the two in step, so this is a defect, and the buyer is owed.
+      if (payment.amountMinor !== priceOf(record).totalMinor) {
+        this.logger.error({ paymentIntentId }, "Payment doesn't match its checkout's price");
+        return this.giveBack(record, payment, stripeAccountId, 'NOT_ISSUED');
       }
 
       try {
@@ -196,17 +209,37 @@ export class CheckoutCompletion {
         }
 
         // Doc 07: paid after the hold ended, and the tickets have since gone.
-        await this.gateway.refundPayment(stripeAccountId, paymentIntentId);
-        await this.prisma.$transaction(async (transaction) => {
-          if (await this.checkouts.markRefunded(transaction, record.organizationId, record.id)) {
-            await writeOutboxEvent(transaction, LATE_PAYMENT_REFUNDED_TOPIC, {
-              checkoutId: record.id,
-            });
-          }
-        });
-
-        return 'refunded';
+        return this.giveBack(record, payment, stripeAccountId, 'SOLD_OUT');
       }
     });
+  }
+
+  /**
+   * A paid checkout that can't become an order. Refunded before it is marked, because a crash
+   * between the two leaves a payment Stripe reports as refunded, which the next call finishes.
+   * Marked first, a crash would leave the money kept and nothing left to look at it.
+   */
+  private async giveBack(
+    record: CheckoutRecord,
+    payment: PaymentState,
+    stripeAccountId: string,
+    reason: LateRefundReason,
+  ): Promise<'refunded'> {
+    if (payment.refundedMinor < payment.amountMinor) {
+      await this.gateway.refundPayment(stripeAccountId, payment.id);
+    }
+
+    await this.prisma.$transaction(async (transaction) => {
+      if (await this.checkouts.markRefunded(transaction, record.organizationId, record.id)) {
+        await writeOutboxEvent(transaction, LATE_PAYMENT_REFUNDED_TOPIC, {
+          checkoutId: record.id,
+          amountMinor: payment.amountMinor,
+          reason,
+        });
+      }
+    });
+    await this.holds.release(record.id);
+
+    return 'refunded';
   }
 }

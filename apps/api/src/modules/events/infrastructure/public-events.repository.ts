@@ -3,6 +3,7 @@ import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
+import type { Page } from '#core/queue/batches.js';
 
 import { MediaService } from '../../media/index.js';
 
@@ -99,12 +100,16 @@ export class PublicEventsRepository {
   }
 
   /** Every organisation's live events starting in the window, for reminders. */
-  listStartingBetween(from: Date, to: Date, limit: number) {
+  listStartingBetween(from: Date, to: Date, { after, limit }: Page) {
     return this.database.event.findMany({
-      where: { status: 'PUBLISHED', occurrences: { some: { startsAt: { gte: from, lt: to } } } },
+      where: {
+        status: 'PUBLISHED',
+        occurrences: { some: { startsAt: { gte: from, lt: to } } },
+        ...(after !== undefined && { id: { gt: after } }),
+      },
       orderBy: { id: 'asc' },
       take: limit,
-      select: { id: true, organizationId: true, name: true, timezone: true },
+      select: { id: true, organizationId: true },
     });
   }
 

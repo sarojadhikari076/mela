@@ -59,6 +59,17 @@ export class PaymentInProgressError extends DomainError {
   readonly title = 'Your payment is already going through';
 }
 
+/** The price changed in another tab while this one asked Stripe, so that payment was cancelled. */
+export class CheckoutChangedError extends DomainError {
+  readonly code = 'CHECKOUT_CHANGED';
+  readonly status = 409;
+  readonly title = 'Your basket changed';
+
+  constructor() {
+    super("The total changed in another tab. You haven't been charged. Check it and pay again.");
+  }
+}
+
 export class AgeNotConfirmedError extends DomainError {
   readonly code = 'AGE_NOT_CONFIRMED';
   readonly status = 422;

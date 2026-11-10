@@ -15,10 +15,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 **A second, whole-repository quality pass is under way**, at the owner's request. Doc 18 holds
 what the first settled; nothing it rejected is reopened. **All local, nothing pushed.**
 
-- **Database (413).** Four foreign keys now carry the tenant, CHECKs hold three text
-  vocabularies, two indexes added. **Two migrations run on the next deploy.**
-- **Shared packages (414).** `'GBP'` and `'Europe/London'` are spelled once and lint-guarded in
-  the apps; `Intl` formatters are cached; the API client is seven modules, not one.
+- **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
+  **Two migrations run on the next deploy.** Packages (414): `'GBP'` and London spelled once.
 - **Door app (415).** Its service worker was caching the API: attendee names in plain cache, and
   the 12-hour offline limit never arriving. Excluded by path. A failed scan no longer freezes it.
 - **Abuse and money (417, 418).** Payment won't start on an event that stopped selling; public
@@ -26,21 +24,24 @@ what the first settled; nothing it rejected is reopened. **All local, nothing pu
   OAuth tokens are encrypted. **Sign in with Google once after the next deploy** (doc 20).
 - **API (416).** One refund can no longer stall the sweeper; calendar links no longer carry the
   order token; error logs print the error; an event manager's bell no longer 404s.
+- **Money and jobs (419).** A paid checkout that can't become an order is refunded, never kept;
+  a promo code and a payment start can't both land; hold, outbox, media and reminder jobs
+  catch up within a run; erasure writes a statement per table.
 
 **Every file has been read. What is not yet fixed is in doc 20, "Found by the whole-repository
-pass"**, about 60 items.
+pass"**, about 55 items.
 
-**Nine commits are local and not pushed**, from `bb32e93` (412). **Stage explicit
-paths, never `git add -A`** (`deb212a`).
+**Eight commits are local and not pushed**, after `bb32e93` (412). **Stage explicit paths.**
 
 ## Next step
 
-**The gate on the last commit:** `check` and `coverage` pass. `test:e2e` was last run one commit
-earlier: door 7 of 7, dashboard 173 of 174, the one failure being `issues.spec.ts`, the
-issue-drawer flake doc 20 records from before this pass. Nothing since touched a frontend.
+**The gate on the last commit:** `check` and `coverage` pass. `test:e2e` was last run three
+commits earlier: door 7 of 7, dashboard 173 of 174, the one failure being `issues.spec.ts`, the
+issue-drawer flake doc 20 records. Since then one storefront line: a refused payment start
+re-reads the checkout.
 
-**Then work down doc 20's "Found by the whole-repository pass"**: first the paid checkout
-ignored on an amount mismatch, then the single-batch sweeps, then the oversized files.
+**Then work down doc 20's "Found by the whole-repository pass"**: the hot paths' repeated reads,
+the sargable sales filters, then the oversized files.
 
 Behind it, as before: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser,
 then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and Apple Mail, LCP. **Going public
@@ -72,7 +73,7 @@ secrets by hand (doc 20).
 Newest first. Keep the last three. `git log` is the full record.
 
 - Whole-repository pass: database keys and CHECKs, shared constants, the door worker's API
-  cache, the refund sweeper. 413 to 416. Doc 20 lists what is left.
+  cache, the refund sweeper, rate limits, mismatched payments, catching-up jobs. 413 to 419.
 - Found why CI went red on the sheets push and fixed it: a live beat no longer throws away a
   navigation the person asked for. 412.
 - A **page rail** under the header says a page is coming. 411.

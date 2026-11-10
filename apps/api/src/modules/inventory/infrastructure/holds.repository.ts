@@ -6,7 +6,8 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import type { HoldItem } from '../domain/hold-items.js';
 import { InsufficientCapacityError, PoolNotInEventError } from '../domain/pool-errors.js';
 
-const EXPIRY_BATCH_SIZE = 500;
+/** One transaction's worth of lapsed holds, which `claimDue` locks. */
+export const EXPIRY_BATCH_SIZE = 500;
 
 export type ReleasedHold = { checkoutId: string; poolId: string; quantity: number };
 export type ExpiredHold = ReleasedHold & { organizationId: string; eventId: string };

@@ -19,6 +19,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { parseVersion } from '#core/http/if-match.js';
+import type { Page } from '#core/queue/batches.js';
 import type { TenantTransaction } from '#core/tenancy/tenant-prisma.service.js';
 
 import { MediaService } from '../../media/index.js';
@@ -163,9 +164,9 @@ export class EventsService {
   listStartingBetween(
     from: Date,
     to: Date,
-    limit: number,
+    page: Page,
   ): Promise<{ id: string; organizationId: string }[]> {
-    return this.public_.listStartingBetween(from, to, limit);
+    return this.public_.listStartingBetween(from, to, page);
   }
 
   markPublishFailed(

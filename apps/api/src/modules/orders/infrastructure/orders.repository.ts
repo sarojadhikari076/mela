@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import type { Page } from '#core/queue/batches.js';
 import { TenantPrismaService } from '#core/tenancy/tenant-prisma.service.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -196,10 +197,11 @@ export class OrdersRepository {
    * Orders on one event still owed their reminder: ones with tickets that work, whose buyer
    * expects email, and that weren't bought so recently that the confirmation is still fresh.
    */
-  listDueReminder(eventId: string, paidBefore: Date, limit: number) {
+  listDueReminder(eventId: string, paidBefore: Date, { after, limit }: Page) {
     return this.prisma.order.findMany({
       where: {
         eventId,
+        ...(after !== undefined && { id: { gt: after } }),
         status: { in: ['PAID', 'PARTIALLY_REFUNDED'] },
         reminderSentAt: null,
         sendEmail: true,

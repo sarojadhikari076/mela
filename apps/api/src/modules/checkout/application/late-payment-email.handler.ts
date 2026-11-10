@@ -11,14 +11,20 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { EventsService } from '../../events/index.js';
 import { priceOf } from '../domain/checkout-price.js';
-import { LATE_PAYMENT_REFUNDED_TOPIC } from '../domain/checkout-topics.js';
+import { LATE_PAYMENT_REFUNDED_TOPIC, LATE_REFUND_REASONS } from '../domain/checkout-topics.js';
 import { CheckoutsRepository } from '../infrastructure/checkouts.repository.js';
 
-const payloadSchema = z.object({ checkoutId: z.uuid() });
+/** Notices written before decision 419 carry the checkout alone, and were all for sold-out tickets. */
+const payloadSchema = z.object({
+  checkoutId: z.uuid(),
+  amountMinor: z.int().nonnegative().optional(),
+  reason: z.enum(LATE_REFUND_REASONS).default('SOLD_OUT'),
+});
 
 /**
- * Doc 07's rare case: the money arrived after the hold ended and the last places went to someone
- * else. Without this, the buyer saw a charge and a refund on their card and nothing from us.
+ * Doc 07's rare case: money arrived for a checkout that could not become an order, most often
+ * because the hold ended and the last places went to someone else. Without this, the buyer saw a
+ * charge and a refund on their card and nothing from us.
  */
 @Injectable()
 export class LatePaymentEmailHandler implements OnModuleInit {
@@ -36,7 +42,8 @@ export class LatePaymentEmailHandler implements OnModuleInit {
   }
 
   async handle(payload: unknown): Promise<void> {
-    const checkout = await this.checkouts.find(payloadSchema.parse(payload).checkoutId);
+    const { checkoutId, amountMinor, reason } = payloadSchema.parse(payload);
+    const checkout = await this.checkouts.find(checkoutId);
 
     // Details are saved before payment starts, so an address is always there. Data retention may
     // have removed the checkout since.
@@ -59,11 +66,13 @@ export class LatePaymentEmailHandler implements OnModuleInit {
         firstName: checkout.firstName || 'there',
         eventName: event.name,
         organiserName: (await this.events.organiser(checkout.eventId)).name,
+        // What was paid, which for a payment that didn't match its basket is not the basket's price.
         amount: formatMoney({
-          amountMinor: priceOf(checkout).totalMinor,
+          amountMinor: amountMinor ?? priceOf(checkout).totalMinor,
           currency: z.enum(SUPPORTED_CURRENCIES).parse(checkout.currency),
         }),
         eventUrl: `${site.webUrl}/e/${event.slug}`,
+        reason,
       })),
     });
   }

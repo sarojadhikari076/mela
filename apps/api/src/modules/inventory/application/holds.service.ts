@@ -5,17 +5,21 @@ import { isUniqueViolation } from '#core/database/prisma-errors.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { LivePublisher } from '#core/live/live.publisher.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
+import { drain, TimeBudget } from '#core/queue/batches.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { HoldAlreadyActiveError } from '../domain/hold-errors.js';
 import { normalizeHoldItems, type HoldItem } from '../domain/hold-items.js';
 import { HOLD_EXPIRED_TOPIC } from '../domain/hold-topics.js';
-import { HoldsRepository } from '../infrastructure/holds.repository.js';
+import { EXPIRY_BATCH_SIZE, HoldsRepository } from '../infrastructure/holds.repository.js';
 
 /** The server enforces this. A countdown in the browser is only a display. */
 export const HOLD_DURATION_MS = 15 * 60 * 1_000;
 export const PAYMENT_EXTENSION_MS = 10 * 60 * 1_000;
+
+/** Inside the sweep's 30-second interval, so one run is over before the next is due. */
+const EXPIRY_BUDGET_MS = 20_000;
 
 /** Waiting for a pooled connection is normal in an on-sale rush, so failing fast would be wrong. */
 const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
@@ -104,11 +108,22 @@ export class HoldsService {
   }
 
   /**
-   * Runs for every tenant, from the worker. The claim, the capacity it gives back and the event
-   * that tells checkout and promotions are one transaction, so a crash can't free a place with
-   * nobody told. The live signals follow the commit.
+   * Runs for every tenant, from the worker, a batch at a time until none is left or the run's time
+   * is up. An on-sale can leave tens of thousands of lapsed holds, and every one is a place
+   * nobody can buy until it comes back.
    */
-  async expireDue(): Promise<number> {
+  expireDue(): Promise<number> {
+    return drain(() => this.expireBatch(), {
+      batchSize: EXPIRY_BATCH_SIZE,
+      budget: new TimeBudget(EXPIRY_BUDGET_MS),
+    });
+  }
+
+  /**
+   * The claim, the capacity it gives back and the event that tells checkout and promotions are one
+   * transaction, so a crash can't free a place with nobody told. The live signals follow the commit.
+   */
+  private async expireBatch(): Promise<number> {
     const expired = await this.prisma.$transaction(async (transaction) => {
       const rows = await this.holds.claimDue(transaction, this.clock.now());
 

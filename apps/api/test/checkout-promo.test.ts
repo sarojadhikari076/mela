@@ -9,11 +9,12 @@ import {
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
 import { CheckoutCompletion } from '../src/modules/checkout/application/checkout-completion.service.js';
+import { PromoRedemptionsService } from '../src/modules/promotions/index.js';
 
 import {
   connectPayouts,
@@ -122,6 +123,18 @@ describe('promo codes at checkout', () => {
   const usesOf = async (id: string) =>
     (await prisma.promoCode.findUniqueOrThrow({ where: { id } })).used;
 
+  const checkoutRow = (checkout: CreatedCheckout) =>
+    prisma.checkout.findUniqueOrThrow({ where: { id: checkout.id } });
+
+  /** The payment the checkout points at now, which a change of price replaces. */
+  async function paymentOf(checkout: CreatedCheckout) {
+    const { paymentIntentId } = await checkoutRow(checkout);
+
+    return paymentIntentId === null
+      ? undefined
+      : { id: paymentIntentId, ...stripe.payments.get(paymentIntentId) };
+  }
+
   const redemptionOf = (checkoutId: string) =>
     prisma.promoRedemption.findFirstOrThrow({ where: { checkoutId } });
 
@@ -153,6 +166,10 @@ describe('promo codes at checkout', () => {
       .expect(200);
 
     event = published.body as typeof event;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   afterAll(async () => {
@@ -383,7 +400,7 @@ describe('promo codes at checkout', () => {
       await applied(checkout, code);
       await startPayment(checkout).expect(200);
 
-      expect(stripe.payments.get(`pi_${checkout.id}`)).toMatchObject({
+      expect(await paymentOf(checkout)).toMatchObject({
         amountMinor: 3724,
         platformFeeMinor: 124,
       });
@@ -398,17 +415,16 @@ describe('promo codes at checkout', () => {
 
       await saveDetails(checkout).expect(200);
       await startPayment(checkout).expect(200);
+
+      const first = await paymentOf(checkout);
+
       await applied(checkout, code);
 
-      expect(stripe.payments.get(`pi_${checkout.id}`)?.status).toBe('canceled');
+      expect(stripe.payments.get(first?.id ?? '')?.status).toBe('canceled');
 
       await startPayment(checkout).expect(200);
 
-      const replacement = [...stripe.payments.values()].find(
-        ({ checkoutId, status }) => checkoutId === checkout.id && status !== 'canceled',
-      );
-
-      expect(replacement).toMatchObject({ amountMinor: 3724 });
+      expect(await paymentOf(checkout)).toMatchObject({ amountMinor: 3724 });
     });
 
     it('refuses to change the price once a payment is going through', async () => {
@@ -418,7 +434,7 @@ describe('promo codes at checkout', () => {
 
       await saveDetails(checkout).expect(200);
       await startPayment(checkout).expect(200);
-      stripe.pay(`pi_${checkout.id}`);
+      stripe.pay((await paymentOf(checkout))?.id ?? '');
 
       const { body } = (await apply(checkout, code).expect(409)) as { body: { code: string } };
 
@@ -435,8 +451,7 @@ describe('promo codes at checkout', () => {
       await applied(checkout, code);
       await startPayment(checkout).expect(200);
 
-      const paymentIntentId = `pi_${checkout.id}`;
-      const { accountId } = stripe.payments.get(paymentIntentId) ?? { accountId: '' };
+      const { id: paymentIntentId = '', accountId = '' } = (await paymentOf(checkout)) ?? {};
 
       stripe.pay(paymentIntentId);
       await app
@@ -477,6 +492,68 @@ describe('promo codes at checkout', () => {
       expect(body.clientSecret).toBeNull();
       expect(body.orderCode).not.toBeNull();
       expect((await redemptionOf(checkout.id)).status).toBe('CONFIRMED');
+    });
+  });
+
+  describe('with payment in another tab', () => {
+    it('lets a payment started in another tab win over a code applied at the same moment', async () => {
+      const code = unique('RACE');
+      const { id } = await addCode(code);
+      const checkout = await start();
+
+      await saveDetails(checkout).expect(200);
+
+      const promos = app.get(PromoRedemptionsService, { strict: false });
+      const take = promos.apply.bind(promos);
+
+      // The other tab starts paying after this one read the checkout and before it saved the code.
+      vi.spyOn(promos, 'apply').mockImplementationOnce(async (input) => {
+        await startPayment(checkout).expect(200);
+
+        return take(input);
+      });
+
+      const { body } = (await apply(checkout, code).expect(409)) as { body: { code: string } };
+
+      expect(body.code).toBe('PAYMENT_IN_PROGRESS');
+      expect(await usesOf(id)).toBe(0);
+      expect(await checkoutRow(checkout)).toMatchObject({ promoCodeId: null });
+      // The payment that started stands, for the price the checkout still has.
+      expect(await paymentOf(checkout)).toMatchObject({
+        amountMinor: 4130,
+        status: 'requires_payment_method',
+      });
+    });
+
+    it('cancels a payment priced before a code applied in another tab', async () => {
+      const code = unique('MOVE');
+
+      await addCode(code);
+
+      const checkout = await start();
+
+      await saveDetails(checkout).expect(200);
+
+      const create = stripe.createPayment.bind(stripe);
+
+      // The other tab applies the code while this one is asking Stripe for the old price.
+      vi.spyOn(stripe, 'createPayment').mockImplementationOnce(async (payment) => {
+        await applied(checkout, code);
+
+        return create(payment);
+      });
+
+      const { body } = (await startPayment(checkout).expect(409)) as { body: { code: string } };
+
+      expect(body.code).toBe('CHECKOUT_CHANGED');
+      expect(await paymentOf(checkout)).toBeUndefined();
+      expect(
+        [...stripe.payments.values()].filter(({ checkoutId }) => checkoutId === checkout.id),
+      ).toEqual([expect.objectContaining({ amountMinor: 4130, status: 'canceled' })]);
+
+      await startPayment(checkout).expect(200);
+
+      expect(await paymentOf(checkout)).toMatchObject({ amountMinor: 3724 });
     });
   });
 });

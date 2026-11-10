@@ -24,7 +24,7 @@ export type NewPayment = {
   platformFeeMinor: number;
   currency: string;
   description: string;
-  /** Goes up when a payment is replaced, so Stripe doesn't hand back the cancelled one. */
+  /** Goes up whenever the price may have changed, so Stripe never hands back an older payment. */
   attempt: number;
 };
 
@@ -32,6 +32,8 @@ export type PaymentState = {
   id: string;
   status: string;
   amountMinor: number;
+  /** Given back so far, by us or from Stripe's own dashboard. */
+  refundedMinor: number;
   checkoutId: string | null;
 };
 

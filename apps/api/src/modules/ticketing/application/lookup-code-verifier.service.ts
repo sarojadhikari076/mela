@@ -1,3 +1,5 @@
+import { timingSafeEqual } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
@@ -35,10 +37,19 @@ export class LookupCodeVerifier {
     const lookup = await this.lookups.find(emailHash);
 
     if (
-      lookup?.codeHash !== hashLookupCode(email, code, secret, purpose) ||
+      !lookup ||
+      !isSameHash(lookup.codeHash, hashLookupCode(email, code, secret, purpose)) ||
       !(await this.lookups.consume(lookup.id))
     ) {
       throw new LookupCodeNotValidError();
     }
   }
+}
+
+/** In constant time, as every other secret here is compared. */
+function isSameHash(stored: string, given: string): boolean {
+  const left = Buffer.from(stored);
+  const right = Buffer.from(given);
+
+  return left.length === right.length && timingSafeEqual(left, right);
 }

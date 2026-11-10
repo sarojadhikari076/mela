@@ -204,6 +204,7 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       organiserName: 'Riverside Events',
       amount: '£122.15',
       eventUrl: `${PREVIEW_SITE.webUrl}/e/riverside-festival-2027`,
+      reason: 'SOLD_OUT',
     }),
   'ticket-holder-refund': () =>
     renderTicketHolderRefundEmail({

@@ -131,13 +131,20 @@ export class StripeGateway extends PaymentGateway {
   }
 
   async retrievePayment(accountId: string, paymentIntentId: string): Promise<PaymentState> {
-    const { id, status, amount, metadata } = await this.stripe.paymentIntents.retrieve(
+    const payment = await this.stripe.paymentIntents.retrieve(
       paymentIntentId,
-      {},
+      { expand: ['latest_charge'] },
       { stripeAccount: accountId },
     );
+    const charge = typeof payment.latest_charge === 'object' ? payment.latest_charge : null;
 
-    return { id, status, amountMinor: amount, checkoutId: metadata.checkoutId ?? null };
+    return {
+      id: payment.id,
+      status: payment.status,
+      amountMinor: payment.amount,
+      refundedMinor: charge?.amount_refunded ?? 0,
+      checkoutId: payment.metadata.checkoutId ?? null,
+    };
   }
 
   /** Keyed on the payment, because a late payment is only ever given back once. */

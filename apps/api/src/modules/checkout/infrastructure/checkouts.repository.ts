@@ -42,6 +42,9 @@ function openPayment(startedBefore: Date): Prisma.CheckoutWhereInput {
   };
 }
 
+/** A payment Stripe made, and the attempt whose price it was made for. */
+type SavePaymentArgs = { paymentIntentId: string; attempt: number };
+
 /** Who started a checkout, as far as a buyer with no account can be known. */
 export type CheckoutClient = { deviceKey: string; clientAddress: string };
 
@@ -158,15 +161,26 @@ export class CheckoutsRepository {
     return count > 0;
   }
 
+  /**
+   * False when the price changed after `attempt` was read, so this payment asks for the old one.
+   * The same payment saved twice is a repeat, because Stripe's key returns it for the same attempt.
+   */
   async savePaymentIntent(
     organizationId: string,
     id: string,
-    paymentIntentId: string,
-  ): Promise<void> {
-    await this.prisma.checkout.updateMany({
-      where: { id, organizationId },
+    { paymentIntentId, attempt }: SavePaymentArgs,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.checkout.updateMany({
+      where: {
+        id,
+        organizationId,
+        paymentAttempt: attempt,
+        OR: [{ paymentIntentId: null }, { paymentIntentId }],
+      },
       data: { paymentIntentId },
     });
+
+    return count > 0;
   }
 
   /**
@@ -209,10 +223,14 @@ export class CheckoutsRepository {
     });
   }
 
+  /**
+   * Changes the price, so it starts a new payment attempt, which a payment priced before it can't
+   * be saved under. False once a payment is attached: the buyer may be paying it in another tab.
+   */
   async savePromo(organizationId: string, id: string, promo: CheckoutPromo): Promise<boolean> {
     const { count } = await this.prisma.checkout.updateMany({
-      where: { id, organizationId, status: 'OPEN' },
-      data: promo,
+      where: { id, organizationId, status: 'OPEN', paymentIntentId: null },
+      data: { ...promo, paymentAttempt: { increment: 1 } },
     });
 
     return count > 0;

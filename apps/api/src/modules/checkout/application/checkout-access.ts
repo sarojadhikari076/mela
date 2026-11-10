@@ -40,15 +40,16 @@ export class CheckoutAccess {
     return signCheckout(id, this.secret);
   }
 
-  /** Nothing here runs until the token matches, so an id alone reaches nothing. */
+  /** The token is checked before the database is asked, so an id alone reaches nothing. */
   async open<Result>(
     id: string,
     token: string | undefined,
     work: (record: CheckoutRecord) => Promise<Result>,
   ): Promise<Result> {
-    const record = isUuid(id) ? await this.checkouts.find(id) : null;
+    const isSigned = isUuid(id) && token !== undefined && verifyCheckout(id, token, this.secret);
+    const record = isSigned ? await this.checkouts.find(id) : null;
 
-    if (!record || !token || !verifyCheckout(id, token, this.secret)) {
+    if (!record) {
       throw new CheckoutNotFoundError();
     }
 
