@@ -19,6 +19,8 @@ export class FakeStripe extends StripeGateway {
   payments = new Map<string, NewPayment & { status: string }>();
   refunds: string[] = [];
   refundRequests: NewRefund[] = [];
+  /** Refunds Stripe won't describe, as when their account has disconnected. */
+  unreadableRefunds = new Set<string>();
   refundStatus: RefundState['status'] = 'succeeded';
   refusal: string | null = null;
   isRefundsDown = false;
@@ -83,6 +85,10 @@ export class FakeStripe extends StripeGateway {
   }
 
   override retrieveRefund(_accountId: string, id: string): Promise<RefundState> {
+    if (this.unreadableRefunds.has(id)) {
+      return Promise.reject(new Error('This account is no longer connected'));
+    }
+
     return Promise.resolve({ id, status: this.refundStatus, failureReason: null });
   }
 

@@ -43,7 +43,6 @@ function isSocialProvider(providerId: string): providerId is (typeof SOCIAL_PROV
   return (SOCIAL_PROVIDERS as readonly string[]).includes(providerId);
 }
 
-/** Apple only sends a name the first time, and not always then. */
 /** Apple sends a name only on the first sign-in, and the email can be a relay address. */
 type AppleProfile = { name?: string; email?: unknown };
 

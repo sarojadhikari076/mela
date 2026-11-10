@@ -96,7 +96,7 @@ export class MediaSweep {
         ? this.storage.removePublished(key)
         : this.storage.removeUpload(key));
     } catch (error) {
-      this.logger.warn({ error, key }, 'Could not remove an image file');
+      this.logger.warn({ err: error, key }, 'Could not remove an image file');
     }
 
     return true;

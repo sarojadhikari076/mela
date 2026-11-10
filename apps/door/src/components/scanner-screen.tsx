@@ -87,8 +87,16 @@ export function ScannerScreen({
 
   async function check(input: ScanInput) {
     setIsChecking(true);
-    answer(await door.scan(input, gateId));
-    setIsChecking(false);
+
+    // A scan that throws, such as storage refusing a write, must not leave the camera paused and
+    // every button disabled with a queue at the gate.
+    try {
+      answer(await door.scan(input, gateId));
+    } catch {
+      answer({ kind: 'problem', message: 'That scan didn’t work. Try it again.' });
+    } finally {
+      setIsChecking(false);
+    }
   }
 
   function read(credential: string) {

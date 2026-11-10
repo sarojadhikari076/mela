@@ -13,6 +13,13 @@ const REACHABLE: Prisma.OrderWhereInput = {
 
 type IsDoneArgs = { id: string; eventId: string; attempt: number };
 
+type OwedOnCancelledArgs = {
+  organizationId: string;
+  /** Null for a role that sees every event. */
+  eventScope: readonly string[] | null;
+  limit: number;
+};
+
 type NextArgs = { id: string; eventId: string; attempt: number };
 
 /** Raw orders read here always name the event, which belongs to the caller or the worker's run. */
@@ -80,12 +87,16 @@ export class RefundRunsRepository {
   /**
    * Money still owed on an organisation's cancelled events, by event. Only Stripe payments count,
    * because those are what Refund everyone can return.
+   *
+   * This reads through the raw client, so it carries the caller's event scope itself: an event
+   * manager is told about their own events only, as every other read tells them.
    */
-  async owedOnCancelledEvents(organizationId: string, limit: number) {
+  async owedOnCancelledEvents({ organizationId, eventScope, limit }: OwedOnCancelledArgs) {
     const rows = await this.prisma.order.groupBy({
       by: ['eventId'],
       where: {
         organizationId,
+        ...(eventScope && { eventId: { in: [...eventScope] } }),
         status: { in: [...LIVE] },
         paymentIntentId: { not: null },
         event: { status: 'CANCELLED' },

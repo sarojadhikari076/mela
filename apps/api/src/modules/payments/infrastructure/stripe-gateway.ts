@@ -165,8 +165,12 @@ export class StripeGateway extends PaymentGateway {
         ),
       );
     } catch (error) {
-      // Includes a balance too low to pay it, which Stripe sends as a request error.
-      if (error instanceof Stripe.errors.StripeInvalidRequestError) {
+      // Includes a balance too low to pay it, which Stripe sends as a request error. A permission
+      // error is as final: the account has disconnected, and no retry will be let through.
+      if (
+        error instanceof Stripe.errors.StripeInvalidRequestError ||
+        error instanceof Stripe.errors.StripePermissionError
+      ) {
         throw new RefundRefusedError(error.message);
       }
 

@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import type { Page } from '@playwright/test';
+
 import {
   API,
   buyTicket,
@@ -36,6 +38,34 @@ test('a scan lets someone in once, online', async ({ page }) => {
   await expect(resultOf(page)).toBeHidden({ timeout: 5000 });
   await expect(resultOf(page)).toContainText('Already used', { timeout: 15_000 });
   await expect(resultOf(page)).toContainText(DOOR.name);
+});
+
+/** Every address the service worker has kept, as paths. */
+async function cachedPaths(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const names = await caches.keys();
+    const requests = await Promise.all(names.map(async (name) => (await caches.open(name)).keys()));
+
+    return requests.flat().map(({ url }) => new URL(url).pathname);
+  });
+}
+
+test('the service worker keeps the app and never an answer from the API', async ({ page }) => {
+  await signIn(page);
+  await openMoonlight(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+
+  // Once the worker controls the page, a reload sends the session, the events and the manifest
+  // through it, which is every read that names a person.
+  const answered = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.startsWith('/v1/'),
+  );
+
+  await page.reload();
+  await answered;
+
+  await expect.poll(() => cachedPaths(page)).toContain('/');
+  expect((await cachedPaths(page)).filter((path) => path.startsWith('/v1/'))).toEqual([]);
 });
 
 test('with no signal it checks tickets itself, then sends them when signal returns', async ({

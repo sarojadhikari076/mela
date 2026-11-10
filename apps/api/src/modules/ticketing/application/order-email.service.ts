@@ -60,6 +60,13 @@ type OrderEmailArgs = {
   calendar: CalendarEvent;
 };
 
+/**
+ * What a calendar entry says about the tickets. Never the order's own link: its fragment is the
+ * credential, and a calendar entry is sent to Google in a query string, synced and shared.
+ */
+const calendarNote = (orderCode: string) =>
+  `Your tickets are order ${orderCode}. Open them from your confirmation email.`;
+
 @Injectable()
 export class OrderEmailService {
   constructor(
@@ -74,6 +81,11 @@ export class OrderEmailService {
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
+
+  /** Where a buyer proves their email and gets their tickets again, with no token in it. */
+  private get findTicketsUrl(): string {
+    return `${this.env.get('WEB_URL')}/find-tickets`;
+  }
 
   private async ticketImages(tickets: readonly IssuedTicket[]): Promise<EmailAttachment[]> {
     const secret = this.env.get('TICKET_SIGNING_SECRET');
@@ -271,8 +283,8 @@ export class OrderEmailService {
           startsAt: event.startsAt,
           endsAt: event.endsAt,
           location: place,
-          description: `Your tickets, order ${order.code}: ${url}`,
-          url,
+          description: calendarNote(order.code),
+          url: this.findTicketsUrl,
         }),
         orderCode: order.code,
         startsIn: startsIn(new Date(event.startsAt), now, timeZone, (value) =>
@@ -301,8 +313,8 @@ export class OrderEmailService {
       startsAt: event.startsAt,
       endsAt: event.endsAt,
       location: [event.venueName, event.venueAddress, event.city].join(', '),
-      description: `Your tickets, order ${order.code}: ${url}`,
-      url,
+      description: calendarNote(order.code),
+      url: this.findTicketsUrl,
     };
     const pdf = await this.pdf.forOrder(order);
 

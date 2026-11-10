@@ -3,27 +3,27 @@
   "ui": "stream",
   "concurrency": "20",
   "globalDependencies": ["pnpm-workspace.yaml", "packages/config/**"],
+  "globalEnv": [
+    "NODE_ENV",
+    "API_URL",
+    "WEB_URL",
+    "DASHBOARD_URL",
+    "DOOR_URL",
+    "STORAGE_PUBLIC_URL",
+    "STORAGE_ENDPOINT",
+    "LEGAL_ENTITY_NAME",
+    "LEGAL_ENTITY_DETAILS",
+    "LEGAL_CONTACT_EMAIL",
+    "LEGAL_PRIVACY_EMAIL",
+    "TURNSTILE_SITE_KEY",
+    "SENTRY_DSN",
+    "SENTRY_TRACES_SAMPLE_RATE",
+    "RELEASE"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"],
-      "env": [
-        "NODE_ENV",
-        "API_URL",
-        "WEB_URL",
-        "DASHBOARD_URL",
-        "DOOR_URL",
-        "STORAGE_PUBLIC_URL",
-        "STORAGE_ENDPOINT",
-        "LEGAL_ENTITY_NAME",
-        "LEGAL_ENTITY_DETAILS",
-        "LEGAL_CONTACT_EMAIL",
-        "LEGAL_PRIVACY_EMAIL",
-        "TURNSTILE_SITE_KEY",
-        "SENTRY_DSN",
-        "SENTRY_TRACES_SAMPLE_RATE",
-        "RELEASE"
-      ]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "dev": {
       "dependsOn": ["^build"],
@@ -31,44 +31,10 @@
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^build"],
-      "env": [
-        "NODE_ENV",
-        "API_URL",
-        "WEB_URL",
-        "DASHBOARD_URL",
-        "DOOR_URL",
-        "STORAGE_PUBLIC_URL",
-        "STORAGE_ENDPOINT",
-        "LEGAL_ENTITY_NAME",
-        "LEGAL_ENTITY_DETAILS",
-        "LEGAL_CONTACT_EMAIL",
-        "LEGAL_PRIVACY_EMAIL",
-        "TURNSTILE_SITE_KEY",
-        "SENTRY_DSN",
-        "SENTRY_TRACES_SAMPLE_RATE",
-        "RELEASE"
-      ]
+      "dependsOn": ["^build"]
     },
     "typecheck": {
-      "dependsOn": ["^build"],
-      "env": [
-        "NODE_ENV",
-        "API_URL",
-        "WEB_URL",
-        "DASHBOARD_URL",
-        "DOOR_URL",
-        "STORAGE_PUBLIC_URL",
-        "STORAGE_ENDPOINT",
-        "LEGAL_ENTITY_NAME",
-        "LEGAL_ENTITY_DETAILS",
-        "LEGAL_CONTACT_EMAIL",
-        "LEGAL_PRIVACY_EMAIL",
-        "TURNSTILE_SITE_KEY",
-        "SENTRY_DSN",
-        "SENTRY_TRACES_SAMPLE_RATE",
-        "RELEASE"
-      ]
+      "dependsOn": ["^build"]
     },
     "boundaries": {
       "dependsOn": ["^build"]

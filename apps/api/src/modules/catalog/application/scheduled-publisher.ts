@@ -41,7 +41,7 @@ export class ScheduledPublisher {
         });
       } catch (error) {
         // One event's problem mustn't stop every other organiser's on-sale.
-        this.logger.error({ error, eventId: id }, 'Scheduled publish failed');
+        this.logger.error({ err: error, eventId: id }, 'Scheduled publish failed');
       }
     }
   }

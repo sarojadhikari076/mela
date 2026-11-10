@@ -58,7 +58,7 @@ export class EventReminders {
           await this.emails.sendReminder(order);
         } catch (error) {
           // One bad address mustn't hold up everyone else's reminder. It's tried again next run.
-          this.logger.error({ error, orderId: order.id }, 'Event reminder failed');
+          this.logger.error({ err: error, orderId: order.id }, 'Event reminder failed');
         }
       }
     }

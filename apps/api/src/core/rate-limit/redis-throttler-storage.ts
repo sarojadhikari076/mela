@@ -33,7 +33,7 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
     try {
       return await this.count(`${KEY_PREFIX}${throttlerName}:${key}`, ttl, limit, blockDuration);
     } catch (error) {
-      this.logger.warn({ error }, 'Rate limiting is unavailable');
+      this.logger.warn({ err: error }, 'Rate limiting is unavailable');
 
       return NOT_LIMITED;
     }

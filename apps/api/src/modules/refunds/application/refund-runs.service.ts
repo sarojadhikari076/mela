@@ -233,7 +233,7 @@ export class RefundRunsService {
           await this.refundOne(run, order);
         } catch (error) {
           // One order mustn't stop the rest. It stays owed, so the next pass tries it again.
-          this.logger.error({ orderId: order.id, error }, 'A bulk refund didn’t go through');
+          this.logger.error({ orderId: order.id, err: error }, 'A bulk refund didn’t go through');
         }
       }
     }

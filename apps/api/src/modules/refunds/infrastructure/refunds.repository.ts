@@ -21,13 +21,21 @@ export class RefundsRepository {
     await this.prisma.refund.update({ where: { id }, data: { stripeRefundId } });
   }
 
-  /** From the worker, for every tenant. Anything younger is still with its own request. */
+  /**
+   * From the worker, for every tenant. Anything younger is still with its own request. The least
+   * recently tried come first, so a refund the sweeper can't settle waits behind the rest
+   * instead of standing in front of them.
+   */
   stale(before: Date) {
     return this.prisma.refund.findMany({
       where: { status: 'PENDING', createdAt: { lte: before } },
-      orderBy: { createdAt: 'asc' },
+      orderBy: [{ sweptAt: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }],
       take: SWEEP_BATCH_SIZE,
     });
+  }
+
+  async markSwept(id: string, now: Date): Promise<void> {
+    await this.prisma.refund.update({ where: { id }, data: { sweptAt: now } });
   }
 
   async markNoticed(transaction: Prisma.TransactionClient, id: string, now: Date): Promise<void> {

@@ -72,6 +72,8 @@ model Refund {
   runId          String?      @map("run_id") @db.Uuid
   runAttempt     Int?         @map("run_attempt")
   finishedAt     DateTime?    @map("finished_at") @db.Timestamptz
+  // When the sweeper last tried it, so one it can't settle goes to the back of the queue.
+  sweptAt        DateTime?    @map("swept_at") @db.Timestamptz
   noticeSentAt   DateTime?    @map("notice_sent_at") @db.Timestamptz
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
 

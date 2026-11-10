@@ -40,7 +40,7 @@ export class AccountReconciliation {
       try {
         await this.refresh(stripeAccountId);
       } catch (error) {
-        this.logger.warn({ stripeAccountId, error }, 'Could not refresh a connected account');
+        this.logger.warn({ stripeAccountId, err: error }, 'Could not refresh a connected account');
       }
     }
   }
@@ -101,7 +101,10 @@ export class AccountReconciliation {
         this.logger.warn({ stripeAccountId, domain }, 'Stripe has the wallet domain, inactive');
       }
     } catch (error) {
-      this.logger.warn({ stripeAccountId, domain, error }, 'Could not register the wallet domain');
+      this.logger.warn(
+        { stripeAccountId, domain, err: error },
+        'Could not register the wallet domain',
+      );
     }
   }
 }

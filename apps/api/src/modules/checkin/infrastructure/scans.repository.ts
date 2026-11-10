@@ -120,11 +120,14 @@ export class ScansRepository {
     });
   }
 
+  /**
+   * Grouped in the database. Prisma's `distinct` reads every matching row and reduces them in
+   * the client, and every phone at the door asks this on every poll.
+   */
   async keyIds(eventId: string): Promise<string[]> {
-    const rows = await this.prisma.client.issuedTicket.findMany({
+    const rows = await this.prisma.client.issuedTicket.groupBy({
+      by: ['keyId'],
       where: { eventId },
-      distinct: ['keyId'],
-      select: { keyId: true },
     });
 
     return rows.map(({ keyId }) => keyId);

@@ -43,7 +43,7 @@ import {
   type NewMessage,
 } from '../infrastructure/issues.repository.js';
 
-/** A reference clashes about as often as a shuffled deck repeats, so three tries is plenty. */
+/** A reference clashes about as often as a shuffled deck repeats, so a few tries is plenty. */
 const REFERENCE_ATTEMPTS = 5;
 
 const PRIORITY_NAMES: Record<(typeof ISSUE_PRIORITIES)[number], string> = {

@@ -49,7 +49,7 @@ export class TicketPdfService {
         .jpeg()
         .toBuffer();
     } catch (error) {
-      this.logger.warn({ error }, 'Left a ticket PDF without its cover');
+      this.logger.warn({ err: error }, 'Left a ticket PDF without its cover');
 
       return null;
     }

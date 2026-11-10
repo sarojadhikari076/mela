@@ -33,6 +33,6 @@ export async function queueAccountEmail(
   try {
     await prisma.$transaction((transaction) => writeOutboxEvent(transaction, topic, payload));
   } catch (error) {
-    logger.error({ error, topic }, 'Could not queue an account email');
+    logger.error({ err: error, topic }, 'Could not queue an account email');
   }
 }

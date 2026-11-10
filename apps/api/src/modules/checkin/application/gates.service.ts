@@ -133,7 +133,11 @@ export class GatesService {
         targetLabel: event.name,
         before: { name: gate.name },
       });
+      await this.staff.dropGate(transaction, {
+        organizationId: gate.organizationId,
+        eventId: event.id,
+        gateId: gate.id,
+      });
     });
-    await this.staff.dropGate(gate.organizationId, eventId, gate.id);
   }
 }

@@ -13,29 +13,30 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **A second, whole-repository quality pass is under way**, at the owner's request: every file read,
-area by area, in dependency order — database, shared packages, API, dashboard, storefront, door,
-then infra, CI and docs. Each area is fixed and committed before the next. Doc 18 holds what the
-first pass settled; nothing it rejected is reopened.
+area by area. Doc 18 holds what the first pass settled; nothing it rejected is reopened.
+**All local, nothing pushed.**
 
-**Done so far, all local, nothing pushed:**
+- **Database (413).** Four foreign keys now carry the tenant, CHECKs hold three text
+  vocabularies, two indexes added. **Two migrations run on the next deploy.**
+- **Shared packages (414).** `'GBP'` and `'Europe/London'` are spelled once and lint-guarded in
+  the apps; `Intl` formatters are cached; the API client is seven modules, not one.
+- **Door app (415).** Its service worker was caching the API: attendee names in plain cache, and
+  the 12-hour offline limit never arriving. Excluded by path. A failed scan no longer freezes it.
+- **API (416).** One refund can no longer stall the sweeper; calendar links no longer carry the
+  order token; error logs print the error; an event manager's bell no longer 404s.
+- **CI** runs the lint ratchet and has job timeouts.
 
-- **Database (413).** Migration `20261110090000_tenant_keys_and_vocabulary_checks`: four foreign
-  keys now carry the tenant, CHECKs hold `scan.result`, `scan.method` and `webhook_event.status`,
-  two missing indexes added, one redundant index dropped, `checkout_status` renamed to match the
-  other enums. **It runs on the next deploy.** Applied to the dev database already.
+**Audit agents have read both apps and the API in full. What they found and is not yet fixed is
+in doc 20, "Found by the whole-repository pass"**, about 45 items.
 
-- **Shared packages (414).** `'GBP'` and `'Europe/London'` are each spelled once and lint-guarded
-  in the apps; `Intl` formatters are cached; the API client is seven modules instead of one.
-  `packages/contracts`, `emails` and `config` are **not read yet**.
-
-**Still open from before this pass:** `issues.spec.ts` fails in the gate on a drawer control torn
-down by its own save (doc 20); 412's live-beat fix is committed and **not yet pushed**.
+**Still open from before:** `issues.spec.ts` fails in the gate on a drawer control torn down by
+its own save (doc 20); 412's live-beat fix is committed and **not yet pushed**.
 
 **Stage explicit paths, never `git add -A`** (`deb212a`).
 
 ## Next step
 
-**Finish the shared packages** (`contracts`, `emails`, `config`), then the API module by module. When every area is
+**Work down doc 20's new section**, API money and abuse items first. When every area is
 done: `check`, `coverage`, `test:e2e`, `build`, then the owner decides when to push. Still waiting
 behind it, none started: the `issues.spec.ts` suspect, **the oversell gate** (an organiser account
 on the deployment with **2FA off**, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), **Outlook
@@ -67,8 +68,8 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Whole-repository pass, database and shared packages: tenant-pinned foreign keys, vocabulary
-  CHECKs, one home each for the currency and the home timezone. 413, 414.
+- Whole-repository pass: database keys and CHECKs, shared constants, the door worker's API
+  cache, the refund sweeper. 413 to 416. Doc 20 lists what is left.
 - Found why CI went red on the sheets push and fixed it: a live beat no longer throws away a
   navigation the person asked for. 412.
 - A **page rail** under the header says a page is coming: indeterminate per 341, fed by a counted

@@ -13,6 +13,10 @@ export class RefundsOwed {
   ) {}
 
   onCancelledEvents(limit: number) {
-    return this.runs.owedOnCancelledEvents(this.tenant.organizationId, limit);
+    return this.runs.owedOnCancelledEvents({
+      organizationId: this.tenant.organizationId,
+      eventScope: this.tenant.eventScope,
+      limit,
+    });
   }
 }

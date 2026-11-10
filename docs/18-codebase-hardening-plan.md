@@ -87,6 +87,9 @@ All of these are errors at zero violations, run by `pnpm check` and the pre-comm
 | Nullable spelling | `packages/contracts`, `nullable-spelling.spec.ts` | `orNull` rather than `.nullable()`, because nestjs-zod's OpenAPI 3.0 downgrade mistranslated the other spelling for 28 fields |
 | Scan order agreement | `packages/contracts/src/scan-order.spec.ts` | The server's and the phone's admission ladders ask in the same order, with one deliberate difference |
 | Hard-coded currency and timezone | `packages/config/eslint/next.js` | `'GBP'` and `'Europe/London'` are refused in app source; `DEFAULT_CURRENCY` and `HOME_TIME_ZONE` are their one home each (decision 414) |
+| Error logging key | `packages/config/eslint/nest.js` | `logger.*({ error })` is refused in the API: pino serialises `err` only (decision 416) |
+| Service worker scope | `apps/door/e2e/door.spec.ts` | The door app's worker caches its shell and nothing under `/v1` (decision 415) |
+| Lint ratchet in CI | `.github/workflows/ci.yml` | The quality job runs `pnpm lint:ratchet --check`, which until now only the commit hook and `pnpm check` did |
 | Scan vocabulary | `apps/api/src/modules/checkin/domain/scan-vocabulary.spec.ts` | The CHECK on `scan.result` lists exactly `SCAN_OUTCOMES`, so a new outcome cannot ship without its migration (decision 413) |
 | Per-glob coverage floors | `apps/api/vitest.config.ts` | Money, inventory, auth and tenancy cannot lose coverage. `core/authorization` is 100% across the board |
 | Lint ratchet | `scripts/lint-ratchet.mjs`, `.eslint-ratchet.json` | Per-file warning counts may fall and may not rise, and an unrecorded fall fails too, so slack cannot accumulate (decision 327) |

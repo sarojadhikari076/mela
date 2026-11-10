@@ -53,7 +53,7 @@ export class PaymentReconciliation {
         }
       } catch (error) {
         // One organisation's trouble, such as Stripe refusing its account, mustn't stop the rest.
-        this.logger.error({ organizationId, error }, 'Could not reconcile payments');
+        this.logger.error({ organizationId, err: error }, 'Could not reconcile payments');
       }
     }
   }

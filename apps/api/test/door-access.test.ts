@@ -329,6 +329,24 @@ describe('door staff and gates', () => {
     await expect(prisma.scan.count({ where: { clientId } })).resolves.toBe(1);
   });
 
+  it('closes two gates at once without either putting the other back', async () => {
+    const east = await gate(festival, 'East door');
+    const west = await gate(festival, 'West door');
+
+    await assign(festival, door, [east.id, west.id]).expect(200);
+    await Promise.all(
+      [east, west].map(({ id }) =>
+        send('delete', `${orgPath()}/events/${festival.id}/gates/${id}`).expect(204),
+      ),
+    );
+
+    const assigned = await prisma.eventStaff.findFirstOrThrow({
+      where: { eventId: festival.id, userId: door.id },
+    });
+
+    expect(assigned.gateIds).toEqual([]);
+  });
+
   it('closes a gate, and takes it off whoever was assigned to it', async () => {
     const side = await gate(festival, 'Side door');
 

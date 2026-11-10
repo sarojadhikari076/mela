@@ -29,6 +29,8 @@ type AssignStaffArgs = {
   assignedByName: string;
 };
 
+type DropGateArgs = { organizationId: string; eventId: string; gateId: string };
+
 type AssignEventCreatorArgs = {
   eventStaff: { create: (args: EventStaffCreateArgs) => PromiseLike<unknown> };
 };
@@ -150,17 +152,23 @@ export class EventStaffRepository {
     return row.user.email;
   }
 
-  /** When a gate closes, nobody stays assigned to it. Anyone left with none can use any gate. */
-  async dropGate(organizationId: string, eventId: string, gateId: string): Promise<void> {
-    const rows = await this.prisma.eventStaff.findMany({
-      where: { organizationId, eventId, gateIds: { has: gateId } },
-    });
-
-    for (const { id, gateIds } of rows) {
-      await this.prisma.eventStaff.update({
-        where: { id },
-        data: { gateIds: gateIds.filter((kept) => kept !== gateId) },
-      });
-    }
+  /**
+   * When a gate closes, nobody stays assigned to it. Anyone left with none can use any gate.
+   *
+   * One statement, in the transaction that archives the gate. Reading each row and writing its
+   * list back would let two gates closed together each restore the other, and doing it after
+   * the commit would leave staff tied to a closed gate if the process stopped in between.
+   */
+  async dropGate(
+    transaction: Pick<Prisma.TransactionClient, '$executeRaw'>,
+    { organizationId, eventId, gateId }: DropGateArgs,
+  ): Promise<void> {
+    await transaction.$executeRaw`
+      UPDATE event_staff
+      SET gate_ids = array_remove(gate_ids, ${gateId}::uuid)
+      WHERE organization_id = ${organizationId}::uuid
+        AND event_id = ${eventId}::uuid
+        AND ${gateId}::uuid = ANY(gate_ids)
+    `;
   }
 }

@@ -20,6 +20,13 @@ export const ORDER_REFUNDED_TOPIC = 'order.refunded';
 
 /** Long enough for the request that made a refund to have finished with it. */
 const STALE_AFTER_MS = 60_000;
+/**
+ * How long a refund Stripe has never acknowledged is sent again. Stripe remembers an idempotency
+ * key for 24 hours, and after that the same request would be a second refund, so the sweeper
+ * stops well inside it and the organiser is told to try again.
+ */
+const GIVE_UP_AFTER_MS = 12 * 60 * 60 * 1000;
+const NEVER_CONFIRMED = 'Stripe didn’t confirm this refund. No money has moved, so try it again.';
 const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
 const STRIPE_REASONS: Partial<
   Record<string, 'requested_by_customer' | 'duplicate' | 'fraudulent'>
@@ -82,7 +89,7 @@ export class RefundSettlement {
       }
 
       // It may or may not have reached Stripe, so it stays pending for the sweeper to send again.
-      this.logger.error({ refundId: refund.id, error }, 'Refund not confirmed by Stripe');
+      this.logger.error({ refundId: refund.id, err: error }, 'Refund not confirmed by Stripe');
     }
   }
 
@@ -274,26 +281,47 @@ export class RefundSettlement {
     await this.settle(refund.id, await this.gateway.retrieveRefund(accountId, stripeRefundId));
   }
 
-  /** Doc 07: the webhook may never come, and a request can die between two steps. */
+  /**
+   * Doc 07: the webhook may never come, and a request can die between two steps.
+   *
+   * Each refund is tried by itself. One that throws is logged and left for the next sweep, where
+   * `markSwept` has put it behind every other, so it can never hold up another organiser's money.
+   */
   async sweep(): Promise<void> {
-    const before = new Date(this.clock.now().getTime() - STALE_AFTER_MS);
+    const now = this.clock.now();
+    const before = new Date(now.getTime() - STALE_AFTER_MS);
 
     for (const refund of await this.refunds.stale(before)) {
-      const order = await this.orders.find(refund.orderId);
-      const { stripeAccountId: accountId, paymentIntentId } = order ?? {};
-
-      if (!accountId || !paymentIntentId) {
-        continue;
-      }
-
-      if (refund.stripeRefundId) {
-        await this.settle(
-          refund.id,
-          await this.gateway.retrieveRefund(accountId, refund.stripeRefundId),
-        );
-      } else {
-        await this.submit(refund, paymentIntentId, accountId);
+      try {
+        await this.refunds.markSwept(refund.id, now);
+        await this.sweepOne(refund, now);
+      } catch (error) {
+        this.logger.error({ refundId: refund.id, err: error }, 'Refund sweep failed');
       }
     }
+  }
+
+  private async sweepOne(refund: Refund, now: Date): Promise<void> {
+    const order = await this.orders.find(refund.orderId);
+    const { stripeAccountId: accountId, paymentIntentId } = order ?? {};
+
+    if (!accountId || !paymentIntentId) {
+      return;
+    }
+
+    if (refund.stripeRefundId) {
+      await this.settle(
+        refund.id,
+        await this.gateway.retrieveRefund(accountId, refund.stripeRefundId),
+      );
+      return;
+    }
+
+    if (now.getTime() - refund.createdAt.getTime() > GIVE_UP_AFTER_MS) {
+      await this.settle(refund.id, { status: 'failed', failureReason: NEVER_CONFIRMED });
+      return;
+    }
+
+    await this.submit(refund, paymentIntentId, accountId);
   }
 }

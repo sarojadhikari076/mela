@@ -435,6 +435,78 @@ describe('refunds and cancelling', () => {
     await expect(read(order.id)).resolves.toMatchObject({ status: 'REFUNDED' });
   });
 
+  it('sweeps past a refund it can’t settle, and tries that one last next time', async () => {
+    const stuck = await buy(await addTicket(), 1);
+    const waiting = await buy(await addTicket(), 1);
+
+    stripe.isRefundsDown = true;
+
+    const ids: string[] = [];
+
+    for (const order of [stuck, waiting]) {
+      const body: unknown = (
+        await refund(order.id, { kind: 'FULL', includeFees: true }).expect(201)
+      ).body;
+
+      ids.push((body as { id: string }).id);
+    }
+
+    const [stuckId = '', waitingId = ''] = ids;
+
+    stripe.isRefundsDown = false;
+    stripe.unreadableRefunds.add('re_unreadable');
+    // The stuck one is older, so it is the first the sweeper meets.
+    await prisma.refund.update({
+      where: { id: stuckId },
+      data: { createdAt: new Date(Date.now() - 180_000), stripeRefundId: 're_unreadable' },
+    });
+    await prisma.refund.update({
+      where: { id: waitingId },
+      data: { createdAt: new Date(Date.now() - 120_000) },
+    });
+
+    const settlement = app.get(RefundSettlement, { strict: false });
+
+    await expect(settlement.sweep()).resolves.toBeUndefined();
+    await expect(read(waiting.id)).resolves.toMatchObject({ status: 'REFUNDED' });
+
+    const left = await prisma.refund.findUniqueOrThrow({ where: { id: stuckId } });
+
+    expect(left.status).toBe('PENDING');
+    expect(left.sweptAt).not.toBeNull();
+
+    stripe.unreadableRefunds.clear();
+    await settlement.sweep();
+    await expect(read(stuck.id)).resolves.toMatchObject({ status: 'REFUNDED' });
+  });
+
+  it('gives up on a refund Stripe never took, before its key could be forgotten', async () => {
+    const order = await buy(await addTicket(), 1);
+
+    stripe.isRefundsDown = true;
+
+    const body: unknown = (await refund(order.id, { kind: 'FULL', includeFees: true }).expect(201))
+      .body;
+    const { id } = body as { id: string };
+
+    await prisma.refund.update({
+      where: { id },
+      data: { createdAt: new Date(Date.now() - 13 * 60 * 60 * 1000) },
+    });
+    await app.get(RefundSettlement, { strict: false }).sweep();
+    stripe.isRefundsDown = false;
+
+    await expect(prisma.refund.findUniqueOrThrow({ where: { id } })).resolves.toMatchObject({
+      status: 'FAILED',
+      stripeRefundId: null,
+    });
+
+    const after = await read(order.id);
+
+    expect(after.status).toBe('PAID');
+    expect(after.tickets.every(({ status }) => status === 'VALID')).toBe(true);
+  });
+
   it('takes the money back off the order if Stripe fails a finished refund', async () => {
     const order = await buy(await addTicket(), 1);
     const body: unknown = (
@@ -1212,6 +1284,25 @@ describe('refunds and cancelling', () => {
           orders: 2,
           amountMinor: first.totalMinor + second.totalMinor,
         });
+      });
+
+      it('keeps an event manager’s bell working when the event that owes is not theirs', async () => {
+        const { paid } = await setUpEvent();
+
+        await buy(paid, 1);
+        await cancelEvent();
+
+        // The owner made this event, so the manager is assigned to none of it.
+        const reply = await http()
+          .get(`${orgPath()}/attention`)
+          .set('Cookie', manager.cookie)
+          .expect(200);
+        const theirs = attentionListSchema
+          .parse(reply.body)
+          .items.filter(({ eventId }) => eventId === bulkEvent.id);
+
+        expect(theirs).toEqual([]);
+        await expect(attention()).resolves.toMatchObject([{ kind: 'REFUNDS_OWED' }]);
       });
 
       it('says nothing when only free tickets were sold', async () => {

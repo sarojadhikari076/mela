@@ -191,7 +191,22 @@ describe('tickets', () => {
 
     // A credential in a URL would end up in logs, and in the mail client's image cache.
     expect(sent?.html).not.toContain('tp1.');
-    expect(Buffer.from(calendar?.content ?? '', 'base64').toString()).toContain('BEGIN:VEVENT');
+    const ics = Buffer.from(calendar?.content ?? '', 'base64').toString();
+
+    expect(ics).toContain('BEGIN:VEVENT');
+
+    // The order's own link ends in its token, and a calendar entry is synced, shared and, through
+    // "Add to Google Calendar", sent to Google in a query string. Neither may carry it.
+    const token = /\/orders\/[A-Z0-9-]+#([\w.-]+)/.exec(sent?.html ?? '')?.[1] ?? '';
+
+    expect(token).not.toBe('');
+    expect(ics).not.toContain(token);
+    expect(ics).not.toContain('#');
+
+    const addToGoogle = /https:\/\/calendar\.google\.com[^"]+/.exec(sent?.html ?? '')?.[0] ?? '';
+
+    expect(addToGoogle).not.toBe('');
+    expect(decodeURIComponent(addToGoogle)).not.toContain(token);
   });
 
   describe('attendees', () => {

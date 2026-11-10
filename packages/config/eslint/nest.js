@@ -1,7 +1,7 @@
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 
-import { base } from './base.js';
+import { base, CHECKED_STANDARDS } from './base.js';
 
 export const nest = defineConfig(
   base,
@@ -10,6 +10,24 @@ export const nest = defineConfig(
     rules: {
       // NestJS modules are empty classes carrying decorators, which is the intended design.
       '@typescript-eslint/no-extraneous-class': 'off',
+    },
+  },
+  {
+    // pino serialises an error only under the key `err`. Under `error` a plain `Error` logs as
+    // `{}`, so the message and stack are lost on exactly the paths that page someone. Twelve
+    // sites did. Test files keep the base config's own relaxation, so this names source only.
+    files: ['src/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        ...CHECKED_STANDARDS['no-restricted-syntax'],
+        {
+          selector:
+            "CallExpression[callee.property.name=/^(error|warn|log|debug|verbose|fatal)$/] > ObjectExpression > Property[key.name='error']",
+          message:
+            'Log an error as `{ err: error }`: pino serialises `err`, and `error` logs as {}.',
+        },
+      ],
     },
   },
   {

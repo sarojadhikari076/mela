@@ -196,6 +196,67 @@ the rule goes in the doc that owns it.
   refusals. Measure under k6 on the host before changing it, and collapse `HoldsService.place` to
   one statement at the same time.
 
+## Found by the whole-repository pass, not yet fixed
+
+A second audit read every file (10 November 2026; doc 18 holds the first). What it fixed is in
+`git log` and decisions 413 to 416. This is what it found and has **not** fixed, most serious
+first in each group. Each was confirmed by reading the code; none is confirmed by a failing test
+unless it says so. Delete a line when it is fixed.
+
+### API
+
+- **A paid checkout whose amount no longer matches is ignored for ever.** `checkout-completion.service.ts` answers `ignored` when a succeeded PaymentIntent's amount differs from the checkout's price, and `savePromo` does not check that no payment has started. Two tabs — one applying a promo code while the other starts payment — leave money captured with no order and no refund. Fix: compare-and-set on `paymentIntentId` in `savePromo`, and send a mismatched succeeded payment down the existing late-refund path.
+- **Guest emails have no limit.** `POST …/guests` and `…/guests/imports` with `sendEmail` send Mela-branded ticket emails to any address, 2,000 a request, from an account whose own email was never verified, on a draft event. Only the global 600 a minute applies. Fix: a `@Throttle`, a daily quota per organisation, and no guest email until the event is published.
+- **Any signed session cookie is its own rate-limit bucket, on public routes too.** `rate-limit.module.ts` keys by the verified session token, and verification is the signature only, so an expired or revoked token still counts as a separate caller. One account signing in repeatedly multiplies `ISSUE_REPORT_LIMIT`, `TICKET_LOOKUP_LIMIT`, `PROMO_CODE_LIMIT` and `CHECKOUT_LIMIT`. Fix: key public routes by address.
+- **Reconnecting Stripe reuses the first account's idempotency key.** `stripe-gateway.ts` `createAccount` always sends `connect-account-<organisation>`, so within Stripe's key lifetime a reconnect is answered with the closed account. Not exercised against Stripe. Fix: put the previous account id in the key.
+- **Payment can start on an event that was cancelled, suspended or taken down** while the buyer was filling in their details: `checkout-payments.service.ts` checks the checkout and the payout account, not the event.
+- **OAuth tokens are stored and never used.** Better Auth writes Google's and Apple's access, refresh and id tokens to `account` unencrypted; nothing reads them. Fix: `encryptOAuthTokens`, or null the three columns in a database hook. Check Better Auth's current docs first.
+- **A refund is issued before the checkout is marked refunded** when the tickets had gone (`checkout-completion.service.ts`). A crash between the two lets a later webhook write an order for money already returned, if capacity has come back.
+- **Erasure runs in one five-second transaction** with an `UPDATE` per order, timeline entry and message (`erasure.repository.ts`). An address on a few hundred orders times out, after its one-use code is spent.
+- **Background loops do one batch and stop.** Holds: 500 every 30 seconds, so 20,000 abandoned holds take 20 minutes to return. Outbox relay: 100 every 5 seconds. Media sweep: 200 a day. Reminders: the first 100 events by id and 200 emails an event a run, so a large event's buyers mostly get none. Fix: loop while the batch came back full, under a time budget, as `RefundRunsService.advanceRun` does.
+- **The hot paths repeat their reads.** Public availability makes about 14 queries where 6 would do; starting a checkout makes about 20 round trips; syncing 500 offline scans makes about 4,500, one after another. One snapshot of tickets, stock and options per request would serve all three.
+- **Sales trends filter on `(paid_at AT TIME ZONE tz)::date`**, which no index can serve (`orders-reader.repository.ts`). The same file's `list` already uses two instant bounds.
+- **`catalog` opens transactions in repositories** (17 sites, with `events`, `media`, `checkout` and `privacy`), and two of its repositories inject another module's service. Doc 11 says a use case owns the transaction; `orders`, `refunds` and `promotions` do. It is why a ticket price change cannot be audited in its own transaction.
+- **A slug in `:eventId` passes `EventsService.find` and then reaches a uuid column**, which answers 500 rather than 404, in orders, sales, staff, refund runs, guests, promo codes and pools. No authorisation gap: the scoped `find` still refuses.
+- **`webhook_event` is never deleted.** `refunds-owed.handler.ts` uses the outbox as its record of having sent, which retention removes after 7 days. `promo-rules.ts` hashes a buyer's email without a key, which a dictionary reverses, and erasure leaves it.
+- **A checkout with no hold rows converts to an order without taking capacity** (`holds.repository.ts` `convert`), reachable if the process stops between creating the checkout and placing its hold.
+- **Public token routes read the database before checking the token** (`checkout-access.ts`), and `lookup-code-verifier.service.ts` compares with `!==` where every other secret uses `timingSafeEqual`.
+- **Hard-coded values in the API**, which doc 18 measured at zero: `'GBP'` in `catalog/domain/basket.ts` and `platform-admin/infrastructure/platform-sales.ts`, `'Europe/London'` there and in `platform-overview.repository.ts`. Proportional refund arithmetic (`refund-quote.ts` `shareOf`) lives outside `packages/pricing`.
+- **`platform-system.service.ts` reports the mail provider as `mailpit`** on every deployment.
+- **Written out more than once:** retry on a unique violation (4), the lookup-code email handler (2), an event's when and where for an email (3), nine scheduler processors of one shape.
+- **Sixteen files are over the 300-line limit**, led by `checkin.service.ts` (459), `issues.service.ts` (452) and `ticket-types.repository.ts` (425), and `createAuth` is one 190-line function.
+
+### Dashboard, storefront and door
+
+- **A failed read is shown as a bad link.** `order-tickets.tsx` and `follow-issue.tsx` treat any failure, a dropped connection included, as "we can't open this order". `checkout-flow.tsx` already tells the two apart.
+- **The ticket board reports a refusal as "couldn't reach the server"** (`ticket-board.tsx` `act`, `use-board-moves.ts`), discarding the API's own message. Every other mutation uses `attempt()`.
+- **`StatusScreen` renders its own `<main>` inside the shell's**, and on root error pages the skip link has nothing to land on.
+- **Six event pages show two `h1`s** to a role that can't see them: `EmptySection` uses the page header under the event's own.
+- **The order drawer loses focus when its view changes** to refund, edit buyer or ticket holder. So do the two-factor and password panels. The storefront's checkout already focuses the new heading.
+- **Errors that are not announced:** a required multiple-choice question (`option-field.tsx`), the age checkbox at checkout (refused only by the API, shown at the top of a long form), and the payment-confirming screen.
+- **The dashboard sets its security headers by hand** (`proxy.ts`) rather than through `securityHeaders`, so its static and prefetch responses have none, and neither it nor the storefront sends a `Permissions-Policy`. The policy also lists `API_URL` in `connect-src`, which the browser no longer calls, and decides `upgrade-insecure-requests` from its scheme.
+- **The display font's width axis is loaded by the wrong app.** `theme.css` asks for `font-stretch: 125%` under the storefront's stage theme; the storefront loads Archivo without the axis and the dashboard, which never uses it, loads it.
+- **`ConfirmDialog` is always red and always offers "Keep"**, including for Reinstate, Restore and Enable in the platform console.
+- **A phone card shows the same thing twice** in the members table (email), the audit log (when), the event's ticket table (state and stock) and the storefront's order summary. Doc 04: restyle one markup, never render it twice.
+- **Whole-form errors sit in four different places** across drawers and sheets, where doc 04 says above the save button; and Cancel in five drawers calls `onClose` directly, which skips the exit animation.
+- **Reads awaited one after another** that do not depend on each other: `settings/page.tsx` (VAT, then payouts), and the event list on the orders, issues and finance pages.
+- **Reads done in effects where the query cache exists:** the command palette, the guest import preview (with a lint rule disabled) and the refund quote.
+- **`day-range-filter.tsx` works out "today" during render**, in the server's timezone and then the browser's, which is a hydration mismatch for an hour a day.
+- **The Turnstile loader polls every 50ms for ever** if its script is blocked (`bot-check.tsx`).
+- **Live state is colour alone below 640px** (`live-indicator.tsx`); the event editor's Edit and Preview are two buttons with no pressed state.
+- **The door app is styled from raw swatches** (`neutral`, `amber`, `red`) in six components, not theme tokens; `scan-result.tsx` was fixed for the same reason and the rest were not.
+- **The door worker precaches only the shell**, so built files are cached only once it controls the page, and its cache never drops old builds.
+- **The storefront's root layout sets `canonical: '/'`**, which every page that sets none inherits, the six no-index pages among them.
+- **Shared pieces written out in place:** the pending-spinner button (48), the row "⋯" menu (11), the plain-heading reset (8), the inline text link (9), the sales-over-time panel (2).
+- **Icon-only buttons have no tooltip** (25 of 28), which doc 04 asks for, and a bin stands for Archive and Close gate.
+- **Thirty files are over the 300-line limit**, led by `event-form.tsx` (670), `platform-actions.tsx` (654), `platform-tables.tsx` (529) and `ticket-board.tsx` (494).
+- **About a hundred comments narrate how a bug was found** rather than state what must stay true, which is what doc 14 is for. Two were false and are fixed.
+
+### Infrastructure
+
+- **GitHub Actions are pinned by tag, not by commit**, and nothing proposes dependency updates. Dependabot opens pull requests, which this repository does not use, so it waits on the owner.
+- **The API image carries the whole pruned repository**, sources and tests included, and declares no health check.
+
 ## Unproven or untested
 
 | What | Note |

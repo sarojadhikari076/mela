@@ -435,6 +435,11 @@ export class CheckinService {
   async undo(eventId: string, ticketId: string): Promise<void> {
     await this.events.find(eventId);
 
+    // An id that isn't one names no admission, which is the answer for any ticket never let in.
+    if (!isUuid(ticketId)) {
+      return;
+    }
+
     const organizationId = this.tenant.organizationId;
 
     await this.prisma.$transaction(async (transaction) => {

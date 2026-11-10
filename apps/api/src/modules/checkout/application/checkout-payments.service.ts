@@ -119,7 +119,7 @@ export class CheckoutPayments {
           attempt: record.paymentAttempt,
         })
         .catch((error: unknown) => {
-          this.logger.error({ error, checkoutId: id }, 'Stripe refused a payment');
+          this.logger.error({ err: error, checkoutId: id }, 'Stripe refused a payment');
           throw new PaymentsUnavailableError(NOT_CHARGED);
         });
 
