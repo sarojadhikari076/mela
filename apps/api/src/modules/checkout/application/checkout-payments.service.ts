@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { Clock } from '#core/time/clock.js';
 
+import { TicketsUnavailableError } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { HoldsService, PAYMENT_EXTENSION_MS } from '../../inventory/index.js';
 import { OrdersRepository } from '../../orders/index.js';
@@ -84,6 +85,14 @@ export class CheckoutPayments {
         throw new DetailsMissingError();
       }
 
+      // Asked again here, because a checkout lives for up to 25 minutes and the event can be
+      // cancelled inside them. Charging then would only be a refund the organiser has to send.
+      const event = await this.events.find(record.eventId);
+
+      if (event.status !== 'PUBLISHED') {
+        throw new TicketsUnavailableError();
+      }
+
       const price = priceOf(record);
 
       if (price.totalMinor === 0) {
@@ -107,7 +116,6 @@ export class CheckoutPayments {
         await this.holds.extend(id, expiresAt);
       }
 
-      const { name } = await this.events.find(record.eventId);
       const { id: paymentIntentId, clientSecret } = await this.gateway
         .createPayment({
           checkoutId: id,
@@ -115,7 +123,7 @@ export class CheckoutPayments {
           amountMinor: price.totalMinor,
           platformFeeMinor: price.platformFeeMinor,
           currency: record.currency,
-          description: name,
+          description: event.name,
           attempt: record.paymentAttempt,
         })
         .catch((error: unknown) => {

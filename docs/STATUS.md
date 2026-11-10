@@ -27,22 +27,19 @@ what the first settled; nothing it rejected is reopened. **All local, nothing pu
 **Every file has been read. What is not yet fixed is in doc 20, "Found by the whole-repository
 pass"**, about 60 items.
 
-**Five commits are local and not pushed**, `bb32e93` (412) to `ef9dca2`. **Stage explicit
+**Seven commits are local and not pushed**, from `bb32e93` (412). **Stage explicit
 paths, never `git add -A`** (`deb212a`).
 
 ## Next step
 
-**The full gate ran after `ef9dca2`: `check` and `build` passed, two steps did not.**
-`coverage` failed on payments branches, 68.62% against 69%: the new Stripe permission-error
-branch had no test. Three unit tests now cover it; **`pnpm coverage` has not been rerun**.
-`test:e2e` was 173 of 174: `tickets.spec.ts` "cards move with the arrow keys" timed out, in code
-this pass did not touch, and **the door suite never ran** because the dashboard's failed first. So
-the new door test, "the service worker keeps the app and never an answer from the API", is
-**still unproven**. Rerun `pnpm coverage` and `pnpm test:e2e` before anything else.
+**The gate, run on this commit:** `check`, `coverage` and `build` pass. `test:e2e` is 173 of
+174 on the dashboard and **7 of 7 on the door**, the new service-worker test among them. The one
+failure is `issues.spec.ts`, the issue-drawer flake doc 20 already records from before this pass;
+the run before it failed a different test and passed this one. `scripts/e2e.sh` now runs the door
+suite even when the dashboard's fails, which it did not, twice.
 
-**Then work down doc 20's "Found by the whole-repository pass"**, API money and abuse items
-first. The next frontend batch is read and not started: `StatusScreen`'s nested `<main>`, two
-`h1`s under an event, `ConfirmDialog` always red, `settings/page.tsx` awaiting in series.
+**Then work down doc 20's "Found by the whole-repository pass"**: first the paid checkout
+ignored on an amount mismatch, then the rate-limit bucket per session cookie.
 
 Behind it, as before: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser,
 then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and Apple Mail, LCP. **Going public

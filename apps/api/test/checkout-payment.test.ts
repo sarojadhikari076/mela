@@ -304,6 +304,27 @@ describe('paying for a checkout', () => {
       await startPayment(started).expect(409);
     });
 
+    it('takes no payment once the event has stopped selling', async () => {
+      const paid = await checkout(await addTicket());
+      const free = await checkout(await addTicket({ kind: 'FREE', priceMinor: 0 }));
+
+      // Cancelled while both buyers were filling in their details.
+      await prisma.event.update({ where: { id: event.id }, data: { status: 'CANCELLED' } });
+
+      try {
+        const refused = await startPayment(paid).expect(409);
+
+        expect(refused.body).toMatchObject({ code: 'TICKETS_UNAVAILABLE' });
+        await startPayment(free).expect(409);
+        await expect(orderOf(free)).resolves.toBeNull();
+        await expect(
+          prisma.checkout.findUniqueOrThrow({ where: { id: paid.id } }),
+        ).resolves.toMatchObject({ paymentIntentId: null, paymentStartedAt: null });
+      } finally {
+        await prisma.event.update({ where: { id: event.id }, data: { status: 'PUBLISHED' } });
+      }
+    });
+
     it('needs the token', async () => {
       const started = await checkout(await addTicket());
 

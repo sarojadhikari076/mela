@@ -25,7 +25,7 @@ export class LiveController {
     private readonly tenant: TenantContext,
   ) {}
 
-  /** Any member, with each signal filtered by `LIVE_TOPIC_ROLES` and their events. */
+  /** Any member, with each signal filtered by `LIVE_TOPIC_ABILITY` and their events. */
   @Sse()
   @RequireAbility('read', 'LiveFeed')
   @ApiProduces('text/event-stream')

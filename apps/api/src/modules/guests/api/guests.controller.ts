@@ -31,10 +31,12 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
+import { GUEST_IMPORT_LIMIT, GUEST_LIMIT } from '#core/rate-limit/rate-limit.module.js';
 
 import { GuestImportsService } from '../application/guest-imports.service.js';
 import { GuestsService } from '../application/guests.service.js';
@@ -86,9 +88,10 @@ export class GuestsController {
   }
 
   @Post()
+  @Throttle(GUEST_LIMIT)
   @RequireAbility('write', 'Guest')
   @ZodResponse({ status: 201, type: GuestDto })
-  @ApiProblems('conflict')
+  @ApiProblems('conflict', 'tooManyRequests')
   create(@Param('eventId') eventId: string, @Body() body: GuestInputDto): Promise<GuestView> {
     return this.guests.add(eventId, body);
   }
@@ -106,9 +109,10 @@ export class GuestsController {
   }
 
   @Post('imports')
+  @Throttle(GUEST_IMPORT_LIMIT)
   @RequireAbility('write', 'Guest')
   @ZodResponse({ status: 201, type: GuestImportResultDto })
-  @ApiProblems('conflict', 'unprocessable')
+  @ApiProblems('conflict', 'unprocessable', 'tooManyRequests')
   confirmImport(
     @Param('eventId') eventId: string,
     @Body() body: ConfirmGuestImportDto,

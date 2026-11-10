@@ -12,7 +12,11 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { toast } from '@heroui/react';
-import { ticketCategoriesControllerReorder, ticketTypesControllerMove } from '@mela/api-client';
+import {
+  attempt,
+  ticketCategoriesControllerReorder,
+  ticketTypesControllerMove,
+} from '@mela/api-client';
 import type { CategoryView } from '@mela/contracts';
 import { useRef, useState, type KeyboardEvent } from 'react';
 
@@ -142,31 +146,39 @@ export function useBoardMoves(
     }
 
     const index = column.tickets.findIndex((ticket) => ticket.id === id);
-    const { data } = await ticketTypesControllerMove({
-      client: browserApi,
-      path: { ...path, ticketTypeId: id },
-      body: {
-        categoryId: column.category.id,
-        beforeTicketTypeId: column.tickets[index + 1]?.id ?? null,
-      },
-    }).catch(() => ({ data: undefined }));
+    const result = await attempt(
+      () =>
+        ticketTypesControllerMove({
+          client: browserApi,
+          path: { ...path, ticketTypeId: id },
+          body: {
+            categoryId: column.category.id,
+            beforeTicketTypeId: column.tickets[index + 1]?.id ?? null,
+          },
+        }),
+      UNSAVED,
+    );
 
-    if (!data) {
+    if (!result.ok) {
       setColumns(fallback);
-      toast.danger(UNSAVED);
+      toast.danger(result.message);
     }
   }
 
   async function saveColumnOrder(next: Column[], fallback: Column[]) {
-    const { data } = await ticketCategoriesControllerReorder({
-      client: browserApi,
-      path,
-      body: { categoryIds: next.map(({ category }) => category.id) },
-    }).catch(() => ({ data: undefined }));
+    const result = await attempt(
+      () =>
+        ticketCategoriesControllerReorder({
+          client: browserApi,
+          path,
+          body: { categoryIds: next.map(({ category }) => category.id) },
+        }),
+      UNSAVED,
+    );
 
-    if (!data) {
+    if (!result.ok) {
       setColumns(fallback);
-      toast.danger(UNSAVED);
+      toast.danger(result.message);
     }
   }
 

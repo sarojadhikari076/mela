@@ -31,6 +31,7 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
   if (!attendees) {
     return (
       <ForbiddenSection
+        headingLevel={2}
         description={DESCRIPTION}
         emptyTitle="Your role can't see attendees"
         title={TITLE}

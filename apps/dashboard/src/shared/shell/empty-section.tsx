@@ -12,6 +12,7 @@ export type EmptySectionProps = {
   emptyHint: string;
   icon?: ComponentProps<typeof EmptyState>['icon'];
   action?: ReactNode;
+  headingLevel?: 1 | 2;
 };
 
 /**
@@ -26,10 +27,11 @@ export function EmptySection({
   emptyHint,
   icon,
   action,
+  headingLevel,
 }: EmptySectionProps) {
   return (
     <PageFill>
-      <PageHeader title={title} description={description} />
+      <PageHeader description={description} level={headingLevel} title={title} />
       <EmptyState isFill action={action} icon={icon} size="lg" title={emptyTitle}>
         {emptyHint}
       </EmptyState>
@@ -41,15 +43,22 @@ export type ForbiddenSectionProps = {
   title: string;
   description: string;
   emptyTitle: string;
+  headingLevel?: 1 | 2;
 };
 
 /** A section this member's role can't open. The API refuses it whatever this page shows. */
-export function ForbiddenSection({ title, description, emptyTitle }: ForbiddenSectionProps) {
+export function ForbiddenSection({
+  title,
+  description,
+  emptyTitle,
+  headingLevel,
+}: ForbiddenSectionProps) {
   return (
     <EmptySection
       description={description}
       emptyHint="Ask your organisation's owner if you need access."
       emptyTitle={emptyTitle}
+      headingLevel={headingLevel}
       icon={Lock}
       title={title}
     />

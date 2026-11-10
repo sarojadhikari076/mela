@@ -2,12 +2,16 @@
 
 import { Paragraph } from '@heroui/react';
 import { ConfirmSheet, Problem } from '@mela/ui';
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 
 export type ConfirmDialogProps = {
   title: string;
   body: string;
   confirm: string;
+  /** What declining is called. "Keep" suits taking something away, and little else. */
+  cancel?: string;
+  /** `danger` for anything that removes or stops; `accent` for putting something back. */
+  status?: ComponentProps<typeof ConfirmSheet>['status'];
   onConfirm: () => Promise<string | null>;
   onClose: () => void;
 };
@@ -24,7 +28,15 @@ export type ConfirmDialogProps = {
  * Succeeding is different: the list behind this is already reloading, and sliding a sheet out over
  * content that is changing underneath reads as a glitch rather than a flourish.
  */
-export function ConfirmDialog({ title, body, confirm, onConfirm, onClose }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  title,
+  body,
+  confirm,
+  cancel = 'Keep',
+  status = 'danger',
+  onConfirm,
+  onClose,
+}: ConfirmDialogProps) {
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -43,10 +55,10 @@ export function ConfirmDialog({ title, body, confirm, onConfirm, onClose }: Conf
 
   return (
     <ConfirmSheet
-      cancel="Keep"
+      cancel={cancel}
       confirm={confirm}
       isPending={isBusy}
-      status="danger"
+      status={status}
       title={title}
       onClose={onClose}
       onConfirm={() => {

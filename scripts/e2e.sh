@@ -176,7 +176,11 @@ if [[ -n "${E2E_SHARD:-}" ]]; then
   echo "Running shard $E2E_SHARD of each app's suite."
 fi
 
+# Both suites always run, and the script fails if either did. Stopping at the first failure meant
+# one dashboard flake skipped every door test, so a broken scanner could pass for a flaky list.
+failed=0
 # shellcheck disable=SC2086 # deliberately unquoted: empty must expand to no argument at all
-pnpm --filter @mela/dashboard test:e2e $SHARD "$@"
+pnpm --filter @mela/dashboard test:e2e $SHARD "$@" || failed=1
 # shellcheck disable=SC2086 # same
-pnpm --filter @mela/door test:e2e $SHARD
+pnpm --filter @mela/door test:e2e $SHARD || failed=1
+exit "$failed"

@@ -244,6 +244,7 @@ export function OrderTicketsView() {
   const { code } = useParams<{ code: string }>();
   const [order, setOrder] = useState<OrderTickets | null>(null);
   const [isMissing, setIsMissing] = useState(false);
+  const [isUnreachable, setIsUnreachable] = useState(false);
   // Asking again is a whole new minute of it, so the effect runs again rather than reaching in.
   const [reloads, setReloads] = useState(0);
   const [hasGivenUp, setHasGivenUp] = useState(false);
@@ -254,18 +255,28 @@ export function OrderTicketsView() {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     async function load() {
-      const { data } = await orderTicketsControllerFind({
-        client: browserApi,
-        path: { code },
-        headers: { 'x-order-token': token },
-      }).catch(() => ({ data: undefined }));
+      const result = await attempt(() =>
+        orderTicketsControllerFind({
+          client: browserApi,
+          path: { code },
+          headers: { 'x-order-token': token },
+        }),
+      );
 
-      if (!data) {
-        setIsMissing(true);
+      if (!result.ok || !result.data) {
+        // Only the server refusing means the link is wrong. No reply, or a 5xx, says nothing
+        // about the order, and someone at a gate with one bar of signal must not be told their
+        // ticket link is bad.
+        const isRefused = !result.ok && result.status !== null && result.status < 500;
+
+        setIsMissing(result.ok || isRefused);
+        setIsUnreachable(!result.ok && !isRefused);
         return;
       }
 
-      const loaded = orderTicketsSchema.parse(data);
+      setIsUnreachable(false);
+
+      const loaded = orderTicketsSchema.parse(result.data);
 
       setOrder(loaded);
 
@@ -306,6 +317,29 @@ export function OrderTicketsView() {
         title="We can't open this order"
       >
         Use the link in your confirmation email, in full, or get a code by email instead.
+      </EmptyState>
+    );
+  }
+
+  if (isUnreachable && !order) {
+    return (
+      <EmptyState
+        action={
+          <Button
+            onPress={() => {
+              setIsUnreachable(false);
+              setReloads((count) => count + 1);
+            }}
+          >
+            Try again
+          </Button>
+        }
+        headingLevel="h1"
+        icon={CircleExclamation}
+        size="lg"
+        title="We couldn't reach the server"
+      >
+        Your tickets are safe. Check your signal and try again.
       </EmptyState>
     );
   }

@@ -19,6 +19,7 @@ import {
   toast,
 } from '@heroui/react';
 import {
+  attempt,
   ticketCategoriesControllerAddStarter,
   ticketCategoriesControllerRemove,
   ticketTypesControllerDuplicate,
@@ -111,11 +112,12 @@ export function TicketBoard({
     }));
   }, [columns, query, stateFilter]);
 
-  async function act(run: () => Promise<{ data?: unknown }>, success: string) {
-    const { data } = await run().catch(() => ({ data: undefined }));
+  /** A refusal is shown in the API's own words, and only silence is called unreachable. */
+  async function act(run: Parameters<typeof attempt>[0], success: string) {
+    const result = await attempt(run);
 
-    if (data === undefined) {
-      toast.danger("We couldn't reach the server. Nothing has changed.");
+    if (!result.ok) {
+      toast.danger(result.message);
       return;
     }
 
@@ -163,14 +165,14 @@ export function TicketBoard({
     if (key === 'rename') {
       setPanel({ kind: 'category', category: column.category });
     } else if (key === 'remove') {
-      void act(async () => {
-        const { response } = await ticketCategoriesControllerRemove({
-          client: browserApi,
-          path: { ...path, categoryId: column.category.id },
-        });
-
-        return { data: response?.ok ? true : undefined };
-      }, 'Category removed');
+      void act(
+        () =>
+          ticketCategoriesControllerRemove({
+            client: browserApi,
+            path: { ...path, categoryId: column.category.id },
+          }),
+        'Category removed',
+      );
     }
   }
 

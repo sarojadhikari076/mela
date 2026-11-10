@@ -27,6 +27,7 @@ export default async function EventGuestsPage({ params, searchParams }: EventLis
   if (!guests) {
     return (
       <ForbiddenSection
+        headingLevel={2}
         description="Artists, crew, press and friends, each with a ticket for the door."
         emptyTitle="Your role can't see the guest list"
         title="Guest list"

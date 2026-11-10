@@ -30,6 +30,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
   if (!orders) {
     return (
       <ForbiddenSection
+        headingLevel={2}
         description={DESCRIPTION}
         emptyTitle="Your role can't see orders"
         title={TITLE}

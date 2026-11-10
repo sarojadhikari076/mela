@@ -206,10 +206,9 @@ unless it says so. Delete a line when it is fixed.
 ### API
 
 - **A paid checkout whose amount no longer matches is ignored for ever.** `checkout-completion.service.ts` answers `ignored` when a succeeded PaymentIntent's amount differs from the checkout's price, and `savePromo` does not check that no payment has started. Two tabs — one applying a promo code while the other starts payment — leave money captured with no order and no refund. Fix: compare-and-set on `paymentIntentId` in `savePromo`, and send a mismatched succeeded payment down the existing late-refund path.
-- **Guest emails have no limit.** `POST …/guests` and `…/guests/imports` with `sendEmail` send Mela-branded ticket emails to any address, 2,000 a request, from an account whose own email was never verified, on a draft event. Only the global 600 a minute applies. Fix: a `@Throttle`, a daily quota per organisation, and no guest email until the event is published.
+- **Guest emails are limited by rate only.** Adding a guest is 60 a minute and an upload is 5 in ten minutes (`GUEST_LIMIT`, `GUEST_IMPORT_LIMIT`), but an upload is still 2,000 emails, from an account whose own email was never verified, on a draft event. Still wanted: a daily quota per organisation, and a decision on whether a draft event may email guests at all.
 - **Any signed session cookie is its own rate-limit bucket, on public routes too.** `rate-limit.module.ts` keys by the verified session token, and verification is the signature only, so an expired or revoked token still counts as a separate caller. One account signing in repeatedly multiplies `ISSUE_REPORT_LIMIT`, `TICKET_LOOKUP_LIMIT`, `PROMO_CODE_LIMIT` and `CHECKOUT_LIMIT`. Fix: key public routes by address.
 - **Reconnecting Stripe reuses the first account's idempotency key.** `stripe-gateway.ts` `createAccount` always sends `connect-account-<organisation>`, so within Stripe's key lifetime a reconnect is answered with the closed account. Not exercised against Stripe. Fix: put the previous account id in the key.
-- **Payment can start on an event that was cancelled, suspended or taken down** while the buyer was filling in their details: `checkout-payments.service.ts` checks the checkout and the payout account, not the event.
 - **OAuth tokens are stored and never used.** Better Auth writes Google's and Apple's access, refresh and id tokens to `account` unencrypted; nothing reads them. Fix: `encryptOAuthTokens`, or null the three columns in a database hook. Check Better Auth's current docs first.
 - **A refund is issued before the checkout is marked refunded** when the tickets had gone (`checkout-completion.service.ts`). A crash between the two lets a later webhook write an order for money already returned, if capacity has come back.
 - **Erasure runs in one five-second transaction** with an `UPDATE` per order, timeline entry and message (`erasure.repository.ts`). An address on a few hundred orders times out, after its one-use code is spent.
@@ -228,18 +227,14 @@ unless it says so. Delete a line when it is fixed.
 
 ### Dashboard, storefront and door
 
-- **A failed read is shown as a bad link.** `order-tickets.tsx` and `follow-issue.tsx` treat any failure, a dropped connection included, as "we can't open this order". `checkout-flow.tsx` already tells the two apart.
-- **The ticket board reports a refusal as "couldn't reach the server"** (`ticket-board.tsx` `act`, `use-board-moves.ts`), discarding the API's own message. Every other mutation uses `attempt()`.
-- **`StatusScreen` renders its own `<main>` inside the shell's**, and on root error pages the skip link has nothing to land on.
-- **Six event pages show two `h1`s** to a role that can't see them: `EmptySection` uses the page header under the event's own.
+- **A failed read is shown as a bad link** on a reporter's issue page: `follow-issue.tsx` treats any failure, a dropped connection included, as "we can't open this report". The order page and the checkout tell the two apart.
 - **The order drawer loses focus when its view changes** to refund, edit buyer or ticket holder. So do the two-factor and password panels. The storefront's checkout already focuses the new heading.
 - **Errors that are not announced:** a required multiple-choice question (`option-field.tsx`), the age checkbox at checkout (refused only by the API, shown at the top of a long form), and the payment-confirming screen.
 - **The dashboard sets its security headers by hand** (`proxy.ts`) rather than through `securityHeaders`, so its static and prefetch responses have none, and neither it nor the storefront sends a `Permissions-Policy`. The policy also lists `API_URL` in `connect-src`, which the browser no longer calls, and decides `upgrade-insecure-requests` from its scheme.
 - **The display font's width axis is loaded by the wrong app.** `theme.css` asks for `font-stretch: 125%` under the storefront's stage theme; the storefront loads Archivo without the axis and the dashboard, which never uses it, loads it.
-- **`ConfirmDialog` is always red and always offers "Keep"**, including for Reinstate, Restore and Enable in the platform console.
 - **A phone card shows the same thing twice** in the members table (email), the audit log (when), the event's ticket table (state and stock) and the storefront's order summary. Doc 04: restyle one markup, never render it twice.
 - **Whole-form errors sit in four different places** across drawers and sheets, where doc 04 says above the save button; and Cancel in five drawers calls `onClose` directly, which skips the exit animation.
-- **Reads awaited one after another** that do not depend on each other: `settings/page.tsx` (VAT, then payouts), and the event list on the orders, issues and finance pages.
+- **Reads awaited one after another** that do not depend on each other: the event list on the orders, issues and finance pages, fetched after the page's main read.
 - **Reads done in effects where the query cache exists:** the command palette, the guest import preview (with a lint rule disabled) and the refund quote.
 - **`day-range-filter.tsx` works out "today" during render**, in the server's timezone and then the browser's, which is a hydration mismatch for an hour a day.
 - **The Turnstile loader polls every 50ms for ever** if its script is blocked (`bot-check.tsx`).
@@ -266,7 +261,7 @@ unless it says so. Delete a line when it is fixed.
 - **`db-reset.sh` checks for a local database with a glob** that a remote address containing `@localhost:` later in it would pass. The drop itself runs inside the local container, but the migration step that follows would run against the remote.
 - **The Lighthouse budget for the event page's LCP is a warning only**, so it cannot fail a build however far it slips.
 - **Two dependency rules may never fire**: the storefront's ban on importing `packages/pricing` in checkout, and the door app's equivalent, match a path where a workspace import is reported by its package name. Not tested; add a throwaway import and run `pnpm boundaries`.
-- **Docs that describe what is planned as if built**: passkeys, API keys and a breached-password check (docs 05 and 09); full-text search, a payments table, instalments and seats in the data model diagram (doc 06); signed, expiring export links (doc 09); a staging environment and its promotion step (doc 10); box office, reports, exports, seating and assistant endpoints (doc 08). Doc 08 also omits six routes that exist and lists several twice. Doc 05 still names `mela.co.uk` and a browser that calls the API directly.
+- **Docs that describe what is planned as if built**: API keys and a breached-password check (docs 05 and 09); a payments table, instalments and seats in the data model diagram (doc 06); signed, expiring export links (doc 09); a staging environment and its promotion step (doc 10); box office, reports, exports, seating and assistant endpoints (doc 08). Doc 08 also omits six routes that exist and lists several twice. Doc 05 still names `mela.co.uk` and a browser that calls the API directly.
 - **The docs are long because they narrate.** Doc 14 averages 105 words a row and six rows pass 400; doc 19 is 1,245 lines; this file opens with a problem that is fixed. A row capped at about 60 words, with the investigation left to the commit message, would cut doc 14 by a third.
 
 ### Infrastructure

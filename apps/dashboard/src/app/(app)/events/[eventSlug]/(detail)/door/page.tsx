@@ -31,6 +31,7 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
   if (!gates || !stats) {
     return (
       <ForbiddenSection
+        headingLevel={2}
         description="Gates, door staff and who has arrived."
         emptyTitle="Your role can't see the door"
         title="Door"

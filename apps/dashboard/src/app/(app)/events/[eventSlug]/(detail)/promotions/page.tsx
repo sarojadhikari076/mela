@@ -28,6 +28,7 @@ export default async function EventPromotionsPage({ params, searchParams }: Even
   if (!codes) {
     return (
       <ForbiddenSection
+        headingLevel={2}
         description="Discount codes for this event."
         emptyTitle="Your role can't see promo codes"
         title="Promotions"

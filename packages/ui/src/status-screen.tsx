@@ -6,8 +6,13 @@ export type StatusScreenProps = {
   title: string;
   children: ReactNode;
   actions: ReactNode;
-  /** False inside the dashboard's shell, where the sidebar stays. */
+  /**
+   * False inside the dashboard's shell, where the sidebar stays. The shell already has the page's
+   * one `main`, so the screen is then a plain block inside it.
+   */
   isFullPage?: boolean;
+  /** Set to `main` where no layout provides the skip link's target. */
+  id?: string;
 };
 
 /**
@@ -20,9 +25,13 @@ export function StatusScreen({
   children,
   actions,
   isFullPage = true,
+  id,
 }: StatusScreenProps) {
+  const Root = isFullPage ? 'main' : 'div';
+
   return (
-    <main
+    <Root
+      id={id}
       className={`mx-auto flex w-full max-w-lg flex-col justify-center gap-6 px-4 ${
         isFullPage ? 'min-h-dvh py-16' : 'min-h-[60dvh] py-8'
       }`}
@@ -37,6 +46,6 @@ export function StatusScreen({
         <div className="text-pretty text-muted">{children}</div>
       </div>
       <div className="flex flex-wrap items-center gap-2">{actions}</div>
-    </main>
+    </Root>
   );
 }

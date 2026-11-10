@@ -25,6 +25,7 @@ export default async function EventIssuesPage({ params, searchParams }: EventLis
   if (!issues || !counts) {
     return (
       <ForbiddenSection
+        headingLevel={2}
         description="Lost property and problems attendees report at this event."
         emptyTitle="Your role can't see reports"
         title="Issues"

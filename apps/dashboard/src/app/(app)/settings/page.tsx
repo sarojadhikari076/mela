@@ -37,8 +37,12 @@ export type SettingsPageProps = {
 export default async function SettingsPage({ searchParams }: SettingsPageProps) {
   const { stripe } = await searchParams;
   const organization = await getActiveMembership();
-  const vat = organization && (await getOrganizationVat(organization.id));
-  const payouts = organization && (await getOrganizationPayouts(organization.id));
+  const [vat, payouts] = organization
+    ? await Promise.all([
+        getOrganizationVat(organization.id),
+        getOrganizationPayouts(organization.id),
+      ])
+    : [null, null];
 
   const tabs = [
     {

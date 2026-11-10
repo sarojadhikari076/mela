@@ -15,6 +15,7 @@ export default function ErrorPage({ error, reset }: ErrorBoundaryProps) {
 
   return (
     <StatusScreen
+      id="main"
       actions={
         <Button
           onPress={() => {

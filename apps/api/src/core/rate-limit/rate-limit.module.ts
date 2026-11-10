@@ -57,6 +57,12 @@ export class RateLimitModule {}
 export const CHECKOUT_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
 export const PROMO_CODE_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
 export const INVITATION_LIMIT = { default: { limit: 20, ttl: minutes(1) } };
+/**
+ * Adding a guest can send them a ticket, and an upload can send two thousand. Enough for a team
+ * working through a list by hand, and far too few to use Mela as a way to mail strangers.
+ */
+export const GUEST_LIMIT = { default: { limit: 60, ttl: minutes(1) } };
+export const GUEST_IMPORT_LIMIT = { default: { limit: 5, ttl: minutes(10) } };
 export const ORDER_EMAIL_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
 export const TICKET_LOOKUP_LIMIT = { default: { limit: 10, ttl: minutes(1) } };
 /** Several phones at one gate share an address, and a busy gate scans quickly. */

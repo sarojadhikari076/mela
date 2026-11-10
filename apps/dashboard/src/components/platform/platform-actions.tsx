@@ -110,7 +110,9 @@ export function OrganizationActions({ id, name, isSuspended }: OrganizationActio
       {isAsking && isSuspended && (
         <ConfirmDialog
           body={`${name} can sell again, and its team can make changes. Its events go back on their pages.`}
+          cancel="Not now"
           confirm="Reinstate"
+          status="accent"
           title={`Reinstate ${name}?`}
           onClose={() => {
             setIsAsking(false);
@@ -367,7 +369,9 @@ export function EventActions({ event, canAct, webUrl }: EventActionsProps) {
       {dialog === 'restore' && (
         <ConfirmDialog
           body="Its page comes back, and it goes on sale again if it’s still published."
+          cancel="Not now"
           confirm="Restore"
+          status="accent"
           title={`Restore ${event.name}?`}
           onClose={close}
           onConfirm={async () => {
@@ -496,7 +500,9 @@ export function UserActions({ user, isAdmin, isSelf }: UserActionsProps) {
       {dialog === 'enable' && (
         <ConfirmDialog
           body="They can sign in again."
+          cancel="Not now"
           confirm="Enable account"
+          status="accent"
           title={`Enable ${user.name}?`}
           onClose={close}
           onConfirm={async () => {
