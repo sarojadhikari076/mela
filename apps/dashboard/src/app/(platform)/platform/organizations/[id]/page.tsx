@@ -13,8 +13,8 @@ import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
 import { NoteForm, OrganizationActions } from '../../../../../components/platform/platform-actions';
+import { AuditSentence } from '../../../../../components/platform/platform-audit-table';
 import { PlatformEventsList } from '../../../../../components/platform/platform-events-list';
-import { AuditSentence } from '../../../../../components/platform/platform-tables';
 import { PAYOUT_LABELS } from '../../../../../lib/labels/platform-labels';
 import { getPlatformOrganization } from '../../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../../lib/server/session';

@@ -4,20 +4,14 @@ import {
   getCurrentUser as fetchCurrentUser,
   getEvent as fetchEvent,
   getEventReadiness as fetchEventReadiness,
-  getEventSales as fetchEventSales,
-  getEventTrend as fetchEventTrend,
   getIssueCounts as fetchIssueCounts,
-  getOrganizationSales as fetchOrganizationSales,
-  getOrganizationTrend as fetchOrganizationTrend,
   getPayoutAccount,
-  getSalesByEvent as fetchSalesByEvent,
   getVatSettings,
   listAttendees,
   listAttention,
   listAudience,
   listAuditLog,
   listCategories,
-  listEvents,
   listEventStaff,
   listGates,
   listGuests,
@@ -37,20 +31,17 @@ import {
   attentionListSchema,
   audienceListSchema,
   auditListSchema,
-  eventListSchema,
   orderListSchema,
   promoCodeListSchema,
   guestListSchema,
   issueCountsSchema,
   issueListSchema,
-  salesTrendSchema,
   vatSettingsSchema,
 } from '@mela/contracts';
 import type {
   ListAttendeesQuery,
   ListAudienceQuery,
   ListAuditQuery,
-  ListEventsQuery,
   ListMembersQuery,
   ListOrdersQuery,
   ListOrganizationOrdersQuery,
@@ -58,15 +49,9 @@ import type {
   ListGuestsQuery,
   ListIssuesQuery,
 } from '@mela/contracts';
-import { formatLongDate } from '@mela/i18n';
-import { headers } from 'next/headers';
 import { cache } from 'react';
 
-import type { SidebarEvent } from '../sidebar-event';
-
-async function getCookie(): Promise<string> {
-  return (await headers()).get('cookie') ?? '';
-}
+import { getCookie } from './request-cookie';
 
 /**
  * Asks the API, so a revoked session stops working straight away. Cached per request. It carries
@@ -145,41 +130,6 @@ export async function getAudience(organizationId: string, query: ListAudienceQue
   return audience && audienceListSchema.parse(audience);
 }
 
-export async function getEventSales(organizationId: string, eventId: string) {
-  return fetchEventSales(getApiClient(), await getCookie(), organizationId, eventId);
-}
-
-export async function getOrganizationSales(organizationId: string) {
-  return fetchOrganizationSales(getApiClient(), await getCookie(), organizationId);
-}
-
-export async function getEventTrend(organizationId: string, eventId: string, days?: number) {
-  const trend = await fetchEventTrend(
-    getApiClient(),
-    await getCookie(),
-    organizationId,
-    eventId,
-    days,
-  );
-
-  return trend && salesTrendSchema.parse(trend);
-}
-
-export async function getOrganizationTrend(organizationId: string, days?: number) {
-  const trend = await fetchOrganizationTrend(
-    getApiClient(),
-    await getCookie(),
-    organizationId,
-    days,
-  );
-
-  return trend && salesTrendSchema.parse(trend);
-}
-
-export async function getSalesByEvent(organizationId: string) {
-  return fetchSalesByEvent(getApiClient(), await getCookie(), organizationId);
-}
-
 export async function getOrganizationPayouts(organizationId: string) {
   return getPayoutAccount(getApiClient(), await getCookie(), organizationId);
 }
@@ -193,51 +143,6 @@ export async function getOrganizationVat(organizationId: string) {
 
 export async function getInvitations(organizationId: string) {
   return listInvitations(getApiClient(), await getCookie(), organizationId);
-}
-
-export async function getEvents(organizationId: string, query: ListEventsQuery) {
-  const events = await listEvents(getApiClient(), await getCookie(), organizationId, query);
-
-  return eventListSchema.parse(events);
-}
-
-const EVENT_DIRECTORY_LIMIT = 100;
-
-/**
- * The newest events by start date, archived ones left out. The sidebar, the event filters and
- * Finance's names all read this one list, so a page asks for it once (doc 14, decision 286).
- */
-export const getEventDirectory = cache(async (organizationId: string) => {
-  const { items } = await getEvents(organizationId, {
-    page: 1,
-    pageSize: EVENT_DIRECTORY_LIMIT,
-    sort: 'startsAt',
-    dir: 'desc',
-  });
-
-  return items;
-});
-
-/** The directory as filter options, by name. */
-export async function getEventOptions(organizationId: string) {
-  return (await getEventDirectory(organizationId))
-    .map(({ id, name }) => ({ value: id, label: name }))
-    .toSorted((first, second) => first.label.localeCompare(second.label, 'en-GB'));
-}
-
-/** Enough for the sidebar's picker. Formatted here, because browsers name timezones differently. */
-export async function getSidebarEvents(organizationId: string): Promise<SidebarEvent[]> {
-  return (await getEventDirectory(organizationId))
-    .toSorted((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
-    .map(({ id, slug, name, status, startsAt, timezone, coverImageUrl }) => ({
-      id,
-      slug,
-      name,
-      status,
-      startsAt,
-      startsLabel: formatLongDate(startsAt, { timeZone: timezone }),
-      coverImageUrl,
-    }));
 }
 
 /** Cached, because the layout and the page both need it. */

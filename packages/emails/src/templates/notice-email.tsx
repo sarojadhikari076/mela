@@ -1,14 +1,12 @@
 import type { ReactNode } from 'react';
 
+import { Actions, Button, FallbackLink } from '../components/actions.js';
 import {
-  Actions,
   Block,
-  Button,
   Callout,
   CodeBox,
   Details,
   Eyebrow,
-  FallbackLink,
   Heading,
   Paragraph,
   type DetailRow,

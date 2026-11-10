@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Pencil } from '@gravity-ui/icons';
+import { ArrowLeft } from '@gravity-ui/icons';
 import { Button, Heading, Skeleton } from '@heroui/react';
 import {
   attempt,
@@ -15,13 +15,14 @@ import {
   type CheckoutView,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { Breakable, Problem } from '@mela/ui';
+import { Problem } from '@mela/ui';
 import type { Route } from 'next';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { browserApi, readCheckoutToken } from '../../lib/browser-api';
+import { browserApi } from '../../lib/browser-api';
 
+import { BuyerRecap } from './buyer-recap';
 import {
   CheckoutClosed,
   CheckoutConfirmed,
@@ -34,6 +35,7 @@ import { HoldTimer } from './hold-timer';
 import { OrderSummary } from './order-summary';
 import { PaymentStep } from './payment-step';
 import { PromoField } from './promo-field';
+import { useCheckout } from './use-checkout';
 
 const NO_PAYMENT = "We couldn't start your payment. You haven't been charged.";
 
@@ -72,58 +74,15 @@ export function CheckoutSkeleton() {
   );
 }
 
-export type BuyerRecapProps = { checkout: CheckoutView; onEdit: () => void };
-
-function BuyerRecap({ checkout, onEdit }: BuyerRecapProps) {
-  const { firstName, lastName, email, phone } = checkout;
-
-  return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border border-border bg-surface p-4">
-      <div className="flex min-w-0 flex-col text-sm">
-        <span className="font-medium">
-          {firstName} {lastName}
-        </span>
-        <Breakable className="text-muted" value={email} />
-        <span className="text-muted">{phone}</span>
-      </div>
-      <Button size="sm" variant="ghost" onPress={onEdit}>
-        <Pencil aria-hidden />
-        Change
-      </Button>
-    </div>
-  );
-}
-
 export function CheckoutFlow() {
   const { slug, id } = useParams<{ slug: string; id: string }>();
   const redirectStatus = useSearchParams().get('redirect_status');
   const router = useRouter();
-  const [token, setToken] = useState<string | null | undefined>(undefined);
-  const [checkout, setCheckout] = useState<CheckoutView | null>(null);
-  const [isMissing, setIsMissing] = useState(false);
-  const [isUnreachable, setIsUnreachable] = useState(false);
+  const { token, checkout, setCheckout, isMissing, isUnreachable, endHold } = useCheckout(id);
   const [step, setStep] = useState<'details' | 'payment'>('details');
   const [payment, setPayment] = useState<CheckoutPayment | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
-  // The countdown is only a display, and a phone's clock can run fast, so reaching zero asks the
-  // server rather than concluding. Doc 07: the hold ends when the server says it has. Before this,
-  // a fast clock shut a buyer out of a live hold with no way back.
-  const endHold = useCallback(() => {
-    void (async () => {
-      const result = await attempt(() =>
-        checkoutsControllerFind({
-          client: browserApi,
-          path: { id },
-          headers: { 'x-checkout-token': readCheckoutToken(id) ?? '' },
-        }),
-      );
-
-      if (result.ok && result.data) {
-        setCheckout(checkoutSchema.parse(result.data));
-      }
-    })();
-  }, [id]);
   const heading = useRef<HTMLHeadingElement>(null);
   const shownStep = useRef(step);
 
@@ -139,46 +98,6 @@ export function CheckoutFlow() {
       heading.current?.focus();
     }
   }, [step]);
-
-  useEffect(() => {
-    const saved = readCheckoutToken(id);
-
-    queueMicrotask(() => {
-      setToken(saved);
-    });
-
-    if (!saved) {
-      return;
-    }
-
-    void (async () => {
-      const result = await attempt(() =>
-        checkoutsControllerFind({
-          client: browserApi,
-          path: { id },
-          headers: { 'x-checkout-token': saved },
-        }),
-      );
-
-      if (result.ok) {
-        setCheckout(result.data ? checkoutSchema.parse(result.data) : null);
-        setIsMissing(!result.data);
-
-        return;
-      }
-
-      // Only the server refusing means this link is wrong. No reply at all, or a 5xx, says nothing
-      // about the checkout, and telling a buyer their link can't be opened sent them back to the
-      // event to start again when their hold was still perfectly good.
-      if (result.status !== null && result.status < 500) {
-        setIsMissing(true);
-
-        return;
-      }
-
-      setIsUnreachable(true);
-    })();
-  }, [id]);
 
   if (token === null || isMissing) {
     return (

@@ -36,10 +36,10 @@ import {
 import { changesTerms, copyableCodes, promoState } from '../domain/promo-rules.js';
 import {
   asPromoWriteError,
-  PromoCodesRepository,
   type PromoCodeRecord,
   termsOf,
-} from '../infrastructure/promo-codes.repository.js';
+} from '../infrastructure/promo-code-rows.js';
+import { PromoCodesRepository } from '../infrastructure/promo-codes.repository.js';
 
 const BATCH_TRANSACTION = { maxWait: 10_000, timeout: 30_000 };
 

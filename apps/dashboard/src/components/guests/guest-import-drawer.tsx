@@ -3,31 +3,16 @@
 import { ArrowDownToLine, ArrowUpFromLine, FileText, PersonPlus } from '@gravity-ui/icons';
 import {
   Button,
-  Chip,
   Paragraph,
   SheetBody,
   SheetFooter,
   SheetHeader,
   SheetHeading,
   Spinner,
-  Table,
   toast,
 } from '@heroui/react';
-import {
-  attempt,
-  guestsControllerConfirmImport,
-  guestsControllerPreview,
-  guestsControllerTemplate,
-} from '@mela/api-client';
-import {
-  GUEST_IMPORT_MAX_BYTES,
-  guestImportPreviewSchema,
-  type GuestImportPreview,
-  type GuestImportRow,
-} from '@mela/contracts';
-import { formatCount } from '@mela/i18n';
-import { Breakable, Problem, SheetPanel } from '@mela/ui';
-import { useEffect, useState } from 'react';
+import { guestsControllerTemplate } from '@mela/api-client';
+import { Problem, SheetPanel } from '@mela/ui';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -37,118 +22,10 @@ import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 
 import type { GuestTicket } from './guest-drawer';
+import { plural, Rows, Summary } from './guest-import-preview';
+import { useGuestImport, type Choices } from './use-guest-import';
 
 const CSV_TYPES = ['text/csv', 'text/plain', 'application/vnd.ms-excel'];
-
-const ROW_STATUS: Record<
-  GuestImportRow['status'],
-  { label: string; color: 'success' | 'default' | 'danger' }
-> = {
-  READY: { label: 'Ready', color: 'success' },
-  DUPLICATE: { label: 'Skipped', color: 'default' },
-  ERROR: { label: 'Problem', color: 'danger' },
-};
-
-type Choices = { ticketTypeId: string; sendEmail: boolean };
-type Upload = { name: string; text: string };
-
-const plural = (count: number, one: string, many: string) =>
-  `${formatCount(count)} ${count === 1 ? one : many}`;
-
-export type SummaryProps = { preview: GuestImportPreview };
-
-function Summary({ preview }: SummaryProps) {
-  const short = preview.capacity.filter(({ needed, available }) => needed > available);
-
-  return (
-    <div className="flex flex-col gap-2" role="status">
-      <div className="flex flex-wrap gap-2">
-        <Chip color="success" size="sm" variant="soft">
-          {plural(preview.ready, 'guest ready', 'guests ready')}
-        </Chip>
-        <Chip size="sm" variant="soft">
-          {plural(preview.duplicates, 'already listed', 'already listed')}
-        </Chip>
-        <Chip color={preview.errors > 0 ? 'danger' : 'default'} size="sm" variant="soft">
-          {plural(preview.errors, 'row with a problem', 'rows with problems')}
-        </Chip>
-      </div>
-      {preview.capacity.map(({ ticketTypeId, ticketName, needed, available }) => (
-        <Paragraph
-          key={ticketTypeId}
-          size="sm"
-          className={needed > available ? 'text-danger' : 'text-muted'}
-        >
-          {ticketName}: {plural(needed, 'place', 'places')} needed,{' '}
-          {formatCount(Math.max(available, 0))} left.
-        </Paragraph>
-      ))}
-      {short.length > 0 && (
-        <Paragraph size="sm" className="text-danger">
-          Nothing is added until every ticket has room. Raise its capacity, or take rows out.
-        </Paragraph>
-      )}
-      {preview.errors + preview.duplicates > 0 && preview.ready > 0 && short.length === 0 && (
-        <Paragraph size="sm" className="text-muted">
-          Only ready rows are added. Fix the rest in your file and upload it again: anyone already
-          added is skipped.
-        </Paragraph>
-      )}
-    </div>
-  );
-}
-
-export type RowsProps = { rows: GuestImportRow[] };
-
-function Rows({ rows }: RowsProps) {
-  return (
-    <Table className="max-h-[50vh]">
-      <Table.ScrollContainer className="overflow-auto">
-        <Table.Content aria-label="Rows in the file">
-          <Table.Header>
-            <Table.Column className="sticky top-0 z-10 bg-surface-secondary">Line</Table.Column>
-            <Table.Column isRowHeader className="sticky top-0 z-10 bg-surface-secondary">
-              Guest
-            </Table.Column>
-            <Table.Column className="sticky top-0 z-10 bg-surface-secondary">Ticket</Table.Column>
-            <Table.Column className="sticky top-0 z-10 bg-surface-secondary">Status</Table.Column>
-          </Table.Header>
-          <Table.Body>
-            {rows.map((row) => (
-              <Table.Row key={row.line} id={String(row.line)}>
-                <Table.Cell className="tabular-nums text-muted">{row.line}</Table.Cell>
-                <Table.Cell>
-                  <span className="font-medium">
-                    {`${row.firstName} ${row.lastName}`.trim() || 'No name'}
-                  </span>
-                  {row.email && (
-                    <Breakable className="block text-xs text-muted" value={row.email} />
-                  )}
-                  {row.note && <span className="block text-xs text-muted">{row.note}</span>}
-                </Table.Cell>
-                <Table.Cell>
-                  <span className="whitespace-normal">
-                    {row.quantity} × {row.ticketName || '—'}
-                  </span>
-                </Table.Cell>
-                <Table.Cell>
-                  <Chip color={ROW_STATUS[row.status].color} size="sm" variant="soft">
-                    {ROW_STATUS[row.status].label}
-                  </Chip>
-                  {row.problems.map((text) => (
-                    <span key={text} className="block text-xs whitespace-normal text-muted">
-                      {text}
-                    </span>
-                  ))}
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table.Content>
-      </Table.ScrollContainer>
-    </Table>
-  );
-}
 
 export type GuestImportDrawerProps = {
   organizationId: string;
@@ -174,102 +51,13 @@ export function GuestImportDrawer({
     defaultValues: { ticketTypeId: tickets[0]?.id ?? '', sendEmail: false },
   });
   const ticketTypeId = useWatch({ control, name: 'ticketTypeId' });
-  const [upload, setUpload] = useState<Upload | null>(null);
-  const [preview, setPreview] = useState<GuestImportPreview | null>(null);
-  const [clientKey, setClientKey] = useState(() => crypto.randomUUID());
-  const [isChecking, setIsChecking] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!upload) {
-      return;
-    }
-
-    let isCurrent = true;
-
-    async function check(file: Upload) {
-      setIsChecking(true);
-      setProblem(null);
-
-      const result = await attempt(() =>
-        guestsControllerPreview({
-          client: browserApi,
-          path,
-          body: { csv: file.text, fileName: file.name, ticketTypeId: ticketTypeId || null },
-        }),
-      );
-
-      if (!isCurrent) {
-        return;
-      }
-
-      setIsChecking(false);
-
-      if (result.ok) {
-        setPreview(guestImportPreviewSchema.parse(result.data));
-      } else {
-        setPreview(null);
-        setProblem(result.message);
-      }
-    }
-
-    void check(upload);
-
-    return () => {
-      isCurrent = false;
-    };
-    // The path is rebuilt each render from props that don't change while it's open.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [upload, ticketTypeId]);
-
-  async function pick(file: File) {
-    setPreview(null);
-
-    if (file.size > GUEST_IMPORT_MAX_BYTES) {
-      setUpload(null);
-      setProblem('Keep the file under 512 KB, or split it in two.');
-      return;
-    }
-
-    setClientKey(crypto.randomUUID());
-    setUpload({ name: file.name, text: await file.text() });
-  }
-
-  async function confirm() {
-    if (!upload) {
-      return;
-    }
-
-    setIsSaving(true);
-    setProblem(null);
-
-    const result = await attempt(() =>
-      guestsControllerConfirmImport({
-        client: browserApi,
-        path,
-        body: {
-          csv: upload.text,
-          fileName: upload.name,
-          ticketTypeId: getValues('ticketTypeId') || null,
-          clientKey,
-          sendEmail: getValues('sendEmail'),
-        },
-      }),
-    );
-
-    setIsSaving(false);
-
-    if (!result.ok) {
-      setProblem(result.message);
-      return;
-    }
-
-    const added = result.data?.guests ?? 0;
-
-    toast.success(`${plural(added, 'guest', 'guests')} added from ${upload.name}`);
-    onSaved();
-  }
+  const { upload, preview, isChecking, isSaving, problem, pick, confirm } = useGuestImport({
+    organizationId,
+    eventId,
+    ticketTypeId,
+    getValues,
+    onSaved,
+  });
 
   const canConfirm =
     preview !== null && preview.fileProblem === null && preview.ready > 0 && preview.fits;

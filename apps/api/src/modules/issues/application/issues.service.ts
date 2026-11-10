@@ -1,11 +1,9 @@
 import {
   isEventScoped,
-  ISSUE_PRIORITIES,
   type IssueCounts,
   type IssueDetail,
   type IssueList,
   type IssueMessageInput,
-  type IssueSummary,
   isUuid,
   roleCan,
   rolesWith,
@@ -33,91 +31,20 @@ import {
   IssueNotFoundError,
   IssueTransitionError,
 } from '../domain/issue-errors.js';
-import { canLink, canMoveTo, statusAfterTeamReply, statusLine } from '../domain/issue-rules.js';
+import { canLink, statusAfterTeamReply, statusLine } from '../domain/issue-rules.js';
 import { ISSUE_REPORTER_UPDATE_TOPIC } from '../domain/issue-topics.js';
 import {
   type CreatedIssue,
   IssuesRepository,
-  type IssueChange,
   type IssueRecord,
   type NewMessage,
 } from '../infrastructure/issues.repository.js';
 
+import { assertMove, planTriage, systemLine } from './issue-triage.js';
+import { toDetail, toSummary } from './issue-views.js';
+
 /** A reference clashes about as often as a shuffled deck repeats, so a few tries is plenty. */
 const REFERENCE_ATTEMPTS = 5;
-
-const PRIORITY_NAMES: Record<(typeof ISSUE_PRIORITIES)[number], string> = {
-  NORMAL: 'normal',
-  URGENT: 'urgent',
-};
-
-type Row = Pick<
-  IssueRecord,
-  | 'id'
-  | 'reference'
-  | 'eventId'
-  | 'kind'
-  | 'status'
-  | 'priority'
-  | 'source'
-  | 'summary'
-  | 'item'
-  | 'reporterName'
-  | 'assigneeId'
-  | 'assigneeName'
-  | 'needsReply'
-  | 'lastActivityAt'
-  | 'createdAt'
-> & { event: { name: string } };
-
-function toSummary(row: Row): IssueSummary {
-  return {
-    id: row.id,
-    reference: row.reference,
-    eventId: row.eventId,
-    eventName: row.event.name,
-    kind: row.kind,
-    status: row.status,
-    priority: row.priority,
-    source: row.source,
-    summary: row.summary,
-    item: row.item,
-    reporterName: row.reporterName,
-    assigneeId: row.assigneeId,
-    assigneeName: row.assigneeName,
-    needsReply: row.needsReply,
-    lastActivityAt: row.lastActivityAt.toISOString(),
-    createdAt: row.createdAt.toISOString(),
-  };
-}
-
-function toDetail(record: IssueRecord): IssueDetail {
-  return {
-    ...toSummary(record),
-    details: record.details,
-    location: record.location,
-    when: record.happenedWhen,
-    reporterEmail: record.reporterEmail,
-    reporterPhone: record.reporterPhone,
-    orderId: record.orderId,
-    orderCode: record.order?.code ?? null,
-    related: record.related,
-    resolvedAt: record.resolvedAt?.toISOString() ?? null,
-    messages: record.messages.map(
-      ({ id, authorType, authorName, body, isInternal, createdAt }) => ({
-        id,
-        authorType,
-        authorName,
-        body,
-        isInternal,
-        createdAt: createdAt.toISOString(),
-      }),
-    ),
-    version: record.version,
-  };
-}
-
-type LineArgs = { userId: string; name: string };
 
 /** The organiser's side: the inbox, triage and replies. Doc 14, decisions 264 to 269. */
 @Injectable()
@@ -219,79 +146,25 @@ export class IssuesService {
 
   async update(id: string, ifMatch: number | null, input: UpdateIssue): Promise<IssueDetail> {
     const issue = await this.record(id);
-    const actor = this.actor();
-    const change: IssueChange = {};
-    const messages: NewMessage[] = [];
-    let reporterUpdate: 'RESOLVED' | 'CLOSED' | null = null;
 
-    if (input.status !== undefined && input.status !== issue.status) {
-      if (!canMoveTo(issue.status, input.status)) {
-        throw new IssueTransitionError();
-      }
+    assertMove(issue.status, input.status);
 
-      change.status = input.status;
-      change.resolvedAt = input.status === 'RESOLVED' ? this.clock.now() : null;
-      // Resolved or closed means nobody owes a reply any more.
-      if (input.status === 'RESOLVED' || input.status === 'CLOSED') {
-        change.needsReply = false;
-      }
-
-      messages.push(this.line(actor, statusLine(input.status, actor.name), false));
-
-      if (issue.source !== 'STAFF' && (input.status === 'RESOLVED' || input.status === 'CLOSED')) {
-        reporterUpdate = input.status;
-      }
-    }
-
-    if (input.priority !== undefined && input.priority !== issue.priority) {
-      change.priority = input.priority;
-      messages.push(
-        this.line(
-          actor,
-          `${actor.name} set the priority to ${PRIORITY_NAMES[input.priority]}`,
-          true,
-        ),
-      );
-    }
-
-    if (input.assigneeId !== undefined && input.assigneeId !== issue.assigneeId) {
-      const assignee = input.assigneeId
-        ? await this.assignable(input.assigneeId, issue.eventId)
-        : null;
-
-      change.assigneeId = assignee?.userId ?? null;
-      change.assigneeName = assignee?.name ?? '';
-      messages.push(
-        this.line(
-          actor,
-          assignee
-            ? assignee.userId === actor.userId
-              ? `${actor.name} took this`
-              : `${actor.name} gave this to ${assignee.name}`
-            : `${actor.name} unassigned this`,
-          true,
-        ),
-      );
-    }
-
-    let link: string | null | undefined;
-
-    if (input.relatedIssueId !== undefined && input.relatedIssueId !== issue.relatedIssueId) {
-      const related = input.relatedIssueId
-        ? await this.linkable(issue, input.relatedIssueId)
-        : null;
-
-      link = related?.id ?? null;
-      messages.push(
-        this.line(
-          actor,
-          related
-            ? `${actor.name} linked this to ${related.reference}`
-            : `${actor.name} removed the link to ${issue.related?.reference ?? 'another report'}`,
-          true,
-        ),
-      );
-    }
+    const { change, link, messages, reporterUpdate } = planTriage({
+      issue,
+      input,
+      actor: this.actor(),
+      now: this.clock.now(),
+      // Looked up only when they change, so an unchanged assignee who has since lost access
+      // doesn't stop the rest of the edit.
+      assignee:
+        input.assigneeId && input.assigneeId !== issue.assigneeId
+          ? await this.assignable(input.assigneeId, issue.eventId)
+          : null,
+      related:
+        input.relatedIssueId && input.relatedIssueId !== issue.relatedIssueId
+          ? await this.linkable(issue, input.relatedIssueId)
+          : null,
+    });
 
     if (messages.length === 0) {
       return toDetail(issue);
@@ -353,7 +226,7 @@ export class IssuesService {
     ];
 
     if (status !== issue.status) {
-      messages.push(this.line(actor, statusLine(status, actor.name), false));
+      messages.push(systemLine(actor, statusLine(status, actor.name), false));
     }
 
     const written = await this.prisma.$transaction(async (transaction) => {
@@ -413,16 +286,6 @@ export class IssuesService {
 
   private actor() {
     return { userId: this.tenant.member.userId, name: this.audit.actorName };
-  }
-
-  private line(actor: LineArgs, body: string, isInternal: boolean): NewMessage {
-    return {
-      authorType: 'SYSTEM',
-      authorId: actor.userId,
-      authorName: actor.name,
-      body,
-      isInternal,
-    };
   }
 
   private async assignable(userId: string, eventId: string) {

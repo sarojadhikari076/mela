@@ -2,7 +2,7 @@ import { listPlatformOrdersQuerySchema } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
-import { OrdersTable } from '../../../../components/platform/platform-tables';
+import { OrdersTable } from '../../../../components/platform/platform-orders-table';
 import { ORDER_STATUS_FILTER } from '../../../../lib/labels/order-labels';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getPlatformOrders } from '../../../../lib/server/platform';

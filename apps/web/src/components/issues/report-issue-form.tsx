@@ -1,24 +1,10 @@
 'use client';
 
-import { CircleCheck, PaperPlane, TriangleExclamation } from '@gravity-ui/icons';
-import {
-  Button,
-  buttonVariants,
-  Description,
-  FieldError,
-  Form,
-  Heading,
-  Label,
-  ListBox,
-  Paragraph,
-  Select,
-  Spinner,
-} from '@heroui/react';
+import { PaperPlane, TriangleExclamation } from '@gravity-ui/icons';
+import { Button, Form, Heading, Paragraph, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, reporterIssuesControllerReport } from '@mela/api-client';
 import {
-  ISSUE_KIND_LABELS,
-  ISSUE_KINDS,
   ITEM_KINDS,
   reportIssueSchema,
   reportedIssueSchema,
@@ -29,22 +15,15 @@ import {
 import { FormTextField, Problem } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 
-const UNREACHABLE = "We couldn't reach the server, so nothing was sent. Try again in a moment.";
+import { IssueKindField } from './issue-kind-field';
+import { Sent } from './report-sent';
 
-const KIND_HINTS: Record<ReportIssue['kind'], string> = {
-  LOST_ITEM: 'Something of yours went missing.',
-  FOUND_ITEM: 'You picked up something that isn’t yours.',
-  SAFETY: 'Something that could hurt someone.',
-  ACCESSIBILITY: 'Getting in, around or seeing the show.',
-  TICKETS_ENTRY: 'A ticket that won’t scan, or trouble at the gate.',
-  FACILITIES: 'Toilets, water, bins, lighting and the like.',
-  OTHER: 'Anything else the organiser should know.',
-};
+const UNREACHABLE = "We couldn't reach the server, so nothing was sent. Try again in a moment.";
 
 export type EmergencyNoteProps = { isProminent: boolean };
 
@@ -64,40 +43,6 @@ function EmergencyNote({ isProminent }: EmergencyNoteProps) {
         <strong>If anyone is in danger, call 999 now</strong>, or tell a steward or security on
         site. Reports go to the organiser’s team, who aren’t watching around the clock.
       </Paragraph>
-    </div>
-  );
-}
-
-export type SentProps = { reference: string; slug: string };
-
-function Sent({ reference, slug }: SentProps) {
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    heading.current?.focus();
-  }, []);
-
-  return (
-    <div className="flex flex-col gap-4">
-      <CircleCheck aria-hidden className="size-8 text-success" />
-      <Heading level={1} ref={heading} className="text-2xl outline-none sm:text-3xl" tabIndex={-1}>
-        Report sent
-      </Heading>
-      <Paragraph>
-        Your reference is <strong className="font-mono">{reference}</strong>. We’ve emailed you a
-        private link to follow it, where you’ll see the organiser’s replies and can add anything you
-        remember.
-      </Paragraph>
-      <Paragraph size="sm" className="text-muted">
-        No email in a few minutes? Check your spam folder, or quote your reference at the
-        information point.
-      </Paragraph>
-      <Link
-        className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
-        href={`/e/${slug}` as Route}
-      >
-        Back to the event
-      </Link>
     </div>
   );
 }
@@ -213,44 +158,7 @@ export function ReportIssueForm({
       >
         {error && <Problem message={error} />}
 
-        <Controller
-          control={control}
-          name="kind"
-          render={({ field, fieldState }) => (
-            <Select
-              fullWidth
-              isInvalid={fieldState.invalid}
-              isRequired
-              name={field.name}
-              placeholder="Choose one"
-              validationBehavior="aria"
-              value={kind ?? null}
-              onBlur={field.onBlur}
-              onChange={field.onChange}
-            >
-              <Label>What’s it about?</Label>
-              <Select.Trigger ref={field.ref}>
-                <Select.Value />
-                <Select.Indicator />
-              </Select.Trigger>
-              {kind && !fieldState.invalid && <Description>{KIND_HINTS[kind]}</Description>}
-              <FieldError>{fieldState.error?.message}</FieldError>
-              <Select.Popover>
-                <ListBox>
-                  {ISSUE_KINDS.map((value) => (
-                    <ListBox.Item key={value} id={value} textValue={ISSUE_KIND_LABELS[value]}>
-                      <span className="flex flex-col">
-                        <Label>{ISSUE_KIND_LABELS[value]}</Label>
-                        <Description>{KIND_HINTS[value]}</Description>
-                      </span>
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
-          )}
-        />
+        <IssueKindField control={control} kind={kind} />
 
         <FormTextField
           autoComplete="off"

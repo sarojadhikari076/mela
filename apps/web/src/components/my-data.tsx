@@ -1,37 +1,24 @@
 'use client';
 
 import { ArrowDownToLine, ArrowLeft, Envelope, TrashBin } from '@gravity-ui/icons';
-import { Button, Checkbox, Form, Heading, Label, Paragraph, Spinner, Tabs } from '@heroui/react';
+import { Button, Form, Heading, Paragraph, Spinner, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { attempt, buyerDataControllerRequest } from '@mela/api-client';
 import {
-  attempt,
-  buyerDataControllerErase,
-  buyerDataControllerExportFor,
-  buyerDataControllerRequest,
-} from '@mela/api-client';
-import {
-  buyerDataExportSchema,
   type BuyerDataPurpose,
-  erasureResultSchema,
-  type ErasureResult,
-  LOOKUP_CODE_LENGTH,
   type RequestBuyerData,
   type RequestBuyerDataInput,
   requestBuyerDataSchema,
-  type VerifyBuyerData,
-  verifyBuyerDataSchema,
 } from '@mela/contracts';
-import { Announce, FormTextField, Problem, saveBlob } from '@mela/ui';
+import { FormTextField, Problem } from '@mela/ui';
 import { type ReactNode, useState } from 'react';
-import { Controller, type Control, type FieldValues, type Path, useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
 
-const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
-const DOWNLOADED = 'Downloaded. Ask again whenever you like.';
-/** One on the page: the erasure half is the only thing that renders it. */
-const CONFIRM_ERROR_ID = 'erasure-confirm-error';
+import { UNREACHABLE } from './my-data-code';
+import { DeleteStep } from './my-data-delete-step';
+import { DownloadStep } from './my-data-download-step';
 
 export type EmailStepProps = {
   purpose: BuyerDataPurpose;
@@ -89,237 +76,6 @@ function EmailStep({ purpose, submitLabel, onSent }: EmailStepProps) {
         )}
       </Button>
     </Form>
-  );
-}
-
-export type CodeSentProps = { email: string };
-
-/** Said once, above whichever code field is on screen. */
-function CodeSent({ email }: CodeSentProps) {
-  return (
-    <Paragraph size="sm" className="text-muted">
-      We’ve emailed a code to <span className="font-medium text-foreground">{email}</span>, if we
-      hold anything about that address. It works once.
-    </Paragraph>
-  );
-}
-
-export type CodeFieldProps<Values extends FieldValues> = {
-  control: Control<Values>;
-  name: Path<Values>;
-};
-
-/** The same field for both halves, which hold the code in forms of different shapes. */
-function CodeField<Values extends FieldValues>({ control, name }: CodeFieldProps<Values>) {
-  return (
-    <FormTextField
-      autoComplete="one-time-code"
-      control={control}
-      description={`The ${String(LOOKUP_CODE_LENGTH)} characters in the email.`}
-      label="Your code"
-      name={name}
-    />
-  );
-}
-
-export type DownloadStepProps = { email: string };
-
-function DownloadStep({ email }: DownloadStepProps) {
-  const [error, setError] = useState<string | null>(null);
-  const [isDone, setIsDone] = useState(false);
-  const { control, handleSubmit, formState } = useForm<VerifyBuyerData>({
-    resolver: zodResolver(verifyBuyerDataSchema),
-    defaultValues: { email, code: '' },
-  });
-
-  async function download(body: VerifyBuyerData) {
-    setError(null);
-
-    const result = await attempt(
-      () => buyerDataControllerExportFor({ client: browserApi, body }),
-      UNREACHABLE,
-    );
-
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-
-    // Parsed before it is saved, so a changed contract fails here rather than in the file.
-    const data = buyerDataExportSchema.parse(result.data);
-
-    saveBlob(
-      'my-mela-data.json',
-      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-    );
-    setIsDone(true);
-  }
-
-  return (
-    <Form
-      className="flex flex-col gap-4"
-      validationBehavior="aria"
-      onSubmit={(event) => void handleSubmit(download)(event)}
-    >
-      <CodeSent email={email} />
-      <CodeField control={control} name="code" />
-      {error && <Problem message={error} />}
-      {/* A file saving is the one thing on this page with nothing on screen to show it. */}
-      <Announce message={isDone ? DOWNLOADED : ''} />
-      {isDone && (
-        <Paragraph size="sm" className="text-success-soft-foreground">
-          {DOWNLOADED}
-        </Paragraph>
-      )}
-      <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <ArrowDownToLine aria-hidden />}
-            Download my data
-          </>
-        )}
-      </Button>
-    </Form>
-  );
-}
-
-/** The box has to be ticked, and the message for not ticking it comes from the same resolver. */
-const confirmErasureSchema = verifyBuyerDataSchema.extend({
-  confirmed: z.literal(true, { error: 'Tick the box to confirm you want this' }),
-});
-
-type ConfirmErasure = z.infer<typeof confirmErasureSchema>;
-
-export type DeleteStepProps = { email: string };
-
-function DeleteStep({ email }: DeleteStepProps) {
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<ErasureResult | null>(null);
-  const { control, handleSubmit, formState } = useForm<ConfirmErasure>({
-    resolver: zodResolver(confirmErasureSchema),
-    defaultValues: { email, code: '', confirmed: false as true },
-  });
-
-  async function erase({ confirmed: _confirmed, ...body }: ConfirmErasure) {
-    setError(null);
-
-    const result = await attempt(
-      () => buyerDataControllerErase({ client: browserApi, body }),
-      UNREACHABLE,
-    );
-
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-
-    setDone(erasureResultSchema.parse(result.data));
-  }
-
-  if (done) {
-    return <Erased result={done} />;
-  }
-
-  return (
-    <Form
-      className="flex flex-col gap-4"
-      validationBehavior="aria"
-      onSubmit={(event) => void handleSubmit(erase)(event)}
-    >
-      <CodeSent email={email} />
-      <CodeField control={control} name="code" />
-      <Controller
-        control={control}
-        name="confirmed"
-        render={({ field, fieldState }) => (
-          <div className="flex flex-col gap-1">
-            {/*
-              This box is the gate on an erasure that can't be undone, so the reason for a refused
-              submit has to reach the box itself: a paragraph beside it left a screen reader with
-              a ticked-looking control and no word about why nothing happened.
-            */}
-            <Checkbox
-              aria-describedby={fieldState.error ? CONFIRM_ERROR_ID : undefined}
-              // React Aria's own ref to the input, which is what the resolver's focus needs.
-              inputRef={field.ref}
-              isInvalid={fieldState.invalid}
-              isSelected={field.value}
-              validationBehavior="aria"
-              onBlur={field.onBlur}
-              onChange={field.onChange}
-            >
-              <Checkbox.Content>
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                <Label>I understand this can’t be undone.</Label>
-              </Checkbox.Content>
-            </Checkbox>
-            {/* Not FieldError, which only shows inside a form field (see `code-input.tsx`). */}
-            {fieldState.error && (
-              <Paragraph
-                size="sm"
-                className="text-danger-soft-foreground"
-                id={CONFIRM_ERROR_ID}
-                role="alert"
-              >
-                {fieldState.error.message}
-              </Paragraph>
-            )}
-          </div>
-        )}
-      />
-      {error && <Problem message={error} />}
-      <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit" variant="danger">
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <TrashBin aria-hidden />}
-            Delete my data
-          </>
-        )}
-      </Button>
-    </Form>
-  );
-}
-
-const ACCOUNT_NOTE: Record<ErasureResult['account'], string | null> = {
-  removed: 'Your sign-in account has gone too.',
-  kept: 'Your sign-in account is still here, because it belongs to an organiser’s team. Leave the organisation first, then ask again.',
-  none: null,
-};
-
-function count(many: number, one: string, more: string): string {
-  return `${String(many)} ${many === 1 ? one : more}`;
-}
-
-export type ErasedProps = { result: ErasureResult };
-
-function Erased({ result }: ErasedProps) {
-  const note = ACCOUNT_NOTE[result.account];
-
-  return (
-    <div className="flex flex-col gap-3">
-      <Heading level={2} className="text-lg font-semibold tracking-tight">
-        You’ve been erased
-      </Heading>
-      <Paragraph size="sm" className="text-muted">
-        Your name, address, phone number and the answers you gave are gone from{' '}
-        {count(result.orders, 'order', 'orders')}, {count(result.tickets, 'ticket', 'tickets')} and{' '}
-        {count(result.reports, 'report', 'reports')}.
-      </Paragraph>
-      <Paragraph size="sm" className="text-muted">
-        What stays is the money: each order keeps its reference, its total and the payment behind
-        it, with nobody attached to it. We have to keep that.
-      </Paragraph>
-      {note && (
-        <Paragraph size="sm" className="text-muted">
-          {note}
-        </Paragraph>
-      )}
-      <Paragraph size="sm" className="text-muted">
-        Nothing is emailed to you about this, because we no longer have your address.
-      </Paragraph>
-    </div>
   );
 }
 

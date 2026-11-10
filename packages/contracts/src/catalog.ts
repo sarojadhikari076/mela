@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
+import { SUPPORTED_CURRENCIES } from './currency.js';
+
 export const FEE_MODES = ['ABSORB', 'PASS_ON'] as const;
 export const TICKET_KINDS = ['PAID', 'FREE', 'DONATION'] as const;
-export const SUPPORTED_CURRENCIES = ['GBP'] as const;
-/** What a new price is in until an organiser can choose. The only place the code is spelled. */
-export const DEFAULT_CURRENCY = SUPPORTED_CURRENCIES[0];
 
 /** What the item is. Only `ADMISSION` lets someone in, so only it issues a ticket with a QR code. */
 export const TICKET_ITEM_TYPES = [

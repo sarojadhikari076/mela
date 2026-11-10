@@ -8,13 +8,13 @@ import type { ReactNode } from 'react';
 
 import { requestTime } from '../../lib/event-summary';
 import { SIDEBAR_COOKIE, SIDEBAR_EVENT_COOKIE } from '../../lib/navigation';
+import { getSidebarEvents } from '../../lib/server/event-directory';
 import { signInReturningHere } from '../../lib/server/return-path';
 import {
   getActiveMembership,
   getBell,
   getCurrentUser,
   getMemberships,
-  getSidebarEvents,
 } from '../../lib/server/session';
 import { chooseSidebarEvent } from '../../lib/sidebar-event';
 import { LiveIndicator } from '../../shared/live/live-indicator';

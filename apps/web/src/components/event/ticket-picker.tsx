@@ -1,7 +1,7 @@
 'use client';
 
-import { ArrowRight, Minus, Plus, Ticket } from '@gravity-ui/icons';
-import { Button, buttonVariants, Paragraph, Spinner } from '@heroui/react';
+import { Ticket } from '@gravity-ui/icons';
+import { buttonVariants } from '@heroui/react';
 import { attempt, checkoutsControllerCreate } from '@mela/api-client';
 import { DEFAULT_CURRENCY } from '@mela/contracts';
 import type { PublicAddOn, PublicTicket } from '@mela/contracts';
@@ -12,130 +12,33 @@ import {
   type EventPageTicket,
   EventTicketList,
   Problem,
-  Shown,
-  swapFrom,
 } from '@mela/ui';
 import type { Route } from 'next';
-import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
 import {
   addOnLimit,
   changeQuantity,
-  EMPTY_ANSWER,
   findMissingAnswer,
   quantityOf,
   toLines,
   type Answer,
   type Basket,
-  type ItemAnswers,
 } from '../../lib/basket';
 import { browserApi, deviceKey, saveCheckoutToken } from '../../lib/browser-api';
 import { BotCheck } from '../bot-check';
-/**
- * The only thing on this page that needs HeroUI's `Select`, `ListBox`, `Checkbox` and
- * `TextField`, and most baskets never show one: a question is asked per ticket type and most
- * tickets have none. Split out so a buyer downloads those components when a ticket with options
- * is actually in the basket (doc 18, Phase 6).
- */
-const OptionField = dynamic(async () => (await import('../option-field')).OptionField);
 import { StickyActionBar } from '../sticky-action-bar';
+
+import { ContinueButton } from './continue-button';
+import { ItemOptions } from './item-options';
+import { QuantityStepper } from './quantity-stepper';
 
 const asPounds = (amountMinor: number) => formatMoney({ amountMinor, currency: DEFAULT_CURRENCY });
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.
 const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
-
-export type QuantityStepperProps = {
-  name: string;
-  count: number;
-  canAdd: boolean;
-  onChange: (direction: 1 | -1) => void;
-};
-
-function QuantityStepper({ name, count, canAdd, onChange }: QuantityStepperProps) {
-  return (
-    <div className="flex items-center gap-1">
-      <Button
-        isIconOnly
-        aria-label={`One fewer ${name}`}
-        className="size-11"
-        isDisabled={count === 0}
-        variant="tertiary"
-        onPress={() => {
-          onChange(-1);
-        }}
-      >
-        <Minus aria-hidden />
-      </Button>
-      <span aria-live="polite" className="w-8 text-center font-semibold tabular-nums">
-        <span className="sr-only">{name}: </span>
-        {count}
-      </span>
-      <Button
-        isIconOnly
-        aria-label={`One more ${name}`}
-        className="size-11"
-        isDisabled={!canAdd}
-        variant="tertiary"
-        onPress={() => {
-          onChange(1);
-        }}
-      >
-        <Plus aria-hidden />
-      </Button>
-    </div>
-  );
-}
-
-export type ItemOptionsProps = {
-  ticket: PublicTicket;
-  items: ItemAnswers[];
-  showMissing: boolean;
-  onChange: (index: number, optionId: string, answer: Answer) => void;
-};
-
-/** What's asked about each item, so two of the same ticket can have different answers. */
-function ItemOptions({ ticket, items, showMissing, onChange }: ItemOptionsProps) {
-  return (
-    <div className="flex flex-col gap-4">
-      {items.map((item, index) => (
-        <div key={index} className="flex flex-col gap-3 border-t border-separator pt-4">
-          {items.length > 1 && (
-            <Paragraph size="sm" className="font-medium">
-              {ticket.name} {index + 1}
-            </Paragraph>
-          )}
-          <div className="grid gap-4 sm:grid-cols-2">
-            {ticket.options.map((option) => {
-              const answer = item[option.id] ?? EMPTY_ANSWER;
-              const isMissing =
-                showMissing &&
-                option.isRequired &&
-                answer.choiceIds.length === 0 &&
-                answer.text === '';
-
-              return (
-                <OptionField
-                  key={option.id}
-                  answer={answer}
-                  context={`${ticket.name} ${String(index + 1)}`}
-                  error={isMissing ? 'This is needed' : undefined}
-                  question={option}
-                  onChange={(next) => {
-                    onChange(index, option.id, next);
-                  }}
-                />
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /**
  * Public by design: Turnstile's site key identifies the widget and is meant to be in the page.
@@ -154,9 +57,6 @@ export type TicketPickerProps = {
 };
 
 /** Prices stay the API's. This only says what the buyer wants, and the hold decides the truth. */
-/** The arrow goes out the way the buyer is going, not upwards. */
-const LEAVES_RIGHT = swapFrom({ x: '0.5625rem' });
-
 export function TicketPicker({
   eventSlug,
   fromPrice,
@@ -359,42 +259,10 @@ export function TicketPicker({
                     <span className="text-sm font-normal text-muted"> all fees included</span>
                   </span>
                 </div>
-                {/*
-                  This button does not secure anything — it holds the tickets and leaves — so the
-                  arrow goes out to the right rather than up, and it carries no stub: nothing is
-                  being made yet (doc 14, decision 341). The arrow is after the label here, as it
-                  is on `StartLink`, because an arrow meaning "onward" belongs at the end.
-                */}
-                <Button
-                  className="press shrink-0"
-                  isPending={isSending || isLeaving}
-                  size="lg"
+                <ContinueButton
+                  isHolding={isSending || isLeaving}
                   onPress={() => void checkout()}
-                >
-                  {({ isPending }) => {
-                    const showing = isPending ? 'working' : 'ready';
-
-                    return (
-                      <>
-                        <span className="swap-label">
-                          <Shown is="ready" showing={showing}>
-                            Continue
-                          </Shown>
-                          <Shown is="working" showing={showing}>
-                            Holding&hellip;
-                          </Shown>
-                        </span>
-                        <span aria-hidden className="swap-slot">
-                          <Shown as={ArrowRight} from={LEAVES_RIGHT} is="ready" showing={showing} />
-                          <Shown is="working" showing={showing}>
-                            <Spinner color="current" size="sm" />
-                          </Shown>
-                        </span>
-                        <span aria-hidden className="work-rail" />
-                      </>
-                    );
-                  }}
-                </Button>
+                />
               </>
             )}
           </div>

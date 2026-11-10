@@ -1,10 +1,13 @@
 import { ChartAreaStacked, Ticket } from '@gravity-ui/icons';
-import { Alert, Heading, Link, Paragraph } from '@heroui/react';
+import { Alert, Heading, Paragraph } from '@heroui/react';
 import { roleCan } from '@mela/contracts';
-import { formatCount, formatDateTime, formatMoney, formatPercent } from '@mela/i18n';
+import { formatDateTime, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 
+import { EventAttentionPanel } from '../../../../../components/events/event-attention-panel';
+import { EventDetailsPanel } from '../../../../../components/events/event-details-panel';
+import { EventOverviewKpis } from '../../../../../components/events/event-overview-kpis';
 import { EventTicketsTable } from '../../../../../components/events/event-tickets-table';
 import { PublishScheduleNotice } from '../../../../../components/events/publish-schedule-notice';
 import { SetupChecklist } from '../../../../../components/events/setup-checklist';
@@ -17,34 +20,24 @@ import {
   headlineCapacity,
   requestTime,
 } from '../../../../../lib/event-summary';
-import { ATTENTION_ICONS, describeAttention } from '../../../../../lib/labels/attention-labels';
-import {
-  EVENT_TYPE_LABELS,
-  FEE_MODE_LABELS,
-  REFUND_POLICY_LABELS,
-} from '../../../../../lib/labels/event-status';
 import { describeRange, readSalesRange } from '../../../../../lib/sales-range';
 import { requireEvent, type EventRouteProps } from '../../../../../lib/server/event-route';
+import { getEventSales, getEventTrend } from '../../../../../lib/server/sales';
 import {
   getAttention,
   getCategories,
   getEventReadiness,
-  getEventSales,
-  getEventTrend,
   getPools,
   getTicketTypes,
 } from '../../../../../lib/server/session';
 import { ActionLink } from '../../../../../shared/action-link';
 import { ButtonLink } from '../../../../../shared/button-link';
 import { CapacityBars } from '../../../../../shared/charts/capacity-bars';
-import { Kpi, KpiGroup } from '../../../../../shared/charts/kpi';
 import { RangeTabs } from '../../../../../shared/charts/range-tabs';
 import { SalesChart } from '../../../../../shared/charts/sales-chart';
 import { SalesStateSummary } from '../../../../../shared/charts/sales-state-summary';
-import { Sparkline } from '../../../../../shared/charts/sparkline';
 import { TicketSalesBars } from '../../../../../shared/charts/ticket-sales-bars';
 import { ListScope } from '../../../../../shared/data/list-scope';
-import { Fact } from '../../../../../shared/fact';
 import { Panel } from '../../../../../shared/panel';
 import { TextLink } from '../../../../../shared/text-link';
 
@@ -137,75 +130,18 @@ export default async function EventPage({ params, searchParams }: EventPageProps
         <SetupChecklist event={event} readiness={readiness} />
       )}
 
-      <KpiGroup columns={sales ? 4 : 3}>
-        {sales && (
-          <Kpi
-            detail={`${formatCount(sales.orderCount)} ${sales.orderCount === 1 ? 'order' : 'orders'}, you receive ${formatMoney(sales.organiserReceives)}`}
-            label="Revenue"
-            value={formatMoney(sales.gross)}
-          >
-            {trend && <Sparkline values={trend.points.map(({ gross }) => gross.amountMinor)} />}
-          </Kpi>
-        )}
-        <Kpi
-          detail={
-            headline
-              ? `of ${formatCount(headline.capacity)} · ${headline.name}`
-              : 'Add tickets to set a limit'
-          }
-          label="Sold"
-          trend={
-            headline && (
-              <span className="text-sm text-muted tabular-nums">
-                {formatPercent(headline.sold / headline.capacity)}
-              </span>
-            )
-          }
-          value={formatCount(headline?.sold ?? 0)}
-        >
-          {headline && (
-            <span aria-hidden className="block h-1.5 overflow-hidden rounded-sm bg-default">
-              <span
-                className="block h-full bg-accent"
-                style={{ width: `${String((headline.sold / headline.capacity) * 100)}%` }}
-              />
-            </span>
-          )}
-        </Kpi>
-        <Kpi
-          detail={`${formatCount(headline?.held ?? 0)} on hold · ${formatCount(onSale)} of ${formatCount(live.length)} tickets on sale`}
-          label="Left to sell"
-          value={formatCount(headline?.left ?? 0)}
-        />
-        <Kpi
-          detail={formatDateTime(event.startsAt, { timeZone })}
-          label={countdown.label}
-          value={countdown.value}
-        />
-      </KpiGroup>
+      <EventOverviewKpis
+        countdown={countdown}
+        headline={headline}
+        live={live}
+        sales={sales}
+        startsAt={event.startsAt}
+        timeZone={timeZone}
+        trend={trend}
+        onSale={onSale}
+      />
 
-      {alerts.length > 0 && (
-        <Panel
-          action={<ActionLink href={`${base}/tickets` as Route}>Review</ActionLink>}
-          title="Needs your attention"
-        >
-          <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
-            {alerts.map((item) => {
-              const Icon = ATTENTION_ICONS[item.kind];
-
-              return (
-                <li key={`${item.kind}-${item.ticketTypeId}`} className="flex items-start gap-3">
-                  <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium">{item.ticketName}</span>
-                    <span className="text-xs text-muted">{describeAttention(item)}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
-      )}
+      {alerts.length > 0 && <EventAttentionPanel alerts={alerts} base={base} />}
 
       {live.length === 0 ? (
         <EmptyState
@@ -306,56 +242,15 @@ export default async function EventPage({ params, searchParams }: EventPageProps
         </div>
 
         <div className="flex flex-col gap-6">
-          <Panel
-            action={
-              canEdit &&
-              isEditable && <ActionLink href={`${base}/settings` as Route}>Edit</ActionLink>
-            }
-            title="Event details"
-          >
-            <dl className="flex flex-col gap-3">
-              <Fact label="Starts">{formatDateTime(event.startsAt, { timeZone })}</Fact>
-              <Fact label="Ends">{formatDateTime(event.endsAt, { timeZone })}</Fact>
-              <Fact label="Type">{EVENT_TYPE_LABELS[event.eventType]}</Fact>
-              <Fact label="Venue">
-                {event.venueName}
-                <span className="block text-muted">
-                  {event.venueAddress}, {event.city}
-                </span>
-              </Fact>
-              <Fact label="Web address">
-                {event.status === 'PUBLISHED' || event.status === 'CANCELLED' ? (
-                  <Link
-                    className="break-all underline decoration-muted/50 hover:decoration-current"
-                    href={`${process.env.WEB_URL ?? ''}/e/${event.slug}`}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    /e/{event.slug}
-                  </Link>
-                ) : (
-                  <span className="break-all">/e/{event.slug}</span>
-                )}
-              </Fact>
-              <Fact label="Age">
-                {event.minimumAge === null ? 'All ages' : `${String(event.minimumAge)} and over`}
-              </Fact>
-              <Fact label="Refund policy">
-                {event.refundPolicy === null
-                  ? 'Not chosen yet'
-                  : event.refundPolicy === 'CUSTOM'
-                    ? event.refundPolicyDetails
-                    : REFUND_POLICY_LABELS[event.refundPolicy]}
-              </Fact>
-              <Fact label="Mela fee">{FEE_MODE_LABELS[event.feeMode]}</Fact>
-              {event.summary && <Fact label="Summary">{event.summary}</Fact>}
-              {event.description && (
-                <Fact label="About">
-                  <span className="line-clamp-6 whitespace-pre-line">{event.description}</span>
-                </Fact>
-              )}
-            </dl>
-          </Panel>
+          {' '}
+          <EventDetailsPanel
+            base={base}
+            canEdit={canEdit}
+            event={event}
+            isEditable={isEditable}
+            timeZone={timeZone}
+            webUrl={process.env.WEB_URL ?? ''}
+          />
         </div>
       </div>
     </div>

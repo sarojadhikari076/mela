@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { MAX_PRICE_MINOR, SUPPORTED_CURRENCIES } from './catalog.js';
+import { MAX_PRICE_MINOR } from './catalog.js';
+import { SUPPORTED_CURRENCIES } from './currency.js';
 import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 

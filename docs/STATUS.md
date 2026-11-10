@@ -13,10 +13,10 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **A second, whole-repository quality pass is under way**, at the owner's request. Doc 18 holds
-what the first settled; nothing it rejected is reopened. **All local, nothing pushed.**
+what the first settled; nothing it rejected is reopened. **Pushed through 420 (`d6095a6`).**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
-  **Two migrations run on the next deploy.** Packages (414): `'GBP'` and London spelled once.
+  Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
 - **Door app (415).** Its service worker was caching the API: attendee names in plain cache, and
   the 12-hour offline limit never arriving. Excluded by path. A failed scan no longer freezes it.
 - **Abuse and money (417, 418).** Payment won't start on an event that stopped selling; public
@@ -28,18 +28,20 @@ what the first settled; nothing it rejected is reopened. **All local, nothing pu
   a promo code and a payment start can't both land; jobs catch up within a run.
 - **Hot paths (420).** Ticket list 27 statements to 13, checkout 43 to 26, door sync 17 a scan to
   3, held by `query-budgets.test.ts`. The test databases of three sweep files were never their own.
+- **CI and size (421, 422).** CI on `d6095a6` failed twice: the ratchet ran unbuilt and the event
+  page took zod. Both fixed, local. All 47 files over the 300-line rule split; warnings 267 to 233.
 
 **Every file has been read. What is not yet fixed is in doc 20, "Found by the whole-repository
-pass"**, about 50 items. **Nine commits are local and not pushed**, after `bb32e93`.
+pass"**, about 45 items. **The push ran two migrations on deploy; sign in with Google once.**
 
 ## Next step
 
-**The gate on the last commit:** `check`, `coverage` and `build` pass. `test:e2e`: dashboard 172
-of 174, both in `issues.spec.ts` (doc 20); door 6 of 7 in the full run, the sign-out dialog under
-load, and 7 of 7 alone. **Stage explicit paths, never `git add -A`.**
+**The gate on the last commit:** `check`, `coverage` and `build` pass. `test:e2e`: dashboard 173
+of 174, the `issues.spec.ts` drawer flake (doc 20); door 7 of 7. The storefront has no browser
+suite, so its split is proved by its component tests only. **Stage explicit paths.**
 
-**Then work down doc 20's "Found by the whole-repository pass"**: the oversized files first
-(`checkin.service.ts`, `event-form.tsx`, `platform-actions.tsx`), then the frontend findings.
+**Then push 421 and 422 (CI is red on `main` until then), and work down doc 20's "Found by the
+whole-repository pass"**: the frontend findings, then the history-narrating comments.
 
 Behind it, as before: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser,
 then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and Apple Mail, LCP. **Going public

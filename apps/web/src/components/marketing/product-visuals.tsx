@@ -2,47 +2,14 @@ import { CircleCheckFill, Signal } from '@gravity-ui/icons';
 import { Paragraph } from '@heroui/react';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 import { arriveAfter } from '@mela/ui';
-import type { ReactNode } from 'react';
 
 import { gbp } from './gbp';
-
-export type FrameProps = {
-  title: string;
-  aside?: ReactNode;
-  children: ReactNode;
-  className?: string;
-};
+import { Frame, LiveDot } from './visual-frame';
 
 /**
  * Drawn from the product's own parts rather than screenshots, so they're sharp at any size, follow
  * the theme, weigh nothing, and every figure comes from the code that charges it.
  */
-
-function Frame({ title, aside, children, className = '' }: FrameProps) {
-  return (
-    <figure
-      className={`overflow-hidden rounded-xl border border-separator bg-surface text-surface-foreground ${className}`}
-    >
-      <figcaption className="flex items-center justify-between gap-3 border-b border-separator px-4 py-3 text-sm font-semibold">
-        {title}
-        {aside}
-      </figcaption>
-      {children}
-    </figure>
-  );
-}
-
-function LiveDot() {
-  return (
-    <span className="flex items-center gap-1.5 text-xs font-medium text-muted">
-      <span aria-hidden className="relative flex size-2">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />
-        <span className="relative inline-flex size-2 rounded-full bg-success" />
-      </span>
-      Live
-    </span>
-  );
-}
 
 const ORDERS = [
   {

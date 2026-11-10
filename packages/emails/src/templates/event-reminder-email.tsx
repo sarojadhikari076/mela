@@ -1,14 +1,5 @@
-import {
-  Actions,
-  Block,
-  Button,
-  Divider,
-  Heading,
-  Paragraph,
-  SectionTitle,
-  Steps,
-  TextLink,
-} from '../components/blocks.js';
+import { Actions, Button, TextLink } from '../components/actions.js';
+import { Block, Divider, Heading, Paragraph, SectionTitle, Steps } from '../components/blocks.js';
 import { EventFactList, EventHero, type EventFacts } from '../components/event.js';
 import { EmailLayout, type EmailSite } from '../components/layout.js';
 

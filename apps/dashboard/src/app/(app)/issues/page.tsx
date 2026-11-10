@@ -4,12 +4,8 @@ import type { Metadata } from 'next';
 import { IssuesManager } from '../../../components/issues/issues-manager';
 import { withWhen } from '../../../lib/issue-rows';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
-import {
-  getActiveMembership,
-  getEventOptions,
-  getIssueCounts,
-  getIssues,
-} from '../../../lib/server/session';
+import { getEventOptions } from '../../../lib/server/event-directory';
+import { getActiveMembership, getIssueCounts, getIssues } from '../../../lib/server/session';
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 

@@ -6,7 +6,7 @@ import { formatMoney } from '@mela/i18n';
 
 import { DISCOVERY_COLORS, DISCOVERY_LABELS } from '../../lib/labels/platform-labels';
 
-import { EventActions } from './platform-actions';
+import { EventActions } from './event-actions';
 
 export type PlatformEventsListProps = {
   events: (PlatformEvent & { when: string })[];

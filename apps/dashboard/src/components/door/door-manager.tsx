@@ -1,25 +1,9 @@
 'use client';
 
-import {
-  ArrowUpRightFromSquare,
-  ArrowRightToSquare,
-  Pencil,
-  Persons,
-  Plus,
-  TrashBin,
-} from '@gravity-ui/icons';
-import { Button, Chip, Label, Link, Paragraph, ProgressBar } from '@heroui/react';
+import { ArrowUpRightFromSquare } from '@gravity-ui/icons';
+import { Link } from '@heroui/react';
 import { attempt, doorControllerArchiveGate, doorControllerRemove } from '@mela/api-client';
-import type {
-  EventScopedRole,
-  CheckinStats,
-  EventStaffList,
-  EventStaffView,
-  GateView,
-} from '@mela/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
-import { formatCount } from '@mela/i18n';
-import { Breakable, EmptyState } from '@mela/ui';
+import type { CheckinStats, EventStaffList, GateView } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -28,64 +12,12 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
 import type { MultiSelectOption } from '../../shared/forms/form-multi-select-field';
 import { Panel } from '../../shared/panel';
 
+import { Arrivals } from './door-arrivals';
+import type { Editing, RoleHolder } from './door-editing';
+import { DoorGatesPanel } from './door-gates-panel';
+import { DoorTeamPanel } from './door-team-panel';
 import { GateDrawer } from './gate-drawer';
 import { StaffDrawer } from './staff-drawer';
-
-/** Anyone on the event's team, when all that matters is which role they hold. */
-type RoleHolder = { role: EventScopedRole };
-
-type Editing =
-  | { kind: 'gate'; gate: GateView | null }
-  | { kind: 'staff'; person: EventStaffView | null }
-  | { kind: 'close-gate'; gate: GateView }
-  | { kind: 'remove-staff'; person: EventStaffView }
-  | null;
-
-function namesOf(ids: readonly string[], options: readonly MultiSelectOption[], none: string) {
-  const names = options.filter(({ value }) => ids.includes(value)).map(({ label }) => label);
-
-  return names.length === 0 ? none : names.join(', ');
-}
-
-export type ArrivalsProps = { stats: CheckinStats; gates: GateView[] };
-
-function Arrivals({ stats, gates }: ArrivalsProps) {
-  return (
-    <div className="flex flex-col gap-4">
-      <ProgressBar
-        aria-label="Let in so far"
-        maxValue={Math.max(stats.total, 1)}
-        value={stats.admitted}
-      >
-        <Label>
-          {formatCount(stats.admitted)} of {formatCount(stats.total)} in
-        </Label>
-        <ProgressBar.Output />
-        <ProgressBar.Track>
-          <ProgressBar.Fill />
-        </ProgressBar.Track>
-      </ProgressBar>
-      {gates.length > 0 && (
-        <dl className="grid gap-2 sm:grid-cols-2">
-          {gates.map(({ id, name }) => (
-            <div key={id} className="flex justify-between gap-4 text-sm">
-              <dt className="text-muted">{name}</dt>
-              <dd className="tabular-nums">
-                {formatCount(stats.byGate.find(({ gateId }) => gateId === id)?.admitted ?? 0)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {stats.conflicts > 0 && (
-        <Paragraph size="sm" className="text-warning">
-          {formatCount(stats.conflicts)} offline {stats.conflicts === 1 ? 'scan was' : 'scans were'}{' '}
-          of a ticket already used. Each order’s timeline shows where.
-        </Paragraph>
-      )}
-    </div>
-  );
-}
 
 export type DoorManagerProps = {
   organizationId: string;
@@ -144,137 +76,21 @@ export function DoorManager({
         <Arrivals gates={gates} stats={stats} />
       </Panel>
 
-      <Panel
-        action={
-          canManage && (
-            <Button
-              size="sm"
-              variant="secondary"
-              onPress={() => {
-                setEditing({ kind: 'gate', gate: null });
-              }}
-            >
-              <Plus aria-hidden />
-              Add gate
-            </Button>
-          )
-        }
-        description="With no gates, there's one way in and every ticket uses it."
-        title="Gates"
-      >
-        {gates.length === 0 ? (
-          <EmptyState icon={ArrowRightToSquare} size="sm" title="One way in">
-            Add gates to send tickets to different entrances, and staff to different doors.
-          </EmptyState>
-        ) : (
-          <ul className="flex flex-col divide-y divide-separator">
-            {gates.map((gate) => (
-              <li key={gate.id} className="flex items-center justify-between gap-4 py-3">
-                <span className="min-w-0">
-                  <span className="block font-medium">{gate.name}</span>
-                  <span className="block text-sm text-muted">
-                    {namesOf(gate.ticketTypeIds, tickets, 'Every ticket')}
-                  </span>
-                </span>
-                {canManage && (
-                  <span className="flex shrink-0 gap-1">
-                    <Button
-                      aria-label={`Edit ${gate.name}`}
-                      isIconOnly
-                      size="sm"
-                      variant="ghost"
-                      onPress={() => {
-                        setEditing({ kind: 'gate', gate });
-                      }}
-                    >
-                      <Pencil aria-hidden />
-                    </Button>
-                    <Button
-                      aria-label={`Close ${gate.name}`}
-                      isIconOnly
-                      size="sm"
-                      variant="ghost"
-                      onPress={() => {
-                        setEditing({ kind: 'close-gate', gate });
-                      }}
-                    >
-                      <TrashBin aria-hidden />
-                    </Button>
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
+      <DoorGatesPanel
+        canManage={canManage}
+        gates={gates}
+        setEditing={setEditing}
+        tickets={tickets}
+      />
 
       {staff && (
-        <Panel
-          action={
-            <Button
-              size="sm"
-              variant="secondary"
-              onPress={() => {
-                setEditing({ kind: 'staff', person: null });
-              }}
-            >
-              <Plus aria-hidden />
-              Add someone
-            </Button>
-          }
-          description="Event managers and door staff only see the events they're added to. Owners, admins and finance see every event."
-          title="Event team"
-        >
-          {staff.items.length === 0 ? (
-            <EmptyState icon={Persons} size="sm" title="Nobody yet">
-              Add an event manager to run this event, or door staff to scan at it.
-            </EmptyState>
-          ) : (
-            <ul className="flex flex-col divide-y divide-separator">
-              {staff.items.map((person) => (
-                <li key={person.userId} className="flex items-center justify-between gap-4 py-3">
-                  <span className="min-w-0">
-                    <span className="block font-medium">{person.name}</span>
-                    <Breakable className="block text-sm text-muted" value={person.email} />
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1">
-                    <Chip size="sm" variant="soft">
-                      {person.role === 'door_staff'
-                        ? namesOf(person.gateIds, gateOptions, 'Any gate')
-                        : ORGANIZATION_ROLE_LABELS[person.role]}
-                    </Chip>
-                    {person.role === 'door_staff' && gates.length > 0 && (
-                      <Button
-                        aria-label={`Change gates for ${person.name}`}
-                        isIconOnly
-                        size="sm"
-                        variant="ghost"
-                        onPress={() => {
-                          setEditing({ kind: 'staff', person });
-                        }}
-                      >
-                        <Pencil aria-hidden />
-                      </Button>
-                    )}
-                    {canChange(person) && (
-                      <Button
-                        aria-label={`Take ${person.name} off this event`}
-                        isIconOnly
-                        size="sm"
-                        variant="ghost"
-                        onPress={() => {
-                          setEditing({ kind: 'remove-staff', person });
-                        }}
-                      >
-                        <TrashBin aria-hidden />
-                      </Button>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+        <DoorTeamPanel
+          canChange={canChange}
+          gateOptions={gateOptions}
+          gates={gates}
+          setEditing={setEditing}
+          staff={staff}
+        />
       )}
 
       {editing?.kind === 'gate' && (

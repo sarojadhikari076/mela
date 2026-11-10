@@ -18,7 +18,7 @@ hand-written source files, they split three ways.
 
 | # | Complaint | Verdict | Evidence |
 |---|---|---|---|
-| 1 | Large files mixing components, types and logic | **Right** | 17 API files and 5 dashboard files over 300 lines; `seed.ts` was 1,871 |
+| 1 | Large files mixing components, types and logic | **Right** | 17 API files and 5 dashboard files over 300 lines; `seed.ts` was 1,871. The second pass found 47 again and split them all (decision 422) |
 | 2 | Poor folder and file architecture | **Right, and smaller than it looks** | 46 cross-feature imports in the dashboard, 29 of them into `components/data`; `lib/` was 29 flat files mixing four kinds. Promoting four folders and moving three files took it to 2 |
 | 3 | Popular libraries not used | **Partly right** | CASL and TanStack Query were adopted. Biome, dinero.js, tRPC, `@nestjs/schedule` and `sonner` are rejected with reasons below |
 | 4 | Inline types in function arguments | **Right, and worse than stated** | 419 inline parameter object types. Not one named prop type existed in 128 dashboard components |
@@ -89,7 +89,7 @@ All of these are errors at zero violations, run by `pnpm check` and the pre-comm
 | Hard-coded currency and timezone | `packages/config/eslint/next.js` | `'GBP'` and `'Europe/London'` are refused in app source; `DEFAULT_CURRENCY` and `HOME_TIME_ZONE` are their one home each (decision 414) |
 | Error logging key | `packages/config/eslint/nest.js` | `logger.*({ error })` is refused in the API: pino serialises `err` only (decision 416) |
 | Service worker scope | `apps/door/e2e/door.spec.ts` | The door app's worker caches its shell and nothing under `/v1` (decision 415) |
-| Lint ratchet in CI | `.github/workflows/ci.yml` | The quality job runs `pnpm lint:ratchet --check`, which until now only the commit hook and `pnpm check` did |
+| Lint ratchet in CI | `.github/workflows/ci.yml` | The checks job runs `pnpm lint:ratchet --check` after `lint`, which until now only the commit hook and `pnpm check` did. It first went in the quality job, which builds nothing, so type-aware rules saw the packages as error types and it failed on its first push (decision 421) |
 | Scan vocabulary | `apps/api/src/modules/checkin/domain/scan-vocabulary.spec.ts` | The CHECK on `scan.result` lists exactly `SCAN_OUTCOMES`, so a new outcome cannot ship without its migration (decision 413) |
 | Per-glob coverage floors | `apps/api/vitest.config.ts` | Money, inventory, auth and tenancy cannot lose coverage. `core/authorization` is 100% across the board |
 | Lint ratchet | `scripts/lint-ratchet.mjs`, `.eslint-ratchet.json` | Per-file warning counts may fall and may not rise, and an unrecorded fall fails too, so slack cannot accumulate (decision 327) |

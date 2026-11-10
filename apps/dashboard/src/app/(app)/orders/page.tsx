@@ -6,11 +6,8 @@ import { OrdersDownload, OrdersTable } from '../../../components/orders/orders-t
 import { ORDER_PAID_FILTER, ORDER_STATUS_FILTER } from '../../../lib/labels/order-labels';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { toOrderPage } from '../../../lib/order-rows';
-import {
-  getActiveMembership,
-  getEventOptions,
-  getOrganizationOrders,
-} from '../../../lib/server/session';
+import { getEventOptions } from '../../../lib/server/event-directory';
+import { getActiveMembership, getOrganizationOrders } from '../../../lib/server/session';
 import { ListPage } from '../../../shared/data/list-page';
 import { ListScope } from '../../../shared/data/list-scope';
 import { ListToolbar } from '../../../shared/data/list-toolbar';

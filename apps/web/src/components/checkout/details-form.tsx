@@ -1,17 +1,7 @@
 'use client';
 
-import { ArrowRight, Person } from '@gravity-ui/icons';
-import {
-  Button,
-  Checkbox,
-  FieldError,
-  Form,
-  Input,
-  Label,
-  Paragraph,
-  Spinner,
-  TextField,
-} from '@heroui/react';
+import { Person } from '@gravity-ui/icons';
+import { Button, Checkbox, Form, Label, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, checkoutsControllerSaveDetails } from '@mela/api-client';
 import {
@@ -22,116 +12,22 @@ import {
   type CheckoutDetails,
   type CheckoutView,
 } from '@mela/contracts';
-import { FormTextField, Problem, Shown, swapFrom } from '@mela/ui';
-import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
-import { Controller, useForm, type Control } from 'react-hook-form';
+import { FormTextField, Problem } from '@mela/ui';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
 import { OptionField } from '../option-field';
 
 import { AcceptanceNote } from './acceptance-note';
+import { AttendeeFields } from './attendee-fields';
 import { CountryField } from './country-field';
+import { DetailsSubmit } from './details-submit';
+import { ticketPlaces } from './ticket-places';
 
 const UNREACHABLE = "We couldn't reach the server. Your details haven't been saved.";
 const PROMO_REMOVED =
   "That promo code can't be used with this email address, so it's been removed. Your details are saved, and you can carry on.";
-
-const ADMISSION = 'ADMISSION';
-
-type TicketPlace = { label: string; attendee: CheckoutDetails['attendees'][number] };
-
-/** One place per ticket on the order, each with what the buyer has said about it so far. */
-function ticketPlaces({ lines }: CheckoutView): TicketPlace[] {
-  return lines
-    .filter(({ itemType }) => itemType === ADMISSION)
-    .flatMap(({ id, name, quantity, attendees }) =>
-      Array.from({ length: quantity }, (_, position) => {
-        const saved = attendees.find((attendee) => attendee.position === position);
-
-        return {
-          label: quantity > 1 ? `${name}, ticket ${String(position + 1)}` : name,
-          attendee: {
-            checkoutItemId: id,
-            position,
-            name: saved?.name ?? '',
-            email: saved?.email ?? '',
-            sendTicket: saved?.sendTicket ?? false,
-          },
-        };
-      }),
-    );
-}
-
-export type AttendeeFieldProps = {
-  control: Control<CheckoutDetails>;
-  name: `attendees.${number}.name` | `attendees.${number}.email`;
-  label: string;
-  type?: ComponentProps<typeof TextField>['type'];
-};
-
-function AttendeeField({ control, name, label, type = 'text' }: AttendeeFieldProps) {
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field, fieldState }) => (
-        <TextField
-          fullWidth
-          isInvalid={fieldState.invalid}
-          name={field.name}
-          type={type}
-          validationBehavior="aria"
-          value={field.value}
-          onBlur={field.onBlur}
-          onChange={field.onChange}
-        >
-          <Label>{label}</Label>
-          <Input ref={field.ref} autoComplete="off" />
-          <FieldError>{fieldState.error?.message}</FieldError>
-        </TextField>
-      )}
-    />
-  );
-}
-
-export type AttendeeFieldsProps = {
-  control: Control<CheckoutDetails>;
-  index: number;
-  label: string;
-};
-
-function AttendeeFields({ control, index, label }: AttendeeFieldsProps) {
-  return (
-    <div className="flex flex-col gap-3" role="group" aria-label={label}>
-      <Paragraph size="sm" className="font-medium">
-        {label}
-      </Paragraph>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <AttendeeField control={control} label="Their name" name={`attendees.${index}.name`} />
-        <AttendeeField
-          control={control}
-          label="Their email"
-          name={`attendees.${index}.email`}
-          type="email"
-        />
-      </div>
-      <Controller
-        control={control}
-        name={`attendees.${index}.sendTicket`}
-        render={({ field }) => (
-          <Checkbox isSelected={field.value} onChange={field.onChange}>
-            <Checkbox.Content>
-              <Checkbox.Control>
-                <Checkbox.Indicator />
-              </Checkbox.Control>
-              <Label>Email this ticket to them</Label>
-            </Checkbox.Content>
-          </Checkbox>
-        )}
-      />
-    </div>
-  );
-}
 
 export type FormSectionProps = { title: string; children: ReactNode };
 
@@ -151,9 +47,6 @@ export type DetailsFormProps = {
   onSaved: (checkout: CheckoutView) => Promise<void>;
   onPromoRemoved: () => Promise<void>;
 };
-
-/** A step towards payment, so the arrow goes the way the buyer is going. */
-const LEAVES_RIGHT = swapFrom({ x: '0.5625rem' });
 
 export function DetailsForm({
   checkout,
@@ -396,44 +289,7 @@ export function DetailsForm({
       )}
 
       {isFree && <AcceptanceNote />}
-      {/*
-        A free order is placed by this button, so on a free checkout it is the commit and carries
-        the stub, exactly where a ticket is really being made. On a paid one it is a step towards
-        the Pay button and carries only the rail (doc 14, decision 341).
-      */}
-      <Button
-        className="press"
-        fullWidth
-        isPending={formState.isSubmitting}
-        size="lg"
-        type="submit"
-      >
-        {({ isPending }) => {
-          const showing = isPending ? 'working' : 'ready';
-
-          return (
-            <>
-              {/*
-                The icon sits inside the wording, not in a slot beside the stack. This button is
-                full width and its widest wording is `Getting your tickets…`, so a slot outside
-                the stack left the arrow about 50px from the words it belongs to, and on the
-                left at that. It goes out to the right, which is what decision 341 asked for.
-              */}
-              <span className="swap-label">
-                <Shown from={LEAVES_RIGHT} is="ready" showing={showing}>
-                  {isFree ? 'Get tickets' : 'Continue to payment'}
-                  <ArrowRight aria-hidden />
-                </Shown>
-                <Shown is="working" showing={showing}>
-                  {isFree ? 'Getting your tickets…' : 'Starting payment…'}
-                  <Spinner color="current" size="sm" />
-                </Shown>
-              </span>
-              <span aria-hidden className="work-rail" />
-            </>
-          );
-        }}
-      </Button>
+      <DetailsSubmit isFree={isFree} isSubmitting={formState.isSubmitting} />
     </Form>
   );
 }

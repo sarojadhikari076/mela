@@ -2,7 +2,7 @@ import { listPlatformUsersQuerySchema } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
-import { UsersTable } from '../../../../components/platform/platform-tables';
+import { UsersTable } from '../../../../components/platform/platform-users-table';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getPlatformUsers } from '../../../../lib/server/platform';
 import { ListPage } from '../../../../shared/data/list-page';

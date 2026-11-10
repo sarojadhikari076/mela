@@ -1,16 +1,14 @@
 import { Text } from 'react-email';
 
+import { Actions, Button, TextLink } from '../components/actions.js';
 import {
-  Actions,
   Block,
-  Button,
   Callout,
   Details,
   Divider,
   Heading,
   Paragraph,
   SectionTitle,
-  TextLink,
 } from '../components/blocks.js';
 import {
   EventFactList,

@@ -1,7 +1,6 @@
+import { Actions, Button } from '../components/actions.js';
 import {
-  Actions,
   Block,
-  Button,
   Callout,
   Divider,
   Eyebrow,

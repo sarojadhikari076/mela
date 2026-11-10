@@ -217,7 +217,7 @@ unless it says so. Delete a line when it is fixed.
 - **Hard-coded values in the API**, which doc 18 measured at zero: `'GBP'` in `platform-admin/infrastructure/platform-sales.ts`, `'Europe/London'` there and in `platform-overview.repository.ts`. Proportional refund arithmetic (`refund-quote.ts` `shareOf`) lives outside `packages/pricing`.
 - **`platform-system.service.ts` reports the mail provider as `mailpit`** on every deployment.
 - **Written out more than once:** retry on a unique violation (4), the lookup-code email handler (2), an event's when and where for an email (3), nine scheduler processors of one shape.
-- **Sixteen files are over the 300-line limit**, led by `checkin.service.ts` (459), `issues.service.ts` (452) and `ticket-types.repository.ts` (425), and `createAuth` is one 190-line function.
+- **What is left of the API's size warnings is in scripts and one parser.** No API source file is over the 300-line limit since decision 422, and `createAuth` is a page of composed builders. Still over: the seed's `seedCatalog`, `seedOptions`, `seedGuests`, `seedIssues` and `seedOrders`, which are long lists of data, and `parseCsv`, whose branches are RFC 4180's own; `basket.spec.ts` has one long `describe`.
 
 ### Dashboard, storefront and door
 
@@ -238,7 +238,7 @@ unless it says so. Delete a line when it is fixed.
 - **The storefront's root layout sets `canonical: '/'`**, which every page that sets none inherits, the six no-index pages among them.
 - **Shared pieces written out in place:** the pending-spinner button (48), the row "⋯" menu (11), the plain-heading reset (8), the inline text link (9), the sales-over-time panel (2).
 - **Icon-only buttons have no tooltip** (25 of 28), which doc 04 asks for, and a bin stands for Archive and Close gate.
-- **Thirty files are over the 300-line limit**, led by `event-form.tsx` (670), `platform-actions.tsx` (654), `platform-tables.tsx` (529) and `ticket-board.tsx` (494).
+- **No source file breaks the 300-line rule since decision 422, but fifteen are over 300 lines counted raw.** The rule skips blank lines and comments, as `max-lines` is configured; fourteen API files and `apps/door/src/lib/use-door-event.ts` pass it and still run past 300 lines with their comments, which is mostly the history-narrating comments listed below. `list-toolbar.tsx` stops at 284 because moving its filter select out would make an import cycle with `components/issues`.
 - **About a hundred comments narrate how a bug was found** rather than state what must stay true, which is what doc 14 is for. Two were false and are fixed.
 
 ### Contracts, emails, tooling and the docs themselves

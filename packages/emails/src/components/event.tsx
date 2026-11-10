@@ -1,7 +1,8 @@
 import type { BrandColorId } from '@mela/contracts';
 import { Column, Img, Row, Section, Text } from 'react-email';
 
-import { Details, Eyebrow, TextLink } from './blocks.js';
+import { TextLink } from './actions.js';
+import { Details, Eyebrow } from './blocks.js';
 import { useAccent } from './brand.js';
 import { CLASS, COLORS, FONTS, text } from './theme.js';
 

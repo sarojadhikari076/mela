@@ -73,8 +73,8 @@ const SEEDED_SOURCES = ['Friends', 'Social media', 'Came last year'];
 
 /**
  * The orders behind an event's hand-set sold figure. They are written straight to the tables rather
- * than bought through checkout, which is why the two can drift: `pool.sold` comes from
- * `event-data.ts`, and an order cancelled afterwards decrements it while this function sees orders
+ * than bought through checkout, which is why the two can drift: `pool.sold` comes from the seed's
+ * event data (`riverside-festival.ts` for Riverside), and an order cancelled afterwards decrements it while this function sees orders
  * already there and leaves them alone. That is the whole of Riverside's 1,239 against a seeded
  * 1,240. Seeding through the real services instead is Phase 5 work, and it would mean a Stripe test
  * account in the seed (doc 18's open question 4).

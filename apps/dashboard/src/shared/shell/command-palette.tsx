@@ -2,12 +2,9 @@
 
 import { CirclePlus, LayoutSideContentLeft, Magnifier, Receipt, Ticket } from '@gravity-ui/icons';
 import {
-  Header,
   KbdContent,
   KbdRoot,
-  Label,
   ListBox,
-  ListBoxSection,
   Paragraph,
   SearchFieldClearButton,
   SearchFieldGroup,
@@ -21,72 +18,24 @@ import {
   Spinner,
   useFilter,
 } from '@heroui/react';
-import { eventsControllerList, ordersControllerListAll } from '@mela/api-client';
-import { orderListSchema, type EventView, type OrderSummary } from '@mela/contracts';
 import { useBrowserValue } from '@mela/ui';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
-import { browserApi } from '../../lib/browser/browser-api';
-import { eventFromPath, eventNavItems, NAV_ITEMS, type NavIcon } from '../../lib/navigation';
+import { eventFromPath, eventNavItems, NAV_ITEMS } from '../../lib/navigation';
 
+import { CommandSection, Hint, type CommandItem } from './command-section';
 import { useSidebar } from './sidebar-state';
+import { useCommandSearch } from './use-command-search';
 
 const isMacPlatform = () => /Mac/.test(navigator.platform);
-const EMPTY_ORDERS = { items: [], page: 1, pageSize: 1, total: 0 };
 
 const COLLAPSE_SIDEBAR = 'action:sidebar';
 const NEW_EVENT_HREF: Route = '/events/new';
 /** An event's Overview also appears under Events, and ids must be unique in one list. */
 const HERE_PREFIX = 'here:';
-const SEARCH_MIN_LENGTH = 2;
-const SEARCH_DELAY_MS = 200;
-const SEARCH_LIMIT = 8;
-
-type CommandItem = {
-  id: string;
-  label: string;
-  /** Extra text to match on, such as an event's city. */
-  keywords?: string;
-  detail?: string;
-  icon: NavIcon;
-};
-
-export type CommandSectionProps = { title: string; items: CommandItem[] };
-
-function CommandSection({ title, items }: CommandSectionProps) {
-  if (items.length === 0) {
-    return null;
-  }
-
-  return (
-    <ListBoxSection>
-      <Header>{title}</Header>
-      {items.map(({ id, label, keywords, detail, icon: Icon }) => (
-        <ListBox.Item key={id} id={id} textValue={`${label} ${keywords ?? ''}`}>
-          <Icon aria-hidden className="size-4 shrink-0 text-muted" />
-          <Label className="min-w-0 flex-1 truncate">{label}</Label>
-          {detail && <span className="shrink-0 text-xs text-muted">{detail}</span>}
-        </ListBox.Item>
-      ))}
-    </ListBoxSection>
-  );
-}
-
-export type HintProps = { keys: string; children: ReactNode };
-
-function Hint({ keys, children }: HintProps) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <KbdRoot>
-        <KbdContent>{keys}</KbdContent>
-      </KbdRoot>
-      {children}
-    </span>
-  );
-}
 
 export type CommandPaletteProps = {
   organizationId: string;
@@ -104,9 +53,6 @@ export function CommandPalette({
   const pathname = usePathname();
   const { isCollapsed, toggle } = useSidebar();
   const [isOpen, setIsOpen] = useState(false);
-  const [events, setEvents] = useState<EventView[] | null>(null);
-  const [query, setQuery] = useState('');
-  const [found, setFound] = useState<{ events: EventView[]; orders: OrderSummary[] } | null>(null);
   const { contains } = useFilter({ sensitivity: 'base' });
   // The server can't know the platform, so it renders the Mac label and the browser corrects it.
   const isMac = useBrowserValue(isMacPlatform, true);
@@ -126,70 +72,11 @@ export function CommandPalette({
     };
   }, []);
 
-  // Loaded on first open, so the palette adds nothing to a page that never uses it.
-  useEffect(() => {
-    if (!isOpen || events !== null) {
-      return;
-    }
-
-    let isCurrent = true;
-
-    eventsControllerList({ client: browserApi, path: { orgId: organizationId } })
-      .then(({ data }) => {
-        if (isCurrent) {
-          setEvents(data?.items ?? []);
-        }
-      })
-      .catch(() => {
-        // Pages and actions still work, so this isn't worth interrupting anyone for.
-        if (isCurrent) {
-          setEvents([]);
-        }
-      });
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [isOpen, events, organizationId]);
-
-  // The first list only holds 25 events, so anything longer comes from a search.
-  useEffect(() => {
-    const q = query.trim();
-
-    if (!isOpen || q.length < SEARCH_MIN_LENGTH) {
-      return;
-    }
-
-    let isCurrent = true;
-    const search = { q, page: 1, pageSize: SEARCH_LIMIT };
-    const path = { orgId: organizationId };
-    const timer = setTimeout(() => {
-      void Promise.all([
-        eventsControllerList({ client: browserApi, path, query: search }),
-        canReadOrders
-          ? ordersControllerListAll({ client: browserApi, path, query: search })
-          : { data: undefined },
-      ])
-        .then(([eventResults, orderResults]) => {
-          if (isCurrent) {
-            setFound({
-              events: eventResults.data?.items ?? [],
-              orders: orderListSchema.parse(orderResults.data ?? EMPTY_ORDERS).items,
-            });
-          }
-        })
-        .catch(() => {
-          // What's already listed still works, so this isn't worth interrupting anyone for.
-        });
-    }, SEARCH_DELAY_MS);
-
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [isOpen, query, organizationId, canReadOrders]);
-
-  const results = query.trim().length < SEARCH_MIN_LENGTH ? null : found;
+  const { events, query, setQuery, results } = useCommandSearch({
+    organizationId,
+    canReadOrders,
+    isOpen,
+  });
 
   const currentEvent = useMemo(() => {
     const slug = eventFromPath(pathname)?.slug;

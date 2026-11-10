@@ -1,0 +1,101 @@
+'use client';
+
+import { Plus } from '@gravity-ui/icons';
+import { Button, Heading, ListBox, SearchField, Select } from '@heroui/react';
+import type { EventView, TicketSalesState } from '@mela/contracts';
+
+import { TICKET_SALES_STATE_LABELS } from '../../lib/labels/ticket-labels';
+import type { BoardTicket } from '../../lib/ticket-timing';
+
+import { BoardSummary, FeeInfo } from './board-header';
+import { SHOWN_BY_DEFAULT } from './use-board-filter';
+
+export type BoardToolbarProps = {
+  feeMode: EventView['feeMode'];
+  allTickets: BoardTicket[];
+  query: string;
+  onQueryChange: (query: string) => void;
+  stateFilter: string;
+  onStateFilterChange: (state: string) => void;
+  canEdit: boolean;
+  onAddCategory: () => void;
+};
+
+export function BoardToolbar({
+  feeMode,
+  allTickets,
+  query,
+  onQueryChange,
+  stateFilter,
+  onStateFilterChange,
+  canEdit,
+  onAddCategory,
+}: BoardToolbarProps) {
+  /*
+   * Fixed widths put these on two rows on a phone: a 192px search, a 176px select and a 160px
+   * button is 528px of controls in 358px of screen. Each gives way by how much it can afford
+   * to -- the search shrinks and grows, the select takes a narrower width where "All tickets"
+   * still reads, and the button keeps its icon and hides its word, which stays the accessible
+   * name rather than disappearing. One row, measured at 320px. Doc 04, "Layout across devices".
+   */
+  return (
+    <div className="@container/board flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex min-w-0 flex-col">
+        <div className="flex items-center gap-1">
+          <Heading level={1} className="text-lg leading-tight">
+            Tickets
+          </Heading>
+          <FeeInfo feeMode={feeMode} />
+        </div>
+        <BoardSummary tickets={allTickets} />
+      </div>
+      <div className="flex w-full items-center gap-2 @medium/board:ml-auto @medium/board:w-auto">
+        <SearchField
+          aria-label="Search tickets"
+          className="min-w-32 flex-1 @medium/board:flex-none"
+          value={query}
+          onChange={onQueryChange}
+        >
+          <SearchField.Group>
+            <SearchField.SearchIcon />
+            <SearchField.Input className="w-full @medium/board:w-48" placeholder="Search tickets" />
+            <SearchField.ClearButton />
+          </SearchField.Group>
+        </SearchField>
+        <Select
+          aria-label="Filter by status"
+          className="w-36 shrink-0 @medium/board:w-44"
+          value={stateFilter}
+          onChange={(value) => {
+            onStateFilterChange(String(value));
+          }}
+        >
+          <Select.Trigger>
+            <Select.Value />
+            <Select.Indicator />
+          </Select.Trigger>
+          <Select.Popover>
+            <ListBox>
+              <ListBox.Item id={SHOWN_BY_DEFAULT} textValue="All tickets">
+                All tickets
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+              {(Object.keys(TICKET_SALES_STATE_LABELS) as TicketSalesState[]).map((state) => (
+                <ListBox.Item key={state} id={state} textValue={TICKET_SALES_STATE_LABELS[state]}>
+                  {TICKET_SALES_STATE_LABELS[state]}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              ))}
+            </ListBox>
+          </Select.Popover>
+        </Select>
+        {canEdit && (
+          <Button className="shrink-0" variant="secondary" onPress={onAddCategory}>
+            <Plus aria-hidden />
+            <span className="sr-only @medium/board:not-sr-only">Add category</span>
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

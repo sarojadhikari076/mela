@@ -27,7 +27,7 @@ import { Clock } from '#core/time/clock.js';
 import { EventsService } from '../../events/index.js';
 import { OrderNotFoundError } from '../domain/order-errors.js';
 import { addDays, eachDay, localDate } from '../domain/sales-calendar.js';
-import { OrdersReaderRepository } from '../infrastructure/orders-reader.repository.js';
+import { SalesReaderRepository } from '../infrastructure/sales-reader.repository.js';
 
 const CURRENCY = SUPPORTED_CURRENCIES[0];
 
@@ -55,7 +55,7 @@ function totalOf(days: readonly DayFigures[]) {
 @Injectable()
 export class SalesService {
   constructor(
-    private readonly orders: OrdersReaderRepository,
+    private readonly orders: SalesReaderRepository,
     private readonly events: EventsService,
     private readonly audit: AuditLog,
     private readonly prisma: PrismaService,

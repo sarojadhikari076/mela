@@ -1,0 +1,102 @@
+'use client';
+
+import { CircleExclamation } from '@gravity-ui/icons';
+import { Heading, Paragraph, Skeleton } from '@heroui/react';
+import type { OrderTickets } from '@mela/contracts';
+import { formatLongDate, formatTime } from '@mela/i18n';
+import { arriveAfter } from '@mela/ui';
+import QRCode from 'qrcode';
+import { useEffect, useState } from 'react';
+
+export type TicketCodeProps = { credential: string; name: string };
+
+/** Dark on white whatever the theme, because scanners need the contrast. */
+function TicketCode({ credential, name }: TicketCodeProps) {
+  const [svg, setSvg] = useState<string | null>(null);
+
+  useEffect(() => {
+    void QRCode.toString(credential, {
+      type: 'svg',
+      errorCorrectionLevel: 'M',
+      margin: 2,
+      color: { dark: '#000000', light: '#ffffff' },
+    }).then(setSvg);
+  }, [credential]);
+
+  return svg ? (
+    <div
+      aria-label={`QR code for ${name}`}
+      className="mx-auto w-full max-w-64 overflow-hidden rounded-lg bg-white"
+      dangerouslySetInnerHTML={{ __html: svg }}
+      role="img"
+    />
+  ) : (
+    <Skeleton className="mx-auto aspect-square w-full max-w-64 rounded-lg" />
+  );
+}
+
+export type TicketStubProps = {
+  order: OrderTickets;
+  ticket: OrderTickets['tickets'][number];
+  position: number;
+  total: number;
+};
+
+/** The signature motif from doc 04: a stub with notches, on issued tickets only. */
+export function TicketStub({
+  order: { eventName, startsAt, timezone: timeZone, venueName, city },
+  ticket: { name, manualCode, credential, holderName },
+  position,
+  total,
+}: TicketStubProps) {
+  return (
+    // Doc 04: on success the ticket prints. One at a time, in the order they were bought, which
+    // is the one moment in the whole journey worth a long duration.
+    <li className="print-ticket break-inside-avoid" style={arriveAfter((position - 1) * 140)}>
+      <article
+        aria-label={`Ticket ${String(position)} of ${String(total)}: ${name}`}
+        className="ticket-stub flex flex-col rounded-xl border border-border bg-surface [--stub-at:9.5rem]"
+      >
+        <div className="flex h-[9.5rem] flex-col justify-between gap-2 p-5">
+          <div className="flex items-start justify-between gap-4">
+            <Paragraph size="xs" className="font-medium text-muted">
+              Ticket {position} of {total}
+            </Paragraph>
+            <Paragraph size="xs" className="font-mono text-muted">
+              {manualCode}
+            </Paragraph>
+          </div>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <Heading
+              level={2}
+              className="truncate text-lg font-bold normal-case [font-family:inherit] [font-stretch:100%]"
+            >
+              {eventName}
+            </Heading>
+            <Paragraph className="truncate font-medium">
+              {name} · {holderName}
+            </Paragraph>
+            <Paragraph size="sm" className="truncate text-muted">
+              {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })} ·{' '}
+              {venueName}, {city}
+            </Paragraph>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3 border-t border-dashed border-border p-5">
+          {credential ? (
+            <TicketCode credential={credential} name={name} />
+          ) : (
+            <Paragraph className="flex items-center justify-center gap-2 py-8 font-medium text-danger">
+              <CircleExclamation aria-hidden />
+              This ticket is no longer valid.
+            </Paragraph>
+          )}
+          <Paragraph size="sm" className="text-center text-muted">
+            Can&apos;t scan? Quote{' '}
+            <span className="font-mono font-medium text-foreground">{manualCode}</span>
+          </Paragraph>
+        </div>
+      </article>
+    </li>
+  );
+}

@@ -20,7 +20,6 @@ import {
 } from '@mela/api-client';
 import {
   LOOKUP_CODE_LENGTH,
-  ORDER_STATUS_LABELS,
   type RequestTicketLookup,
   requestTicketLookupSchema,
   type TicketLookupResult,
@@ -28,13 +27,13 @@ import {
   type VerifyTicketLookup,
   verifyTicketLookupSchema,
 } from '@mela/contracts';
-import { formatLongDate, formatTime } from '@mela/i18n';
 import { Announce, EmptyState, Problem } from '@mela/ui';
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
+
+import { Orders } from './found-orders';
 
 const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
 
@@ -181,33 +180,6 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
         Use a different email, or ask for a new code
       </Button>
     </Form>
-  );
-}
-
-function Orders({ orders }: TicketLookupResult) {
-  return (
-    <ul className="flex flex-col gap-3">
-      {orders.map(({ code, status, eventName, startsAt, timezone: timeZone, token, ...place }) => (
-        <li key={code}>
-          {/* A plain link, because the token is in the fragment and stays out of any server log. */}
-          <Link
-            className="flex flex-col gap-0.5 rounded-xl border border-border bg-surface p-4 hover:bg-surface-secondary"
-            href={`/orders/${code}#${token}`}
-          >
-            <span className="font-semibold">{eventName}</span>
-            <span className="text-sm text-muted">
-              {startsAt &&
-                `${formatLongDate(startsAt, { timeZone })}, ${formatTime(startsAt, { timeZone })} · `}
-              {place.venueName}, {place.city}
-            </span>
-            <span className="text-xs text-muted">
-              {code}
-              {status !== 'PAID' && ` · ${ORDER_STATUS_LABELS[status]}`}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
 

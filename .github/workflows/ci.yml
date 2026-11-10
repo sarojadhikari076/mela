@@ -45,6 +45,11 @@ jobs:
       - name: Chromium for the storefront's component tests, which `test` runs
         run: pnpm --filter @mela/web exec playwright install --with-deps chromium
       - run: pnpm turbo run lint typecheck boundaries test build
+      # After `lint`, because type-aware rules read the packages' built types and each app's
+      # generated route types. `pnpm check` and the commit hook run it too; this catches a push
+      # made with `--no-verify`.
+      - name: Fail if any file's lint warnings changed from its recorded count
+        run: pnpm lint:ratchet --check
       - name: Integration tests, with the coverage floors for money, inventory, auth and tenancy
         run: pnpm coverage
       - name: Fail if the API changed without regenerating its contract
@@ -78,7 +83,7 @@ jobs:
       - run: pnpm audit --prod --audit-level high
 
   quality:
-    name: Dead code, duplicates and the lint ratchet
+    name: Dead code and duplicates
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -93,11 +98,6 @@ jobs:
         run: pnpm knip
       - name: Fail if copy-and-paste has grown
         run: pnpm duplicates
-      # `pnpm check` and the commit hook already run this; CI did not, so a push made with
-      # `--no-verify` could raise a file's warning count unnoticed.
-      - run: cp .env.example .env
-      - name: Fail if any file has more lint warnings than its recorded count
-        run: pnpm lint:ratchet --check
 
   browser:
     name: Browser tests (shard ${{ matrix.shard }}/3)

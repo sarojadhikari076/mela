@@ -2,7 +2,6 @@
 
 import {
   Button,
-  Checkbox,
   Description,
   Input,
   Label,
@@ -13,32 +12,17 @@ import {
   TextField,
   toast,
 } from '@heroui/react';
-import { attempt, refundsControllerCreate, refundsControllerQuote } from '@mela/api-client';
-import {
-  refundQuoteSchema,
-  refundSchema,
-  REFUND_REASONS,
-  type OrderDetail,
-  type RefundQuote,
-  type RefundReason,
-} from '@mela/contracts';
+import { attempt, refundsControllerCreate } from '@mela/api-client';
+import { refundSchema, REFUND_REASONS, type OrderDetail, type RefundReason } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { parseAmount } from '@mela/pricing';
 import { ConfirmSheet, Problem, Segmented } from '@mela/ui';
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { REFUND_REASON_LABELS } from '../../lib/labels/order-labels';
 
-const ADMISSION = 'ADMISSION';
-const QUOTE_DELAY_MS = 250;
-const KINDS = [
-  { id: 'FULL', label: 'Everything left' },
-  { id: 'ITEMS', label: 'Choose items' },
-  { id: 'AMOUNT', label: 'An amount' },
-] as const;
-
-type Kind = (typeof KINDS)[number]['id'];
+import { RefundItemFields } from './refund-item-fields';
+import { KINDS, useRefundQuote, type Kind } from './use-refund-quote';
 
 export type SwitchRowProps = {
   label: string;
@@ -79,75 +63,22 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
   const hasUsedTickets = order.tickets.some(({ admittedAt }) => admittedAt !== null);
   const [returnToSale, setReturnToSale] = useState(false);
   const [reason, setReason] = useState<RefundReason>('REQUESTED_BY_CUSTOMER');
-  const [quote, setQuote] = useState<RefundQuote | null>(null);
-  const [quoteProblem, setQuoteProblem] = useState<string | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   // One per form, so a double click, or a retry after a lost answer, refunds once.
   const [clientKey] = useState(() => crypto.randomUUID());
 
-  const tickets = order.tickets.filter(
-    ({ status, isRefunding }) => status === 'VALID' && !isRefunding,
-  );
-  const extras = order.items
-    .filter(({ itemType }) => itemType !== ADMISSION)
-    .map((item) => ({ ...item, left: item.quantity - item.refundedQuantity }))
-    .filter(({ left }) => left > 0);
-
-  const selection = useMemo(() => {
-    if (kind === 'AMOUNT') {
-      const amountMinor = parseAmount(typedAmount);
-
-      // Null is "not a number yet" and zero is "£0.00", and both leave nothing to refund — but
-      // they are different things, and truthiness said so only by accident.
-      return amountMinor !== null && amountMinor > 0 ? { kind, amountMinor } : null;
-    }
-
-    if (kind === 'FULL') {
-      return { kind, includeFees, returnToSale };
-    }
-
-    const items = Object.entries(addOns).flatMap(([orderItemId, text]) => {
-      const quantity = Number(text);
-
-      return Number.isInteger(quantity) && quantity > 0 ? [{ orderItemId, quantity }] : [];
-    });
-
-    return ticketIds.length + items.length > 0
-      ? { kind, ticketIds, items, includeFees, returnToSale }
-      : null;
-  }, [kind, typedAmount, ticketIds, addOns, includeFees, returnToSale]);
-
-  useEffect(() => {
-    if (!selection) {
-      return undefined;
-    }
-
-    let isCurrent = true;
-    const timer = setTimeout(() => {
-      void attempt(() =>
-        refundsControllerQuote({
-          client: browserApi,
-          path: { orgId: organizationId, orderId: order.id },
-          body: selection,
-        }),
-      ).then((result) => {
-        if (isCurrent) {
-          setQuote(result.ok ? refundQuoteSchema.parse(result.data) : null);
-          setQuoteProblem(result.ok ? null : result.message);
-        }
-      });
-    }, QUOTE_DELAY_MS);
-
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [selection, organizationId, order.id]);
-
-  const shownQuote = selection ? quote : null;
-  const shownProblem = selection ? quoteProblem : null;
+  const { selection, shownQuote, shownProblem } = useRefundQuote({
+    organizationId,
+    orderId: order.id,
+    kind,
+    typedAmount,
+    ticketIds,
+    addOns,
+    includeFees,
+    returnToSale,
+  });
   const amount = shownQuote && formatMoney(shownQuote.amount);
 
   async function refund() {
@@ -207,48 +138,13 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
       />
 
       {kind === 'ITEMS' && (
-        <div className="flex flex-col gap-2">
-          {tickets.map(({ id, name, manualCode }) => (
-            <Checkbox
-              key={id}
-              isSelected={ticketIds.includes(id)}
-              onChange={(isSelected) => {
-                setTicketIds((chosen) =>
-                  isSelected ? [...chosen, id] : chosen.filter((ticketId) => ticketId !== id),
-                );
-              }}
-            >
-              <Checkbox.Content>
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                <Label>
-                  {name} <span className="font-mono text-xs text-muted">{manualCode}</span>
-                </Label>
-              </Checkbox.Content>
-            </Checkbox>
-          ))}
-          {extras.map(({ id, name, left }) => (
-            <TextField
-              key={id}
-              fullWidth
-              value={addOns[id] ?? ''}
-              onChange={(value) => {
-                setAddOns((chosen) => ({ ...chosen, [id]: value }));
-              }}
-            >
-              <Label>
-                {name}, how many of {left}
-              </Label>
-              <Input inputMode="numeric" />
-            </TextField>
-          ))}
-          {tickets.length + extras.length === 0 && (
-            <Paragraph size="sm" className="text-muted">
-              Everything on this order has been refunded.
-            </Paragraph>
-          )}
-        </div>
+        <RefundItemFields
+          addOns={addOns}
+          order={order}
+          setAddOns={setAddOns}
+          setTicketIds={setTicketIds}
+          ticketIds={ticketIds}
+        />
       )}
 
       {kind === 'AMOUNT' && (

@@ -8,13 +8,13 @@ import { EventRevenueTable } from '../../../components/orders/event-revenue-tabl
 import { FinanceDownload } from '../../../components/orders/finance-download';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { describeRange, readSalesRange } from '../../../lib/sales-range';
+import { getEventDirectory } from '../../../lib/server/event-directory';
 import {
-  getActiveMembership,
-  getEventDirectory,
   getOrganizationSales,
   getOrganizationTrend,
   getSalesByEvent,
-} from '../../../lib/server/session';
+} from '../../../lib/server/sales';
+import { getActiveMembership } from '../../../lib/server/session';
 import { Kpi, KpiGroup } from '../../../shared/charts/kpi';
 import { RangeTabs } from '../../../shared/charts/range-tabs';
 import { SalesChart } from '../../../shared/charts/sales-chart';

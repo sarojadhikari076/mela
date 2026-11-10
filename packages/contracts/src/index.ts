@@ -12,6 +12,7 @@ export * from './gate-rules.js';
 export * from './guests.js';
 export * from './checkout.js';
 export * from './countries.js';
+export * from './currency.js';
 export * from './email-suggestion.js';
 export * from './event.js';
 export * from './health.js';

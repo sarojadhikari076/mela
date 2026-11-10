@@ -8,11 +8,8 @@ import { HOME_TIME_ZONE, formatDate, formatDateTime } from '@mela/i18n';
 import type { Metadata, Route } from 'next';
 import NextLink from 'next/link';
 
-import {
-  PlatformRoleSelect,
-  UserActions,
-} from '../../../../../components/platform/platform-actions';
-import { AuditSentence } from '../../../../../components/platform/platform-tables';
+import { AuditSentence } from '../../../../../components/platform/platform-audit-table';
+import { PlatformRoleSelect, UserActions } from '../../../../../components/platform/user-actions';
 import { getPlatformUser } from '../../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../../lib/server/session';
 import { Panel } from '../../../../../shared/panel';

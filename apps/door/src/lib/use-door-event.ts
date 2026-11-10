@@ -19,6 +19,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
+import { deviceId } from './device-id';
+import { isUnreachable, problemOf } from './door-reply';
 import {
   applyManifest,
   applySync,
@@ -27,13 +29,13 @@ import {
   rememberAdmission,
   type DoorState,
 } from './door-state';
-import { forget, seal, unseal } from './vault';
+import { useDoorVault } from './use-door-vault';
+import { unseal } from './vault';
 import { ticketIdFrom } from './verify';
 
 /** Often enough that two doors rarely disagree, and rarely enough to spare a weak signal. */
 const SYNC_EVERY_MS = 15_000;
 const SYNC_TIMEOUT_MS = 20_000;
-const DEVICE_KEY = 'mela-door-device';
 
 export type ScanInput = { credential: string } | { ticketId: string };
 
@@ -41,36 +43,6 @@ export type ScanAnswer =
   { kind: 'result'; result: ScanResult; isOffline: boolean } | { kind: 'problem'; message: string };
 
 export type EventStatus = 'loading' | 'ready' | 'removed' | 'unavailable';
-
-type Reply = { response?: Response; error?: unknown };
-
-/** A missing response means the network failed, which is when scanning carries on offline. */
-const isUnreachable = ({ response }: Reply) => !response || response.status >= 500;
-
-function problemOf({ error, response }: Reply): string {
-  const title = (error as { title?: string } | undefined)?.title;
-
-  return title ?? `The server said no (${String(response?.status ?? 0)}).`;
-}
-
-/** Names the phone in scans, so staff can tell which device let someone in. */
-function deviceId(): string {
-  try {
-    const known = localStorage.getItem(DEVICE_KEY);
-
-    if (known) {
-      return known;
-    }
-
-    const made = crypto.randomUUID();
-
-    localStorage.setItem(DEVICE_KEY, made);
-
-    return made;
-  } catch {
-    return 'unknown-device';
-  }
-}
 
 type UseDoorEventArgs = {
   organizationId: string;
@@ -90,41 +62,16 @@ export function useDoorEvent({
   onSessionEnded,
 }: UseDoorEventArgs) {
   const vaultName = `event:${organizationId}:${eventId}`;
-  const [state, setState] = useState<DoorState | null>(null);
+  const { state, current, commit, restore, exclusive } = useDoorVault(vaultName);
   const [status, setStatus] = useState<EventStatus>('loading');
   const [isOnline, setIsOnline] = useState(true);
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [serverStats, setServerStats] = useState<CheckinStats | null>(null);
-  const current = useRef<DoorState | null>(null);
-  const chain = useRef<Promise<unknown>>(Promise.resolve());
   const ended = useRef(onSessionEnded);
 
   useEffect(() => {
     ended.current = onSessionEnded;
   });
-
-  const commit = useCallback(
-    async (next: DoorState | null) => {
-      current.current = next;
-      setState(next);
-
-      if (next) {
-        await seal(vaultName, next);
-      } else {
-        await forget(vaultName);
-      }
-    },
-    [vaultName],
-  );
-
-  /** Runs one change after another, so state is never read half-written. */
-  const exclusive = useCallback(<Result>(work: () => Promise<Result>): Promise<Result> => {
-    const run = chain.current.then(work, work);
-
-    chain.current = run.catch(() => undefined);
-
-    return run;
-  }, []);
 
   /** Sends what's queued, then asks for what changed. Either can fail, and the next try picks up. */
   const sync = useCallback(
@@ -196,7 +143,7 @@ export function useDoorEvent({
           setServerStats(checkinStatsSchema.parse(stats.data));
         }
       }),
-    [commit, exclusive, organizationId, eventId],
+    [commit, current, exclusive, organizationId, eventId],
   );
 
   useEffect(() => {
@@ -209,8 +156,7 @@ export function useDoorEvent({
         return;
       }
 
-      current.current = saved;
-      setState(saved);
+      restore(saved);
       setStatus(saved ? 'ready' : 'loading');
     }).then(() => (isCurrent ? sync() : undefined));
 
@@ -226,7 +172,7 @@ export function useDoorEvent({
       window.removeEventListener('online', now);
       document.removeEventListener('visibilitychange', now);
     };
-  }, [exclusive, sync, vaultName]);
+  }, [exclusive, restore, sync, vaultName]);
 
   /**
    * The server first, because only it knows about every door. With no answer in a moment, this
@@ -311,7 +257,7 @@ export function useDoorEvent({
 
         return { kind: 'result', result, isOffline: true };
       }),
-    [actorName, commit, exclusive, organizationId, eventId],
+    [actorName, commit, current, exclusive, organizationId, eventId],
   );
 
   /** Only online: undoing on one phone has to reach the others before it means anything. */
@@ -344,7 +290,7 @@ export function useDoorEvent({
 
       return null;
     },
-    [commit, exclusive, organizationId, eventId, sync],
+    [commit, current, exclusive, organizationId, eventId, sync],
   );
 
   const dismissConflicts = useCallback(
@@ -354,7 +300,7 @@ export function useDoorEvent({
           await commit({ ...current.current, conflicts: [] });
         }
       }),
-    [commit, exclusive],
+    [commit, current, exclusive],
   );
 
   return {

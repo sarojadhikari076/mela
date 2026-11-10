@@ -22,13 +22,13 @@ import {
 } from '../../lib/labels/attention-labels';
 import { eventHref } from '../../lib/navigation';
 import { describeRange, rangeLabel, readSalesRange } from '../../lib/sales-range';
+import { getEventDirectory } from '../../lib/server/event-directory';
+import { getOrganizationTrend } from '../../lib/server/sales';
 import {
   getActiveMembership,
   getAttention,
   getCurrentUser,
-  getEventDirectory,
   getOrganizationOrders,
-  getOrganizationTrend,
 } from '../../lib/server/session';
 import { ActionLink } from '../../shared/action-link';
 import { AppLink } from '../../shared/app-link';

@@ -5,7 +5,7 @@ import {
   changePasswordRequestSchema,
   signUpSchema,
 } from '@mela/contracts';
-import { betterAuth } from 'better-auth';
+import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { organization, twoFactor } from 'better-auth/plugins';
@@ -87,6 +87,149 @@ function socialProviders(env: EnvService) {
   };
 }
 
+/** A disabled account's guard, and the account emails each change queues. */
+function databaseHooks(prisma: PrismaService): BetterAuthOptions['databaseHooks'] {
+  return {
+    // Mela staff can disable an account. Its sessions are removed then, and this stops
+    // any new one, whichever way they sign in. Decision 273.
+    session: {
+      create: {
+        before: async ({ userId }) => {
+          const user = await prisma.user.findUnique({
+            where: { id: userId },
+            select: { disabledAt: true },
+          });
+
+          if (user?.disabledAt) {
+            throw new APIError('FORBIDDEN', {
+              code: 'ACCOUNT_DISABLED',
+              message: 'This account is disabled. Contact Mela support.',
+            });
+          }
+        },
+      },
+    },
+    user: {
+      create: {
+        after: (user) => queueAccountEmail(prisma, USER_SIGNED_UP_TOPIC, { userId: user.id }),
+      },
+      update: {
+        after: async (user, context) => {
+          if (context && TWO_FACTOR_PATHS.includes(context.path)) {
+            await queueAccountEmail(prisma, TWO_FACTOR_CHANGED_TOPIC, {
+              userId: user.id,
+              isEnabled: user.twoFactorEnabled === true,
+              at: new Date().toISOString(),
+            });
+          }
+        },
+      },
+    },
+    account: {
+      // Only a change while signed in. A reset sends the same email from `onPasswordReset`.
+      update: {
+        after: async ({ userId, providerId }, context) => {
+          if (context?.path === CHANGE_PASSWORD_PATH && providerId === 'credential') {
+            await queuePasswordChanged(prisma, userId);
+          }
+        },
+      },
+      // A sign-up with Google makes an account too. The worker tells the two apart by age.
+      create: {
+        after: async ({ userId, providerId, createdAt }) => {
+          if (isSocialProvider(providerId)) {
+            await queueAccountEmail(prisma, SIGN_IN_METHOD_CHANGED_TOPIC, {
+              userId,
+              provider: providerId,
+              isConnected: true,
+              at: createdAt.toISOString(),
+            });
+          }
+        },
+      },
+      delete: {
+        after: async ({ userId, providerId }) => {
+          if (isSocialProvider(providerId)) {
+            await queueAccountEmail(prisma, SIGN_IN_METHOD_CHANGED_TOPIC, {
+              userId,
+              provider: providerId,
+              isConnected: false,
+              at: new Date().toISOString(),
+            });
+          }
+        },
+      },
+    },
+  };
+}
+
+function rateLimit(redis: RedisService, env: EnvService): BetterAuthOptions['rateLimit'] {
+  return {
+    enabled: env.get('RATE_LIMITS') === 'on',
+    customStorage: createRateLimitStorage(redis),
+    customRules: {
+      '/sign-in/email': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
+      '/sign-up/email': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_UP_LIMIT },
+      '/sign-in/social': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
+      '/request-password-reset': {
+        window: RATE_LIMIT_WINDOW_SECONDS,
+        max: PASSWORD_RESET_LIMIT,
+      },
+      '/reset-password': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
+      // The current password is checked here, so it's guessable like sign-in.
+      [CHANGE_PASSWORD_PATH]: { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
+      '/two-factor/verify-totp': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
+      '/two-factor/verify-backup-code': {
+        window: RATE_LIMIT_WINDOW_SECONDS,
+        max: TWO_FACTOR_LIMIT,
+      },
+      '/two-factor/enable': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
+      '/two-factor/disable': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
+    },
+  };
+}
+
+/** Rules Better Auth can't know: which of its routes stay closed, and the shared schemas. */
+function requestRules() {
+  return createAuthMiddleware((context) => {
+    let rewritten: { context: typeof context } | undefined;
+
+    // The organizations module owns these rules, so only this session setting stays open.
+    if (context.path.startsWith('/organization/') && context.path !== SET_ACTIVE_PATH) {
+      throw new APIError('NOT_FOUND');
+    }
+
+    // Better Auth doesn't know the shared schema, so its rules are applied here.
+    if (context.path === '/sign-up/email' && !signUpSchema.safeParse(context.body).success) {
+      throw new APIError('UNPROCESSABLE_ENTITY', {
+        code: 'VALIDATION_FAILED',
+        message: 'The request is not valid',
+      });
+    }
+
+    // Whoever might know the old password is signed out, whatever the client asked for, as
+    // a reset does. Decision 261.
+    if (context.path === CHANGE_PASSWORD_PATH) {
+      const parsed = changePasswordRequestSchema.safeParse(context.body);
+
+      if (!parsed.success) {
+        throw new APIError('UNPROCESSABLE_ENTITY', {
+          code: parsed.error.issues.some(({ message }) => message.startsWith('Choose'))
+            ? 'PASSWORD_UNCHANGED'
+            : 'VALIDATION_FAILED',
+          message: 'The request is not valid',
+        });
+      }
+
+      rewritten = {
+        context: { ...context, body: { ...parsed.data, revokeOtherSessions: true } },
+      };
+    }
+
+    return Promise.resolve(rewritten);
+  });
+}
+
 export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvService) {
   return betterAuth({
     appName: 'Mela',
@@ -125,78 +268,7 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     },
     socialProviders: socialProviders(env),
     // Each runs after Better Auth's write commits, and only queues an email. Decision 257.
-    databaseHooks: {
-      // Mela staff can disable an account. Its sessions are removed then, and this stops
-      // any new one, whichever way they sign in. Decision 273.
-      session: {
-        create: {
-          before: async ({ userId }) => {
-            const user = await prisma.user.findUnique({
-              where: { id: userId },
-              select: { disabledAt: true },
-            });
-
-            if (user?.disabledAt) {
-              throw new APIError('FORBIDDEN', {
-                code: 'ACCOUNT_DISABLED',
-                message: 'This account is disabled. Contact Mela support.',
-              });
-            }
-          },
-        },
-      },
-      user: {
-        create: {
-          after: (user) => queueAccountEmail(prisma, USER_SIGNED_UP_TOPIC, { userId: user.id }),
-        },
-        update: {
-          after: async (user, context) => {
-            if (context && TWO_FACTOR_PATHS.includes(context.path)) {
-              await queueAccountEmail(prisma, TWO_FACTOR_CHANGED_TOPIC, {
-                userId: user.id,
-                isEnabled: user.twoFactorEnabled === true,
-                at: new Date().toISOString(),
-              });
-            }
-          },
-        },
-      },
-      account: {
-        // Only a change while signed in. A reset sends the same email from `onPasswordReset`.
-        update: {
-          after: async ({ userId, providerId }, context) => {
-            if (context?.path === CHANGE_PASSWORD_PATH && providerId === 'credential') {
-              await queuePasswordChanged(prisma, userId);
-            }
-          },
-        },
-        // A sign-up with Google makes an account too. The worker tells the two apart by age.
-        create: {
-          after: async ({ userId, providerId, createdAt }) => {
-            if (isSocialProvider(providerId)) {
-              await queueAccountEmail(prisma, SIGN_IN_METHOD_CHANGED_TOPIC, {
-                userId,
-                provider: providerId,
-                isConnected: true,
-                at: createdAt.toISOString(),
-              });
-            }
-          },
-        },
-        delete: {
-          after: async ({ userId, providerId }) => {
-            if (isSocialProvider(providerId)) {
-              await queueAccountEmail(prisma, SIGN_IN_METHOD_CHANGED_TOPIC, {
-                userId,
-                provider: providerId,
-                isConnected: false,
-                at: new Date().toISOString(),
-              });
-            }
-          },
-        },
-      },
-    },
+    databaseHooks: databaseHooks(prisma),
     // Reset tokens, 2FA challenges and trusted devices are kept as hashes, so a copy of the
     // database can't be used to take over an account.
     verification: { storeIdentifier: 'hashed' },
@@ -211,68 +283,8 @@ export function createAuth(prisma: PrismaService, redis: RedisService, env: EnvS
     },
     // On wherever ours are: everywhere deployed, and off locally, where every browser test signs in
     // from one address. Better Auth's own default is production only.
-    rateLimit: {
-      enabled: env.get('RATE_LIMITS') === 'on',
-      customStorage: createRateLimitStorage(redis),
-      customRules: {
-        '/sign-in/email': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
-        '/sign-up/email': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_UP_LIMIT },
-        '/sign-in/social': { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
-        '/request-password-reset': {
-          window: RATE_LIMIT_WINDOW_SECONDS,
-          max: PASSWORD_RESET_LIMIT,
-        },
-        '/reset-password': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
-        // The current password is checked here, so it's guessable like sign-in.
-        [CHANGE_PASSWORD_PATH]: { window: RATE_LIMIT_WINDOW_SECONDS, max: SIGN_IN_LIMIT },
-        '/two-factor/verify-totp': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
-        '/two-factor/verify-backup-code': {
-          window: RATE_LIMIT_WINDOW_SECONDS,
-          max: TWO_FACTOR_LIMIT,
-        },
-        '/two-factor/enable': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
-        '/two-factor/disable': { window: RATE_LIMIT_WINDOW_SECONDS, max: TWO_FACTOR_LIMIT },
-      },
-    },
-    hooks: {
-      before: createAuthMiddleware((context) => {
-        let rewritten: { context: typeof context } | undefined;
-
-        // The organizations module owns these rules, so only this session setting stays open.
-        if (context.path.startsWith('/organization/') && context.path !== SET_ACTIVE_PATH) {
-          throw new APIError('NOT_FOUND');
-        }
-
-        // Better Auth doesn't know the shared schema, so its rules are applied here.
-        if (context.path === '/sign-up/email' && !signUpSchema.safeParse(context.body).success) {
-          throw new APIError('UNPROCESSABLE_ENTITY', {
-            code: 'VALIDATION_FAILED',
-            message: 'The request is not valid',
-          });
-        }
-
-        // Whoever might know the old password is signed out, whatever the client asked for, as
-        // a reset does. Decision 261.
-        if (context.path === CHANGE_PASSWORD_PATH) {
-          const parsed = changePasswordRequestSchema.safeParse(context.body);
-
-          if (!parsed.success) {
-            throw new APIError('UNPROCESSABLE_ENTITY', {
-              code: parsed.error.issues.some(({ message }) => message.startsWith('Choose'))
-                ? 'PASSWORD_UNCHANGED'
-                : 'VALIDATION_FAILED',
-              message: 'The request is not valid',
-            });
-          }
-
-          rewritten = {
-            context: { ...context, body: { ...parsed.data, revokeOtherSessions: true } },
-          };
-        }
-
-        return Promise.resolve(rewritten);
-      }),
-    },
+    rateLimit: rateLimit(redis, env),
+    hooks: { before: requestRules() },
     plugins: [
       organization(),
       // An authenticator app, with backup codes. Email codes stay off: they'd only be as safe as

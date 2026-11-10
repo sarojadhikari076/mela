@@ -10,6 +10,7 @@ import { SalesService } from './application/sales.service.js';
 import { GuestOrdersRepository } from './infrastructure/guest-orders.repository.js';
 import { OrdersReaderRepository } from './infrastructure/orders-reader.repository.js';
 import { OrdersRepository } from './infrastructure/orders.repository.js';
+import { SalesReaderRepository } from './infrastructure/sales-reader.repository.js';
 
 @Module({
   imports: [EventsModule],
@@ -18,6 +19,7 @@ import { OrdersRepository } from './infrastructure/orders.repository.js';
     GuestOrdersRepository,
     OrderChangesService,
     OrdersReaderRepository,
+    SalesReaderRepository,
     OrdersRepository,
     OrdersService,
     OrderTimeline,

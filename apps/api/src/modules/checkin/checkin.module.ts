@@ -11,6 +11,7 @@ import { CheckinService } from './application/checkin.service.js';
 import { DoorEventsService } from './application/door-events.service.js';
 import { GatesService } from './application/gates.service.js';
 import { ManifestService } from './application/manifest.service.js';
+import { ScanJudge } from './application/scan-judge.js';
 import { StaffService } from './application/staff.service.js';
 import { GatesRepository } from './infrastructure/gates.repository.js';
 import { ScansRepository } from './infrastructure/scans.repository.js';
@@ -20,6 +21,7 @@ import { ScansRepository } from './infrastructure/scans.repository.js';
   controllers: [CheckinController, DoorController],
   providers: [
     CheckinService,
+    ScanJudge,
     DoorEventsService,
     GatesRepository,
     GatesService,

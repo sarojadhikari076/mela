@@ -14,7 +14,7 @@ import { MediaService, type ImageCopy } from '../../media/index.js';
 import { PromoCodesService, type PromoCodeRecord } from '../../promotions/index.js';
 import { shiftDate } from '../domain/event-copy.js';
 import type { OptionGroupRecord } from '../infrastructure/option-groups.repository.js';
-import type { TicketTypeRecord } from '../infrastructure/ticket-types.repository.js';
+import type { TicketTypeRecord } from '../infrastructure/ticket-type-rows.js';
 
 // One statement per row, so a large festival needs longer than the default 5 seconds.
 const COPY_TIMEOUT_MS = 30_000;

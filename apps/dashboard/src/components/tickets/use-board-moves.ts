@@ -5,27 +5,19 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
-  type Announcements,
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { toast } from '@heroui/react';
-import {
-  attempt,
-  ticketCategoriesControllerReorder,
-  ticketTypesControllerMove,
-} from '@mela/api-client';
 import type { CategoryView } from '@mela/contracts';
 import { useRef, useState, type KeyboardEvent } from 'react';
 
-import { browserApi } from '../../lib/browser/browser-api';
 import type { BoardTicket } from '../../lib/ticket-timing';
 
+import { boardAnnouncements } from './board-announcements';
 import { focusHandle, toColumns, type Column } from './board-columns';
-
-const UNSAVED = "We couldn't save that, so it's back where it was.";
+import { useBoardSaves } from './use-board-saves';
 
 type Dragged = { type: 'card'; ticket: BoardTicket } | { type: 'column'; column: Column } | null;
 
@@ -45,7 +37,7 @@ export function useBoardMoves(
   const [dragged, setDragged] = useState<Dragged>(null);
   const [announcement, setAnnouncement] = useState('');
   const beforeDrag = useRef(columns);
-  const saves = useRef(Promise.resolve());
+  const { commitMove, commitColumnOrder } = useBoardSaves({ path, setColumns });
 
   // A refresh from the server replaces anything optimistic.
   if (source.categories !== categories || source.ticketTypes !== ticketTypes) {
@@ -59,28 +51,7 @@ export function useBoardMoves(
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
   );
 
-  const nameOf = (id: string | number): string => {
-    const column = columns.find(({ category }) => category.id === id);
-    const ticket = columns.flatMap(({ tickets }) => tickets).find((card) => card.id === id);
-
-    return column?.category.name ?? ticket?.name ?? 'item';
-  };
-
-  const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}.`,
-    onDragOver: ({ active, over }) =>
-      over ? `${nameOf(active.id)} is over ${nameOf(over.id)}.` : undefined,
-    onDragEnd: ({ active, over }) =>
-      over
-        ? `${nameOf(active.id)} dropped on ${nameOf(over.id)}.`
-        : `${nameOf(active.id)} dropped.`,
-    onDragCancel: ({ active }) => `Cancelled. ${nameOf(active.id)} is back where it was.`,
-  };
-
-  /** One at a time, so quick moves reach the server in the order they were made. */
-  function enqueueSave(save: () => Promise<void>) {
-    saves.current = saves.current.then(save);
-  }
+  const announcements = boardAnnouncements(columns);
 
   function findColumn(id: string | number): Column | undefined {
     return columns.find(
@@ -136,60 +107,6 @@ export function useBoardMoves(
         return column;
       }),
     );
-  }
-
-  async function saveMove(id: string, next: Column[], fallback: Column[]) {
-    const column = next.find(({ tickets }) => tickets.some((ticket) => ticket.id === id));
-
-    if (!column) {
-      return;
-    }
-
-    const index = column.tickets.findIndex((ticket) => ticket.id === id);
-    const result = await attempt(
-      () =>
-        ticketTypesControllerMove({
-          client: browserApi,
-          path: { ...path, ticketTypeId: id },
-          body: {
-            categoryId: column.category.id,
-            beforeTicketTypeId: column.tickets[index + 1]?.id ?? null,
-          },
-        }),
-      UNSAVED,
-    );
-
-    if (!result.ok) {
-      setColumns(fallback);
-      toast.danger(result.message);
-    }
-  }
-
-  async function saveColumnOrder(next: Column[], fallback: Column[]) {
-    const result = await attempt(
-      () =>
-        ticketCategoriesControllerReorder({
-          client: browserApi,
-          path,
-          body: { categoryIds: next.map(({ category }) => category.id) },
-        }),
-      UNSAVED,
-    );
-
-    if (!result.ok) {
-      setColumns(fallback);
-      toast.danger(result.message);
-    }
-  }
-
-  function commitMove(id: string, next: Column[], fallback: Column[]) {
-    setColumns(next);
-    enqueueSave(() => saveMove(id, next, fallback));
-  }
-
-  function commitColumnOrder(next: Column[], fallback: Column[]) {
-    setColumns(next);
-    enqueueSave(() => saveColumnOrder(next, fallback));
   }
 
   function onDragEnd({ active, over }: DragEndEvent) {

@@ -2,7 +2,7 @@ import { listPlatformAuditQuerySchema } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
 
-import { AuditTable } from '../../../../components/platform/platform-tables';
+import { AuditTable } from '../../../../components/platform/platform-audit-table';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getPlatformAuditLog } from '../../../../lib/server/platform';
 import { ListPage } from '../../../../shared/data/list-page';

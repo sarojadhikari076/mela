@@ -1,0 +1,42 @@
+'use client';
+
+import { Table } from '@heroui/react';
+import type { Page } from '@mela/contracts';
+import type { ReactNode } from 'react';
+
+import { ListPagination } from './list-pagination';
+
+export const frameClasses = (isPending: boolean) =>
+  `@container/grid min-h-96 flex-1 grid-rows-[minmax(0,1fr)_auto] transition-opacity duration-(--duration-base) ease-move motion-reduce:transition-none ${isPending ? 'opacity-60' : ''}`;
+
+export type EmptyGridProps = {
+  empty: ReactNode;
+  isPending: boolean;
+  page: Omit<Page<unknown>, 'items'>;
+};
+
+/**
+ * **Nothing to show is not a table with no rows in it.** A heading row over an empty list names
+ * columns that have no values under them, and on a phone it is five headings wide in a 358px box,
+ * so it scrolls sideways over nothing.
+ *
+ * Taking the table out is also the only way the message is centred at every width. A table is as
+ * tall as its rows, so an empty one sits at the top of a scroll container that fills the page --
+ * and the fix that works on a desktop, giving the table `h-full` and letting the cell's
+ * `vertical-align` do the rest, does nothing in card mode, where `globals.css` has already made
+ * the table and its body `display: block` and left no table box for a percentage height to
+ * resolve against. That is why this looked right on a laptop and wrong on a phone.
+ *
+ * The frame, the footer and the pager stay, so a list does not change shape between one row and
+ * none.
+ */
+export function EmptyGrid({ empty, isPending, page }: EmptyGridProps) {
+  return (
+    <Table aria-busy={isPending} className={frameClasses(isPending)}>
+      <div className="flex min-h-0 items-center justify-center p-6">{empty}</div>
+      <Table.Footer>
+        <ListPagination page={page.page} pageSize={page.pageSize} total={page.total} />
+      </Table.Footer>
+    </Table>
+  );
+}

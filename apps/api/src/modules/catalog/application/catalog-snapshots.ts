@@ -5,10 +5,8 @@ import {
   OptionGroupsRepository,
   type OptionGroupRecord,
 } from '../infrastructure/option-groups.repository.js';
-import {
-  TicketTypesRepository,
-  type TicketTypeRecord,
-} from '../infrastructure/ticket-types.repository.js';
+import type { TicketTypeRecord } from '../infrastructure/ticket-type-rows.js';
+import { TicketTypesRepository } from '../infrastructure/ticket-types.repository.js';
 
 /**
  * Everything an event's ticket views, prices and baskets are built from. A sales state depends on

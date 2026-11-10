@@ -1,15 +1,7 @@
 import type { BrandColorId } from '@mela/contracts';
 
-import {
-  Actions,
-  Block,
-  Button,
-  Callout,
-  Details,
-  Eyebrow,
-  Heading,
-  Paragraph,
-} from '../components/blocks.js';
+import { Actions, Button } from '../components/actions.js';
+import { Block, Callout, Details, Eyebrow, Heading, Paragraph } from '../components/blocks.js';
 import { EmailLayout, type EmailSite } from '../components/layout.js';
 import { COLORS } from '../components/theme.js';
 

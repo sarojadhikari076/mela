@@ -7,7 +7,8 @@ import { useState } from 'react';
 
 import { buildEventPage } from '../../lib/event-preview';
 
-import { EventForm, toFormValues, type EventFormValues } from './event-form';
+import { EventForm } from './event-form';
+import { toFormValues, type EventFormValues } from './event-form-values';
 
 type Pane = 'edit' | 'preview';
 

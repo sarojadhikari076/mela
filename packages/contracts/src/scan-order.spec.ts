@@ -25,7 +25,7 @@ import { SCAN_ADMISSION_ORDER, SCAN_DECISION_ORDER } from './scan-order.js';
  * keeps honest through `Record<ScanOutcome, …>` in the door app.
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SERVER = join(HERE, '../../../apps/api/src/modules/checkin/application/checkin.service.ts');
+const SERVER = join(HERE, '../../../apps/api/src/modules/checkin/application/scan-judge.ts');
 const DOOR = join(HERE, '../../../apps/door/src/lib/door-state.ts');
 
 /**

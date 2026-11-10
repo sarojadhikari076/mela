@@ -1,39 +1,26 @@
 'use client';
 
-import { ArrowUpFromLine, Ellipsis, Pencil, PersonPlus, PersonXmark } from '@gravity-ui/icons';
-import {
-  Button,
-  Chip,
-  DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
-  Label,
-  toast,
-} from '@heroui/react';
+import { ArrowUpFromLine, PersonPlus } from '@gravity-ui/icons';
+import { Button, toast } from '@heroui/react';
 import { attempt, guestsControllerExportGuests, guestsControllerRevoke } from '@mela/api-client';
 import { fullName, GUEST_STATUSES, type GuestList, type GuestView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
-import { Breakable, EmptyState } from '@mela/ui';
+import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
-import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
+import { DataGrid } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
 import { ListPage } from '../../shared/data/list-page';
 import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar, ToolbarLabel } from '../../shared/data/list-toolbar';
 import { OrderDrawer, useOpenOrder } from '../orders/order-drawer';
 
+import { guestColumns, STATUS_LABELS } from './guest-columns';
 import { GuestDrawer, type GuestTicket } from './guest-drawer';
 import { GuestImportDrawer } from './guest-import-drawer';
-
-const STATUS_LABELS: Record<GuestView['status'], string> = {
-  ACTIVE: 'On the list',
-  REVOKED: 'Revoked',
-};
 
 const STATUS_FILTER = {
   param: 'status',
@@ -127,111 +114,15 @@ export function GuestsManager({
         </Button>
       </>
     );
-
-  const columns: DataColumn<GuestView>[] = [
-    {
-      id: 'name',
-      header: 'Guest',
-      isRowHeader: true,
-      cell: (guest) => (
-        <>
-          <span className="font-medium">{fullName(guest)}</span>
-          {guest.email && (
-            <Breakable className="on-card-hidden block text-xs text-muted" value={guest.email} />
-          )}
-          {guest.note && (
-            <span className="block text-xs whitespace-normal text-muted">{guest.note}</span>
-          )}
-        </>
-      ),
+  const columns = guestColumns({
+    canEdit,
+    onEdit: (guest) => {
+      setEditing({ guest });
     },
-    {
-      id: 'ticket',
-      card: 'meta',
-      header: 'Tickets',
-      cell: ({ quantity, ticketName }) => (
-        <span className="whitespace-normal">
-          {quantity} × {ticketName}
-        </span>
-      ),
+    onRevoke: (guest) => {
+      setRevoking(guest);
     },
-    {
-      id: 'checkedIn',
-      card: 'meta',
-      header: 'Arrived',
-      from: 'roomy',
-      cell: ({ checkedIn, quantity }) => (
-        <span className="tabular-nums">
-          {formatCount(checkedIn)}
-          <span className="text-muted"> of {formatCount(quantity)}</span>
-        </span>
-      ),
-    },
-    {
-      id: 'source',
-      card: 'off',
-      header: 'Added',
-      from: 'wide',
-      cell: ({ importName, isEmailed }) => (
-        <span className="text-sm whitespace-normal">
-          {importName ?? 'By hand'}
-          {isEmailed && <span className="block text-xs text-muted">Emailed</span>}
-        </span>
-      ),
-    },
-    {
-      id: 'status',
-      card: 'state',
-      header: 'Status',
-      cell: ({ status }) => (
-        <Chip color={status === 'ACTIVE' ? 'success' : 'default'} size="sm" variant="soft">
-          {STATUS_LABELS[status]}
-        </Chip>
-      ),
-    },
-    {
-      id: 'actions',
-      header: 'Actions',
-      isHeaderHidden: true,
-      align: 'end',
-      cell: (guest) =>
-        canEdit &&
-        guest.status === 'ACTIVE' && (
-          <DropdownRoot>
-            <Button
-              isIconOnly
-              aria-label={`Actions for ${fullName(guest)}`}
-              size="sm"
-              variant="ghost"
-            >
-              <Ellipsis aria-hidden />
-            </Button>
-            <DropdownPopover>
-              <DropdownMenu
-                aria-label={`Actions for ${fullName(guest)}`}
-                disabledKeys={guest.checkedIn > 0 ? ['revoke'] : []}
-                onAction={(key) => {
-                  if (key === 'edit') {
-                    setEditing({ guest });
-                  } else {
-                    setRevoking(guest);
-                  }
-                }}
-              >
-                <DropdownItem id="edit" textValue="Edit">
-                  <Pencil aria-hidden />
-                  <Label>Edit</Label>
-                </DropdownItem>
-                <DropdownItem id="revoke" textValue="Take off the list" variant="danger">
-                  <PersonXmark aria-hidden />
-                  <Label>Take off the list</Label>
-                </DropdownItem>
-              </DropdownMenu>
-            </DropdownPopover>
-          </DropdownRoot>
-        ),
-    },
-  ];
+  });
 
   return (
     <ListPage aria-label="Guest list">

@@ -2,7 +2,7 @@ import { Card, Skeleton } from '@heroui/react';
 import type { ReactNode } from 'react';
 
 import { KpiGroup, type KpiGroupProps } from './charts/kpi';
-import { DataGridSkeleton } from './data/data-grid';
+import { DataGridSkeleton } from './data/data-grid-skeleton';
 import { PageFill } from './shell/page-fill';
 
 const CARD_COUNT = 6;
