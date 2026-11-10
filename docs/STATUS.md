@@ -12,39 +12,31 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**CI was red on `main`, and it was a real bug rather than the load flake (412).** The sheets (410)
-and the page rail (411) went up in one push, so `page-rail.spec.ts` ran in CI for the first time
-and failed: `/audience` never became `?page=2`.
+**A second, whole-repository quality pass is under way**, at the owner's request: every file read,
+area by area, in dependency order — database, shared packages, API, dashboard, storefront, door,
+then infra, CI and docs. Each area is fixed and committed before the next. Doc 18 holds what the
+first pass settled; nothing it rejected is reopened.
 
-**A live beat was eating the navigation.** `LiveProvider` reads the page again with
-`router.refresh()`, which refetches from the **root** and is therefore a new transition, and Next
-writes the new address only once React commits. **One beat is not the bug** -- measured with the
-guard removed, a single signal cost the navigation one round trip, 7.9s against 5.4s, and it still
-landed. A *stream* of beats, while each refetch outlasts `REFRESH_GAP_MS` (both 3s), means nothing
-ever commits and the address never changes at all. **CI supplied the stream for free:** 3 spec
-files run side by side on one organisation, so another file's orders were real signals.
+**Done so far, all local, nothing pushed:**
 
-**The beat now gives way to the person.** It asks the page rail's counter -- `isBusy`, not
-`isShowing`, whose two thresholds would both answer wrongly -- and takes the next clear moment
-through `whenIdle`. Nothing is lost by waiting: a navigation is itself a server render.
+- **Database (413).** Migration `20261110090000_tenant_keys_and_vocabulary_checks`: four foreign
+  keys now carry the tenant, CHECKs hold `scan.result`, `scan.method` and `webhook_event.status`,
+  two missing indexes added, one redundant index dropped, `checkout_status` renamed to match the
+  other enums. **It runs on the next deploy.** Applied to the dev database already.
 
-**The regression test drives the signals itself**, over the `mela-live:<org id>`
-`BroadcastChannel` `connectLive` already uses. Verified both ways: with the guard removed it
-fails with CI's exact error; with it, 11/11 twice, and the full suite 173/174.
-
-**`issues.spec.ts` failed again in the gate and the trace names it** (doc 20): **not** the live
-beat but a drawer control torn down by **its own save** -- three root refreshes 606ms and 373ms
-apart, inside the 3s beat, and a select that went disabled then detached. 412 does not touch it.
+**Still open from before this pass:** `issues.spec.ts` fails in the gate on a drawer control torn
+down by its own save (doc 20); 412's live-beat fix is committed and **not yet pushed**.
 
 **Stage explicit paths, never `git add -A`** (`deb212a`).
 
 ## Next step
 
-**Push, then check CI is green** -- `check`, `coverage`, `test:e2e`, `build` is the gate and is
-what CI runs (407, 408). Then, none of it started: the `issues.spec.ts` suspect above, **the
-oversell gate** (an organiser account on the deployment with **2FA off**, then
-`BUYERS=100 CAPACITY=1 pnpm load:oversell`), **Outlook and Apple Mail**, and **LCP**, which misses
-2.0s. **Going public waits on the name** (doc 16's trademark question). **Doc 16: 13 blockers.**
+**Continue the pass at the shared packages**, then the API module by module. When every area is
+done: `check`, `coverage`, `test:e2e`, `build`, then the owner decides when to push. Still waiting
+behind it, none started: the `issues.spec.ts` suspect, **the oversell gate** (an organiser account
+on the deployment with **2FA off**, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), **Outlook
+and Apple Mail**, and **LCP**, which misses 2.0s. **Going public waits on the name** (doc 16's
+trademark question). **Doc 16: 13 blockers.**
 
 ## The deployment
 
@@ -71,9 +63,9 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
+- Whole-repository pass, database area: tenant-pinned foreign keys, vocabulary CHECKs, two
+  indexes. 413.
 - Found why CI went red on the sheets push and fixed it: a live beat no longer throws away a
   navigation the person asked for. 412.
 - A **page rail** under the header says a page is coming: indeterminate per 341, fed by a counted
   registry, silent under 180ms, with `AppLink` the one house anchor. 411.
-- Every dialog, drawer and alert became one HeroUI Sheet: right on a pointer, up from the bottom
-  on a phone, over one media query because HeroUI has no responsive placement. 410.

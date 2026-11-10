@@ -41,6 +41,8 @@ model RefundRun {
 
   // One run per event, and the pair is also what Event's side of the relation points at.
   @@unique([eventId, organizationId])
+  // The target of a refund's composite foreign key.
+  @@unique([id, eventId, organizationId])
   @@index([organizationId])
   @@index([status])
   @@map("refund_run")
@@ -74,11 +76,13 @@ model Refund {
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
 
   order Order      @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  run   RefundRun? @relation(fields: [runId], references: [id], onDelete: Restrict)
+  run   RefundRun? @relation(fields: [runId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict, onUpdate: NoAction)
   event Event      @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@unique([orderId, clientKey])
   @@index([organizationId])
+  // A refund run counts and lists its event's refunds on every step.
+  @@index([eventId, status])
   @@index([runId])
   @@map("refund")
 }

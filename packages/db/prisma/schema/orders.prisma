@@ -79,7 +79,7 @@ model Order {
   answers     OrderAnswer[]
   timeline    OrderEvent[]
   event       Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  guestImport GuestImport?   @relation(fields: [guestImportId], references: [id], onDelete: Restrict)
+  guestImport GuestImport?   @relation(fields: [guestImportId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict, onUpdate: NoAction)
 
   issues Issue[]
 
@@ -186,7 +186,7 @@ model IssuedTicket {
   createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz
 
   event Event     @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  order Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  order Order     @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
   item  OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
   scans Scan[]
 

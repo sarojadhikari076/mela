@@ -15,6 +15,8 @@ model Gate {
   event Event  @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   scans Scan[]
 
+  // The target of a scan's composite foreign key, so a scan can't name another event's gate.
+  @@unique([id, eventId, organizationId])
   @@index([eventId])
   @@index([organizationId])
   @@map("gate")
@@ -29,6 +31,7 @@ model Scan {
   ticketId       String    @map("ticket_id") @db.Uuid
   occurrenceId   String    @map("occurrence_id") @db.Uuid
   gateId         String?   @map("gate_id") @db.Uuid
+  // One of SCAN_OUTCOMES in packages/contracts, and QR or MANUAL. Checks in the migration hold both.
   result         String
   method         String
   actorName      String    @map("actor_name")
@@ -46,7 +49,7 @@ model Scan {
   updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   ticket     IssuedTicket @relation(fields: [ticketId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  gate       Gate?        @relation(fields: [gateId], references: [id], onDelete: Restrict)
+  gate       Gate?        @relation(fields: [gateId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict, onUpdate: NoAction)
   event      Event        @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
   occurrence Occurrence   @relation(fields: [occurrenceId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict)
 

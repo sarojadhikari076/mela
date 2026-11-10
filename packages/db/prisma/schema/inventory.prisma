@@ -36,8 +36,8 @@ model InventoryPool {
   @@map("inventory_pool")
 }
 
-// Capacity reserved for one checkout from one pool. Checkouts arrive in a later slice, which
-// adds the foreign key on checkout_id.
+// Capacity reserved for one checkout from one pool. `checkout_id` has no foreign key on purpose:
+// a closed checkout is deleted after 30 days, and the hold is the record of what it reserved.
 model Hold {
   id             String     @id @default(uuid(7)) @db.Uuid
   organizationId String     @map("organization_id") @db.Uuid

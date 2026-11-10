@@ -8,6 +8,8 @@ enum CheckoutStatus {
   CANCELLED
   // Paid after the tickets had gone, so the money went back.
   REFUNDED
+
+  @@map("checkout_status")
 }
 
 model Checkout {

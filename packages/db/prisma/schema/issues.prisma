@@ -91,6 +91,8 @@ model Issue {
   @@index([organizationId, status, lastActivityAt(sort: Desc)])
   @@index([eventId, status])
   @@index([orderId])
+  // Linking a lost report to a found item clears whatever else pointed at either.
+  @@index([relatedIssueId])
   @@map("issue")
 }
 

@@ -219,7 +219,16 @@ export const RATCHETED = {
 };
 
 export const base = defineConfig(
-  globalIgnores(['**/dist/**', '**/.next/**', '**/coverage/**', '**/generated/**']),
+  // Build and test output. `test-results` is here because opening a Playwright trace unpacks the
+  // page's own sources into it, and a failed run would then fail the next lint as well.
+  globalIgnores([
+    '**/dist/**',
+    '**/.next/**',
+    '**/coverage/**',
+    '**/generated/**',
+    '**/test-results/**',
+    '**/playwright-report/**',
+  ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {

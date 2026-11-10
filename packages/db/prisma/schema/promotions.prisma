@@ -67,7 +67,8 @@ model PromoCodeTicket {
   @@map("promo_code_ticket")
 }
 
-// One order's use of a code. Checkouts arrive in a later slice, which adds the foreign key.
+// One order's use of a code. `checkout_id` has no foreign key on purpose: a closed checkout is
+// deleted after 30 days, and a confirmed redemption has to outlive it to keep the limits true.
 model PromoRedemption {
   id             String                @id @default(uuid(7)) @db.Uuid
   organizationId String                @map("organization_id") @db.Uuid

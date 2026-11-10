@@ -19,6 +19,8 @@ model GuestImport {
   orders Order[]
 
   @@unique([eventId, clientKey])
+  // The target of an order's composite foreign key.
+  @@unique([id, eventId, organizationId])
   @@index([organizationId])
   @@map("guest_import")
 }

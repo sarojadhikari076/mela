@@ -16,7 +16,6 @@ model PlatformAuditEntry {
   ip          String?
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  @@index([id(sort: Desc)])
   @@index([targetId])
   @@map("platform_audit_entry")
 }
