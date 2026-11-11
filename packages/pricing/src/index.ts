@@ -5,6 +5,8 @@ export {
   platformFeePerTicket,
   PRICING_VERSION,
   quoteTicket,
+  FEE_SCHEDULES,
+  feeScheduleFor,
   STANDARD_FEE_SCHEDULE,
   type Discount,
   type FeeMode,

@@ -21,6 +21,7 @@ export default async function EventOptionsPage({ params }: EventRouteProps) {
     <OptionGroupsManager
       organizationId={organization.id}
       eventId={event.id}
+      currency={event.currency}
       groups={groups}
       ticketNames={Object.fromEntries(ticketTypes.map(({ id, name }) => [id, name]))}
       canEdit={roleCan(organization.role, 'write', 'Event')}

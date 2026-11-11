@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { SUPPORTED_CURRENCIES } from './currency.js';
+import { LARGEST_PRICE_MINOR, priceLimits, SUPPORTED_CURRENCIES } from './currency.js';
 
 export const FEE_MODES = ['ABSORB', 'PASS_ON'] as const;
 export const TICKET_KINDS = ['PAID', 'FREE', 'DONATION'] as const;
@@ -42,8 +42,6 @@ export const OPTION_GROUP_TYPES = ['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TEXT'] a
 export const OPTION_GROUP_SCOPES = ['PER_ITEM', 'PER_ORDER'] as const;
 
 /** Stripe's minimum charge is lower, but a cheaper paid ticket would be mostly fees. */
-export const MIN_PAID_PRICE_MINOR = 50;
-export const MAX_PRICE_MINOR = 1_000_000;
 export const MAX_POOL_CAPACITY = 1_000_000;
 export const MAX_POOLS_PER_TICKET_TYPE = 10;
 export const MAX_CATEGORIES_PER_EVENT = 30;
@@ -162,7 +160,7 @@ export const ticketTypeInputSchema = z
     visibility: z.enum(TICKET_VISIBILITIES),
     kind: z.enum(TICKET_KINDS),
     /** The price, or the smallest amount accepted for a donation ticket. */
-    priceMinor: z.number().int().min(0).max(MAX_PRICE_MINOR),
+    priceMinor: z.number().int().min(0).max(LARGEST_PRICE_MINOR),
     currency: z.enum(SUPPORTED_CURRENCIES),
     /** How many of this ticket can be sold, on top of any shared pools. */
     ownCapacity: z.number().int().min(0).max(MAX_POOL_CAPACITY).nullable(),
@@ -191,9 +189,14 @@ export const ticketTypeInputSchema = z
     path: ['priceMinor'],
     message: 'A free ticket has no price',
   })
-  .refine(({ kind, priceMinor }) => kind !== 'PAID' || priceMinor >= MIN_PAID_PRICE_MINOR, {
+  .refine(
+    ({ kind, priceMinor, currency }) =>
+      kind !== 'PAID' || priceMinor >= priceLimits(currency).minPaidMinor,
+    { path: ['priceMinor'], message: 'Charge at least the minimum price' },
+  )
+  .refine(({ priceMinor, currency }) => priceMinor <= priceLimits(currency).maxMinor, {
     path: ['priceMinor'],
-    message: 'Charge at least the minimum price',
+    message: 'Use a lower price',
   })
   .refine(({ ownCapacity, poolIds }) => ownCapacity !== null || poolIds.length > 0, {
     path: ['ownCapacity'],
@@ -267,24 +270,26 @@ export const ticketTypeSchema = z.object({
 /** In board order: by category, then by position within it. */
 export const ticketTypeListSchema = z.object({ items: z.array(ticketTypeSchema) });
 
-export const optionChoiceInputSchema = z.strictObject({
-  /** Null for a new choice. Sending the id keeps the choice's stock when the group is saved. */
-  id: z.uuid().nullable(),
-  name: nameSchema,
-  /** Added to the item's price. Discounts belong to promo codes, so it's never negative. */
-  priceChangeMinor: z
-    .number()
-    .int()
-    .min(0)
-    .max(MAX_PRICE_MINOR)
-    .refine(
-      (amount) => amount === 0 || amount >= MIN_PAID_PRICE_MINOR,
-      'Charge nothing, or at least the minimum price',
-    ),
-  currency: z.enum(SUPPORTED_CURRENCIES),
-  /** How many can be chosen across every ticket that offers it. Null means no limit. */
-  capacity: z.number().int().min(0).max(MAX_POOL_CAPACITY).nullable(),
-});
+export const optionChoiceInputSchema = z
+  .strictObject({
+    /** Null for a new choice. Sending the id keeps the choice's stock when the group is saved. */
+    id: z.uuid().nullable(),
+    name: nameSchema,
+    /** Added to the item's price. Discounts belong to promo codes, so it's never negative. */
+    priceChangeMinor: z.number().int().min(0).max(LARGEST_PRICE_MINOR),
+    currency: z.enum(SUPPORTED_CURRENCIES),
+    /** How many can be chosen across every ticket that offers it. Null means no limit. */
+    capacity: z.number().int().min(0).max(MAX_POOL_CAPACITY).nullable(),
+  })
+  .refine(
+    ({ priceChangeMinor: amount, currency }) =>
+      amount === 0 || amount >= priceLimits(currency).minPaidMinor,
+    { path: ['priceChangeMinor'], message: 'Charge nothing, or at least the minimum price' },
+  )
+  .refine(({ priceChangeMinor: amount, currency }) => amount <= priceLimits(currency).maxMinor, {
+    path: ['priceChangeMinor'],
+    message: 'Use a lower price',
+  });
 
 export const optionGroupInputSchema = z
   .strictObject({

@@ -10,7 +10,7 @@ import type {
   TicketTypeList,
   TicketTypeView,
 } from '@mela/contracts';
-import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { feeScheduleFor, quoteTicket } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
 
 import { assertEventCurrency } from '#core/errors/currency-mismatch-error.js';
@@ -93,7 +93,7 @@ function toView({
   const { kind, priceMinor, currency, poolIds, parentIds, releaseAfterId } = record;
   const { minPerOrder, maxPerOrder, maxPerParent, minimumAge, optionGroupIds, imageId } = record;
   const { version } = record;
-  const quote = quoteTicket(priceMinor, feeMode, STANDARD_FEE_SCHEDULE);
+  const quote = quoteTicket(priceMinor, feeMode, feeScheduleFor(currency));
   const ownPool = poolIds.map((poolId) => stock.get(poolId)).find((pool) => pool?.isDedicated);
 
   return {
@@ -247,7 +247,10 @@ export class TicketTypesService {
         const required = optionGroups.filter((group) => optionGroupIds.includes(group.id));
         const unitPrice = priceMinor + cheapestRequiredChange(required, available);
 
-        return [id, quoteTicket(unitPrice, event.feeMode, STANDARD_FEE_SCHEDULE).buyerPaysMinor];
+        return [
+          id,
+          quoteTicket(unitPrice, event.feeMode, feeScheduleFor(event.currency)).buyerPaysMinor,
+        ];
       }),
     );
   }

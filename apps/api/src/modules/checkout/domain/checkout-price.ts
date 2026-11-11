@@ -1,7 +1,7 @@
 import { PROMO_DISCOUNT_TYPES } from '@mela/contracts';
 import {
   calculatePrice,
-  STANDARD_FEE_SCHEDULE,
+  feeScheduleFor,
   type Discount,
   type FeeMode,
   type PriceResult,
@@ -39,7 +39,8 @@ export function priceOf(record: Priced): PriceResult {
     })),
     currency,
     feeMode: feeMode as FeeMode,
-    feeSchedule: STANDARD_FEE_SCHEDULE,
+    // Each currency has its own fee (decision 432); the checkout carries its event's.
+    feeSchedule: feeScheduleFor(currency),
     vatRateBp,
   });
 }

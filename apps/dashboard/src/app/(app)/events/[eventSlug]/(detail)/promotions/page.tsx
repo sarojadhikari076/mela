@@ -41,6 +41,7 @@ export default async function EventPromotionsPage({ params, searchParams }: Even
       batches={batches}
       canEdit={roleCan(organization.role, 'write', 'Event')}
       eventId={event.id}
+      currency={event.currency}
       isFiltered={Boolean(query.q ?? query.state ?? query.batch)}
       organizationId={organization.id}
       page={codes}

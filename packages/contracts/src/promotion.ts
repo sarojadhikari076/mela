@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-import { MAX_PRICE_MINOR } from './catalog.js';
-import { SUPPORTED_CURRENCIES } from './currency.js';
+import { LARGEST_PRICE_MINOR, priceLimits, SUPPORTED_CURRENCIES } from './currency.js';
 import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 
@@ -35,7 +34,7 @@ export const promoCodeTextSchema = z
 const promoTerms = {
   discountType: z.enum(PROMO_DISCOUNT_TYPES),
   /** Basis points for a percentage, or minor units for a fixed amount off each ticket. */
-  value: z.number().int().min(1).max(MAX_PRICE_MINOR),
+  value: z.number().int().min(1).max(LARGEST_PRICE_MINOR),
   currency: z.enum(SUPPORTED_CURRENCIES),
   /** Empty means every ticket. */
   ticketTypeIds: z
@@ -53,6 +52,9 @@ type PromoTerms = z.infer<z.ZodObject<typeof promoTerms>>;
 
 const isWithinWhole = ({ discountType, value }: PromoTerms) =>
   discountType !== 'PERCENT' || value <= WHOLE_PERCENT_BP;
+/** A fixed amount off is a price, so it keeps to the currency's largest one (decision 432). */
+const isWithinPrice = ({ discountType, value, currency }: PromoTerms) =>
+  discountType !== 'FIXED' || value <= priceLimits(currency).maxMinor;
 const endsAfterStart = ({ startsAt, endsAt }: PromoTerms) =>
   !startsAt || !endsAt || Date.parse(endsAt) > Date.parse(startsAt);
 const hasRoomForEach = ({ maxUses, maxPerCustomer }: PromoTerms) =>
@@ -61,6 +63,7 @@ const hasRoomForEach = ({ maxUses, maxPerCustomer }: PromoTerms) =>
 export const promoCodeInputSchema = z
   .strictObject({ code: promoCodeTextSchema, ...promoTerms })
   .refine(isWithinWhole, { path: ['value'], message: 'A discount can’t be more than 100%' })
+  .refine(isWithinPrice, { path: ['value'], message: 'Take off less than the largest price' })
   .refine(endsAfterStart, { path: ['endsAt'], message: 'End the code after it starts' })
   .refine(hasRoomForEach, {
     path: ['maxPerCustomer'],
@@ -98,6 +101,7 @@ export const promoBatchInputSchema = z
     ...promoTerms,
   })
   .refine(isWithinWhole, { path: ['value'], message: 'A discount can’t be more than 100%' })
+  .refine(isWithinPrice, { path: ['value'], message: 'Take off less than the largest price' })
   .refine(endsAfterStart, { path: ['endsAt'], message: 'End the codes after they start' })
   .refine(hasRoomForEach, {
     path: ['maxPerCustomer'],

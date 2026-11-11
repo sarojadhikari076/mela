@@ -51,20 +51,42 @@ function inMajorUnits({ amountMinor, currency }: Money, locale: string): number 
   return amountMinor / 10 ** maximumFractionDigits;
 }
 
-export function formatMoney(value: Money, locale: string = DEFAULT_LOCALE): string {
-  return numberFormat(locale, { style: 'currency', currency: value.currency }).format(
-    inMajorUnits(value, locale),
-  );
+/**
+ * How a currency is written when the caller names no locale (decision 432). Rupees are grouped in
+ * lakh and crore and marked Rs, as Nepal writes them: Rs 1,20,000.00, never NPR 120,000.00.
+ */
+const CURRENCY_STYLES: ReadonlyMap<string, { locale: string; display: 'narrowSymbol' }> = new Map([
+  ['NPR', { locale: 'en-IN', display: 'narrowSymbol' }],
+]);
+
+function moneyOptions(value: Money, locale: string | undefined) {
+  const style = locale === undefined ? CURRENCY_STYLES.get(value.currency) : undefined;
+
+  return {
+    locale: style?.locale ?? locale ?? DEFAULT_LOCALE,
+    options: {
+      style: 'currency',
+      currency: value.currency,
+      ...(style && { currencyDisplay: style.display }),
+    } satisfies Intl.NumberFormatOptions,
+  };
+}
+
+export function formatMoney(value: Money, locale?: string): string {
+  const { locale: chosen, options } = moneyOptions(value, locale);
+
+  return numberFormat(chosen, options).format(inMajorUnits(value, chosen));
 }
 
 /** For an axis or a tight headline, where £154k reads faster than £154,300.50. */
-export function formatMoneyCompact(value: Money, locale: string = DEFAULT_LOCALE): string {
-  return numberFormat(locale, {
-    style: 'currency',
-    currency: value.currency,
+export function formatMoneyCompact(value: Money, locale?: string): string {
+  const { locale: chosen, options } = moneyOptions(value, locale);
+
+  return numberFormat(chosen, {
+    ...options,
     notation: 'compact',
     maximumFractionDigits: 1,
-  }).format(inMajorUnits(value, locale));
+  }).format(inMajorUnits(value, chosen));
 }
 
 export function formatCount(value: number, locale: string = DEFAULT_LOCALE): string {

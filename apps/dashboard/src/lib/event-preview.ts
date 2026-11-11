@@ -5,7 +5,7 @@ import {
   type TicketTypeView,
 } from '@mela/contracts';
 import { formatDateTime, formatMoney } from '@mela/i18n';
-import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { feeScheduleFor, money, quoteTicket } from '@mela/pricing';
 import type { EventPageContent, EventPageSection } from '@mela/ui';
 
 import { wallClockToInstant } from './event-times';
@@ -75,8 +75,9 @@ export function buildEventPage({
   sections: EventPageSection[];
 } {
   const listed = tickets.filter(isPubliclyListed);
-  const allIn = ({ price: { amountMinor } }: TicketTypeView) =>
-    quoteTicket(amountMinor, values.feeMode, STANDARD_FEE_SCHEDULE).buyerPaysMinor;
+  const allIn = (ticket: TicketTypeView) =>
+    quoteTicket(ticket.price.amountMinor, values.feeMode, feeScheduleFor(ticket.price.currency))
+      .buyerPaysMinor;
   const display = (ticket: TicketTypeView, amountMinor: number) =>
     formatMoney(money(amountMinor, ticket.price.currency));
   const priceOf = (ticket: TicketTypeView) => {

@@ -1,14 +1,13 @@
-import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
   MAX_MINIMUM_AGE,
   MAX_PER_ORDER,
   MAX_POOL_CAPACITY,
-  MAX_PRICE_MINOR,
-  MIN_PAID_PRICE_MINOR,
+  priceLimits,
   TICKET_ITEM_TYPES,
   TICKET_KINDS,
   TICKET_VISIBILITIES,
   DEFAULT_MAX_PER_ORDER,
+  type CurrencyCode,
   type TicketTypeInput,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
@@ -19,106 +18,114 @@ import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { NO_SELECTION } from '../../shared/forms/form-select-field';
 
-const CURRENCY = DEFAULT_CURRENCY;
-
-const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
-
 const isWholeNumber = (value: string) => /^\d+$/.test(value.trim());
 
-export const ticketFormSchema = z
-  .object({
-    categoryId: z.uuid(),
-    name: z.string().trim().min(1, 'Enter a name'),
-    description: z.string().trim(),
-    itemType: z.enum(TICKET_ITEM_TYPES),
-    isAddOn: z.boolean(),
-    visibility: z.enum(TICKET_VISIBILITIES),
-    kind: z.enum(TICKET_KINDS),
-    price: z.string(),
-    ownCapacity: z.string(),
-    poolIds: z.array(z.string()),
-    salesStartsAt: z.string(),
-    salesEndsAt: z.string(),
-    validFrom: z.string(),
-    validUntil: z.string(),
-    releaseAfterId: z.string(),
-    minPerOrder: z.string(),
-    maxPerOrder: z.string(),
-    maxPerParent: z.string(),
-    minimumAge: z.string(),
-    parentIds: z.array(z.string()),
-    optionGroupIds: z.array(z.string()),
-    imageId: z.string().nullable(),
-  })
-  .superRefine((values, context) => {
-    const problem = (path: string, message: string) => {
-      context.addIssue({ code: 'custom', path: [path], message });
-    };
+/** Checked in the event's own currency, with its own limits (decision 432). */
+export const ticketFormSchema = (currency: CurrencyCode) =>
+  z
+    .object({
+      categoryId: z.uuid(),
+      name: z.string().trim().min(1, 'Enter a name'),
+      description: z.string().trim(),
+      itemType: z.enum(TICKET_ITEM_TYPES),
+      isAddOn: z.boolean(),
+      visibility: z.enum(TICKET_VISIBILITIES),
+      kind: z.enum(TICKET_KINDS),
+      price: z.string(),
+      ownCapacity: z.string(),
+      poolIds: z.array(z.string()),
+      salesStartsAt: z.string(),
+      salesEndsAt: z.string(),
+      validFrom: z.string(),
+      validUntil: z.string(),
+      releaseAfterId: z.string(),
+      minPerOrder: z.string(),
+      maxPerOrder: z.string(),
+      maxPerParent: z.string(),
+      minimumAge: z.string(),
+      parentIds: z.array(z.string()),
+      optionGroupIds: z.array(z.string()),
+      imageId: z.string().nullable(),
+    })
+    .superRefine((values, context) => {
+      const problem = (path: string, message: string) => {
+        context.addIssue({ code: 'custom', path: [path], message });
+      };
+      const { minPaidMinor, maxMinor } = priceLimits(currency);
+      const display = (amountMinor: number) => formatMoney(money(amountMinor, currency));
 
-    if (values.kind !== 'FREE') {
-      const amount = parseAmount(values.price);
+      if (values.kind !== 'FREE') {
+        const amount = parseAmount(values.price);
 
-      if (amount === null) {
-        problem('price', 'Enter an amount, like 12.50');
-      } else if (amount > MAX_PRICE_MINOR) {
-        problem('price', `Use ${display(MAX_PRICE_MINOR)} or less`);
-      } else if (values.kind === 'PAID' && amount < MIN_PAID_PRICE_MINOR) {
-        problem('price', `Charge at least ${display(MIN_PAID_PRICE_MINOR)}`);
+        if (amount === null) {
+          problem('price', 'Enter an amount, like 12.50');
+        } else if (amount > maxMinor) {
+          problem('price', `Use ${display(maxMinor)} or less`);
+        } else if (values.kind === 'PAID' && amount < minPaidMinor) {
+          problem('price', `Charge at least ${display(minPaidMinor)}`);
+        }
       }
-    }
 
-    if (values.ownCapacity.trim() === '' && values.poolIds.length === 0) {
-      problem('ownCapacity', 'Say how many are available, or choose shared capacity below');
-    } else if (values.ownCapacity.trim() !== '' && !isWholeNumber(values.ownCapacity)) {
-      problem('ownCapacity', 'Enter a whole number');
-    } else if (Number(values.ownCapacity) > MAX_POOL_CAPACITY) {
-      problem('ownCapacity', `Use ${MAX_POOL_CAPACITY.toLocaleString('en-GB')} or fewer`);
-    }
+      if (values.ownCapacity.trim() === '' && values.poolIds.length === 0) {
+        problem('ownCapacity', 'Say how many are available, or choose shared capacity below');
+      } else if (values.ownCapacity.trim() !== '' && !isWholeNumber(values.ownCapacity)) {
+        problem('ownCapacity', 'Enter a whole number');
+      } else if (Number(values.ownCapacity) > MAX_POOL_CAPACITY) {
+        problem('ownCapacity', `Use ${MAX_POOL_CAPACITY.toLocaleString('en-GB')} or fewer`);
+      }
 
-    if (values.salesStartsAt && values.salesEndsAt && values.salesEndsAt <= values.salesStartsAt) {
-      problem('salesEndsAt', 'End sales after they start');
-    }
+      if (
+        values.salesStartsAt &&
+        values.salesEndsAt &&
+        values.salesEndsAt <= values.salesStartsAt
+      ) {
+        problem('salesEndsAt', 'End sales after they start');
+      }
 
-    if (values.validFrom && values.validUntil && values.validUntil <= values.validFrom) {
-      problem('validUntil', 'End entry after it starts');
-    }
+      if (values.validFrom && values.validUntil && values.validUntil <= values.validFrom) {
+        problem('validUntil', 'End entry after it starts');
+      }
 
-    const min = Number(values.minPerOrder);
-    const max = Number(values.maxPerOrder);
+      const min = Number(values.minPerOrder);
+      const max = Number(values.maxPerOrder);
 
-    if (!isWholeNumber(values.minPerOrder) || min < 1 || min > MAX_PER_ORDER) {
-      problem('minPerOrder', `Use a number from 1 to ${String(MAX_PER_ORDER)}`);
-    }
+      if (!isWholeNumber(values.minPerOrder) || min < 1 || min > MAX_PER_ORDER) {
+        problem('minPerOrder', `Use a number from 1 to ${String(MAX_PER_ORDER)}`);
+      }
 
-    if (!isWholeNumber(values.maxPerOrder) || max < 1 || max > MAX_PER_ORDER) {
-      problem('maxPerOrder', `Use a number from 1 to ${String(MAX_PER_ORDER)}`);
-    } else if (max < min) {
-      problem('maxPerOrder', 'Allow at least the minimum');
-    }
+      if (!isWholeNumber(values.maxPerOrder) || max < 1 || max > MAX_PER_ORDER) {
+        problem('maxPerOrder', `Use a number from 1 to ${String(MAX_PER_ORDER)}`);
+      } else if (max < min) {
+        problem('maxPerOrder', 'Allow at least the minimum');
+      }
 
-    if (
-      values.isAddOn &&
-      values.maxPerParent.trim() !== '' &&
-      (!isWholeNumber(values.maxPerParent) || Number(values.maxPerParent) < 1)
-    ) {
-      problem('maxPerParent', 'Use a whole number, or leave this blank');
-    }
+      if (
+        values.isAddOn &&
+        values.maxPerParent.trim() !== '' &&
+        (!isWholeNumber(values.maxPerParent) || Number(values.maxPerParent) < 1)
+      ) {
+        problem('maxPerParent', 'Use a whole number, or leave this blank');
+      }
 
-    if (
-      values.minimumAge.trim() !== '' &&
-      (!isWholeNumber(values.minimumAge) ||
-        Number(values.minimumAge) < 1 ||
-        Number(values.minimumAge) > MAX_MINIMUM_AGE)
-    ) {
-      problem('minimumAge', 'Enter an age, or leave this blank');
-    }
-  });
+      if (
+        values.minimumAge.trim() !== '' &&
+        (!isWholeNumber(values.minimumAge) ||
+          Number(values.minimumAge) < 1 ||
+          Number(values.minimumAge) > MAX_MINIMUM_AGE)
+      ) {
+        problem('minimumAge', 'Enter an age, or leave this blank');
+      }
+    });
 
-export type TicketFormValues = z.infer<typeof ticketFormSchema>;
+export type TicketFormValues = z.infer<ReturnType<typeof ticketFormSchema>>;
 
 const optionalNumber = (value: string) => (value.trim() === '' ? null : Number(value));
 
-export function toInput(values: TicketFormValues, timezone: string): TicketTypeInput {
+export function toInput(
+  values: TicketFormValues,
+  timezone: string,
+  currency: CurrencyCode,
+): TicketTypeInput {
   const instant = (wallClock: string) =>
     wallClock ? wallClockToInstant(wallClock, timezone) : null;
 
@@ -131,7 +138,7 @@ export function toInput(values: TicketFormValues, timezone: string): TicketTypeI
     visibility: values.visibility,
     kind: values.kind,
     priceMinor: values.kind === 'FREE' ? 0 : (parseAmount(values.price) ?? 0),
-    currency: CURRENCY,
+    currency,
     ownCapacity: optionalNumber(values.ownCapacity),
     poolIds: values.poolIds,
     salesStartsAt: instant(values.salesStartsAt),

@@ -4,7 +4,13 @@ import { Percent, Plus, Shapes3 } from '@gravity-ui/icons';
 import { Button, toast } from '@heroui/react';
 import { attempt, promoCodesControllerRemove } from '@mela/api-client';
 import { PROMO_STATES } from '@mela/contracts';
-import type { Page, PromoBatchList, PromoCodeView, TicketTypeView } from '@mela/contracts';
+import type {
+  Page,
+  PromoBatchList,
+  PromoCodeView,
+  TicketTypeView,
+  CurrencyCode,
+} from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
@@ -33,6 +39,7 @@ export type PromoCodesManagerProps = {
   organizationId: string;
   eventId: string;
   timezone: string;
+  currency: CurrencyCode;
   page: Page<PromoCodeView>;
   batches: PromoBatchList['items'];
   tickets: TicketTypeView[];
@@ -44,6 +51,7 @@ export function PromoCodesManager({
   organizationId,
   eventId,
   timezone,
+  currency,
   page,
   batches,
   tickets,
@@ -158,6 +166,7 @@ export function PromoCodesManager({
 
       {editing && (
         <PromoCodeDrawer
+          currency={currency}
           isBatch={editing.isBatch ?? false}
           eventId={eventId}
           organizationId={organizationId}

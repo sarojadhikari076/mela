@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calculatePrice,
   discountPerTicket,
+  feeScheduleFor,
   platformFeePerTicket,
   PRICING_VERSION,
   quoteTicket,
@@ -382,5 +383,22 @@ describe('calculatePrice with a discount', () => {
         },
       ),
     );
+  });
+});
+
+describe('feeScheduleFor', () => {
+  it('gives the UK Standard plan for pounds', () => {
+    expect(feeScheduleFor('GBP')).toBe(STANDARD_FEE_SCHEDULE);
+  });
+
+  it('charges 5% on rupees, with no fixed part, up to NPR 1,000', () => {
+    const schedule = feeScheduleFor('NPR');
+
+    expect(platformFeePerTicket(120_000, schedule)).toBe(6_000);
+    expect(platformFeePerTicket(10_000_000, schedule)).toBe(100_000);
+  });
+
+  it('refuses a currency with no schedule, rather than charging it in pounds', () => {
+    expect(() => feeScheduleFor('XXX')).toThrow('No fee schedule for "XXX"');
   });
 });

@@ -13,9 +13,9 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **Doc 12's Phase N, Nepal and Nepalis abroad, is being built**, one slice at a time, at the
-owner's request (426 to 431). **Slices 1 and 2 are committed:** an event sells in one currency,
-held by composite keys (430), and no total adds two currencies (431). The whole-repository
-quality pass below is paused with doc 20's list open.
+owner's request (426 to 432). **Committed:** one currency per event, held by composite keys
+(430); no total adds two currencies (431); fees, price limits and formatting per currency, with
+NPR in lakh and crore (432). The whole-repository quality pass below is paused with doc 20's list open.
 **Pushed through 425; 426 onwards are committed, not pushed.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
@@ -39,10 +39,9 @@ quality pass below is paused with doc 20's list open.
 
 ## Next step
 
-**Phase N's slice 3: an organiser chooses the currency.** A currency on the organisation, copied
-to each new event and changeable on an unpriced draft (430); NPR joins `SUPPORTED_CURRENCIES`; fees
-per currency, since 35p and £5 mean nothing in rupees; forms send the event's currency; NPR in lakh
-and crore. Stripe charging AUD needs the account's country (doc 07).
+**Rest of Phase N's slice 3: an organisation's own currency.** `organization.currency`, chosen
+at sign-up and in Settings, copied to each new event (an unpriced draft can still change, 430);
+the Stripe account's country to match, since doc 07 makes every account GB.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser, then
@@ -73,7 +72,7 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Phase N slices 1 and 2: one currency per event, and totals per currency with a switch. 430, 431.
+- Phase N slices 1 to 3a: one currency per event, totals per currency, fees and NPR. 430 to 432.
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
 - Whole-repository pass: database keys, rate limits, mismatched payments, query budgets, file
   splits, tooltips and focus, security headers, comments that state the rule. 413 to 425.

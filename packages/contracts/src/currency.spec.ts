@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DEFAULT_CURRENCY,
+  LARGEST_PRICE_MINOR,
+  priceLimits,
   reportCurrency,
   SUPPORTED_CURRENCIES,
   toCurrencyCode,
@@ -31,5 +33,21 @@ describe('reportCurrency', () => {
 
   it('falls back to the default before anything is sold', () => {
     expect(reportCurrency(undefined, [])).toBe(DEFAULT_CURRENCY);
+  });
+});
+
+describe('priceLimits', () => {
+  it('lets a rupee price go past the pound limit, which in paisa would be NPR 10,000', () => {
+    expect(priceLimits('NPR').maxMinor).toBeGreaterThan(priceLimits('GBP').maxMinor);
+    expect(priceLimits('NPR').maxMinor).toBeGreaterThanOrEqual(1_500_000);
+  });
+
+  it('has a limit for every currency, and the largest one is the field-level ceiling', () => {
+    for (const code of SUPPORTED_CURRENCIES) {
+      const { minPaidMinor, maxMinor } = priceLimits(code);
+
+      expect(minPaidMinor).toBeGreaterThan(0);
+      expect(maxMinor).toBeLessThanOrEqual(LARGEST_PRICE_MINOR);
+    }
   });
 });

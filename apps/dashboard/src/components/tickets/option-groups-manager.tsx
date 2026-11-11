@@ -16,6 +16,7 @@ import {
   OPTION_GROUP_PRESETS,
   type OptionGroupPreset,
   type OptionGroupView,
+  type CurrencyCode,
 } from '@mela/contracts';
 import { ConfirmSheet, EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
@@ -101,6 +102,7 @@ type Panel = { group?: OptionGroupView; preset?: OptionGroupPreset };
 export type OptionGroupsManagerProps = {
   organizationId: string;
   eventId: string;
+  currency: CurrencyCode;
   groups: OptionGroupView[];
   /** Ticket names by id, to say where each option is asked. */
   ticketNames: Record<string, string>;
@@ -110,6 +112,7 @@ export type OptionGroupsManagerProps = {
 export function OptionGroupsManager({
   organizationId,
   eventId,
+  currency,
   groups,
   ticketNames,
   canEdit,
@@ -215,6 +218,7 @@ export function OptionGroupsManager({
 
       {panel && (
         <OptionGroupDrawer
+          currency={currency}
           organizationId={organizationId}
           eventId={eventId}
           group={panel.group}

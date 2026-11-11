@@ -79,7 +79,7 @@ export function TicketDrawer({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState(ticket?.imageUrl ?? null);
   const { control, handleSubmit, formState, setError, setValue } = useForm<TicketFormValues>({
-    resolver: zodResolver(ticketFormSchema),
+    resolver: zodResolver(ticketFormSchema(event.currency)),
     defaultValues: toFormValues(ticket, category.id, event.timezone),
     mode: 'onTouched',
   });
@@ -98,7 +98,7 @@ export function TicketDrawer({
   async function save(values: TicketFormValues) {
     setFormError(null);
 
-    const body = toInput(values, event.timezone);
+    const body = toInput(values, event.timezone, event.currency);
     const path = { orgId: organizationId, eventId: event.id };
 
     const result = await attempt(() =>

@@ -26,6 +26,7 @@ import {
   OPTION_GROUP_TYPES,
   type OptionGroupPreset,
   type OptionGroupView,
+  type CurrencyCode,
 } from '@mela/contracts';
 import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
@@ -52,6 +53,8 @@ import {
 export type OptionGroupDrawerProps = {
   organizationId: string;
   eventId: string;
+  /** The event's currency, which every choice's price is in (decision 430). */
+  currency: CurrencyCode;
   group?: OptionGroupView;
   preset?: OptionGroupPreset;
   onClose: () => void;
@@ -60,6 +63,7 @@ export type OptionGroupDrawerProps = {
 export function OptionGroupDrawer({
   organizationId,
   eventId,
+  currency,
   group,
   preset,
   onClose,
@@ -67,7 +71,7 @@ export function OptionGroupDrawer({
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<OptionFormValues>({
-    resolver: zodResolver(optionFormSchema),
+    resolver: zodResolver(optionFormSchema(currency)),
     defaultValues: toFormValues(group, preset),
     mode: 'onTouched',
   });
@@ -84,7 +88,7 @@ export function OptionGroupDrawer({
   async function save(values: OptionFormValues) {
     setFormError(null);
 
-    const body = toInput(values);
+    const body = toInput(values, currency);
     const path = { orgId: organizationId, eventId };
 
     const result = await attempt(() =>

@@ -3,11 +3,11 @@
  * doesn't download every schema with it. The bundler drops whole modules, never parts of one.
  */
 /**
- * Every currency Mela sells in. GBP is the UK's; AUD is the first of the diaspora's (doc 12,
- * Phase N), and NPR follows with Nepal's wallets. Each has two decimal places: a zero-decimal
- * currency needs `minorToDecimal` and `parseAmount` taught first (doc 20).
+ * Every currency Mela sells in: GBP for the UK, AUD for the first of the diaspora, and NPR for Nepal
+ * (doc 12, Phase N). Each has two decimal places; a zero-decimal currency needs `minorToDecimal` and
+ * `parseAmount` taught first (doc 20).
  */
-export const SUPPORTED_CURRENCIES = ['GBP', 'AUD'] as const;
+export const SUPPORTED_CURRENCIES = ['GBP', 'AUD', 'NPR'] as const;
 
 /** What a new price is in until an organiser can choose. The only place the code is spelled. */
 export const DEFAULT_CURRENCY = SUPPORTED_CURRENCIES[0];
@@ -25,6 +25,28 @@ export function reportCurrency(
 ): CurrencyCode {
   return asked ?? sold[0] ?? DEFAULT_CURRENCY;
 }
+
+type PriceLimits = { readonly minPaidMinor: number; readonly maxMinor: number };
+
+/**
+ * The smallest paid price and the largest price, in each currency's minor units (decision 432).
+ * They differ because the units do: NPR 10 is the cheapest sensible ticket, and NPR 20 lakh covers a
+ * season pass or a VVIP table, where a £10,000 limit read as rupees would refuse a NPR 15,000 one.
+ */
+const PRICE_LIMITS: Readonly<Record<CurrencyCode, PriceLimits>> = {
+  GBP: { minPaidMinor: 50, maxMinor: 1_000_000 },
+  AUD: { minPaidMinor: 50, maxMinor: 2_000_000 },
+  NPR: { minPaidMinor: 1_000, maxMinor: 200_000_000 },
+};
+
+export function priceLimits(currency: CurrencyCode): PriceLimits {
+  return PRICE_LIMITS[currency];
+}
+
+/** The largest price in any currency, for a field read before its currency is. */
+export const LARGEST_PRICE_MINOR = Math.max(
+  ...Object.values(PRICE_LIMITS).map(({ maxMinor }) => maxMinor),
+);
 
 /**
  * A currency read back from the database, which stores it as text. Anything outside the list is

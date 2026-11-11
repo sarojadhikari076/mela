@@ -2,7 +2,7 @@
 
 import { DEFAULT_CURRENCY, EVENT_TYPES, FEE_MODES, REFUND_POLICIES } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { money, quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { feeScheduleFor, money, quoteTicket } from '@mela/pricing';
 import { FormTextField } from '@mela/ui';
 import type { Control } from 'react-hook-form';
 
@@ -39,7 +39,7 @@ function feeExample(feeMode: EventFormValues['feeMode']): string {
   const { buyerPaysMinor, organiserReceivesMinor } = quoteTicket(
     EXAMPLE_PRICE_MINOR,
     feeMode,
-    STANDARD_FEE_SCHEDULE,
+    feeScheduleFor(CURRENCY),
   );
 
   return `On a ${display(EXAMPLE_PRICE_MINOR)} ticket, buyers pay ${display(buyerPaysMinor)} and you receive ${display(organiserReceivesMinor)}, before Stripe's processing fee. A change only affects future sales.`;

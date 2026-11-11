@@ -16,8 +16,34 @@ export type FeeSchedule = {
   readonly capMinor: number;
 };
 
-/** The Standard plan from docs/01-product-vision.md: 1.5% + 35p per paid ticket, capped at £5. */
-export const STANDARD_FEE_SCHEDULE: FeeSchedule = { percentBp: 150, fixedMinor: 35, capMinor: 500 };
+/**
+ * Mela's fee in each currency it sells in (decision 432), all hypotheses from doc 01. GBP is the
+ * Standard plan, 1.5% + 35p capped at £5; AUD is the same plan in dollars. NPR is the Nepal plan,
+ * 5% with no fixed part, capped at NPR 1,000, which is to carry the wallet's cost once Mela collects
+ * the money (decision 427). A schedule is per currency because 35 minor units and a cap of 500 mean
+ * pence and pounds, not paisa and rupees.
+ */
+export const FEE_SCHEDULES = {
+  GBP: { percentBp: 150, fixedMinor: 35, capMinor: 500 },
+  AUD: { percentBp: 150, fixedMinor: 65, capMinor: 1_000 },
+  NPR: { percentBp: 500, fixedMinor: 0, capMinor: 100_000 },
+} as const satisfies Readonly<Record<string, FeeSchedule>>;
+
+/** The UK's Standard plan, which the marketing pages quote. */
+export const STANDARD_FEE_SCHEDULE: FeeSchedule = FEE_SCHEDULES.GBP;
+
+const SCHEDULES: ReadonlyMap<string, FeeSchedule> = new Map(Object.entries(FEE_SCHEDULES));
+
+/** An event's fee is its currency's. A currency without one is a bug, so it throws. */
+export function feeScheduleFor(currency: string): FeeSchedule {
+  const schedule = SCHEDULES.get(currency);
+
+  if (schedule === undefined) {
+    throw new RangeError(`No fee schedule for "${currency}"`);
+  }
+
+  return schedule;
+}
 
 /** Comes off each ticket, so every ticket stays a whole amount, with its own fee and refund. */
 export type Discount =

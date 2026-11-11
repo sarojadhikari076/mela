@@ -108,10 +108,10 @@ Also a hypothesis, from doc 02's research:
 | Plan | Price | Notes |
 |---|---|---|
 | Free events | Free | As in the UK |
-| Nepal standard | 5% per paid ticket, including payment processing | One all-in number. Wallet fees appear to be 1.5 to 3% |
+| Nepal standard | 5% per paid ticket, including payment processing, capped at NPR 1,000 | One all-in number. Wallet fees appear to be 1.5 to 3%. In `feeScheduleFor('NPR')` (decision 432) |
 | First event | No platform fee, processing only | To win organisers from the wallets and Facebook |
 | Event services | Priced per event | A door team and scanner phones for big shows |
-| Diaspora | The Standard plan, in local currency | Plus a community rate for registered samaj and charities |
+| Diaspora | The Standard plan, in local currency: 1.5% + A$0.65, capped at A$10, in Australia | Plus a community rate for registered samaj and charities. A currency joins with its own schedule (decision 432) |
 
 On an NPR 1,200 ticket Mela keeps about NPR 35 after the wallet and an SMS. On a £30 diaspora
 ticket the Standard plan keeps about NPR 148. Per-ticket revenue in Nepal is thin, so the business

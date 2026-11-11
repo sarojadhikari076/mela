@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@mela/db';
-import { PRICING_VERSION, quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { feeScheduleFor, PRICING_VERSION, quoteTicket } from '@mela/pricing';
 
 import { DAY_MS } from './orders.js';
 import { seedUser } from './users.js';
@@ -51,7 +51,11 @@ export async function seedDiaspora(prisma: PrismaClient, password: string) {
   }
 
   const ownerId = await seedUser(prisma, ORGANISER.owner, password);
-  const { buyerPaysMinor } = quoteTicket(TICKET.priceMinor, 'PASS_ON', STANDARD_FEE_SCHEDULE);
+  const { buyerPaysMinor } = quoteTicket(
+    TICKET.priceMinor,
+    'PASS_ON',
+    feeScheduleFor(EVENT.currency),
+  );
   const feePerTicket = buyerPaysMinor - TICKET.priceMinor;
 
   await prisma.$transaction(async (transaction) => {

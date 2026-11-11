@@ -21,7 +21,6 @@ import {
   promoCodesControllerGenerate,
   promoCodesControllerUpdate,
 } from '@mela/api-client';
-import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
   MAX_PROMO_BATCH,
   type PromoBatchInput,
@@ -29,6 +28,7 @@ import {
   type PromoCodeInput,
   type PromoCodeView,
   type TicketTypeView,
+  type CurrencyCode,
 } from '@mela/contracts';
 import { formatCount, formatPlural } from '@mela/i18n';
 import { formatAmount, parseAmount } from '@mela/pricing';
@@ -56,6 +56,8 @@ export type PromoCodeDrawerProps = {
   organizationId: string;
   eventId: string;
   timezone: string;
+  /** The event's currency, which a fixed amount off is in (decision 430). */
+  currency: CurrencyCode;
   tickets: TicketTypeView[];
   promoCode?: PromoCodeView;
   /** Generates many codes on these terms, in place of one the organiser names. */
@@ -67,6 +69,7 @@ export function PromoCodeDrawer({
   organizationId,
   eventId,
   timezone,
+  currency,
   tickets,
   promoCode,
   isBatch = false,
@@ -111,7 +114,7 @@ export function PromoCodeDrawer({
     const terms = {
       discountType: values.discountType,
       value: parseAmount(values.value) ?? 0,
-      currency: promoCode?.currency ?? DEFAULT_CURRENCY,
+      currency,
       ticketTypeIds: values.ticketTypeIds,
       startsAt: toInstant(values.startsAt),
       endsAt: toInstant(values.endsAt),

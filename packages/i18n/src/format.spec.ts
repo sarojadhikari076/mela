@@ -10,6 +10,19 @@ describe('formatDate', () => {
 });
 
 describe('formatMoney', () => {
+  // Intl separates the symbol with a no-break space, so a line never ends between it and the number.
+  it('writes rupees in lakh and crore, marked Rs, as Nepal does', () => {
+    expect(formatMoney(money(12_000_000, 'NPR'))).toBe('Rs\u00a01,20,000.00');
+    expect(formatMoney(money(1_250_000_050, 'NPR'))).toBe('Rs\u00a01,25,00,000.50');
+  });
+
+  it('writes dollars with their own symbol', () => {
+    expect(formatMoney(money(9900, 'AUD'))).toBe('A$99.00');
+  });
+
+  it('follows a locale the caller names, even for rupees', () => {
+    expect(formatMoney(money(12_000_000, 'NPR'), 'en-GB')).toBe('NPR\u00a0120,000.00');
+  });
   it('converts minor units using the currency exponent', () => {
     expect(formatMoney(money(2500, 'GBP'))).toBe('£25.00');
   });

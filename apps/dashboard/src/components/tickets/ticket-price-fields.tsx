@@ -1,16 +1,16 @@
 'use client';
 
 import { Label, Paragraph, Radio, RadioGroup } from '@heroui/react';
-import { DEFAULT_CURRENCY } from '@mela/contracts';
 import {
-  MAX_PRICE_MINOR,
+  priceLimits,
   TICKET_KINDS,
+  type CurrencyCode,
   type EventView,
   type PoolView,
   type TicketKind,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { money, parseAmount, quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
+import { feeScheduleFor, money, parseAmount, quoteTicket } from '@mela/pricing';
 import { FormTextField } from '@mela/ui';
 import { Controller, type Control } from 'react-hook-form';
 
@@ -20,27 +20,25 @@ import { FormSection } from '../../shared/forms/form-section';
 
 import type { TicketFormValues } from './ticket-form';
 
-const CURRENCY = DEFAULT_CURRENCY;
-
-const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
-
 export type QuotePreviewProps = {
   kind: TicketKind;
   price: string;
   feeMode: EventView['feeMode'];
+  currency: CurrencyCode;
 };
 
-function QuotePreview({ kind, price, feeMode }: QuotePreviewProps) {
+function QuotePreview({ kind, price, feeMode, currency }: QuotePreviewProps) {
   const amount = kind === 'FREE' ? 0 : parseAmount(price);
+  const display = (amountMinor: number) => formatMoney(money(amountMinor, currency));
 
-  if (amount === null || amount > MAX_PRICE_MINOR) {
+  if (amount === null || amount > priceLimits(currency).maxMinor) {
     return null;
   }
 
   const { buyerPaysMinor, organiserReceivesMinor } = quoteTicket(
     amount,
     feeMode,
-    STANDARD_FEE_SCHEDULE,
+    feeScheduleFor(currency),
   );
 
   return (
@@ -101,7 +99,7 @@ export function TicketPriceFields({ control, event, kind, pools, price }: Ticket
             label={kind === 'DONATION' ? 'Minimum amount (£)' : 'Price (£)'}
           />
         )}
-        <QuotePreview kind={kind} price={price} feeMode={event.feeMode} />
+        <QuotePreview currency={event.currency} feeMode={event.feeMode} kind={kind} price={price} />
       </FormSection>
 
       <FormSection title="How many are available">
