@@ -1,6 +1,7 @@
 import type { CurrencyCode, PaymentProviderId } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { KhaltiPayments } from '../infrastructure/khalti-payments.js';
 import type { PaymentProvider } from '../infrastructure/payment-provider.js';
 import { StripePayments } from '../infrastructure/stripe-payments.js';
 
@@ -13,12 +14,12 @@ export class PaymentProviders {
   private readonly all: readonly PaymentProvider[];
   private readonly byId: ReadonlyMap<PaymentProviderId, PaymentProvider>;
 
-  constructor(stripe: StripePayments) {
-    this.all = [stripe];
+  constructor(stripe: StripePayments, khalti: KhaltiPayments) {
+    this.all = [stripe, khalti];
     this.byId = new Map(this.all.map((provider) => [provider.id, provider]));
   }
 
-  /** Null where none sells in it yet, as for rupees until Nepal's wallets (doc 12, Phase N). */
+  /** Stripe for pounds and Australian dollars, Khalti for rupees (decision 436). */
   forCurrency(currency: CurrencyCode): PaymentProvider | null {
     return this.all.find((provider) => provider.sellsIn(currency)) ?? null;
   }

@@ -45,8 +45,16 @@ function openPayment(startedBefore: Date): Prisma.CheckoutWhereInput {
   };
 }
 
-/** A payment a provider made, and the attempt whose price it was made for. */
-type SavePaymentArgs = { payment: PaymentRef; attempt: number };
+/**
+ * A payment a provider made, where the buyer pays it if the provider hosts that, the attempt whose
+ * price it was made for, and the payment it takes the place of: one the provider has said is over.
+ */
+type SavePaymentArgs = {
+  payment: PaymentRef;
+  url: string | null;
+  attempt: number;
+  replacing: PaymentRef | null;
+};
 
 /** Who started a checkout, as far as a buyer with no account can be known. */
 export type CheckoutClient = { deviceKey: string; clientAddress: string };
@@ -180,19 +188,20 @@ export class CheckoutsRepository {
   async savePayment(
     organizationId: string,
     id: string,
-    { payment, attempt }: SavePaymentArgs,
+    { payment, url, attempt, replacing }: SavePaymentArgs,
   ): Promise<boolean> {
+    const held = [payment, ...(replacing ? [replacing] : [])].map(({ provider, reference }) => ({
+      paymentProvider: provider,
+      paymentReference: reference,
+    }));
     const { count } = await this.prisma.checkout.updateMany({
       where: {
         id,
         organizationId,
         paymentAttempt: attempt,
-        OR: [
-          { paymentReference: null },
-          { paymentProvider: payment.provider, paymentReference: payment.reference },
-        ],
+        OR: [{ paymentReference: null }, ...held],
       },
-      data: toStoredPayment(payment),
+      data: { ...toStoredPayment(payment), paymentUrl: url },
     });
 
     return count > 0;
@@ -234,7 +243,7 @@ export class CheckoutsRepository {
   async clearPayment(organizationId: string, id: string): Promise<void> {
     await this.prisma.checkout.updateMany({
       where: { id, organizationId },
-      data: { ...toStoredPayment(null), paymentAttempt: { increment: 1 } },
+      data: { ...toStoredPayment(null), paymentUrl: null, paymentAttempt: { increment: 1 } },
     });
   }
 

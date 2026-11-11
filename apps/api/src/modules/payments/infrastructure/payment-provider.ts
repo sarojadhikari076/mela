@@ -15,7 +15,12 @@ export type PaymentToStart = {
   description: string;
   /** Goes up whenever the price may have changed, so a provider never hands back an older payment. */
   attempt: number;
+  /** The checkout's own page, where a provider that hosts the payment sends the buyer back. */
+  returnUrl: string;
 };
+
+/** The payment a checkout already has at this price, with where the buyer finishes it, if hosted. */
+export type OpenPayment = PaymentRef & { url: string | null };
 
 /**
  * Who a payment would be made out to: the account the money lands in, which is the organiser's own
@@ -26,6 +31,8 @@ export type Payee = Pick<PaymentRef, 'accountId'>;
 export type StartedPayment = Omit<PaymentRef, 'provider'> & {
   /** How the buyer finishes paying, which only the browser needs. */
   confirmation: PaymentConfirmation;
+  /** Where the buyer pays on the provider's own page, kept so Pay can go back there. */
+  url: string | null;
 };
 
 export type PaymentState = {
@@ -33,7 +40,11 @@ export type PaymentState = {
   amountMinor: number;
   /** Given back so far, whoever gave it. */
   refundedMinor: number;
-  /** The checkout the payment says it is for, so one can't complete another. */
+  /**
+   * The checkout the payment says it is for, so one can't complete another. Null where the
+   * provider doesn't record it, as Khalti's lookup doesn't: the payment was found by its own
+   * reference then, which only one checkout holds.
+   */
   checkoutId: string | null;
 };
 
@@ -72,10 +83,16 @@ export abstract class PaymentProvider {
   abstract payee(organizationId: string): Promise<Payee | null>;
 
   /**
-   * Made out to the payee `payee` gave, read once for both. Throws when the provider refuses or
-   * can't be reached, and nothing has been charged then.
+   * Made out to the payee `payee` gave, read once for both. `open` is the payment the checkout
+   * already has at this price: a provider that can't cancel one hands it back while it can still be
+   * paid, so a checkout never has two open. Throws when the provider refuses or can't be reached,
+   * and nothing has been charged then.
    */
-  abstract startPayment(payment: PaymentToStart, payee: Payee): Promise<StartedPayment>;
+  abstract startPayment(
+    payment: PaymentToStart,
+    payee: Payee,
+    open: OpenPayment | null,
+  ): Promise<StartedPayment>;
 
   abstract retrievePayment(payment: PaymentRef): Promise<PaymentState>;
 

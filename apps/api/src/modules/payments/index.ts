@@ -1,4 +1,5 @@
 export { payoutStatus } from './domain/payout-status.js';
+export { REFUNDING_PROVIDERS, refundsThrough } from './domain/provider-refunds.js';
 export { paymentSummaryOf, placeOf, storedPayment, toStoredPayment } from './domain/payment-ref.js';
 export { PaymentProviders } from './application/payment-providers.js';
 export type {
@@ -7,6 +8,7 @@ export type {
   PaymentRef,
   PaymentState,
 } from './infrastructure/payment-provider.js';
+export { KhaltiApi } from './infrastructure/khalti-api.js';
 export { StripeApi } from './infrastructure/stripe-api.js';
 export {
   PAYMENT_SUCCEEDED_TOPIC,

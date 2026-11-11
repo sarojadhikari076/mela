@@ -66,6 +66,11 @@ const envSchema = z
     // Defaults to WEB_URL's host. Stripe can't register localhost, so it's skipped there.
     STRIPE_WALLET_DOMAIN: z.string().min(1).optional(),
 
+    // Khalti takes rupees (decision 436). Off until the key is set, and rupees stay unsold until
+    // then. The sandbox is the default; production is https://khalti.com/api/v2/.
+    KHALTI_SECRET_KEY: z.string().min(1).optional(),
+    KHALTI_API_URL: z.url().default('https://dev.khalti.com/api/v2/'),
+
     // Each provider is off until its credentials are set. See docs/17-credentials-setup.md.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),

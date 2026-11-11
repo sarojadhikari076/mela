@@ -20,7 +20,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { HoldsService } from '../../inventory/index.js';
 import { OrderNotFoundError, OrdersRepository, toRefundView } from '../../orders/index.js';
-import { storedPayment } from '../../payments/index.js';
+import { refundsThrough, storedPayment } from '../../payments/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
 import {
@@ -90,6 +90,12 @@ export class RefundsService {
     if (!storedPayment(order)) {
       throw new OrderNotRefundableError(
         'Nothing was paid for it online. To take the tickets back, cancel the order.',
+      );
+    }
+
+    if (!refundsThrough(order.paymentProvider)) {
+      throw new OrderNotRefundableError(
+        'Refunds through Khalti come with rupee payouts. To take the tickets back, cancel the order.',
       );
     }
   }

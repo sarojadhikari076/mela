@@ -279,12 +279,19 @@ const stripeConfirmationSchema = z.object({
   clientSecret: z.string(),
 });
 
+/** Khalti's own page, where the buyer pays and from which Khalti sends them back (decision 436). */
+const khaltiConfirmationSchema = z.object({
+  provider: z.literal('KHALTI'),
+  url: z.url(),
+});
+
 /**
  * How the buyer confirms a payment, which each provider does its own way (decision 434). A new
  * provider is a new member here and a new case in the storefront's payment step.
  */
 export const paymentConfirmationSchema = z.discriminatedUnion('provider', [
   stripeConfirmationSchema,
+  khaltiConfirmationSchema,
 ]);
 
 /** A free order has no payment to make, so it comes back already finished, with no confirmation. */

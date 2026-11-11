@@ -1,7 +1,7 @@
 'use client';
 
 import { LockFill } from '@gravity-ui/icons';
-import { Form, Paragraph } from '@heroui/react';
+import { buttonVariants, Form, Paragraph } from '@heroui/react';
 import type { CheckoutView, PaymentConfirmation } from '@mela/contracts';
 import { Problem } from '@mela/ui';
 import {
@@ -159,7 +159,7 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
 type StripeConfirmation = Extract<PaymentConfirmation, { provider: 'STRIPE' }>;
 
 export type PaymentStepProps = {
-  confirmation: StripeConfirmation;
+  confirmation: PaymentConfirmation;
   buyer: Buyer;
   returnUrl: string;
   total: string;
@@ -170,20 +170,50 @@ export type PaymentStepProps = {
 type Submission = { preventDefault: () => void };
 
 /**
- * What tells one payment from the next, so the form starts again when a promo code replaces the
- * payment for a new price. Stripe is the only provider so far, so this stops compiling, as it
- * should, the moment `PaymentConfirmation` gains one without a client secret.
+ * What tells one payment from the next, so the step starts again when a promo code replaces the
+ * payment for a new price.
  */
-export function confirmationKey(confirmation: StripeConfirmation): string {
-  return confirmation.clientSecret;
+export function confirmationKey(confirmation: PaymentConfirmation): string {
+  switch (confirmation.provider) {
+    case 'STRIPE':
+      return confirmation.clientSecret;
+    case 'KHALTI':
+      return confirmation.url;
+  }
 }
 
-/**
- * Each provider confirms a payment its own way (decision 434). With Stripe the only one, the prop
- * is Stripe's, so a second provider can't reach here until it has its own case.
- */
+/** Each provider confirms a payment its own way (decision 434). */
 export function PaymentStep({ confirmation, ...form }: PaymentStepProps) {
-  return <StripePayment confirmation={confirmation} {...form} />;
+  switch (confirmation.provider) {
+    case 'STRIPE':
+      return <StripePayment confirmation={confirmation} {...form} />;
+    case 'KHALTI':
+      return <KhaltiPayment total={form.total} url={confirmation.url} />;
+  }
+}
+
+type KhaltiPaymentProps = { url: string; total: string };
+
+/**
+ * Khalti's own page, where the buyer pays with their wallet or a bank and from which Khalti sends
+ * them back to this checkout (decision 436). A plain link, so it works before the page has loaded.
+ */
+function KhaltiPayment({ url, total }: KhaltiPaymentProps) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Paragraph size="sm">
+        You’ll pay on Khalti’s own page, with your Khalti wallet or your bank, then come back here
+        for your tickets.
+      </Paragraph>
+      <a className={buttonVariants({ fullWidth: true, size: 'lg' })} href={url}>
+        Pay {total} with Khalti
+      </a>
+      <Paragraph size="sm" className="flex items-center justify-center gap-1.5 text-muted">
+        <LockFill aria-hidden className="size-3.5" />
+        Paid securely through Khalti. We never see your MPIN.
+      </Paragraph>
+    </div>
+  );
 }
 
 type StripePaymentProps = Omit<PaymentStepProps, 'confirmation'> & {

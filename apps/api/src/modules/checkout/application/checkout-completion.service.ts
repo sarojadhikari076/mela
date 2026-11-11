@@ -178,7 +178,7 @@ export class CheckoutCompletion {
         return 'unpaid';
       }
 
-      if (state.checkoutId !== record.id) {
+      if (state.checkoutId !== null && state.checkoutId !== record.id) {
         this.logger.error(payment, 'Payment names another checkout');
         return 'ignored';
       }

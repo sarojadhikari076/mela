@@ -125,6 +125,25 @@ If the buttons don't appear, the device has no wallet, the page isn't on HTTPS, 
 
 Already set up. `docs/STATUS.md` and `.env.example` describe them, and `pnpm stripe:listen` forwards webhooks.
 
+## Khalti sandbox key
+
+Rupee tickets are paid through Khalti (doc 14, decision 436). Without a key they stay unsold, so
+everything else works without one. **What you get:** a test secret key. **Cost:** free. **Works on
+localhost:** yes; Khalti sends the buyer back to `WEB_URL`.
+
+1. Sign up as a merchant at https://test-admin.khalti.com/#/join/merchant. The sandbox's login
+   code is always `987654`.
+2. Open **Keys** and copy the **test secret key**.
+3. Put it in `.env` as `KHALTI_SECRET_KEY`. Leave `KHALTI_API_URL` unset: it defaults to the
+   sandbox, `https://dev.khalti.com/api/v2/`.
+4. Restart `pnpm dev`. A paid rupee event can now be published, and its checkout sends you to
+   Khalti.
+5. To pay, use test Khalti ID `9800000000` (to `9800000005`), MPIN `1111` and OTP `987654`.
+
+**Going live** needs Khalti's merchant agreement and the Nepali lawyer's view on Mela collecting
+(decision 427, doc 12's ground work). Then the live secret key goes into the deployment's secrets,
+with `KHALTI_API_URL=https://khalti.com/api/v2/`.
+
 ## Deploying: what Claude needs from you
 
 `runbooks/first-deployment.md` is the deployment itself, and assumes the accounts below exist.

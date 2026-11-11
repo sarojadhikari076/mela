@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 
 import {
   ORDER_STATUS_COLORS,
-  PAYMENT_PROVIDER_LABELS,
+  PAYMENT_RECEIPT_NOTES,
   REFUND_REASON_LABELS,
   REFUND_STATUS_LABELS,
 } from '../../lib/labels/order-labels';
@@ -179,7 +179,7 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
         </dl>
         <Paragraph size="xs" className="text-muted">
           {order.payment
-            ? `You receive this before ${PAYMENT_PROVIDER_LABELS[order.payment.provider]}’s processing fee.`
+            ? PAYMENT_RECEIPT_NOTES[order.payment.provider]
             : order.kind === 'GUEST'
               ? 'From the guest list, so nobody paid.'
               : 'A free order, so nobody was paid through a provider.'}

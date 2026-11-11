@@ -7,6 +7,9 @@ import { PaymentProviders } from './application/payment-providers.js';
 import { PayoutAccountWriter } from './application/payout-account-writer.service.js';
 import { PayoutAccountsService } from './application/payout-accounts.service.js';
 import { StripeWebhookProcessor } from './application/stripe-webhook.processor.js';
+import { KhaltiApi } from './infrastructure/khalti-api.js';
+import { HttpKhaltiApi } from './infrastructure/khalti-http-api.js';
+import { KhaltiPayments } from './infrastructure/khalti-payments.js';
 import { PaymentAccountsRepository } from './infrastructure/payment-accounts.repository.js';
 import { StripeApi } from './infrastructure/stripe-api.js';
 import { StripeGateway } from './infrastructure/stripe-gateway.js';
@@ -25,6 +28,8 @@ import { WebhookEventsRepository } from './infrastructure/webhook-events.reposit
     StripeWebhookProcessor,
     WebhookEventsRepository,
     { provide: StripeApi, useClass: StripeGateway },
+    { provide: KhaltiApi, useClass: HttpKhaltiApi },
+    KhaltiPayments,
   ],
   exports: [PaymentProviders, StripeApi],
 })

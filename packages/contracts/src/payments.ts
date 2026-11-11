@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 /**
  * Who can take a buyer's money (decision 434). Stripe takes it into the organiser's own account;
- * Nepal's wallets join here, each taking it into Mela's (427). The database holds the same list.
+ * Khalti, for rupees, into Mela's (decisions 427 and 436). The database holds the same list.
  */
-export const PAYMENT_PROVIDERS = ['STRIPE'] as const;
+export const PAYMENT_PROVIDERS = ['STRIPE', 'KHALTI'] as const;
 
 export type PaymentProviderId = (typeof PAYMENT_PROVIDERS)[number];
 

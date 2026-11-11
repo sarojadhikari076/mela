@@ -338,6 +338,13 @@ Decision 424 fixed the rest of this group. What it left:
 
 ## Local development traps
 
+- **The dev API can hang mid-restart while a dashboard tab is open.** `node --watch` restarts
+  `dist/main-http.js` after each build, and the old process waits for graceful termination, which
+  a tab's open live stream (`/live`) keeps from finishing. The dashboard then shows nothing new and
+  calls to port 4000 are refused. Close the tab or end the old process (`kill -9` the
+  `main-http.js` whose parent is the `node --watch`); the new one starts at once. Seen while
+  building decision 436; not fixed, because the shutdown would have to end open streams itself.
+
 - **The four-command gate was not what CI runs, and `b31d104` went red on `main` because of it.
   Fixed.** `pnpm check` left out `knip` and `jscpd`, and the gate named `pnpm test:integration`,
   which runs the integration suite without the coverage floors. CI has a job for each, so the
@@ -449,8 +456,11 @@ Each row is a thing the product does not do, with what a reader needs to know be
 | Refund and disconnect events need configuring at Stripe | At the release gate: `refund.*` and `account.application.deauthorized` on the Connect endpoint, `v2.core.account.closed` on the accounts destination |
 | A payout status can be up to an hour old if no webhook arrives | Until the hourly refresh, or an owner opens Settings. Settings has no link to the Stripe Dashboard, and only an owner can connect (decision 122) |
 | An event's currency is its organisation's when it is made | Decision 433. A touring promoter selling in two currencies changes the organisation's between events. Choosing per event comes later (doc 12); the database already lets a draft with nothing priced switch (430), but nothing on screen offers it |
-| The seeded Kathmandu event is on sale, and Continue refuses | Dhun Live's event (decision 435) is published so its page and basket can be seen in rupees. Checkout refuses before any hold, as for any paid rupee event, until Nepal's wallets |
-| A paid NPR event can be priced but not sold | Stripe doesn't settle in Nepal, so an organisation in rupees has no Stripe account to connect, and the payouts check stays open for a paid rupee event even on an account opened in pounds (decision 433). Nepal's wallets are Phase N's later slices (doc 12). A free rupee event can be published |
+| The seeded Kathmandu event is on sale, and Continue refuses without Khalti | Dhun Live's event (decision 435) is published so its page and basket can be seen in rupees. Checkout refuses before any hold until `KHALTI_SECRET_KEY` is set (doc 17), and then goes to Khalti's sandbox |
+| A paid NPR event sells only where Khalti is set up | Khalti is the only provider for rupees (decision 436), and a server without its key keeps paid rupee events from going on sale, as before. eSewa, QR and ConnectIPS are Phase N's later slices |
+| Khalti is the sandbox only | Live needs Khalti's merchant agreement and the Nepali lawyer's view on Mela collecting (decision 427), both the owner's (doc 12's ground work) |
+| An organiser can't refund a Khalti order | Khalti's refund API has no idempotency key, so a refund sent again could go twice, and what Mela keeps of a refunded rupee order is a payout question. Such orders read as not refundable; cancelling still takes the tickets back. A cancelled event's Refund everyone leaves them for a person, as orders paid some other way. Only a whole late payment is refunded through Khalti automatically (decision 436) |
+| A Khalti payment left open blocks a promo change for up to an hour | Khalti can't cancel a payment link, so a checkout with an open one refuses a promo change (`PAYMENT_IN_PROGRESS`) until the buyer cancels on Khalti's page or the link expires (60 minutes) |
 | A Stripe account stays in the country it opened in | Stripe can't move one, so an organisation that changes currency keeps the account it has: one opened in pounds still takes Australian dollars, which Stripe converts. An Australian account from Mela's UK platform is proven only against a stand-in (doc 16) |
 | Sorting the audience by spending sorts by the organisation's main currency | A buyer's spending is one amount per currency (decision 431), and amounts in two currencies can't be compared, so the main one, with the most orders, decides the order |
 | The seeded Sydney organiser has orders but no catalogue | Saptarangi Events exists to give the console a second currency (decision 431), like the other organisers in `platform.ts`, which have no tickets either. Its orders hold their tickets as a snapshot, and none of them issued a ticket to scan |

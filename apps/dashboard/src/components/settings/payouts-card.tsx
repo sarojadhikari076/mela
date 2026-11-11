@@ -139,7 +139,7 @@ export function PayoutsCard({
         <Paragraph size="sm">
           {isOffered
             ? description
-            : `Stripe doesn’t pay out in ${CURRENCY_NAMES[currency]}, so there is nothing to connect. Nepal’s wallets will pay out in rupees, and until then paid tickets in them can be set up but not sold.`}
+            : `Stripe doesn’t pay out in ${CURRENCY_NAMES[currency]}, so there is nothing to connect here. Rupee tickets are paid through Khalti and collected by Mela, and paying you out in rupees comes next.`}
         </Paragraph>
         {status === 'ACTIVE' && detailsDue && (
           <Paragraph size="sm">

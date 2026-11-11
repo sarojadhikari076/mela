@@ -48,6 +48,8 @@ model Checkout {
   paymentProvider       String?        @map("payment_provider")
   paymentReference      String?        @map("payment_reference")
   paymentAccountId      String?        @map("payment_account_id")
+  // Where the buyer finishes it on the provider's own page, so Pay goes back to an open one.
+  paymentUrl            String?        @map("payment_url")
   // Goes up when a payment is cancelled, so its replacement gets a new idempotency key.
   paymentAttempt        Int            @default(0) @map("payment_attempt")
   // The code's terms when it was applied, so a later edit can't change this buyer's price.

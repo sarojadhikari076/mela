@@ -33,6 +33,7 @@ import { CheckoutSteps } from './checkout-steps';
 import { DetailsForm } from './details-form';
 import { HoldTimer } from './hold-timer';
 import { OrderSummary } from './order-summary';
+import { paymentReturn } from './payment-return';
 import { confirmationKey, PaymentStep } from './payment-step';
 import { PromoField } from './promo-field';
 import { useCheckout } from './use-checkout';
@@ -40,19 +41,17 @@ import { useCheckout } from './use-checkout';
 const NO_PAYMENT = "We couldn't start your payment. You haven't been charged.";
 
 /**
- * Coming back from a bank that refused. Stripe appends `redirect_status` — `succeeded`, `pending`
- * or `failed` — and its *value* is what counts, not its presence. `failed` must not enter the
- * confirmation poll, which waits for the checkout to leave `OPEN`, and a declined payment never
- * does: the buyer would be told their tickets are on the way, a reload would go straight back in,
- * and with no way back to the payment form the hold would simply run out.
- *
- * The poll's own timeout copy is right for what it is for — a slow bank or a late webhook on a
- * payment that did go through — so it says nothing about a decline. Guessing "declined" there is
- * how somebody gets charged twice.
+ * Coming back from a bank that refused, or from Khalti without paying (`paymentReturn`). The
+ * poll's own timeout copy is right for what it is for — a slow bank or a late webhook on a payment
+ * that did go through — so it says nothing about either. Guessing "declined" there is how somebody
+ * gets charged twice.
  */
-const DECLINED =
-  'Your bank didn’t approve that payment, and nothing has left your account. ' +
-  'Check your details and try again, or use another card.';
+const RETURNED_UNPAID = {
+  DECLINED:
+    'Your bank didn’t approve that payment, and nothing has left your account. ' +
+    'Check your details and try again, or use another card.',
+  LEFT: 'You left Khalti without paying, so nothing was taken. Pay again when you’re ready.',
+} as const;
 
 /** Shaped like the page, so nothing jumps when the buyer's checkout arrives. */
 export function CheckoutSkeleton() {
@@ -75,7 +74,7 @@ export function CheckoutSkeleton() {
 
 export function CheckoutFlow() {
   const { slug, id } = useParams<{ slug: string; id: string }>();
-  const redirectStatus = useSearchParams().get('redirect_status');
+  const returned = paymentReturn(useSearchParams());
   const router = useRouter();
   const { token, checkout, setCheckout, isMissing, isUnreachable, endHold } = useCheckout(id);
   const [step, setStep] = useState<'details' | 'payment'>('details');
@@ -84,10 +83,14 @@ export function CheckoutFlow() {
   const [isPaying, setIsPaying] = useState(false);
   const heading = useFocusOnChange(step);
 
-  const isAwaitingPayment = redirectStatus === 'succeeded' || redirectStatus === 'pending';
+  const isAwaitingPayment = returned === 'AWAITING';
   // Derived rather than stored, so reloading the same address says the same thing, and it clears
-  // itself once starting a fresh payment has given us a new client secret.
-  const problem = paymentError ?? (redirectStatus === 'failed' && !payment ? DECLINED : null);
+  // itself once starting a fresh payment has given us a new one to confirm.
+  const problem =
+    paymentError ??
+    ((returned === 'DECLINED' || returned === 'LEFT') && !payment
+      ? RETURNED_UNPAID[returned]
+      : null);
 
   if (token === null || isMissing) {
     return (

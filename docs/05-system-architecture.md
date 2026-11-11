@@ -166,7 +166,7 @@ builds them, so a reader can tell intent from reality.
 | `promotions` | Discount codes |
 | `checkout` | In-progress purchases, price quotes |
 | `orders` | Orders, order items, timeline |
-| `payments` | The payment-provider seam (`PaymentProvider`, chosen by currency through `PaymentProviders`, decision 434), Stripe as its first provider (`StripePayments` over `StripeApi`), Stripe Connect accounts, webhook intake |
+| `payments` | The payment-provider seam (`PaymentProvider`, chosen by currency through `PaymentProviders`, decision 434), Stripe (`StripePayments` over `StripeApi`) and Khalti for rupees (`KhaltiPayments` over `KhaltiApi`, decision 436), Stripe Connect accounts, webhook intake |
 | `guests` | Guest lists and CSV imports. Sits above `orders`, `inventory`, `catalog` and `ticketing`. A guest is an order, so `orders` owns the table and `GuestOrdersRepository` |
 | `refunds` | Refunds and cancelling an order. Sits above `orders`, `ticketing`, `inventory`, `promotions` and `payments`, and its provider calls go through `PaymentProviders`, to the provider the order was paid through |
 | `payment-plans` | **(planned, doc 12 Phase 5)** Schedules, instalments, retries, default handling |

@@ -56,6 +56,10 @@ export class StripePayments extends PaymentProvider {
       : null;
   }
 
+  /**
+   * Stripe's idempotency key is the checkout and the attempt, so starting again at the same price
+   * hands back the same payment, and an open one needs no special care.
+   */
   async startPayment(payment: PaymentToStart, payee: Payee): Promise<StartedPayment> {
     // Read first, so a server with no keys refuses before Stripe is asked for anything.
     const { publishableKey } = this.api;
@@ -66,6 +70,7 @@ export class StripePayments extends PaymentProvider {
       reference: id,
       accountId,
       confirmation: { provider: 'STRIPE', publishableKey, accountId, clientSecret },
+      url: null,
     };
   }
 

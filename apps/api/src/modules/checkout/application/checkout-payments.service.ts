@@ -1,6 +1,7 @@
 import type { CheckoutPayment, CheckoutView, CurrencyCode } from '@mela/contracts';
 import { Injectable, Logger } from '@nestjs/common';
 
+import { EnvService } from '#core/config/env.service.js';
 import { Clock } from '#core/time/clock.js';
 
 import { TicketsUnavailableError } from '../../catalog/index.js';
@@ -51,6 +52,7 @@ export class CheckoutPayments {
     private readonly holds: HoldsService,
     private readonly orders: OrdersRepository,
     private readonly events: EventsService,
+    private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
 
@@ -115,7 +117,9 @@ export class CheckoutPayments {
         await this.holds.extend(id, expiresAt);
       }
 
-      const { confirmation, ...started } = await provider
+      const stored = storedPayment(record);
+      const open = stored && { ...stored, url: record.paymentUrl };
+      const { confirmation, url, ...started } = await provider
         .startPayment(
           {
             organizationId,
@@ -125,8 +129,10 @@ export class CheckoutPayments {
             currency: event.currency,
             description: event.name,
             attempt: record.paymentAttempt,
+            returnUrl: `${this.env.get('WEB_URL')}/e/${event.slug}/checkout/${id}`,
           },
           payee,
+          open,
         )
         .catch((error: unknown) => {
           this.logger.error({ err: error, checkoutId: id }, 'The provider refused a payment');
@@ -135,7 +141,9 @@ export class CheckoutPayments {
       const payment: PaymentRef = { provider: provider.id, ...started };
       const saved = await this.checkouts.savePayment(organizationId, id, {
         payment,
+        url,
         attempt: record.paymentAttempt,
+        replacing: open,
       });
 
       // A code went on or came off in another tab while the provider was asked. This payment is

@@ -143,7 +143,7 @@ checkout_item  checkout_id, ticket_type_id, name, unit_price_minor, quantity, ch
 
 `status` is `OPEN`, `COMPLETED`, `EXPIRED`, `CANCELLED` or `REFUNDED`. An open checkout past `expires_at` reads as expired before the sweeper reaches it. Prices are worked out again from `checkout_item`, never stored as a total.
 
-A payment is three columns, on the checkout and then on the order: `payment_provider` (`STRIPE`, checked by `*_payment_provider_known`), `payment_reference`, the provider's own id for it, and `payment_account_id`, the account the money landed in: the organiser's Stripe account, or null where Mela collects. The provider and the reference are both set or both null (`*_payment_named`). The account is kept, not read from the organisation, so a payment is always asked about where it was made, even after the organiser reconnects Stripe (decision 434).
+A payment is three columns, on the checkout and then on the order: `payment_provider` (`STRIPE`, checked by `*_payment_provider_known`), `payment_reference`, the provider's own id for it, and `payment_account_id`, the account the money landed in: the organiser's Stripe account, or null where Mela collects. The provider and the reference are both set or both null (`*_payment_named`). The account is kept, not read from the organisation, so a payment is always asked about where it was made, even after the organiser reconnects Stripe (decision 434). `payment_provider` is `STRIPE` or `KHALTI`. `checkout.payment_url` is where the buyer pays a payment the provider hosts, Khalti's, so Pay goes back to an open link rather than starting a second (decision 436).
 
 ### Tickets
 

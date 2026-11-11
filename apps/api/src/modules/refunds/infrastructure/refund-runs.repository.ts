@@ -3,13 +3,16 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
+import { REFUNDING_PROVIDERS } from '../../payments/index.js';
+
 const LIVE = ['PAID', 'PARTIALLY_REFUNDED'] as const;
 const REPORT_LIMIT = 50_000;
 
-/** Paid through a provider, or free. Paid any other way, no job can return it. */
-const REACHABLE: Prisma.OrderWhereInput = {
-  OR: [{ paymentReference: { not: null } }, { totalMinor: 0 }],
-};
+/** Paid through a provider Mela can refund through (decision 436). */
+const REFUNDABLE: Prisma.OrderWhereInput = { paymentProvider: { in: [...REFUNDING_PROVIDERS] } };
+
+/** Refundable, or free. Paid any other way, no job can return it, and a person sorts it out. */
+const REACHABLE: Prisma.OrderWhereInput = { OR: [REFUNDABLE, { totalMinor: 0 }] };
 
 type IsDoneArgs = { id: string; eventId: string; attempt: number };
 
@@ -85,8 +88,8 @@ export class RefundRunsRepository {
   }
 
   /**
-   * Money still owed on an organisation's cancelled events, by event. Only payments through a
-   * provider count, because those are what Refund everyone can return.
+   * Money still owed on an organisation's cancelled events, by event. Only payments a run can
+   * refund count, because those are what Refund everyone can return.
    *
    * This reads through the raw client, so it carries the caller's event scope itself: an event
    * manager is told about their own events only, as every other read tells them.
@@ -98,7 +101,7 @@ export class RefundRunsRepository {
         organizationId,
         ...(eventScope && { eventId: { in: [...eventScope] } }),
         status: { in: [...LIVE] },
-        paymentReference: { not: null },
+        ...REFUNDABLE,
         event: { status: 'CANCELLED' },
       },
       _count: { _all: true },
@@ -116,10 +119,10 @@ export class RefundRunsRepository {
       .filter(({ amountMinor }) => amountMinor > 0);
   }
 
-  /** Only orders paid through a provider, which is what the team is told about. */
+  /** Only orders a run can refund, which is what the team is told about. */
   async owedPayments(eventId: string) {
     const { _count, _sum } = await this.prisma.order.aggregate({
-      where: { eventId, status: { in: [...LIVE] }, paymentReference: { not: null } },
+      where: { eventId, status: { in: [...LIVE] }, ...REFUNDABLE },
       _count: { _all: true },
       _sum: { totalMinor: true, refundedMinor: true },
     });
@@ -135,7 +138,8 @@ export class RefundRunsRepository {
       where: {
         eventId,
         status: { in: [...LIVE] },
-        paymentReference: null,
+        // Null is spelled out, because SQL's NOT IN leaves a null provider out.
+        OR: [{ paymentProvider: null }, { paymentProvider: { notIn: [...REFUNDING_PROVIDERS] } }],
         totalMinor: { gt: 0 },
       },
     });
