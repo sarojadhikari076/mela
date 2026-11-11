@@ -1,3 +1,4 @@
+import { toCurrencyCode, type CurrencyCode } from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
@@ -103,5 +104,15 @@ export class PaymentAccountsRepository {
     });
 
     return name;
+  }
+
+  /** What the organisation sells in, which decides where its Stripe account opens (decision 433). */
+  async organizationCurrency(organizationId: string): Promise<CurrencyCode> {
+    const { currency } = await this.prisma.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { currency: true },
+    });
+
+    return toCurrencyCode(currency);
   }
 }

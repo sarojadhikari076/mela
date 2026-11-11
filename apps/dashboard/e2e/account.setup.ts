@@ -1,4 +1,5 @@
 import {
+  chooseFilter,
   expect,
   test as setup,
   ADMIN,
@@ -33,6 +34,8 @@ setup('a new organiser has to create an organisation first', async ({ page }) =>
     await page.getByLabel('Organisation name').fill(organizationName());
     await expect(page.getByLabel('Web address')).toHaveValue(/^riverside-\d+$/, { timeout: 1_000 });
   }).toPass();
+  // Asked, never assumed: it is where the Stripe account opens (decision 433).
+  await chooseFilter(page, 'Currency', 'Pounds sterling (GBP)');
   await page.getByRole('button', { name: 'Create organisation' }).click();
 
   await expect(page.getByText('Welcome back, Playwright.')).toBeVisible();

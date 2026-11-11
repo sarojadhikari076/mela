@@ -3,7 +3,12 @@
 import { CreditCard } from '@gravity-ui/icons';
 import { CardContent, CardHeader, CardRoot, CardTitle, Chip, Paragraph } from '@heroui/react';
 import { attempt, stripeControllerOnboardingLink, stripeControllerRefresh } from '@mela/api-client';
-import type { PayoutAccount, PayoutStatus } from '@mela/contracts';
+import {
+  CURRENCY_NAMES,
+  type CurrencyCode,
+  type PayoutAccount,
+  type PayoutStatus,
+} from '@mela/contracts';
 import { Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -54,6 +59,8 @@ const ACTION_LABELS: Partial<Record<PayoutStatus, string>> = {
 
 export type PayoutsCardProps = {
   organizationId: string;
+  /** The organisation's, which decides where a new Stripe account opens (decision 433). */
+  currency: CurrencyCode;
   payouts: PayoutAccount;
   canEdit: boolean;
   hasReturned: boolean;
@@ -62,7 +69,8 @@ export type PayoutsCardProps = {
 
 export function PayoutsCard({
   organizationId,
-  payouts: { status, detailsDue, isAvailable },
+  payouts: { status, detailsDue, isAvailable, isOffered },
+  currency,
   canEdit,
   hasReturned,
   hasExpired,
@@ -128,7 +136,11 @@ export function PayoutsCard({
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-4">
         {error && <Problem message={error} />}
-        <Paragraph size="sm">{description}</Paragraph>
+        <Paragraph size="sm">
+          {isOffered
+            ? description
+            : `Stripe doesn’t pay out in ${CURRENCY_NAMES[currency]}, so there is nothing to connect. Nepal’s wallets will pay out in rupees, and until then paid tickets in them can be set up but not sold.`}
+        </Paragraph>
         {status === 'ACTIVE' && detailsDue && (
           <Paragraph size="sm">
             Stripe needs more details soon. Update them to keep selling.
@@ -142,7 +154,7 @@ export function PayoutsCard({
         {!canEdit && (
           <Paragraph size="sm">Only the organisation’s owner can change this.</Paragraph>
         )}
-        {canEdit && isAvailable && action && (
+        {canEdit && isAvailable && isOffered && action && (
           <PendingButton icon={CreditCard} isPending={isOpening} onPress={() => void open()}>
             {action}
           </PendingButton>

@@ -15,6 +15,11 @@ export const payoutAccountSchema = z.object({
   detailsDue: z.boolean(),
   /** False when this server has no Stripe keys, so nothing can be connected yet. */
   isAvailable: z.boolean(),
+  /**
+   * False when Stripe doesn't pay out in the organisation's currency: rupees, which Nepal's wallets
+   * will (doc 12, Phase N). Nothing can be connected, and a paid event in it can't go on sale.
+   */
+  isOffered: z.boolean(),
 });
 
 export const onboardingLinkSchema = z.object({ url: z.url() });

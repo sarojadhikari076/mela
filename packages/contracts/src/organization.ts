@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { brandColorSchema } from './branding.js';
+import { SUPPORTED_CURRENCIES } from './currency.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
 
 /** The organization roles from docs/03-product-requirements.md. */
@@ -39,6 +40,13 @@ export const ORGANIZATION_NAME_MAX_LENGTH = 100;
 export const ORGANIZATION_SLUG_MIN_LENGTH = 3;
 export const ORGANIZATION_SLUG_MAX_LENGTH = 60;
 
+/**
+ * What an organisation sells in (decision 433): every event it makes is created in it, and its
+ * Stripe account opens in the country that pays out in it. Asked for rather than assumed, because
+ * a Sydney samaj and a Kathmandu promoter are both one tap from pounds they never meant.
+ */
+const organizationCurrencySchema = z.enum(SUPPORTED_CURRENCIES, { error: 'Choose a currency' });
+
 export const createOrganizationSchema = z.object({
   name: z
     .string()
@@ -50,6 +58,7 @@ export const createOrganizationSchema = z.object({
     .min(ORGANIZATION_SLUG_MIN_LENGTH, `Use at least ${ORGANIZATION_SLUG_MIN_LENGTH} characters`)
     .max(ORGANIZATION_SLUG_MAX_LENGTH, `Use ${ORGANIZATION_SLUG_MAX_LENGTH} characters or fewer`)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens'),
+  currency: organizationCurrencySchema,
 });
 
 /**
@@ -66,6 +75,8 @@ export const updateOrganizationSchema = z
   .strictObject({
     name: organizationNameSchema.shape.name.optional(),
     brandColor: brandColorSchema.optional(),
+    /** For the events made after. Each event made before keeps its own. */
+    currency: organizationCurrencySchema.optional(),
   })
   .refine((body) => Object.keys(body).length > 0, 'Change something');
 
@@ -75,6 +86,8 @@ export const organizationSchema = z.object({
   slug: z.string(),
   /** The colour this organiser's pages, dashboard and email are accented with. */
   brandColor: brandColorSchema,
+  /** What a new event sells in. An event's own is on the event. */
+  currency: organizationCurrencySchema,
 });
 
 /** An organization as seen by one of its members. */

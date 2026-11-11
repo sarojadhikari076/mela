@@ -35,6 +35,7 @@ export default async function EventSettingsPage({ params }: EventRouteProps) {
       )}
       <EventForm
         canEdit={isEditable}
+        currency={event.currency}
         event={event}
         {...(isEditable && {
           images: <EventImages event={event} organizationId={organization.id} />,

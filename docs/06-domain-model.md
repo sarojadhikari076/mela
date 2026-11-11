@@ -125,6 +125,10 @@ to `RED`. It holds a name, never a hex: what each name looks like is in
 `packages/contracts/src/branding.ts`, so the stylesheet, the emails and the picker cannot disagree
 about it (doc 14, decision 309).
 
+`organization.currency` is what the organisation's new events are created in, and where a new
+Stripe account opens (decision 433). It is copied onto each event when it is made, so changing it
+moves nothing: an event keeps its own (decision 430).
+
 `organization.vat_number` and `organization.vat_rate_bp` hold the VAT setting. No number means not registered, and `organization_vat_rate_valid` then insists on a rate of 0. An order copies the rate into `vat_rate_bp`, so changing the setting never changes past orders.
 
 ### Checkout

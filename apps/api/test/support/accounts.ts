@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 
-import type { OrganizationRole } from '@mela/contracts';
+import type { CurrencyCode, OrganizationRole } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -35,13 +35,14 @@ export async function createAccount(
 export async function createOrganization(
   app: INestApplication<App>,
   owner: Account,
+  currency: CurrencyCode = 'GBP',
 ): Promise<{ id: string; slug: string }> {
   const slug = `org-${randomUUID()}`;
   const response = await request(app.getHttpServer())
     .post('/v1/organizations')
     .set('Cookie', owner.cookie)
     .set('Origin', DASHBOARD_ORIGIN)
-    .send({ name: 'Riverside Festival', slug })
+    .send({ name: 'Riverside Festival', slug, currency })
     .expect(201);
 
   return { id: (response.body as { id: string }).id, slug };

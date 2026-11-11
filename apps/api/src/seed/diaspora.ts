@@ -13,7 +13,13 @@ import { seedUser } from './users.js';
  */
 const ORGANISER = {
   owner: { name: 'Anish Gurung', email: 'anish@saptarangi.example' },
-  organization: { name: 'Saptarangi Events', slug: 'saptarangi-events', brandColor: 'ORANGE' },
+  organization: {
+    name: 'Saptarangi Events',
+    slug: 'saptarangi-events',
+    brandColor: 'ORANGE',
+    // So a new event here is in dollars too, and Stripe would open in Australia (decision 433).
+    currency: 'AUD',
+  },
 } as const;
 
 const EVENT = {

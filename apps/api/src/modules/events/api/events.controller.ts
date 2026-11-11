@@ -7,6 +7,7 @@ import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { AcceptsEventSlug, RequireAbility } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
+import { EventCreation } from '../application/event-creation.service.js';
 import { EventsService } from '../application/events.service.js';
 
 import { EventDto } from './event.dto.js';
@@ -21,7 +22,10 @@ class ListEventsQueryDto extends createZodDto(listEventsQuerySchema) {}
 @ApiProblems('unauthorized', 'notFound')
 @Controller('organizations/:orgId/events')
 export class EventsController {
-  constructor(private readonly events: EventsService) {}
+  constructor(
+    private readonly events: EventsService,
+    private readonly creation: EventCreation,
+  ) {}
 
   @Get()
   @RequireAbility('read', 'Event')
@@ -35,7 +39,7 @@ export class EventsController {
   @ZodResponse({ status: 201, type: EventDto })
   @ApiProblems('forbidden')
   create(@Body() body: EventInputDto): Promise<EventView> {
-    return this.events.create(body);
+    return this.creation.create(body);
   }
 
   @Get(':eventId')

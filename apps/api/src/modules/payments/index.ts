@@ -1,4 +1,5 @@
 export { payoutStatus } from './domain/payout-status.js';
+export { stripeRegion } from './domain/stripe-region.js';
 export { PayoutAccountsService } from './application/payout-accounts.service.js';
 export { PaymentGateway, type PaymentState } from './infrastructure/payment-gateway.js';
 export {

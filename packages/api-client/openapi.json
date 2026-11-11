@@ -12832,6 +12832,14 @@
               "SLATE"
             ]
           },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "GBP",
+              "AUD",
+              "NPR"
+            ]
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -12867,6 +12875,7 @@
           "name",
           "slug",
           "brandColor",
+          "currency",
           "role",
           "suspension"
         ],
@@ -12953,6 +12962,14 @@
                     "SLATE"
                   ]
                 },
+                "currency": {
+                  "type": "string",
+                  "enum": [
+                    "GBP",
+                    "AUD",
+                    "NPR"
+                  ]
+                },
                 "role": {
                   "type": "string",
                   "enum": [
@@ -12988,6 +13005,7 @@
                 "name",
                 "slug",
                 "brandColor",
+                "currency",
                 "role",
                 "suspension"
               ],
@@ -13041,6 +13059,14 @@
                     "SLATE"
                   ]
                 },
+                "currency": {
+                  "type": "string",
+                  "enum": [
+                    "GBP",
+                    "AUD",
+                    "NPR"
+                  ]
+                },
                 "role": {
                   "type": "string",
                   "enum": [
@@ -13076,6 +13102,7 @@
                 "name",
                 "slug",
                 "brandColor",
+                "currency",
                 "role",
                 "suspension"
               ],
@@ -13101,11 +13128,20 @@
             "minLength": 3,
             "maxLength": 60,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "GBP",
+              "AUD",
+              "NPR"
+            ]
           }
         },
         "required": [
           "name",
-          "slug"
+          "slug",
+          "currency"
         ]
       },
       "OrganizationDto_Output": {
@@ -13136,13 +13172,22 @@
               "PINK",
               "SLATE"
             ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "GBP",
+              "AUD",
+              "NPR"
+            ]
           }
         },
         "required": [
           "id",
           "name",
           "slug",
-          "brandColor"
+          "brandColor",
+          "currency"
         ],
         "additionalProperties": false
       },
@@ -13167,6 +13212,14 @@
               "VIOLET",
               "PINK",
               "SLATE"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "GBP",
+              "AUD",
+              "NPR"
             ]
           }
         },
@@ -13331,12 +13384,16 @@
           },
           "isAvailable": {
             "type": "boolean"
+          },
+          "isOffered": {
+            "type": "boolean"
           }
         },
         "required": [
           "status",
           "detailsDue",
-          "isAvailable"
+          "isAvailable",
+          "isOffered"
         ],
         "additionalProperties": false
       },
@@ -23527,6 +23584,7 @@
                     "PROMO_BATCH_RESUMED",
                     "ORGANIZATION_RENAMED",
                     "ORGANIZATION_BRAND_CHANGED",
+                    "ORGANIZATION_CURRENCY_CHANGED",
                     "VAT_SETTINGS_CHANGED",
                     "PAYOUTS_CONNECTED",
                     "PAYOUTS_STATUS_CHANGED",

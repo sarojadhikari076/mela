@@ -142,7 +142,7 @@ routes use. `GET /v1/me` is a different thing entirely — the signed-in **organ
 ### Organiser
 
 ```
-/v1/organizations/:orgId                           PATCH takes name, brandColor, or both
+/v1/organizations/:orgId                           PATCH takes any of name, brandColor and currency
 /v1/organizations/:orgId/vat
 /v1/organizations/:orgId/members
 /v1/organizations/:orgId/members/:memberId

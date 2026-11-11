@@ -1,6 +1,12 @@
 'use client';
 
-import { DEFAULT_CURRENCY, EVENT_TYPES, FEE_MODES, REFUND_POLICIES } from '@mela/contracts';
+import {
+  CURRENCY_NAMES,
+  EVENT_TYPES,
+  FEE_MODES,
+  REFUND_POLICIES,
+  type CurrencyCode,
+} from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { feeScheduleFor, money, quoteTicket } from '@mela/pricing';
 import { FormTextField } from '@mela/ui';
@@ -31,18 +37,20 @@ const REFUND_OPTIONS = [
 const FEE_OPTIONS = FEE_MODES.map((value) => ({ value, label: FEE_MODE_LABELS[value] }));
 
 const EXAMPLE_PRICE_MINOR = 2000;
-const CURRENCY = DEFAULT_CURRENCY;
 
-/** Worked out by the same code as the real prices, so the example can't drift from them. */
-function feeExample(feeMode: EventFormValues['feeMode']): string {
-  const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
+/**
+ * Worked out by the same code as the real prices, so the example can't drift from them, and in
+ * the event's own currency, which is also what this names: a new event's is its organisation's.
+ */
+function feeExample(feeMode: EventFormValues['feeMode'], currency: CurrencyCode): string {
+  const display = (amountMinor: number) => formatMoney(money(amountMinor, currency));
   const { buyerPaysMinor, organiserReceivesMinor } = quoteTicket(
     EXAMPLE_PRICE_MINOR,
     feeMode,
-    feeScheduleFor(CURRENCY),
+    feeScheduleFor(currency),
   );
 
-  return `On a ${display(EXAMPLE_PRICE_MINOR)} ticket, buyers pay ${display(buyerPaysMinor)} and you receive ${display(organiserReceivesMinor)}, before Stripe's processing fee. A change only affects future sales.`;
+  return `Prices are in ${CURRENCY_NAMES[currency]}. On a ${display(EXAMPLE_PRICE_MINOR)} ticket, buyers pay ${display(buyerPaysMinor)} and you receive ${display(organiserReceivesMinor)}, before Stripe's processing fee. A change only affects future sales.`;
 }
 
 export type EventFieldsProps = {
@@ -123,6 +131,7 @@ export function EventScheduleFields({ control, isDisabled }: EventFieldsProps) {
 export type EventRulesFieldsProps = EventFieldsProps & {
   refundPolicy: EventFormValues['refundPolicy'];
   feeMode: EventFormValues['feeMode'];
+  currency: CurrencyCode;
 };
 
 export function EventRulesFields({
@@ -130,6 +139,7 @@ export function EventRulesFields({
   isDisabled,
   refundPolicy,
   feeMode,
+  currency,
 }: EventRulesFieldsProps) {
   return (
     <>
@@ -162,7 +172,7 @@ export function EventRulesFields({
         control={control}
         name="feeMode"
         label="Mela fee"
-        description={feeExample(feeMode)}
+        description={feeExample(feeMode, currency)}
         options={FEE_OPTIONS}
         isDisabled={isDisabled}
       />

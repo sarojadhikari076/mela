@@ -95,6 +95,7 @@ export async function seedPlatform(prisma: PrismaClient, password: string) {
     const created = await prisma.organization.create({
       data: {
         ...organization,
+        currency: DEFAULT_CURRENCY,
         members: { create: { userId: ownerId, role: 'owner' } },
         ...(suspension && {
           suspendedAt: new Date(Date.now() - 2 * DAY_MS),

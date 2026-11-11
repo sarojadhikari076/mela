@@ -2,7 +2,9 @@ import { BRAND_COLORS, BRAND_COLOR_IDS, brandColorId } from '@mela/contracts';
 
 import {
   ADMIN,
+  chooseFilter,
   expect,
+  fillEvent,
   FINANCE,
   NEW_ORGANISER_STATE,
   openEvent,
@@ -43,6 +45,7 @@ test.describe('as the owner', () => {
   test('a taken web address is explained on the field', async ({ page }) => {
     await page.goto('/organizations/new');
     await page.getByLabel('Organisation name').fill(SEEDED_ORGANIZATION.name);
+    await chooseFilter(page, 'Currency', 'Pounds sterling (GBP)');
     await page.getByRole('button', { name: 'Create organisation' }).click();
 
     await expect(page.getByText('That web address is taken. Try another.')).toBeVisible();
@@ -166,6 +169,7 @@ test.describe('as a new organiser', () => {
     await expect(page).toHaveURL('/organizations/new');
 
     await page.getByLabel('Organisation name').fill(second);
+    await chooseFilter(page, 'Currency', 'Pounds sterling (GBP)');
     await page.getByRole('button', { name: 'Create organisation' }).click();
     await expect(page.getByText(`You're managing ${second}.`)).toBeVisible();
 
@@ -175,5 +179,35 @@ test.describe('as a new organiser', () => {
 
     await page.reload();
     await expect(page.getByText(`You're managing ${organizationName()}.`)).toBeVisible();
+  });
+
+  test('an organisation selling in Australian dollars makes its events in them', async ({
+    page,
+  }) => {
+    const sydney = `Sydney ${organizationName()}`;
+
+    await page.goto('/organizations/new');
+    await page.getByLabel('Organisation name').fill(sydney);
+    await chooseFilter(page, 'Currency', 'Australian dollars (AUD)');
+    await page.getByRole('button', { name: 'Create organisation' }).click();
+    await expect(page.getByText(`You're managing ${sydney}.`)).toBeVisible();
+
+    // Settings shows it, where it can be changed for the events made after. A select's button is
+    // named by its value and then its label.
+    await page.goto('/settings');
+    await expect(page.getByRole('button', { name: /Currency$/ })).toHaveText(
+      'Australian dollars (AUD)',
+    );
+
+    // A new event sells in it: the fee example on the last step is in dollars, from AUD's own
+    // schedule (1.5% + A$0.65), which no pounds price could produce.
+    await page.goto('/events/new');
+    await fillEvent(page, 'e2e-Dashain Sanjh');
+    await page.getByRole('main').getByRole('button', { name: 'Next' }).click();
+    await expect(
+      page.getByText(
+        'Prices are in Australian dollars (AUD). On a A$20.00 ticket, buyers pay A$20.95',
+      ),
+    ).toBeVisible();
   });
 });

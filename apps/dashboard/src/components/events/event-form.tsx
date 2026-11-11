@@ -3,7 +3,7 @@
 import { Calendar, CircleInfo, FloppyDisk, Picture, Receipt } from '@gravity-ui/icons';
 import { Form, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { EventView } from '@mela/contracts';
+import type { CurrencyCode, EventView } from '@mela/contracts';
 import { Problem, PendingButton } from '@mela/ui';
 import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -35,6 +35,8 @@ const SETTINGS_TABS: UrlTab[] = [
 export type EventFormProps = {
   organizationId: string;
   event?: EventView;
+  /** What its prices are in: the event's own, or for a new one its organisation's (433). */
+  currency: CurrencyCode;
   canEdit?: boolean;
   /**
    * A panel has one column, `tabs` splits the form up for Settings, and `steps` walks through
@@ -52,6 +54,7 @@ export type EventFormProps = {
 export function EventForm({
   organizationId,
   event,
+  currency,
   canEdit = true,
   layout = 'page',
   images,
@@ -84,6 +87,7 @@ export function EventForm({
   const rules = (
     <EventRulesFields
       control={control}
+      currency={currency}
       feeMode={feeMode}
       isDisabled={isDisabled}
       refundPolicy={refundPolicy}

@@ -181,6 +181,8 @@ export function describeAuditEntry({ action, targetLabel, before, after }: Audit
       return `Renamed the organisation from ${before?.name ?? ''} to ${after?.name ?? ''}`;
     case 'ORGANIZATION_BRAND_CHANGED':
       return `Changed the brand colour from ${before?.brandColor ?? ''} to ${after?.brandColor ?? ''}`;
+    case 'ORGANIZATION_CURRENCY_CHANGED':
+      return `Changed the currency for new events from ${before?.currency ?? ''} to ${after?.currency ?? ''}`;
     case 'VAT_SETTINGS_CHANGED':
       return `Changed the VAT settings from ${vatName(before)} to ${vatName(after)}`;
     case 'PAYOUTS_CONNECTED':

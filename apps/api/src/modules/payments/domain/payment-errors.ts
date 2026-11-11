@@ -12,6 +12,12 @@ export class PaymentsNotConfiguredError extends DomainError {
   readonly title = "Stripe isn't set up on this server";
 }
 
+export class PayoutsNotOfferedError extends DomainError {
+  readonly code = 'PAYOUTS_NOT_OFFERED';
+  readonly status = 422;
+  readonly title = "Stripe doesn't pay out in this organisation's currency";
+}
+
 export class PayoutAccountNotFoundError extends DomainError {
   readonly code = 'PAYOUT_ACCOUNT_NOT_FOUND';
   readonly status = 404;

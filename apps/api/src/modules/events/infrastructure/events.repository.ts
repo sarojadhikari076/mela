@@ -1,7 +1,8 @@
 import { randomUUIDv7 } from 'node:crypto';
 
-import { DEFAULT_CURRENCY, isEventScoped } from '@mela/contracts';
+import { isEventScoped } from '@mela/contracts';
 import type {
+  CurrencyCode,
   EventArtworkInput,
   EventInput,
   EventList,
@@ -44,7 +45,7 @@ export class EventsRepository {
     private readonly media: MediaService,
   ) {}
 
-  async create(input: EventInput, slug: string): Promise<EventView> {
+  async create(input: EventInput, slug: string, currency: CurrencyCode): Promise<EventView> {
     const id = this.newEventId();
     const row = await this.prisma.client.$transaction(async (transaction) => {
       const created = await transaction.event.create({
@@ -53,8 +54,7 @@ export class EventsRepository {
           id,
           organizationId: this.tenant.organizationId,
           slug,
-          // Until an organiser can choose (doc 12, Phase N), every new event sells in the default.
-          currency: DEFAULT_CURRENCY,
+          currency,
           occurrences: {
             create: { startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt) },
           },

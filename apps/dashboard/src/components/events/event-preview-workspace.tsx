@@ -90,6 +90,7 @@ export function EventPreviewWorkspace({
           <Card className={`p-4 ${pane === 'edit' ? '' : 'hidden @expanded/workspace:flex'}`}>
             <EventForm
               layout="panel"
+              currency={event.currency}
               event={event}
               organizationId={organizationId}
               onValuesChange={setValues}

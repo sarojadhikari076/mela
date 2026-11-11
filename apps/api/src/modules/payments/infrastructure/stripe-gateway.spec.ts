@@ -107,16 +107,25 @@ describe('StripeGateway', () => {
 type RequestOptions = { idempotencyKey: string };
 
 describe('createAccount', () => {
-  it('asks under a new key when it replaces a closed account', async () => {
+  const account = {
+    organizationId: 'org-1',
+    name: 'Riverside',
+    email: 'a@example.com',
+    country: 'gb',
+    currency: 'gbp',
+  } as const;
+
+  /** A configured gateway whose Stripe records what each account was asked for, and under what key. */
+  function recording() {
     const made = configured();
-    const keys: string[] = [];
+    const asked: { body: unknown; key: string }[] = [];
 
     vi.spyOn(made as unknown as { stripe: unknown }, 'stripe', 'get').mockReturnValue({
       v2: {
         core: {
           accounts: {
-            create: (_body: unknown, { idempotencyKey }: RequestOptions) => {
-              keys.push(idempotencyKey);
+            create: (body: unknown, { idempotencyKey }: RequestOptions) => {
+              asked.push({ body, key: idempotencyKey });
 
               return Promise.resolve({ id: 'acct_new' });
             },
@@ -125,15 +134,32 @@ describe('createAccount', () => {
       },
     });
 
-    const account = { organizationId: 'org-1', name: 'Riverside', email: 'a@example.com' };
+    return { made, asked };
+  }
+
+  it('asks under a new key when it replaces a closed account', async () => {
+    const { made, asked } = recording();
 
     await made.createAccount({ ...account, replaces: null });
     await made.createAccount({ ...account, replaces: null });
     await made.createAccount({ ...account, replaces: 'acct_closed' });
 
+    const keys = asked.map(({ key }) => key);
+
     // The same key twice is what stops a double click making two accounts.
     expect(keys[0]).toBe(keys[1]);
     expect(keys[2]).not.toBe(keys[0]);
+  });
+
+  it('opens the account in the country, and settling in the currency, it is asked for', async () => {
+    const { made, asked } = recording();
+
+    await made.createAccount({ ...account, replaces: null, country: 'au', currency: 'aud' });
+
+    expect(asked[0]?.body).toMatchObject({
+      identity: { country: 'au' },
+      defaults: { currency: 'aud' },
+    });
   });
 });
 

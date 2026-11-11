@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
 import type {
+  CurrencyCode,
   EventAction,
   EventArtworkInput,
   EventInput,
@@ -47,8 +48,9 @@ export class EventsService {
     private readonly media: MediaService,
   ) {}
 
-  create(input: EventInput): Promise<EventView> {
-    return this.withFreeSlug(input.name, (slug) => this.events.create(input, slug));
+  /** In `currency` for good: an event keeps the one it is made in (decision 430). */
+  create(input: EventInput, currency: CurrencyCode): Promise<EventView> {
+    return this.withFreeSlug(input.name, (slug) => this.events.create(input, slug, currency));
   }
 
   /**

@@ -280,16 +280,18 @@ export class StripeGateway extends PaymentGateway {
     name,
     email,
     replaces,
+    country,
+    currency,
   }: NewStripeAccount): Promise<string> {
     const { id } = await this.stripe.v2.core.accounts.create(
       {
         contact_email: email,
         display_name: name,
         dashboard: 'full',
-        identity: { country: 'gb' },
+        identity: { country },
         configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
         defaults: {
-          currency: 'gbp',
+          currency,
           responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
         },
       },

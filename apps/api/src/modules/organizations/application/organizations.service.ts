@@ -98,10 +98,10 @@ export class OrganizationsService {
   }
 
   /**
-   * The organisation's name is on every email, every PDF ticket and every event page, and its
-   * brand colour is on every page a buyer sees, so both are recorded like settings changes and
-   * the slug is deliberately left alone. Saving a field at the value it already has is not a
-   * change, so it leaves no entry in the log.
+   * The organisation's name is on every email, every PDF ticket and every event page, its brand
+   * colour is on every page a buyer sees, and its currency is what every new event sells in, so
+   * each is recorded like a settings change and the slug is deliberately left alone. Saving a field
+   * at the value it already has is not a change, so it leaves no entry in the log.
    */
   async update(changes: UpdateOrganizationInput): Promise<Organization> {
     const { organizationId } = this.tenant;
@@ -129,6 +129,17 @@ export class OrganizationsService {
           targetLabel: after.name,
           before: { brandColor: brandColor(before.brandColor).label },
           after: { brandColor: brandColor(after.brandColor).label },
+        });
+      }
+
+      if (changes.currency !== undefined && changes.currency !== before.currency) {
+        await this.audit.record(transaction, {
+          organizationId,
+          action: 'ORGANIZATION_CURRENCY_CHANGED',
+          targetId: organizationId,
+          targetLabel: after.name,
+          before: { currency: before.currency },
+          after: { currency: after.currency },
         });
       }
 

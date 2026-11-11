@@ -9,10 +9,20 @@
  */
 export const SUPPORTED_CURRENCIES = ['GBP', 'AUD', 'NPR'] as const;
 
-/** What a new price is in until an organiser can choose. The only place the code is spelled. */
+/**
+ * The currency a new organisation is offered first, and the one a figure with nothing sold yet
+ * answers in. An organisation chooses its own (decision 433). The only place the code is spelled.
+ */
 export const DEFAULT_CURRENCY = SUPPORTED_CURRENCIES[0];
 
 export type CurrencyCode = (typeof SUPPORTED_CURRENCIES)[number];
+
+/** How a choice of currency is offered: its name, then its code, which is what a price shows. */
+export const CURRENCY_NAMES: Readonly<Record<CurrencyCode, string>> = {
+  GBP: 'Pounds sterling (GBP)',
+  AUD: 'Australian dollars (AUD)',
+  NPR: 'Nepali rupees (NPR)',
+};
 
 /**
  * The currency a total across events answers in (decision 431): the one asked for, else the first

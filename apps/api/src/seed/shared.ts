@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import type { PrismaClient } from '@mela/db';
 
 export const PASSWORD = 'Admin@123';
@@ -21,6 +22,7 @@ export const ORGANIZATION = {
   name: 'Riverside Events',
   slug: 'riverside-events',
   brandColor: 'RED',
+  currency: DEFAULT_CURRENCY,
 } as const;
 
 /** A second organisation the same owner belongs to, kept empty on purpose. See `organizations.ts`. */
@@ -28,6 +30,7 @@ export const SECOND_ORGANIZATION = {
   name: 'Lantern Rooms',
   slug: 'lantern-rooms',
   brandColor: 'TEAL',
+  currency: DEFAULT_CURRENCY,
 } as const;
 
 export const SEEDED_VAT = { vatNumber: 'GB123456789', vatRateBp: 2000 };

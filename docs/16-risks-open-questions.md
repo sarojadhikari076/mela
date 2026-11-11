@@ -39,6 +39,7 @@ decision in doc 14 if it changes the design.
 | Library churn | Medium | Medium | Tested version set, committed lockfile, deliberate upgrades, Context7 |
 | A rule that no tool enforces decays | Medium | Medium | This is what doc 18's guardrails exist for. Module table ownership, route response contracts and page states are now tests; add a guardrail with any new prose rule |
 | Discovery has no supply | High | Medium | Lead with organiser-branded pages |
+| Stripe may not open an Australian account for Mela's UK platform as asked (`dashboard: 'full'`, Stripe carrying losses) | Medium | Medium | Proven only against a stand-in (decision 433). Create an organisation in Australian dollars and connect it in Stripe's test mode before a Sydney organiser signs up |
 | AI costs or poor output | Low | Medium | Spending caps, evaluation set, human review |
 | Apple sign-in stops working when its client secret passes 180 days | Low | Medium | Every deploy restarts the API, which makes a new one. Add an alert at the release gate if the API has been up 150 days |
 | `multer` 2.4.0 has a high-severity denial-of-service advisory (GHSA-q7qp-rjg7-q26m) | Low | Medium | NestJS 11 pins it exactly, the fix needs 2.5.0, and Nest 12 is blocked by `nestjs-zod`. No API route reaches it, since the API has no multipart routes. Listed in `auditConfig` so CI stays strict for everything else. Do not add an upload route through Nest before the fix lands |

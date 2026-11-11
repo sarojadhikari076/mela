@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService, availableActions } from '../../events/index.js';
-import { PayoutAccountsService } from '../../payments/index.js';
+import { PayoutAccountsService, stripeRegion } from '../../payments/index.js';
 import {
   EventActionNotAllowedError,
   EventNotReadyError,
@@ -35,9 +35,12 @@ export class EventLifecycleService {
     const endsAt = new Date(event.endsAt);
     const hasSales = items.some(({ stock: { sold, held } }) => sold + held > 0);
     const tickets = items.map((ticket) => ({ ...ticket, capacity: ticket.stock.capacity }));
+    // An account opened in pounds stays active after its organisation turns to rupees, and Stripe
+    // doesn't settle those (decision 433), so the event's own currency decides as well.
+    const canTakePayment = hasActivePayouts && stripeRegion(event.currency) !== null;
 
     return {
-      ...checkReadiness({ ...event, endsAt }, tickets, now, hasActivePayouts),
+      ...checkReadiness({ ...event, endsAt }, tickets, now, canTakePayment),
       actions: availableActions(event.status, { hasEnded: now >= endsAt, hasSales }),
     };
   }

@@ -1,12 +1,13 @@
 import { CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
 import { getApiClient, getReadiness } from '@mela/api-client';
-import { ORGANIZATION_ROLE_LABELS, roleCan } from '@mela/contracts';
+import { CURRENCY_NAMES, ORGANIZATION_ROLE_LABELS, roleCan } from '@mela/contracts';
 import { SystemStatus, SystemStatusSkeleton } from '@mela/ui';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 
 import { BrandColorForm } from '../../../components/settings/brand-color-form';
+import { OrganizationCurrencyForm } from '../../../components/settings/organization-currency-form';
 import { OrganizationNameForm } from '../../../components/settings/organization-name-form';
 import { PayoutsCard } from '../../../components/settings/payouts-card';
 import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
@@ -53,11 +54,20 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         <Panel className="max-w-3xl" title="Organisation">
           <div className="flex flex-col gap-6">
             {organization && roleCan(organization.role, 'write', 'Organization') ? (
-              <OrganizationNameForm name={organization.name} organizationId={organization.id} />
+              <>
+                <OrganizationNameForm name={organization.name} organizationId={organization.id} />
+                <OrganizationCurrencyForm
+                  currency={organization.currency}
+                  organizationId={organization.id}
+                />
+              </>
             ) : (
-              <dl>
+              <dl className="flex flex-col gap-4">
                 <Fact layout="beside" label="Name">
                   {organization?.name}
+                </Fact>
+                <Fact layout="beside" label="Currency">
+                  {organization && CURRENCY_NAMES[organization.currency]}
                 </Fact>
               </dl>
             )}
@@ -96,6 +106,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
               <div className="max-w-3xl">
                 <PayoutsCard
                   canEdit={roleCan(organization.role, 'write', 'PayoutAccount')}
+                  currency={organization.currency}
                   hasExpired={stripe === 'expired'}
                   hasReturned={stripe === 'returned'}
                   organizationId={organization.id}

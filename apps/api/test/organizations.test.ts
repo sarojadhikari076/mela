@@ -77,7 +77,9 @@ describe('organizations', () => {
   });
 
   it('rejects an invalid slug, listing the field', async () => {
-    const response = await post(owner, { name: 'Bad', slug: 'Not A Slug' }).expect(422);
+    const response = await post(owner, { name: 'Bad', slug: 'Not A Slug', currency: 'GBP' }).expect(
+      422,
+    );
 
     expect(problemSchema.parse(response.body)).toMatchObject({
       code: 'VALIDATION_FAILED',
@@ -86,13 +88,17 @@ describe('organizations', () => {
   });
 
   it('refuses a slug that is already taken', async () => {
-    const response = await post(owner, { name: 'Copy', slug: organization.slug }).expect(409);
+    const response = await post(owner, {
+      name: 'Copy',
+      slug: organization.slug,
+      currency: 'GBP',
+    }).expect(409);
 
     expect(problemSchema.parse(response.body).code).toBe('ORGANIZATION_SLUG_TAKEN');
   });
 
   it('lets exactly one of two parallel requests claim a slug', async () => {
-    const body = { name: 'Race', slug: `race-${organization.id}` };
+    const body = { name: 'Race', slug: `race-${organization.id}`, currency: 'GBP' };
     const responses = await Promise.all([post(owner, body), post(owner, body)]);
 
     expect(responses.map(({ status }) => status).sort((first, second) => first - second)).toEqual([

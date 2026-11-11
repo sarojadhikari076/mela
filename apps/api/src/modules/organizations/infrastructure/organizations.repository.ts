@@ -1,7 +1,9 @@
 import {
   organizationRoleSchema,
+  toCurrencyCode,
   vatSettingsSchema,
   type BrandColorId,
+  type CurrencyCode,
   type CreateOrganizationInput,
   type Membership,
   type Organization,
@@ -22,7 +24,23 @@ export type MemberRecord = { id: string; userId: string; role: OrganizationRole;
 /** The organisation's name and its VAT settings, read under the lock the change needs. */
 export type VatSettingsBefore = { name: string; settings: VatSettings };
 
-const ORGANIZATION_VIEW = { id: true, name: true, slug: true, brandColor: true } as const;
+const ORGANIZATION_VIEW = {
+  id: true,
+  name: true,
+  slug: true,
+  brandColor: true,
+  currency: true,
+} as const;
+
+type OrganizationRow = Omit<Organization, 'currency'> & { currency: string };
+
+/** The database keeps a currency as text, so it is read back into the codes Mela sells in. */
+function toOrganization(row: OrganizationRow): Organization {
+  return { ...row, currency: toCurrencyCode(row.currency) };
+}
+
+/** The settings a change is recorded against, read under the lock the change needs. */
+export type SettingsBefore = { name: string; brandColor: BrandColorId; currency: CurrencyCode };
 
 const ORGANIZATION_WITH_SUSPENSION = {
   ...ORGANIZATION_VIEW,
@@ -30,23 +48,16 @@ const ORGANIZATION_WITH_SUSPENSION = {
   suspendedReason: true,
 } as const;
 
-type ToMembershipArgs = {
-  id: string;
-  name: string;
-  slug: string;
-  brandColor: BrandColorId;
+type ToMembershipArgs = OrganizationRow & {
   suspendedAt: Date | null;
   suspendedReason: string | null;
 };
 
 function toMembership(organization: ToMembershipArgs, role: string): Membership {
-  const { id, name, slug, brandColor, suspendedAt, suspendedReason } = organization;
+  const { suspendedAt, suspendedReason, ...rest } = organization;
 
   return {
-    id,
-    name,
-    slug,
-    brandColor,
+    ...toOrganization(rest),
     role: organizationRoleSchema.parse(role),
     suspension: suspendedAt
       ? { at: suspendedAt.toISOString(), reason: suspendedReason ?? '' }
@@ -60,10 +71,12 @@ export class OrganizationsRepository {
 
   async createWithOwner(input: CreateOrganizationInput, ownerId: string): Promise<Organization> {
     try {
-      return await this.prisma.organization.create({
-        data: { ...input, members: { create: { userId: ownerId, role: 'owner' } } },
-        select: ORGANIZATION_VIEW,
-      });
+      return toOrganization(
+        await this.prisma.organization.create({
+          data: { ...input, members: { create: { userId: ownerId, role: 'owner' } } },
+          select: ORGANIZATION_VIEW,
+        }),
+      );
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new OrganizationSlugTakenError();
@@ -147,11 +160,13 @@ export class OrganizationsRepository {
     return { name: organization.name, wasSuspended: organization.suspendedAt !== null };
   }
 
-  findById(organizationId: string): Promise<Organization | null> {
-    return this.prisma.organization.findUnique({
+  async findById(organizationId: string): Promise<Organization | null> {
+    const row = await this.prisma.organization.findUnique({
       where: { id: organizationId },
       select: ORGANIZATION_VIEW,
     });
+
+    return row && toOrganization(row);
   }
 
   async findVatSettings(organizationId: string): Promise<VatSettings> {
@@ -191,14 +206,16 @@ export class OrganizationsRepository {
   async lockSettings(
     transaction: Prisma.TransactionClient,
     organizationId: string,
-  ): Promise<{ name: string; brandColor: BrandColorId }> {
+  ): Promise<SettingsBefore> {
     await transaction.$executeRaw`
       SELECT 1 FROM organization WHERE id = ${organizationId}::uuid FOR UPDATE`;
 
-    return transaction.organization.findUniqueOrThrow({
+    const before = await transaction.organization.findUniqueOrThrow({
       where: { id: organizationId },
-      select: { name: true, brandColor: true },
+      select: { name: true, brandColor: true, currency: true },
     });
+
+    return { ...before, currency: toCurrencyCode(before.currency) };
   }
 
   /** The slug is untouched: it is an address, and an address that moves breaks links to it. */
@@ -207,11 +224,13 @@ export class OrganizationsRepository {
     organizationId: string,
     changes: UpdateOrganizationInput,
   ): Promise<Organization> {
-    return transaction.organization.update({
-      where: { id: organizationId },
-      data: changes,
-      select: ORGANIZATION_VIEW,
-    });
+    return toOrganization(
+      await transaction.organization.update({
+        where: { id: organizationId },
+        data: changes,
+        select: ORGANIZATION_VIEW,
+      }),
+    );
   }
 
   async findMember(organizationId: string, id: string): Promise<MemberRecord | null> {

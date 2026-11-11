@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
 
+import { problemSchema } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import Stripe from 'stripe';
 import request from 'supertest';
@@ -44,6 +45,8 @@ type CreateAccountArgs = {
   name: string;
   email: string;
   replaces: string | null;
+  country: string;
+  currency: string;
 };
 
 /** Adds account creation to the shared stand-in. */
@@ -188,7 +191,12 @@ describe('Stripe payouts', () => {
   it('starts as not connected', async () => {
     const body: unknown = (await asOwner('get', '').expect(200)).body;
 
-    expect(body).toEqual({ status: 'NOT_CONNECTED', detailsDue: false, isAvailable: true });
+    expect(body).toEqual({
+      status: 'NOT_CONNECTED',
+      detailsDue: false,
+      isAvailable: true,
+      isOffered: true,
+    });
   });
 
   it('creates one account and records it, however many links are asked for', async () => {
@@ -197,7 +205,14 @@ describe('Stripe payouts', () => {
 
     expect((first.body as { url: string }).url).toContain(stripeAccountId());
     expect(stripe.created).toEqual([
-      { organizationId, name: 'Riverside Festival', email: owner.email, replaces: null },
+      {
+        organizationId,
+        name: 'Riverside Festival',
+        email: owner.email,
+        replaces: null,
+        country: 'gb',
+        currency: 'gbp',
+      },
     ]);
     expect(stripe.links).toHaveLength(2);
     expect(stripe.links[0]).toMatchObject({
@@ -220,6 +235,25 @@ describe('Stripe payouts', () => {
     expect(stripe.created).toHaveLength(2);
     expect(await prisma.paymentAccount.count({ where: { organizationId } })).toBe(1);
     expect(await auditActions()).toHaveLength(1);
+  });
+
+  it("opens the account in the country that pays out in the organisation's currency", async () => {
+    ({ id: organizationId } = await createOrganization(app, owner, 'AUD'));
+
+    await asOwner('post', '/onboarding-link').expect(200);
+
+    expect(stripe.created).toEqual([expect.objectContaining({ country: 'au', currency: 'aud' })]);
+  });
+
+  it('offers no account to an organisation selling in rupees', async () => {
+    ({ id: organizationId } = await createOrganization(app, owner, 'NPR'));
+
+    const body: unknown = (await asOwner('get', '').expect(200)).body;
+    const refused = await asOwner('post', '/onboarding-link').expect(422);
+
+    expect(body).toMatchObject({ status: 'NOT_CONNECTED', isOffered: false });
+    expect(problemSchema.parse(refused.body).code).toBe('PAYOUTS_NOT_OFFERED');
+    expect(stripe.created).toEqual([]);
   });
 
   it('has nothing to refresh before connecting', async () => {

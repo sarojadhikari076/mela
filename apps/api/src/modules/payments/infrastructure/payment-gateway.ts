@@ -1,4 +1,5 @@
 import type { StripeAccountState } from '../domain/payout-status.js';
+import type { StripeRegion } from '../domain/stripe-region.js';
 
 export type NewStripeAccount = {
   organizationId: string;
@@ -6,7 +7,7 @@ export type NewStripeAccount = {
   email: string;
   /** The closed account this one takes the place of, or null for an organisation's first. */
   replaces: string | null;
-};
+} & StripeRegion;
 
 export type OnboardingUrls = { returnUrl: string; refreshUrl: string };
 
