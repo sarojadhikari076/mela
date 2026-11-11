@@ -119,9 +119,9 @@ export class CheckoutsController {
   startPayment(
     @Param('id') id: string,
     @Headers(TOKEN_HEADER) token: string | undefined,
-    @Body() { provider }: StartPaymentDto,
+    @Body() body: StartPaymentDto,
   ): Promise<CheckoutPayment> {
-    return this.payments.startPayment(id, token, provider);
+    return this.payments.startPayment(id, token, body);
   }
 
   @Post(':id/payment/confirm')

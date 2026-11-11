@@ -13,6 +13,8 @@ allowBuilds:
   unrs-resolver: true
   # Optional speed-ups and telemetry. Each one works, or isn't needed, without its script.
   '@scarf/scarf': false
+  '@parcel/watcher': false
+  '@swc/core': false
   cpu-features: false
   esbuild: false
   msgpackr-extract: false
@@ -35,6 +37,9 @@ catalog:
 
   # Web
   next: 16.4.3
+  # The storefront in English and Nepali, Nepali under /ne (decision 440). Its message extractor,
+  # which needs @swc/core and @parcel/watcher, is not used.
+  next-intl: 4.14.10
   react: 19.3.1
   react-dom: 19.3.1
   '@types/react': 19.3.0

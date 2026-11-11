@@ -13,10 +13,10 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **Doc 12's Phase N, Nepal and Nepalis abroad, is being built**, one slice at a time, at the
-owner's request (426 to 439). **Committed:** one currency per event (430); totals per currency
+owner's request (426 to 440). **Committed:** one currency per event (430); totals per currency
 (431); fees, limits and formatting per currency, NPR in lakh and crore (432); an organisation's
 currency (433); a payment-provider seam (434); every screen in its currency (435); Khalti (436);
-eSewa, the buyer choosing a wallet (437); Bikram Sambat dates (439). Slice 9 comes before 7 (438).
+eSewa beside it (437); BS dates (439); buying in Nepali (440). Slice 9 comes before 7 (438).
 The quality pass below is paused with doc 20's list open. **Pushed through 425; 426 on are not.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
@@ -40,8 +40,8 @@ The quality pass below is paused with doc 20's list open. **Pushed through 425; 
 
 ## Next step
 
-**Phase N's slice 9b: Nepali on the buyer's pages and in their emails** (decision 439). Slice 7
-waits for NCHL test accounts and the owner's QR network (438, doc 20's "Waiting on the owner").
+**Phase N's slice 9b, part 2: the buyer's emails in their language**, from `order.language` (440);
+then 9c, the dashboard. Slice 7 waits for NCHL test accounts and a QR network (438, doc 20).
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: `issues.spec.ts`, an AU Stripe account in test mode (doc 16), **the oversell
@@ -73,7 +73,7 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Phase N slices 1 to 6 and 9a: currencies, the provider seam, Khalti, eSewa, BS dates. 430-439.
+- Phase N slices 1 to 6, 9a and 9b: currencies, providers, Khalti, eSewa, BS, Nepali. 430-440.
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
 - Whole-repository pass: database keys, rate limits, mismatched payments, query budgets, file
   splits, tooltips and focus, security headers, comments that state the rule. 413 to 425.

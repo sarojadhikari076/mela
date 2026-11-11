@@ -3,6 +3,7 @@
 import { Paragraph } from '@heroui/react';
 import type { PublicTicket } from '@mela/contracts';
 import dynamic from 'next/dynamic';
+import { useTranslations } from 'next-intl';
 
 import { EMPTY_ANSWER, type Answer, type ItemAnswers } from '../../lib/basket';
 
@@ -23,13 +24,15 @@ export type ItemOptionsProps = {
 
 /** What's asked about each item, so two of the same ticket can have different answers. */
 export function ItemOptions({ ticket, items, showMissing, onChange }: ItemOptionsProps) {
+  const t = useTranslations('picker');
+
   return (
     <div className="flex flex-col gap-4">
       {items.map((item, index) => (
         <div key={index} className="flex flex-col gap-3 border-t border-separator pt-4">
           {items.length > 1 && (
             <Paragraph size="sm" className="font-medium">
-              {ticket.name} {index + 1}
+              {t('numbered', { name: ticket.name, number: index + 1 })}
             </Paragraph>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -45,8 +48,8 @@ export function ItemOptions({ ticket, items, showMissing, onChange }: ItemOption
                 <OptionField
                   key={option.id}
                   answer={answer}
-                  context={`${ticket.name} ${String(index + 1)}`}
-                  error={isMissing ? 'This is needed' : undefined}
+                  context={t('numbered', { name: ticket.name, number: index + 1 })}
+                  error={isMissing ? t('needed') : undefined}
                   question={option}
                   onChange={(next) => {
                     onChange(index, option.id, next);

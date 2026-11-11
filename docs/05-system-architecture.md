@@ -53,6 +53,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Icons | @gravity-ui/icons | 2.23 | The set HeroUI's docs use |
 | Dashboard theme choice | next-themes | 0.4 | HeroUI's documented way to switch theme. No flash, and it follows the system by default |
 | Accessible primitives | react-aria-components | 1.22 | Already HeroUI's peer dependency. Used directly only where HeroUI doesn't export a part, such as `Autocomplete` |
+| Languages | next-intl | 4.14 | The storefront in English and Nepali, Nepali under `/ne`, its pages under `app/[locale]` and its messages in `apps/web/messages`. The extractor is not used (decision 440) |
 | Bikram Sambat | nepali-date-converter | 3.4 | Only its day arithmetic, in `@mela/i18n`: Intl has no Bikram Sambat calendar. Months are spelled by us, as Nepali calendars spell them (decision 439) |
 | Dates in forms | @internationalized/date | 3.12 | HeroUI's date components use it, and it converts wall-clock time safely across timezones |
 | Dashboard tables | Our `DataGrid` on HeroUI's Table | - | HeroUI's DataGrid is a paid Pro component. The server sorts and pages, so no table library is needed |
@@ -113,7 +114,7 @@ These are not permanent. Move up once the blocking package supports the new vers
 ```
 mela/
 ├── apps/
-│   ├── web/              # Storefront, discovery, buyer tickets
+│   ├── web/              # Storefront, discovery, buyer tickets, in English and Nepali
 │   ├── dashboard/        # Organiser dashboard and platform admin
 │   ├── door/             # The door scanner: an installable PWA that works offline
 │   ├── api/              # NestJS: main-http.ts and main-worker.ts

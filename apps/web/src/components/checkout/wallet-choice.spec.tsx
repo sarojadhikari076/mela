@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
-import { render } from 'vitest-browser-react';
+
+import { render } from '../../../test/render';
 
 import { WalletChoice } from './wallet-choice';
 
@@ -22,6 +23,21 @@ describe('WalletChoice', () => {
       .toBeVisible();
     await expect
       .element(page.getByRole('button', { name: `Pay ${TOTAL} with eSewa` }))
+      .toBeVisible();
+  });
+
+  it('says it in Nepali on a Nepali page (decision 440)', async () => {
+    await render(
+      <WalletChoice
+        total={TOTAL}
+        wallets={['KHALTI', 'ESEWA']}
+        onChoose={() => Promise.resolve(true)}
+      />,
+      { language: 'ne' },
+    );
+
+    await expect
+      .element(page.getByRole('button', { name: `eSewa बाट ${TOTAL} तिर्नुहोस्` }))
       .toBeVisible();
   });
 

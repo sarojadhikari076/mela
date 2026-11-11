@@ -3,7 +3,8 @@ import {
   type CheckoutPayment,
   type CheckoutView,
   type CurrencyCode,
-  type PaymentProviderId,
+  type Language,
+  type StartPayment,
 } from '@mela/contracts';
 import { Injectable, Logger } from '@nestjs/common';
 
@@ -85,7 +86,7 @@ export class CheckoutPayments {
   private async chargingProvider(
     organizationId: string,
     currency: CurrencyCode,
-    chosen: PaymentProviderId | undefined,
+    chosen: StartPayment['provider'],
   ): Promise<{ provider: PaymentProvider; payee: Payee }> {
     const provider = this.providers.choose(currency, chosen);
     const payee = provider && (await provider.payee(organizationId));
@@ -100,7 +101,7 @@ export class CheckoutPayments {
   async startPayment(
     id: string,
     token: string | undefined,
-    chosen?: PaymentProviderId,
+    { provider: chosen, language: asked }: StartPayment = {},
   ): Promise<CheckoutPayment> {
     return this.access.open(id, token, async (record) => {
       const { organizationId } = record;
@@ -143,6 +144,7 @@ export class CheckoutPayments {
       }
 
       const { open, attempt } = await this.openPaymentFor(record, provider);
+      const language = await this.languageFor(record, asked);
       const { confirmation, url, ...started } = await provider
         .startPayment(
           {
@@ -153,7 +155,7 @@ export class CheckoutPayments {
             currency: event.currency,
             description: event.name,
             attempt,
-            returnUrl: `${this.env.get('WEB_URL')}/e/${event.slug}/checkout/${id}`,
+            returnUrl: `${this.env.get('WEB_URL')}${language === 'en' ? '' : `/${language}`}/e/${event.slug}/checkout/${id}`,
           },
           payee,
           open,
@@ -184,6 +186,20 @@ export class CheckoutPayments {
 
       return { orderCode: null, confirmation };
     });
+  }
+
+  /**
+   * The language the buyer is paying in (decision 440), saved when it isn't the checkout's yet: a
+   * buyer can switch on the way, and a wallet returns them to, and emails them in, this one.
+   */
+  private async languageFor(record: CheckoutRecord, asked: Language | undefined) {
+    const language = asked ?? (record.language as Language);
+
+    if (language !== record.language) {
+      await this.checkouts.saveLanguage(record.organizationId, record.id, language);
+    }
+
+    return language;
   }
 
   /**

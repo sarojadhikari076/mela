@@ -6,10 +6,11 @@ import { checkoutsControllerCancel } from '@mela/api-client';
 import type { CheckoutView, PaymentProviderId } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { Problem, useFocusOnChange } from '@mela/ui';
-import type { Route } from 'next';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { getPathname, useRouter } from '../../i18n/navigation';
 import { browserApi } from '../../lib/browser-api';
 
 import { BuyerRecap } from './buyer-recap';
@@ -36,12 +37,7 @@ import { WalletChoice, WALLETS } from './wallet-choice';
  * that did go through — so it says nothing about either. Guessing "declined" there is how somebody
  * gets charged twice.
  */
-const RETURNED_UNPAID = {
-  DECLINED:
-    'Your bank didn’t approve that payment, and nothing has left your account. ' +
-    'Check your details and try again, or use another card.',
-  LEFT: 'You came back without paying, so nothing was taken. Pay again when you’re ready.',
-} as const;
+const RETURNED_UNPAID = { DECLINED: 'declined', LEFT: 'left' } as const;
 
 /** Nepal's wallets this checkout can be paid with, which the buyer chooses between (decision 437). */
 function walletsFor({ paymentProviders, total }: CheckoutView): PaymentProviderId[] {
@@ -52,10 +48,12 @@ function walletsFor({ paymentProviders, total }: CheckoutView): PaymentProviderI
 
 /** Shaped like the page, so nothing jumps when the buyer's checkout arrives. */
 export function CheckoutSkeleton() {
+  const t = useTranslations('checkout');
+
   return (
     <main
       aria-busy="true"
-      aria-label="Loading"
+      aria-label={t('loading')}
       className="mx-auto grid w-full max-w-site flex-1 gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
       role="status"
     >
@@ -73,6 +71,8 @@ export function CheckoutFlow() {
   const { slug, id } = useParams<{ slug: string; id: string }>();
   const returned = paymentReturn(useSearchParams());
   const router = useRouter();
+  const t = useTranslations('checkout');
+  const locale = useLocale();
   const { token, checkout, setCheckout, isMissing, isUnreachable, endHold } = useCheckout(id);
   const [step, setStep] = useState<'details' | 'payment'>('details');
   const payments = usePaymentStart({
@@ -94,17 +94,11 @@ export function CheckoutFlow() {
   const problem =
     payments.error ??
     ((returned === 'DECLINED' || returned === 'LEFT') && !payment
-      ? RETURNED_UNPAID[returned]
+      ? t(RETURNED_UNPAID[returned])
       : null);
 
   if (token === null || isMissing) {
-    return (
-      <CheckoutClosed
-        hint="Checkouts stay in the tab they started in, to keep your details private."
-        slug={slug}
-        title="This checkout can't be opened here"
-      />
-    );
+    return <CheckoutClosed hint={t('otherTab.hint')} slug={slug} title={t('otherTab.title')} />;
   }
 
   if (isUnreachable) {
@@ -120,13 +114,7 @@ export function CheckoutFlow() {
   }
 
   if (checkout.status === 'REFUNDED') {
-    return (
-      <CheckoutClosed
-        hint="You've been refunded in full, and it should reach your account within a few days."
-        slug={slug}
-        title="Those tickets sold before your payment finished"
-      />
-    );
+    return <CheckoutClosed hint={t('refunded.hint')} slug={slug} title={t('refunded.title')} />;
   }
 
   if (isPaying || (isAwaitingPayment && checkout.status === 'OPEN')) {
@@ -134,23 +122,11 @@ export function CheckoutFlow() {
   }
 
   if (checkout.status === 'EXPIRED') {
-    return (
-      <CheckoutClosed
-        hint="Holds last a short time so tickets stay fair for everyone. You haven't been charged."
-        slug={slug}
-        title="Your hold has ended, and the tickets were released"
-      />
-    );
+    return <CheckoutClosed hint={t('expired.hint')} slug={slug} title={t('expired.title')} />;
   }
 
   if (checkout.status !== 'OPEN') {
-    return (
-      <CheckoutClosed
-        hint="Start again from the event to choose your tickets."
-        slug={slug}
-        title="This checkout has closed"
-      />
-    );
+    return <CheckoutClosed hint={t('closed.hint')} slug={slug} title={t('closed.title')} />;
   }
 
   /**
@@ -174,7 +150,7 @@ export function CheckoutFlow() {
       }).catch(() => undefined);
     }
 
-    router.push(`/e/${slug}` as Route);
+    router.push(`/e/${slug}`);
   }
 
   const wallets = walletsFor(checkout);
@@ -197,7 +173,7 @@ export function CheckoutFlow() {
               className="text-2xl outline-none sm:text-3xl"
               tabIndex={-1}
             >
-              {isPaymentStep ? 'Payment' : 'Your details'}
+              {isPaymentStep ? t('payment') : t('details')}
             </Heading>
             {problem && <Problem message={problem} />}
             {isPaymentStep ? (
@@ -213,7 +189,8 @@ export function CheckoutFlow() {
                     key={confirmation.clientSecret}
                     buyer={checkout}
                     confirmation={confirmation}
-                    returnUrl={`${window.location.origin}/e/${slug}/checkout/${id}`}
+                    // Back to this page in the buyer's language, if the bank sends them away.
+                    returnUrl={`${window.location.origin}${getPathname({ href: `/e/${slug}/checkout/${id}`, locale })}`}
                     total={formatMoney(checkout.total)}
                     onPaid={() => {
                       setIsPaying(true);
@@ -246,7 +223,7 @@ export function CheckoutFlow() {
             )}
             <Button className="self-center" variant="ghost" onPress={() => void changeTickets()}>
               <ArrowLeft aria-hidden />
-              Change tickets
+              {t('changeTickets')}
             </Button>
           </div>
           <div className="flex flex-col gap-3 max-lg:order-1 lg:sticky lg:top-20 lg:self-start">

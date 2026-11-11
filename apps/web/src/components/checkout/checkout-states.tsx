@@ -4,21 +4,18 @@ import { CircleCheck, CircleXmark } from '@gravity-ui/icons';
 import { Button, buttonVariants, Heading, Paragraph, Spinner } from '@heroui/react';
 import { checkoutsControllerConfirmPayment } from '@mela/api-client';
 import { checkoutSchema, type CheckoutView } from '@mela/contracts';
-import { formatPlural } from '@mela/i18n';
 import { Announce, EmptyState } from '@mela/ui';
 import { TicketFall } from '@mela/ui/ticket-fall';
-import type { Route } from 'next';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
+import { Link } from '../../i18n/navigation';
 import { browserApi } from '../../lib/browser-api';
 
 import { OrderSummary } from './order-summary';
 
 const CONFIRM_EVERY_MS = 2_000;
 const CONFIRM_ATTEMPTS = 15;
-const STILL_CHECKING =
-  "If it went through, your tickets will be emailed to you. You won't be charged twice.";
 
 export type CheckoutClosedProps = {
   slug: string;
@@ -28,13 +25,15 @@ export type CheckoutClosedProps = {
 
 /** A checkout that can't go on, and the way back to the event. */
 export function CheckoutClosed({ slug, title, hint }: CheckoutClosedProps) {
+  const t = useTranslations('checkout.states');
+
   return (
     <main className="mx-auto w-full max-w-lg flex-1 px-4 py-16">
       {/* The page's only heading: nothing above it, and the site footer's are all `h2`. */}
       <EmptyState
         action={
-          <Link className={buttonVariants()} href={`/e/${slug}` as Route}>
-            Back to the event
+          <Link className={buttonVariants()} href={`/e/${slug}`}>
+            {t('backToEvent')}
           </Link>
         }
         headingLevel="h1"
@@ -54,6 +53,8 @@ export function CheckoutClosed({ slug, title, hint }: CheckoutClosedProps) {
  * tickets may well still be held, and starting again would cost them the hold they have.
  */
 export function CheckoutUnreachable() {
+  const t = useTranslations('checkout.states');
+
   return (
     <main className="mx-auto w-full max-w-lg flex-1 px-4 py-16">
       <EmptyState
@@ -63,15 +64,15 @@ export function CheckoutUnreachable() {
               globalThis.location.reload();
             }}
           >
-            Try again
+            {t('retry')}
           </Button>
         }
         headingLevel="h1"
         icon={CircleXmark}
         size="lg"
-        title="We couldn't reach the server"
+        title={t('unreachableTitle')}
       >
-        Your checkout may still be waiting for you. Try again in a moment.
+        {t('unreachableBody')}
       </EmptyState>
     </main>
   );
@@ -80,6 +81,7 @@ export function CheckoutUnreachable() {
 export type CheckoutConfirmedProps = { checkout: CheckoutView };
 
 export function CheckoutConfirmed({ checkout }: CheckoutConfirmedProps) {
+  const t = useTranslations('checkout.states');
   const count = checkout.lines.reduce((sum, { quantity }) => sum + quantity, 0);
 
   return (
@@ -101,19 +103,22 @@ export function CheckoutConfirmed({ checkout }: CheckoutConfirmedProps) {
           <CircleCheck aria-hidden className="size-10 text-success" />
           <div className="flex flex-col gap-2">
             <Heading level={1} className="text-3xl sm:text-4xl">
-              You&apos;re going!
+              {t('goingTitle')}
             </Heading>
             <Paragraph className="text-pretty text-muted">
-              We&apos;ve saved your {formatPlural(count, 'ticket')} and are emailing{' '}
-              <span className="font-medium text-foreground">{checkout.email}</span>. Your order code
-              is <span className="font-medium text-foreground">{checkout.orderCode}</span>.
+              {t.rich('goingBody', {
+                count,
+                email: checkout.email,
+                code: checkout.orderCode ?? '',
+                strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+              })}
             </Paragraph>
           </div>
           <Link
             className={buttonVariants({ size: 'lg', className: 'self-start' })}
-            href={`/orders/${checkout.orderCode ?? ''}#${checkout.orderToken ?? ''}` as Route}
+            href={`/orders/${checkout.orderCode ?? ''}#${checkout.orderToken ?? ''}`}
           >
-            View your tickets
+            {t('viewTickets')}
           </Link>
         </div>
         <OrderSummary checkout={checkout} />
@@ -133,6 +138,7 @@ export type ConfirmingPaymentProps = {
  * webhook is normal, so it waits before saying anything has gone wrong.
  */
 export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps) {
+  const t = useTranslations('checkout.states');
   const [hasGivenUp, setHasGivenUp] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -175,16 +181,14 @@ export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps)
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-4 px-4 py-20 text-center">
       {!hasGivenUp && <Spinner />}
       <Heading ref={heading} level={1} className="text-2xl normal-case outline-none" tabIndex={-1}>
-        {hasGivenUp ? "We're still checking your payment" : 'Confirming your payment'}
+        {hasGivenUp ? t('stillCheckingTitle') : t('confirming')}
       </Heading>
       <Paragraph className="text-pretty text-muted">
-        {hasGivenUp
-          ? STILL_CHECKING
-          : 'This usually takes a few seconds. Please keep this page open.'}
+        {hasGivenUp ? t('stillChecking') : t('keepOpen')}
       </Paragraph>
       {/* Mounted from the start, so the change of news is spoken when it comes. */}
       <Announce
-        message={hasGivenUp ? `We're still checking your payment. ${STILL_CHECKING}` : ''}
+        message={hasGivenUp ? t('stillCheckingMessage', { detail: t('stillChecking') }) : ''}
       />
     </main>
   );

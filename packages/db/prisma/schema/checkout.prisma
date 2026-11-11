@@ -46,6 +46,9 @@ model Checkout {
   // Who is taking the payment, its id there, and the account it lands in: the organiser's Stripe
   // account, or null where Mela collects. Kept for this checkout, so a reconnect can't lose it.
   paymentProvider       String?        @map("payment_provider")
+  // The language the buyer is using, `en` or `ne` (decision 440): a wallet sends them back to it,
+  // and their emails are written in it. Checked by `checkout_language_known`.
+  language              String         @default("en")
   paymentReference      String?        @map("payment_reference")
   paymentAccountId      String?        @map("payment_account_id")
   // Where the buyer finishes it on the provider's own page, so Pay goes back to an open one.

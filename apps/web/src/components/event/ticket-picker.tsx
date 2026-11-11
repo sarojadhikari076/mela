@@ -3,8 +3,8 @@
 import { Ticket } from '@gravity-ui/icons';
 import { buttonVariants } from '@heroui/react';
 import { attempt, checkoutsControllerCreate } from '@mela/api-client';
-import type { PublicAddOn, PublicTicket } from '@mela/contracts';
-import { formatMoney, formatPlural } from '@mela/i18n';
+import type { PublicAddOn, PublicAvailability, PublicTicket } from '@mela/contracts';
+import { formatMoney } from '@mela/i18n';
 import {
   AnimatedNumber,
   type EventPageSection,
@@ -12,10 +12,10 @@ import {
   EventTicketList,
   Problem,
 } from '@mela/ui';
-import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
+import { useRouter } from '../../i18n/navigation';
 import {
   addOnLimit,
   changeQuantity,
@@ -35,7 +35,6 @@ import { QuantityStepper } from './quantity-stepper';
 
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.
-const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
 
 /**
  * Public by design: Turnstile's site key identifies the widget and is meant to be in the page.
@@ -46,7 +45,8 @@ const BOT_CHECK_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 export type TicketPickerProps = {
   eventSlug: string;
-  fromPrice: string | null;
+  /** The cheapest ticket's all-in price, for the bar before anything is chosen. */
+  fromPrice: PublicAvailability['fromPrice'];
   sections: EventPageSection[];
   tickets: PublicTicket[];
   addOns: PublicAddOn[];
@@ -71,6 +71,9 @@ export function TicketPicker({
   addOnRows,
 }: TicketPickerProps) {
   const router = useRouter();
+  const t = useTranslations();
+  const language = useLocale();
+  const unreachable = t('picker.unreachable');
   const [basket, setBasket] = useState<Basket>({});
   const [error, setError] = useState<string | null>(null);
   const [showMissing, setShowMissing] = useState(false);
@@ -145,14 +148,15 @@ export function TicketPicker({
             clientKey: key,
             deviceKey: deviceKey(),
             lines: toLines(basket, selected),
+            language,
             ...(botCheckToken && { botCheckToken }),
           },
         }),
-      UNREACHABLE,
+      unreachable,
     );
 
     if (result.ok && result.data) {
-      const href = `/e/${eventSlug}/checkout/${result.data.id}` as Route;
+      const href = `/e/${eventSlug}/checkout/${result.data.id}`;
 
       saveCheckoutToken(result.data.id, result.data.token);
       // A transition ends by itself when the page arrives, so nothing is left spinning behind it.
@@ -166,7 +170,7 @@ export function TicketPicker({
       // `findByClientKey` is unique per event. A fresh key would read as a second purchase and
       // take a second hold on the same capacity, which is what this key exists to prevent. Every
       // basket change above clears the key already, so a changed order still starts its own.
-      setError(result.ok ? UNREACHABLE : result.message);
+      setError(result.ok ? unreachable : result.message);
       // A Turnstile token can only be spent once, so a failed attempt needs a new one before the
       // buyer can press again.
       resetBotCheck.current?.();
@@ -227,14 +231,15 @@ export function TicketPicker({
   return (
     <>
       <EventTicketList
+        feesNote={t('picker.inclFees')}
         sections={
           extras.length > 0
-            ? [...ticketSections, { title: 'Add to your order', tickets: extras }]
+            ? [...ticketSections, { title: t('picker.addToOrder'), tickets: extras }]
             : ticketSections
         }
       />
       {onSale.length > 0 && (
-        <StickyActionBar isCompactOnly={count === 0} label="Your basket">
+        <StickyActionBar isCompactOnly={count === 0} label={t('picker.basket')}>
           {error && <Problem message={error} />}
           <BotCheck
             resetRef={resetBotCheck}
@@ -245,25 +250,29 @@ export function TicketPicker({
             {count === 0 ? (
               <>
                 <span className="font-semibold">
-                  {fromPrice === 'Free' ? fromPrice : `From ${fromPrice ?? ''}`}
+                  {fromPrice &&
+                    (fromPrice.amountMinor === 0
+                      ? t('event.free')
+                      : t('event.from', { price: formatMoney(fromPrice) }))}
                 </span>
                 <a className={buttonVariants()} href="#tickets">
                   <Ticket aria-hidden />
-                  Get tickets
+                  {t('picker.getTickets')}
                 </a>
               </>
             ) : (
               <>
                 <div className="flex min-w-0 flex-col">
                   <span className="text-sm text-muted">
-                    {formatPlural(count, hasAddOn ? 'item' : 'ticket')}
+                    {t(hasAddOn ? 'picker.items' : 'picker.tickets', { count })}
                   </span>
                   {/* Doc 04: a quantity change rolls the total rather than swapping it, so the
                       figure that moved is the one the buyer just changed. */}
                   <span className="font-semibold">
-                    {hasPricedChoice && 'From '}
-                    <AnimatedNumber format={asTotal} value={subtotal} />
-                    <span className="text-sm font-normal text-muted"> all fees included</span>
+                    {t.rich(hasPricedChoice ? 'picker.fromTotal' : 'picker.total', {
+                      total: () => <AnimatedNumber format={asTotal} value={subtotal} />,
+                    })}
+                    <span className="text-sm font-normal text-muted"> {t('picker.allIn')}</span>
                   </span>
                 </div>
                 <ContinueButton

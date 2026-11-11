@@ -28,14 +28,24 @@ import {
   verifyTicketLookupSchema,
 } from '@mela/contracts';
 import { Announce, EmptyState, Problem, useFocusOnChange } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
+import { useProblemText } from '../lib/use-problem-text';
 
 import { Orders } from './found-orders';
 
-const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
+/** The schema's messages are English, so a Nepali page says its own (decision 440). */
+function useFieldError(
+  key: 'emailError' | 'codeError',
+): (message: string | undefined) => string | undefined {
+  const t = useTranslations('tickets.find');
+  const locale = useLocale();
+
+  return (message) => (message !== undefined && locale !== 'en' ? t(key) : message);
+}
 
 export type SubmitProps = { isPending: boolean; label: string };
 
@@ -55,6 +65,9 @@ function Submit({ isPending, label }: SubmitProps) {
 export type EmailStepProps = { onSent: (email: string) => void };
 
 function EmailStep({ onSent }: EmailStepProps) {
+  const t = useTranslations('tickets.find');
+  const problemText = useProblemText();
+  const emailError = useFieldError('emailError');
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<RequestTicketLookup>({
     resolver: zodResolver(requestTicketLookupSchema),
@@ -66,13 +79,13 @@ function EmailStep({ onSent }: EmailStepProps) {
 
     const result = await attempt(
       () => ticketLookupsControllerRequest({ client: browserApi, body }),
-      UNREACHABLE,
+      t('unreachable'),
     );
 
     if (result.ok) {
       onSent(body.email);
     } else {
-      setError(result.message);
+      setError(problemText(result));
     }
   }
 
@@ -98,13 +111,13 @@ function EmailStep({ onSent }: EmailStepProps) {
             onBlur={field.onBlur}
             onChange={field.onChange}
           >
-            <Label>Email</Label>
+            <Label>{t('email')}</Label>
             <Input ref={field.ref} autoComplete="email" />
-            <FieldError>{fieldState.error?.message}</FieldError>
+            <FieldError>{emailError(fieldState.error?.message)}</FieldError>
           </TextField>
         )}
       />
-      <Submit isPending={formState.isSubmitting} label="Email me a code" />
+      <Submit isPending={formState.isSubmitting} label={t('sendCode')} />
     </Form>
   );
 }
@@ -116,6 +129,9 @@ export type CodeStepProps = {
 };
 
 function CodeStep({ email, onFound, onBack }: CodeStepProps) {
+  const t = useTranslations('tickets.find');
+  const problemText = useProblemText();
+  const codeError = useFieldError('codeError');
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<VerifyTicketLookup>({
     resolver: zodResolver(verifyTicketLookupSchema),
@@ -127,13 +143,13 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
 
     const result = await attempt(
       () => ticketLookupsControllerVerify({ client: browserApi, body }),
-      UNREACHABLE,
+      t('unreachable'),
     );
 
     if (result.ok) {
       onFound(ticketLookupResultSchema.parse(result.data));
     } else {
-      setError(result.message);
+      setError(problemText(result));
     }
   }
 
@@ -145,8 +161,7 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
     >
       {/* Said out loud by the one live region in `FindTickets`, which outlives this step. */}
       <Paragraph size="sm" className="text-muted">
-        If {email} has bought tickets, a code is on its way. It can take a minute, and it may be in
-        spam.
+        {t('codeSent', { email })}
       </Paragraph>
       {error && <Problem message={error} />}
       <Controller
@@ -163,7 +178,7 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
             onBlur={field.onBlur}
             onChange={field.onChange}
           >
-            <Label>Code</Label>
+            <Label>{t('code')}</Label>
             <Input
               ref={field.ref}
               autoCapitalize="characters"
@@ -171,13 +186,13 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
               className="font-mono tracking-widest"
               maxLength={LOOKUP_CODE_LENGTH}
             />
-            <FieldError>{fieldState.error?.message}</FieldError>
+            <FieldError>{codeError(fieldState.error?.message)}</FieldError>
           </TextField>
         )}
       />
-      <Submit isPending={formState.isSubmitting} label="Show my tickets" />
+      <Submit isPending={formState.isSubmitting} label={t('showTickets')} />
       <Button className="self-center" variant="ghost" onPress={onBack}>
-        Use a different email, or ask for a new code
+        {t('back')}
       </Button>
     </Form>
   );
@@ -185,16 +200,24 @@ function CodeStep({ email, onFound, onBack }: CodeStepProps) {
 
 type Step = 'email' | 'code' | 'orders' | 'none';
 
-/** What each step just did, which the heading above it doesn't say. */
-const SAID: Record<Step, string> = {
-  email: '',
-  code: 'We’ve emailed a code. Enter it to see your tickets.',
-  orders: 'We found your orders.',
-  none: 'We found no orders on that email.',
-};
+/** What each step just did, which the heading above it doesn't say, by its message's key. */
+const SAID = {
+  email: null,
+  code: 'saidCode',
+  orders: 'saidOrders',
+  none: 'saidNone',
+} as const satisfies Record<Step, string | null>;
+
+/** What the step just did, said out loud, or nothing at the first step. */
+function saidAt(step: Step, t: (key: NonNullable<(typeof SAID)[Step]>) => string): string {
+  const key = SAID[step];
+
+  return key === null ? '' : t(key);
+}
 
 /** Nothing is kept: a reload starts again, and the links only live on this page. */
 export function FindTickets() {
+  const t = useTranslations('tickets.find');
   const [email, setEmail] = useState<string | null>(null);
   const [result, setResult] = useState<TicketLookupResult | null>(null);
   const hasOrders = result !== null && result.orders.length > 0;
@@ -205,7 +228,7 @@ export function FindTickets() {
   return (
     <div className="flex flex-col gap-6">
       {/* Outside the steps, so it is already on the page when the words it carries arrive. */}
-      <Announce message={SAID[step]} />
+      <Announce message={saidAt(step, t)} />
       <div className="flex flex-col gap-1">
         <Heading
           ref={heading}
@@ -214,13 +237,9 @@ export function FindTickets() {
           tabIndex={-1}
         >
           <Envelope aria-hidden />
-          {hasOrders ? 'Your orders' : 'Find your tickets'}
+          {hasOrders ? t('yourOrders') : t('title')}
         </Heading>
-        {!result && !email && (
-          <Paragraph className="text-muted">
-            Use the email you bought with. We’ll send a code, and you don’t need an account.
-          </Paragraph>
-        )}
+        {!result && !email && <Paragraph className="text-muted">{t('intro')}</Paragraph>}
       </div>
       {result ? (
         hasOrders ? (
@@ -236,14 +255,14 @@ export function FindTickets() {
                 }}
               >
                 <ArrowLeft aria-hidden />
-                Try another email
+                {t('tryAnother')}
               </Button>
             }
             icon={Envelope}
             size="lg"
-            title="Nothing on this email"
+            title={t('noneTitle')}
           >
-            We hold no orders for {email}. If you bought with a different address, try that one.
+            {t('noneBody', { email: email ?? '' })}
           </EmptyState>
         )
       ) : email ? (

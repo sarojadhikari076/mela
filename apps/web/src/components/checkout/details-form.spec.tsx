@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render } from 'vitest-browser-react';
 
 import { checkoutView } from '../../../test/checkouts';
+import { render } from '../../../test/render';
 
 import { DetailsForm } from './details-form';
 

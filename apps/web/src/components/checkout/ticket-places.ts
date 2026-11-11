@@ -4,8 +4,11 @@ const ADMISSION = 'ADMISSION';
 
 export type TicketPlace = { label: string; attendee: CheckoutDetails['attendees'][number] };
 
+/** How the page names one ticket of several of a kind, such as "Weekend Pass, ticket 2". */
+type PlaceLabel = (name: string, number: number) => string;
+
 /** One place per ticket on the order, each with what the buyer has said about it so far. */
-export function ticketPlaces({ lines }: CheckoutView): TicketPlace[] {
+export function ticketPlaces({ lines }: CheckoutView, labelOf: PlaceLabel): TicketPlace[] {
   return lines
     .filter(({ itemType }) => itemType === ADMISSION)
     .flatMap(({ id, name, quantity, attendees }) =>
@@ -13,7 +16,7 @@ export function ticketPlaces({ lines }: CheckoutView): TicketPlace[] {
         const saved = attendees.find((attendee) => attendee.position === position);
 
         return {
-          label: quantity > 1 ? `${name}, ticket ${String(position + 1)}` : name,
+          label: quantity > 1 ? labelOf(name, position + 1) : name,
           attendee: {
             checkoutItemId: id,
             position,

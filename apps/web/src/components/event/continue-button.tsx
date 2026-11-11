@@ -3,6 +3,7 @@
 import { ArrowRight } from '@gravity-ui/icons';
 import { Button, Spinner } from '@heroui/react';
 import { Shown, swapFrom } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 /** The arrow goes out the way the buyer is going, not upwards. */
 const LEAVES_RIGHT = swapFrom({ x: '0.5625rem' });
@@ -16,6 +17,8 @@ export type ContinueButtonProps = { isHolding: boolean; onPress: () => void };
  * "onward" belongs at the end.
  */
 export function ContinueButton({ isHolding, onPress }: ContinueButtonProps) {
+  const t = useTranslations('picker');
+
   return (
     <Button className="press shrink-0" isPending={isHolding} size="lg" onPress={onPress}>
       {({ isPending }) => {
@@ -25,10 +28,10 @@ export function ContinueButton({ isHolding, onPress }: ContinueButtonProps) {
           <>
             <span className="swap-label">
               <Shown is="ready" showing={showing}>
-                Continue
+                {t('continue')}
               </Shown>
               <Shown is="working" showing={showing}>
-                Holding&hellip;
+                {t('holding')}
               </Shown>
             </span>
             <span aria-hidden className="swap-slot">

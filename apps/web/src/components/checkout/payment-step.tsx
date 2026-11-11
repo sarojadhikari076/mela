@@ -12,6 +12,7 @@ import {
   useStripe,
 } from '@stripe/react-stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
+import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useState } from 'react';
 
@@ -29,8 +30,6 @@ const EXPRESS_METHODS = {
   link: 'never',
   paypal: 'never',
 } as const;
-
-const FAILED = "Your payment didn't go through. Try again, or use another card.";
 
 /** Loaded once per connected account, because each organiser takes their own payments. */
 const loaded = new Map<string, Promise<Stripe | null>>();
@@ -70,6 +69,8 @@ export type PaymentFormProps = {
 };
 
 function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
+  const t = useTranslations('checkout.pay');
+  const failed = t('failed');
   const stripe = useStripe();
   const elements = useElements();
   const [error, setError] = useState<string | null>(null);
@@ -91,7 +92,7 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
     });
 
     if (failure) {
-      setError(failure.message ?? FAILED);
+      setError(failure.message ?? failed);
       setIsPaying(false);
       return;
     }
@@ -103,7 +104,7 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
     const submitted = await elements?.submit();
 
     if (submitted?.error) {
-      setError(submitted.error.message ?? FAILED);
+      setError(submitted.error.message ?? failed);
       return;
     }
 
@@ -150,7 +151,7 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
       />
       <Paragraph size="sm" className="flex items-center justify-center gap-1.5 text-muted">
         <LockFill aria-hidden className="size-3.5" />
-        Paid securely through Stripe. We never see your card number.
+        {t('stripeSecure')}
       </Paragraph>
     </Form>
   );

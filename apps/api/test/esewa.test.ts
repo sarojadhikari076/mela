@@ -182,6 +182,38 @@ describe('eSewa: paying', () => {
   });
 });
 
+describe("eSewa: the buyer's language", () => {
+  it('keeps a Nepali buyer in Nepali on the way back from eSewa, and on their order', async () => {
+    const started = await rupeeCheckout(app, sale, 'ne');
+
+    await startPayment(started, 'ESEWA').expect(200);
+
+    const [, payment] = esewa.latestFor(started.id) ?? [];
+
+    expect(payment?.successUrl).toMatch(
+      new RegExp(`/ne/e/${sale.event.slug}/checkout/${started.id}$`),
+    );
+    expect(await checkoutRow(started)).toMatchObject({ language: 'ne' });
+
+    esewa.pay(transactionOf(started));
+    await confirm(started).expect(200);
+
+    expect(
+      await prisma.order.findUniqueOrThrow({ where: { checkoutId: started.id } }),
+    ).toMatchObject({ language: 'ne' });
+  });
+
+  it('follows a buyer who changed language before paying', async () => {
+    const started = await checkout();
+
+    await withToken(http().post(`/v1/checkouts/${started.id}/payment`), started)
+      .send({ provider: 'ESEWA', language: 'ne' })
+      .expect(200);
+
+    expect(await checkoutRow(started)).toMatchObject({ language: 'ne' });
+  });
+});
+
 describe('eSewa: money that has to go back', () => {
   it('owes back a payment that cannot become an order, and tells the buyer and support', async () => {
     const started = await checkout();

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
-import { render } from 'vitest-browser-react';
+
+import { render } from '../../../test/render';
 
 import { PayButton } from './pay-button';
 

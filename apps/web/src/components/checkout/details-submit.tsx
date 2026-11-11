@@ -3,6 +3,7 @@
 import { ArrowRight } from '@gravity-ui/icons';
 import { Button, Spinner } from '@heroui/react';
 import { Shown, swapFrom } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 /** A step towards payment, so the arrow goes the way the buyer is going. */
 const LEAVES_RIGHT = swapFrom({ x: '0.5625rem' });
@@ -15,6 +16,8 @@ export type DetailsSubmitProps = { isFree: boolean; isSubmitting: boolean };
  * button and carries only the rail (doc 14, decision 341).
  */
 export function DetailsSubmit({ isFree, isSubmitting }: DetailsSubmitProps) {
+  const t = useTranslations('checkout.form');
+
   return (
     <Button className="press" fullWidth isPending={isSubmitting} size="lg" type="submit">
       {({ isPending }) => {
@@ -30,11 +33,11 @@ export function DetailsSubmit({ isFree, isSubmitting }: DetailsSubmitProps) {
             */}
             <span className="swap-label">
               <Shown from={LEAVES_RIGHT} is="ready" showing={showing}>
-                {isFree ? 'Get tickets' : 'Continue to payment'}
+                {isFree ? t('getTickets') : t('continueToPayment')}
                 <ArrowRight aria-hidden />
               </Shown>
               <Shown is="working" showing={showing}>
-                {isFree ? 'Getting your tickets…' : 'Starting payment…'}
+                {isFree ? t('gettingTickets') : t('startingPayment')}
                 <Spinner color="current" size="sm" />
               </Shown>
             </span>

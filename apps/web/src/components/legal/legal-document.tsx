@@ -1,7 +1,6 @@
-import type { Route } from 'next';
-import NextLink from 'next/link';
 import type { ReactNode } from 'react';
 
+import { Link as NextLink } from '../../i18n/navigation';
 import { LEGAL_UPDATED } from '../../lib/legal';
 import { Container } from '../marketing/layout';
 
@@ -24,7 +23,7 @@ export type LegalSection = {
   readonly clauses: readonly LegalBlock[];
 };
 
-export type LegalLinkProps = { href: Route; children: ReactNode };
+export type LegalLinkProps = { href: string; children: ReactNode };
 
 /** An inline link in prose, styled as the event pages style theirs. */
 export function LegalLink({ href, children }: LegalLinkProps) {

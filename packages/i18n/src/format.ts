@@ -184,6 +184,11 @@ const ZERO_OFFSET = /^GMT[+-]0(?::00)?$/;
  * `format.spec.ts` and `apps/web/src/lib/zone-names.spec.ts` assert the same strings in Node and
  * in Chromium, so a future divergence fails a test instead of a page.
  */
+/** The zone's short name, as English writes it, such as `GMT+5:45` or `BST`. */
+export function timeZoneLabel(value: Date | string, timeZone: string): string {
+  return timeZoneName(value, timeZone, DEFAULT_LOCALE);
+}
+
 function timeZoneName(value: Date | string, timeZone: string, locale: string): string {
   const parts = dateFormat(locale, { timeZone, timeZoneName: 'short' }).formatToParts(
     new Date(value),

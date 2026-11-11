@@ -96,6 +96,8 @@ HeroUI 3 is themed through CSS variables, so tokens live in `packages/ui/theme.c
 
 `next-themes` applies the `dark` class on the dashboard and remembers the choice in the browser. The storefront does the same, starting dark.
 
+The storefront is in English and Nepali (decision 440). Nepali lives under `/ne`, and the header's last link is the other language, named in itself: "नेपाली" or "English". Nepali text is set in Noto Sans Devanagari, behind Space Grotesk and Archivo, which have no Devanagari. On a Nepali page dates are Nepali, AD and BS alike, and money stays as receipts and wallets write it, "Rs 1,575.00". Copy in Nepali is plain, polite (`तपाईं`) and short, as the English is.
+
 Our only changes to the preset are the text contrast fixes in the second block of `theme.css`, each measured, the field rules below them, and an edge on tick boxes and radios, with round radios (doc 14, decisions 149, 163, 164 and 176). Don't add others. Before adding a custom style, check whether a HeroUI variant already does the job. Fields take no `variant`, so they can't drift apart.
 
 **Organiser branding:** each organiser picks one of **ten brand colours**, not a free hex (doc 14, decision 309). The ten are in `packages/contracts/src/branding.ts`, each chosen in OKLCH at a lightness where white text on it passes AA and the colour itself stands out from the light and the dark page by 3:1. `branding.spec.ts` measures all three for every colour, so no organiser can publish an unreadable page and no edit to the list can make one.

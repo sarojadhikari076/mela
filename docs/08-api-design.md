@@ -105,13 +105,13 @@ GET    /v1/checkouts/:id
 PATCH  /v1/checkouts/:id
 POST   /v1/checkouts/:id/promo-code
 DELETE /v1/checkouts/:id/promo-code
-POST   /v1/checkouts/:id/payment                          { provider? }, one of the checkout's paymentProviders
+POST   /v1/checkouts/:id/payment                          { provider?, language? }, provider one of the checkout's paymentProviders
 POST   /v1/checkouts/:id/payment/confirm
 DELETE /v1/checkouts/:id
 POST   /v1/checkouts/:id/seats                            (planned) seating, doc 12 Phase 6
 ```
 
-Each checkout has a secret token, so only the buyer holding it can access it. A checkout lists the ways it can be paid in `paymentProviders`; starting a payment names one, or takes the first (decision 437).
+Each checkout has a secret token, so only the buyer holding it can access it. A checkout lists the ways it can be paid in `paymentProviders`; starting a payment names one, or takes the first (decision 437). Making a checkout and starting its payment both take the buyer's `language`, `en` or `ne` (decision 440).
 
 ### Buyer
 

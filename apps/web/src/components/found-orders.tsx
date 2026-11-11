@@ -1,8 +1,13 @@
-import { ORDER_STATUS_LABELS, type TicketLookupResult } from '@mela/contracts';
+import type { TicketLookupResult } from '@mela/contracts';
 import { formatEventStart } from '@mela/i18n';
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+
+import { Link } from '../i18n/navigation';
 
 export function Orders({ orders }: TicketLookupResult) {
+  const t = useTranslations('tickets');
+  const language = useLocale();
+
   return (
     <ul className="flex flex-col gap-3">
       {orders.map(({ code, status, eventName, startsAt, timezone: timeZone, token, ...place }) => (
@@ -14,12 +19,12 @@ export function Orders({ orders }: TicketLookupResult) {
           >
             <span className="font-semibold">{eventName}</span>
             <span className="text-sm text-muted">
-              {startsAt && `${formatEventStart(startsAt, { timeZone })} · `}
+              {startsAt && `${formatEventStart(startsAt, { timeZone, language })} · `}
               {place.venueName}, {place.city}
             </span>
             <span className="text-xs text-muted">
               {code}
-              {status !== 'PAID' && ` · ${ORDER_STATUS_LABELS[status]}`}
+              {status !== 'PAID' && ` · ${t(`status.${status}`)}`}
             </span>
           </Link>
         </li>

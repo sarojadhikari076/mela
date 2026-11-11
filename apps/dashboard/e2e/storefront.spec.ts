@@ -71,6 +71,28 @@ test('a rupee event is priced, and totalled, in rupees', async ({ page }) => {
   );
 });
 
+// Decision 440. The marker set before the switch is gone after it, so the page loaded afresh: a
+// move within the app would rebuild the root layout in the browser, theme script and all, which
+// React refuses to render there.
+test('the language switch loads the same page afresh in the other language', async ({ page }) => {
+  await page.goto(`${STOREFRONT}/e/dhun-nights-kathmandu-2027`);
+
+  for (const [link, lang, tickets] of [
+    ['नेपाली', 'ne-NP', 'टिकट'],
+    ['English', 'en-GB', 'Tickets'],
+  ] as const) {
+    await page.evaluate(() => {
+      Object.assign(window, { beforeSwitch: true });
+    });
+    await page.getByRole('link', { name: link }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.getByRole('region', { name: tickets })).toBeVisible();
+    expect(await page.evaluate(() => 'beforeSwitch' in window)).toBe(false);
+  }
+
+  await expect(page).toHaveURL(/\/e\/dhun-nights-kathmandu-2027$/);
+});
+
 test('a share preview has a title and image', async ({ page }) => {
   await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
 

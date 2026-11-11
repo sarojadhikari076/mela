@@ -5,22 +5,23 @@ import {
   listPublicEvents,
 } from '@mela/api-client';
 import {
-  describeRefundPolicy,
   googleCalendarUrl,
   publicAvailabilitySchema,
   publicEventListSchema,
   publicEventSchema,
 } from '@mela/contracts';
 import type {
+  Language,
   PublicAvailability,
   PublicEvent,
   PublicEventCard,
   PublicTicket,
 } from '@mela/contracts';
-import { formatDateTime, formatMoney, withBikramSambat } from '@mela/i18n';
+import { formatEventWhen, formatMoney } from '@mela/i18n';
 import type { EventPageContent, EventPageSection, EventPageTicket } from '@mela/ui';
 import { cacheLife, cacheTag } from 'next/cache';
 import { connection } from 'next/server';
+import type { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 
 /**
@@ -62,7 +63,27 @@ export const getAvailability = cache(async (slug: string): Promise<PublicAvailab
   return availability && publicAvailabilitySchema.parse(availability);
 });
 
-export function toPageContent(event: PublicEvent): EventPageContent {
+/** The event page's messages, as `getTranslations('event')` gives them (decision 440). */
+export type EventMessages = Awaited<ReturnType<typeof getTranslations<'event'>>>;
+
+/** What every piece of the page is written with: its messages, and the language for dates. */
+export type EventWording = { t: EventMessages; language: Language };
+
+/** When, in the page's language, with Nepal's date beside it for an event there (decision 439). */
+function when(value: string, timeZone: string, language: Language): string {
+  return formatEventWhen(value, { timeZone, language });
+}
+
+/** The organiser's own words for a policy of their own; ours, in the page's language, otherwise. */
+function refundPolicyOf({ refundPolicy, refundPolicyDetails }: PublicEvent, t: EventMessages) {
+  if (refundPolicy === null) {
+    return t('refundPolicy.ASK');
+  }
+
+  return refundPolicy === 'CUSTOM' ? refundPolicyDetails : t(`refundPolicy.${refundPolicy}`);
+}
+
+export function toPageContent(event: PublicEvent, { t, language }: EventWording): EventPageContent {
   const { name, summary, description, coverImageUrl, logoImageUrl, venueName, minimumAge } = event;
 
   const location = [venueName, event.venueAddress, event.city].filter(Boolean).join(', ');
@@ -74,20 +95,19 @@ export function toPageContent(event: PublicEvent): EventPageContent {
     coverImageUrl,
     logoImageUrl,
     organiser: event.organiserName,
-    when: withBikramSambat(
-      formatDateTime(event.startsAt, { timeZone: event.timezone }),
-      event.startsAt,
-      { timeZone: event.timezone },
-    ),
+    when: when(event.startsAt, event.timezone, language),
     venue: venueName,
     address: [event.venueAddress, event.city].filter((part) => part !== '').join(', '),
     facts: [
-      { label: 'Age', value: minimumAge === null ? 'All ages' : `${String(minimumAge)} and over` },
-      { label: 'Refunds', value: describeRefundPolicy(event) },
+      {
+        label: t('age'),
+        value: minimumAge === null ? t('allAges') : t('ageAndOver', { age: minimumAge }),
+      },
+      { label: t('refunds'), value: refundPolicyOf(event, t) },
     ],
     links: [
       {
-        label: 'Add to calendar',
+        label: t('addToCalendar'),
         href: googleCalendarUrl({
           id: event.id,
           title: name,
@@ -99,7 +119,7 @@ export function toPageContent(event: PublicEvent): EventPageContent {
         }),
       },
       {
-        label: 'Get directions',
+        label: t('directions'),
         href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`,
       },
     ],
@@ -107,59 +127,57 @@ export function toPageContent(event: PublicEvent): EventPageContent {
 }
 
 /** Why it can't be bought now. A ticket on sale has no such reason. */
-function availabilityOf({ state }: PublicTicket): string | null {
-  switch (state) {
-    case 'ON_SALE':
-      return null;
-    case 'NOT_YET':
-      return 'Coming soon';
-    case 'NEXT_RELEASE':
-      return 'Next release';
-    case 'PAUSED':
-      return 'Sales paused';
-    case 'SOLD_OUT':
-      return 'Sold out';
-    case 'ENDED':
-      return 'Sales ended';
-  }
+function availabilityOf({ state }: PublicTicket, t: EventMessages): string | null {
+  return state === 'ON_SALE' ? null : t(`state.${state}`);
 }
 
-function noteOf({ state, salesStartsAt, minimumAge }: PublicTicket, timeZone: string) {
+function noteOf(ticket: PublicTicket, timeZone: string, { t, language }: EventWording) {
+  const { state, salesStartsAt, minimumAge } = ticket;
   const parts = [
     state === 'NOT_YET' && salesStartsAt
-      ? `On sale ${formatDateTime(salesStartsAt, { timeZone })}`
+      ? t('onSaleFrom', { when: when(salesStartsAt, timeZone, language) })
       : null,
-    minimumAge === null ? null : `${String(minimumAge)} and over`,
+    minimumAge === null ? null : t('ageAndOver', { age: minimumAge }),
   ];
 
   return parts.filter((part) => part !== null).join(' · ') || null;
 }
 
-export function displayPrice(price: PublicAvailability['fromPrice']): string | null {
-  return price && (price.amountMinor === 0 ? 'Free' : formatMoney(price));
+export function displayPrice(
+  price: PublicAvailability['fromPrice'],
+  t: EventMessages,
+): string | null {
+  return price && (price.amountMinor === 0 ? t('free') : formatMoney(price));
 }
 
-function toRow(ticket: PublicTicket, timeZone: string): EventPageTicket {
+function toRow(ticket: PublicTicket, timeZone: string, wording: EventWording): EventPageTicket {
+  const price = displayPrice(ticket.price, wording.t) ?? '';
+
   return {
     id: ticket.id,
     name: ticket.name,
     description: ticket.description,
-    price: `${ticket.isMinimum ? 'From ' : ''}${displayPrice(ticket.price) ?? ''}`,
-    note: noteOf(ticket, timeZone),
-    availability: availabilityOf(ticket),
+    price: ticket.isMinimum ? wording.t('from', { price }) : price,
+    note: noteOf(ticket, timeZone, wording),
+    availability: availabilityOf(ticket, wording.t),
   };
 }
 
 export function toSections(
   { categories }: PublicAvailability,
   timeZone: string,
+  wording: EventWording,
 ): EventPageSection[] {
   return categories.map(({ name, tickets }) => ({
     title: name,
-    tickets: tickets.map((ticket) => toRow(ticket, timeZone)),
+    tickets: tickets.map((ticket) => toRow(ticket, timeZone, wording)),
   }));
 }
 
-export function toAddOnRows({ addOns }: PublicAvailability, timeZone: string): EventPageTicket[] {
-  return addOns.map((addOn) => toRow(addOn, timeZone));
+export function toAddOnRows(
+  { addOns }: PublicAvailability,
+  timeZone: string,
+  wording: EventWording,
+): EventPageTicket[] {
+  return addOns.map((addOn) => toRow(addOn, timeZone, wording));
 }

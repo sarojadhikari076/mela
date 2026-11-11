@@ -2,6 +2,7 @@
 
 import { Minus, Plus } from '@gravity-ui/icons';
 import { IconButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 export type QuantityStepperProps = {
   name: string;
@@ -11,11 +12,13 @@ export type QuantityStepperProps = {
 };
 
 export function QuantityStepper({ name, count, canAdd, onChange }: QuantityStepperProps) {
+  const t = useTranslations('picker');
+
   return (
     <div className="flex items-center gap-1">
       <IconButton
         icon={Minus}
-        label={`One fewer ${name}`}
+        label={t('fewer', { name })}
         className="size-11"
         isDisabled={count === 0}
         variant="tertiary"
@@ -29,7 +32,7 @@ export function QuantityStepper({ name, count, canAdd, onChange }: QuantityStepp
       </span>
       <IconButton
         icon={Plus}
-        label={`One more ${name}`}
+        label={t('more', { name })}
         className="size-11"
         isDisabled={!canAdd}
         variant="tertiary"

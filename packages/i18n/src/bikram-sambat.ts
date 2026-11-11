@@ -1,11 +1,18 @@
 import NepaliDate from 'nepali-date-converter';
 
-import { formatLongDate, formatTime } from './format.js';
+import { formatDateTime, formatLongDate, formatTime, timeZoneLabel } from './format.js';
+import { formatNepaliDay, formatNepaliTime, inNepaliDigits } from './nepali-dates.js';
 
 /** Where Bikram Sambat is the calendar people date things by (decision 439). */
 export const NEPAL_TIME_ZONE = 'Asia/Kathmandu';
 
 type Language = 'en' | 'ne';
+
+/**
+ * The `Intl` locale for each language, for names a browser may know, such as countries. Never for
+ * dates: those are written by `nepali-dates.ts`, so they come out the same in any browser.
+ */
+export const LANGUAGE_LOCALES: Record<Language, string> = { en: 'en-GB', ne: 'ne-NP' };
 
 /**
  * As Nepali calendars such as Hamro Patro spell them, rather than the library's formal Sanskrit
@@ -41,12 +48,6 @@ const MONTHS: Record<Language, readonly string[]> = {
     'चैत',
   ],
 };
-
-const NEPALI_DIGITS = '०१२३४५६७८९';
-
-function inNepaliDigits(value: number): string {
-  return String(value).replace(/\d/g, (digit) => NEPALI_DIGITS[Number(digit)] ?? digit);
-}
 
 /** The calendar day it is in Nepal at that moment, as numbers, whatever zone this machine is in. */
 const nepalDay = new Intl.DateTimeFormat('en-US', {
@@ -104,25 +105,60 @@ export function bikramSambatFor(
     : `${String(date.date)} ${name} ${String(date.year)} BS`;
 }
 
-/** Where a time is, which decides whether Nepal's date goes beside it. */
-type ZoneArgs = { timeZone: string };
+/** Where a time is, which decides whether Nepal's date goes beside it, and the page's language. */
+type ZoneArgs = { timeZone: string; language?: Language };
 
 /** `text`, which already says the day in AD, with Nepal's date after it when it is in Nepal. */
 export function withBikramSambat(
   text: string,
   value: Date | string,
-  { timeZone }: ZoneArgs,
+  { timeZone, language = 'en' }: ZoneArgs,
 ): string {
-  const nepali = bikramSambatFor(value, { timeZone });
+  const nepali = bikramSambatFor(value, { timeZone, language });
 
   return nepali === null ? text : `${text} · ${nepali}`;
 }
 
-/** When an event starts, as tickets, checkout and emails say it: "Tue, 14 Apr 2026, 18:00". */
-export function formatEventStart(value: Date | string, { timeZone }: ZoneArgs): string {
-  return withBikramSambat(
-    `${formatLongDate(value, { timeZone })}, ${formatTime(value, { timeZone })}`,
-    value,
-    { timeZone },
-  );
+/** The day an event is on, as a card says it: "Sat, 20 Mar 2027", with Nepal's after it there. */
+export function formatEventDay(
+  value: Date | string,
+  { timeZone, language = 'en' }: ZoneArgs,
+): string {
+  const day =
+    language === 'ne' ? formatNepaliDay(value, timeZone) : formatLongDate(value, { timeZone });
+
+  return withBikramSambat(day, value, { timeZone, language });
+}
+
+/**
+ * When an event starts, as tickets, checkout and emails say it: "Tue, 14 Apr 2026, 18:00", or in
+ * Nepali "२०२६ अप्रिल १४, मङ्गल, १८:००".
+ */
+export function formatEventStart(
+  value: Date | string,
+  { timeZone, language = 'en' }: ZoneArgs,
+): string {
+  const start =
+    language === 'ne'
+      ? `${formatNepaliDay(value, timeZone)}, ${formatNepaliTime(value, timeZone)}`
+      : `${formatLongDate(value, { timeZone })}, ${formatTime(value, { timeZone })}`;
+
+  return withBikramSambat(start, value, { timeZone, language });
+}
+
+/**
+ * When, with the zone it is in, as an event's page and a ticket's sale date say it:
+ * "20 Mar 2027, 18:00 GMT+5:45". The zone stays as `Intl` writes it in English, which is how
+ * Nepal sees it written too.
+ */
+export function formatEventWhen(
+  value: Date | string,
+  { timeZone, language = 'en' }: ZoneArgs,
+): string {
+  const when =
+    language === 'ne'
+      ? `${formatNepaliDay(value, timeZone)}, ${formatNepaliTime(value, timeZone)} ${timeZoneLabel(value, timeZone)}`
+      : formatDateTime(value, { timeZone });
+
+  return withBikramSambat(when, value, { timeZone, language });
 }

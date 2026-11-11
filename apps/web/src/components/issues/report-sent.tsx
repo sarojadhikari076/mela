@@ -2,9 +2,9 @@
 
 import { CircleCheck } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Paragraph } from '@heroui/react';
-import type { Route } from 'next';
-import Link from 'next/link';
 import { useEffect, useRef } from 'react';
+
+import { Link } from '../../i18n/navigation';
 
 export type SentProps = { reference: string; slug: string };
 
@@ -32,7 +32,7 @@ export function Sent({ reference, slug }: SentProps) {
       </Paragraph>
       <Link
         className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
-        href={`/e/${slug}` as Route}
+        href={`/e/${slug}`}
       >
         Back to the event
       </Link>

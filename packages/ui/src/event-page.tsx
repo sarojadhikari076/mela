@@ -59,9 +59,9 @@ function PlainImage({ src, isPriority = false }: EventImageProps) {
   );
 }
 
-export type TicketRowProps = { ticket: EventPageTicket };
+export type TicketRowProps = { ticket: EventPageTicket; feesNote: string };
 
-function TicketRow({ ticket }: TicketRowProps) {
+function TicketRow({ ticket, feesNote }: TicketRowProps) {
   const { name, description, price, note, availability, quantity, options } = ticket;
   const isUnavailable = availability !== null;
 
@@ -82,7 +82,7 @@ function TicketRow({ ticket }: TicketRowProps) {
         <span className={`font-semibold tabular-nums ${isUnavailable ? 'text-muted' : ''}`}>
           {price}
         </span>
-        {!isUnavailable && <span className="text-xs text-muted">incl. fees</span>}
+        {!isUnavailable && <span className="text-xs text-muted">{feesNote}</span>}
       </div>
       <div className="col-span-2 flex justify-end @xl:col-span-1">
         {isUnavailable ? (
@@ -99,10 +99,16 @@ function TicketRow({ ticket }: TicketRowProps) {
 export type EventTicketListProps = {
   sections: EventPageSection[];
   footer?: ReactNode;
+  /** Under each price, saying it is all in: "incl. fees" unless a page in another language says. */
+  feesNote?: string;
 };
 
 /** The buyer's list of tickets. It's separate because the storefront streams it in live. */
-export function EventTicketList({ sections, footer }: EventTicketListProps) {
+export function EventTicketList({
+  sections,
+  footer,
+  feesNote = 'incl. fees',
+}: EventTicketListProps) {
   return (
     <div className="flex flex-col gap-8">
       {sections.map(({ title, tickets }) => (
@@ -112,7 +118,7 @@ export function EventTicketList({ sections, footer }: EventTicketListProps) {
           </Heading>
           <ul className="flex flex-col divide-y divide-separator overflow-hidden rounded-lg border border-border bg-surface">
             {tickets.map((ticket) => (
-              <TicketRow key={ticket.id} ticket={ticket} />
+              <TicketRow key={ticket.id} feesNote={feesNote} ticket={ticket} />
             ))}
           </ul>
         </div>
@@ -126,8 +132,22 @@ export function EventTicketList({ sections, footer }: EventTicketListProps) {
   );
 }
 
+/**
+ * The page's own words, for a buyer reading another language (decision 440). English when left
+ * out, as the dashboard's preview leaves them. `byline` is whole, because not every language puts
+ * the organiser's name after "by".
+ */
+export type EventPageLabels = {
+  tickets: string;
+  about: string;
+  aboutRegion: string;
+  location: string;
+  byline: string;
+};
+
 export type EventPageProps = {
   content: EventPageContent;
+  labels?: EventPageLabels;
   fromPrice: ReactNode;
   /** Passed in so the storefront can stream live availability into a static page. */
   tickets: ReactNode;
@@ -149,6 +169,13 @@ export function EventPage({
   tickets,
   Image = PlainImage,
   brand,
+  labels = {
+    tickets: 'Tickets',
+    about: 'About',
+    aboutRegion: 'About this event',
+    location: 'Location',
+    byline: `By ${organiser}`,
+  },
 }: EventPageProps) {
   /*
    * `isolate` below is for the brand glow, which sits at `-z-10` and would otherwise fall behind
@@ -225,7 +252,7 @@ export function EventPage({
                   <Image sizes="28px" src={logoImageUrl} />
                 </span>
               )}
-              <Paragraph size="sm">By {organiser}</Paragraph>
+              <Paragraph size="sm">{labels.byline}</Paragraph>
             </div>
             {links.map(({ label, href }) => (
               <Link
@@ -242,17 +269,21 @@ export function EventPage({
           <div className="min-h-6 font-semibold">{fromPrice}</div>
         </header>
 
-        <section aria-label="Tickets" className="flex scroll-mt-20 flex-col gap-4" id="tickets">
+        <section
+          aria-label={labels.tickets}
+          className="flex scroll-mt-20 flex-col gap-4"
+          id="tickets"
+        >
           <Heading level={2} className="text-xl">
-            Tickets
+            {labels.tickets}
           </Heading>
           {tickets}
         </section>
 
         {description && (
-          <section aria-label="About this event" className="flex flex-col gap-3">
+          <section aria-label={labels.aboutRegion} className="flex flex-col gap-3">
             <Heading level={2} className="text-xl">
-              About
+              {labels.about}
             </Heading>
             <Paragraph className="max-w-3xl whitespace-pre-line break-words text-pretty">
               {description}
@@ -262,7 +293,7 @@ export function EventPage({
 
         <dl className="grid gap-4 border-t border-separator pt-6 @xl:grid-cols-3">
           <div className="flex flex-col gap-0.5">
-            <dt className="text-xs text-muted">Location</dt>
+            <dt className="text-xs text-muted">{labels.location}</dt>
             <dd className="text-sm break-words">{[venue, address].join(', ')}</dd>
           </div>
           {facts.map(({ label, value }) => (

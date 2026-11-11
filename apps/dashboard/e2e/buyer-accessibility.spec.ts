@@ -52,6 +52,15 @@ for (const theme of ['dark', 'light'] as const) {
       await expectAccessible(page);
     });
 
+    // Decision 440: the same pages in Nepali, with their own `lang` and the switch back.
+    test('listing and event page in Nepali', async ({ page }) => {
+      await page.goto(`${STOREFRONT}/ne/e/dhun-nights-kathmandu-2027`);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ne-NP');
+      await expect(page.getByRole('region', { name: 'टिकट' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'English' })).toBeVisible();
+      await expectAccessible(page);
+    });
+
     test('checkout, with its errors showing, and a free order to the tickets', async ({ page }) => {
       await page.goto(`${STOREFRONT}/e/moonlight-jazz-night`);
 

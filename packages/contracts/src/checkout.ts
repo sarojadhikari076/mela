@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { moneySchema, OPTION_GROUP_TYPES } from './catalog.js';
 import { COUNTRY_CODES } from './countries.js';
+import { LANGUAGES } from './languages.js';
 import { MAX_ANSWER_LENGTH } from './limits.js';
 import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
@@ -48,6 +49,8 @@ export const createCheckoutSchema = z.strictObject({
    */
   deviceKey: z.uuid(),
   lines: z.array(checkoutLineInputSchema).min(1).max(MAX_LINES),
+  /** The language the buyer is reading the storefront in (decision 440). English if left out. */
+  language: z.enum(LANGUAGES).optional(),
   /**
    * Cloudflare Turnstile's answer, when the storefront was given a site key. The API refuses a
    * checkout without one **only** when it has a secret key of its own, so a deployment with no
@@ -319,6 +322,11 @@ export const paymentConfirmationSchema = z.discriminatedUnion('provider', [
 export const startPaymentSchema = z
   .strictObject({
     provider: z.enum(PAYMENT_PROVIDERS).optional(),
+    /**
+     * The language the buyer is paying in, which may have changed since the checkout was made: a
+     * wallet sends them back to it, and their emails are written in it (decision 440).
+     */
+    language: z.enum(LANGUAGES).optional(),
   })
   .default({});
 

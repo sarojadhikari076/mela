@@ -13,6 +13,7 @@ import {
 } from '@heroui/react';
 import { MAX_ANSWER_LENGTH, type OptionGroupType } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { useTranslations } from 'next-intl';
 
 import type { Answer } from '../lib/basket';
 
@@ -34,13 +35,13 @@ export type Question = {
   }[];
 };
 
-const HEALTH_NOTE =
-  'Only the event team sees this, to plan for you. It’s deleted 30 days after the event.';
+type Choice = Question['choices'][number];
 
-function choiceLabel({ name, priceChange, isAvailable = true }: Question['choices'][number]) {
+/** A choice with what it adds to the price, and whether it has gone, in `soldOut`'s words. */
+function choiceLabel({ name, priceChange, isAvailable = true }: Choice, soldOut: string) {
   const price = priceChange && priceChange.amountMinor > 0 ? ` (+${formatMoney(priceChange)})` : '';
 
-  return `${name}${price}${isAvailable ? '' : ' (sold out)'}`;
+  return `${name}${price}${isAvailable ? '' : soldOut}`;
 }
 
 export type OptionFieldProps = {
@@ -54,16 +55,18 @@ export type OptionFieldProps = {
 
 /** One question: a list to pick from, boxes to tick, or a place to type. */
 export function OptionField({ question, context, answer, error, onChange }: OptionFieldProps) {
+  const t = useTranslations('checkout.form');
   const { name, description, type, isRequired, isSensitive, choices } = question;
+  const labelOf = (choice: Choice) => choiceLabel(choice, t('soldOut'));
   // Named by the visible label alone: an `aria-label` beside it is read as well, so twice.
   const title = (
     <>
       {name}
-      {isRequired ? '' : ' (optional)'}
-      {context && <span className="sr-only"> for {context}</span>}
+      {isRequired ? '' : t('optional')}
+      {context && <span className="sr-only">{t('forContext', { context })}</span>}
     </>
   );
-  const help = [description, isSensitive ? HEALTH_NOTE : ''].filter(Boolean).join(' ');
+  const help = [description, isSensitive ? t('sensitive') : ''].filter(Boolean).join(' ');
   const isInvalid = error !== undefined;
 
   if (type === 'TEXT') {
@@ -105,7 +108,7 @@ export function OptionField({ question, context, answer, error, onChange }: Opti
               <Checkbox.Control>
                 <Checkbox.Indicator />
               </Checkbox.Control>
-              <Label>{choiceLabel(choice)}</Label>
+              <Label>{labelOf(choice)}</Label>
             </Checkbox.Content>
           </Checkbox>
         ))}
@@ -119,7 +122,7 @@ export function OptionField({ question, context, answer, error, onChange }: Opti
       fullWidth
       disabledKeys={choices.filter(({ isAvailable }) => isAvailable === false).map(({ id }) => id)}
       isInvalid={isInvalid}
-      placeholder="Choose one"
+      placeholder={t('chooseOne')}
       validationBehavior="aria"
       value={answer.choiceIds[0] ?? null}
       onChange={(value) => {
@@ -139,13 +142,13 @@ export function OptionField({ question, context, answer, error, onChange }: Opti
       <Select.Popover>
         <ListBox>
           {!isRequired && answer.choiceIds.length > 0 && (
-            <ListBox.Item id={NO_ANSWER} textValue="No answer">
-              No answer
+            <ListBox.Item id={NO_ANSWER} textValue={t('noAnswer')}>
+              {t('noAnswer')}
             </ListBox.Item>
           )}
           {choices.map((choice) => (
-            <ListBox.Item key={choice.id} id={choice.id} textValue={choiceLabel(choice)}>
-              {choiceLabel(choice)}
+            <ListBox.Item key={choice.id} id={choice.id} textValue={labelOf(choice)}>
+              {labelOf(choice)}
               <ListBox.ItemIndicator />
             </ListBox.Item>
           ))}

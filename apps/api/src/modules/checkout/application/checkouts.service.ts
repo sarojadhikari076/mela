@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import {
+  DEFAULT_LANGUAGE,
   MAX_ACTIVE_CHECKOUTS_PER_ADDRESS,
   MAX_ACTIVE_CHECKOUTS_PER_DEVICE,
   type CheckoutDetails,
@@ -66,7 +67,7 @@ export class CheckoutsService {
   ) {}
 
   async create(
-    { eventSlug, clientKey, deviceKey, lines, botCheckToken }: CreateCheckoutInput,
+    { eventSlug, clientKey, deviceKey, lines, botCheckToken, language }: CreateCheckoutInput,
     clientAddress: string,
   ): Promise<CreatedCheckout> {
     const { id: eventId, organizationId } = await this.events.findPublicBySlug(eventSlug);
@@ -111,6 +112,7 @@ export class CheckoutsService {
         currency: basket.currency,
         feeMode: event.feeMode,
         vatRateBp,
+        language: language ?? DEFAULT_LANGUAGE,
         expiresAt: new Date(this.clock.now().getTime() + HOLD_DURATION_MS),
         items: basket.lines,
       });

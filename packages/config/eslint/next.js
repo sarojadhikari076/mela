@@ -26,8 +26,15 @@ export const next = defineConfig(
   {
     // These apps are bundled, not compiled file by file with `tsc`, so a relative import names the
     // module and not the emitted file. This is the opposite of every package and of `apps/api`,
-    // which `eslint/base.js` explains.
-    rules: { 'import-x/extensions': ['error', 'never', { ignorePackages: true }] },
+    // which `eslint/base.js` explains. JSON is the exception: neither TypeScript nor the bundler
+    // finds `messages/en.json` without its extension (decision 440).
+    rules: {
+      'import-x/extensions': [
+        'error',
+        'never',
+        { ignorePackages: true, pattern: { json: 'always' } },
+      ],
+    },
   },
   jsxTypography,
   // "No hard-coded business values" (doc 11, decision 414). In the apps each such literal would

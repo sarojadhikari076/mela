@@ -13,8 +13,11 @@ export {
   formatTime,
 } from './format.js';
 export {
+  LANGUAGE_LOCALES,
   bikramSambatFor,
+  formatEventDay,
   formatEventStart,
+  formatEventWhen,
   NEPAL_TIME_ZONE,
   withBikramSambat,
 } from './bikram-sambat.js';

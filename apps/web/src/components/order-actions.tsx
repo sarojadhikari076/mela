@@ -6,25 +6,24 @@ import { attempt, orderTicketsControllerPdf } from '@mela/api-client';
 import { googleCalendarUrl, toIcs } from '@mela/contracts';
 import type { CalendarEvent, OrderTickets } from '@mela/contracts';
 import { Problem, saveBlob } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../lib/browser-api';
-
-const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
 
 /**
  * Never this page's own address: its fragment is the credential that opens the tickets, and a
  * calendar entry is sent to Google in a query string, synced and shared. The entry points at
  * where a buyer proves their email instead, as the confirmation email's does.
  */
-function calendarEventOf(order: OrderTickets, origin: string): CalendarEvent {
+function calendarEventOf(order: OrderTickets, origin: string, note: string): CalendarEvent {
   return {
     id: order.code,
     title: order.eventName,
     startsAt: order.startsAt,
     endsAt: order.endsAt,
     location: [order.venueName, order.venueAddress, order.city].join(', '),
-    description: `Your tickets are order ${order.code}. Open them from your confirmation email.`,
+    description: note,
     url: `${origin}/find-tickets`,
   };
 }
@@ -35,7 +34,9 @@ function calendarEventOf(order: OrderTickets, origin: string): CalendarEvent {
  * Null when it worked, or what went wrong, as the dashboard's `downloadCsv` does: a swallowed
  * failure would leave the button looking as though it had saved the file.
  */
-async function downloadPdf(code: string): Promise<string | null> {
+type DownloadWords = { unreachable: string; failed: string };
+
+async function downloadPdf(code: string, words: DownloadWords): Promise<string | null> {
   const result = await attempt(
     () =>
       orderTicketsControllerPdf({
@@ -44,7 +45,7 @@ async function downloadPdf(code: string): Promise<string | null> {
         headers: { 'x-order-token': window.location.hash.slice(1) },
         parseAs: 'blob',
       }),
-    UNREACHABLE,
+    words.unreachable,
   );
 
   if (!result.ok) {
@@ -52,7 +53,7 @@ async function downloadPdf(code: string): Promise<string | null> {
   }
 
   if (!(result.data instanceof Blob)) {
-    return 'That download didn’t work. Try again.';
+    return words.failed;
   }
 
   saveBlob(`tickets-${code}.pdf`, result.data);
@@ -63,9 +64,14 @@ async function downloadPdf(code: string): Promise<string | null> {
 export type OrderActionsProps = { order: OrderTickets };
 
 export function OrderActions({ order }: OrderActionsProps) {
+  const t = useTranslations('tickets');
   const [isSaving, setIsSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const calendar = calendarEventOf(order, window.location.origin);
+  const calendar = calendarEventOf(
+    order,
+    window.location.origin,
+    t('calendarNote', { code: order.code }),
+  );
   const place = [order.venueName, order.venueAddress, order.city].join(', ');
   const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(toIcs(calendar))}`;
   const secondary = buttonVariants({ size: 'sm', variant: 'secondary' });
@@ -74,7 +80,9 @@ export function OrderActions({ order }: OrderActionsProps) {
   async function save() {
     setFailure(null);
     setIsSaving(true);
-    setFailure(await downloadPdf(order.code));
+    setFailure(
+      await downloadPdf(order.code, { unreachable: t('unreachable'), failed: t('downloadFailed') }),
+    );
     setIsSaving(false);
   }
 
@@ -88,11 +96,11 @@ export function OrderActions({ order }: OrderActionsProps) {
           target="_blank"
         >
           <Calendar aria-hidden />
-          Google Calendar
+          {t('googleCalendar')}
         </a>
         <a className={secondary} download={`${order.code}.ics`} href={ics}>
           <ArrowDownToLine aria-hidden />
-          Apple or Outlook
+          {t('appleOutlook')}
         </a>
         <a
           className={secondary}
@@ -101,7 +109,7 @@ export function OrderActions({ order }: OrderActionsProps) {
           target="_blank"
         >
           <MapPin aria-hidden />
-          Directions
+          {t('directions')}
         </a>
         {order.tickets.some(({ status }) => status === 'VALID') && (
           <Button isPending={isSaving} size="sm" variant="secondary" onPress={() => void save()}>
@@ -112,7 +120,7 @@ export function OrderActions({ order }: OrderActionsProps) {
                 ) : (
                   <ArrowDownToLine aria-hidden />
                 )}
-                Download PDF
+                {t('downloadPdf')}
               </>
             )}
           </Button>
@@ -125,7 +133,7 @@ export function OrderActions({ order }: OrderActionsProps) {
           }}
         >
           <Printer aria-hidden />
-          Print
+          {t('print')}
         </Button>
       </div>
       {failure && <Problem message={failure} />}

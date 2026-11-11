@@ -1,1 +1,17 @@
 @import '@mela/ui/theme.css';
+
+/*
+ * The storefront's faces, each with Nepali behind it for the letters it lacks (decision 440).
+ * Next sets each `--font-*-face` on <html>, so these resolve there, and a page in English never
+ * fetches the Nepali face: it is subset to Devanagari, which nothing in English asks for.
+ */
+@theme {
+  --font-sans:
+    var(--font-body-face), var(--font-devanagari-face), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  [data-theme='stage'] :is(h1, h2) {
+    font-family: var(--font-display-face), var(--font-devanagari-face);
+  }
+}

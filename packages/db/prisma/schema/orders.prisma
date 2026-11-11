@@ -53,6 +53,8 @@ model Order {
   // Who took the money, its id there, and the account it landed in (decision 434). Null for a
   // free order, which no provider took.
   paymentProvider          String?     @map("payment_provider")
+  // The buyer's language, from their checkout, for every email the order sends (decision 440).
+  language                 String      @default("en")
   paymentReference         String?     @map("payment_reference")
   paymentAccountId         String?     @map("payment_account_id")
   paidAt                   DateTime    @map("paid_at") @db.Timestamptz

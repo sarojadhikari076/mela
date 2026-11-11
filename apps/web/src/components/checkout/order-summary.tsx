@@ -5,6 +5,7 @@ import { Paragraph } from '@heroui/react';
 import type { CheckoutView } from '@mela/contracts';
 import { formatEventStart, formatMoney } from '@mela/i18n';
 import { AnimatedNumber } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
 import { EventImage } from '../event-image';
@@ -12,6 +13,7 @@ import { EventImage } from '../event-image';
 export type EventHeadingProps = { checkout: CheckoutView };
 
 function EventHeading({ checkout: { eventName, event } }: EventHeadingProps) {
+  const language = useLocale();
   const { startsAt, timezone: timeZone, venueName, city, coverImageUrl } = event;
 
   return (
@@ -24,7 +26,7 @@ function EventHeading({ checkout: { eventName, event } }: EventHeadingProps) {
       <div className="flex min-w-0 flex-col">
         <Paragraph className="font-semibold wrap-break-word">{eventName}</Paragraph>
         <Paragraph size="sm" className="text-muted">
-          {formatEventStart(startsAt, { timeZone })}
+          {formatEventStart(startsAt, { timeZone, language })}
         </Paragraph>
         <Paragraph size="sm" className="truncate text-muted">
           {venueName}, {city}
@@ -37,13 +39,15 @@ function EventHeading({ checkout: { eventName, event } }: EventHeadingProps) {
 export type LinesProps = { checkout: CheckoutView };
 
 function Lines({ checkout }: LinesProps) {
+  const t = useTranslations('checkout.summary');
+
   return (
     <>
       <ul className="flex flex-col gap-2 border-t border-separator pt-3">
         {checkout.lines.map((line) => (
           <li key={line.id} className="flex justify-between gap-4 text-sm">
             <span className="min-w-0">
-              {line.quantity} × {line.name}
+              {t('line', { quantity: line.quantity, name: line.name })}
               {line.answers.map(({ question, answer }) => (
                 <span key={question} className="block text-muted">
                   {question}: {answer}
@@ -55,19 +59,19 @@ function Lines({ checkout }: LinesProps) {
         ))}
         {checkout.discount.amountMinor > 0 && (
           <li className="flex justify-between gap-4 text-sm text-success">
-            <span>Promo code {checkout.promoCode}</span>
+            <span>{t('promo', { code: checkout.promoCode ?? '' })}</span>
             <span className="tabular-nums">−{formatMoney(checkout.discount)}</span>
           </li>
         )}
         {checkout.bookingFee.amountMinor > 0 && (
           <li className="flex justify-between gap-4 text-sm text-muted">
-            <span>Booking fee</span>
+            <span>{t('bookingFee')}</span>
             <span className="tabular-nums">{formatMoney(checkout.bookingFee)}</span>
           </li>
         )}
       </ul>
       <Paragraph className="flex items-baseline justify-between gap-4 border-t border-separator pt-3 text-lg font-semibold">
-        <span>Total</span>
+        <span>{t('total')}</span>
         {/* Rolls when a promo code lands or an extra is added, so the change is seen, not found. */}
         <AnimatedNumber
           format={(amountMinor) => formatMoney({ ...checkout.total, amountMinor })}
@@ -86,12 +90,13 @@ export type OrderSummaryProps = { checkout: CheckoutView };
  * its body, and from `lg` the body is always shown and the button is gone.
  */
 export function OrderSummary({ checkout }: OrderSummaryProps) {
+  const t = useTranslations('checkout.summary');
   const [isOpen, setIsOpen] = useState(false);
   const body = useId();
 
   return (
     <section
-      aria-label="Order summary"
+      aria-label={t('region')}
       className="flex flex-col rounded-lg border border-border bg-surface lg:gap-3 lg:p-5"
     >
       <button
@@ -104,7 +109,7 @@ export function OrderSummary({ checkout }: OrderSummaryProps) {
         }}
       >
         <span className="flex items-center gap-2 text-sm font-medium">
-          {isOpen ? 'Hide order summary' : 'Show order summary'}
+          {isOpen ? t('hide') : t('show')}
           <ChevronDown
             aria-hidden
             className={`transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}

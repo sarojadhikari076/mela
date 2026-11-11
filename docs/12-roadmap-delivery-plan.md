@@ -214,7 +214,8 @@ and is three: (9a) Bikram Sambat dates, (9b) Nepali for buyers, (9c) Nepali in t
 - [ ] NPR throughout, with lakh and crore grouping
 - [ ] Checkout with a phone number and a one-time code, and tickets by SMS with WhatsApp and Viber links
 - [x] Bikram Sambat dates beside AD, for events in Nepal, wherever a buyer sees the date (decision 439)
-- [ ] Nepali on the buyer's pages and in their emails (slice 9b)
+- [x] Nepali on the buyer's pages, from the event to the tickets, under `/ne` (decision 440)
+- [ ] Nepali in the buyer's emails, and on the pages still in English: legal, organisers, my data, reporting a problem
 - [ ] Nepali in the dashboard (slice 9c)
 - [ ] Organiser identity checks, NPR payouts, holds for new organisers and advances for trusted ones
 - [ ] Box office sale mode: cash and QR at the door, allocations for outlets and agents, printable QR tickets

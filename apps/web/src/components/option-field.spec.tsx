@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render } from 'vitest-browser-react';
+
+import { render } from '../../test/render';
 
 import { OptionField, type Question } from './option-field';
 

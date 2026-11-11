@@ -13,11 +13,10 @@ import {
   type ReportIssueInput,
 } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
-import type { Route } from 'next';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
+import { Link } from '../../i18n/navigation';
 import { browserApi } from '../../lib/browser-api';
 
 import { IssueKindField } from './issue-kind-field';
@@ -129,7 +128,7 @@ export function ReportIssueForm({
       <header className="flex flex-col gap-3">
         <Link
           className="self-start text-sm text-muted underline-offset-4 hover:underline"
-          href={`/e/${slug}` as Route}
+          href={`/e/${slug}`}
         >
           {eventName}
         </Link>

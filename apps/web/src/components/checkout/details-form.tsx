@@ -13,21 +13,20 @@ import {
   type CheckoutView,
 } from '@mela/contracts';
 import { FormTextField, Problem } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
+import { useProblemText } from '../../lib/use-problem-text';
 import { OptionField } from '../option-field';
 
 import { AcceptanceNote } from './acceptance-note';
 import { AttendeeFields } from './attendee-fields';
 import { CountryField } from './country-field';
+import { inLanguage } from './details-errors';
 import { DetailsSubmit } from './details-submit';
 import { ticketPlaces } from './ticket-places';
-
-const UNREACHABLE = "We couldn't reach the server. Your details haven't been saved.";
-const PROMO_REMOVED =
-  "That promo code can't be used with this email address, so it's been removed. Your details are saved, and you can carry on.";
 
 export type FormSectionProps = { title: string; children: ReactNode };
 
@@ -55,10 +54,16 @@ export function DetailsForm({
   onSaved,
   onPromoRemoved,
 }: DetailsFormProps) {
+  const t = useTranslations('checkout');
+  const locale = useLocale();
+  const problemText = useProblemText();
   const [error, setError] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const { questions, minimumAge } = checkout;
-  const places = useMemo(() => ticketPlaces(checkout), [checkout]);
+  const places = useMemo(
+    () => ticketPlaces(checkout, (name, number) => t('form.place', { name, number })),
+    [checkout, t],
+  );
   const [showAttendees, setShowAttendees] = useState(
     places.length > 1 || places.some(({ attendee }) => attendee.name || attendee.email),
   );
@@ -70,7 +75,7 @@ export function DetailsForm({
           context.addIssue({
             code: 'custom',
             path: ['ageConfirmed'],
-            message: `Confirm everyone is ${String(minimumAge)} or over to carry on.`,
+            message: t('form.confirmAge', { age: minimumAge }),
           });
         }
 
@@ -81,15 +86,20 @@ export function DetailsForm({
             context.addIssue({
               code: 'custom',
               path: ['answers', index],
-              message: 'This is needed',
+              message: t('form.needed'),
             });
           }
         });
       }),
-    [questions, minimumAge],
+    [questions, minimumAge, t],
+  );
+  // The schema's messages are English, so a Nepali page says its own (decision 440).
+  const resolver = useMemo(
+    () => inLanguage(zodResolver(schema), locale, (key) => t(`errors.${key}`)),
+    [schema, locale, t],
   );
   const { control, handleSubmit, formState, setValue } = useForm<CheckoutDetails>({
-    resolver: zodResolver(schema),
+    resolver,
     defaultValues: {
       firstName: checkout.firstName,
       lastName: checkout.lastName,
@@ -122,16 +132,16 @@ export function DetailsForm({
           headers: { 'x-checkout-token': token },
           body: { ...body, attendees: body.attendees.filter(({ name, email }) => name || email) },
         }),
-      UNREACHABLE,
+      t('form.unreachable'),
     );
 
     if (result.ok) {
       await onSaved(checkoutSchema.parse(result.data));
     } else if (result.code === 'PROMO_CODE_NOT_VALID') {
-      setError(PROMO_REMOVED);
+      setError(t('form.promoRemoved'));
       await onPromoRemoved();
     } else {
-      setError(result.message);
+      setError(problemText(result));
     }
   }
 
@@ -144,18 +154,18 @@ export function DetailsForm({
     >
       {error && <Problem message={error} />}
 
-      <FormSection title="Who's going">
+      <FormSection title={t('form.whoIsGoing')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormTextField
             autoComplete="given-name"
             control={control}
-            label="First name"
+            label={t('form.firstName')}
             name="firstName"
           />
           <FormTextField
             autoComplete="family-name"
             control={control}
-            label="Last name"
+            label={t('form.lastName')}
             name="lastName"
           />
           <FormTextField
@@ -172,13 +182,13 @@ export function DetailsForm({
                     setSuggestion(null);
                   }}
                 >
-                  Did you mean {suggestion}?
+                  {t('form.didYouMean', { suggestion })}
                 </Button>
               ) : (
-                'Your tickets go here.'
+                t('form.emailHint')
               )
             }
-            label="Email"
+            label={t('form.email')}
             name="email"
             type="email"
             onBlur={(email) => {
@@ -188,8 +198,8 @@ export function DetailsForm({
           <FormTextField
             autoComplete="tel"
             control={control}
-            description="Only used if something changes on the day."
-            label="Phone"
+            description={t('form.phoneHint')}
+            label={t('form.phone')}
             name="phone"
             type="tel"
           />
@@ -198,9 +208,9 @@ export function DetailsForm({
 
       {places.length > 0 &&
         (showAttendees ? (
-          <FormSection title="Who are the tickets for?">
+          <FormSection title={t('form.whoFor')}>
             <Paragraph size="sm" className="text-muted">
-              Optional. Leave a ticket empty if it’s yours, and it stays in your name.
+              {t('form.whoForHint')}
             </Paragraph>
             {places.map(({ label, attendee }, index) => (
               <AttendeeFields
@@ -220,43 +230,43 @@ export function DetailsForm({
             }}
           >
             <Person aria-hidden />
-            This ticket is for someone else
+            {t('form.forSomeoneElse')}
           </Button>
         ))}
 
-      <FormSection title="Billing address">
+      <FormSection title={t('form.billing')}>
         <CountryField control={control} name="country" />
         <FormTextField
           autoComplete="address-line1"
           control={control}
-          label="Address"
+          label={t('form.address')}
           name="addressLine1"
         />
         <FormTextField
           autoComplete="address-line2"
           control={control}
           isRequired={false}
-          label="Flat, suite or building (optional)"
+          label={t('form.addressLine2')}
           name="addressLine2"
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormTextField
             autoComplete="address-level2"
             control={control}
-            label="Town or city"
+            label={t('form.city')}
             name="city"
           />
           <FormTextField
             autoComplete="postal-code"
             control={control}
-            label="Postcode"
+            label={t('form.postcode')}
             name="postcode"
           />
         </div>
       </FormSection>
 
       {questions.length > 0 && (
-        <FormSection title="A few questions">
+        <FormSection title={t('form.questions')}>
           {questions.map((question, index) => (
             <Controller
               key={question.id}
@@ -293,9 +303,7 @@ export function DetailsForm({
                 <Checkbox.Control>
                   <Checkbox.Indicator />
                 </Checkbox.Control>
-                <Label>
-                  Everyone in this order will be {minimumAge} or over. ID may be checked.
-                </Label>
+                <Label>{t('form.ageCheck', { age: minimumAge })}</Label>
               </Checkbox.Content>
               <FieldError>{fieldState.error?.message}</FieldError>
             </Checkbox>

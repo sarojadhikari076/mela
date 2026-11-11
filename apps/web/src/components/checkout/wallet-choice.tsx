@@ -7,6 +7,7 @@ import {
   type PaymentConfirmation,
   type PaymentProviderId,
 } from '@mela/contracts';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 /** The wallets a buyer pays on the provider's own page, rather than in ours. */
@@ -56,8 +57,9 @@ export type WalletChoiceProps = {
  * busy once the payment has started, because the page is about to go.
  */
 export function WalletChoice({ wallets, total, onChoose }: WalletChoiceProps) {
+  const t = useTranslations('checkout.pay');
   const [chosen, setChosen] = useState<PaymentProviderId | null>(null);
-  const names = wallets.map((wallet) => PAYMENT_PROVIDER_NAMES[wallet]).join(' or ');
+  const names = wallets.map((wallet) => PAYMENT_PROVIDER_NAMES[wallet]).join(t('or'));
 
   async function choose(wallet: PaymentProviderId) {
     setChosen(wallet);
@@ -69,10 +71,7 @@ export function WalletChoice({ wallets, total, onChoose }: WalletChoiceProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Paragraph size="sm">
-        You’ll pay on your wallet’s own page, with your {names} account, then come back here for
-        your tickets.
-      </Paragraph>
+      <Paragraph size="sm">{t('walletIntro', { names })}</Paragraph>
       {wallets.map((wallet, index) => (
         <Button
           key={wallet}
@@ -83,12 +82,12 @@ export function WalletChoice({ wallets, total, onChoose }: WalletChoiceProps) {
           variant={index === 0 ? 'primary' : 'secondary'}
           onPress={() => void choose(wallet)}
         >
-          Pay {total} with {PAYMENT_PROVIDER_NAMES[wallet]}
+          {t('payWith', { total, wallet: PAYMENT_PROVIDER_NAMES[wallet] })}
         </Button>
       ))}
       <Paragraph size="sm" className="flex items-center justify-center gap-1.5 text-muted">
         <LockFill aria-hidden className="size-3.5" />
-        Paid securely through {names}. We never see your password or MPIN.
+        {t('walletSecure', { names })}
       </Paragraph>
     </div>
   );

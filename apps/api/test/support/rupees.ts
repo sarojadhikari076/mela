@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { createdCheckoutSchema, type CreatedCheckout } from '@mela/contracts';
+import { createdCheckoutSchema, type CreatedCheckout, type Language } from '@mela/contracts';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -68,6 +68,7 @@ export async function rupeeSale(app: INestApplication<App>): Promise<RupeeSale> 
 export async function rupeeCheckout(
   app: INestApplication<App>,
   { event, ticketId }: RupeeSale,
+  language?: Language,
 ): Promise<CreatedCheckout> {
   const http = () => request(app.getHttpServer());
   const created = createdCheckoutSchema.parse(
@@ -79,6 +80,7 @@ export async function rupeeCheckout(
           clientKey: randomUUID(),
           deviceKey: randomUUID(),
           lines: [{ ticketTypeId: ticketId, quantity: 1, choiceIds: [] }],
+          ...(language && { language }),
         })
         .expect(201)
     ).body,

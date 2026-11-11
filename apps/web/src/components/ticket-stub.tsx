@@ -5,6 +5,7 @@ import { Heading, Paragraph, Skeleton } from '@heroui/react';
 import type { OrderTickets } from '@mela/contracts';
 import { formatEventStart } from '@mela/i18n';
 import { arriveAfter } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 
@@ -12,6 +13,7 @@ export type TicketCodeProps = { credential: string; name: string };
 
 /** Dark on white whatever the theme, because scanners need the contrast. */
 function TicketCode({ credential, name }: TicketCodeProps) {
+  const t = useTranslations('tickets');
   const [svg, setSvg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ function TicketCode({ credential, name }: TicketCodeProps) {
 
   return svg ? (
     <div
-      aria-label={`QR code for ${name}`}
+      aria-label={t('qrFor', { name })}
       className="mx-auto w-full max-w-64 overflow-hidden rounded-lg bg-white"
       dangerouslySetInnerHTML={{ __html: svg }}
       role="img"
@@ -49,18 +51,21 @@ export function TicketStub({
   position,
   total,
 }: TicketStubProps) {
+  const t = useTranslations('tickets');
+  const language = useLocale();
+
   return (
     // Doc 04: on success the ticket prints. One at a time, in the order they were bought, which
     // is the one moment in the whole journey worth a long duration.
     <li className="print-ticket break-inside-avoid" style={arriveAfter((position - 1) * 140)}>
       <article
-        aria-label={`Ticket ${String(position)} of ${String(total)}: ${name}`}
+        aria-label={t('ticketOfLabel', { position, total, name })}
         className="ticket-stub flex flex-col rounded-xl border border-border bg-surface [--stub-at:9.5rem]"
       >
         <div className="flex h-[9.5rem] flex-col justify-between gap-2 p-5">
           <div className="flex items-start justify-between gap-4">
             <Paragraph size="xs" className="font-medium text-muted">
-              Ticket {position} of {total}
+              {t('ticketOf', { position, total })}
             </Paragraph>
             <Paragraph size="xs" className="font-mono text-muted">
               {manualCode}
@@ -74,7 +79,7 @@ export function TicketStub({
               {name} · {holderName}
             </Paragraph>
             <Paragraph size="sm" className="truncate text-muted">
-              {formatEventStart(startsAt, { timeZone })} · {venueName}, {city}
+              {formatEventStart(startsAt, { timeZone, language })} · {venueName}, {city}
             </Paragraph>
           </div>
         </div>
@@ -84,12 +89,15 @@ export function TicketStub({
           ) : (
             <Paragraph className="flex items-center justify-center gap-2 py-8 font-medium text-danger">
               <CircleExclamation aria-hidden />
-              This ticket is no longer valid.
+              {t('noLongerValid')}
             </Paragraph>
           )}
           <Paragraph size="sm" className="text-center text-muted">
-            Can&apos;t scan? Quote{' '}
-            <span className="font-mono font-medium text-foreground">{manualCode}</span>
+            {t.rich('cantScan', {
+              code: () => (
+                <span className="font-mono font-medium text-foreground">{manualCode}</span>
+              ),
+            })}
           </Paragraph>
         </div>
       </article>

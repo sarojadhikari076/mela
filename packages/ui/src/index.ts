@@ -45,6 +45,7 @@ export {
   EventTicketList,
   type EventImageProps,
   type EventPageContent,
+  type EventPageLabels,
   type EventPageSection,
   type EventPageTicket,
 } from './event-page.js';

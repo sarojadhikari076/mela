@@ -18,11 +18,11 @@ import {
 } from '@mela/api-client';
 import { checkoutSchema, type CheckoutView } from '@mela/contracts';
 import { Announce, IconButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState, type SyntheticEvent } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
-
-const UNREACHABLE = "We couldn't reach the server. Try that again.";
+import { useProblemText } from '../../lib/use-problem-text';
 
 export type PromoFieldProps = {
   checkout: CheckoutView;
@@ -32,6 +32,8 @@ export type PromoFieldProps = {
 
 /** Beside the summary on every step, so a buyer never has to go back to use a code. */
 export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
+  const t = useTranslations('checkout.promo');
+  const problemText = useProblemText();
   const [isOpen, setIsOpen] = useState(false);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -43,13 +45,13 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
     setError(null);
     setIsSending(true);
 
-    const result = await attempt(call, UNREACHABLE);
+    const result = await attempt(call, t('unreachable'));
 
     if (result.ok) {
       setCode('');
       await onChange(checkoutSchema.parse(result.data));
     } else {
-      setError(result.message);
+      setError(problemText(result));
     }
 
     setIsSending(false);
@@ -66,7 +68,7 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
    * branches because a live region that arrives with its own words is often missed.
    */
   const applied = (
-    <Announce message={checkout.promoCode ? `Promo code ${checkout.promoCode} applied.` : ''} />
+    <Announce message={checkout.promoCode ? t('applied', { code: checkout.promoCode }) : ''} />
   );
 
   if (checkout.promoCode) {
@@ -81,7 +83,7 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
           <IconButton
             icon={Xmark}
             isPending={isSending}
-            label={`Remove ${checkout.promoCode}`}
+            label={t('remove', { code: checkout.promoCode })}
             size="sm"
             variant="ghost"
             onPress={() => {
@@ -111,7 +113,7 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
           }}
         >
           <Tag aria-hidden />
-          Add a promo code
+          {t('add')}
         </Button>
       </>
     );
@@ -133,7 +135,7 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
             setError(null);
           }}
         >
-          <Label>Promo code</Label>
+          <Label>{t('label')}</Label>
           <div className="flex gap-2">
             <Input autoCapitalize="characters" autoComplete="off" className="min-w-0 flex-1" />
             <Button
@@ -145,7 +147,7 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
               {({ isPending }) => (
                 <>
                   {isPending && <Spinner color="current" size="sm" />}
-                  Apply
+                  {t('apply')}
                 </>
               )}
             </Button>

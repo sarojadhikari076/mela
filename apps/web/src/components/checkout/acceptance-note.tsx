@@ -1,5 +1,7 @@
 import { Paragraph } from '@heroui/react';
-import NextLink from 'next/link';
+import { useTranslations } from 'next-intl';
+
+import { Link as NextLink } from '../../i18n/navigation';
 
 const LINK = 'text-link';
 
@@ -9,18 +11,22 @@ const LINK = 'text-link';
  * this points at it rather than repeating it.
  */
 export function AcceptanceNote() {
+  const t = useTranslations('checkout.form');
+
   return (
     <Paragraph size="sm" className="text-center text-pretty text-muted">
-      By continuing you agree to the{' '}
-      <NextLink className={LINK} href="/terms">
-        ticket terms
-      </NextLink>
-      , the{' '}
-      <NextLink className={LINK} href="/privacy">
-        privacy notice
-      </NextLink>{' '}
-      and the organiser&rsquo;s refund policy. A ticket is for a dated event, so there is no 14-day
-      right to change your mind.
+      {t.rich('agree', {
+        terms: (chunks) => (
+          <NextLink className={LINK} href="/terms">
+            {chunks}
+          </NextLink>
+        ),
+        privacy: (chunks) => (
+          <NextLink className={LINK} href="/privacy">
+            {chunks}
+          </NextLink>
+        ),
+      })}
     </Paragraph>
   );
 }

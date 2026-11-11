@@ -1,9 +1,8 @@
 import { ArrowRight } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Paragraph } from '@heroui/react';
-import type { Route } from 'next';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { Link } from '../../i18n/navigation';
 import { toScriptJson } from '../../lib/event-structured-data';
 import { dashboardUrl } from '../../lib/site';
 
@@ -83,7 +82,7 @@ export function StartLink({ children = 'Start selling, free' }: StartLinkProps) 
   );
 }
 
-export type SecondaryLinkProps = { href: Route; children: ReactNode };
+export type SecondaryLinkProps = { href: string; children: ReactNode };
 
 export function SecondaryLink({ href, children }: SecondaryLinkProps) {
   return (

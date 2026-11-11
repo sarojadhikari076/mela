@@ -20388,6 +20388,13 @@
               "additionalProperties": false
             }
           },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ne"
+            ]
+          },
           "botCheckToken": {
             "type": "string",
             "minLength": 1,
@@ -21689,6 +21696,13 @@
               "STRIPE",
               "KHALTI",
               "ESEWA"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ne"
             ]
           }
         },

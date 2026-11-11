@@ -1,4 +1,5 @@
 import { Check } from '@gravity-ui/icons';
+import { useTranslations } from 'next-intl';
 
 const STEPS = ['Tickets', 'Your details', 'Payment'] as const;
 
@@ -8,10 +9,11 @@ export type CheckoutStepsProps = { current: CheckoutStep };
 
 /** Doc 04's three short steps, so a buyer can see how little is left. */
 export function CheckoutSteps({ current }: CheckoutStepsProps) {
+  const t = useTranslations('checkout.steps');
   const position = STEPS.indexOf(current);
 
   return (
-    <ol aria-label="Checkout progress" className="flex items-center gap-2 text-sm">
+    <ol aria-label={t('label')} className="flex items-center gap-2 text-sm">
       {STEPS.map((step, index) => {
         const isDone = index < position;
         const isCurrent = index === position;
@@ -39,10 +41,10 @@ export function CheckoutSteps({ current }: CheckoutStepsProps) {
               className={`${isCurrent ? 'font-medium' : 'text-muted'} ${isCurrent ? '' : 'max-sm:sr-only'}`}
             >
               <span className="sr-only">
-                Step {index + 1} of {STEPS.length}
-                {isDone ? ', done' : ''}:{' '}
+                {t('position', { number: index + 1, total: STEPS.length })}
+                {isDone ? t('done') : ''}:{' '}
               </span>
-              {step}
+              {t(step)}
             </span>
           </li>
         );

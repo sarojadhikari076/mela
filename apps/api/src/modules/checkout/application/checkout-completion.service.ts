@@ -70,7 +70,7 @@ export class CheckoutCompletion {
   private async writeOrder(record: CheckoutRecord, payment: PaymentRef | null): Promise<boolean> {
     const { id, organizationId, eventId, firstName, lastName, email, phone } = record;
     const { addressLine1, addressLine2, city, postcode, country } = record;
-    const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId } = record;
+    const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId, language } = record;
     const price = priceOf(record);
 
     const written = await this.prisma.$transaction(async (transaction) => {
@@ -105,6 +105,7 @@ export class CheckoutCompletion {
         feeMode,
         vatRateBp,
         pricingVersion: price.pricingVersion,
+        language,
         ...toStoredPayment(payment),
         paidAt: this.clock.now(),
         items: items.map((item, index) => ({

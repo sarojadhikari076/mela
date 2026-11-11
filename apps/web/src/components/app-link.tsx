@@ -1,11 +1,13 @@
 'use client';
 
 import { PendingWork } from '@mela/ui';
-import NextLink, { useLinkStatus } from 'next/link';
+import { useLinkStatus } from 'next/link';
 import type { ComponentProps } from 'react';
 
+import { Link } from '../i18n/navigation';
+
 /**
- * A link that tells the page rail when it is waiting, for the places a buyer waits: the header,
+ * A link, in the buyer's language, that tells the page rail when it is waiting, for the places a buyer waits: the header,
  * and an event card on the home page, whose destination is rendered on the server from a live
  * read.
  *
@@ -23,13 +25,13 @@ function Waiting() {
   return <PendingWork isPending={pending} />;
 }
 
-export type AppLinkProps = ComponentProps<typeof NextLink>;
+export type AppLinkProps = ComponentProps<typeof Link>;
 
 export function AppLink({ children, ...props }: AppLinkProps) {
   return (
-    <NextLink {...props}>
+    <Link {...props}>
       {children}
       <Waiting />
-    </NextLink>
+    </Link>
   );
 }

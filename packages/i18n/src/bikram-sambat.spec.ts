@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { bikramSambatFor, formatEventStart, withBikramSambat } from './bikram-sambat.js';
+import {
+  bikramSambatFor,
+  formatEventDay,
+  formatEventStart,
+  formatEventWhen,
+  withBikramSambat,
+} from './bikram-sambat.js';
+import { formatNepaliDay, formatNepaliTime } from './nepali-dates.js';
 
 const NEPAL = { timeZone: 'Asia/Kathmandu' };
 
@@ -70,6 +77,12 @@ describe('formatEventStart', () => {
     );
   });
 
+  it('writes both dates in Nepali on a Nepali page', () => {
+    expect(formatEventStart('2026-04-14T12:15:00Z', { ...NEPAL, language: 'ne' })).toBe(
+      '२०२६ अप्रिल १४, मङ्गल, १८:०० · १ बैशाख २०८३',
+    );
+  });
+
   it('leaves an event anywhere else as it was', () => {
     expect(formatEventStart('2027-07-02T17:00:00Z', { timeZone: 'Europe/London' })).toBe(
       'Fri, 2 Jul 2027, 18:00',
@@ -85,5 +98,50 @@ describe('withBikramSambat', () => {
     expect(
       withBikramSambat('Tue, 14 Apr 2026', '2026-04-14T06:00:00Z', { timeZone: 'Europe/London' }),
     ).toBe('Tue, 14 Apr 2026');
+  });
+});
+
+describe('formatEventDay and formatEventWhen', () => {
+  it('say the day, and when with its zone, in either language', () => {
+    expect(formatEventDay('2026-04-14T12:15:00Z', NEPAL)).toBe(
+      'Tue, 14 Apr 2026 · 1 Baisakh 2083 BS',
+    );
+    expect(formatEventDay('2026-04-14T12:15:00Z', { ...NEPAL, language: 'ne' })).toBe(
+      '२०२६ अप्रिल १४, मङ्गल · १ बैशाख २०८३',
+    );
+    expect(formatEventWhen('2026-04-14T12:15:00Z', NEPAL)).toBe(
+      '14 Apr 2026, 18:00 GMT+5:45 · 1 Baisakh 2083 BS',
+    );
+    expect(formatEventWhen('2026-04-14T12:15:00Z', { ...NEPAL, language: 'ne' })).toBe(
+      '२०२६ अप्रिल १४, मङ्गल, १८:०० GMT+5:45 · १ बैशाख २०८३',
+    );
+  });
+});
+
+/**
+ * Our Nepali is written by hand so that a browser without Nepali data says the same thing. Node
+ * has the full data, so it checks the hand against `Intl` every week for two years.
+ */
+describe('Nepali dates, against Intl', () => {
+  const weeks = Array.from(
+    { length: 104 },
+    (_, week) => new Date(Date.UTC(2026, 0, 1 + week * 7, 13, 5)),
+  );
+
+  it.each(weeks.map((date) => [date.toISOString(), date] as const))('%s', (_, date) => {
+    const zone = 'Asia/Kathmandu';
+    const day = new Intl.DateTimeFormat('ne-NP', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: zone,
+    }).format(date);
+    const time = new Intl.DateTimeFormat('ne-NP', { timeStyle: 'short', timeZone: zone }).format(
+      date,
+    );
+
+    expect(formatNepaliDay(date, zone)).toBe(day);
+    expect(formatNepaliTime(date, zone)).toBe(time);
   });
 });

@@ -1,39 +1,40 @@
 import { Heading, Link, Paragraph } from '@heroui/react';
 import { Logo } from '@mela/ui';
-import type { Route } from 'next';
-import NextLink from 'next/link';
+import { useTranslations } from 'next-intl';
 
+import { Link as LocalLink } from '../i18n/navigation';
 import { LEGAL } from '../lib/legal';
 import { dashboardUrl } from '../lib/site';
 import { STICKY_BAR_HEIGHT } from '../lib/sticky-bar';
 
-const COLUMNS: readonly { title: string; links: readonly { href: Route; label: string }[] }[] = [
+/** Each column's heading and links, named by their keys in `site.footer`. */
+const COLUMNS = [
   {
-    title: 'Going out',
+    title: 'goingOut',
     links: [
-      { href: '/', label: 'What’s on' },
-      { href: '/find-tickets', label: 'Find my tickets' },
-      { href: '/my-data', label: 'Get a copy of your data' },
+      { href: '/', label: 'whatsOn' },
+      { href: '/find-tickets', label: 'findTickets' },
+      { href: '/my-data', label: 'myData' },
     ],
   },
   {
-    title: 'Organisers',
+    title: 'organisers',
     links: [
-      { href: '/organisers', label: 'Why Mela' },
-      { href: '/pricing', label: 'Pricing' },
-      { href: '/organisers/check-in', label: 'The door app' },
+      { href: '/organisers', label: 'whyMela' },
+      { href: '/pricing', label: 'pricing' },
+      { href: '/organisers/check-in', label: 'doorApp' },
     ],
   },
   {
-    title: 'Legal',
+    title: 'legal',
     links: [
-      { href: '/terms', label: 'Ticket terms' },
-      { href: '/organiser-terms', label: 'Organiser terms' },
-      { href: '/privacy', label: 'Privacy' },
-      { href: '/cookies', label: 'Cookies' },
+      { href: '/terms', label: 'ticketTerms' },
+      { href: '/organiser-terms', label: 'organiserTerms' },
+      { href: '/privacy', label: 'privacy' },
+      { href: '/cookies', label: 'cookies' },
     ],
   },
-];
+] as const;
 
 /*
  * **44px is the size of a control, not of a word in a list.** A footer link is 18px of text, so
@@ -58,6 +59,8 @@ const FOOTER_LINK =
 
 /** Sellers are the organisers, so it says so wherever a buyer might look for who they paid. */
 export function SiteFooter() {
+  const t = useTranslations('site.footer');
+
   return (
     // A page with a bar pinned to the bottom of the window leaves room for it here, so the footer
     // can always be scrolled clear of it. `StickyActionBar` measures itself into the property.
@@ -69,10 +72,10 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3 text-sm text-muted">
           <Logo />
           <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
-            Tickets for festivals and independent events, with honest all-in prices.
+            {t('tagline')}
           </Paragraph>
           <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
-            Organisers sell their own tickets. Mela issues them on their behalf.
+            {t('sellers')}
           </Paragraph>
           {LEGAL.entityDetails && (
             <Paragraph size="sm" className="max-w-xs text-pretty text-inherit">
@@ -81,34 +84,34 @@ export function SiteFooter() {
           )}
         </div>
         {COLUMNS.map(({ title, links }) => (
-          <nav key={title} aria-label={title} className="flex flex-col gap-3 text-sm">
+          <nav key={title} aria-label={t(title)} className="flex flex-col gap-3 text-sm">
             <Heading level={2} className="text-sm font-semibold plain-heading">
-              {title}
+              {t(title)}
             </Heading>
             <ul className={FOOTER_LIST}>
               {links.map(({ href, label }) => (
                 <li key={href}>
-                  <NextLink className={FOOTER_LINK} href={href}>
-                    {label}
-                  </NextLink>
+                  <LocalLink className={FOOTER_LINK} href={href}>
+                    {t(label)}
+                  </LocalLink>
                 </li>
               ))}
             </ul>
           </nav>
         ))}
-        <nav aria-label="Your account" className="flex flex-col gap-3 text-sm">
+        <nav aria-label={t('account')} className="flex flex-col gap-3 text-sm">
           <Heading level={2} className="text-sm font-semibold plain-heading">
-            Your account
+            {t('account')}
           </Heading>
           <ul className={FOOTER_LIST}>
             <li>
               <Link className={FOOTER_LINK} href={dashboardUrl('/sign-in')}>
-                Organiser sign in
+                {t('signIn')}
               </Link>
             </li>
             <li>
               <Link className={FOOTER_LINK} href={dashboardUrl()}>
-                Start selling
+                {t('startSelling')}
               </Link>
             </li>
           </ul>

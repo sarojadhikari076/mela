@@ -1,0 +1,58 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+
+import { ReportIssueForm } from '../../../../../components/issues/report-issue-form';
+import { getPublicEvent } from '../../../../../lib/public-events';
+
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ order?: string | string[] }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const event = await getPublicEvent((await params).slug);
+
+  return {
+    title: event ? `Report a problem · ${event.name}` : 'Report a problem',
+    robots: { index: false },
+  };
+}
+
+/**
+ * Cache Components checks that a route's App Shell -- the part every link to it shares -- holds
+ * nothing that belongs to one URL, and `next dev` reports a page like this as "URL data outside of
+ * Suspense": `params` and `searchParams` are both read in the body.
+ *
+ * Next offers two fixes, stream or block, and this page is the blocking case. A shell can only
+ * hold what is true of every event, and on this page that is the `<h1>` and the 999 callout --
+ * the eyebrow, the sentence naming the organiser, the brand colour and the form's own event all
+ * come from the slug. Streaming would show a skeleton of the form for as long as one cached read
+ * takes and then replace it, which is a worse thing to look at than the form arriving. The event
+ * page next door blocks for the same reason and says so.
+ */
+export const instant = false;
+
+export default async function ReportIssuePage({ params, searchParams }: Props) {
+  const { slug } = await params;
+  const { order } = await searchParams;
+  const event = await getPublicEvent(slug);
+
+  if (!event) {
+    notFound();
+  }
+
+  return (
+    <main
+      className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-10"
+      data-brand={event.brandColor}
+    >
+      <ReportIssueForm
+        eventName={event.name}
+        // From the buyer's tickets page. The token that proves it stays in the fragment.
+        orderCode={typeof order === 'string' ? order : undefined}
+        organiserName={event.organiserName}
+        slug={slug}
+      />
+    </main>
+  );
+}

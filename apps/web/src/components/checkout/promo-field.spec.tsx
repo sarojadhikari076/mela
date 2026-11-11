@@ -1,9 +1,9 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import { render } from 'vitest-browser-react';
 
 import { checkoutView } from '../../../test/checkouts';
 import { server } from '../../../test/msw';
+import { render } from '../../../test/render';
 
 import { PromoField } from './promo-field';
 

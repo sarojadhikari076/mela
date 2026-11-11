@@ -1,6 +1,7 @@
 'use client';
 
 import { Paragraph } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 const WARNING_MS = 2 * 60 * 1_000;
@@ -55,6 +56,7 @@ export type HoldTimerProps = { expiresAt: string; onEnd: () => void };
 
 /** Only a display. The server releases the hold whatever this says. */
 export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
+  const t = useTranslations('checkout.hold');
   const [now, setNow] = useState(() => Date.now());
   // Read once, so a re-render never restarts the ring part-way through.
   const [openedAt] = useState(now);
@@ -101,9 +103,10 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
         <DrainingRing key={expiresAt} millisecondsLeft={new Date(expiresAt).getTime() - openedAt} />
         {/* Said in words too, because colour alone doesn't tell everyone (doc 04). */}
         <span>
-          {isEnding && 'Almost out of time. '}Tickets held for{' '}
-          {/* The countdown is one reading, and a line break through it makes it two. */}
-          <span className="whitespace-nowrap">{clock}</span>
+          {t.rich(isEnding ? 'endingHeldFor' : 'heldFor', {
+            // The countdown is one reading, and a line break through it makes it two.
+            clock: () => <span className="whitespace-nowrap">{clock}</span>,
+          })}
         </span>
       </Paragraph>
       {/*
@@ -111,9 +114,7 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
         WCAG 2.2.1 lets a hold stay fixed, because it's what keeps tickets fair, but it must warn.
       */}
       <Paragraph aria-live="assertive" className="sr-only">
-        {isEnding && left > 0
-          ? 'Under 2 minutes left to finish, then your tickets are released.'
-          : ''}
+        {isEnding && left > 0 ? t('warning') : ''}
       </Paragraph>
     </>
   );

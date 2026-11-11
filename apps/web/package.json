@@ -27,6 +27,7 @@
     "@mela/pricing": "workspace:*",
     "@mela/ui": "workspace:*",
     "next": "catalog:",
+    "next-intl": "catalog:",
     "next-themes": "catalog:",
     "qrcode": "catalog:",
     "react": "catalog:",

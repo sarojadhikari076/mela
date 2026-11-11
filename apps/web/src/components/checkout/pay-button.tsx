@@ -3,6 +3,7 @@
 import { CircleXmark, Lock } from '@gravity-ui/icons';
 import { Button, Spinner } from '@heroui/react';
 import { Shown, swapFrom } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 type Showing = 'ready' | 'working' | 'failed';
 
@@ -32,6 +33,8 @@ export type PayButtonProps = {
  * timing and the stacks that hold the width still are all it adds.
  */
 export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProps) {
+  const t = useTranslations('checkout.pay');
+
   return (
     <Button
       className="press"
@@ -56,13 +59,13 @@ export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProp
             </span>
             <span className="swap-label">
               <Shown from={LEAVES_UP} is="ready" showing={showing}>
-                Pay {total}
+                {t('pay', { total })}
               </Shown>
               <Shown is="working" showing={showing}>
-                Paying {total}
+                {t('paying', { total })}
               </Shown>
               <Shown is="failed" showing={showing}>
-                Try again
+                {t('retry')}
               </Shown>
             </span>
           </>

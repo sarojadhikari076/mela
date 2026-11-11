@@ -1,24 +1,28 @@
 import { Logo, PageRail, ThemeSegment } from '@mela/ui';
-import type { Route } from 'next';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+
+import { Link } from '../i18n/navigation';
 
 import { AppLink } from './app-link';
+import { LanguageSwitch } from './language-switch';
 
-const LINKS: readonly { href: Route; label: string; wide?: boolean }[] = [
-  { href: '/organisers', label: 'For organisers', wide: true },
-  { href: '/pricing', label: 'Pricing', wide: true },
-  { href: '/find-tickets', label: 'My tickets' },
-];
+const LINKS = [
+  { href: '/organisers', label: 'forOrganisers', wide: true },
+  { href: '/pricing', label: 'pricing', wide: true },
+  { href: '/find-tickets', label: 'myTickets', wide: false },
+] as const;
 
 export function SiteHeader() {
+  const t = useTranslations('site');
+
   return (
     <header className="sticky top-0 z-30 border-b border-separator bg-background/90 backdrop-blur-sm print:hidden">
       <div className="mx-auto flex h-14 w-full max-w-site items-center justify-between gap-4 px-4 sm:px-8">
-        <Link aria-label="Mela home" className="rounded-md" href="/">
+        <Link aria-label={t('home')} className="rounded-md" href="/">
           <Logo />
         </Link>
         <div className="flex items-center gap-4 sm:gap-6">
-          <nav aria-label="Main">
+          <nav aria-label={t('mainNav')}>
             <ul className="flex items-center gap-4 sm:gap-6">
               {LINKS.map(({ href, label, wide }) => (
                 <li key={href} className={wide ? 'hidden sm:block' : undefined}>
@@ -31,10 +35,13 @@ export function SiteHeader() {
                     className="inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted transition-colors hover:text-foreground"
                     href={href}
                   >
-                    {label}
+                    {t(label)}
                   </AppLink>
                 </li>
               ))}
+              <li>
+                <LanguageSwitch />
+              </li>
             </ul>
           </nav>
           <ThemeSegment />

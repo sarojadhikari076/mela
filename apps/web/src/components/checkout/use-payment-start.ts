@@ -12,13 +12,13 @@ import {
   type CheckoutView,
   type PaymentProviderId,
 } from '@mela/contracts';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
+import { useProblemText } from '../../lib/use-problem-text';
 
 import { leaveFor } from './wallet-choice';
-
-const NO_PAYMENT = "We couldn't start your payment. You haven't been charged.";
 
 type UsePaymentStartArgs = {
   id: string;
@@ -34,6 +34,9 @@ type UsePaymentStartArgs = {
  * read back afterwards, because starting a payment extends the hold.
  */
 export function usePaymentStart({ id, token, setCheckout, onForm }: UsePaymentStartArgs) {
+  const t = useTranslations('checkout');
+  const language = useLocale();
+  const problemText = useProblemText();
   const [payment, setPayment] = useState<CheckoutPayment | null>(null);
   const [error, setError] = useState<string | null>(null);
   const headers = { 'x-checkout-token': token ?? '' };
@@ -56,13 +59,13 @@ export function usePaymentStart({ id, token, setCheckout, onForm }: UsePaymentSt
           client: browserApi,
           path: { id },
           headers,
-          body: provider ? { provider } : {},
+          body: { ...(provider && { provider }), language },
         }),
-      NO_PAYMENT,
+      t('noPayment'),
     );
 
     if (!result.ok) {
-      setError(result.message);
+      setError(problemText(result));
       // A refusal can mean another tab changed the basket, so the total shown is read again.
       await refresh();
       return false;

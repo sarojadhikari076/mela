@@ -14,12 +14,11 @@ import {
 } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import { EmptyState, FormTextField, Problem, PendingButton } from '@mela/ui';
-import type { Route } from 'next';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { Link } from '../../i18n/navigation';
 import { browserApi } from '../../lib/browser-api';
 
 import { useReporterIssue } from './use-reporter-issue';
@@ -141,7 +140,7 @@ export function FollowIssue() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Paragraph size="sm" className="text-muted">
-          <Link className="text-link" href={`/e/${issue.eventSlug}` as Route}>
+          <Link className="text-link" href={`/e/${issue.eventSlug}`}>
             {issue.eventName}
           </Link>{' '}
           · {issue.organiserName}

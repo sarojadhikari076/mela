@@ -7,11 +7,11 @@ import { orderTicketsSchema } from '@mela/contracts';
 import type { OrderTickets } from '@mela/contracts';
 import { formatEventStart, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
-import type { Route } from 'next';
-import NextLink from 'next/link';
 import { useParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
+import { getPathname, Link as NextLink } from '../i18n/navigation';
 import { browserApi } from '../lib/browser-api';
 
 import { OrderActions } from './order-actions';
@@ -21,6 +21,8 @@ const REFRESH_MS = 2_000;
 const MAX_REFRESHES = 30;
 
 export function OrderTicketsView() {
+  const t = useTranslations('tickets');
+  const language = useLocale();
   const { code } = useParams<{ code: string }>();
   const [order, setOrder] = useState<OrderTickets | null>(null);
   const [isMissing, setIsMissing] = useState(false);
@@ -88,15 +90,15 @@ export function OrderTicketsView() {
       <EmptyState
         action={
           <NextLink className={buttonVariants()} href="/find-tickets">
-            Find my tickets
+            {t('findMyTickets')}
           </NextLink>
         }
         headingLevel="h1"
         icon={CircleExclamation}
         size="lg"
-        title="We can't open this order"
+        title={t('cantOpenTitle')}
       >
-        Use the link in your confirmation email, in full, or get a code by email instead.
+        {t('cantOpenBody')}
       </EmptyState>
     );
   }
@@ -111,22 +113,22 @@ export function OrderTicketsView() {
               setReloads((count) => count + 1);
             }}
           >
-            Try again
+            {t('retry')}
           </Button>
         }
         headingLevel="h1"
         icon={CircleExclamation}
         size="lg"
-        title="We couldn't reach the server"
+        title={t('unreachableTitle')}
       >
-        Your tickets are safe. Check your signal and try again.
+        {t('unreachableBody')}
       </EmptyState>
     );
   }
 
   if (!order) {
     return (
-      <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-6" role="status">
+      <div aria-busy="true" aria-label={t('loading')} className="flex flex-col gap-6" role="status">
         <Skeleton className="h-10 w-3/4 rounded-md" />
         <Skeleton className="h-96 rounded-xl" />
       </div>
@@ -148,7 +150,7 @@ export function OrderTicketsView() {
           <Heading level={1} className="text-2xl sm:text-3xl">
             {eventName}
           </Heading>
-          <Paragraph>{formatEventStart(startsAt, { timeZone })}</Paragraph>
+          <Paragraph>{formatEventStart(startsAt, { timeZone, language })}</Paragraph>
           <Paragraph className="text-muted">
             {[venueName, city].filter(Boolean).join(', ')}
           </Paragraph>
@@ -180,35 +182,34 @@ export function OrderTicketsView() {
                   setReloads((count) => count + 1);
                 }}
               >
-                Try again
+                {t('retry')}
               </Button>
               <NextLink className={buttonVariants({ variant: 'secondary' })} href="/find-tickets">
-                Find my tickets
+                {t('findMyTickets')}
               </NextLink>
             </>
           }
           icon={Clock}
-          title="Your tickets are taking longer than usual"
+          title={t('slowTitle')}
         >
-          Your order is safe and paid for. Try again in a moment, or come back from the link in your
-          confirmation email.
+          {t('slowBody')}
         </EmptyState>
       ) : (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <Spinner />
-          <Paragraph>Your tickets are being prepared.</Paragraph>
+          <Paragraph>{t('preparing')}</Paragraph>
         </div>
       )}
 
       {others.length > 0 && (
         <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
           <Heading level={2} className="text-sm font-semibold plain-heading">
-            Also in your order
+            {t('alsoInOrder')}
           </Heading>
           <ul className="text-sm">
             {others.map(({ id, name, quantity, choices }) => (
               <li key={id}>
-                {quantity} × {name}
+                {t('line', { quantity, name })}
                 {choices.length > 0 && <span className="text-muted"> ({choices.join(', ')})</span>}
               </li>
             ))}
@@ -219,32 +220,32 @@ export function OrderTicketsView() {
       <footer className="flex flex-col gap-3 border-t border-separator pt-4 text-sm text-muted print:hidden">
         <dl className="grid gap-3 sm:grid-cols-2">
           <div>
-            <dt className="text-xs">Order</dt>
+            <dt className="text-xs">{t('order')}</dt>
             <dd className="text-foreground">
               {order.code} · {formatMoney(order.total)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs">Refunds</dt>
+            <dt className="text-xs">{t('refunds')}</dt>
             <dd className="text-foreground">{order.refundPolicy}</dd>
           </div>
           {order.minimumAge !== null && (
             <div>
-              <dt className="text-xs">Age limit</dt>
-              <dd className="text-foreground">{order.minimumAge} and over. ID may be checked.</dd>
+              <dt className="text-xs">{t('ageLimit')}</dt>
+              <dd className="text-foreground">{t('ageAndOver', { age: order.minimumAge })}</dd>
             </div>
           )}
         </dl>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <NextLink className="text-link" href={`/e/${eventSlug}` as Route}>
-            About this event
+          <NextLink className="text-link" href={`/e/${eventSlug}`}>
+            {t('aboutEvent')}
           </NextLink>
           {/* The order's token rides in the fragment, so the report is linked to this order. */}
           <Link
             className="text-link"
-            href={`/e/${eventSlug}/help?order=${order.code}${typeof window === 'undefined' ? '' : window.location.hash}`}
+            href={`${getPathname({ href: `/e/${eventSlug}/help`, locale: language })}?order=${order.code}${typeof window === 'undefined' ? '' : window.location.hash}`}
           >
-            Lost something, or a problem? Report it
+            {t('report')}
           </Link>
         </div>
       </footer>

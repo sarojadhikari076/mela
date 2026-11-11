@@ -10,6 +10,7 @@ import {
 } from '@mela/ui/content-security-policy';
 import { missingBuildEnv, missingBuildEnvMessage } from '@mela/ui/required-build-env';
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 // Local settings live in one file at the repository root. Hosts set real environment variables.
 const rootEnvFile = path.resolve(process.cwd(), '../../.env');
@@ -123,4 +124,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/** Where next-intl finds each request's language and messages (decision 440). */
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+export default withNextIntl(nextConfig);

@@ -1,4 +1,4 @@
-import type { CheckoutDetails } from '@mela/contracts';
+import type { CheckoutDetails, Language } from '@mela/contracts';
 import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
@@ -240,6 +240,11 @@ export class CheckoutsRepository {
   }
 
   /** Only ever after the provider has confirmed the payment can no longer be taken. */
+  /** The language the buyer is paying in, which they may have changed since starting. */
+  async saveLanguage(organizationId: string, id: string, language: Language): Promise<void> {
+    await this.prisma.checkout.updateMany({ where: { id, organizationId }, data: { language } });
+  }
+
   async clearPayment(organizationId: string, id: string): Promise<void> {
     await this.prisma.checkout.updateMany({
       where: { id, organizationId },
