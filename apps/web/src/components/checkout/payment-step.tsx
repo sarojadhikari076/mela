@@ -2,7 +2,7 @@
 
 import { LockFill } from '@gravity-ui/icons';
 import { Form, Paragraph } from '@heroui/react';
-import type { CheckoutPayment, CheckoutView } from '@mela/contracts';
+import type { CheckoutView, PaymentConfirmation } from '@mela/contracts';
 import { Problem } from '@mela/ui';
 import {
   Elements,
@@ -156,8 +156,10 @@ function PaymentForm({ buyer, returnUrl, total, onPaid }: PaymentFormProps) {
   );
 }
 
+type StripeConfirmation = Extract<PaymentConfirmation, { provider: 'STRIPE' }>;
+
 export type PaymentStepProps = {
-  payment: CheckoutPayment;
+  confirmation: StripeConfirmation;
   buyer: Buyer;
   returnUrl: string;
   total: string;
@@ -167,25 +169,40 @@ export type PaymentStepProps = {
 /** All a submit handler needs from the form event, so no renderer's event type leaks in here. */
 type Submission = { preventDefault: () => void };
 
-export function PaymentStep({
-  payment: { publishableKey, stripeAccountId, clientSecret },
-  buyer,
-  returnUrl,
-  total,
-  onPaid,
-}: PaymentStepProps) {
-  const { resolvedTheme } = useTheme();
+/**
+ * What tells one payment from the next, so the form starts again when a promo code replaces the
+ * payment for a new price. Stripe is the only provider so far, so this stops compiling, as it
+ * should, the moment `PaymentConfirmation` gains one without a client secret.
+ */
+export function confirmationKey(confirmation: StripeConfirmation): string {
+  return confirmation.clientSecret;
+}
 
-  if (!publishableKey || !stripeAccountId || !clientSecret) {
-    return null;
-  }
+/**
+ * Each provider confirms a payment its own way (decision 434). With Stripe the only one, the prop
+ * is Stripe's, so a second provider can't reach here until it has its own case.
+ */
+export function PaymentStep({ confirmation, ...form }: PaymentStepProps) {
+  return <StripePayment confirmation={confirmation} {...form} />;
+}
+
+type StripePaymentProps = Omit<PaymentStepProps, 'confirmation'> & {
+  confirmation: StripeConfirmation;
+};
+
+/** Stripe's Payment Element, on the organiser's own account. */
+function StripePayment({
+  confirmation: { publishableKey, accountId, clientSecret },
+  ...form
+}: StripePaymentProps) {
+  const { resolvedTheme } = useTheme();
 
   return (
     <Elements
       options={{ clientSecret, appearance: stripeAppearance(resolvedTheme !== 'light') }}
-      stripe={stripeFor(publishableKey, stripeAccountId)}
+      stripe={stripeFor(publishableKey, accountId)}
     >
-      <PaymentForm buyer={buyer} returnUrl={returnUrl} total={total} onPaid={onPaid} />
+      <PaymentForm {...form} />
     </Elements>
   );
 }

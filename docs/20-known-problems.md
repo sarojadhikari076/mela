@@ -444,7 +444,6 @@ Each row is a thing the product does not do, with what a reader needs to know be
 | Limit | Note |
 |---|---|
 | Going back from checkout leaves the earlier hold in place | Continue starts a new one and the first lapses after 15 minutes, so a buyer who goes back on the last ticket can be told it is gone until then |
-| Reconnecting Stripe with a checkout mid-payment breaks that payment | Checkouts do not store their Stripe account, so cancelling or reconciling asks the new one and fails. It needs a closed account and a reconnect inside one checkout's 25 minutes |
 | Stripe's form also offers Pay by Bank, Klarna, Revolut Pay and Amazon Pay | `automatic_payment_methods` follows the organiser's account. Doc 03 plans only cards and wallets for M1, so the owner decides which to allow |
 | Webhooks only reach this machine while `pnpm stripe:listen` runs | `pnpm dev` does not start it. Without it, a buyer who closes the tab gets their order from reconciliation 5 to 15 minutes later |
 | Refund and disconnect events need configuring at Stripe | At the release gate: `refund.*` and `account.application.deauthorized` on the Connect endpoint, `v2.core.account.closed` on the accounts destination |
@@ -460,7 +459,7 @@ Each row is a thing the product does not do, with what a reader needs to know be
 | A cancelled event's refunds wait for someone to press Refund everyone (decision 203) | The owner, admins and finance are emailed once and the bell shows what is owed (decision 281). No reminder after that |
 | Bulk refunds have no pause and start whatever the Stripe balance | They go one at a time, emails and tickets cannot be held back, and nothing has run above a handful of orders |
 | Partly refunded orders cannot be cancelled (doc 06) | Refund the rest instead |
-| Seeded orders cannot be refunded | They have no Stripe payment. They can be cancelled |
+| Seeded orders cannot be refunded | They have no payment through a provider. They can be cancelled |
 | A refund Stripe fails after succeeding leaves its tickets void | While the order reads Paid or Partly refunded. Only the audit log and the drawer show it, and the buyer is not told. Should be very rare |
 | Revenue by ticket does not reflect refunds by amount | They touch no single line. Order and event totals do |
 | Donation tickets charge their minimum | Buyers cannot choose to give more |

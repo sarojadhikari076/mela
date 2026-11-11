@@ -1,6 +1,10 @@
 import type { StripeAccountState } from '../domain/payout-status.js';
 import type { StripeRegion } from '../domain/stripe-region.js';
 
+import type { RefundState } from './payment-provider.js';
+
+export type { RefundState };
+
 export type NewStripeAccount = {
   organizationId: string;
   name: string;
@@ -18,7 +22,7 @@ export type VerifiedWebhook = {
   objectId: string | null;
 };
 
-export type NewPayment = {
+export type NewStripePayment = {
   checkoutId: string;
   accountId: string;
   amountMinor: number;
@@ -29,7 +33,7 @@ export type NewPayment = {
   attempt: number;
 };
 
-export type PaymentState = {
+export type StripePaymentState = {
   id: string;
   status: string;
   amountMinor: number;
@@ -38,7 +42,7 @@ export type PaymentState = {
   checkoutId: string | null;
 };
 
-export type NewRefund = {
+export type NewStripeRefund = {
   /** Ours, which keys the call, so a retry can't refund twice. */
   refundId: string;
   accountId: string;
@@ -48,25 +52,23 @@ export type NewRefund = {
   reason: 'requested_by_customer' | 'duplicate' | 'fraudulent' | null;
 };
 
-export type RefundState = {
-  id: string;
-  status: 'pending' | 'succeeded' | 'failed';
-  failureReason: string | null;
-};
-
-/** The seam tests replace, so they never reach Stripe. Doc 14, decision 019 expects this too. */
-export abstract class PaymentGateway {
+/**
+ * Stripe's own API: Connect accounts and their onboarding, webhooks, wallet domains and the payment
+ * calls that `StripePayments` makes on checkout's behalf (decision 434). The seam tests replace,
+ * so they never reach Stripe.
+ */
+export abstract class StripeApi {
   abstract get isConfigured(): boolean;
   abstract createAccount(account: NewStripeAccount): Promise<string>;
   abstract retrieveAccount(accountId: string): Promise<StripeAccountState>;
   abstract createOnboardingLink(accountId: string, urls: OnboardingUrls): Promise<string>;
   abstract verifyWebhook(rawBody: Buffer, signature: string): VerifiedWebhook;
   abstract get publishableKey(): string;
-  abstract createPayment(payment: NewPayment): Promise<{ id: string; clientSecret: string }>;
-  abstract retrievePayment(accountId: string, paymentIntentId: string): Promise<PaymentState>;
+  abstract createPayment(payment: NewStripePayment): Promise<{ id: string; clientSecret: string }>;
+  abstract retrievePayment(accountId: string, paymentIntentId: string): Promise<StripePaymentState>;
   abstract refundPayment(accountId: string, paymentIntentId: string): Promise<void>;
   /** Throws `RefundRefusedError` when Stripe says no. Anything else may be worth repeating. */
-  abstract createRefund(refund: NewRefund): Promise<RefundState>;
+  abstract createRefund(refund: NewStripeRefund): Promise<RefundState>;
   abstract retrieveRefund(accountId: string, stripeRefundId: string): Promise<RefundState>;
   /** All of the fee given back so far. Stripe works out a partial refund's share itself. */
   abstract applicationFeeRefunded(accountId: string, paymentIntentId: string): Promise<number>;

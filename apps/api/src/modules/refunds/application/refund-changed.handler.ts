@@ -18,9 +18,14 @@ export class RefundChangedHandler implements OnModuleInit {
 
   onModuleInit(): void {
     this.registry.on(REFUND_CHANGED_TOPIC, (payload) => {
+      // Stripe's own event, whose payload keeps its shape so one queued before a deploy parses.
       const { accountId, stripeRefundId } = payloadSchema.parse(payload);
 
-      return this.settlement.fromStripe(accountId, stripeRefundId);
+      return this.settlement.fromProvider({
+        provider: 'STRIPE',
+        reference: stripeRefundId,
+        accountId,
+      });
     });
   }
 }

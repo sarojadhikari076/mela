@@ -210,7 +210,7 @@ describe('refunds and cancelling', () => {
     expect(body).toMatchObject({ status: 'SUCCEEDED' });
     expect(stripe.refundRequests).toHaveLength(1);
     expect(stripe.refundRequests[0]).toMatchObject({
-      paymentIntentId: order.paymentIntentId,
+      paymentIntentId: order.paymentReference,
       amountMinor: order.totalMinor,
       refundApplicationFee: true,
       reason: 'requested_by_customer',
@@ -356,8 +356,16 @@ describe('refunds and cancelling', () => {
 
     const settlement = app.get(RefundSettlement, { strict: false });
 
-    await settlement.fromStripe(order.stripeAccountId ?? '', `re_${id}`);
-    await settlement.fromStripe(order.stripeAccountId ?? '', `re_${id}`);
+    await settlement.fromProvider({
+      provider: 'STRIPE',
+      accountId: order.paymentAccountId,
+      reference: `re_${id}`,
+    });
+    await settlement.fromProvider({
+      provider: 'STRIPE',
+      accountId: order.paymentAccountId,
+      reference: `re_${id}`,
+    });
 
     const after = await read(order.id);
 
@@ -379,9 +387,11 @@ describe('refunds and cancelling', () => {
     ).body;
 
     stripe.refundStatus = 'succeeded';
-    await app
-      .get(RefundSettlement, { strict: false })
-      .fromStripe('acct_someone_else', `re_${(body as { id: string }).id}`);
+    await app.get(RefundSettlement, { strict: false }).fromProvider({
+      provider: 'STRIPE',
+      accountId: 'acct_someone_else',
+      reference: `re_${(body as { id: string }).id}`,
+    });
 
     await expect(read(order.id)).resolves.toMatchObject({ refunded: { amountMinor: 0 } });
   });
@@ -459,7 +469,7 @@ describe('refunds and cancelling', () => {
     // The stuck one is older, so it is the first the sweeper meets.
     await prisma.refund.update({
       where: { id: stuckId },
-      data: { createdAt: new Date(Date.now() - 180_000), stripeRefundId: 're_unreadable' },
+      data: { createdAt: new Date(Date.now() - 180_000), providerRefundId: 're_unreadable' },
     });
     await prisma.refund.update({
       where: { id: waitingId },
@@ -499,7 +509,7 @@ describe('refunds and cancelling', () => {
 
     await expect(prisma.refund.findUniqueOrThrow({ where: { id } })).resolves.toMatchObject({
       status: 'FAILED',
-      stripeRefundId: null,
+      providerRefundId: null,
     });
 
     const after = await read(order.id);
@@ -518,9 +528,11 @@ describe('refunds and cancelling', () => {
     ).body;
 
     stripe.refundStatus = 'failed';
-    await app
-      .get(RefundSettlement, { strict: false })
-      .fromStripe(order.stripeAccountId ?? '', `re_${(body as { id: string }).id}`);
+    await app.get(RefundSettlement, { strict: false }).fromProvider({
+      provider: 'STRIPE',
+      accountId: order.paymentAccountId,
+      reference: `re_${(body as { id: string }).id}`,
+    });
 
     await expect(read(order.id)).resolves.toMatchObject({
       status: 'PAID',
@@ -1394,9 +1406,11 @@ describe('refunds and cancelling', () => {
       const pending = await prisma.refund.findFirstOrThrow({ where: { orderId: order.id } });
 
       stripe.refundStatus = 'succeeded';
-      await app
-        .get(RefundSettlement, { strict: false })
-        .fromStripe(order.stripeAccountId ?? '', `re_${pending.id}`);
+      await app.get(RefundSettlement, { strict: false }).fromProvider({
+        provider: 'STRIPE',
+        accountId: order.paymentAccountId,
+        reference: `re_${pending.id}`,
+      });
       await advance();
       await expect(view()).resolves.toMatchObject({ status: 'FINISHED', refundedOrders: 1 });
     });
@@ -1405,7 +1419,10 @@ describe('refunds and cancelling', () => {
       const { paid } = await setUpEvent();
       const order = await buy(paid, 1);
 
-      await prisma.order.update({ where: { id: order.id }, data: { paymentIntentId: null } });
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { paymentProvider: null, paymentReference: null },
+      });
       await cancelEvent();
       await post(runPath()).expect(202);
       await advance();

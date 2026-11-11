@@ -33,7 +33,7 @@ import { CheckoutSteps } from './checkout-steps';
 import { DetailsForm } from './details-form';
 import { HoldTimer } from './hold-timer';
 import { OrderSummary } from './order-summary';
-import { PaymentStep } from './payment-step';
+import { confirmationKey, PaymentStep } from './payment-step';
 import { PromoField } from './promo-field';
 import { useCheckout } from './use-checkout';
 
@@ -184,7 +184,7 @@ export function CheckoutFlow() {
     }
   }
 
-  /** Stripe's payment has been replaced for the new price, so the form needs the new one. */
+  /** The payment has been replaced for the new price, so the form needs the new one. */
   async function changePromo(saved: CheckoutView) {
     setCheckout(saved);
 
@@ -217,7 +217,8 @@ export function CheckoutFlow() {
     router.push(`/e/${slug}` as Route);
   }
 
-  const isPaymentStep = step === 'payment' && payment?.clientSecret;
+  const confirmation = step === 'payment' ? (payment?.confirmation ?? null) : null;
+  const isPaymentStep = confirmation !== null;
 
   return (
     <main className="mx-auto w-full max-w-site flex-1 px-4 py-6 sm:px-8 sm:py-8">
@@ -238,7 +239,7 @@ export function CheckoutFlow() {
               {isPaymentStep ? 'Payment' : 'Your details'}
             </Heading>
             {problem && <Problem message={problem} />}
-            {isPaymentStep ? (
+            {confirmation ? (
               <>
                 <BuyerRecap
                   checkout={checkout}
@@ -247,9 +248,9 @@ export function CheckoutFlow() {
                   }}
                 />
                 <PaymentStep
-                  key={payment.clientSecret}
+                  key={confirmationKey(confirmation)}
                   buyer={checkout}
-                  payment={payment}
+                  confirmation={confirmation}
                   returnUrl={`${window.location.origin}/e/${slug}/checkout/${id}`}
                   total={formatMoney(checkout.total)}
                   onPaid={() => {

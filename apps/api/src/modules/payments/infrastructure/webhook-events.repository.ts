@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
-import type { VerifiedWebhook } from './payment-gateway.js';
+import type { VerifiedWebhook } from './stripe-api.js';
 
 export const STRIPE_WEBHOOK_TOPIC = 'stripe.webhook_received';
 export const PAYMENT_SUCCEEDED_TOPIC = 'payment.succeeded';

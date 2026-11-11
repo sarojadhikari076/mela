@@ -113,7 +113,8 @@ An order stores everything needed to explain it for years, independent of later 
 
 ```
 order: subtotal_minor, discount_minor, buyer_fee_minor, vat_minor,
-       total_minor, platform_fee_minor, currency, fee_mode, pricing_version
+       total_minor, platform_fee_minor, currency, fee_mode, pricing_version,
+       payment_provider, payment_reference, payment_account_id
 order_item: ticket_type_id, name_snapshot, unit_price_minor, quantity,
             discount_minor, buyer_fee_minor, vat_rate_bp
 ```
@@ -135,11 +136,14 @@ moves nothing: an event keeps its own (decision 430).
 
 ```
 checkout       organization_id, event_id, client_key, device_key, client_address, status, first_name, last_name, email, age_confirmed,
-               minimum_age, currency, fee_mode, vat_rate_bp, expires_at   UNIQUE(event_id, client_key)
+               minimum_age, currency, fee_mode, vat_rate_bp, expires_at, payment_provider, payment_reference,
+               payment_account_id, payment_attempt   UNIQUE(event_id, client_key), UNIQUE(payment_provider, payment_reference)
 checkout_item  checkout_id, ticket_type_id, name, unit_price_minor, quantity, choice_ids, choice_names
 ```
 
 `status` is `OPEN`, `COMPLETED`, `EXPIRED`, `CANCELLED` or `REFUNDED`. An open checkout past `expires_at` reads as expired before the sweeper reaches it. Prices are worked out again from `checkout_item`, never stored as a total.
+
+A payment is three columns, on the checkout and then on the order: `payment_provider` (`STRIPE`, checked by `*_payment_provider_known`), `payment_reference`, the provider's own id for it, and `payment_account_id`, the account the money landed in: the organiser's Stripe account, or null where Mela collects. The provider and the reference are both set or both null (`*_payment_named`). The account is kept, not read from the organisation, so a payment is always asked about where it was made, even after the organiser reconnects Stripe (decision 434).
 
 ### Tickets
 
@@ -154,8 +158,8 @@ Only `ADMISSION` items issue a ticket. The model is `IssuedTicket`, because the 
 
 ```
 refund  organization_id, event_id, order_id, client_key, status, kind, reason, amount_minor, currency,
-        include_fees, return_to_sale, ticket_ids, items, stripe_refund_id, failure_reason, actor_name,
-        finished_at, notice_sent_at     UNIQUE(order_id, client_key), UNIQUE(stripe_refund_id)
+        include_fees, return_to_sale, ticket_ids, items, provider_refund_id, failure_reason, actor_name,
+        finished_at, notice_sent_at     UNIQUE(order_id, client_key), UNIQUE(provider_refund_id)
 ```
 
 `refund_run` is one per event: `status` (`RUNNING` or `FINISHED`), `attempt`, `started_by_name`. `refund.run_id` and `run_attempt` link the refunds it made. Progress and failures are read from those rows, never stored.
@@ -220,7 +224,7 @@ audit_log        organization_id, actor_id, actor_name, actor_email, action, tar
 safety on the way *in* is `UNIQUE(provider, provider_event_id)` on `webhook_event`, with the
 handler acting only on a row it inserted itself. On the way *out*, every Stripe mutation carries a
 key derived from the thing it is doing — `checkout-payment-{checkoutId}-{attempt}`,
-`refund-{refundId}`, `cancel-payment-{paymentIntentId}` — so the key is reproducible from the
+`refund-{refundId}`, `cancel-payment-{paymentReference}` — so the key is reproducible from the
 entity rather than stored against a request, and re-pricing a basket bumps `payment_attempt` so
 the next charge gets a new one. See `modules/payments/infrastructure/stripe-gateway.ts`.
 

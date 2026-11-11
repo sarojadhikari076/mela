@@ -6,19 +6,19 @@ import { EnvService } from '#core/config/env.service.js';
 import { RefundRefusedError } from '../../src/modules/payments/domain/payment-errors.js';
 import type { StripeAccountState } from '../../src/modules/payments/domain/payout-status.js';
 import type {
-  NewPayment,
-  NewRefund,
-  PaymentState,
+  NewStripePayment,
+  NewStripeRefund,
+  StripePaymentState,
   RefundState,
-} from '../../src/modules/payments/infrastructure/payment-gateway.js';
+} from '../../src/modules/payments/infrastructure/stripe-api.js';
 import { StripeGateway } from '../../src/modules/payments/infrastructure/stripe-gateway.js';
 
 /** Signature checks stay real. Only the calls that would reach Stripe are replaced. */
 export class FakeStripe extends StripeGateway {
   state: StripeAccountState = { chargesEnabled: false, payoutsEnabled: false, detailsDue: true };
-  payments = new Map<string, NewPayment & { status: string; refundedMinor?: number }>();
+  payments = new Map<string, NewStripePayment & { status: string; refundedMinor?: number }>();
   refunds: string[] = [];
-  refundRequests: NewRefund[] = [];
+  refundRequests: NewStripeRefund[] = [];
   /** Refunds Stripe won't describe, as when their account has disconnected. */
   unreadableRefunds = new Set<string>();
   refundStatus: RefundState['status'] = 'succeeded';
@@ -38,7 +38,7 @@ export class FakeStripe extends StripeGateway {
   }
 
   /** The same checkout gets the same payment, as Stripe's idempotency key promises. */
-  override createPayment(payment: NewPayment) {
+  override createPayment(payment: NewStripePayment) {
     const id =
       payment.attempt === 0
         ? `pi_${payment.checkoutId}`
@@ -49,7 +49,7 @@ export class FakeStripe extends StripeGateway {
     return Promise.resolve({ id, clientSecret: `${id}_secret` });
   }
 
-  override retrievePayment(_accountId: string, id: string): Promise<PaymentState> {
+  override retrievePayment(_accountId: string, id: string): Promise<StripePaymentState> {
     const payment = this.payments.get(id);
 
     return Promise.resolve({
@@ -73,7 +73,7 @@ export class FakeStripe extends StripeGateway {
     return Promise.resolve();
   }
 
-  override createRefund(refund: NewRefund): Promise<RefundState> {
+  override createRefund(refund: NewStripeRefund): Promise<RefundState> {
     this.refundRequests.push(refund);
 
     if (this.refusal) {
@@ -136,7 +136,7 @@ export class FakeStripe extends StripeGateway {
     }
   }
 
-  pay(id: string, change: Partial<NewPayment> = {}): void {
+  pay(id: string, change: Partial<NewStripePayment> = {}): void {
     const payment = this.payments.get(id);
 
     if (payment) {

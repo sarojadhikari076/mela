@@ -271,12 +271,26 @@ export const createdCheckoutSchema = checkoutSchema.extend({
   token: z.string(),
 });
 
-/** A free order has no payment to make, so it comes back already finished. */
+/** Stripe's Payment Element, in the page, on the organiser's own Stripe account. */
+const stripeConfirmationSchema = z.object({
+  provider: z.literal('STRIPE'),
+  publishableKey: z.string(),
+  accountId: z.string(),
+  clientSecret: z.string(),
+});
+
+/**
+ * How the buyer confirms a payment, which each provider does its own way (decision 434). A new
+ * provider is a new member here and a new case in the storefront's payment step.
+ */
+export const paymentConfirmationSchema = z.discriminatedUnion('provider', [
+  stripeConfirmationSchema,
+]);
+
+/** A free order has no payment to make, so it comes back already finished, with no confirmation. */
 export const checkoutPaymentSchema = z.object({
   orderCode: orNull(z.string()),
-  publishableKey: orNull(z.string()),
-  stripeAccountId: orNull(z.string()),
-  clientSecret: orNull(z.string()),
+  confirmation: orNull(paymentConfirmationSchema),
 });
 
 export const orderTicketsSchema = z.object({
@@ -330,6 +344,7 @@ export const orderTicketsSchema = z.object({
 export type OrderTickets = z.infer<typeof orderTicketsSchema>;
 export type ApplyPromoCode = z.infer<typeof applyPromoCodeSchema>;
 export type CheckoutPayment = z.infer<typeof checkoutPaymentSchema>;
+export type PaymentConfirmation = z.infer<typeof paymentConfirmationSchema>;
 export type CheckoutLineInput = z.infer<typeof checkoutLineInputSchema>;
 export type CheckoutQuestion = z.infer<typeof checkoutQuestionSchema>;
 export type OrderAnswerInput = z.infer<typeof orderAnswerInputSchema>;

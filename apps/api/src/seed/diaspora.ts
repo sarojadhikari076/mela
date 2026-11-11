@@ -117,7 +117,8 @@ export async function seedDiaspora(prisma: PrismaClient, password: string) {
           feeMode: 'PASS_ON',
           vatRateBp: 0,
           pricingVersion: PRICING_VERSION,
-          paymentIntentId: `pi_seed_${checkoutId}`,
+          paymentProvider: 'STRIPE',
+          paymentReference: `pi_seed_${checkoutId}`,
           paidAt: new Date(Date.now() - buyer.daysAgo * DAY_MS),
           items: {
             create: {

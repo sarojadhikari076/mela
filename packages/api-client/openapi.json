@@ -18905,8 +18905,24 @@
           "isEmailed": {
             "type": "boolean"
           },
-          "paymentIntentId": {
-            "type": "string",
+          "payment": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "STRIPE"
+                ]
+              },
+              "reference": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "reference"
+            ],
+            "additionalProperties": false,
             "nullable": true
           },
           "items": {
@@ -19173,7 +19189,7 @@
           "addressFields",
           "address",
           "isEmailed",
-          "paymentIntentId",
+          "payment",
           "items",
           "answers",
           "tickets",
@@ -21635,24 +21651,42 @@
             "type": "string",
             "nullable": true
           },
-          "publishableKey": {
-            "type": "string",
-            "nullable": true
-          },
-          "stripeAccountId": {
-            "type": "string",
-            "nullable": true
-          },
-          "clientSecret": {
-            "type": "string",
+          "confirmation": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "STRIPE"
+                    ]
+                  },
+                  "publishableKey": {
+                    "type": "string"
+                  },
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "clientSecret": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "provider",
+                  "publishableKey",
+                  "accountId",
+                  "clientSecret"
+                ],
+                "additionalProperties": false
+              }
+            ],
             "nullable": true
           }
         },
         "required": [
           "orderCode",
-          "publishableKey",
-          "stripeAccountId",
-          "clientSecret"
+          "confirmation"
         ],
         "additionalProperties": false
       },
@@ -24233,8 +24267,24 @@
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 },
-                "stripePaymentIntentId": {
-                  "type": "string",
+                "payment": {
+                  "type": "object",
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "STRIPE"
+                      ]
+                    },
+                    "reference": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "provider",
+                    "reference"
+                  ],
+                  "additionalProperties": false,
                   "nullable": true
                 }
               },
@@ -24254,7 +24304,7 @@
                 "eventName",
                 "eventSlug",
                 "paidAt",
-                "stripePaymentIntentId"
+                "payment"
               ],
               "additionalProperties": false
             }

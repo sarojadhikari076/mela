@@ -1,4 +1,4 @@
-import type { CheckoutPayment, CheckoutView } from '@mela/contracts';
+import type { CheckoutPayment, CheckoutView, CurrencyCode } from '@mela/contracts';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { Clock } from '#core/time/clock.js';
@@ -7,7 +7,13 @@ import { TicketsUnavailableError } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { HoldsService, PAYMENT_EXTENSION_MS } from '../../inventory/index.js';
 import { OrdersRepository } from '../../orders/index.js';
-import { PaymentAccountsRepository, PaymentGateway, payoutStatus } from '../../payments/index.js';
+import {
+  PaymentProviders,
+  storedPayment,
+  type Payee,
+  type PaymentProvider,
+  type PaymentRef,
+} from '../../payments/index.js';
 import {
   CheckoutChangedError,
   CheckoutNotFoundError,
@@ -21,13 +27,13 @@ import { CheckoutAccess } from './checkout-access.js';
 import { CheckoutCompletion } from './checkout-completion.service.js';
 import { CheckoutViews } from './checkout-views.js';
 
-/** Said whenever a payment never reached Stripe, so a buyer is never left wondering. */
+/** Said whenever a payment never reached the provider, so a buyer is never left wondering. */
 const NOT_CHARGED = "You haven't been charged. Try again shortly.";
 
 /**
- * The payment step: asking Stripe for a payment on the organiser's own account, and asking it
- * afterwards what happened. Both the amount and the fee come from `priceOf`, never from the
- * browser, and the free-order path finishes the checkout here without Stripe at all.
+ * The payment step: asking the provider the checkout's currency names for a payment, and asking it
+ * afterwards what happened (decision 434). Both the amount and the fee come from `priceOf`, never
+ * from the browser, and the free-order path finishes the checkout here with no provider at all.
  *
  * Separate from `CheckoutsService`, which owns the basket and the buyer's details. They share
  * `CheckoutAccess`, so both answer a buyer's token the same way.
@@ -40,8 +46,7 @@ export class CheckoutPayments {
     private readonly access: CheckoutAccess,
     private readonly checkouts: CheckoutsRepository,
     private readonly views: CheckoutViews,
-    private readonly accounts: PaymentAccountsRepository,
-    private readonly gateway: PaymentGateway,
+    private readonly providers: PaymentProviders,
     private readonly completion: CheckoutCompletion,
     private readonly holds: HoldsService,
     private readonly orders: OrdersRepository,
@@ -50,29 +55,27 @@ export class CheckoutPayments {
   ) {}
 
   /**
-   * Refuses a basket with a price on it when the organiser can't be paid. Called before any hold
-   * as well as here, so a buyer never fills in details for a sale that cannot finish.
+   * Refuses a basket with a price on it when nobody can take the money: no provider sells in its
+   * currency, or the organiser can't be paid through the one that does. Called before any hold as
+   * well as here, so a buyer never fills in details for a sale that cannot finish.
    */
-  async assertChargeable(organizationId: string): Promise<void> {
-    await this.chargeableAccount(organizationId);
+  async assertChargeable(organizationId: string, currency: CurrencyCode): Promise<void> {
+    await this.chargingProvider(organizationId, currency);
   }
 
-  private async chargeableAccount(organizationId: string) {
-    const account = await this.accounts.findByOrganization(organizationId);
+  /** The provider and who it would pay, read once, so starting a payment asks for the account once. */
+  private async chargingProvider(
+    organizationId: string,
+    currency: CurrencyCode,
+  ): Promise<{ provider: PaymentProvider; payee: Payee }> {
+    const provider = this.providers.forCurrency(currency);
+    const payee = provider && (await provider.payee(organizationId));
 
-    if (!account || payoutStatus(account) !== 'ACTIVE') {
+    if (!provider || !payee) {
       throw new PaymentsUnavailableError();
     }
 
-    return account;
-  }
-
-  private publishableKey(): string {
-    try {
-      return this.gateway.publishableKey;
-    } catch {
-      throw new PaymentsUnavailableError(NOT_CHARGED);
-    }
+    return { provider, payee };
   }
 
   async startPayment(id: string, token: string | undefined): Promise<CheckoutPayment> {
@@ -101,80 +104,71 @@ export class CheckoutPayments {
 
         return {
           orderCode: (await this.orders.findByCheckout(id))?.code ?? null,
-          publishableKey: null,
-          stripeAccountId: null,
-          clientSecret: null,
+          confirmation: null,
         };
       }
 
-      const account = await this.chargeableAccount(organizationId);
-
-      // Asked first, so a server with no key refuses before anything changes.
-      const publishableKey = this.publishableKey();
+      const { provider, payee } = await this.chargingProvider(organizationId, event.currency);
       const expiresAt = new Date(record.expiresAt.getTime() + PAYMENT_EXTENSION_MS);
 
       if (await this.checkouts.startPayment(organizationId, id, now, expiresAt)) {
         await this.holds.extend(id, expiresAt);
       }
 
-      const { id: paymentIntentId, clientSecret } = await this.gateway
-        .createPayment({
-          checkoutId: id,
-          accountId: account.stripeAccountId,
-          amountMinor: price.totalMinor,
-          platformFeeMinor: price.platformFeeMinor,
-          currency: record.currency,
-          description: event.name,
-          attempt: record.paymentAttempt,
-        })
+      const { confirmation, ...started } = await provider
+        .startPayment(
+          {
+            organizationId,
+            checkoutId: id,
+            amountMinor: price.totalMinor,
+            platformFeeMinor: price.platformFeeMinor,
+            currency: event.currency,
+            description: event.name,
+            attempt: record.paymentAttempt,
+          },
+          payee,
+        )
         .catch((error: unknown) => {
-          this.logger.error({ err: error, checkoutId: id }, 'Stripe refused a payment');
+          this.logger.error({ err: error, checkoutId: id }, 'The provider refused a payment');
           throw new PaymentsUnavailableError(NOT_CHARGED);
         });
-
-      const saved = await this.checkouts.savePaymentIntent(organizationId, id, {
-        paymentIntentId,
+      const payment: PaymentRef = { provider: provider.id, ...started };
+      const saved = await this.checkouts.savePayment(organizationId, id, {
+        payment,
         attempt: record.paymentAttempt,
       });
 
-      // A code went on or came off in another tab while Stripe was asked. This payment is for the
-      // old price and its secret never left the server, so cancelling it can't catch a buyer out.
+      // A code went on or came off in another tab while the provider was asked. This payment is
+      // for the old price and how to confirm it never left the server, so cancelling it can't
+      // catch a buyer out.
       if (!saved) {
-        await this.gateway.cancelPayment(account.stripeAccountId, paymentIntentId);
+        await provider.cancelPayment(payment);
         throw new CheckoutChangedError();
       }
 
-      return {
-        orderCode: null,
-        publishableKey,
-        stripeAccountId: account.stripeAccountId,
-        clientSecret,
-      };
+      return { orderCode: null, confirmation };
     });
   }
 
   /**
-   * For the confirmation page, which can arrive before the webhook. Asks Stripe, so a browser
+   * For the confirmation page, which can arrive before the webhook. Asks the provider, so a browser
    * still decides nothing, and a missed webhook can't leave a paid buyer with no tickets.
    */
   confirmPayment(id: string, token: string | undefined): Promise<CheckoutView> {
-    return this.access.open(id, token, async ({ paymentIntentId, organizationId }) => {
-      const account = await this.accounts.findByOrganization(organizationId);
+    return this.access.open(id, token, async (record) => {
+      const payment = storedPayment(record);
 
-      if (paymentIntentId && account) {
-        await this.completion.fromPayment({
-          paymentIntentId,
-          stripeAccountId: account.stripeAccountId,
-        });
+      if (payment) {
+        await this.completion.fromPayment(payment);
       }
 
-      const record = await this.checkouts.find(id);
+      const latest = await this.checkouts.find(id);
 
-      if (!record) {
+      if (!latest) {
         throw new CheckoutNotFoundError();
       }
 
-      return this.views.of(record);
+      return this.views.of(latest);
     });
   }
 }

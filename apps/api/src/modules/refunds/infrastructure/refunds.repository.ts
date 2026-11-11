@@ -13,12 +13,12 @@ export class RefundsRepository {
     return this.prisma.refund.findUnique({ where: { id } });
   }
 
-  findByStripeId(stripeRefundId: string) {
-    return this.prisma.refund.findUnique({ where: { stripeRefundId } });
+  findByProviderId(providerRefundId: string) {
+    return this.prisma.refund.findUnique({ where: { providerRefundId } });
   }
 
-  async setStripeId(id: string, stripeRefundId: string): Promise<void> {
-    await this.prisma.refund.update({ where: { id }, data: { stripeRefundId } });
+  async setProviderId(id: string, providerRefundId: string): Promise<void> {
+    await this.prisma.refund.update({ where: { id }, data: { providerRefundId } });
   }
 
   /**

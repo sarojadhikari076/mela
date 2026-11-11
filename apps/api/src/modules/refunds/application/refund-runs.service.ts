@@ -89,7 +89,7 @@ export class RefundRunsService {
         code: order.code,
         buyerName: `${order.firstName} ${order.lastName}`,
         amount: money(amountMinor),
-        reason: failureReason ?? 'Stripe couldn’t return this money.',
+        reason: failureReason ?? 'The payment provider couldn’t return this money.',
       })),
       manualOrders,
     };

@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#core/database/prisma.service.js';
 
 import type { OrderAnswer } from '../../catalog/index.js';
+import { toStoredPayment, type PaymentRef } from '../../payments/index.js';
 import type { LineAttendee } from '../domain/checkout-attendees.js';
 
 const WITH_ITEMS = { items: { orderBy: { id: 'asc' } } } as const;
@@ -27,7 +28,9 @@ export type CheckoutPromo = {
 const OPEN_PAYMENT = {
   id: true,
   status: true,
-  paymentIntentId: true,
+  paymentProvider: true,
+  paymentReference: true,
+  paymentAccountId: true,
   paymentStartedAt: true,
 } as const;
 
@@ -37,13 +40,13 @@ export type OpenPayment = Prisma.CheckoutGetPayload<{ select: typeof OPEN_PAYMEN
 function openPayment(startedBefore: Date): Prisma.CheckoutWhereInput {
   return {
     status: { in: ['OPEN', 'EXPIRED', 'CANCELLED'] },
-    paymentIntentId: { not: null },
+    paymentReference: { not: null },
     paymentStartedAt: { lt: startedBefore },
   };
 }
 
-/** A payment Stripe made, and the attempt whose price it was made for. */
-type SavePaymentArgs = { paymentIntentId: string; attempt: number };
+/** A payment a provider made, and the attempt whose price it was made for. */
+type SavePaymentArgs = { payment: PaymentRef; attempt: number };
 
 /** Who started a checkout, as far as a buyer with no account can be known. */
 export type CheckoutClient = { deviceKey: string; clientAddress: string };
@@ -128,8 +131,16 @@ export class CheckoutsRepository {
     return { device, address };
   }
 
-  findByPaymentIntent(paymentIntentId: string): Promise<CheckoutRecord | null> {
-    return this.prisma.checkout.findUnique({ where: { paymentIntentId }, include: WITH_ITEMS });
+  findByPayment({ provider, reference }: PaymentRef): Promise<CheckoutRecord | null> {
+    return this.prisma.checkout.findUnique({
+      where: {
+        paymentProvider_paymentReference: {
+          paymentProvider: provider,
+          paymentReference: reference,
+        },
+      },
+      include: WITH_ITEMS,
+    });
   }
 
   /** True for the one caller that closed it. A paid checkout finishes, even after it lapsed. */
@@ -163,21 +174,25 @@ export class CheckoutsRepository {
 
   /**
    * False when the price changed after `attempt` was read, so this payment asks for the old one.
-   * The same payment saved twice is a repeat, because Stripe's key returns it for the same attempt.
+   * The same payment saved twice is a repeat, because the provider's key returns it for the same
+   * attempt. The account goes with it, so the payment is always asked about where it was made.
    */
-  async savePaymentIntent(
+  async savePayment(
     organizationId: string,
     id: string,
-    { paymentIntentId, attempt }: SavePaymentArgs,
+    { payment, attempt }: SavePaymentArgs,
   ): Promise<boolean> {
     const { count } = await this.prisma.checkout.updateMany({
       where: {
         id,
         organizationId,
         paymentAttempt: attempt,
-        OR: [{ paymentIntentId: null }, { paymentIntentId }],
+        OR: [
+          { paymentReference: null },
+          { paymentProvider: payment.provider, paymentReference: payment.reference },
+        ],
       },
-      data: { paymentIntentId },
+      data: toStoredPayment(payment),
     });
 
     return count > 0;
@@ -215,11 +230,11 @@ export class CheckoutsRepository {
     });
   }
 
-  /** Only ever after Stripe has confirmed the payment can no longer be taken. */
+  /** Only ever after the provider has confirmed the payment can no longer be taken. */
   async clearPayment(organizationId: string, id: string): Promise<void> {
     await this.prisma.checkout.updateMany({
       where: { id, organizationId },
-      data: { paymentIntentId: null, paymentAttempt: { increment: 1 } },
+      data: { ...toStoredPayment(null), paymentAttempt: { increment: 1 } },
     });
   }
 
@@ -229,7 +244,7 @@ export class CheckoutsRepository {
    */
   async savePromo(organizationId: string, id: string, promo: CheckoutPromo): Promise<boolean> {
     const { count } = await this.prisma.checkout.updateMany({
-      where: { id, organizationId, status: 'OPEN', paymentIntentId: null },
+      where: { id, organizationId, status: 'OPEN', paymentReference: null },
       data: { ...promo, paymentAttempt: { increment: 1 } },
     });
 

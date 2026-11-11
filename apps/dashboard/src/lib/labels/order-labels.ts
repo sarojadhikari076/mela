@@ -2,6 +2,7 @@ import type {
   OrderEvent,
   OrderEventType,
   OrderStatus,
+  PaymentProviderId,
   Refund,
   RefundReason,
 } from '@mela/contracts';
@@ -22,6 +23,11 @@ export const ORDER_STATUS_COLORS: Record<
   PARTIALLY_REFUNDED: 'warning',
   REFUNDED: 'default',
   CANCELLED: 'danger',
+};
+
+/** Who took an order's money, as an organiser and Mela's staff know them (decision 434). */
+export const PAYMENT_PROVIDER_LABELS: Record<PaymentProviderId, string> = {
+  STRIPE: 'Stripe',
 };
 
 export const REFUND_REASON_LABELS: Record<RefundReason, string> = {

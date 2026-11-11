@@ -49,33 +49,34 @@ model RefundRun {
 }
 
 model Refund {
-  id             String       @id @default(uuid(7)) @db.Uuid
-  organizationId String       @map("organization_id") @db.Uuid
-  eventId        String       @map("event_id") @db.Uuid
-  orderId        String       @map("order_id") @db.Uuid
+  id               String       @id @default(uuid(7)) @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  eventId          String       @map("event_id") @db.Uuid
+  orderId          String       @map("order_id") @db.Uuid
   // Set by the browser, so a double click can't refund twice.
-  clientKey      String       @map("client_key") @db.Uuid
-  status         RefundStatus @default(PENDING)
-  kind           RefundKind
-  reason         String
-  amountMinor    Int          @map("amount_minor")
-  currency       String       @db.Char(3)
-  includeFees    Boolean      @map("include_fees")
-  returnToSale   Boolean      @map("return_to_sale")
-  ticketIds      String[]     @default([]) @map("ticket_ids") @db.Uuid
+  clientKey        String       @map("client_key") @db.Uuid
+  status           RefundStatus @default(PENDING)
+  kind             RefundKind
+  reason           String
+  amountMinor      Int          @map("amount_minor")
+  currency         String       @db.Char(3)
+  includeFees      Boolean      @map("include_fees")
+  returnToSale     Boolean      @map("return_to_sale")
+  ticketIds        String[]     @default([]) @map("ticket_ids") @db.Uuid
   // Add-ons, which have no ticket to name: [{ orderItemId, quantity }].
-  items          Json         @default("[]")
-  stripeRefundId String?      @unique @map("stripe_refund_id")
-  failureReason  String?      @map("failure_reason")
-  actorName      String       @map("actor_name")
+  items            Json         @default("[]")
+  // The provider's own id for it, which is the provider the order was paid through.
+  providerRefundId String?      @unique @map("provider_refund_id")
+  failureReason    String?      @map("failure_reason")
+  actorName        String       @map("actor_name")
   // Set when part of refunding a whole event.
-  runId          String?      @map("run_id") @db.Uuid
-  runAttempt     Int?         @map("run_attempt")
-  finishedAt     DateTime?    @map("finished_at") @db.Timestamptz
+  runId            String?      @map("run_id") @db.Uuid
+  runAttempt       Int?         @map("run_attempt")
+  finishedAt       DateTime?    @map("finished_at") @db.Timestamptz
   // When the sweeper last tried it, so one it can't settle goes to the back of the queue.
-  sweptAt        DateTime?    @map("swept_at") @db.Timestamptz
-  noticeSentAt   DateTime?    @map("notice_sent_at") @db.Timestamptz
-  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  sweptAt          DateTime?    @map("swept_at") @db.Timestamptz
+  noticeSentAt     DateTime?    @map("notice_sent_at") @db.Timestamptz
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz
 
   order Order      @relation(fields: [orderId, organizationId], references: [id, organizationId], onDelete: Restrict)
   run   RefundRun? @relation(fields: [runId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict, onUpdate: NoAction)

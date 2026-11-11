@@ -24,7 +24,7 @@ import {
 import { EventsService } from '../../events/index.js';
 import { HOLD_DURATION_MS, HoldsService } from '../../inventory/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
-import { PaymentAccountsRepository, PaymentGateway } from '../../payments/index.js';
+import { PaymentProviders, storedPayment, toStoredPayment } from '../../payments/index.js';
 import { PromoCodeNotValidError, PromoRedemptionsService } from '../../promotions/index.js';
 import { resolveAttendees } from '../domain/checkout-attendees.js';
 import {
@@ -57,8 +57,7 @@ export class CheckoutsService {
     private readonly cls: ClsService,
     private readonly holds: HoldsService,
     private readonly organizations: OrganizationsService,
-    private readonly accounts: PaymentAccountsRepository,
-    private readonly gateway: PaymentGateway,
+    private readonly providers: PaymentProviders,
     private readonly promos: PromoRedemptionsService,
     private readonly botCheck: BotCheckService,
     private readonly tenant: TenantContext,
@@ -96,7 +95,7 @@ export class CheckoutsService {
 
       // Refused before any hold, so a buyer never fills in details for a sale that can't finish.
       if (basket.lines.some(({ unitPriceMinor }) => unitPriceMinor > 0)) {
-        await this.payments.assertChargeable(organizationId);
+        await this.payments.assertChargeable(organizationId, event.currency);
       }
 
       const { vatRateBp } = await this.organizations.vatSettings();
@@ -235,16 +234,19 @@ export class CheckoutsService {
     }
   }
 
-  /** Stripe's amount and ours must never differ, or a buyer could pay and get no order. */
-  private async cancelPayment({ id, organizationId, paymentIntentId }: CheckoutRecord) {
-    const account = await this.accounts.findByOrganization(organizationId);
+  /**
+   * The provider's amount and ours must never differ, or a buyer could pay and get no order. Asked
+   * of the account the payment was made on, even if the organiser has reconnected since.
+   */
+  private async cancelPayment(record: CheckoutRecord) {
+    const payment = storedPayment(record);
 
-    if (paymentIntentId && account) {
-      if (!(await this.gateway.cancelPayment(account.stripeAccountId, paymentIntentId))) {
+    if (payment) {
+      if (!(await this.providers.get(payment.provider).cancelPayment(payment))) {
         throw new PaymentInProgressError();
       }
 
-      await this.checkouts.clearPayment(organizationId, id);
+      await this.checkouts.clearPayment(record.organizationId, record.id);
     }
   }
 
@@ -302,7 +304,7 @@ export class CheckoutsService {
         throw await this.lostPromoChange(id);
       }
 
-      return this.views.of({ ...record, ...applied, paymentIntentId: null });
+      return this.views.of({ ...record, ...applied, ...toStoredPayment(null) });
     });
   }
 
@@ -311,7 +313,7 @@ export class CheckoutsService {
       this.access.assertOpen(record);
       await this.dropPromo(record);
 
-      return this.views.of({ ...record, ...NO_PROMO, paymentIntentId: null });
+      return this.views.of({ ...record, ...NO_PROMO, ...toStoredPayment(null) });
     });
   }
 

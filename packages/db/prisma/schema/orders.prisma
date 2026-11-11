@@ -50,9 +50,11 @@ model Order {
   feeMode                  String      @map("fee_mode")
   vatRateBp                Int         @map("vat_rate_bp")
   pricingVersion           Int         @map("pricing_version")
-  // Null for a free order, which never reaches Stripe.
-  paymentIntentId          String?     @unique @map("payment_intent_id")
-  stripeAccountId          String?     @map("stripe_account_id")
+  // Who took the money, its id there, and the account it landed in (decision 434). Null for a
+  // free order, which no provider took.
+  paymentProvider          String?     @map("payment_provider")
+  paymentReference         String?     @map("payment_reference")
+  paymentAccountId         String?     @map("payment_account_id")
   paidAt                   DateTime    @map("paid_at") @db.Timestamptz
   emailSentAt              DateTime?   @map("email_sent_at") @db.Timestamptz
   // Whether the first email goes by itself. Only a guest added without one is false.
@@ -88,6 +90,7 @@ model Order {
   eventCurrency Event @relation("OrderCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([id, organizationId])
+  @@unique([paymentProvider, paymentReference])
   @@index([organizationId, createdAt])
   @@index([eventId, paidAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, paidAt(sort: Desc), id(sort: Desc)])

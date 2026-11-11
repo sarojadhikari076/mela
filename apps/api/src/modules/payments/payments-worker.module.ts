@@ -8,13 +8,15 @@ import {
   AccountReconciliationProcessor,
 } from './application/account-reconciliation.processor.js';
 import { AccountReconciliation } from './application/account-reconciliation.service.js';
+import { PaymentProviders } from './application/payment-providers.js';
 import { PayoutAccountWriter } from './application/payout-account-writer.service.js';
 import { PayoutAccountsService } from './application/payout-accounts.service.js';
 import { StripeWebhookHandler } from './application/stripe-webhook.handler.js';
 import { StripeWebhookProcessor } from './application/stripe-webhook.processor.js';
 import { PaymentAccountsRepository } from './infrastructure/payment-accounts.repository.js';
-import { PaymentGateway } from './infrastructure/payment-gateway.js';
+import { StripeApi } from './infrastructure/stripe-api.js';
 import { StripeGateway } from './infrastructure/stripe-gateway.js';
+import { StripePayments } from './infrastructure/stripe-payments.js';
 import { WebhookEventsRepository } from './infrastructure/webhook-events.repository.js';
 
 /** The worker's side of payments. It has no controllers, so no HTTP code loads here. */
@@ -24,13 +26,15 @@ import { WebhookEventsRepository } from './infrastructure/webhook-events.reposit
     AccountReconciliation,
     AccountReconciliationProcessor,
     PaymentAccountsRepository,
+    PaymentProviders,
     PayoutAccountsService,
     PayoutAccountWriter,
     StripeWebhookHandler,
+    StripePayments,
     StripeWebhookProcessor,
     WebhookEventsRepository,
-    { provide: PaymentGateway, useClass: StripeGateway },
+    { provide: StripeApi, useClass: StripeGateway },
   ],
-  exports: [PaymentAccountsRepository, PaymentGateway, PayoutAccountsService],
+  exports: [PaymentProviders, StripeApi],
 })
 export class PaymentsWorkerModule {}

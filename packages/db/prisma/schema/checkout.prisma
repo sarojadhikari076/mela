@@ -43,7 +43,11 @@ model Checkout {
   expiresAt             DateTime       @map("expires_at") @db.Timestamptz
   // Set once, when payment first starts, which also extends the hold once.
   paymentStartedAt      DateTime?      @map("payment_started_at") @db.Timestamptz
-  paymentIntentId       String?        @unique @map("payment_intent_id")
+  // Who is taking the payment, its id there, and the account it lands in: the organiser's Stripe
+  // account, or null where Mela collects. Kept for this checkout, so a reconnect can't lose it.
+  paymentProvider       String?        @map("payment_provider")
+  paymentReference      String?        @map("payment_reference")
+  paymentAccountId      String?        @map("payment_account_id")
   // Goes up when a payment is cancelled, so its replacement gets a new idempotency key.
   paymentAttempt        Int            @default(0) @map("payment_attempt")
   // The code's terms when it was applied, so a later edit can't change this buyer's price.
@@ -61,6 +65,7 @@ model Checkout {
   eventCurrency Event @relation("CheckoutCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([eventId, clientKey])
+  @@unique([paymentProvider, paymentReference])
   @@index([organizationId])
   // Counting what one device or one address is holding, on every checkout a buyer starts.
   @@index([deviceKey, status, expiresAt])

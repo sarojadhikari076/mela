@@ -128,11 +128,11 @@ describe('promo codes at checkout', () => {
 
   /** The payment the checkout points at now, which a change of price replaces. */
   async function paymentOf(checkout: CreatedCheckout) {
-    const { paymentIntentId } = await checkoutRow(checkout);
+    const { paymentReference } = await checkoutRow(checkout);
 
-    return paymentIntentId === null
+    return paymentReference === null
       ? undefined
-      : { id: paymentIntentId, ...stripe.payments.get(paymentIntentId) };
+      : { id: paymentReference, ...stripe.payments.get(paymentReference) };
   }
 
   const redemptionOf = (checkoutId: string) =>
@@ -456,7 +456,7 @@ describe('promo codes at checkout', () => {
       stripe.pay(paymentIntentId);
       await app
         .get(CheckoutCompletion)
-        .fromPayment({ paymentIntentId, stripeAccountId: accountId });
+        .fromPayment({ provider: 'STRIPE', reference: paymentIntentId, accountId });
 
       const order = await prisma.order.findUniqueOrThrow({
         where: { checkoutId: checkout.id },
@@ -486,10 +486,10 @@ describe('promo codes at checkout', () => {
       await applied(checkout, code);
 
       const { body } = (await startPayment(checkout).expect(200)) as {
-        body: { orderCode: string | null; clientSecret: string | null };
+        body: { orderCode: string | null; confirmation: unknown };
       };
 
-      expect(body.clientSecret).toBeNull();
+      expect(body.confirmation).toBeNull();
       expect(body.orderCode).not.toBeNull();
       expect((await redemptionOf(checkout.id)).status).toBe('CONFIRMED');
     });

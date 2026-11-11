@@ -76,7 +76,8 @@ describe('a buyer asks to be forgotten', () => {
         feeMode: 'PASS_ON',
         vatRateBp: 2000,
         pricingVersion: 1,
-        paymentIntentId: `pi_${randomUUID().slice(0, 10)}`,
+        paymentProvider: 'STRIPE',
+        paymentReference: `pi_${randomUUID().slice(0, 10)}`,
         paidAt: new Date(),
       },
     });
@@ -351,7 +352,7 @@ describe('a buyer asks to be forgotten', () => {
       vatMinor: 30,
       platformFeeMinor: 134,
       currency: 'GBP',
-      paymentIntentId: order.paymentIntentId,
+      paymentReference: order.paymentReference,
     });
     expect(erased.paidAt).toEqual(order.paidAt);
     expect(erased.email).toMatch(/^erased-[0-9a-f]+@erased\.invalid$/);

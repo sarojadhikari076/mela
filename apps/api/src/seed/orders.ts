@@ -50,7 +50,7 @@ function seededPaidAt(index: number, now: number): Date {
 /** Keeps the seeded charts about now, however old the local database is. */
 async function refreshSeededOrderDates(prisma: PrismaClient, eventId: string, now: number) {
   const orders = await prisma.order.findMany({
-    where: { eventId, stripeAccountId: SEEDED_STRIPE_ACCOUNT },
+    where: { eventId, paymentAccountId: SEEDED_STRIPE_ACCOUNT },
     orderBy: { code: 'asc' },
     select: { id: true },
   });
@@ -84,7 +84,7 @@ export async function seedOrders(prisma: PrismaClient, organizationId: string, s
   const event = await prisma.event.findUniqueOrThrow({ where: { slug: seed.slug } });
   const hasOrders =
     (await prisma.order.count({
-      where: { eventId: event.id, stripeAccountId: SEEDED_STRIPE_ACCOUNT },
+      where: { eventId: event.id, paymentAccountId: SEEDED_STRIPE_ACCOUNT },
     })) > 0;
 
   if (hasOrders) {
@@ -149,7 +149,7 @@ export async function seedOrders(prisma: PrismaClient, organizationId: string, s
         feeMode: event.feeMode,
         vatRateBp: SEEDED_VAT.vatRateBp,
         pricingVersion: price.pricingVersion,
-        stripeAccountId: SEEDED_STRIPE_ACCOUNT,
+        paymentAccountId: SEEDED_STRIPE_ACCOUNT,
         paidAt,
         emailSentAt: paidAt,
         items: {
@@ -220,7 +220,7 @@ export async function seedOrderAnswers(prisma: PrismaClient, organizationId: str
   }
 
   const orders = await prisma.order.findMany({
-    where: { eventId, stripeAccountId: SEEDED_STRIPE_ACCOUNT },
+    where: { eventId, paymentAccountId: SEEDED_STRIPE_ACCOUNT },
     include: { items: true },
     orderBy: { code: 'asc' },
     take: SEEDED_ANSWERED_ORDERS,

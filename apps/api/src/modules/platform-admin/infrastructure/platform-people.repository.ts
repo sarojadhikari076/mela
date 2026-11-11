@@ -15,10 +15,12 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
 
+import { paymentSummaryOf } from '../../payments/index.js';
+
 import { moneyIn } from './platform-sales.js';
 
 const USER_SEARCH = ['name', 'email'] as const;
-const ORDER_SEARCH = ['code', 'email', 'firstName', 'lastName', 'paymentIntentId'] as const;
+const ORDER_SEARCH = ['code', 'email', 'firstName', 'lastName', 'paymentReference'] as const;
 
 /** Better Auth's names for how someone signs in, as the console shows them. */
 const METHOD_OF: Record<string, (typeof SIGN_IN_METHODS)[number]> = {
@@ -150,7 +152,9 @@ export class PlatformPeopleRepository {
           platformFeeMinor: true,
           currency: true,
           paidAt: true,
-          paymentIntentId: true,
+          paymentProvider: true,
+          paymentReference: true,
+          paymentAccountId: true,
           organizationId: true,
           eventId: true,
           items: { select: { quantity: true } },
@@ -177,7 +181,7 @@ export class PlatformPeopleRepository {
         eventName: row.event.name,
         eventSlug: row.event.slug,
         paidAt: row.paidAt.toISOString(),
-        stripePaymentIntentId: row.paymentIntentId,
+        payment: paymentSummaryOf(row),
       })),
       total,
       query,

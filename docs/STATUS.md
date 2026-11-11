@@ -13,9 +13,9 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **Doc 12's Phase N, Nepal and Nepalis abroad, is being built**, one slice at a time, at the
-owner's request (426 to 433). **Committed:** one currency per event, held by composite keys
-(430); no total adds two currencies (431); fees, limits and formatting per currency, NPR in lakh
-and crore (432); an organisation's own currency, for new events and its Stripe country (433).
+owner's request (426 to 434). **Committed:** one currency per event, held by composite keys
+(430); totals per currency (431); fees, limits and formatting per currency, NPR in lakh and
+crore (432); an organisation's currency (433); payments through a provider seam, Stripe first (434).
 The whole-repository quality pass below is paused with doc 20's list open.
 **Pushed through 425; 426 onwards are committed, not pushed.**
 
@@ -40,8 +40,8 @@ The whole-repository quality pass below is paused with doc 20's list open.
 
 ## Next step
 
-**Phase N's slice 4: the payment-provider seam** (doc 12): checkout, refunds, reconciliation and
-payouts behind one interface, Stripe first, so Khalti (slice 5) is a second. Read doc 07 first.
+**Phase N's slice 5: Khalti**, a second `PaymentProvider` (decision 434) for rupees, with Mela
+collecting (427): a redirect `confirmation`, a lookup instead of a webhook. Needs a test merchant.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: `issues.spec.ts`, an AU Stripe account in test mode (doc 16), **the oversell
@@ -72,7 +72,7 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Phase N slices 1 to 3: currency per event, totals, fees, NPR, the organisation's own. 430-433.
+- Phase N slices 1 to 4: currencies, NPR, the organisation's own, the provider seam. 430-434.
   Phone sheets: the title shares the cross's line, and the last thing ends 24px up (doc 04).
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
 - Whole-repository pass: database keys, rate limits, mismatched payments, query budgets, file

@@ -21,6 +21,7 @@ import { toPage } from '#core/http/pagination.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
 import { EventsService } from '../../events/index.js';
+import { paymentSummaryOf } from '../../payments/index.js';
 import { OrderNotFoundError } from '../domain/order-errors.js';
 import { toOrderEvent } from '../domain/order-event-view.js';
 import { toRefundView } from '../domain/refund-view.js';
@@ -246,7 +247,7 @@ export class OrdersService {
       ),
       refunded: money(refundedMinor),
       refundable: money(
-        ['PAID', 'PARTIALLY_REFUNDED'].includes(order.status) && order.paymentIntentId
+        ['PAID', 'PARTIALLY_REFUNDED'].includes(order.status) && order.paymentReference !== null
           ? order.totalMinor - refundedMinor - pendingMinor
           : 0,
       ),
@@ -268,7 +269,7 @@ export class OrdersService {
         order.country,
       ].filter((line) => line !== ''),
       isEmailed: order.emailSentAt !== null,
-      paymentIntentId: order.paymentIntentId,
+      payment: paymentSummaryOf(order),
       items: order.items.map(({ id: itemId, nameSnapshot, choiceNames, quantity, ...item }) => ({
         id: itemId,
         name: nameSnapshot,

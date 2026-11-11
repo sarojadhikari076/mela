@@ -159,7 +159,7 @@ describe('reconciling with Stripe', () => {
       const order = await orderOf(started);
 
       expect(order).toMatchObject({
-        paymentIntentId: intentOf(started),
+        paymentReference: intentOf(started),
         totalMinor: stripe.payments.get(intentOf(started))?.amountMinor,
       });
       expect(order?.items).toMatchObject([{ quantity: 2 }]);
@@ -219,7 +219,7 @@ describe('reconciling with Stripe', () => {
       expect(stripe.payments.get(intentOf(started))?.status).toBe('canceled');
       expect(await checkoutOf(started)).toMatchObject({
         status: 'CANCELLED',
-        paymentIntentId: null,
+        paymentReference: null,
       });
     });
 
@@ -231,7 +231,7 @@ describe('reconciling with Stripe', () => {
 
       await reconcileAt(90);
 
-      expect(await checkoutOf(started)).toMatchObject({ paymentIntentId: intentOf(started) });
+      expect(await checkoutOf(started)).toMatchObject({ paymentReference: intentOf(started) });
 
       stripe.pay(intentOf(started));
       await reconcileAt(100);

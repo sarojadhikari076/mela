@@ -11,8 +11,9 @@ import { Clock } from '#core/time/clock.js';
 import { HoldsService, InsufficientCapacityError } from '../../inventory/index.js';
 import { newOrderCode, ORDER_PAID_TOPIC, OrdersRepository } from '../../orders/index.js';
 import {
-  PaymentAccountsRepository,
-  PaymentGateway,
+  PaymentProviders,
+  toStoredPayment,
+  type PaymentRef,
   type PaymentState,
 } from '../../payments/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
@@ -26,13 +27,10 @@ import {
 } from '../infrastructure/checkouts.repository.js';
 
 const CODE_ATTEMPTS = 3;
-const SUCCEEDED = 'succeeded';
 /** Waiting for a pooled connection is normal in an on-sale rush (decision 061). */
 const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
 
-type Payment = { paymentIntentId: string; stripeAccountId: string };
-
-/** What asking Stripe about a payment led to. Only `completed` and `refunded` changed anything. */
+/** What asking the provider about a payment led to. Only `completed` and `refunded` changed anything. */
 export type PaymentOutcome = 'completed' | 'refunded' | 'unpaid' | 'ignored';
 
 /** Turns a checkout into an order. Doc 07: holds to sold, order and outbox in one transaction. */
@@ -45,8 +43,7 @@ export class CheckoutCompletion {
     private readonly checkouts: CheckoutsRepository,
     private readonly holds: HoldsService,
     private readonly orders: OrdersRepository,
-    private readonly accounts: PaymentAccountsRepository,
-    private readonly gateway: PaymentGateway,
+    private readonly providers: PaymentProviders,
     private readonly redemptions: PromoRedemptionsRepository,
     private readonly tenant: TenantContext,
     private readonly cls: ClsService,
@@ -58,7 +55,7 @@ export class CheckoutCompletion {
    * Repeating this changes nothing, because only the first call finds the checkout unfinished.
    * True when this call wrote the order.
    */
-  async complete(record: CheckoutRecord, payment: Payment | null): Promise<boolean> {
+  async complete(record: CheckoutRecord, payment: PaymentRef | null): Promise<boolean> {
     for (let attempt = 1; ; attempt += 1) {
       try {
         return await this.writeOrder(record, payment);
@@ -70,7 +67,7 @@ export class CheckoutCompletion {
     }
   }
 
-  private async writeOrder(record: CheckoutRecord, payment: Payment | null): Promise<boolean> {
+  private async writeOrder(record: CheckoutRecord, payment: PaymentRef | null): Promise<boolean> {
     const { id, organizationId, eventId, firstName, lastName, email, phone } = record;
     const { addressLine1, addressLine2, city, postcode, country } = record;
     const { currency, feeMode, vatRateBp, items, promoCode, promoCodeId } = record;
@@ -108,8 +105,7 @@ export class CheckoutCompletion {
         feeMode,
         vatRateBp,
         pricingVersion: price.pricingVersion,
-        paymentIntentId: payment?.paymentIntentId ?? null,
-        stripeAccountId: payment?.stripeAccountId ?? null,
+        ...toStoredPayment(payment),
         paidAt: this.clock.now(),
         items: items.map((item, index) => ({
           ticketTypeId: item.ticketTypeId,
@@ -156,11 +152,11 @@ export class CheckoutCompletion {
   }
 
   /**
-   * Stripe is asked, whatever said the payment happened. That stops an old or misrouted event, and
-   * makes the webhook and the confirmation page safe to race each other.
+   * The provider is asked, whatever said the payment happened. That stops an old or misrouted
+   * report, and makes the webhook, the confirmation page and reconciliation safe to race.
    */
-  async fromPayment({ paymentIntentId, stripeAccountId }: Payment): Promise<PaymentOutcome> {
-    const record = await this.checkouts.findByPaymentIntent(paymentIntentId);
+  async fromPayment(payment: PaymentRef): Promise<PaymentOutcome> {
+    const record = await this.checkouts.findByPayment(payment);
 
     if (!record || record.status === 'COMPLETED' || record.status === 'REFUNDED') {
       return 'ignored';
@@ -169,71 +165,69 @@ export class CheckoutCompletion {
     return this.cls.run(async (): Promise<PaymentOutcome> => {
       this.tenant.enter(record.organizationId);
 
-      const account = await this.accounts.findByOrganization(record.organizationId);
-
-      if (account?.stripeAccountId !== stripeAccountId) {
-        this.logger.error({ paymentIntentId }, 'Payment came from the wrong connected account');
+      // The checkout keeps the account its payment was made on, so a report naming any other,
+      // misrouted or forged, changes nothing.
+      if (record.paymentAccountId !== payment.accountId) {
+        this.logger.error(payment, 'Payment came from the wrong account');
         return 'ignored';
       }
 
-      const payment = await this.gateway.retrievePayment(stripeAccountId, paymentIntentId);
+      const state = await this.providers.get(payment.provider).retrievePayment(payment);
 
-      if (payment.status !== SUCCEEDED) {
+      if (!state.isPaid) {
         return 'unpaid';
       }
 
-      if (payment.checkoutId !== record.id) {
-        this.logger.error({ paymentIntentId }, 'Payment names another checkout');
+      if (state.checkoutId !== record.id) {
+        this.logger.error(payment, 'Payment names another checkout');
         return 'ignored';
       }
 
       // Money on its way back means no order, whoever sent it. Most often it is this method, run
       // before and stopped between refunding and saying so; an order written now would be free.
-      if (payment.refundedMinor > 0) {
-        return this.giveBack(record, payment, stripeAccountId, 'NOT_ISSUED');
+      if (state.refundedMinor > 0) {
+        return this.giveBack(record, payment, state, 'NOT_ISSUED');
       }
 
       // Checks on both writes keep the two in step, so this is a defect, and the buyer is owed.
-      if (payment.amountMinor !== priceOf(record).totalMinor) {
-        this.logger.error({ paymentIntentId }, "Payment doesn't match its checkout's price");
-        return this.giveBack(record, payment, stripeAccountId, 'NOT_ISSUED');
+      if (state.amountMinor !== priceOf(record).totalMinor) {
+        this.logger.error(payment, "Payment doesn't match its checkout's price");
+        return this.giveBack(record, payment, state, 'NOT_ISSUED');
       }
 
       try {
-        return (await this.complete(record, { paymentIntentId, stripeAccountId }))
-          ? 'completed'
-          : 'ignored';
+        return (await this.complete(record, payment)) ? 'completed' : 'ignored';
       } catch (error) {
         if (!(error instanceof InsufficientCapacityError)) {
           throw error;
         }
 
         // Doc 07: paid after the hold ended, and the tickets have since gone.
-        return this.giveBack(record, payment, stripeAccountId, 'SOLD_OUT');
+        return this.giveBack(record, payment, state, 'SOLD_OUT');
       }
     });
   }
 
   /**
    * A paid checkout that can't become an order. Refunded before it is marked, because a crash
-   * between the two leaves a payment Stripe reports as refunded, which the next call finishes.
-   * Marked first, a crash would leave the money kept and nothing left to look at it.
+   * between the two leaves a payment the provider reports as refunded, which the next call
+   * finishes. Marked first, a crash would leave the money kept and nothing left to look at it.
    */
   private async giveBack(
     record: CheckoutRecord,
-    payment: PaymentState,
-    stripeAccountId: string,
+    payment: PaymentRef,
+    state: PaymentState,
     reason: LateRefundReason,
   ): Promise<'refunded'> {
-    if (payment.refundedMinor < payment.amountMinor) {
-      await this.gateway.refundPayment(stripeAccountId, payment.id);
+    if (state.refundedMinor < state.amountMinor) {
+      await this.providers.get(payment.provider).refundPayment(payment);
     }
 
     await this.prisma.$transaction(async (transaction) => {
       if (await this.checkouts.markRefunded(transaction, record.organizationId, record.id)) {
         await writeOutboxEvent(transaction, LATE_PAYMENT_REFUNDED_TOPIC, {
           checkoutId: record.id,
-          amountMinor: payment.amountMinor,
+          amountMinor: state.amountMinor,
           reason,
         });
       }

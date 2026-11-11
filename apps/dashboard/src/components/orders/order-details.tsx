@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 
 import {
   ORDER_STATUS_COLORS,
+  PAYMENT_PROVIDER_LABELS,
   REFUND_REASON_LABELS,
   REFUND_STATUS_LABELS,
 } from '../../lib/labels/order-labels';
@@ -177,11 +178,11 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           <Row label="VAT included" value={formatMoney(order.vat)} />
         </dl>
         <Paragraph size="xs" className="text-muted">
-          {order.paymentIntentId
-            ? 'You receive this before Stripe’s processing fee.'
+          {order.payment
+            ? `You receive this before ${PAYMENT_PROVIDER_LABELS[order.payment.provider]}’s processing fee.`
             : order.kind === 'GUEST'
               ? 'From the guest list, so nobody paid.'
-              : 'A free order, so nothing went through Stripe.'}
+              : 'A free order, so nobody was paid through a provider.'}
         </Paragraph>
       </Section>
 

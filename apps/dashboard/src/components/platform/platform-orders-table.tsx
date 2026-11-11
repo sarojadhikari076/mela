@@ -9,12 +9,24 @@ import { Breakable } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
-import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
+import { ORDER_STATUS_COLORS, PAYMENT_PROVIDER_LABELS } from '../../lib/labels/order-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 import { Empty, type Dated } from './platform-table-parts';
 
 export type OrdersTableProps = { page: Page<Dated<PlatformOrder>> };
+
+/** Who took the money, above their own id for it, for support to look up there. */
+function PaymentCell({ payment }: Pick<PlatformOrder, 'payment'>) {
+  return payment ? (
+    <span className="flex flex-col">
+      <span className="text-xs text-muted">{PAYMENT_PROVIDER_LABELS[payment.provider]}</span>
+      <Breakable className="font-mono text-xs" value={payment.reference} />
+    </span>
+  ) : (
+    <span className="text-muted">Free</span>
+  );
+}
 
 export function OrdersTable({ page }: OrdersTableProps) {
   const columns: DataColumn<Dated<PlatformOrder>>[] = [
@@ -91,16 +103,11 @@ export function OrdersTable({ page }: OrdersTableProps) {
       ),
     },
     {
-      id: 'stripe',
+      id: 'payment',
       card: 'off',
-      header: 'Stripe payment',
+      header: 'Payment',
       from: 'widest',
-      cell: ({ stripePaymentIntentId }) =>
-        stripePaymentIntentId ? (
-          <Breakable className="font-mono text-xs" value={stripePaymentIntentId} />
-        ) : (
-          <span className="text-muted">Free</span>
-        ),
+      cell: ({ payment }) => <PaymentCell payment={payment} />,
     },
     {
       id: 'paid',

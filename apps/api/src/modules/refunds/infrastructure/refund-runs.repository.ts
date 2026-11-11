@@ -6,9 +6,9 @@ import { PrismaService } from '#core/database/prisma.service.js';
 const LIVE = ['PAID', 'PARTIALLY_REFUNDED'] as const;
 const REPORT_LIMIT = 50_000;
 
-/** Stripe's, or free. Anything else was paid some other way, so no job can return it. */
+/** Paid through a provider, or free. Paid any other way, no job can return it. */
 const REACHABLE: Prisma.OrderWhereInput = {
-  OR: [{ paymentIntentId: { not: null } }, { totalMinor: 0 }],
+  OR: [{ paymentReference: { not: null } }, { totalMinor: 0 }],
 };
 
 type IsDoneArgs = { id: string; eventId: string; attempt: number };
@@ -85,8 +85,8 @@ export class RefundRunsRepository {
   }
 
   /**
-   * Money still owed on an organisation's cancelled events, by event. Only Stripe payments count,
-   * because those are what Refund everyone can return.
+   * Money still owed on an organisation's cancelled events, by event. Only payments through a
+   * provider count, because those are what Refund everyone can return.
    *
    * This reads through the raw client, so it carries the caller's event scope itself: an event
    * manager is told about their own events only, as every other read tells them.
@@ -98,7 +98,7 @@ export class RefundRunsRepository {
         organizationId,
         ...(eventScope && { eventId: { in: [...eventScope] } }),
         status: { in: [...LIVE] },
-        paymentIntentId: { not: null },
+        paymentReference: { not: null },
         event: { status: 'CANCELLED' },
       },
       _count: { _all: true },
@@ -116,10 +116,10 @@ export class RefundRunsRepository {
       .filter(({ amountMinor }) => amountMinor > 0);
   }
 
-  /** Only paid Stripe orders, which is what the team is told about. */
+  /** Only orders paid through a provider, which is what the team is told about. */
   async owedPayments(eventId: string) {
     const { _count, _sum } = await this.prisma.order.aggregate({
-      where: { eventId, status: { in: [...LIVE] }, paymentIntentId: { not: null } },
+      where: { eventId, status: { in: [...LIVE] }, paymentReference: { not: null } },
       _count: { _all: true },
       _sum: { totalMinor: true, refundedMinor: true },
     });
@@ -135,7 +135,7 @@ export class RefundRunsRepository {
       where: {
         eventId,
         status: { in: [...LIVE] },
-        paymentIntentId: null,
+        paymentReference: null,
         totalMinor: { gt: 0 },
       },
     });

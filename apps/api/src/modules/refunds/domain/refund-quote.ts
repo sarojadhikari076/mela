@@ -96,7 +96,7 @@ function valueOfUnits(item: QuoteItem, first: number, count: number, includeFees
   );
 }
 
-/** Doc 07. Every amount comes from here, so what's shown is what's sent to Stripe. */
+/** Doc 07. Every amount comes from here, so what's shown is what's sent to the provider. */
 export function quoteRefund(order: QuoteOrder, selection: RefundSelection): RefundQuote {
   const maximumMinor = refundableMinor(order);
 

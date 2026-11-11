@@ -192,9 +192,12 @@ describe('paying for a checkout', () => {
 
       expect(body).toEqual({
         orderCode: null,
-        publishableKey: 'pk_test_integration',
-        stripeAccountId: STRIPE_ACCOUNT,
-        clientSecret: `${intentOf(started)}_secret`,
+        confirmation: {
+          provider: 'STRIPE',
+          publishableKey: 'pk_test_integration',
+          accountId: STRIPE_ACCOUNT,
+          clientSecret: `${intentOf(started)}_secret`,
+        },
       });
       expect(stripe.payments.get(intentOf(started))).toMatchObject({
         accountId: STRIPE_ACCOUNT,
@@ -211,14 +214,14 @@ describe('paying for a checkout', () => {
       await startPayment(started).expect(200);
       await startPayment(started).expect(200);
 
-      const { expiresAt, paymentIntentId } = await prisma.checkout.findUniqueOrThrow({
+      const { expiresAt, paymentReference } = await prisma.checkout.findUniqueOrThrow({
         where: { id: started.id },
       });
       const [hold] = await prisma.hold.findMany({ where: { checkoutId: started.id } });
 
       expect(expiresAt.getTime() - before).toBe(10 * 60 * 1_000);
       expect(hold?.expiresAt).toEqual(expiresAt);
-      expect(paymentIntentId).toBe(intentOf(started));
+      expect(paymentReference).toBe(intentOf(started));
     });
 
     it('needs the details first', async () => {
@@ -326,7 +329,7 @@ describe('paying for a checkout', () => {
         await expect(orderOf(free)).resolves.toBeNull();
         await expect(
           prisma.checkout.findUniqueOrThrow({ where: { id: paid.id } }),
-        ).resolves.toMatchObject({ paymentIntentId: null, paymentStartedAt: null });
+        ).resolves.toMatchObject({ paymentReference: null, paymentStartedAt: null });
       } finally {
         await prisma.event.update({ where: { id: event.id }, data: { status: 'PUBLISHED' } });
       }
@@ -348,7 +351,7 @@ describe('paying for a checkout', () => {
       expect((body as { orderCode: string }).orderCode).toMatch(/^ME-/);
       expect(stripe.payments.has(intentOf(started))).toBe(false);
       expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2 });
-      expect(await orderOf(started)).toMatchObject({ totalMinor: 0, paymentIntentId: null });
+      expect(await orderOf(started)).toMatchObject({ totalMinor: 0, paymentReference: null });
     });
   });
 
@@ -370,8 +373,9 @@ describe('paying for a checkout', () => {
       await response.expect(204);
       await app.get(StripeWebhookProcessor, { strict: false }).process(id);
       await app.get(CheckoutCompletion, { strict: false }).fromPayment({
-        paymentIntentId: intentOf(started),
-        stripeAccountId: STRIPE_ACCOUNT,
+        provider: 'STRIPE',
+        reference: intentOf(started),
+        accountId: STRIPE_ACCOUNT,
       });
 
       expect(await stock(ticket)).toMatchObject({ held: 0, sold: 2 });
@@ -386,7 +390,7 @@ describe('paying for a checkout', () => {
         platformFeeMinor: 130,
         feeMode: 'PASS_ON',
         status: 'PAID',
-        stripeAccountId: STRIPE_ACCOUNT,
+        paymentAccountId: STRIPE_ACCOUNT,
         items: [{ nameSnapshot: 'Weekend Pass', quantity: 2, unitPriceMinor: 2000 }],
       });
       expect(
@@ -407,8 +411,9 @@ describe('paying for a checkout', () => {
       const started = await paid(ticket);
 
       await app.get(CheckoutCompletion, { strict: false }).fromPayment({
-        paymentIntentId: intentOf(started),
-        stripeAccountId: STRIPE_ACCOUNT,
+        provider: 'STRIPE',
+        reference: intentOf(started),
+        accountId: STRIPE_ACCOUNT,
       });
 
       const order = await orderOf(started);
@@ -468,6 +473,42 @@ describe('paying for a checkout', () => {
       expect((body as { orderCode: string }).orderCode).toMatch(/^ME-/);
     });
 
+    it('records who took the payment, its id there, and the account it landed in', async () => {
+      const started = await paid(await addTicket());
+
+      await confirm(started).expect(200);
+
+      expect(await orderOf(started)).toMatchObject({
+        paymentProvider: 'STRIPE',
+        paymentReference: intentOf(started),
+        paymentAccountId: STRIPE_ACCOUNT,
+      });
+    });
+
+    /**
+     * Decision 434: the checkout keeps the account its payment was made on. Asking the
+     * organisation's account at the time instead would ask the new one, and record it on the order.
+     */
+    it('asks the account a payment was made on, even after the organiser reconnects', async () => {
+      const started = await paid(await addTicket());
+
+      await prisma.paymentAccount.update({
+        where: { organizationId },
+        data: { stripeAccountId: 'acct_reconnected' },
+      });
+
+      try {
+        await confirm(started).expect(200);
+      } finally {
+        await prisma.paymentAccount.update({
+          where: { organizationId },
+          data: { stripeAccountId: STRIPE_ACCOUNT },
+        });
+      }
+
+      expect(await orderOf(started)).toMatchObject({ paymentAccountId: STRIPE_ACCOUNT });
+    });
+
     it('takes no order while the payment has not gone through', async () => {
       const started = await checkout(await addTicket());
 
@@ -482,8 +523,9 @@ describe('paying for a checkout', () => {
       const started = await paid(await addTicket());
 
       await app.get(CheckoutCompletion, { strict: false }).fromPayment({
-        paymentIntentId: intentOf(started),
-        stripeAccountId: 'acct_someone_else',
+        provider: 'STRIPE',
+        reference: intentOf(started),
+        accountId: 'acct_someone_else',
       });
 
       expect(await orderOf(started)).toBeNull();

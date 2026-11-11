@@ -201,7 +201,7 @@ with fees per currency and NPR's lakh and crore, (4) the payment-provider seam, 
 - [x] Currency-correct totals: the platform console and reports add each currency separately, one currency at a time on a headline or chart and one amount per currency on a row (decision 431)
 - [x] Fees, price limits and the way amounts are written follow each event's currency; NPR is supported and written in lakh and crore (decision 432)
 - [x] An organisation's own currency, chosen at sign-up and in Settings: new events are created in it, and a new Stripe account opens where it is paid out (decision 433)
-- [ ] A payment-provider seam behind checkout, refunds, reconciliation and payouts, with Stripe as the first provider. It keeps room for an organiser's own merchant account, in case decision 427 changes
+- [x] A payment-provider seam behind checkout, refunds and reconciliation, with Stripe as the first provider. It keeps room for an organiser's own merchant account, in case decision 427 changes: a payment records the account it landed in, or none where Mela collects (decision 434). NPR payouts to organisers are slice 10
 
 **Nepal**
 

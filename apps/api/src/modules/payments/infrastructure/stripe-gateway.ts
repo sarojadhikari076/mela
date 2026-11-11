@@ -12,15 +12,15 @@ import {
 import type { StripeAccountState } from '../domain/payout-status.js';
 
 import {
-  PaymentGateway,
-  type NewPayment,
-  type NewRefund,
+  StripeApi,
+  type NewStripePayment,
+  type NewStripeRefund,
   type NewStripeAccount,
   type OnboardingUrls,
-  type PaymentState,
+  type StripePaymentState,
   type RefundState,
   type VerifiedWebhook,
-} from './payment-gateway.js';
+} from './stripe-api.js';
 
 const ACCOUNT_INCLUDES = ['configuration.merchant', 'requirements'] as const;
 const ACTIVE = 'active';
@@ -81,7 +81,7 @@ function objectIdOf(object: object): string | null {
 }
 
 @Injectable()
-export class StripeGateway extends PaymentGateway {
+export class StripeGateway extends StripeApi {
   private readonly secretKey: string | undefined;
   private readonly webhookSecret: string | undefined;
   private readonly publishable: string | undefined;
@@ -106,7 +106,7 @@ export class StripeGateway extends PaymentGateway {
   }
 
   /** Keyed on the checkout, so paying twice can't make two payments. Doc 07, section 4. */
-  async createPayment(payment: NewPayment): Promise<{ id: string; clientSecret: string }> {
+  async createPayment(payment: NewStripePayment): Promise<{ id: string; clientSecret: string }> {
     const { checkoutId, accountId, amountMinor, platformFeeMinor, currency, attempt } = payment;
     const { id, client_secret: clientSecret } = await this.stripe.paymentIntents.create(
       {
@@ -130,7 +130,7 @@ export class StripeGateway extends PaymentGateway {
     return { id, clientSecret };
   }
 
-  async retrievePayment(accountId: string, paymentIntentId: string): Promise<PaymentState> {
+  async retrievePayment(accountId: string, paymentIntentId: string): Promise<StripePaymentState> {
     const payment = await this.stripe.paymentIntents.retrieve(
       paymentIntentId,
       { expand: ['latest_charge'] },
@@ -155,7 +155,7 @@ export class StripeGateway extends PaymentGateway {
     );
   }
 
-  async createRefund(refund: NewRefund): Promise<RefundState> {
+  async createRefund(refund: NewStripeRefund): Promise<RefundState> {
     const { refundId, accountId, paymentIntentId, amountMinor, reason } = refund;
 
     try {

@@ -13,6 +13,7 @@ import { COUNTRY_CODES } from './countries.js';
 import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
+import { paymentSummarySchema } from './payments.js';
 
 /** A guest is an order nobody paid for, so it never counts as a sale (doc 14). */
 export const ORDER_KINDS = ['SALE', 'GUEST'] as const;
@@ -237,8 +238,8 @@ export const orderDetailSchema = orderSummarySchema.extend({
   /** Each line of the buyer's address, leaving out empty ones. Orders before phone and address have none. */
   address: z.array(z.string()),
   isEmailed: z.boolean(),
-  /** Null for a free order, which never reached Stripe. */
-  paymentIntentId: orNull(z.string()),
+  /** Null for a free order, or a guest's, which no provider took. */
+  payment: orNull(paymentSummarySchema),
   items: z.array(
     z.object({
       id: z.uuid(),

@@ -98,6 +98,8 @@ sequenceDiagram
   A-->>B: Order confirmed
 ```
 
+**Payments go through a provider seam** (decision 434). The checkout's currency names the provider (`PaymentProviders.forCurrency`: Stripe for pounds and Australian dollars, none for rupees yet), which says who would be paid (`payee`) and starts the payment. The checkout keeps the provider, its reference and the account, and the order copies them, so confirming, reconciling, cancelling and refunding all ask the provider and account the payment was made through. Starting answers with a `confirmation` per provider: for Stripe, the publishable key, the organiser's account and the client secret below. A provider with no webhook is heard of through the confirmation page and reconciliation, which already ask it directly.
+
 **The webhook decides the outcome, never the browser redirect.** The confirmation page polls order status and shows "confirming" until the webhook lands.
 
 **Edge cases**
@@ -188,7 +190,7 @@ Rules that apply throughout:
 - The sweep tries each pending refund by itself and takes the least recently tried first (`refund.swept_at`), so one it can't settle never holds up another. A refund Stripe has not acknowledged in 12 hours is marked `FAILED` and the organiser is told to try again: Stripe forgets an idempotency key after 24 hours, and sending it again past that would be a second refund. A permission error from Stripe, which is what a disconnected account answers, fails the refund at once (decision 416).
 - A refund that fails after succeeding, when a bank turns it down, takes the money off the order. Tickets stay void, because their places may have been sold again.
 - `platform_fee_refunded_minor` is read from Stripe's application fee each time, as a total, because Stripe works out a partial refund's share.
-- An order with no Stripe payment can't be refunded. Cancel it instead.
+- An order with no payment through a provider can't be refunded. Cancel it instead.
 - When a whole order goes back, by refund or cancelling, its promo use goes back too. A partial refund keeps the use.
 - Refunds and cancelling need the Finance, Admin or Owner role, and they write to the audit log.
 - A scanned ticket cannot be refunded or cancelled without an explicit override, `overrideScanned`. An amount touches no ticket, so it needs none, and a cancelled event's bulk refund overrides, because everyone is owed it.
@@ -197,7 +199,7 @@ Rules that apply throughout:
 - A buyer refunded for paying after their hold ended is emailed once, because `CheckoutsRepository.markRefunded` only queues it when the status changes.
 - Cancelling an event moves no money, because event managers can cancel and can't refund. On `event.cancelled`, the refunds module emails the owner, admins and finance what's owed, once, and the bell and the event's page show it until it's all returned (doc 14, decision 281).
 - A `refund_run` is one per event, and a sweep every few seconds advances it. Each order takes the same path as a refund from the drawer, keyed on the run, attempt and order, so a crash can't refund twice. One order failing doesn't stop the rest. A run finishes when nothing is left to try and nothing is pending. A retry raises `attempt`, which tries only what's still owed.
-- Orders paid some other way than Stripe are left out, and counted for a person to sort out.
+- Orders paid some other way than through a provider are left out, and counted for a person to sort out.
 
 ### Reminders
 

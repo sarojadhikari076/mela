@@ -20,6 +20,7 @@ import { Clock } from '#core/time/clock.js';
 
 import { HoldsService } from '../../inventory/index.js';
 import { OrderNotFoundError, OrdersRepository, toRefundView } from '../../orders/index.js';
+import { storedPayment } from '../../payments/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
 import {
@@ -52,7 +53,7 @@ const toQuoteOrder = (order: LockedOrder): QuoteOrder => ({
   })),
 });
 
-/** The first half of the saga in doc 07: a row saying what's owed, before Stripe hears of it. */
+/** The first half of the saga in doc 07: a row saying what's owed, before the provider hears. */
 @Injectable()
 export class RefundsService {
   constructor(
@@ -86,9 +87,9 @@ export class RefundsService {
       throw new OrderNotRefundableError('It has already been refunded or cancelled.');
     }
 
-    if (!order.paymentIntentId || !order.stripeAccountId) {
+    if (!storedPayment(order)) {
       throw new OrderNotRefundableError(
-        'Nothing was paid through Stripe. To take the tickets back, cancel the order.',
+        'Nothing was paid for it online. To take the tickets back, cancel the order.',
       );
     }
   }
@@ -188,21 +189,21 @@ export class RefundsService {
     }, TRANSACTION_OPTIONS);
   }
 
-  /** Stripe is called outside the transaction, so a slow answer doesn't hold the order's lock. */
+  /** The provider is called outside the transaction, so a slow answer doesn't hold the order's lock. */
   async request(
     orderId: string,
     input: CreateRefund,
     run: RefundRunLink | null = null,
   ): Promise<RefundView> {
     const { refund, isNew, order } = await this.open(orderId, input, run);
-    const { paymentIntentId, stripeAccountId } = order;
+    const payment = storedPayment(order);
 
     if (isNew) {
       this.live.publish(order.organizationId, { topic: 'orders', eventId: order.eventId });
     }
 
-    if (isNew && paymentIntentId && stripeAccountId) {
-      await this.settlement.submit(refund, paymentIntentId, stripeAccountId);
+    if (isNew && payment) {
+      await this.settlement.submit(refund, payment);
     }
 
     return toRefundView((await this.refunds.find(refund.id)) ?? refund);

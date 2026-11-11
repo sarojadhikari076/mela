@@ -1,5 +1,21 @@
 import { z } from 'zod';
 
+/**
+ * Who can take a buyer's money (decision 434). Stripe takes it into the organiser's own account;
+ * Nepal's wallets join here, each taking it into Mela's (427). The database holds the same list.
+ */
+export const PAYMENT_PROVIDERS = ['STRIPE'] as const;
+
+export type PaymentProviderId = (typeof PAYMENT_PROVIDERS)[number];
+
+/** Which provider took an order's money, and its own id for the payment, for support to look up. */
+export const paymentSummarySchema = z.object({
+  provider: z.enum(PAYMENT_PROVIDERS),
+  reference: z.string(),
+});
+
+export type PaymentSummary = z.infer<typeof paymentSummarySchema>;
+
 export const PAYOUT_STATUSES = [
   'NOT_CONNECTED',
   'ACTION_NEEDED',

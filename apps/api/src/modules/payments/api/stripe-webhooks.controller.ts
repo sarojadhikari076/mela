@@ -6,11 +6,11 @@ import type { Request } from 'express';
 import { Public } from '#core/authorization/policy.js';
 
 import { WebhookSignatureInvalidError } from '../domain/payment-errors.js';
-import { PaymentGateway, type VerifiedWebhook } from '../infrastructure/payment-gateway.js';
+import { StripeApi, type VerifiedWebhook } from '../infrastructure/stripe-api.js';
 import { WebhookEventsRepository } from '../infrastructure/webhook-events.repository.js';
 
 function verified(
-  gateway: PaymentGateway,
+  gateway: StripeApi,
   rawBody: Buffer | undefined,
   signature: string | undefined,
 ): VerifiedWebhook {
@@ -28,7 +28,7 @@ function verified(
 @Controller('webhooks/stripe')
 export class StripeWebhooksController {
   constructor(
-    private readonly gateway: PaymentGateway,
+    private readonly gateway: StripeApi,
     private readonly webhooks: WebhookEventsRepository,
   ) {}
 

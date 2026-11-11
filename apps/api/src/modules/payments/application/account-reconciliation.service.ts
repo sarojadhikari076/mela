@@ -6,7 +6,7 @@ import { EnvService } from '#core/config/env.service.js';
 
 import { walletDomain } from '../domain/wallet-domain.js';
 import { PaymentAccountsRepository } from '../infrastructure/payment-accounts.repository.js';
-import { PaymentGateway } from '../infrastructure/payment-gateway.js';
+import { StripeApi } from '../infrastructure/stripe-api.js';
 
 import { PayoutAccountWriter } from './payout-account-writer.service.js';
 
@@ -24,7 +24,7 @@ export class AccountReconciliation {
     private readonly audit: AuditLog,
     private readonly accounts: PaymentAccountsRepository,
     private readonly writer: PayoutAccountWriter,
-    private readonly gateway: PaymentGateway,
+    private readonly gateway: StripeApi,
     env: EnvService,
   ) {
     this.walletDomain = walletDomain(env.get('WEB_URL'), env.get('STRIPE_WALLET_DOMAIN'));

@@ -8,7 +8,7 @@ import { PayoutAccountNotFoundError, PayoutsNotOfferedError } from '../domain/pa
 import { payoutStatus } from '../domain/payout-status.js';
 import { stripeRegion, type StripeRegion } from '../domain/stripe-region.js';
 import { PaymentAccountsRepository } from '../infrastructure/payment-accounts.repository.js';
-import { PaymentGateway, type NewStripeAccount } from '../infrastructure/payment-gateway.js';
+import { StripeApi, type NewStripeAccount } from '../infrastructure/stripe-api.js';
 
 import { PayoutAccountWriter } from './payout-account-writer.service.js';
 
@@ -17,7 +17,7 @@ export class PayoutAccountsService {
   constructor(
     private readonly accounts: PaymentAccountsRepository,
     private readonly writer: PayoutAccountWriter,
-    private readonly gateway: PaymentGateway,
+    private readonly gateway: StripeApi,
     private readonly tenant: TenantContext,
     private readonly env: EnvService,
   ) {}
@@ -35,17 +35,6 @@ export class PayoutAccountsService {
       isAvailable: this.gateway.isConfigured,
       isOffered: stripeRegion(currency) !== null,
     };
-  }
-
-  /**
-   * What publishing asks, which is why this reads what's stored and never calls Stripe. Whether
-   * Stripe takes the event's currency is the caller's to add (`stripeRegion`), because the account
-   * isn't what decides it: one opened in pounds stays active after its organisation turns to rupees.
-   */
-  async isActive(): Promise<boolean> {
-    return (
-      payoutStatus(await this.accounts.findByOrganization(this.tenant.organizationId)) === 'ACTIVE'
-    );
   }
 
   /**

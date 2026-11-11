@@ -7,7 +7,7 @@ import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { ORGANIZATION_ROLES } from './organization.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
-import { PAYOUT_STATUSES } from './payments.js';
+import { paymentSummarySchema, PAYOUT_STATUSES } from './payments.js';
 
 /**
  * Mela's own staff. Admins act, and support reads everything and keeps notes, so most of the
@@ -275,7 +275,8 @@ export const platformOrderSchema = z.object({
   eventName: z.string(),
   eventSlug: z.string(),
   paidAt: z.iso.datetime(),
-  stripePaymentIntentId: orNull(z.string()),
+  /** Null for a free order, which no provider took. */
+  payment: orNull(paymentSummarySchema),
 });
 
 export const listPlatformOrdersQuerySchema = pageQuerySchema.extend({

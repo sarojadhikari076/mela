@@ -84,7 +84,8 @@ async function addOrder(eventId: string, currency: string, totalMinor: number, e
       feeMode: 'PASS_ON',
       vatRateBp: 0,
       pricingVersion: 2,
-      paymentIntentId: `pi_${checkoutId}`,
+      paymentProvider: 'STRIPE',
+      paymentReference: `pi_${checkoutId}`,
       paidAt: new Date(),
       items: {
         create: {

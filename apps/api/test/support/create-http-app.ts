@@ -9,7 +9,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { configureHttpApp } from '#core/http/configure-http-app.js';
 
 import { HttpAppModule } from '../../src/http-app.module.js';
-import { PaymentGateway } from '../../src/modules/payments/index.js';
+import { StripeApi } from '../../src/modules/payments/index.js';
 
 import type { QueryLog } from './query-log.js';
 
@@ -33,7 +33,7 @@ class EnvAtBuild extends EnvService {
 }
 
 export async function createHttpApp(
-  gateway?: PaymentGateway,
+  gateway?: StripeApi,
   queries?: QueryLog,
 ): Promise<INestApplication<App>> {
   const builder = Test.createTestingModule({ imports: [HttpAppModule] });
@@ -45,7 +45,7 @@ export async function createHttpApp(
   });
 
   if (gateway) {
-    builder.overrideProvider(PaymentGateway).useValue(gateway);
+    builder.overrideProvider(StripeApi).useValue(gateway);
   }
 
   if (queries) {

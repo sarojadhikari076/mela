@@ -11,7 +11,13 @@ import { Clock } from '#core/time/clock.js';
 
 import { HoldsService } from '../../inventory/index.js';
 import { OrdersRepository, refundedStatus, reversedStatus } from '../../orders/index.js';
-import { PaymentGateway, RefundRefusedError } from '../../payments/index.js';
+import {
+  PaymentProviders,
+  placeOf,
+  RefundRefusedError,
+  storedPayment,
+  type PaymentRef,
+} from '../../payments/index.js';
 import { PromoRedemptionsRepository } from '../../promotions/index.js';
 import { TicketsRepository } from '../../ticketing/index.js';
 import { RefundsRepository } from '../infrastructure/refunds.repository.js';
@@ -21,14 +27,14 @@ export const ORDER_REFUNDED_TOPIC = 'order.refunded';
 /** Long enough for the request that made a refund to have finished with it. */
 const STALE_AFTER_MS = 60_000;
 /**
- * How long a refund Stripe has never acknowledged is sent again. Stripe remembers an idempotency
- * key for 24 hours, and after that the same request would be a second refund, so the sweeper
- * stops well inside it and the organiser is told to try again.
+ * How long a refund the provider has never acknowledged is sent again. Stripe remembers an
+ * idempotency key for 24 hours, and after that the same request would be a second refund, so the
+ * sweeper stops well inside it and the organiser is told to try again.
  */
 const GIVE_UP_AFTER_MS = 12 * 60 * 60 * 1000;
-const NEVER_CONFIRMED = 'Stripe didn’t confirm this refund. No money has moved, so try it again.';
+const NEVER_CONFIRMED = 'This refund was never confirmed. No money has moved, so try it again.';
 const TRANSACTION_OPTIONS = { maxWait: 30_000, timeout: 30_000 };
-const STRIPE_REASONS: Partial<
+const PROVIDER_REASONS: Partial<
   Record<string, 'requested_by_customer' | 'duplicate' | 'fraudulent'>
 > = {
   REQUESTED_BY_CUSTOMER: 'requested_by_customer',
@@ -47,8 +53,9 @@ export function capacityOf(lines: { poolIds: string[]; quantity: number }[]) {
 
 /**
  * The second half of the saga in doc 07. The request, the webhook and the sweeper can all arrive
- * here, in any order and more than once. Each settles against Stripe's answer, and only the first
- * to change a refund's status does anything.
+ * here, in any order and more than once. Each settles against the provider's answer, asked of the
+ * provider and account the order was paid through, and only the first to change a refund's status
+ * does anything.
  */
 @Injectable()
 export class RefundSettlement {
@@ -61,7 +68,7 @@ export class RefundSettlement {
     private readonly tickets: TicketsRepository,
     private readonly holds: HoldsService,
     private readonly redemptions: PromoRedemptionsRepository,
-    private readonly gateway: PaymentGateway,
+    private readonly providers: PaymentProviders,
     private readonly audit: AuditLog,
     private readonly cls: ClsService,
     private readonly clock: Clock,
@@ -69,18 +76,16 @@ export class RefundSettlement {
   ) {}
 
   /** Keyed on the refund, so sending it again can't refund twice. */
-  async submit(refund: Refund, paymentIntentId: string, accountId: string): Promise<void> {
+  async submit(refund: Refund, payment: PaymentRef): Promise<void> {
     try {
-      const { id, ...outcome } = await this.gateway.createRefund({
+      const { id, ...outcome } = await this.providers.get(payment.provider).createRefund(payment, {
         refundId: refund.id,
-        accountId,
-        paymentIntentId,
         amountMinor: refund.amountMinor,
-        refundApplicationFee: refund.includeFees,
-        reason: STRIPE_REASONS[refund.reason] ?? null,
+        includesFee: refund.includeFees,
+        reason: PROVIDER_REASONS[refund.reason] ?? null,
       });
 
-      await this.refunds.setStripeId(refund.id, id);
+      await this.refunds.setProviderId(refund.id, id);
       await this.settle(refund.id, outcome);
     } catch (error) {
       if (error instanceof RefundRefusedError) {
@@ -88,8 +93,12 @@ export class RefundSettlement {
         return;
       }
 
-      // It may or may not have reached Stripe, so it stays pending for the sweeper to send again.
-      this.logger.error({ refundId: refund.id, err: error }, 'Refund not confirmed by Stripe');
+      // It may or may not have reached the provider, so it stays pending for the sweeper to send
+      // again.
+      this.logger.error(
+        { refundId: refund.id, err: error },
+        'Refund not confirmed by its provider',
+      );
     }
   }
 
@@ -174,7 +183,7 @@ export class RefundSettlement {
     await writeOutboxEvent(transaction, ORDER_REFUNDED_TOPIC, { refundId: refund.id });
   }
 
-  /** Stripe can fail a refund after calling it a success, when the bank turns it down. */
+  /** A provider can fail a refund after calling it a success, when the bank turns it down. */
   private async fail(
     transaction: Prisma.TransactionClient,
     order: LockedOrder,
@@ -184,7 +193,7 @@ export class RefundSettlement {
     const data = {
       status: 'FAILED' as const,
       finishedAt: this.clock.now(),
-      failureReason: failureReason ?? 'Stripe couldn’t return this money.',
+      failureReason: failureReason ?? 'The payment provider couldn’t return this money.',
     };
     const wasPending = await this.refunds.finish(transaction, refund.id, 'PENDING', data);
     const hadSucceeded =
@@ -259,26 +268,32 @@ export class RefundSettlement {
     );
   }
 
-  /** Read from Stripe every time, so it's a total and repeating it can't add up wrongly. */
+  /** Read from the provider every time, so it's a total and repeating it can't add up wrongly. */
   private async feeRefundedFor(refund: Refund): Promise<number> {
     const order = await this.orders.find(refund.orderId);
+    const payment = order && storedPayment(order);
 
-    return order?.stripeAccountId && order.paymentIntentId
-      ? this.gateway.applicationFeeRefunded(order.stripeAccountId, order.paymentIntentId)
-      : 0;
+    return payment ? this.providers.get(payment.provider).feeRefunded(payment) : 0;
   }
 
-  /** From a webhook, which says only that something changed. Stripe is asked what. */
-  async fromStripe(accountId: string, stripeRefundId: string): Promise<void> {
-    const refund = await this.refunds.findByStripeId(stripeRefundId);
+  /**
+   * From a webhook, which says only that something changed, so the provider is asked what. The
+   * report must name the provider and account the order was paid through, or it changes nothing.
+   */
+  async fromProvider(report: PaymentRef): Promise<void> {
+    const refund = await this.refunds.findByProviderId(report.reference);
     const order = refund && (await this.orders.find(refund.orderId));
+    const payment = order && storedPayment(order);
 
-    // A refund made in Stripe's own dashboard isn't ours, and a late payment's isn't either.
-    if (!refund || order?.stripeAccountId !== accountId) {
+    // A refund made in the provider's own dashboard isn't ours, and a late payment's isn't either.
+    if (!refund || !payment || placeOf(payment) !== placeOf(report)) {
       return;
     }
 
-    await this.settle(refund.id, await this.gateway.retrieveRefund(accountId, stripeRefundId));
+    await this.settle(
+      refund.id,
+      await this.providers.get(payment.provider).retrieveRefund(payment, report.reference),
+    );
   }
 
   /**
@@ -303,16 +318,16 @@ export class RefundSettlement {
 
   private async sweepOne(refund: Refund, now: Date): Promise<void> {
     const order = await this.orders.find(refund.orderId);
-    const { stripeAccountId: accountId, paymentIntentId } = order ?? {};
+    const payment = order && storedPayment(order);
 
-    if (!accountId || !paymentIntentId) {
+    if (!payment) {
       return;
     }
 
-    if (refund.stripeRefundId) {
+    if (refund.providerRefundId) {
       await this.settle(
         refund.id,
-        await this.gateway.retrieveRefund(accountId, refund.stripeRefundId),
+        await this.providers.get(payment.provider).retrieveRefund(payment, refund.providerRefundId),
       );
       return;
     }
@@ -322,6 +337,6 @@ export class RefundSettlement {
       return;
     }
 
-    await this.submit(refund, paymentIntentId, accountId);
+    await this.submit(refund, payment);
   }
 }
