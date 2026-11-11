@@ -217,12 +217,33 @@
   }
 
   /*
-   * Below the drag handle when there is one. A handle is `py-3` around a 5px bar, so the header
-   * starts about 29px down and its heading centres at 43px; the cross follows it rather than
-   * sitting on top of the grip.
+   * **Under a drag handle, the heading and the cross share one line, close to the grip.** HeroUI
+   * pads the handle `py-3` around its 5px bar and the header `pt-4` below that, which leaves the
+   * heading's line 19px under the cross and a band of nothing above the title. The handle keeps
+   * only its top padding, so the bar stays where it was, and the header starts `pt-2` after it:
+   * the 28px heading then spans 25 to 53px, centred at 39px, and the 24px cross is placed to centre
+   * on the same line.
    */
+  .sheet__dialog > .sheet__handle {
+    @apply pb-0;
+  }
+
+  .sheet__dialog:has(> .sheet__handle) .sheet__header {
+    @apply pt-2;
+  }
+
   .sheet__dialog:has(> .sheet__handle) > .sheet__close-trigger {
-    @apply top-7;
+    @apply top-6.75;
+  }
+
+  /*
+   * **The last thing in a sheet keeps clear of the edge.** HeroUI ends a footer `pb-4` and a body
+   * `pb-2`, so a form whose button is in the body sits 8px off the bottom of the screen. Both end
+   * 24px up, or above the home indicator where a phone reserves more.
+   */
+  .sheet__footer,
+  .sheet__dialog > .sheet__body:last-child {
+    padding-bottom: max(calc(var(--spacing) * 6), env(safe-area-inset-bottom, 0px));
   }
 
   /*

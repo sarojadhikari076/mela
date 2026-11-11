@@ -73,6 +73,7 @@ secrets by hand (doc 20).
 Newest first. Keep the last three. `git log` is the full record.
 
 - Phase N slices 1 to 3a: one currency per event, totals per currency, fees and NPR. 430 to 432.
+  Phone sheets: the title shares the cross's line, and the last thing ends 24px up (doc 04).
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
 - Whole-repository pass: database keys, rate limits, mismatched payments, query budgets, file
   splits, tooltips and focus, security headers, comments that state the rule. 413 to 425.

@@ -573,6 +573,9 @@ Plain, warm, human. Write "Your card was declined. Try another card or contact y
 - **A phone sheet has a drag handle**, and it is the affordance, not the mechanism: touch
   dismissal is React Aria's native scroll snapping and works without it. A sheet against the right
   edge of a desktop is not dragged, so it doesn't pretend to be.
+- **Under the handle, the title and the cross share one line**, close to the grip, and the last
+  thing in any sheet ends 24px up, or above a phone's home indicator. `theme.css` holds both,
+  measured in its comment.
 - Status never shown by colour alone, and never on two lines: `.chip` is `nowrap` here, because
   HeroUI lets a pill wrap and a wrapped pill is a blob (decision 391).
 - **Alignment is set by the container, not the component.** HeroUI's `Paragraph`, `Heading` and
