@@ -18,6 +18,11 @@ decision in doc 14 if it changes the design.
 | Payment plan default disputes | Medium | High | Clear terms before purchase, and reminders |
 | Seating grows out of control | Medium | High | Generator-based builder only, with a fixed scope |
 | Organisers don't switch | High | High | Talk to organisers early, and start with the design partner |
+| Collecting Nepali buyers' money may need a Nepal Rastra Bank licence | Medium | Critical | A Nepali lawyer's written view before Phase N takes real money (decision 427). The payment-provider seam keeps an organiser's own merchant account possible if the answer is no |
+| Wallet apps bundle tickets with cashback and exclusive deals, so Nepali organisers stay with them | High | High | Every wallet in one checkout, trust and door tools, with the wallets as partners. Start with club and gig organisers, not stadium events (doc 02) |
+| Revenue per ticket in Nepal is thin: about NPR 35 kept on an NPR 1,200 ticket | High | Medium | The diaspora at about NPR 148 a ticket, event services, the later layers, and costs at Nepali levels (doc 01) |
+| Nepal's rules for online platforms are new and still moving: the E-commerce Act 2081, the ICT minimum standards and a draft directive | Medium | High | Register early, and build records kept five years, e-invoices for cash and a complaints desk into Phase N (doc 02) |
+| Unrest, curfews or a platform block cancel events or cut off promotion, as in September 2025 | Medium | Medium | Cancel, refund or reschedule a whole event in one action, and reach buyers by SMS and Mela's own pages rather than one social platform |
 | Solo operator unavailable on an event day | Medium | High | Runbooks, alerts, self-service, event-day cover plan |
 | Rate limits count everyone as one client if the API cannot see the real IP behind the host's proxy | High at the release gate | High | `TRUSTED_PROXIES` decides it for Express and Better Auth together (decision 279), and with nothing set no forwarded address is believed. Set it for the host's proxy chain at the release gate, and prove on staging that two phones get separate sign-in limits |
 | An account can lose its capabilities after publishing, so a live event could take money it cannot pay out | Medium | High | Publishing checks once; checkout checks the stored status again when a paid checkout is created and before each payment. Kept fresh by webhooks and an hourly refresh |
@@ -42,7 +47,7 @@ decision in doc 14 if it changes the design.
 | ESLint 9 no longer gets support | Medium | Low | Lint runs locally and in CI only, so nothing ships to users. Move to 10 when the `eslint-config-next` plugins accept it |
 | `@hey-api/openapi-ts` is still 0.x, so upgrades can break generated code | Medium | Low | Pinned exactly, and the generated output sits behind `packages/api-client`, so a change stays in one package |
 | Per-customer promo limits count email addresses, so one person with two addresses gets two uses | High | Low | Accepted. Doc 03 asks for a customer limit, not identity checks, and total uses cap the loss |
-| The platform console totals every sale as GBP, so a second currency would report wrong figures | Low | Medium | `platform-sales.ts` holds `const CURRENCY = 'GBP'`, while a ticket type carries its own currency and `basket.ts` already reads it. Nothing is wrong today because everything is priced in GBP -- which is also why the deployed demo prices a Kathmandu event in GBP rather than NPR, where the catalogue would have looked right and the console's totals would not. Found while seeding that demo. It belongs with the Nepal question below: a second currency is a reporting problem as well as a payments one |
+| The platform console totals every sale as GBP, so a second currency would report wrong figures | Low | Medium | `platform-sales.ts` holds `const CURRENCY = 'GBP'`, while a ticket type carries its own currency and `basket.ts` already reads it. Nothing is wrong today because everything is priced in GBP -- which is also why the deployed demo prices a Kathmandu event in GBP rather than NPR, where the catalogue would have looked right and the console's totals would not. Found while seeding that demo. Fixing it is the first slice of doc 12's Phase N (decision 428): a second currency is a reporting problem as well as a payments one |
 | The seed holds a weak shared test password, and the repository goes public | Low | Low | The seed refuses to run except in development against a local database. A gitleaks scan of the whole history found no secrets, and CI scans the full history on every push |
 | Anyone can check whether an email has an account, because sign-up says it is taken | Medium | Low | Accepted until email verification exists, when sign-up can answer the same way either way. Rate limited meanwhile |
 | Removed and replaced images count towards an event's 200 for up to 30 days | Low | Low | The sweep removes unfinished uploads after a day and unused images after 30 (decision 283). Set a one-day expiry rule on the R2 uploads bucket at the release gate as a second guard |
@@ -63,6 +68,9 @@ decision in doc 14 if it changes the design.
 | Reserved seating is worth including at launch | Ask each organiser interviewed | M2, with an option to defer |
 | A web scanner is good enough outdoors | Test at the first real event | M2 |
 | 1,000 concurrent buyers is a meaningful target | Compare with the design partner's busiest on-sale | Phase 4 |
+| Nepali organisers will leave the wallets and Facebook for every wallet in one checkout, refunds and door tools | Interview 30 organisers, then doc 12's MN exit test | Phase N |
+| A 5% all-in fee is acceptable in Nepal | Pricing conversations in the same interviews | Phase N |
+| Diaspora organisers will leave Eventbrite, Moshtix and bank transfers | 10 interviews, then three organisers selling | Phase N |
 
 ## Open questions
 
@@ -72,6 +80,9 @@ decision in doc 14 if it changes the design.
 |---|---|---|
 | 🔴 Trademark clearance for "Mela" in classes 35, 41 and 42 across the UK, EU and Nepal. Desk research cannot settle it, and the word being an ordinary noun for a gathering is exactly why: a term that describes the goods is a weak mark. There are 1,435 UK Companies House matches and a dissolved MELA EVENTS LTD | Solicitor or trademark attorney | Before the name is used publicly |
 | 🔴 Trading entity: limited company or sole trader. The legal pages name no company until it exists | Saroj, with an accountant | Before M2 |
+| 🔴 May Mela collect Nepali buyers' payments and pay organisers out, or does that need a Nepal Rastra Bank licence? Decision 427 assumes it may. Also: must Nepali buyers' personal data be hosted in Nepal under the ICT minimum standards? | Nepali lawyer | Before Phase N takes real money |
+| 🔴 Which companies does Mela need? The working idea is to keep a UK company for Stripe and the diaspora, and add a Nepal Pvt Ltd for local wallets. What happens to the UK company's tax residency and VAT once its director lives in Nepal, and will Stripe accept a representative who lives abroad? The 2083/84 budget's reported 50% exemption on IT export income may make the Nepal company the engineering arm | Saroj, with a UK and a Nepali accountant | The UK accountant before the owner moves; the Nepali one in Phase N's ground work |
+| Who files entertainment tax on tickets, and at what rate, in each municipality? Kathmandu reportedly charges 5% on cinema tickets and 3% at some venues; concerts are unclear | Nepali accountant | Phase N's exit test |
 | 🔴 Are the refund policy options and the wording "You must refund everyone if you cancel" right for UK consumer law, including the "No refunds" option? | Solicitor | Before M3 |
 | 🔴 Must a buyer get the booking fee back on a refund, and when does an order cancelled without a refund breach their rights? The dashboard leaves both to the organiser (decisions 197 and 198) | Solicitor | Before M2 |
 | 🔴 Does collecting health-related answers need more controls, and is 30 days after the event the right retention period? See decision 082 | Solicitor | Before M3 |
@@ -99,10 +110,14 @@ decision in doc 14 if it changes the design.
 | iOS Safari's camera and storage in an installed web app are less reliable than Chrome's, and Safari can clear a site's storage after seven days unused | Owner | Before the first real event |
 | Which real event is the alpha? | Saroj | Phase 2 |
 | When does the design partner's 2028 on-sale begin? | Saroj, with the organiser | Before M3 |
-| **Nepal is a payments problem wearing a branding problem.** Stripe does not operate in Nepal, so Connect cannot settle there at all; the market runs on eSewa, Khalti and ConnectIPS. Expanding means a second payment provider behind the same checkout and payout model, not a translation pass. Nothing in the architecture assumes Stripe is the only provider, but nothing proves it either | Saroj + Claude | Before any Nepal work |
 
 ### Recently closed
 
+- **Nepal is a payments problem wearing a branding problem.** Stripe does not operate in Nepal, so
+  Connect cannot settle there. Decisions 426 to 428 settle the direction: doc 12's Phase N puts a
+  payment-provider seam behind the same checkout and payouts, adds Khalti, eSewa, QR and
+  ConnectIPS, and starts with currency-correct totals. Whether Mela may hold the money is the open
+  question above.
 - **The licence** is AGPL-3.0, in `LICENSE` at the repository root (decision 021).
 - **A rate limit could be slipped entirely** by varying the session cookie, because the tracker
   read it without verifying it. It now verifies the cookie's own HMAC (decision 364), and

@@ -655,6 +655,9 @@ These do not block local development. Each is needed at the point shown.
 
 | Needed | When |
 |---|---|
+| See a UK accountant about the UK company's tax residency and VAT once you live in Nepal, and confirm Stripe accepts a representative who lives abroad (doc 16) | Before you move to Nepal |
+| A Nepali lawyer's written view on collecting buyers' money (decision 427) and on hosting data in Nepal (doc 16) | Before Phase N takes real money |
+| Phase N's ground work (doc 12): the Nepal company, PAN, VAT and e-commerce registration; merchant agreements and written fee quotes from Khalti, eSewa, a Fonepay or NepalPay bank and ConnectIPS; interviews with 30 organisers in Nepal, 10 abroad and 5 venues; a trademark search in Nepal | Phase N |
 | A Stripe test-mode Connect account on the seeded organisation, so a paid checkout can be seen at all (doc 17) | Now |
 | Google OAuth client id and secret, in `.env` (doc 17) | Google sign-in, now |
 | Buy `melatickets.co.uk` and do step 7 of `runbooks/domain-setup.md` | At launch — the owner's call (decision 388) |

@@ -13,8 +13,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **A second, whole-repository quality pass is under way**, at the owner's request. Doc 18 holds
-what the first settled; nothing it rejected is reopened. **Pushed through 422; 423 to 425 are
-committed, not pushed.**
+what the first settled; nothing it rejected is reopened. **Pushed through 425; 426 to 429,
+docs only, are committed, not pushed.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
   Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
@@ -43,9 +43,10 @@ dashboard 174 of 174, then 172 on a rerun, the `issues.spec.ts` flake (doc 20 ha
 
 **Then work down doc 20's "Found by the whole-repository pass"**: the API group, then contracts.
 
-Behind it, as before: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser,
-then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and Apple Mail, LCP. **Going public
-waits on the name** (doc 16).
+Behind it: **doc 12's Phase N, Nepal and Nepalis abroad** (426 to 429), now before payment plans;
+its first slice makes totals currency-correct. Still open: `issues.spec.ts`, **the oversell gate**
+(2FA off on a deployed organiser, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and
+Apple Mail, LCP. **Going public waits on the name** (doc 16).
 
 ## The deployment
 
@@ -62,9 +63,8 @@ secrets by hand (doc 20).
 
 ## Local data and test data
 
-- `pnpm db:seed` fills the dev database: 4 organisations, 5 role accounts, 3 Riverside events,
-  each full, partial or empty so every screen is seen in each state (19). **The deployed database
-  is separate.**
+- `pnpm db:seed`: 4 organisations, 5 role accounts, 3 Riverside events, each full, partial or
+  empty so every screen is seen in each state (19). **The deployed database is separate.**
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
   **`pnpm db:reset` restores the seed, taking anything made by hand with it.**
 
@@ -72,8 +72,8 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
+- Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
 - Whole-repository pass: database keys, rate limits, mismatched payments, query budgets, file
   splits, tooltips and focus, security headers, comments that state the rule. 413 to 425.
 - Found why CI went red on the sheets push and fixed it: a live beat no longer throws away a
   navigation the person asked for. 412.
-- A **page rail** under the header says a page is coming. 411.

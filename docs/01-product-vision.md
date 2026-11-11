@@ -12,6 +12,22 @@ The ticketing platform independent organisers actually enjoy using, and the fair
 **that** handles the hard parts of festival sales — add-ons, capacity limits and door operations today, payment plans at doc 12's Phase 5 —\
 **unlike** high-fee marketplaces that own the customer, or low-fee tools that stop at the basics.
 
+**In Nepal and for Nepalis abroad** (decision 426):
+
+**For** organisers of Nepali concerts, club nights, festivals and community events, in Kathmandu or in Sydney, London and Tokyo,\
+**who** sell today through Facebook posts, a wallet QR code and paper tickets at the counter,\
+**Mela** is the trusted way to sell and buy tickets\
+**that** takes every wallet and bank app in one checkout, never oversells, refunds when an event is cancelled, and works at a door with no signal,\
+**unlike** wallet apps that sell only to their own users, or generic tools that know nothing about Nepali buyers.
+
+## Markets
+
+| Market | Buyers pay with | Status |
+|---|---|---|
+| **Nepal** | Khalti, eSewa, any bank app through Fonepay or NepalPay QR, and ConnectIPS, in NPR | First, from doc 12's Phase N. Mela collects and pays organisers out (decision 427, pending legal advice) |
+| **Nepalis abroad** | Cards and wallets through Stripe, in AUD, USD, JPY, GBP and other local currencies | Alongside Nepal from the start. It needs little new code, and a ticket earns about four times what a Kathmandu ticket does (doc 02) |
+| **UK** | Cards, Apple Pay and Google Pay through Stripe | Built. The design partner below is unchanged |
+
 ## Goals
 
 | Goal | How we will know |
@@ -20,6 +36,7 @@ The ticketing platform independent organisers actually enjoy using, and the fair
 | Buyers finish checkout | Mobile checkout in under 90 seconds, with completion tracked from launch |
 | It is reliable under pressure | Zero oversells, and on-sale load targets met in published test results |
 | It earns real usage | 10 organisers and £50k of ticket sales after launch |
+| It works in Nepal | A real Kathmandu event sells 200 or more tickets through local wallets and pays its organiser in NPR (doc 12's MN) |
 | It proves senior capability | Public repo, case study and test results that hold up in interviews |
 
 The usage numbers are targets to steer by. They are not forecasts.
@@ -33,6 +50,9 @@ The usage numbers are targets to steer by. They are not forecasts.
 | **Community or charity organiser** | Free or low-cost events, simple check-in, donations | Most tools feel heavy and expensive |
 | **Buyer** | Trust, clear prices, Apple Pay, easy ticket access | Surprise fees, and tickets lost in email |
 | **Door staff** | A fast scanner that works with poor signal | Unreliable festival-site connectivity |
+| **Nepali promoter or venue** | Every wallet at checkout, sales through outlets, agents and the gate, early cash for artist advances, and a door that copes with a crowd | Sells through Facebook and a QR code, checks payment screenshots by hand, and prints tickets that can be faked |
+| **Nepali buyer** | Their own wallet, a phone number instead of email, the ticket by SMS, Nepali, and a refund that arrives | Fake or oversold tickets, and refunds that never come |
+| **Diaspora organiser** | A samaj, a student society or a tour promoter: local currency, a fair fee, pages in Nepali | Generic tools with high fees, or bank transfers tracked in a spreadsheet |
 
 ## Wedge and expansion
 
@@ -40,11 +60,20 @@ The usage numbers are targets to steer by. They are not forecasts.
 2. **Expand:** the same tools serve conferences, club nights, workshops and seated venues.
 3. **Later:** recurring events, memberships, multi-currency and EU expansion.
 
+In Nepal and abroad (decision 426):
+
+1. **Wedge:** Kathmandu's independent live music and nightlife scene of club gigs, album launches, comedy and college fests, at 200 to 2,500 people and NPR 500 to 3,000 a ticket. They run every week and their buyers pay by wallet. Stadium events wait until Mela has a track record. Abroad, the wedge is Nepali artists' tours and samaj events.
+2. **Then the one-stop vision, one layer at a time.** Each layer must be useful on its own and bring traffic to the next.
+   - **Sell:** tickets, the door and NPR payouts (doc 12's Phase N)
+   - **Gather:** city pages, following artists and venues, and tours listed at home and abroad
+   - **Celebrate:** invitations, RSVPs and QR guest entry for weddings, bratabandha, pasni and other family functions
+   - **Hire:** galleries for photographers, and bookings for artists and vendors. This becomes a marketplace only once the other layers bring traffic
+
 ## Differentiators
 
-This is the strategy, not the build state. Of the seven below, **3, 4 and 5 are built**; 1 is doc
-12's Phase 5, 6 is after launch, and 2 and 7 are properties of what exists. Doc 00's table and
-`STATUS.md` say what is in the code.
+This is the strategy, not the build state. Of the ten below, **3, 4 and 5 are built**; 1 is doc
+12's Phase 5, 6 is after launch, 8 to 10 are Phase N, and 2 and 7 are properties of what exists.
+Doc 00's table and `STATUS.md` say what is in the code.
 
 1. **Payment plans built in.** Deposits, schedules, retries and clear buyer self-service, all configured by the organiser.
 2. **All-in pricing by default.** Compliance becomes a selling point.
@@ -53,6 +82,9 @@ This is the strategy, not the build state. Of the seven below, **3, 4 and 5 are 
 5. **Door tools that survive bad signal.** Offline-tolerant scanning.
 6. **Fan-friendly resale.** Face-value transfers and waitlists come after launch, ahead of the planned UK resale cap.
 7. **Quality.** A modern, fast, accessible product that feels a generation newer than the incumbents.
+8. **Every Nepali wallet in one checkout.** No wallet app can offer this, because none will put a rival at its checkout.
+9. **Nepali first.** Nepali language, Bikram Sambat dates, lakh and crore, and tickets sent to a phone.
+10. **One artist, every city.** The same platform sells a Kathmandu show in NPR and the tour abroad in local currency.
 
 ## Business model
 
@@ -68,6 +100,23 @@ This is a hypothesis to test with early organisers.
 On a £20 ticket the Standard fee is 65p, or 3.25%, before processing. That sits below most percentage-based platforms and close to flat per-ticket tools, while including festival features.
 
 Organisers choose whether to absorb the fee or pass it to the buyer. Either way, the buyer sees one all-in price from the first screen.
+
+### Nepal and the diaspora
+
+Also a hypothesis, from doc 02's research:
+
+| Plan | Price | Notes |
+|---|---|---|
+| Free events | Free | As in the UK |
+| Nepal standard | 5% per paid ticket, including payment processing | One all-in number. Wallet fees appear to be 1.5 to 3% |
+| First event | No platform fee, processing only | To win organisers from the wallets and Facebook |
+| Event services | Priced per event | A door team and scanner phones for big shows |
+| Diaspora | The Standard plan, in local currency | Plus a community rate for registered samaj and charities |
+
+On an NPR 1,200 ticket Mela keeps about NPR 35 after the wallet and an SMS. On a £30 diaspora
+ticket the Standard plan keeps about NPR 148. Per-ticket revenue in Nepal is thin, so the business
+needs volume there, the diaspora's higher-value tickets, and the later layers. Nepal's ICT minimum
+standards bar charging anything once a price is confirmed, which all-in pricing already meets.
 
 ## Design partner
 
@@ -92,4 +141,5 @@ The plan is to onboard it for its **2028** sales cycle, after its August 2027 ev
 - Our own payment processing or crypto
 - A generic event-management suite for agendas, speakers and exhibitors
 - A social network for fans
+- A marketplace for artists and vendors before tickets bring the traffic. The Hire layer comes last
 - Dynamic surge pricing, which conflicts with the fair-pricing position

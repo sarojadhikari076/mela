@@ -1,6 +1,6 @@
 # 00. Start Here
 
-Mela is a self-serve ticketing platform for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices. The differentiator the roadmap is aimed at is the one cheap tools rarely do well: real payment plans (doc 12, Phase 5 — not built yet).
+Mela is a self-serve ticketing platform for festivals and independent events. Organisers set up an event, connect Stripe and start selling in minutes. Buyers get a fast checkout with honest, all-in prices. The differentiator the roadmap is aimed at is the one cheap tools rarely do well: real payment plans (doc 12, Phase 5 — not built yet). Its first market is now Nepal and Nepalis abroad, alongside the UK (decision 426), so doc 12's Phase N, which adds Nepal's wallets, NPR, Nepali and more currencies, comes before payment plans.
 
 **The `docs/` folder in this repository is the single source of truth for people and AI.** Check the relevant doc before planning or working on any feature, and update it in the same commits as the change. There is no other copy of these docs.
 
@@ -41,9 +41,9 @@ what phase it's in and what comes next. Docs 19 and 20 hold the detail it points
 
 | Area | Decision |
 |---|---|
-| Product | Self-serve multi-organiser SaaS, UK-first |
+| Product | Self-serve multi-organiser SaaS. First market: Nepal and Nepalis abroad, alongside the UK (decisions 426 to 429) |
 | Built today | Core ticketing end to end: events, tickets, capacity pools, options, promo codes, checkout, orders, refunds, guest lists, attendee reports, the door scanner, the platform console, and a buyer's own data export and erasure |
-| Planned for the first release | **Payment plans** (doc 12, Phase 5), **reserved seating** (Phase 6), and **public discovery and the AI assistant** (Phase 7). None of the three exists in the code: payment plans appear only in marketing copy, correctly marked "Coming soon". Discovery is partly there — an event is listed on the home page once its organiser asks and staff approve — while browse, filters and search are not |
+| Planned for the first release | **Nepal and the diaspora** (doc 12, Phase N): Khalti, eSewa, QR and ConnectIPS behind the same checkout, NPR, Nepali, SMS tickets and more currencies. Then **payment plans** (Phase 5), **reserved seating** (Phase 6), and **public discovery and the AI assistant** (Phase 7). None of the four exists in the code: payment plans appear only in marketing copy, correctly marked "Coming soon". Discovery is partly there — an event is listed on the home page once its organiser asks and staff approve — while browse, filters and search are not |
 | Check-in | Installable web scanner (PWA) at launch, native Expo app afterwards |
 | Monorepo | pnpm + Turborepo |
 | Frontend | Next.js 16, React 19, HeroUI 3, Tailwind 4 |
@@ -51,7 +51,7 @@ what phase it's in and what comes next. Docs 19 and 20 hold the detail it points
 | Database | PostgreSQL with Prisma 7 |
 | Queue and cache | Redis with BullMQ |
 | Auth | Better Auth, session cookies, organisations and roles |
-| Payments | Stripe Connect, Accounts v2, direct charges with an application fee |
+| Payments | Stripe Connect, Accounts v2, direct charges with an application fee. In Nepal, local wallets and QR, with Mela collecting and paying organisers out in NPR (Phase N, decision 427, pending legal advice) |
 | Hosting | Managed containers plus Vercel, about £30-60 a month to start |
 | Language | TypeScript 6 |
 | Versions | Newest stable set that works together, with no workarounds. See doc 05 |

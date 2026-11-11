@@ -30,6 +30,7 @@ flowchart LR
 |---|---|
 | **M1: Demo slice** | End-to-end purchase working locally in Stripe test mode. Ready to demo |
 | **M2: Private alpha** | Core product complete, and a small real event has run on it |
+| **MN: First Nepali event** | A real Kathmandu event sells 200 or more tickets through local wallets, scans at the door, and pays its organiser in NPR |
 | **M3: Public launch** | Self-serve sign-up is open, with all first-release features |
 | **M4: Design partner** | The festival is onboarded for its 2028 on-sale. Confirm the date with them |
 
@@ -43,10 +44,14 @@ flowchart LR
 | 3 | Buyer experience and operations | |
 | Release gate | First push, CI and staging | **M2** |
 | 4 | Door, guest lists, reporting | |
+| N | Nepal and the diaspora | **MN** |
 | 5 | Payment plans | |
 | 6 | Reserved seating | |
 | 7 | Discovery and AI assistant | |
 | 8 | Hardening and launch preparation | **M3** |
+
+Phase N comes after Phase 4 and before Phase 5 (decision 428). It has a letter rather than a number
+so that Phases 5 to 8, which other docs cite, keep their numbers.
 
 ---
 
@@ -162,12 +167,51 @@ Everything stayed local until the MVP was built end to end — the feature set o
 - [x] Live updates in the dashboard: sales, holds, refunds, arrivals and event changes appear without a reload (doc 14, decisions 225 to 231)
 - [x] Guest lists: manual and CSV with preview and validation (doc 14, decisions 235 to 243)
 - [x] Attendee issue reports: lost and found, safety, accessibility and other problems, with an Issues inbox, threads, internal notes, assignment and linked lost and found items (built ahead of this phase at the owner's request)
-- [ ] Box office sale mode
+- [ ] Box office sale mode (built in Phase N, which needs it for Nepal's counters and gates)
 - [ ] Reporting read models
 - [ ] Sales, promo and financial reports
 - [ ] Attendee messaging
 
 **Exit test:** a test event admits 100 simulated scans in airplane mode and syncs correctly.
+
+## Phase N: Nepal and the diaspora
+
+Decisions 426 to 429. Nepal and Nepalis abroad come first, alongside the UK, so this phase comes
+before payment plans. Doc 02 has the research, doc 01 the positioning and doc 03 the requirements.
+The diaspora half runs on the Stripe stack that exists, so it goes alongside the Nepal half.
+
+**Ground work** (the owner's, with advisers; doc 20 lists what is waiting)
+
+- [ ] Interviews: 30 organisers in Nepal, 10 abroad and 5 venues, and ten events watched from the door
+- [ ] The Nepal company, PAN and VAT, and registration on the e-commerce portal
+- [ ] Merchant agreements with written fee quotes: Khalti, eSewa, Fonepay or NepalPay QR through a bank, and ConnectIPS
+- [ ] A Nepali lawyer's written view on collecting buyers' money (decision 427) and on hosting data in Nepal
+- [ ] A trademark search in Nepal (decision 429)
+
+**Shared foundation**
+
+- [ ] Currency-correct totals: the platform console and reports add each currency separately. This is the first slice, because it unblocks NPR and the diaspora's currencies together
+- [ ] A payment-provider seam behind checkout, refunds, reconciliation and payouts, with Stripe as the first provider. It keeps room for an organiser's own merchant account, in case decision 427 changes
+
+**Nepal**
+
+- [ ] Khalti, eSewa, Fonepay or NepalPay dynamic QR, and ConnectIPS
+- [ ] NPR throughout, with lakh and crore grouping
+- [ ] Checkout with a phone number and a one-time code, and tickets by SMS with WhatsApp and Viber links
+- [ ] Nepali language, and Bikram Sambat dates beside AD
+- [ ] Organiser identity checks, NPR payouts, holds for new organisers and advances for trusted ones
+- [ ] Box office sale mode: cash and QR at the door, allocations for outlets and agents, printable QR tickets
+- [ ] PAN and VAT e-invoices, an entertainment-tax report, the refund policy and a complaints desk
+
+**Diaspora**
+
+- [ ] Prices and payouts in AUD, USD, JPY, CAD and other Stripe currencies
+
+**MN exit test:** a real Kathmandu event sells 200 or more tickets through local wallets, scans at
+the door, and pays its organiser in NPR, with no manual fixes in the database. Alongside it, three
+diaspora organisers in two countries sell on Mela.
+
+After the exit test, hire one Kathmandu-based operations and sales person (decision 426).
 
 ## Phase 5: Payment plans
 
@@ -203,6 +247,14 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 - [x] Event listing opt-in, moderation queue (an organiser asks to be listed and staff approve it, and an event is listed only with both, by decisions 274 and 307)
 - [x] Structured data, sitemaps, Open Graph images
 
+**Nepal and the diaspora** (doc 03's should-haves, decision 428)
+
+- [ ] City pages for Kathmandu, Pokhara and diaspora cities, and following an artist, venue or organiser, with SMS or push alerts
+- [ ] Artist pages listing dates at home and abroad
+- [ ] Promoter links that track each promoter's sales and commission
+- [ ] Group and couple tickets, and club table bookings
+- [ ] A community rate for registered samaj and charities
+
 **Platform admin** (doc 03, built ahead of this phase at the owner's request)
 
 - [x] Organisation, event, person and order search across the platform
@@ -215,6 +267,7 @@ The sharpest differentiator. Keep it as robust as payments themselves.
 **AI assistant**
 
 - [ ] Draft an event from a brief, with human review
+- [ ] Draft an event from a poster image, in Nepali or English
 - [ ] Sales questions through read-only aggregate tools
 - [ ] Per-organization limits, logging, evaluation set
 
@@ -259,6 +312,7 @@ In priority order:
 4. Public API, webhooks, embeddable widget, custom domains
 5. CSV import tooling and design-partner onboarding for its 2028 sales
 6. Pro plan, Direct Debit plans, EU currencies, free-form seat maps
+7. Doc 01's later layers: invitations, RSVPs and guest entry for private functions; photographer galleries; artist and vendor bookings; livestream tickets for fans abroad
 
 ## If scope needs cutting
 
@@ -266,7 +320,7 @@ The limit is no longer how fast code can be written. It's how much can be proper
 
 1. AI sales questions, keeping event drafting
 2. Waiting room, if no launch customer needs it
-3. Box office mode
+3. Box office mode for UK events (Nepal needs it in Phase N)
 4. Discovery search and filters, keeping a simple listing
 5. Seating builder refinements
 6. Move seating to just after launch, if it threatens payment-plan quality

@@ -5,7 +5,7 @@ the milestone named; doc 12's checklists and `docs/STATUS.md` say what exists. P
 reserved seating and the AI assistant are requirements with no code behind them yet.
 
 Priority: **M** must have for launch, **S** should have, **L** later.\
-Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **M3** public launch, **Post** after launch.
+Milestones are defined in doc 12: **M1** demo slice, **M2** private alpha, **MN** first Nepali event, **M3** public launch, **Post** after launch.
 
 ## Roles
 
@@ -200,6 +200,35 @@ AI output is always a suggestion that a person reviews. It never publishes, refu
 | Transfer a ticket to a friend | S | Post |
 | Add to calendar | M | M2 |
 | Report a lost item, a found item or a problem at the event, and follow the organiser's replies by private link | M | M2 |
+
+## Nepal and the diaspora
+
+Decisions 426 to 429. The must-haves are doc 12's Phase N; doc 01 has the layers behind the later rows.
+
+| Feature | Pri | Milestone |
+|---|---|---|
+| Khalti, eSewa, Fonepay or NepalPay QR and ConnectIPS at checkout, behind the same holds and orders | M | MN |
+| Platform console and reports total each currency separately | M | MN |
+| Prices, totals, reports and payouts in NPR, written with lakh and crore grouping | M | MN |
+| Checkout with a phone number and a one-time code; tickets by SMS, with WhatsApp and Viber links | M | MN |
+| Nepali on buyer pages and in the dashboard | M | MN |
+| Bikram Sambat dates beside AD dates | M | MN |
+| Organiser identity checks and NPR bank payouts, with payouts held for new organisers | M | MN |
+| Box office: cash and QR sales in the door app, allocations for outlets and agents, printable QR tickets | M | MN |
+| PAN and VAT electronic invoices, cash sales included, and an entertainment-tax report | M | MN |
+| A refund policy, a complaints desk, and failed payments refunded within seven days | M | MN |
+| Prices and payouts in AUD, USD, JPY, CAD and other Stripe currencies | M | MN |
+| City pages for Kathmandu, Pokhara and diaspora cities | S | M3 |
+| Follow an artist, venue or organiser, with SMS or push alerts | S | M3 |
+| Artist pages listing every date, at home and abroad | S | M3 |
+| Promoter links that track each promoter's sales and commission | S | M3 |
+| Group and couple tickets, and club table bookings | S | M3 |
+| A community rate for registered samaj and charities | S | M3 |
+| Draft an event from a poster image, in Nepali or English | S | M3 |
+| Invitations, RSVPs and QR guest entry for private functions | L | Post |
+| Photographer galleries where guests find their own photos with a selfie, with consent | L | Post |
+| Artist and vendor profiles, booking requests, quotes and payment links | L | Post |
+| Livestream tickets for fans abroad | L | Post |
 
 ## Platform admin
 
