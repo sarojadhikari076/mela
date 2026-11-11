@@ -22,6 +22,12 @@ describe('paymentReturn', () => {
     expect(from('pidx=p1&status=Expired')).toBe('LEFT');
   });
 
+  it("waits for eSewa's word unless the buyer came back without paying", () => {
+    expect(from('data=eyJzdGF0dXMiOiJDT01QTEVURSJ9')).toBe('AWAITING');
+    expect(from('payment=failed')).toBe('LEFT');
+    expect(from('payment=failed?data=eyJzdGF0dXMiOiJDQU5DRUxFRCJ9')).toBe('LEFT');
+  });
+
   it('leaves a status it does not know to the API', () => {
     expect(from('pidx=p1&status=Something%20new')).toBe('AWAITING');
   });

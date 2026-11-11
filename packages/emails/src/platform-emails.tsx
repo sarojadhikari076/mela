@@ -174,3 +174,61 @@ export function renderTwoFactorResetEmail({
     />,
   );
 }
+
+type RenderRefundByHandEmailArgs = {
+  site: EmailSite;
+  /** The provider with no refund call, such as eSewa. */
+  providerName: string;
+  amount: string;
+  /** The provider's id for the payment, which its merchant portal finds it by. */
+  transactionId: string;
+  eventName: string;
+  organiserName: string;
+  checkoutId: string;
+  reason: 'SOLD_OUT' | 'NOT_ISSUED';
+};
+
+/**
+ * To Mela's support address: a buyer is owed money that only a person can send back, because the
+ * provider has no refund call (decision 437). The buyer has already been told it is on its way.
+ */
+export function renderRefundByHandEmail({
+  site,
+  providerName,
+  amount,
+  transactionId,
+  eventName,
+  organiserName,
+  checkoutId,
+  reason,
+}: RenderRefundByHandEmailArgs): Promise<RenderedEmail> {
+  return renderEmail(
+    `Refund ${amount} by hand in ${providerName}`,
+    <NoticeEmail
+      audience="organiser"
+      callout={{
+        tone: 'warning',
+        title: 'The buyer has been told it is on its way',
+        body: `${providerName} has no refund call, so nothing goes back until somebody sends it from ${providerName}'s merchant portal.`,
+      }}
+      details={[
+        { label: 'Amount', value: amount },
+        { label: `${providerName} transaction`, value: transactionId },
+        { label: 'Event', value: eventName },
+        { label: 'Organiser', value: organiserName },
+        { label: 'Checkout', value: checkoutId },
+      ]}
+      eyebrow="Refund owed"
+      footer="Sent to Mela's support address, because only Mela can send this money back."
+      heading={`Send ${amount} back through ${providerName}`}
+      paragraphs={[
+        reason === 'SOLD_OUT'
+          ? 'A buyer paid after their hold had ended, and the last of those tickets had gone by then, so no order was written.'
+          : 'A buyer paid, but the payment could not become an order, so none was written.',
+        `Find the transaction in ${providerName}'s merchant portal and refund all of it.`,
+      ]}
+      preview={`${providerName} transaction ${transactionId} is owed back in full.`}
+      site={site}
+    />,
+  );
+}

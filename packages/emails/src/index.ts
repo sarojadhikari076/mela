@@ -28,6 +28,7 @@ export {
   renderAccountDisabledEmail,
   renderEventTakenDownEmail,
   renderOrganizationSuspendedEmail,
+  renderRefundByHandEmail,
   renderTwoFactorResetEmail,
 } from './platform-emails.js';
 export {

@@ -92,6 +92,7 @@ const args = (change: Partial<CheckoutViewArgs> = {}): CheckoutViewArgs => ({
   order: null,
   questions: [],
   now: NOW,
+  paymentProviders: ['STRIPE'],
   ...change,
 });
 

@@ -32,9 +32,14 @@ const NOT_YET =
 @Injectable()
 export class KhaltiPayments extends PaymentProvider {
   readonly id = 'KHALTI';
+  readonly sendsRefunds = true;
 
   constructor(private readonly api: KhaltiApi) {
     super();
+  }
+
+  get isSetUp(): boolean {
+    return this.api.isConfigured;
   }
 
   sellsIn(currency: CurrencyCode): boolean {
@@ -43,7 +48,7 @@ export class KhaltiPayments extends PaymentProvider {
 
   /** Mela, wherever Khalti is set up. Organiser checks before Mela collects come with payouts. */
   payee(): Promise<Payee | null> {
-    return Promise.resolve(this.api.isConfigured ? { accountId: null } : null);
+    return Promise.resolve(this.isSetUp ? { accountId: null } : null);
   }
 
   /** The open link again while Khalti can still take it, so a checkout never has two. */

@@ -8,6 +8,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
 
@@ -557,7 +558,7 @@ describe('paying for a checkout', () => {
       const notices = await noticeOf(started);
 
       expect(notices.map(({ payload }) => payload)).toEqual([
-        { checkoutId: started.id, amountMinor: 1, reason: 'NOT_ISSUED' },
+        { checkoutId: started.id, amountMinor: 1, reason: 'NOT_ISSUED', byHand: false },
       ]);
     });
 
@@ -646,6 +647,7 @@ describe('paying for a checkout', () => {
         sender,
         app.get(TenantContext, { strict: false }),
         app.get(ClsService, { strict: false }),
+        app.get(EnvService),
       ).handle(notices[0]?.payload);
 
       expect(sent).toHaveLength(1);
@@ -664,6 +666,7 @@ describe('paying for a checkout', () => {
         sender,
         app.get(TenantContext, { strict: false }),
         app.get(ClsService, { strict: false }),
+        app.get(EnvService),
       ).handle({ checkoutId: started.id });
 
       expect(sent[0]?.subject).toMatch(/^We’ve refunded your £41\.30 /);

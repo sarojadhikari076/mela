@@ -72,6 +72,15 @@ export type RefundState = {
 export abstract class PaymentProvider {
   abstract readonly id: PaymentProviderId;
 
+  /**
+   * Whether money can go back through the provider at all. eSewa has no refund call, so what is
+   * owed through it is sent back by hand, from eSewa's merchant portal (decision 437).
+   */
+  abstract readonly sendsRefunds: boolean;
+
+  /** Whether this server has the provider's keys. Read from the environment alone, so it is free. */
+  abstract get isSetUp(): boolean;
+
   /** Whether it takes payments in this currency at all. */
   abstract sellsIn(currency: CurrencyCode): boolean;
 
@@ -85,8 +94,8 @@ export abstract class PaymentProvider {
   /**
    * Made out to the payee `payee` gave, read once for both. `open` is the payment the checkout
    * already has at this price: a provider that can't cancel one hands it back while it can still be
-   * paid, so a checkout never has two open. Throws when the provider refuses or can't be reached,
-   * and nothing has been charged then.
+   * paid, or throws `PaymentStillOpenError` if it can't do that either, so a checkout never has two
+   * open. Throws when the provider refuses or can't be reached, and nothing has been charged then.
    */
   abstract startPayment(
     payment: PaymentToStart,
@@ -99,7 +108,7 @@ export abstract class PaymentProvider {
   /** False when the money is already moving, so the payment can't be stopped. */
   abstract cancelPayment(payment: PaymentRef): Promise<boolean>;
 
-  /** All of it back, for a paid checkout that can't become an order. */
+  /** All of it back, for a paid checkout that can't become an order. Asked only if `sendsRefunds`. */
   abstract refundPayment(payment: PaymentRef): Promise<void>;
 
   /** Throws `RefundRefusedError` when the provider says no. Anything else may be worth repeating. */

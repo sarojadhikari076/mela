@@ -52,6 +52,7 @@ export function checkoutView(change: Partial<CheckoutView> = {}): CheckoutView {
     bookingFee: money(130),
     total: money(4_130),
     orderCode: null,
+    paymentProviders: ['STRIPE'],
     orderToken: null,
     ...change,
   };

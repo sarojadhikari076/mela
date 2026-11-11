@@ -1,4 +1,7 @@
-/** A paid checkout that could not become an order, so the money went straight back. */
+/**
+ * A paid checkout that could not become an order, so the money went straight back: through the
+ * provider, or, with `byHand`, owed and sent back from eSewa's portal by Mela (decision 437).
+ */
 export const LATE_PAYMENT_REFUNDED_TOPIC = 'checkout.late_payment_refunded';
 
 /**

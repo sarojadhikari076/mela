@@ -52,6 +52,16 @@ describe('content security policy', () => {
     ).toEqual(["'self'", 'https://api.stripe.com']);
   });
 
+  it('posts forms only to itself unless told of a payment page', () => {
+    expect(directive(contentSecurityPolicy(deployed), 'form-action')).toEqual(["'self'"]);
+    expect(
+      directive(
+        contentSecurityPolicy({ ...deployed, forms: ['https://epay.esewa.com.np'] }),
+        'form-action',
+      ),
+    ).toEqual(["'self'", 'https://epay.esewa.com.np']);
+  });
+
   it('upgrades insecure requests only when the app itself is served over HTTPS', () => {
     expect(contentSecurityPolicy(deployed)).toContain('upgrade-insecure-requests');
     expect(contentSecurityPolicy({ ...deployed, isSecure: false })).not.toContain(

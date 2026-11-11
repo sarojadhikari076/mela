@@ -139,7 +139,7 @@ export function PayoutsCard({
         <Paragraph size="sm">
           {isOffered
             ? description
-            : `Stripe doesn’t pay out in ${CURRENCY_NAMES[currency]}, so there is nothing to connect here. Rupee tickets are paid through Khalti and collected by Mela, and paying you out in rupees comes next.`}
+            : `Stripe doesn’t pay out in ${CURRENCY_NAMES[currency]}, so there is nothing to connect here. Rupee tickets are paid through Khalti or eSewa and collected by Mela, and paying you out in rupees comes next.`}
         </Paragraph>
         {status === 'ACTIVE' && detailsDue && (
           <Paragraph size="sm">

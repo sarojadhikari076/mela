@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 
 import {
   checkoutPaymentSchema,
-  createdCheckoutSchema,
   eventReadinessSchema,
   orderDetailSchema,
   problemSchema,
@@ -18,19 +17,10 @@ import { Clock } from '#core/time/clock.js';
 
 import { PaymentReconciliation } from '../src/modules/checkout/application/payment-reconciliation.service.js';
 
-import {
-  createAccount,
-  createOrganization,
-  DASHBOARD_ORIGIN,
-  type Account,
-} from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 import { FakeKhalti } from './support/fake-khalti.js';
-import { buyerPayload, eventPayload, ticketTypePayload } from './support/payloads.js';
+import { BUYER_PAYS_MINOR, rupeeCheckout, rupeeSale, type RupeeSale } from './support/rupees.js';
 
-/** Rs 1,500 with Nepal's 5% passed on, in paisa. */
-const TICKET_MINOR = 150_000;
-const BUYER_PAYS_MINOR = 157_500;
 const MINUTE_MS = 60_000;
 
 /**
@@ -41,15 +31,12 @@ const MINUTE_MS = 60_000;
 let app: INestApplication<App>;
 let prisma: PrismaService;
 let khalti: FakeKhalti;
-let owner: Account;
+let sale: RupeeSale;
 let organizationId: string;
-let event: { id: string; slug: string };
-let ticketId: string;
+let event: RupeeSale['event'];
 
 const http = () => request(app.getHttpServer());
-const orgPath = (path = '') => `/v1/organizations/${organizationId}${path}`;
-const asOwner = (method: 'get' | 'post', path: string) =>
-  http()[method](orgPath(path)).set('Cookie', owner.cookie).set('Origin', DASHBOARD_ORIGIN);
+const asOwner = (method: 'get' | 'post', path: string) => sale.asOwner(method, path);
 const withToken = (call: request.Test, { token }: CreatedCheckout) =>
   call.set('x-checkout-token', token);
 const startPayment = (checkout: CreatedCheckout) =>
@@ -59,28 +46,7 @@ const confirm = (checkout: CreatedCheckout) =>
 const checkoutRow = ({ id }: CreatedCheckout) =>
   prisma.checkout.findUniqueOrThrow({ where: { id } });
 const pidxOf = ({ id }: CreatedCheckout) => khalti.latestFor(id)?.[0] ?? '';
-
-async function checkout(): Promise<CreatedCheckout> {
-  const created = createdCheckoutSchema.parse(
-    (
-      await http()
-        .post('/v1/checkouts')
-        .send({
-          eventSlug: event.slug,
-          clientKey: randomUUID(),
-          deviceKey: randomUUID(),
-          lines: [{ ticketTypeId: ticketId, quantity: 1, choiceIds: [] }],
-        })
-        .expect(201)
-    ).body,
-  );
-
-  await withToken(http().patch(`/v1/checkouts/${created.id}`), created)
-    .send(buyerPayload())
-    .expect(200);
-
-  return created;
-}
+const checkout = () => rupeeCheckout(app, sale);
 
 async function paid() {
   const started = await checkout();
@@ -93,37 +59,10 @@ async function paid() {
 
 beforeAll(async () => {
   khalti = new FakeKhalti();
-  app = await createHttpApp(undefined, undefined, khalti);
+  app = await createHttpApp(undefined, undefined, { khalti });
   prisma = app.get(PrismaService);
-  owner = await createAccount(app);
-  ({ id: organizationId } = await createOrganization(app, owner, 'NPR'));
-
-  event = (
-    await asOwner('post', '/events')
-      .send(eventPayload({ refundPolicy: 'UP_TO_7_DAYS' }))
-      .expect(201)
-  ).body as typeof event;
-
-  const category = await asOwner('post', `/events/${event.id}/ticket-categories`)
-    .send({ name: 'Entry', description: '' })
-    .expect(201);
-
-  ticketId = (
-    (
-      await asOwner('post', `/events/${event.id}/ticket-types`)
-        .send(
-          ticketTypePayload((category.body as { id: string }).id, {
-            priceMinor: TICKET_MINOR,
-            currency: 'NPR',
-          }),
-        )
-        .expect(201)
-    ).body as { id: string }
-  ).id;
-
-  const { version } = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
-
-  await asOwner('post', `/events/${event.id}/publish`).set('If-Match', String(version)).expect(200);
+  sale = await rupeeSale(app);
+  ({ organizationId, event } = sale);
 });
 
 afterEach(() => {

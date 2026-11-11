@@ -140,6 +140,11 @@ type RenderLatePaymentRefundEmailArgs = {
   eventUrl: string;
   /** `SOLD_OUT`: paid after the hold ran out, and the last places had gone. Otherwise unsaid. */
   reason: 'SOLD_OUT' | 'NOT_ISSUED';
+  /**
+   * Set when the money couldn't go back through the provider, so Mela sends it back by hand
+   * (decision 437): the provider's name, such as eSewa. The email then says it is on its way.
+   */
+  byHandThrough?: string;
 };
 
 /** A payment that went through for a checkout that could not become an order. */
@@ -151,23 +156,30 @@ export function renderLatePaymentRefundEmail({
   amount,
   eventUrl,
   reason,
+  byHandThrough,
 }: RenderLatePaymentRefundEmailArgs): Promise<RenderedEmail> {
   const isSoldOut = reason === 'SOLD_OUT';
+  const refunded = byHandThrough === undefined ? 'we’ve refunded' : 'we’re refunding';
 
   return renderOrderNoticeEmail({
     site,
-    subject: `We’ve refunded your ${amount} for ${eventName}`,
+    subject: `${byHandThrough === undefined ? 'We’ve refunded' : 'We’re refunding'} your ${amount} for ${eventName}`,
     eyebrow: 'Refund',
     heading: isSoldOut
-      ? 'Those tickets had gone, so we’ve refunded you'
-      : 'We couldn’t issue your tickets, so we’ve refunded you',
+      ? `Those tickets had gone, so ${refunded} you`
+      : `We couldn’t issue your tickets, so ${refunded} you`,
     paragraphs: [
       isSoldOut
         ? `Hi ${firstName}, your payment went through after your time to pay had ended, and by then someone else had bought the last of those tickets.`
         : `Hi ${firstName}, your payment went through, but we couldn’t issue tickets for it.`,
-      `We’ve refunded the full ${amount}. It goes back to the card you paid with, and usually arrives within 5 to 10 working days.`,
+      byHandThrough === undefined
+        ? `We’ve refunded the full ${amount}. It goes back the way you paid, and usually arrives within 5 to 10 working days.`
+        : `We’re sending the full ${amount} back to the ${byHandThrough} account you paid from. It usually arrives within 5 working days.`,
     ],
-    highlight: { label: 'Refunded', value: amount },
+    highlight: {
+      label: byHandThrough === undefined ? 'Refunded' : 'Being refunded',
+      value: amount,
+    },
     note: 'You don’t have tickets for this order. If other tickets are still on sale, you can buy them again.',
     eventName,
     organiserName,

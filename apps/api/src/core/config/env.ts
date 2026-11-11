@@ -71,6 +71,14 @@ const envSchema = z
     KHALTI_SECRET_KEY: z.string().min(1).optional(),
     KHALTI_API_URL: z.url().default('https://dev.khalti.com/api/v2/'),
 
+    // eSewa takes rupees too (decision 437). Off until both are set. The test server is the
+    // default; production's form is https://epay.esewa.com.np/api/epay/main/v2/form and its status
+    // check https://esewa.com.np/api/epay/transaction/status/.
+    ESEWA_PRODUCT_CODE: z.string().min(1).optional(),
+    ESEWA_SECRET_KEY: z.string().min(1).optional(),
+    ESEWA_FORM_URL: z.url().default('https://rc-epay.esewa.com.np/api/epay/main/v2/form'),
+    ESEWA_STATUS_URL: z.url().default('https://rc.esewa.com.np/api/epay/transaction/status/'),
+
     // Each provider is off until its credentials are set. See docs/17-credentials-setup.md.
     GOOGLE_CLIENT_ID: z.string().min(1).optional(),
     GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),

@@ -144,6 +144,28 @@ localhost:** yes; Khalti sends the buyer back to `WEB_URL`.
 (decision 427, doc 12's ground work). Then the live secret key goes into the deployment's secrets,
 with `KHALTI_API_URL=https://khalti.com/api/v2/`.
 
+## eSewa test merchant
+
+Rupee tickets can also be paid through eSewa (doc 14, decision 437). eSewa publishes one test
+merchant for everyone, so there is nothing to sign up for. **Cost:** free. **Works on localhost:**
+yes; eSewa sends the buyer back to `WEB_URL`.
+
+1. Put these two in `.env` (`.env.example` has them, commented out):
+   `ESEWA_PRODUCT_CODE=EPAYTEST` and `ESEWA_SECRET_KEY=8gBm/:&EnhH.1/q`. Leave `ESEWA_FORM_URL`
+   and `ESEWA_STATUS_URL` unset: they default to eSewa's test server.
+2. Restart `pnpm dev`. A rupee checkout now offers **Pay with eSewa**, beside Khalti if Khalti
+   has a key too.
+3. To pay, use test eSewa ID `9806800001` (to `9806800005`), password `Nepal@123` and token
+   `123456`.
+4. Set `SUPPORT_EMAIL` as well if you want to see the email asking support to refund a late eSewa
+   payment by hand; locally it lands in Mailpit.
+
+**Going live** needs eSewa's merchant agreement, which gives Mela its own product code and secret
+key, and the Nepali lawyer's view on Mela collecting (decision 427). Then both go into the
+deployment's secrets, with `ESEWA_FORM_URL=https://epay.esewa.com.np/api/epay/main/v2/form` and
+`ESEWA_STATUS_URL=https://esewa.com.np/api/epay/transaction/status/`, and `SUPPORT_EMAIL` must be
+set, or money owed back is only logged.
+
 ## Deploying: what Claude needs from you
 
 `runbooks/first-deployment.md` is the deployment itself, and assumes the accounts below exist.

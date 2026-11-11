@@ -13,6 +13,9 @@ import { PayoutAccountWriter } from './application/payout-account-writer.service
 import { PayoutAccountsService } from './application/payout-accounts.service.js';
 import { StripeWebhookHandler } from './application/stripe-webhook.handler.js';
 import { StripeWebhookProcessor } from './application/stripe-webhook.processor.js';
+import { EsewaApi } from './infrastructure/esewa-api.js';
+import { HttpEsewaApi } from './infrastructure/esewa-http-api.js';
+import { EsewaPayments } from './infrastructure/esewa-payments.js';
 import { KhaltiApi } from './infrastructure/khalti-api.js';
 import { HttpKhaltiApi } from './infrastructure/khalti-http-api.js';
 import { KhaltiPayments } from './infrastructure/khalti-payments.js';
@@ -39,6 +42,8 @@ import { WebhookEventsRepository } from './infrastructure/webhook-events.reposit
     { provide: StripeApi, useClass: StripeGateway },
     { provide: KhaltiApi, useClass: HttpKhaltiApi },
     KhaltiPayments,
+    { provide: EsewaApi, useClass: HttpEsewaApi },
+    EsewaPayments,
   ],
   exports: [PaymentProviders, StripeApi],
 })

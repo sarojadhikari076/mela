@@ -3,13 +3,13 @@
 import { Receipt } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
 import type { Page, PlatformOrder } from '@mela/contracts';
-import { ORDER_STATUS_LABELS } from '@mela/contracts';
+import { ORDER_STATUS_LABELS, PAYMENT_PROVIDER_NAMES } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { Breakable } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
-import { ORDER_STATUS_COLORS, PAYMENT_PROVIDER_LABELS } from '../../lib/labels/order-labels';
+import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 import { Empty, type Dated } from './platform-table-parts';
@@ -20,7 +20,7 @@ export type OrdersTableProps = { page: Page<Dated<PlatformOrder>> };
 function PaymentCell({ payment }: Pick<PlatformOrder, 'payment'>) {
   return payment ? (
     <span className="flex flex-col">
-      <span className="text-xs text-muted">{PAYMENT_PROVIDER_LABELS[payment.provider]}</span>
+      <span className="text-xs text-muted">{PAYMENT_PROVIDER_NAMES[payment.provider]}</span>
       <Breakable className="font-mono text-xs" value={payment.reference} />
     </span>
   ) : (

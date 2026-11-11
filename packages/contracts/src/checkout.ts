@@ -5,6 +5,7 @@ import { COUNTRY_CODES } from './countries.js';
 import { MAX_ANSWER_LENGTH } from './limits.js';
 import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
+import { PAYMENT_PROVIDERS } from './payments.js';
 import { PROMO_CODE_MAX_LENGTH } from './promotion.js';
 
 const MAX_LINES = 20;
@@ -260,6 +261,11 @@ export const checkoutSchema = z.object({
   discount: moneySchema,
   bookingFee: moneySchema,
   total: moneySchema,
+  /**
+   * The ways this checkout can be paid, in the order to offer them: Stripe alone for pounds and
+   * dollars, the wallets set up on this server for rupees (decision 437). Empty when none is.
+   */
+  paymentProviders: z.array(z.enum(PAYMENT_PROVIDERS)),
   /** Set once the order exists. The confirmation page waits for this. */
   orderCode: orNull(z.string()),
   /** Opens the order's tickets. Null until the order exists. */
@@ -286,13 +292,35 @@ const khaltiConfirmationSchema = z.object({
 });
 
 /**
+ * eSewa's own page, which the buyer's browser reaches by posting these signed fields to `url`
+ * (decision 437). Nothing reaches eSewa before that, and each set can be posted once.
+ */
+const esewaConfirmationSchema = z.object({
+  provider: z.literal('ESEWA'),
+  url: z.url(),
+  fields: z.record(z.string(), z.string()),
+});
+
+/**
  * How the buyer confirms a payment, which each provider does its own way (decision 434). A new
  * provider is a new member here and a new case in the storefront's payment step.
  */
 export const paymentConfirmationSchema = z.discriminatedUnion('provider', [
   stripeConfirmationSchema,
   khaltiConfirmationSchema,
+  esewaConfirmationSchema,
 ]);
+
+/**
+ * Which of the checkout's `paymentProviders` the buyer chose. Left out, the first is used, which
+ * for pounds and dollars is the only one. The body itself may be left out, as it was before there
+ * was a choice to make.
+ */
+export const startPaymentSchema = z
+  .strictObject({
+    provider: z.enum(PAYMENT_PROVIDERS).optional(),
+  })
+  .default({});
 
 /** A free order has no payment to make, so it comes back already finished, with no confirmation. */
 export const checkoutPaymentSchema = z.object({
@@ -352,6 +380,7 @@ export type OrderTickets = z.infer<typeof orderTicketsSchema>;
 export type ApplyPromoCode = z.infer<typeof applyPromoCodeSchema>;
 export type CheckoutPayment = z.infer<typeof checkoutPaymentSchema>;
 export type PaymentConfirmation = z.infer<typeof paymentConfirmationSchema>;
+export type StartPayment = z.infer<typeof startPaymentSchema>;
 export type CheckoutLineInput = z.infer<typeof checkoutLineInputSchema>;
 export type CheckoutQuestion = z.infer<typeof checkoutQuestionSchema>;
 export type OrderAnswerInput = z.infer<typeof orderAnswerInputSchema>;

@@ -1,0 +1,235 @@
+import {
+  checkoutPaymentSchema,
+  checkoutSchema,
+  orderDetailSchema,
+  problemSchema,
+  type CreatedCheckout,
+  type PaymentProviderId,
+} from '@mela/contracts';
+import type { INestApplication } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { EnvService } from '#core/config/env.service.js';
+import { PrismaService } from '#core/database/prisma.service.js';
+import { TenantContext } from '#core/tenancy/tenant-context.js';
+
+import { LatePaymentEmailHandler } from '../src/modules/checkout/application/late-payment-email.handler.js';
+import { LATE_PAYMENT_REFUNDED_TOPIC } from '../src/modules/checkout/domain/checkout-topics.js';
+import { CheckoutsRepository } from '../src/modules/checkout/infrastructure/checkouts.repository.js';
+import { EventsService } from '../src/modules/events/index.js';
+
+import { createHttpApp } from './support/create-http-app.js';
+import { fakeEmails } from './support/emails.js';
+import { FAKE_ESEWA_FORM_URL, FakeEsewa } from './support/fake-esewa.js';
+import { FakeKhalti } from './support/fake-khalti.js';
+import { NO_REGISTRY } from './support/handlers.js';
+import { BUYER_PAYS_MINOR, rupeeCheckout, rupeeSale, type RupeeSale } from './support/rupees.js';
+
+const SUPPORT_EMAIL = 'support@mela.test';
+
+/**
+ * Decision 437: rupees can be paid through eSewa as well as Khalti, and the buyer chooses. The
+ * browser posts a form signed here, so the amount is the server's, and only eSewa's status check
+ * is trusted. eSewa takes each form once and has no refund call, so a checkout never has two
+ * payments open, and money that must go back is sent back by hand.
+ */
+let app: INestApplication<App>;
+let prisma: PrismaService;
+let esewa: FakeEsewa;
+let khalti: FakeKhalti;
+let sale: RupeeSale;
+
+const http = () => request(app.getHttpServer());
+const withToken = (call: request.Test, { token }: CreatedCheckout) =>
+  call.set('x-checkout-token', token);
+const startPayment = (checkout: CreatedCheckout, provider?: PaymentProviderId) =>
+  withToken(http().post(`/v1/checkouts/${checkout.id}/payment`), checkout).send(
+    provider ? { provider } : {},
+  );
+const confirm = (checkout: CreatedCheckout) =>
+  withToken(http().post(`/v1/checkouts/${checkout.id}/payment/confirm`), checkout);
+const checkoutRow = ({ id }: CreatedCheckout) =>
+  prisma.checkout.findUniqueOrThrow({ where: { id } });
+const transactionOf = ({ id }: CreatedCheckout) => esewa.latestFor(id)?.[0] ?? '';
+const checkout = () => rupeeCheckout(app, sale);
+
+async function refusal(call: request.Test) {
+  return problemSchema.parse((await call.expect(409)).body).code;
+}
+
+beforeAll(async () => {
+  esewa = new FakeEsewa();
+  khalti = new FakeKhalti();
+  app = await createHttpApp(undefined, undefined, { khalti, esewa });
+  prisma = app.get(PrismaService);
+  sale = await rupeeSale(app);
+});
+
+afterAll(async () => {
+  await app.close();
+});
+
+describe('eSewa: choosing a wallet', () => {
+  it('offers each rupee wallet set up here, Khalti first', async () => {
+    const started = await checkout();
+    const view = checkoutSchema.parse(
+      (await withToken(http().get(`/v1/checkouts/${started.id}`), started).expect(200)).body,
+    );
+
+    expect(view.paymentProviders).toEqual(['KHALTI', 'ESEWA']);
+  });
+
+  it("sends the buyer to eSewa with a form for the server's total, and Mela as the payee", async () => {
+    const started = await checkout();
+    const body = checkoutPaymentSchema.parse(
+      (await startPayment(started, 'ESEWA').expect(200)).body,
+    );
+    const [transactionUuid, payment] = esewa.latestFor(started.id) ?? [];
+    const page = `/e/${sale.event.slug}/checkout/${started.id}`;
+
+    expect(body.confirmation).toMatchObject({
+      provider: 'ESEWA',
+      url: FAKE_ESEWA_FORM_URL,
+      fields: { transaction_uuid: transactionUuid },
+    });
+    expect(payment).toMatchObject({ amountMinor: BUYER_PAYS_MINOR });
+    expect(payment?.successUrl).toMatch(new RegExp(`${page}$`));
+    expect(payment?.failureUrl).toMatch(new RegExp(`${page}\\?payment=failed$`));
+    expect(await checkoutRow(started)).toMatchObject({
+      paymentProvider: 'ESEWA',
+      paymentReference: transactionUuid,
+      paymentAccountId: null,
+      paymentUrl: null,
+    });
+  });
+
+  it("refuses a wallet the checkout doesn't offer", async () => {
+    expect(await refusal(startPayment(await checkout(), 'STRIPE'))).toBe('PAYMENTS_UNAVAILABLE');
+  });
+
+  it('lets the buyer change wallet only once the first payment can never be paid', async () => {
+    const started = await checkout();
+
+    await startPayment(started, 'KHALTI').expect(200);
+    expect(await refusal(startPayment(started, 'ESEWA'))).toBe('PAYMENT_STILL_OPEN');
+
+    khalti.setStatus(khalti.latestFor(started.id)?.[0] ?? '', 'User canceled');
+    await startPayment(started, 'ESEWA').expect(200);
+
+    expect(await checkoutRow(started)).toMatchObject({
+      paymentProvider: 'ESEWA',
+      paymentReference: transactionOf(started),
+    });
+  });
+});
+
+describe('eSewa: paying', () => {
+  it('signs no second form while the first can still be paid, as eSewa takes each once', async () => {
+    const started = await checkout();
+
+    await startPayment(started, 'ESEWA').expect(200);
+    esewa.post(transactionOf(started));
+
+    expect(await refusal(startPayment(started, 'ESEWA'))).toBe('PAYMENT_STILL_OPEN');
+  });
+
+  it('signs a new form once eSewa says the first can never be paid', async () => {
+    const started = await checkout();
+
+    await startPayment(started, 'ESEWA').expect(200);
+
+    const first = transactionOf(started);
+
+    await startPayment(started, 'ESEWA').expect(200);
+
+    expect(transactionOf(started)).not.toBe(first);
+    expect((await checkoutRow(started)).paymentReference).toBe(transactionOf(started));
+  });
+
+  it('writes the order once eSewa says it is complete, collected by Mela', async () => {
+    const started = await checkout();
+
+    await startPayment(started, 'ESEWA').expect(200);
+    esewa.pay(transactionOf(started));
+
+    expect((await confirm(started).expect(200)).body).toMatchObject({ status: 'COMPLETED' });
+
+    const order = await prisma.order.findUniqueOrThrow({ where: { checkoutId: started.id } });
+    const detail = orderDetailSchema.parse(
+      (await sale.asOwner('get', `/orders/${order.id}`).expect(200)).body,
+    );
+
+    expect(order).toMatchObject({
+      paymentProvider: 'ESEWA',
+      paymentAccountId: null,
+      totalMinor: BUYER_PAYS_MINOR,
+      currency: 'NPR',
+    });
+    expect(detail.payment).toEqual({ provider: 'ESEWA', reference: transactionOf(started) });
+    expect(detail.refundable.amountMinor).toBe(0);
+  });
+
+  it('writes no order while eSewa has the payment pending', async () => {
+    const started = await checkout();
+
+    await startPayment(started, 'ESEWA').expect(200);
+    esewa.post(transactionOf(started));
+
+    expect((await confirm(started).expect(200)).body).toMatchObject({ status: 'OPEN' });
+  });
+});
+
+describe('eSewa: money that has to go back', () => {
+  it('owes back a payment that cannot become an order, and tells the buyer and support', async () => {
+    const started = await checkout();
+
+    await startPayment(started, 'ESEWA').expect(200);
+    esewa.pay(transactionOf(started), BUYER_PAYS_MINOR - 100);
+
+    expect((await confirm(started).expect(200)).body).toMatchObject({ status: 'REFUNDED' });
+    expect(await prisma.order.findUnique({ where: { checkoutId: started.id } })).toBeNull();
+
+    const [notice] = await prisma.outboxEvent.findMany({
+      where: {
+        topic: LATE_PAYMENT_REFUNDED_TOPIC,
+        payload: { path: ['checkoutId'], equals: started.id },
+      },
+    });
+
+    expect(notice?.payload).toEqual({
+      checkoutId: started.id,
+      amountMinor: BUYER_PAYS_MINOR - 100,
+      reason: 'NOT_ISSUED',
+      byHand: true,
+    });
+
+    const { sent, sender } = fakeEmails();
+    const env = app.get(EnvService);
+
+    await new LatePaymentEmailHandler(
+      NO_REGISTRY,
+      app.get(CheckoutsRepository, { strict: false }),
+      app.get(EventsService, { strict: false }),
+      sender,
+      app.get(TenantContext, { strict: false }),
+      app.get(ClsService, { strict: false }),
+      { get: (key) => (key === 'SUPPORT_EMAIL' ? SUPPORT_EMAIL : env.get(key)) } as EnvService,
+    ).handle(notice?.payload);
+
+    // Support first, so a failure retries the request to send it before the promise to the buyer.
+    expect(sent.map(({ to, subject }) => ({ to, subject }))).toEqual([
+      {
+        to: SUPPORT_EMAIL,
+        subject: expect.stringMatching(/^Refund Rs\s1,574\.00 by hand in eSewa$/) as string,
+      },
+      {
+        to: expect.any(String) as string,
+        subject: expect.stringMatching(/^We’re refunding/) as string,
+      },
+    ]);
+    expect(sent[0]?.text).toContain(transactionOf(started));
+  });
+});

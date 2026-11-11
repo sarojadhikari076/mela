@@ -1,5 +1,6 @@
-import type { CheckoutView, EventView } from '@mela/contracts';
+import { SUPPORTED_CURRENCIES, type CheckoutView, type EventView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
+import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';
 import { Clock } from '#core/time/clock.js';
@@ -7,6 +8,7 @@ import { Clock } from '#core/time/clock.js';
 import { BasketService, type BasketGroup } from '../../catalog/index.js';
 import { EventsService } from '../../events/index.js';
 import { OrdersRepository, signOrder } from '../../orders/index.js';
+import { PaymentProviders } from '../../payments/index.js';
 import { toCheckoutView } from '../domain/checkout-view.js';
 import type { CheckoutRecord } from '../infrastructure/checkouts.repository.js';
 
@@ -24,6 +26,7 @@ export class CheckoutViews {
     private readonly events: EventsService,
     private readonly baskets: BasketService,
     private readonly orders: OrdersRepository,
+    private readonly providers: PaymentProviders,
     private readonly env: EnvService,
     private readonly clock: Clock,
   ) {}
@@ -44,6 +47,9 @@ export class CheckoutViews {
       event,
       questions,
       now: this.clock.now(),
+      paymentProviders: this.providers
+        .offered(z.enum(SUPPORTED_CURRENCIES).parse(record.currency))
+        .map(({ id }) => id),
       order: order && {
         code: order.code,
         token: signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET')),

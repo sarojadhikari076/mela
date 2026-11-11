@@ -9,7 +9,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 import { configureHttpApp } from '#core/http/configure-http-app.js';
 
 import { HttpAppModule } from '../../src/http-app.module.js';
-import { KhaltiApi, StripeApi } from '../../src/modules/payments/index.js';
+import { EsewaApi, KhaltiApi, StripeApi } from '../../src/modules/payments/index.js';
 
 import type { QueryLog } from './query-log.js';
 
@@ -32,10 +32,13 @@ class EnvAtBuild extends EnvService {
   }
 }
 
+/** Nepal's wallets, each replaced by a test's own fake when given. */
+type Wallets = { khalti?: KhaltiApi; esewa?: EsewaApi };
+
 export async function createHttpApp(
   gateway?: StripeApi,
   queries?: QueryLog,
-  khalti?: KhaltiApi,
+  { khalti, esewa }: Wallets = {},
 ): Promise<INestApplication<App>> {
   const builder = Test.createTestingModule({ imports: [HttpAppModule] });
   const databaseUrl = process.env.DATABASE_URL ?? '';
@@ -51,6 +54,10 @@ export async function createHttpApp(
 
   if (khalti) {
     builder.overrideProvider(KhaltiApi).useValue(khalti);
+  }
+
+  if (esewa) {
+    builder.overrideProvider(EsewaApi).useValue(esewa);
   }
 
   if (queries) {

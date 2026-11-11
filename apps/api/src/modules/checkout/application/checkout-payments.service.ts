@@ -1,4 +1,10 @@
-import type { CheckoutPayment, CheckoutView, CurrencyCode } from '@mela/contracts';
+import {
+  PAYMENT_PROVIDER_NAMES,
+  type CheckoutPayment,
+  type CheckoutView,
+  type CurrencyCode,
+  type PaymentProviderId,
+} from '@mela/contracts';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
@@ -10,7 +16,9 @@ import { HoldsService, PAYMENT_EXTENSION_MS } from '../../inventory/index.js';
 import { OrdersRepository } from '../../orders/index.js';
 import {
   PaymentProviders,
+  PaymentStillOpenError,
   storedPayment,
+  type OpenPayment,
   type Payee,
   type PaymentProvider,
   type PaymentRef,
@@ -22,7 +30,10 @@ import {
   PaymentsUnavailableError,
 } from '../domain/checkout-errors.js';
 import { priceOf } from '../domain/checkout-price.js';
-import { CheckoutsRepository } from '../infrastructure/checkouts.repository.js';
+import {
+  CheckoutsRepository,
+  type CheckoutRecord,
+} from '../infrastructure/checkouts.repository.js';
 
 import { CheckoutAccess } from './checkout-access.js';
 import { CheckoutCompletion } from './checkout-completion.service.js';
@@ -62,15 +73,21 @@ export class CheckoutPayments {
    * well as here, so a buyer never fills in details for a sale that cannot finish.
    */
   async assertChargeable(organizationId: string, currency: CurrencyCode): Promise<void> {
-    await this.chargingProvider(organizationId, currency);
+    if (!(await this.providers.canCharge(organizationId, currency))) {
+      throw new PaymentsUnavailableError();
+    }
   }
 
-  /** The provider and who it would pay, read once, so starting a payment asks for the account once. */
+  /**
+   * The provider the buyer chose, or the first offered, and who it would pay, read once, so
+   * starting a payment asks for the account once. A choice that isn't offered is refused.
+   */
   private async chargingProvider(
     organizationId: string,
     currency: CurrencyCode,
+    chosen: PaymentProviderId | undefined,
   ): Promise<{ provider: PaymentProvider; payee: Payee }> {
-    const provider = this.providers.forCurrency(currency);
+    const provider = this.providers.choose(currency, chosen);
     const payee = provider && (await provider.payee(organizationId));
 
     if (!provider || !payee) {
@@ -80,7 +97,11 @@ export class CheckoutPayments {
     return { provider, payee };
   }
 
-  async startPayment(id: string, token: string | undefined): Promise<CheckoutPayment> {
+  async startPayment(
+    id: string,
+    token: string | undefined,
+    chosen?: PaymentProviderId,
+  ): Promise<CheckoutPayment> {
     return this.access.open(id, token, async (record) => {
       const { organizationId } = record;
       const now = this.clock.now();
@@ -110,15 +131,18 @@ export class CheckoutPayments {
         };
       }
 
-      const { provider, payee } = await this.chargingProvider(organizationId, event.currency);
+      const { provider, payee } = await this.chargingProvider(
+        organizationId,
+        event.currency,
+        chosen,
+      );
       const expiresAt = new Date(record.expiresAt.getTime() + PAYMENT_EXTENSION_MS);
 
       if (await this.checkouts.startPayment(organizationId, id, now, expiresAt)) {
         await this.holds.extend(id, expiresAt);
       }
 
-      const stored = storedPayment(record);
-      const open = stored && { ...stored, url: record.paymentUrl };
+      const { open, attempt } = await this.openPaymentFor(record, provider);
       const { confirmation, url, ...started } = await provider
         .startPayment(
           {
@@ -128,13 +152,17 @@ export class CheckoutPayments {
             platformFeeMinor: price.platformFeeMinor,
             currency: event.currency,
             description: event.name,
-            attempt: record.paymentAttempt,
+            attempt,
             returnUrl: `${this.env.get('WEB_URL')}/e/${event.slug}/checkout/${id}`,
           },
           payee,
           open,
         )
         .catch((error: unknown) => {
+          if (error instanceof PaymentStillOpenError) {
+            throw error;
+          }
+
           this.logger.error({ err: error, checkoutId: id }, 'The provider refused a payment');
           throw new PaymentsUnavailableError(NOT_CHARGED);
         });
@@ -142,7 +170,7 @@ export class CheckoutPayments {
       const saved = await this.checkouts.savePayment(organizationId, id, {
         payment,
         url,
-        attempt: record.paymentAttempt,
+        attempt,
         replacing: open,
       });
 
@@ -156,6 +184,38 @@ export class CheckoutPayments {
 
       return { orderCode: null, confirmation };
     });
+  }
+
+  /**
+   * The payment the checkout already has through `provider`, for it to hand back or replace, and
+   * the attempt a new one belongs to. One through another provider is a buyer changing wallet,
+   * which is let go first and only if it can never be paid, so no one pays twice (decision 437).
+   */
+  private async openPaymentFor(
+    record: CheckoutRecord,
+    provider: PaymentProvider,
+  ): Promise<{ open: OpenPayment | null; attempt: number }> {
+    const stored = storedPayment(record);
+
+    if (!stored || stored.provider === provider.id) {
+      return {
+        open: stored && { ...stored, url: record.paymentUrl },
+        attempt: record.paymentAttempt,
+      };
+    }
+
+    if (!(await this.providers.get(stored.provider).cancelPayment(stored))) {
+      const name = PAYMENT_PROVIDER_NAMES[stored.provider];
+
+      throw new PaymentStillOpenError(
+        `You’ve started paying with ${name}. Finish there, or cancel on ${name}’s page, to pay another way.`,
+      );
+    }
+
+    await this.checkouts.clearPayment(record.organizationId, record.id);
+
+    // Clearing starts a new attempt, so nothing priced for the old one can be saved over this.
+    return { open: null, attempt: record.paymentAttempt + 1 };
   }
 
   /**

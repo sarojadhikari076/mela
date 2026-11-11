@@ -50,6 +50,12 @@ const STRIPE_SCRIPTS = ['https://js.stripe.com', 'https://*.js.stripe.com'];
 const STRIPE_FRAMES = [...STRIPE_SCRIPTS, 'https://hooks.stripe.com'];
 
 /**
+ * eSewa's payment form, on its test server and its live one. The buyer's browser posts the signed
+ * form there, which is the only way eSewa takes a payment (doc 14, decision 437).
+ */
+const ESEWA_FORMS = ['https://rc-epay.esewa.com.np', 'https://epay.esewa.com.np'];
+
+/**
  * Cloudflare Turnstile, and **only when there is a site key**, so a deployment with no bot check
  * does not carry the allowance for another origin (doc 18, Phase 7 item 2).
  */
@@ -61,6 +67,7 @@ const policy = contentSecurityPolicy({
   images: [...originsOf(process.env.STORAGE_PUBLIC_URL), 'https://*.stripe.com'],
   scripts: [...STRIPE_SCRIPTS, ...TURNSTILE],
   frames: [...STRIPE_FRAMES, ...TURNSTILE],
+  forms: ESEWA_FORMS,
   isSecure: isHttps(process.env.WEB_URL),
   isDevelopment: process.env.NODE_ENV === 'development',
 });

@@ -226,6 +226,19 @@ describe('buyer notices', () => {
     expect(text).not.toContain('someone else');
   });
 
+  it('says money sent back by hand is on its way, to the wallet it came from', async () => {
+    const { subject, text } = await renderLatePaymentRefundEmail({
+      ...lateRefund,
+      amount: 'Rs 1,575.00',
+      reason: 'SOLD_OUT',
+      byHandThrough: 'eSewa',
+    });
+
+    expect(subject).toBe('We’re refunding your Rs 1,575.00 for Riverside Festival');
+    expect(text).toContain('back to the eSewa account you paid from');
+    expect(text).not.toContain('We’ve refunded');
+  });
+
   it('tells a named holder their ticket no longer works, and who to ask', async () => {
     const { subject, text } = await renderTicketHolderRefundEmail({
       site,

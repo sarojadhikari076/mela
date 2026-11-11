@@ -25,12 +25,6 @@ export const ORDER_STATUS_COLORS: Record<
   CANCELLED: 'danger',
 };
 
-/** Who took an order's money, as an organiser and Mela's staff know them (decision 434). */
-export const PAYMENT_PROVIDER_LABELS: Record<PaymentProviderId, string> = {
-  STRIPE: 'Stripe',
-  KHALTI: 'Khalti',
-};
-
 /**
  * What an order's money is, under its figures. Stripe pays the organiser directly and takes its
  * own fee; Khalti pays Mela, whose fee already includes Khalti's (decisions 427 and 436).
@@ -38,6 +32,7 @@ export const PAYMENT_PROVIDER_LABELS: Record<PaymentProviderId, string> = {
 export const PAYMENT_RECEIPT_NOTES: Record<PaymentProviderId, string> = {
   STRIPE: 'You receive this before Stripe’s processing fee.',
   KHALTI: 'Paid through Khalti and collected by Mela, whose fee includes Khalti’s.',
+  ESEWA: 'Paid through eSewa and collected by Mela, whose fee includes eSewa’s.',
 };
 
 export const REFUND_REASON_LABELS: Record<RefundReason, string> = {

@@ -6,6 +6,16 @@ export class RefundRefusedError extends DomainError {
   readonly title = 'Stripe refused this refund';
 }
 
+/**
+ * The checkout's payment can still be paid, and the provider can neither hand it back nor cancel
+ * it, so starting another could take the buyer's money twice (decisions 436 and 437).
+ */
+export class PaymentStillOpenError extends DomainError {
+  readonly code = 'PAYMENT_STILL_OPEN';
+  readonly status = 409;
+  readonly title = 'Your payment is already going through';
+}
+
 export class PaymentsNotConfiguredError extends DomainError {
   readonly code = 'PAYMENTS_NOT_CONFIGURED';
   readonly status = 503;

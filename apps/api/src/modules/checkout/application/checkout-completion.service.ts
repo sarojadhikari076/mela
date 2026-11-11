@@ -212,6 +212,9 @@ export class CheckoutCompletion {
    * A paid checkout that can't become an order. Refunded before it is marked, because a crash
    * between the two leaves a payment the provider reports as refunded, which the next call
    * finishes. Marked first, a crash would leave the money kept and nothing left to look at it.
+   *
+   * eSewa can't send money back, so what it took is owed instead: marked, and support asked to send
+   * it back by hand from eSewa's portal, in the same transaction, so it can't be forgotten.
    */
   private async giveBack(
     record: CheckoutRecord,
@@ -219,8 +222,16 @@ export class CheckoutCompletion {
     state: PaymentState,
     reason: LateRefundReason,
   ): Promise<'refunded'> {
-    if (state.refundedMinor < state.amountMinor) {
-      await this.providers.get(payment.provider).refundPayment(payment);
+    const provider = this.providers.get(payment.provider);
+    const isOwed = state.refundedMinor < state.amountMinor;
+    const byHand = isOwed && !provider.sendsRefunds;
+
+    if (isOwed && provider.sendsRefunds) {
+      await provider.refundPayment(payment);
+    }
+
+    if (byHand) {
+      this.logger.warn(payment, 'A payment that cannot become an order is owed back by hand');
     }
 
     await this.prisma.$transaction(async (transaction) => {
@@ -229,6 +240,7 @@ export class CheckoutCompletion {
           checkoutId: record.id,
           amountMinor: state.amountMinor,
           reason,
+          byHand,
         });
       }
     });

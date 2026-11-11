@@ -5,6 +5,7 @@ import {
   checkoutSchema,
   createCheckoutSchema,
   createdCheckoutSchema,
+  startPaymentSchema,
 } from '@mela/contracts';
 import type { CheckoutPayment, CheckoutView, CreatedCheckout } from '@mela/contracts';
 import {
@@ -38,6 +39,7 @@ class CheckoutDto extends createZodDto(checkoutSchema) {}
 class CheckoutDetailsDto extends createZodDto(checkoutDetailsSchema) {}
 class ApplyPromoCodeDto extends createZodDto(applyPromoCodeSchema) {}
 class CheckoutPaymentDto extends createZodDto(checkoutPaymentSchema) {}
+class StartPaymentDto extends createZodDto(startPaymentSchema) {}
 
 /** Public, because buyers have no accounts. Every route but `create` needs the signed token. */
 @ApiTags('Checkout')
@@ -117,8 +119,9 @@ export class CheckoutsController {
   startPayment(
     @Param('id') id: string,
     @Headers(TOKEN_HEADER) token: string | undefined,
+    @Body() { provider }: StartPaymentDto,
   ): Promise<CheckoutPayment> {
-    return this.payments.startPayment(id, token);
+    return this.payments.startPayment(id, token, provider);
   }
 
   @Post(':id/payment/confirm')

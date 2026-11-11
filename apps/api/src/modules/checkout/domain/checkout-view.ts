@@ -1,5 +1,5 @@
 import { SUPPORTED_CURRENCIES } from '@mela/contracts';
-import type { CheckoutView, EventView } from '@mela/contracts';
+import type { CheckoutView, EventView, PaymentProviderId } from '@mela/contracts';
 import { inCurrency } from '@mela/pricing';
 import { z } from 'zod';
 
@@ -50,6 +50,8 @@ export type CheckoutViewArgs = {
   questions: readonly BasketGroup[];
   /** The server's clock, so an expired hold reads as expired however the browser's clock is set. */
   now: Date;
+  /** What the buyer may pay with, from the providers set up for its currency (decision 437). */
+  paymentProviders: readonly PaymentProviderId[];
 };
 
 /**
@@ -63,6 +65,7 @@ export function toCheckoutView({
   order,
   questions,
   now,
+  paymentProviders,
 }: CheckoutViewArgs): CheckoutView {
   const { id, firstName, lastName, email, phone, ageConfirmed, minimumAge } = record;
   const { addressLine1, addressLine2, city, postcode, country } = record;
@@ -132,6 +135,7 @@ export function toCheckoutView({
     discount: money(price.discountMinor),
     bookingFee: money(price.buyerFeeMinor),
     total: money(price.totalMinor),
+    paymentProviders: [...paymentProviders],
     orderCode: order?.code ?? null,
     orderToken: order?.token ?? null,
   };

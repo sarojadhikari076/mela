@@ -19,6 +19,8 @@ export type PolicyOptions = {
   images?: string[];
   scripts?: string[];
   frames?: string[];
+  /** Where the app's forms may post besides itself, such as a payment provider's own page. */
+  forms?: string[];
   /** Whether the app itself is served over HTTPS, so asking to upgrade can't break it. */
   isSecure: boolean;
   isDevelopment: boolean;
@@ -27,6 +29,9 @@ export type PolicyOptions = {
 const unique = (values: (string | false | null | undefined)[]) => [
   ...new Set(values.filter((value): value is string => Boolean(value))),
 ];
+
+/** The origins given, or `'none'` when there are none, since an empty directive means nothing. */
+const orNone = (values: string[]) => (values.length > 0 ? values : ["'none'"]);
 
 /** An origin from a URL, so a path or a trailing slash in configuration can't widen anything. */
 export function originOf(url: string | undefined): string | null {
@@ -53,6 +58,7 @@ export function contentSecurityPolicy({
   images = [],
   scripts = [],
   frames = [],
+  forms = [],
   isSecure,
   isDevelopment,
 }: PolicyOptions): string {
@@ -74,12 +80,12 @@ export function contentSecurityPolicy({
     ['img-src', unique(["'self'", 'data:', 'blob:', ...images])],
     ['font-src', ["'self'", 'data:']],
     ['connect-src', unique(["'self'", ...connect, isDevelopment && 'ws:'])],
-    ['frame-src', frames.length > 0 ? frames : ["'none'"]],
+    ['frame-src', orNone(frames)],
     ['worker-src', ["'self'", 'blob:']],
     ['manifest-src', ["'self'"]],
     ['object-src', ["'none'"]],
     ['base-uri', ["'self'"]],
-    ['form-action', ["'self'"]],
+    ['form-action', unique(["'self'", ...forms])],
     ['frame-ancestors', ["'none'"]],
   ];
 

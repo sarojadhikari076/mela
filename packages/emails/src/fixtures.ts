@@ -24,6 +24,7 @@ import {
   renderAccountDisabledEmail,
   renderEventTakenDownEmail,
   renderOrganizationSuspendedEmail,
+  renderRefundByHandEmail,
   renderTwoFactorResetEmail,
 } from './platform-emails.js';
 import type { RenderedEmail } from './render.js';
@@ -355,6 +356,17 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       name: 'Alex',
       reason: 'Signed up to resell tickets at a markup',
       supportEmail: SUPPORT_EMAIL,
+    }),
+  'refund-by-hand': () =>
+    renderRefundByHandEmail({
+      site: PREVIEW_SITE,
+      providerName: 'eSewa',
+      amount: 'Rs 1,575.00',
+      transactionId: '0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b-0-9f3c2a1b-157500',
+      eventName: 'Dhun Nights',
+      organiserName: 'Dhun Live',
+      checkoutId: '0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b',
+      reason: 'SOLD_OUT',
     }),
   'platform-two-factor-reset': () =>
     renderTwoFactorResetEmail({

@@ -434,6 +434,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPaymentDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -18911,7 +18921,9 @@
               "provider": {
                 "type": "string",
                 "enum": [
-                  "STRIPE"
+                  "STRIPE",
+                  "KHALTI",
+                  "ESEWA"
                 ]
               },
               "reference": {
@@ -20779,6 +20791,17 @@
             ],
             "additionalProperties": false
           },
+          "paymentProviders": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STRIPE",
+                "KHALTI",
+                "ESEWA"
+              ]
+            }
+          },
           "orderCode": {
             "type": "string",
             "nullable": true
@@ -20815,6 +20838,7 @@
           "discount",
           "bookingFee",
           "total",
+          "paymentProviders",
           "orderCode",
           "orderToken",
           "token"
@@ -21210,6 +21234,17 @@
             ],
             "additionalProperties": false
           },
+          "paymentProviders": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "STRIPE",
+                "KHALTI",
+                "ESEWA"
+              ]
+            }
+          },
           "orderCode": {
             "type": "string",
             "nullable": true
@@ -21243,6 +21278,7 @@
           "discount",
           "bookingFee",
           "total",
+          "paymentProviders",
           "orderCode",
           "orderToken"
         ],
@@ -21644,6 +21680,21 @@
         ],
         "additionalProperties": false
       },
+      "StartPaymentDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "STRIPE",
+              "KHALTI",
+              "ESEWA"
+            ]
+          }
+        },
+        "default": {},
+        "additionalProperties": false
+      },
       "CheckoutPaymentDto_Output": {
         "type": "object",
         "properties": {
@@ -21677,6 +21728,53 @@
                   "publishableKey",
                   "accountId",
                   "clientSecret"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "KHALTI"
+                    ]
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "provider",
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "ESEWA"
+                    ]
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "fields": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "provider",
+                  "url",
+                  "fields"
                 ],
                 "additionalProperties": false
               }
@@ -24273,7 +24371,9 @@
                     "provider": {
                       "type": "string",
                       "enum": [
-                        "STRIPE"
+                        "STRIPE",
+                        "KHALTI",
+                        "ESEWA"
                       ]
                     },
                     "reference": {

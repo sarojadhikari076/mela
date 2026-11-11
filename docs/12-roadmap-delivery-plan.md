@@ -206,7 +206,8 @@ with fees per currency and NPR's lakh and crore, (4) the payment-provider seam, 
 **Nepal**
 
 - [x] Khalti, in Khalti's sandbox: paying, confirming, reconciling, and giving a late payment back (decision 436). Live needs the merchant agreement and the lawyer's view
-- [ ] eSewa, Fonepay or NepalPay dynamic QR, and ConnectIPS
+- [x] eSewa, on eSewa's test server, beside Khalti, with the buyer choosing: paying, confirming, reconciling, and owing a late payment back by hand (decision 437). Live needs the merchant agreement and the lawyer's view
+- [ ] Fonepay or NepalPay dynamic QR, and ConnectIPS
 - [ ] Refunds of rupee orders, which come with payouts
 - [ ] NPR throughout, with lakh and crore grouping
 - [ ] Checkout with a phone number and a one-time code, and tickets by SMS with WhatsApp and Viber links

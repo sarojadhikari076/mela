@@ -2,18 +2,8 @@
 
 import { ArrowLeft } from '@gravity-ui/icons';
 import { Button, Heading, Skeleton } from '@heroui/react';
-import {
-  attempt,
-  checkoutsControllerCancel,
-  checkoutsControllerFind,
-  checkoutsControllerStartPayment,
-} from '@mela/api-client';
-import {
-  checkoutPaymentSchema,
-  checkoutSchema,
-  type CheckoutPayment,
-  type CheckoutView,
-} from '@mela/contracts';
+import { checkoutsControllerCancel } from '@mela/api-client';
+import type { CheckoutView, PaymentProviderId } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { Problem, useFocusOnChange } from '@mela/ui';
 import type { Route } from 'next';
@@ -34,14 +24,14 @@ import { DetailsForm } from './details-form';
 import { HoldTimer } from './hold-timer';
 import { OrderSummary } from './order-summary';
 import { paymentReturn } from './payment-return';
-import { confirmationKey, PaymentStep } from './payment-step';
+import { PaymentStep } from './payment-step';
 import { PromoField } from './promo-field';
 import { useCheckout } from './use-checkout';
-
-const NO_PAYMENT = "We couldn't start your payment. You haven't been charged.";
+import { usePaymentStart } from './use-payment-start';
+import { WalletChoice, WALLETS } from './wallet-choice';
 
 /**
- * Coming back from a bank that refused, or from Khalti without paying (`paymentReturn`). The
+ * Coming back from a bank that refused, or from a wallet without paying (`paymentReturn`). The
  * poll's own timeout copy is right for what it is for — a slow bank or a late webhook on a payment
  * that did go through — so it says nothing about either. Guessing "declined" there is how somebody
  * gets charged twice.
@@ -50,8 +40,15 @@ const RETURNED_UNPAID = {
   DECLINED:
     'Your bank didn’t approve that payment, and nothing has left your account. ' +
     'Check your details and try again, or use another card.',
-  LEFT: 'You left Khalti without paying, so nothing was taken. Pay again when you’re ready.',
+  LEFT: 'You came back without paying, so nothing was taken. Pay again when you’re ready.',
 } as const;
+
+/** Nepal's wallets this checkout can be paid with, which the buyer chooses between (decision 437). */
+function walletsFor({ paymentProviders, total }: CheckoutView): PaymentProviderId[] {
+  return total.amountMinor > 0
+    ? paymentProviders.filter((provider) => WALLETS.includes(provider))
+    : [];
+}
 
 /** Shaped like the page, so nothing jumps when the buyer's checkout arrives. */
 export function CheckoutSkeleton() {
@@ -78,8 +75,16 @@ export function CheckoutFlow() {
   const router = useRouter();
   const { token, checkout, setCheckout, isMissing, isUnreachable, endHold } = useCheckout(id);
   const [step, setStep] = useState<'details' | 'payment'>('details');
-  const [payment, setPayment] = useState<CheckoutPayment | null>(null);
-  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const payments = usePaymentStart({
+    id,
+    token,
+    setCheckout,
+    onForm: () => {
+      setStep('payment');
+    },
+  });
+  const { payment, refresh } = payments;
+  const startPayment = payments.start;
   const [isPaying, setIsPaying] = useState(false);
   const heading = useFocusOnChange(step);
 
@@ -87,7 +92,7 @@ export function CheckoutFlow() {
   // Derived rather than stored, so reloading the same address says the same thing, and it clears
   // itself once starting a fresh payment has given us a new one to confirm.
   const problem =
-    paymentError ??
+    payments.error ??
     ((returned === 'DECLINED' || returned === 'LEFT') && !payment
       ? RETURNED_UNPAID[returned]
       : null);
@@ -148,63 +153,15 @@ export function CheckoutFlow() {
     );
   }
 
-  async function startPayment(saved: CheckoutView) {
-    const headers = { 'x-checkout-token': token ?? '' };
-
-    setPaymentError(null);
-
-    const result = await attempt(
-      () => checkoutsControllerStartPayment({ client: browserApi, path: { id }, headers }),
-      NO_PAYMENT,
-    );
-
-    if (!result.ok) {
-      setPaymentError(result.message);
-      // A refusal can mean another tab changed the basket, so the total shown is read again.
-      return refresh();
-    }
-
-    const started = checkoutPaymentSchema.parse(result.data);
-
-    if (started.orderCode === null) {
-      setPayment(started);
-      setStep('payment');
-    } else {
-      // A free order is already placed, and its code is in this very reply. The confirmation is
-      // shown from that, never from the read below: if that read fails, a buyer who already owns
-      // tickets would be put back on the details form and told they haven't been charged.
-      setCheckout({ ...saved, status: 'COMPLETED', orderCode: started.orderCode });
-    }
-
-    // Starting payment extends the hold, so the new expiry is read back. A failure here leaves the
-    // state as it is, because what we already hold is newer than anything this could restore.
-    const finished = await attempt(() =>
-      checkoutsControllerFind({ client: browserApi, path: { id }, headers }),
-    );
-
-    if (finished.ok && finished.data) {
-      setCheckout(checkoutSchema.parse(finished.data));
-    }
-  }
-
-  /** The payment has been replaced for the new price, so the form needs the new one. */
+  /**
+   * The payment has been replaced for the new price, so the form needs the new one. A wallet has
+   * nothing to replace until the buyer picks one.
+   */
   async function changePromo(saved: CheckoutView) {
     setCheckout(saved);
 
-    if (step === 'payment') {
+    if (step === 'payment' && walletsFor(saved).length === 0) {
       await startPayment(saved);
-    }
-  }
-
-  async function refresh() {
-    const { data } = await checkoutsControllerFind({
-      client: browserApi,
-      path: { id },
-      headers: { 'x-checkout-token': token ?? '' },
-    });
-
-    if (data) {
-      setCheckout(checkoutSchema.parse(data));
     }
   }
 
@@ -220,8 +177,9 @@ export function CheckoutFlow() {
     router.push(`/e/${slug}` as Route);
   }
 
-  const confirmation = step === 'payment' ? (payment?.confirmation ?? null) : null;
-  const isPaymentStep = confirmation !== null;
+  const wallets = walletsFor(checkout);
+  const confirmation = step === 'payment' ? payments.form : null;
+  const isPaymentStep = confirmation !== null || (step === 'payment' && wallets.length > 0);
 
   return (
     <main className="mx-auto w-full max-w-site flex-1 px-4 py-6 sm:px-8 sm:py-8">
@@ -242,7 +200,7 @@ export function CheckoutFlow() {
               {isPaymentStep ? 'Payment' : 'Your details'}
             </Heading>
             {problem && <Problem message={problem} />}
-            {confirmation ? (
+            {isPaymentStep ? (
               <>
                 <BuyerRecap
                   checkout={checkout}
@@ -250,16 +208,24 @@ export function CheckoutFlow() {
                     setStep('details');
                   }}
                 />
-                <PaymentStep
-                  key={confirmationKey(confirmation)}
-                  buyer={checkout}
-                  confirmation={confirmation}
-                  returnUrl={`${window.location.origin}/e/${slug}/checkout/${id}`}
-                  total={formatMoney(checkout.total)}
-                  onPaid={() => {
-                    setIsPaying(true);
-                  }}
-                />
+                {confirmation ? (
+                  <PaymentStep
+                    key={confirmation.clientSecret}
+                    buyer={checkout}
+                    confirmation={confirmation}
+                    returnUrl={`${window.location.origin}/e/${slug}/checkout/${id}`}
+                    total={formatMoney(checkout.total)}
+                    onPaid={() => {
+                      setIsPaying(true);
+                    }}
+                  />
+                ) : (
+                  <WalletChoice
+                    total={formatMoney(checkout.total)}
+                    wallets={wallets}
+                    onChoose={(wallet) => startPayment(checkout, wallet)}
+                  />
+                )}
               </>
             ) : (
               <DetailsForm
@@ -269,7 +235,12 @@ export function CheckoutFlow() {
                 onPromoRemoved={refresh}
                 onSaved={async (saved) => {
                   setCheckout(saved);
-                  await startPayment(saved);
+
+                  if (walletsFor(saved).length > 0) {
+                    setStep('payment');
+                  } else {
+                    await startPayment(saved);
+                  }
                 }}
               />
             )}

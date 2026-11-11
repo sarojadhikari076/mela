@@ -2,11 +2,19 @@ import { z } from 'zod';
 
 /**
  * Who can take a buyer's money (decision 434). Stripe takes it into the organiser's own account;
- * Khalti, for rupees, into Mela's (decisions 427 and 436). The database holds the same list.
+ * Khalti and eSewa, for rupees, into Mela's (decisions 427, 436 and 437). The database holds the
+ * same list, and a buyer is offered them in this order.
  */
-export const PAYMENT_PROVIDERS = ['STRIPE', 'KHALTI'] as const;
+export const PAYMENT_PROVIDERS = ['STRIPE', 'KHALTI', 'ESEWA'] as const;
 
 export type PaymentProviderId = (typeof PAYMENT_PROVIDERS)[number];
+
+/** Each as buyers, organisers and support know it, spelled as the provider spells itself. */
+export const PAYMENT_PROVIDER_NAMES: Record<PaymentProviderId, string> = {
+  STRIPE: 'Stripe',
+  KHALTI: 'Khalti',
+  ESEWA: 'eSewa',
+};
 
 /** Which provider took an order's money, and its own id for the payment, for support to look up. */
 export const paymentSummarySchema = z.object({

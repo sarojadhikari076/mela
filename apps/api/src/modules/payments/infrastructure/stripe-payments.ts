@@ -35,12 +35,17 @@ function accountOf({ accountId, reference }: PaymentRef): string {
 @Injectable()
 export class StripePayments extends PaymentProvider {
   readonly id = 'STRIPE';
+  readonly sendsRefunds = true;
 
   constructor(
     private readonly api: StripeApi,
     private readonly accounts: PaymentAccountsRepository,
   ) {
     super();
+  }
+
+  get isSetUp(): boolean {
+    return this.api.isConfigured;
   }
 
   sellsIn(currency: CurrencyCode): boolean {
