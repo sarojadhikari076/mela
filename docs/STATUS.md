@@ -37,9 +37,9 @@ docs only, are committed, not pushed.**
 
 ## Next step
 
-**The gate on the last commit:** `check`, `coverage`, `build` pass. `test:e2e`: door 7 of 7;
-dashboard 174 of 174, then 172 on a rerun, the `issues.spec.ts` flake (doc 20 has new evidence).
-**Push when the owner asks**; then sign in with Google once, and check doc 19's items 13 to 23.
+**CI on `56b6778` is green**, with one browser shard rerun (doc 20, `my-data.spec.ts`). **Push
+`d5c3da2` and this when the owner asks.** On the deploy: sign in with Google once, and check doc
+19's items 13 to 23.
 
 **Then work down doc 20's "Found by the whole-repository pass"**: the API group, then contracts.
 
