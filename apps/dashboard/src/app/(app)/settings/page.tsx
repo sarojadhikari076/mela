@@ -1,9 +1,10 @@
 import { CircleInfo, CreditCard, Percent, Server } from '@gravity-ui/icons';
 import { getApiClient, getReadiness } from '@mela/api-client';
-import { CURRENCY_NAMES, ORGANIZATION_ROLE_LABELS, roleCan } from '@mela/contracts';
+import { roleCan } from '@mela/contracts';
 import { SystemStatus, SystemStatusSkeleton } from '@mela/ui';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { BrandColorForm } from '../../../components/settings/brand-color-form';
@@ -21,7 +22,11 @@ import { Panel } from '../../../shared/panel';
 import { PageHeader } from '../../../shared/shell/page-header';
 import { UrlTabs } from '../../../shared/url-tabs';
 
-export const metadata: Metadata = { title: 'Settings · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('settings');
+
+  return { title: `${t('title')} · Mela` };
+}
 
 const TAB_ICON = 'size-4';
 
@@ -37,6 +42,9 @@ export type SettingsPageProps = {
 
 export default async function SettingsPage({ searchParams }: SettingsPageProps) {
   const { stripe } = await searchParams;
+  const t = await getTranslations('settings');
+  const roles = await getTranslations('roles');
+  const currencies = await getTranslations('currencies');
   const organization = await getActiveMembership();
   const [vat, payouts] = organization
     ? await Promise.all([
@@ -48,10 +56,10 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const tabs = [
     {
       id: 'general',
-      label: 'General',
+      label: t('tabs.general'),
       icon: <CircleInfo aria-hidden className={TAB_ICON} />,
       content: (
-        <Panel className="max-w-3xl" title="Organisation">
+        <Panel className="max-w-3xl" title={t('general.title')}>
           <div className="flex flex-col gap-6">
             {organization && roleCan(organization.role, 'write', 'Organization') ? (
               <>
@@ -63,11 +71,11 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
               </>
             ) : (
               <dl className="flex flex-col gap-4">
-                <Fact layout="beside" label="Name">
+                <Fact layout="beside" label={t('general.name')}>
                   {organization?.name}
                 </Fact>
-                <Fact layout="beside" label="Currency">
-                  {organization && CURRENCY_NAMES[organization.currency]}
+                <Fact layout="beside" label={t('general.currency')}>
+                  {organization && currencies(organization.currency)}
                 </Fact>
               </dl>
             )}
@@ -78,11 +86,11 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
                 link that can't be opened. It never changes with the name, because links to an
                 address that moves break.
               */}
-              <Fact layout="beside" label="Web address">
+              <Fact layout="beside" label={t('general.webAddress')}>
                 {organization?.slug}
               </Fact>
-              <Fact layout="beside" label="Your role">
-                {organization && ORGANIZATION_ROLE_LABELS[organization.role]}
+              <Fact layout="beside" label={t('general.yourRole')}>
+                {organization && roles(organization.role)}
               </Fact>
             </dl>
             {organization && (
@@ -100,7 +108,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
       ? [
           {
             id: 'payouts',
-            label: 'Payouts',
+            label: t('tabs.payouts'),
             icon: <CreditCard aria-hidden className={TAB_ICON} />,
             content: (
               <div className="max-w-3xl">
@@ -121,10 +129,10 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
       ? [
           {
             id: 'vat',
-            label: 'VAT',
+            label: t('tabs.vat'),
             icon: <Percent aria-hidden className={TAB_ICON} />,
             content: (
-              <Panel className="max-w-3xl" title="VAT">
+              <Panel className="max-w-3xl" title={t('vat.title')}>
                 <VatSettingsForm
                   canEdit={roleCan(organization.role, 'write', 'VatSettings')}
                   organizationId={organization.id}
@@ -137,7 +145,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
       : []),
     {
       id: 'system',
-      label: 'System',
+      label: t('tabs.system'),
       icon: <Server aria-hidden className={TAB_ICON} />,
       content: (
         <div className="max-w-3xl">
@@ -151,9 +159,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Settings" description="Your organisation's details." />
+      <PageHeader title={t('title')} description={t('description')} />
       {/* Stripe sends people back here, so that's the tab they should land on. */}
-      <UrlTabs fallback={stripe ? 'payouts' : 'general'} label="Settings" tabs={tabs} />
+      <UrlTabs fallback={stripe ? 'payouts' : 'general'} label={t('tabs.label')} tabs={tabs} />
     </div>
   );
 }

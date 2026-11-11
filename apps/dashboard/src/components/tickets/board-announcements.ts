@@ -1,23 +1,28 @@
 import type { Announcements } from '@dnd-kit/core';
+import type { useTranslations } from 'next-intl';
 
 import type { Column } from './board-columns';
 
-export function boardAnnouncements(columns: Column[]): Announcements {
+/** The `tickets.announce` messages, from `useTranslations`. */
+export type AnnounceWords = ReturnType<typeof useTranslations<'tickets.announce'>>;
+
+/** What a screen reader hears as something is dragged, in the account's language. */
+export function boardAnnouncements(columns: Column[], t: AnnounceWords): Announcements {
   const nameOf = (id: string | number): string => {
     const column = columns.find(({ category }) => category.id === id);
     const ticket = columns.flatMap(({ tickets }) => tickets).find((card) => card.id === id);
 
-    return column?.category.name ?? ticket?.name ?? 'item';
+    return column?.category.name ?? ticket?.name ?? t('item');
   };
 
   return {
-    onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}.`,
+    onDragStart: ({ active }) => t('pickedUp', { name: nameOf(active.id) }),
     onDragOver: ({ active, over }) =>
-      over ? `${nameOf(active.id)} is over ${nameOf(over.id)}.` : undefined,
+      over ? t('over', { active: nameOf(active.id), over: nameOf(over.id) }) : undefined,
     onDragEnd: ({ active, over }) =>
       over
-        ? `${nameOf(active.id)} dropped on ${nameOf(over.id)}.`
-        : `${nameOf(active.id)} dropped.`,
-    onDragCancel: ({ active }) => `Cancelled. ${nameOf(active.id)} is back where it was.`,
+        ? t('droppedOn', { active: nameOf(active.id), over: nameOf(over.id) })
+        : t('dropped', { active: nameOf(active.id) }),
+    onDragCancel: ({ active }) => t('cancelled', { active: nameOf(active.id) }),
   };
 }

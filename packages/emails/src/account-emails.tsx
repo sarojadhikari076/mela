@@ -1,93 +1,93 @@
+import type { Language } from '@mela/contracts';
+
 import type { EmailSite } from './components/layout.js';
-import { renderEmail, type RenderedEmail } from './render.js';
+import { translatorFor } from './i18n.js';
+import { renderEmailIn, type RenderedEmail } from './render.js';
 import { NoticeEmail } from './templates/notice-email.js';
 import { WelcomeEmail } from './templates/welcome-email.js';
 
-/** Emails about a person's own account. Each goes to that person only. */
+/**
+ * Emails about a person's own account. Each goes to that person only, in the language they read
+ * the dashboard in (decision 442).
+ */
 
-const SECURITY_FOOTER =
-  'We send this whenever something changes how you sign in, so you’d know if it wasn’t you.';
+type AccountEmailArgs = { site: EmailSite; name: string; language: Language };
 
-type RenderWelcomeEmailArgs = {
-  site: EmailSite;
-  name: string;
-};
-
-export function renderWelcomeEmail(props: RenderWelcomeEmailArgs): Promise<RenderedEmail> {
-  return renderEmail('Welcome to Mela', <WelcomeEmail {...props} />);
+export function renderWelcomeEmail({
+  language,
+  ...props
+}: AccountEmailArgs): Promise<RenderedEmail> {
+  return renderEmailIn(
+    language,
+    translatorFor(language)('welcome.subject'),
+    <WelcomeEmail {...props} />,
+  );
 }
 
-type RenderPasswordResetEmailArgs = {
-  site: EmailSite;
-  name: string;
-  url: string;
-  minutes: number;
-};
+type RenderPasswordResetEmailArgs = AccountEmailArgs & { url: string; minutes: number };
 
 export function renderPasswordResetEmail({
   site,
   name,
+  language,
   url,
   minutes,
 }: RenderPasswordResetEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    'Reset your Mela password',
+  const t = translatorFor(language);
+
+  return renderEmailIn(
+    language,
+    t('security.reset.subject'),
     <NoticeEmail
-      action={{ label: 'Choose a new password', url }}
+      action={{ label: t('security.reset.action'), url }}
       audience="organiser"
       callout={{
         tone: 'neutral',
-        title: "If you didn't ask for this",
-        body: 'You can ignore it. Your password stays the same, and nobody can change it without this link.',
+        title: t('security.reset.calloutTitle'),
+        body: t('security.reset.calloutBody'),
       }}
-      eyebrow="Account security"
-      footer={SECURITY_FOOTER}
-      heading="Reset your password"
-      paragraphs={[
-        `Hi ${name}, choose a new password with the button below. The link works once, for ${String(minutes)} minutes, and signs you out everywhere else.`,
-      ]}
-      preview={`Choose a new password. The link works for ${String(minutes)} minutes.`}
+      eyebrow={t('security.eyebrow')}
+      footer={t('security.footer')}
+      heading={t('security.reset.heading')}
+      paragraphs={[t('security.reset.body', { name, minutes })]}
+      preview={t('security.reset.preview', { minutes })}
       site={site}
     />,
   );
 }
 
-type RenderPasswordChangedEmailArgs = {
-  site: EmailSite;
-  name: string;
-  resetUrl: string;
-};
+type RenderPasswordChangedEmailArgs = AccountEmailArgs & { resetUrl: string };
 
 export function renderPasswordChangedEmail({
   site,
   name,
+  language,
   resetUrl,
 }: RenderPasswordChangedEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    'Your Mela password was changed',
+  const t = translatorFor(language);
+
+  return renderEmailIn(
+    language,
+    t('security.changed.subject'),
     <NoticeEmail
-      action={{ label: 'Reset my password', url: resetUrl }}
+      action={{ label: t('security.changed.action'), url: resetUrl }}
       audience="organiser"
       callout={{
         tone: 'danger',
-        title: 'Wasn’t you?',
-        body: 'Reset your password now, then turn on two-step verification under Security.',
+        title: t('security.wasntYou'),
+        body: t('security.changed.calloutBody'),
       }}
-      eyebrow="Account security"
-      footer={SECURITY_FOOTER}
-      heading="Your password was changed"
-      paragraphs={[
-        `Hi ${name}, the password for your Mela account was just changed, and every device was signed out.`,
-      ]}
-      preview="Your password was just changed, and every device was signed out."
+      eyebrow={t('security.eyebrow')}
+      footer={t('security.footer')}
+      heading={t('security.changed.heading')}
+      paragraphs={[t('security.changed.body', { name })]}
+      preview={t('security.changed.preview')}
       site={site}
     />,
   );
 }
 
-type RenderTwoFactorChangedEmailArgs = {
-  site: EmailSite;
-  name: string;
+type RenderTwoFactorChangedEmailArgs = AccountEmailArgs & {
   isEnabled: boolean;
   /** When it happened, in words. */
   when: string;
@@ -96,42 +96,41 @@ type RenderTwoFactorChangedEmailArgs = {
 export function renderTwoFactorChangedEmail({
   site,
   name,
+  language,
   isEnabled,
   when,
 }: RenderTwoFactorChangedEmailArgs): Promise<RenderedEmail> {
-  const state = isEnabled ? 'turned on' : 'turned off';
+  const t = translatorFor(language);
+  const state = isEnabled ? 'on' : 'off';
 
-  return renderEmail(
-    `Two-step verification was ${state}`,
+  return renderEmailIn(
+    language,
+    t(`security.twoFactor.${state}.subject`),
     <NoticeEmail
-      action={{ label: 'Review your security', url: `${site.dashboardUrl}/security` }}
+      action={{ label: t('security.review'), url: `${site.dashboardUrl}/security` }}
       audience="organiser"
       callout={
         isEnabled
           ? {
               tone: 'success',
-              title: 'Keep your backup codes safe',
-              body: 'They’re the only way in if you lose your phone. Each one works once.',
+              title: t('security.twoFactor.on.calloutTitle'),
+              body: t('security.twoFactor.on.calloutBody'),
             }
           : {
               tone: 'danger',
-              title: 'Wasn’t you?',
-              body: 'Reset your password straight away, then turn two-step verification back on.',
+              title: t('security.wasntYou'),
+              body: t('security.twoFactor.off.calloutBody'),
             }
       }
       details={[
-        { label: 'Two-step verification', value: isEnabled ? 'On' : 'Off' },
-        { label: 'When', value: when },
+        { label: t('security.twoFactor.label'), value: t(`security.twoFactor.${state}.value`) },
+        { label: t('security.when'), value: when },
       ]}
-      eyebrow="Account security"
-      footer={SECURITY_FOOTER}
-      heading={`Two-step verification is ${isEnabled ? 'on' : 'off'}`}
-      paragraphs={[
-        isEnabled
-          ? `Hi ${name}, signing in now asks for a code from your authenticator app as well as your password.`
-          : `Hi ${name}, signing in no longer asks for a code from your authenticator app. Only your password protects your account now.`,
-      ]}
-      preview={`Two-step verification was ${state} for your account.`}
+      eyebrow={t('security.eyebrow')}
+      footer={t('security.footer')}
+      heading={t(`security.twoFactor.${state}.heading`)}
+      paragraphs={[t(`security.twoFactor.${state}.body`, { name })]}
+      preview={t(`security.twoFactor.${state}.preview`)}
       site={site}
     />,
   );
@@ -139,9 +138,7 @@ export function renderTwoFactorChangedEmail({
 
 const PROVIDERS = { google: 'Google', apple: 'Apple' } as const;
 
-type RenderSignInMethodEmailArgs = {
-  site: EmailSite;
-  name: string;
+type RenderSignInMethodEmailArgs = AccountEmailArgs & {
   provider: keyof typeof PROVIDERS;
   isConnected: boolean;
   when: string;
@@ -150,40 +147,37 @@ type RenderSignInMethodEmailArgs = {
 export function renderSignInMethodEmail({
   site,
   name,
+  language,
   provider,
   isConnected,
   when,
 }: RenderSignInMethodEmailArgs): Promise<RenderedEmail> {
+  const t = translatorFor(language);
   const providerName = PROVIDERS[provider];
+  const change = isConnected ? 'connected' : 'disconnected';
+  const words = { name, provider: providerName };
 
-  return renderEmail(
-    isConnected
-      ? `${providerName} sign-in was connected to your account`
-      : `${providerName} sign-in was removed from your account`,
+  return renderEmailIn(
+    language,
+    t(`security.signIn.${change}.subject`, words),
     <NoticeEmail
-      action={{ label: 'Review your security', url: `${site.dashboardUrl}/security` }}
+      action={{ label: t('security.review'), url: `${site.dashboardUrl}/security` }}
       audience="organiser"
       callout={{
         tone: 'danger',
-        title: 'Wasn’t you?',
-        body: `Reset your password, then ${isConnected ? `disconnect ${providerName}` : 'check your sign-in methods'} on Security.`,
+        title: t('security.wasntYou'),
+        body: t(`security.signIn.${change}.calloutBody`, words),
       }}
       details={[
-        { label: 'Sign-in method', value: providerName },
-        { label: 'Change', value: isConnected ? 'Connected' : 'Disconnected' },
-        { label: 'When', value: when },
+        { label: t('security.signIn.method'), value: providerName },
+        { label: t('security.signIn.change'), value: t(`security.signIn.${change}.value`) },
+        { label: t('security.when'), value: when },
       ]}
-      eyebrow="Account security"
-      footer={SECURITY_FOOTER}
-      heading={
-        isConnected ? `You can sign in with ${providerName}` : `${providerName} sign-in is off`
-      }
-      paragraphs={[
-        isConnected
-          ? `Hi ${name}, your ${providerName} account was connected, so Continue with ${providerName} now signs you in.`
-          : `Hi ${name}, your ${providerName} account was disconnected, so it no longer signs you in.`,
-      ]}
-      preview={`${providerName} sign-in was ${isConnected ? 'connected to' : 'removed from'} your account.`}
+      eyebrow={t('security.eyebrow')}
+      footer={t('security.footer')}
+      heading={t(`security.signIn.${change}.heading`, words)}
+      paragraphs={[t(`security.signIn.${change}.body`, words)]}
+      preview={t(`security.signIn.${change}.preview`, words)}
       site={site}
     />,
   );

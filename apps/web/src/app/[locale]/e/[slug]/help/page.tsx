@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { ReportIssueForm } from '../../../../../components/issues/report-issue-form';
 import { getPublicEvent } from '../../../../../lib/public-events';
@@ -10,10 +11,13 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const event = await getPublicEvent((await params).slug);
+  const [event, t] = await Promise.all([
+    getPublicEvent((await params).slug),
+    getTranslations('issues.report'),
+  ]);
 
   return {
-    title: event ? `Report a problem · ${event.name}` : 'Report a problem',
+    title: event ? t('metaTitleEvent', { event: event.name }) : t('metaTitle'),
     robots: { index: false },
   };
 }

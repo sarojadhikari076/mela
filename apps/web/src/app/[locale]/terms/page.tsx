@@ -1,21 +1,18 @@
 import { Paragraph } from '@heroui/react';
+import { languageOf } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getLocale } from 'next-intl/server';
 
 import {
   LegalDocument,
   LegalLink,
   text,
+  type LegalContent,
   type LegalSection,
 } from '../../../components/legal/legal-document';
+import { TERMS_NE } from '../../../components/legal/terms-ne';
 import { LEGAL } from '../../../lib/legal';
-
-export const metadata: Metadata = {
-  title: 'Ticket terms',
-  description:
-    'The terms you agree to when you buy a ticket through Mela: who you are buying from, what you pay, and when you can get a refund.',
-  alternates: { canonical: '/terms' },
-  openGraph: { url: '/terms' },
-};
+import { pageAddresses } from '../../../lib/page-alternates';
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -162,13 +159,29 @@ const SECTIONS: readonly LegalSection[] = [
   },
 ];
 
-export default function TermsPage() {
+const ENGLISH: LegalContent = {
+  title: 'Ticket terms',
+  description:
+    'The terms you agree to when you buy a ticket through Mela: who you are buying from, what you pay, and when you can get a refund.',
+  summary:
+    'These are the terms you agree to when you buy a ticket through Mela. They are written to be read, so please do.',
+  sections: SECTIONS,
+};
+
+const contentIn = (locale: string) => (languageOf(locale) === 'ne' ? TERMS_NE : ENGLISH);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const { title, description } = contentIn(locale);
+
+  return { title, description, ...pageAddresses('/terms', locale) };
+}
+
+export default async function TermsPage() {
+  const { title, summary, sections } = contentIn(await getLocale());
+
   return (
-    <LegalDocument
-      sections={SECTIONS}
-      summary="These are the terms you agree to when you buy a ticket through Mela. They are written to be read, so please do."
-      title="Ticket terms"
-    >
+    <LegalDocument path="/terms" sections={sections} summary={summary} title={title}>
       {LEGAL.entityDetails && (
         <Paragraph size="sm" className="text-muted">
           {LEGAL.entityDetails}

@@ -5,9 +5,11 @@ import { Link } from '@heroui/react';
 import { attempt, doorControllerArchiveGate, doorControllerRemove } from '@mela/api-client';
 import type { CheckinStats, EventStaffList, GateView } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import type { MultiSelectOption } from '../../shared/forms/form-multi-select-field';
 import { Panel } from '../../shared/panel';
@@ -43,6 +45,8 @@ export function DoorManager({
   canAssignManagers,
   doorUrl,
 }: DoorManagerProps) {
+  const t = useTranslations('door');
+  const sayProblem = useProblem();
   const router = useRouter();
   const [editing, setEditing] = useState<Editing>(null);
   const gateOptions = gates.map(({ id, name }) => ({ value: id, label: name }));
@@ -66,12 +70,12 @@ export function DoorManager({
               target="_blank"
             >
               <ArrowUpRightFromSquare aria-hidden />
-              Open the scanner
+              {t('openScanner')}
             </Link>
           )
         }
-        description="Live, from every scanner that's online."
-        title="Arrivals"
+        description={t('arrivalsHint')}
+        title={t('arrivals')}
       >
         <Arrivals gates={gates} stats={stats} />
       </Panel>
@@ -124,9 +128,9 @@ export function DoorManager({
       )}
       {editing?.kind === 'close-gate' && (
         <ConfirmDialog
-          body="Scanners stop offering it. Scans already made there keep its name, and anyone assigned only to it can then scan at any gate."
-          confirm="Close gate"
-          title={`Close ${editing.gate.name}?`}
+          body={t('closeGate.body')}
+          confirm={t('closeGate.confirm')}
+          title={t('closeGate.title', { name: editing.gate.name })}
           onClose={() => {
             setEditing(null);
           }}
@@ -142,7 +146,7 @@ export function DoorManager({
               router.refresh();
             }
 
-            return result.ok ? null : result.message;
+            return result.ok ? null : sayProblem(result);
           }}
         />
       )}
@@ -150,11 +154,11 @@ export function DoorManager({
         <ConfirmDialog
           body={
             editing.person.role === 'door_staff'
-              ? 'They stop seeing this event in the scanner the next time it checks in, which it does every 30 seconds when it has signal.'
-              : 'They stop seeing this event, its orders and its sales on their next page load.'
+              ? t('removeStaff.doorBody')
+              : t('removeStaff.managerBody')
           }
-          confirm="Take off this event"
-          title={`Take ${editing.person.name} off this event?`}
+          confirm={t('removeStaff.confirm')}
+          title={t('removeStaff.title', { name: editing.person.name })}
           onClose={() => {
             setEditing(null);
           }}
@@ -170,7 +174,7 @@ export function DoorManager({
               router.refresh();
             }
 
-            return result.ok ? null : result.message;
+            return result.ok ? null : sayProblem(result);
           }}
         />
       )}

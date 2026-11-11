@@ -2,10 +2,11 @@ import { Receipt } from '@gravity-ui/icons';
 import { listOrdersQuerySchema, roleCan } from '@mela/contracts';
 import { EmptyState } from '@mela/ui';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { EventOrdersTable } from '../../../../../../components/orders/event-orders-table';
 import { OrdersDownload } from '../../../../../../components/orders/orders-table';
-import { ORDER_PAID_FILTER, ORDER_STATUS_FILTER } from '../../../../../../lib/labels/order-labels';
+import { orderPaidFilter, orderStatusFilter } from '../../../../../../lib/labels/order-labels';
 import { readListParams } from '../../../../../../lib/list-params';
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getOrders } from '../../../../../../lib/server/session';
@@ -14,12 +15,14 @@ import { ListScope } from '../../../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Orders · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('ordersPage');
 
-const TITLE = 'Orders';
-const DESCRIPTION = 'Everyone who has bought from this event.';
+  return { title: `${t('title')} · Mela` };
+}
 
 export default async function EventOrdersPage({ params, searchParams }: EventListRouteProps) {
+  const [t, tOrder] = await Promise.all([getTranslations('ordersPage'), getTranslations('order')]);
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/orders');
   const eventId = event.id;
@@ -31,9 +34,9 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
     return (
       <ForbiddenSection
         headingLevel={2}
-        description={DESCRIPTION}
-        emptyTitle="Your role can't see orders"
-        title={TITLE}
+        description={t('eventDescription')}
+        emptyTitle={t('forbidden')}
+        title={t('title')}
       />
     );
   }
@@ -42,8 +45,8 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
 
   if (orders.total === 0 && !isFiltered) {
     return (
-      <EmptyState icon={Receipt} size="lg" title="No orders yet">
-        Share your event link to start selling.
+      <EmptyState icon={Receipt} size="lg" title={t('emptyTitle')}>
+        {t('eventEmptyHint')}
       </EmptyState>
     );
   }
@@ -51,7 +54,10 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
   return (
     <ListPage>
       <ListScope>
-        <ListToolbar filters={[ORDER_STATUS_FILTER, ORDER_PAID_FILTER]} searchLabel="Search orders">
+        <ListToolbar
+          filters={[orderStatusFilter(tOrder), orderPaidFilter(tOrder)]}
+          searchLabel={t('search')}
+        >
           <OrdersDownload eventId={event.id} organizationId={organization.id} />
         </ListToolbar>
         {/*

@@ -5,9 +5,11 @@ import { Form, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CurrencyCode, EventView } from '@mela/contracts';
 import { Problem, PendingButton } from '@mela/ui';
-import { useEffect, type ComponentProps, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, type ComponentProps, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { useResolver } from '../../lib/browser/use-resolver';
 import { TabList, useUrlTab, type UrlTab } from '../../shared/url-tabs';
 
 import { EventDetailsFields, EventRulesFields, EventScheduleFields } from './event-form-fields';
@@ -25,12 +27,24 @@ import { useEventSave } from './use-event-save';
 
 const TAB_ICON = 'size-4';
 
-const SETTINGS_TABS: UrlTab[] = [
-  { id: 'details', label: 'Details', icon: <CircleInfo aria-hidden className={TAB_ICON} /> },
-  { id: 'schedule', label: 'Date and place', icon: <Calendar aria-hidden className={TAB_ICON} /> },
-  { id: 'rules', label: 'Sales rules', icon: <Receipt aria-hidden className={TAB_ICON} /> },
-  { id: 'images', label: 'Images', icon: <Picture aria-hidden className={TAB_ICON} /> },
-];
+type FormWords = ReturnType<typeof useTranslations<'eventForm'>>;
+
+function settingsTabs(t: FormWords): UrlTab[] {
+  return [
+    {
+      id: 'details',
+      label: t('tabs.details'),
+      icon: <CircleInfo aria-hidden className={TAB_ICON} />,
+    },
+    {
+      id: 'schedule',
+      label: t('tabs.schedule'),
+      icon: <Calendar aria-hidden className={TAB_ICON} />,
+    },
+    { id: 'rules', label: t('tabs.rules'), icon: <Receipt aria-hidden className={TAB_ICON} /> },
+    { id: 'images', label: t('tabs.images'), icon: <Picture aria-hidden className={TAB_ICON} /> },
+  ];
+}
 
 export type EventFormProps = {
   organizationId: string;
@@ -61,10 +75,14 @@ export function EventForm({
   onSaved,
   onValuesChange,
 }: EventFormProps) {
-  const tabs = images ? SETTINGS_TABS : SETTINGS_TABS.filter(({ id }) => id !== NO_FORM_TAB);
+  const t = useTranslations('eventForm');
+  const errors = useTranslations('eventForm.errors');
+  const allTabs = settingsTabs(t);
+  const tabs = images ? allTabs : allTabs.filter(({ id }) => id !== NO_FORM_TAB);
   const [tab, selectTab] = useUrlTab(tabs, 'details');
+  const resolver = useMemo(() => zodResolver(eventFormSchema(errors)), [errors]);
   const { control, handleSubmit, formState, reset, subscribe, trigger } = useForm<EventFormValues>({
-    resolver: zodResolver(eventFormSchema),
+    resolver: useResolver(resolver),
     defaultValues: event ? toFormValues(event) : EMPTY_VALUES,
     mode: 'onTouched',
   });
@@ -95,7 +113,7 @@ export function EventForm({
   );
 
   const problem = formError && <Problem message={formError} />;
-  const saveLabel = event ? 'Save changes' : 'Create event';
+  const saveLabel = event ? t('saveChanges') : t('create');
   const saveButton = (className: string) => (
     <PendingButton
       icon={FloppyDisk}
@@ -118,21 +136,16 @@ export function EventForm({
   };
 
   const GROUPS: Record<string, { title: string; body: ReactNode }> = {
-    details: { title: 'What buyers read about your event.', body: details },
-    schedule: {
-      title: "When and where it happens. Times are in the event's timezone.",
-      body: schedule,
-    },
-    rules: {
-      title: 'Who can buy, what happens if plans change, and who pays our fee.',
-      body: rules,
-    },
+    details: { title: t('groups.details'), body: details },
+    schedule: { title: t('groups.schedule'), body: schedule },
+    rules: { title: t('groups.rules'), body: rules },
   };
 
   if (layout === 'steps') {
     return (
       <StepsForm
         groups={GROUPS}
+        label={t('createLabel')}
         problem={problem}
         saveButton={saveButton}
         selectTab={selectTab}
@@ -164,25 +177,19 @@ export function EventForm({
             selectTab(String(key));
           }}
         >
-          <TabList label="Event settings" tabs={tabs} />
+          <TabList label={t('settingsLabel')} tabs={tabs} />
           <Tabs.Panel className="px-0 pt-4" id="details">
-            <TabCard footer={cardFooter} title="What buyers read about your event.">
+            <TabCard footer={cardFooter} title={t('groups.details')}>
               {details}
             </TabCard>
           </Tabs.Panel>
           <Tabs.Panel className="px-0 pt-4" id="schedule">
-            <TabCard
-              footer={cardFooter}
-              title="When and where it happens. Times are in the event's timezone."
-            >
+            <TabCard footer={cardFooter} title={t('groups.schedule')}>
               {schedule}
             </TabCard>
           </Tabs.Panel>
           <Tabs.Panel className="px-0 pt-4" id="rules">
-            <TabCard
-              footer={cardFooter}
-              title="Who can buy, what happens if plans change, and who pays our fee."
-            >
+            <TabCard footer={cardFooter} title={t('groups.rules')}>
               {rules}
             </TabCard>
           </Tabs.Panel>

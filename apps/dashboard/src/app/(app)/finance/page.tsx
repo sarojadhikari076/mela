@@ -27,16 +27,20 @@ import { Panel } from '../../../shared/panel';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Finance · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('finance');
 
-const TITLE = 'Finance';
-const DESCRIPTION = 'Track sales, fees and what reaches your bank.';
+  return { title: `${t('title')} · Mela` };
+}
 
 export type FinancePageProps = {
   searchParams: Promise<ListQuery & { days?: string | string[]; currency?: string | string[] }>;
 };
 
 export default async function FinancePage({ searchParams }: FinancePageProps) {
+  const t = await getTranslations('finance');
+  const title = t('title');
+  const description = t('description');
   const organization = await getActiveMembership();
   const params = await searchParams;
   const days = readSalesRange(params.days);
@@ -55,24 +59,18 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
     : [null, null, null, []];
 
   if (!organization || !sales || !trend || !byEvent) {
-    return (
-      <ForbiddenSection
-        description={DESCRIPTION}
-        emptyTitle="Your role can't see sales"
-        title={TITLE}
-      />
-    );
+    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
   }
 
   // Nothing in any currency. One currency with no sales still shows, with the others to switch to.
   if (sales.currencies.length === 0) {
     return (
       <EmptySection
-        description={DESCRIPTION}
-        emptyHint="Sales and payouts will appear here after your first order."
-        emptyTitle="No sales yet"
+        description={description}
+        emptyHint={t('emptyHint')}
+        emptyTitle={t('emptyTitle')}
         icon={CreditCard}
-        title={TITLE}
+        title={title}
       />
     );
   }
@@ -82,7 +80,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
     byEvent.items.map((row) => {
       const event = byId.get(row.eventId);
 
-      return { ...row, name: event?.name ?? 'Archived event', slug: event?.slug ?? null };
+      return { ...row, name: event?.name ?? t('archivedEvent'), slug: event?.slug ?? null };
     }),
     sales.currency,
   );
@@ -98,21 +96,21 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
   return (
     <ListScope>
       <div className="flex flex-col gap-6">
-        <PageHeader title={TITLE} description={DESCRIPTION} />
+        <PageHeader title={title} description={description} />
 
         <SalesCurrencyNote own={organization.currency} sold={sales.currencies} />
 
         <KpiGroup columns={4}>
-          <Kpi label="Buyers paid" value={formatMoney(sales.gross)} detail="All time" />
+          <Kpi label={t('buyersPaid')} value={formatMoney(sales.gross)} detail={t('allTime')} />
           <Kpi
-            detail="Before any payment processing fee"
-            label="You receive"
+            detail={t('beforeProcessing')}
+            label={t('youReceive')}
             value={formatMoney(sales.organiserReceives)}
           />
-          <Kpi detail="All time" label="Mela fees" value={formatMoney(platformFee)} />
+          <Kpi detail={t('allTime')} label={t('melaFees')} value={formatMoney(platformFee)} />
           <Kpi
-            detail={`${formatCount(sales.itemCount)} tickets and items`}
-            label="Orders"
+            detail={t('ticketsAndItems', { count: sales.itemCount })}
+            label={t('orders')}
             value={formatCount(sales.orderCount)}
           />
         </KpiGroup>
@@ -121,7 +119,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
           action={<SalesControls currencies={trend.currencies} currency={trend.currency} />}
           description={
             <>
-              {formatMoney(trend.totals.gross)} over {period}{' '}
+              {t('over', { amount: formatMoney(trend.totals.gross), period })}{' '}
               {trend.previous && (
                 <TrendChip
                   current={trend.totals.gross.amountMinor}
@@ -131,15 +129,15 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
               )}
             </>
           }
-          title="Sales"
+          title={t('sales')}
         >
           <SalesChart currency={trend.currency} points={trend.points} />
         </Panel>
 
-        <section aria-label="Revenue by event" className="flex flex-col gap-3">
+        <section aria-label={t('revenue.label')} className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Heading level={2} className="text-base font-semibold">
-              By event
+              {t('byEvent')}
             </Heading>
             <FinanceDownload organizationId={organization.id} />
           </div>

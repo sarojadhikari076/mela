@@ -4,6 +4,7 @@ import { Persons } from '@gravity-ui/icons';
 import type { AudienceMember, Page } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 import { Breakable, EmptyState } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 import { formatAmounts } from '../../lib/amounts';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
@@ -11,10 +12,12 @@ import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 /** Formatted on the server, because browsers name timezones differently. */
 export type AudienceRow = AudienceMember & { when: string };
 
-const COLUMNS: DataColumn<AudienceRow>[] = [
+type AudienceWords = ReturnType<typeof useTranslations<'audience'>>;
+
+const columns = (t: AudienceWords): DataColumn<AudienceRow>[] => [
   {
     id: 'name',
-    header: 'Buyer',
+    header: t('column.buyer'),
     isRowHeader: true,
     allowsSorting: true,
     cell: ({ name, email }) => (
@@ -27,7 +30,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   {
     id: 'orders',
     card: 'meta',
-    header: 'Orders',
+    header: t('column.orders'),
     align: 'end',
     allowsSorting: true,
     cell: ({ orders }) => <span className="tabular-nums">{formatCount(orders)}</span>,
@@ -35,7 +38,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   {
     id: 'items',
     card: 'off',
-    header: 'Items',
+    header: t('column.items'),
     align: 'end',
     from: 'wide',
     cell: ({ items }) => <span className="tabular-nums">{formatCount(items)}</span>,
@@ -43,7 +46,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   {
     id: 'spent',
     card: 'amount',
-    header: 'Spent',
+    header: t('column.spent'),
     align: 'end',
     allowsSorting: true,
     cell: ({ spent }) => <span className="tabular-nums">{formatAmounts(spent)}</span>,
@@ -51,7 +54,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
   {
     id: 'lastOrderAt',
     card: 'meta',
-    header: 'Last order',
+    header: t('column.lastOrder'),
     from: 'roomy',
     allowsSorting: true,
     cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
@@ -61,17 +64,19 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
 export type AudienceTableProps = { page: Page<AudienceRow> };
 
 export function AudienceTable({ page }: AudienceTableProps) {
+  const t = useTranslations('audience');
+
   return (
     <DataGrid
-      columns={COLUMNS}
+      columns={columns(t)}
       defaultSort={{ column: 'lastOrderAt', direction: 'desc' }}
       empty={
-        <EmptyState isPlain icon={Persons} size="sm" title="Nobody matches that search">
-          Try part of a name or an email address.
+        <EmptyState isPlain icon={Persons} size="sm" title={t('empty.title')}>
+          {t('empty.hint')}
         </EmptyState>
       }
       getRowId={({ email }) => email}
-      label="Audience"
+      label={t('label')}
       page={page}
     />
   );

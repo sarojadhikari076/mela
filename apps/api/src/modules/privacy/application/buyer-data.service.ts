@@ -1,4 +1,9 @@
-import type { BuyerDataExport, RequestBuyerData, VerifyBuyerData } from '@mela/contracts';
+import {
+  DEFAULT_LANGUAGE,
+  type BuyerDataExport,
+  type RequestBuyerData,
+  type VerifyBuyerData,
+} from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -37,9 +42,9 @@ export class BuyerDataService {
    * Answers the same for every address and for either purpose, so nobody can test who has bought
    * what. Which code gets emailed, and whether anything is emailed at all, is the handler's.
    */
-  async request({ email, purpose }: RequestBuyerData): Promise<void> {
+  async request({ email, purpose, language = DEFAULT_LANGUAGE }: RequestBuyerData): Promise<void> {
     await this.prisma.$transaction((transaction) =>
-      writeOutboxEvent(transaction, BUYER_DATA_REQUESTED_TOPIC, { email, purpose }),
+      writeOutboxEvent(transaction, BUYER_DATA_REQUESTED_TOPIC, { email, purpose, language }),
     );
   }
 

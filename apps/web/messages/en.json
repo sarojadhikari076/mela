@@ -46,6 +46,12 @@
       "system": "System",
       "light": "Light",
       "dark": "Dark"
+    },
+    "badRequest": {
+      "metaTitle": "That link is broken",
+      "title": "That link doesn't look right",
+      "body": "Part of the address may have been cut off. If it came from an email, try opening it from there again.",
+      "action": "See what's on"
     }
   },
   "home": {
@@ -282,7 +288,11 @@
     "INSUFFICIENT_CAPACITY": "Not enough tickets left",
     "PROMO_CODE_NOT_VALID": "That code isn’t valid for this order",
     "PROMO_CODE_NOT_FOUND": "Promo code not found",
-    "TOO_MANY_REQUESTS": "Too many tries. Wait a moment and try again."
+    "TOO_MANY_REQUESTS": "Too many tries. Wait a moment and try again.",
+    "LOOKUP_CODE_NOT_VALID": "That code didn’t work. Check it, or ask for a new one.",
+    "ISSUE_NOT_FOUND": "Report not found",
+    "ISSUE_CLOSED": "This report is closed, so it can’t take replies",
+    "ISSUE_REPORTING_CLOSED": "This event isn’t taking reports"
   },
   "tickets": {
     "metaTitle": "Your tickets",
@@ -343,6 +353,481 @@
       "noneBody": "We hold no orders for {email}. If you bought with a different address, try that one.",
       "emailError": "Enter an email address like you@example.com",
       "codeError": "Enter the code from the email"
+    }
+  },
+  "marketing": {
+    "common": {
+      "startSelling": "Start selling, free",
+      "seePricing": "See pricing",
+      "live": "Live",
+      "comingSoon": "Coming soon",
+      "weekendPass": "Weekend Pass"
+    },
+    "included": {
+      "eyebrow": "Everything included",
+      "title": "No add-on fees, no plans to upgrade",
+      "lead": "Every event gets every feature. Here's some of what comes with your first one.",
+      "items": {
+        "promo": {
+          "title": "Promo codes",
+          "text": "Single codes or 2,000 at a time, with limits per buyer."
+        },
+        "addOns": {
+          "title": "Add-ons and options",
+          "text": "Parking, camping and T-shirt sizes, each with its own stock."
+        },
+        "releases": {
+          "title": "Releases",
+          "text": "Early bird sells out, and the next price goes on sale by itself."
+        },
+        "refunds": {
+          "title": "Refunds",
+          "text": "Part, whole or by amount. A cancelled event refunds everyone in one go."
+        },
+        "emails": {
+          "title": "Tickets by email",
+          "text": "QR codes in the email, a PDF, and a ticket for each named guest."
+        },
+        "roles": {
+          "title": "Team roles",
+          "text": "Owners, admins, event managers, finance and door staff, each seeing what they need."
+        },
+        "audit": {
+          "title": "Audit log",
+          "text": "Who refunded, who published, who changed a role, in plain sentences."
+        },
+        "scheduled": {
+          "title": "Scheduled on-sales",
+          "text": "Pick the minute tickets go live, and it publishes itself."
+        },
+        "exports": {
+          "title": "Exports",
+          "text": "Orders and attendees as spreadsheets, whenever you like."
+        },
+        "stripe": {
+          "title": "Paid by Stripe",
+          "text": "Money lands in your own Stripe account, not ours."
+        },
+        "private": {
+          "title": "Private by default",
+          "text": "Health and access answers stay hidden from finance and door staff, and out of exports."
+        },
+        "noGates": {
+          "title": "No feature gates",
+          "text": "Every feature on every event. The fee is the only price."
+        }
+      }
+    },
+    "calculator": {
+      "formLabel": "Your ticket",
+      "price": "Ticket price",
+      "priceError": "Enter a price up to £10,000, like 24.50",
+      "tickets": "Tickets you expect to sell",
+      "ticketsError": "Enter a whole number from 1",
+      "fee": "Mela fee",
+      "passOn": "Added on top",
+      "absorb": "Taken from price",
+      "feeNote": "Added on top, buyers pay it. Taken from price, you do. Either way, buyers see one all-in price from the first screen.",
+      "buyersPay": "Buyers pay",
+      "youReceive": "You receive",
+      "ourFee": "Our fee",
+      "receiveOn": "You receive on {count, number, count} tickets",
+      "feesOn": "Our fees on {count, number, count} tickets",
+      "share": "Our fee as a share of the ticket",
+      "free": "Free",
+      "freeNote": "Free tickets cost nothing, however many you give away.",
+      "stripeNote": "Stripe charges its own card processing on top, from your Stripe account, at the rate on your Stripe pricing page.",
+      "empty": "Enter a price and a number of tickets to see what you receive."
+    },
+    "visuals": {
+      "orders": "Orders",
+      "justNow": "Just now",
+      "secondsAgo": "{count, number, count}s ago",
+      "minutesAgo": "{count, number, count}m ago",
+      "order1": "2 × Weekend Pass",
+      "order2": "Weekend + Camping",
+      "order3": "4 × Day Pass",
+      "order4": "VIP Weekend",
+      "capacity": "Capacity",
+      "sharedLimits": "{count, number, count} shared limits",
+      "siteCapacity": "Site capacity",
+      "camping": "Camping",
+      "parking": "Parking",
+      "leftOf": "{left, number, count} left of {capacity, number, count}",
+      "poolLabel": "{name}: {sold, number, count} sold, {held, number, count} on hold, {left, number, count} left",
+      "sold": "Sold",
+      "inBasket": "In someone's basket",
+      "feePassedOn": "Fee passed on",
+      "yourPrice": "Your price",
+      "melaFee": "Mela fee",
+      "buyersSee": "Buyers see, from the first screen",
+      "youReceive": "You receive",
+      "doorLabel": "The door app admitting a ticket with no signal",
+      "mainGate": "Main gate",
+      "noSignal": "No signal",
+      "letThemIn": "Let them in",
+      "doorTicket": "Weekend Pass · Amara Okafor",
+      "doorCaption": "Checked on this phone · syncs when signal returns",
+      "revenueToday": "Revenue today",
+      "soldToday": "Sold today",
+      "inBaskets": "In baskets",
+      "morning": "8am",
+      "onSale": "On-sale, 1pm",
+      "evening": "7pm",
+      "choosePay": "Choose how to pay",
+      "payInFull": "Pay in full",
+      "payMonthly": "Pay monthly",
+      "today": "{price} today",
+      "dateToday": "Today",
+      "date1Feb": "1 Feb",
+      "date1Mar": "1 Mar",
+      "date1Apr": "1 Apr",
+      "date1May": "1 May",
+      "planTotal": "Total {total}, the same as paying in full"
+    },
+    "organisers": {
+      "metaTitle": "Ticketing for festivals and independent events",
+      "metaDescription": "Sell tickets with honest all-in prices, shared capacity, live sales and a door app that works with no signal. {fee} per paid ticket, capped at {cap}. Free events are free.",
+      "eyebrow": "For festivals and independent events",
+      "heading": "Sell out. Keep every fan.",
+      "lead": "Ticketing that handles the hard parts: honest all-in prices, capacity shared across tickets, sales you watch as they happen, and a door app that keeps going when the signal doesn't.",
+      "noContract": "No contract and no monthly fee. Free events stay free.",
+      "numbers": "Mela in numbers",
+      "factFee": "per paid ticket, never more than {cap}",
+      "factFree": "on free events, however many you give away",
+      "factOversell": "tickets sold that weren’t there. The database refuses",
+      "factOfflineValue": "12 hrs",
+      "factOffline": "of scanning at the door with no signal",
+      "prices": {
+        "eyebrow": "Honest prices",
+        "title": "The price on the poster is the price at checkout",
+        "link": "Work out your fees",
+        "p1": "UK law now says mandatory fees belong in the headline price. We've always worked that way. Buyers see one all-in figure from the first screen to the receipt.",
+        "p2": "You choose whether our fee is added to your price or taken from it. Either way, you see exactly what you'll receive before you publish."
+      },
+      "capacity": {
+        "eyebrow": "Capacity that matches reality",
+        "title": "One site limit, every ticket that shares it",
+        "p1": "Weekend passes, day tickets and camping all draw on the real limits of your site, so selling one never oversells another.",
+        "p2": "Places in someone's basket are held for 15 minutes, then go back on sale. A database constraint is the final guard: when 100 buyers raced for one ticket in our tests, exactly one got it."
+      },
+      "live": {
+        "eyebrow": "Live sales",
+        "title": "Watch your on-sale as it happens",
+        "p1": "Orders, holds, refunds and arrivals appear in your dashboard within seconds, with no reloading. Your finance lead sees money, your door team sees the door, and nobody sees more than their role allows."
+      },
+      "door": {
+        "eyebrow": "The door",
+        "title": "A field with no signal is still a door",
+        "link": "How the door app works",
+        "p1": "The door app installs from the browser, downloads your guest list, and checks every ticket's signature on the phone. Lose signal and it keeps letting people in, then syncs and flags any ticket let in at two doors."
+      },
+      "plans": {
+        "eyebrow": "Payment plans",
+        "title": "A deposit today, the rest in instalments",
+        "p1": "Big festivals sell months ahead, and fans spread the cost. Payment plans are what we're building next: deposits, scheduled payments, automatic retries and a page for buyers to manage their own plan.",
+        "p2": "Every date and the total are shown before anyone pays, and a plan never costs more without saying so."
+      },
+      "audience": {
+        "eyebrow": "Your audience",
+        "title": "Your fans are yours",
+        "lead": "We don't sell your buyers to other events or put our brand between you and them.",
+        "line1": "Export every order and attendee, whenever you like",
+        "line2": "Your name on the event page, as the seller",
+        "line3": "No marketing in your buyers’ ticket emails",
+        "line4": "Leave at any time, and take everything with you"
+      },
+      "closing": {
+        "title": "Your next on-sale, without the spreadsheet",
+        "body": "Create an event, connect Stripe and start selling. It takes minutes, and it's free until you sell a paid ticket."
+      }
+    },
+    "pricing": {
+      "metaTitle": "Pricing",
+      "metaDescription": "{fee} per paid ticket, capped at {cap}. Free events are free. No monthly fee, no contract and no feature gates.",
+      "eyebrow": "Pricing",
+      "heading": "One fee. Shown up front.",
+      "lead": "{fee} per paid ticket, never more than {cap}. Free events are free. No monthly fee, no contract, and every feature on every event.",
+      "costsLabel": "What it costs",
+      "free": {
+        "name": "Free events",
+        "unit": "for every free ticket",
+        "point1": "Every feature",
+        "point2": "Unlimited free tickets",
+        "point3": "Door app included"
+      },
+      "paid": {
+        "name": "Paid tickets",
+        "unit": "per paid ticket, capped at {cap}",
+        "point1": "{fee} on a £20 ticket",
+        "point2": "{fee} on a £50 ticket",
+        "point3": "{cap} on tickets from {from}",
+        "note": "Pass it on to buyers, or take it from your price"
+      },
+      "instalments": {
+        "name": "Payment plans",
+        "unit": "on orders paid in instalments",
+        "point1": "Deposits and monthly payments",
+        "point2": "Automatic retries",
+        "point3": "Buyers manage their own plan"
+      },
+      "calculator": {
+        "eyebrow": "Calculator",
+        "title": "See what you receive",
+        "lead": "This runs the same code that charges at checkout, so the figures here are the figures you'll get."
+      },
+      "faqEyebrow": "Questions",
+      "faqTitle": "Straight answers",
+      "faq": {
+        "monthly": {
+          "question": "Is there a monthly fee or a contract?",
+          "answer": "No. You pay our fee on paid tickets as they sell, and nothing else. Stop whenever you like."
+        },
+        "whoPays": {
+          "question": "Who pays the fee, me or my buyers?",
+          "answer": "You choose for each event. Added to the buyer’s price, you receive your full ticket price. Taken from your price, buyers pay exactly what you set. Either way, buyers see one all-in price from the first screen."
+        },
+        "stripe": {
+          "question": "What does Stripe charge?",
+          "answer": "Payments go through your own Stripe account, and Stripe charges its card processing there, at the rate on its UK pricing page. It depends on the card, so we don’t guess it here."
+        },
+        "paid": {
+          "question": "When do I get paid?",
+          "answer": "Money goes straight to your Stripe account at the moment of sale, and Stripe pays it out to your bank on your Stripe payout schedule. We never hold your ticket money."
+        },
+        "refund": {
+          "question": "What happens to the fee when I refund?",
+          "answer": "You choose whether a refund includes the booking fee, and the dashboard shows the amount before you confirm. Refunding everyone for a cancelled event includes it."
+        },
+        "gates": {
+          "question": "Are any features held back for bigger plans?",
+          "answer": "No. Shared capacity, add-ons, promo codes, refunds, team roles, the audit log and the door app come with every event."
+        }
+      },
+      "closing": {
+        "title": "Free to start. Fair when you sell.",
+        "body": "Set up your event, connect Stripe and publish. You pay nothing until a paid ticket sells."
+      }
+    },
+    "checkIn": {
+      "metaTitle": "Door app: check-in that works with no signal",
+      "metaDescription": "Scan tickets on any phone, with or without signal. Gates, door staff, live arrivals and conflicts flagged when signal returns. Included with every event.",
+      "eyebrow": "The door app",
+      "heading": "The door doesn't need signal",
+      "lead": "Festival fields, basements and packed streets all lose signal. The Mela door app keeps scanning, keeps the queue moving, and sorts it out when the bars come back.",
+      "everything": "Everything Mela does",
+      "stepsEyebrow": "How it works",
+      "stepsTitle": "Four steps, no training day",
+      "steps": {
+        "install": {
+          "title": "Install it from the browser",
+          "text": "Door staff open the door app on their own phone and add it to the home screen. Nothing to download from a store."
+        },
+        "pack": {
+          "title": "It packs the guest list",
+          "text": "Before doors, each phone downloads names, door codes and admissions so far, sealed on the device. No emails, phone numbers or money."
+        },
+        "scan": {
+          "title": "Scan, with or without signal",
+          "text": "Every ticket’s signature is checked on the phone. Online, the server decides in an instant. Offline, the phone decides and remembers."
+        },
+        "sync": {
+          "title": "It catches up by itself",
+          "text": "When signal returns, scans sync. A ticket let in at two doors is flagged, with where it was first used."
+        }
+      },
+      "detailsEyebrow": "At the gate",
+      "detailsTitle": "Made for a queue",
+      "details": {
+        "fullScreen": {
+          "term": "Full-screen answers",
+          "text": "Green to let them in, amber when a ticket’s been used, with when, where and by whom."
+        },
+        "gates": {
+          "term": "Gates",
+          "text": "Limit a gate to some tickets. Show a Weekend Pass at the VIP entrance and it says where to send them."
+        },
+        "staff": {
+          "term": "Door staff",
+          "text": "Give each person only the events and gates they work. They never see sales or contact details."
+        },
+        "search": {
+          "term": "Search",
+          "text": "Find a guest by name, order or door code when a phone has died, then let them in by hand."
+        },
+        "undo": {
+          "term": "Undo",
+          "text": "Let someone in by mistake? Undo it, and the ticket works again."
+        },
+        "arrivals": {
+          "term": "Live arrivals",
+          "text": "Your dashboard counts arrivals by gate as they happen."
+        }
+      },
+      "faqEyebrow": "Questions",
+      "faqTitle": "Before your first door",
+      "faq": {
+        "howLong": {
+          "question": "How long does it work without signal?",
+          "answer": "Twelve hours from the last time the phone reached us. After that it asks for signal before scanning again, so a lost phone can’t keep letting people in."
+        },
+        "twice": {
+          "question": "Can someone get in twice while the phones are offline?",
+          "answer": "Each phone knows what it has scanned, so the same ticket at the same door is refused. A ticket shown at two offline doors gets in at both, and is flagged on both as soon as either syncs."
+        },
+        "lost": {
+          "question": "What happens if a phone is lost?",
+          "answer": "The guest list is encrypted on the phone with a key that can’t be copied off it. Signing out removes everything, and a removed staff member’s phone drops the event within 15 seconds of getting signal."
+        },
+        "cost": {
+          "question": "Does it cost extra?",
+          "answer": "No. The door app comes with every event, free ones included."
+        }
+      },
+      "closing": {
+        "title": "Doors open. Phones ready.",
+        "body": "Every event comes with the door app. Set up gates and staff from your dashboard in a few minutes."
+      }
+    }
+  },
+  "legal": {
+    "lastUpdated": "Last updated {date}.",
+    "translation": "This page is a translation of the English version. If the two differ, the English version applies. <link>Read the English version</link>"
+  },
+  "myData": {
+    "metaTitle": "Your data",
+    "heading": "Your data",
+    "intro": "Everything we hold about you: your orders, the answers you gave when you bought, your tickets and anything you’ve reported. Take a copy of it, or have it deleted.",
+    "unreachable": "We couldn't reach the server. Try again in a moment.",
+    "tabsLabel": "What would you like to do?",
+    "tabCopy": "Get a copy",
+    "tabDelete": "Delete it",
+    "copyIntro": "It arrives as a file you can keep. We’ll email a code first, to check the address is yours.",
+    "deleteIntro1": "We’ll delete your name, address, phone number, the answers you gave at checkout and the name on each of your tickets. This can’t be undone.",
+    "deleteIntro2": "Your orders stay, with nobody attached to them: we have to keep what we were paid and when. Your tickets keep working, without a name on them.",
+    "email": "Email address",
+    "emailHint": "The address you bought with, or reported something from.",
+    "sendCode": "Email me a code",
+    "differentAddress": "Use a different address",
+    "codeSent": "We’ve emailed a code to <strong>{email}</strong>, if we hold anything about that address. It works once.",
+    "code": "Your code",
+    "codeHint": "The {count, number, count} characters in the email.",
+    "downloaded": "Downloaded. Ask again whenever you like.",
+    "download": "Download my data",
+    "confirmRequired": "Tick the box to confirm you want this",
+    "understand": "I understand this can’t be undone.",
+    "delete": "Delete my data",
+    "erased": {
+      "heading": "You’ve been erased",
+      "orders": "{count, plural, one {{count, number, count} order} other {{count, number, count} orders}}",
+      "tickets": "{count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}}",
+      "reports": "{count, plural, one {{count, number, count} report} other {{count, number, count} reports}}",
+      "gone": "Your name, address, phone number and the answers you gave are gone from {orders}, {tickets} and {reports}.",
+      "money": "What stays is the money: each order keeps its reference, its total and the payment behind it, with nobody attached to it. We have to keep that.",
+      "accountRemoved": "Your sign-in account has gone too.",
+      "accountKept": "Your sign-in account is still here, because it belongs to an organiser’s team. Leave the organisation first, then ask again.",
+      "noEmail": "Nothing is emailed to you about this, because we no longer have your address."
+    },
+    "errors": {
+      "email": "Enter an email address like you@example.com",
+      "code": "Enter the code from the email"
+    }
+  },
+  "issues": {
+    "loading": "Loading",
+    "kinds": {
+      "LOST_ITEM": "Lost something",
+      "FOUND_ITEM": "Found something",
+      "SAFETY": "Safety concern",
+      "ACCESSIBILITY": "Accessibility",
+      "TICKETS_ENTRY": "Tickets or entry",
+      "FACILITIES": "Toilets, water or facilities",
+      "OTHER": "Something else"
+    },
+    "hints": {
+      "LOST_ITEM": "Something of yours went missing.",
+      "FOUND_ITEM": "You picked up something that isn’t yours.",
+      "SAFETY": "Something that could hurt someone.",
+      "ACCESSIBILITY": "Getting in, around or seeing the show.",
+      "TICKETS_ENTRY": "A ticket that won’t scan, or trouble at the gate.",
+      "FACILITIES": "Toilets, water, bins, lighting and the like.",
+      "OTHER": "Anything else the organiser should know."
+    },
+    "statuses": {
+      "OPEN": "Open",
+      "IN_PROGRESS": "In progress",
+      "RESOLVED": "Resolved",
+      "CLOSED": "Closed"
+    },
+    "statusHints": {
+      "OPEN": "The team has your report, and hasn’t replied yet.",
+      "IN_PROGRESS": "Someone on the team is dealing with it.",
+      "RESOLVED": "The team marked this resolved. Reply if there’s still a problem, and it opens again.",
+      "CLOSED": "The team closed this, so it can’t take replies."
+    },
+    "report": {
+      "metaTitle": "Report a problem",
+      "metaTitleEvent": "Report a problem · {event}",
+      "unreachable": "We couldn't reach the server, so nothing was sent. Try again in a moment.",
+      "tooMany": "You’ve sent a few reports already. Wait ten minutes, or tell staff on site.",
+      "emergency": "<strong>If anyone is in danger, call 999 now</strong>, or tell a steward or security on site. Reports go to the organiser’s team, who aren’t watching around the clock.",
+      "heading": "Report a problem",
+      "lead": "Lost property, something you found, or a problem at the event. It goes to {organiser}, who runs it.",
+      "withOrder": "Sent with your order <mono>{code}</mono>, so the team can see your tickets.",
+      "kind": "What’s it about?",
+      "choose": "Choose one",
+      "summary": "What happened?",
+      "summaryHint": "A few words, such as “Lost a blue rucksack”.",
+      "itemLost": "What did you lose?",
+      "itemFound": "What did you find?",
+      "itemHint": "Colour, brand, anything inside it. Leave out card numbers.",
+      "where": "Where?",
+      "whereHint": "Such as “By the main stage bar”.",
+      "when": "When?",
+      "whenHint": "Such as “About 9pm on Saturday”.",
+      "details": "More details",
+      "detailsHint": "Anything else that would help. Don’t include passwords or card details.",
+      "contact": "How we reach you",
+      "name": "Your name",
+      "email": "Email",
+      "emailHint": "Your private link to follow this goes here.",
+      "phone": "Phone",
+      "phoneHint": "Optional, for something the team needs to sort quickly.",
+      "privacy": "{organiser}’s team will read this, along with your contact details. They use them only to deal with your report.",
+      "submit": "Send report"
+    },
+    "sent": {
+      "heading": "Report sent",
+      "reference": "Your reference is <ref>{reference}</ref>. We’ve emailed you a private link to follow it, where you’ll see the organiser’s replies and can add anything you remember.",
+      "noEmail": "No email in a few minutes? Check your spam folder, or quote your reference at the information point.",
+      "back": "Back to the event"
+    },
+    "follow": {
+      "metaTitle": "Your report",
+      "missingTitle": "We can’t open this report",
+      "missingBody": "Open it from the email we sent, because the link carries what proves it’s yours.",
+      "unreachableTitle": "We couldn’t reach the server",
+      "unreachableBody": "Your report is safe. Check your connection and try again.",
+      "retry": "Try again",
+      "item": "Item",
+      "where": "Where",
+      "reported": "Reported",
+      "details": "Details",
+      "conversation": "Conversation",
+      "noReplies": "No replies yet. We’ll email you when there is one.",
+      "you": "You",
+      "replyForm": "Reply",
+      "replyLabel": "Add a reply",
+      "sendReply": "Send reply"
+    },
+    "errors": {
+      "kind": "Choose what this is about",
+      "summary": "Say in a few words what happened",
+      "name": "Enter your name",
+      "email": "Enter an email address, like you@example.com",
+      "phone": "Enter a phone number, like 07700 900123",
+      "message": "Write a message",
+      "tooLong": "That’s too long"
     }
   }
 }

@@ -1,9 +1,10 @@
 import { listPlatformOrdersQuerySchema } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { OrdersTable } from '../../../../components/platform/platform-orders-table';
-import { ORDER_STATUS_FILTER } from '../../../../lib/labels/order-labels';
+import { orderStatusFilter } from '../../../../lib/labels/order-labels';
 import { readListParams, type ListQuery } from '../../../../lib/list-params';
 import { getPlatformOrders } from '../../../../lib/server/platform';
 import { ListPage } from '../../../../shared/data/list-page';
@@ -21,6 +22,10 @@ export type PlatformOrdersPageProps = {
 export default async function PlatformOrdersPage({ searchParams }: PlatformOrdersPageProps) {
   const query = readListParams(listPlatformOrdersQuerySchema, await searchParams);
   const page = await getPlatformOrders(query);
+  // The console reads in English (decision 443).
+  const statusFilter = orderStatusFilter(
+    await getTranslations({ locale: 'en', namespace: 'order' }),
+  );
 
   return (
     <ListPage>
@@ -29,7 +34,7 @@ export default async function PlatformOrdersPage({ searchParams }: PlatformOrder
         title="Orders"
       />
       <ListScope>
-        <ListToolbar filters={[ORDER_STATUS_FILTER]} searchLabel="Search orders" />
+        <ListToolbar filters={[statusFilter]} searchLabel="Search orders" />
         <OrdersTable
           page={{
             ...page,

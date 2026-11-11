@@ -9,6 +9,7 @@ import {
 import type { EventAction, EventView } from '@mela/contracts';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import type { Failure } from '../../lib/browser/use-problem';
 
 const REQUESTS = {
   PUBLISH: eventLifecycleControllerPublish,
@@ -17,13 +18,11 @@ const REQUESTS = {
   ARCHIVE: eventLifecycleControllerArchive,
 } as const;
 
-const CONFLICT = 'This event has changed. Reload the page and try again.';
-
-/** Resolves to what went wrong, in words, or null when the schedule was cleared. */
+/** Resolves to what went wrong, for `useProblem` to say, or null when the schedule was cleared. */
 export async function clearPublishSchedule(
   organizationId: string,
   event: EventView,
-): Promise<string | null> {
+): Promise<Failure | null> {
   const result = await attempt(() =>
     eventLifecycleControllerClearSchedule({
       client: browserApi,
@@ -36,15 +35,15 @@ export async function clearPublishSchedule(
     return null;
   }
 
-  return result.status === 409 ? CONFLICT : result.message;
+  return result;
 }
 
-/** Resolves to what went wrong, in words, or null when the action worked. */
+/** Resolves to what went wrong, for `useProblem` to say, or null when the action worked. */
 export async function runEventAction(
   organizationId: string,
   event: EventView,
   action: EventAction,
-): Promise<string | null> {
+): Promise<Failure | null> {
   const result = await attempt(() =>
     REQUESTS[action]({
       client: browserApi,
@@ -53,5 +52,5 @@ export async function runEventAction(
     }),
   );
 
-  return result.ok ? null : result.message;
+  return result.ok ? null : result;
 }

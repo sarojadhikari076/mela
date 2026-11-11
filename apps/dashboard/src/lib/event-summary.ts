@@ -1,9 +1,18 @@
-import type { EventView, PoolView, TicketSalesState, TicketTypeView } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import type {
+  EventView,
+  Language,
+  PoolView,
+  TicketSalesState,
+  TicketTypeView,
+} from '@mela/contracts';
+import { formatEventWhen } from '@mela/i18n';
 import type { useTranslations } from 'next-intl';
 
 /** The `countdown` messages, from `useTranslations` or `getTranslations`, which type alike. */
 export type CountdownWords = ReturnType<typeof useTranslations<'countdown'>>;
+
+/** The `eventSummary` messages, from `useTranslations` or `getTranslations`, which type alike. */
+export type SummaryWords = ReturnType<typeof useTranslations<'eventSummary'>>;
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
 const COMING_UP_LIMIT = 5;
@@ -56,8 +65,15 @@ export function capacityRows(pools: PoolView[], tickets: TicketTypeView[]): Capa
     .sort((first, second) => second.capacity - first.capacity);
 }
 
-/** The event's biggest limit, or every ticket's own limit added up, which can't overlap. */
-export function headlineCapacity(rows: CapacityRow[], hasPools: boolean): CapacityRow | null {
+/**
+ * The event's biggest limit, or every ticket's own limit added up, which can't overlap. `allTickets`
+ * names that sum, in the account's language.
+ */
+export function headlineCapacity(
+  rows: CapacityRow[],
+  hasPools: boolean,
+  allTickets: string,
+): CapacityRow | null {
   const [largest] = rows;
 
   if (!largest || hasPools) {
@@ -72,7 +88,7 @@ export function headlineCapacity(rows: CapacityRow[], hasPools: boolean): Capaci
       held: total.held + held,
       left: total.left + left,
     }),
-    { id: 'all', name: 'All tickets', capacity: 0, sold: 0, held: 0, left: 0 },
+    { id: 'all', name: allTickets, capacity: 0, sold: 0, held: 0, left: 0 },
   );
 }
 
@@ -107,21 +123,32 @@ export function describeCountdown(
   return { label: t('startsIn'), value: t('days', { count: days }) };
 }
 
-/** What happens next without anyone acting. Undated releases depend on sales, so they're left out. */
-export function comingUp(event: EventView, tickets: TicketTypeView[], now: number): Milestone[] {
+/** What the milestones are said in: their words, and the account's language for their dates. */
+export type MilestoneLanguage = { t: SummaryWords; language: Language };
+
+/**
+ * What happens next without anyone acting, in the account's language and the event's own time.
+ * Undated releases depend on sales, so they're left out.
+ */
+export function comingUp(
+  event: EventView,
+  tickets: TicketTypeView[],
+  now: number,
+  { t, language }: MilestoneLanguage,
+): Milestone[] {
   const dated = tickets.flatMap(({ id, name, salesState, salesStartsAt, salesEndsAt }) => [
     ...(salesState === 'SCHEDULED' && salesStartsAt
-      ? [{ id: `${id}-start`, at: salesStartsAt, title: name, detail: 'Goes on sale' }]
+      ? [{ id: `${id}-start`, at: salesStartsAt, title: name, detail: t('goesOnSale') }]
       : []),
     ...(salesState === 'ON_SALE' && salesEndsAt
-      ? [{ id: `${id}-end`, at: salesEndsAt, title: name, detail: 'Sales end' }]
+      ? [{ id: `${id}-end`, at: salesEndsAt, title: name, detail: t('salesEnd') }]
       : []),
   ]);
   const start = {
     id: 'event-start',
     at: event.startsAt,
     title: event.name,
-    detail: 'Event starts',
+    detail: t('eventStarts'),
   };
 
   return [...dated, start]
@@ -130,6 +157,6 @@ export function comingUp(event: EventView, tickets: TicketTypeView[], now: numbe
     .slice(0, COMING_UP_LIMIT)
     .map((milestone) => ({
       ...milestone,
-      at: formatDateTime(milestone.at, { timeZone: event.timezone }),
+      at: formatEventWhen(milestone.at, { timeZone: event.timezone, language }),
     }));
 }

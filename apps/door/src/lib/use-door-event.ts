@@ -17,6 +17,7 @@ import {
   type ScanResult,
 } from '@mela/contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'use-intl';
 
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
 import { deviceId } from './device-id';
@@ -61,6 +62,7 @@ export function useDoorEvent({
   actorName,
   onSessionEnded,
 }: UseDoorEventArgs) {
+  const t = useTranslations('scanner');
   const vaultName = `event:${organizationId}:${eventId}`;
   const { state, current, commit, restore, exclusive } = useDoorVault(vaultName);
   const [status, setStatus] = useState<EventStatus>('loading');
@@ -219,11 +221,14 @@ export function useDoorEvent({
         if (reply.response?.status === 401) {
           ended.current();
 
-          return { kind: 'problem', message: 'Your session ended. Sign in again.' };
+          return { kind: 'problem', message: t('sessionEnded') };
         }
 
         if (!isUnreachable(reply)) {
-          return { kind: 'problem', message: problemOf(reply) };
+          return {
+            kind: 'problem',
+            message: problemOf(reply, (status) => t('serverSaid', { status })),
+          };
         }
 
         setIsOnline(false);
@@ -231,11 +236,7 @@ export function useDoorEvent({
         const held = current.current;
 
         if (!held || !canScanOffline(held, new Date())) {
-          return {
-            kind: 'problem',
-            message:
-              'No signal, and this phone hasn’t been online recently enough to check tickets by itself. Find signal, or let them wait.',
-          };
+          return { kind: 'problem', message: t('offlineStale') };
         }
 
         const ticketId =
@@ -257,7 +258,7 @@ export function useDoorEvent({
 
         return { kind: 'result', result, isOffline: true };
       }),
-    [actorName, commit, current, exclusive, organizationId, eventId],
+    [actorName, commit, current, exclusive, organizationId, eventId, t],
   );
 
   /** Only online: undoing on one phone has to reach the others before it means anything. */
@@ -271,8 +272,8 @@ export function useDoorEvent({
 
       if (!reply.response?.ok) {
         return isUnreachable(reply)
-          ? 'Undo needs signal. Try again in a moment.'
-          : problemOf(reply);
+          ? t('undoNeedsSignal')
+          : problemOf(reply, (status) => t('serverSaid', { status }));
       }
 
       await exclusive(async () => {
@@ -290,7 +291,7 @@ export function useDoorEvent({
 
       return null;
     },
-    [commit, current, exclusive, organizationId, eventId, sync],
+    [commit, current, exclusive, organizationId, eventId, sync, t],
   );
 
   const dismissConflicts = useCallback(

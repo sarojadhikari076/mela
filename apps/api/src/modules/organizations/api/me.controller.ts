@@ -1,7 +1,7 @@
 import { currentUserSchema, updateMeSchema } from '@mela/contracts';
 import type { CurrentUser } from '@mela/contracts';
 import { Body, Controller, Get, HttpCode, Patch } from '@nestjs/common';
-import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
@@ -59,6 +59,7 @@ export class MeController {
   @Patch()
   @Authenticated()
   @HttpCode(204)
+  @ApiNoContentResponse()
   @ApiProblems('unauthorized', 'unprocessable')
   async update(
     @Session() { user }: SessionWithOrganization,

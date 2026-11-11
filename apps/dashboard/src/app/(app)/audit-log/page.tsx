@@ -1,9 +1,9 @@
 import { AUDIT_CATEGORIES, listAuditQuerySchema } from '@mela/contracts';
-import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
+import { formatDateTimeIn } from '@mela/i18n';
 import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { AuditLogTable } from '../../../components/audit/audit-log-table';
-import { AUDIT_CATEGORY_LABELS } from '../../../lib/labels/audit-labels';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { getActiveMembership, getAuditLog } from '../../../lib/server/session';
 import { ListPage } from '../../../shared/data/list-page';
@@ -12,49 +12,46 @@ import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Audit log · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('audit');
 
-const TITLE = 'Audit log';
-const DESCRIPTION = 'A permanent record of sensitive changes. Entries can’t be edited or removed.';
-
-const CATEGORY_FILTER = {
-  param: 'category',
-  label: 'Filter by category',
-  allLabel: 'Everything',
-  options: AUDIT_CATEGORIES.map((value) => ({ value, label: AUDIT_CATEGORY_LABELS[value] })),
-};
+  return { title: `${t('title')} · Mela` };
+}
 
 export type AuditLogPageProps = {
   searchParams: Promise<ListQuery>;
 };
 
 export default async function AuditLogPage({ searchParams }: AuditLogPageProps) {
+  const [t, language] = await Promise.all([getTranslations('audit'), getLocale()]);
+  const title = t('title');
+  const description = t('description');
+  const categoryFilter = {
+    param: 'category',
+    label: t('filterCategory'),
+    allLabel: t('everything'),
+    options: AUDIT_CATEGORIES.map((value) => ({ value, label: t(`category.${value}`) })),
+  };
   const organization = await getActiveMembership();
   const query = readListParams(listAuditQuerySchema, await searchParams);
   const log = organization && (await getAuditLog(organization.id, query));
 
   if (!log) {
-    return (
-      <ForbiddenSection
-        description={DESCRIPTION}
-        emptyTitle="Only owners and admins can see the audit log"
-        title={TITLE}
-      />
-    );
+    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
   }
 
   return (
     <ListPage>
-      <PageHeader title={TITLE} description={DESCRIPTION} />
+      <PageHeader title={title} description={description} />
       <ListScope>
-        <ListToolbar filters={[CATEGORY_FILTER]} searchLabel="Search people and changes" />
+        <ListToolbar filters={[categoryFilter]} searchLabel={t('search')} />
         <AuditLogTable
           isFiltered={Boolean(query.q ?? query.category)}
           page={{
             ...log,
             items: log.items.map((entry) => ({
               ...entry,
-              when: formatDateTime(entry.at, { timeZone: HOME_TIME_ZONE }),
+              when: formatDateTimeIn(entry.at, { language }),
             })),
           }}
         />

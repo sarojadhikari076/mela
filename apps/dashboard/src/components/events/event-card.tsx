@@ -5,6 +5,7 @@ import { Card, Chip, DropdownItem, Label, Paragraph } from '@heroui/react';
 import type { EventSales, EventView } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
 import type { Route } from 'next';
+import { useTranslations } from 'next-intl';
 
 import { eventStatusChip } from '../../lib/labels/event-status';
 import { AppLink } from '../../shared/app-link';
@@ -26,7 +27,7 @@ export const eventHref = ({ slug }: EventRow) => `/events/${slug}`;
 export type StatusChipProps = { event: EventView };
 
 export function StatusChip({ event }: StatusChipProps) {
-  const { label, color } = eventStatusChip(event);
+  const { label, color } = eventStatusChip(event, useTranslations('eventLabels'));
 
   return (
     <Chip color={color} size="sm" variant="soft">
@@ -39,27 +40,28 @@ export type EventMenuProps = { event: EventRow; canEdit: boolean };
 
 export function EventMenu({ event, canEdit }: EventMenuProps) {
   const router = useProgressRouter();
+  const t = useTranslations('events.menu');
 
   return (
     <RowMenu
-      label={`${event.name} actions`}
+      label={t('label', { name: event.name })}
       onAction={(key) => {
         router.push(`/events/${event.slug}/${String(key)}` as Route);
       }}
     >
       {canEdit ? (
-        <DropdownItem id="settings" textValue="Edit details">
+        <DropdownItem id="settings" textValue={t('edit')}>
           <Pencil aria-hidden />
-          <Label>Edit details</Label>
+          <Label>{t('edit')}</Label>
         </DropdownItem>
       ) : null}
-      <DropdownItem id="tickets" textValue="Manage tickets">
+      <DropdownItem id="tickets" textValue={t('tickets')}>
         <Ticket aria-hidden />
-        <Label>Manage tickets</Label>
+        <Label>{t('tickets')}</Label>
       </DropdownItem>
-      <DropdownItem id="orders" textValue="View orders">
+      <DropdownItem id="orders" textValue={t('orders')}>
         <Receipt aria-hidden />
-        <Label>View orders</Label>
+        <Label>{t('orders')}</Label>
       </DropdownItem>
     </RowMenu>
   );
@@ -68,16 +70,17 @@ export function EventMenu({ event, canEdit }: EventMenuProps) {
 export type SalesLineProps = { sales: EventSales | null };
 
 function SalesLine({ sales }: SalesLineProps) {
+  const t = useTranslations('events');
+
   return (
     <Paragraph size="sm" className="text-muted tabular-nums">
-      {sales ? (
-        <>
-          <span className="font-medium text-foreground">{formatCount(sales.items)}</span> sold ·{' '}
-          <span className="font-medium text-foreground">{formatMoney(sales.gross)}</span>
-        </>
-      ) : (
-        'No sales yet'
-      )}
+      {sales
+        ? t.rich('salesLine', {
+            sold: formatCount(sales.items),
+            gross: formatMoney(sales.gross),
+            figure: (words) => <span className="font-medium text-foreground">{words}</span>,
+          })
+        : t('noSales')}
     </Paragraph>
   );
 }

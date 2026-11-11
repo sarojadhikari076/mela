@@ -1,11 +1,16 @@
 import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { OptionGroupsManager } from '../../../../../../components/tickets/option-groups-manager';
 import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 import { getOptionGroups, getTicketTypes } from '../../../../../../lib/server/session';
 
-export const metadata: Metadata = { title: 'Options · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('options');
+
+  return { title: `${t('metaTitle')} · Mela` };
+}
 
 export default async function EventOptionsPage({ params }: EventRouteProps) {
   const { eventSlug } = await params;

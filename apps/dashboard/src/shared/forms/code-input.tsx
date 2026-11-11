@@ -1,6 +1,7 @@
 'use client';
 
 import { InputOTP, Label, Paragraph } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 
 const DIGITS_ONLY = '^\\d+$';
 
@@ -20,11 +21,13 @@ export function CodeInput({
   onComplete,
   error,
   isDisabled,
-  label = 'Code from your authenticator app',
+  label,
 }: CodeInputProps) {
+  const t = useTranslations('form');
+
   return (
     <div className="flex flex-col gap-2">
-      <Label id="code-label">{label}</Label>
+      <Label id="code-label">{label ?? t('authenticatorCode')}</Label>
       <InputOTP
         autoFocus
         aria-describedby={error ? 'code-error' : undefined}

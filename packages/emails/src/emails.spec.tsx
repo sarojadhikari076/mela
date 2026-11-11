@@ -299,7 +299,11 @@ describe('buyer notices', () => {
 
 describe('account emails', () => {
   it('welcomes a new person with the steps to a first sale', async () => {
-    const { subject, html, text } = await renderWelcomeEmail({ site, name: 'Alex' });
+    const { subject, html, text } = await renderWelcomeEmail({
+      language: 'en',
+      site,
+      name: 'Alex',
+    });
 
     expect(subject).toBe('Welcome to Mela');
     expect(html).toContain(`href="${site.dashboardUrl}"`);
@@ -308,6 +312,7 @@ describe('account emails', () => {
 
   it('links to the reset page with the token in the fragment, and says how long it lasts', async () => {
     const { subject, html, text } = await renderPasswordResetEmail({
+      language: 'en',
       site,
       name: 'Alex',
       url: `${site.dashboardUrl}/reset-password#token`,
@@ -322,6 +327,7 @@ describe('account emails', () => {
 
   it('says a password changed and how to take the account back', async () => {
     const { subject, html, text } = await renderPasswordChangedEmail({
+      language: 'en',
       site,
       name: 'Alex',
       resetUrl: `${site.dashboardUrl}/forgot-password`,
@@ -334,6 +340,7 @@ describe('account emails', () => {
 
   it('warns when two-step verification is turned off', async () => {
     const { subject, text } = await renderTwoFactorChangedEmail({
+      language: 'en',
       site,
       name: 'Alex',
       isEnabled: false,
@@ -345,7 +352,13 @@ describe('account emails', () => {
   });
 
   it.each([renderWelcomeEmail, renderPasswordResetEmail])('escapes a name', async (render) => {
-    const { html } = await render({ site, name: INJECTION, url: 'https://x', minutes: 1 });
+    const { html } = await render({
+      site,
+      language: 'en',
+      name: INJECTION,
+      url: 'https://x',
+      minutes: 1,
+    });
 
     expect(html).not.toContain('<script>alert');
   });
@@ -354,6 +367,7 @@ describe('account emails', () => {
 describe('team emails', () => {
   it('says who invited you, to what, and what the role can do', async () => {
     const { subject, html, text } = await renderInvitationEmail({
+      language: 'en',
       site,
       organizationName: 'Riverside Events',
       inviterName: 'Alex',
@@ -370,6 +384,7 @@ describe('team emails', () => {
 
   it('escapes an organisation’s name', async () => {
     const { html } = await renderInvitationEmail({
+      language: 'en',
       site,
       organizationName: INJECTION,
       inviterName: 'Alex',
@@ -382,6 +397,7 @@ describe('team emails', () => {
 
   it('names the old and new role', async () => {
     const { subject, text } = await renderRoleChangedEmail({
+      language: 'en',
       site,
       name: 'Sam',
       organizationName: 'Riverside Events',
@@ -397,6 +413,7 @@ describe('team emails', () => {
 
   it('tells someone they were removed, and that their own tickets are fine', async () => {
     const { subject, text } = await renderRemovedFromTeamEmail({
+      language: 'en',
       site,
       name: 'Sam',
       organizationName: 'Riverside Events',
@@ -409,6 +426,7 @@ describe('team emails', () => {
 
   it('lists what stopped a scheduled publish', async () => {
     const { subject, html, text } = await renderPublishFailedEmail({
+      language: 'en',
       site,
       name: 'Alex',
       organizationName: 'Riverside Events',
@@ -425,6 +443,7 @@ describe('team emails', () => {
 
   it('tells the team what a cancelled event owes, and where to refund it', async () => {
     const { subject, html, text } = await renderRefundsOwedEmail({
+      language: 'en',
       site,
       name: 'Alex',
       organizationName: 'Riverside Events',
@@ -446,6 +465,7 @@ describe('team emails', () => {
     ['DISCONNECTED', "Riverside Events can't take payments any more"],
   ] as const)('has a subject for payouts that are %s', async (after, subject) => {
     const email = await renderPayoutsChangedEmail({
+      language: 'en',
       site,
       url: `${site.dashboardUrl}/settings?tab=payouts`,
       name: 'Alex',

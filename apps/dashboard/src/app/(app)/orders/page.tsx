@@ -1,9 +1,10 @@
 import { Receipt } from '@gravity-ui/icons';
 import { DEFAULT_TIMEZONE, listOrganizationOrdersQuerySchema, roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { OrdersDownload, OrdersTable } from '../../../components/orders/orders-table';
-import { ORDER_PAID_FILTER, ORDER_STATUS_FILTER } from '../../../lib/labels/order-labels';
+import { orderPaidFilter, orderStatusFilter } from '../../../lib/labels/order-labels';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
 import { toOrderPage } from '../../../lib/order-rows';
 import { getEventOptions } from '../../../lib/server/event-directory';
@@ -14,16 +15,24 @@ import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Orders · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('ordersPage');
 
-const TITLE = 'Orders';
-const DESCRIPTION = 'Every order across your events.';
+  return { title: `${t('title')} · Mela` };
+}
 
 export type OrdersPageProps = {
   searchParams: Promise<ListQuery>;
 };
 
 export default async function OrdersPage({ searchParams }: OrdersPageProps) {
+  const [t, tOrder, language] = await Promise.all([
+    getTranslations('ordersPage'),
+    getTranslations('order'),
+    getLocale(),
+  ]);
+  const title = t('title');
+  const description = t('description');
   const organization = await getActiveMembership();
   const query = readListParams(listOrganizationOrdersQuerySchema, await searchParams);
   // Beside the orders, not after them. The sidebar's read of the events is the same, cached one.
@@ -35,13 +44,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     : [null, []];
 
   if (!organization || !orders) {
-    return (
-      <ForbiddenSection
-        description={DESCRIPTION}
-        emptyTitle="Your role can't see orders"
-        title={TITLE}
-      />
-    );
+    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
   }
 
   const isFiltered = Boolean(query.q ?? query.status ?? query.eventId ?? query.from ?? query.to);
@@ -49,29 +52,29 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   if (orders.total === 0 && !isFiltered) {
     return (
       <EmptySection
-        description={DESCRIPTION}
-        emptyHint="Share an event's link to start selling."
-        emptyTitle="No orders yet"
+        description={description}
+        emptyHint={t('emptyHint')}
+        emptyTitle={t('emptyTitle')}
         icon={Receipt}
-        title={TITLE}
+        title={title}
       />
     );
   }
 
   const eventFilter = {
     param: 'eventId',
-    label: 'Filter by event',
-    allLabel: 'All events',
+    label: t('filterEvent'),
+    allLabel: t('allEvents'),
     options,
   };
 
   return (
     <ListPage>
-      <PageHeader title={TITLE} description={DESCRIPTION} />
+      <PageHeader title={title} description={description} />
       <ListScope>
         <ListToolbar
-          filters={[eventFilter, ORDER_STATUS_FILTER, ORDER_PAID_FILTER]}
-          searchLabel="Search orders"
+          filters={[eventFilter, orderStatusFilter(tOrder), orderPaidFilter(tOrder)]}
+          searchLabel={t('search')}
         >
           <OrdersDownload organizationId={organization.id} />
         </ListToolbar>
@@ -82,7 +85,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           isFiltered={isFiltered}
           organizationId={organization.id}
           // Across an organisation every stamp is the UK's, whatever event it came from.
-          page={toOrderPage(orders, DEFAULT_TIMEZONE)}
+          page={toOrderPage(orders, DEFAULT_TIMEZONE, language)}
         />
       </ListScope>
     </ListPage>

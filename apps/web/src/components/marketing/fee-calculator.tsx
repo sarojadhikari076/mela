@@ -3,17 +3,13 @@
 import { FieldError, Input, Label, Paragraph, TextField } from '@heroui/react';
 import { parseAmount, quoteTicket, STANDARD_FEE_SCHEDULE, type FeeMode } from '@mela/pricing';
 import { Segmented } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { gbp } from './gbp';
 
 const MAX_PRICE_MINOR = 1_000_000;
 const MAX_TICKETS = 1_000_000;
-
-const MODES = [
-  { id: 'PASS_ON', label: 'Added on top' },
-  { id: 'ABSORB', label: 'Taken from price' },
-] as const satisfies readonly { id: FeeMode; label: string }[];
 
 /** Two places, because 3.25% and 3% are different promises. */
 const share = new Intl.NumberFormat('en-GB', { style: 'percent', maximumFractionDigits: 2 });
@@ -31,6 +27,7 @@ function readCount(text: string): number | null {
  * honour. Stripe's processing is Stripe's, and depends on the card, so it's named, not guessed.
  */
 export function FeeCalculator() {
+  const t = useTranslations('marketing.calculator');
   const [priceText, setPriceText] = useState('20.00');
   const [countText, setCountText] = useState('1,000');
   const [mode, setMode] = useState<FeeMode>('PASS_ON');
@@ -40,11 +37,15 @@ export function FeeCalculator() {
   const count = readCount(countText);
   const quote = price === null ? null : quoteTicket(price, mode, STANDARD_FEE_SCHEDULE);
   const fee = quote ? quote.buyerPaysMinor - quote.organiserReceivesMinor : 0;
+  const modes = [
+    { id: 'PASS_ON', label: t('passOn') },
+    { id: 'ABSORB', label: t('absorb') },
+  ] as const satisfies readonly { id: FeeMode; label: string }[];
 
   return (
     <div className="grid overflow-hidden rounded-xl border border-separator bg-surface text-surface-foreground lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <form
-        aria-label="Your ticket"
+        aria-label={t('formLabel')}
         className="flex flex-col gap-5 border-b border-separator p-5 sm:p-8 lg:border-r lg:border-b-0"
         onSubmit={(event) => {
           event.preventDefault();
@@ -58,9 +59,9 @@ export function FeeCalculator() {
           value={priceText}
           onChange={setPriceText}
         >
-          <Label>Ticket price</Label>
+          <Label>{t('price')}</Label>
           <Input autoComplete="off" />
-          <FieldError>Enter a price up to £10,000, like 24.50</FieldError>
+          <FieldError>{t('priceError')}</FieldError>
         </TextField>
         <TextField
           fullWidth
@@ -70,15 +71,15 @@ export function FeeCalculator() {
           value={countText}
           onChange={setCountText}
         >
-          <Label>Tickets you expect to sell</Label>
+          <Label>{t('tickets')}</Label>
           <Input autoComplete="off" />
-          <FieldError>Enter a whole number from 1</FieldError>
+          <FieldError>{t('ticketsError')}</FieldError>
         </TextField>
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">Mela fee</span>
+          <span className="text-sm font-medium">{t('fee')}</span>
           <Segmented
-            label="Mela fee"
-            options={MODES}
+            label={t('fee')}
+            options={modes}
             size="md"
             value={mode}
             onChange={(id) => {
@@ -86,8 +87,7 @@ export function FeeCalculator() {
             }}
           />
           <Paragraph size="sm" className="text-muted">
-            Added on top, buyers pay it. Taken from price, you do. Either way, buyers see one all-in
-            price from the first screen.
+            {t('feeNote')}
           </Paragraph>
         </div>
       </form>
@@ -97,42 +97,38 @@ export function FeeCalculator() {
           <>
             <dl className="grid gap-4 sm:grid-cols-3">
               <div className="flex flex-col gap-1">
-                <dt className="text-sm text-muted">Buyers pay</dt>
+                <dt className="text-sm text-muted">{t('buyersPay')}</dt>
                 <dd className="text-3xl font-semibold tabular-nums">{gbp(quote.buyerPaysMinor)}</dd>
               </div>
               <div className="flex flex-col gap-1">
-                <dt className="text-sm text-muted">You receive</dt>
+                <dt className="text-sm text-muted">{t('youReceive')}</dt>
                 <dd className="text-3xl font-semibold tabular-nums">
                   {gbp(quote.organiserReceivesMinor)}
                 </dd>
               </div>
               <div className="flex flex-col gap-1">
-                <dt className="text-sm text-muted">Our fee</dt>
+                <dt className="text-sm text-muted">{t('ourFee')}</dt>
                 <dd className="text-3xl font-semibold tabular-nums">{gbp(fee)}</dd>
               </div>
             </dl>
             <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 border-t border-separator pt-5 text-sm">
-              <dt className="text-muted">You receive on {count.toLocaleString('en-GB')} tickets</dt>
+              <dt className="text-muted">{t('receiveOn', { count })}</dt>
               <dd className="text-right font-semibold tabular-nums">
                 {gbp(quote.organiserReceivesMinor * count)}
               </dd>
-              <dt className="text-muted">Our fees on {count.toLocaleString('en-GB')} tickets</dt>
+              <dt className="text-muted">{t('feesOn', { count })}</dt>
               <dd className="text-right tabular-nums">{gbp(fee * count)}</dd>
-              <dt className="text-muted">Our fee as a share of the ticket</dt>
+              <dt className="text-muted">{t('share')}</dt>
               <dd className="text-right tabular-nums">
-                {price === 0 ? 'Free' : share.format(fee / (price ?? 1))}
+                {price === 0 ? t('free') : share.format(fee / (price ?? 1))}
               </dd>
             </dl>
             <Paragraph size="sm" className="text-pretty text-muted">
-              {price === 0
-                ? 'Free tickets cost nothing, however many you give away.'
-                : 'Stripe charges its own card processing on top, from your Stripe account, at the rate on your Stripe pricing page.'}
+              {price === 0 ? t('freeNote') : t('stripeNote')}
             </Paragraph>
           </>
         ) : (
-          <Paragraph className="text-muted">
-            Enter a price and a number of tickets to see what you receive.
-          </Paragraph>
+          <Paragraph className="text-muted">{t('empty')}</Paragraph>
         )}
       </output>
     </div>

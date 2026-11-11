@@ -5,14 +5,13 @@ import { Chip, DropdownItem, Label } from '@heroui/react';
 import { fullName, type GuestView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 import { Breakable } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 import type { DataColumn } from '../../shared/data/data-grid';
 import { RowMenu } from '../../shared/row-menu';
 
-export const STATUS_LABELS: Record<GuestView['status'], string> = {
-  ACTIVE: 'On the list',
-  REVOKED: 'Revoked',
-};
+/** The `guest` messages, from `useTranslations` or `getTranslations`, which type alike. */
+export type GuestWords = ReturnType<typeof useTranslations<'guest'>>;
 
 export type GuestActionsMenuProps = {
   guest: GuestView;
@@ -21,9 +20,11 @@ export type GuestActionsMenuProps = {
 };
 
 function GuestActionsMenu({ guest, onEdit, onRevoke }: GuestActionsMenuProps) {
+  const t = useTranslations('guest');
+
   return (
     <RowMenu
-      label={`Actions for ${fullName(guest)}`}
+      label={t('actionsFor', { name: fullName(guest) })}
       disabledKeys={guest.checkedIn > 0 ? ['revoke'] : []}
       onAction={(key) => {
         if (key === 'edit') {
@@ -33,25 +34,27 @@ function GuestActionsMenu({ guest, onEdit, onRevoke }: GuestActionsMenuProps) {
         }
       }}
     >
-      <DropdownItem id="edit" textValue="Edit">
+      <DropdownItem id="edit" textValue={t('edit')}>
         <Pencil aria-hidden />
-        <Label>Edit</Label>
+        <Label>{t('edit')}</Label>
       </DropdownItem>
-      <DropdownItem id="revoke" textValue="Take off the list" variant="danger">
+      <DropdownItem id="revoke" textValue={t('revoke')} variant="danger">
         <PersonXmark aria-hidden />
-        <Label>Take off the list</Label>
+        <Label>{t('revoke')}</Label>
       </DropdownItem>
     </RowMenu>
   );
 }
 
 export type GuestColumnsArgs = {
+  t: GuestWords;
   canEdit: boolean;
   onEdit: (guest: GuestView) => void;
   onRevoke: (guest: GuestView) => void;
 };
 
 export function guestColumns({
+  t,
   canEdit,
   onEdit,
   onRevoke,
@@ -59,7 +62,7 @@ export function guestColumns({
   return [
     {
       id: 'name',
-      header: 'Guest',
+      header: t('column.guest'),
       isRowHeader: true,
       cell: (guest) => (
         <>
@@ -76,7 +79,7 @@ export function guestColumns({
     {
       id: 'ticket',
       card: 'meta',
-      header: 'Tickets',
+      header: t('column.tickets'),
       cell: ({ quantity, ticketName }) => (
         <span className="whitespace-normal">
           {quantity} × {ticketName}
@@ -86,40 +89,43 @@ export function guestColumns({
     {
       id: 'checkedIn',
       card: 'meta',
-      header: 'Arrived',
+      header: t('column.arrived'),
       from: 'roomy',
       cell: ({ checkedIn, quantity }) => (
         <span className="tabular-nums">
-          {formatCount(checkedIn)}
-          <span className="text-muted"> of {formatCount(quantity)}</span>
+          {t.rich('arrived', {
+            checkedIn: formatCount(checkedIn),
+            quantity: formatCount(quantity),
+            muted: (words) => <span className="text-muted">{words}</span>,
+          })}
         </span>
       ),
     },
     {
       id: 'source',
       card: 'off',
-      header: 'Added',
+      header: t('column.added'),
       from: 'wide',
       cell: ({ importName, isEmailed }) => (
         <span className="text-sm whitespace-normal">
-          {importName ?? 'By hand'}
-          {isEmailed && <span className="block text-xs text-muted">Emailed</span>}
+          {importName ?? t('byHand')}
+          {isEmailed && <span className="block text-xs text-muted">{t('emailed')}</span>}
         </span>
       ),
     },
     {
       id: 'status',
       card: 'state',
-      header: 'Status',
+      header: t('column.status'),
       cell: ({ status }) => (
         <Chip color={status === 'ACTIVE' ? 'success' : 'default'} size="sm" variant="soft">
-          {STATUS_LABELS[status]}
+          {t(`status.${status}`)}
         </Chip>
       ),
     },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('column.actions'),
       isHeaderHidden: true,
       align: 'end',
       cell: (guest) =>

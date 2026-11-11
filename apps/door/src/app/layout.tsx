@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 
 import { ServiceWorker } from '../components/service-worker';
+import { LanguageProvider } from '../i18n/language';
 
 import './globals.css';
 
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <body className="flex min-h-dvh flex-col bg-background text-foreground">
         {/* First in the body, so it is the first thing a keyboard reaches (WCAG 2.4.1). */}
         <SkipLink />
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
         <ServiceWorker />
         <HydrationMarker />
       </body>

@@ -17,18 +17,13 @@ import {
   type PoolView,
   ticketSalesSchema,
 } from '@mela/contracts';
-import { formatLongDate, formatMoney } from '@mela/i18n';
+import { formatLongDateIn, formatMoney } from '@mela/i18n';
 import { SheetPanel } from '@mela/ui';
 import { useQuery } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import {
-  TICKET_ITEM_TYPE_LABELS,
-  TICKET_KIND_LABELS,
-  TICKET_SALES_STATE_COLORS,
-  TICKET_SALES_STATE_LABELS,
-  TICKET_VISIBILITY_LABELS,
-} from '../../lib/labels/ticket-labels';
+import { TICKET_SALES_STATE_COLORS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { Sparkline } from '../../shared/charts/sparkline';
 import { Fact } from '../../shared/fact';
@@ -73,6 +68,9 @@ export function TicketDetailsDrawer({
   onClose,
 }: TicketDetailsDrawerProps) {
   const { id: ticketTypeId, name, price, buyerPays, organiserReceives, stock } = ticket;
+  const t = useTranslations('ticketDrawer.details');
+  const labels = useTranslations('ticketLabels');
+  const language = useLocale();
   /** Null for a role the route refuses, which is the one case the figures simply don't show. */
   const figures = useQuery(
     ordersControllerTicketSalesOptions({
@@ -98,7 +96,7 @@ export function TicketDetailsDrawer({
         <SheetHeading>{name}</SheetHeading>
         <div className="flex flex-wrap items-center gap-1">
           <Chip color={TICKET_SALES_STATE_COLORS[ticket.salesState]} size="sm" variant="soft">
-            {TICKET_SALES_STATE_LABELS[ticket.salesState]}
+            {labels(`salesState.${ticket.salesState}`)}
           </Chip>
           <Chip size="sm">{category.name}</Chip>
         </div>
@@ -108,32 +106,34 @@ export function TicketDetailsDrawer({
         <Stock ticket={ticket} />
 
         {sales !== 'loading' && sales && (
-          <Section title="Sold in the last 30 days">
+          <Section title={t('soldRecently')}>
             <div className="h-10 text-accent">
               <Sparkline values={sales.dailySold} />
             </div>
             <Paragraph size="sm" className="text-muted">
               {sales.lastSoldAt
-                ? `Last sold ${formatLongDate(sales.lastSoldAt, { timeZone })}`
-                : 'No sales yet'}
+                ? t('lastSold', {
+                    date: formatLongDateIn(sales.lastSoldAt, { timeZone, language }),
+                  })
+                : t('noSales')}
             </Paragraph>
           </Section>
         )}
 
-        <Section title="Price">
+        <Section title={t('price')}>
           <dl className="flex flex-col gap-2">
-            <Fact layout="apart" label="How buyers pay">
-              {TICKET_KIND_LABELS[ticket.kind]}
+            <Fact layout="apart" label={t('howBuyersPay')}>
+              {labels(`kind.${ticket.kind}`)}
             </Fact>
             {ticket.kind !== 'FREE' && (
               <>
-                <Fact layout="apart" label="Ticket price">
+                <Fact layout="apart" label={t('ticketPrice')}>
                   {formatMoney(price)}
                 </Fact>
-                <Fact layout="apart" label="Buyers pay">
+                <Fact layout="apart" label={t('buyersPay')}>
                   {formatMoney(buyerPays)}
                 </Fact>
-                <Fact isTotal layout="apart" label="You receive">
+                <Fact isTotal layout="apart" label={t('youReceive')}>
                   {formatMoney(organiserReceives)}
                 </Fact>
               </>
@@ -141,49 +141,49 @@ export function TicketDetailsDrawer({
           </dl>
         </Section>
 
-        <Section title="Details">
+        <Section title={t('details')}>
           <dl className="flex flex-col gap-2">
-            <Fact layout="apart" label="Type">
-              {TICKET_ITEM_TYPE_LABELS[ticket.itemType]}
+            <Fact layout="apart" label={t('type')}>
+              {labels(`itemType.${ticket.itemType}`)}
             </Fact>
-            <Fact layout="apart" label="Who can see it">
-              {TICKET_VISIBILITY_LABELS[ticket.visibility]}
+            <Fact layout="apart" label={t('visibility')}>
+              {labels(`visibility.${ticket.visibility}`)}
             </Fact>
-            <Fact layout="apart" label="Per order">
-              {ticket.minPerOrder} to {ticket.maxPerOrder}
+            <Fact layout="apart" label={t('perOrder')}>
+              {t('perOrderRange', { min: ticket.minPerOrder, max: ticket.maxPerOrder })}
             </Fact>
             {ticket.minimumAge !== null && (
-              <Fact layout="apart" label="Minimum age">
-                {ticket.minimumAge} and over
+              <Fact layout="apart" label={t('minimumAge')}>
+                {t('ageAndOver', { age: ticket.minimumAge })}
               </Fact>
             )}
             {ticket.saleMode === 'ADD_ON' && (
-              <Fact layout="apart" label="Sold">
-                Only with another ticket
+              <Fact layout="apart" label={t('sold')}>
+                {t('onlyWithAnother')}
               </Fact>
             )}
             {releaseAfter && (
-              <Fact layout="apart" label="Release after">
+              <Fact layout="apart" label={t('releaseAfter')}>
                 {releaseAfter}
               </Fact>
             )}
             {ticket.timing && (
-              <Fact layout="apart" label="Sales">
+              <Fact layout="apart" label={t('sales')}>
                 {ticket.timing}
               </Fact>
             )}
             {ticket.entry && (
-              <Fact layout="apart" label="Entry">
+              <Fact layout="apart" label={t('entry')}>
                 {ticket.entry}
               </Fact>
             )}
             {poolNames.length > 0 && (
-              <Fact layout="apart" label="Shared capacity">
+              <Fact layout="apart" label={t('sharedCapacity')}>
                 {poolNames.join(', ')}
               </Fact>
             )}
             {optionNames.length > 0 && (
-              <Fact layout="apart" label="Buyers are asked">
+              <Fact layout="apart" label={t('buyersAsked')}>
                 {optionNames.join(', ')}
               </Fact>
             )}
@@ -198,7 +198,7 @@ export function TicketDetailsDrawer({
         <SheetFooter>
           <Button fullWidth onPress={onEdit}>
             <Pencil aria-hidden />
-            Edit ticket
+            {t('editTicket')}
           </Button>
         </SheetFooter>
       )}

@@ -4,6 +4,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { Grip, Plus } from '@gravity-ui/icons';
 import { Button, Chip, Heading, Tooltip } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, ReactNode } from 'react';
 
 import type { BoardTicket } from '../../lib/ticket-timing';
@@ -48,6 +49,7 @@ export function SortableCard({
     data: { type: 'card', columnId: ticket.categoryId },
     disabled: isDragDisabled,
   });
+  const t = useTranslations('tickets.card');
 
   return (
     <div
@@ -68,7 +70,7 @@ export function SortableCard({
               // Plain, because dnd-kit's pointer listeners need the element React Aria's press handling would take.
               <button
                 ref={setActivatorNodeRef}
-                aria-label={`Reorder ${ticket.name}`}
+                aria-label={t('reorder', { name: ticket.name })}
                 // A bare 16px icon fails WCAG 2.2 2.5.8. 32px is the size of the menu button
                 // beside it, which the row's `-my-1.5` already makes room for, so nothing moves.
                 className={`flex size-8 shrink-0 cursor-grab items-center justify-center rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_CARD}`}
@@ -117,6 +119,7 @@ export function SortableColumn({
     transition,
     isDragging,
   } = useSortable({ id: category.id, data: { type: 'column' }, disabled: isDragDisabled });
+  const t = useTranslations('tickets.column');
 
   return (
     <section
@@ -135,7 +138,7 @@ export function SortableColumn({
             // Plain, because dnd-kit's pointer listeners need the element React Aria's press handling would take.
             <button
               ref={setActivatorNodeRef}
-              aria-label={`Reorder ${category.name}`}
+              aria-label={t('reorder', { name: category.name })}
               // The only way to drag a column on a touch screen, so not a bare 16px icon. 32px is
               // the size of the menu and Add buttons beside it, inside this header's fixed 48px.
               className={`flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_COLUMN}`}
@@ -153,14 +156,14 @@ export function SortableColumn({
             <Tooltip delay={300}>
               <Button
                 isIconOnly
-                aria-label={`Add ticket to ${category.name}`}
+                aria-label={t('addTicketTo', { name: category.name })}
                 size="sm"
                 variant="ghost"
                 onPress={onAdd}
               >
                 <Plus aria-hidden />
               </Button>
-              <Tooltip.Content>Add ticket</Tooltip.Content>
+              <Tooltip.Content>{t('addTicket')}</Tooltip.Content>
             </Tooltip>
           )}
         </div>

@@ -12,12 +12,14 @@ import {
   toast,
 } from '@heroui/react';
 import { attempt, organizationsControllerUpdate } from '@mela/api-client';
-import { BRAND_COLORS, BRAND_COLOR_IDS, type BrandColorId } from '@mela/contracts';
+import { BRAND_COLOR_IDS, type BrandColorId } from '@mela/contracts';
 import { Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 
 export type BrandColorFormProps = {
   organizationId: string;
@@ -34,6 +36,8 @@ export type BrandColorFormProps = {
  * there is one definition of each colour and the swatch can't drift from the page it stands for.
  */
 export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandColorFormProps) {
+  const t = useTranslations('settings.brand');
+  const sayProblem = useProblem();
   const router = useRouter();
   const [chosen, setChosen] = useState<BrandColorId>(brandColor);
   const [error, setError] = useState<string | null>(null);
@@ -53,11 +57,11 @@ export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandCol
     );
 
     if (result.ok) {
-      toast.success(`Brand colour set to ${BRAND_COLORS[next].label}`);
+      toast.success(t('saved', { colour: t(`colours.${next}`) }));
       router.refresh();
     } else {
       setChosen(previous);
-      setError(result.message);
+      setError(sayProblem(result));
     }
   }
 
@@ -70,11 +74,8 @@ export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandCol
         value={chosen}
         onChange={(value) => void choose(value as BrandColorId)}
       >
-        <Label>Brand colour</Label>
-        <Description>
-          Accents your event pages, your emails and this dashboard. Every colour here is checked for
-          readability, so buyers can always read the button.
-        </Description>
+        <Label>{t('label')}</Label>
+        <Description>{t('description')}</Description>
         <div className="flex flex-wrap gap-2">
           {BRAND_COLOR_IDS.map((id) => (
             // `Radio` is only the field wrapper. `Radio.Content` is the radio itself, so the
@@ -84,7 +85,7 @@ export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandCol
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
                   {chosen === id && <Check aria-hidden className="size-3" />}
                 </span>
-                {BRAND_COLORS[id].label}
+                {t(`colours.${id}`)}
               </Radio.Content>
             </Radio>
           ))}
@@ -93,17 +94,17 @@ export function BrandColorForm({ organizationId, brandColor, canEdit }: BrandCol
 
       <div className="flex flex-col gap-2" data-brand={chosen}>
         <Paragraph size="xs" className="font-medium text-muted">
-          Preview
+          {t('preview')}
         </Paragraph>
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4">
-          <Button size="sm">Get tickets</Button>
+          <Button size="sm">{t('getTickets')}</Button>
           <Button size="sm" variant="secondary">
-            Share
+            {t('share')}
           </Button>
           <Chip color="accent" size="sm" variant="soft">
-            On sale
+            {t('onSale')}
           </Chip>
-          <span className="text-sm text-accent-soft-foreground">A link in a sentence</span>
+          <span className="text-sm text-accent-soft-foreground">{t('link')}</span>
         </div>
       </div>
     </div>

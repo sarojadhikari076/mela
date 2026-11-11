@@ -5,11 +5,14 @@ import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { confirmPasswordSchema, type ConfirmPasswordInput } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
 import { saveBlob } from '../../lib/browser/download';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { CodeInput } from '../../shared/forms/code-input';
 
 export type Step =
@@ -19,20 +22,20 @@ export type Step =
   | { kind: 'scan'; uri: string; qr: string; secret: string; backupCodes: string[] }
   | { kind: 'codes'; backupCodes: string[] };
 
+const RESOLVER = zodResolver(confirmPasswordSchema);
+
 /** Groups of four, as authenticator apps expect a typed key. */
 const spaced = (secret: string) => secret.match(/.{1,4}/g)?.join(' ') ?? secret;
 
 export type BackupCodesProps = { codes: string[]; onDone: () => void };
 
 export function BackupCodes({ codes, onDone }: BackupCodesProps) {
+  const t = useTranslations('security.backup');
   const text = codes.join('\n');
 
   return (
     <div className="flex flex-col gap-4">
-      <Paragraph size="sm">
-        Keep these somewhere safe, away from your phone, such as a password manager. Each one signs
-        you in once if you lose your phone. They won’t be shown again.
-      </Paragraph>
+      <Paragraph size="sm">{t('intro')}</Paragraph>
       <ol className="grid grid-cols-2 gap-2 rounded-xl bg-default p-4 font-mono text-sm">
         {codes.map((code) => (
           <li key={code}>{code}</li>
@@ -43,11 +46,11 @@ export function BackupCodes({ codes, onDone }: BackupCodesProps) {
           size="sm"
           variant="secondary"
           onPress={() => {
-            void navigator.clipboard.writeText(text).then(() => toast.success('Codes copied'));
+            void navigator.clipboard.writeText(text).then(() => toast.success(t('copied')));
           }}
         >
           <Copy aria-hidden />
-          Copy
+          {t('copy')}
         </Button>
         <Button
           size="sm"
@@ -57,11 +60,11 @@ export function BackupCodes({ codes, onDone }: BackupCodesProps) {
           }}
         >
           <ArrowDownToLine aria-hidden />
-          Download
+          {t('download')}
         </Button>
         <Button className="ml-auto" size="sm" onPress={onDone}>
           <ShieldCheck aria-hidden />
-          I’ve saved them
+          {t('saved')}
         </Button>
       </div>
     </div>
@@ -76,9 +79,10 @@ export type PasswordStepProps = {
 };
 
 export function PasswordStep({ submitLabel, danger, onCancel, onSubmit }: PasswordStepProps) {
+  const t = useTranslations('security');
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<ConfirmPasswordInput>({
-    resolver: zodResolver(confirmPasswordSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { password: '' },
   });
 
@@ -96,8 +100,8 @@ export function PasswordStep({ submitLabel, danger, onCancel, onSubmit }: Passwo
       <FormTextField
         autoComplete="current-password"
         control={control}
-        description="So nobody at an unlocked computer can change this."
-        label="Your password"
+        description={t('twoFactor.passwordHint')}
+        label={t('twoFactor.passwordLabel')}
         name="password"
         type="password"
       />
@@ -115,7 +119,7 @@ export function PasswordStep({ submitLabel, danger, onCancel, onSubmit }: Passwo
           )}
         </Button>
         <Button variant="ghost" onPress={onCancel}>
-          Cancel
+          {t('cancel')}
         </Button>
       </div>
     </Form>
@@ -128,6 +132,8 @@ export type ScanStepProps = {
 };
 
 export function ScanStep({ step, onVerified }: ScanStepProps) {
+  const t = useTranslations('security.scan');
+  const { runAuthCall } = useAuthCalls();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -155,23 +161,16 @@ export function ScanStep({ step, onVerified }: ScanStepProps) {
   return (
     <div className="flex flex-col gap-4">
       <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
-        <li>
-          Open an authenticator app, such as Google Authenticator, Microsoft Authenticator,
-          1Password or Authy.
-        </li>
-        <li>Scan this code, or type the key under it.</li>
-        <li>Enter the 6 digits it shows for Mela.</li>
+        <li>{t('step1')}</li>
+        <li>{t('step2')}</li>
+        <li>{t('step3')}</li>
       </ol>
       <div className="flex flex-col items-start gap-4 sm:flex-row">
         {/* A light background, because scanners can't read a QR code on dark. */}
         {/* eslint-disable-next-line @next/next/no-img-element -- a data URL, made in the browser */}
-        <img
-          alt="QR code for your authenticator app"
-          className="size-44 shrink-0 rounded-xl bg-white p-2"
-          src={step.qr}
-        />
+        <img alt={t('qrAlt')} className="size-44 shrink-0 rounded-xl bg-white p-2" src={step.qr} />
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-sm text-muted">Key, if you can’t scan</span>
+          <span className="text-sm text-muted">{t('key')}</span>
           <code className="font-mono text-sm break-all select-all">{spaced(step.secret)}</code>
         </div>
       </div>
@@ -185,6 +184,7 @@ export function ScanStep({ step, onVerified }: ScanStepProps) {
         <CodeInput
           error={error}
           isDisabled={isVerifying}
+          label={t('codeLabel')}
           value={code}
           onChange={(value) => {
             setCode(value);
@@ -202,7 +202,7 @@ export function ScanStep({ step, onVerified }: ScanStepProps) {
           isPending={isVerifying}
           type="submit"
         >
-          Turn on
+          {t('submit')}
         </PendingButton>
       </Form>
     </div>

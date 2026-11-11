@@ -1,4 +1,9 @@
-import { organizationRoleSchema, PAYOUT_STATUSES, SUPPORTED_CURRENCIES } from '@mela/contracts';
+import {
+  ISSUE_KINDS,
+  organizationRoleSchema,
+  PAYOUT_STATUSES,
+  SUPPORTED_CURRENCIES,
+} from '@mela/contracts';
 import type { Prisma } from '@mela/db';
 import { z } from 'zod';
 
@@ -30,6 +35,9 @@ export const teamNoticeSchema = z.discriminatedUnion('kind', [
     eventName: z.string(),
     issueId: z.uuid(),
     reference: z.string(),
+    /** What it's about, by name, so each reader's email says it in their language (442). */
+    issueKind: z.enum(ISSUE_KINDS).optional(),
+    /** The same in English, which notices queued before 442 carry alone. */
     kindLabel: z.string(),
     summary: z.string(),
     location: z.string(),

@@ -1,10 +1,14 @@
+import type { Language } from '@mela/contracts';
+
 import type { EmailSite } from './components/layout.js';
-import { renderEmail, type RenderedEmail } from './render.js';
+import { translatorFor } from './i18n.js';
+import { renderEmailIn, type RenderedEmail } from './render.js';
 import { NoticeEmail } from './templates/notice-email.js';
 
 /**
- * Emails about attendee reports: to the person who reported, and to the team when it's urgent.
- * What someone wrote is only ever text, so React escapes it, and it's never put in a subject.
+ * Emails about attendee reports: to the person who reported, in the language they reported in,
+ * and to the team when it's urgent, in each reader's own (decisions 441 and 442). What someone
+ * wrote is only ever text, so React escapes it, and it's never put in a subject.
  */
 
 /** Short enough that a long message can't swamp the email, and the link has the rest. */
@@ -18,6 +22,7 @@ function quoted(text: string): string {
 
 type RenderIssueReceivedEmailArgs = {
   site: EmailSite;
+  language: Language;
   name: string;
   reference: string;
   kindLabel: string;
@@ -30,44 +35,45 @@ type RenderIssueReceivedEmailArgs = {
 
 export function renderIssueReceivedEmail({
   site,
+  language,
   name,
   reference,
   kindLabel,
   summary,
-  eventName,
-  organiserName,
+  eventName: event,
+  organiserName: organiser,
   isUrgent,
   url,
 }: RenderIssueReceivedEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    `We’ve passed your report to ${organiserName}`,
+  const t = translatorFor(language);
+
+  return renderEmailIn(
+    language,
+    t('reports.received.subject', { organiser }),
     <NoticeEmail
-      action={{ label: 'Follow your report', url, showLink: true }}
+      action={{ label: t('reports.received.action'), url, showLink: true }}
       audience="buyer"
       callout={
         isUrgent
           ? {
               tone: 'danger',
-              title: 'If anyone is in danger',
-              body: 'Call 999 now, or tell a steward or security on site. Reports aren’t watched around the clock.',
+              title: t('reports.received.dangerTitle'),
+              body: t('reports.received.dangerBody'),
             }
           : undefined
       }
       details={[
-        { label: 'Reference', value: reference },
-        { label: 'About', value: kindLabel },
-        { label: 'Event', value: eventName },
-        { label: 'You said', value: quoted(summary) },
+        { label: t('reports.reference'), value: reference },
+        { label: t('reports.about'), value: kindLabel },
+        { label: t('reports.event'), value: event },
+        { label: t('reports.youSaid'), value: quoted(summary) },
       ]}
-      eyebrow="Your report"
-      footer={`You reported something at ${eventName}. ${organiserName} runs the event and will reply through the link above.`}
-      heading={`${organiserName} has your report`}
+      eyebrow={t('reports.eyebrow')}
+      footer={t('reports.received.footer', { event, organiser })}
+      heading={t('reports.received.heading', { organiser })}
       label={reference}
-      paragraphs={[
-        `Hi ${name}, thanks for telling us. Your report has gone to the team running ${eventName}.`,
-        'Follow it through the link below. You’ll see their replies, and can add anything you remember. We’ll email you when they reply.',
-      ]}
-      preview={`Reference ${reference}. ${organiserName} will reply through your private link.`}
+      paragraphs={[t('reports.received.body', { name, event }), t('reports.received.follow')]}
+      preview={t('reports.received.preview', { reference, organiser })}
       site={site}
     />,
   );
@@ -75,26 +81,9 @@ export function renderIssueReceivedEmail({
 
 export type IssueUpdateKind = 'REPLY' | 'RESOLVED' | 'CLOSED';
 
-const UPDATE: Record<IssueUpdateKind, { subject: string; heading: string; lead: string }> = {
-  REPLY: {
-    subject: 'replied to your report',
-    heading: 'There’s a reply to your report',
-    lead: 'replied to your report',
-  },
-  RESOLVED: {
-    subject: 'resolved your report',
-    heading: 'Your report is resolved',
-    lead: 'marked your report as resolved',
-  },
-  CLOSED: {
-    subject: 'closed your report',
-    heading: 'Your report is closed',
-    lead: 'closed your report',
-  },
-};
-
 type RenderIssueUpdateEmailArgs = {
   site: EmailSite;
+  language: Language;
   name: string;
   reference: string;
   eventName: string;
@@ -107,41 +96,44 @@ type RenderIssueUpdateEmailArgs = {
 
 export function renderIssueUpdateEmail({
   site,
+  language,
   name,
   reference,
-  eventName,
-  organiserName,
+  eventName: event,
+  organiserName: organiser,
   update,
   message,
   url,
 }: RenderIssueUpdateEmailArgs): Promise<RenderedEmail> {
-  const { subject, heading, lead } = UPDATE[update];
+  const t = translatorFor(language);
 
-  return renderEmail(
-    `${organiserName} ${subject}`,
+  return renderEmailIn(
+    language,
+    t(`reports.update.${update}.subject`, { organiser }),
     <NoticeEmail
-      action={{ label: update === 'CLOSED' ? 'See your report' : 'Read and reply', url }}
+      action={{
+        label: update === 'CLOSED' ? t('reports.update.see') : t('reports.update.read'),
+        url,
+      }}
       audience="buyer"
-      callout={
-        message ? { tone: 'neutral', title: organiserName, body: quoted(message) } : undefined
-      }
+      callout={message ? { tone: 'neutral', title: organiser, body: quoted(message) } : undefined}
       details={[
-        { label: 'Reference', value: reference },
-        { label: 'Event', value: eventName },
+        { label: t('reports.reference'), value: reference },
+        { label: t('reports.event'), value: event },
       ]}
-      eyebrow="Your report"
-      footer={`You reported something at ${eventName}. Replies come from ${organiserName}, who runs the event.`}
-      heading={heading}
+      eyebrow={t('reports.eyebrow')}
+      footer={t('reports.update.footer', { event, organiser })}
+      heading={t(`reports.update.${update}.heading`)}
       label={reference}
       paragraphs={[
-        `Hi ${name}, ${organiserName} ${lead}.`,
-        update === 'RESOLVED'
-          ? 'If there’s still a problem, reply through the link and it opens again.'
-          : update === 'CLOSED'
-            ? 'They’ve closed it, so it can’t take replies. If something new happens, report it from the event page.'
-            : 'Reply through the link if there’s more to say.',
+        t(`reports.update.${update}.lead`, { name, organiser }),
+        t(`reports.update.${update}.next`),
       ]}
-      preview={message ? quoted(message).slice(0, 120) : `${organiserName} ${lead}.`}
+      preview={
+        message
+          ? quoted(message).slice(0, 120)
+          : t(`reports.update.${update}.preview`, { organiser })
+      }
       site={site}
     />,
   );
@@ -149,6 +141,7 @@ export function renderIssueUpdateEmail({
 
 type RenderUrgentIssueEmailArgs = {
   site: EmailSite;
+  language: Language;
   name: string;
   organizationName: string;
   reference: string;
@@ -161,38 +154,42 @@ type RenderUrgentIssueEmailArgs = {
 
 export function renderUrgentIssueEmail({
   site,
+  language,
   name,
-  organizationName,
+  organizationName: organisation,
   reference,
-  kindLabel,
+  kindLabel: kind,
   summary,
   location,
-  eventName,
+  eventName: event,
   url,
 }: RenderUrgentIssueEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    `Urgent report at ${eventName}`,
+  const t = translatorFor(language);
+
+  return renderEmailIn(
+    language,
+    t('urgent.subject', { event }),
     <NoticeEmail
-      action={{ label: 'Open the report', url }}
+      action={{ label: t('urgent.action'), url }}
       audience="organiser"
       callout={{
         tone: 'danger',
-        title: 'Reported as a safety concern',
-        body: 'Check it now. If someone may be in danger, tell security or the emergency services on site.',
+        title: t('urgent.calloutTitle'),
+        body: t('urgent.calloutBody'),
       }}
       details={[
-        { label: 'Reference', value: reference },
-        { label: 'About', value: kindLabel },
-        { label: 'Event', value: eventName },
-        { label: 'Where', value: location || 'Not given' },
-        { label: 'They said', value: quoted(summary) },
+        { label: t('urgent.reference'), value: reference },
+        { label: t('urgent.about'), value: kind },
+        { label: t('team.event'), value: event },
+        { label: t('urgent.where'), value: location || t('urgent.notGiven') },
+        { label: t('urgent.theySaid'), value: quoted(summary) },
       ]}
-      eyebrow="Urgent report"
-      footer={`Sent to the people who manage events at ${organizationName}, because a report was marked as a safety concern.`}
-      heading={`Someone reported a safety concern`}
+      eyebrow={t('urgent.eyebrow')}
+      footer={t('urgent.footer', { organisation })}
+      heading={t('urgent.heading')}
       label={reference}
-      paragraphs={[`Hi ${name}, a safety concern was just reported at ${eventName}.`]}
-      preview={`${kindLabel} at ${eventName}: ${quoted(summary).slice(0, 100)}`}
+      paragraphs={[t('urgent.body', { name, event })]}
+      preview={t('urgent.preview', { kind, event, summary: quoted(summary).slice(0, 100) })}
       site={site}
     />,
   );

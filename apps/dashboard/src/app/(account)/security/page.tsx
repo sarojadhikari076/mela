@@ -13,7 +13,11 @@ import { providerErrorMessage } from '../../../lib/labels/auth-messages';
 import { getCurrentUser, getMemberships } from '../../../lib/server/session';
 import { BackLink } from '../../../shared/action-link';
 
-export const metadata: Metadata = { title: 'Security · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('security');
+
+  return { title: `${t('metaTitle')} · Mela` };
+}
 
 export type SecurityPageProps = {
   searchParams: Promise<{ error?: string }>;
@@ -36,23 +40,22 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
     user.twoFactor.enforced &&
     user.hasPassword &&
     memberships.some(({ role }) => TWO_FACTOR_ROLES.some((needed) => needed === role));
+  const t = await getTranslations('security');
   const providerError = providerErrorMessage(error, await getTranslations('auth.provider'));
 
   return (
     <>
-      {blocked.length === 0 && <BackLink href="/">Dashboard</BackLink>}
+      {blocked.length === 0 && <BackLink href="/">{t('back')}</BackLink>}
       <div className="flex flex-col gap-1">
         <Heading level={1} className="text-2xl">
-          Security
+          {t('heading')}
         </Heading>
-        <Paragraph className="text-muted">How you sign in to Mela, for {user.email}.</Paragraph>
+        <Paragraph className="text-muted">{t('lead', { email: user.email })}</Paragraph>
       </div>
 
       {blocked.length > 0 && (
         <Problem
-          message={`Set up two-step verification to carry on. Your role at ${blocked
-            .map(({ name }) => name)
-            .join(' and ')} needs it, because it can move money or change the team.`}
+          message={t('blocked', { organisations: blocked.map(({ name }) => name).join(t('and')) })}
         />
       )}
       {providerError && <Problem message={providerError} />}

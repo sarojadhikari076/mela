@@ -3,13 +3,14 @@
 import { Receipt } from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
 import { ordersControllerExportOrders } from '@mela/api-client';
-import { ORDER_STATUS_LABELS, ORDER_STATUSES, type Page } from '@mela/contracts';
+import { ORDER_STATUSES, type Page } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
 import { Breakable, EmptyState } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
+import { ORDER_STATUS_COLORS, type OrderWords } from '../../lib/labels/order-labels';
 import type { OrderRow } from '../../lib/order-rows';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
@@ -46,10 +47,10 @@ function OrderLink({ order, onOpen }: OrderLinkProps) {
  * the code, the count and the time share the muted line underneath. The email is the one thing
  * that cannot fit that line, so it steps off the card and stays in the table.
  */
-const COLUMNS: DataColumn<OrderRow>[] = [
+const columns = (t: OrderWords): [DataColumn<OrderRow>, ...DataColumn<OrderRow>[]] => [
   {
     id: 'buyer',
-    header: 'Buyer',
+    header: t('column.buyer'),
     allowsSorting: true,
     card: 'title',
     cell: ({ buyerName, email }) => (
@@ -61,7 +62,7 @@ const COLUMNS: DataColumn<OrderRow>[] = [
   },
   {
     id: 'items',
-    header: 'Items',
+    header: t('column.items'),
     from: 'wide',
     align: 'end',
     // The one piece the line can do without: the drawer and the Items column both have it, and
@@ -71,7 +72,7 @@ const COLUMNS: DataColumn<OrderRow>[] = [
   },
   {
     id: 'total',
-    header: 'Total',
+    header: t('column.total'),
     align: 'end',
     allowsSorting: true,
     card: 'amount',
@@ -79,18 +80,18 @@ const COLUMNS: DataColumn<OrderRow>[] = [
   },
   {
     id: 'status',
-    header: 'Status',
+    header: t('column.status'),
     from: 'roomy',
     card: 'state',
     cell: ({ status }) => (
       <Chip color={ORDER_STATUS_COLORS[status]} size="sm" variant="soft">
-        {ORDER_STATUS_LABELS[status]}
+        {t(`status.${status}`)}
       </Chip>
     ),
   },
   {
     id: 'paidAt',
-    header: 'Paid',
+    header: t('column.paid'),
     from: 'roomy',
     allowsSorting: true,
     card: 'meta',
@@ -133,13 +134,13 @@ export function OrdersDownload({ organizationId, eventId }: OrdersDownloadProps)
   );
 }
 
-const EVENT_COLUMN: DataColumn<OrderRow> = {
+const eventColumn = (t: OrderWords): DataColumn<OrderRow> => ({
   id: 'event',
-  header: 'Event',
+  header: t('column.event'),
   from: 'widest',
   card: 'meta',
   cell: ({ eventName }) => eventName,
-};
+});
 
 export type OrdersTableProps = {
   page: Page<OrderRow>;
@@ -159,11 +160,12 @@ export function OrdersTable({
   canReadHealth,
   canRefund,
 }: OrdersTableProps) {
+  const t = useTranslations('order');
   const { orderId, open, close } = useOpenOrder();
-  const [buyer, ...rest] = COLUMNS as [DataColumn<OrderRow>, ...DataColumn<OrderRow>[]];
+  const [buyer, ...rest] = columns(t);
   const code: DataColumn<OrderRow> = {
     id: 'code',
-    header: 'Order',
+    header: t('column.order'),
     isRowHeader: true,
     allowsSorting: true,
     // The row header in the table, and the first thing on the muted line of the card: a buyer
@@ -175,15 +177,15 @@ export function OrdersTable({
   return (
     <>
       <DataGrid
-        columns={showEvent ? [code, buyer, EVENT_COLUMN, ...rest] : [code, buyer, ...rest]}
+        columns={showEvent ? [code, buyer, eventColumn(t), ...rest] : [code, buyer, ...rest]}
         defaultSort={{ column: 'paidAt', direction: 'desc' }}
         empty={
-          <EmptyState isPlain icon={Receipt} size="sm" title="No orders found">
-            {isFiltered ? 'Try another search or status.' : 'Orders appear here as tickets sell.'}
+          <EmptyState isPlain icon={Receipt} size="sm" title={t('empty.title')}>
+            {isFiltered ? t('empty.filtered') : t('empty.none')}
           </EmptyState>
         }
         getRowId={({ id }) => id}
-        label="Orders"
+        label={t('label')}
         page={page}
         onRowAction={({ id }) => {
           open(id);

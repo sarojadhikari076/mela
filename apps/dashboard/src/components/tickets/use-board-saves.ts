@@ -6,13 +6,13 @@ import {
   ticketCategoriesControllerReorder,
   ticketTypesControllerMove,
 } from '@mela/api-client';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem, type Failure } from '../../lib/browser/use-problem';
 
 import type { Column } from './board-columns';
-
-const UNSAVED = "We couldn't save that, so it's back where it was.";
 
 export type UseBoardSavesArgs = {
   path: { orgId: string; eventId: string };
@@ -21,6 +21,11 @@ export type UseBoardSavesArgs = {
 
 export function useBoardSaves({ path, setColumns }: UseBoardSavesArgs) {
   const saves = useRef(Promise.resolve());
+  const unsaved = useTranslations('tickets.toasts')('unsaved');
+  const sayProblem = useProblem();
+  // A request that never reached the server is said as the move being put back.
+  const sayUnsaved = (failure: Failure) =>
+    failure.code === null && failure.status === null ? unsaved : sayProblem(failure);
 
   /** One at a time, so quick moves reach the server in the order they were made. */
   function enqueueSave(save: () => Promise<void>) {
@@ -45,12 +50,12 @@ export function useBoardSaves({ path, setColumns }: UseBoardSavesArgs) {
             beforeTicketTypeId: column.tickets[index + 1]?.id ?? null,
           },
         }),
-      UNSAVED,
+      unsaved,
     );
 
     if (!result.ok) {
       setColumns(fallback);
-      toast.danger(result.message);
+      toast.danger(sayUnsaved(result));
     }
   }
 
@@ -62,12 +67,12 @@ export function useBoardSaves({ path, setColumns }: UseBoardSavesArgs) {
           path,
           body: { categoryIds: next.map(({ category }) => category.id) },
         }),
-      UNSAVED,
+      unsaved,
     );
 
     if (!result.ok) {
       setColumns(fallback);
-      toast.danger(result.message);
+      toast.danger(sayUnsaved(result));
     }
   }
 

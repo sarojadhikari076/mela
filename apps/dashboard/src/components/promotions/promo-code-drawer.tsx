@@ -1,12 +1,10 @@
 'use client';
 
-import { ArrowDownToLine } from '@gravity-ui/icons';
 import {
   Button,
   Form,
   Paragraph,
   SheetBody,
-  SheetClose,
   SheetFooter,
   SheetHeader,
   SheetHeading,
@@ -17,7 +15,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   attempt,
   promoCodesControllerCreate,
-  promoCodesControllerExportCodes,
   promoCodesControllerGenerate,
   promoCodesControllerUpdate,
 } from '@mela/api-client';
@@ -30,20 +27,20 @@ import {
   type TicketTypeView,
   type CurrencyCode,
 } from '@mela/contracts';
-import { formatCount, formatPlural } from '@mela/i18n';
 import { formatAmount, parseAmount } from '@mela/pricing';
 import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { downloadCsv } from '../../lib/browser/download';
+import { useResolver } from '../../lib/browser/use-resolver';
+import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 
 import {
   batchSchema,
-  CONFLICT,
   DEFAULT_BATCH_USES,
   FORM_ID,
   limitOf,
@@ -51,6 +48,7 @@ import {
   type FormValues,
 } from './promo-code-form';
 import { PromoCodeTerms } from './promo-code-terms';
+import { PromoCodesReady } from './promo-codes-ready';
 
 export type PromoCodeDrawerProps = {
   organizationId: string;
@@ -76,18 +74,25 @@ export function PromoCodeDrawer({
   onClose,
 }: PromoCodeDrawerProps) {
   const router = useRouter();
+  const t = useTranslations('promotions.drawer');
+  const form = useTranslations('promotions.form');
+  // Only an edit sends a version, so only an edit can conflict.
+  const sayFailure = useStaleProblem(form('conflict'));
   const [problem, setProblem] = useState<string | null>(null);
   const [generated, setGenerated] = useState<PromoBatchResult | null>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
-  const addTitle = isBatch ? 'Generate promo codes' : 'Add promo code';
-  const title = promoCode ? `Edit ${promoCode.code}` : addTitle;
+  const addTitle = isBatch ? t('generateTitle') : t('addTitle');
+  const title = promoCode ? t('editTitle', { code: promoCode.code }) : addTitle;
   const toWallClock = (instant: string | null | undefined) =>
     instant ? instantToWallClock(instant, timezone) : '';
   const toInstant = (wallClock: string) =>
     wallClock ? wallClockToInstant(wallClock, timezone) : null;
   const isLocked = (promoCode?.used ?? 0) > 0;
+  const resolver = useMemo(
+    () => zodResolver(isBatch ? batchSchema(form) : singleSchema(form)),
+    [isBatch, form],
+  );
   const { control, handleSubmit, formState } = useForm<FormValues>({
-    resolver: zodResolver(isBatch ? batchSchema : singleSchema),
+    resolver: useResolver(resolver),
     defaultValues: {
       code: promoCode?.code ?? '',
       batchName: '',
@@ -138,7 +143,7 @@ export function PromoCodeDrawer({
         setGenerated(result.data);
         router.refresh();
       } else {
-        setProblem(result.ok ? null : result.message);
+        setProblem(result.ok ? null : sayFailure(result));
       }
 
       return;
@@ -157,68 +162,16 @@ export function PromoCodeDrawer({
     );
 
     if (result.ok && result.data) {
-      toast.success(`${result.data.code} saved`);
+      toast.success(t('saved', { code: result.data.code }));
       onClose();
       router.refresh();
     } else if (!result.ok) {
-      // Only an edit sends a version, so only an edit can conflict.
-      setProblem(result.status === 409 ? CONFLICT : result.message);
+      setProblem(sayFailure(result));
     }
-  }
-
-  async function download(name: string) {
-    setIsDownloading(true);
-
-    const failure = await downloadCsv(`promo-codes ${name}`, () =>
-      promoCodesControllerExportCodes({
-        client: browserApi,
-        path,
-        query: { batch: name },
-        parseAs: 'text',
-      }),
-    );
-
-    if (failure) {
-      setProblem(failure);
-    }
-
-    setIsDownloading(false);
   }
 
   if (generated) {
-    return (
-      <SheetPanel label="Codes ready" width="md" onClose={onClose}>
-        <SheetHeader>
-          <SheetHeading>{formatPlural(generated.created, 'code')} ready</SheetHeading>
-        </SheetHeader>
-        <SheetBody className="flex flex-col gap-3">
-          <Paragraph size="sm" className="text-muted">
-            Download them to print or mail merge. You can find them again any time under{' '}
-            {generated.name} in Promotions.
-          </Paragraph>
-        </SheetBody>
-        <SheetFooter className="flex-col items-stretch">
-          {problem && <Problem message={problem} />}
-          <Button fullWidth isPending={isDownloading} onPress={() => void download(generated.name)}>
-            {({ isPending }) => (
-              <>
-                {isPending ? (
-                  <Spinner color="current" size="sm" />
-                ) : (
-                  <ArrowDownToLine aria-hidden />
-                )}
-                Download codes
-              </>
-            )}
-          </Button>
-          <SheetClose>
-            <Button fullWidth variant="ghost">
-              Done
-            </Button>
-          </SheetClose>
-        </SheetFooter>
-      </SheetPanel>
-    );
+    return <PromoCodesReady generated={generated} path={path} onClose={onClose} />;
   }
 
   return (
@@ -235,8 +188,7 @@ export function PromoCodeDrawer({
         >
           {isLocked && (
             <Paragraph size="sm" className="text-muted">
-              This code has been used, so its name and discount are locked. You can still change its
-              dates, limits and tickets, or pause it.
+              {t('locked')}
             </Paragraph>
           )}
           {isBatch ? (
@@ -244,21 +196,21 @@ export function PromoCodeDrawer({
               <FormTextField
                 control={control}
                 name="batchName"
-                label="Batch name"
-                description="For finding these later, such as Street team or Local press."
+                label={t('batchName')}
+                description={t('batchNameHint')}
               />
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormTextField
                   control={control}
                   name="prefix"
-                  label="Prefix"
-                  description="Each code starts with this, like STREET-7KD2MPXQ."
+                  label={t('prefix')}
+                  description={t('prefixHint')}
                 />
                 <FormTextField
                   control={control}
                   name="quantity"
-                  label="How many"
-                  description={`Up to ${formatCount(MAX_PROMO_BATCH)} at a time.`}
+                  label={t('howMany')}
+                  description={t('howManyHint', { max: MAX_PROMO_BATCH })}
                 />
               </div>
             </>
@@ -266,13 +218,14 @@ export function PromoCodeDrawer({
             <FormTextField
               control={control}
               name="code"
-              label="Code"
-              description="What buyers type. Letters, numbers, hyphens and underscores."
+              label={t('code')}
+              description={t('codeHint')}
               isDisabled={isLocked}
             />
           )}
           <PromoCodeTerms
             control={control}
+            currency={currency}
             discountType={discountType}
             isBatch={isBatch}
             isLocked={isLocked}
@@ -286,7 +239,7 @@ export function PromoCodeDrawer({
           {({ isPending }) => (
             <>
               {isPending && <Spinner color="current" size="sm" />}
-              {promoCode ? 'Save changes' : addTitle}
+              {promoCode ? t('saveChanges') : addTitle}
             </>
           )}
         </Button>

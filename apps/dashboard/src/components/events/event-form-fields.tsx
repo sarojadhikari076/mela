@@ -1,22 +1,12 @@
 'use client';
 
-import {
-  CURRENCY_NAMES,
-  EVENT_TYPES,
-  FEE_MODES,
-  REFUND_POLICIES,
-  type CurrencyCode,
-} from '@mela/contracts';
+import { EVENT_TYPES, FEE_MODES, REFUND_POLICIES, type CurrencyCode } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { feeScheduleFor, money, quoteTicket } from '@mela/pricing';
 import { FormTextField } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
 
-import {
-  EVENT_TYPE_LABELS,
-  FEE_MODE_LABELS,
-  REFUND_POLICY_LABELS,
-} from '../../lib/labels/event-status';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
@@ -24,25 +14,20 @@ import { TimezoneField } from '../../shared/forms/timezone-field';
 
 import type { EventFormValues } from './event-form-values';
 
-const EVENT_TYPE_OPTIONS = EVENT_TYPES.map((value) => ({
-  value,
-  label: EVENT_TYPE_LABELS[value],
-}));
-
-const REFUND_OPTIONS = [
-  { value: NO_SELECTION, label: 'Choose a policy' },
-  ...REFUND_POLICIES.map((value) => ({ value, label: REFUND_POLICY_LABELS[value] })),
-];
-
-const FEE_OPTIONS = FEE_MODES.map((value) => ({ value, label: FEE_MODE_LABELS[value] }));
-
 const EXAMPLE_PRICE_MINOR = 2000;
+
+type FieldWords = ReturnType<typeof useTranslations<'eventForm.fields'>>;
 
 /**
  * Worked out by the same code as the real prices, so the example can't drift from them, and in
  * the event's own currency, which is also what this names: a new event's is its organisation's.
  */
-function feeExample(feeMode: EventFormValues['feeMode'], currency: CurrencyCode): string {
+function feeExample(
+  feeMode: EventFormValues['feeMode'],
+  currency: CurrencyCode,
+  t: FieldWords,
+  currencyName: string,
+): string {
   const display = (amountMinor: number) => formatMoney(money(amountMinor, currency));
   const { buyerPaysMinor, organiserReceivesMinor } = quoteTicket(
     EXAMPLE_PRICE_MINOR,
@@ -50,7 +35,12 @@ function feeExample(feeMode: EventFormValues['feeMode'], currency: CurrencyCode)
     feeScheduleFor(currency),
   );
 
-  return `Prices are in ${CURRENCY_NAMES[currency]}. On a ${display(EXAMPLE_PRICE_MINOR)} ticket, buyers pay ${display(buyerPaysMinor)} and you receive ${display(organiserReceivesMinor)}, before any payment processing fee. A change only affects future sales.`;
+  return t('feeExample', {
+    currency: currencyName,
+    price: display(EXAMPLE_PRICE_MINOR),
+    buyerPays: display(buyerPaysMinor),
+    receives: display(organiserReceivesMinor),
+  });
 }
 
 export type EventFieldsProps = {
@@ -59,21 +49,24 @@ export type EventFieldsProps = {
 };
 
 export function EventDetailsFields({ control, isDisabled }: EventFieldsProps) {
+  const t = useTranslations('eventForm.fields');
+  const labels = useTranslations('eventLabels');
+
   return (
     <>
-      <FormTextField control={control} name="name" label="Event name" isDisabled={isDisabled} />
+      <FormTextField control={control} name="name" label={t('name')} isDisabled={isDisabled} />
       <FormSelectField
         control={control}
         name="eventType"
-        label="Type of event"
-        options={EVENT_TYPE_OPTIONS}
+        label={t('type')}
+        options={EVENT_TYPES.map((value) => ({ value, label: labels(`type.${value}`) }))}
         isDisabled={isDisabled}
       />
       <FormTextField
         control={control}
         name="summary"
-        label="Summary"
-        description="One line for listings and search results."
+        label={t('summary')}
+        description={t('summaryHint')}
         isDisabled={isDisabled}
         isRequired={false}
       />
@@ -81,7 +74,7 @@ export function EventDetailsFields({ control, isDisabled }: EventFieldsProps) {
         multiline
         control={control}
         name="description"
-        label="Description"
+        label={t('description')}
         isDisabled={isDisabled}
         isRequired={false}
       />
@@ -90,6 +83,8 @@ export function EventDetailsFields({ control, isDisabled }: EventFieldsProps) {
 }
 
 export function EventScheduleFields({ control, isDisabled }: EventFieldsProps) {
+  const t = useTranslations('eventForm.fields');
+
   return (
     <>
       {/*
@@ -104,23 +99,38 @@ export function EventScheduleFields({ control, isDisabled }: EventFieldsProps) {
             width and then change it, which is the loop doc 04 warns about -- and asking it to
             leaves the pair stacked at every width. */}
         <div className="grid gap-4 @medium/dates:grid-cols-2">
-          <DateTimeField control={control} name="startsAt" label="Starts" isDisabled={isDisabled} />
-          <DateTimeField control={control} name="endsAt" label="Ends" isDisabled={isDisabled} />
+          <DateTimeField
+            control={control}
+            name="startsAt"
+            label={t('starts')}
+            isDisabled={isDisabled}
+          />
+          <DateTimeField
+            control={control}
+            name="endsAt"
+            label={t('ends')}
+            isDisabled={isDisabled}
+          />
         </div>
       </div>
       <TimezoneField control={control} name="timezone" isDisabled={isDisabled} />
-      <FormTextField control={control} name="venueName" label="Venue" isDisabled={isDisabled} />
+      <FormTextField
+        control={control}
+        name="venueName"
+        label={t('venue')}
+        isDisabled={isDisabled}
+      />
       <FormTextField
         control={control}
         name="venueAddress"
-        label="Address"
+        label={t('address')}
         autoComplete="street-address"
         isDisabled={isDisabled}
       />
       <FormTextField
         control={control}
         name="city"
-        label="City"
+        label={t('city')}
         autoComplete="address-level2"
         isDisabled={isDisabled}
       />
@@ -141,22 +151,29 @@ export function EventRulesFields({
   feeMode,
   currency,
 }: EventRulesFieldsProps) {
+  const t = useTranslations('eventForm.fields');
+  const labels = useTranslations('eventLabels');
+  const currencies = useTranslations('currencies');
+
   return (
     <>
       <FormTextField
         control={control}
         name="minimumAge"
-        label="Minimum age"
-        description="Leave empty for all ages."
+        label={t('minimumAge')}
+        description={t('minimumAgeHint')}
         isDisabled={isDisabled}
         isRequired={false}
       />
       <FormSelectField
         control={control}
         name="refundPolicy"
-        label="Refund policy"
-        description="Buyers see this before they pay. You must refund everyone if you cancel."
-        options={REFUND_OPTIONS}
+        label={t('refundPolicy')}
+        description={t('refundPolicyHint')}
+        options={[
+          { value: NO_SELECTION, label: t('choosePolicy') },
+          ...REFUND_POLICIES.map((value) => ({ value, label: labels(`refundPolicy.${value}`) })),
+        ]}
         isDisabled={isDisabled}
       />
       {refundPolicy === 'CUSTOM' && (
@@ -164,23 +181,23 @@ export function EventRulesFields({
           multiline
           control={control}
           name="refundPolicyDetails"
-          label="Your refund policy"
+          label={t('ownPolicy')}
           isDisabled={isDisabled}
         />
       )}
       <FormSelectField
         control={control}
         name="feeMode"
-        label="Mela fee"
-        description={feeExample(feeMode, currency)}
-        options={FEE_OPTIONS}
+        label={t('melaFee')}
+        description={feeExample(feeMode, currency, t, currencies(currency))}
+        options={FEE_MODES.map((value) => ({ value, label: labels(`feeMode.${value}`) }))}
         isDisabled={isDisabled}
       />
       <FormSwitch
         control={control}
-        description="Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks Mela to list it; we check each one first."
+        description={t('listedHint')}
         isDisabled={isDisabled}
-        label="List this event on Mela"
+        label={t('listed')}
         name="isListed"
       />
     </>

@@ -18,9 +18,11 @@ import {
 } from '@mela/api-client';
 import { PROMO_STATES } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { DownloadButton } from '../../shared/data/download-button';
 import { useList } from '../../shared/data/list-scope';
 import { ToolbarLabel } from '../../shared/data/list-toolbar';
@@ -34,6 +36,8 @@ export type ListActionsProps = {
 /** Inside the list's scope, because what it acts on is whatever the filters show. */
 export function ListActions({ organizationId, eventId, canEdit }: ListActionsProps) {
   const router = useRouter();
+  const t = useTranslations('promotions.batch');
+  const sayProblem = useProblem();
   const { params } = useList();
   const [isBusy, setIsBusy] = useState(false);
   const batch = params.get('batch');
@@ -51,10 +55,10 @@ export function ListActions({ organizationId, eventId, canEdit }: ListActionsPro
     );
 
     if (result.ok) {
-      toast.success(isActive ? `${name} resumed` : `${name} paused`);
+      toast.success(isActive ? t('resumed', { name }) : t('paused', { name }));
       router.refresh();
     } else {
-      toast.danger(result.message);
+      toast.danger(sayProblem(result));
     }
 
     setIsBusy(false);
@@ -66,22 +70,22 @@ export function ListActions({ organizationId, eventId, canEdit }: ListActionsPro
         <DropdownRoot>
           <Button isDisabled={isBusy} variant="ghost">
             {isBusy ? <Spinner color="current" size="sm" /> : <Ellipsis aria-hidden />}
-            <ToolbarLabel>This batch</ToolbarLabel>
+            <ToolbarLabel>{t('thisBatch')}</ToolbarLabel>
           </Button>
           <DropdownPopover>
             <DropdownMenu
-              aria-label="Actions for this batch"
+              aria-label={t('actions')}
               onAction={(key) => {
                 void setActive(batch, key === 'resume');
               }}
             >
-              <DropdownItem id="pause" textValue="Pause every code">
+              <DropdownItem id="pause" textValue={t('pauseAll')}>
                 <CirclePause aria-hidden />
-                <Label>Pause every code</Label>
+                <Label>{t('pauseAll')}</Label>
               </DropdownItem>
-              <DropdownItem id="resume" textValue="Resume every code">
+              <DropdownItem id="resume" textValue={t('resumeAll')}>
                 <CirclePlay aria-hidden />
-                <Label>Resume every code</Label>
+                <Label>{t('resumeAll')}</Label>
               </DropdownItem>
             </DropdownMenu>
           </DropdownPopover>

@@ -1,5 +1,6 @@
 import type { OrderEvent } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { formatDateTimeIn } from '@mela/i18n';
+import { useLocale, useTranslations } from 'next-intl';
 
 import {
   describeOrderEvent,
@@ -22,10 +23,13 @@ export type OrderTimelineProps = {
 
 /** Read-only history, newest first. A list, as HeroUI Pro's Timeline is, with its rail for show. */
 export function OrderTimeline({ events, currency, timeZone }: OrderTimelineProps) {
+  const t = useTranslations('order');
+  const language = useLocale();
+
   return (
-    <ol aria-label="Order timeline" className="flex flex-col">
+    <ol aria-label={t('timeline')} className="flex flex-col">
       {events.map((event, index) => {
-        const { title, detail } = describeOrderEvent(event, currency);
+        const { title, detail } = describeOrderEvent(event, currency, t);
 
         return (
           <li key={event.id} className="flex gap-3">
@@ -41,7 +45,7 @@ export function OrderTimeline({ events, currency, timeZone }: OrderTimelineProps
               <span className="text-xs text-muted">
                 {event.actorName},{' '}
                 <time dateTime={event.occurredAt}>
-                  {formatDateTime(event.occurredAt, { timeZone })}
+                  {formatDateTimeIn(event.occurredAt, { timeZone, language })}
                 </time>
               </span>
             </div>

@@ -8,13 +8,62 @@ import {
   invitationsControllerRevoke,
 } from '@mela/api-client';
 import type { InvitationView } from '@mela/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
-import { formatDate } from '@mela/i18n';
+import { languageOf } from '@mela/contracts';
+import { formatDateIn } from '@mela/i18n';
 import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+
+type InvitationRowProps = {
+  invitation: InvitationView;
+  onResend: () => void;
+  onWithdraw: () => void;
+};
+
+function InvitationRow({ invitation, onResend, onWithdraw }: InvitationRowProps) {
+  const t = useTranslations('team.pending');
+  const roles = useTranslations('roles');
+  const language = languageOf(useLocale());
+
+  return (
+    <li
+      aria-label={invitation.email}
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4"
+    >
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="truncate text-sm font-medium">{invitation.email}</span>
+        <span className="text-xs text-muted">
+          {invitation.state === 'PENDING'
+            ? t('invitedByExpires', {
+                role: roles(invitation.role),
+                name: invitation.invitedBy,
+                date: formatDateIn(invitation.expiresAt, { language }),
+              })
+            : t('invitedBy', { role: roles(invitation.role), name: invitation.invitedBy })}
+        </span>
+      </div>
+      <div className="flex items-center gap-2">
+        {invitation.state === 'EXPIRED' && (
+          <Chip color="warning" size="sm" variant="soft">
+            {t('expired')}
+          </Chip>
+        )}
+        <Button size="sm" variant="secondary" onPress={onResend}>
+          <PaperPlane aria-hidden />
+          {t('resend')}
+        </Button>
+        <Button size="sm" variant="ghost" onPress={onWithdraw}>
+          <Xmark aria-hidden />
+          {t('withdraw')}
+        </Button>
+      </div>
+    </li>
+  );
+}
 
 export type PendingInvitationsProps = {
   organizationId: string;
@@ -22,6 +71,9 @@ export type PendingInvitationsProps = {
 };
 
 export function PendingInvitations({ organizationId, invitations }: PendingInvitationsProps) {
+  const t = useTranslations('team.pending');
+  const sayProblem = useProblem();
+  const keep = useTranslations('team');
   const router = useRouter();
   const [revoking, setRevoking] = useState<InvitationView | null>(null);
 
@@ -34,11 +86,11 @@ export function PendingInvitations({ organizationId, invitations }: PendingInvit
     );
 
     if (!result.ok) {
-      toast.danger(result.message);
+      toast.danger(sayProblem(result));
       return;
     }
 
-    toast.success(`Sent a new invitation to ${email}`);
+    toast.success(t('resent', { email }));
     router.refresh();
   }
 
@@ -51,72 +103,40 @@ export function PendingInvitations({ organizationId, invitations }: PendingInvit
     );
 
     if (!result.ok) {
-      return result.message;
+      return sayProblem(result);
     }
 
-    toast.success('Invitation withdrawn');
+    toast.success(t('withdrawn'));
     router.refresh();
 
     return null;
   }
 
   return (
-    <section aria-label="Pending invitations" className="flex flex-col gap-3">
+    <section aria-label={t('heading')} className="flex flex-col gap-3">
       <Heading level={2} className="text-base font-semibold">
-        Pending invitations
+        {t('heading')}
       </Heading>
       <Card className="p-0">
         <ul className="divide-y divide-separator">
           {invitations.map((invitation) => (
-            <li
+            <InvitationRow
               key={invitation.id}
-              aria-label={invitation.email}
-              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4"
-            >
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="truncate text-sm font-medium">{invitation.email}</span>
-                <span className="text-xs text-muted">
-                  {ORGANIZATION_ROLE_LABELS[invitation.role]} · Invited by {invitation.invitedBy}
-                  {invitation.state === 'PENDING' &&
-                    ` · Expires ${formatDate(invitation.expiresAt)}`}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                {invitation.state === 'EXPIRED' && (
-                  <Chip color="warning" size="sm" variant="soft">
-                    Expired
-                  </Chip>
-                )}
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onPress={() => {
-                    void resend(invitation);
-                  }}
-                >
-                  <PaperPlane aria-hidden />
-                  Resend
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => {
-                    setRevoking(invitation);
-                  }}
-                >
-                  <Xmark aria-hidden />
-                  Withdraw
-                </Button>
-              </div>
-            </li>
+              invitation={invitation}
+              onResend={() => void resend(invitation)}
+              onWithdraw={() => {
+                setRevoking(invitation);
+              }}
+            />
           ))}
         </ul>
       </Card>
       {revoking && (
         <ConfirmDialog
-          body={`The link sent to ${revoking.email} stops working straight away.`}
-          confirm="Withdraw invitation"
-          title="Withdraw this invitation?"
+          body={t('withdrawBody', { email: revoking.email })}
+          cancel={keep('keep')}
+          confirm={t('withdrawConfirm')}
+          title={t('withdrawTitle')}
           onClose={() => {
             setRevoking(null);
           }}

@@ -1,17 +1,26 @@
 'use client';
 
-import { doorControllerEvents, organizationsControllerList } from '@mela/api-client';
+import {
+  doorControllerEvents,
+  meControllerMe,
+  organizationsControllerList,
+} from '@mela/api-client';
 import {
   type DoorEvent,
   doorEventListSchema,
+  languageOf,
+  type Language,
   membershipListSchema,
   roleCan,
 } from '@mela/contracts';
 import { useCallback, useEffect, useState } from 'react';
 
+import { useChooseLanguage } from '../i18n/language';
+
 import { authClient, runAuthCall, signInWithPassword } from './auth-client';
 import { browserApi, ONLINE_TIMEOUT_MS } from './browser-api';
 import { OFFLINE_GRACE_MS } from './door-state';
+import { useAuthMessages } from './use-auth-messages';
 import { forget, seal, sealedNames, unseal, wipe } from './vault';
 
 const SESSION = 'session';
@@ -21,17 +30,35 @@ export type DoorUser = { id: string; name: string; email: string };
 
 export type SignInResult = { problem: string | null; needsCode: boolean };
 
-type SavedSession = { user: DoorUser; checkedAt: string };
+/** The language is what the account chose, kept so a phone opened with no signal still speaks it. */
+type SavedSession = { user: DoorUser; language?: Language; checkedAt: string };
+
+/** Why nobody is signed in, as a key to the words for it, which are said in the language then. */
+export type SignedOutReason = 'unreachable' | 'ended';
 
 /** An event with the organisation it belongs to, which every call needs. */
 export type ScannableEvent = DoorEvent & { organizationId: string; organizationName: string };
 
 export type SessionState =
   | { kind: 'loading' }
-  | { kind: 'signed-out'; reason: string | null }
+  | { kind: 'signed-out'; reason: SignedOutReason | null }
   | { kind: 'signed-in'; user: DoorUser; isOffline: boolean };
 
-type SessionReply = { user: DoorUser } | null;
+type SessionReply = { user: DoorUser; language: Language | null } | null;
+
+/** What the account reads in. Null when it can't be asked, and the phone keeps the language it had. */
+async function accountLanguage(): Promise<Language | null> {
+  try {
+    const { data } = await meControllerMe({
+      client: browserApi,
+      signal: AbortSignal.timeout(ONLINE_TIMEOUT_MS * 2),
+    });
+
+    return data ? languageOf(data.language) : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Null when the server can't be reached, as opposed to saying nobody is signed in. */
 async function askServer(): Promise<SessionReply | undefined> {
@@ -45,11 +72,23 @@ async function askServer(): Promise<SessionReply | undefined> {
     }
 
     return data
-      ? { user: { id: data.user.id, name: data.user.name, email: data.user.email } }
+      ? {
+          user: { id: data.user.id, name: data.user.name, email: data.user.email },
+          language: await accountLanguage(),
+        }
       : null;
   } catch {
     return undefined;
   }
+}
+
+/** Kept sealed on the device, with when it was last checked, for a phone that goes offline. */
+async function saveSession(user: DoorUser, language: Language | null): Promise<void> {
+  await seal(SESSION, {
+    user,
+    ...(language && { language }),
+    checkedAt: new Date().toISOString(),
+  } satisfies SavedSession);
 }
 
 /** The events this person may scan, across every organisation where their role allows it. */
@@ -82,7 +121,9 @@ async function loadEvents(): Promise<ScannableEvent[]> {
 export function useSession() {
   const [session, setSession] = useState<SessionState>({ kind: 'loading' });
   const [events, setEvents] = useState<ScannableEvent[] | null>(null);
-  const [eventsProblem, setEventsProblem] = useState<string | null>(null);
+  const [eventsProblem, setEventsProblem] = useState<'noSignal' | null>(null);
+  const authMessages = useAuthMessages();
+  const chooseLanguage = useChooseLanguage();
 
   const refreshEvents = useCallback(async () => {
     try {
@@ -93,20 +134,24 @@ export function useSession() {
       setEventsProblem(null);
     } catch {
       setEvents((await unseal<ScannableEvent[]>(EVENTS)) ?? []);
-      setEventsProblem('No signal, so these are the events this phone already knows.');
+      setEventsProblem('noSignal');
     }
   }, []);
 
   const accept = useCallback(
-    async (user: DoorUser, isOffline: boolean) => {
+    async (user: DoorUser, language: Language | null, isOffline: boolean) => {
       if (!isOffline) {
-        await seal(SESSION, { user, checkedAt: new Date().toISOString() } satisfies SavedSession);
+        await saveSession(user, language);
+      }
+
+      if (language) {
+        chooseLanguage(language);
       }
 
       setSession({ kind: 'signed-in', user, isOffline });
       await refreshEvents();
     },
-    [refreshEvents],
+    [chooseLanguage, refreshEvents],
   );
 
   useEffect(() => {
@@ -124,19 +169,16 @@ export function useSession() {
         const isFresh = saved && Date.now() - Date.parse(saved.checkedAt) < OFFLINE_GRACE_MS;
 
         if (saved && isFresh) {
-          await accept(saved.user, true);
+          await accept(saved.user, saved.language ?? null, true);
         } else {
-          setSession({
-            kind: 'signed-out',
-            reason: "We can't reach the server, so you can't sign in yet.",
-          });
+          setSession({ kind: 'signed-out', reason: 'unreachable' });
         }
 
         return;
       }
 
       if (reply && (!saved || saved.user.id === reply.user.id)) {
-        await accept(reply.user, false);
+        await accept(reply.user, reply.language, false);
       } else {
         setSession({ kind: 'signed-out', reason: null });
       }
@@ -156,13 +198,16 @@ export function useSession() {
   const signIn = useCallback(
     async (email: string, password: string, code?: string): Promise<SignInResult> => {
       if (code) {
-        const problem = await runAuthCall(() => authClient.twoFactor.verifyTotp({ code }));
+        const problem = await runAuthCall(
+          () => authClient.twoFactor.verifyTotp({ code }),
+          authMessages,
+        );
 
         if (problem) {
           return { problem, needsCode: true };
         }
       } else {
-        const started = await signInWithPassword(email, password);
+        const started = await signInWithPassword(email, password, authMessages);
 
         if (started.problem || started.needsCode) {
           return started;
@@ -172,10 +217,7 @@ export function useSession() {
       const reply = await askServer();
 
       if (!reply) {
-        return {
-          problem: "We couldn't reach the server. Check your signal and try again.",
-          needsCode: false,
-        };
+        return { problem: authMessages.unreachable, needsCode: false };
       }
 
       const saved = await unseal<SavedSession>(SESSION);
@@ -185,15 +227,15 @@ export function useSession() {
         await wipe();
       }
 
-      await accept(reply.user, false);
+      await accept(reply.user, reply.language, false);
 
       return { problem: null, needsCode: false };
     },
-    [accept],
+    [accept, authMessages],
   );
 
   /** Wipes the device, so call it only once the person has been told what's unsent. */
-  const signOut = useCallback(async (reason: string | null = null) => {
+  const signOut = useCallback(async (reason: SignedOutReason | null = null) => {
     await authClient.signOut().catch(() => undefined);
     await wipe();
     setEvents(null);
@@ -203,7 +245,7 @@ export function useSession() {
   /** The server says the session ended. Unsent scans stay, so the same person can send them. */
   const expire = useCallback(async () => {
     await forget(SESSION);
-    setSession({ kind: 'signed-out', reason: 'Your session ended. Sign in again to carry on.' });
+    setSession({ kind: 'signed-out', reason: 'ended' });
   }, []);
 
   return { session, events, eventsProblem, refreshEvents, signIn, signOut, expire };

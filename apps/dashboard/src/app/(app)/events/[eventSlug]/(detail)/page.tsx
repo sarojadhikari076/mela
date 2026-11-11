@@ -1,10 +1,10 @@
 import { Ticket } from '@gravity-ui/icons';
 import { Alert, Heading, Paragraph } from '@heroui/react';
 import { roleCan } from '@mela/contracts';
-import { formatDateTime, formatMoney } from '@mela/i18n';
+import { formatEventWhen, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Metadata, Route } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { EventAttentionPanel } from '../../../../../components/events/event-attention-panel';
 import { EventDetailsPanel } from '../../../../../components/events/event-details-panel';
@@ -40,7 +40,11 @@ import { TicketSalesBars } from '../../../../../shared/charts/ticket-sales-bars'
 import { Panel } from '../../../../../shared/panel';
 import { TextLink } from '../../../../../shared/text-link';
 
-export const metadata: Metadata = { title: 'Event · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('eventDetail');
+
+  return { title: `${t('metaTitle')} · Mela` };
+}
 
 export type EventPageProps = EventRouteProps & {
   searchParams: Promise<{ days?: string | string[] }>;
@@ -62,14 +66,16 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     getEventTrend(organization.id, eventId, days),
   ]);
   const now = requestTime();
+  const summary = await getTranslations('eventSummary');
+  const language = await getLocale();
   const timeZone = event.timezone;
   const base = `/events/${event.slug}`;
   const live = tickets.filter(({ status }) => status !== 'ARCHIVED');
   const rows = capacityRows(pools, live);
-  const headline = headlineCapacity(rows, pools.length > 0);
+  const headline = headlineCapacity(rows, pools.length > 0, summary('allTickets'));
   const onSale = live.filter(({ salesState }) => salesState === 'ON_SALE').length;
   const countdown = describeCountdown(event, now, await getTranslations('countdown'));
-  const milestones = comingUp(event, live, now);
+  const milestones = comingUp(event, live, now, { t: summary, language });
   // A failed publish has its own notice above, with what to do about it.
   const alerts = attention.filter(
     ({ eventId: id, ticketTypeId }) => id === event.id && ticketTypeId !== null,
@@ -81,6 +87,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     ? new Map(sales.byTicket.map(({ ticketTypeId, sold }) => [ticketTypeId, sold]))
     : null;
   const period = describeRange(days, await getTranslations('charts'));
+  const t = await getTranslations('eventDetail');
 
   return (
     <div className="flex flex-col gap-6">
@@ -88,10 +95,9 @@ export default async function EventPage({ params, searchParams }: EventPageProps
         <Alert status="danger">
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Title>This event is cancelled</Alert.Title>
+            <Alert.Title>{t('cancelledTitle')}</Alert.Title>
             <Alert.Description>
-              Sales have stopped, and everyone who bought a ticket is owed a refund.
-              {!canRefund && ' Ask an owner, admin or finance to send them.'}
+              {canRefund ? t('cancelledBody') : t('cancelledBodyAsk')}
             </Alert.Description>
           </Alert.Content>
         </Alert>
@@ -108,10 +114,8 @@ export default async function EventPage({ params, searchParams }: EventPageProps
         <Alert>
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Title>This event is archived</Alert.Title>
-            <Alert.Description>
-              It stays here for your records, and can’t be changed.
-            </Alert.Description>
+            <Alert.Title>{t('archivedTitle')}</Alert.Title>
+            <Alert.Description>{t('archivedBody')}</Alert.Description>
           </Alert.Content>
         </Alert>
       )}
@@ -121,7 +125,8 @@ export default async function EventPage({ params, searchParams }: EventPageProps
           isReady={readiness.isReady}
           organizationId={organization.id}
           publishesAt={
-            event.publishAt && formatDateTime(event.publishAt, { timeZone: event.timezone })
+            event.publishAt &&
+            formatEventWhen(event.publishAt, { timeZone: event.timezone, language })
           }
         />
       )}
@@ -144,12 +149,12 @@ export default async function EventPage({ params, searchParams }: EventPageProps
 
       {live.length === 0 ? (
         <EmptyState
-          action={<ButtonLink href={`${base}/tickets` as Route}>Add tickets</ButtonLink>}
+          action={<ButtonLink href={`${base}/tickets` as Route}>{t('addTickets')}</ButtonLink>}
           icon={Ticket}
           size="lg"
-          title="No tickets yet"
+          title={t('noTickets')}
         >
-          Add your first ticket to see stock and prices here.
+          {t('noTicketsHint')}
         </EmptyState>
       ) : (
         <>
@@ -157,16 +162,16 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             {trend && sales && (
               <SalesPanel
                 className="h-full"
-                description={`${formatMoney(trend.totals.gross)} over ${period}`}
+                description={t('salesOver', { gross: formatMoney(trend.totals.gross), period })}
                 period={period}
                 trend={trend}
               />
             )}
             <section
-              aria-label="Coming up"
+              aria-label={t('comingUp')}
               className={trend && sales ? 'min-w-0' : 'min-w-0 xl:col-span-3'}
             >
-              <Panel className="h-full" title="Coming up">
+              <Panel className="h-full" title={t('comingUp')}>
                 <ol className="flex flex-col gap-3">
                   {milestones.map(({ id, at, title, detail }) => (
                     <li key={id} className="flex flex-col">
@@ -182,24 +187,24 @@ export default async function EventPage({ params, searchParams }: EventPageProps
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-            <section aria-label="Capacity" className="min-w-0">
+            <section aria-label={t('capacity')} className="min-w-0">
               <Panel
-                action={<ActionLink href={`${base}/capacity` as Route}>Manage</ActionLink>}
+                action={<ActionLink href={`${base}/capacity` as Route}>{t('manage')}</ActionLink>}
                 className="h-full"
-                title="Capacity"
+                title={t('capacity')}
               >
                 <CapacityBars rows={rows} />
               </Panel>
             </section>
             {sales && sales.byTicket.length > 0 && (
-              <section aria-label="Top sellers" className="min-w-0">
-                <Panel className="h-full" description="By revenue" title="Top sellers">
+              <section aria-label={t('topSellers')} className="min-w-0">
+                <Panel className="h-full" description={t('byRevenue')} title={t('topSellers')}>
                   <TicketSalesBars tickets={sales.byTicket} />
                 </Panel>
               </section>
             )}
-            <section aria-label="Ticket line-up" className="min-w-0">
-              <Panel className="h-full" title="Ticket line-up">
+            <section aria-label={t('lineUp')} className="min-w-0">
+              <Panel className="h-full" title={t('lineUp')}>
                 <SalesStateSummary counts={countSalesStates(live)} />
               </Panel>
             </section>
@@ -210,9 +215,9 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
           {live.length > 0 && (
-            <section aria-label="Tickets by category" className="flex flex-col gap-3">
+            <section aria-label={t('ticketsByCategory')} className="flex flex-col gap-3">
               <Heading level={2} className="text-base font-semibold">
-                Tickets
+                {t('tickets')}
               </Heading>
               <EventTicketsTable
                 categories={categories}
@@ -220,9 +225,9 @@ export default async function EventPage({ params, searchParams }: EventPageProps
                 tickets={live}
               />
               <Paragraph size="sm" className="text-muted">
-                Left to sell follows each ticket&apos;s tightest limit, so tickets on a{' '}
-                <TextLink href={`${base}/capacity` as Route}>shared pool</TextLink> go down
-                together.
+                {t.rich('leftToSellNote', {
+                  link: (words) => <TextLink href={`${base}/capacity` as Route}>{words}</TextLink>,
+                })}
               </Paragraph>
             </section>
           )}

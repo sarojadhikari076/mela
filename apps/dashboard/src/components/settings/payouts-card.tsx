@@ -3,59 +3,28 @@
 import { CreditCard } from '@gravity-ui/icons';
 import { CardContent, CardHeader, CardRoot, CardTitle, Chip, Paragraph } from '@heroui/react';
 import { attempt, stripeControllerOnboardingLink, stripeControllerRefresh } from '@mela/api-client';
-import {
-  CURRENCY_NAMES,
-  type CurrencyCode,
-  type PayoutAccount,
-  type PayoutStatus,
-} from '@mela/contracts';
+import type { CurrencyCode, PayoutAccount, PayoutStatus } from '@mela/contracts';
 import { Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 
-const STRIPE_UNREACHABLE = "We couldn't reach Stripe. Try again in a moment.";
-const EXPIRED = 'That Stripe link has expired. Choose Continue with Stripe for a new one.';
-
-const STATUS: Record<
-  PayoutStatus,
-  { label: string; color: 'default' | 'warning' | 'success' | 'danger'; description: string }
-> = {
-  NOT_CONNECTED: {
-    label: 'Not connected',
-    color: 'default',
-    description:
-      'Connect Stripe so ticket money reaches your bank account. Stripe checks your details, and Mela never sees your bank account or ID.',
-  },
-  ACTION_NEEDED: {
-    label: 'Needs your details',
-    color: 'warning',
-    description: 'Stripe needs a few more details before you can sell paid tickets.',
-  },
-  IN_REVIEW: {
-    label: 'In review',
-    color: 'warning',
-    description: 'Stripe is checking your details. Come back to this page to see the result.',
-  },
-  ACTIVE: {
-    label: 'Active',
-    color: 'success',
-    description: "You can sell paid tickets. Buyers' payments go to your Stripe account.",
-  },
-  DISCONNECTED: {
-    label: 'Disconnected',
-    color: 'danger',
-    description:
-      "The Stripe account was closed or disconnected from Mela, so paid tickets can't be sold. Connecting again sets up a new account. Earlier orders stay with the old one.",
-  },
+const COLORS: Record<PayoutStatus, 'default' | 'warning' | 'success' | 'danger'> = {
+  NOT_CONNECTED: 'default',
+  ACTION_NEEDED: 'warning',
+  IN_REVIEW: 'warning',
+  ACTIVE: 'success',
+  DISCONNECTED: 'danger',
 };
 
-const ACTION_LABELS: Partial<Record<PayoutStatus, string>> = {
-  NOT_CONNECTED: 'Connect Stripe',
-  DISCONNECTED: 'Connect Stripe again',
-  ACTION_NEEDED: 'Continue with Stripe',
-};
+/** The statuses that offer a button, which also decides the words on it. */
+const ACTION_STATUSES = ['NOT_CONNECTED', 'DISCONNECTED', 'ACTION_NEEDED'] as const;
+
+const isActionStatus = (status: PayoutStatus): status is (typeof ACTION_STATUSES)[number] =>
+  ACTION_STATUSES.some((candidate) => candidate === status);
 
 export type PayoutsCardProps = {
   organizationId: string;
@@ -75,12 +44,18 @@ export function PayoutsCard({
   hasReturned,
   hasExpired,
 }: PayoutsCardProps) {
+  const t = useTranslations('settings.payouts');
+  const sayProblem = useProblem();
+  const names = useTranslations('currencies');
   const router = useRouter();
-  const [error, setError] = useState<string | null>(hasExpired ? EXPIRED : null);
+  const [error, setError] = useState<string | null>(hasExpired ? t('expired') : null);
   const [isOpening, setIsOpening] = useState(false);
   const hasRefreshed = useRef(false);
-  const { label, color, description } = STATUS[status];
-  const action = ACTION_LABELS[status] ?? (detailsDue ? 'Update your details' : undefined);
+  const action = isActionStatus(status)
+    ? t(`status.${status}.action`)
+    : detailsDue
+      ? t('updateDetails')
+      : undefined;
 
   const isConnecting = status === 'ACTION_NEEDED' || status === 'IN_REVIEW';
 
@@ -113,7 +88,7 @@ export function PayoutsCard({
           client: browserApi,
           path: { orgId: organizationId },
         }),
-      STRIPE_UNREACHABLE,
+      t('unreachable'),
     );
 
     if (result.ok && result.data) {
@@ -121,7 +96,7 @@ export function PayoutsCard({
       return;
     }
 
-    setError(result.ok ? STRIPE_UNREACHABLE : result.message);
+    setError(result.ok ? t('unreachable') : sayProblem(result, t('unreachable')));
 
     setIsOpening(false);
   }
@@ -129,31 +104,21 @@ export function PayoutsCard({
   return (
     <CardRoot id="payouts">
       <CardHeader className="flex flex-row items-center justify-between gap-3">
-        <CardTitle>Stripe payouts</CardTitle>
-        <Chip color={color} size="sm" variant="soft">
-          {label}
+        <CardTitle>{t('title')}</CardTitle>
+        <Chip color={COLORS[status]} size="sm" variant="soft">
+          {t(`status.${status}.label`)}
         </Chip>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-4">
         {error && <Problem message={error} />}
         <Paragraph size="sm">
           {isOffered
-            ? description
-            : `Stripe doesn’t pay out in ${CURRENCY_NAMES[currency]}, so there is nothing to connect here. Rupee tickets are paid through Khalti or eSewa and collected by Mela, and paying you out in rupees comes next.`}
+            ? t(`status.${status}.description`)
+            : t('notOffered', { currency: names(currency) })}
         </Paragraph>
-        {status === 'ACTIVE' && detailsDue && (
-          <Paragraph size="sm">
-            Stripe needs more details soon. Update them to keep selling.
-          </Paragraph>
-        )}
-        {!isAvailable && status !== 'ACTIVE' && (
-          <Paragraph size="sm">
-            Stripe isn’t set up on this server yet, so nothing can be connected.
-          </Paragraph>
-        )}
-        {!canEdit && (
-          <Paragraph size="sm">Only the organisation’s owner can change this.</Paragraph>
-        )}
+        {status === 'ACTIVE' && detailsDue && <Paragraph size="sm">{t('detailsSoon')}</Paragraph>}
+        {!isAvailable && status !== 'ACTIVE' && <Paragraph size="sm">{t('notSetUp')}</Paragraph>}
+        {!canEdit && <Paragraph size="sm">{t('ownerOnly')}</Paragraph>}
         {canEdit && isAvailable && isOffered && action && (
           <PendingButton icon={CreditCard} isPending={isOpening} onPress={() => void open()}>
             {action}

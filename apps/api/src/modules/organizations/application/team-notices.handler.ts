@@ -1,4 +1,9 @@
-import { switchLink, type OrganizationRole } from '@mela/contracts';
+import {
+  EVENT_READINESS_CHECKS,
+  switchLink,
+  type EventReadinessCheck,
+  type OrganizationRole,
+} from '@mela/contracts';
 import {
   renderPayoutsChangedEmail,
   renderPublishFailedEmail,
@@ -6,15 +11,16 @@ import {
   renderRemovedFromTeamEmail,
   renderRoleChangedEmail,
   renderUrgentIssueEmail,
+  translatorFor,
   type RenderedEmail,
 } from '@mela/emails';
-import { formatDateTime, formatMoney } from '@mela/i18n';
+import { formatDateTimeIn, formatMoney } from '@mela/i18n';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 
 import { EmailSender } from '#core/email/email-sender.js';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
-import { firstName, UserDirectory } from '../../identity/index.js';
+import { firstName, UserDirectory, type UserSummary } from '../../identity/index.js';
 import { OrganizationsRepository } from '../infrastructure/organizations.repository.js';
 import {
   MEMBER_REMOVED_TOPIC,
@@ -25,6 +31,19 @@ import {
   teamNoticeSchema,
   type TeamNotice,
 } from '../infrastructure/team-notices.js';
+
+/** What every email to one member about their place on a team says about them. */
+type MemberLetterArgs = {
+  site: EmailSender['site'];
+  language: UserSummary['language'];
+  name: string;
+  organizationName: string;
+};
+
+/** A step of the publish checklist, as notices since decision 442 name them. */
+function isReadinessCheck(item: string): item is EventReadinessCheck {
+  return EVENT_READINESS_CHECKS.some((check) => check === item);
+}
 
 /** Who hears about each notice: the people who can act on it. */
 const RECIPIENTS: Record<TeamNotice['kind'], readonly OrganizationRole[]> = {
@@ -72,7 +91,7 @@ export class TeamNoticesHandler implements OnModuleInit {
     for (const user of users.values()) {
       await this.email.send({
         to: user.email,
-        ...(await this.render(notice, firstName(user.name), organization.name)),
+        ...(await this.render(notice, user, organization.name)),
       });
     }
   }
@@ -85,10 +104,13 @@ export class TeamNoticesHandler implements OnModuleInit {
   /** One email per kind, tagged so Mailpit and Resend can find each. */
   private async render(
     notice: TeamNotice,
-    name: string,
+    reader: UserSummary,
     organizationName: string,
   ): Promise<RenderedEmail & { tag: string }> {
+    const { language } = reader;
     const site = this.email.site;
+    const name = firstName(reader.name);
+    const t = translatorFor(language);
 
     switch (notice.kind) {
       case 'URGENT_ISSUE':
@@ -96,10 +118,11 @@ export class TeamNoticesHandler implements OnModuleInit {
           tag: 'issue-urgent',
           ...(await renderUrgentIssueEmail({
             site,
+            language,
             name,
             organizationName,
             reference: notice.reference,
-            kindLabel: notice.kindLabel,
+            kindLabel: notice.issueKind ? t(`reports.kinds.${notice.issueKind}`) : notice.kindLabel,
             summary: notice.summary,
             location: notice.location,
             eventName: notice.eventName,
@@ -111,11 +134,18 @@ export class TeamNoticesHandler implements OnModuleInit {
           tag: 'publish-failed',
           ...(await renderPublishFailedEmail({
             site,
+            language,
             name,
             organizationName,
             eventName: notice.eventName,
-            scheduledFor: formatDateTime(notice.scheduledFor, { timeZone: notice.timezone }),
-            missing: notice.missing,
+            scheduledFor: formatDateTimeIn(notice.scheduledFor, {
+              timeZone: notice.timezone,
+              language,
+            }),
+            // Checks by name since decision 442, and older notices' English as it was written.
+            missing: notice.missing.map((item) =>
+              isReadinessCheck(item) ? t(`team.readiness.${item}`) : item,
+            ),
             url: this.link(notice, `/events/${notice.eventId}`),
           })),
         };
@@ -124,6 +154,7 @@ export class TeamNoticesHandler implements OnModuleInit {
           tag: 'refunds-owed',
           ...(await renderRefundsOwedEmail({
             site,
+            language,
             name,
             organizationName,
             eventName: notice.eventName,
@@ -137,6 +168,7 @@ export class TeamNoticesHandler implements OnModuleInit {
           tag: 'payouts-changed',
           ...(await renderPayoutsChangedEmail({
             site,
+            language,
             name,
             organizationName,
             before: notice.before,
@@ -150,32 +182,27 @@ export class TeamNoticesHandler implements OnModuleInit {
   async roleChanged(payload: unknown): Promise<void> {
     const { organizationId, userId, before, after, actorName } =
       memberRoleChangedSchema.parse(payload);
-    const [organization, users] = await Promise.all([
-      this.organizations.findById(organizationId),
-      this.users.findByIds([userId]),
-    ]);
-    const user = users.get(userId);
 
-    if (!organization || !user) {
-      return;
-    }
-
-    await this.email.send({
-      to: user.email,
-      tag: 'role-changed',
-      ...(await renderRoleChangedEmail({
-        site: this.email.site,
-        name: firstName(user.name),
-        organizationName: organization.name,
-        before,
-        after,
-        changedBy: actorName,
-      })),
-    });
+    await this.tellMember(organizationId, userId, 'role-changed', (member) =>
+      renderRoleChangedEmail({ ...member, before, after, changedBy: actorName }),
+    );
   }
 
   async removed(payload: unknown): Promise<void> {
     const { organizationId, userId, actorName } = memberRemovedSchema.parse(payload);
+
+    await this.tellMember(organizationId, userId, 'removed-from-team', (member) =>
+      renderRemovedFromTeamEmail({ ...member, removedBy: actorName }),
+    );
+  }
+
+  /** One member's email about their place on a team, in their language, if both still exist. */
+  private async tellMember(
+    organizationId: string,
+    userId: string,
+    tag: string,
+    render: (member: MemberLetterArgs) => Promise<RenderedEmail>,
+  ): Promise<void> {
     const [organization, users] = await Promise.all([
       this.organizations.findById(organizationId),
       this.users.findByIds([userId]),
@@ -188,12 +215,12 @@ export class TeamNoticesHandler implements OnModuleInit {
 
     await this.email.send({
       to: user.email,
-      tag: 'removed-from-team',
-      ...(await renderRemovedFromTeamEmail({
+      tag,
+      ...(await render({
         site: this.email.site,
+        language: user.language,
         name: firstName(user.name),
         organizationName: organization.name,
-        removedBy: actorName,
       })),
     });
   }

@@ -1,13 +1,9 @@
 import { Link } from '@heroui/react';
 import type { EventView } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { formatEventWhen } from '@mela/i18n';
 import type { Route } from 'next';
+import { useLocale, useTranslations } from 'next-intl';
 
-import {
-  EVENT_TYPE_LABELS,
-  FEE_MODE_LABELS,
-  REFUND_POLICY_LABELS,
-} from '../../lib/labels/event-status';
 import { ActionLink } from '../../shared/action-link';
 import { Fact } from '../../shared/fact';
 import { Panel } from '../../shared/panel';
@@ -30,24 +26,29 @@ export function EventDetailsPanel({
   timeZone,
   webUrl,
 }: EventDetailsPanelProps) {
+  const t = useTranslations('eventDetail.details');
+  const labels = useTranslations('eventLabels');
+  const language = useLocale();
+
   return (
     <Panel
       action={
-        canEdit && isEditable && <ActionLink href={`${base}/settings` as Route}>Edit</ActionLink>
+        canEdit &&
+        isEditable && <ActionLink href={`${base}/settings` as Route}>{t('edit')}</ActionLink>
       }
-      title="Event details"
+      title={t('title')}
     >
       <dl className="flex flex-col gap-3">
-        <Fact label="Starts">{formatDateTime(event.startsAt, { timeZone })}</Fact>
-        <Fact label="Ends">{formatDateTime(event.endsAt, { timeZone })}</Fact>
-        <Fact label="Type">{EVENT_TYPE_LABELS[event.eventType]}</Fact>
-        <Fact label="Venue">
+        <Fact label={t('starts')}>{formatEventWhen(event.startsAt, { timeZone, language })}</Fact>
+        <Fact label={t('ends')}>{formatEventWhen(event.endsAt, { timeZone, language })}</Fact>
+        <Fact label={t('type')}>{labels(`type.${event.eventType}`)}</Fact>
+        <Fact label={t('venue')}>
           {event.venueName}
           <span className="block text-muted">
             {event.venueAddress}, {event.city}
           </span>
         </Fact>
-        <Fact label="Web address">
+        <Fact label={t('webAddress')}>
           {event.status === 'PUBLISHED' || event.status === 'CANCELLED' ? (
             <Link
               className="break-all text-link"
@@ -61,20 +62,20 @@ export function EventDetailsPanel({
             <span className="break-all">/e/{event.slug}</span>
           )}
         </Fact>
-        <Fact label="Age">
-          {event.minimumAge === null ? 'All ages' : `${String(event.minimumAge)} and over`}
+        <Fact label={t('age')}>
+          {event.minimumAge === null ? t('allAges') : t('ageAndOver', { age: event.minimumAge })}
         </Fact>
-        <Fact label="Refund policy">
+        <Fact label={t('refundPolicy')}>
           {event.refundPolicy === null
-            ? 'Not chosen yet'
+            ? t('notChosen')
             : event.refundPolicy === 'CUSTOM'
               ? event.refundPolicyDetails
-              : REFUND_POLICY_LABELS[event.refundPolicy]}
+              : labels(`refundPolicy.${event.refundPolicy}`)}
         </Fact>
-        <Fact label="Mela fee">{FEE_MODE_LABELS[event.feeMode]}</Fact>
-        {event.summary && <Fact label="Summary">{event.summary}</Fact>}
+        <Fact label={t('melaFee')}>{labels(`feeMode.${event.feeMode}`)}</Fact>
+        {event.summary && <Fact label={t('summary')}>{event.summary}</Fact>}
         {event.description && (
-          <Fact label="About">
+          <Fact label={t('about')}>
             <span className="line-clamp-6 whitespace-pre-line">{event.description}</span>
           </Fact>
         )}

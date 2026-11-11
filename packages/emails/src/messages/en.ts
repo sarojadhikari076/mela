@@ -198,6 +198,82 @@ export const en = {
     footer:
       'Ticket {position, number} of {count, number}. Each QR code lets one person in once, so keep it private.',
   },
+  myData: {
+    subject: '{code} is your Mela code',
+    caption: 'Works once, for {minutes, number} minutes',
+    preview: 'Your code is {code}. It works once, for {minutes, number} minutes.',
+    heading: 'Here’s your code',
+    accessEyebrow: 'Your data',
+    accessFooter:
+      "If you didn't ask for this, you can ignore it. Nobody can see your data without this code.",
+    accessBody:
+      'Enter it on the page you came from to download everything we hold about you: your orders, the answers you gave and anything you reported.',
+    erasureEyebrow: 'Delete my data',
+    erasureFooter:
+      "If you didn't ask for this, ignore it and nothing happens. Nobody can delete your data without this code.",
+    erasureBody:
+      'Entering it deletes your name, address, phone number and the answers you gave when you bought. This cannot be undone.',
+    erasureOrders:
+      'Your orders stay, without you attached to them: we have to keep what we were paid and when, and your tickets will no longer have a name on them.',
+    erasureCopy: 'If you only wanted a copy of your data, close this and ask for that instead.',
+  },
+  reports: {
+    eyebrow: 'Your report',
+    reference: 'Reference',
+    about: 'About',
+    event: 'Event',
+    youSaid: 'You said',
+    kinds: {
+      LOST_ITEM: 'Lost something',
+      FOUND_ITEM: 'Found something',
+      SAFETY: 'Safety concern',
+      ACCESSIBILITY: 'Accessibility',
+      TICKETS_ENTRY: 'Tickets or entry',
+      FACILITIES: 'Toilets, water or facilities',
+      OTHER: 'Something else',
+    },
+    received: {
+      subject: 'We’ve passed your report to {organiser}',
+      action: 'Follow your report',
+      dangerTitle: 'If anyone is in danger',
+      dangerBody:
+        'Call 999 now, or tell a steward or security on site. Reports aren’t watched around the clock.',
+      footer:
+        'You reported something at {event}. {organiser} runs the event and will reply through the link above.',
+      heading: '{organiser} has your report',
+      body: 'Hi {name}, thanks for telling us. Your report has gone to the team running {event}.',
+      follow:
+        'Follow it through the link below. You’ll see their replies, and can add anything you remember. We’ll email you when they reply.',
+      preview: 'Reference {reference}. {organiser} will reply through your private link.',
+    },
+    update: {
+      read: 'Read and reply',
+      see: 'See your report',
+      footer:
+        'You reported something at {event}. Replies come from {organiser}, who runs the event.',
+      REPLY: {
+        subject: '{organiser} replied to your report',
+        heading: 'There’s a reply to your report',
+        lead: 'Hi {name}, {organiser} replied to your report.',
+        preview: '{organiser} replied to your report.',
+        next: 'Reply through the link if there’s more to say.',
+      },
+      RESOLVED: {
+        subject: '{organiser} resolved your report',
+        heading: 'Your report is resolved',
+        lead: 'Hi {name}, {organiser} marked your report as resolved.',
+        preview: '{organiser} marked your report as resolved.',
+        next: 'If there’s still a problem, reply through the link and it opens again.',
+      },
+      CLOSED: {
+        subject: '{organiser} closed your report',
+        heading: 'Your report is closed',
+        lead: 'Hi {name}, {organiser} closed your report.',
+        preview: '{organiser} closed your report.',
+        next: 'They’ve closed it, so it can’t take replies. If something new happens, report it from the event page.',
+      },
+    },
+  },
 } as const;
 
 /** The same shape with any words in it, which is what a translation is held to. */

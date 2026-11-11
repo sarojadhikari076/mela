@@ -278,13 +278,14 @@ describe('notification emails', () => {
 
       expect(row?.payload).toMatchObject({
         kind: 'PUBLISH_FAILED',
-        missing: ['Put a ticket on sale', 'Connect Stripe to get paid'],
+        missing: ['SELLABLE_TICKET', 'PAYOUTS'],
       });
 
       await handler.notice(row?.payload);
 
       expect(recipients()).toEqual([owner.email, admin.email, manager.email, door.email].sort());
       expect(sent[0]?.subject).toBe('Unready Festival didn’t go on sale');
+      expect(sent[0]?.text).toContain('Put a ticket on sale. Connect Stripe to get paid.');
       expect(sent[0]?.html).toContain(switchPath(organizationId, `/events/${id}`));
     });
 

@@ -24,23 +24,20 @@ import {
   type IssueDetail,
   type IssueKind,
 } from '@mela/contracts';
-import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
+import { formatDateTimeIn } from '@mela/i18n';
 import { Breakable, SheetPanel } from '@mela/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { Fact } from '../../shared/fact';
 
-import {
-  ISSUE_KIND_LABELS,
-  ISSUE_SOURCE_LABELS,
-  ISSUE_STATUS_COLORS,
-  ISSUE_STATUS_LABELS,
-} from './issue-labels';
+import { ISSUE_STATUS_COLORS } from './issue-labels';
 import { Composer, Thread } from './issue-thread';
 import { Triage } from './issue-triage';
 
@@ -93,6 +90,10 @@ export type IssueDrawerProps = {
 };
 
 export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueDrawerProps) {
+  const t = useTranslations('issue');
+  const tCommon = useTranslations('common');
+  const language = useLocale();
+  const sayProblem = useProblem();
   const router = useRouter();
   const queryClient = useQueryClient();
   const path = useMemo(() => ({ orgId: organizationId, issueId }), [organizationId, issueId]);
@@ -127,11 +128,7 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
   const candidates = matches.data === undefined ? [] : issueListSchema.parse(matches.data).items;
   const failure = found.error === null ? null : problemOf(found.error);
   const problem =
-    failure === null
-      ? null
-      : failure.status === 404
-        ? 'This report can’t be found.'
-        : failure.message;
+    failure === null ? null : failure.status === 404 ? t('drawer.notFound') : sayProblem(failure);
 
   /**
    * Triage and the composer both answer with the report as it now is, so it goes straight into
@@ -144,22 +141,26 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
   };
 
   return (
-    <SheetPanel label={issue ? `Report ${issue.reference}` : 'Report'} width="lg" onClose={onClose}>
+    <SheetPanel
+      label={issue ? t('drawer.reportCode', { reference: issue.reference }) : t('drawer.report')}
+      width="lg"
+      onClose={onClose}
+    >
       <SheetHeader>
-        <SheetHeading>{issue?.summary ?? 'Report'}</SheetHeading>
+        <SheetHeading>{issue?.summary ?? t('drawer.report')}</SheetHeading>
         {issue && (
           <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
             <Chip color={ISSUE_STATUS_COLORS[issue.status]} size="sm" variant="soft">
-              {ISSUE_STATUS_LABELS[issue.status]}
+              {t(`status.${issue.status}`)}
             </Chip>
             {issue.priority === 'URGENT' && (
               <Chip color="danger" size="sm" variant="soft">
-                Urgent
+                {t('urgent')}
               </Chip>
             )}
             <span className="text-muted">
-              {ISSUE_KIND_LABELS[issue.kind]} · <span className="font-mono">{issue.reference}</span>{' '}
-              · {issue.eventName}
+              {t(`kind.${issue.kind}`)} · <span className="font-mono">{issue.reference}</span> ·{' '}
+              {issue.eventName}
             </span>
           </div>
         )}
@@ -175,11 +176,16 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
                 void found.refetch();
               }}
             >
-              Try again
+              {tCommon('tryAgain')}
             </Button>
           </div>
         ) : !issue ? (
-          <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-4" role="status">
+          <div
+            aria-busy="true"
+            aria-label={tCommon('loading')}
+            className="flex flex-col gap-4"
+            role="status"
+          >
             <Skeleton className="h-8 w-full rounded-md" />
             <Skeleton className="h-32 w-full rounded-lg" />
           </div>
@@ -195,16 +201,14 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
 
             <dl className="@container/facts grid gap-3 rounded-lg border border-border p-4 @medium/facts:grid-cols-2">
               {issue.source === 'STAFF' ? (
-                <Fact label="From">{ISSUE_SOURCE_LABELS.STAFF}</Fact>
+                <Fact label={t('drawer.from')}>{t('source.STAFF')}</Fact>
               ) : (
                 <>
-                  <Fact label="Reported by">
+                  <Fact label={t('drawer.reportedBy')}>
                     {issue.reporterName}
-                    <span className="block text-xs text-muted">
-                      {ISSUE_SOURCE_LABELS[issue.source]}
-                    </span>
+                    <span className="block text-xs text-muted">{t(`source.${issue.source}`)}</span>
                   </Fact>
-                  <Fact label="Contact">
+                  <Fact label={t('drawer.contact')}>
                     <Link href={`mailto:${issue.reporterEmail}`}>
                       <Breakable value={issue.reporterEmail} />
                     </Link>
@@ -216,14 +220,14 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
                   </Fact>
                 </>
               )}
-              {issue.item && <Fact label="Item">{issue.item}</Fact>}
-              {issue.location && <Fact label="Where">{issue.location}</Fact>}
-              {issue.when && <Fact label="When">{issue.when}</Fact>}
-              <Fact label="Reported">
-                {formatDateTime(issue.createdAt, { timeZone: HOME_TIME_ZONE })}
+              {issue.item && <Fact label={t('drawer.item')}>{issue.item}</Fact>}
+              {issue.location && <Fact label={t('drawer.where')}>{issue.location}</Fact>}
+              {issue.when && <Fact label={t('drawer.when')}>{issue.when}</Fact>}
+              <Fact label={t('drawer.reported')}>
+                {formatDateTimeIn(issue.createdAt, { language })}
               </Fact>
               {issue.orderId && issue.orderCode && (
-                <Fact label="Order">
+                <Fact label={t('drawer.order')}>
                   <NextLink
                     className="inline-flex items-center gap-1 text-link"
                     href={`/orders?order=${issue.orderId}` as Route}
@@ -234,7 +238,7 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
                 </Fact>
               )}
               {issue.related && (
-                <Fact label="Matched with">
+                <Fact label={t('drawer.matchedWith')}>
                   <Button
                     className="-ms-2 text-start whitespace-normal"
                     size="sm"
@@ -252,15 +256,15 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
               )}
               {issue.details && (
                 <div className="flex flex-col gap-0.5 sm:col-span-2">
-                  <dt className="text-xs text-muted">Details</dt>
+                  <dt className="text-xs text-muted">{t('drawer.details')}</dt>
                   <dd className="text-sm whitespace-pre-line break-words">{issue.details}</dd>
                 </div>
               )}
             </dl>
 
-            <section aria-label="Thread" className="flex flex-col gap-3">
+            <section aria-label={t('drawer.thread')} className="flex flex-col gap-3">
               <Heading level={3} className="text-sm font-semibold">
-                Conversation
+                {t('drawer.conversation')}
               </Heading>
               <Thread issue={issue} />
             </section>

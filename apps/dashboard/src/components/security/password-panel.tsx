@@ -10,21 +10,28 @@ import {
 } from '@mela/contracts';
 import { FormTextField, Problem, useFocusOnChange, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { Panel } from '../../shared/panel';
+
+const RESOLVER = zodResolver(changePasswordSchema);
 
 const EMPTY: ChangePasswordInput = { currentPassword: '', password: '', confirmPassword: '' };
 
 export type ChangePasswordFormProps = { onDone: () => void };
 
 function ChangePasswordForm({ onDone }: ChangePasswordFormProps) {
+  const t = useTranslations('security');
+  const { runAuthCall } = useAuthCalls();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState, setFocus } = useForm<ChangePasswordInput>({
-    resolver: zodResolver(changePasswordSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: EMPTY,
     mode: 'onTouched',
   });
@@ -47,14 +54,14 @@ function ChangePasswordForm({ onDone }: ChangePasswordFormProps) {
       return;
     }
 
-    toast.success('Password changed. Other devices are signed out.');
+    toast.success(t('password.changed'));
     onDone();
     router.refresh();
   }
 
   return (
     <Form
-      aria-label="Change password"
+      aria-label={t('password.formLabel')}
       className="flex max-w-md flex-col gap-4"
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(save)(event)}
@@ -63,35 +70,34 @@ function ChangePasswordForm({ onDone }: ChangePasswordFormProps) {
       <FormTextField
         autoComplete="current-password"
         control={control}
-        label="Current password"
+        label={t('password.current')}
         name="currentPassword"
         type="password"
       />
       <FormTextField
         autoComplete="new-password"
         control={control}
-        description={`At least ${String(PASSWORD_MIN_LENGTH)} characters.`}
-        label="New password"
+        description={t('password.newHint', { count: PASSWORD_MIN_LENGTH })}
+        label={t('password.new')}
         name="password"
         type="password"
       />
       <FormTextField
         autoComplete="new-password"
         control={control}
-        label="Type it again"
+        label={t('password.again')}
         name="confirmPassword"
         type="password"
       />
       <Paragraph size="sm" className="text-muted">
-        You stay signed in here. Every other device is signed out, and we email you to say it
-        changed.
+        {t('password.note')}
       </Paragraph>
       <div className="flex gap-2">
         <PendingButton icon={Key} isPending={formState.isSubmitting} type="submit">
-          Change password
+          {t('password.submit')}
         </PendingButton>
         <Button variant="ghost" onPress={onDone}>
-          Cancel
+          {t('cancel')}
         </Button>
       </div>
     </Form>
@@ -102,6 +108,8 @@ export type AddPasswordProps = { email: string };
 
 /** Someone who only uses Google or Apple proves they own the address, as a reset does. */
 function AddPassword({ email }: AddPasswordProps) {
+  const t = useTranslations('security.password');
+  const { runAuthCall } = useAuthCalls();
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -128,7 +136,7 @@ function AddPassword({ email }: AddPasswordProps) {
   if (state === 'sent') {
     return (
       <Paragraph size="sm" role="status">
-        We’ve emailed a link to {email}. Open it within 30 minutes to choose a password.
+        {t('linkSent', { email })}
       </Paragraph>
     );
   }
@@ -136,10 +144,7 @@ function AddPassword({ email }: AddPasswordProps) {
   return (
     <div className="flex flex-col gap-3">
       {error && <Problem message={error} />}
-      <Paragraph size="sm">
-        You sign in with Google or Apple, so there’s no password yet. Add one to sign in without
-        them. We email a link to {email} first, to check it’s you.
-      </Paragraph>
+      <Paragraph size="sm">{t('none', { email })}</Paragraph>
       <PendingButton
         icon={Envelope}
         className="self-start"
@@ -148,7 +153,7 @@ function AddPassword({ email }: AddPasswordProps) {
         variant="secondary"
         onPress={() => void send()}
       >
-        Email me a link
+        {t('emailLink')}
       </PendingButton>
     </div>
   );
@@ -157,14 +162,15 @@ function AddPassword({ email }: AddPasswordProps) {
 export type PasswordPanelProps = { email: string; hasPassword: boolean };
 
 export function PasswordPanel({ email, hasPassword }: PasswordPanelProps) {
+  const t = useTranslations('security.password');
   const [isChanging, setIsChanging] = useState(false);
   const heading = useFocusOnChange(isChanging);
 
   return (
     <Panel
       headingRef={heading}
-      title="Password"
-      description={hasPassword ? 'Change it here if you think someone else knows it.' : undefined}
+      title={t('title')}
+      description={hasPassword ? t('description') : undefined}
       action={
         hasPassword &&
         !isChanging && (
@@ -176,7 +182,7 @@ export function PasswordPanel({ email, hasPassword }: PasswordPanelProps) {
             }}
           >
             <Pencil aria-hidden />
-            Change
+            {t('change')}
           </Button>
         )
       }

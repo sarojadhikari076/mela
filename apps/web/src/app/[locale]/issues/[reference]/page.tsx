@@ -1,14 +1,19 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { FollowIssue } from '../../../../components/issues/follow-issue';
 
-export const metadata: Metadata = {
-  title: 'Your report',
-  robots: { index: false },
-  // The link's fragment is the reporter's key, so it must never leave in a Referer.
-  referrer: 'no-referrer',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('issues.follow');
+
+  return {
+    title: t('metaTitle'),
+    robots: { index: false },
+    // The link's fragment is the reporter's key, so it must never leave in a Referer.
+    referrer: 'no-referrer',
+  };
+}
 
 /** Cache Components needs one path to check the route against at build time. */
 export function generateStaticParams() {

@@ -2,37 +2,32 @@
 
 import { Chip, Paragraph, Table } from '@heroui/react';
 import type { GuestImportPreview, GuestImportRow } from '@mela/contracts';
-import { formatCount } from '@mela/i18n';
 import { Breakable } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
-const ROW_STATUS: Record<
-  GuestImportRow['status'],
-  { label: string; color: 'success' | 'default' | 'danger' }
-> = {
-  READY: { label: 'Ready', color: 'success' },
-  DUPLICATE: { label: 'Skipped', color: 'default' },
-  ERROR: { label: 'Problem', color: 'danger' },
+const ROW_COLORS: Record<GuestImportRow['status'], 'success' | 'default' | 'danger'> = {
+  READY: 'success',
+  DUPLICATE: 'default',
+  ERROR: 'danger',
 };
-
-export const plural = (count: number, one: string, many: string) =>
-  `${formatCount(count)} ${count === 1 ? one : many}`;
 
 export type SummaryProps = { preview: GuestImportPreview };
 
 export function Summary({ preview }: SummaryProps) {
+  const t = useTranslations('guest.import');
   const short = preview.capacity.filter(({ needed, available }) => needed > available);
 
   return (
     <div className="flex flex-col gap-2" role="status">
       <div className="flex flex-wrap gap-2">
         <Chip color="success" size="sm" variant="soft">
-          {plural(preview.ready, 'guest ready', 'guests ready')}
+          {t('ready', { count: preview.ready })}
         </Chip>
         <Chip size="sm" variant="soft">
-          {plural(preview.duplicates, 'already listed', 'already listed')}
+          {t('duplicates', { count: preview.duplicates })}
         </Chip>
         <Chip color={preview.errors > 0 ? 'danger' : 'default'} size="sm" variant="soft">
-          {plural(preview.errors, 'row with a problem', 'rows with problems')}
+          {t('errors', { count: preview.errors })}
         </Chip>
       </div>
       {preview.capacity.map(({ ticketTypeId, ticketName, needed, available }) => (
@@ -41,19 +36,17 @@ export function Summary({ preview }: SummaryProps) {
           size="sm"
           className={needed > available ? 'text-danger' : 'text-muted'}
         >
-          {ticketName}: {plural(needed, 'place', 'places')} needed,{' '}
-          {formatCount(Math.max(available, 0))} left.
+          {t('capacity', { ticket: ticketName, needed, left: Math.max(available, 0) })}
         </Paragraph>
       ))}
       {short.length > 0 && (
         <Paragraph size="sm" className="text-danger">
-          Nothing is added until every ticket has room. Raise its capacity, or take rows out.
+          {t('noRoom')}
         </Paragraph>
       )}
       {preview.errors + preview.duplicates > 0 && preview.ready > 0 && short.length === 0 && (
         <Paragraph size="sm" className="text-muted">
-          Only ready rows are added. Fix the rest in your file and upload it again: anyone already
-          added is skipped.
+          {t('onlyReady')}
         </Paragraph>
       )}
     </div>
@@ -63,17 +56,25 @@ export function Summary({ preview }: SummaryProps) {
 export type RowsProps = { rows: GuestImportRow[] };
 
 export function Rows({ rows }: RowsProps) {
+  const t = useTranslations('guest.import');
+
   return (
     <Table className="max-h-[50vh]">
       <Table.ScrollContainer className="overflow-auto">
-        <Table.Content aria-label="Rows in the file">
+        <Table.Content aria-label={t('rows')}>
           <Table.Header>
-            <Table.Column className="sticky top-0 z-10 bg-surface-secondary">Line</Table.Column>
-            <Table.Column isRowHeader className="sticky top-0 z-10 bg-surface-secondary">
-              Guest
+            <Table.Column className="sticky top-0 z-10 bg-surface-secondary">
+              {t('line')}
             </Table.Column>
-            <Table.Column className="sticky top-0 z-10 bg-surface-secondary">Ticket</Table.Column>
-            <Table.Column className="sticky top-0 z-10 bg-surface-secondary">Status</Table.Column>
+            <Table.Column isRowHeader className="sticky top-0 z-10 bg-surface-secondary">
+              {t('guest')}
+            </Table.Column>
+            <Table.Column className="sticky top-0 z-10 bg-surface-secondary">
+              {t('ticket')}
+            </Table.Column>
+            <Table.Column className="sticky top-0 z-10 bg-surface-secondary">
+              {t('status')}
+            </Table.Column>
           </Table.Header>
           <Table.Body>
             {rows.map((row) => (
@@ -81,7 +82,7 @@ export function Rows({ rows }: RowsProps) {
                 <Table.Cell className="tabular-nums text-muted">{row.line}</Table.Cell>
                 <Table.Cell>
                   <span className="font-medium">
-                    {`${row.firstName} ${row.lastName}`.trim() || 'No name'}
+                    {`${row.firstName} ${row.lastName}`.trim() || t('noName')}
                   </span>
                   {row.email && (
                     <Breakable className="block text-xs text-muted" value={row.email} />
@@ -94,8 +95,8 @@ export function Rows({ rows }: RowsProps) {
                   </span>
                 </Table.Cell>
                 <Table.Cell>
-                  <Chip color={ROW_STATUS[row.status].color} size="sm" variant="soft">
-                    {ROW_STATUS[row.status].label}
+                  <Chip color={ROW_COLORS[row.status]} size="sm" variant="soft">
+                    {t(`rowStatus.${row.status}`)}
                   </Chip>
                   {row.problems.map((text) => (
                     <span key={text} className="block text-xs whitespace-normal text-muted">

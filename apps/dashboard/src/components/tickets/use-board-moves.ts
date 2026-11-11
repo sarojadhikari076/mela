@@ -11,6 +11,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import type { CategoryView } from '@mela/contracts';
+import { useTranslations } from 'next-intl';
 import { useRef, useState, type KeyboardEvent } from 'react';
 
 import type { BoardTicket } from '../../lib/ticket-timing';
@@ -38,6 +39,7 @@ export function useBoardMoves(
   const [announcement, setAnnouncement] = useState('');
   const beforeDrag = useRef(columns);
   const { commitMove, commitColumnOrder } = useBoardSaves({ path, setColumns });
+  const t = useTranslations('tickets.announce');
 
   // A refresh from the server replaces anything optimistic.
   if (source.categories !== categories || source.ticketTypes !== ticketTypes) {
@@ -51,7 +53,7 @@ export function useBoardMoves(
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
   );
 
-  const announcements = boardAnnouncements(columns);
+  const announcements = boardAnnouncements(columns, t);
 
   function findColumn(id: string | number): Column | undefined {
     return columns.find(
@@ -208,7 +210,11 @@ export function useBoardMoves(
 
     commitMove(ticket.id, next, columns);
     setAnnouncement(
-      `${ticket.name} moved to position ${String((placed ?? 0) + 1)} in ${target.category.name}.`,
+      t('cardMoved', {
+        name: ticket.name,
+        position: (placed ?? 0) + 1,
+        category: target.category.name,
+      }),
     );
     focusHandle(ticket.id);
   }
@@ -230,7 +236,7 @@ export function useBoardMoves(
     }
 
     commitColumnOrder(arrayMove(columns, from, to), columns);
-    setAnnouncement(`${column.category.name} moved to position ${String(to + 1)}.`);
+    setAnnouncement(t('columnMoved', { name: column.category.name, position: to + 1 }));
     focusHandle(column.category.id);
   }
 

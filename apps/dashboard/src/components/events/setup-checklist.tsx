@@ -2,8 +2,8 @@ import { Circle, CircleCheckFill } from '@gravity-ui/icons';
 import { Card, Heading, Paragraph } from '@heroui/react';
 import type { EventReadiness, EventReadinessCheck, EventView } from '@mela/contracts';
 import type { Route } from 'next';
+import { useTranslations } from 'next-intl';
 
-import { READINESS_LABELS } from '../../lib/labels/event-status';
 import { ActionLink } from '../../shared/action-link';
 
 const settingsTab = (tab: string) => (eventSlug: string) =>
@@ -28,18 +28,18 @@ export type SetupChecklistProps = {
 export function SetupChecklist({ event, readiness: { checks, isReady } }: SetupChecklistProps) {
   const required = checks.filter(({ isRequired }) => isRequired);
   const done = required.filter(({ isDone }) => isDone).length;
+  const t = useTranslations('eventDetail.checklist');
+  const labels = useTranslations('eventLabels');
 
   return (
-    <section aria-label="Get ready to publish">
+    <section aria-label={t('title')}>
       <Card className="gap-4 p-4">
         <div className="flex flex-col gap-0.5">
           <Heading level={2} className="text-base font-semibold">
-            Get ready to publish
+            {t('title')}
           </Heading>
           <Paragraph size="sm" className="text-muted">
-            {isReady
-              ? 'Everything needed is done. Publish when you’re ready.'
-              : `${String(done)} of ${String(required.length)} required steps done.`}
+            {isReady ? t('allDone') : t('progress', { done, total: required.length })}
           </Paragraph>
         </div>
         <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
@@ -52,10 +52,10 @@ export function SetupChecklist({ event, readiness: { checks, isReady } }: SetupC
               )}
               <span className="flex min-w-0 grow flex-col">
                 <span className="text-sm">
-                  <span className="sr-only">{isDone ? 'Done: ' : 'To do: '}</span>
-                  {READINESS_LABELS[check]}
+                  <span className="sr-only">{isDone ? t('done') : t('toDo')}</span>
+                  {labels(`readiness.${check}`)}
                 </span>
-                {!isRequired && <span className="text-xs text-muted">Recommended</span>}
+                {!isRequired && <span className="text-xs text-muted">{t('recommended')}</span>}
               </span>
               {!isDone && (
                 /*
@@ -64,7 +64,8 @@ export function SetupChecklist({ event, readiness: { checks, isReady } }: SetupC
                  * would replace it; a hidden suffix adds the step to it, as the line above does.
                  */
                 <ActionLink href={LINKS[check](event.slug) as Route}>
-                  Open<span className="sr-only">: {READINESS_LABELS[check]}</span>
+                  {t('open')}
+                  <span className="sr-only">: {labels(`readiness.${check}`)}</span>
                 </ActionLink>
               )}
             </li>

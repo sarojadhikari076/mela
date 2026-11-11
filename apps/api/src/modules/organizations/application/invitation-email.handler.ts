@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE } from '@mela/contracts';
 import { renderInvitationEmail } from '@mela/emails';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
@@ -42,7 +43,11 @@ export class InvitationEmailHandler implements OnModuleInit {
       return;
     }
 
-    const inviters = await this.users.findByIds([record.inviterId]);
+    const [inviters, invitee] = await Promise.all([
+      this.users.findByIds([record.inviterId]),
+      this.users.findByEmail(record.email),
+    ]);
+    const inviter = inviters.get(record.inviterId);
     const token = signInvitation(record.id, record.tokenNonce, this.env.get('BETTER_AUTH_SECRET'));
 
     await this.email.send({
@@ -50,8 +55,10 @@ export class InvitationEmailHandler implements OnModuleInit {
       tag: 'invitation',
       ...(await renderInvitationEmail({
         site: this.email.site,
+        // Theirs if they already have an account, else the inviter's, who knows them.
+        language: invitee?.language ?? inviter?.language ?? DEFAULT_LANGUAGE,
         organizationName: record.organizationName,
-        inviterName: inviters.get(record.inviterId)?.name ?? 'Someone',
+        inviterName: inviter?.name ?? 'Someone',
         role: record.role,
         url: `${this.env.get('DASHBOARD_URL')}/invite#${token}`,
       })),

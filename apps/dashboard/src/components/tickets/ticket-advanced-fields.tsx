@@ -2,6 +2,7 @@
 
 import { Disclosure } from '@heroui/react';
 import { FormTextField } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
 
 import { DateTimeField } from '../../shared/forms/date-time-field';
@@ -24,38 +25,40 @@ export function TicketAdvancedFields({
   isExpanded,
   onExpandedChange,
 }: TicketAdvancedFieldsProps) {
+  const t = useTranslations('ticketDrawer.advanced');
+
   return (
     <Disclosure isExpanded={isExpanded} onExpandedChange={onExpandedChange}>
       <Disclosure.Heading>
         <Disclosure.Trigger>
-          Order limits, age and entry times
+          {t('heading')}
           <Disclosure.Indicator />
         </Disclosure.Trigger>
       </Disclosure.Heading>
       <Disclosure.Content>
         <Disclosure.Body className="flex flex-col gap-4 pt-4">
           <div className="grid grid-cols-2 gap-4">
-            <FormTextField control={control} name="minPerOrder" label="Minimum per order" />
-            <FormTextField control={control} name="maxPerOrder" label="Maximum per order" />
+            <FormTextField control={control} name="minPerOrder" label={t('minPerOrder')} />
+            <FormTextField control={control} name="maxPerOrder" label={t('maxPerOrder')} />
           </div>
           <FormTextField
             control={control}
             name="minimumAge"
-            label="Minimum age"
+            label={t('minimumAge')}
             isRequired={false}
-            description="Buyers confirm this at checkout, and the door can check it."
+            description={t('minimumAgeHint')}
           />
           <DateTimeField
             control={control}
             name="validFrom"
-            label="Entry from"
+            label={t('entryFrom')}
             isRequired={false}
-            description="For day passes. Shown on the ticket, and enforced at the door: the scanner refuses this ticket outside its window, with or without signal."
+            description={t('entryFromHint')}
           />
           <DateTimeField
             control={control}
             name="validUntil"
-            label="Entry until"
+            label={t('entryUntil')}
             isRequired={false}
           />
         </Disclosure.Body>

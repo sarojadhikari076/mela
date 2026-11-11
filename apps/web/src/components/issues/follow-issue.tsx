@@ -5,21 +5,23 @@ import { Button, Chip, Form, Heading, Paragraph, Skeleton } from '@heroui/react'
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, reporterIssuesControllerReply } from '@mela/api-client';
 import {
-  ISSUE_KIND_LABELS,
-  ISSUE_STATUS_LABELS,
+  languageOf,
   reporterIssueSchema,
   reporterMessageInputSchema,
   type ReporterIssue,
   type ReporterMessageInput,
 } from '@mela/contracts';
-import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
+import { HOME_TIME_ZONE, formatDateTimeIn } from '@mela/i18n';
 import { EmptyState, FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Link } from '../../i18n/navigation';
 import { browserApi } from '../../lib/browser-api';
+import { inLanguage } from '../../lib/field-messages';
+import { useProblemText } from '../../lib/use-problem-text';
 
 import { useReporterIssue } from './use-reporter-issue';
 
@@ -31,12 +33,7 @@ const STATUS_COLORS: Record<ReporterIssue['status'], 'default' | 'warning' | 'su
   CLOSED: 'default',
 };
 
-const STATUS_HINTS: Record<ReporterIssue['status'], string> = {
-  OPEN: 'The team has your report, and hasn’t replied yet.',
-  IN_PROGRESS: 'Someone on the team is dealing with it.',
-  RESOLVED: 'The team marked this resolved. Reply if there’s still a problem, and it opens again.',
-  CLOSED: 'The team closed this, so it can’t take replies.',
-};
+const RESOLVER = zodResolver(reporterMessageInputSchema);
 
 export type ReplyProps = {
   reference: string;
@@ -45,9 +42,14 @@ export type ReplyProps = {
 };
 
 function Reply({ reference, token, onSent }: ReplyProps) {
+  const t = useTranslations('issues');
+  const language = useLocale();
+  const problemText = useProblemText();
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState, reset } = useForm<ReporterMessageInput>({
-    resolver: zodResolver(reporterMessageInputSchema),
+    resolver: inLanguage(RESOLVER, language, ({ type }) =>
+      type === 'too_big' ? t('errors.tooLong') : t('errors.message'),
+    ),
     defaultValues: { body: '' },
   });
 
@@ -64,7 +66,7 @@ function Reply({ reference, token, onSent }: ReplyProps) {
     );
 
     if (!result.ok) {
-      setError(result.message);
+      setError(problemText(result));
       return;
     }
 
@@ -74,7 +76,7 @@ function Reply({ reference, token, onSent }: ReplyProps) {
 
   return (
     <Form
-      aria-label="Reply"
+      aria-label={t('follow.replyForm')}
       className="flex flex-col gap-3"
       validationBehavior="aria"
       onSubmit={(event) => void handleSubmit(send)(event)}
@@ -85,7 +87,7 @@ function Reply({ reference, token, onSent }: ReplyProps) {
         multiline
         rows={4}
         control={control}
-        label="Add a reply"
+        label={t('follow.replyLabel')}
         name="body"
       />
       <PendingButton
@@ -94,20 +96,23 @@ function Reply({ reference, token, onSent }: ReplyProps) {
         isPending={formState.isSubmitting}
         type="submit"
       >
-        Send reply
+        {t('follow.sendReply')}
       </PendingButton>
     </Form>
   );
 }
 
 export function FollowIssue() {
+  const t = useTranslations('issues');
+  const language = languageOf(useLocale());
+  const when = (value: string) => formatDateTimeIn(value, { timeZone: HOME_TIME_ZONE, language });
   const reference = decodeURIComponent(useParams<{ reference: string }>().reference).toUpperCase();
   const { state, retry, replace } = useReporterIssue(reference);
 
   if (state.kind === 'missing') {
     return (
-      <EmptyState headingLevel="h1" icon={CircleExclamation} title="We can’t open this report">
-        Open it from the email we sent, because the link carries what proves it’s yours.
+      <EmptyState headingLevel="h1" icon={CircleExclamation} title={t('follow.missingTitle')}>
+        {t('follow.missingBody')}
       </EmptyState>
     );
   }
@@ -115,19 +120,19 @@ export function FollowIssue() {
   if (state.kind === 'unreachable') {
     return (
       <EmptyState
-        action={<Button onPress={retry}>Try again</Button>}
+        action={<Button onPress={retry}>{t('follow.retry')}</Button>}
         headingLevel="h1"
         icon={CircleExclamation}
-        title="We couldn’t reach the server"
+        title={t('follow.unreachableTitle')}
       >
-        Your report is safe. Check your connection and try again.
+        {t('follow.unreachableBody')}
       </EmptyState>
     );
   }
 
   if (state.kind === 'loading') {
     return (
-      <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-4" role="status">
+      <div aria-busy="true" aria-label={t('loading')} className="flex flex-col gap-4" role="status">
         <Skeleton className="h-8 w-64 rounded-md" />
         <Skeleton className="h-40 w-full rounded-lg" />
       </div>
@@ -150,22 +155,22 @@ export function FollowIssue() {
         </Heading>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Chip color={STATUS_COLORS[issue.status]} size="sm" variant="soft">
-            {ISSUE_STATUS_LABELS[issue.status]}
+            {t(`statuses.${issue.status}`)}
           </Chip>
           <span className="text-muted">
-            {ISSUE_KIND_LABELS[issue.kind]} · <span className="font-mono">{issue.reference}</span>
+            {t(`kinds.${issue.kind}`)} · <span className="font-mono">{issue.reference}</span>
           </span>
         </div>
         <Paragraph size="sm" className="text-muted">
-          {STATUS_HINTS[issue.status]}
+          {t(`statusHints.${issue.status}`)}
         </Paragraph>
       </div>
 
       <dl className="grid gap-3 rounded-lg border border-border bg-surface p-4 text-sm sm:grid-cols-2">
         {[
-          ['Item', issue.item],
-          ['Where', issue.location],
-          ['Reported', formatDateTime(issue.createdAt, { timeZone: HOME_TIME_ZONE })],
+          [t('follow.item'), issue.item],
+          [t('follow.where'), issue.location],
+          [t('follow.reported'), when(issue.createdAt)],
         ]
           .filter(([, value]) => value)
           .map(([label, value]) => (
@@ -176,26 +181,26 @@ export function FollowIssue() {
           ))}
         {issue.details && (
           <div className="flex flex-col gap-0.5 sm:col-span-2">
-            <dt className="text-xs text-muted">Details</dt>
+            <dt className="text-xs text-muted">{t('follow.details')}</dt>
             <dd className="whitespace-pre-line break-words">{issue.details}</dd>
           </div>
         )}
       </dl>
 
-      <section aria-label="Conversation" className="flex flex-col gap-3">
+      <section aria-label={t('follow.conversation')} className="flex flex-col gap-3">
         <Heading level={2} className="text-base font-semibold plain-heading">
-          Conversation
+          {t('follow.conversation')}
         </Heading>
         {issue.messages.length === 0 ? (
           <Paragraph size="sm" className="text-muted">
-            No replies yet. We’ll email you when there is one.
+            {t('follow.noReplies')}
           </Paragraph>
         ) : (
           <ol className="flex flex-col gap-3">
             {issue.messages.map((message) =>
               message.authorType === 'SYSTEM' ? (
                 <li key={message.id} className="text-center text-xs text-muted">
-                  {message.body} · {formatDateTime(message.createdAt, { timeZone: HOME_TIME_ZONE })}
+                  {message.body} · {when(message.createdAt)}
                 </li>
               ) : (
                 <li
@@ -207,8 +212,8 @@ export function FollowIssue() {
                   }`}
                 >
                   <span className="text-xs text-muted">
-                    {message.authorType === 'REPORTER' ? 'You' : issue.organiserName} ·{' '}
-                    {formatDateTime(message.createdAt, { timeZone: HOME_TIME_ZONE })}
+                    {message.authorType === 'REPORTER' ? t('follow.you') : issue.organiserName} ·{' '}
+                    {when(message.createdAt)}
                   </span>
                   <Paragraph className="whitespace-pre-line break-words">{message.body}</Paragraph>
                 </li>

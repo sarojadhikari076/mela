@@ -1,12 +1,22 @@
 'use client';
 
 import { Button, Input, Label, Paragraph, TextField } from '@heroui/react';
-import { formatTime } from '@mela/i18n';
+import { languageOf } from '@mela/contracts';
+import { formatTimeIn } from '@mela/i18n';
 import { useState } from 'react';
+import { useLocale, useTranslations } from 'use-intl';
 
 import { liveAdmission, searchTickets, type DoorState } from '../lib/door-state';
 
 const MIN_SEARCH_LENGTH = 2;
+
+/** When a ticket got in and who let it in: this phone's own scans first, then what the manifest knows. */
+function admissionOf(state: DoorState, ticketId: string) {
+  const local = state.recent[ticketId];
+  const known = liveAdmission(state, ticketId);
+
+  return { admittedAt: local?.at ?? known?.at, byName: local?.byName ?? known?.byName ?? '' };
+}
 
 export type GuestSearchProps = {
   state: DoorState;
@@ -21,29 +31,27 @@ export type GuestSearchProps = {
  * same scan as the camera. Undo needs signal, because other doors need to hear about it.
  */
 export function GuestSearch({ state, timeZone, isBusy, onAdmit, onUndo }: GuestSearchProps) {
+  const t = useTranslations('search');
+  const language = languageOf(useLocale());
   const [query, setQuery] = useState('');
   const found = query.trim().length < MIN_SEARCH_LENGTH ? null : searchTickets(state, query);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
       <TextField fullWidth value={query} onChange={setQuery}>
-        <Label>Name, door code or order code</Label>
+        <Label>{t('label')}</Label>
         <Input autoComplete="off" />
       </TextField>
       {found === null ? (
         <Paragraph size="sm" className="text-muted">
-          Type at least two letters. This searches the list on this phone, so it works without
-          signal.
+          {t('hint')}
         </Paragraph>
       ) : found.length === 0 ? (
-        <Paragraph className="text-muted">Nobody matches that on this event.</Paragraph>
+        <Paragraph className="text-muted">{t('none')}</Paragraph>
       ) : (
         <ul className="flex flex-col gap-3">
           {found.map((ticket) => {
-            const local = state.recent[ticket.id];
-            const known = liveAdmission(state, ticket.id);
-            const admittedAt = local?.at ?? known?.at;
-            const byName = local?.byName ?? known?.byName;
+            const { admittedAt, byName } = admissionOf(state, ticket.id);
 
             return (
               <li
@@ -61,17 +69,20 @@ export function GuestSearch({ state, timeZone, isBusy, onAdmit, onUndo }: GuestS
                   </span>
                   {ticket.holderName !== ticket.buyerName && (
                     <span className="truncate text-xs text-muted">
-                      Booked by {ticket.buyerName}
+                      {t('bookedBy', { name: ticket.buyerName })}
                     </span>
                   )}
                   {admittedAt && (
                     <span className="text-sm font-medium text-warning">
-                      In at {formatTime(admittedAt, { timeZone })}, by {byName}
+                      {t('inAt', {
+                        time: formatTimeIn(admittedAt, { timeZone, language }),
+                        name: byName,
+                      })}
                     </span>
                   )}
                 </span>
                 {ticket.status !== 'VALID' ? (
-                  <span className="shrink-0 font-semibold text-danger">Cancelled</span>
+                  <span className="shrink-0 font-semibold text-danger">{t('cancelled')}</span>
                 ) : admittedAt ? (
                   <Button
                     isDisabled={isBusy}
@@ -81,7 +92,7 @@ export function GuestSearch({ state, timeZone, isBusy, onAdmit, onUndo }: GuestS
                       onUndo(ticket.id);
                     }}
                   >
-                    Undo
+                    {t('undo')}
                   </Button>
                 ) : (
                   <Button
@@ -91,7 +102,7 @@ export function GuestSearch({ state, timeZone, isBusy, onAdmit, onUndo }: GuestS
                       onAdmit(ticket.id);
                     }}
                   >
-                    Let in
+                    {t('letIn')}
                   </Button>
                 )}
               </li>

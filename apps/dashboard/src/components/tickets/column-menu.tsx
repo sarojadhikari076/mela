@@ -2,6 +2,7 @@
 
 import { Pencil, TrashBin } from '@gravity-ui/icons';
 import { DropdownItem, Label } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 
 import { RowMenu } from '../../shared/row-menu';
 
@@ -13,23 +14,23 @@ export type ColumnMenuProps = {
 };
 
 export function ColumnMenu({ column, onAction }: ColumnMenuProps) {
+  const t = useTranslations('tickets.column');
+
   return (
     <RowMenu
-      label={`${column.category.name} options`}
+      label={t('menu', { name: column.category.name })}
       disabledKeys={column.tickets.length > 0 ? ['remove'] : []}
       onAction={(key) => {
         onAction(key);
       }}
     >
-      <DropdownItem id="rename" textValue="Edit category">
+      <DropdownItem id="rename" textValue={t('edit')}>
         <Pencil aria-hidden />
-        <Label>Edit category</Label>
+        <Label>{t('edit')}</Label>
       </DropdownItem>
-      <DropdownItem id="remove" textValue="Remove category" variant="danger">
+      <DropdownItem id="remove" textValue={t('remove')} variant="danger">
         <TrashBin aria-hidden />
-        <Label>
-          {column.tickets.length > 0 ? 'Move its tickets to remove' : 'Remove category'}
-        </Label>
+        <Label>{column.tickets.length > 0 ? t('moveFirst') : t('remove')}</Label>
       </DropdownItem>
     </RowMenu>
   );

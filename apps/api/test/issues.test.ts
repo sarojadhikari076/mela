@@ -319,8 +319,15 @@ describe('attendee issue reports', () => {
         kind: 'URGENT_ISSUE',
         reference,
         eventName: 'Issue Festival',
+        issueKind: 'SAFETY',
         kindLabel: 'Safety concern',
       });
+    });
+
+    it('keeps the language a report was made in, for every email back to its reporter', async () => {
+      const { id } = await reported({ ...lost, language: 'ne' });
+
+      expect((await prisma.issue.findUniqueOrThrow({ where: { id } })).language).toBe('ne');
     });
   });
 

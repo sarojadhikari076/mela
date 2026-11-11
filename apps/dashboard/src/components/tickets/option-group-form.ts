@@ -11,6 +11,7 @@ import {
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { formatAmount, money, parseAmount } from '@mela/pricing';
+import type { useTranslations } from 'next-intl';
 import { z } from 'zod';
 
 /**
@@ -19,10 +20,9 @@ import { z } from 'zod';
  * — so the drawer never does arithmetic on them.
  */
 export const FORM_ID = 'option-form';
-export const CONFLICT = 'Someone else changed this option. Close this and open it again.';
-export const CHECK_FIELDS = 'Check the fields marked in red.';
-export const STOCK_IN_USE =
-  "Stock can't go below what's already sold or held, and a choice in use can't be removed.";
+
+/** The `options.errors` messages: what the form says itself, in the account's language. */
+export type OptionFormErrorWords = ReturnType<typeof useTranslations<'options.errors'>>;
 
 /** `choiceId`, because a field array uses `id` for its own row key. */
 const choiceFormSchema = z.object({
@@ -73,9 +73,9 @@ const FORM_FIELDS: Record<string, string> = { priceChangeMinor: 'price' };
 
 /**
  * The typed fields are checked here, in the event's currency (decision 432), and every other rule
- * comes from the API's own schema.
+ * comes from the API's own schema, whose words `useResolver` says in the account's language.
  */
-export const optionFormSchema = (currency: CurrencyCode) =>
+export const optionFormSchema = (currency: CurrencyCode, t: OptionFormErrorWords) =>
   baseFormSchema.superRefine((values, context) => {
     const { maxMinor } = priceLimits(currency);
     const display = (amountMinor: number) => formatMoney(money(amountMinor, currency));
@@ -89,21 +89,18 @@ export const optionFormSchema = (currency: CurrencyCode) =>
         const amount = price.trim() ? parseAmount(price) : 0;
 
         if (amount === null) {
-          problem(['choices', index, 'price'], 'Enter an amount, like 2.50');
+          problem(['choices', index, 'price'], t('amount'));
           isReadable = false;
         } else if (amount > maxMinor) {
-          problem(['choices', index, 'price'], `Use ${display(maxMinor)} or less`);
+          problem(['choices', index, 'price'], t('maxPrice', { max: display(maxMinor) }));
           isReadable = false;
         }
 
         if (capacity.trim() && !/^\d+$/.test(capacity.trim())) {
-          problem(['choices', index, 'capacity'], 'Enter a whole number');
+          problem(['choices', index, 'capacity'], t('wholeNumber'));
           isReadable = false;
         } else if (Number(capacity) > MAX_POOL_CAPACITY) {
-          problem(
-            ['choices', index, 'capacity'],
-            `Use ${MAX_POOL_CAPACITY.toLocaleString('en-GB')} or fewer`,
-          );
+          problem(['choices', index, 'capacity'], t('maxCapacity', { max: MAX_POOL_CAPACITY }));
           isReadable = false;
         }
       }

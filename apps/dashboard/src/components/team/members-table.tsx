@@ -3,18 +3,14 @@
 import { PersonGear, Persons, PersonXmark } from '@gravity-ui/icons';
 import { Chip, DropdownItem, Label, toast } from '@heroui/react';
 import { attempt, organizationsControllerRemoveMember } from '@mela/api-client';
-import {
-  canManageMember,
-  type Member,
-  ORGANIZATION_ROLE_LABELS,
-  type OrganizationRole,
-  type Page,
-} from '@mela/contracts';
+import { canManageMember, type Member, type OrganizationRole, type Page } from '@mela/contracts';
 import { Breakable, EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 import { RowMenu } from '../../shared/row-menu';
@@ -28,6 +24,10 @@ export type MembersTableProps = {
 };
 
 export function MembersTable({ organizationId, page, actorRole }: MembersTableProps) {
+  const t = useTranslations('team.members');
+  const sayProblem = useProblem();
+  const roles = useTranslations('roles');
+  const keep = useTranslations('team');
   const router = useRouter();
   const [changing, setChanging] = useState<Member | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
@@ -41,10 +41,10 @@ export function MembersTable({ organizationId, page, actorRole }: MembersTablePr
     );
 
     if (!result.ok) {
-      return result.message;
+      return sayProblem(result);
     }
 
-    toast.success(`${name} was removed from the team`);
+    toast.success(t('removed', { name }));
     router.refresh();
 
     return null;
@@ -53,47 +53,47 @@ export function MembersTable({ organizationId, page, actorRole }: MembersTablePr
   const columns: DataColumn<Member>[] = [
     {
       id: 'name',
-      header: 'Name',
+      header: t('name'),
       isRowHeader: true,
       cell: ({ name }) => name,
     },
     // The card's second line on a phone, so the address is never shown twice.
     {
       id: 'email',
-      header: 'Email',
+      header: t('email'),
       from: 'roomy',
       cell: ({ email }) => <Breakable value={email} />,
     },
     {
       id: 'role',
       card: 'state',
-      header: 'Role',
+      header: t('role'),
       cell: ({ role }) => (
         <Chip className="whitespace-nowrap" size="sm">
-          {ORGANIZATION_ROLE_LABELS[role]}
+          {roles(role)}
         </Chip>
       ),
     },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('actions'),
       isHeaderHidden: true,
       align: 'end',
       cell: (member) =>
         canManageMember(actorRole, member.role) && (
           <RowMenu
-            label={`Actions for ${member.name}`}
+            label={t('actionsFor', { name: member.name })}
             onAction={(key) => {
               (key === 'role' ? setChanging : setRemoving)(member);
             }}
           >
-            <DropdownItem id="role" textValue="Change role">
+            <DropdownItem id="role" textValue={t('changeRole')}>
               <PersonGear aria-hidden />
-              <Label>Change role</Label>
+              <Label>{t('changeRole')}</Label>
             </DropdownItem>
-            <DropdownItem id="remove" textValue="Remove from team" variant="danger">
+            <DropdownItem id="remove" textValue={t('remove')} variant="danger">
               <PersonXmark aria-hidden />
-              <Label>Remove from team</Label>
+              <Label>{t('remove')}</Label>
             </DropdownItem>
           </RowMenu>
         ),
@@ -105,12 +105,12 @@ export function MembersTable({ organizationId, page, actorRole }: MembersTablePr
       <DataGrid
         columns={columns}
         empty={
-          <EmptyState isPlain icon={Persons} size="sm" title="Nobody matches that search">
-            Try another name or role.
+          <EmptyState isPlain icon={Persons} size="sm" title={t('emptyTitle')}>
+            {t('emptyHint')}
           </EmptyState>
         }
         getRowId={({ id }) => id}
-        label="Team members"
+        label={t('label')}
         page={page}
       />
 
@@ -126,9 +126,10 @@ export function MembersTable({ organizationId, page, actorRole }: MembersTablePr
       )}
       {removing && (
         <ConfirmDialog
-          body={`${removing.name} loses access straight away. You can invite them again later.`}
-          confirm="Remove from team"
-          title={`Remove ${removing.name}?`}
+          body={t('removeBody', { name: removing.name })}
+          cancel={keep('keep')}
+          confirm={t('remove')}
+          title={t('removeTitle', { name: removing.name })}
           onClose={() => {
             setRemoving(null);
           }}

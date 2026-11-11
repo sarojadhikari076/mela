@@ -4,22 +4,17 @@ import { FloppyDisk } from '@gravity-ui/icons';
 import { Form, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerUpdate } from '@mela/api-client';
-import {
-  CURRENCY_NAMES,
-  SUPPORTED_CURRENCIES,
-  toCurrencyCode,
-  type CurrencyCode,
-} from '@mela/contracts';
+import { SUPPORTED_CURRENCIES, toCurrencyCode, type CurrencyCode } from '@mela/contracts';
 import { Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { FormSelectField } from '../../shared/forms/form-select-field';
-
-const OPTIONS = SUPPORTED_CURRENCIES.map((value) => ({ value, label: CURRENCY_NAMES[value] }));
 
 const currencyFormSchema = z.object({ currency: z.enum(SUPPORTED_CURRENCIES) });
 
@@ -39,6 +34,9 @@ export function OrganizationCurrencyForm({
   organizationId,
   currency,
 }: OrganizationCurrencyFormProps) {
+  const t = useTranslations('settings.currency');
+  const sayProblem = useProblem();
+  const names = useTranslations('currencies');
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState, reset } = useForm<CurrencyFormValues>({
@@ -58,16 +56,18 @@ export function OrganizationCurrencyForm({
     );
 
     if (!result.ok) {
-      setFormError(result.message);
+      setFormError(sayProblem(result));
       return;
     }
 
     const saved = toCurrencyCode(result.data?.currency ?? values.currency);
 
     reset({ currency: saved });
-    toast.success(`New events will sell in ${CURRENCY_NAMES[saved]}`);
+    toast.success(t('saved', { currency: names(saved) }));
     router.refresh();
   }
+
+  const options = SUPPORTED_CURRENCIES.map((value) => ({ value, label: names(value) }));
 
   return (
     <Form
@@ -79,9 +79,9 @@ export function OrganizationCurrencyForm({
       <FormSelectField
         control={control}
         name="currency"
-        label="Currency"
-        description="New events sell in this, and a new Stripe account opens to pay out in it. Events you've already made keep their own."
-        options={OPTIONS}
+        label={t('label')}
+        description={t('description')}
+        options={options}
       />
       <PendingButton
         icon={FloppyDisk}
@@ -89,7 +89,7 @@ export function OrganizationCurrencyForm({
         isPending={formState.isSubmitting}
         type="submit"
       >
-        Save currency
+        {t('submit')}
       </PendingButton>
     </Form>
   );

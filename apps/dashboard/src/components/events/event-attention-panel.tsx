@@ -10,11 +10,12 @@ export type EventAttentionPanelProps = { alerts: AttentionItem[]; base: string }
 
 export function EventAttentionPanel({ alerts, base }: EventAttentionPanelProps) {
   const attention = useTranslations('attention');
+  const t = useTranslations('eventDetail.attention');
 
   return (
     <Panel
-      action={<ActionLink href={`${base}/tickets` as Route}>Review</ActionLink>}
-      title="Needs your attention"
+      action={<ActionLink href={`${base}/tickets` as Route}>{t('review')}</ActionLink>}
+      title={t('title')}
     >
       <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
         {alerts.map((item) => {

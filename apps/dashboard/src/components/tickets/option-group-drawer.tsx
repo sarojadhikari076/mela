@@ -6,7 +6,6 @@ import {
   FieldError,
   Form,
   Label,
-  Radio,
   RadioGroup,
   SheetBody,
   SheetFooter,
@@ -30,25 +29,25 @@ import {
 } from '@mela/contracts';
 import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { OPTION_SCOPE_LABELS, OPTION_TYPE_LABELS } from '../../lib/labels/ticket-labels';
+import { useResolver } from '../../lib/browser/use-resolver';
+import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 import { FormSection } from '../../shared/forms/form-section';
 import { FormSwitch } from '../../shared/forms/form-switch';
 
 import { OptionChoices } from './option-choices';
 import {
-  CHECK_FIELDS,
-  CONFLICT,
   FORM_ID,
   optionFormSchema,
-  STOCK_IN_USE,
   toFormValues,
   toInput,
   type OptionFormValues,
 } from './option-group-form';
+import { radioOptions } from './radio-options';
 
 export type OptionGroupDrawerProps = {
   organizationId: string;
@@ -69,9 +68,17 @@ export function OptionGroupDrawer({
   onClose,
 }: OptionGroupDrawerProps) {
   const router = useRouter();
+  const t = useTranslations('options.drawer');
+  const errors = useTranslations('options.errors');
+  const labels = useTranslations('ticketLabels');
+  const sayFailure = useStaleProblem(t('conflict'));
   const [formError, setFormError] = useState<string | null>(null);
+  const resolver = useMemo(
+    () => zodResolver(optionFormSchema(currency, errors)),
+    [currency, errors],
+  );
   const { control, handleSubmit, formState } = useForm<OptionFormValues>({
-    resolver: zodResolver(optionFormSchema(currency)),
+    resolver: useResolver(resolver),
     defaultValues: toFormValues(group, preset),
     mode: 'onTouched',
   });
@@ -80,7 +87,7 @@ export function OptionGroupDrawer({
   const choiceError =
     formState.errors.choices?.message ?? formState.errors.choices?.root?.message ?? null;
   const hasFieldError = formState.isSubmitted && Object.keys(formState.errors).length > 0;
-  const footerError = choiceError ?? (hasFieldError ? CHECK_FIELDS : formError);
+  const footerError = choiceError ?? (hasFieldError ? t('checkFields') : formError);
   const taken = new Map(
     group?.choices.map(({ id, stock }) => [id, (stock?.sold ?? 0) + (stock?.held ?? 0)]),
   );
@@ -103,17 +110,17 @@ export function OptionGroupDrawer({
     );
 
     if (result.ok) {
-      toast.success(group ? 'Option saved' : 'Option added');
+      toast.success(group ? t('saved') : t('added'));
       onClose();
       router.refresh();
     } else if (result.code === 'POOL_CAPACITY_TOO_LOW') {
-      setFormError(STOCK_IN_USE);
+      setFormError(t('stockInUse'));
     } else {
-      setFormError(result.status === 409 ? CONFLICT : result.message);
+      setFormError(sayFailure(result));
     }
   }
 
-  const title = group ? 'Edit option' : 'Add option';
+  const title = group ? t('editTitle') : t('addTitle');
 
   return (
     <SheetPanel label={title} width="md" onClose={onClose}>
@@ -129,39 +136,30 @@ export function OptionGroupDrawer({
             void handleSubmit(save)(submitEvent);
           }}
         >
-          <FormSection title="What you're asking">
+          <FormSection title={t('asking')}>
             <FormTextField
               control={control}
               name="name"
-              label="Name"
-              description="Buyers see this as the question, like T-shirt size."
+              label={t('name')}
+              description={t('nameHint')}
             />
             <FormTextField
               control={control}
               multiline
               name="description"
-              label="Description"
+              label={t('description')}
               isRequired={false}
             />
           </FormSection>
 
-          <FormSection title="How it's answered">
+          <FormSection title={t('answered')}>
             <Controller
               control={control}
               name="type"
               render={({ field }) => (
                 <RadioGroup name={field.name} value={field.value} onChange={field.onChange}>
-                  <Label>Answer</Label>
-                  {OPTION_GROUP_TYPES.map((value) => (
-                    <Radio key={value} value={value}>
-                      <Radio.Content>
-                        <Radio.Control>
-                          <Radio.Indicator />
-                        </Radio.Control>
-                        {OPTION_TYPE_LABELS[value]}
-                      </Radio.Content>
-                    </Radio>
-                  ))}
+                  <Label>{t('answer')}</Label>
+                  {radioOptions(OPTION_GROUP_TYPES, (value) => labels(`optionType.${value}`))}
                 </RadioGroup>
               )}
             />
@@ -176,17 +174,8 @@ export function OptionGroupDrawer({
                   value={field.value}
                   onChange={field.onChange}
                 >
-                  <Label>Ask</Label>
-                  {OPTION_GROUP_SCOPES.map((value) => (
-                    <Radio key={value} value={value}>
-                      <Radio.Content>
-                        <Radio.Control>
-                          <Radio.Indicator />
-                        </Radio.Control>
-                        {OPTION_SCOPE_LABELS[value]}
-                      </Radio.Content>
-                    </Radio>
-                  ))}
+                  <Label>{t('ask')}</Label>
+                  {radioOptions(OPTION_GROUP_SCOPES, (value) => labels(`optionScope.${value}`))}
                   <FieldError>{fieldState.error?.message}</FieldError>
                 </RadioGroup>
               )}
@@ -194,14 +183,14 @@ export function OptionGroupDrawer({
             <FormSwitch
               control={control}
               name="isRequired"
-              label="Required"
-              description="Buyers can't finish without answering."
+              label={t('required')}
+              description={t('requiredHint')}
             />
             <FormSwitch
               control={control}
               name="isSensitive"
-              label="Answers may be health data"
-              description="Choose this for access or dietary needs. UK law protects these answers more strictly, so only ask what you need to run the event."
+              label={t('sensitive')}
+              description={t('sensitiveHint')}
             />
           </FormSection>
 
@@ -223,7 +212,7 @@ export function OptionGroupDrawer({
               ) : (
                 <Plus aria-hidden />
               )}
-              {group ? 'Save changes' : 'Add option'}
+              {group ? t('saveChanges') : t('addOption')}
             </>
           )}
         </Button>

@@ -1,12 +1,15 @@
 import type { OptionGroupView } from '@mela/contracts';
 
-import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/labels/ticket-labels';
+import type { TicketLabelWords } from '../../lib/labels/ticket-labels';
 
 /** One line under an option's name: how it is answered, when it is asked, and whether it must be. */
-export function describeOption({ type, scope, isRequired }: OptionGroupView): string {
+export function describeOption(
+  { type, scope, isRequired }: OptionGroupView,
+  t: TicketLabelWords,
+): string {
   return [
-    OPTION_TYPE_BADGES[type],
-    OPTION_SCOPE_BADGES[scope],
-    isRequired ? 'Required' : 'Optional',
+    t(`optionTypeBadge.${type}`),
+    t(`optionScopeBadge.${scope}`),
+    isRequired ? t('required') : t('optional'),
   ].join(' · ');
 }

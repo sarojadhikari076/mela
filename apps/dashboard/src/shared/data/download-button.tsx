@@ -3,9 +3,11 @@
 import { ArrowDownToLine } from '@gravity-ui/icons';
 import { toast } from '@heroui/react';
 import { PendingButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { downloadCsv } from '../../lib/browser/download';
+import { useProblem } from '../../lib/browser/use-problem';
 
 import { ToolbarLabel } from './list-toolbar';
 
@@ -16,12 +18,14 @@ export type DownloadButtonProps = {
 
 /** For a toolbar. Saves whatever the list's filters currently match. */
 export function DownloadButton({ fileName, request }: DownloadButtonProps) {
+  const t = useTranslations('list');
+  const sayProblem = useProblem();
   const [isBusy, setIsBusy] = useState(false);
 
   async function download() {
     setIsBusy(true);
 
-    const failure = await downloadCsv(fileName, request);
+    const failure = await downloadCsv(fileName, request, sayProblem);
 
     if (failure) {
       toast.danger(failure);
@@ -37,7 +41,7 @@ export function DownloadButton({ fileName, request }: DownloadButtonProps) {
       variant="ghost"
       onPress={() => void download()}
     >
-      <ToolbarLabel>Download</ToolbarLabel>
+      <ToolbarLabel>{t('download')}</ToolbarLabel>
     </PendingButton>
   );
 }

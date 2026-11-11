@@ -3,26 +3,22 @@
 import { CircleInfo } from '@gravity-ui/icons';
 import { Button, Paragraph, Tooltip } from '@heroui/react';
 import type { EventView, TicketSalesState } from '@mela/contracts';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { TICKET_SALES_STATE_LABELS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
-
-const FEE_NOTES: Record<EventView['feeMode'], string> = {
-  PASS_ON: "Mela's fee is added to the price buyers pay, so you receive your full price.",
-  ABSORB: "Mela's fee comes out of your price, so buyers pay exactly what you set.",
-};
 
 export type FeeInfoProps = { feeMode: EventView['feeMode'] };
 
 export function FeeInfo({ feeMode }: FeeInfoProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const t = useTranslations('tickets');
 
   return (
     <Tooltip delay={0} isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button
         isIconOnly
-        aria-label="How fees work"
+        aria-label={t('howFees')}
         size="sm"
         variant="ghost"
         onPress={() => {
@@ -32,7 +28,7 @@ export function FeeInfo({ feeMode }: FeeInfoProps) {
         <CircleInfo aria-hidden />
       </Button>
       <Tooltip.Content className="max-w-xs" placement="bottom start">
-        {FEE_NOTES[feeMode]} Any payment processing fee is charged separately.
+        {t(`feeNote.${feeMode}`)}
       </Tooltip.Content>
     </Tooltip>
   );
@@ -41,15 +37,16 @@ export function FeeInfo({ feeMode }: FeeInfoProps) {
 export type BoardSummaryProps = { tickets: BoardTicket[] };
 
 export function BoardSummary({ tickets }: BoardSummaryProps) {
-  const counts = new Map<TicketSalesState, number>();
+  const t = useTranslations('tickets.summary');
+  const counts = new Map<Exclude<TicketSalesState, 'ARCHIVED'>, number>();
 
   for (const { salesState } of tickets) {
-    counts.set(salesState, (counts.get(salesState) ?? 0) + 1);
+    if (salesState !== 'ARCHIVED') {
+      counts.set(salesState, (counts.get(salesState) ?? 0) + 1);
+    }
   }
 
-  const parts = [...counts]
-    .filter(([state]) => state !== 'ARCHIVED')
-    .map(([state, count]) => `${String(count)} ${TICKET_SALES_STATE_LABELS[state].toLowerCase()}`);
+  const parts = [...counts].map(([state, count]) => t(state, { count }));
 
   return (
     <Paragraph size="sm" className="text-muted">

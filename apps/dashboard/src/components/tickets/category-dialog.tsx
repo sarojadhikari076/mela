@@ -11,12 +11,15 @@ import {
 import { categoryInputSchema, type CategoryInput, type CategoryView } from '@mela/contracts';
 import { FormSheet, FormTextField, Problem } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useResolver } from '../../lib/browser/use-resolver';
+import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 
-const CONFLICT = 'Someone else changed this category. Close this and open it again.';
+const CATEGORY_RESOLVER = zodResolver(categoryInputSchema);
 
 export type CategoryDialogProps = {
   organizationId: string;
@@ -32,9 +35,11 @@ export function CategoryDialog({
   onClose,
 }: CategoryDialogProps) {
   const router = useRouter();
+  const t = useTranslations('tickets.category');
+  const sayFailure = useStaleProblem(t('conflict'));
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<CategoryInput>({
-    resolver: zodResolver(categoryInputSchema),
+    resolver: useResolver(CATEGORY_RESOLVER),
     defaultValues: { name: category?.name ?? '', description: category?.description ?? '' },
     mode: 'onTouched',
   });
@@ -56,16 +61,16 @@ export function CategoryDialog({
     );
 
     if (result.ok) {
-      toast.success(category ? 'Category saved' : 'Category added');
+      toast.success(category ? t('saved') : t('added'));
       onClose();
       router.refresh();
     } else {
-      setFormError(result.status === 409 ? CONFLICT : result.message);
+      setFormError(sayFailure(result));
     }
   }
 
   return (
-    <FormSheet title={category ? 'Edit category' : 'Add category'} onClose={onClose}>
+    <FormSheet title={category ? t('editTitle') : t('addTitle')} onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
@@ -75,14 +80,14 @@ export function CategoryDialog({
         <FormTextField
           control={control}
           name="name"
-          label="Name"
-          description="Buyers see this as a heading, such as VIP, Camping or Merchandise."
+          label={t('name')}
+          description={t('nameHint')}
         />
         <FormTextField
           control={control}
           multiline
           name="description"
-          label="Description"
+          label={t('description')}
           isRequired={false}
         />
         <Button fullWidth type="submit" isPending={formState.isSubmitting}>
@@ -95,7 +100,7 @@ export function CategoryDialog({
               ) : (
                 <Plus aria-hidden />
               )}
-              {category ? 'Save changes' : 'Add category'}
+              {category ? t('saveChanges') : t('add')}
             </>
           )}
         </Button>

@@ -12,6 +12,7 @@ import {
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { formatAmount, money, parseAmount } from '@mela/pricing';
+import type { useTranslations } from 'next-intl';
 import { z } from 'zod';
 
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
@@ -20,12 +21,15 @@ import { NO_SELECTION } from '../../shared/forms/form-select-field';
 
 const isWholeNumber = (value: string) => /^\d+$/.test(value.trim());
 
+/** The `ticketDrawer.errors` messages: what the form says itself, in the account's language. */
+export type TicketFormErrorWords = ReturnType<typeof useTranslations<'ticketDrawer.errors'>>;
+
 /** Checked in the event's own currency, with its own limits (decision 432). */
-export const ticketFormSchema = (currency: CurrencyCode) =>
+export const ticketFormSchema = (currency: CurrencyCode, t: TicketFormErrorWords) =>
   z
     .object({
       categoryId: z.uuid(),
-      name: z.string().trim().min(1, 'Enter a name'),
+      name: z.string().trim().min(1, t('name')),
       description: z.string().trim(),
       itemType: z.enum(TICKET_ITEM_TYPES),
       isAddOn: z.boolean(),
@@ -58,20 +62,20 @@ export const ticketFormSchema = (currency: CurrencyCode) =>
         const amount = parseAmount(values.price);
 
         if (amount === null) {
-          problem('price', 'Enter an amount, like 12.50');
+          problem('price', t('amount'));
         } else if (amount > maxMinor) {
-          problem('price', `Use ${display(maxMinor)} or less`);
+          problem('price', t('maxPrice', { max: display(maxMinor) }));
         } else if (values.kind === 'PAID' && amount < minPaidMinor) {
-          problem('price', `Charge at least ${display(minPaidMinor)}`);
+          problem('price', t('minPrice', { min: display(minPaidMinor) }));
         }
       }
 
       if (values.ownCapacity.trim() === '' && values.poolIds.length === 0) {
-        problem('ownCapacity', 'Say how many are available, or choose shared capacity below');
+        problem('ownCapacity', t('capacityNeeded'));
       } else if (values.ownCapacity.trim() !== '' && !isWholeNumber(values.ownCapacity)) {
-        problem('ownCapacity', 'Enter a whole number');
+        problem('ownCapacity', t('wholeNumber'));
       } else if (Number(values.ownCapacity) > MAX_POOL_CAPACITY) {
-        problem('ownCapacity', `Use ${MAX_POOL_CAPACITY.toLocaleString('en-GB')} or fewer`);
+        problem('ownCapacity', t('maxCapacity', { max: MAX_POOL_CAPACITY }));
       }
 
       if (
@@ -79,24 +83,24 @@ export const ticketFormSchema = (currency: CurrencyCode) =>
         values.salesEndsAt &&
         values.salesEndsAt <= values.salesStartsAt
       ) {
-        problem('salesEndsAt', 'End sales after they start');
+        problem('salesEndsAt', t('salesEnd'));
       }
 
       if (values.validFrom && values.validUntil && values.validUntil <= values.validFrom) {
-        problem('validUntil', 'End entry after it starts');
+        problem('validUntil', t('entryEnd'));
       }
 
       const min = Number(values.minPerOrder);
       const max = Number(values.maxPerOrder);
 
       if (!isWholeNumber(values.minPerOrder) || min < 1 || min > MAX_PER_ORDER) {
-        problem('minPerOrder', `Use a number from 1 to ${String(MAX_PER_ORDER)}`);
+        problem('minPerOrder', t('perOrder', { max: MAX_PER_ORDER }));
       }
 
       if (!isWholeNumber(values.maxPerOrder) || max < 1 || max > MAX_PER_ORDER) {
-        problem('maxPerOrder', `Use a number from 1 to ${String(MAX_PER_ORDER)}`);
+        problem('maxPerOrder', t('perOrder', { max: MAX_PER_ORDER }));
       } else if (max < min) {
-        problem('maxPerOrder', 'Allow at least the minimum');
+        problem('maxPerOrder', t('atLeastMin'));
       }
 
       if (
@@ -104,7 +108,7 @@ export const ticketFormSchema = (currency: CurrencyCode) =>
         values.maxPerParent.trim() !== '' &&
         (!isWholeNumber(values.maxPerParent) || Number(values.maxPerParent) < 1)
       ) {
-        problem('maxPerParent', 'Use a whole number, or leave this blank');
+        problem('maxPerParent', t('perParent'));
       }
 
       if (
@@ -113,7 +117,7 @@ export const ticketFormSchema = (currency: CurrencyCode) =>
           Number(values.minimumAge) < 1 ||
           Number(values.minimumAge) > MAX_MINIMUM_AGE)
       ) {
-        problem('minimumAge', 'Enter an age, or leave this blank');
+        problem('minimumAge', t('age'));
       }
     });
 

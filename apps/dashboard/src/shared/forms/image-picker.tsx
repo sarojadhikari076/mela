@@ -4,13 +4,13 @@ import { ArrowUpFromLine, Picture, TrashBin } from '@gravity-ui/icons';
 import { Button, Paragraph, Spinner } from '@heroui/react';
 import { IMAGE_CONTENT_TYPES, MAX_IMAGE_BYTES } from '@mela/contracts';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';
 
 import { ImageUploadError } from '../../lib/browser/upload-image';
 
-const UNREACHABLE = "We couldn't save that. Check your connection and try again.";
-const LIMITS = `JPEG, PNG or WebP, up to ${String(MAX_IMAGE_BYTES / (1024 * 1024))} MB`;
+const LIMIT_MB = MAX_IMAGE_BYTES / (1024 * 1024);
 
 export type PickButtonProps = {
   children: ReactNode;
@@ -60,6 +60,7 @@ export function ImagePicker({
   onFile,
   onRemove,
 }: ImagePickerProps) {
+  const t = useTranslations('form.image');
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -70,7 +71,7 @@ export function ImagePicker({
     try {
       await work();
     } catch (problem) {
-      setError(problem instanceof ImageUploadError ? problem.message : UNREACHABLE);
+      setError(problem instanceof ImageUploadError ? problem.message : t('unreachable'));
     } finally {
       setIsBusy(false);
     }
@@ -88,7 +89,7 @@ export function ImagePicker({
       </div>
 
       <DropZone
-        aria-label={`Drop ${label}`}
+        aria-label={t('drop', { label })}
         className="relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-separator p-4 text-center data-[drop-target]:border-accent"
         getDropOperation={(types) =>
           IMAGE_CONTENT_TYPES.some((type) => types.has(type)) ? 'copy' : 'cancel'
@@ -106,13 +107,13 @@ export function ImagePicker({
           <>
             <Picture aria-hidden className="text-muted" />
             <Paragraph size="sm" className="text-muted">
-              Drag an image here. {LIMITS}.
+              {t('dragHere', { size: LIMIT_MB })}
             </Paragraph>
           </>
         )}
         <div className="flex items-center gap-2">
           <PickButton isDisabled={isBusy} onFile={pick}>
-            {imageUrl ? 'Replace' : 'Choose image'}
+            {imageUrl ? t('replace') : t('choose')}
           </PickButton>
           {imageUrl && (
             <Button
@@ -124,10 +125,10 @@ export function ImagePicker({
               }}
             >
               <TrashBin aria-hidden />
-              Remove
+              {t('remove')}
             </Button>
           )}
-          {isBusy && <Spinner aria-label="Uploading" size="sm" />}
+          {isBusy && <Spinner aria-label={t('uploading')} size="sm" />}
         </div>
       </DropZone>
 

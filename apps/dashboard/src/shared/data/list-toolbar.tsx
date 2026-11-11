@@ -12,6 +12,7 @@ import {
   SheetHeading,
 } from '@heroui/react';
 import { SheetPanel } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 
 import { DayRangeFilter } from './day-range-filter';
@@ -168,6 +169,7 @@ export type ListToolbarProps = {
 
 /** One row above the list, with filters on the left and the page's own actions on the right. */
 export function ListToolbar({ searchLabel, filters = [], children }: ListToolbarProps) {
+  const t = useTranslations('list');
   const { params, change } = useList();
   const [isFiltering, setIsFiltering] = useState(false);
   const room = filters.length > INLINE_AT_MEDIUM ? ROOM.expanded : ROOM.medium;
@@ -214,7 +216,9 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
           // becomes the accessible name and the count stays visible -- which is the part that
           // could not be worked out from the icon.
           <Button
-            aria-label={activeCount > 0 ? `Filters, ${String(activeCount)} applied` : 'Filters'}
+            aria-label={
+              activeCount > 0 ? t('filtersApplied', { count: activeCount }) : t('filters')
+            }
             className={`shrink-0 ${room.funnel}`}
             variant="secondary"
             onPress={() => {
@@ -234,9 +238,9 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
             <FilterControl key={keyOf(filter)} isInline filter={filter} />
           ))}
           {isFiltered && (
-            <Button aria-label="Clear filters" variant="ghost" onPress={clearAll}>
+            <Button aria-label={t('clearFilters')} variant="ghost" onPress={clearAll}>
               <Xmark aria-hidden />
-              <ToolbarLabel>Clear filters</ToolbarLabel>
+              <ToolbarLabel>{t('clearFilters')}</ToolbarLabel>
             </Button>
           )}
         </div>
@@ -248,14 +252,14 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
       </div>
       {isFiltering && (
         <SheetPanel
-          label="Filters"
+          label={t('filters')}
           width="sm"
           onClose={() => {
             setIsFiltering(false);
           }}
         >
           <SheetHeader>
-            <SheetHeading>Filters</SheetHeading>
+            <SheetHeading>{t('filters')}</SheetHeading>
           </SheetHeader>
           <SheetBody className="flex flex-col gap-4">
             {filters.map((filter) => (
@@ -273,7 +277,7 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
                 }}
               >
                 <Xmark aria-hidden />
-                Clear filters
+                {t('clearFilters')}
               </Button>
             )}
           </SheetBody>

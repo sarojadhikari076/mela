@@ -4,12 +4,13 @@ import { ArrowUpFromLine, PersonPlus } from '@gravity-ui/icons';
 import { Button, toast } from '@heroui/react';
 import { attempt, guestsControllerExportGuests, guestsControllerRevoke } from '@mela/api-client';
 import { fullName, GUEST_STATUSES, type GuestList, type GuestView } from '@mela/contracts';
-import { formatCount } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { DataGrid } from '../../shared/data/data-grid';
 import { DownloadButton } from '../../shared/data/download-button';
@@ -18,16 +19,9 @@ import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar, ToolbarLabel } from '../../shared/data/list-toolbar';
 import { OrderDrawer, useOpenOrder } from '../orders/order-drawer';
 
-import { guestColumns, STATUS_LABELS } from './guest-columns';
+import { guestColumns } from './guest-columns';
 import { GuestDrawer, type GuestTicket } from './guest-drawer';
 import { GuestImportDrawer } from './guest-import-drawer';
-
-const STATUS_FILTER = {
-  param: 'status',
-  label: 'Filter by status',
-  allLabel: 'Everyone',
-  options: GUEST_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
-};
 
 export type GuestsManagerProps = {
   organizationId: string;
@@ -54,6 +48,8 @@ export function GuestsManager({
   isOpen,
   isFiltered,
 }: GuestsManagerProps) {
+  const t = useTranslations('guest');
+  const sayProblem = useProblem();
   const router = useRouter();
   const { orderId, open, close } = useOpenOrder();
   const [editing, setEditing] = useState<{ guest: GuestView | null } | null>(null);
@@ -76,10 +72,10 @@ export function GuestsManager({
     );
 
     if (!result.ok) {
-      return result.message;
+      return sayProblem(result);
     }
 
-    toast.success(`${fullName(guest)} is off the list`);
+    toast.success(t('revoked', { name: fullName(guest) }));
     router.refresh();
 
     return null;
@@ -101,7 +97,7 @@ export function GuestsManager({
           }}
         >
           <ArrowUpFromLine aria-hidden />
-          {isToolbar ? <ToolbarLabel>Upload CSV</ToolbarLabel> : 'Upload CSV'}
+          {isToolbar ? <ToolbarLabel>{t('upload')}</ToolbarLabel> : t('upload')}
         </Button>
         <Button
           variant="secondary"
@@ -110,11 +106,18 @@ export function GuestsManager({
           }}
         >
           <PersonPlus aria-hidden />
-          {isToolbar ? <ToolbarLabel>Add guest</ToolbarLabel> : 'Add guest'}
+          {isToolbar ? <ToolbarLabel>{t('add')}</ToolbarLabel> : t('add')}
         </Button>
       </>
     );
+  const statusFilter = {
+    param: 'status',
+    label: t('filterStatus'),
+    allLabel: t('everyone'),
+    options: GUEST_STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),
+  };
   const columns = guestColumns({
+    t,
     canEdit,
     onEdit: (guest) => {
       setEditing({ guest });
@@ -125,19 +128,16 @@ export function GuestsManager({
   });
 
   return (
-    <ListPage aria-label="Guest list">
+    <ListPage aria-label={t('title')}>
       {page.total === 0 && !isFiltered ? (
-        <EmptyState action={addButtons(false)} icon={PersonPlus} size="lg" title="No guests yet">
-          {canAdd
-            ? 'Add artists, crew, press and friends one by one, or upload a spreadsheet. Each gets a real ticket for the door.'
-            : 'Guests added by your team appear here, each with a real ticket for the door.'}
+        <EmptyState action={addButtons(false)} icon={PersonPlus} size="lg" title={t('noneTitle')}>
+          {canAdd ? t('noneAdd') : t('noneRead')}
         </EmptyState>
       ) : (
         <ListScope>
-          <ListToolbar filters={[STATUS_FILTER]} searchLabel="Search guests">
+          <ListToolbar filters={[statusFilter]} searchLabel={t('search')}>
             <span className="hidden text-sm text-muted tabular-nums lg:inline">
-              {formatCount(page.activeTickets)} {page.activeTickets === 1 ? 'place' : 'places'}{' '}
-              given
+              {t('placesGiven', { count: page.activeTickets })}
             </span>
             <DownloadButton
               fileName="guest-list"
@@ -154,12 +154,12 @@ export function GuestsManager({
           <DataGrid
             columns={columns}
             empty={
-              <EmptyState isPlain icon={PersonPlus} size="sm" title="No guests match">
-                Try another search or status.
+              <EmptyState isPlain icon={PersonPlus} size="sm" title={t('noMatch')}>
+                {t('noMatchHint')}
               </EmptyState>
             }
             getRowId={({ id }) => id}
-            label="Guests"
+            label={t('label')}
             page={page}
             onRowAction={({ id }) => {
               open(id);
@@ -193,13 +193,9 @@ export function GuestsManager({
       )}
       {revoking && (
         <ConfirmDialog
-          body={
-            revoking.quantity === 1
-              ? `Their ticket stops working at the door, and the place goes back to ${revoking.ticketName}. Nobody is emailed.`
-              : `Their ${String(revoking.quantity)} tickets stop working at the door, and the places go back to ${revoking.ticketName}. Nobody is emailed.`
-          }
-          confirm="Take off the list"
-          title={`Take ${fullName(revoking)} off the guest list?`}
+          body={t('revokeBody', { count: revoking.quantity, ticket: revoking.ticketName })}
+          confirm={t('revoke')}
+          title={t('revokeTitle', { name: fullName(revoking) })}
           onClose={() => {
             setRevoking(null);
           }}

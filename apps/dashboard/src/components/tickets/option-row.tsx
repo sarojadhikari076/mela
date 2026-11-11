@@ -4,11 +4,16 @@ import { Pencil, Sliders, TrashBin } from '@gravity-ui/icons';
 import { Chip, DropdownItem, Heading, Label, Paragraph } from '@heroui/react';
 import type { OptionGroupView } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import { useTranslations } from 'next-intl';
 
-import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/labels/ticket-labels';
 import { RowMenu } from '../../shared/row-menu';
 
-function describeChoice({ name, priceChange, stock }: OptionGroupView['choices'][number]) {
+type RowWords = ReturnType<typeof useTranslations<'options.row'>>;
+
+function describeChoice(
+  { name, priceChange, stock }: OptionGroupView['choices'][number],
+  t: RowWords,
+) {
   const parts = [name];
 
   if (priceChange.amountMinor > 0) {
@@ -16,16 +21,16 @@ function describeChoice({ name, priceChange, stock }: OptionGroupView['choices']
   }
 
   if (stock) {
-    parts.push(`(${stock.available.toLocaleString('en-GB')} left)`);
+    parts.push(t('left', { available: stock.available }));
   }
 
   return parts.join(' ');
 }
 
-function askedOn(group: OptionGroupView, ticketNames: ReadonlyMap<string, string>) {
+function askedOn(group: OptionGroupView, ticketNames: ReadonlyMap<string, string>, t: RowWords) {
   const names = group.ticketTypeIds.flatMap((id) => ticketNames.get(id) ?? []);
 
-  return names.length === 0 ? 'Not on any ticket yet' : `On ${names.join(', ')}`;
+  return names.length === 0 ? t('notOnTicket') : t('onTickets', { names: names.join(', ') });
 }
 
 export type OptionRowProps = {
@@ -38,6 +43,8 @@ export type OptionRowProps = {
 
 export function OptionRow({ group, ticketNames, canEdit, onEdit, onRemove }: OptionRowProps) {
   const { name, description, type, scope, isRequired, isSensitive, choices } = group;
+  const t = useTranslations('options.row');
+  const labels = useTranslations('ticketLabels');
 
   return (
     <li className="flex items-start gap-3 p-4" data-testid={`option-${name}`}>
@@ -52,25 +59,27 @@ export function OptionRow({ group, ticketNames, canEdit, onEdit, onRemove }: Opt
           </Paragraph>
         )}
         <div className="flex flex-wrap gap-1">
-          <Chip size="sm">{OPTION_TYPE_BADGES[type]}</Chip>
-          <Chip size="sm">{OPTION_SCOPE_BADGES[scope]}</Chip>
-          <Chip size="sm">{isRequired ? 'Required' : 'Optional'}</Chip>
+          <Chip size="sm">{labels(`optionTypeBadge.${type}`)}</Chip>
+          <Chip size="sm">{labels(`optionScopeBadge.${scope}`)}</Chip>
+          <Chip size="sm">{isRequired ? labels('required') : labels('optional')}</Chip>
           {isSensitive && (
             <Chip color="warning" size="sm" variant="soft">
-              Health data
+              {t('healthData')}
             </Chip>
           )}
         </div>
         {choices.length > 0 && (
-          <Paragraph size="sm">{choices.map(describeChoice).join(' · ')}</Paragraph>
+          <Paragraph size="sm">
+            {choices.map((choice) => describeChoice(choice, t)).join(' · ')}
+          </Paragraph>
         )}
         <Paragraph size="sm" className="text-muted">
-          {askedOn(group, ticketNames)}
+          {askedOn(group, ticketNames, t)}
         </Paragraph>
       </div>
       {canEdit && (
         <RowMenu
-          label={`${name} actions`}
+          label={t('actions', { name })}
           onAction={(key) => {
             if (key === 'edit') {
               onEdit();
@@ -79,13 +88,13 @@ export function OptionRow({ group, ticketNames, canEdit, onEdit, onRemove }: Opt
             }
           }}
         >
-          <DropdownItem id="edit" textValue="Edit">
+          <DropdownItem id="edit" textValue={t('edit')}>
             <Pencil aria-hidden />
-            <Label>Edit</Label>
+            <Label>{t('edit')}</Label>
           </DropdownItem>
-          <DropdownItem id="remove" textValue="Remove" variant="danger">
+          <DropdownItem id="remove" textValue={t('remove')} variant="danger">
             <TrashBin aria-hidden />
-            <Label>Remove</Label>
+            <Label>{t('remove')}</Label>
           </DropdownItem>
         </RowMenu>
       )}

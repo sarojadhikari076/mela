@@ -3,7 +3,7 @@ import {
   renderTwoFactorChangedEmail,
   renderWelcomeEmail,
 } from '@mela/emails';
-import { formatDateTime, HOME_TIME_ZONE } from '@mela/i18n';
+import { formatDateTimeIn, HOME_TIME_ZONE } from '@mela/i18n';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
 
@@ -68,7 +68,11 @@ export class AccountEmailHandler implements OnModuleInit {
     await this.email.send({
       to: user.email,
       tag: 'welcome',
-      ...(await renderWelcomeEmail({ site: this.email.site, name: firstName(user.name) })),
+      ...(await renderWelcomeEmail({
+        site: this.email.site,
+        name: firstName(user.name),
+        language: user.language,
+      })),
     });
   }
 
@@ -86,8 +90,9 @@ export class AccountEmailHandler implements OnModuleInit {
       ...(await renderTwoFactorChangedEmail({
         site: this.email.site,
         name: firstName(user.name),
+        language: user.language,
         isEnabled,
-        when: formatDateTime(at, { timeZone: HOME_TIME_ZONE }),
+        when: formatDateTimeIn(at, { timeZone: HOME_TIME_ZONE, language: user.language }),
       })),
     });
   }
@@ -110,9 +115,10 @@ export class AccountEmailHandler implements OnModuleInit {
       ...(await renderSignInMethodEmail({
         site: this.email.site,
         name: firstName(user.name),
+        language: user.language,
         provider,
         isConnected,
-        when: formatDateTime(at, { timeZone: HOME_TIME_ZONE }),
+        when: formatDateTimeIn(at, { timeZone: HOME_TIME_ZONE, language: user.language }),
       })),
     });
   }

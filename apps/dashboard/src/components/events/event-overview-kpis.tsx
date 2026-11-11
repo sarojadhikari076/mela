@@ -1,5 +1,6 @@
 import type { SalesSummary, SalesTrend, TicketTypeView } from '@mela/contracts';
-import { formatCount, formatDateTime, formatMoney, formatPercent } from '@mela/i18n';
+import { formatCount, formatEventWhen, formatMoney, formatPercent } from '@mela/i18n';
+import { useLocale, useTranslations } from 'next-intl';
 
 import type { CapacityRow, describeCountdown } from '../../lib/event-summary';
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
@@ -8,14 +9,16 @@ import { Sparkline } from '../../shared/charts/sparkline';
 export type SoldKpiProps = { headline: CapacityRow | null };
 
 function SoldKpi({ headline }: SoldKpiProps) {
+  const t = useTranslations('eventDetail.kpis');
+
   return (
     <Kpi
       detail={
         headline
-          ? `of ${formatCount(headline.capacity)} · ${headline.name}`
-          : 'Add tickets to set a limit'
+          ? t('soldDetail', { capacity: headline.capacity, name: headline.name })
+          : t('noLimit')
       }
-      label="Sold"
+      label={t('sold')}
       trend={
         headline && (
           <span className="text-sm text-muted tabular-nums">
@@ -58,12 +61,18 @@ export function EventOverviewKpis({
   startsAt,
   timeZone,
 }: EventOverviewKpisProps) {
+  const t = useTranslations('eventDetail.kpis');
+  const language = useLocale();
+
   return (
     <KpiGroup columns={sales ? 4 : 3}>
       {sales && (
         <Kpi
-          detail={`${formatCount(sales.orderCount)} ${sales.orderCount === 1 ? 'order' : 'orders'}, you receive ${formatMoney(sales.organiserReceives)}`}
-          label="Revenue"
+          detail={t('revenueDetail', {
+            orders: sales.orderCount,
+            receives: formatMoney(sales.organiserReceives),
+          })}
+          label={t('revenue')}
           value={formatMoney(sales.gross)}
         >
           {trend && <Sparkline values={trend.points.map(({ gross }) => gross.amountMinor)} />}
@@ -71,12 +80,12 @@ export function EventOverviewKpis({
       )}
       <SoldKpi headline={headline} />
       <Kpi
-        detail={`${formatCount(headline?.held ?? 0)} on hold · ${formatCount(onSale)} of ${formatCount(live.length)} tickets on sale`}
-        label="Left to sell"
+        detail={t('leftDetail', { held: headline?.held ?? 0, onSale, total: live.length })}
+        label={t('leftToSell')}
         value={formatCount(headline?.left ?? 0)}
       />
       <Kpi
-        detail={formatDateTime(startsAt, { timeZone })}
+        detail={formatEventWhen(startsAt, { timeZone, language })}
         label={countdown.label}
         value={countdown.value}
       />

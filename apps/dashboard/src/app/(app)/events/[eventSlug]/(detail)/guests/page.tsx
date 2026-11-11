@@ -1,5 +1,6 @@
 import { listGuestsQuerySchema, roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { GuestsManager } from '../../../../../../components/guests/guests-manager';
 import { requestTime } from '../../../../../../lib/event-summary';
@@ -8,11 +9,16 @@ import { requireEvent, type EventListRouteProps } from '../../../../../../lib/se
 import { getGuests, getTicketTypes } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Guest list · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('guest');
+
+  return { title: `${t('title')} · Mela` };
+}
 
 const CLOSED = new Set(['CANCELLED', 'ARCHIVED']);
 
 export default async function EventGuestsPage({ params, searchParams }: EventListRouteProps) {
+  const t = await getTranslations('guest');
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/guests');
   const eventId = event.id;
@@ -28,9 +34,9 @@ export default async function EventGuestsPage({ params, searchParams }: EventLis
     return (
       <ForbiddenSection
         headingLevel={2}
-        description="Artists, crew, press and friends, each with a ticket for the door."
-        emptyTitle="Your role can't see the guest list"
-        title="Guest list"
+        description={t('description')}
+        emptyTitle={t('forbidden')}
+        title={t('title')}
       />
     );
   }

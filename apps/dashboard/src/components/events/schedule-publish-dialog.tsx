@@ -7,21 +7,22 @@ import { attempt, eventLifecycleControllerSchedule } from '@mela/api-client';
 import type { EventView } from '@mela/contracts';
 import { FormSheet, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 
-const formSchema = z.object({ publishAt: z.string().min(1, 'Choose when to publish') });
+type ActionWords = ReturnType<typeof useTranslations<'eventActions'>>;
 
-// Worded as the event's other lifecycle actions are, because this schedule hangs off the event's
-// version: if it moved, the page's event is stale and reloading is what fixes it.
-const CONFLICT = 'This event has changed. Reload the page and try again.';
+const formSchema = (t: ActionWords) =>
+  z.object({ publishAt: z.string().min(1, t('publishAtRequired')) });
 
-type FormValues = z.infer<typeof formSchema>;
+type FormValues = z.infer<ReturnType<typeof formSchema>>;
 
 export type SchedulePublishDialogProps = {
   organizationId: string;
@@ -34,10 +35,14 @@ export function SchedulePublishDialog({
   event,
   onClose,
 }: SchedulePublishDialogProps) {
+  const t = useTranslations('eventActions');
+  const sayFailure = useStaleProblem(t('conflict'));
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
+  // Every rule here is the form's own, already in the account's language.
+  const resolver = useMemo(() => zodResolver(formSchema(t)), [t]);
   const { control, handleSubmit, formState } = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver,
     defaultValues: {
       publishAt: event.publishAt ? instantToWallClock(event.publishAt, event.timezone) : '',
     },
@@ -57,31 +62,31 @@ export function SchedulePublishDialog({
     );
 
     if (!result.ok) {
-      setProblem(result.status === 409 ? CONFLICT : result.message);
+      // Worded as the event's other lifecycle actions are, because this schedule hangs off the
+      // event's version: if it moved, the page's event is stale and reloading is what fixes it.
+      setProblem(sayFailure(result));
       return;
     }
 
-    toast.success('Publish scheduled');
+    toast.success(t('publishScheduled'));
     onClose();
     router.refresh();
   }
 
   return (
-    <FormSheet title="Schedule publish" onClose={onClose}>
+    <FormSheet title={t('schedulePublish')} onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
         onSubmit={(submitEvent) => void handleSubmit(schedule)(submitEvent)}
       >
         <Paragraph size="sm" className="text-muted">
-          The event goes live by itself within a minute of this time, in {event.timezone}. If
-          something on the checklist has come undone by then, it stays a draft and we&apos;ll flag
-          it here.
+          {t('scheduleHint', { timezone: event.timezone })}
         </Paragraph>
-        <DateTimeField control={control} name="publishAt" label="Publish at" />
+        <DateTimeField control={control} name="publishAt" label={t('publishAt')} />
         {problem && <Problem message={problem} />}
         <PendingButton icon={Clock} fullWidth type="submit" isPending={formState.isSubmitting}>
-          Schedule publish
+          {t('schedulePublish')}
         </PendingButton>
       </Form>
     </FormSheet>

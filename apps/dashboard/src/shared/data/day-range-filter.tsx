@@ -11,8 +11,10 @@ import {
   PopoverRoot,
 } from '@heroui/react';
 import { parseDate } from '@internationalized/date';
-import { formatDayMonth } from '@mela/i18n';
+import type { Language } from '@mela/contracts';
+import { formatDayMonthIn } from '@mela/i18n';
 import { useBrowserValue } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useList } from './list-scope';
@@ -43,20 +45,29 @@ function minusDays(date: string, days: number): string {
  * the button still reads "Last 7 days" while the dates say so.
  */
 const PRESETS = [
-  { label: 'Today', of: (day: string) => ({ from: day, to: day }) },
-  { label: 'Last 7 days', of: (day: string) => ({ from: minusDays(day, 6), to: day }) },
-  { label: 'Last 30 days', of: (day: string) => ({ from: minusDays(day, 29), to: day }) },
-  { label: 'Last 90 days', of: (day: string) => ({ from: minusDays(day, 89), to: day }) },
-  { label: 'This year', of: (day: string) => ({ from: `${day.slice(0, 4)}-01-01`, to: day }) },
-];
+  { id: 'today', of: (day: string) => ({ from: day, to: day }) },
+  { id: 'last7', of: (day: string) => ({ from: minusDays(day, 6), to: day }) },
+  { id: 'last30', of: (day: string) => ({ from: minusDays(day, 29), to: day }) },
+  { id: 'last90', of: (day: string) => ({ from: minusDays(day, 89), to: day }) },
+  { id: 'thisYear', of: (day: string) => ({ from: `${day.slice(0, 4)}-01-01`, to: day }) },
+] as const;
 
-const asDay = (date: string) => formatDayMonth(`${date}T00:00:00.000Z`, { timeZone: 'UTC' });
+type ListWords = ReturnType<typeof useTranslations<'list'>>;
 
-/** A range, and the reader's today, which is null until the browser has said what it is. */
-type DescribeArgs = { from: string | null; to: string | null; day: string | null };
+/** A range, the reader's today, which is null until the browser has said what it is, and words. */
+type DescribeArgs = {
+  from: string | null;
+  to: string | null;
+  day: string | null;
+  language: Language;
+  t: ListWords;
+};
 
 /** What the button says: the preset's name where one matches, the dates where none does. */
-function describe({ from, to, day }: DescribeArgs, allLabel: string): string {
+function describe({ from, to, day, language, t }: DescribeArgs, allLabel: string): string {
+  const asDay = (date: string) =>
+    formatDayMonthIn(`${date}T00:00:00.000Z`, { timeZone: 'UTC', language });
+
   if (!from && !to) {
     return allLabel;
   }
@@ -71,14 +82,14 @@ function describe({ from, to, day }: DescribeArgs, allLabel: string): string {
         });
 
   if (named) {
-    return named.label;
+    return t(`presets.${named.id}`);
   }
 
   if (from && to) {
     return from === to ? asDay(from) : `${asDay(from)} – ${asDay(to)}`;
   }
 
-  return from ? `From ${asDay(from)}` : `Until ${asDay(to ?? '')}`;
+  return from ? t('fromDay', { day: asDay(from) }) : t('untilDay', { day: asDay(to ?? '') });
 }
 
 export type DayFieldProps = {
@@ -135,6 +146,8 @@ export function DayRangeFilter({
   toParam,
   className = '',
 }: DayRangeFilterProps) {
+  const t = useTranslations('list');
+  const language = useLocale();
   const { params, change } = useList();
   const [isOpen, setIsOpen] = useState(false);
   const from = params.get(fromParam);
@@ -145,7 +158,7 @@ export function DayRangeFilter({
    * disagree with the browser for the hours either side of midnight; until then, the dates.
    */
   const day = useBrowserValue(today, null);
-  const shown = describe({ from, to, day }, allLabel);
+  const shown = describe({ from, to, day, language, t }, allLabel);
 
   function set(next: DayRangeArgs) {
     change({ [fromParam]: next.from, [toParam]: next.to });
@@ -169,7 +182,7 @@ export function DayRangeFilter({
           <div className="grid grid-cols-2 gap-1.5">
             {PRESETS.map((preset) => (
               <Button
-                key={preset.label}
+                key={preset.id}
                 size="sm"
                 variant="ghost"
                 onPress={() => {
@@ -177,7 +190,7 @@ export function DayRangeFilter({
                   setIsOpen(false);
                 }}
               >
-                {preset.label}
+                {t(`presets.${preset.id}`)}
               </Button>
             ))}
             <Button
@@ -201,14 +214,14 @@ export function DayRangeFilter({
           */}
           <div className="grid grid-cols-2 gap-2 border-t border-separator pt-3">
             <DayField
-              label="From"
+              label={t('from')}
               value={from}
               onChange={(value) => {
                 change({ [fromParam]: value });
               }}
             />
             <DayField
-              label="To"
+              label={t('to')}
               value={to}
               onChange={(value) => {
                 change({ [toParam]: value });

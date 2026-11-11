@@ -4,6 +4,7 @@ import { ArrowRightToSquare, Pencil, Plus, Lock } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
 import type { GateView } from '@mela/contracts';
 import { EmptyState, IconButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 import type { MultiSelectOption } from '../../shared/forms/form-multi-select-field';
 import { Panel } from '../../shared/panel';
@@ -18,6 +19,8 @@ export type DoorGatesPanelProps = {
 };
 
 export function DoorGatesPanel({ gates, tickets, canManage, setEditing }: DoorGatesPanelProps) {
+  const t = useTranslations('door.gates');
+
   return (
     <Panel
       action={
@@ -30,16 +33,16 @@ export function DoorGatesPanel({ gates, tickets, canManage, setEditing }: DoorGa
             }}
           >
             <Plus aria-hidden />
-            Add gate
+            {t('add')}
           </Button>
         )
       }
-      description="With no gates, there's one way in and every ticket uses it."
-      title="Gates"
+      description={t('description')}
+      title={t('title')}
     >
       {gates.length === 0 ? (
-        <EmptyState icon={ArrowRightToSquare} size="sm" title="One way in">
-          Add gates to send tickets to different entrances, and staff to different doors.
+        <EmptyState icon={ArrowRightToSquare} size="sm" title={t('emptyTitle')}>
+          {t('emptyHint')}
         </EmptyState>
       ) : (
         <ul className="flex flex-col divide-y divide-separator">
@@ -48,14 +51,14 @@ export function DoorGatesPanel({ gates, tickets, canManage, setEditing }: DoorGa
               <span className="min-w-0">
                 <span className="block font-medium">{gate.name}</span>
                 <span className="block text-sm text-muted">
-                  {namesOf(gate.ticketTypeIds, tickets, 'Every ticket')}
+                  {namesOf(gate.ticketTypeIds, tickets, t('everyTicket'))}
                 </span>
               </span>
               {canManage && (
                 <span className="flex shrink-0 gap-1">
                   <IconButton
                     icon={Pencil}
-                    label={`Edit ${gate.name}`}
+                    label={t('edit', { name: gate.name })}
                     size="sm"
                     variant="ghost"
                     onPress={() => {
@@ -64,7 +67,7 @@ export function DoorGatesPanel({ gates, tickets, canManage, setEditing }: DoorGa
                   />
                   <IconButton
                     icon={Lock}
-                    label={`Close ${gate.name}`}
+                    label={t('close', { name: gate.name })}
                     size="sm"
                     variant="ghost"
                     onPress={() => {

@@ -1,7 +1,8 @@
 import { Persons } from '@gravity-ui/icons';
 import { listAudienceQuerySchema } from '@mela/contracts';
-import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
+import { formatDateTimeIn } from '@mela/i18n';
 import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { AudienceTable } from '../../../components/orders/audience-table';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
@@ -12,53 +13,51 @@ import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { EmptySection, ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Audience · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('audience');
 
-const TITLE = 'Audience';
-const DESCRIPTION = 'Everyone who has bought from you, across all your events.';
+  return { title: `${t('title')} · Mela` };
+}
 
 export type AudiencePageProps = {
   searchParams: Promise<ListQuery>;
 };
 
 export default async function AudiencePage({ searchParams }: AudiencePageProps) {
+  const [t, language] = await Promise.all([getTranslations('audience'), getLocale()]);
+  const title = t('title');
+  const description = t('description');
   const organization = await getActiveMembership();
   const query = readListParams(listAudienceQuerySchema, await searchParams);
   const audience = organization && (await getAudience(organization.id, query));
 
   if (!audience) {
-    return (
-      <ForbiddenSection
-        description={DESCRIPTION}
-        emptyTitle="Your role can't see your audience"
-        title={TITLE}
-      />
-    );
+    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
   }
 
   if (audience.total === 0 && !query.q) {
     return (
       <EmptySection
-        description={DESCRIPTION}
-        emptyHint="People who buy tickets will appear here."
-        emptyTitle="No buyers yet"
+        description={description}
+        emptyHint={t('emptyHint')}
+        emptyTitle={t('emptyTitle')}
         icon={Persons}
-        title={TITLE}
+        title={title}
       />
     );
   }
 
   return (
     <ListPage>
-      <PageHeader title={TITLE} description={DESCRIPTION} />
+      <PageHeader title={title} description={description} />
       <ListScope>
-        <ListToolbar searchLabel="Search names and emails" />
+        <ListToolbar searchLabel={t('search')} />
         <AudienceTable
           page={{
             ...audience,
             items: audience.items.map((buyer) => ({
               ...buyer,
-              when: formatDateTime(buyer.lastOrderAt, { timeZone: HOME_TIME_ZONE }),
+              when: formatDateTimeIn(buyer.lastOrderAt, { language }),
             })),
           }}
         />

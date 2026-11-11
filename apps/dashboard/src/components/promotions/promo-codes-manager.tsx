@@ -1,8 +1,7 @@
 'use client';
 
 import { Percent, Plus, Shapes3 } from '@gravity-ui/icons';
-import { Button, toast } from '@heroui/react';
-import { attempt, promoCodesControllerRemove } from '@mela/api-client';
+import { Button } from '@heroui/react';
 import { PROMO_STATES } from '@mela/contracts';
 import type {
   Page,
@@ -11,13 +10,10 @@ import type {
   TicketTypeView,
   CurrencyCode,
 } from '@mela/contracts';
-import { formatCount } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { browserApi } from '../../lib/browser/browser-api';
-import { PROMO_STATE_LABELS } from '../../lib/labels/promo-labels';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { DataGrid } from '../../shared/data/data-grid';
 import { ListPage } from '../../shared/data/list-page';
@@ -27,13 +23,7 @@ import { ListToolbar, ToolbarLabel } from '../../shared/data/list-toolbar';
 import { promoCodeColumns } from './promo-code-columns';
 import { PromoCodeDrawer } from './promo-code-drawer';
 import { ListActions } from './promo-list-actions';
-
-const STATE_FILTER = {
-  param: 'state',
-  label: 'Filter by status',
-  allLabel: 'All statuses',
-  options: PROMO_STATES.map((value) => ({ value, label: PROMO_STATE_LABELS[value] })),
-};
+import { usePromoRemoval } from './use-promo-removal';
 
 export type PromoCodesManagerProps = {
   organizationId: string;
@@ -58,29 +48,13 @@ export function PromoCodesManager({
   canEdit,
   isFiltered,
 }: PromoCodesManagerProps) {
-  const router = useRouter();
+  const t = useTranslations('promotions');
+  const labels = useTranslations('promoLabels');
+  const remove = usePromoRemoval({ organizationId, eventId });
   const [editing, setEditing] = useState<{ promoCode?: PromoCodeView; isBatch?: boolean } | null>(
     null,
   );
   const [removing, setRemoving] = useState<PromoCodeView | null>(null);
-
-  async function remove({ id, code }: PromoCodeView): Promise<string | null> {
-    const result = await attempt(() =>
-      promoCodesControllerRemove({
-        client: browserApi,
-        path: { orgId: organizationId, eventId, promoCodeId: id },
-      }),
-    );
-
-    if (!result.ok) {
-      return result.message;
-    }
-
-    toast.success(`${code} deleted`);
-    router.refresh();
-
-    return null;
-  }
 
   const addCode = canEdit && (
     <>
@@ -91,7 +65,7 @@ export function PromoCodesManager({
         }}
       >
         <Shapes3 aria-hidden />
-        <ToolbarLabel>Generate codes</ToolbarLabel>
+        <ToolbarLabel>{t('generate')}</ToolbarLabel>
       </Button>
       <Button
         variant="secondary"
@@ -100,18 +74,25 @@ export function PromoCodesManager({
         }}
       >
         <Plus aria-hidden />
-        <ToolbarLabel>Add promo code</ToolbarLabel>
+        <ToolbarLabel>{t('add')}</ToolbarLabel>
       </Button>
     </>
   );
 
+  const stateFilter = {
+    param: 'state',
+    label: t('filterStatus'),
+    allLabel: t('allStatuses'),
+    options: PROMO_STATES.map((value) => ({ value, label: labels(`state.${value}`) })),
+  };
+
   const batchFilter = {
     param: 'batch',
-    label: 'Filter by batch',
-    allLabel: 'All batches',
+    label: t('filterBatch'),
+    allLabel: t('allBatches'),
     options: batches.map(({ name, codes }) => ({
       value: name,
-      label: `${name} (${formatCount(codes)})`,
+      label: t('batchOption', { name, count: codes }),
     })),
   };
 
@@ -124,19 +105,21 @@ export function PromoCodesManager({
     onRemove: (code) => {
       setRemoving(code);
     },
+    t,
+    labels,
   });
 
   return (
-    <ListPage aria-label="Promo codes">
+    <ListPage aria-label={t('region')}>
       {page.total === 0 && !isFiltered ? (
-        <EmptyState action={addCode} icon={Percent} size="lg" title="No promo codes yet">
-          Reward early supporters, or thank a partner with a discount.
+        <EmptyState action={addCode} icon={Percent} size="lg" title={t('empty')}>
+          {t('emptyHint')}
         </EmptyState>
       ) : (
         <ListScope>
           <ListToolbar
-            filters={batches.length > 0 ? [STATE_FILTER, batchFilter] : [STATE_FILTER]}
-            searchLabel="Search codes"
+            filters={batches.length > 0 ? [stateFilter, batchFilter] : [stateFilter]}
+            searchLabel={t('search')}
           >
             <ListActions canEdit={canEdit} eventId={eventId} organizationId={organizationId} />
             {addCode}
@@ -144,12 +127,12 @@ export function PromoCodesManager({
           <DataGrid
             columns={columns}
             empty={
-              <EmptyState isPlain icon={Percent} size="sm" title="No codes match">
-                Try another search or status.
+              <EmptyState isPlain icon={Percent} size="sm" title={t('noMatch')}>
+                {t('noMatchHint')}
               </EmptyState>
             }
             getRowId={({ id }) => id}
-            label="Promo codes"
+            label={t('gridLabel')}
             page={page}
             // Every other list in the dashboard opens its row, and a card that looks pressable
             // and does nothing is worse than one that does not. The row's own menu is a column on
@@ -180,9 +163,9 @@ export function PromoCodesManager({
       )}
       {removing && (
         <ConfirmDialog
-          body="Nobody has used this code, so nothing else changes."
-          confirm="Delete code"
-          title={`Delete ${removing.code}?`}
+          body={t('deleteBody')}
+          confirm={t('deleteConfirm')}
+          title={t('deleteTitle', { code: removing.code })}
           onClose={() => {
             setRemoving(null);
           }}

@@ -1,16 +1,21 @@
 import { Paragraph } from '@heroui/react';
+import { languageOf } from '@mela/contracts';
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 import type { Metadata } from 'next';
+import { getLocale } from 'next-intl/server';
 
 import {
   bullets,
   LegalDocument,
   LegalLink,
   text,
+  type LegalContent,
   type LegalSection,
 } from '../../../components/legal/legal-document';
+import { ORGANISER_TERMS_NE } from '../../../components/legal/organiser-terms-ne';
 import { gbp } from '../../../components/marketing/gbp';
 import { LEGAL } from '../../../lib/legal';
+import { pageAddresses } from '../../../lib/page-alternates';
 
 const { percentBp, fixedMinor, capMinor } = STANDARD_FEE_SCHEDULE;
 /** Taken from the code that charges it, so the terms can't quote a fee we don't take. */
@@ -19,14 +24,6 @@ const EXAMPLE = gbp(
   quoteTicket(2_000, 'PASS_ON', STANDARD_FEE_SCHEDULE).buyerPaysMinor -
     quoteTicket(2_000, 'PASS_ON', STANDARD_FEE_SCHEDULE).organiserReceivesMinor,
 );
-
-export const metadata: Metadata = {
-  title: 'Organiser terms',
-  description:
-    'The agreement between Mela and an organiser selling tickets through it: what we each do, what we charge, and how it ends.',
-  alternates: { canonical: '/organiser-terms' },
-  openGraph: { url: '/organiser-terms' },
-};
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -205,13 +202,29 @@ const SECTIONS: readonly LegalSection[] = [
   },
 ];
 
-export default function OrganiserTermsPage() {
+const ENGLISH: LegalContent = {
+  title: 'Organiser terms',
+  description:
+    'The agreement between Mela and an organiser selling tickets through it: what we each do, what we charge, and how it ends.',
+  summary:
+    'The agreement between Mela and an organiser selling tickets through it. You are the seller; we are the ticketing.',
+  sections: SECTIONS,
+};
+
+const contentIn = (locale: string) => (languageOf(locale) === 'ne' ? ORGANISER_TERMS_NE : ENGLISH);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const { title, description } = contentIn(locale);
+
+  return { title, description, ...pageAddresses('/organiser-terms', locale) };
+}
+
+export default async function OrganiserTermsPage() {
+  const { title, summary, sections } = contentIn(await getLocale());
+
   return (
-    <LegalDocument
-      sections={SECTIONS}
-      summary="The agreement between Mela and an organiser selling tickets through it. You are the seller; we are the ticketing."
-      title="Organiser terms"
-    >
+    <LegalDocument path="/organiser-terms" sections={sections} summary={summary} title={title}>
       {LEGAL.entityDetails && (
         <Paragraph size="sm" className="text-muted">
           {LEGAL.entityDetails}

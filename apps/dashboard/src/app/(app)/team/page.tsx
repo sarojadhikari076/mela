@@ -1,9 +1,6 @@
-import {
-  listMembersQuerySchema,
-  ORGANIZATION_ROLE_LABELS,
-  ORGANIZATION_ROLES,
-} from '@mela/contracts';
+import { listMembersQuerySchema, ORGANIZATION_ROLES } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { InviteButton } from '../../../components/team/invite-button';
 import { MembersTable } from '../../../components/team/members-table';
@@ -16,35 +13,38 @@ import { ListToolbar } from '../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Team · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('team');
 
-const TITLE = 'Team';
-const DESCRIPTION = 'Choose who can help run your events.';
-
-const ROLE_FILTER = {
-  param: 'role',
-  label: 'Filter by role',
-  allLabel: 'All roles',
-  options: ORGANIZATION_ROLES.map((value) => ({ value, label: ORGANIZATION_ROLE_LABELS[value] })),
-};
+  return { title: `${t('title')} · Mela` };
+}
 
 export type TeamPageProps = {
   searchParams: Promise<ListQuery>;
 };
 
 export default async function TeamPage({ searchParams }: TeamPageProps) {
+  const t = await getTranslations('team');
+  const roles = await getTranslations('roles');
   const organization = await getActiveMembership();
   const query = readListParams(listMembersQuerySchema, await searchParams);
   const [members, invitations] = organization
     ? await Promise.all([getMembers(organization.id, query), getInvitations(organization.id)])
     : [null, null];
 
+  const roleFilter = {
+    param: 'role',
+    label: t('filterLabel'),
+    allLabel: t('allRoles'),
+    options: ORGANIZATION_ROLES.map((value) => ({ value, label: roles(value) })),
+  };
+
   if (!organization || !members) {
     return (
       <ForbiddenSection
-        description={DESCRIPTION}
-        emptyTitle="Only owners and admins can see the team"
-        title={TITLE}
+        description={t('description')}
+        emptyTitle={t('forbidden')}
+        title={t('title')}
       />
     );
   }
@@ -53,14 +53,14 @@ export default async function TeamPage({ searchParams }: TeamPageProps) {
     <ListPage>
       <PageHeader
         actions={<InviteButton actorRole={organization.role} organizationId={organization.id} />}
-        description={DESCRIPTION}
-        title={TITLE}
+        description={t('description')}
+        title={t('title')}
       />
       {invitations && invitations.length > 0 && (
         <PendingInvitations invitations={invitations} organizationId={organization.id} />
       )}
       <ListScope>
-        <ListToolbar filters={[ROLE_FILTER]} searchLabel="Search names and emails" />
+        <ListToolbar filters={[roleFilter]} searchLabel={t('search')} />
         <MembersTable
           actorRole={organization.role}
           organizationId={organization.id}

@@ -1,6 +1,7 @@
 'use client';
 
 import { Autocomplete, FieldError, Label, ListBox, SearchField, useFilter } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone').map((id) => ({
@@ -19,6 +20,7 @@ export function TimezoneField<Values extends FieldValues>({
   name,
   isDisabled,
 }: TimezoneFieldProps<Values>) {
+  const t = useTranslations('form');
   const { contains } = useFilter({ sensitivity: 'base' });
 
   return (
@@ -39,7 +41,7 @@ export function TimezoneField<Values extends FieldValues>({
             }
           }}
         >
-          <Label>Timezone</Label>
+          <Label>{t('timezone')}</Label>
           <Autocomplete.Trigger>
             <Autocomplete.Value />
             <Autocomplete.Indicator />
@@ -47,13 +49,13 @@ export function TimezoneField<Values extends FieldValues>({
           <FieldError>{fieldState.error?.message}</FieldError>
           <Autocomplete.Popover>
             <Autocomplete.Filter filter={contains}>
-              <SearchField aria-label="Search timezones" autoFocus>
+              <SearchField aria-label={t('searchTimezones')} autoFocus>
                 <SearchField.Group>
                   <SearchField.SearchIcon />
-                  <SearchField.Input placeholder="Search timezones" />
+                  <SearchField.Input placeholder={t('searchTimezones')} />
                 </SearchField.Group>
               </SearchField>
-              <ListBox aria-label="Timezones" items={TIME_ZONES}>
+              <ListBox aria-label={t('timezones')} items={TIME_ZONES}>
                 {(zone: (typeof TIME_ZONES)[number]) => (
                   <ListBox.Item id={zone.id} textValue={zone.name}>
                     <Label>{zone.name}</Label>

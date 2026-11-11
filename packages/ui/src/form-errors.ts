@@ -46,10 +46,10 @@ function rewrite(errors: unknown, say: SayRefusal, path: string[]): unknown {
  * A resolver whose refusals are worded by `say`, because the shared schemas write English and a
  * page may be in Nepali (decisions 440 and 442). The values it accepts are untouched.
  */
-export function withFieldMessages<Values extends FieldValues>(
-  resolver: Resolver<Values>,
+export function withFieldMessages<Values extends FieldValues, Context = unknown, Output = Values>(
+  resolver: Resolver<Values, Context, Output>,
   say: SayRefusal,
-): Resolver<Values> {
+): Resolver<Values, Context, Output> {
   return async (...args) => {
     const result = await resolver(...args);
 

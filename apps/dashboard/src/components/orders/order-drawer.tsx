@@ -7,13 +7,15 @@ import {
   ordersControllerSensitiveAnswersOptions,
 } from '@mela/api-client/query';
 import { orderDetailSchema } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { formatDateTimeIn } from '@mela/i18n';
 import { SheetPanel, useFocusOnChange } from '@mela/ui';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 
 import { OrderActions } from './order-actions';
 import { OrderAttendeeForm } from './order-attendee-form';
@@ -61,8 +63,10 @@ export function useOpenOrder() {
 }
 
 function DrawerSkeleton() {
+  const t = useTranslations('orderDrawer');
+
   return (
-    <div aria-busy="true" aria-label="Loading order" className="flex flex-col gap-4" role="status">
+    <div aria-busy="true" aria-label={t('loading')} className="flex flex-col gap-4" role="status">
       <Skeleton className="h-24 rounded-md" />
       <Skeleton className="h-20 rounded-md" />
       <Skeleton className="h-40 rounded-md" />
@@ -72,12 +76,6 @@ function DrawerSkeleton() {
 }
 
 type View = 'details' | 'refund' | 'buyer' | 'attendee';
-
-const VIEW_TITLES: Record<Exclude<View, 'details'>, string> = {
-  refund: 'Refund',
-  buyer: 'Edit buyer',
-  attendee: 'Ticket holder',
-};
 
 export type OrderDrawerProps = {
   organizationId: string;
@@ -95,6 +93,10 @@ export function OrderDrawer({
   canRefund,
   onClose,
 }: OrderDrawerProps) {
+  const t = useTranslations('orderDrawer');
+  const tCommon = useTranslations('common');
+  const language = useLocale();
+  const sayProblem = useProblem();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [view, setView] = useState<View>('details');
@@ -129,11 +131,7 @@ export function OrderDrawer({
   const ticket = order?.tickets.find(({ id }) => id === ticketId);
   const failure = found.error === null ? null : problemOf(found.error);
   const problem =
-    failure === null
-      ? null
-      : failure.status === 404
-        ? 'This order can’t be found.'
-        : failure.message;
+    failure === null ? null : failure.status === 404 ? t('notFound') : sayProblem(failure);
 
   /**
    * The list behind can show a status that just changed, so it's read again too. The drawer's own
@@ -151,16 +149,21 @@ export function OrderDrawer({
   }
 
   return (
-    <SheetPanel label={order ? `Order ${order.code}` : 'Order'} width="md" onClose={onClose}>
+    <SheetPanel
+      label={order ? t('orderCode', { code: order.code }) : t('order')}
+      width="md"
+      onClose={onClose}
+    >
       <SheetHeader>
         <SheetHeading ref={heading} className="outline-none" tabIndex={-1}>
           {view === 'details'
-            ? (order?.code ?? 'Order')
-            : `${VIEW_TITLES[view]} ${order?.code ?? ''}`}
+            ? (order?.code ?? t('order'))
+            : t(`view.${view}`, { code: order?.code ?? '' })}
         </SheetHeading>
         {order && (
           <Paragraph size="sm" className="text-muted">
-            {order.eventName}, {formatDateTime(order.paidAt, { timeZone: order.timezone })}
+            {order.eventName},{' '}
+            {formatDateTimeIn(order.paidAt, { timeZone: order.timezone, language })}
           </Paragraph>
         )}
         {order && view === 'details' && (
@@ -191,7 +194,7 @@ export function OrderDrawer({
                 void found.refetch();
               }}
             >
-              Try again
+              {tCommon('tryAgain')}
             </Button>
           </div>
         ) : order && view === 'refund' ? (

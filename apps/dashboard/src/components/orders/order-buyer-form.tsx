@@ -11,15 +11,18 @@ import {
   updateOrderBuyerSchema,
 } from '@mela/contracts';
 import { FormTextField, Problem } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
+import { useResolver } from '../../lib/browser/use-resolver';
 
 type BuyerFields = z.input<typeof updateOrderBuyerSchema>;
 
-const CONFLICT = 'Someone else changed this order. Close this and open it again.';
+const RESOLVER = zodResolver(updateOrderBuyerSchema);
 
 export type OrderBuyerFormProps = {
   organizationId: string;
@@ -30,13 +33,16 @@ export type OrderBuyerFormProps = {
 
 /** A fix to who bought this. The tickets, prices and answers stay exactly as they were. */
 export function OrderBuyerForm({ organizationId, order, onDone, onBack }: OrderBuyerFormProps) {
+  const t = useTranslations('orderForm');
+  const tCommon = useTranslations('common');
+  const sayProblem = useProblem();
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<BuyerFields, unknown, UpdateOrderBuyer>({
-    resolver: zodResolver(updateOrderBuyerSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: {
       ...splitName(order.buyerName),
       email: order.email,
@@ -61,25 +67,30 @@ export function OrderBuyerForm({ organizationId, order, onDone, onBack }: OrderB
     if (!result.ok) {
       // The version went out of date while this was open, so saving would write over whoever got
       // there first. The API refuses it, and this says so instead of showing its bare words.
-      setProblem(result.status === 409 ? CONFLICT : result.message);
+      setProblem(result.status === 409 ? t('conflict') : sayProblem(result));
       return;
     }
 
-    toast.success('Buyer details saved');
+    toast.success(t('buyerSaved'));
     onDone(orderDetailSchema.parse(result.data));
   });
 
   return (
     <Form className="flex flex-col gap-4" onSubmit={(event) => void save(event)}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormTextField autoComplete="off" control={control} label="First name" name="firstName" />
-        <FormTextField autoComplete="off" control={control} label="Last name" name="lastName" />
+        <FormTextField
+          autoComplete="off"
+          control={control}
+          label={t('firstName')}
+          name="firstName"
+        />
+        <FormTextField autoComplete="off" control={control} label={t('lastName')} name="lastName" />
       </div>
       <FormTextField
         autoComplete="off"
         control={control}
-        description="Their next email goes here. Links already sent keep working."
-        label="Email"
+        description={t('buyerEmailHint')}
+        label={t('email')}
         name="email"
         type="email"
       />
@@ -87,21 +98,21 @@ export function OrderBuyerForm({ organizationId, order, onDone, onBack }: OrderB
         autoComplete="off"
         control={control}
         isRequired={false}
-        label="Phone"
+        label={t('phone')}
         name="phone"
       />
       <FormTextField
         autoComplete="off"
         control={control}
         isRequired={false}
-        label="Address"
+        label={t('address')}
         name="addressLine1"
       />
       <FormTextField
         autoComplete="off"
         control={control}
         isRequired={false}
-        label="Address line 2"
+        label={t('address2')}
         name="addressLine2"
       />
       <div className="grid gap-4 sm:grid-cols-3">
@@ -109,32 +120,32 @@ export function OrderBuyerForm({ organizationId, order, onDone, onBack }: OrderB
           autoComplete="off"
           control={control}
           isRequired={false}
-          label="Town or city"
+          label={t('city')}
           name="city"
         />
         <FormTextField
           autoComplete="off"
           control={control}
           isRequired={false}
-          label="Postcode"
+          label={t('postcode')}
           name="postcode"
         />
         <FormTextField
           autoComplete="off"
           control={control}
-          description="Like GB"
+          description={t('countryHint')}
           isRequired={false}
-          label="Country"
+          label={t('country')}
           name="country"
         />
       </div>
       {problem && <Problem message={problem} />}
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onPress={onBack}>
-          Back
+          {tCommon('back')}
         </Button>
         <Button isPending={isSubmitting} type="submit">
-          Save details
+          {t('saveDetails')}
         </Button>
       </div>
     </Form>

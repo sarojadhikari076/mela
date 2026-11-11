@@ -1,10 +1,13 @@
 import { Skeleton } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 
 export default function Loading() {
+  const t = useTranslations('tickets');
+
   return (
     <main
       aria-busy="true"
-      aria-label="Loading"
+      aria-label={t('loading')}
       className="mx-auto flex w-full max-w-site flex-col gap-8 px-4 py-6 sm:px-8 sm:py-10"
       role="status"
     >

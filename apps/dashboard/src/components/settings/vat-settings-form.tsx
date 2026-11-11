@@ -15,28 +15,20 @@ import { formatMoney } from '@mela/i18n';
 import { calculatePrice, money, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 
 const CURRENCY = DEFAULT_CURRENCY;
 const EXAMPLE_PRICE_MINOR = 2400;
 const DEFAULT_RATE_BP = VAT_RATES_BP[0];
-
-const RATE_LABELS: Record<VatSettings['vatRateBp'], string> = {
-  2000: 'Standard, 20%',
-  500: 'Reduced, 5%',
-  0: 'Zero, 0%',
-};
-
-const RATE_OPTIONS = VAT_RATES_BP.map((rate) => ({
-  value: String(rate),
-  label: RATE_LABELS[rate],
-}));
 
 const vatFormSchema = z
   .object({ isRegistered: z.boolean(), vatNumber: z.string(), vatRateBp: z.string() })
@@ -51,6 +43,8 @@ const vatFormSchema = z
       });
     }
   });
+
+const RESOLVER = zodResolver(vatFormSchema);
 
 type VatFormValues = z.infer<typeof vatFormSchema>;
 
@@ -70,7 +64,9 @@ function toInput({ isRegistered, vatNumber, vatRateBp }: VatFormValues): VatSett
     : { vatNumber: null, vatRateBp: 0 };
 }
 
-function vatExample(vatRateBp: string): string {
+type VatWords = ReturnType<typeof useTranslations<'settings.vat'>>;
+
+function vatExample(vatRateBp: string, t: VatWords): string {
   const display = (amountMinor: number) => formatMoney(money(amountMinor, CURRENCY));
   const { vatMinor } = calculatePrice({
     lines: [{ unitPriceMinor: EXAMPLE_PRICE_MINOR, quantity: 1 }],
@@ -80,7 +76,7 @@ function vatExample(vatRateBp: string): string {
     vatRateBp: Number(vatRateBp),
   });
 
-  return `Your prices include VAT, so a ${display(EXAMPLE_PRICE_MINOR)} ticket contains ${display(vatMinor)} of it. Reports show that figure, and each order keeps the rate it was sold at.`;
+  return t('example', { price: display(EXAMPLE_PRICE_MINOR), vat: display(vatMinor) });
 }
 
 export type VatSettingsFormProps = {
@@ -90,23 +86,30 @@ export type VatSettingsFormProps = {
 };
 
 export function VatSettingsForm({ organizationId, settings, canEdit }: VatSettingsFormProps) {
+  const t = useTranslations('settings.vat');
+  const sayProblem = useProblem();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState, reset } = useForm<VatFormValues>({
-    resolver: zodResolver(vatFormSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: toFormValues(settings),
     mode: 'onTouched',
   });
   const isRegistered = useWatch({ control, name: 'isRegistered' });
   const vatRateBp = useWatch({ control, name: 'vatRateBp' });
 
+  const rateOptions = VAT_RATES_BP.map((rate) => ({
+    value: String(rate),
+    label: t(`rates.${rate}`),
+  }));
+
   if (!canEdit) {
     return (
       <Paragraph size="sm">
         {settings.vatNumber === null
-          ? 'Not VAT registered.'
-          : `VAT registered as ${settings.vatNumber}, at ${String(settings.vatRateBp / 100)}%.`}{' '}
-        <span className="text-muted">Only owners and admins can change this.</span>
+          ? t('notRegistered')
+          : t('registered', { number: settings.vatNumber, rate: settings.vatRateBp / 100 })}{' '}
+        <span className="text-muted">{t('ownersOnly')}</span>
       </Paragraph>
     );
   }
@@ -123,13 +126,13 @@ export function VatSettingsForm({ organizationId, settings, canEdit }: VatSettin
     );
 
     if (!result.ok) {
-      setFormError(result.message);
+      setFormError(sayProblem(result));
       return;
     }
 
     // Shows the number as it was stored, not as it was typed.
     reset(toFormValues(vatSettingsSchema.parse(result.data)));
-    toast.success('VAT settings saved');
+    toast.success(t('saved'));
     router.refresh();
   }
 
@@ -143,18 +146,18 @@ export function VatSettingsForm({ organizationId, settings, canEdit }: VatSettin
       <FormSwitch
         control={control}
         name="isRegistered"
-        label="We're VAT registered"
-        description="Turn this on once HMRC has given you a VAT number. Your accountant can confirm the rate."
+        label={t('registeredLabel')}
+        description={t('registeredDescription')}
       />
       {isRegistered && (
         <>
-          <FormTextField control={control} name="vatNumber" label="VAT number" />
+          <FormTextField control={control} name="vatNumber" label={t('number')} />
           <FormSelectField
             control={control}
             name="vatRateBp"
-            label="VAT rate"
-            description={vatExample(vatRateBp)}
-            options={RATE_OPTIONS}
+            label={t('rate')}
+            description={vatExample(vatRateBp, t)}
+            options={rateOptions}
           />
         </>
       )}
@@ -164,7 +167,7 @@ export function VatSettingsForm({ organizationId, settings, canEdit }: VatSettin
         type="submit"
         isPending={formState.isSubmitting}
       >
-        Save VAT settings
+        {t('submit')}
       </PendingButton>
     </Form>
   );

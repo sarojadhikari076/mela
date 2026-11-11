@@ -1,37 +1,28 @@
 'use client';
 
-import { Button } from '@heroui/react';
-import { StatusScreen, type ErrorBoundaryProps } from '@mela/ui';
+import { ErrorScreen, type ErrorBoundaryProps } from '@mela/ui';
 import { useRouter } from 'next/navigation';
-import { startTransition, useEffect } from 'react';
+import { startTransition } from 'react';
+import { useTranslations } from 'use-intl';
 
 /** At a gate, in the dark, with a queue waiting: say what to do and nothing else. */
 export default function ErrorPage({ error, reset }: ErrorBoundaryProps) {
+  const t = useTranslations('error');
   const router = useRouter();
 
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-
   return (
-    <StatusScreen
-      id="main"
-      actions={
-        <Button
-          onPress={() => {
-            startTransition(() => {
-              router.refresh();
-              reset();
-            });
-          }}
-        >
-          Try again
-        </Button>
-      }
-      code="500"
-      title="The scanner stopped"
+    <ErrorScreen
+      error={error}
+      retry={t('retry')}
+      title={t('title')}
+      onRetry={() => {
+        startTransition(() => {
+          router.refresh();
+          reset();
+        });
+      }}
     >
-      Nothing you scanned is lost. Try again, and sign in again if it keeps happening.
-    </StatusScreen>
+      {t('body')}
+    </ErrorScreen>
   );
 }

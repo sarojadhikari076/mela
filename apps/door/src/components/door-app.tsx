@@ -2,6 +2,7 @@
 
 import { Spinner } from '@heroui/react';
 import { useState } from 'react';
+import { useTranslations } from 'use-intl';
 
 import { unsentScans, useSession, type ScannableEvent } from '../lib/use-session';
 
@@ -38,6 +39,7 @@ function savePlace(place: Place | null): void {
 
 /** Sign in, choose an event and a gate, then scan. */
 export function DoorApp() {
+  const t = useTranslations('events');
   const { session, events, eventsProblem, signIn, signOut, expire } = useSession();
   // Read once. The server has no storage and renders the spinner, so the two never differ.
   const [place, setPlace] = useState<Place | null>(savedPlace);
@@ -51,7 +53,7 @@ export function DoorApp() {
   if (session.kind === 'loading') {
     return (
       <main className="flex flex-1 items-center justify-center" id="main">
-        <Spinner aria-label="Starting" size="lg" />
+        <Spinner aria-label={t('starting')} size="lg" />
       </main>
     );
   }

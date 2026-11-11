@@ -21,16 +21,18 @@ import {
   type LogIssueInput,
 } from '@mela/contracts';
 import { FormTextField, Problem, SheetPanel } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 
-import { ISSUE_KIND_LABELS } from './issue-labels';
-
 const FORM_ID = 'log-issue-form';
-const KIND_OPTIONS = ISSUE_KINDS.map((value) => ({ value, label: ISSUE_KIND_LABELS[value] }));
+
+const RESOLVER = zodResolver(logIssueSchema);
 
 export type LogIssueDrawerProps = {
   organizationId: string;
@@ -41,13 +43,17 @@ export type LogIssueDrawerProps = {
 
 /** Something handed in at the information point, or anything the team notices itself. */
 export function LogIssueDrawer({ organizationId, eventId, onClose, onSaved }: LogIssueDrawerProps) {
+  const t = useTranslations('issue.log');
+  const tIssue = useTranslations('issue');
+  const tCommon = useTranslations('common');
+  const sayProblem = useProblem();
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<LogIssueInput, unknown, LogIssue>({
-    resolver: zodResolver(logIssueSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { kind: 'FOUND_ITEM', summary: '', details: '', item: '', location: '' },
   });
 
@@ -59,42 +65,41 @@ export function LogIssueDrawer({ organizationId, eventId, onClose, onSaved }: Lo
     );
 
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(sayProblem(result));
       return;
     }
 
     const issue = issueDetailSchema.parse(result.data);
 
-    toast.success(`Logged as ${issue.reference}`);
+    toast.success(t('logged', { reference: issue.reference }));
     onSaved(issue.id);
   });
 
   return (
-    <SheetPanel label="Log an item or problem" width="sm" onClose={onClose}>
+    <SheetPanel label={t('title')} width="sm" onClose={onClose}>
       <SheetHeader>
-        <SheetHeading>Log an item or problem</SheetHeading>
+        <SheetHeading>{t('title')}</SheetHeading>
       </SheetHeader>
       <SheetBody>
         <Form className="flex flex-col gap-4" id={FORM_ID} onSubmit={(event) => void save(event)}>
           <Paragraph size="sm" className="text-muted">
-            For something handed in, or a problem the team spotted. Then match it to a lost report
-            from its drawer.
+            {t('intro')}
           </Paragraph>
           <FormSelectField
             control={control}
-            label="What is it?"
+            label={t('kind')}
             name="kind"
-            options={KIND_OPTIONS}
+            options={ISSUE_KINDS.map((value) => ({ value, label: tIssue(`kind.${value}`) }))}
           />
           <FormTextField
             control={control}
-            description="Such as “Blue rucksack handed in at the bar”."
-            label="Summary"
+            description={t('summaryHint')}
+            label={t('summary')}
             name="summary"
           />
-          <FormTextField control={control} label="Item" name="item" />
-          <FormTextField control={control} label="Where" name="location" />
-          <FormTextField multiline control={control} label="Details" name="details" />
+          <FormTextField control={control} label={t('item')} name="item" />
+          <FormTextField control={control} label={t('where')} name="location" />
+          <FormTextField multiline control={control} label={t('details')} name="details" />
         </Form>
       </SheetBody>
       <SheetFooter className="flex-col items-stretch">
@@ -103,10 +108,10 @@ export function LogIssueDrawer({ organizationId, eventId, onClose, onSaved }: Lo
         <div className="flex justify-end gap-2">
           {/* Through the sheet's own close, so Cancel animates out like every other way out. */}
           <SheetClose>
-            <Button variant="tertiary">Cancel</Button>
+            <Button variant="tertiary">{tCommon('cancel')}</Button>
           </SheetClose>
           <Button form={FORM_ID} isPending={isSubmitting} type="submit">
-            Log it
+            {t('submit')}
           </Button>
         </div>
       </SheetFooter>

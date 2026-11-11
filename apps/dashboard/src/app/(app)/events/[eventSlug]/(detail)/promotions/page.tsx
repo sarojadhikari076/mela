@@ -1,5 +1,6 @@
 import { listPromoCodesQuerySchema, roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { PromoCodesManager } from '../../../../../../components/promotions/promo-codes-manager';
 import { readListParams } from '../../../../../../lib/list-params';
@@ -11,7 +12,11 @@ import {
 } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Promotions · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('promotions');
+
+  return { title: `${t('metaTitle')} · Mela` };
+}
 
 export default async function EventPromotionsPage({ params, searchParams }: EventListRouteProps) {
   const { eventSlug } = await params;
@@ -26,12 +31,14 @@ export default async function EventPromotionsPage({ params, searchParams }: Even
   ]);
 
   if (!codes) {
+    const t = await getTranslations('promotions');
+
     return (
       <ForbiddenSection
         headingLevel={2}
-        description="Discount codes for this event."
-        emptyTitle="Your role can't see promo codes"
-        title="Promotions"
+        description={t('forbiddenDescription')}
+        emptyTitle={t('forbiddenTitle')}
+        title={t('title')}
       />
     );
   }

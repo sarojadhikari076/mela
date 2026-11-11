@@ -4,12 +4,12 @@ import { toast } from '@heroui/react';
 import { attempt, guestsControllerConfirmImport, guestsControllerPreview } from '@mela/api-client';
 import { GUEST_IMPORT_MAX_BYTES, guestImportPreviewSchema } from '@mela/contracts';
 import { skipToken, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { UseFormGetValues } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
-
-import { plural } from './guest-import-preview';
+import { useProblem } from '../../lib/browser/use-problem';
 
 export type Choices = { ticketTypeId: string; sendEmail: boolean };
 type Upload = { name: string; text: string };
@@ -29,6 +29,8 @@ export function useGuestImport({
   getValues,
   onSaved,
 }: UseGuestImportArgs) {
+  const t = useTranslations('guest.import');
+  const sayProblem = useProblem();
   const path = { orgId: organizationId, eventId };
   const [upload, setUpload] = useState<Upload | null>(null);
   const [clientKey, setClientKey] = useState(() => crypto.randomUUID());
@@ -58,7 +60,7 @@ export function useGuestImport({
             );
 
             if (!result.ok) {
-              throw new Error(result.message);
+              throw new Error(sayProblem(result));
             }
 
             return guestImportPreviewSchema.parse(result.data);
@@ -73,7 +75,7 @@ export function useGuestImport({
 
     if (file.size > GUEST_IMPORT_MAX_BYTES) {
       setUpload(null);
-      setProblem('Keep the file under 512 KB, or split it in two.');
+      setProblem(t('tooLarge'));
       return;
     }
 
@@ -109,13 +111,11 @@ export function useGuestImport({
     setIsSaving(false);
 
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(sayProblem(result));
       return;
     }
 
-    const added = result.data?.guests ?? 0;
-
-    toast.success(`${plural(added, 'guest', 'guests')} added from ${upload.name}`);
+    toast.success(t('added', { count: result.data?.guests ?? 0, file: upload.name }));
     onSaved();
   }
 

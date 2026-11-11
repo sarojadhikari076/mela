@@ -3,6 +3,7 @@
 import { PersonPlus } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
 import type { OrganizationRole } from '@mela/contracts';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { InviteDialog } from './invite-dialog';
@@ -13,6 +14,7 @@ export type InviteButtonProps = {
 };
 
 export function InviteButton({ organizationId, actorRole }: InviteButtonProps) {
+  const t = useTranslations('team.invite');
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -23,7 +25,7 @@ export function InviteButton({ organizationId, actorRole }: InviteButtonProps) {
         }}
       >
         <PersonPlus aria-hidden />
-        Invite someone
+        {t('button')}
       </Button>
       {isOpen && (
         <InviteDialog

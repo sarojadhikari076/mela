@@ -1,21 +1,18 @@
+import { languageOf } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getLocale } from 'next-intl/server';
 
 import {
   bullets,
   LegalDocument,
   LegalLink,
   text,
+  type LegalContent,
   type LegalSection,
 } from '../../../components/legal/legal-document';
+import { PRIVACY_NE } from '../../../components/legal/privacy-ne';
 import { LEGAL } from '../../../lib/legal';
-
-export const metadata: Metadata = {
-  title: 'Privacy notice',
-  description:
-    'What Mela does with your personal information, who we share it with, how long we keep it, and the rights you have over it.',
-  alternates: { canonical: '/privacy' },
-  openGraph: { url: '/privacy' },
-};
+import { pageAddresses } from '../../../lib/page-alternates';
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -148,12 +145,26 @@ const SECTIONS: readonly LegalSection[] = [
   },
 ];
 
-export default function PrivacyPage() {
-  return (
-    <LegalDocument
-      sections={SECTIONS}
-      summary="What we do with your personal information, who sees it, how long we keep it, and what you can ask us for."
-      title="Privacy notice"
-    />
-  );
+const ENGLISH: LegalContent = {
+  title: 'Privacy notice',
+  description:
+    'What Mela does with your personal information, who we share it with, how long we keep it, and the rights you have over it.',
+  summary:
+    'What we do with your personal information, who sees it, how long we keep it, and what you can ask us for.',
+  sections: SECTIONS,
+};
+
+const contentIn = (locale: string) => (languageOf(locale) === 'ne' ? PRIVACY_NE : ENGLISH);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const { title, description } = contentIn(locale);
+
+  return { title, description, ...pageAddresses('/privacy', locale) };
+}
+
+export default async function PrivacyPage() {
+  const { title, summary, sections } = contentIn(await getLocale());
+
+  return <LegalDocument path="/privacy" sections={sections} summary={summary} title={title} />;
 }

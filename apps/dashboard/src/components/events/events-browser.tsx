@@ -3,10 +3,10 @@
 import { Calendar, LayoutCellsLarge, ListUl, Plus } from '@gravity-ui/icons';
 import { EVENT_STATUSES, type Page } from '@mela/contracts';
 import { EmptyState, Segmented } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 
 import { EVENTS_VIEW_COOKIE, type EventsView } from '../../lib/event-view';
-import { EVENT_STATUS_LABELS } from '../../lib/labels/event-status';
 import { ButtonLink } from '../../shared/button-link';
 import { DataGrid } from '../../shared/data/data-grid';
 import { ListPagination } from '../../shared/data/list-pagination';
@@ -18,28 +18,21 @@ import { eventColumns } from './event-columns';
 
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
-const STATUS_FILTER = {
-  param: 'status',
-  label: 'Filter by status',
-  allLabel: 'All events',
-  options: EVENT_STATUSES.map((value) => ({ value, label: EVENT_STATUS_LABELS[value] })),
-};
-
-const VIEW_OPTIONS = [
-  { id: 'cards', label: 'Card view', icon: LayoutCellsLarge },
-  { id: 'table', label: 'Table view', icon: ListUl },
-];
-
 export type ViewToggleProps = {
   view: EventsView;
   onChange: (next: EventsView) => void;
 };
 
 function ViewToggle({ view, onChange }: ViewToggleProps) {
+  const t = useTranslations('events');
+
   return (
     <Segmented
-      label="View"
-      options={VIEW_OPTIONS}
+      label={t('view')}
+      options={[
+        { id: 'cards', label: t('cardView'), icon: LayoutCellsLarge },
+        { id: 'table', label: t('tableView'), icon: ListUl },
+      ]}
       size="md"
       value={view}
       onChange={(next) => {
@@ -66,6 +59,15 @@ export function EventsBrowser({
 }: EventsBrowserProps) {
   const { isPending } = useList();
   const [view, setView] = useState(defaultView);
+  const t = useTranslations('events');
+  const labels = useTranslations('eventLabels');
+  const columnWords = useTranslations('events.columns');
+  const statusFilter = {
+    param: 'status',
+    label: t('filterStatus'),
+    allLabel: t('allEvents'),
+    options: EVENT_STATUSES.map((value) => ({ value, label: labels(`status.${value}`) })),
+  };
 
   function changeView(next: EventsView) {
     setView(next);
@@ -80,27 +82,25 @@ export function EventsBrowser({
   const createButton = canEdit && (
     <ButtonLink href="/events/new">
       <Plus aria-hidden />
-      Create event
+      {t('createEvent')}
     </ButtonLink>
   );
 
   const noResults: ReactNode = isFiltered ? (
-    <EmptyState icon={Calendar} title="No events match">
-      Try another search or status.
+    <EmptyState icon={Calendar} title={t('noMatch')}>
+      {t('noMatchHint')}
     </EmptyState>
   ) : (
-    <EmptyState action={createButton} icon={Calendar} size="lg" title="No events yet">
-      {canEdit
-        ? 'Create your first event to start selling tickets.'
-        : 'Events will appear here once someone creates one.'}
+    <EmptyState action={createButton} icon={Calendar} size="lg" title={t('noEvents')}>
+      {canEdit ? t('noEventsEditor') : t('noEventsViewer')}
     </EmptyState>
   );
 
-  const columns = eventColumns({ canEdit, showSales });
+  const columns = eventColumns({ canEdit, showSales, t: columnWords });
 
   return (
     <>
-      <ListToolbar filters={[STATUS_FILTER]} searchLabel="Search events">
+      <ListToolbar filters={[statusFilter]} searchLabel={t('search')}>
         <ViewToggle view={view} onChange={changeView} />
         {createButton}
       </ListToolbar>
@@ -124,7 +124,7 @@ export function EventsBrowser({
           defaultSort={{ column: 'startsAt', direction: 'asc' }}
           empty={noResults}
           getRowId={({ id }) => id}
-          label="Events"
+          label={t('gridLabel')}
           page={page}
           rowHref={eventHref}
         />

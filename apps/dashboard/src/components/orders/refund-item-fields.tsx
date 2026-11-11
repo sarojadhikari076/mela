@@ -2,6 +2,7 @@
 
 import { Checkbox, Input, Label, Paragraph, TextField } from '@heroui/react';
 import type { OrderDetail } from '@mela/contracts';
+import { useTranslations } from 'next-intl';
 import type { Dispatch, SetStateAction } from 'react';
 
 const ADMISSION = 'ADMISSION';
@@ -22,6 +23,7 @@ export function RefundItemFields({
   addOns,
   setAddOns,
 }: RefundItemFieldsProps) {
+  const t = useTranslations('orderRefund');
   const tickets = order.tickets.filter(
     ({ status, isRefunding }) => status === 'VALID' && !isRefunding,
   );
@@ -61,15 +63,13 @@ export function RefundItemFields({
             setAddOns((chosen) => ({ ...chosen, [id]: value }));
           }}
         >
-          <Label>
-            {name}, how many of {left}
-          </Label>
+          <Label>{t('howMany', { name, left })}</Label>
           <Input inputMode="numeric" />
         </TextField>
       ))}
       {tickets.length + extras.length === 0 && (
         <Paragraph size="sm" className="text-muted">
-          Everything on this order has been refunded.
+          {t('allRefunded')}
         </Paragraph>
       )}
     </div>

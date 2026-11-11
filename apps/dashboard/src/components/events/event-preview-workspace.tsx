@@ -2,7 +2,8 @@
 
 import { Card, Paragraph } from '@heroui/react';
 import type { BrandColorId, CategoryView, EventView, TicketTypeView } from '@mela/contracts';
-import { EventPage, EventTicketList, Segmented, type SegmentedOption } from '@mela/ui';
+import { EventPage, EventTicketList, Segmented } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { buildEventPage } from '../../lib/event-preview';
@@ -11,11 +12,6 @@ import { EventForm } from './event-form';
 import { toFormValues, type EventFormValues } from './event-form-values';
 
 type Pane = 'edit' | 'preview';
-
-const PANES: readonly SegmentedOption[] = [
-  { id: 'edit', label: 'Edit' },
-  { id: 'preview', label: 'Preview' },
-];
 
 export type EventPreviewWorkspaceProps = {
   organizationId: string;
@@ -40,6 +36,9 @@ export function EventPreviewWorkspace({
   organiser,
   brand,
 }: EventPreviewWorkspaceProps) {
+  const t = useTranslations('eventPreview');
+  const labels = useTranslations('eventLabels');
+  const language = useLocale();
   const saved = toFormValues(event);
   const [values, setValues] = useState<EventFormValues>(saved);
   const [pane, setPane] = useState<Pane>('preview');
@@ -51,6 +50,7 @@ export function EventPreviewWorkspace({
     categories,
     tickets,
     savedWhen: isDateUnchanged ? savedWhen : undefined,
+    words: { t, labels, language },
   });
 
   return (
@@ -67,8 +67,11 @@ export function EventPreviewWorkspace({
         // One choice of two, so a segmented control: the chosen pane is announced as pressed.
         <div className="flex @expanded/workspace:hidden">
           <Segmented
-            label="Show"
-            options={PANES}
+            label={t('show')}
+            options={[
+              { id: 'edit', label: t('edit') },
+              { id: 'preview', label: t('preview') },
+            ]}
             value={pane}
             onChange={(id) => {
               setPane(id as Pane);
@@ -98,12 +101,11 @@ export function EventPreviewWorkspace({
           </Card>
         )}
         <section
-          aria-label="Preview of your event page"
+          aria-label={t('region')}
           className={`min-w-0 flex-col gap-2 ${pane === 'preview' ? 'flex' : 'hidden @expanded/workspace:flex'}`}
         >
           <Paragraph size="sm" className="text-muted">
-            What buyers will see. Changes show here as you type, and only go live once they&apos;re
-            saved.
+            {t('hint')}
           </Paragraph>
           {/* Dark, like the storefront for a first-time buyer, whatever the dashboard's theme. */}
           <div className="dark overflow-hidden rounded-lg border border-border" data-theme="stage">
@@ -111,9 +113,17 @@ export function EventPreviewWorkspace({
               brand={brand}
               content={content}
               fromPrice={content.fromPrice}
+              labels={{
+                tickets: t('page.tickets'),
+                about: t('page.about'),
+                aboutRegion: t('page.aboutRegion'),
+                location: t('page.location'),
+                byline: t('page.byline', { organiser }),
+              }}
               tickets={
                 <EventTicketList
-                  footer="Tickets can't be bought from this preview."
+                  feesNote={t('feesNote')}
+                  footer={t('footer')}
                   sections={content.sections}
                 />
               }

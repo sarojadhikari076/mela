@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 export type FrameProps = {
@@ -22,13 +23,15 @@ export function Frame({ title, aside, children, className = '' }: FrameProps) {
 }
 
 export function LiveDot() {
+  const t = useTranslations('marketing.common');
+
   return (
     <span className="flex items-center gap-1.5 text-xs font-medium text-muted">
       <span aria-hidden className="relative flex size-2">
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />
         <span className="relative inline-flex size-2 rounded-full bg-success" />
       </span>
-      Live
+      {t('live')}
     </span>
   );
 }

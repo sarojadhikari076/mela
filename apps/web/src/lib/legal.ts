@@ -14,5 +14,13 @@ export const LEGAL = {
   privacyEmail: process.env.LEGAL_PRIVACY_EMAIL ?? 'privacy@melatickets.com',
 } as const;
 
-/** The date on every legal page. One date, so they can't claim different versions. */
-export const LEGAL_UPDATED = '6 November 2026';
+/** The day every legal page was last updated. One date, so they can't claim different versions. */
+export const LEGAL_UPDATED_ON = '2026-11-06';
+
+/** As an English page says it: "6 November 2026". */
+export const LEGAL_UPDATED = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(LEGAL_UPDATED_ON));

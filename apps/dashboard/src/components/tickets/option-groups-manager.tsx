@@ -20,43 +20,77 @@ import {
 } from '@mela/contracts';
 import { ConfirmSheet, EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { SectionHeader } from '../../shared/section-header';
 import { PageFill } from '../../shared/shell/page-fill';
 
 import { OptionGroupDrawer } from './option-group-drawer';
 import { OptionRow } from './option-row';
 
-const IN_USE = 'Some of this option is sold or held, so it can’t be removed.';
 const FROM_SCRATCH = 'scratch';
 
-export type AddOptionMenuProps = { onPick: (preset?: OptionGroupPreset) => void };
+type ManagerWords = ReturnType<typeof useTranslations<'options'>>;
 
-function AddOptionMenu({ onPick }: AddOptionMenuProps) {
+/** Each preset's words, by its English label, which is how the contracts name it. */
+const PRESET_KEYS = {
+  'T-shirt size': 'tshirt',
+  'Access requirements': 'access',
+  'Dietary needs': 'dietary',
+  'Vehicle registration': 'vehicle',
+} as const satisfies Record<(typeof OPTION_GROUP_PRESETS)[number]['label'], string>;
+
+/**
+ * The presets as the account reads them: the label, and the name and description they fill the
+ * form with. Choices stay as the contracts write them, since they are the organiser's to change.
+ */
+function presetsIn(t: ManagerWords): OptionGroupPreset[] {
+  return OPTION_GROUP_PRESETS.map((preset) => {
+    const key = PRESET_KEYS[preset.label];
+    const name = t(`presets.${key}`);
+
+    return {
+      ...preset,
+      label: name,
+      name,
+      description: key === 'access' ? t('presets.accessDescription') : preset.description,
+    };
+  });
+}
+
+export type AddOptionMenuProps = {
+  presets: readonly OptionGroupPreset[];
+  onPick: (preset?: OptionGroupPreset) => void;
+};
+
+function AddOptionMenu({ presets, onPick }: AddOptionMenuProps) {
+  const t = useTranslations('options');
+
   return (
     <DropdownRoot>
       <Button variant="secondary">
         <Plus aria-hidden />
-        Add option
+        {t('addOption')}
       </Button>
       <DropdownPopover>
         <DropdownMenu
-          aria-label="Add option"
+          aria-label={t('addOption')}
           onAction={(key) => {
-            onPick(OPTION_GROUP_PRESETS.find(({ label }) => label === key));
+            onPick(presets.find(({ label }) => label === key));
           }}
         >
           {[
-            ...OPTION_GROUP_PRESETS.map(({ label }) => (
+            ...presets.map(({ label }) => (
               <DropdownItem key={label} id={label} textValue={label}>
                 <Label>{label}</Label>
               </DropdownItem>
             )),
-            <DropdownItem key={FROM_SCRATCH} id={FROM_SCRATCH} textValue="Start from scratch">
+            <DropdownItem key={FROM_SCRATCH} id={FROM_SCRATCH} textValue={t('startFromScratch')}>
               <Pencil aria-hidden />
-              <Label>Start from scratch</Label>
+              <Label>{t('startFromScratch')}</Label>
             </DropdownItem>,
           ]}
         </DropdownMenu>
@@ -73,26 +107,23 @@ export type RemoveDialogProps = {
 
 function RemoveDialog({ group, onCancel, onConfirm }: RemoveDialogProps) {
   const count = group.ticketTypeIds.length;
+  const t = useTranslations('options');
 
   return (
     <ConfirmSheet
-      cancel="Cancel"
+      cancel={t('cancel')}
       confirm={
         <>
           <TrashBin aria-hidden />
-          Remove option
+          {t('removeOption')}
         </>
       }
       status="danger"
-      title={`Remove ${group.name}?`}
+      title={t('removeTitle', { name: group.name })}
       onClose={onCancel}
       onConfirm={onConfirm}
     >
-      <Paragraph size="sm">
-        {count === 0
-          ? 'Buyers won’t be asked this any more.'
-          : `It comes off ${String(count)} ${count === 1 ? 'ticket' : 'tickets'}, and buyers won’t be asked this any more.`}
-      </Paragraph>
+      <Paragraph size="sm">{count === 0 ? t('removeNone') : t('removeSome', { count })}</Paragraph>
     </ConfirmSheet>
   );
 }
@@ -121,6 +152,9 @@ export function OptionGroupsManager({
   const [panel, setPanel] = useState<Panel | null>(null);
   const [removing, setRemoving] = useState<OptionGroupView | null>(null);
   const names = new Map(Object.entries(ticketNames));
+  const t = useTranslations('options');
+  const presets = presetsIn(t);
+  const sayProblem = useProblem();
 
   async function remove(group: OptionGroupView) {
     setRemoving(null);
@@ -133,28 +167,29 @@ export function OptionGroupsManager({
     );
 
     if (result.ok) {
-      toast.success('Option removed');
+      toast.success(t('removed'));
       router.refresh();
     } else {
-      toast.danger(result.code === 'POOL_CAPACITY_TOO_LOW' ? IN_USE : result.message);
+      toast.danger(result.code === 'POOL_CAPACITY_TOO_LOW' ? t('inUse') : sayProblem(result));
     }
   }
 
   return (
-    <PageFill aria-label="Options" role="region">
+    <PageFill aria-label={t('title')} role="region">
       <SectionHeader
         action={
           canEdit &&
           groups.length > 0 && (
             <AddOptionMenu
+              presets={presets}
               onPick={(preset) => {
                 setPanel({ preset });
               }}
             />
           )
         }
-        description="What you ask buyers, like a size or access needs. Create an option once, then pick it on each ticket that needs it."
-        title="Options"
+        description={t('description')}
+        title={t('title')}
       />
 
       {groups.length === 0 ? (
@@ -162,11 +197,11 @@ export function OptionGroupsManager({
           isFill
           headingLevel="h3"
           icon={Sliders}
-          title="No options yet"
+          title={t('noOptions')}
           action={
             canEdit && (
               <>
-                {OPTION_GROUP_PRESETS.map((preset) => (
+                {presets.map((preset) => (
                   <Button
                     key={preset.label}
                     variant="secondary"
@@ -184,15 +219,13 @@ export function OptionGroupsManager({
                   }}
                 >
                   <Pencil aria-hidden />
-                  Start from scratch
+                  {t('startFromScratch')}
                 </Button>
               </>
             )
           }
         >
-          {canEdit
-            ? 'Start from a common one, and change it to suit your event.'
-            : 'Options that buyers are asked will show here.'}
+          {canEdit ? t('startHint') : t('viewerHint')}
         </EmptyState>
       ) : (
         // The title and its action stay put and only the list scrolls, as the ticket board does.

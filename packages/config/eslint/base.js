@@ -273,8 +273,9 @@ export const base = defineConfig(
   },
   {
     // A React error boundary runs in the browser, where there is no pino to send to and no Sentry
-    // SDK (decision 301), and Next.js documents this very line.
-    files: ['**/error.tsx', '**/global-error.tsx'],
+    // SDK (decision 301), and Next.js documents this very line. `error-screen.tsx` is the screen
+    // every app's boundary shares, so the logging lives there once.
+    files: ['**/error.tsx', '**/global-error.tsx', '**/error-screen.tsx'],
     rules: { 'no-console': ['error', { allow: ['error'] }] },
   },
   {

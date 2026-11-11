@@ -1,1 +1,272 @@
-{}
+{
+  "settings": {
+    "title": "Settings",
+    "description": "Your organisation's details.",
+    "tabs": {
+      "label": "Settings",
+      "general": "General",
+      "payouts": "Payouts",
+      "vat": "VAT",
+      "system": "System"
+    },
+    "general": {
+      "title": "Organisation",
+      "name": "Name",
+      "currency": "Currency",
+      "webAddress": "Web address",
+      "yourRole": "Your role"
+    },
+    "name": {
+      "label": "Organisation name",
+      "description": "Buyers see this on the event page, in their ticket email and on the PDF. Changing it changes all of them.",
+      "submit": "Save name",
+      "saved": "Organisation renamed"
+    },
+    "currency": {
+      "label": "Currency",
+      "description": "New events sell in this, and a new Stripe account opens to pay out in it. Events you've already made keep their own.",
+      "submit": "Save currency",
+      "saved": "New events will sell in {currency}"
+    },
+    "brand": {
+      "label": "Brand colour",
+      "description": "Accents your event pages, your emails and this dashboard. Every colour here is checked for readability, so buyers can always read the button.",
+      "saved": "Brand colour set to {colour}",
+      "preview": "Preview",
+      "getTickets": "Get tickets",
+      "share": "Share",
+      "onSale": "On sale",
+      "link": "A link in a sentence",
+      "colours": {
+        "RED": "Red",
+        "ORANGE": "Orange",
+        "AMBER": "Amber",
+        "GREEN": "Green",
+        "TEAL": "Teal",
+        "BLUE": "Blue",
+        "INDIGO": "Indigo",
+        "VIOLET": "Violet",
+        "PINK": "Pink",
+        "SLATE": "Slate"
+      }
+    },
+    "payouts": {
+      "title": "Stripe payouts",
+      "unreachable": "We couldn't reach Stripe. Try again in a moment.",
+      "expired": "That Stripe link has expired. Choose Continue with Stripe for a new one.",
+      "notOffered": "Stripe doesn’t pay out in {currency}, so there is nothing to connect here. Rupee tickets are paid through Khalti or eSewa and collected by Mela, and paying you out in rupees comes next.",
+      "detailsSoon": "Stripe needs more details soon. Update them to keep selling.",
+      "notSetUp": "Stripe isn’t set up on this server yet, so nothing can be connected.",
+      "ownerOnly": "Only the organisation’s owner can change this.",
+      "updateDetails": "Update your details",
+      "status": {
+        "NOT_CONNECTED": {
+          "label": "Not connected",
+          "description": "Connect Stripe so ticket money reaches your bank account. Stripe checks your details, and Mela never sees your bank account or ID.",
+          "action": "Connect Stripe"
+        },
+        "ACTION_NEEDED": {
+          "label": "Needs your details",
+          "description": "Stripe needs a few more details before you can sell paid tickets.",
+          "action": "Continue with Stripe"
+        },
+        "IN_REVIEW": {
+          "label": "In review",
+          "description": "Stripe is checking your details. Come back to this page to see the result."
+        },
+        "ACTIVE": {
+          "label": "Active",
+          "description": "You can sell paid tickets. Buyers' payments go to your Stripe account."
+        },
+        "DISCONNECTED": {
+          "label": "Disconnected",
+          "description": "The Stripe account was closed or disconnected from Mela, so paid tickets can't be sold. Connecting again sets up a new account. Earlier orders stay with the old one.",
+          "action": "Connect Stripe again"
+        }
+      }
+    },
+    "vat": {
+      "title": "VAT",
+      "notRegistered": "Not VAT registered.",
+      "registered": "VAT registered as {number}, at {rate, number, count}%.",
+      "ownersOnly": "Only owners and admins can change this.",
+      "saved": "VAT settings saved",
+      "registeredLabel": "We're VAT registered",
+      "registeredDescription": "Turn this on once HMRC has given you a VAT number. Your accountant can confirm the rate.",
+      "number": "VAT number",
+      "rate": "VAT rate",
+      "example": "Your prices include VAT, so a {price} ticket contains {vat} of it. Reports show that figure, and each order keeps the rate it was sold at.",
+      "submit": "Save VAT settings",
+      "rates": {
+        "2000": "Standard, 20%",
+        "500": "Reduced, 5%",
+        "0": "Zero, 0%"
+      }
+    }
+  },
+  "team": {
+    "title": "Team",
+    "description": "Choose who can help run your events.",
+    "forbidden": "Only owners and admins can see the team",
+    "filterLabel": "Filter by role",
+    "allRoles": "All roles",
+    "search": "Search names and emails",
+    "keep": "Keep",
+    "roleHints": {
+      "admin": "Everything, including the team",
+      "event_manager": "Creates and edits events and tickets",
+      "finance": "Reads events, and will handle money",
+      "door_staff": "Reads events, and scans tickets"
+    },
+    "roleOption": "{role}: {hint}",
+    "invite": {
+      "button": "Invite someone",
+      "title": "Invite someone",
+      "email": "Email",
+      "role": "Role",
+      "submit": "Send invitation",
+      "sent": "Invitation sent to {email}"
+    },
+    "changeRole": {
+      "title": "Change {name}'s role",
+      "role": "Role",
+      "submit": "Save role",
+      "saved": "{name}'s role changed"
+    },
+    "members": {
+      "label": "Team members",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "actions": "Actions",
+      "actionsFor": "Actions for {name}",
+      "changeRole": "Change role",
+      "remove": "Remove from team",
+      "emptyTitle": "Nobody matches that search",
+      "emptyHint": "Try another name or role.",
+      "removed": "{name} was removed from the team",
+      "removeBody": "{name} loses access straight away. You can invite them again later.",
+      "removeTitle": "Remove {name}?"
+    },
+    "pending": {
+      "heading": "Pending invitations",
+      "invitedBy": "{role} · Invited by {name}",
+      "invitedByExpires": "{role} · Invited by {name} · Expires {date}",
+      "expired": "Expired",
+      "resend": "Resend",
+      "withdraw": "Withdraw",
+      "resent": "Sent a new invitation to {email}",
+      "withdrawn": "Invitation withdrawn",
+      "withdrawBody": "The link sent to {email} stops working straight away.",
+      "withdrawConfirm": "Withdraw invitation",
+      "withdrawTitle": "Withdraw this invitation?"
+    }
+  },
+  "invite": {
+    "metaTitle": "Your invitation",
+    "unreachable": "We couldn't reach the server. Check your connection and try again.",
+    "closed": {
+      "EXPIRED": "This invitation has expired. Ask whoever invited you to send a new one.",
+      "REVOKED": "This invitation was withdrawn. Ask your organisation’s owner if you still need access.",
+      "ACCEPTED": "This invitation has already been used."
+    },
+    "goHome": "Go to Mela",
+    "missingTitle": "We can't find that invitation",
+    "missingBody": "The link may be incomplete, or a newer invitation may have replaced it. Ask for a new one.",
+    "loading": "Loading your invitation",
+    "closedTitle": "This invitation has closed",
+    "join": "Join {organisation}",
+    "invitedYou": "{inviter} invited {email} to join as {role}.",
+    "signedInAs": "You're signed in as {email}. Sign out, then use {invitee}.",
+    "signOut": "Sign out",
+    "createAccount": "Create an account",
+    "haveAccount": "Already have one? <link>Sign in</link>"
+  },
+  "organisation": {
+    "metaTitle": "Create your organisation",
+    "heading": "Create your organisation",
+    "lead": "This is the name buyers see on your events and tickets.",
+    "backToDashboard": "Back to the dashboard",
+    "name": "Organisation name",
+    "webAddress": "Web address",
+    "webAddressHint": "How you're identified on Mela: {address}",
+    "webAddressPlaceholder": "your-name",
+    "slugTaken": "That web address is taken. Try another.",
+    "currency": "Currency",
+    "currencyChoose": "Choose a currency",
+    "currencyNepal": "Rupee tickets can be set up now. They go on sale when Nepal's wallets arrive, because Stripe doesn't pay out in Nepal.",
+    "currencyHint": "Your events sell in this, and Stripe pays you out in it, so choose the one your bank account is in. You can change it later for new events.",
+    "submit": "Create organisation"
+  },
+  "security": {
+    "metaTitle": "Security",
+    "back": "Dashboard",
+    "heading": "Security",
+    "lead": "How you sign in to Mela, for {email}.",
+    "blocked": "Set up two-step verification to carry on. Your role at {organisations} needs it, because it can move money or change the team.",
+    "and": " and ",
+    "cancel": "Cancel",
+    "password": {
+      "title": "Password",
+      "description": "Change it here if you think someone else knows it.",
+      "change": "Change",
+      "formLabel": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "newHint": "At least {count, number, count} characters.",
+      "again": "Type it again",
+      "note": "You stay signed in here. Every other device is signed out, and we email you to say it changed.",
+      "submit": "Change password",
+      "changed": "Password changed. Other devices are signed out.",
+      "linkSent": "We’ve emailed a link to {email}. Open it within 30 minutes to choose a password.",
+      "none": "You sign in with Google or Apple, so there’s no password yet. Add one to sign in without them. We email a link to {email} first, to check it’s you.",
+      "emailLink": "Email me a link"
+    },
+    "twoFactor": {
+      "title": "Two-step verification",
+      "description": "A code from your phone when you sign in with a password.",
+      "on": "On",
+      "needed": "Needed",
+      "off": "Off",
+      "needsApp": "Two-step verification needs an authenticator app.",
+      "turnedOff": "Two-step verification is off",
+      "turnedOn": "Two-step verification is on",
+      "providerOnly": "You sign in with Google or Apple, so they check it’s you. Turn on 2-step verification in that account to protect it.",
+      "enabled": "Signing in with your password also asks for a code from your authenticator app.",
+      "enabledRequired": "Your role needs it. If you turn it off, you’ll be asked to set it up again before you can carry on.",
+      "newCodes": "New backup codes",
+      "turnOff": "Turn off",
+      "intro": "Ask for a code from an app on your phone as well as your password, so a stolen password isn’t enough.",
+      "introRequired": "Owners, admins and finance can move money and change the team, so Mela asks for a code from an app on your phone as well as your password.",
+      "setUp": "Set up",
+      "continue": "Continue",
+      "makeCodes": "Make new codes",
+      "passwordLabel": "Your password",
+      "passwordHint": "So nobody at an unlocked computer can change this."
+    },
+    "scan": {
+      "step1": "Open an authenticator app, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy.",
+      "step2": "Scan this code, or type the key under it.",
+      "step3": "Enter the 6 digits it shows for Mela.",
+      "qrAlt": "QR code for your authenticator app",
+      "key": "Key, if you can’t scan",
+      "codeLabel": "Code from your authenticator app",
+      "submit": "Turn on"
+    },
+    "backup": {
+      "intro": "Keep these somewhere safe, away from your phone, such as a password manager. Each one signs you in once if you lose your phone. They won’t be shown again.",
+      "copy": "Copy",
+      "copied": "Codes copied",
+      "download": "Download",
+      "saved": "I’ve saved them"
+    },
+    "connected": {
+      "title": "Connected accounts",
+      "description": "Sign in with these as well as, or instead of, your password.",
+      "connected": "Connected",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "disconnected": "{provider} disconnected"
+    }
+  }
+}

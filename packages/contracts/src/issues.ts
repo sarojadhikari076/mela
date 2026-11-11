@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { phoneSchema } from './checkout.js';
+import { LANGUAGES } from './languages.js';
 import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
@@ -103,6 +104,8 @@ export const reportIssueSchema = z.strictObject({
     .toLowerCase()
     .pipe(z.email('Enter an email address, like you@example.com')),
   phone: z.union([z.literal(''), phoneSchema]).default(''),
+  /** The page's, which every email about the report is written in (decision 441). */
+  language: z.enum(LANGUAGES).optional(),
   /** With x-order-token, links the report to the reporter's order. */
   orderCode: z
     .string()

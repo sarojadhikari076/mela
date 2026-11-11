@@ -2,6 +2,7 @@ import { Persons } from '@gravity-ui/icons';
 import { listAttendeesQuerySchema, roleCan } from '@mela/contracts';
 import { EmptyState } from '@mela/ui';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import {
   AttendeesDownload,
@@ -15,12 +16,14 @@ import { ListScope } from '../../../../../../shared/data/list-scope';
 import { ListToolbar } from '../../../../../../shared/data/list-toolbar';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Attendees · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('attendee');
 
-const TITLE = 'Attendees';
-const DESCRIPTION = 'Everyone with a ticket to this event.';
+  return { title: `${t('label')} · Mela` };
+}
 
 export default async function EventAttendeesPage({ params, searchParams }: EventListRouteProps) {
+  const t = await getTranslations('attendee');
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/attendees');
   const eventId = event.id;
@@ -32,9 +35,9 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
     return (
       <ForbiddenSection
         headingLevel={2}
-        description={DESCRIPTION}
-        emptyTitle="Your role can't see attendees"
-        title={TITLE}
+        description={t('description')}
+        emptyTitle={t('forbidden')}
+        title={t('label')}
       />
     );
   }
@@ -43,8 +46,8 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
 
   if (attendees.total === 0 && !isFiltered) {
     return (
-      <EmptyState icon={Persons} size="lg" title="No attendees yet">
-        Everyone with a ticket appears here.
+      <EmptyState icon={Persons} size="lg" title={t('noneTitle')}>
+        {t('noneHint')}
       </EmptyState>
     );
   }
@@ -52,7 +55,7 @@ export default async function EventAttendeesPage({ params, searchParams }: Event
   return (
     <ListPage>
       <ListScope>
-        <ListToolbar searchLabel="Search attendees">
+        <ListToolbar searchLabel={t('search')}>
           <AttendeesDownload eventId={event.id} organizationId={organization.id} />
         </ListToolbar>
         <AttendeesTable

@@ -1,20 +1,17 @@
+import { languageOf } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getLocale } from 'next-intl/server';
 
+import { COOKIES_NE } from '../../../components/legal/cookies-ne';
 import {
   bullets,
   LegalDocument,
   LegalLink,
   text,
+  type LegalContent,
   type LegalSection,
 } from '../../../components/legal/legal-document';
-
-export const metadata: Metadata = {
-  title: 'Cookies',
-  description:
-    'Mela sets no cookies on its ticket pages and uses no analytics or advertising cookies, which is why nothing asks you to accept any.',
-  alternates: { canonical: '/cookies' },
-  openGraph: { url: '/cookies' },
-};
+import { pageAddresses } from '../../../lib/page-alternates';
 
 const SECTIONS: readonly LegalSection[] = [
   {
@@ -62,12 +59,25 @@ const SECTIONS: readonly LegalSection[] = [
   },
 ];
 
-export default function CookiesPage() {
-  return (
-    <LegalDocument
-      sections={SECTIONS}
-      summary="The short version: we set none on the ticket pages, so nothing asks you to accept any."
-      title="Cookies"
-    />
-  );
+const ENGLISH: LegalContent = {
+  title: 'Cookies',
+  description:
+    'Mela sets no cookies on its ticket pages and uses no analytics or advertising cookies, which is why nothing asks you to accept any.',
+  summary: 'The short version: we set none on the ticket pages, so nothing asks you to accept any.',
+  sections: SECTIONS,
+};
+
+const contentIn = (locale: string) => (languageOf(locale) === 'ne' ? COOKIES_NE : ENGLISH);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const { title, description } = contentIn(locale);
+
+  return { title, description, ...pageAddresses('/cookies', locale) };
+}
+
+export default async function CookiesPage() {
+  const { title, summary, sections } = contentIn(await getLocale());
+
+  return <LegalDocument path="/cookies" sections={sections} summary={summary} title={title} />;
 }

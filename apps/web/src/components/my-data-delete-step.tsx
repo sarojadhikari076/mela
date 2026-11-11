@@ -6,13 +6,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, buyerDataControllerErase } from '@mela/api-client';
 import { erasureResultSchema, type ErasureResult, verifyBuyerDataSchema } from '@mela/contracts';
 import { Problem, PendingButton } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../lib/browser-api';
+import { inLanguage } from '../lib/field-messages';
 
-import { CodeField, CodeSent, UNREACHABLE } from './my-data-code';
+import { CodeField, CodeSent } from './my-data-code';
 
 /** One on the page: the erasure half is the only thing that renders it. */
 const CONFIRM_ERROR_ID = 'erasure-confirm-error';
@@ -22,15 +24,25 @@ const confirmErasureSchema = verifyBuyerDataSchema.extend({
   confirmed: z.literal(true, { error: 'Tick the box to confirm you want this' }),
 });
 
+const RESOLVER = zodResolver(confirmErasureSchema);
+
 type ConfirmErasure = z.infer<typeof confirmErasureSchema>;
 
 export type DeleteStepProps = { email: string };
 
 export function DeleteStep({ email }: DeleteStepProps) {
+  const t = useTranslations('myData');
+  const language = useLocale();
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<ErasureResult | null>(null);
   const { control, handleSubmit, formState } = useForm<ConfirmErasure>({
-    resolver: zodResolver(confirmErasureSchema),
+    resolver: inLanguage(RESOLVER, language, ({ field }) =>
+      field === 'confirmed'
+        ? t('confirmRequired')
+        : field === 'code'
+          ? t('errors.code')
+          : t('errors.email'),
+    ),
     defaultValues: { email, code: '', confirmed: false as true },
   });
 
@@ -39,7 +51,7 @@ export function DeleteStep({ email }: DeleteStepProps) {
 
     const result = await attempt(
       () => buyerDataControllerErase({ client: browserApi, body }),
-      UNREACHABLE,
+      t('unreachable'),
     );
 
     if (!result.ok) {
@@ -86,7 +98,7 @@ export function DeleteStep({ email }: DeleteStepProps) {
                 <Checkbox.Control>
                   <Checkbox.Indicator />
                 </Checkbox.Control>
-                <Label>I understand this can’t be undone.</Label>
+                <Label>{t('understand')}</Label>
               </Checkbox.Content>
             </Checkbox>
             {/* Not FieldError, which only shows inside a form field (see `code-input.tsx`). */}
@@ -112,48 +124,46 @@ export function DeleteStep({ email }: DeleteStepProps) {
         type="submit"
         variant="danger"
       >
-        Delete my data
+        {t('delete')}
       </PendingButton>
     </Form>
   );
 }
 
-const ACCOUNT_NOTE: Record<ErasureResult['account'], string | null> = {
-  removed: 'Your sign-in account has gone too.',
-  kept: 'Your sign-in account is still here, because it belongs to an organiser’s team. Leave the organisation first, then ask again.',
+const ACCOUNT_NOTES = {
+  removed: 'accountRemoved',
+  kept: 'accountKept',
   none: null,
-};
-
-function count(many: number, one: string, more: string): string {
-  return `${String(many)} ${many === 1 ? one : more}`;
-}
+} as const satisfies Record<ErasureResult['account'], 'accountRemoved' | 'accountKept' | null>;
 
 export type ErasedProps = { result: ErasureResult };
 
 function Erased({ result }: ErasedProps) {
-  const note = ACCOUNT_NOTE[result.account];
+  const t = useTranslations('myData.erased');
+  const note = ACCOUNT_NOTES[result.account];
 
   return (
     <div className="flex flex-col gap-3">
       <Heading level={2} className="text-lg font-semibold tracking-tight">
-        You’ve been erased
+        {t('heading')}
       </Heading>
       <Paragraph size="sm" className="text-muted">
-        Your name, address, phone number and the answers you gave are gone from{' '}
-        {count(result.orders, 'order', 'orders')}, {count(result.tickets, 'ticket', 'tickets')} and{' '}
-        {count(result.reports, 'report', 'reports')}.
+        {t('gone', {
+          orders: t('orders', { count: result.orders }),
+          tickets: t('tickets', { count: result.tickets }),
+          reports: t('reports', { count: result.reports }),
+        })}
       </Paragraph>
       <Paragraph size="sm" className="text-muted">
-        What stays is the money: each order keeps its reference, its total and the payment behind
-        it, with nobody attached to it. We have to keep that.
+        {t('money')}
       </Paragraph>
       {note && (
         <Paragraph size="sm" className="text-muted">
-          {note}
+          {t(note)}
         </Paragraph>
       )}
       <Paragraph size="sm" className="text-muted">
-        Nothing is emailed to you about this, because we no longer have your address.
+        {t('noEmail')}
       </Paragraph>
     </div>
   );

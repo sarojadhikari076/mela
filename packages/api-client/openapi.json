@@ -17598,6 +17598,13 @@
               }
             ]
           },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ne"
+            ]
+          },
           "orderCode": {
             "type": "string",
             "pattern": "^ME-[A-Z2-9]{6}$"
@@ -21889,6 +21896,13 @@
             "enum": [
               "access",
               "erasure"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ne"
             ]
           }
         },

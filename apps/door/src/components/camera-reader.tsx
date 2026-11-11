@@ -3,16 +3,19 @@
 import { Paragraph } from '@heroui/react';
 import jsQR from 'jsqr';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'use-intl';
 
 /** Often enough to feel instant, and few enough that a cheap phone stays cool. */
 const FRAME_MS = 120;
 const MAX_WIDTH = 720;
 
-const CAMERA_PROBLEMS: Record<string, string> = {
-  NotAllowedError: 'The camera is blocked. Allow it in your browser’s settings, or use Search.',
-  NotFoundError: 'This device has no camera. Use Search instead.',
-};
-const CAMERA_FAILED = 'The camera wouldn’t start. Reload, or use Search.';
+/** What each refusal the browser gives for the camera is called in `camera`. */
+const CAMERA_PROBLEMS = { NotAllowedError: 'blocked', NotFoundError: 'missing' } as const;
+
+type CameraProblem = 'blocked' | 'missing' | 'failed';
+
+const isKnownRefusal = (name: string): name is keyof typeof CAMERA_PROBLEMS =>
+  name in CAMERA_PROBLEMS;
 
 export type CameraReaderProps = {
   isPaused: boolean;
@@ -21,10 +24,11 @@ export type CameraReaderProps = {
 
 /** Reads QR codes from the back camera, until `isPaused` while a result is on screen. */
 export function CameraReader({ isPaused, onCode }: CameraReaderProps) {
+  const t = useTranslations('camera');
   const video = useRef<HTMLVideoElement>(null);
   const paused = useRef(isPaused);
   const latestOnCode = useRef(onCode);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<CameraProblem | null>(null);
 
   useEffect(() => {
     paused.current = isPaused;
@@ -85,7 +89,11 @@ export function CameraReader({ isPaused, onCode }: CameraReaderProps) {
         read();
       } catch (error) {
         // `mediaDevices` doesn't exist at all on a plain http address.
-        setProblem((error instanceof DOMException && CAMERA_PROBLEMS[error.name]) || CAMERA_FAILED);
+        setProblem(
+          error instanceof DOMException && isKnownRefusal(error.name)
+            ? CAMERA_PROBLEMS[error.name]
+            : 'failed',
+        );
       }
     }
 
@@ -104,14 +112,14 @@ export function CameraReader({ isPaused, onCode }: CameraReaderProps) {
     <div className="relative min-h-0 flex-1 overflow-hidden bg-background">
       <video
         ref={video}
-        aria-label="Camera view"
+        aria-label={t('view')}
         className="absolute inset-0 size-full object-cover"
         muted
         playsInline
       />
       {problem ? (
         <Paragraph className="absolute inset-0 flex items-center justify-center p-6 text-center text-lg">
-          {problem}
+          {t(problem)}
         </Paragraph>
       ) : (
         <div

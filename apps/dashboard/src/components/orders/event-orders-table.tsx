@@ -4,6 +4,7 @@ import type { OrdersControllerListResponse } from '@mela/api-client';
 import { ordersControllerListOptions } from '@mela/api-client/query';
 import { orderListSchema, type ListOrdersQuery } from '@mela/contracts';
 import { useQuery } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 import { useMemo } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -60,6 +61,7 @@ export function EventOrdersTable({
   canReadHealth,
   canRefund,
 }: EventOrdersTableProps) {
+  const language = useLocale();
   const { data } = useQuery({
     ...ordersControllerListOptions({
       client: browserApi,
@@ -81,7 +83,7 @@ export function EventOrdersTable({
       canRefund={canRefund}
       isFiltered={isFiltered}
       organizationId={organizationId}
-      page={toOrderPage(page, timeZone)}
+      page={toOrderPage(page, timeZone, language)}
     />
   );
 }

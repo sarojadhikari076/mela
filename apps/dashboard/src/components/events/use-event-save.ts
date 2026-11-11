@@ -4,14 +4,14 @@ import { toast } from '@heroui/react';
 import { attempt, eventsControllerCreate, eventsControllerUpdate } from '@mela/api-client';
 import type { EventInput, EventView } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { UseFormReset } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 
 import { toFormValues, toInput, type EventFormValues } from './event-form-values';
-
-const CONFLICT = 'Someone else changed this event. Reload the page to see their changes.';
 
 export type UseEventSaveArgs = {
   organizationId: string;
@@ -23,6 +23,9 @@ export type UseEventSaveArgs = {
 /** Creates the event, or saves it against the version it was read at. */
 export function useEventSave({ organizationId, event, onSaved, reset }: UseEventSaveArgs) {
   const router = useRouter();
+  const t = useTranslations('eventForm');
+  // Only an update sends a version, so only an update can find the event changed.
+  const sayFailure = useStaleProblem(t('conflict'));
   const [formError, setFormError] = useState<string | null>(null);
   const [version, setVersion] = useState(event?.version);
 
@@ -36,7 +39,7 @@ export function useEventSave({ organizationId, event, onSaved, reset }: UseEvent
     );
 
     if (!result.ok || !result.data) {
-      setFormError(result.ok ? null : result.message);
+      setFormError(result.ok ? null : sayFailure(result));
       return;
     }
 
@@ -57,15 +60,13 @@ export function useEventSave({ organizationId, event, onSaved, reset }: UseEvent
     );
 
     if (!result.ok || !result.data) {
-      setFormError(
-        !result.ok && result.status === 409 ? CONFLICT : result.ok ? null : result.message,
-      );
+      setFormError(result.ok ? null : sayFailure(result));
       return;
     }
 
     setVersion(result.data.version);
     reset(toFormValues(result.data));
-    toast.success('Event saved');
+    toast.success(t('saved'));
     onSaved?.();
     router.refresh();
   }

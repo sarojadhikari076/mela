@@ -4,9 +4,11 @@ import { Link as LinkIcon, TrashBin } from '@gravity-ui/icons';
 import { Button, Chip, Spinner, toast } from '@heroui/react';
 import { SOCIAL_PROVIDERS, type SignInMethods, type SocialProvider } from '@mela/contracts';
 import { Problem } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { authClient, runAuthCall, runAuthCallFor } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { Panel } from '../../shared/panel';
 import { AppleMark, GoogleMark, PROVIDER_LABELS } from '../../shared/social-sign-in';
 
@@ -19,6 +21,8 @@ export type ConnectedAccountsPanelProps = { methods: SignInMethods };
  * someone with a password adds them. Linking needs the same email address on both sides.
  */
 export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps) {
+  const t = useTranslations('security.connected');
+  const { runAuthCall, runAuthCallFor } = useAuthCalls();
   const providers = SOCIAL_PROVIDERS.filter((provider) => methods[provider]);
   /** Provider to Better Auth's account id, which unlinking needs. */
   const [linked, setLinked] = useState<Map<string, string> | null>(null);
@@ -45,7 +49,7 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
     return () => {
       isCurrent = false;
     };
-  }, [version]);
+  }, [version, runAuthCallFor]);
 
   if (providers.length === 0) {
     return null;
@@ -80,16 +84,13 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
       return;
     }
 
-    toast.success(`${PROVIDER_LABELS[provider]} disconnected`);
+    toast.success(t('disconnected', { provider: PROVIDER_LABELS[provider] }));
     // Reads the list again.
     setVersion((current) => current + 1);
   }
 
   return (
-    <Panel
-      description="Sign in with these as well as, or instead of, your password."
-      title="Connected accounts"
-    >
+    <Panel description={t('description')} title={t('title')}>
       {error && <Problem message={error} />}
       <ul className="flex flex-col divide-y divide-separator">
         {providers.map((provider) => {
@@ -103,7 +104,7 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
               <span className="text-sm font-medium">{PROVIDER_LABELS[provider]}</span>
               {isLinked && (
                 <Chip color="success" size="sm" variant="soft">
-                  Connected
+                  {t('connected')}
                 </Chip>
               )}
               <div className="ml-auto">
@@ -123,7 +124,7 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
                         ) : (
                           <TrashBin aria-hidden />
                         )}
-                        Disconnect
+                        {t('disconnect')}
                       </>
                     )}
                   </Button>
@@ -142,7 +143,7 @@ export function ConnectedAccountsPanel({ methods }: ConnectedAccountsPanelProps)
                         ) : (
                           <LinkIcon aria-hidden />
                         )}
-                        Connect
+                        {t('connect')}
                       </>
                     )}
                   </Button>

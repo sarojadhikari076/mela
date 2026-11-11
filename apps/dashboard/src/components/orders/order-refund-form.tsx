@@ -16,10 +16,11 @@ import { attempt, refundsControllerCreate } from '@mela/api-client';
 import { refundSchema, REFUND_REASONS, type OrderDetail, type RefundReason } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { ConfirmSheet, Problem, Segmented } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
-import { REFUND_REASON_LABELS } from '../../lib/labels/order-labels';
+import { useProblem } from '../../lib/browser/use-problem';
 
 import { RefundItemFields } from './refund-item-fields';
 import { KINDS, useRefundQuote, type Kind } from './use-refund-quote';
@@ -54,6 +55,10 @@ export type OrderRefundFormProps = {
 
 /** Every figure here comes from the server, which is what makes "Refund £x" true. */
 export function OrderRefundForm({ organizationId, order, onDone, onBack }: OrderRefundFormProps) {
+  const t = useTranslations('orderRefund');
+  const tOrder = useTranslations('order');
+  const tCommon = useTranslations('common');
+  const sayProblem = useProblem();
   const [kind, setKind] = useState<Kind>('FULL');
   const [ticketIds, setTicketIds] = useState<string[]>([]);
   const [addOns, setAddOns] = useState<Record<string, string>>({});
@@ -101,7 +106,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
     setIsConfirming(false);
 
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(sayProblem(result));
       return;
     }
 
@@ -112,15 +117,13 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
       // unmounts in the same commit and the `Problem` panel below it would never reach the
       // screen, leaving the organiser on an order still reading Paid with nothing said at all —
       // on the one path where money was supposed to move and didn't.
-      toast.danger(failureReason ?? 'Stripe refused this refund.');
+      toast.danger(failureReason ?? t('stripeRefused'));
       onDone();
       return;
     }
 
     toast.success(
-      status === 'SUCCEEDED'
-        ? `Refunded ${amount ?? ''}`
-        : 'Refund sent to Stripe. It’s on its way.',
+      status === 'SUCCEEDED' ? t('refundedAmount', { amount: amount ?? '' }) : t('sentToStripe'),
     );
     onDone();
   }
@@ -128,12 +131,12 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
   return (
     <div className="flex flex-col gap-4">
       <Segmented
-        label="What to refund"
-        options={KINDS}
+        label={t('what')}
+        options={KINDS.map((id) => ({ id, label: t(`kind.${id}`) }))}
         size="md"
         value={kind}
         onChange={(id) => {
-          setKind(KINDS.find((option) => option.id === id)?.id ?? 'FULL');
+          setKind(KINDS.find((option) => option === id) ?? 'FULL');
         }}
       />
 
@@ -149,11 +152,9 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
 
       {kind === 'AMOUNT' && (
         <TextField fullWidth value={typedAmount} onChange={setTypedAmount}>
-          <Label>Amount</Label>
+          <Label>{t('amount')}</Label>
           <Input inputMode="decimal" placeholder="10.00" />
-          <Description>
-            Up to {formatMoney(order.refundable)}. Money only, so every ticket stays valid.
-          </Description>
+          <Description>{t('amountHint', { most: formatMoney(order.refundable) })}</Description>
         </TextField>
       )}
 
@@ -161,22 +162,22 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
         <div className="flex flex-col gap-3">
           {hasUsedTickets && (
             <SwitchRow
-              description="Someone has already been let in on this order. Their ticket stops working."
+              description={t('usedHint')}
               isSelected={overrideScanned}
-              label="Refund used tickets too"
+              label={t('usedToo')}
               onChange={setOverrideScanned}
             />
           )}
           <SwitchRow
-            description="Also gives the Mela fee back, in proportion to the refund."
+            description={t('feeHint')}
             isSelected={includeFees}
-            label="Refund the booking fee"
+            label={t('fee')}
             onChange={setIncludeFees}
           />
           <SwitchRow
-            description="Refunded tickets stop working either way. This puts their places on sale again."
+            description={t('sellAgainHint')}
             isSelected={returnToSale}
-            label="Sell these places again"
+            label={t('sellAgain')}
             onChange={setReturnToSale}
           />
         </div>
@@ -189,7 +190,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
           setReason(REFUND_REASONS.find((known) => known === value) ?? 'OTHER');
         }}
       >
-        <Label>Reason</Label>
+        <Label>{t('reason')}</Label>
         <Select.Trigger>
           <Select.Value />
           <Select.Indicator />
@@ -197,8 +198,8 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
         <Select.Popover>
           <ListBox>
             {REFUND_REASONS.map((id) => (
-              <ListBox.Item key={id} id={id} textValue={REFUND_REASON_LABELS[id]}>
-                {REFUND_REASON_LABELS[id]}
+              <ListBox.Item key={id} id={id} textValue={tOrder(`refundReason.${id}`)}>
+                {tOrder(`refundReason.${id}`)}
                 <ListBox.ItemIndicator />
               </ListBox.Item>
             ))}
@@ -207,7 +208,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
       </Select>
 
       <dl className="flex justify-between gap-4 border-t border-separator pt-4 text-sm font-semibold">
-        <dt>Buyer gets back</dt>
+        <dt>{t('buyerGets')}</dt>
         <dd className="tabular-nums">{amount ?? '—'}</dd>
       </dl>
       {shownProblem && <Problem message={shownProblem} />}
@@ -215,7 +216,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
 
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onPress={onBack}>
-          Back
+          {tCommon('back')}
         </Button>
         <Button
           isDisabled={!shownQuote || shownQuote.amount.amountMinor === 0}
@@ -224,17 +225,17 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
             setIsConfirming(true);
           }}
         >
-          {amount ? `Refund ${amount}` : 'Refund'}
+          {amount ? t('refundAmount', { amount }) : t('refund')}
         </Button>
       </div>
 
       {isConfirming && (
         <ConfirmSheet
-          cancel="Keep it"
-          confirm={`Refund ${amount}`}
+          cancel={t('keepIt')}
+          confirm={t('refundAmount', { amount: String(amount) })}
           isPending={isBusy}
           status="danger"
-          title={`Refund ${amount} to ${order.buyerName}?`}
+          title={t('confirmTitle', { amount: String(amount), name: order.buyerName })}
           onClose={() => {
             setIsConfirming(false);
           }}
@@ -242,10 +243,7 @@ export function OrderRefundForm({ organizationId, order, onDone, onBack }: Order
             void refund();
           }}
         >
-          <Paragraph size="sm">
-            The money leaves your Stripe balance, and this can’t be undone. They’ll get an email to
-            say so.
-          </Paragraph>
+          <Paragraph size="sm">{t('confirmBody')}</Paragraph>
         </ConfirmSheet>
       )}
     </div>

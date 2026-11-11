@@ -1,22 +1,16 @@
 import { Alert, Chip, Paragraph } from '@heroui/react';
 import { roleCan } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { formatEventWhen } from '@mela/i18n';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { EventHeaderActions } from '../../../../../components/events/event-header-actions';
 import { EventTabs } from '../../../../../components/events/event-tabs';
-import { eventStatusChip } from '../../../../../lib/labels/event-status';
+import { eventStatusChip, LISTING_COLORS } from '../../../../../lib/labels/event-status';
 import { requireEvent, type EventRouteProps } from '../../../../../lib/server/event-route';
 import { getEventReadiness } from '../../../../../lib/server/session';
 import { EventArtwork } from '../../../../../shared/event-artwork';
 import { PageHeader } from '../../../../../shared/shell/page-header';
-
-/** Whether Mela lists it on its own pages. Its link works either way. */
-const LISTING = {
-  PENDING: { label: 'In review for listing', color: 'warning' },
-  APPROVED: { label: 'Listed on Mela', color: 'success' },
-  REJECTED: { label: 'Not listed on Mela', color: 'default' },
-} as const;
 
 export type EventLayoutProps = EventRouteProps & { children: ReactNode };
 
@@ -25,9 +19,14 @@ export default async function EventLayout({ params, children }: EventLayoutProps
   // Each page moves an old link by id on to the address, keeping its own part of the path.
   const { organization, event } = await requireEvent(eventSlug);
 
-  const readiness = await getEventReadiness(organization.id, event.id);
-  const starts = formatDateTime(event.startsAt, { timeZone: event.timezone });
-  const chip = eventStatusChip(event);
+  const [readiness, language, labels, t] = await Promise.all([
+    getEventReadiness(organization.id, event.id),
+    getLocale(),
+    getTranslations('eventLabels'),
+    getTranslations('eventDetail'),
+  ]);
+  const starts = formatEventWhen(event.startsAt, { timeZone: event.timezone, language });
+  const chip = eventStatusChip(event, labels);
   const canEdit = roleCan(organization.role, 'write', 'Event');
 
   return (
@@ -53,8 +52,8 @@ export default async function EventLayout({ params, children }: EventLayoutProps
                 {chip.label}
               </Chip>
               {event.status === 'PUBLISHED' && !event.takedown && (
-                <Chip color={LISTING[event.discovery].color} size="sm" variant="soft">
-                  {LISTING[event.discovery].label}
+                <Chip color={LISTING_COLORS[event.discovery]} size="sm" variant="soft">
+                  {labels(`listing.${event.discovery}`)}
                 </Chip>
               )}
             </div>
@@ -74,10 +73,9 @@ export default async function EventLayout({ params, children }: EventLayoutProps
         <Alert status="danger">
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Title>Mela has taken this event down</Alert.Title>
+            <Alert.Title>{t('takedownTitle')}</Alert.Title>
             <Alert.Description>
-              “{event.takedown.reason}” Its page is gone and nobody can buy. Tickets already sold
-              still scan at the door. Reply to Mela support to put it right.
+              {t('takedownBody', { reason: event.takedown.reason })}
             </Alert.Description>
           </Alert.Content>
         </Alert>

@@ -27,6 +27,7 @@ import { appleClientSecret } from './apple-client-secret.js';
 import { createRateLimitStorage } from './create-rate-limit-storage.js';
 import { queuePasswordChanged, queueResetEmail, RESET_LINK_MINUTES } from './password-outbox.js';
 import { hashPassword, verifyPassword } from './password.js';
+import { adoptSignUpLanguage } from './sign-up-language.js';
 
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 export const SIGN_IN_LIMIT = 10;
@@ -111,7 +112,10 @@ function databaseHooks(prisma: PrismaService): BetterAuthOptions['databaseHooks'
     },
     user: {
       create: {
-        after: (user) => queueAccountEmail(prisma, USER_SIGNED_UP_TOPIC, { userId: user.id }),
+        after: async (user, context) => {
+          await adoptSignUpLanguage(prisma, user.id, context?.headers);
+          await queueAccountEmail(prisma, USER_SIGNED_UP_TOPIC, { userId: user.id });
+        },
       },
       update: {
         after: async (user, context) => {

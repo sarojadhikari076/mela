@@ -1,1 +1,836 @@
-{}
+{
+  "events": {
+    "metaTitle": "Events",
+    "title": "Events",
+    "description": "Create events and manage their tickets.",
+    "notFoundTitle": "We couldn't find that event",
+    "notFoundHint": "It may belong to a different organisation. Check the one selected in the sidebar.",
+    "filterStatus": "Filter by status",
+    "allEvents": "All events",
+    "view": "View",
+    "cardView": "Card view",
+    "tableView": "Table view",
+    "createEvent": "Create event",
+    "noMatch": "No events match",
+    "noMatchHint": "Try another search or status.",
+    "noEvents": "No events yet",
+    "noEventsEditor": "Create your first event to start selling tickets.",
+    "noEventsViewer": "Events will appear here once someone creates one.",
+    "search": "Search events",
+    "gridLabel": "Events",
+    "columns": {
+      "event": "Event",
+      "starts": "Starts",
+      "venue": "Venue",
+      "sold": "Sold",
+      "revenue": "Revenue",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "menu": {
+      "label": "{name} actions",
+      "edit": "Edit details",
+      "tickets": "Manage tickets",
+      "orders": "View orders"
+    },
+    "salesLine": "<figure>{sold}</figure> sold · <figure>{gross}</figure>",
+    "noSales": "No sales yet"
+  },
+  "eventLabels": {
+    "scheduled": "Scheduled",
+    "status": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "CANCELLED": "Cancelled",
+      "ARCHIVED": "Archived"
+    },
+    "type": {
+      "FESTIVAL": "Festival",
+      "GIG": "Gig or concert",
+      "CONFERENCE": "Conference",
+      "CLUB_NIGHT": "Club night",
+      "THEATRE": "Theatre or performance",
+      "SPORT": "Sport",
+      "COMMUNITY": "Community event",
+      "OTHER": "Something else"
+    },
+    "feeMode": {
+      "PASS_ON": "Added to the buyer’s price",
+      "ABSORB": "Taken from your price"
+    },
+    "refundPolicy": {
+      "NO_REFUNDS": "No refunds",
+      "UP_TO_7_DAYS": "Refunds up to 7 days before",
+      "UP_TO_14_DAYS": "Refunds up to 14 days before",
+      "UP_TO_30_DAYS": "Refunds up to 30 days before",
+      "CUSTOM": "My own policy"
+    },
+    "readiness": {
+      "DESCRIPTION": "Describe your event",
+      "SELLABLE_TICKET": "Put a ticket on sale",
+      "REFUND_POLICY": "Choose a refund policy",
+      "NOT_ENDED": "Set a date in the future",
+      "PAYOUTS": "Connect Stripe to get paid",
+      "SUMMARY": "Add a one-line summary",
+      "COVER_IMAGE": "Add a cover image"
+    },
+    "listing": {
+      "PENDING": "In review for listing",
+      "APPROVED": "Listed on Mela",
+      "REJECTED": "Not listed on Mela"
+    }
+  },
+  "eventDetail": {
+    "metaTitle": "Event",
+    "takedownTitle": "Mela has taken this event down",
+    "takedownBody": "“{reason}” Its page is gone and nobody can buy. Tickets already sold still scan at the door. Reply to Mela support to put it right.",
+    "cancelledTitle": "This event is cancelled",
+    "cancelledBody": "Sales have stopped, and everyone who bought a ticket is owed a refund.",
+    "cancelledBodyAsk": "Sales have stopped, and everyone who bought a ticket is owed a refund. Ask an owner, admin or finance to send them.",
+    "archivedTitle": "This event is archived",
+    "archivedBody": "It stays here for your records, and can’t be changed.",
+    "addTickets": "Add tickets",
+    "noTickets": "No tickets yet",
+    "noTicketsHint": "Add your first ticket to see stock and prices here.",
+    "salesOver": "{gross} over {period}",
+    "comingUp": "Coming up",
+    "capacity": "Capacity",
+    "manage": "Manage",
+    "topSellers": "Top sellers",
+    "byRevenue": "By revenue",
+    "lineUp": "Ticket line-up",
+    "ticketsByCategory": "Tickets by category",
+    "tickets": "Tickets",
+    "leftToSellNote": "Left to sell follows each ticket's tightest limit, so tickets on a <link>shared pool</link> go down together.",
+    "attention": {
+      "title": "Needs your attention",
+      "review": "Review"
+    },
+    "kpis": {
+      "revenue": "Revenue",
+      "revenueDetail": "{orders, plural, one {{orders, number, count} order} other {{orders, number, count} orders}}, you receive {receives}",
+      "sold": "Sold",
+      "soldDetail": "of {capacity, number, count} · {name}",
+      "noLimit": "Add tickets to set a limit",
+      "leftToSell": "Left to sell",
+      "leftDetail": "{held, number, count} on hold · {onSale, number, count} of {total, number, count} tickets on sale"
+    },
+    "details": {
+      "title": "Event details",
+      "edit": "Edit",
+      "starts": "Starts",
+      "ends": "Ends",
+      "type": "Type",
+      "venue": "Venue",
+      "webAddress": "Web address",
+      "age": "Age",
+      "allAges": "All ages",
+      "ageAndOver": "{age, number, count} and over",
+      "refundPolicy": "Refund policy",
+      "notChosen": "Not chosen yet",
+      "melaFee": "Mela fee",
+      "summary": "Summary",
+      "about": "About"
+    },
+    "checklist": {
+      "title": "Get ready to publish",
+      "allDone": "Everything needed is done. Publish when you’re ready.",
+      "progress": "{done, number, count} of {total, number, count} required steps done.",
+      "done": "Done: ",
+      "toDo": "To do: ",
+      "recommended": "Recommended",
+      "open": "Open"
+    },
+    "schedule": {
+      "scheduledTitle": "This event is scheduled",
+      "failedTitle": "This event didn’t publish as scheduled",
+      "scheduledBody": "It goes live by itself on {when}.",
+      "scheduledBodyNotReady": "It goes live by itself on {when}. It won’t publish unless the checklist below is finished by then.",
+      "failedBody": "Something on the checklist wasn’t finished when the time came, so it’s still a draft. Finish it, then publish or choose a new time.",
+      "changeTime": "Change time",
+      "cancelSchedule": "Cancel schedule",
+      "dismiss": "Dismiss",
+      "scheduleCancelled": "Schedule cancelled",
+      "noticeDismissed": "Notice dismissed"
+    },
+    "table": {
+      "label": "Tickets by category",
+      "ticket": "Ticket",
+      "status": "Status",
+      "buyersPay": "Buyers pay",
+      "youReceive": "You receive",
+      "sold": "Sold",
+      "leftToSell": "Left to sell",
+      "payWhatYouLike": "Pay what you like",
+      "free": "Free",
+      "stockLabel": "{name}: {available, number, count} of {capacity, number, count} left",
+      "stock": "{available} <muted>of {capacity}</muted>"
+    }
+  },
+  "eventActions": {
+    "conflict": "This event has changed. Reload the page and try again.",
+    "editEvent": "Edit event",
+    "manageTickets": "Manage tickets",
+    "publish": "Publish",
+    "publishNow": "Publish now",
+    "moreActions": "More event actions",
+    "schedulePublish": "Schedule publish",
+    "changePublishTime": "Change publish time",
+    "duplicateEvent": "Duplicate event",
+    "menu": {
+      "UNPUBLISH": "Move back to draft",
+      "ARCHIVE": "Archive event",
+      "CANCEL": "Cancel event"
+    },
+    "done": {
+      "PUBLISH": "Your event is live",
+      "UNPUBLISH": "Moved back to draft",
+      "ARCHIVE": "Event archived",
+      "CANCEL": "Event cancelled"
+    },
+    "confirm": {
+      "UNPUBLISH": {
+        "title": "Move back to draft?",
+        "body": "Buyers can’t see this event or buy tickets until you publish it again.",
+        "confirm": "Move to draft"
+      },
+      "ARCHIVE": {
+        "title": "Archive this event?",
+        "body": "It leaves your events list and can’t be changed or published again. You can still find it with the Archived filter.",
+        "confirm": "Archive event"
+      },
+      "CANCEL": {
+        "title": "Cancel this event?",
+        "body": "Sales stop straight away, and this can’t be undone. No money moves yet. Everyone who has bought a ticket is owed a refund, which you send from the event’s page next.",
+        "confirm": "Cancel event"
+      }
+    },
+    "keepEvent": "Keep event",
+    "typeName": "Type {name} to confirm",
+    "scheduleHint": "The event goes live by itself within a minute of this time, in {timezone}. If something on the checklist has come undone by then, it stays a draft and we'll flag it here.",
+    "publishAt": "Publish at",
+    "publishAtRequired": "Choose when to publish",
+    "publishScheduled": "Publish scheduled",
+    "duplicateHint": "Your details, tickets, options, capacity and images come across as a new draft. Archived tickets stay behind, and sales start from zero.",
+    "eventName": "Event name",
+    "starts": "Starts",
+    "startsHint": "The end time and all ticket sales dates move by the same amount.",
+    "startsRequired": "Choose when the event starts",
+    "duplicated": "{name} is ready as a draft",
+    "copyName": "{name} (copy)"
+  },
+  "eventForm": {
+    "newMetaTitle": "Create event",
+    "newTitle": "Create event",
+    "newDescription": "It stays a draft until you publish it.",
+    "settingsMetaTitle": "Event settings",
+    "lockedTitle": "This event can't be changed",
+    "lockedBody": "It's cancelled or archived, so its details are kept as they were.",
+    "tabs": {
+      "details": "Details",
+      "schedule": "Date and place",
+      "rules": "Sales rules",
+      "images": "Images"
+    },
+    "groups": {
+      "details": "What buyers read about your event.",
+      "schedule": "When and where it happens. Times are in the event's timezone.",
+      "rules": "Who can buy, what happens if plans change, and who pays our fee."
+    },
+    "settingsLabel": "Event settings",
+    "createLabel": "Create event",
+    "saveChanges": "Save changes",
+    "create": "Create event",
+    "step": "Step {current, number, count} of {total, number, count}",
+    "back": "Back",
+    "next": "Next",
+    "saved": "Event saved",
+    "conflict": "Someone else changed this event. Reload the page to see their changes.",
+    "fields": {
+      "name": "Event name",
+      "type": "Type of event",
+      "summary": "Summary",
+      "summaryHint": "One line for listings and search results.",
+      "description": "Description",
+      "starts": "Starts",
+      "ends": "Ends",
+      "venue": "Venue",
+      "address": "Address",
+      "city": "City",
+      "minimumAge": "Minimum age",
+      "minimumAgeHint": "Leave empty for all ages.",
+      "refundPolicy": "Refund policy",
+      "refundPolicyHint": "Buyers see this before they pay. You must refund everyone if you cancel.",
+      "choosePolicy": "Choose a policy",
+      "ownPolicy": "Your refund policy",
+      "melaFee": "Mela fee",
+      "feeExample": "Prices are in {currency}. On a {price} ticket, buyers pay {buyerPays} and you receive {receives}, before any payment processing fee. A change only affects future sales.",
+      "listed": "List this event on Mela",
+      "listedHint": "Off by default. Your event's own link always works, whether it's listed or not. Turning this on asks Mela to list it; we check each one first."
+    },
+    "errors": {
+      "startsRequired": "Choose when the event starts",
+      "endsRequired": "Choose when the event ends",
+      "summaryLong": "Use {max, number, count} characters or fewer",
+      "minimumAge": "Enter an age from 1 to 99, or leave it empty",
+      "refundDetails": "Describe your refund policy",
+      "endAfterStart": "End the event after it starts"
+    },
+    "images": {
+      "cover": "Cover image",
+      "coverHint": "The main image on your event page. Wide images work best.",
+      "logo": "Logo",
+      "logoHint": "Your event's logo or badge. A square with a clear background works best.",
+      "unreachable": "We couldn't save that. Check your connection and try again."
+    }
+  },
+  "eventPreview": {
+    "metaTitle": "Preview",
+    "edit": "Edit",
+    "preview": "Preview",
+    "show": "Show",
+    "region": "Preview of your event page",
+    "hint": "What buyers will see. Changes show here as you type, and only go live once they're saved.",
+    "footer": "Tickets can't be bought from this preview.",
+    "feesNote": "incl. fees",
+    "page": {
+      "tickets": "Tickets",
+      "about": "About",
+      "aboutRegion": "About this event",
+      "location": "Location",
+      "byline": "By {organiser}"
+    },
+    "state": {
+      "SOLD_OUT": "Sold out",
+      "ENDED": "Sales ended",
+      "PAUSED": "Sales paused",
+      "SCHEDULED": "Not on sale yet",
+      "WAITING_FOR_RELEASE": "On sale when the ticket before it sells out"
+    },
+    "nameFallback": "Your event name",
+    "dateTbc": "Date to be confirmed",
+    "notWritten": "Not written yet",
+    "notChosen": "Not chosen yet",
+    "free": "Free",
+    "fromPrice": "From {price}",
+    "fromAllIn": "From {price}, all fees included",
+    "age": "Age",
+    "allAges": "All ages",
+    "ageAndOver": "{age, number, count} and over",
+    "refunds": "Refunds"
+  },
+  "tickets": {
+    "metaTitle": "Tickets",
+    "starters": {
+      "FESTIVAL": "Festival",
+      "GIG": "Gig or club night",
+      "CONFERENCE": "Conference"
+    },
+    "howToSell": "How do you want to sell this event?",
+    "noTickets": "No tickets yet",
+    "startFromScratch": "Start from scratch",
+    "categoriesHint": "Categories group what you sell, on this board and on your event page.",
+    "clearToDrag": "Clear the search and filter to drag tickets.",
+    "dragInstructions": "Use the arrow keys to move this. Each move is saved straight away.",
+    "nothingMatches": "Nothing matches here",
+    "overlayCount": "{count, number, count} tickets",
+    "heading": "Tickets",
+    "search": "Search tickets",
+    "filterStatus": "Filter by status",
+    "allTickets": "All tickets",
+    "addCategory": "Add category",
+    "howFees": "How fees work",
+    "feeNote": {
+      "PASS_ON": "Mela's fee is added to the price buyers pay, so you receive your full price. Any payment processing fee is charged separately.",
+      "ABSORB": "Mela's fee comes out of your price, so buyers pay exactly what you set. Any payment processing fee is charged separately."
+    },
+    "summary": {
+      "DRAFT": "{count, number, count} draft",
+      "PAUSED": "{count, number, count} paused",
+      "READY": "{count, number, count} ready",
+      "SCHEDULED": "{count, number, count} scheduled",
+      "WAITING_FOR_RELEASE": "{count, number, count} waiting",
+      "ON_SALE": "{count, number, count} on sale",
+      "SOLD_OUT": "{count, number, count} sold out",
+      "ENDED": "{count, number, count} ended"
+    },
+    "column": {
+      "menu": "{name} options",
+      "edit": "Edit category",
+      "remove": "Remove category",
+      "moveFirst": "Move its tickets to remove",
+      "reorder": "Reorder {name}",
+      "addTicketTo": "Add ticket to {name}",
+      "addTicket": "Add ticket"
+    },
+    "menu": {
+      "label": "{name} actions",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "pause": "Pause sales",
+      "activate": "Make live",
+      "archive": "Archive",
+      "moveTo": "Move to"
+    },
+    "card": {
+      "reorder": "Reorder {name}",
+      "free": "Free",
+      "from": "From {price}",
+      "youGet": "You get {price}",
+      "taken": "{name}: {taken, number, count} of {capacity, number, count} taken",
+      "left": "{available, number, count} left of {capacity, number, count}",
+      "addOn": "Add-on",
+      "age": "{age, number, count}+",
+      "options": "{count, plural, one {{count, number, count} option} other {{count, number, count} options}}"
+    },
+    "announce": {
+      "item": "item",
+      "pickedUp": "Picked up {name}.",
+      "over": "{active} is over {over}.",
+      "droppedOn": "{active} dropped on {over}.",
+      "dropped": "{active} dropped.",
+      "cancelled": "Cancelled. {active} is back where it was.",
+      "cardMoved": "{name} moved to position {position, number, count} in {category}.",
+      "columnMoved": "{name} moved to position {position, number, count}."
+    },
+    "toasts": {
+      "copied": "Copied as a draft",
+      "paused": "Sales paused",
+      "live": "Ticket is live",
+      "archived": "Ticket archived",
+      "categoryRemoved": "Category removed",
+      "categoriesAdded": "Categories added",
+      "unsaved": "We couldn't save that, so it's back where it was."
+    },
+    "category": {
+      "conflict": "Someone else changed this category. Close this and open it again.",
+      "saved": "Category saved",
+      "added": "Category added",
+      "editTitle": "Edit category",
+      "addTitle": "Add category",
+      "name": "Name",
+      "nameHint": "Buyers see this as a heading, such as VIP, Camping or Merchandise.",
+      "description": "Description",
+      "saveChanges": "Save changes",
+      "add": "Add category"
+    }
+  },
+  "ticketLabels": {
+    "required": "Required",
+    "optional": "Optional",
+    "kind": {
+      "PAID": "Paid",
+      "FREE": "Free",
+      "DONATION": "Donation"
+    },
+    "itemType": {
+      "ADMISSION": "Entry ticket",
+      "MERCHANDISE": "Merchandise",
+      "PARKING": "Parking",
+      "CAMPING": "Camping",
+      "FOOD_AND_DRINK": "Food and drink",
+      "UPGRADE": "Upgrade",
+      "OTHER": "Something else"
+    },
+    "salesState": {
+      "DRAFT": "Draft",
+      "ARCHIVED": "Archived",
+      "PAUSED": "Paused",
+      "READY": "Ready",
+      "SCHEDULED": "Scheduled",
+      "WAITING_FOR_RELEASE": "Waiting",
+      "ON_SALE": "On sale",
+      "SOLD_OUT": "Sold out",
+      "ENDED": "Ended"
+    },
+    "visibility": {
+      "PUBLIC": "Always show it",
+      "HIDDEN_WHEN_UNAVAILABLE": "Hide it unless it can be bought",
+      "UNLISTED": "Only with a private link or code",
+      "STAFF_ONLY": "Staff only, for guests and the box office"
+    },
+    "visibilityBadge": {
+      "HIDDEN_WHEN_UNAVAILABLE": "Hidden until on sale",
+      "UNLISTED": "Private link",
+      "STAFF_ONLY": "Staff only"
+    },
+    "optionType": {
+      "SINGLE_CHOICE": "Buyers pick one",
+      "MULTIPLE_CHOICE": "Buyers pick any",
+      "TEXT": "Buyers type an answer"
+    },
+    "optionScope": {
+      "PER_ITEM": "Once for each ticket",
+      "PER_ORDER": "Once for the whole order"
+    },
+    "optionTypeBadge": {
+      "SINGLE_CHOICE": "Pick one",
+      "MULTIPLE_CHOICE": "Pick any",
+      "TEXT": "Typed answer"
+    },
+    "optionScopeBadge": {
+      "PER_ITEM": "Per ticket",
+      "PER_ORDER": "Per order"
+    }
+  },
+  "ticketTiming": {
+    "after": "After {name} ends",
+    "onSale": "On sale {when}",
+    "ended": "Ended {when}",
+    "salesEnd": "Sales end {when}",
+    "entryFrom": "Entry from {when}"
+  },
+  "ticketDrawer": {
+    "conflict": "Someone else changed this ticket. Close this and open it again.",
+    "capacityTooLow": "You can't go below the number already sold or held.",
+    "saved": "Ticket saved",
+    "added": "Ticket added",
+    "editTitle": "Edit ticket",
+    "addTo": "Add to {category}",
+    "selling": "What you're selling",
+    "type": "Type",
+    "typeHint": "Only entry tickets get a QR code that lets someone in.",
+    "name": "Name",
+    "description": "Description",
+    "image": "Image",
+    "imageHint": "Shown beside the ticket on your event page, and saved with the ticket.",
+    "saveChanges": "Save changes",
+    "addTicket": "Add ticket",
+    "price": {
+      "section": "Price",
+      "howBuyersPay": "How buyers pay",
+      "price": "Price ({symbol})",
+      "minimum": "Minimum amount ({symbol})",
+      "quote": "Buyers pay {buyerPays}. You receive {receives}, before any payment processing fee.",
+      "quoteDonation": "At the minimum, buyers pay {buyerPays}. You receive {receives}, before any payment processing fee.",
+      "available": "How many are available",
+      "quantity": "Quantity",
+      "quantityHint": "The most you'll sell of this. Leave blank if shared capacity is the only limit.",
+      "pools": "Also counts towards",
+      "noPools": "No shared capacity",
+      "poolsHint": "Each sale uses one place in every pool you choose."
+    },
+    "rules": {
+      "onSale": "When it's on sale",
+      "salesStart": "Sales start",
+      "salesStartHint": "Leave blank to start when the event is published. Times are in {timezone}.",
+      "salesEnd": "Sales end",
+      "salesEndHint": "Leave blank to sell until the event ends.",
+      "releaseAfter": "Release after",
+      "releaseHint": "Goes on sale once the ticket you choose sells out or ends.",
+      "noRelease": "Not part of a release",
+      "visibility": "Who can see it",
+      "howSold": "How it's sold",
+      "addOn": "Only sold with another ticket",
+      "addOnHint": "For parking, merchandise and other extras.",
+      "offeredWith": "Offered with",
+      "everyEntry": "Every entry ticket",
+      "offeredHint": "Choose none to offer it with every entry ticket.",
+      "limitPerTicket": "Limit per ticket",
+      "limitHint": "For example, 1 for a free companion ticket. Leave blank for no limit.",
+      "asked": "What buyers are asked",
+      "noOptions": "No options yet. Add sizes, access needs and other questions on the <link>Options page</link>.",
+      "options": "Options",
+      "nothingExtra": "Nothing extra"
+    },
+    "advanced": {
+      "heading": "Order limits, age and entry times",
+      "minPerOrder": "Minimum per order",
+      "maxPerOrder": "Maximum per order",
+      "minimumAge": "Minimum age",
+      "minimumAgeHint": "Buyers confirm this at checkout, and the door can check it.",
+      "entryFrom": "Entry from",
+      "entryFromHint": "For day passes. Shown on the ticket, and enforced at the door: the scanner refuses this ticket outside its window, with or without signal.",
+      "entryUntil": "Entry until"
+    },
+    "errors": {
+      "name": "Enter a name",
+      "amount": "Enter an amount, like 12.50",
+      "maxPrice": "Use {max} or less",
+      "minPrice": "Charge at least {min}",
+      "capacityNeeded": "Say how many are available, or choose shared capacity below",
+      "wholeNumber": "Enter a whole number",
+      "maxCapacity": "Use {max, number, count} or fewer",
+      "salesEnd": "End sales after they start",
+      "entryEnd": "End entry after it starts",
+      "perOrder": "Use a number from 1 to {max, number, count}",
+      "atLeastMin": "Allow at least the minimum",
+      "perParent": "Use a whole number, or leave this blank",
+      "age": "Enter an age, or leave this blank"
+    },
+    "details": {
+      "soldRecently": "Sold in the last 30 days",
+      "lastSold": "Last sold {date}",
+      "noSales": "No sales yet",
+      "price": "Price",
+      "howBuyersPay": "How buyers pay",
+      "ticketPrice": "Ticket price",
+      "buyersPay": "Buyers pay",
+      "youReceive": "You receive",
+      "details": "Details",
+      "type": "Type",
+      "visibility": "Who can see it",
+      "perOrder": "Per order",
+      "perOrderRange": "{min, number, count} to {max, number, count}",
+      "minimumAge": "Minimum age",
+      "ageAndOver": "{age, number, count} and over",
+      "sold": "Sold",
+      "onlyWithAnother": "Only with another ticket",
+      "releaseAfter": "Release after",
+      "sales": "Sales",
+      "entry": "Entry",
+      "sharedCapacity": "Shared capacity",
+      "buyersAsked": "Buyers are asked",
+      "editTicket": "Edit ticket",
+      "figures": {
+        "sold": "Sold",
+        "orders": "Orders",
+        "revenue": "Revenue",
+        "left": "Left to sell"
+      },
+      "taken": "{name}: {taken, number, count} of {capacity, number, count} taken",
+      "stock": "{available, number, count} left of {capacity, number, count}{shared, select, yes {, shared with other tickets} other {}} · {held, number, count} on hold",
+      "allOrders": "All orders",
+      "latestOrders": "Latest orders",
+      "nobody": "Nobody has bought this yet.",
+      "orderStatus": {
+        "PAID": "Paid",
+        "PARTIALLY_REFUNDED": "Partly refunded",
+        "REFUNDED": "Refunded",
+        "CANCELLED": "Cancelled"
+      }
+    }
+  },
+  "options": {
+    "metaTitle": "Options",
+    "title": "Options",
+    "description": "What you ask buyers, like a size or access needs. Create an option once, then pick it on each ticket that needs it.",
+    "inUse": "Some of this option is sold or held, so it can’t be removed.",
+    "addOption": "Add option",
+    "startFromScratch": "Start from scratch",
+    "cancel": "Cancel",
+    "removeOption": "Remove option",
+    "removeTitle": "Remove {name}?",
+    "removeNone": "Buyers won’t be asked this any more.",
+    "removeSome": "It comes off {count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}}, and buyers won’t be asked this any more.",
+    "removed": "Option removed",
+    "noOptions": "No options yet",
+    "startHint": "Start from a common one, and change it to suit your event.",
+    "viewerHint": "Options that buyers are asked will show here.",
+    "presets": {
+      "tshirt": "T-shirt size",
+      "access": "Access requirements",
+      "dietary": "Dietary needs",
+      "vehicle": "Vehicle registration",
+      "accessDescription": "Tell us what you need, so we can plan for it."
+    },
+    "row": {
+      "healthData": "Health data",
+      "left": "({available, number, count} left)",
+      "notOnTicket": "Not on any ticket yet",
+      "onTickets": "On {names}",
+      "actions": "{name} actions",
+      "edit": "Edit",
+      "remove": "Remove"
+    },
+    "drawer": {
+      "conflict": "Someone else changed this option. Close this and open it again.",
+      "checkFields": "Check the fields marked in red.",
+      "stockInUse": "Stock can't go below what's already sold or held, and a choice in use can't be removed.",
+      "saved": "Option saved",
+      "added": "Option added",
+      "editTitle": "Edit option",
+      "addTitle": "Add option",
+      "asking": "What you're asking",
+      "name": "Name",
+      "nameHint": "Buyers see this as the question, like T-shirt size.",
+      "description": "Description",
+      "answered": "How it's answered",
+      "answer": "Answer",
+      "ask": "Ask",
+      "required": "Required",
+      "requiredHint": "Buyers can't finish without answering.",
+      "sensitive": "Answers may be health data",
+      "sensitiveHint": "Choose this for access or dietary needs. UK law protects these answers more strictly, so only ask what you need to run the event.",
+      "saveChanges": "Save changes",
+      "addOption": "Add option"
+    },
+    "choices": {
+      "title": "Choices",
+      "hint": "Extra cost is added to the ticket price, and fees are worked out on the total. Stock is shared by every ticket that offers the choice.",
+      "group": "Choice {index, number, count}",
+      "choice": "Choice",
+      "moveUp": "Move choice {index, number, count} up",
+      "remove": "Remove choice {index, number, count}",
+      "extraCost": "Extra cost ({symbol})",
+      "stock": "Stock",
+      "inUse": "{count, number, count} sold or held",
+      "noLimit": "Blank means no limit",
+      "add": "Add choice"
+    },
+    "errors": {
+      "amount": "Enter an amount, like 2.50",
+      "maxPrice": "Use {max} or less",
+      "wholeNumber": "Enter a whole number",
+      "maxCapacity": "Use {max, number, count} or fewer"
+    }
+  },
+  "capacity": {
+    "metaTitle": "Capacity",
+    "title": "Shared capacity",
+    "region": "Shared capacity",
+    "description": "For limits several tickets share, like the site licence or a camping field. A ticket can also have its own limit, which you set on the ticket.",
+    "filter": "Filter by what is left",
+    "anything": "Anything left",
+    "hasSpace": "Has space",
+    "nothingLeft": "Nothing left",
+    "columns": {
+      "name": "Name",
+      "capacity": "Capacity",
+      "sold": "Sold",
+      "held": "On hold",
+      "available": "Available",
+      "actions": "Actions"
+    },
+    "inAll": " in all",
+    "soldSuffix": " sold",
+    "leftSuffix": " left",
+    "edit": "Edit {name}",
+    "addPool": "Add pool",
+    "empty": "No shared capacity yet",
+    "emptyHint": "You only need this if several tickets draw on the same limit.",
+    "search": "Search capacity",
+    "noPoolsMatch": "No capacity matches",
+    "noPoolsMatchHint": "Try another search, or choose Anything left.",
+    "poolsLabel": "Capacity pools",
+    "dialog": {
+      "conflict": "Someone else changed this pool. Close this and open it again.",
+      "nameRequired": "Enter a name",
+      "wholeNumber": "Enter a whole number",
+      "maxCapacity": "Use {max, number, count} or fewer",
+      "tooLow": "Can't go below the {count, number, count} already sold or held",
+      "saved": "Pool saved",
+      "added": "Pool added",
+      "editTitle": "Edit capacity pool",
+      "addTitle": "Add capacity pool",
+      "name": "Name",
+      "nameHint": "For example, General admission or Camping.",
+      "capacity": "Capacity",
+      "capacityHint": "The most tickets that can be sold from this pool.",
+      "saveChanges": "Save changes",
+      "addPool": "Add pool"
+    }
+  },
+  "promotions": {
+    "metaTitle": "Promotions",
+    "title": "Promotions",
+    "forbiddenDescription": "Discount codes for this event.",
+    "forbiddenTitle": "Your role can't see promo codes",
+    "filterStatus": "Filter by status",
+    "allStatuses": "All statuses",
+    "filterBatch": "Filter by batch",
+    "allBatches": "All batches",
+    "batchOption": "{name} ({count, number, count})",
+    "generate": "Generate codes",
+    "add": "Add promo code",
+    "region": "Promo codes",
+    "empty": "No promo codes yet",
+    "emptyHint": "Reward early supporters, or thank a partner with a discount.",
+    "search": "Search codes",
+    "noMatch": "No codes match",
+    "noMatchHint": "Try another search or status.",
+    "gridLabel": "Promo codes",
+    "deleteTitle": "Delete {code}?",
+    "deleteBody": "Nobody has used this code, so nothing else changes.",
+    "deleteConfirm": "Delete code",
+    "deleted": "{code} deleted",
+    "columns": {
+      "code": "Code",
+      "appliesTo": "Applies to",
+      "used": "Used",
+      "usedOf": " of {max}",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "everyTicket": "Every ticket",
+    "rowActions": "Actions for {code}",
+    "edit": "Edit",
+    "delete": "Delete",
+    "batch": {
+      "resumed": "{name} resumed",
+      "paused": "{name} paused",
+      "thisBatch": "This batch",
+      "actions": "Actions for this batch",
+      "pauseAll": "Pause every code",
+      "resumeAll": "Resume every code"
+    },
+    "form": {
+      "conflict": "Someone else changed this code. Close this and open it again.",
+      "limit": "Enter a whole number, or leave it empty for no limit",
+      "amountAboveZero": "Enter an amount above zero",
+      "max100": "A discount can’t be more than 100%",
+      "endAfterStart": "End the code after it starts",
+      "wholeNumber": "Enter a whole number",
+      "upTo": "Generate up to {max, number, count} at a time",
+      "type": {
+        "PERCENT": "Percentage off",
+        "FIXED": "Fixed amount off each ticket"
+      }
+    },
+    "terms": {
+      "discount": "Discount",
+      "percentOff": "Percentage off",
+      "amountOff": "Amount off each ticket ({symbol})",
+      "appliesTo": "Applies to",
+      "everyTicket": "Every ticket",
+      "appliesHint": "Choose none for every ticket.",
+      "starts": "Starts",
+      "ends": "Ends",
+      "usesEach": "Uses of each code",
+      "totalUses": "Total uses",
+      "usesHint": "One use is one order. Leave empty for no limit.",
+      "perCustomer": "Uses per customer",
+      "perCustomerHint": "Counted by email address. Leave empty for no limit.",
+      "active": "Active",
+      "activeHint": "Pause a code to stop it working without losing it."
+    },
+    "drawer": {
+      "generateTitle": "Generate promo codes",
+      "addTitle": "Add promo code",
+      "editTitle": "Edit {code}",
+      "saved": "{code} saved",
+      "readyLabel": "Codes ready",
+      "readyTitle": "{count, plural, one {{count, number, count} code} other {{count, number, count} codes}} ready",
+      "readyHint": "Download them to print or mail merge. You can find them again any time under {name} in Promotions.",
+      "download": "Download codes",
+      "done": "Done",
+      "locked": "This code has been used, so its name and discount are locked. You can still change its dates, limits and tickets, or pause it.",
+      "batchName": "Batch name",
+      "batchNameHint": "For finding these later, such as Street team or Local press.",
+      "prefix": "Prefix",
+      "prefixHint": "Each code starts with this, like STREET-7KD2MPXQ.",
+      "howMany": "How many",
+      "howManyHint": "Up to {max, number, count} at a time.",
+      "code": "Code",
+      "codeHint": "What buyers type. Letters, numbers, hyphens and underscores.",
+      "saveChanges": "Save changes"
+    }
+  },
+  "promoLabels": {
+    "state": {
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "SCHEDULED": "Scheduled",
+      "ENDED": "Ended",
+      "USED_UP": "Used up"
+    },
+    "percentOff": "{percent, number, count}% off",
+    "amountOff": "{amount} off each ticket"
+  },
+  "eventSummary": {
+    "goesOnSale": "Goes on sale",
+    "salesEnd": "Sales end",
+    "eventStarts": "Event starts",
+    "allTickets": "All tickets"
+  }
+}

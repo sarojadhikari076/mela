@@ -3,8 +3,8 @@
 import { Pencil, Persons, Plus, TrashBin } from '@gravity-ui/icons';
 import { Button, Chip } from '@heroui/react';
 import type { EventStaffList, GateView } from '@mela/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
 import { Breakable, EmptyState, IconButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 import type { MultiSelectOption } from '../../shared/forms/form-multi-select-field';
 import { Panel } from '../../shared/panel';
@@ -26,6 +26,9 @@ export function DoorTeamPanel({
   canChange,
   setEditing,
 }: DoorTeamPanelProps) {
+  const t = useTranslations('door.team');
+  const roles = useTranslations('roles');
+
   return (
     <Panel
       action={
@@ -37,15 +40,15 @@ export function DoorTeamPanel({
           }}
         >
           <Plus aria-hidden />
-          Add someone
+          {t('add')}
         </Button>
       }
-      description="Event managers and door staff only see the events they're added to. Owners, admins and finance see every event."
-      title="Event team"
+      description={t('description')}
+      title={t('title')}
     >
       {staff.items.length === 0 ? (
-        <EmptyState icon={Persons} size="sm" title="Nobody yet">
-          Add an event manager to run this event, or door staff to scan at it.
+        <EmptyState icon={Persons} size="sm" title={t('emptyTitle')}>
+          {t('emptyHint')}
         </EmptyState>
       ) : (
         <ul className="flex flex-col divide-y divide-separator">
@@ -58,13 +61,13 @@ export function DoorTeamPanel({
               <span className="flex shrink-0 items-center gap-1">
                 <Chip size="sm" variant="soft">
                   {person.role === 'door_staff'
-                    ? namesOf(person.gateIds, gateOptions, 'Any gate')
-                    : ORGANIZATION_ROLE_LABELS[person.role]}
+                    ? namesOf(person.gateIds, gateOptions, t('anyGate'))
+                    : roles(person.role)}
                 </Chip>
                 {person.role === 'door_staff' && gates.length > 0 && (
                   <IconButton
                     icon={Pencil}
-                    label={`Change gates for ${person.name}`}
+                    label={t('changeGates', { name: person.name })}
                     size="sm"
                     variant="ghost"
                     onPress={() => {
@@ -75,7 +78,7 @@ export function DoorTeamPanel({
                 {canChange(person) && (
                   <IconButton
                     icon={TrashBin}
-                    label={`Take ${person.name} off this event`}
+                    label={t('remove', { name: person.name })}
                     size="sm"
                     variant="ghost"
                     onPress={() => {

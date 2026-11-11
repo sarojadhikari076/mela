@@ -2,12 +2,17 @@ import { Alert } from '@heroui/react';
 import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { EventForm } from '../../../../../../components/events/event-form';
 import { EventImages } from '../../../../../../components/events/event-images';
 import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 
-export const metadata: Metadata = { title: 'Event settings · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('eventForm');
+
+  return { title: `${t('settingsMetaTitle')} · Mela` };
+}
 
 /** Everything about an event that isn't a ticket, split up so nothing is a long scroll. */
 export default async function EventSettingsPage({ params }: EventRouteProps) {
@@ -19,6 +24,7 @@ export default async function EventSettingsPage({ params }: EventRouteProps) {
   }
 
   const isEditable = event.status === 'DRAFT' || event.status === 'PUBLISHED';
+  const t = await getTranslations('eventForm');
 
   return (
     <div className="flex flex-col gap-4">
@@ -26,10 +32,8 @@ export default async function EventSettingsPage({ params }: EventRouteProps) {
         <Alert>
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Title>This event can&apos;t be changed</Alert.Title>
-            <Alert.Description>
-              It&apos;s cancelled or archived, so its details are kept as they were.
-            </Alert.Description>
+            <Alert.Title>{t('lockedTitle')}</Alert.Title>
+            <Alert.Description>{t('lockedBody')}</Alert.Description>
           </Alert.Content>
         </Alert>
       )}

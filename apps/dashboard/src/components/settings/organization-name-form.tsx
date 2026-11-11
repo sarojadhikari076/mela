@@ -7,10 +7,15 @@ import { attempt, organizationsControllerUpdate } from '@mela/api-client';
 import { organizationNameSchema, type OrganizationNameInput } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
+import { useResolver } from '../../lib/browser/use-resolver';
+
+const RESOLVER = zodResolver(organizationNameSchema);
 
 export type OrganizationNameFormProps = {
   organizationId: string;
@@ -22,10 +27,12 @@ export type OrganizationNameFormProps = {
  * everywhere at once. The web address is deliberately not editable: links to it would break.
  */
 export function OrganizationNameForm({ organizationId, name }: OrganizationNameFormProps) {
+  const t = useTranslations('settings.name');
+  const sayProblem = useProblem();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState, reset } = useForm<OrganizationNameInput>({
-    resolver: zodResolver(organizationNameSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { name },
     mode: 'onTouched',
   });
@@ -42,12 +49,12 @@ export function OrganizationNameForm({ organizationId, name }: OrganizationNameF
     );
 
     if (!result.ok) {
-      setFormError(result.message);
+      setFormError(sayProblem(result));
       return;
     }
 
     reset({ name: result.data?.name ?? values.name });
-    toast.success('Organisation renamed');
+    toast.success(t('saved'));
     router.refresh();
   }
 
@@ -60,8 +67,8 @@ export function OrganizationNameForm({ organizationId, name }: OrganizationNameF
       {formError && <Problem message={formError} />}
       <FormTextField
         control={control}
-        description="Buyers see this on the event page, in their ticket email and on the PDF. Changing it changes all of them."
-        label="Organisation name"
+        description={t('description')}
+        label={t('label')}
         name="name"
       />
       <PendingButton
@@ -70,7 +77,7 @@ export function OrganizationNameForm({ organizationId, name }: OrganizationNameF
         isPending={formState.isSubmitting}
         type="submit"
       >
-        Save name
+        {t('submit')}
       </PendingButton>
     </Form>
   );

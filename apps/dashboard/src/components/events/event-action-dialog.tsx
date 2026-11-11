@@ -3,34 +3,19 @@
 import { Input, Label, Paragraph, TextField } from '@heroui/react';
 import type { EventAction, EventView } from '@mela/contracts';
 import { ConfirmSheet, Problem } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+
+import { useProblem } from '../../lib/browser/use-problem';
 
 import { runEventAction } from './event-lifecycle';
 
 type ConfirmedAction = Exclude<EventAction, 'PUBLISH'>;
 
-const COPY: Record<
-  ConfirmedAction,
-  { title: string; body: string; confirm: string; status: 'warning' | 'danger' }
-> = {
-  UNPUBLISH: {
-    title: 'Move back to draft?',
-    body: 'Buyers can’t see this event or buy tickets until you publish it again.',
-    confirm: 'Move to draft',
-    status: 'warning',
-  },
-  ARCHIVE: {
-    title: 'Archive this event?',
-    body: 'It leaves your events list and can’t be changed or published again. You can still find it with the Archived filter.',
-    confirm: 'Archive event',
-    status: 'warning',
-  },
-  CANCEL: {
-    title: 'Cancel this event?',
-    body: 'Sales stop straight away, and this can’t be undone. No money moves yet. Everyone who has bought a ticket is owed a refund, which you send from the event’s page next.',
-    confirm: 'Cancel event',
-    status: 'danger',
-  },
+const STATUSES: Record<ConfirmedAction, 'warning' | 'danger'> = {
+  UNPUBLISH: 'warning',
+  ARCHIVE: 'warning',
+  CANCEL: 'danger',
 };
 
 export type EventActionDialogProps = {
@@ -48,7 +33,9 @@ export function EventActionDialog({
   onClose,
   onDone,
 }: EventActionDialogProps) {
-  const { title, body, confirm, status } = COPY[action];
+  const t = useTranslations('eventActions');
+  const sayProblem = useProblem();
+  const status = STATUSES[action];
   const [typedName, setTypedName] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -64,7 +51,7 @@ export function EventActionDialog({
     setIsBusy(false);
 
     if (failure) {
-      setProblem(failure);
+      setProblem(sayProblem(failure));
       return;
     }
 
@@ -73,21 +60,21 @@ export function EventActionDialog({
 
   return (
     <ConfirmSheet
-      cancel="Keep event"
-      confirm={confirm}
+      cancel={t('keepEvent')}
+      confirm={t(`confirm.${action}.confirm`)}
       isConfirmDisabled={needsName && typedName.trim() !== event.name}
       isPending={isBusy}
       status={status}
-      title={title}
+      title={t(`confirm.${action}.title`)}
       onClose={onClose}
       onConfirm={() => {
         void run();
       }}
     >
-      <Paragraph size="sm">{body}</Paragraph>
+      <Paragraph size="sm">{t(`confirm.${action}.body`)}</Paragraph>
       {needsName && (
         <TextField fullWidth value={typedName} onChange={setTypedName}>
-          <Label>Type {event.name} to confirm</Label>
+          <Label>{t('typeName', { name: event.name })}</Label>
           <Input />
         </TextField>
       )}

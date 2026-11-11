@@ -13,6 +13,7 @@ import {
   type PoolView,
 } from '@mela/contracts';
 import { EmptyState } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type { BoardTicket } from '../../lib/ticket-timing';
@@ -28,12 +29,6 @@ import { TicketMenu } from './ticket-menu';
 import { useBoardActions } from './use-board-actions';
 import { useBoardFilter } from './use-board-filter';
 import { useBoardMoves } from './use-board-moves';
-
-const STARTER_LABELS: Record<CategoryStarter, string> = {
-  FESTIVAL: 'Festival',
-  GIG: 'Gig or club night',
-  CONFERENCE: 'Conference',
-};
 
 export type TicketBoardProps = {
   organizationId: string;
@@ -55,6 +50,7 @@ export function TicketBoard({
   canEdit,
 }: TicketBoardProps) {
   const path = { orgId: organizationId, eventId: event.id };
+  const t = useTranslations('tickets');
   const moves = useBoardMoves(path, categories, ticketTypes);
   const { columns, dragged, sensors, announcement, announcements } = moves;
   const { onDragStart, onDragOver, onDragEnd, onCardKey, onColumnKey, moveTo } = moves;
@@ -74,7 +70,7 @@ export function TicketBoard({
           isFill
           icon={Ticket}
           size="lg"
-          title={canEdit ? 'How do you want to sell this event?' : 'No tickets yet'}
+          title={canEdit ? t('howToSell') : t('noTickets')}
           action={
             canEdit && (
               <>
@@ -84,7 +80,7 @@ export function TicketBoard({
                     variant="secondary"
                     onPress={() => void addStarter(starter)}
                   >
-                    {STARTER_LABELS[starter]}
+                    {t(`starters.${starter}`)}
                   </Button>
                 ))}
                 <Button
@@ -94,13 +90,13 @@ export function TicketBoard({
                   }}
                 >
                   <Pencil aria-hidden />
-                  Start from scratch
+                  {t('startFromScratch')}
                 </Button>
               </>
             )
           }
         >
-          {canEdit && 'Categories group what you sell, on this board and on your event page.'}
+          {canEdit && t('categoriesHint')}
         </EmptyState>
         {panel?.kind === 'category' && (
           <CategoryDialog
@@ -136,7 +132,7 @@ export function TicketBoard({
 
       {isFiltered && canEdit && (
         <Paragraph size="sm" className="text-muted">
-          Clear the search and filter to drag tickets.
+          {t('clearToDrag')}
         </Paragraph>
       )}
 
@@ -144,7 +140,7 @@ export function TicketBoard({
         accessibility={{
           announcements,
           screenReaderInstructions: {
-            draggable: 'Use the arrow keys to move this. Each move is saved straight away.',
+            draggable: t('dragInstructions'),
           },
         }}
         collisionDetection={detectCollisions}
@@ -191,7 +187,7 @@ export function TicketBoard({
                       headingLevel="h3"
                       icon={isFiltered ? Magnifier : Ticket}
                       size="sm"
-                      title={isFiltered ? 'Nothing matches here' : 'No tickets yet'}
+                      title={isFiltered ? t('nothingMatches') : t('noTickets')}
                     />
                   </div>
                 )}
@@ -234,7 +230,7 @@ export function TicketBoard({
             <Card className="w-80 rotate-1 cursor-grabbing p-3 shadow-xl">
               <Card.Title className="text-sm">{dragged.column.category.name}</Card.Title>
               <Paragraph size="sm" className="text-muted">
-                {dragged.column.tickets.length} tickets
+                {t('overlayCount', { count: dragged.column.tickets.length })}
               </Paragraph>
             </Card>
           )}

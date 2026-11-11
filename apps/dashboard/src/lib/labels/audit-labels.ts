@@ -1,200 +1,242 @@
-import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES } from '@mela/contracts';
 import {
-  type AuditCategory,
+  type AuditAction,
   type AuditEntry,
+  DEFAULT_CURRENCY,
   FEE_MODES,
-  ORGANIZATION_ROLE_LABELS,
   organizationRoleSchema,
   PAYOUT_STATUSES,
-  type PayoutStatus,
+  SUPPORTED_CURRENCIES,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import type { useTranslations } from 'next-intl';
 
-import { EVENT_STATUS_LABELS, FEE_MODE_LABELS } from './event-status';
+/** The `audit` messages, from `useTranslations` or `getTranslations`, which type alike. */
+export type AuditWords = ReturnType<typeof useTranslations<'audit'>>;
 
-export const AUDIT_CATEGORY_LABELS: Record<AuditCategory, string> = {
-  TEAM: 'Team',
-  EVENTS: 'Events',
-  PROMOTIONS: 'Promotions',
-  ORDERS: 'Orders',
-  SETTINGS: 'Settings',
-};
+/** The `roles` messages, which name a member's role everywhere in the dashboard. */
+export type RoleWords = ReturnType<typeof useTranslations<'roles'>>;
+
+type Words = { t: AuditWords; roles: RoleWords };
+
+type Values = AuditEntry['before'];
 
 /** Old entries keep whatever was true then, so a role since retired still reads as written. */
-function roleName(role: string | undefined): string {
+function roleName(role: string | undefined, { t, roles }: Words): string {
   const known = organizationRoleSchema.safeParse(role);
 
-  return known.success ? ORGANIZATION_ROLE_LABELS[known.data] : (role ?? 'unknown');
+  return known.success ? roles(known.data) : (role ?? t('unknown'));
 }
 
-const PAYOUT_NAMES: Record<PayoutStatus, string> = {
-  NOT_CONNECTED: 'not connected',
-  ACTION_NEEDED: 'needing details',
-  IN_REVIEW: 'in review',
-  ACTIVE: 'active',
-  DISCONNECTED: 'disconnected',
-};
-
-function payoutName(values: AuditEntry['before']): string {
+function payoutName(values: Values, t: AuditWords): string {
   const status = PAYOUT_STATUSES.find((candidate) => candidate === values?.status);
 
-  return status ? PAYOUT_NAMES[status] : 'unknown';
+  return status ? t(`payout.${status}`) : t('unknown');
 }
 
 /**
  * In the currency the entry names. Entries written before refunds recorded one are pounds, the only
  * currency anything had been sold in then.
  */
-function moneyName(values: AuditEntry['after']): string {
+function moneyName(values: Values): string {
   const currency =
     SUPPORTED_CURRENCIES.find((known) => known === values?.currency) ?? DEFAULT_CURRENCY;
 
   return formatMoney({ amountMinor: Number(values?.amountMinor ?? 0), currency });
 }
 
-const EXPORT_NAMES: Record<string, [one: string, many: string]> = {
-  orders: ['order', 'orders'],
-  attendees: ['attendee', 'attendees'],
-  guests: ['guest', 'guests'],
-  sales: ['event’s sales', 'events’ sales'],
-};
+const EXPORTS = ['orders', 'attendees', 'guests', 'sales'] as const;
 
-function exportName(values: AuditEntry['after']): string {
-  const rows = Number(values?.rows ?? 0);
-  const [one, many] = EXPORT_NAMES[values?.export ?? ''] ?? ['row', 'rows'];
+function exportName(values: Values, t: AuditWords): string {
+  const kind = EXPORTS.find((known) => known === values?.export) ?? 'rows';
 
-  return `${rows.toLocaleString('en-GB')} ${rows === 1 ? one : many}`;
+  return t('exportRows', { kind, count: Number(values?.rows ?? 0) });
 }
 
-function vatName(values: AuditEntry['before']): string {
-  const rate = Number(values?.vatRateBp ?? 0) / 100;
-
+function vatName(values: Values, t: AuditWords): string {
   return values?.vatNumber === 'Not registered'
-    ? 'not registered'
-    : `${values?.vatNumber ?? 'unknown'} at ${String(rate)}%`;
+    ? t('vatNotRegistered')
+    : t('vatAt', {
+        number: values?.vatNumber ?? t('unknown'),
+        rate: Number(values?.vatRateBp ?? 0) / 100,
+      });
 }
 
-function feeModeName(mode: string | undefined): string {
+function feeModeName(mode: string | undefined, t: AuditWords): string {
   const known = FEE_MODES.find((feeMode) => feeMode === mode);
 
-  return known ? FEE_MODE_LABELS[known].toLowerCase() : (mode ?? 'unknown');
+  return known ? t(`feeMode.${known}`) : (mode ?? t('unknown'));
 }
 
-const GUEST_FIELD_LABELS: Record<string, string> = {
-  firstName: 'first name',
-  lastName: 'last name',
-  email: 'email',
-  note: 'note',
-};
+const GUEST_FIELDS = ['firstName', 'lastName', 'email', 'note'] as const;
 
-function guestFields(fields: string | undefined): string {
+function guestFields(fields: string | undefined, t: AuditWords): string {
   return (
     (fields ?? '')
       .split(', ')
       .filter(Boolean)
-      .map((field) => GUEST_FIELD_LABELS[field] ?? field)
-      .join(', ') || 'details'
+      .map((field) => {
+        const known = GUEST_FIELDS.find((guestField) => guestField === field);
+
+        return known ? t(`guestField.${known}`) : field;
+      })
+      .join(', ') || t('details')
   );
 }
 
-/** What a person would say happened. Text only, so a name can't inject anything. */
-export function describeAuditEntry({ action, targetLabel, before, after }: AuditEntry): string {
-  switch (action) {
-    case 'MEMBER_ROLE_CHANGED':
-      return `Changed ${targetLabel}'s role from ${roleName(before?.role)} to ${roleName(after?.role)}`;
-    case 'MEMBER_REMOVED':
-      return `Removed ${targetLabel} from the team (${roleName(before?.role)})`;
-    case 'INVITATION_SENT':
-      return `Invited ${targetLabel} as ${roleName(after?.role)}`;
-    case 'INVITATION_RESENT':
-      return `Sent a new invitation to ${targetLabel}`;
-    case 'INVITATION_WITHDRAWN':
-      return `Withdrew the invitation to ${targetLabel}`;
-    case 'INVITATION_ACCEPTED':
-      return `Joined as ${roleName(after?.role)}, using an invitation to ${targetLabel}`;
-    case 'EVENT_PUBLISHED':
-      return `Published ${targetLabel}`;
-    case 'EVENT_UNPUBLISHED':
-      return `Moved ${targetLabel} back to ${EVENT_STATUS_LABELS.DRAFT.toLowerCase()}`;
-    case 'EVENT_CANCELLED':
-      return `Cancelled ${targetLabel}`;
-    case 'EVENT_ARCHIVED':
-      return `Archived ${targetLabel}`;
-    case 'PROMO_CODE_CREATED':
-      return `Created promo code ${targetLabel}`;
-    case 'PROMO_CODE_CHANGED':
-      return `Changed promo code ${targetLabel}`;
-    case 'PROMO_CODE_DELETED':
-      return `Deleted promo code ${targetLabel}`;
-    case 'PROMO_BATCH_GENERATED':
-      return `Generated ${after?.quantity ?? ''} codes in ${targetLabel}`.replace('  ', ' ');
-    case 'PROMO_BATCH_PAUSED':
-      return `Paused every code in ${targetLabel}`;
-    case 'PROMO_BATCH_RESUMED':
-      return `Resumed every code in ${targetLabel}`;
-    case 'EVENT_DUPLICATED':
-      return `Duplicated ${before?.copiedFrom ?? 'an event'} as ${targetLabel}`;
-    case 'EVENT_FEE_MODE_CHANGED':
-      return `Changed the fee on ${targetLabel} from ${feeModeName(before?.feeMode)} to ${feeModeName(after?.feeMode)}`;
-    case 'EVENT_PUBLISH_SCHEDULED':
-      return before?.publishAt
-        ? `Changed when ${targetLabel} publishes`
-        : `Scheduled ${targetLabel} to publish`;
-    case 'EVENT_PUBLISH_UNSCHEDULED':
-      return `Cancelled the scheduled publish of ${targetLabel}`;
-    case 'EVENT_PUBLISH_FAILED':
-      return `Couldn't publish ${targetLabel} as scheduled, because it wasn't ready`;
-    case 'ORDER_REFUNDED':
-      return `Refunded ${moneyName(after)} on ${targetLabel}`;
-    case 'ORDER_REFUND_FAILED':
-      return `A refund of ${moneyName(after)} on ${targetLabel} failed: ${after?.reason ?? 'no reason given'}`;
-    case 'ORDER_CANCELLED':
-      return `Cancelled order ${targetLabel}`;
-    case 'ORDER_BUYER_CHANGED':
-      return `Changed the buyer's ${after?.fields ?? 'details'} on ${targetLabel}`;
-    case 'ORDER_EMAIL_RESENT':
-      return `Sent the tickets for ${targetLabel} again`;
-    case 'ORDER_TICKETS_DOWNLOADED':
-      return `Downloaded the tickets for ${targetLabel}`;
-    case 'DATA_EXPORTED':
-      return `Downloaded ${exportName(after)} for ${targetLabel}`;
-    case 'ORDER_ATTENDEE_CHANGED':
-      return `Changed the ${after?.fields ?? 'details'} on ticket ${after?.ticket ?? ''} of ${targetLabel}`;
-    case 'ORDER_ATTENDEE_EMAIL_SENT':
-      return `Sent ticket ${after?.ticket ?? ''} of ${targetLabel} to its holder`;
-    case 'EVENT_STAFF_ASSIGNED':
-      return `Assigned ${after?.person ?? 'someone'} to the door at ${targetLabel}`;
-    case 'EVENT_STAFF_REMOVED':
-      return `Took ${before?.person ?? 'someone'} off the door at ${targetLabel}`;
-    case 'GATE_CREATED':
-      return `Added the ${after?.name ?? ''} gate to ${targetLabel}`;
-    case 'GATE_CHANGED':
-      return `Changed the ${after?.name ?? ''} gate on ${targetLabel}`;
-    case 'GATE_ARCHIVED':
-      return `Closed the ${before?.name ?? ''} gate on ${targetLabel}`;
-    case 'REFUND_RUN_STARTED':
-      return `Started refunding everyone for ${targetLabel}`;
-    case 'REFUND_RUN_RETRIED':
-      return `Retried the failed refunds for ${targetLabel}`;
-    case 'GUEST_ADDED':
-      return `Added ${targetLabel} to the guest list for ${after?.event ?? 'an event'}, with ${after?.quantity === '1' ? '1 ticket' : `${after?.quantity ?? ''} tickets`}`;
-    case 'GUEST_CHANGED':
-      return `Changed guest ${targetLabel}'s ${guestFields(after?.fields)}`;
-    case 'GUEST_REVOKED':
-      return `Took ${targetLabel} off the guest list`;
-    case 'GUESTS_IMPORTED':
-      return `Imported ${after?.guests ?? ''} guests from ${targetLabel} to ${after?.event ?? 'an event'}, skipping ${after?.skipped ?? '0'} rows`;
-    case 'ORGANIZATION_RENAMED':
-      return `Renamed the organisation from ${before?.name ?? ''} to ${after?.name ?? ''}`;
-    case 'ORGANIZATION_BRAND_CHANGED':
-      return `Changed the brand colour from ${before?.brandColor ?? ''} to ${after?.brandColor ?? ''}`;
-    case 'ORGANIZATION_CURRENCY_CHANGED':
-      return `Changed the currency for new events from ${before?.currency ?? ''} to ${after?.currency ?? ''}`;
-    case 'VAT_SETTINGS_CHANGED':
-      return `Changed the VAT settings from ${vatName(before)} to ${vatName(after)}`;
-    case 'PAYOUTS_CONNECTED':
-      return `Started connecting Stripe for ${targetLabel}`;
-    case 'PAYOUTS_STATUS_CHANGED':
-      return `Payouts for ${targetLabel} changed from ${payoutName(before)} to ${payoutName(after)}`;
-  }
+type Describe = (entry: AuditEntry, words: Words) => string;
+
+/** One sentence per action, each with the values its message takes. */
+const DESCRIBE: Record<AuditAction, Describe> = {
+  MEMBER_ROLE_CHANGED: ({ targetLabel, before, after }, words) =>
+    words.t('action.MEMBER_ROLE_CHANGED', {
+      target: targetLabel,
+      from: roleName(before?.role, words),
+      to: roleName(after?.role, words),
+    }),
+  MEMBER_REMOVED: ({ targetLabel, before }, words) =>
+    words.t('action.MEMBER_REMOVED', { target: targetLabel, role: roleName(before?.role, words) }),
+  INVITATION_SENT: ({ targetLabel, after }, words) =>
+    words.t('action.INVITATION_SENT', { target: targetLabel, role: roleName(after?.role, words) }),
+  INVITATION_RESENT: ({ targetLabel }, { t }) =>
+    t('action.INVITATION_RESENT', { target: targetLabel }),
+  INVITATION_WITHDRAWN: ({ targetLabel }, { t }) =>
+    t('action.INVITATION_WITHDRAWN', { target: targetLabel }),
+  INVITATION_ACCEPTED: ({ targetLabel, after }, words) =>
+    words.t('action.INVITATION_ACCEPTED', {
+      target: targetLabel,
+      role: roleName(after?.role, words),
+    }),
+  EVENT_PUBLISHED: ({ targetLabel }, { t }) => t('action.EVENT_PUBLISHED', { target: targetLabel }),
+  EVENT_UNPUBLISHED: ({ targetLabel }, { t }) =>
+    t('action.EVENT_UNPUBLISHED', { target: targetLabel }),
+  EVENT_CANCELLED: ({ targetLabel }, { t }) => t('action.EVENT_CANCELLED', { target: targetLabel }),
+  EVENT_ARCHIVED: ({ targetLabel }, { t }) => t('action.EVENT_ARCHIVED', { target: targetLabel }),
+  PROMO_CODE_CREATED: ({ targetLabel }, { t }) =>
+    t('action.PROMO_CODE_CREATED', { target: targetLabel }),
+  PROMO_CODE_CHANGED: ({ targetLabel }, { t }) =>
+    t('action.PROMO_CODE_CHANGED', { target: targetLabel }),
+  PROMO_CODE_DELETED: ({ targetLabel }, { t }) =>
+    t('action.PROMO_CODE_DELETED', { target: targetLabel }),
+  PROMO_BATCH_GENERATED: ({ targetLabel, after }, { t }) =>
+    after?.quantity
+      ? t('action.PROMO_BATCH_GENERATED', { target: targetLabel, count: Number(after.quantity) })
+      : t('action.PROMO_BATCH_GENERATED_SOME', { target: targetLabel }),
+  PROMO_BATCH_PAUSED: ({ targetLabel }, { t }) =>
+    t('action.PROMO_BATCH_PAUSED', { target: targetLabel }),
+  PROMO_BATCH_RESUMED: ({ targetLabel }, { t }) =>
+    t('action.PROMO_BATCH_RESUMED', { target: targetLabel }),
+  EVENT_DUPLICATED: ({ targetLabel, before }, { t }) =>
+    t('action.EVENT_DUPLICATED', {
+      target: targetLabel,
+      source: before?.copiedFrom ?? t('anEvent'),
+    }),
+  EVENT_FEE_MODE_CHANGED: ({ targetLabel, before, after }, { t }) =>
+    t('action.EVENT_FEE_MODE_CHANGED', {
+      target: targetLabel,
+      from: feeModeName(before?.feeMode, t),
+      to: feeModeName(after?.feeMode, t),
+    }),
+  EVENT_PUBLISH_SCHEDULED: ({ targetLabel, before }, { t }) =>
+    t('action.EVENT_PUBLISH_SCHEDULED', {
+      target: targetLabel,
+      changed: before?.publishAt ? 'yes' : 'no',
+    }),
+  EVENT_PUBLISH_UNSCHEDULED: ({ targetLabel }, { t }) =>
+    t('action.EVENT_PUBLISH_UNSCHEDULED', { target: targetLabel }),
+  EVENT_PUBLISH_FAILED: ({ targetLabel }, { t }) =>
+    t('action.EVENT_PUBLISH_FAILED', { target: targetLabel }),
+  ORDER_REFUNDED: ({ targetLabel, after }, { t }) =>
+    t('action.ORDER_REFUNDED', { target: targetLabel, amount: moneyName(after) }),
+  ORDER_REFUND_FAILED: ({ targetLabel, after }, { t }) =>
+    t('action.ORDER_REFUND_FAILED', {
+      target: targetLabel,
+      amount: moneyName(after),
+      reason: after?.reason ?? t('noReason'),
+    }),
+  ORDER_CANCELLED: ({ targetLabel }, { t }) => t('action.ORDER_CANCELLED', { target: targetLabel }),
+  ORDER_BUYER_CHANGED: ({ targetLabel, after }, { t }) =>
+    t('action.ORDER_BUYER_CHANGED', {
+      target: targetLabel,
+      fields: after?.fields ?? t('details'),
+    }),
+  ORDER_EMAIL_RESENT: ({ targetLabel }, { t }) =>
+    t('action.ORDER_EMAIL_RESENT', { target: targetLabel }),
+  ORDER_TICKETS_DOWNLOADED: ({ targetLabel }, { t }) =>
+    t('action.ORDER_TICKETS_DOWNLOADED', { target: targetLabel }),
+  DATA_EXPORTED: ({ targetLabel, after }, { t }) =>
+    t('action.DATA_EXPORTED', { target: targetLabel, rows: exportName(after, t) }),
+  ORDER_ATTENDEE_CHANGED: ({ targetLabel, after }, { t }) =>
+    t('action.ORDER_ATTENDEE_CHANGED', {
+      target: targetLabel,
+      fields: after?.fields ?? t('details'),
+      ticket: after?.ticket ?? '',
+    }),
+  ORDER_ATTENDEE_EMAIL_SENT: ({ targetLabel, after }, { t }) =>
+    t('action.ORDER_ATTENDEE_EMAIL_SENT', { target: targetLabel, ticket: after?.ticket ?? '' }),
+  EVENT_STAFF_ASSIGNED: ({ targetLabel, after }, { t }) =>
+    t('action.EVENT_STAFF_ASSIGNED', {
+      target: targetLabel,
+      person: after?.person ?? t('someone'),
+    }),
+  EVENT_STAFF_REMOVED: ({ targetLabel, before }, { t }) =>
+    t('action.EVENT_STAFF_REMOVED', {
+      target: targetLabel,
+      person: before?.person ?? t('someone'),
+    }),
+  GATE_CREATED: ({ targetLabel, after }, { t }) =>
+    t('action.GATE_CREATED', { target: targetLabel, name: after?.name ?? '' }),
+  GATE_CHANGED: ({ targetLabel, after }, { t }) =>
+    t('action.GATE_CHANGED', { target: targetLabel, name: after?.name ?? '' }),
+  GATE_ARCHIVED: ({ targetLabel, before }, { t }) =>
+    t('action.GATE_ARCHIVED', { target: targetLabel, name: before?.name ?? '' }),
+  REFUND_RUN_STARTED: ({ targetLabel }, { t }) =>
+    t('action.REFUND_RUN_STARTED', { target: targetLabel }),
+  REFUND_RUN_RETRIED: ({ targetLabel }, { t }) =>
+    t('action.REFUND_RUN_RETRIED', { target: targetLabel }),
+  GUEST_ADDED: ({ targetLabel, after }, { t }) =>
+    t('action.GUEST_ADDED', {
+      target: targetLabel,
+      event: after?.event ?? t('anEvent'),
+      count: Number(after?.quantity ?? 0),
+    }),
+  GUEST_CHANGED: ({ targetLabel, after }, { t }) =>
+    t('action.GUEST_CHANGED', { target: targetLabel, fields: guestFields(after?.fields, t) }),
+  GUEST_REVOKED: ({ targetLabel }, { t }) => t('action.GUEST_REVOKED', { target: targetLabel }),
+  GUESTS_IMPORTED: ({ targetLabel, after }, { t }) =>
+    t('action.GUESTS_IMPORTED', {
+      target: targetLabel,
+      event: after?.event ?? t('anEvent'),
+      guests: Number(after?.guests ?? 0),
+      skipped: Number(after?.skipped ?? 0),
+    }),
+  ORGANIZATION_RENAMED: ({ before, after }, { t }) =>
+    t('action.ORGANIZATION_RENAMED', { from: before?.name ?? '', to: after?.name ?? '' }),
+  ORGANIZATION_BRAND_CHANGED: ({ before, after }, { t }) =>
+    t('action.ORGANIZATION_BRAND_CHANGED', {
+      from: before?.brandColor ?? '',
+      to: after?.brandColor ?? '',
+    }),
+  ORGANIZATION_CURRENCY_CHANGED: ({ before, after }, { t }) =>
+    t('action.ORGANIZATION_CURRENCY_CHANGED', {
+      from: before?.currency ?? '',
+      to: after?.currency ?? '',
+    }),
+  VAT_SETTINGS_CHANGED: ({ before, after }, { t }) =>
+    t('action.VAT_SETTINGS_CHANGED', { from: vatName(before, t), to: vatName(after, t) }),
+  PAYOUTS_CONNECTED: ({ targetLabel }, { t }) =>
+    t('action.PAYOUTS_CONNECTED', { target: targetLabel }),
+  PAYOUTS_STATUS_CHANGED: ({ targetLabel, before, after }, { t }) =>
+    t('action.PAYOUTS_STATUS_CHANGED', {
+      target: targetLabel,
+      from: payoutName(before, t),
+      to: payoutName(after, t),
+    }),
+};
+
+/**
+ * What a person would say happened, in the reader's language (decision 442). Text only, so a name
+ * can't inject anything.
+ */
+export function describeAuditEntry(entry: AuditEntry, words: Words): string {
+  return DESCRIBE[entry.action](entry, words);
 }

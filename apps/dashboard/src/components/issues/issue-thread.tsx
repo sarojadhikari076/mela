@@ -4,31 +4,37 @@ import { PaperPlane } from '@gravity-ui/icons';
 import { Label, Paragraph, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
 import { attempt, issuesControllerAddMessage } from '@mela/api-client';
 import { ISSUE_TEXT_MAX, issueDetailSchema, type IssueDetail } from '@mela/contracts';
-import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
+import { formatDateTimeIn } from '@mela/i18n';
 import { Problem, PendingButton } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 
 export type ThreadProps = { issue: IssueDetail };
 
 /** Every reply and note on a report, oldest first, with a note marked as internal. */
 export function Thread({ issue }: ThreadProps) {
+  const t = useTranslations('issue.thread');
+  const language = useLocale();
+  const when = (at: string) => formatDateTimeIn(at, { language });
+
   if (issue.messages.length === 0) {
     return (
       <Paragraph size="sm" className="text-muted">
-        Nothing yet.
+        {t('nothingYet')}
       </Paragraph>
     );
   }
 
   return (
-    <ol aria-label="Conversation" className="flex flex-col gap-3">
+    <ol aria-label={t('conversation')} className="flex flex-col gap-3">
       {issue.messages.map((message) =>
         message.authorType === 'SYSTEM' ? (
           <li key={message.id} className="text-xs text-muted">
-            {message.body} · {formatDateTime(message.createdAt, { timeZone: HOME_TIME_ZONE })}
-            {message.isInternal && ' · Team only'}
+            {message.body} · {when(message.createdAt)}
+            {message.isInternal && t('teamOnly')}
           </li>
         ) : (
           <li
@@ -44,11 +50,11 @@ export function Thread({ issue }: ThreadProps) {
             <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
               <span className="font-medium text-foreground">{message.authorName}</span>
               {message.authorType === 'REPORTER'
-                ? 'Reporter'
+                ? t('reporter')
                 : message.isInternal
-                  ? 'Note for the team'
-                  : 'Reply'}
-              <span>· {formatDateTime(message.createdAt, { timeZone: HOME_TIME_ZONE })}</span>
+                  ? t('teamNote')
+                  : t('reply')}
+              <span>· {when(message.createdAt)}</span>
             </span>
             <Paragraph size="sm" className="whitespace-pre-line break-words">
               {message.body}
@@ -72,6 +78,9 @@ export type ComposerProps = {
  * field is read from the form rather than from state the live update can replace.
  */
 export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
+  const t = useTranslations('issue.thread');
+  const tValidation = useTranslations('validation');
+  const sayProblem = useProblem();
   const canReply = issue.source !== 'STAFF' && issue.status !== 'CLOSED';
   const [mode, setMode] = useState<'reply' | 'note'>(canReply ? 'reply' : 'note');
   const [body, setBody] = useState('');
@@ -91,7 +100,7 @@ export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
     const body = latest.current;
 
     if (!body.trim()) {
-      setError('Write a message');
+      setError(tValidation('message'));
       return;
     }
 
@@ -109,7 +118,7 @@ export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
     setIsSending(false);
 
     if (!result.ok) {
-      setError(result.message);
+      setError(sayProblem(result));
       return;
     }
 
@@ -118,7 +127,7 @@ export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
       write('');
     }
 
-    toast.success(isNote ? 'Note added' : `Reply emailed to ${issue.reporterName}`);
+    toast.success(isNote ? t('noteAdded') : t('replied', { name: issue.reporterName }));
     onSaved(issueDetailSchema.parse(result.data));
   }
 
@@ -126,7 +135,7 @@ export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
     <div className="flex flex-col gap-3">
       {canReply && (
         <RadioGroup
-          aria-label="Who sees it"
+          aria-label={t('whoSees')}
           orientation="horizontal"
           value={mode}
           onChange={(value) => {
@@ -135,8 +144,8 @@ export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
         >
           {(
             [
-              ['reply', `Reply to ${issue.reporterName}`],
-              ['note', 'Note for the team'],
+              ['reply', t('replyTo', { name: issue.reporterName })],
+              ['note', t('teamNote')],
             ] as const
           ).map(([value, label]) => (
             <Radio key={value} value={value}>
@@ -158,13 +167,11 @@ export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
         value={body}
         onChange={write}
       >
-        <Label>{isNote ? 'Note' : 'Reply'}</Label>
+        <Label>{isNote ? t('note') : t('reply')}</Label>
         <TextArea rows={4} />
       </TextField>
       <Paragraph size="xs" className="text-muted">
-        {isNote
-          ? 'Only your team sees notes.'
-          : `${issue.reporterName} is emailed this, and sees it on their report.`}
+        {isNote ? t('noteHint') : t('replyHint', { name: issue.reporterName })}
       </Paragraph>
       <PendingButton
         icon={PaperPlane}
@@ -172,7 +179,7 @@ export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
         isPending={isSending}
         onPress={() => void send()}
       >
-        {isNote ? 'Add note' : 'Send reply'}
+        {isNote ? t('addNote') : t('sendReply')}
       </PendingButton>
     </div>
   );

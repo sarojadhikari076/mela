@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from '@gravity-ui/icons';
 import { Button, Card, Form, Paragraph, Tabs } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
 import type { UseFormTrigger } from 'react-hook-form';
 
@@ -48,6 +49,8 @@ export type StepsFormProps = {
   tab: string;
   selectTab: (id: string) => void;
   groups: Record<string, FormGroup>;
+  /** The tab strip's accessible name. */
+  label: string;
   problem: ReactNode;
   saveButton: (className: string) => ReactNode;
   trigger: UseFormTrigger<EventFormValues>;
@@ -80,11 +83,13 @@ export function StepsForm({
   tab,
   selectTab,
   groups,
+  label,
   problem,
   saveButton,
   trigger,
   submit,
 }: StepsFormProps) {
+  const t = useTranslations('eventForm');
   const stepIds = tabs.filter(({ id }) => id !== NO_FORM_TAB).map(({ id }) => id);
   const index = Math.max(0, stepIds.indexOf(tab));
 
@@ -101,7 +106,7 @@ export function StepsForm({
       {problem}
       <div className="flex flex-wrap items-center gap-2">
         <Paragraph size="sm" className="text-muted">
-          Step {at + 1} of {stepIds.length}
+          {t('step', { current: at + 1, total: stepIds.length })}
         </Paragraph>
         <div className="ms-auto flex items-center gap-2">
           {at > 0 && (
@@ -112,14 +117,14 @@ export function StepsForm({
               }}
             >
               <ArrowLeft aria-hidden />
-              Back
+              {t('back')}
             </Button>
           )}
           {at === stepIds.length - 1 ? (
             saveButton('')
           ) : (
             <Button onPress={() => void goNext()}>
-              Next
+              {t('next')}
               <ArrowRight aria-hidden />
             </Button>
           )}
@@ -137,7 +142,7 @@ export function StepsForm({
           selectTab(String(key));
         }}
       >
-        <TabList label="Create event" tabs={tabs} />
+        <TabList label={label} tabs={tabs} />
         {stepIds.map((id, at) => (
           <Tabs.Panel key={id} className="px-0 pt-4" id={id}>
             <TabCard footer={footerFor(at)} title={groups[id]?.title ?? ''}>

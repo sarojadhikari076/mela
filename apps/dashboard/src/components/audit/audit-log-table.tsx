@@ -3,23 +3,26 @@
 import { ClockArrowRotateLeft } from '@gravity-ui/icons';
 import type { AuditEntry, Page } from '@mela/contracts';
 import { Breakable, EmptyState } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
-import { describeAuditEntry } from '../../lib/labels/audit-labels';
+import { describeAuditEntry, type AuditWords, type RoleWords } from '../../lib/labels/audit-labels';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 /** Formatted on the server, because browsers name timezones differently. */
 export type AuditRow = AuditEntry & { when: string };
 
-const COLUMNS: DataColumn<AuditRow>[] = [
+const columns = (t: AuditWords, roles: RoleWords): DataColumn<AuditRow>[] => [
   {
     id: 'what',
-    header: 'What happened',
+    header: t('column.what'),
     isRowHeader: true,
-    cell: (entry) => <span className="block whitespace-normal">{describeAuditEntry(entry)}</span>,
+    cell: (entry) => (
+      <span className="block whitespace-normal">{describeAuditEntry(entry, { t, roles })}</span>
+    ),
   },
   {
     id: 'who',
-    header: 'Who',
+    header: t('column.who'),
     cell: ({ actorName, actorEmail, ip }) => (
       <>
         {actorName}
@@ -32,7 +35,7 @@ const COLUMNS: DataColumn<AuditRow>[] = [
   },
   {
     id: 'when',
-    header: 'When',
+    header: t('column.when'),
     from: 'roomy',
     cell: ({ when }) => <span className="whitespace-nowrap text-muted">{when}</span>,
   },
@@ -41,18 +44,19 @@ const COLUMNS: DataColumn<AuditRow>[] = [
 export type AuditLogTableProps = { page: Page<AuditRow>; isFiltered: boolean };
 
 export function AuditLogTable({ page, isFiltered }: AuditLogTableProps) {
+  const t = useTranslations('audit');
+  const roles = useTranslations('roles');
+
   return (
     <DataGrid
-      columns={COLUMNS}
+      columns={columns(t, roles)}
       empty={
-        <EmptyState isPlain icon={ClockArrowRotateLeft} size="sm" title="Nothing here yet">
-          {isFiltered
-            ? 'Try another search or category.'
-            : 'Changes to your team and events will appear as they happen.'}
+        <EmptyState isPlain icon={ClockArrowRotateLeft} size="sm" title={t('empty.title')}>
+          {isFiltered ? t('empty.filtered') : t('empty.none')}
         </EmptyState>
       }
       getRowId={({ id }) => id}
-      label="Audit log"
+      label={t('title')}
       page={page}
     />
   );

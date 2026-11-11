@@ -3,6 +3,7 @@
 import { ArrowLeft } from '@gravity-ui/icons';
 import { Button, Heading } from '@heroui/react';
 import { IconButton } from '@mela/ui';
+import { useTranslations } from 'use-intl';
 
 import type { ScannableEvent } from '../lib/use-session';
 
@@ -14,13 +15,15 @@ export type GatePickerProps = {
 
 /** Every scan names its gate, so the person at it chooses once, before they start. */
 export function GatePicker({ event, onChoose, onBack }: GatePickerProps) {
+  const t = useTranslations('gates');
+
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4" id="main">
       <header className="flex items-center gap-3 pt-2">
         <IconButton
           icon={ArrowLeft}
           iconClassName="size-6"
-          label="Choose another event"
+          label={t('back')}
           size="lg"
           variant="ghost"
           onPress={onBack}
@@ -30,7 +33,7 @@ export function GatePicker({ event, onChoose, onBack }: GatePickerProps) {
         </Heading>
       </header>
       <Heading level={2} className="text-2xl font-bold">
-        Which gate are you at?
+        {t('heading')}
       </Heading>
       <ul className="flex flex-col gap-3">
         {event.gates.map(({ id, name }) => (

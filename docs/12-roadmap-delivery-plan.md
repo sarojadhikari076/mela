@@ -216,9 +216,9 @@ and is three: (9a) Bikram Sambat dates, (9b) Nepali for buyers, (9c) Nepali in t
 - [x] Bikram Sambat dates beside AD, for events in Nepal, wherever a buyer sees the date (decision 439)
 - [x] Nepali on the buyer's pages, from the event to the tickets, under `/ne` (decision 440)
 - [x] Nepali in the buyer's emails, calendar entries and ticket PDF, in the language they bought in (decision 441)
-- [ ] Nepali on the pages still in English, and their emails: legal, organisers, my data, reporting a problem
+- [x] Nepali on the pages still in English, and their emails: legal, organisers, my data, reporting a problem (decision 444)
 - [x] The dashboard's language, chosen in the account menu and kept on the account, with the frame every page shares in Nepali: sidebar, header, menus, notifications, search (slice 9c part 1, decision 442)
-- [ ] Nepali on every dashboard page, area by area (slice 9c, the parts after); the platform console stays English
+- [x] Nepali on every dashboard page, area by area, the door app, and every email to organisers and about an account, in the reader's language (slice 9c, decisions 443 and 444); the platform console stays English
 - [ ] Organiser identity checks, NPR payouts, holds for new organisers and advances for trusted ones
 - [ ] Box office sale mode: cash and QR at the door, allocations for outlets and agents, printable QR tickets
 - [ ] PAN and VAT e-invoices, an entertainment-tax report, the refund policy and a complaints desk

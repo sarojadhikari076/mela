@@ -4,10 +4,12 @@ import { Key, ShieldCheck, TrashBin } from '@gravity-ui/icons';
 import { Button, Chip, Paragraph, toast } from '@heroui/react';
 import { useFocusOnChange } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import QRCode from 'qrcode';
 import { useState } from 'react';
 
-import { authClient, runAuthCall, runAuthCallFor } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
 import { Panel } from '../../shared/panel';
 
 import { BackupCodes, PasswordStep, ScanStep, type Step } from './two-factor-steps';
@@ -20,6 +22,8 @@ export type TwoFactorPanelProps = {
 };
 
 export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactorPanelProps) {
+  const t = useTranslations('security.twoFactor');
+  const { runAuthCall, runAuthCallFor } = useAuthCalls();
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: 'idle' });
   const heading = useFocusOnChange(step.kind);
@@ -36,7 +40,7 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
 
     // Email codes are switched off on the API, so this is always an authenticator app.
     if (result.data.method !== 'totp') {
-      return 'Two-step verification needs an authenticator app.';
+      return t('needsApp');
     }
 
     const { totpURI, backupCodes } = result.data;
@@ -56,7 +60,7 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
     const failure = await runAuthCall(() => authClient.twoFactor.disable({ password }));
 
     if (!failure) {
-      toast.success('Two-step verification is off');
+      toast.success(t('turnedOff'));
       cancel();
       router.refresh();
     }
@@ -89,29 +93,24 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
       size="sm"
       variant="soft"
     >
-      {isEnabled ? 'On' : isRequired ? 'Needed' : 'Off'}
+      {isEnabled ? t('on') : isRequired ? t('needed') : t('off')}
     </Chip>
   );
 
   let body;
 
   if (!hasPassword) {
-    body = (
-      <Paragraph size="sm">
-        You sign in with Google or Apple, so they check it’s you. Turn on 2-step verification in
-        that account to protect it.
-      </Paragraph>
-    );
+    body = <Paragraph size="sm">{t('providerOnly')}</Paragraph>;
   } else if (step.kind === 'password') {
     body = (
       <PasswordStep
         danger={step.then === 'disable'}
         submitLabel={
           step.then === 'enable'
-            ? 'Continue'
+            ? t('continue')
             : step.then === 'disable'
-              ? 'Turn off'
-              : 'Make new codes'
+              ? t('turnOff')
+              : t('makeCodes')
         }
         onCancel={cancel}
         onSubmit={step.then === 'enable' ? start : step.then === 'disable' ? turnOff : newCodes}
@@ -122,7 +121,7 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
       <ScanStep
         step={step}
         onVerified={() => {
-          toast.success('Two-step verification is on');
+          toast.success(t('turnedOn'));
           setStep({ kind: 'codes', backupCodes: step.backupCodes });
         }}
       />
@@ -132,15 +131,8 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
   } else if (isEnabled) {
     body = (
       <div className="flex flex-col items-start gap-4">
-        <Paragraph size="sm">
-          Signing in with your password also asks for a code from your authenticator app.
-        </Paragraph>
-        {isRequired && (
-          <Paragraph size="sm">
-            Your role needs it. If you turn it off, you’ll be asked to set it up again before you
-            can carry on.
-          </Paragraph>
-        )}
+        <Paragraph size="sm">{t('enabled')}</Paragraph>
+        {isRequired && <Paragraph size="sm">{t('enabledRequired')}</Paragraph>}
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
@@ -150,7 +142,7 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
             }}
           >
             <Key aria-hidden />
-            New backup codes
+            {t('newCodes')}
           </Button>
           <Button
             size="sm"
@@ -160,7 +152,7 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
             }}
           >
             <TrashBin aria-hidden />
-            Turn off
+            {t('turnOff')}
           </Button>
         </div>
       </div>
@@ -168,30 +160,21 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
   } else {
     body = (
       <div className="flex flex-col items-start gap-4">
-        <Paragraph size="sm">
-          {isRequired
-            ? 'Owners, admins and finance can move money and change the team, so Mela asks for a code from an app on your phone as well as your password.'
-            : 'Ask for a code from an app on your phone as well as your password, so a stolen password isn’t enough.'}
-        </Paragraph>
+        <Paragraph size="sm">{isRequired ? t('introRequired') : t('intro')}</Paragraph>
         <Button
           onPress={() => {
             setStep({ kind: 'password', then: 'enable' });
           }}
         >
           <ShieldCheck aria-hidden />
-          Set up
+          {t('setUp')}
         </Button>
       </div>
     );
   }
 
   return (
-    <Panel
-      action={status}
-      description="A code from your phone when you sign in with a password."
-      headingRef={heading}
-      title="Two-step verification"
-    >
+    <Panel action={status} description={t('description')} headingRef={heading} title={t('title')}>
       {body}
     </Panel>
   );

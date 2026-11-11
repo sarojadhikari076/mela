@@ -13,17 +13,20 @@ import {
   toast,
 } from '@heroui/react';
 import { guestsControllerTemplate } from '@mela/api-client';
+import { GUEST_IMPORT_MAX_ROWS } from '@mela/contracts';
 import { Problem, SheetPanel } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { DropZone, FileTrigger, isFileDropItem } from 'react-aria-components';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
+import { useProblem } from '../../lib/browser/use-problem';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 
 import type { GuestTicket } from './guest-drawer';
-import { plural, Rows, Summary } from './guest-import-preview';
+import { Rows, Summary } from './guest-import-preview';
 import { useGuestImport, type Choices } from './use-guest-import';
 
 const CSV_TYPES = ['text/csv', 'text/plain', 'application/vnd.ms-excel'];
@@ -47,6 +50,9 @@ export function GuestImportDrawer({
   onClose,
   onSaved,
 }: GuestImportDrawerProps) {
+  const t = useTranslations('guest.import');
+  const tCommon = useTranslations('common');
+  const sayProblem = useProblem();
   const path = { orgId: organizationId, eventId };
   const { control, getValues } = useForm<Choices>({
     defaultValues: { ticketTypeId: tickets[0]?.id ?? '', sendEmail: false },
@@ -64,23 +70,24 @@ export function GuestImportDrawer({
     preview !== null && preview.fileProblem === null && preview.ready > 0 && preview.fits;
 
   return (
-    <SheetPanel label="Upload guests" width="lg" onClose={onClose}>
+    <SheetPanel label={t('title')} width="lg" onClose={onClose}>
       <SheetHeader>
-        <SheetHeading>Upload guests</SheetHeading>
+        <SheetHeading>{t('title')}</SheetHeading>
       </SheetHeader>
       <SheetBody className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <Paragraph size="sm" className="text-muted">
-            A CSV with First name, Last name, Email, Ticket, Quantity and Note columns. Only a name
-            is needed. You’ll see every row before anything is added.
+            {t('intro')}
           </Paragraph>
           <div>
             <Button
               size="sm"
               variant="ghost"
               onPress={() => {
-                void downloadCsv('guest-list-template', () =>
-                  guestsControllerTemplate({ client: browserApi, path, parseAs: 'text' }),
+                void downloadCsv(
+                  'guest-list-template',
+                  () => guestsControllerTemplate({ client: browserApi, path, parseAs: 'text' }),
+                  sayProblem,
                 ).then((failure) => {
                   if (failure) {
                     toast.danger(failure);
@@ -89,13 +96,13 @@ export function GuestImportDrawer({
               }}
             >
               <ArrowDownToLine aria-hidden />
-              Download template
+              {t('template')}
             </Button>
           </div>
         </div>
 
         <DropZone
-          aria-label="Drop a CSV file"
+          aria-label={t('drop')}
           className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-separator p-6 text-center data-[drop-target]:border-accent"
           getDropOperation={(types) =>
             CSV_TYPES.some((type) => types.has(type)) ? 'copy' : 'cancel'
@@ -109,7 +116,7 @@ export function GuestImportDrawer({
         >
           <FileText aria-hidden className="text-muted" />
           <Paragraph size="sm" className="text-muted">
-            {upload ? upload.name : 'Drag a CSV file here, up to 2,000 guests.'}
+            {upload ? upload.name : t('dragHere', { count: GUEST_IMPORT_MAX_ROWS })}
           </Paragraph>
           <FileTrigger
             acceptedFileTypes={['.csv', ...CSV_TYPES]}
@@ -123,29 +130,29 @@ export function GuestImportDrawer({
           >
             <Button size="sm" variant="secondary">
               <ArrowUpFromLine aria-hidden />
-              {upload ? 'Choose another file' : 'Choose CSV file'}
+              {upload ? t('chooseAnother') : t('choose')}
             </Button>
           </FileTrigger>
         </DropZone>
 
         <FormSelectField
           control={control}
-          description="For rows with no Ticket column, or an empty one."
-          label="Ticket for rows without one"
+          description={t('ticketHint')}
+          label={t('ticketLabel')}
           name="ticketTypeId"
           options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
         />
         <FormSwitch
           control={control}
-          description="Guests with no email are added without one."
-          label="Email the tickets to each guest"
+          description={t('sendHint')}
+          label={t('send')}
           name="sendEmail"
         />
 
         {isChecking && (
           <div className="flex items-center gap-2 text-sm text-muted">
             <Spinner size="sm" />
-            Checking the file
+            {t('checking')}
           </div>
         )}
         {preview?.fileProblem && <Problem message={preview.fileProblem} />}
@@ -162,7 +169,7 @@ export function GuestImportDrawer({
         <div className="flex justify-end gap-2">
           {/* Through the sheet's own close, so Cancel animates out like every other way out. */}
           <SheetClose>
-            <Button variant="tertiary">Cancel</Button>
+            <Button variant="tertiary">{tCommon('cancel')}</Button>
           </SheetClose>
           <Button
             isDisabled={!canConfirm || isChecking}
@@ -171,8 +178,8 @@ export function GuestImportDrawer({
           >
             <PersonPlus aria-hidden />
             {preview && preview.ready > 0
-              ? `Add ${plural(preview.ready, 'guest', 'guests')}`
-              : 'Add guests'}
+              ? t('addCount', { count: preview.ready })
+              : t('addGuests')}
           </Button>
         </div>
       </SheetFooter>

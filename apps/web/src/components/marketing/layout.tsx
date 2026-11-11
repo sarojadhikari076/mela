@@ -1,5 +1,6 @@
 import { ArrowRight } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Paragraph } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Link } from '../../i18n/navigation';
@@ -67,10 +68,12 @@ export type StartLinkProps = { children?: ReactNode };
  *
  * An ordinary link, with no field of stubs (decision 355). The arrow leans where the link goes.
  */
-export function StartLink({ children = 'Start selling, free' }: StartLinkProps) {
+export function StartLink({ children }: StartLinkProps) {
+  const t = useTranslations('marketing.common');
+
   return (
     <a className={buttonVariants({ size: 'lg', className: 'press' })} href={dashboardUrl()}>
-      {children}
+      {children ?? t('startSelling')}
       {/*
         A full page load, so there is no pending state to design and a spinner here would be one
         nobody ever sees. The arrow leans where the link goes, and that is all (decision 341).
@@ -96,6 +99,8 @@ export type ClosingCallProps = { title: ReactNode; children: ReactNode };
 
 /** Ends every marketing page, so the next step is always one click away. */
 export function ClosingCall({ title, children }: ClosingCallProps) {
+  const t = useTranslations('marketing.common');
+
   return (
     <section aria-labelledby="closing-title" className="border-t border-separator">
       <Container className="reveal flex flex-col items-start gap-6 py-20 sm:py-28">
@@ -109,7 +114,7 @@ export function ClosingCall({ title, children }: ClosingCallProps) {
         <Paragraph className="max-w-xl text-lg text-pretty text-muted">{children}</Paragraph>
         <div className="flex flex-wrap gap-3">
           <StartLink />
-          <SecondaryLink href="/pricing">See pricing</SecondaryLink>
+          <SecondaryLink href="/pricing">{t('seePricing')}</SecondaryLink>
         </div>
       </Container>
     </section>
@@ -119,7 +124,7 @@ export function ClosingCall({ title, children }: ClosingCallProps) {
 export type FaqProps = { items: readonly { question: string; answer: string }[] };
 
 /** Native `<details>`, so answers work with no JavaScript and are found by the browser's search. */
-export function Faq({ items }: FaqProps) {
+function Faq({ items }: FaqProps) {
   return (
     <div className="divide-y divide-separator border-y border-separator">
       {items.map(({ question, answer }) => (
@@ -137,6 +142,20 @@ export function Faq({ items }: FaqProps) {
         </details>
       ))}
     </div>
+  );
+}
+
+export type FaqSectionProps = FaqProps & { eyebrow: string; title: string };
+
+/** A page's questions under their own heading, as the pricing and check-in pages end. */
+export function FaqSection({ eyebrow, title, items }: FaqSectionProps) {
+  return (
+    <section aria-labelledby="faq-title">
+      <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <SectionHeading eyebrow={eyebrow} id="faq-title" title={title} />
+        <Faq items={items} />
+      </Container>
+    </section>
   );
 }
 

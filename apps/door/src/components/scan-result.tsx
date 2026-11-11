@@ -6,21 +6,22 @@ import {
   CloudSlash,
   TriangleExclamationFill,
 } from '@gravity-ui/icons';
-import type { ScanOutcome, ScanResult } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { languageOf, type ScanOutcome, type ScanResult } from '@mela/contracts';
+import { formatDateTimeIn } from '@mela/i18n';
 import { useEffect, useRef } from 'react';
+import { useLocale, useTranslations } from 'use-intl';
 
 type Tone = 'good' | 'warn' | 'bad';
 
-const SCREENS: Record<ScanOutcome, { title: string; tone: Tone }> = {
-  ADMITTED: { title: 'Let them in', tone: 'good' },
-  ALREADY_ADMITTED: { title: 'Already used', tone: 'warn' },
-  VOID: { title: 'Ticket cancelled', tone: 'bad' },
-  WRONG_EVENT: { title: 'Wrong event', tone: 'bad' },
-  WRONG_GATE: { title: 'Wrong gate', tone: 'bad' },
-  NOT_VALID: { title: 'Not a valid ticket', tone: 'bad' },
-  EVENT_CANCELLED: { title: 'This event is cancelled', tone: 'bad' },
-  OUTSIDE_WINDOW: { title: 'Not for today', tone: 'bad' },
+const TONES: Record<ScanOutcome, Tone> = {
+  ADMITTED: 'good',
+  ALREADY_ADMITTED: 'warn',
+  VOID: 'bad',
+  WRONG_EVENT: 'bad',
+  WRONG_GATE: 'bad',
+  NOT_VALID: 'bad',
+  EVENT_CANCELLED: 'bad',
+  OUTSIDE_WINDOW: 'bad',
 };
 
 /*
@@ -46,15 +47,18 @@ export type ScanResultScreenProps = {
 
 /** Readable at arm's length. Status is in words and an icon too, so colour never says it alone. */
 export function ScanResultScreen({ result, isOffline, timeZone, onDone }: ScanResultScreenProps) {
+  const t = useTranslations('result');
+  const language = languageOf(useLocale());
   const dismiss = useRef<HTMLButtonElement>(null);
-  const { title, tone } = SCREENS[result.outcome];
+  const tone = TONES[result.outcome];
+  const at = (value: string) => formatDateTimeIn(value, { timeZone, language });
   const Icon = ICONS[tone];
   const { ticket, firstAdmission, otherEventName, allowedGateNames, entryWindow } = result;
   const when =
     entryWindow &&
     [
-      entryWindow.from && `from ${formatDateTime(entryWindow.from, { timeZone })}`,
-      entryWindow.until && `until ${formatDateTime(entryWindow.until, { timeZone })}`,
+      entryWindow.from && t('from', { time: at(entryWindow.from) }),
+      entryWindow.until && t('until', { time: at(entryWindow.until) }),
     ]
       .filter(Boolean)
       .join(' ');
@@ -87,7 +91,7 @@ export function ScanResultScreen({ result, isOffline, timeZone, onDone }: ScanRe
     >
       <span className="flex flex-col items-center gap-4" role="alert">
         <Icon aria-hidden className="size-24" />
-        <span className="text-4xl font-bold">{title}</span>
+        <span className="text-4xl font-bold">{t(`outcomes.${result.outcome}`)}</span>
         {ticket && (
           <span className="flex flex-col gap-1 text-xl">
             <span className="font-semibold">{ticket.holderName}</span>
@@ -97,24 +101,31 @@ export function ScanResultScreen({ result, isOffline, timeZone, onDone }: ScanRe
         )}
         {firstAdmission && (
           <span className="text-lg">
-            Let in {formatDateTime(firstAdmission.at, { timeZone })} by {firstAdmission.byName}
-            {firstAdmission.gateName && ` at ${firstAdmission.gateName}`}
+            {firstAdmission.gateName
+              ? t('firstInAt', {
+                  time: at(firstAdmission.at),
+                  name: firstAdmission.byName,
+                  gate: firstAdmission.gateName,
+                })
+              : t('firstIn', { time: at(firstAdmission.at), name: firstAdmission.byName })}
           </span>
         )}
-        {otherEventName && <span className="text-lg">This ticket is for {otherEventName}</span>}
-        {when && <span className="text-lg">This ticket admits {when}</span>}
+        {otherEventName && (
+          <span className="text-lg">{t('otherEvent', { event: otherEventName })}</span>
+        )}
+        {when && <span className="text-lg">{t('admits', { when })}</span>}
         {allowedGateNames.length > 0 && (
-          <span className="text-lg">Send them to {allowedGateNames.join(' or ')}</span>
+          <span className="text-lg">{t('sendTo', { gates: allowedGateNames.join(t('or')) })}</span>
         )}
         {isOffline && (
           // A fifth of black, not a third: on `--danger` a third takes this line to 4.69:1.
           <span className="flex items-center gap-2 rounded-full bg-black/20 px-3 py-1 text-base">
             <CloudSlash aria-hidden />
-            Checked on this phone. It’ll be confirmed when there’s signal.
+            {t('offline')}
           </span>
         )}
       </span>
-      <span className="mt-6 text-base underline">Tap to scan the next one</span>
+      <span className="mt-6 text-base underline">{t('tap')}</span>
     </button>
   );
 }

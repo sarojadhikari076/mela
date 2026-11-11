@@ -2,17 +2,13 @@
 
 import { Pencil } from '@gravity-ui/icons';
 import { Chip, Heading, Link, Paragraph } from '@heroui/react';
-import { ORDER_STATUS_LABELS, type OrderDetail } from '@mela/contracts';
-import { formatDateTime, formatMoney } from '@mela/i18n';
+import type { OrderDetail } from '@mela/contracts';
+import { formatDateTimeIn, formatMoney } from '@mela/i18n';
 import { Breakable, IconButton } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import {
-  ORDER_STATUS_COLORS,
-  PAYMENT_RECEIPT_NOTES,
-  REFUND_REASON_LABELS,
-  REFUND_STATUS_LABELS,
-} from '../../lib/labels/order-labels';
+import { ORDER_STATUS_COLORS } from '../../lib/labels/order-labels';
 
 import { OrderTimeline } from './order-timeline';
 
@@ -89,16 +85,20 @@ export type OrderDetailsProps = {
 };
 
 export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps) {
+  const t = useTranslations('orderDetail');
+  const tOrder = useTranslations('order');
+  const language = useLocale();
+  const zone = { timeZone: order.timezone, language };
   const { address, phone, tickets, items, answers } = order;
 
   const status =
     order.kind === 'GUEST' ? (
       <Chip color={order.status === 'CANCELLED' ? 'default' : 'success'} size="sm" variant="soft">
-        {order.status === 'CANCELLED' ? 'Revoked guest' : 'Guest'}
+        {order.status === 'CANCELLED' ? t('revokedGuest') : t('guest')}
       </Chip>
     ) : (
       <Chip color={ORDER_STATUS_COLORS[order.status]} size="sm" variant="soft">
-        {ORDER_STATUS_LABELS[order.status]}
+        {tOrder(`status.${order.status}`)}
       </Chip>
     );
 
@@ -117,12 +117,13 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           {status}
         </div>
         <Paragraph size="sm" className="text-muted">
-          You receive {formatMoney(order.organiserReceives)}
-          {order.refunded.amountMinor > 0 && ` · ${formatMoney(order.refunded)} refunded`}
+          {t('youReceiveAmount', { amount: formatMoney(order.organiserReceives) })}
+          {order.refunded.amountMinor > 0 &&
+            t('refundedSuffix', { amount: formatMoney(order.refunded) })}
         </Paragraph>
       </header>
 
-      <Section title={order.kind === 'GUEST' ? 'Guest' : 'Buyer'}>
+      <Section title={order.kind === 'GUEST' ? t('guest') : t('buyer')}>
         <div className="flex flex-col text-sm">
           <span className="font-medium">{order.buyerName}</span>
           <Link href={`mailto:${order.email}`}>
@@ -134,11 +135,11 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
           )}
         </div>
         <Paragraph size="xs" className="text-muted">
-          {order.isEmailed ? 'Confirmation email sent' : 'Confirmation email not sent yet'}
+          {order.isEmailed ? t('emailSent') : t('emailNotSent')}
         </Paragraph>
       </Section>
 
-      <Section title="Items">
+      <Section title={t('items')}>
         <ul className="flex flex-col gap-2 text-sm">
           {items.map((item) => (
             <li key={item.id} className="flex justify-between gap-4">
@@ -150,58 +151,62 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
                   </span>
                 ))}
               </span>
-              <span className="shrink-0 tabular-nums">{formatMoney(item.unitPrice)} each</span>
+              <span className="shrink-0 tabular-nums">
+                {t('each', { price: formatMoney(item.unitPrice) })}
+              </span>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section title="Payment">
+      <Section title={t('payment')}>
         <dl className="flex flex-col gap-1">
-          <Row label="Tickets and items" value={formatMoney(order.subtotal)} />
+          <Row label={t('ticketsAndItems')} value={formatMoney(order.subtotal)} />
           {order.discount.amountMinor > 0 && (
             <Row
-              label={`Promo code ${order.promoCode ?? ''}`.trim()}
+              label={t('promoCode', { code: order.promoCode ?? '' }).trim()}
               tone="minus"
               value={`−${formatMoney(order.discount)}`}
             />
           )}
-          <Row label="Booking fee" value={formatMoney(order.bookingFee)} />
-          <Row label="Buyer paid" tone="total" value={formatMoney(order.total)} />
+          <Row label={t('bookingFee')} value={formatMoney(order.bookingFee)} />
+          <Row label={t('buyerPaid')} tone="total" value={formatMoney(order.total)} />
           {order.refunded.amountMinor > 0 && (
-            <Row label="Refunded" tone="minus" value={`−${formatMoney(order.refunded)}`} />
+            <Row label={t('refunded')} tone="minus" value={`−${formatMoney(order.refunded)}`} />
           )}
           {/* A subtraction, written as one: these are the lines between what the buyer paid and
               what reaches the organiser, and a plain figure makes them look like additions. */}
-          <Row label="Mela fee" tone="minus" value={`−${formatMoney(order.platformFee)}`} />
-          <Row label="You receive" tone="total" value={formatMoney(order.organiserReceives)} />
-          <Row label="VAT included" value={formatMoney(order.vat)} />
+          <Row label={t('melaFee')} tone="minus" value={`−${formatMoney(order.platformFee)}`} />
+          <Row label={t('youReceive')} tone="total" value={formatMoney(order.organiserReceives)} />
+          <Row label={t('vatIncluded')} value={formatMoney(order.vat)} />
         </dl>
         <Paragraph size="xs" className="text-muted">
           {order.payment
-            ? PAYMENT_RECEIPT_NOTES[order.payment.provider]
+            ? t(`receiptNote.${order.payment.provider}`)
             : order.kind === 'GUEST'
-              ? 'From the guest list, so nobody paid.'
-              : 'A free order, so nobody was paid through a provider.'}
+              ? t('guestNote')
+              : t('freeNote')}
         </Paragraph>
       </Section>
 
       {order.refunds.length > 0 && (
-        <Section title="Refunds">
+        <Section title={t('refunds')}>
           <ul className="flex flex-col gap-3 text-sm">
             {order.refunds.map((refund) => (
               <li key={refund.id} className="flex flex-col gap-0.5">
                 <span className="flex justify-between gap-4">
                   <span className="min-w-0">
-                    {formatMoney(refund.amount)},{' '}
-                    {REFUND_STATUS_LABELS[refund.status].toLowerCase()}
+                    {t('refundLine', { amount: formatMoney(refund.amount), status: refund.status })}
                   </span>
                   <span className="shrink-0 text-xs text-muted">
-                    {formatDateTime(refund.createdAt, { timeZone: order.timezone })}
+                    {formatDateTimeIn(refund.createdAt, zone)}
                   </span>
                 </span>
                 <span className="text-xs text-muted">
-                  {REFUND_REASON_LABELS[refund.reason]}, by {refund.actorName}
+                  {t('refundBy', {
+                    reason: tOrder(`refundReason.${refund.reason}`),
+                    name: refund.actorName,
+                  })}
                 </span>
                 {refund.failureReason && (
                   <span className="text-xs text-danger">{refund.failureReason}</span>
@@ -213,7 +218,7 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
       )}
 
       {answers.length > 0 && (
-        <Section title="Answers">
+        <Section title={t('answers')}>
           <Answers answers={answers} />
         </Section>
       )}
@@ -222,22 +227,22 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
         <Section
           action={
             <Chip color="warning" size="sm" variant="soft">
-              Health data
+              {t('healthData')}
             </Chip>
           }
-          title="Access and dietary needs"
+          title={t('accessNeeds')}
         >
           <Answers answers={health} />
           <Paragraph size="xs" className="text-muted">
-            Only owners, admins and event managers see this. It’s deleted 30 days after the event.
+            {t('healthNote')}
           </Paragraph>
         </Section>
       )}
 
-      <Section title="Tickets">
+      <Section title={t('tickets')}>
         {tickets.length === 0 ? (
           <Paragraph size="sm" className="text-muted">
-            No tickets have been issued for this order.
+            {t('noTickets')}
           </Paragraph>
         ) : (
           <ul className="flex flex-col gap-1.5 text-sm">
@@ -251,19 +256,19 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
                     <span className="block text-xs break-words text-muted">
                       {holderName}
                       {ticket.attendeeEmail && `, ${ticket.attendeeEmail}`}
-                      {ticket.attendeeEmailedAt && ', emailed'}
+                      {ticket.attendeeEmailedAt && t('emailed')}
                       {ticket.admittedAt &&
-                        `, let in ${formatDateTime(ticket.admittedAt, { timeZone: order.timezone })}`}
+                        t('letIn', { when: formatDateTimeIn(ticket.admittedAt, zone) })}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     <span className="font-mono text-xs">
-                      {status === 'VALID' ? manualCode : `${manualCode} (void)`}
+                      {status === 'VALID' ? manualCode : t('void', { code: manualCode })}
                     </span>
                     {status === 'VALID' && (
                       <IconButton
                         icon={Pencil}
-                        label={`Edit the holder of ticket ${manualCode}`}
+                        label={t('editHolder', { code: manualCode })}
                         size="sm"
                         variant="ghost"
                         onPress={() => {
@@ -279,7 +284,7 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
         )}
       </Section>
 
-      <Section title="Timeline">
+      <Section title={t('timeline')}>
         <OrderTimeline
           currency={order.total.currency}
           events={order.timeline}

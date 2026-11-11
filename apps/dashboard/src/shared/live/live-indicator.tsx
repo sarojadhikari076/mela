@@ -1,6 +1,7 @@
 'use client';
 
 import { Tooltip } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 
 import type { LiveStatus } from '../../lib/browser/live-connection';
 
@@ -10,33 +11,20 @@ import { useLiveStatus } from './live-provider';
  * Below `sm` the dot stands alone, so its shape carries the state as well as its colour: filled
  * only while live, a ring otherwise.
  */
-const COPY: Record<LiveStatus, { label: string; detail: string; dot: string }> = {
-  connecting: {
-    label: 'Connecting',
-    detail: 'Joining live updates.',
-    dot: 'border-2 border-muted',
-  },
-  live: {
-    label: 'Live',
-    detail: 'Sales, refunds and arrivals appear as they happen.',
-    dot: 'bg-success',
-  },
-  reconnecting: {
-    label: 'Reconnecting',
-    detail: 'Live updates dropped. Pages catch up as soon as they’re back.',
-    dot: 'border-2 border-warning',
-  },
-  offline: {
-    label: 'Not live',
-    detail: 'Live updates are off. Reload to see the latest figures.',
-    dot: 'border-2 border-warning',
-  },
+const DOTS: Record<LiveStatus, string> = {
+  connecting: 'border-2 border-muted',
+  live: 'bg-success',
+  reconnecting: 'border-2 border-warning',
+  offline: 'border-2 border-warning',
 };
 
 /** Honest about whether figures are moving by themselves, so nobody trusts a stale page. */
 export function LiveIndicator() {
+  const t = useTranslations('live');
   const status = useLiveStatus();
-  const { label, detail, dot } = COPY[status];
+  const label = t(`${status}.label`);
+  const detail = t(`${status}.detail`);
+  const dot = DOTS[status];
 
   return (
     <Tooltip delay={300}>

@@ -1,7 +1,10 @@
+import { languageOf } from '@mela/contracts';
+import { formatDateIn } from '@mela/i18n';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Link as NextLink } from '../../i18n/navigation';
-import { LEGAL_UPDATED } from '../../lib/legal';
+import { LEGAL_UPDATED, LEGAL_UPDATED_ON } from '../../lib/legal';
 import { Container } from '../marketing/layout';
 
 export type LegalBlock =
@@ -23,6 +26,14 @@ export type LegalSection = {
   readonly clauses: readonly LegalBlock[];
 };
 
+/** One legal page in one language: what its address, its search result and its body say. */
+export type LegalContent = {
+  readonly title: string;
+  readonly description: string;
+  readonly summary: string;
+  readonly sections: readonly LegalSection[];
+};
+
 export type LegalLinkProps = { href: string; children: ReactNode };
 
 /** An inline link in prose, styled as the event pages style theirs. */
@@ -38,6 +49,8 @@ export type LegalDocumentProps = {
   title: string;
   summary: string;
   sections: readonly LegalSection[];
+  /** The page's English address, which a translation points back to. */
+  path: string;
   children?: ReactNode;
 };
 
@@ -53,13 +66,33 @@ export type LegalDocumentProps = {
  * pages were written to.
  */
 /* eslint-disable no-restricted-syntax -- the prose tags are this component's whole job; see above */
-export function LegalDocument({ title, summary, sections, children }: LegalDocumentProps) {
+export function LegalDocument({ title, summary, sections, path, children }: LegalDocumentProps) {
+  const t = useTranslations('legal');
+  const language = languageOf(useLocale());
+  const updated =
+    language === 'en'
+      ? LEGAL_UPDATED
+      : formatDateIn(LEGAL_UPDATED_ON, { timeZone: 'UTC', language });
+
   return (
     <Container className="flex max-w-3xl flex-col gap-10 py-16 sm:py-24">
       <header className="flex flex-col gap-4">
+        {/* A translation says so first, and sends a reader who needs the exact words to the ones
+            that count: a plain link, because the English page is another document (decision 440). */}
+        {language !== 'en' && (
+          <p className="rounded-lg border border-separator bg-surface p-3 text-sm text-muted">
+            {t.rich('translation', {
+              link: (chunks) => (
+                <a className="text-link" href={path} hrefLang="en">
+                  {chunks}
+                </a>
+              ),
+            })}
+          </p>
+        )}
         <h1 className="text-4xl leading-[1.05] text-balance sm:text-5xl">{title}</h1>
         <p className="text-lg text-pretty text-muted">{summary}</p>
-        <p className="text-sm text-muted">Last updated {LEGAL_UPDATED}.</p>
+        <p className="text-sm text-muted">{t('lastUpdated', { date: updated })}</p>
       </header>
       {children}
       <div className="flex flex-col gap-10">

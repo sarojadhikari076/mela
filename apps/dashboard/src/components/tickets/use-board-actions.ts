@@ -10,8 +10,10 @@ import {
 } from '@mela/api-client';
 import type { CategoryStarter, CategoryView, TicketStatus } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import type { BoardTicket } from '../../lib/ticket-timing';
 
 import type { Column } from './board-columns';
@@ -26,13 +28,15 @@ export type UseBoardActionsArgs = {
 /** What a card's and a column's menus do, and the starter categories. */
 export function useBoardActions({ path, moveTo, setPanel }: UseBoardActionsArgs) {
   const router = useRouter();
+  const t = useTranslations('tickets.toasts');
+  const sayProblem = useProblem();
 
   /** A refusal is shown in the API's own words, and only silence is called unreachable. */
   async function act(run: Parameters<typeof attempt>[0], success: string) {
     const result = await attempt(run);
 
     if (!result.ok) {
-      toast.danger(result.message);
+      toast.danger(sayProblem(result));
       return;
     }
 
@@ -63,14 +67,14 @@ export function useBoardActions({ path, moveTo, setPanel }: UseBoardActionsArgs)
             client: browserApi,
             path: { ...path, ticketTypeId: ticket.id },
           }),
-        'Copied as a draft',
+        t('copied'),
       );
     } else if (action === 'pause') {
-      void setStatus(ticket, 'PAUSED', 'Sales paused');
+      void setStatus(ticket, 'PAUSED', t('paused'));
     } else if (action === 'activate') {
-      void setStatus(ticket, 'ACTIVE', 'Ticket is live');
+      void setStatus(ticket, 'ACTIVE', t('live'));
     } else if (action === 'archive') {
-      void setStatus(ticket, 'ARCHIVED', 'Ticket archived');
+      void setStatus(ticket, 'ARCHIVED', t('archived'));
     } else if (action.startsWith('move:')) {
       moveTo(ticket, action.slice('move:'.length));
     }
@@ -86,7 +90,7 @@ export function useBoardActions({ path, moveTo, setPanel }: UseBoardActionsArgs)
             client: browserApi,
             path: { ...path, categoryId: column.category.id },
           }),
-        'Category removed',
+        t('categoryRemoved'),
       );
     }
   }
@@ -94,7 +98,7 @@ export function useBoardActions({ path, moveTo, setPanel }: UseBoardActionsArgs)
   async function addStarter(starter: CategoryStarter) {
     await act(
       () => ticketCategoriesControllerAddStarter({ client: browserApi, path, body: { starter } }),
-      'Categories added',
+      t('categoriesAdded'),
     );
   }
 

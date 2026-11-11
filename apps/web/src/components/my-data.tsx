@@ -5,36 +5,41 @@ import { Button, Form, Heading, Paragraph, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, buyerDataControllerRequest } from '@mela/api-client';
 import {
+  languageOf,
   type BuyerDataPurpose,
   type RequestBuyerData,
   type RequestBuyerDataInput,
   requestBuyerDataSchema,
 } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
+import { inLanguage } from '../lib/field-messages';
 
-import { UNREACHABLE } from './my-data-code';
 import { DeleteStep } from './my-data-delete-step';
 import { DownloadStep } from './my-data-download-step';
 
+const RESOLVER = zodResolver(requestBuyerDataSchema);
+
 export type EmailStepProps = {
   purpose: BuyerDataPurpose;
-  submitLabel: string;
   onSent: (email: string) => void;
 };
 
-function EmailStep({ purpose, submitLabel, onSent }: EmailStepProps) {
+function EmailStep({ purpose, onSent }: EmailStepProps) {
+  const t = useTranslations('myData');
+  const language = useLocale();
   const [error, setError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<
     RequestBuyerDataInput,
     unknown,
     RequestBuyerData
   >({
-    resolver: zodResolver(requestBuyerDataSchema),
-    defaultValues: { email: '', purpose },
+    resolver: inLanguage(RESOLVER, language, () => t('errors.email')),
+    defaultValues: { email: '', purpose, language: languageOf(language) },
   });
 
   async function send(body: RequestBuyerData) {
@@ -42,7 +47,7 @@ function EmailStep({ purpose, submitLabel, onSent }: EmailStepProps) {
 
     const result = await attempt(
       () => buyerDataControllerRequest({ client: browserApi, body }),
-      UNREACHABLE,
+      t('unreachable'),
     );
 
     if (result.ok) {
@@ -61,8 +66,8 @@ function EmailStep({ purpose, submitLabel, onSent }: EmailStepProps) {
       <FormTextField
         autoComplete="email"
         control={control}
-        description="The address you bought with, or reported something from."
-        label="Email address"
+        description={t('emailHint')}
+        label={t('email')}
         name="email"
         type="email"
       />
@@ -74,7 +79,7 @@ function EmailStep({ purpose, submitLabel, onSent }: EmailStepProps) {
         size="lg"
         type="submit"
       >
-        {submitLabel}
+        {t('sendCode')}
       </PendingButton>
     </Form>
   );
@@ -82,19 +87,19 @@ function EmailStep({ purpose, submitLabel, onSent }: EmailStepProps) {
 
 export type FlowProps = {
   purpose: BuyerDataPurpose;
-  submitLabel: string;
   children: ReactNode;
 };
 
 /** Both halves are the same two steps: prove the address, then spend the code on one thing. */
-function Flow({ purpose, submitLabel, children }: FlowProps) {
+function Flow({ purpose, children }: FlowProps) {
+  const t = useTranslations('myData');
   const [email, setEmail] = useState<string | null>(null);
 
   return (
     <div className="flex flex-col gap-6">
       {children}
       {email === null ? (
-        <EmailStep purpose={purpose} submitLabel={submitLabel} onSent={setEmail} />
+        <EmailStep purpose={purpose} onSent={setEmail} />
       ) : (
         <>
           {purpose === 'access' ? <DownloadStep email={email} /> : <DeleteStep email={email} />}
@@ -106,7 +111,7 @@ function Flow({ purpose, submitLabel, children }: FlowProps) {
             }}
           >
             <ArrowLeft aria-hidden />
-            Use a different address
+            {t('differentAddress')}
           </Button>
         </>
       )}
@@ -123,53 +128,51 @@ function Flow({ purpose, submitLabel, children }: FlowProps) {
  * anywhere to be forgotten about later.
  */
 export function MyData() {
+  const t = useTranslations('myData');
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <Heading level={1} className="text-2xl font-semibold tracking-tight">
-          Your data
+          {t('heading')}
         </Heading>
         <Paragraph size="sm" className="text-muted">
-          Everything we hold about you: your orders, the answers you gave when you bought, your
-          tickets and anything you’ve reported. Take a copy of it, or have it deleted.
+          {t('intro')}
         </Paragraph>
       </div>
 
       <Tabs className="w-full" defaultSelectedKey="access">
         <Tabs.ListContainer className="w-fit max-w-full">
-          <Tabs.List aria-label="What would you like to do?">
+          <Tabs.List aria-label={t('tabsLabel')}>
             <Tabs.Tab className="gap-1.5 whitespace-nowrap" id="access">
               <ArrowDownToLine aria-hidden />
-              Get a copy
+              {t('tabCopy')}
               <Tabs.Indicator />
             </Tabs.Tab>
             <Tabs.Tab className="gap-1.5 whitespace-nowrap" id="erasure">
               <TrashBin aria-hidden />
-              Delete it
+              {t('tabDelete')}
               <Tabs.Indicator />
             </Tabs.Tab>
           </Tabs.List>
         </Tabs.ListContainer>
 
         <Tabs.Panel className="px-0 pt-4" id="access">
-          <Flow purpose="access" submitLabel="Email me a code">
+          <Flow purpose="access">
             <Paragraph size="sm" className="text-muted">
-              It arrives as a file you can keep. We’ll email a code first, to check the address is
-              yours.
+              {t('copyIntro')}
             </Paragraph>
           </Flow>
         </Tabs.Panel>
 
         <Tabs.Panel className="px-0 pt-4" id="erasure">
-          <Flow purpose="erasure" submitLabel="Email me a code">
+          <Flow purpose="erasure">
             <div className="flex flex-col gap-2">
               <Paragraph size="sm" className="text-muted">
-                We’ll delete your name, address, phone number, the answers you gave at checkout and
-                the name on each of your tickets. This can’t be undone.
+                {t('deleteIntro1')}
               </Paragraph>
               <Paragraph size="sm" className="text-muted">
-                Your orders stay, with nobody attached to them: we have to keep what we were paid
-                and when. Your tickets keep working, without a name on them.
+                {t('deleteIntro2')}
               </Paragraph>
             </div>
           </Flow>

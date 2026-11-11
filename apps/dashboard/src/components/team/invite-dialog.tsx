@@ -7,13 +7,18 @@ import { attempt, invitationsControllerInvite } from '@mela/api-client';
 import { inviteMemberSchema, type InviteMemberInput, type OrganizationRole } from '@mela/contracts';
 import { FormSheet, FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 
 import { roleOptions } from './role-field';
+
+const RESOLVER = zodResolver(inviteMemberSchema);
 
 export type InviteDialogProps = {
   organizationId: string;
@@ -22,10 +27,14 @@ export type InviteDialogProps = {
 };
 
 export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialogProps) {
+  const t = useTranslations('team.invite');
+  const sayProblem = useProblem();
+  const team = useTranslations('team');
+  const roles = useTranslations('roles');
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<InviteMemberInput>({
-    resolver: zodResolver(inviteMemberSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { email: '', role: 'event_manager' },
     mode: 'onTouched',
   });
@@ -42,17 +51,17 @@ export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialo
     );
 
     if (!result.ok || !result.data) {
-      setProblem(result.ok ? null : result.message);
+      setProblem(result.ok ? null : sayProblem(result));
       return;
     }
 
-    toast.success(`Invitation sent to ${result.data.email}`);
+    toast.success(t('sent', { email: result.data.email }));
     onClose();
     router.refresh();
   }
 
   return (
-    <FormSheet title="Invite someone" onClose={onClose}>
+    <FormSheet title={t('title')} onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
@@ -61,19 +70,19 @@ export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialo
         <FormTextField
           control={control}
           name="email"
-          label="Email"
+          label={t('email')}
           type="email"
           autoComplete="off"
         />
         <FormSelectField
           control={control}
           name="role"
-          label="Role"
-          options={roleOptions(actorRole)}
+          label={t('role')}
+          options={roleOptions(actorRole, { team, roles })}
         />
         {problem && <Problem message={problem} />}
         <PendingButton icon={PaperPlane} fullWidth type="submit" isPending={formState.isSubmitting}>
-          Send invitation
+          {t('submit')}
         </PendingButton>
       </Form>
     </FormSheet>

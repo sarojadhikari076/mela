@@ -13,11 +13,9 @@ import {
 } from '@heroui/react';
 import type { CategoryView, TicketTypeView } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
+import { useTranslations } from 'next-intl';
 
-import {
-  TICKET_SALES_STATE_COLORS,
-  TICKET_SALES_STATE_LABELS,
-} from '../../lib/labels/ticket-labels';
+import { TICKET_SALES_STATE_COLORS } from '../../lib/labels/ticket-labels';
 
 /*
  * Its own table rather than a `DataGrid`, for the category rows, but it opts into the same card
@@ -27,20 +25,24 @@ import {
  */
 const WIDE_ONLY = 'hidden @expanded/grid:table-cell';
 
-function priceOf({ kind, buyerPays }: TicketTypeView): string {
+type TableWords = ReturnType<typeof useTranslations<'eventDetail.table'>>;
+
+function priceOf({ kind, buyerPays }: TicketTypeView, t: TableWords): string {
   if (kind === 'DONATION') {
-    return 'Pay what you like';
+    return t('payWhatYouLike');
   }
 
-  return kind === 'FREE' ? 'Free' : formatMoney(buyerPays);
+  return kind === 'FREE' ? t('free') : formatMoney(buyerPays);
 }
 
 export type StateChipProps = { ticket: TicketTypeView };
 
 function StateChip({ ticket }: StateChipProps) {
+  const labels = useTranslations('ticketLabels');
+
   return (
     <Chip color={TICKET_SALES_STATE_COLORS[ticket.salesState]} size="sm" variant="soft">
-      {TICKET_SALES_STATE_LABELS[ticket.salesState]}
+      {labels(`salesState.${ticket.salesState}`)}
     </Chip>
   );
 }
@@ -51,15 +53,20 @@ export type StockProps = { ticket: TicketTypeView };
 function Stock({ ticket: { stock, name } }: StockProps) {
   const { capacity, available } = stock;
   const used = capacity > 0 ? ((capacity - available) / capacity) * 100 : 0;
+  const t = useTranslations('eventDetail.table');
 
   return (
     <div
-      aria-label={`${name}: ${formatCount(available)} of ${formatCount(capacity)} left`}
+      aria-label={t('stockLabel', { name, available, capacity })}
       className="flex min-w-32 flex-col gap-1"
       role="img"
     >
       <span className="text-sm tabular-nums">
-        {formatCount(available)} <span className="text-muted">of {formatCount(capacity)}</span>
+        {t.rich('stock', {
+          available: formatCount(available),
+          capacity: formatCount(capacity),
+          muted: (words) => <span className="text-muted">{words}</span>,
+        })}
       </span>
       <div aria-hidden className="on-card-hidden h-1.5 overflow-hidden rounded-sm bg-default">
         <div className="h-full bg-accent" style={{ width: `${String(used)}%` }} />
@@ -84,18 +91,19 @@ export function EventTicketsTable({ categories, tickets, soldByTicket }: EventTi
     }))
     .filter(({ items }) => items.length > 0);
   const columnCount = soldByTicket ? 6 : 5;
+  const t = useTranslations('eventDetail.table');
 
   return (
     <TableRoot data-cards className="@container/grid">
       <TableScrollContainer>
-        <TableContent aria-label="Tickets by category">
+        <TableContent aria-label={t('label')}>
           <TableHeader>
-            <TableColumn isRowHeader>Ticket</TableColumn>
-            <TableColumn>Status</TableColumn>
-            <TableColumn className="text-end">Buyers pay</TableColumn>
-            <TableColumn className={`text-end ${WIDE_ONLY}`}>You receive</TableColumn>
-            {soldByTicket && <TableColumn className="text-end">Sold</TableColumn>}
-            <TableColumn>Left to sell</TableColumn>
+            <TableColumn isRowHeader>{t('ticket')}</TableColumn>
+            <TableColumn>{t('status')}</TableColumn>
+            <TableColumn className="text-end">{t('buyersPay')}</TableColumn>
+            <TableColumn className={`text-end ${WIDE_ONLY}`}>{t('youReceive')}</TableColumn>
+            {soldByTicket && <TableColumn className="text-end">{t('sold')}</TableColumn>}
+            <TableColumn>{t('leftToSell')}</TableColumn>
           </TableHeader>
           <TableBody>
             {groups.flatMap(({ category, items }) => [
@@ -116,7 +124,7 @@ export function EventTicketsTable({ categories, tickets, soldByTicket }: EventTi
                     <StateChip ticket={ticket} />
                   </TableCell>
                   <TableCell className="text-end tabular-nums" data-card="amount">
-                    {priceOf(ticket)}
+                    {priceOf(ticket, t)}
                   </TableCell>
                   <TableCell
                     className={`text-end tabular-nums text-muted ${WIDE_ONLY}`}

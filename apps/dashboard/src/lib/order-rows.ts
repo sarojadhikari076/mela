@@ -9,8 +9,8 @@
  * calling it on the server throws and the page renders nothing at all. Typecheck sees a function
  * either way, so only the browser suite can catch it.
  */
-import type { OrderSummary, Page } from '@mela/contracts';
-import { formatDateTime, formatDayMonth, formatTime } from '@mela/i18n';
+import type { Language, OrderSummary, Page } from '@mela/contracts';
+import { formatDateTimeIn, formatDayMonthIn, formatTimeIn } from '@mela/i18n';
 
 /**
  * Formatted where the rows are built, because browsers name timezones differently. `when` is the
@@ -19,15 +19,24 @@ import { formatDateTime, formatDayMonth, formatTime } from '@mela/i18n';
  */
 export type OrderRow = OrderSummary & { when: string; whenShort: string };
 
-function toOrderRow(order: OrderSummary, timeZone: string): OrderRow {
+function toOrderRow(order: OrderSummary, timeZone: string, language: Language): OrderRow {
+  const zone = { timeZone, language };
+
   return {
     ...order,
-    when: formatDateTime(order.paidAt, { timeZone }),
-    whenShort: `${formatDayMonth(order.paidAt, { timeZone })}, ${formatTime(order.paidAt, { timeZone })}`,
+    when: formatDateTimeIn(order.paidAt, zone),
+    whenShort: `${formatDayMonthIn(order.paidAt, zone)}, ${formatTimeIn(order.paidAt, zone)}`,
   };
 }
 
-/** A page of orders, with every row formatted for the clock the list is read on. */
-export function toOrderPage(page: Page<OrderSummary>, timeZone: string): Page<OrderRow> {
-  return { ...page, items: page.items.map((order) => toOrderRow(order, timeZone)) };
+/**
+ * A page of orders, with every row formatted for the clock the list is read on, in the reader's
+ * language. The platform console reads in English (decision 443).
+ */
+export function toOrderPage(
+  page: Page<OrderSummary>,
+  timeZone: string,
+  language: Language = 'en',
+): Page<OrderRow> {
+  return { ...page, items: page.items.map((order) => toOrderRow(order, timeZone, language)) };
 }

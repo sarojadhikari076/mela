@@ -9,6 +9,7 @@ import {
 } from '@mela/contracts';
 import { currencySymbol } from '@mela/i18n';
 import { FormTextField, IconButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useFieldArray, type Control } from 'react-hook-form';
 
 import { FormSection } from '../../shared/forms/form-section';
@@ -31,13 +32,13 @@ export type OptionChoicesProps = {
  */
 export function OptionChoices({ control, scope, taken, currency }: OptionChoicesProps) {
   const { fields, append, remove, move } = useFieldArray({ control, name: 'choices' });
+  const t = useTranslations('options.choices');
 
   return (
-    <FormSection title="Choices">
+    <FormSection title={t('title')}>
       {scope === 'PER_ITEM' && (
         <Paragraph size="sm" className="text-muted">
-          Extra cost is added to the ticket price, and fees are worked out on the total. Stock is
-          shared by every ticket that offers the choice.
+          {t('hint')}
         </Paragraph>
       )}
       {fields.map((field, index) => {
@@ -46,17 +47,21 @@ export function OptionChoices({ control, scope, taken, currency }: OptionChoices
         return (
           <div
             key={field.id}
-            aria-label={`Choice ${String(index + 1)}`}
+            aria-label={t('group', { index: index + 1 })}
             className="flex flex-col gap-3 rounded-2xl border border-separator p-3"
             role="group"
           >
             <div className="flex items-start gap-1">
               <div className="min-w-0 flex-1">
-                <FormTextField control={control} name={`choices.${index}.name`} label="Choice" />
+                <FormTextField
+                  control={control}
+                  name={`choices.${index}.name`}
+                  label={t('choice')}
+                />
               </div>
               <IconButton
                 icon={ArrowUp}
-                label={`Move choice ${String(index + 1)} up`}
+                label={t('moveUp', { index: index + 1 })}
                 className="mt-6"
                 isDisabled={index === 0}
                 size="sm"
@@ -67,7 +72,7 @@ export function OptionChoices({ control, scope, taken, currency }: OptionChoices
               />
               <IconButton
                 icon={TrashBin}
-                label={`Remove choice ${String(index + 1)}`}
+                label={t('remove', { index: index + 1 })}
                 className="mt-6"
                 size="sm"
                 variant="ghost"
@@ -81,15 +86,15 @@ export function OptionChoices({ control, scope, taken, currency }: OptionChoices
                 <FormTextField
                   control={control}
                   name={`choices.${index}.price`}
-                  label={`Extra cost (${currencySymbol(currency)})`}
+                  label={t('extraCost', { symbol: currencySymbol(currency) })}
                   isRequired={false}
                 />
                 <FormTextField
                   control={control}
                   name={`choices.${index}.capacity`}
-                  label="Stock"
+                  label={t('stock')}
                   isRequired={false}
-                  description={inUse > 0 ? `${String(inUse)} sold or held` : 'Blank means no limit'}
+                  description={inUse > 0 ? t('inUse', { count: inUse }) : t('noLimit')}
                 />
               </div>
             )}
@@ -105,7 +110,7 @@ export function OptionChoices({ control, scope, taken, currency }: OptionChoices
           append({ choiceId: null, name: '', price: '', capacity: '' });
         }}
       >
-        Add choice
+        {t('add')}
       </Button>
     </FormSection>
   );

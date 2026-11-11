@@ -10,6 +10,7 @@ import {
   SearchField,
   useFilter,
 } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
 export type MultiSelectOption = { value: string; label: string; detail?: string };
@@ -32,6 +33,7 @@ export function FormMultiSelectField<Values extends FieldValues>({
   description,
   options,
 }: FormMultiSelectFieldProps<Values>) {
+  const t = useTranslations('form');
   const { contains } = useFilter({ sensitivity: 'base' });
 
   return (
@@ -62,10 +64,10 @@ export function FormMultiSelectField<Values extends FieldValues>({
           <FieldError>{fieldState.error?.message}</FieldError>
           <Autocomplete.Popover>
             <Autocomplete.Filter filter={contains}>
-              <SearchField autoFocus aria-label={`Search ${label}`}>
+              <SearchField autoFocus aria-label={t('searchIn', { label })}>
                 <SearchField.Group>
                   <SearchField.SearchIcon />
-                  <SearchField.Input placeholder="Search" />
+                  <SearchField.Input placeholder={t('search')} />
                 </SearchField.Group>
               </SearchField>
               <ListBox
@@ -73,7 +75,7 @@ export function FormMultiSelectField<Values extends FieldValues>({
                 items={options.map((option) => ({ ...option, id: option.value }))}
                 renderEmptyState={() => (
                   <Paragraph size="sm" className="p-4 text-center text-muted">
-                    Nothing matches that.
+                    {t('nothingMatches')}
                   </Paragraph>
                 )}
                 selectionMode="multiple"

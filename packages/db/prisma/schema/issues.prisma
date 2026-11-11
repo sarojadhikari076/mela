@@ -67,6 +67,9 @@ model Issue {
   reporterName   String        @default("") @map("reporter_name")
   reporterEmail  String        @default("") @map("reporter_email")
   reporterPhone  String        @default("") @map("reporter_phone")
+  // The language they reported in, `en` or `ne`, which every email to them is written in
+  // (decisions 441 and 442). Checked by `issue_language_known`.
+  language       String        @default("en")
   // Part of what the reporter's link signs. Raising it replaces a leaked link (decision 266).
   linkVersion    Int           @default(1) @map("link_version")
   assigneeId     String?       @map("assignee_id") @db.Uuid

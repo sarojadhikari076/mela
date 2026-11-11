@@ -4,7 +4,7 @@
     "A count may fall and may not rise. Refresh with `pnpm lint:ratchet` after fixing some,",
     "and the diff is the evidence that they went down. See scripts/lint-ratchet.mjs."
   ],
-  "total": 229,
+  "total": 226,
   "files": {
     "apps/api/src/modules/catalog/domain/basket.spec.ts": 1,
     "apps/api/src/modules/guests/domain/csv.ts": 1,
@@ -104,8 +104,6 @@
     "apps/dashboard/src/components/tickets/ticket-drawer.tsx": 1,
     "apps/dashboard/src/components/tickets/ticket-form.ts": 2,
     "apps/dashboard/src/components/tickets/use-board-moves.ts": 3,
-    "apps/dashboard/src/lib/labels/audit-labels.ts": 1,
-    "apps/dashboard/src/lib/labels/order-labels.ts": 1,
     "apps/dashboard/src/shared/charts/kpi.tsx": 2,
     "apps/dashboard/src/shared/data/list-toolbar.tsx": 1,
     "apps/dashboard/src/shared/forms/date-time-field.tsx": 1,
@@ -134,7 +132,6 @@
     "packages/emails/src/components/layout.tsx": 1,
     "packages/emails/src/emails.spec.tsx": 1,
     "packages/emails/src/fixtures.ts": 1,
-    "packages/emails/src/team-emails.tsx": 1,
     "packages/emails/src/templates/order-email.tsx": 1,
     "packages/pricing/src/calculate.spec.ts": 2,
     "packages/ui/src/empty-state.tsx": 2,

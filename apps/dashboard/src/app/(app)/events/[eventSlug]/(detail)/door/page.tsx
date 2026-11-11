@@ -1,5 +1,6 @@
 import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { DoorManager } from '../../../../../../components/door/door-manager';
 import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
@@ -11,9 +12,14 @@ import {
 } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Door · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('door');
+
+  return { title: `${t('title')} · Mela` };
+}
 
 export default async function EventDoorPage({ params }: EventRouteProps) {
+  const t = await getTranslations('door');
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/door');
   const eventId = event.id;
@@ -32,9 +38,9 @@ export default async function EventDoorPage({ params }: EventRouteProps) {
     return (
       <ForbiddenSection
         headingLevel={2}
-        description="Gates, door staff and who has arrived."
-        emptyTitle="Your role can't see the door"
-        title="Door"
+        description={t('description')}
+        emptyTitle={t('forbidden')}
+        title={t('title')}
       />
     );
   }

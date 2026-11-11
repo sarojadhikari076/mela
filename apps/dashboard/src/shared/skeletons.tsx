@@ -1,4 +1,5 @@
 import { Card, Skeleton } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { KpiGroup, type KpiGroupProps } from './charts/kpi';
@@ -108,7 +109,8 @@ export type PageProps = { children: ReactNode; isFill?: boolean };
 
 /** Shares a boundary's semantics, so a screen reader hears one "Loading" and no placeholders. */
 function Page({ children, isFill = false }: PageProps) {
-  const shared = { 'aria-busy': true as const, 'aria-label': 'Loading', role: 'status' };
+  const t = useTranslations('common');
+  const shared = { 'aria-busy': true as const, 'aria-label': t('loading'), role: 'status' };
 
   return isFill ? (
     <PageFill {...shared}>{children}</PageFill>

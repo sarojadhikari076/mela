@@ -1,15 +1,18 @@
 import {
   isPubliclyListed,
+  REFUND_POLICIES,
   type CategoryView,
   type EventView,
+  type Language,
   type TicketTypeView,
 } from '@mela/contracts';
-import { formatDateTime, formatMoney } from '@mela/i18n';
+import { formatEventWhen, formatMoney } from '@mela/i18n';
 import { feeScheduleFor, money, quoteTicket } from '@mela/pricing';
 import type { EventPageContent, EventPageSection } from '@mela/ui';
+import type { useTranslations } from 'next-intl';
 
 import { wallClockToInstant } from './event-times';
-import { REFUND_POLICY_LABELS } from './labels/event-status';
+import type { EventLabelWords } from './labels/event-status';
 
 type PreviewValues = Pick<
   EventView,
@@ -22,31 +25,58 @@ type PreviewValues = Pick<
   refundPolicyDetails: string;
 };
 
-const STATE_NOTES: Partial<Record<TicketTypeView['salesState'], string>> = {
-  SOLD_OUT: 'Sold out',
-  ENDED: 'Sales ended',
-  PAUSED: 'Sales paused',
-  SCHEDULED: 'Not on sale yet',
-  WAITING_FOR_RELEASE: 'On sale when the ticket before it sells out',
-};
+/** The `eventPreview` messages, from `useTranslations` or `getTranslations`, which type alike. */
+export type PreviewWords = ReturnType<typeof useTranslations<'eventPreview'>>;
 
-function describeWhen(wallClock: string, timezone: string): string {
+/** What the preview is said in: its own words, the event's labels, and the account's language. */
+export type PreviewLanguage = { t: PreviewWords; labels: EventLabelWords; language: Language };
+
+/** The states a buyer is told about, in place of a quantity picker. */
+const NOTED_STATES = [
+  'SOLD_OUT',
+  'ENDED',
+  'PAUSED',
+  'SCHEDULED',
+  'WAITING_FOR_RELEASE',
+] as const satisfies readonly TicketTypeView['salesState'][];
+
+function stateNote(state: TicketTypeView['salesState'], { t }: PreviewLanguage): string | null {
+  const noted = NOTED_STATES.find((each) => each === state);
+
+  return noted ? t(`state.${noted}`) : null;
+}
+
+function describeWhen(wallClock: string, timezone: string, { t, language }: PreviewLanguage) {
   try {
-    return formatDateTime(wallClockToInstant(wallClock, timezone), { timeZone: timezone });
+    return formatEventWhen(wallClockToInstant(wallClock, timezone), {
+      timeZone: timezone,
+      language,
+    });
   } catch {
-    return 'Date to be confirmed';
+    return t('dateTbc');
   }
 }
 
-function describeRefunds({ refundPolicy, refundPolicyDetails }: PreviewValues): string {
+function describeRefunds(
+  { refundPolicy, refundPolicyDetails }: PreviewValues,
+  { t, labels }: PreviewLanguage,
+): string {
   if (refundPolicy === 'CUSTOM') {
-    return refundPolicyDetails || 'Not written yet';
+    return refundPolicyDetails || t('notWritten');
   }
 
-  return (
-    Object.entries(REFUND_POLICY_LABELS).find(([key]) => key === refundPolicy)?.[1] ??
-    'Not chosen yet'
-  );
+  const policy = REFUND_POLICIES.find((each) => each === refundPolicy);
+
+  return policy ? labels(`refundPolicy.${policy}`) : t('notChosen');
+}
+
+/** "18 and over" for an age as typed, which is only a number once the form would accept it. */
+function describeAge(minimumAge: string, { t }: PreviewLanguage): string {
+  if (!minimumAge) {
+    return t('allAges');
+  }
+
+  return /^\d+$/.test(minimumAge) ? t('ageAndOver', { age: Number(minimumAge) }) : minimumAge;
 }
 
 /** The unsaved form, plus what the live event already knows, as one preview renders from. */
@@ -57,6 +87,7 @@ export type BuildEventPageArgs = {
   categories: readonly CategoryView[];
   tickets: readonly TicketTypeView[];
   savedWhen?: string;
+  words: PreviewLanguage;
 };
 
 /**
@@ -70,6 +101,7 @@ export function buildEventPage({
   categories,
   tickets,
   savedWhen,
+  words,
 }: BuildEventPageArgs): EventPageContent & {
   fromPrice: string | null;
   sections: EventPageSection[];
@@ -82,10 +114,12 @@ export function buildEventPage({
     formatMoney(money(amountMinor, ticket.price.currency));
   const priceOf = (ticket: TicketTypeView) => {
     if (ticket.kind === 'FREE') {
-      return 'Free';
+      return words.t('free');
     }
 
-    return `${ticket.kind === 'DONATION' ? 'From ' : ''}${display(ticket, allIn(ticket))}`;
+    const price = display(ticket, allIn(ticket));
+
+    return ticket.kind === 'DONATION' ? words.t('fromPrice', { price }) : price;
   };
   const cheapest = listed
     // READY is a draft's on-sale ticket, so the preview says what going live would show.
@@ -93,23 +127,23 @@ export function buildEventPage({
     .toSorted((a, b) => allIn(a) - allIn(b))[0];
 
   return {
-    name: values.name || 'Your event name',
+    name: values.name || words.t('nameFallback'),
     summary: values.summary,
     description: values.description,
     coverImageUrl: event.coverImageUrl,
     logoImageUrl: event.logoImageUrl,
     organiser,
-    when: savedWhen ?? describeWhen(values.startsAt, values.timezone),
+    when: savedWhen ?? describeWhen(values.startsAt, values.timezone, words),
     venue: values.venueName,
     address: [values.venueAddress, values.city].filter((part) => part !== '').join(', '),
     fromPrice: cheapest
       ? cheapest.kind === 'FREE'
-        ? 'Free'
-        : `From ${display(cheapest, allIn(cheapest))}, all fees included`
+        ? words.t('free')
+        : words.t('fromAllIn', { price: display(cheapest, allIn(cheapest)) })
       : null,
     facts: [
-      { label: 'Age', value: values.minimumAge ? `${values.minimumAge} and over` : 'All ages' },
-      { label: 'Refunds', value: describeRefunds(values) },
+      { label: words.t('age'), value: describeAge(values.minimumAge, words) },
+      { label: words.t('refunds'), value: describeRefunds(values, words) },
     ],
     sections: categories.flatMap(({ id, name }) => {
       const inCategory = listed.filter(({ categoryId }) => categoryId === id);
@@ -125,7 +159,7 @@ export function buildEventPage({
                 description: ticket.description,
                 price: priceOf(ticket),
                 note: null,
-                availability: STATE_NOTES[ticket.salesState] ?? null,
+                availability: stateNote(ticket.salesState, words),
               })),
             },
           ];

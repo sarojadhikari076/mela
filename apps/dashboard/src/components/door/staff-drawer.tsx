@@ -13,13 +13,14 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, doorControllerAssign } from '@mela/api-client';
 import type { EventStaffList, EventStaffView } from '@mela/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
 import { Problem, SheetPanel } from '@mela/ui';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import {
   FormMultiSelectField,
   type MultiSelectOption,
@@ -28,12 +29,14 @@ import { FormSelectField } from '../../shared/forms/form-select-field';
 
 const FORM_ID = 'staff-form';
 
-const fieldsSchema = z.object({
-  userId: z.string().min(1, 'Choose who'),
-  gateIds: z.array(z.string()),
-});
+/** Its one refusal is this form's own, so it is written in the reader's language here. */
+const fieldsSchema = (chooseWho: string) =>
+  z.object({
+    userId: z.string().min(1, chooseWho),
+    gateIds: z.array(z.string()),
+  });
 
-type Fields = z.infer<typeof fieldsSchema>;
+type Fields = z.infer<ReturnType<typeof fieldsSchema>>;
 
 export type StaffDrawerProps = {
   organizationId: string;
@@ -55,13 +58,19 @@ export function StaffDrawer({
   onClose,
   onSaved,
 }: StaffDrawerProps) {
+  const t = useTranslations('door.staffDrawer');
+  const tCommon = useTranslations('common');
+  const roles = useTranslations('roles');
+  const sayProblem = useProblem();
   const [problem, setProblem] = useState<string | null>(null);
+  const chooseWho = t('chooseWho');
+  const resolver = useMemo(() => zodResolver(fieldsSchema(chooseWho)), [chooseWho]);
   const {
     control,
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<Fields>({
-    resolver: zodResolver(fieldsSchema),
+    resolver,
     defaultValues: { userId: person?.userId ?? '', gateIds: person?.gateIds ?? [] },
   });
 
@@ -82,15 +91,15 @@ export function StaffDrawer({
     );
 
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(sayProblem(result));
       return;
     }
 
-    toast.success(person ? 'Gates saved' : 'Added to this event');
+    toast.success(person ? t('gatesSaved') : t('added'));
     onSaved();
   });
 
-  const title = person ? `Gates for ${person.name}` : 'Add to this event';
+  const title = person ? t('gatesFor', { name: person.name }) : t('addTitle');
 
   return (
     <SheetPanel label={title} width="sm" onClose={onClose}>
@@ -102,23 +111,23 @@ export function StaffDrawer({
           {!person && (
             <FormSelectField
               control={control}
-              description="Invite someone as an event manager or door staff in Team to see them here."
-              label="Who"
+              description={t('whoHint')}
+              label={t('who')}
               name="userId"
               options={candidates.map(({ userId, name, email, role }) => ({
                 value: userId,
-                label: `${name} (${email}), ${ORGANIZATION_ROLE_LABELS[role]}`,
+                label: t('candidate', { name, email, role: roles(role) }),
               }))}
             />
           )}
           {gates.length > 0 && isDoorStaff && (
             <FormMultiSelectField
               control={control}
-              description="Leave this empty to let them scan at any gate."
-              label="Gates"
+              description={t('gatesHint')}
+              label={t('gates')}
               name="gateIds"
               options={gates}
-              placeholder="Any gate"
+              placeholder={t('anyGate')}
             />
           )}
         </Form>
@@ -129,10 +138,10 @@ export function StaffDrawer({
         <div className="flex justify-end gap-2">
           {/* Through the sheet's own close, so Cancel animates out like every other way out. */}
           <SheetClose>
-            <Button variant="tertiary">Cancel</Button>
+            <Button variant="tertiary">{tCommon('cancel')}</Button>
           </SheetClose>
           <Button form={FORM_ID} isPending={isSubmitting} type="submit">
-            {person ? 'Save' : 'Add to this event'}
+            {person ? tCommon('save') : t('addTitle')}
           </Button>
         </div>
       </SheetFooter>

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { lookupCodeSchema, lookupEmailSchema } from './checkout.js';
 import { ISSUE_KINDS, ISSUE_STATUSES } from './issues.js';
+import { LANGUAGES } from './languages.js';
 import { orNull } from './nullable.js';
 import { ORDER_STATUSES } from './order-status.js';
 
@@ -16,6 +17,8 @@ export const requestBuyerDataSchema = z.strictObject({
   email: lookupEmailSchema,
   /** Defaulted, so a caller that only knows about the export still asks for the right code. */
   purpose: z.enum(BUYER_DATA_PURPOSES).default('access'),
+  /** The page's, so the code arrives in the language it will be typed into (decision 441). */
+  language: z.enum(LANGUAGES).optional(),
 });
 
 export const verifyBuyerDataSchema = z.strictObject({

@@ -5,8 +5,8 @@ import {
   promoBatchPrefixSchema,
   promoCodeTextSchema,
 } from '@mela/contracts';
-import { formatCount } from '@mela/i18n';
 import { parseAmount } from '@mela/pricing';
+import type { useTranslations } from 'next-intl';
 import { z } from 'zod';
 
 /**
@@ -15,83 +15,74 @@ import { z } from 'zod';
  * times it may be used — so `checkTerms` is written once and both schemas refine through it.
  */
 export const FORM_ID = 'promo-code-form';
-export const CONFLICT = 'Someone else changed this code. Close this and open it again.';
 const LIMIT = /^([1-9][0-9]{0,6})?$/;
-const LIMIT_MESSAGE = 'Enter a whole number, or leave it empty for no limit';
 const WHOLE_NUMBER = /^[1-9][0-9]*$/;
 const WHOLE_PERCENT_BP = 10_000;
 /** Most batches are handed out one to a person. */
 export const DEFAULT_BATCH_USES = '1';
 
-const TYPE_LABELS = { PERCENT: 'Percentage off', FIXED: 'Fixed amount off each ticket' } as const;
-export const TYPE_OPTIONS = PROMO_DISCOUNT_TYPES.map((value) => ({
-  value,
-  label: TYPE_LABELS[value],
-}));
+/** The `promotions.form` messages: what the form says itself, in the account's language. */
+export type PromoFormWords = ReturnType<typeof useTranslations<'promotions.form'>>;
 
-const termsFields = {
+export const typeOptions = (t: PromoFormWords) =>
+  PROMO_DISCOUNT_TYPES.map((value) => ({ value, label: t(`type.${value}`) }));
+
+const termsFields = (t: PromoFormWords) => ({
   discountType: z.enum(PROMO_DISCOUNT_TYPES),
   value: z.string(),
   ticketTypeIds: z.array(z.string()),
   startsAt: z.string(),
   endsAt: z.string(),
-  maxUses: z.string().regex(LIMIT, LIMIT_MESSAGE),
-  maxPerCustomer: z.string().regex(LIMIT, LIMIT_MESSAGE),
+  maxUses: z.string().regex(LIMIT, t('limit')),
+  maxPerCustomer: z.string().regex(LIMIT, t('limit')),
   isActive: z.boolean(),
-};
+});
 
-type TermsFields = z.infer<z.ZodObject<typeof termsFields>>;
+type TermsFields = z.infer<z.ZodObject<ReturnType<typeof termsFields>>>;
 
-function checkTerms(
-  { discountType, value, startsAt, endsAt }: TermsFields,
-  context: z.RefinementCtx,
-): void {
-  const amount = parseAmount(value);
+const checkTerms =
+  (t: PromoFormWords) =>
+  ({ discountType, value, startsAt, endsAt }: TermsFields, context: z.RefinementCtx): void => {
+    const amount = parseAmount(value);
 
-  if (amount === null || amount <= 0) {
-    context.addIssue({ code: 'custom', path: ['value'], message: 'Enter an amount above zero' });
-  } else if (discountType === 'PERCENT' && amount > WHOLE_PERCENT_BP) {
-    context.addIssue({
-      code: 'custom',
-      path: ['value'],
-      message: 'A discount can’t be more than 100%',
-    });
-  }
+    if (amount === null || amount <= 0) {
+      context.addIssue({ code: 'custom', path: ['value'], message: t('amountAboveZero') });
+    } else if (discountType === 'PERCENT' && amount > WHOLE_PERCENT_BP) {
+      context.addIssue({ code: 'custom', path: ['value'], message: t('max100') });
+    }
 
-  if (startsAt && endsAt && endsAt <= startsAt) {
-    context.addIssue({
-      code: 'custom',
-      path: ['endsAt'],
-      message: 'End the code after it starts',
-    });
-  }
-}
+    if (startsAt && endsAt && endsAt <= startsAt) {
+      context.addIssue({ code: 'custom', path: ['endsAt'], message: t('endAfterStart') });
+    }
+  };
 
-export const singleSchema = z
-  .object({
-    code: promoCodeTextSchema,
-    batchName: z.string(),
-    prefix: z.string(),
-    quantity: z.string(),
-    ...termsFields,
-  })
-  .superRefine(checkTerms);
+export const singleSchema = (t: PromoFormWords) =>
+  z
+    .object({
+      code: promoCodeTextSchema,
+      batchName: z.string(),
+      prefix: z.string(),
+      quantity: z.string(),
+      ...termsFields(t),
+    })
+    .superRefine(checkTerms(t));
 
-export const batchSchema = z
-  .object({
-    code: z.string(),
-    batchName: promoBatchNameSchema,
-    prefix: promoBatchPrefixSchema,
-    quantity: z
-      .string()
-      .regex(WHOLE_NUMBER, 'Enter a whole number')
-      .refine((text) => Number(text) <= MAX_PROMO_BATCH, {
-        message: `Generate up to ${formatCount(MAX_PROMO_BATCH)} at a time`,
-      }),
-    ...termsFields,
-  })
-  .superRefine(checkTerms);
+export const batchSchema = (t: PromoFormWords) =>
+  z
+    .object({
+      code: z.string(),
+      batchName: promoBatchNameSchema,
+      prefix: promoBatchPrefixSchema,
+      quantity: z
+        .string()
+        .regex(WHOLE_NUMBER, t('wholeNumber'))
+        .refine((text) => Number(text) <= MAX_PROMO_BATCH, {
+          message: t('upTo', { max: MAX_PROMO_BATCH }),
+        }),
+      ...termsFields(t),
+    })
+    .superRefine(checkTerms(t));
 
-export type FormValues = z.infer<typeof singleSchema>;
+export type FormValues = z.infer<ReturnType<typeof singleSchema>>;
 
 export const limitOf = (text: string) => (text === '' ? null : Number(text));

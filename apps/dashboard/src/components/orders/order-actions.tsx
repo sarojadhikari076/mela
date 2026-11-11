@@ -19,10 +19,12 @@ import {
 } from '@mela/api-client';
 import type { OrderDetail } from '@mela/contracts';
 import { ConfirmSheet, Problem, PendingButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { saveBlob } from '../../lib/browser/download';
+import { useProblem } from '../../lib/browser/use-problem';
 import { RowMenu } from '../../shared/row-menu';
 
 const LIVE_STATUSES = new Set(['PAID', 'PARTIALLY_REFUNDED']);
@@ -35,6 +37,8 @@ export type CancelDialogProps = {
 };
 
 function CancelDialog({ organizationId, order, onClose, onDone }: CancelDialogProps) {
+  const t = useTranslations('orderActions.cancel');
+  const sayProblem = useProblem();
   const [returnToSale, setReturnToSale] = useState(false);
   const [overrideScanned, setOverrideScanned] = useState(false);
   const hasUsedTickets = order.tickets.some(({ admittedAt }) => admittedAt !== null);
@@ -56,32 +60,29 @@ function CancelDialog({ organizationId, order, onClose, onDone }: CancelDialogPr
     setIsBusy(false);
 
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(sayProblem(result));
       return;
     }
 
-    toast.success(`${order.code} cancelled`);
+    toast.success(t('done', { code: order.code }));
     onDone();
   }
 
   return (
     <ConfirmSheet
-      cancel="Keep order"
-      confirm="Cancel order"
+      cancel={t('keep')}
+      confirm={t('confirm')}
       isPending={isBusy}
       status="danger"
-      title={`Cancel ${order.code}?`}
+      title={t('title', { code: order.code })}
       onClose={onClose}
       onConfirm={() => {
         void cancel();
       }}
     >
       <Paragraph size="sm">
-        {order.tickets.length > 0
-          ? 'Every ticket stops working, and the buyer gets an email. '
-          : 'The buyer gets an email. '}
-        {order.total.amountMinor > 0 &&
-          'No money goes back. To return it, refund the order instead.'}
+        {order.tickets.length > 0 ? t('ticketsStop') : t('buyerEmailed')}
+        {order.total.amountMinor > 0 && t('noMoney')}
       </Paragraph>
       {hasUsedTickets && (
         <Switch isSelected={overrideScanned} onChange={setOverrideScanned}>
@@ -89,7 +90,7 @@ function CancelDialog({ organizationId, order, onClose, onDone }: CancelDialogPr
             <Switch.Control>
               <Switch.Thumb />
             </Switch.Control>
-            <Label>Cancel used tickets too</Label>
+            <Label>{t('usedToo')}</Label>
           </Switch.Content>
         </Switch>
       )}
@@ -98,9 +99,9 @@ function CancelDialog({ organizationId, order, onClose, onDone }: CancelDialogPr
           <Switch.Control>
             <Switch.Thumb />
           </Switch.Control>
-          <Label>Sell these places again</Label>
+          <Label>{t('sellAgain')}</Label>
         </Switch.Content>
-        <Description>Leave off if you’d rather keep them out of sale.</Description>
+        <Description>{t('sellAgainHint')}</Description>
       </Switch>
       {problem && <Problem message={problem} />}
     </ConfirmSheet>
@@ -125,6 +126,8 @@ export function OrderActions({
   onEdit,
   onChanged,
 }: OrderActionsProps) {
+  const t = useTranslations('orderActions');
+  const sayProblem = useProblem();
   const [isCancelling, setIsCancelling] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -141,9 +144,9 @@ export function OrderActions({
     setIsSending(false);
 
     if (result.ok) {
-      toast.success(`Sending the tickets to ${order.email}`);
+      toast.success(t('sending', { email: order.email }));
     } else {
-      toast.danger(result.message);
+      toast.danger(sayProblem(result));
     }
   }
 
@@ -159,7 +162,7 @@ export function OrderActions({
     if (result.ok && result.data instanceof Blob) {
       saveBlob(`tickets-${order.code}.pdf`, result.data);
     } else {
-      toast.danger(result.ok ? 'That download didn’t work. Try again.' : result.message);
+      toast.danger(result.ok ? t('downloadFailed') : sayProblem(result));
     }
   }
 
@@ -179,11 +182,11 @@ export function OrderActions({
    * a drawer's width.
    */
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Order actions">
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('label')}>
       {canRefund && order.refundable.amountMinor > 0 && (
         <Button size="sm" variant="secondary" onPress={onRefund}>
           <ArrowRotateLeft aria-hidden />
-          Refund
+          {t('refund')}
         </Button>
       )}
       {isLive && hasTickets && (
@@ -194,7 +197,7 @@ export function OrderActions({
           variant="secondary"
           onPress={() => void resend()}
         >
-          Resend email
+          {t('resend')}
         </PendingButton>
       )}
       {hasTickets && (
@@ -205,11 +208,11 @@ export function OrderActions({
           variant="secondary"
           onPress={() => void download()}
         >
-          Download
+          {t('download')}
         </PendingButton>
       )}
       <RowMenu
-        label="More order actions"
+        label={t('more')}
         onAction={(key) => {
           if (key === 'edit') {
             onEdit();
@@ -219,14 +222,14 @@ export function OrderActions({
         }}
       >
         <DropdownSection>
-          <DropdownItem id="edit" textValue="Edit buyer">
+          <DropdownItem id="edit" textValue={t('editBuyer')}>
             <Pencil aria-hidden />
-            <Label>Edit buyer</Label>
+            <Label>{t('editBuyer')}</Label>
           </DropdownItem>
           {canCancel ? (
-            <DropdownItem id="cancel" textValue="Cancel order" variant="danger">
+            <DropdownItem id="cancel" textValue={t('cancelOrder')} variant="danger">
               <CircleXmark aria-hidden />
-              <Label>Cancel order</Label>
+              <Label>{t('cancelOrder')}</Label>
             </DropdownItem>
           ) : null}
         </DropdownSection>

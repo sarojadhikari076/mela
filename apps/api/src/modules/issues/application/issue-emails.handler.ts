@@ -1,5 +1,5 @@
-import { ISSUE_KIND_LABELS } from '@mela/contracts';
-import { renderIssueReceivedEmail, renderIssueUpdateEmail } from '@mela/emails';
+import { languageOf } from '@mela/contracts';
+import { renderIssueReceivedEmail, renderIssueUpdateEmail, translatorFor } from '@mela/emails';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
 
@@ -47,14 +47,17 @@ export class IssueEmailsHandler implements OnModuleInit {
       return;
     }
 
+    const language = languageOf(issue.language);
+
     await this.email.send({
       to: issue.reporterEmail,
       tag: 'issue-received',
       ...(await renderIssueReceivedEmail({
         site: this.email.site,
+        language,
         name: firstName(issue.reporterName),
         reference: issue.reference,
-        kindLabel: ISSUE_KIND_LABELS[issue.kind],
+        kindLabel: translatorFor(language)(`reports.kinds.${issue.kind}`),
         summary: issue.summary,
         eventName: issue.event.name,
         organiserName: issue.event.organization.name,
@@ -81,6 +84,7 @@ export class IssueEmailsHandler implements OnModuleInit {
       tag: update === 'REPLY' ? 'issue-reply' : 'issue-status',
       ...(await renderIssueUpdateEmail({
         site: this.email.site,
+        language: languageOf(issue.language),
         name: firstName(issue.reporterName),
         reference: issue.reference,
         eventName: issue.event.name,

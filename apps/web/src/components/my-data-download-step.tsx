@@ -10,22 +10,28 @@ import {
   verifyBuyerDataSchema,
 } from '@mela/contracts';
 import { Announce, Problem, saveBlob, PendingButton } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
+import { inLanguage } from '../lib/field-messages';
 
-import { CodeField, CodeSent, UNREACHABLE } from './my-data-code';
+import { CodeField, CodeSent } from './my-data-code';
 
-const DOWNLOADED = 'Downloaded. Ask again whenever you like.';
+const RESOLVER = zodResolver(verifyBuyerDataSchema);
 
 export type DownloadStepProps = { email: string };
 
 export function DownloadStep({ email }: DownloadStepProps) {
+  const t = useTranslations('myData');
+  const language = useLocale();
   const [error, setError] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
   const { control, handleSubmit, formState } = useForm<VerifyBuyerData>({
-    resolver: zodResolver(verifyBuyerDataSchema),
+    resolver: inLanguage(RESOLVER, language, ({ field }) =>
+      field === 'code' ? t('errors.code') : t('errors.email'),
+    ),
     defaultValues: { email, code: '' },
   });
 
@@ -34,7 +40,7 @@ export function DownloadStep({ email }: DownloadStepProps) {
 
     const result = await attempt(
       () => buyerDataControllerExportFor({ client: browserApi, body }),
-      UNREACHABLE,
+      t('unreachable'),
     );
 
     if (!result.ok) {
@@ -62,10 +68,10 @@ export function DownloadStep({ email }: DownloadStepProps) {
       <CodeField control={control} name="code" />
       {error && <Problem message={error} />}
       {/* A file saving is the one thing on this page with nothing on screen to show it. */}
-      <Announce message={isDone ? DOWNLOADED : ''} />
+      <Announce message={isDone ? t('downloaded') : ''} />
       {isDone && (
         <Paragraph size="sm" className="text-success-soft-foreground">
-          {DOWNLOADED}
+          {t('downloaded')}
         </Paragraph>
       )}
       <PendingButton
@@ -75,7 +81,7 @@ export function DownloadStep({ email }: DownloadStepProps) {
         size="lg"
         type="submit"
       >
-        Download my data
+        {t('download')}
       </PendingButton>
     </Form>
   );

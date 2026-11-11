@@ -11,7 +11,7 @@ import { EnvService } from '#core/config/env.service.js';
 import { EmailSender } from '#core/email/email-sender.js';
 import { DomainEventRegistry } from '#core/outbox/domain-event-registry.js';
 
-import { firstName, UserDirectory } from '../../identity/index.js';
+import { firstName, UserDirectory, type UserSummary } from '../../identity/index.js';
 import { OrganizationsService } from '../../organizations/index.js';
 import {
   PLATFORM_NOTICE_TOPIC,
@@ -72,7 +72,7 @@ export class PlatformNoticesHandler implements OnModuleInit {
         continue;
       }
 
-      const letter = await this.render(notice, firstName(user.name), supportEmail);
+      const letter = await this.render(notice, user, supportEmail);
 
       await this.email.send({ to: user.email, ...letter });
     }
@@ -93,11 +93,14 @@ export class PlatformNoticesHandler implements OnModuleInit {
   /** One email per kind, tagged so Mailpit and Resend can find each. */
   private async render(
     notice: PlatformNotice,
-    name: string,
+    reader: UserSummary,
     supportEmail: string,
   ): Promise<Letter> {
     const site = this.email.site;
     const { reason } = notice;
+    // In the language the reader chose in the dashboard (decision 442).
+    const { language } = reader;
+    const name = firstName(reader.name);
 
     switch (notice.kind) {
       case 'ORGANIZATION_SUSPENDED':
@@ -105,6 +108,7 @@ export class PlatformNoticesHandler implements OnModuleInit {
           tag: 'platform-organization-suspended',
           ...(await renderOrganizationSuspendedEmail({
             site,
+            language,
             name,
             organizationName: notice.organizationName,
             reason,
@@ -116,6 +120,7 @@ export class PlatformNoticesHandler implements OnModuleInit {
           tag: 'platform-event-taken-down',
           ...(await renderEventTakenDownEmail({
             site,
+            language,
             name,
             organizationName: notice.organizationName,
             eventName: notice.eventName,
@@ -126,12 +131,12 @@ export class PlatformNoticesHandler implements OnModuleInit {
       case 'ACCOUNT_DISABLED':
         return {
           tag: 'platform-account-disabled',
-          ...(await renderAccountDisabledEmail({ site, name, reason, supportEmail })),
+          ...(await renderAccountDisabledEmail({ site, language, name, reason, supportEmail })),
         };
       case 'TWO_FACTOR_RESET':
         return {
           tag: 'platform-two-factor-reset',
-          ...(await renderTwoFactorResetEmail({ site, name, reason, supportEmail })),
+          ...(await renderTwoFactorResetEmail({ site, language, name, reason, supportEmail })),
         };
     }
   }

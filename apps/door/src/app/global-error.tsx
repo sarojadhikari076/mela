@@ -2,12 +2,13 @@
 
 import { GlobalErrorDocument, type GlobalErrorProps } from '@mela/ui';
 
+import { MESSAGES, useDeviceLanguage } from '../i18n/language';
+
 import './globals.css';
 
+/** Outside the app's own provider, so it reads the phone's language and its words directly. */
 export default function GlobalError({ reset }: GlobalErrorProps) {
-  return (
-    <GlobalErrorDocument onRetry={reset}>
-      Nothing you scanned is lost. Try again, and sign in again if it keeps happening.
-    </GlobalErrorDocument>
-  );
+  const language = useDeviceLanguage();
+
+  return <GlobalErrorDocument onRetry={reset}>{MESSAGES[language].error.body}</GlobalErrorDocument>;
 }

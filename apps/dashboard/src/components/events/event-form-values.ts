@@ -8,42 +8,48 @@ import {
   type EventInput,
   type EventView,
 } from '@mela/contracts';
+import type { useTranslations } from 'next-intl';
 import type { FieldErrors } from 'react-hook-form';
 import { z } from 'zod';
 
 import { instantToWallClock, wallClockToInstant } from '../../lib/event-times';
 import { NO_SELECTION } from '../../shared/forms/form-select-field';
 
-/** The API's rules, with times as the organiser typed them, before the timezone applies. */
-export const eventFormSchema = eventDetailsSchema
-  .extend({
-    startsAt: z.string().min(1, 'Choose when the event starts'),
-    endsAt: z.string().min(1, 'Choose when the event ends'),
-    // Without their defaults, so the form's values and the schema's output are one type.
-    eventType: z.enum(EVENT_TYPES),
-    summary: z
-      .string()
-      .trim()
-      .max(EVENT_SUMMARY_MAX_LENGTH, `Use ${String(EVENT_SUMMARY_MAX_LENGTH)} characters or fewer`),
-    minimumAge: z
-      .string()
-      .regex(/^([1-9][0-9]?)?$/, 'Enter an age from 1 to 99, or leave it empty'),
-    refundPolicy: z.string(),
-    refundPolicyDetails: z.string().trim(),
-    feeMode: z.enum(FEE_MODES),
-    isListed: z.boolean(),
-  })
-  .refine(
-    ({ refundPolicy, refundPolicyDetails }) =>
-      refundPolicy !== 'CUSTOM' || refundPolicyDetails.length > 0,
-    { path: ['refundPolicyDetails'], message: 'Describe your refund policy' },
-  )
-  .refine(({ startsAt, endsAt }) => !startsAt || !endsAt || endsAt > startsAt, {
-    path: ['endsAt'],
-    message: 'End the event after it starts',
-  });
+/** The `eventForm.errors` messages: what the form says itself, in the account's language. */
+export type EventFormErrorWords = ReturnType<typeof useTranslations<'eventForm.errors'>>;
 
-export type EventFormValues = z.infer<typeof eventFormSchema>;
+/**
+ * The API's rules, with times as the organiser typed them, before the timezone applies. The rules
+ * the API's schema writes are said in the account's language by `useResolver`.
+ */
+export const eventFormSchema = (t: EventFormErrorWords) =>
+  eventDetailsSchema
+    .extend({
+      startsAt: z.string().min(1, t('startsRequired')),
+      endsAt: z.string().min(1, t('endsRequired')),
+      // Without their defaults, so the form's values and the schema's output are one type.
+      eventType: z.enum(EVENT_TYPES),
+      summary: z
+        .string()
+        .trim()
+        .max(EVENT_SUMMARY_MAX_LENGTH, t('summaryLong', { max: EVENT_SUMMARY_MAX_LENGTH })),
+      minimumAge: z.string().regex(/^([1-9][0-9]?)?$/, t('minimumAge')),
+      refundPolicy: z.string(),
+      refundPolicyDetails: z.string().trim(),
+      feeMode: z.enum(FEE_MODES),
+      isListed: z.boolean(),
+    })
+    .refine(
+      ({ refundPolicy, refundPolicyDetails }) =>
+        refundPolicy !== 'CUSTOM' || refundPolicyDetails.length > 0,
+      { path: ['refundPolicyDetails'], message: t('refundDetails') },
+    )
+    .refine(({ startsAt, endsAt }) => !startsAt || !endsAt || endsAt > startsAt, {
+      path: ['endsAt'],
+      message: t('endAfterStart'),
+    });
+
+export type EventFormValues = z.infer<ReturnType<typeof eventFormSchema>>;
 
 export function toFormValues(event: EventView): EventFormValues {
   const { name, eventType, summary, description, venueName, venueAddress, city, timezone } = event;

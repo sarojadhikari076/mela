@@ -1,10 +1,8 @@
 import {
   AUTH_BASE_PATH,
-  runAuthCallFor as forData,
   runAuthCallWith,
   type AuthFailure,
   type AuthMessages,
-  type AuthResult,
 } from '@mela/contracts';
 import { organizationClient, twoFactorClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
@@ -21,15 +19,8 @@ export const authClient = createAuthClient({
   plugins: [organizationClient(), twoFactorClient()],
 });
 
-/** Better Auth's refusals in English, for the callers not yet in the account's language (442). */
+/** Better Auth's refusals in English, for `runAuthCall`'s callers outside a page's language (442). */
 const MESSAGES: AuthMessages = en.auth.errors;
-
-/** Runs a Better Auth call and returns its data, or what to tell the person. */
-export function runAuthCallFor<Data>(
-  call: () => Promise<{ data: Data | null; error: AuthFailure | null }>,
-): Promise<AuthResult<Data>> {
-  return forData(call, MESSAGES);
-}
 
 /** For calls whose answer doesn't matter: null if it worked. */
 export function runAuthCall(
@@ -37,5 +28,3 @@ export function runAuthCall(
 ): Promise<string | null> {
   return runAuthCallWith(call, MESSAGES);
 }
-
-export type { AuthResult };

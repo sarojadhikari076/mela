@@ -3,6 +3,7 @@
 import { Ellipsis } from '@gravity-ui/icons';
 import { DropdownMenu, DropdownPopover, DropdownRoot } from '@heroui/react';
 import { IconButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
 
 type MenuProps = ComponentProps<typeof DropdownMenu>;
@@ -28,13 +29,15 @@ export function RowMenu({
   placement = 'bottom end',
   children,
 }: RowMenuProps) {
+  const t = useTranslations('common');
+
   return (
     <DropdownRoot>
       <IconButton
         icon={Ellipsis}
         label={label}
         size={variant === 'ghost' ? 'sm' : 'md'}
-        tooltip="More actions"
+        tooltip={t('moreActions')}
         variant={variant}
       />
       <DropdownPopover placement={placement}>

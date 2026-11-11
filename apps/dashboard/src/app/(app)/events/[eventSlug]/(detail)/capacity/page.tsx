@@ -1,5 +1,6 @@
 import { roleCan } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { PoolsManager } from '../../../../../../components/tickets/pools-manager';
 import { readListParams } from '../../../../../../lib/list-params';
@@ -7,7 +8,11 @@ import { listPoolsQuerySchema, slicePools } from '../../../../../../lib/pool-lis
 import { requireEvent, type EventListRouteProps } from '../../../../../../lib/server/event-route';
 import { getPools } from '../../../../../../lib/server/session';
 
-export const metadata: Metadata = { title: 'Capacity · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('capacity');
+
+  return { title: `${t('metaTitle')} · Mela` };
+}
 
 export default async function EventCapacityPage({ params, searchParams }: EventListRouteProps) {
   const { eventSlug } = await params;

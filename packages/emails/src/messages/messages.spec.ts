@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 import { en } from './en.js';
 import { ne } from './ne.js';
+import { staffNe } from './staff-ne.js';
+import { staffEn } from './staff.js';
+import { teamNe } from './team-ne.js';
+import { teamEn } from './team.js';
 
 /**
  * Decision 441. TypeScript already holds `ne.ts` to English's keys; this holds each Nepali message
@@ -12,5 +16,18 @@ import { ne } from './ne.js';
 describe('the buyer’s emails in Nepali', () => {
   it('have every English message, each taking the same values and tags', () => {
     expect(translationProblems(en, ne)).toEqual([]);
+  });
+});
+
+describe('the team’s and accounts’ emails in Nepali', () => {
+  it('have every English message, each taking the same values and tags', () => {
+    expect(translationProblems(teamEn, teamNe)).toEqual([]);
+    expect(translationProblems(staffEn, staffNe)).toEqual([]);
+  });
+
+  it('share no namespace with a buyer’s, so neither overwrites the other', () => {
+    const namespaces = [...Object.keys(en), ...Object.keys(teamEn), ...Object.keys(staffEn)];
+
+    expect(namespaces.filter((name, index) => namespaces.indexOf(name) !== index)).toEqual([]);
   });
 });

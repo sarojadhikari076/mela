@@ -1,10 +1,15 @@
 import { Logo } from '@mela/ui';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { InvitationPanel } from '../../../components/team/invitation-panel';
 import { getCurrentUser } from '../../../lib/server/session';
 
-export const metadata: Metadata = { title: 'Your invitation · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('invite');
+
+  return { title: `${t('metaTitle')} · Mela` };
+}
 
 /** Outside the app group, because someone new has no organisation yet and would be sent to setup. */
 export default async function InvitePage() {

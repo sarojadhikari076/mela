@@ -2,6 +2,7 @@
 
 import { formatCount, formatMoney } from '@mela/i18n';
 import type { Route } from 'next';
+import type { useTranslations } from 'next-intl';
 
 import { AppLink } from '../../shared/app-link';
 import type { DataColumn } from '../../shared/data/data-grid';
@@ -9,16 +10,20 @@ import { EventArtwork } from '../../shared/event-artwork';
 
 import { EventMenu, eventHref, StatusChip, type EventRow } from './event-card';
 
+/** The `events.columns` messages, from `useTranslations`. */
+export type EventColumnWords = ReturnType<typeof useTranslations<'events.columns'>>;
+
 export type EventColumnsArgs = {
   canEdit: boolean;
   showSales: boolean;
+  t: EventColumnWords;
 };
 
-export function eventColumns({ canEdit, showSales }: EventColumnsArgs): DataColumn<EventRow>[] {
+export function eventColumns({ canEdit, showSales, t }: EventColumnsArgs): DataColumn<EventRow>[] {
   return [
     {
       id: 'name',
-      header: 'Event',
+      header: t('event'),
       isRowHeader: true,
       allowsSorting: true,
       cell: (event) => (
@@ -40,7 +45,7 @@ export function eventColumns({ canEdit, showSales }: EventColumnsArgs): DataColu
     {
       id: 'startsAt',
       card: 'meta' as const,
-      header: 'Starts',
+      header: t('starts'),
       allowsSorting: true,
       from: 'roomy',
       cell: ({ startsLabel }) => <span className="whitespace-nowrap">{startsLabel}</span>,
@@ -48,7 +53,7 @@ export function eventColumns({ canEdit, showSales }: EventColumnsArgs): DataColu
     {
       id: 'venue',
       card: 'meta' as const,
-      header: 'Venue',
+      header: t('venue'),
       from: 'widest',
       cell: ({ venueName, city }) => `${venueName}, ${city}`,
     },
@@ -57,7 +62,7 @@ export function eventColumns({ canEdit, showSales }: EventColumnsArgs): DataColu
           {
             id: 'sold',
             card: 'meta' as const,
-            header: 'Sold',
+            header: t('sold'),
             from: 'wide' as const,
             align: 'end' as const,
             cell: ({ sales }: EventRow) => (
@@ -67,7 +72,7 @@ export function eventColumns({ canEdit, showSales }: EventColumnsArgs): DataColu
           {
             id: 'gross',
             card: 'amount' as const,
-            header: 'Revenue',
+            header: t('revenue'),
             from: 'wide' as const,
             align: 'end' as const,
             cell: ({ sales }: EventRow) => (
@@ -81,13 +86,13 @@ export function eventColumns({ canEdit, showSales }: EventColumnsArgs): DataColu
     {
       id: 'status',
       card: 'state' as const,
-      header: 'Status',
+      header: t('status'),
       allowsSorting: true,
       cell: (event) => <StatusChip event={event} />,
     },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('actions'),
       isHeaderHidden: true,
       align: 'end',
       cell: (event) => <EventMenu canEdit={canEdit} event={event} />,

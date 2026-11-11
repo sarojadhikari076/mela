@@ -1,4 +1,3 @@
-import { READINESS_LABELS } from '@mela/contracts';
 import type { EventAction, EventInput, EventReadinessCheck, EventView } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
@@ -211,7 +210,8 @@ export class EventTransitions {
           eventName: before.name,
           scheduledFor: before.publishAt.toISOString(),
           timezone: before.timezone,
-          missing: missing.map((check) => READINESS_LABELS[check]),
+          // By name, so each reader's email says them in their own language (decision 442).
+          missing: [...missing],
         });
       }
     });

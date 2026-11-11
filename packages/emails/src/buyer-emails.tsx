@@ -2,7 +2,7 @@ import type { Language, RefundPolicy } from '@mela/contracts';
 
 import type { EmailSite } from './components/layout.js';
 import { InLanguage, translatorFor } from './i18n.js';
-import { renderEmail, type RenderedEmail } from './render.js';
+import { renderEmail, renderEmailIn, type RenderedEmail } from './render.js';
 import { AttendeeEmail, type AttendeeEmailProps } from './templates/attendee-email.js';
 import {
   EventReminderEmail,
@@ -128,65 +128,51 @@ export function attendeeCalendarNoteIn(language: Language, eventName: string): s
   return translatorFor(language)('calendar.attendee', { event: eventName });
 }
 
-type RenderBuyerDataEmailArgs = {
+type RenderBuyerDataEmailArgs = InLanguageArgs & {
   site: EmailSite;
   code: string;
   minutes: number;
 };
 
-/** The code that opens someone's own copy of what is held about them, under doc 09. */
-export function renderBuyerDataEmail({
-  site,
-  code,
-  minutes,
-}: RenderBuyerDataEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    `${code} is your Mela code`,
+/** What each kind of data code says, under `myData`: a copy, or deleting the buyer's details. */
+const DATA_CODE_WORDS = {
+  access: { eyebrow: 'accessEyebrow', footer: 'accessFooter', body: ['accessBody'] },
+  erasure: {
+    eyebrow: 'erasureEyebrow',
+    footer: 'erasureFooter',
+    body: ['erasureBody', 'erasureOrders', 'erasureCopy'],
+  },
+} as const;
+
+function renderDataCodeEmail(
+  kind: keyof typeof DATA_CODE_WORDS,
+  { site, language, code, minutes }: RenderBuyerDataEmailArgs,
+): Promise<RenderedEmail> {
+  const t = translatorFor(language);
+  const words = DATA_CODE_WORDS[kind];
+
+  return renderEmailIn(
+    language,
+    t('myData.subject', { code }),
     <NoticeEmail
       audience="buyer"
-      code={{ value: code, caption: `Works once, for ${String(minutes)} minutes` }}
-      eyebrow="Your data"
-      footer="If you didn't ask for this, you can ignore it. Nobody can see your data without this code."
-      heading="Here’s your code"
-      paragraphs={[
-        'Enter it on the page you came from to download everything we hold about you: your orders, the answers you gave and anything you reported.',
-      ]}
-      preview={`Your code is ${code}. It works once, for ${String(minutes)} minutes.`}
+      code={{ value: code, caption: t('myData.caption', { minutes }) }}
+      eyebrow={t(`myData.${words.eyebrow}`)}
+      footer={t(`myData.${words.footer}`)}
+      heading={t('myData.heading')}
+      paragraphs={words.body.map((key) => t(`myData.${key}`))}
+      preview={t('myData.preview', { code, minutes })}
       site={site}
     />,
   );
 }
 
-type RenderErasureCodeEmailArgs = {
-  site: EmailSite;
-  code: string;
-  minutes: number;
-};
+/** The code that opens everything Mela holds about a buyer, in the language they asked in. */
+export function renderBuyerDataEmail(args: RenderBuyerDataEmailArgs): Promise<RenderedEmail> {
+  return renderDataCodeEmail('access', args);
+}
 
-/**
- * The code that erases someone's record, under doc 09. A different code from the one that
- * downloads a copy, and the email says plainly what spending it does, because it cannot be undone.
- */
-export function renderErasureCodeEmail({
-  site,
-  code,
-  minutes,
-}: RenderErasureCodeEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    `${code} is your Mela code`,
-    <NoticeEmail
-      audience="buyer"
-      code={{ value: code, caption: `Works once, for ${String(minutes)} minutes` }}
-      eyebrow="Delete my data"
-      footer="If you didn't ask for this, ignore it and nothing happens. Nobody can delete your data without this code."
-      heading="Here’s your code"
-      paragraphs={[
-        'Entering it deletes your name, address, phone number and the answers you gave when you bought. This cannot be undone.',
-        'Your orders stay, without you attached to them: we have to keep what we were paid and when, and your tickets will no longer have a name on them.',
-        'If you only wanted a copy of your data, close this and ask for that instead.',
-      ]}
-      preview={`Your code is ${code}. It works once, for ${String(minutes)} minutes.`}
-      site={site}
-    />,
-  );
+/** The code that deletes a buyer's details, saying what goes and what has to stay. */
+export function renderErasureCodeEmail(args: RenderBuyerDataEmailArgs): Promise<RenderedEmail> {
+  return renderDataCodeEmail('erasure', args);
 }

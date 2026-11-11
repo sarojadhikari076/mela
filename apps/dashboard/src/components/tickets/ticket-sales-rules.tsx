@@ -9,9 +9,9 @@ import {
 } from '@mela/contracts';
 import { FormTextField } from '@mela/ui';
 import type { Route } from 'next';
+import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
 
-import { TICKET_VISIBILITY_LABELS } from '../../lib/labels/ticket-labels';
 import { DateTimeField } from '../../shared/forms/date-time-field';
 import { FormMultiSelectField } from '../../shared/forms/form-multi-select-field';
 import { FormSection } from '../../shared/forms/form-section';
@@ -47,88 +47,94 @@ export function TicketSalesRules({
   others,
   parents,
 }: TicketSalesRulesProps) {
+  const t = useTranslations('ticketDrawer.rules');
+  const labels = useTranslations('ticketLabels');
+
   return (
     <>
-      <FormSection title="When it's on sale">
+      <FormSection title={t('onSale')}>
         <DateTimeField
           control={control}
           name="salesStartsAt"
-          label="Sales start"
+          label={t('salesStart')}
           isRequired={false}
-          description={`Leave blank to start when the event is published. Times are in ${event.timezone}.`}
+          description={t('salesStartHint', { timezone: event.timezone })}
         />
         <DateTimeField
           control={control}
           name="salesEndsAt"
-          label="Sales end"
+          label={t('salesEnd')}
           isRequired={false}
-          description="Leave blank to sell until the event ends."
+          description={t('salesEndHint')}
         />
         <FormSelectField
           control={control}
           name="releaseAfterId"
-          label="Release after"
-          description="Goes on sale once the ticket you choose sells out or ends."
+          label={t('releaseAfter')}
+          description={t('releaseHint')}
           options={[
-            { value: NO_SELECTION, label: 'Not part of a release' },
+            { value: NO_SELECTION, label: t('noRelease') },
             ...others.map(({ id, name }) => ({ value: id, label: name })),
           ]}
         />
         <FormSelectField
           control={control}
           name="visibility"
-          label="Who can see it"
+          label={t('visibility')}
           options={TICKET_VISIBILITIES.map((value) => ({
             value,
-            label: TICKET_VISIBILITY_LABELS[value],
+            label: labels(`visibility.${value}`),
           }))}
         />
       </FormSection>
 
-      <FormSection title="How it's sold">
+      <FormSection title={t('howSold')}>
         <FormSwitch
           control={control}
           name="isAddOn"
-          label="Only sold with another ticket"
-          description="For parking, merchandise and other extras."
+          label={t('addOn')}
+          description={t('addOnHint')}
         />
         {isAddOn && (
           <>
             <FormMultiSelectField
               control={control}
               name="parentIds"
-              label="Offered with"
-              placeholder="Every entry ticket"
-              description="Choose none to offer it with every entry ticket."
+              label={t('offeredWith')}
+              placeholder={t('everyEntry')}
+              description={t('offeredHint')}
               options={parents.map(({ id, name }) => ({ value: id, label: name }))}
             />
             <FormTextField
               control={control}
               name="maxPerParent"
-              label="Limit per ticket"
+              label={t('limitPerTicket')}
               isRequired={false}
-              description="For example, 1 for a free companion ticket. Leave blank for no limit."
+              description={t('limitHint')}
             />
           </>
         )}
       </FormSection>
 
-      <FormSection title="What buyers are asked">
+      <FormSection title={t('asked')}>
         {optionGroups.length === 0 ? (
           <Paragraph size="sm" className="text-muted">
-            No options yet. Add sizes, access needs and other questions on the{' '}
-            <TextLink href={`/events/${event.slug}/options` as Route}>Options page</TextLink>.
+            {t.rich('noOptions', {
+              link: (words) => (
+                <TextLink href={`/events/${event.slug}/options` as Route}>{words}</TextLink>
+              ),
+            })}
           </Paragraph>
         ) : (
           <FormMultiSelectField
             control={control}
             name="optionGroupIds"
-            label="Options"
-            placeholder="Nothing extra"
+            label={t('options')}
+            placeholder={t('nothingExtra')}
             options={optionGroups.map((group) => ({
               value: group.id,
               label: group.name,
-              detail: describeOption(group),
+              detail: describeOption(group, labels),
             }))}
           />
         )}

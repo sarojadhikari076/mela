@@ -1,11 +1,8 @@
-import type { EventType, EventView } from '@mela/contracts';
+import type { EventView } from '@mela/contracts';
+import type { useTranslations } from 'next-intl';
 
-export const EVENT_STATUS_LABELS: Record<EventView['status'], string> = {
-  DRAFT: 'Draft',
-  PUBLISHED: 'Published',
-  CANCELLED: 'Cancelled',
-  ARCHIVED: 'Archived',
-};
+/** The `eventLabels` messages, from `useTranslations` or `getTranslations`, which type alike. */
+export type EventLabelWords = ReturnType<typeof useTranslations<'eventLabels'>>;
 
 const EVENT_STATUS_COLORS: Record<
   EventView['status'],
@@ -18,28 +15,18 @@ const EVENT_STATUS_COLORS: Record<
 };
 
 /** A scheduled event is still a draft, but organisers should see it's going to go live. */
-export function eventStatusChip({ status, publishAt }: Pick<EventView, 'status' | 'publishAt'>) {
+export function eventStatusChip(
+  { status, publishAt }: Pick<EventView, 'status' | 'publishAt'>,
+  t: EventLabelWords,
+) {
   return status === 'DRAFT' && publishAt !== null
-    ? { label: 'Scheduled', color: 'accent' as const }
-    : { label: EVENT_STATUS_LABELS[status], color: EVENT_STATUS_COLORS[status] };
+    ? { label: t('scheduled'), color: 'accent' as const }
+    : { label: t(`status.${status}`), color: EVENT_STATUS_COLORS[status] };
 }
 
-export const EVENT_TYPE_LABELS: Record<EventType, string> = {
-  FESTIVAL: 'Festival',
-  GIG: 'Gig or concert',
-  CONFERENCE: 'Conference',
-  CLUB_NIGHT: 'Club night',
-  THEATRE: 'Theatre or performance',
-  SPORT: 'Sport',
-  COMMUNITY: 'Community event',
-  OTHER: 'Something else',
-};
-
-export const FEE_MODE_LABELS: Record<EventView['feeMode'], string> = {
-  PASS_ON: 'Added to the buyer’s price',
-  ABSORB: 'Taken from your price',
-};
-
-export { REFUND_POLICY_LABELS } from '@mela/contracts';
-
-export { READINESS_LABELS } from '@mela/contracts';
+/** Whether Mela lists it on its own pages. Its link works either way. */
+export const LISTING_COLORS = {
+  PENDING: 'warning',
+  APPROVED: 'success',
+  REJECTED: 'default',
+} as const satisfies Record<EventView['discovery'], 'warning' | 'success' | 'default'>;

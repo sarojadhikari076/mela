@@ -11,6 +11,7 @@ import {
   Label,
 } from '@heroui/react';
 import { parseDateTime } from '@internationalized/date';
+import { useTranslations } from 'next-intl';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 
 type DateTimeFieldProps<Values extends FieldValues> = {
@@ -34,6 +35,8 @@ export function DateTimeField<Values extends FieldValues>({
   isRequired = true,
   description,
 }: DateTimeFieldProps<Values>) {
+  const t = useTranslations('form');
+
   return (
     <Controller
       control={control}
@@ -72,7 +75,7 @@ export function DateTimeField<Values extends FieldValues>({
                   {canClear && (
                     // No slot, or the picker would treat this as a second calendar button.
                     <CloseButton
-                      aria-label={`Clear ${label}`}
+                      aria-label={t('clear', { label })}
                       className="pointer-events-auto size-5 p-0.5"
                       slot={null}
                       variant="default"

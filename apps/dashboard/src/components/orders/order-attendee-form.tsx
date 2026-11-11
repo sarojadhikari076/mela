@@ -9,14 +9,17 @@ import {
 } from '@mela/api-client';
 import { ticketAttendeeSchema, type OrderDetail, type TicketAttendee } from '@mela/contracts';
 import { FormTextField, Problem } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
+import { useResolver } from '../../lib/browser/use-resolver';
 
 type Ticket = OrderDetail['tickets'][number];
 
-const CONFLICT = 'Someone else changed this order. Close this and open it again.';
+const RESOLVER = zodResolver(ticketAttendeeSchema);
 
 export type OrderAttendeeFormProps = {
   organizationId: string;
@@ -34,13 +37,16 @@ export function OrderAttendeeForm({
   onDone,
   onBack,
 }: OrderAttendeeFormProps) {
+  const t = useTranslations('orderForm');
+  const tCommon = useTranslations('common');
+  const sayProblem = useProblem();
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<TicketAttendee>({
-    resolver: zodResolver(ticketAttendeeSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { name: ticket.attendeeName, email: ticket.attendeeEmail },
   });
   const path = { orgId: organizationId, orderId: order.id, ticketId: ticket.id };
@@ -60,7 +66,7 @@ export function OrderAttendeeForm({
 
       if (!saved.ok) {
         // Out of date since this opened, so saving would write over whoever got there first.
-        setProblem(saved.status === 409 ? CONFLICT : saved.message);
+        setProblem(saved.status === 409 ? t('conflict') : sayProblem(saved));
         return;
       }
 
@@ -70,47 +76,50 @@ export function OrderAttendeeForm({
         );
 
         if (!sent.ok) {
-          setProblem(sent.message);
+          setProblem(sayProblem(sent));
           return;
         }
       }
 
-      toast.success(andSend ? `Ticket on its way to ${values.email}` : 'Ticket holder saved');
+      toast.success(andSend ? t('ticketSent', { email: values.email }) : t('holderSaved'));
       onDone();
     });
 
   return (
     <Form className="flex flex-col gap-4" onSubmit={(event) => void save(false)(event)}>
       <Paragraph size="sm" className="text-muted">
-        {ticket.name}, door code <span className="font-mono">{ticket.manualCode}</span>
+        {t.rich('doorCode', {
+          name: ticket.name,
+          code: () => <span className="font-mono">{ticket.manualCode}</span>,
+        })}
       </Paragraph>
       <FormTextField
         autoComplete="off"
         control={control}
-        description="Leave empty if it’s the buyer’s."
+        description={t('holderNameHint')}
         isRequired={false}
-        label="Name"
+        label={t('name')}
         name="name"
       />
       <FormTextField
         autoComplete="off"
         control={control}
-        description="Sending again leaves earlier emails working."
+        description={t('holderEmailHint')}
         isRequired={false}
-        label="Email"
+        label={t('email')}
         name="email"
         type="email"
       />
       {problem && <Problem message={problem} />}
       <div className="flex flex-wrap gap-2">
         <Button isPending={isSubmitting} type="submit">
-          Save
+          {tCommon('save')}
         </Button>
         <Button isPending={isSubmitting} variant="secondary" onPress={() => void save(true)()}>
-          Save and email ticket
+          {t('saveAndEmail')}
         </Button>
         <Button variant="tertiary" onPress={onBack}>
-          Back
+          {tCommon('back')}
         </Button>
       </div>
     </Form>

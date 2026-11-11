@@ -26,12 +26,14 @@ import {
 } from '@mela/contracts';
 import { FormTextField, Problem, SheetPanel } from '@mela/ui';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { uploadImage } from '../../lib/browser/upload-image';
-import { TICKET_ITEM_TYPE_LABELS } from '../../lib/labels/ticket-labels';
+import { useResolver } from '../../lib/browser/use-resolver';
+import { useStaleProblem } from '../../lib/browser/use-stale-problem';
 import type { BoardTicket } from '../../lib/ticket-timing';
 import { FormSection } from '../../shared/forms/form-section';
 import { FormSelectField } from '../../shared/forms/form-select-field';
@@ -43,8 +45,6 @@ import { TicketPriceFields } from './ticket-price-fields';
 import { TicketSalesRules } from './ticket-sales-rules';
 
 const FORM_ID = 'ticket-form';
-const CONFLICT = 'Someone else changed this ticket. Close this and open it again.';
-const CAPACITY_TOO_LOW = "You can't go below the number already sold or held.";
 
 /** Advanced fields stay collapsed until they matter, but a problem inside one must show. */
 const ADVANCED_FIELDS = ['minPerOrder', 'maxPerOrder', 'minimumAge', 'validFrom', 'validUntil'];
@@ -75,11 +75,19 @@ export function TicketDrawer({
   onClose,
 }: TicketDrawerProps) {
   const router = useRouter();
+  const t = useTranslations('ticketDrawer');
+  const errors = useTranslations('ticketDrawer.errors');
+  const labels = useTranslations('ticketLabels');
+  const sayFailure = useStaleProblem(t('conflict'));
   const [formError, setFormError] = useState<string | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState(ticket?.imageUrl ?? null);
+  const resolver = useMemo(
+    () => zodResolver(ticketFormSchema(event.currency, errors)),
+    [event.currency, errors],
+  );
   const { control, handleSubmit, formState, setError, setValue } = useForm<TicketFormValues>({
-    resolver: zodResolver(ticketFormSchema(event.currency)),
+    resolver: useResolver(resolver),
     defaultValues: toFormValues(ticket, category.id, event.timezone),
     mode: 'onTouched',
   });
@@ -113,17 +121,17 @@ export function TicketDrawer({
     );
 
     if (result.ok) {
-      toast.success(ticket ? 'Ticket saved' : 'Ticket added');
+      toast.success(ticket ? t('saved') : t('added'));
       onClose();
       router.refresh();
     } else if (result.code === 'POOL_CAPACITY_TOO_LOW') {
-      setError('ownCapacity', { message: CAPACITY_TOO_LOW });
+      setError('ownCapacity', { message: t('capacityTooLow') });
     } else {
-      setFormError(result.status === 409 ? CONFLICT : result.message);
+      setFormError(sayFailure(result));
     }
   }
 
-  const title = ticket ? 'Edit ticket' : `Add to ${category.name}`;
+  const title = ticket ? t('editTitle') : t('addTo', { category: category.name });
 
   return (
     <SheetPanel label={title} width="md" onClose={onClose}>
@@ -143,28 +151,28 @@ export function TicketDrawer({
             })(submitEvent);
           }}
         >
-          <FormSection title="What you're selling">
+          <FormSection title={t('selling')}>
             <FormSelectField
               control={control}
               name="itemType"
-              label="Type"
-              description="Only entry tickets get a QR code that lets someone in."
+              label={t('type')}
+              description={t('typeHint')}
               options={TICKET_ITEM_TYPES.map((value) => ({
                 value,
-                label: TICKET_ITEM_TYPE_LABELS[value],
+                label: labels(`itemType.${value}`),
               }))}
             />
-            <FormTextField control={control} name="name" label="Name" />
+            <FormTextField control={control} name="name" label={t('name')} />
             <FormTextField
               control={control}
               multiline
               name="description"
-              label="Description"
+              label={t('description')}
               isRequired={false}
             />
             <ImagePicker
-              label="Image"
-              description="Shown beside the ticket on your event page, and saved with the ticket."
+              label={t('image')}
+              description={t('imageHint')}
               imageUrl={imageUrl}
               onFile={async (file) => {
                 const image = await uploadImage(
@@ -222,7 +230,7 @@ export function TicketDrawer({
               ) : (
                 <Plus aria-hidden />
               )}
-              {ticket ? 'Save changes' : 'Add ticket'}
+              {ticket ? t('saveChanges') : t('addTicket')}
             </>
           )}
         </Button>

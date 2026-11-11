@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, reporterIssuesControllerReport } from '@mela/api-client';
 import {
   ITEM_KINDS,
+  languageOf,
   reportIssueSchema,
   reportedIssueSchema,
   URGENT_KINDS,
@@ -13,21 +14,38 @@ import {
   type ReportIssueInput,
 } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Link } from '../../i18n/navigation';
 import { browserApi } from '../../lib/browser-api';
+import { inLanguage } from '../../lib/field-messages';
+import { useProblemText } from '../../lib/use-problem-text';
 
 import { IssueKindField } from './issue-kind-field';
 import { Sent } from './report-sent';
 
-const UNREACHABLE = "We couldn't reach the server, so nothing was sent. Try again in a moment.";
+const RESOLVER = zodResolver(reportIssueSchema);
+
+/** The fields whose refusals each have one message, by the field's name. */
+const FIELD_ERRORS = {
+  kind: 'kind',
+  summary: 'summary',
+  name: 'name',
+  email: 'email',
+  phone: 'phone',
+} as const;
+
+const isFieldWithMessage = (field: string): field is keyof typeof FIELD_ERRORS =>
+  field in FIELD_ERRORS;
 
 export type EmergencyNoteProps = { isProminent: boolean };
 
 /** Always on screen for safety, because the form is no help in an emergency. */
 function EmergencyNote({ isProminent }: EmergencyNoteProps) {
+  const t = useTranslations('issues.report');
+
   return (
     <div
       className={`flex gap-3 rounded-lg p-4 text-sm ${
@@ -39,8 +57,7 @@ function EmergencyNote({ isProminent }: EmergencyNoteProps) {
       {/* The box owns the colour and the size, and `Paragraph` would otherwise impose its own
           `text-foreground` and `text-base` — which on the danger background fails contrast. */}
       <Paragraph size="sm" className="text-inherit">
-        <strong>If anyone is in danger, call 999 now</strong>, or tell a steward or security on
-        site. Reports go to the organiser’s team, who aren’t watching around the clock.
+        {t.rich('emergency', { strong: (chunks) => <strong>{chunks}</strong> })}
       </Paragraph>
     </div>
   );
@@ -59,11 +76,21 @@ export function ReportIssueForm({
   organiserName,
   orderCode,
 }: ReportIssueFormProps) {
+  const t = useTranslations('issues.report');
+  const errors = useTranslations('issues.errors');
+  const language = useLocale();
+  const problemText = useProblemText();
   const [orderToken, setOrderToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<ReportIssueInput, unknown, ReportIssue>({
-    resolver: zodResolver(reportIssueSchema),
+    resolver: inLanguage(RESOLVER, language, ({ field, type }) => {
+      if (type === 'too_big') {
+        return errors('tooLong');
+      }
+
+      return isFieldWithMessage(field) ? errors(FIELD_ERRORS[field]) : undefined;
+    }),
     defaultValues: {
       summary: '',
       details: '',
@@ -73,6 +100,7 @@ export function ReportIssueForm({
       name: '',
       email: '',
       phone: '',
+      language: languageOf(language),
       website: '',
     },
     mode: 'onTouched',
@@ -101,15 +129,11 @@ export function ReportIssueForm({
           body: { ...body, ...(isLinked && { orderCode }) },
           ...(isLinked && { headers: { 'x-order-token': orderToken ?? '' } }),
         }),
-      UNREACHABLE,
+      t('unreachable'),
     );
 
     if (!result.ok) {
-      setError(
-        result.status === 429
-          ? 'You’ve sent a few reports already. Wait ten minutes, or tell staff on site.'
-          : result.message,
-      );
+      setError(result.status === 429 ? t('tooMany') : problemText(result));
       return;
     }
 
@@ -133,20 +157,19 @@ export function ReportIssueForm({
           {eventName}
         </Link>
         <Heading level={1} className="text-2xl leading-tight sm:text-3xl">
-          Report a problem
+          {t('heading')}
         </Heading>
-        <Paragraph className="text-muted">
-          Lost property, something you found, or a problem at the event. It goes to {organiserName},
-          who runs it.
-        </Paragraph>
+        <Paragraph className="text-muted">{t('lead', { organiser: organiserName })}</Paragraph>
       </header>
 
       <EmergencyNote isProminent={isUrgent} />
 
       {orderCode && orderToken && (
         <Paragraph size="sm" className="rounded-lg border border-border bg-surface p-3">
-          Sent with your order <span className="font-mono">{orderCode}</span>, so the team can see
-          your tickets.
+          {t.rich('withOrder', {
+            code: orderCode,
+            mono: (chunks) => <span className="font-mono">{chunks}</span>,
+          })}
         </Paragraph>
       )}
 
@@ -163,8 +186,8 @@ export function ReportIssueForm({
           autoComplete="off"
           isRequired
           control={control}
-          description="A few words, such as “Lost a blue rucksack”."
-          label="What happened?"
+          description={t('summaryHint')}
+          label={t('summary')}
           name="summary"
         />
         {isItem && (
@@ -172,8 +195,8 @@ export function ReportIssueForm({
             autoComplete="off"
             isRequired={false}
             control={control}
-            description="Colour, brand, anything inside it. Leave out card numbers."
-            label={kind === 'FOUND_ITEM' ? 'What did you find?' : 'What did you lose?'}
+            description={t('itemHint')}
+            label={kind === 'FOUND_ITEM' ? t('itemFound') : t('itemLost')}
             name="item"
           />
         )}
@@ -181,16 +204,16 @@ export function ReportIssueForm({
           autoComplete="off"
           isRequired={false}
           control={control}
-          label="Where?"
-          description="Such as “By the main stage bar”."
+          label={t('where')}
+          description={t('whereHint')}
           name="location"
         />
         <FormTextField
           autoComplete="off"
           isRequired={false}
           control={control}
-          label="When?"
-          description="Such as “About 9pm on Saturday”."
+          label={t('when')}
+          description={t('whenHint')}
           name="when"
         />
         <FormTextField
@@ -198,26 +221,26 @@ export function ReportIssueForm({
           multiline
           rows={4}
           control={control}
-          description="Anything else that would help. Don’t include passwords or card details."
-          label="More details"
+          description={t('detailsHint')}
+          label={t('details')}
           name="details"
         />
 
         <fieldset className="flex flex-col gap-4 border-t border-separator pt-5">
-          <legend className="pb-2 font-medium">How we reach you</legend>
+          <legend className="pb-2 font-medium">{t('contact')}</legend>
           <FormTextField
             isRequired
             autoComplete="name"
             control={control}
-            label="Your name"
+            label={t('name')}
             name="name"
           />
           <FormTextField
             isRequired
             autoComplete="email"
             control={control}
-            description="Your private link to follow this goes here."
-            label="Email"
+            description={t('emailHint')}
+            label={t('email')}
             name="email"
             type="email"
           />
@@ -225,8 +248,8 @@ export function ReportIssueForm({
             isRequired={false}
             autoComplete="tel"
             control={control}
-            description="Optional, for something the team needs to sort quickly."
-            label="Phone"
+            description={t('phoneHint')}
+            label={t('phone')}
             name="phone"
             type="tel"
           />
@@ -252,8 +275,7 @@ export function ReportIssueForm({
         </div>
 
         <Paragraph size="sm" className="text-muted">
-          {organiserName}’s team will read this, along with your contact details. They use them only
-          to deal with your report.
+          {t('privacy', { organiser: organiserName })}
         </Paragraph>
 
         <PendingButton
@@ -263,7 +285,7 @@ export function ReportIssueForm({
           size="lg"
           type="submit"
         >
-          Send report
+          {t('submit')}
         </PendingButton>
       </Form>
     </div>

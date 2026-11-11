@@ -1,4 +1,4 @@
-import { BUYER_DATA_PURPOSES, type BuyerDataPurpose } from '@mela/contracts';
+import { BUYER_DATA_PURPOSES, LANGUAGES, type BuyerDataPurpose } from '@mela/contracts';
 import { renderBuyerDataEmail, renderErasureCodeEmail } from '@mela/emails';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
@@ -26,6 +26,8 @@ const MINUTE_MS = 60_000;
 const payloadSchema = z.object({
   email: z.email(),
   purpose: z.enum(BUYER_DATA_PURPOSES).default('access'),
+  /** Defaulted too, for a request queued before the storefront spoke Nepali. */
+  language: z.enum(LANGUAGES).default('en'),
 });
 
 /**
@@ -64,7 +66,7 @@ export class BuyerDataEmailHandler implements OnModuleInit {
   }
 
   async handle(payload: unknown): Promise<void> {
-    const { email, purpose } = payloadSchema.parse(payload);
+    const { email, purpose, language } = payloadSchema.parse(payload);
     const { lookup, tag, render } = CODES[purpose];
     const now = this.clock.now();
     const secret = this.env.get('TICKET_SIGNING_SECRET');
@@ -95,6 +97,7 @@ export class BuyerDataEmailHandler implements OnModuleInit {
         tag,
         ...(await render({
           site: this.email.site,
+          language,
           code,
           minutes: BUYER_DATA_CODE_MINUTES,
         })),

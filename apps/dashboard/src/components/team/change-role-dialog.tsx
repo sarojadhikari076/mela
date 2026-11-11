@@ -6,10 +6,12 @@ import { attempt, organizationsControllerChangeRole } from '@mela/api-client';
 import type { InvitableRole, Member, OrganizationRole } from '@mela/contracts';
 import { FormSheet, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 
 import { roleOptions } from './role-field';
@@ -29,6 +31,10 @@ export function ChangeRoleDialog({
   member,
   onClose,
 }: ChangeRoleDialogProps) {
+  const t = useTranslations('team.changeRole');
+  const sayProblem = useProblem();
+  const team = useTranslations('team');
+  const roles = useTranslations('roles');
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<RoleFormValues>({
@@ -47,17 +53,17 @@ export function ChangeRoleDialog({
     );
 
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(sayProblem(result));
       return;
     }
 
-    toast.success(`${member.name}'s role changed`);
+    toast.success(t('saved', { name: member.name }));
     onClose();
     router.refresh();
   }
 
   return (
-    <FormSheet title={`Change ${member.name}'s role`} onClose={onClose}>
+    <FormSheet title={t('title', { name: member.name })} onClose={onClose}>
       <Form
         className="flex flex-col gap-4"
         validationBehavior="aria"
@@ -66,12 +72,12 @@ export function ChangeRoleDialog({
         <FormSelectField
           control={control}
           name="role"
-          label="Role"
-          options={roleOptions(actorRole)}
+          label={t('role')}
+          options={roleOptions(actorRole, { team, roles })}
         />
         {problem && <Problem message={problem} />}
         <PendingButton icon={FloppyDisk} fullWidth type="submit" isPending={formState.isSubmitting}>
-          Save role
+          {t('submit')}
         </PendingButton>
       </Form>
     </FormSheet>

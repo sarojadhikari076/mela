@@ -7,16 +7,14 @@ import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { useSettledValue } from '../../shared/query/use-settled-value';
 
 const QUOTE_DELAY_MS = 250;
-export const KINDS = [
-  { id: 'FULL', label: 'Everything left' },
-  { id: 'ITEMS', label: 'Choose items' },
-  { id: 'AMOUNT', label: 'An amount' },
-] as const;
+/** What a refund can take back, each with its words under `orderRefund.kind`. */
+export const KINDS = ['FULL', 'ITEMS', 'AMOUNT'] as const;
 
-export type Kind = (typeof KINDS)[number]['id'];
+export type Kind = (typeof KINDS)[number];
 
 export type UseRefundQuoteArgs = {
   organizationId: string;
@@ -40,6 +38,7 @@ export function useRefundQuote({
   includeFees,
   returnToSale,
 }: UseRefundQuoteArgs) {
+  const sayProblem = useProblem();
   const selection = useMemo(() => {
     if (kind === 'AMOUNT') {
       const amountMinor = parseAmount(typedAmount);
@@ -82,7 +81,7 @@ export function useRefundQuote({
             );
 
             if (!result.ok) {
-              throw new Error(result.message);
+              throw new Error(sayProblem(result));
             }
 
             return refundQuoteSchema.parse(result.data);

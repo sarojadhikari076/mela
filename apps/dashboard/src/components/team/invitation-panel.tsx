@@ -7,31 +7,27 @@ import {
   invitationsControllerAccept,
   invitationsControllerPreview,
 } from '@mela/api-client';
-import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
 import type { InvitationPreview } from '@mela/contracts';
 import { Problem, useBrowserValue } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
 import { browserApi } from '../../lib/browser/browser-api';
 import { clearInvitationToken, takeInvitationToken } from '../../lib/browser/fragment-token';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { useProblem } from '../../lib/browser/use-problem';
 import { ButtonLink } from '../../shared/button-link';
 import { TextLink } from '../../shared/text-link';
-
-const UNREACHABLE = "We couldn't reach the server. Check your connection and try again.";
-
-const CLOSED_MESSAGES = {
-  EXPIRED: 'This invitation has expired. Ask whoever invited you to send a new one.',
-  REVOKED: 'This invitation was withdrawn. Ask your organisation’s owner if you still need access.',
-  ACCEPTED: 'This invitation has already been used.',
-} as const;
 
 type Loaded = { token: string; invitation: InvitationPreview };
 
 export type MessageProps = { title: string; body: string };
 
 function Message({ title, body }: MessageProps) {
+  const t = useTranslations('invite');
+
   return (
     <div className="flex flex-col gap-3">
       <Heading level={1} className="text-2xl">
@@ -39,7 +35,7 @@ function Message({ title, body }: MessageProps) {
       </Heading>
       <Paragraph>{body}</Paragraph>
       <Paragraph size="sm">
-        <TextLink href="/">Go to Mela</TextLink>
+        <TextLink href="/">{t('goHome')}</TextLink>
       </Paragraph>
     </div>
   );
@@ -48,6 +44,10 @@ function Message({ title, body }: MessageProps) {
 export type InvitationPanelProps = { signedInEmail: string | null };
 
 export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
+  const t = useTranslations('invite');
+  const sayProblem = useProblem();
+  const roles = useTranslations('roles');
+  const { runAuthCall } = useAuthCalls();
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [isGone, setIsGone] = useState(false);
@@ -63,17 +63,17 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
 
     void attempt(
       () => invitationsControllerPreview({ client: browserApi, body: { token } }),
-      UNREACHABLE,
+      t('unreachable'),
     ).then((result) => {
       if (result.ok && result.data) {
         setLoaded({ token, invitation: result.data });
       } else if (!result.ok && result.status === 404) {
         setIsGone(true);
       } else {
-        setProblem(UNREACHABLE);
+        setProblem(t('unreachable'));
       }
     });
-  }, [token]);
+  }, [token, t]);
 
   async function join({ token }: Loaded) {
     setIsJoining(true);
@@ -81,7 +81,7 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
 
     const result = await attempt(
       () => invitationsControllerAccept({ client: browserApi, body: { token } }),
-      UNREACHABLE,
+      t('unreachable'),
     );
 
     if (result.ok && result.data) {
@@ -92,7 +92,7 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
       router.replace('/');
       router.refresh();
     } else if (!result.ok) {
-      setProblem(result.message);
+      setProblem(sayProblem(result, t('unreachable')));
     }
 
     setIsJoining(false);
@@ -104,26 +104,17 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
   }
 
   if (token === null || isGone) {
-    return (
-      <Message
-        title="We can't find that invitation"
-        body="The link may be incomplete, or a newer invitation may have replaced it. Ask for a new one."
-      />
-    );
+    return <Message title={t('missingTitle')} body={t('missingBody')} />;
   }
 
   if (!loaded) {
-    return problem ? (
-      <Problem message={problem} />
-    ) : (
-      <Spinner aria-label="Loading your invitation" />
-    );
+    return problem ? <Problem message={problem} /> : <Spinner aria-label={t('loading')} />;
   }
 
   const { invitation } = loaded;
 
   if (invitation.state !== 'PENDING') {
-    return <Message title="This invitation has closed" body={CLOSED_MESSAGES[invitation.state]} />;
+    return <Message title={t('closedTitle')} body={t(`closed.${invitation.state}`)} />;
   }
 
   const isRightAccount = signedInEmail?.toLowerCase() === invitation.email;
@@ -133,11 +124,14 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
       <div className="flex flex-col gap-2">
         <Heading level={1} className="text-2xl">
           <Check aria-hidden />
-          Join {invitation.organizationName}
+          {t('join', { organisation: invitation.organizationName })}
         </Heading>
         <Paragraph>
-          {invitation.inviterName} invited {invitation.email} to join as{' '}
-          {ORGANIZATION_ROLE_LABELS[invitation.role]}.
+          {t('invitedYou', {
+            inviter: invitation.inviterName,
+            email: invitation.email,
+            role: roles(invitation.role),
+          })}
         </Paragraph>
       </div>
 
@@ -151,14 +145,14 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
             void join(loaded);
           }}
         >
-          Join {invitation.organizationName}
+          {t('join', { organisation: invitation.organizationName })}
         </Button>
       )}
 
       {signedInEmail !== null && !isRightAccount && (
         <div className="flex flex-col gap-3">
           <Paragraph size="sm">
-            You&apos;re signed in as {signedInEmail}. Sign out, then use {invitation.email}.
+            {t('signedInAs', { email: signedInEmail, invitee: invitation.email })}
           </Paragraph>
           <Button
             fullWidth
@@ -168,16 +162,18 @@ export function InvitationPanel({ signedInEmail }: InvitationPanelProps) {
             }}
           >
             <ArrowRightFromSquare aria-hidden />
-            Sign out
+            {t('signOut')}
           </Button>
         </div>
       )}
 
       {signedInEmail === null && (
         <div className="flex flex-col gap-3">
-          <ButtonLink href="/sign-up?next=invite">Create an account</ButtonLink>
+          <ButtonLink href="/sign-up?next=invite">{t('createAccount')}</ButtonLink>
           <Paragraph size="sm" className="text-center">
-            Already have one? <TextLink href="/sign-in?next=invite">Sign in</TextLink>
+            {t.rich('haveAccount', {
+              link: (chunks) => <TextLink href="/sign-in?next=invite">{chunks}</TextLink>,
+            })}
           </Paragraph>
         </div>
       )}

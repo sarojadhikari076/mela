@@ -3,6 +3,7 @@
 import { ListBox, Pagination, Select } from '@heroui/react';
 import { PAGE_SIZES, type Page } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
+import { useTranslations } from 'next-intl';
 
 import { useList } from './list-scope';
 
@@ -31,8 +32,48 @@ function pageNumbers(current: number, count: number): (number | typeof GAP)[] {
   });
 }
 
+export type PageSizeSelectProps = { pageSize: number };
+
+/** How many rows to show at once, which only appears once a list is longer than the smallest. */
+function PageSizeSelect({ pageSize }: PageSizeSelectProps) {
+  const t = useTranslations('list');
+  const { change } = useList();
+
+  return (
+    <Select
+      aria-label={t('rowsPerPage')}
+      className="w-auto"
+      value={String(pageSize)}
+      onChange={(value) => {
+        change({ pageSize: String(value) });
+      }}
+    >
+      {/*
+          A field's height, `min-h-10`, next to 32px pagination buttons reads as the odd one
+          out -- a tall pill beside small text. In a footer this is a small control,
+          not a form field, so it takes the buttons' height at every width.
+        */}
+      <Select.Trigger className="min-h-9 gap-1 py-1 md:min-h-8">
+        <Select.Value className="text-sm whitespace-nowrap" />
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover className="min-w-36">
+        <ListBox>
+          {PAGE_SIZES.map((size) => (
+            <ListBox.Item key={size} id={String(size)} textValue={t('perPage', { count: size })}>
+              {t('perPage', { count: size })}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
+  );
+}
+
 /** Says how much there is, and moves through it. Each control only shows when it can do something. */
 export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'items'>) {
+  const t = useTranslations('list');
   const { change } = useList();
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -53,7 +94,7 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
      * Measured against the footer's own width, not the window's (doc 04, "Layout across devices").
      */
     <Pagination
-      aria-label="Pages"
+      aria-label={t('pages')}
       // `theme.css` is what stops the preset stacking this below the window's `sm`. This names
       // the container the tiers below are measured against, and sets the spacing.
       className="@container/pager items-center gap-x-3 gap-y-2"
@@ -67,39 +108,14 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
           arrives with no table around it.
         */}
         <span className="whitespace-nowrap tabular-nums" role="status">
-          <span className="sr-only">Showing </span>
-          {formatCount(first)}–{formatCount(last)} of {formatCount(total)}
+          {t.rich('showing', {
+            spoken: (words) => <span className="sr-only">{words}</span>,
+            first: formatCount(first),
+            last: formatCount(last),
+            total: formatCount(total),
+          })}
         </span>
-        {total > PAGE_SIZES[0] && (
-          <Select
-            aria-label="Rows per page"
-            className="w-auto"
-            value={String(pageSize)}
-            onChange={(value) => {
-              change({ pageSize: String(value) });
-            }}
-          >
-            {/*
-              A field's height, `min-h-10`, next to 32px pagination buttons reads as the odd one
-              out -- a tall pill beside small text. In a footer this is a small control,
-              not a form field, so it takes the buttons' height at every width.
-            */}
-            <Select.Trigger className="min-h-9 gap-1 py-1 md:min-h-8">
-              <Select.Value className="text-sm whitespace-nowrap" />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover className="min-w-36">
-              <ListBox>
-                {PAGE_SIZES.map((size) => (
-                  <ListBox.Item key={size} id={String(size)} textValue={`${String(size)} per page`}>
-                    {size} per page
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
-        )}
+        {total > PAGE_SIZES[0] && <PageSizeSelect pageSize={pageSize} />}
       </Pagination.Summary>
 
       {pageCount > 1 && (
@@ -112,7 +128,7 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
               }}
             >
               <Pagination.PreviousIcon />
-              <span className="sr-only">Previous page</span>
+              <span className="sr-only">{t('previousPage')}</span>
             </Pagination.Previous>
           </Pagination.Item>
           {pageNumbers(page, pageCount).map((number, index) =>
@@ -123,7 +139,7 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
             ) : (
               <Pagination.Item key={number} className={NUMBERS}>
                 <Pagination.Link
-                  aria-label={`Page ${String(number)}`}
+                  aria-label={t('page', { page: number })}
                   isActive={number === page}
                   onPress={() => {
                     goTo(number);
@@ -141,7 +157,7 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
                 goTo(page + 1);
               }}
             >
-              <span className="sr-only">Next page</span>
+              <span className="sr-only">{t('nextPage')}</span>
               <Pagination.NextIcon />
             </Pagination.Next>
           </Pagination.Item>

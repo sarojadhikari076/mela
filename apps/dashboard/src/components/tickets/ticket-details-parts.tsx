@@ -1,10 +1,11 @@
 'use client';
 
 import { Heading, Meter, Paragraph, Skeleton } from '@heroui/react';
-import { ORDER_STATUS_LABELS, type TicketSales } from '@mela/contracts';
-import { formatCount, formatLongDate, formatMoney } from '@mela/i18n';
+import type { TicketSales } from '@mela/contracts';
+import { formatCount, formatLongDateIn, formatMoney } from '@mela/i18n';
 import type { Route } from 'next';
 import NextLink from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode } from 'react';
 
 import type { BoardTicket } from '../../lib/ticket-timing';
@@ -49,11 +50,12 @@ export type StockProps = { ticket: BoardTicket };
 /** Stock is the tightest limit, which other tickets can share, so sold counts stay with orders. */
 export function Stock({ ticket: { name, stock, poolIds } }: StockProps) {
   const taken = stock.sold + stock.held;
+  const t = useTranslations('ticketDrawer.details');
 
   return (
     <div className="flex flex-col gap-1.5">
       <Meter
-        aria-label={`${name}: ${formatCount(taken)} of ${formatCount(stock.capacity)} taken`}
+        aria-label={t('taken', { name, taken, capacity: stock.capacity })}
         color={stock.available === 0 ? 'danger' : 'success'}
         maxValue={Math.max(stock.capacity, 1)}
         size="sm"
@@ -64,8 +66,12 @@ export function Stock({ ticket: { name, stock, poolIds } }: StockProps) {
         </Meter.Track>
       </Meter>
       <Paragraph size="sm" className="text-muted tabular-nums">
-        {formatCount(stock.available)} left of {formatCount(stock.capacity)}
-        {poolIds.length > 0 && ', shared with other tickets'} · {formatCount(stock.held)} on hold
+        {t('stock', {
+          available: stock.available,
+          capacity: stock.capacity,
+          shared: poolIds.length > 0 ? 'yes' : 'no',
+          held: stock.held,
+        })}
       </Paragraph>
     </div>
   );
@@ -74,6 +80,8 @@ export function Stock({ ticket: { name, stock, poolIds } }: StockProps) {
 export type SalesFiguresProps = { sales: SalesState; available: number };
 
 export function SalesFigures({ sales, available }: SalesFiguresProps) {
+  const t = useTranslations('ticketDrawer.details.figures');
+
   if (sales === 'loading') {
     return (
       <div className="grid grid-cols-2 gap-2" data-testid="ticket-sales-loading">
@@ -88,12 +96,12 @@ export function SalesFigures({ sales, available }: SalesFiguresProps) {
     <div className="grid grid-cols-2 gap-2">
       {sales && (
         <>
-          <Figure label="Sold" value={formatCount(sales.sold)} />
-          <Figure label="Orders" value={formatCount(sales.orderCount)} />
-          <Figure label="Revenue" value={formatMoney(sales.revenue)} />
+          <Figure label={t('sold')} value={formatCount(sales.sold)} />
+          <Figure label={t('orders')} value={formatCount(sales.orderCount)} />
+          <Figure label={t('revenue')} value={formatMoney(sales.revenue)} />
         </>
       )}
-      <Figure label="Left to sell" value={formatCount(available)} />
+      <Figure label={t('left')} value={formatCount(available)} />
     </div>
   );
 }
@@ -106,12 +114,17 @@ export type RecentOrdersProps = {
 
 export function RecentOrders({ sales, eventSlug, timeZone }: RecentOrdersProps) {
   const ordersHref = `/events/${eventSlug}/orders` as Route;
+  const t = useTranslations('ticketDrawer.details');
+  const language = useLocale();
 
   return (
-    <Section action={<ActionLink href={ordersHref}>All orders</ActionLink>} title="Latest orders">
+    <Section
+      action={<ActionLink href={ordersHref}>{t('allOrders')}</ActionLink>}
+      title={t('latestOrders')}
+    >
       {sales.recentOrders.length === 0 ? (
         <Paragraph size="sm" className="text-muted">
-          Nobody has bought this yet.
+          {t('nobody')}
         </Paragraph>
       ) : (
         <ul className="flex flex-col divide-y divide-separator">
@@ -124,8 +137,8 @@ export function RecentOrders({ sales, eventSlug, timeZone }: RecentOrdersProps) 
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-sm font-medium">{buyerName}</span>
                   <span className="text-xs text-muted">
-                    {code} · {formatLongDate(paidAt, { timeZone })}
-                    {status === 'PAID' ? '' : ` · ${ORDER_STATUS_LABELS[status]}`}
+                    {code} · {formatLongDateIn(paidAt, { timeZone, language })}
+                    {status === 'PAID' ? '' : ` · ${t(`orderStatus.${status}`)}`}
                   </span>
                 </span>
                 <span className="shrink-0 text-sm text-muted tabular-nums">× {quantity}</span>

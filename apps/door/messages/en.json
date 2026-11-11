@@ -1,0 +1,139 @@
+{
+  "signIn": {
+    "heading": "Door scanner",
+    "lead": "Sign in with your Mela account. You’ll see the events you’ve been put on.",
+    "email": "Email",
+    "password": "Password",
+    "code": "Code from your app",
+    "emailError": "Enter your email address",
+    "passwordError": "Enter your password",
+    "codeError": "Enter the 6-digit code from your authenticator app.",
+    "codeLead": "Open your authenticator app and enter the code for Mela.",
+    "verify": "Verify",
+    "submit": "Sign in",
+    "reasons": {
+      "unreachable": "We can't reach the server, so you can't sign in yet.",
+      "ended": "Your session ended. Sign in again to carry on."
+    }
+  },
+  "auth": {
+    "byCode": {
+      "INVALID_EMAIL_OR_PASSWORD": "That email or password isn't right. Check them and try again.",
+      "INVALID_CODE": "That code isn't right. Try the newest one in your app.",
+      "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes. Wait 15 minutes, then try again.",
+      "INVALID_TWO_FACTOR_COOKIE": "That took too long. Sign in again."
+    },
+    "unreachable": "We couldn't reach the server. Check your signal and try again.",
+    "tooManyAttempts": "Too many attempts. Wait a minute, then try again."
+  },
+  "events": {
+    "starting": "Starting",
+    "signOut": "Sign out",
+    "heading": "Which event are you scanning?",
+    "signedInAs": "Signed in as {email}",
+    "loading": "Loading your events",
+    "empty": "You haven’t been put on any live event. Ask the organiser to add you on the event’s Door page.",
+    "noSignal": "No signal, so these are the events this phone already knows."
+  },
+  "gates": {
+    "back": "Choose another event",
+    "heading": "Which gate are you at?"
+  },
+  "signOutDialog": {
+    "stay": "Stay signed in",
+    "confirmRisky": "Delete them and sign out",
+    "confirm": "Sign out",
+    "titleRisky": "{count, number, count} scans haven’t been sent",
+    "title": "Sign out?",
+    "bodyRisky": "Signing out deletes them, and the server won’t know those people are in. Find signal and wait for them to send, unless you’re sure.",
+    "body": "This removes every event’s guest list from this phone."
+  },
+  "scanner": {
+    "tabsLabel": "Scanner",
+    "scan": "Scan",
+    "search": "Search",
+    "stats": "Stats",
+    "failed": "That scan didn’t work. Try it again.",
+    "removed": "You’ve been taken off {event}, so its tickets have been removed from this phone.",
+    "chooseAnother": "Choose another event",
+    "needsSignal": "This phone needs signal once, to fetch the tickets for {event}. After that it can scan without it.",
+    "gettingList": "Getting the guest list…",
+    "letInSoFar": "Let in so far: ",
+    "headerCount": "{admitted, number, count} of {total, number, count}",
+    "online": "Online",
+    "onlineSynced": "Online. Up to date at {time}",
+    "offline": "No signal. Checking tickets on this phone.",
+    "offlineQueued": "No signal. Checking tickets on this phone, {count, number, count} to send.",
+    "sessionEnded": "Your session ended. Sign in again.",
+    "serverSaid": "The server said no ({status}).",
+    "offlineStale": "No signal, and this phone hasn’t been online recently enough to check tickets by itself. Find signal, or let them wait.",
+    "undoNeedsSignal": "Undo needs signal. Try again in a moment."
+  },
+  "result": {
+    "outcomes": {
+      "ADMITTED": "Let them in",
+      "ALREADY_ADMITTED": "Already used",
+      "VOID": "Ticket cancelled",
+      "WRONG_EVENT": "Wrong event",
+      "WRONG_GATE": "Wrong gate",
+      "NOT_VALID": "Not a valid ticket",
+      "EVENT_CANCELLED": "This event is cancelled",
+      "OUTSIDE_WINDOW": "Not for today"
+    },
+    "from": "from {time}",
+    "until": "until {time}",
+    "admits": "This ticket admits {when}",
+    "firstIn": "Let in {time} by {name}",
+    "firstInAt": "Let in {time} by {name} at {gate}",
+    "otherEvent": "This ticket is for {event}",
+    "sendTo": "Send them to {gates}",
+    "or": " or ",
+    "offline": "Checked on this phone. It’ll be confirmed when there’s signal.",
+    "tap": "Tap to scan the next one"
+  },
+  "search": {
+    "label": "Name, door code or order code",
+    "hint": "Type at least two letters. This searches the list on this phone, so it works without signal.",
+    "none": "Nobody matches that on this event.",
+    "bookedBy": "Booked by {name}",
+    "inAt": "In at {time}, by {name}",
+    "cancelled": "Cancelled",
+    "undo": "Undo",
+    "letIn": "Let in"
+  },
+  "stats": {
+    "progress": "Let in so far",
+    "inCount": "{admitted, number, count} of {total, number, count} in",
+    "everyDoor": "Every door, as of {time}.",
+    "phoneOnly": "From this phone only, until it has signal.",
+    "byGate": "By gate",
+    "thisPhone": "This phone",
+    "allSent": "Everything scanned here has reached the server.",
+    "waiting": "{count, plural, one {{count, number, count} scan is} other {{count, number, count} scans are}} waiting for signal.",
+    "checkThese": "Check these",
+    "clear": "Clear",
+    "conflictLead": "These were let in with no signal, and the server has since said they shouldn’t have been.",
+    "conflict": "{ticket}, let in here at {time}, {note}.",
+    "conflictFirst": "{ticket}, let in here at {time}, {note} (first in {first} by {name}).",
+    "conflictFirstAt": "{ticket}, let in here at {time}, {note} (first in {first} by {name} at {gate}).",
+    "notes": {
+      "ALREADY_ADMITTED": "was already in",
+      "VOID": "had been cancelled",
+      "WRONG_GATE": "was at the wrong gate",
+      "NOT_VALID": "wasn’t valid",
+      "EVENT_CANCELLED": "was for a cancelled event",
+      "other": "was refused"
+    }
+  },
+  "camera": {
+    "view": "Camera view",
+    "blocked": "The camera is blocked. Allow it in your browser’s settings, or use Search.",
+    "missing": "This device has no camera. Use Search instead.",
+    "failed": "The camera wouldn’t start. Reload, or use Search."
+  },
+  "error": {
+    "title": "The scanner stopped",
+    "body": "Nothing you scanned is lost. Try again, and sign in again if it keeps happening.",
+    "retry": "Try again"
+  }
+}

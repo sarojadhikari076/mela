@@ -1,12 +1,17 @@
 import { roleCan } from '@mela/contracts';
-import { formatDateTime } from '@mela/i18n';
+import { formatEventWhen } from '@mela/i18n';
 import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { EventPreviewWorkspace } from '../../../../../../components/events/event-preview-workspace';
 import { requireEvent, type EventRouteProps } from '../../../../../../lib/server/event-route';
 import { getCategories, getTicketTypes } from '../../../../../../lib/server/session';
 
-export const metadata: Metadata = { title: 'Preview · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('eventPreview');
+
+  return { title: `${t('metaTitle')} · Mela` };
+}
 
 const EDITABLE_STATUSES = new Set(['DRAFT', 'PUBLISHED']);
 
@@ -15,9 +20,10 @@ export default async function EventPreviewPage({ params }: EventRouteProps) {
   const { organization, event } = await requireEvent(eventSlug, '/preview');
   const eventId = event.id;
 
-  const [categories, tickets] = await Promise.all([
+  const [categories, tickets, language] = await Promise.all([
     getCategories(organization.id, eventId),
     getTicketTypes(organization.id, eventId),
+    getLocale(),
   ]);
 
   return (
@@ -30,7 +36,7 @@ export default async function EventPreviewPage({ params }: EventRouteProps) {
       event={event}
       organizationId={organization.id}
       organiser={organization.name}
-      savedWhen={formatDateTime(event.startsAt, { timeZone: event.timezone })}
+      savedWhen={formatEventWhen(event.startsAt, { timeZone: event.timezone, language })}
       tickets={tickets}
     />
   );

@@ -5,6 +5,7 @@ import { Button } from '@heroui/react';
 import type { Page, PoolView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 import { EmptyState, IconButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
@@ -15,30 +16,35 @@ import { SectionHeader } from '../../shared/section-header';
 
 import { PoolDialog } from './pool-dialog';
 
-const DESCRIPTION =
-  'For limits several tickets share, like the site licence or a camping field. A ticket can also have its own limit, which you set on the ticket.';
+type CapacityWords = ReturnType<typeof useTranslations<'capacity'>>;
 
 /** What a capacity list is opened to answer, so it is the filter it offers. */
-const STATE_FILTER = {
-  param: 'state',
-  label: 'Filter by what is left',
-  allLabel: 'Anything left',
-  options: [
-    { value: 'available', label: 'Has space' },
-    { value: 'soldout', label: 'Nothing left' },
-  ],
-};
+function stateFilter(t: CapacityWords) {
+  return {
+    param: 'state',
+    label: t('filter'),
+    allLabel: t('anything'),
+    options: [
+      { value: 'available', label: t('hasSpace') },
+      { value: 'soldout', label: t('nothingLeft') },
+    ],
+  };
+}
 
 const NUMBER = 'tabular-nums';
 
-export type PoolColumnsArgs = { canEdit: boolean; onEdit: (pool: PoolView) => void };
+export type PoolColumnsArgs = {
+  canEdit: boolean;
+  onEdit: (pool: PoolView) => void;
+  t: CapacityWords;
+};
 
 /** Five short numbers and a name. Lifted out so the component is the page and not the table. */
-function poolColumns({ canEdit, onEdit }: PoolColumnsArgs): DataColumn<PoolView>[] {
+function poolColumns({ canEdit, onEdit, t }: PoolColumnsArgs): DataColumn<PoolView>[] {
   return [
     {
       id: 'name',
-      header: 'Name',
+      header: t('columns.name'),
       isRowHeader: true,
       allowsSorting: true,
       cell: ({ name }) => <span className="font-medium">{name}</span>,
@@ -46,33 +52,33 @@ function poolColumns({ canEdit, onEdit }: PoolColumnsArgs): DataColumn<PoolView>
     {
       id: 'capacity',
       card: 'meta',
-      header: 'Capacity',
+      header: t('columns.capacity'),
       align: 'end',
       allowsSorting: true,
       cell: ({ capacity }) => (
         <span className={NUMBER}>
           {formatCount(capacity)}
-          <span className="on-card-only"> in all</span>
+          <span className="on-card-only">{t('inAll')}</span>
         </span>
       ),
     },
     {
       id: 'sold',
       card: 'meta',
-      header: 'Sold',
+      header: t('columns.sold'),
       align: 'end',
       allowsSorting: true,
       cell: ({ sold }) => (
         <span className={NUMBER}>
           {formatCount(sold)}
-          <span className="on-card-only"> sold</span>
+          <span className="on-card-only">{t('soldSuffix')}</span>
         </span>
       ),
     },
     {
       id: 'held',
       card: 'off',
-      header: 'On hold',
+      header: t('columns.held'),
       align: 'end',
       allowsSorting: true,
       // Five short numbers fit where a buyer's name and address do not, so only the one that is
@@ -83,26 +89,26 @@ function poolColumns({ canEdit, onEdit }: PoolColumnsArgs): DataColumn<PoolView>
     {
       id: 'available',
       card: 'amount',
-      header: 'Available',
+      header: t('columns.available'),
       align: 'end',
       allowsSorting: true,
       cell: ({ available }) => (
         <span className={`${NUMBER} font-medium`}>
           {formatCount(available)}
-          <span className="on-card-only"> left</span>
+          <span className="on-card-only">{t('leftSuffix')}</span>
         </span>
       ),
     },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('columns.actions'),
       isHeaderHidden: true,
       align: 'end',
       cell: (pool) =>
         canEdit && (
           <IconButton
             icon={Pencil}
-            label={`Edit ${pool.name}`}
+            label={t('edit', { name: pool.name })}
             size="sm"
             variant="ghost"
             onPress={() => {
@@ -131,6 +137,7 @@ export function PoolsManager({
   canEdit,
 }: PoolsManagerProps) {
   const [dialog, setDialog] = useState<{ pool?: PoolView } | null>(null);
+  const t = useTranslations('capacity');
 
   const addPool = canEdit && (
     <Button
@@ -140,7 +147,7 @@ export function PoolsManager({
       }}
     >
       <Plus aria-hidden />
-      Add pool
+      {t('addPool')}
     </Button>
   );
 
@@ -149,38 +156,39 @@ export function PoolsManager({
     onEdit: (pool) => {
       setDialog({ pool });
     },
+    t,
   });
 
   return (
-    <ListPage aria-label="Shared capacity">
+    <ListPage aria-label={t('region')}>
       {/*
         The description is what tells an organiser what a pool even is, so it stays on the page
         and not only in the empty state. The action sits beside the title, which is the one
         header shape the dashboard has (`SectionHeader`).
       */}
-      <SectionHeader action={addPool} description={DESCRIPTION} title="Shared capacity" />
+      <SectionHeader action={addPool} description={t('description')} title={t('title')} />
 
       {/*
         The empty state carries no button of its own: the header's is a few pixels above it, and
         two "Add pool" buttons one over the other is worse than one in the place it always is.
       */}
       {page.total === 0 && !isFiltered ? (
-        <EmptyState headingLevel="h3" icon={Layers} size="lg" title="No shared capacity yet">
-          You only need this if several tickets draw on the same limit.
+        <EmptyState headingLevel="h3" icon={Layers} size="lg" title={t('empty')}>
+          {t('emptyHint')}
         </EmptyState>
       ) : (
         <ListScope>
-          <ListToolbar filters={[STATE_FILTER]} searchLabel="Search capacity" />
+          <ListToolbar filters={[stateFilter(t)]} searchLabel={t('search')} />
           <DataGrid
             columns={columns}
             defaultSort={{ column: 'name', direction: 'asc' }}
             empty={
-              <EmptyState isPlain icon={Layers} size="sm" title="No capacity matches">
-                Try another search, or choose Anything left.
+              <EmptyState isPlain icon={Layers} size="sm" title={t('noPoolsMatch')}>
+                {t('noPoolsMatchHint')}
               </EmptyState>
             }
             getRowId={({ id }) => id}
-            label="Capacity pools"
+            label={t('poolsLabel')}
             page={page}
             {...(canEdit && {
               onRowAction: (pool: PoolView) => {

@@ -11,14 +11,16 @@ import {
 } from '@mela/api-client';
 import { refundRunsControllerViewOptions } from '@mela/api-client/query';
 import { refundRunSchema, type RefundRun } from '@mela/contracts';
-import { formatCount, formatMoney, formatPlural } from '@mela/i18n';
+import { formatMoney } from '@mela/i18n';
 import { ConfirmSheet, Problem } from '@mela/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { downloadCsv } from '../../lib/browser/download';
+import { useProblem } from '../../lib/browser/use-problem';
 import { useLiveStatus } from '../../shared/live/live-provider';
 import { Panel } from '../../shared/panel';
 import { TextLink } from '../../shared/text-link';
@@ -26,8 +28,6 @@ import { TextLink } from '../../shared/text-link';
 const POLL_MS = 3_000;
 /** While live, progress comes as it happens, and this only covers a lost signal. */
 const LIVE_POLL_MS = 15_000;
-
-const orders = (count: number) => formatPlural(count, 'order');
 
 export type ConfirmDialogProps = {
   run: RefundRun;
@@ -37,23 +37,20 @@ export type ConfirmDialogProps = {
 };
 
 function ConfirmDialog({ run, isBusy, onClose, onConfirm }: ConfirmDialogProps) {
+  const t = useTranslations('orderRefundRun.confirm');
   const amount = formatMoney(run.remaining);
 
   return (
     <ConfirmSheet
-      cancel="Not yet"
-      confirm={`Refund ${amount}`}
+      cancel={t('notYet')}
+      confirm={t('refund', { amount })}
       isPending={isBusy}
       status="danger"
-      title={`Refund ${amount} to everyone?`}
+      title={t('title', { amount })}
       onClose={onClose}
       onConfirm={onConfirm}
     >
-      <Paragraph size="sm">
-        {orders(run.remainingOrders)} get all their money back, including booking fees, and every
-        ticket stops working. The money leaves your Stripe balance, so check it covers this. It
-        can’t be undone.
-      </Paragraph>
+      <Paragraph size="sm">{t('body', { count: run.remainingOrders })}</Paragraph>
     </ConfirmSheet>
   );
 }
@@ -72,6 +69,8 @@ export function RefundRunPanel({
   eventSlug,
   eventName,
 }: RefundRunPanelProps) {
+  const t = useTranslations('orderRefundRun');
+  const sayProblem = useProblem();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isConfirming, setIsConfirming] = useState(false);
@@ -95,7 +94,7 @@ export function RefundRunPanel({
   const run = view.data === undefined ? null : refundRunSchema.parse(view.data);
   const isRunning = run?.status === 'RUNNING';
   const wasRunning = useRef(false);
-  const failure = view.error === null ? null : problemOf(view.error).message;
+  const failure = view.error === null ? null : sayProblem(problemOf(view.error));
 
   // The figures around this panel come from the server, so they're read again once it's done.
   useEffect(() => {
@@ -119,15 +118,17 @@ export function RefundRunPanel({
       // The answer is the run as it now is, so the panel shows it without a second read.
       queryClient.setQueryData(viewOptions.queryKey, result.data);
     } else {
-      setProblem(result.message);
+      setProblem(sayProblem(result));
     }
   }
 
   async function downloadReport() {
     setIsDownloading(true);
 
-    const failure = await downloadCsv(`refunds ${eventName}`, () =>
-      refundRunsControllerReport({ client: browserApi, path }),
+    const failure = await downloadCsv(
+      `refunds ${eventName}`,
+      () => refundRunsControllerReport({ client: browserApi, path }),
+      sayProblem,
     );
 
     setIsDownloading(false);
@@ -169,7 +170,7 @@ export function RefundRunPanel({
                 ) : (
                   <ArrowDownToLine aria-hidden />
                 )}
-                Download report
+                {t('downloadReport')}
               </>
             )}
           </Button>
@@ -177,18 +178,16 @@ export function RefundRunPanel({
       }
       description={
         isIdle
-          ? `${orders(run.remainingOrders)} still owed ${formatMoney(run.remaining)}. Nothing has been refunded yet.`
+          ? t('owed', { count: run.remainingOrders, amount: formatMoney(run.remaining) })
           : isRunning
-            ? 'You can leave this page. It carries on, and buyers are emailed as each refund goes through.'
-            : `${formatMoney(run.refunded)} went back on ${orders(run.refundedOrders)}.`
+            ? t('running')
+            : t('wentBack', { count: run.refundedOrders, amount: formatMoney(run.refunded) })
       }
-      title={isRunning ? 'Refunding everyone' : 'Refunds for this event'}
+      title={isRunning ? t('titleRunning') : t('title')}
     >
       {isRunning && (
-        <ProgressBar aria-label="Refund progress" maxValue={Math.max(total, 1)} value={finished}>
-          <Label>
-            {formatCount(finished)} of {formatCount(total)} done
-          </Label>
+        <ProgressBar aria-label={t('progress')} maxValue={Math.max(total, 1)} value={finished}>
+          <Label>{t('done', { finished, total })}</Label>
           <ProgressBar.Output />
           <ProgressBar.Track>
             <ProgressBar.Fill />
@@ -199,7 +198,7 @@ export function RefundRunPanel({
       {run.failures.length > 0 && (
         <div className="flex flex-col gap-2">
           <Paragraph size="sm" className="font-semibold">
-            {orders(run.failures.length)} didn’t go through
+            {t('failed', { count: run.failures.length })}
           </Paragraph>
           <ul className="flex flex-col gap-1.5 text-sm">
             {run.failures.map(({ orderId, code, buyerName, amount, reason }) => (
@@ -221,7 +220,7 @@ export function RefundRunPanel({
 
       {run.manualOrders > 0 && (
         <Paragraph size="sm" className="text-muted">
-          {orders(run.manualOrders)} weren’t paid through Stripe, so they need sorting out by hand.
+          {t('manual', { count: run.manualOrders })}
         </Paragraph>
       )}
 
@@ -236,7 +235,7 @@ export function RefundRunPanel({
             }}
           >
             <ArrowRotateLeft aria-hidden />
-            Refund everyone
+            {t('refundEveryone')}
           </Button>
         </div>
       )}
@@ -249,7 +248,7 @@ export function RefundRunPanel({
             onPress={() => void act(() => refundRunsControllerRetry({ client: browserApi, path }))}
           >
             <ArrowRotateLeft aria-hidden />
-            Try the failed ones again
+            {t('retry')}
           </Button>
         </div>
       )}

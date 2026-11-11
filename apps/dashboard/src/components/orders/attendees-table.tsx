@@ -5,6 +5,7 @@ import { Chip } from '@heroui/react';
 import { ordersControllerExportAttendees } from '@mela/api-client';
 import type { Attendee, Page } from '@mela/contracts';
 import { Breakable, EmptyState } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
@@ -12,43 +13,45 @@ import { DownloadButton } from '../../shared/data/download-button';
 
 import { OrderDrawer, useOpenOrder } from './order-drawer';
 
-const COLUMNS: DataColumn<Attendee>[] = [
+type AttendeeWords = ReturnType<typeof useTranslations<'attendee'>>;
+
+const columns = (t: AttendeeWords): DataColumn<Attendee>[] => [
   {
     id: 'holderName',
-    header: 'Name',
+    header: t('column.name'),
     isRowHeader: true,
     cell: ({ holderName, buyerName, email, isGuest }) => (
       <>
         <span className="font-medium">{holderName}</span>
         {isGuest && (
           <Chip className="ml-2" size="sm" variant="soft">
-            Guest
+            {t('guest')}
           </Chip>
         )}
         <Breakable className="block text-xs text-muted" value={email} />
         {holderName !== buyerName && (
-          <span className="block text-xs text-muted">Booked by {buyerName}</span>
+          <span className="block text-xs text-muted">{t('bookedBy', { name: buyerName })}</span>
         )}
       </>
     ),
   },
-  { id: 'ticketName', header: 'Ticket', cell: ({ ticketName }) => ticketName },
+  { id: 'ticketName', header: t('column.ticket'), cell: ({ ticketName }) => ticketName },
   {
     id: 'manualCode',
     card: 'meta',
-    header: 'Door code',
+    header: t('column.doorCode'),
     from: 'roomy',
     cell: ({ manualCode }) => <span className="font-mono text-xs">{manualCode}</span>,
   },
-  { id: 'orderCode', header: 'Order', from: 'wide', cell: ({ orderCode }) => orderCode },
+  { id: 'orderCode', header: t('column.order'), from: 'wide', cell: ({ orderCode }) => orderCode },
   {
     id: 'status',
     card: 'state',
-    header: 'Status',
+    header: t('column.status'),
     from: 'roomy',
     cell: ({ status }) => (
       <Chip color={status === 'VALID' ? 'success' : 'default'} size="sm" variant="soft">
-        {status === 'VALID' ? 'Valid' : 'Void'}
+        {status === 'VALID' ? t('valid') : t('void')}
       </Chip>
     ),
   },
@@ -90,21 +93,20 @@ export function AttendeesTable({
   canRefund,
   isFiltered,
 }: AttendeesTableProps) {
+  const t = useTranslations('attendee');
   const { orderId, open, close } = useOpenOrder();
 
   return (
     <>
       <DataGrid
-        columns={COLUMNS}
+        columns={columns(t)}
         empty={
-          <EmptyState isPlain icon={Persons} size="sm" title="Nobody found">
-            {isFiltered
-              ? 'Try another name, email or code.'
-              : 'People appear here as tickets are issued.'}
+          <EmptyState isPlain icon={Persons} size="sm" title={t('empty.title')}>
+            {isFiltered ? t('empty.filtered') : t('empty.none')}
           </EmptyState>
         }
         getRowId={({ id }) => id}
-        label="Attendees"
+        label={t('label')}
         page={page}
         onRowAction={({ orderId: id }) => {
           open(id);

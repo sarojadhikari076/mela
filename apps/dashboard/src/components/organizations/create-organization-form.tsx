@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerCreate } from '@mela/api-client';
 import {
   createOrganizationSchema,
-  CURRENCY_NAMES,
   ORGANIZATION_SLUG_MAX_LENGTH,
   SUPPORTED_CURRENCIES,
   toCurrencyCode,
@@ -14,18 +13,17 @@ import {
 } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
 import { browserApi } from '../../lib/browser/browser-api';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { useProblem } from '../../lib/browser/use-problem';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { FormSelectField, NO_SELECTION } from '../../shared/forms/form-select-field';
-
-const CURRENCY_OPTIONS = [
-  { value: NO_SELECTION, label: 'Choose a currency' },
-  ...SUPPORTED_CURRENCIES.map((value) => ({ value, label: CURRENCY_NAMES[value] })),
-];
 
 /**
  * The currency starts unchosen and has to be picked, rather than starting at pounds: it is where
@@ -37,24 +35,29 @@ const createFormSchema = createOrganizationSchema.extend({
     .refine((value) => SUPPORTED_CURRENCIES.some((code) => code === value), 'Choose a currency'),
 });
 
+const RESOLVER = zodResolver(createFormSchema);
+
 type CreateFormValues = z.infer<typeof createFormSchema>;
 
-function currencyHint(currency: string): string {
-  return currency === 'NPR'
-    ? "Rupee tickets can be set up now. They go on sale when Nepal's wallets arrive, because Stripe doesn't pay out in Nepal."
-    : 'Your events sell in this, and Stripe pays you out in it, so choose the one your bank account is in. You can change it later for new events.';
-}
-
 export function CreateOrganizationForm() {
+  const t = useTranslations('organisation');
+  const sayProblem = useProblem();
+  const names = useTranslations('currencies');
+  const { runAuthCall } = useAuthCalls();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState, setError, setValue } = useForm<CreateFormValues>({
-    resolver: zodResolver(createFormSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { name: '', slug: '', currency: NO_SELECTION },
     mode: 'onTouched',
   });
   const slug = useWatch({ control, name: 'slug' });
   const currency = useWatch({ control, name: 'currency' });
+
+  const currencyOptions = [
+    { value: NO_SELECTION, label: t('currencyChoose') },
+    ...SUPPORTED_CURRENCIES.map((value) => ({ value, label: names(value) })),
+  ];
 
   async function create(values: CreateFormValues) {
     setFormError(null);
@@ -63,12 +66,12 @@ export function CreateOrganizationForm() {
     const result = await attempt(() => organizationsControllerCreate({ client: browserApi, body }));
 
     if (!result.ok && result.status === 409) {
-      setError('slug', { message: 'That web address is taken. Try another.' });
+      setError('slug', { message: t('slugTaken') });
       return;
     }
 
     if (!result.ok || !result.data) {
-      setFormError(result.ok ? null : result.message);
+      setFormError(result.ok ? null : sayProblem(result));
       return;
     }
 
@@ -92,7 +95,7 @@ export function CreateOrganizationForm() {
       <FormTextField
         control={control}
         name="name"
-        label="Organisation name"
+        label={t('name')}
         autoComplete="organization"
         onValueChange={(name) => {
           // Follows the name until the organiser edits the address themselves.
@@ -106,20 +109,20 @@ export function CreateOrganizationForm() {
       <FormTextField
         control={control}
         name="slug"
-        label="Web address"
+        label={t('webAddress')}
         autoComplete="off"
-        description={`How you're identified on Mela: ${slug || 'your-name'}`}
+        description={t('webAddressHint', { address: slug || t('webAddressPlaceholder') })}
       />
       <FormSelectField
         control={control}
         name="currency"
-        label="Currency"
-        description={currencyHint(currency)}
-        options={CURRENCY_OPTIONS}
+        label={t('currency')}
+        description={currency === 'NPR' ? t('currencyNepal') : t('currencyHint')}
+        options={currencyOptions}
       />
 
       <PendingButton icon={Plus} fullWidth type="submit" isPending={formState.isSubmitting}>
-        Create organisation
+        {t('submit')}
       </PendingButton>
     </Form>
   );

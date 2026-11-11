@@ -2,6 +2,7 @@
 
 import { Paragraph } from '@heroui/react';
 import { ConfirmSheet, Problem } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState, type ComponentProps } from 'react';
 
 export type ConfirmDialogProps = {
@@ -32,11 +33,12 @@ export function ConfirmDialog({
   title,
   body,
   confirm,
-  cancel = 'Keep',
+  cancel,
   status = 'danger',
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
+  const t = useTranslations('common');
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -55,7 +57,7 @@ export function ConfirmDialog({
 
   return (
     <ConfirmSheet
-      cancel={cancel}
+      cancel={cancel ?? t('keep')}
       confirm={confirm}
       isPending={isBusy}
       status={status}

@@ -3,7 +3,16 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
 
-export type UserSummary = { id: string; name: string; email: string };
+/** Who someone is, and the language they read the dashboard in, which their emails come in. */
+export type UserSummary = { id: string; name: string; email: string; language: Language };
+
+const SUMMARY = { id: true, name: true, email: true, language: true } as const;
+
+type UserRow = { id: string; name: string; email: string; language: string };
+
+function summaryOf(user: UserRow): UserSummary {
+  return { ...user, language: languageOf(user.language) };
+}
 
 /** How other modules read user details, since only this module touches the user table. */
 @Injectable()
@@ -11,19 +20,15 @@ export class UserDirectory {
   constructor(private readonly prisma: PrismaService) {}
 
   async findByIds(ids: string[]): Promise<Map<string, UserSummary>> {
-    const users = await this.prisma.user.findMany({
-      where: { id: { in: ids } },
-      select: { id: true, name: true, email: true },
-    });
+    const users = await this.prisma.user.findMany({ where: { id: { in: ids } }, select: SUMMARY });
 
-    return new Map(users.map((user) => [user.id, user]));
+    return new Map(users.map((user) => [user.id, summaryOf(user)]));
   }
 
-  findByEmail(email: string): Promise<UserSummary | null> {
-    return this.prisma.user.findUnique({
-      where: { email },
-      select: { id: true, name: true, email: true },
-    });
+  async findByEmail(email: string): Promise<UserSummary | null> {
+    const user = await this.prisma.user.findUnique({ where: { email }, select: SUMMARY });
+
+    return user && summaryOf(user);
   }
 
   /** When they signed up, to tell a new account from a provider added to an old one. */

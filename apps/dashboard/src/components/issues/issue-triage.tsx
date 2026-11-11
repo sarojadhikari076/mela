@@ -18,27 +18,21 @@ import {
   type UpdateIssue,
 } from '@mela/contracts';
 import { Problem, PendingButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
 import { NO_SELECTION } from '../../shared/forms/form-select-field';
-
-const CONFLICT = 'Someone else changed this report. Close this and open it again.';
 
 type Assignee = { userId: string; name: string };
 
-const STATUS_ACTIONS: Record<IssueStatus, { to: IssueStatus; label: string }[]> = {
-  OPEN: [
-    { to: 'IN_PROGRESS', label: 'Start' },
-    { to: 'RESOLVED', label: 'Resolve' },
-    { to: 'CLOSED', label: 'Close' },
-  ],
-  IN_PROGRESS: [
-    { to: 'RESOLVED', label: 'Resolve' },
-    { to: 'CLOSED', label: 'Close' },
-  ],
-  RESOLVED: [{ to: 'OPEN', label: 'Reopen' }],
-  CLOSED: [{ to: 'OPEN', label: 'Reopen' }],
+/** Where each status can go next, each move named under `issue.triage.to`. */
+const STATUS_ACTIONS: Record<IssueStatus, IssueStatus[]> = {
+  OPEN: ['IN_PROGRESS', 'RESOLVED', 'CLOSED'],
+  IN_PROGRESS: ['RESOLVED', 'CLOSED'],
+  RESOLVED: ['OPEN'],
+  CLOSED: ['OPEN'],
 };
 
 const ACTION_ICONS: Record<IssueStatus, typeof CircleCheck> = {
@@ -62,6 +56,8 @@ export type TriageProps = {
  * both win.
  */
 export function Triage({ issue, organizationId, assignees, candidates, onChange }: TriageProps) {
+  const t = useTranslations('issue.triage');
+  const sayProblem = useProblem();
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -81,7 +77,7 @@ export function Triage({ issue, organizationId, assignees, candidates, onChange 
     setPending(null);
 
     if (!result.ok) {
-      setError(result.status === 409 ? CONFLICT : result.message);
+      setError(result.status === 409 ? t('conflict') : sayProblem(result));
       return;
     }
 
@@ -94,7 +90,7 @@ export function Triage({ issue, organizationId, assignees, candidates, onChange 
     <div className="flex flex-col gap-4">
       {error && <Problem message={error} />}
       <div className="flex flex-wrap gap-2">
-        {STATUS_ACTIONS[issue.status].map(({ to, label }) => {
+        {STATUS_ACTIONS[issue.status].map((to) => {
           const Icon = ACTION_ICONS[to];
 
           return (
@@ -106,7 +102,7 @@ export function Triage({ issue, organizationId, assignees, candidates, onChange 
               variant={to === 'RESOLVED' ? 'primary' : 'secondary'}
               onPress={() => void update({ status: to }, to)}
             >
-              {label}
+              {t(`to.${to}`)}
             </PendingButton>
           );
         })}
@@ -119,7 +115,7 @@ export function Triage({ issue, organizationId, assignees, candidates, onChange 
           }
         >
           <TriangleExclamation aria-hidden />
-          {issue.priority === 'URGENT' ? 'Not urgent' : 'Mark urgent'}
+          {issue.priority === 'URGENT' ? t('notUrgent') : t('markUrgent')}
         </Button>
       </div>
 
@@ -132,15 +128,15 @@ export function Triage({ issue, organizationId, assignees, candidates, onChange 
             void update({ assigneeId: value === NO_SELECTION ? null : String(value) }, 'assignee')
           }
         >
-          <Label>Assigned to</Label>
+          <Label>{t('assignedTo')}</Label>
           <Select.Trigger>
             <Select.Value />
             <Select.Indicator />
           </Select.Trigger>
           <Select.Popover>
             <ListBox>
-              <ListBox.Item id={NO_SELECTION} textValue="Nobody">
-                Nobody
+              <ListBox.Item id={NO_SELECTION} textValue={t('nobody')}>
+                {t('nobody')}
                 <ListBox.ItemIndicator />
               </ListBox.Item>
               {assignees.map(({ userId, name }) => (
@@ -162,17 +158,15 @@ export function Triage({ issue, organizationId, assignees, candidates, onChange 
               void update({ relatedIssueId: value === NO_SELECTION ? null : String(value) }, 'link')
             }
           >
-            <Label>
-              {issue.kind === 'LOST_ITEM' ? 'Matches a found item' : 'Matches a lost report'}
-            </Label>
+            <Label>{issue.kind === 'LOST_ITEM' ? t('matchesFound') : t('matchesLost')}</Label>
             <Select.Trigger>
               <Select.Value />
               <Select.Indicator />
             </Select.Trigger>
             <Select.Popover>
               <ListBox>
-                <ListBox.Item id={NO_SELECTION} textValue="Not matched">
-                  Not matched
+                <ListBox.Item id={NO_SELECTION} textValue={t('notMatched')}>
+                  {t('notMatched')}
                   <ListBox.ItemIndicator />
                 </ListBox.Item>
                 {[

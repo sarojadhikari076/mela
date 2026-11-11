@@ -15,23 +15,20 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, guestsControllerCreate, guestsControllerUpdate } from '@mela/api-client';
 import { GUEST_MAX_QUANTITY, guestUpdateSchema, type GuestView } from '@mela/contracts';
 import { FormTextField, Problem, SheetPanel } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useProblem } from '../../lib/browser/use-problem';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { FormSelectField } from '../../shared/forms/form-select-field';
 import { FormSwitch } from '../../shared/forms/form-switch';
 
 const FORM_ID = 'guest-form';
 
-const CONFLICT = 'Someone else changed this guest. Close this and open it again.';
-
-const QUANTITIES = Array.from({ length: GUEST_MAX_QUANTITY }, (_, index) => {
-  const value = String(index + 1);
-
-  return { value, label: index === 0 ? '1 ticket' : `${value} tickets` };
-});
+const QUANTITIES = Array.from({ length: GUEST_MAX_QUANTITY }, (_, index) => index + 1);
 
 const formSchema = z
   .object({
@@ -46,6 +43,8 @@ const formSchema = z
   });
 
 type FormValues = z.input<typeof formSchema>;
+
+const RESOLVER = zodResolver(formSchema);
 
 export type GuestTicket = { id: string; name: string };
 
@@ -70,13 +69,16 @@ export function GuestDrawer({
   onClose,
   onSaved,
 }: GuestDrawerProps) {
+  const t = useTranslations('guest.drawer');
+  const tCommon = useTranslations('common');
+  const sayProblem = useProblem();
   const [problem, setProblem] = useState<string | null>(null);
   const {
     control,
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: {
       firstName: guest?.firstName ?? '',
       lastName: guest?.lastName ?? '',
@@ -87,7 +89,9 @@ export function GuestDrawer({
       sendEmail: false,
     },
   });
-  const title = guest ? `Edit ${`${guest.firstName} ${guest.lastName}`.trim()}` : 'Add a guest';
+  const title = guest
+    ? t('editTitle', { name: `${guest.firstName} ${guest.lastName}`.trim() })
+    : t('addTitle');
 
   const save = handleSubmit(async (values) => {
     setProblem(null);
@@ -122,13 +126,13 @@ export function GuestDrawer({
     if (!result.ok) {
       // Only an edit sends a version, so only an edit can conflict. Saying so beats the API's own
       // words, which a guest list's own test script promises.
-      setProblem(result.status === 409 ? CONFLICT : result.message);
+      setProblem(result.status === 409 ? t('conflict') : sayProblem(result));
       return;
     }
 
     const name = `${details.firstName} ${details.lastName}`.trim();
 
-    toast.success(guest ? `${name} saved` : `${name} is on the list`);
+    toast.success(guest ? t('saved', { name }) : t('added', { name }));
     onSaved();
   });
 
@@ -139,51 +143,58 @@ export function GuestDrawer({
       </SheetHeader>
       <SheetBody>
         <Form className="flex flex-col gap-4" id={FORM_ID} onSubmit={(event) => void save(event)}>
-          <FormTextField autoComplete="off" control={control} label="First name" name="firstName" />
           <FormTextField
             autoComplete="off"
             control={control}
-            description="Optional, for a stage name or one name only."
-            label="Last name"
+            label={t('firstName')}
+            name="firstName"
+          />
+          <FormTextField
+            autoComplete="off"
+            control={control}
+            description={t('lastNameHint')}
+            label={t('lastName')}
             isRequired={false}
             name="lastName"
           />
           <FormTextField
             autoComplete="off"
             control={control}
-            description="Optional, unless the ticket is emailed."
-            label="Email"
+            description={t('emailHint')}
+            label={t('email')}
             isRequired={false}
             name="email"
             type="email"
           />
           {guest ? (
             <Paragraph size="sm" className="text-muted">
-              {guest.quantity === 1 ? '1 ticket' : `${String(guest.quantity)} tickets`} for{' '}
-              {guest.ticketName}. To change them, take this guest off and add them again.
+              {t('fixedTickets', { count: guest.quantity, ticket: guest.ticketName })}
             </Paragraph>
           ) : (
             <>
               <FormSelectField
                 control={control}
-                description="Any entry ticket, even one that isn't on sale."
-                label="Ticket"
+                description={t('ticketHint')}
+                label={t('ticket')}
                 name="ticketTypeId"
                 options={tickets.map(({ id, name }) => ({ value: id, label: name }))}
               />
               <FormSelectField
                 control={control}
-                description="Each takes a place from the ticket's capacity."
-                label="Tickets for this guest"
+                description={t('quantityHint')}
+                label={t('quantity')}
                 name="quantity"
-                options={QUANTITIES}
+                options={QUANTITIES.map((count) => ({
+                  value: String(count),
+                  label: t('ticketCount', { count }),
+                }))}
               />
             </>
           )}
           <FormTextField
             control={control}
-            description="Only your team sees this, such as who they're with."
-            label="Note"
+            description={t('noteHint')}
+            label={t('note')}
             isRequired={false}
             multiline
             name="note"
@@ -191,8 +202,8 @@ export function GuestDrawer({
           {!guest && (
             <FormSwitch
               control={control}
-              description="With the QR codes, a calendar file and a PDF."
-              label="Email the tickets to the guest"
+              description={t('sendHint')}
+              label={t('send')}
               name="sendEmail"
             />
           )}
@@ -204,10 +215,10 @@ export function GuestDrawer({
         <div className="flex justify-end gap-2">
           {/* Through the sheet's own close, so Cancel animates out like every other way out. */}
           <SheetClose>
-            <Button variant="tertiary">Cancel</Button>
+            <Button variant="tertiary">{tCommon('cancel')}</Button>
           </SheetClose>
           <Button form={FORM_ID} isPending={isSubmitting} type="submit">
-            {guest ? 'Save guest' : 'Add guest'}
+            {guest ? t('save') : t('add')}
           </Button>
         </div>
       </SheetFooter>

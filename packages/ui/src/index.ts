@@ -31,6 +31,7 @@ export {
 } from './sheet.js';
 export { Segmented, type SegmentedOption } from './segmented.js';
 export { SkipLink } from './skip-link.js';
+export { ErrorScreen, type ErrorScreenProps } from './error-screen.js';
 export { StatusScreen } from './status-screen.js';
 export { SystemStatus, SystemStatusSkeleton } from './system-status.js';
 export { ThemeSegment, type ThemeLabels } from './theme-segment.js';

@@ -15,8 +15,10 @@ import type { EventAction, EventReadiness, EventView } from '@mela/contracts';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { useProblem } from '../../lib/browser/use-problem';
 import { RowMenu } from '../../shared/row-menu';
 
 import { DuplicateEventDialog } from './duplicate-event-dialog';
@@ -26,23 +28,10 @@ import { SchedulePublishDialog } from './schedule-publish-dialog';
 
 type MenuAction = Exclude<EventAction, 'PUBLISH'>;
 
-const MENU_LABELS: Record<MenuAction, string> = {
-  UNPUBLISH: 'Move back to draft',
-  ARCHIVE: 'Archive event',
-  CANCEL: 'Cancel event',
-};
-
 const MENU_ICONS: Record<MenuAction, typeof Copy> = {
   UNPUBLISH: ArrowRotateLeft,
   ARCHIVE: Archive,
   CANCEL: CircleXmark,
-};
-
-const DONE_MESSAGES: Record<EventAction, string> = {
-  PUBLISH: 'Your event is live',
-  UNPUBLISH: 'Moved back to draft',
-  ARCHIVE: 'Event archived',
-  CANCEL: 'Event cancelled',
 };
 
 const DUPLICATE = 'DUPLICATE';
@@ -65,6 +54,8 @@ export function EventHeaderActions({
 }: EventHeaderActionsProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations('eventActions');
+  const sayProblem = useProblem();
   const [isPublishing, setIsPublishing] = useState(false);
   const [confirming, setConfirming] = useState<MenuAction | null>(null);
   const [isDuplicating, setIsDuplicating] = useState(false);
@@ -73,11 +64,11 @@ export function EventHeaderActions({
   const canPublish = canEdit && actions.includes('PUBLISH');
   const menuActions = canEdit ? MENU_ORDER.filter((action) => actions.includes(action)) : [];
   const isEditable = event.status === 'DRAFT' || event.status === 'PUBLISHED';
-  const scheduleLabel = event.publishAt ? 'Change publish time' : 'Schedule publish';
+  const scheduleLabel = event.publishAt ? t('changePublishTime') : t('schedulePublish');
 
   function finish(action: EventAction) {
     setConfirming(null);
-    toast.success(DONE_MESSAGES[action]);
+    toast.success(t(`done.${action}`));
     router.refresh();
   }
 
@@ -89,7 +80,7 @@ export function EventHeaderActions({
     setIsPublishing(false);
 
     if (failure) {
-      toast.danger(failure);
+      toast.danger(sayProblem(failure));
       return;
     }
 
@@ -111,7 +102,7 @@ export function EventHeaderActions({
           href={`/events/${event.slug}/settings` as Route}
         >
           <Pencil aria-hidden />
-          Edit event
+          {t('editEvent')}
         </NextLink>
       )}
       <NextLink
@@ -119,7 +110,7 @@ export function EventHeaderActions({
         href={`/events/${event.slug}/tickets` as Route}
       >
         <Ticket aria-hidden />
-        Manage tickets
+        {t('manageTickets')}
       </NextLink>
       {canPublish && (
         <Button
@@ -130,12 +121,12 @@ export function EventHeaderActions({
           }}
         >
           <Rocket aria-hidden />
-          {event.publishAt ? 'Publish now' : 'Publish'}
+          {event.publishAt ? t('publishNow') : t('publish')}
         </Button>
       )}
       {canEdit && (
         <RowMenu
-          label="More event actions"
+          label={t('moreActions')}
           variant="secondary"
           onAction={(key) => {
             if (key === DUPLICATE) {
@@ -155,9 +146,9 @@ export function EventHeaderActions({
               </DropdownItem>
             )}
           </>
-          <DropdownItem id={DUPLICATE} textValue="Duplicate event">
+          <DropdownItem id={DUPLICATE} textValue={t('duplicateEvent')}>
             <Copy aria-hidden />
-            <Label>Duplicate event</Label>
+            <Label>{t('duplicateEvent')}</Label>
           </DropdownItem>
           <>
             {menuActions.map((action) => {
@@ -167,11 +158,11 @@ export function EventHeaderActions({
                 <DropdownItem
                   key={action}
                   id={action}
-                  textValue={MENU_LABELS[action]}
+                  textValue={t(`menu.${action}`)}
                   variant={action === 'CANCEL' ? 'danger' : 'default'}
                 >
                   <Icon aria-hidden />
-                  <Label>{MENU_LABELS[action]}</Label>
+                  <Label>{t(`menu.${action}`)}</Label>
                 </DropdownItem>
               );
             })}

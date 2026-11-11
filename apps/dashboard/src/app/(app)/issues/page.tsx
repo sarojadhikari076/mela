@@ -1,5 +1,6 @@
 import { listIssuesQuerySchema } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { IssuesManager } from '../../../components/issues/issues-manager';
 import { withWhen } from '../../../lib/issue-rows';
@@ -9,16 +10,20 @@ import { getActiveMembership, getIssueCounts, getIssues } from '../../../lib/ser
 import { ForbiddenSection } from '../../../shared/shell/empty-section';
 import { PageHeader } from '../../../shared/shell/page-header';
 
-export const metadata: Metadata = { title: 'Issues · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('issue');
 
-const TITLE = 'Issues';
-const DESCRIPTION = 'Lost property and problems that attendees report, across your events.';
+  return { title: `${t('title')} · Mela` };
+}
 
 export type IssuesPageProps = {
   searchParams: Promise<ListQuery>;
 };
 
 export default async function IssuesPage({ searchParams }: IssuesPageProps) {
+  const [t, language] = await Promise.all([getTranslations('issue'), getLocale()]);
+  const title = t('title');
+  const description = t('description');
   const organization = await getActiveMembership();
   const params = await searchParams;
   const query = readListParams(listIssuesQuerySchema, params);
@@ -31,30 +36,24 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
     : [null, null, []];
 
   if (!organization || !issues || !counts) {
-    return (
-      <ForbiddenSection
-        description={DESCRIPTION}
-        emptyTitle="Your role can't see reports"
-        title={TITLE}
-      />
-    );
+    return <ForbiddenSection description={description} emptyTitle={t('forbidden')} title={title} />;
   }
 
   return (
     <IssuesManager
       showEvent
-      header={<PageHeader title={TITLE} description={DESCRIPTION} />}
+      header={<PageHeader title={title} description={description} />}
       counts={counts}
       eventFilter={{
         param: 'eventId',
-        label: 'Filter by event',
-        allLabel: 'All events',
+        label: t('filterEvent'),
+        allLabel: t('allEvents'),
         options,
       }}
       eventId={null}
       isFiltered={Boolean(query.q ?? query.kind ?? query.eventId ?? params.status)}
       organizationId={organization.id}
-      page={withWhen(issues)}
+      page={withWhen(issues, language)}
     />
   );
 }

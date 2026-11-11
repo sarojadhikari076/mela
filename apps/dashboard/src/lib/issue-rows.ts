@@ -1,13 +1,13 @@
-import type { IssueList } from '@mela/contracts';
-import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
+import type { IssueList, Language } from '@mela/contracts';
+import { formatDateTimeIn } from '@mela/i18n';
 
-/** "Last activity", formatted here so the server and browser agree. */
-export function withWhen(page: IssueList) {
+/** "Last activity", formatted here so the server and browser agree, in the reader's language. */
+export function withWhen(page: IssueList, language: Language) {
   return {
     ...page,
     items: page.items.map((issue) => ({
       ...issue,
-      when: formatDateTime(issue.lastActivityAt, { timeZone: HOME_TIME_ZONE }),
+      when: formatDateTimeIn(issue.lastActivityAt, { language }),
     })),
   };
 }

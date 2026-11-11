@@ -3,36 +3,32 @@
 import { Card, Chip, Meter, Paragraph } from '@heroui/react';
 import { formatMoney } from '@mela/i18n';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import {
-  TICKET_ITEM_TYPE_ICONS,
-  TICKET_SALES_STATE_COLORS,
-  TICKET_SALES_STATE_LABELS,
-  TICKET_VISIBILITY_BADGES,
-} from '../../lib/labels/ticket-labels';
+import { TICKET_ITEM_TYPE_ICONS, TICKET_SALES_STATE_COLORS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
-
-const count = (value: number) => value.toLocaleString('en-GB');
 
 export type PriceLineProps = { ticket: BoardTicket };
 
 function PriceLine({ ticket }: PriceLineProps) {
   const { kind, price, buyerPays } = ticket;
+  const t = useTranslations('tickets.card');
 
   if (kind === 'FREE') {
-    return <Paragraph className="font-medium">Free</Paragraph>;
+    return <Paragraph className="font-medium">{t('free')}</Paragraph>;
   }
 
   return (
     <div className="flex flex-wrap items-baseline gap-x-2">
       <Paragraph className="font-medium tabular-nums">
-        {kind === 'DONATION' ? 'From ' : ''}
-        {formatMoney(buyerPays)}
+        {kind === 'DONATION'
+          ? t('from', { price: formatMoney(buyerPays) })
+          : formatMoney(buyerPays)}
       </Paragraph>
       {buyerPays.amountMinor !== price.amountMinor && (
         <Paragraph size="sm" className="text-muted tabular-nums">
-          You get {formatMoney(price)}
+          {t('youGet', { price: formatMoney(price) })}
         </Paragraph>
       )}
     </div>
@@ -43,11 +39,12 @@ export type StockMeterProps = { ticket: BoardTicket };
 
 function StockMeter({ ticket: { name, stock } }: StockMeterProps) {
   const taken = stock.sold + stock.held;
+  const t = useTranslations('tickets.card');
 
   return (
     <div className="flex flex-col gap-0.5">
       <Meter
-        aria-label={`${name}: ${count(taken)} of ${count(stock.capacity)} taken`}
+        aria-label={t('taken', { name, taken, capacity: stock.capacity })}
         color={stock.available === 0 ? 'danger' : 'success'}
         maxValue={Math.max(stock.capacity, 1)}
         size="sm"
@@ -58,7 +55,7 @@ function StockMeter({ ticket: { name, stock } }: StockMeterProps) {
         </Meter.Track>
       </Meter>
       <Paragraph size="sm" className="text-muted tabular-nums">
-        {count(stock.available)} left of {count(stock.capacity)}
+        {t('left', { available: stock.available, capacity: stock.capacity })}
       </Paragraph>
     </div>
   );
@@ -80,7 +77,9 @@ export function TicketCard({ ticket, controls, isOverlay = false, onOpen }: Tick
   const { name, itemType, saleMode, salesState, visibility, minimumAge, timing, entry } = ticket;
   const optionCount = ticket.optionGroupIds.length;
   const Icon = TICKET_ITEM_TYPE_ICONS[itemType];
-  const visibilityBadge = TICKET_VISIBILITY_BADGES[visibility];
+  const t = useTranslations('tickets.card');
+  const labels = useTranslations('ticketLabels');
+  const visibilityBadge = visibility === 'PUBLIC' ? null : labels(`visibilityBadge.${visibility}`);
 
   return (
     <Card
@@ -121,16 +120,12 @@ export function TicketCard({ ticket, controls, isOverlay = false, onOpen }: Tick
 
       <div className="flex flex-wrap gap-1">
         <Chip color={TICKET_SALES_STATE_COLORS[salesState]} size="sm" variant="soft">
-          {TICKET_SALES_STATE_LABELS[salesState]}
+          {labels(`salesState.${salesState}`)}
         </Chip>
-        {saleMode === 'ADD_ON' && <Chip size="sm">Add-on</Chip>}
-        {minimumAge !== null && <Chip size="sm">{minimumAge}+</Chip>}
+        {saleMode === 'ADD_ON' && <Chip size="sm">{t('addOn')}</Chip>}
+        {minimumAge !== null && <Chip size="sm">{t('age', { age: minimumAge })}</Chip>}
         {visibilityBadge && <Chip size="sm">{visibilityBadge}</Chip>}
-        {optionCount > 0 && (
-          <Chip size="sm">
-            {optionCount} {optionCount === 1 ? 'option' : 'options'}
-          </Chip>
-        )}
+        {optionCount > 0 && <Chip size="sm">{t('options', { count: optionCount })}</Chip>}
       </div>
 
       {(timing ?? entry) && (

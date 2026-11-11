@@ -112,6 +112,22 @@ describe('Better Auth inside NestJS', () => {
     expect((await me()).language).toBe('ne');
   });
 
+  it('starts an account in the language its person chose on the sign-in page', async () => {
+    const email = `nepali-${String(Date.now())}@example.com`;
+
+    await request(app.getHttpServer())
+      .post('/v1/auth/sign-up/email')
+      .set('X-Forwarded-For', anyAddress())
+      .set('Origin', DASHBOARD_ORIGIN)
+      .set('Cookie', 'theme=dark; mela_language=ne')
+      .send({ ...credentials, email })
+      .expect(200);
+
+    const user = await app.get(PrismaService).user.findUniqueOrThrow({ where: { email } });
+
+    expect(user.language).toBe('ne');
+  });
+
   it('stores the password as Argon2id', async () => {
     const account = await app
       .get(PrismaService)

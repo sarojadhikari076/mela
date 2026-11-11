@@ -1,40 +1,20 @@
-import { ORGANIZATION_ROLE_LABELS, type OrganizationRole } from '@mela/contracts';
+import type { Language, OrganizationRole } from '@mela/contracts';
 
 import type { EmailSite } from './components/layout.js';
-import { renderEmail, type RenderedEmail } from './render.js';
+import { translatorFor } from './i18n.js';
+import { renderEmailIn, type RenderedEmail } from './render.js';
 import { NoticeEmail } from './templates/notice-email.js';
 
-/** Emails to the people who run an organisation, about their team, events and payouts. */
+/**
+ * Emails to the people who run an organisation, about their team, events and payouts, each in the
+ * language its reader chose in the dashboard (decision 442).
+ */
 
 export type TeamRole = OrganizationRole;
 
-/** What a role is called comes from contracts, so the dashboard and emails always agree. */
-const ROLES: Record<TeamRole, { article: string; can: string }> = {
-  owner: {
-    article: 'the owner',
-    can: 'Everything, including payouts and the team.',
-  },
-  admin: {
-    article: 'an admin',
-    can: 'Everything except payouts, including the team.',
-  },
-  event_manager: {
-    article: 'an event manager',
-    can: 'Creates and edits events, tickets and promotions, and reads orders.',
-  },
-  finance: {
-    article: 'finance',
-    can: 'Reads events and orders, and handles refunds and finance.',
-  },
-  door_staff: {
-    article: 'door staff',
-    can: 'Scans tickets at the events and gates they’re given.',
-  },
-};
+type TeamEmailArgs = { site: EmailSite; language: Language; organizationName: string };
 
-type RenderInvitationEmailArgs = {
-  site: EmailSite;
-  organizationName: string;
+type RenderInvitationEmailArgs = TeamEmailArgs & {
   inviterName: string;
   role: TeamRole;
   url: string;
@@ -42,38 +22,44 @@ type RenderInvitationEmailArgs = {
 
 export function renderInvitationEmail({
   site,
-  organizationName,
-  inviterName,
+  language,
+  organizationName: organisation,
+  inviterName: inviter,
   role,
   url,
 }: RenderInvitationEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    `Join ${organizationName} on Mela`,
+  const t = translatorFor(language);
+
+  return renderEmailIn(
+    language,
+    t('team.invitation.subject', { organisation }),
     <NoticeEmail
-      action={{ label: 'Accept invitation', url }}
+      action={{ label: t('team.invitation.action'), url }}
       audience="organiser"
       details={[
-        { label: 'Organisation', value: organizationName },
-        { label: 'Invited by', value: inviterName },
-        { label: 'Your role', value: ORGANIZATION_ROLE_LABELS[role] },
-        { label: 'What it can do', value: ROLES[role].can },
+        { label: t('team.organisation'), value: organisation },
+        { label: t('team.invitation.invitedBy'), value: inviter },
+        { label: t('team.invitation.yourRole'), value: t(`team.roles.${role}.label`) },
+        { label: t('team.canDo'), value: t(`team.roles.${role}.can`) },
       ]}
-      eyebrow="Team invitation"
-      footer="This link works for 7 days. If you weren't expecting it, you can ignore this email, and nothing will change."
-      heading={`Join ${organizationName}`}
+      eyebrow={t('team.invitation.eyebrow')}
+      footer={t('team.invitation.footer')}
+      heading={t('team.invitation.heading', { organisation })}
       paragraphs={[
-        `${inviterName} invited you to help run events at ${organizationName} as ${ROLES[role].article}. Accept with this address, or make an account with it first.`,
+        t('team.invitation.body', {
+          inviter,
+          organisation,
+          role: t(`team.roles.${role}.article`),
+        }),
       ]}
-      preview={`${inviterName} invited you to ${organizationName} on Mela.`}
+      preview={t('team.invitation.preview', { inviter, organisation })}
       site={site}
     />,
   );
 }
 
-type RenderRoleChangedEmailArgs = {
-  site: EmailSite;
+type RenderRoleChangedEmailArgs = TeamEmailArgs & {
   name: string;
-  organizationName: string;
   before: TeamRole;
   after: TeamRole;
   changedBy: string;
@@ -81,72 +67,67 @@ type RenderRoleChangedEmailArgs = {
 
 export function renderRoleChangedEmail({
   site,
+  language,
   name,
-  organizationName,
+  organizationName: organisation,
   before,
   after,
-  changedBy,
+  changedBy: by,
 }: RenderRoleChangedEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    `Your role at ${organizationName} is now ${ORGANIZATION_ROLE_LABELS[after]}`,
+  const t = translatorFor(language);
+  const role = t(`team.roles.${after}.article`);
+
+  return renderEmailIn(
+    language,
+    t('team.roleChanged.subject', { organisation, role: t(`team.roles.${after}.label`) }),
     <NoticeEmail
-      action={{ label: 'Open the dashboard', url: site.dashboardUrl }}
+      action={{ label: t('team.openDashboard'), url: site.dashboardUrl }}
       audience="organiser"
       details={[
-        { label: 'Was', value: ORGANIZATION_ROLE_LABELS[before] },
-        { label: 'Now', value: ORGANIZATION_ROLE_LABELS[after] },
-        { label: 'What it can do', value: ROLES[after].can },
-        { label: 'Changed by', value: changedBy },
+        { label: t('team.was'), value: t(`team.roles.${before}.label`) },
+        { label: t('team.now'), value: t(`team.roles.${after}.label`) },
+        { label: t('team.canDo'), value: t(`team.roles.${after}.can`) },
+        { label: t('team.roleChanged.changedBy'), value: by },
       ]}
-      eyebrow={organizationName}
-      footer={`You're on the team at ${organizationName}. Ask its owner or an admin about your role.`}
-      heading="Your role has changed"
-      paragraphs={[
-        `Hi ${name}, ${changedBy} made you ${ROLES[after].article} at ${organizationName}. It applies from your next page in the dashboard.`,
-      ]}
-      preview={`${changedBy} made you ${ROLES[after].article} at ${organizationName}.`}
+      eyebrow={organisation}
+      footer={t('team.roleChanged.footer', { organisation })}
+      heading={t('team.roleChanged.heading')}
+      paragraphs={[t('team.roleChanged.body', { name, by, role, organisation })]}
+      preview={t('team.roleChanged.preview', { by, role, organisation })}
       site={site}
     />,
   );
 }
 
-type RenderRemovedFromTeamEmailArgs = {
-  site: EmailSite;
-  name: string;
-  organizationName: string;
-  removedBy: string;
-};
+type RenderRemovedFromTeamEmailArgs = TeamEmailArgs & { name: string; removedBy: string };
 
 export function renderRemovedFromTeamEmail({
   site,
+  language,
   name,
-  organizationName,
-  removedBy,
+  organizationName: organisation,
+  removedBy: by,
 }: RenderRemovedFromTeamEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    `You’ve been removed from ${organizationName}`,
+  const t = translatorFor(language);
+
+  return renderEmailIn(
+    language,
+    t('team.removed.subject', { organisation }),
     <NoticeEmail
       audience="organiser"
-      callout={{
-        tone: 'neutral',
-        body: 'Your Mela account still works, along with any other teams you’re on. Tickets you bought aren’t affected.',
-      }}
-      eyebrow={organizationName}
-      footer={`You were on the team at ${organizationName}. If this is a mistake, ask its owner to invite you again.`}
-      heading={`You’re no longer on ${organizationName}`}
-      paragraphs={[
-        `Hi ${name}, ${removedBy} removed you from ${organizationName}, so you can no longer see or change its events, orders or settings.`,
-      ]}
-      preview={`${removedBy} removed you from ${organizationName} on Mela.`}
+      callout={{ tone: 'neutral', body: t('team.removed.calloutBody') }}
+      eyebrow={organisation}
+      footer={t('team.removed.footer', { organisation })}
+      heading={t('team.removed.heading', { organisation })}
+      paragraphs={[t('team.removed.body', { name, by, organisation })]}
+      preview={t('team.removed.preview', { by, organisation })}
       site={site}
     />,
   );
 }
 
-type RenderPublishFailedEmailArgs = {
-  site: EmailSite;
+type RenderPublishFailedEmailArgs = TeamEmailArgs & {
   name: string;
-  organizationName: string;
   eventName: string;
   scheduledFor: string;
   /** What was left to do, in words. */
@@ -156,48 +137,49 @@ type RenderPublishFailedEmailArgs = {
 
 export function renderPublishFailedEmail({
   site,
+  language,
   name,
-  organizationName,
-  eventName,
+  organizationName: organisation,
+  eventName: event,
   scheduledFor,
   missing,
   url,
 }: RenderPublishFailedEmailArgs): Promise<RenderedEmail> {
-  return renderEmail(
-    `${eventName} didn’t go on sale`,
+  const t = translatorFor(language);
+  // Each item is a sentence of its own; Nepali ends one with a danda.
+  const stop = language === 'ne' ? '। ' : '. ';
+
+  return renderEmailIn(
+    language,
+    t('team.publishFailed.subject', { event }),
     <NoticeEmail
-      action={{ label: 'Fix and publish', url }}
+      action={{ label: t('team.publishFailed.action'), url }}
       audience="organiser"
       callout={{
         tone: 'warning',
-        title: 'Still to do',
+        title: t('team.publishFailed.calloutTitle'),
         body:
           missing.length > 0
-            ? missing.join('. ') + '.'
-            : 'Open the event’s checklist to see what’s left.',
+            ? missing.join(stop) + stop.trim()
+            : t('team.publishFailed.calloutEmpty'),
       }}
       details={[
-        { label: 'Event', value: eventName },
-        { label: 'Was due', value: scheduledFor },
-        { label: 'Now', value: 'Draft, with no schedule' },
+        { label: t('team.event'), value: event },
+        { label: t('team.publishFailed.wasDue'), value: scheduledFor },
+        { label: t('team.now'), value: t('team.publishFailed.draft') },
       ]}
-      eyebrow="Scheduled publish"
-      footer={`Sent to the people who manage events at ${organizationName}, because this event was scheduled to publish by itself.`}
-      heading={`${eventName} is still a draft`}
-      paragraphs={[
-        `Hi ${name}, ${eventName} was due to go on sale, but it wasn't ready, so nothing went live and buyers can't see it yet.`,
-        'Finish the checklist, then publish now or schedule a new time.',
-      ]}
-      preview={`${eventName} was due to go on sale, but wasn't ready. Here's what's left.`}
+      eyebrow={t('team.publishFailed.eyebrow')}
+      footer={t('team.publishFailed.footer', { organisation })}
+      heading={t('team.publishFailed.heading', { event })}
+      paragraphs={[t('team.publishFailed.body', { name, event }), t('team.publishFailed.next')]}
+      preview={t('team.publishFailed.preview', { event })}
       site={site}
     />,
   );
 }
 
-type RenderRefundsOwedEmailArgs = {
-  site: EmailSite;
+type RenderRefundsOwedEmailArgs = TeamEmailArgs & {
   name: string;
-  organizationName: string;
   eventName: string;
   orders: number;
   /** Already formatted, such as £1,240.00. */
@@ -207,149 +189,45 @@ type RenderRefundsOwedEmailArgs = {
 
 export function renderRefundsOwedEmail({
   site,
+  language,
   name,
-  organizationName,
-  eventName,
+  organizationName: organisation,
+  eventName: event,
   orders,
   amount,
   url,
 }: RenderRefundsOwedEmailArgs): Promise<RenderedEmail> {
-  const buyers = orders === 1 ? '1 buyer is' : `${orders.toLocaleString('en-GB')} buyers are`;
+  const t = translatorFor(language);
+  const buyers = t('team.refundsOwed.buyers', { count: orders });
 
-  return renderEmail(
-    `${eventName} is cancelled: ${amount} to refund`,
+  return renderEmailIn(
+    language,
+    t('team.refundsOwed.subject', { event, amount }),
     <NoticeEmail
-      action={{ label: 'Refund everyone', url }}
+      action={{ label: t('team.refundsOwed.action'), url }}
       audience="organiser"
       callout={{
         tone: 'warning',
-        title: 'Nothing has been refunded yet',
-        body: 'Cancelling doesn’t move money. Check your Stripe balance covers it, then choose Refund everyone on the event’s page.',
+        title: t('team.refundsOwed.calloutTitle'),
+        body: t('team.refundsOwed.calloutBody'),
       }}
       details={[
-        { label: 'Event', value: eventName },
-        { label: 'Orders', value: orders.toLocaleString('en-GB') },
-        { label: 'Owed', value: amount },
+        { label: t('team.event'), value: event },
+        // A figure on its own stays in Latin digits, as the dashboard writes it (decision 443).
+        { label: t('team.refundsOwed.orders'), value: orders.toLocaleString('en-GB') },
+        { label: t('team.refundsOwed.owed'), value: amount },
       ]}
-      eyebrow="Event cancelled"
-      footer={`Sent to the owner, admins and finance at ${organizationName}, who can refund buyers.`}
-      heading={`${buyers} waiting for a refund`}
+      eyebrow={t('team.refundsOwed.eyebrow')}
+      footer={t('team.refundsOwed.footer', { organisation })}
+      heading={t('team.refundsOwed.heading', { buyers })}
       paragraphs={[
-        `Hi ${name}, ${eventName} was cancelled, and ${buyers} owed ${amount} in all, booking fees included.`,
-        'Each buyer is emailed as their refund goes through.',
+        t('team.refundsOwed.body', { name, event, buyers, amount }),
+        t('team.refundsOwed.emailed'),
       ]}
-      preview={`${eventName} was cancelled. ${amount} is owed to buyers.`}
+      preview={t('team.refundsOwed.preview', { event, amount })}
       site={site}
     />,
   );
 }
 
-export type PayoutState =
-  'NOT_CONNECTED' | 'IN_REVIEW' | 'ACTION_NEEDED' | 'ACTIVE' | 'DISCONNECTED';
-
-const PAYOUTS: Record<PayoutState, string> = {
-  NOT_CONNECTED: 'Not connected',
-  IN_REVIEW: 'In review',
-  ACTION_NEEDED: 'Action needed',
-  ACTIVE: 'Active',
-  DISCONNECTED: 'Disconnected',
-};
-
-type PayoutCopy = {
-  subject: (organization: string) => string;
-  heading: string;
-  body: (name: string, organization: string) => string;
-  callout: { tone: 'neutral' | 'success' | 'warning' | 'danger'; title?: string; body: string };
-  action: string;
-};
-
-const IN_REVIEW_COPY: PayoutCopy = {
-  subject: (organization) => `Payouts for ${organization} are in review`,
-  heading: 'Stripe is reviewing your account',
-  body: (name, organization) =>
-    `Hi ${name}, Stripe is looking at the details for ${organization}. This usually takes a day or two.`,
-  callout: {
-    tone: 'neutral',
-    body: 'Stripe is checking your details. Nothing to do yet: we’ll email when it changes.',
-  },
-  action: 'Open Payouts',
-};
-
-/** One entry per status the account can move to, so a new status can't be half worded. */
-const PAYOUT_COPY: Record<PayoutState, PayoutCopy> = {
-  ACTIVE: {
-    subject: (organization) => `Payouts are active for ${organization}`,
-    heading: 'You’re ready to be paid',
-    body: (name, organization) =>
-      `Hi ${name}, Stripe has approved ${organization}. Ticket money now reaches your bank account on Stripe's payout schedule.`,
-    callout: { tone: 'success', body: 'Published events with paid tickets can take payments.' },
-    action: 'Open Payouts',
-  },
-  ACTION_NEEDED: {
-    subject: (organization) => `Stripe needs something from ${organization}`,
-    heading: 'Stripe needs a few details',
-    body: (name, organization) =>
-      `Hi ${name}, Stripe asked for more information about ${organization} before it can keep paying you.`,
-    callout: {
-      tone: 'warning',
-      title: 'Sales may stop',
-      body: 'Until Stripe has what it asked for, it can pause payments or payouts. Only the owner can finish it.',
-    },
-    action: 'Finish with Stripe',
-  },
-  DISCONNECTED: {
-    subject: (organization) => `${organization} can't take payments any more`,
-    heading: 'Your Stripe account is disconnected',
-    body: (name, organization) =>
-      `Hi ${name}, the Stripe account for ${organization} was closed or disconnected from Mela. Paid tickets can't be sold until the owner connects Stripe again.`,
-    callout: {
-      tone: 'danger',
-      title: 'Paid sales have stopped',
-      body: 'Free tickets still work. Refunds for earlier orders go through the old account, so contact Stripe if it was closed.',
-    },
-    action: 'Connect Stripe again',
-  },
-  IN_REVIEW: IN_REVIEW_COPY,
-  NOT_CONNECTED: IN_REVIEW_COPY,
-};
-
-type RenderPayoutsChangedEmailArgs = {
-  site: EmailSite;
-  name: string;
-  organizationName: string;
-  before: PayoutState;
-  after: PayoutState;
-  /** Settings' Payouts tab, in this organisation. */
-  url: string;
-};
-
-export function renderPayoutsChangedEmail({
-  site,
-  name,
-  organizationName,
-  before,
-  after,
-  url,
-}: RenderPayoutsChangedEmailArgs): Promise<RenderedEmail> {
-  const copy = PAYOUT_COPY[after];
-
-  return renderEmail(
-    copy.subject(organizationName),
-    <NoticeEmail
-      action={{ label: copy.action, url }}
-      audience="organiser"
-      callout={copy.callout}
-      details={[
-        { label: 'Organisation', value: organizationName },
-        { label: 'Was', value: PAYOUTS[before] },
-        { label: 'Now', value: PAYOUTS[after] },
-      ]}
-      eyebrow="Payouts"
-      footer={`Sent to the owner and finance at ${organizationName} whenever Stripe changes your payout status.`}
-      heading={copy.heading}
-      paragraphs={[copy.body(name, organizationName)]}
-      preview={`Payouts for ${organizationName}: ${PAYOUTS[after]}.`}
-      site={site}
-    />,
-  );
-}
+export { renderPayoutsChangedEmail, type PayoutState } from './payout-emails.js';

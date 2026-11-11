@@ -3,9 +3,9 @@
 import { Flag, Plus } from '@gravity-ui/icons';
 import { Button, Chip } from '@heroui/react';
 import type { IssueCounts, IssueList, IssueSummary } from '@mela/contracts';
-import { formatCount } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
@@ -14,13 +14,7 @@ import { ListScope } from '../../shared/data/list-scope';
 import { ListToolbar, type ListFilter } from '../../shared/data/list-toolbar';
 
 import { IssueDrawer, useOpenIssue } from './issue-drawer';
-import {
-  ISSUE_KIND_FILTER,
-  ISSUE_KIND_LABELS,
-  ISSUE_STATUS_COLORS,
-  ISSUE_STATUS_FILTER,
-  ISSUE_STATUS_LABELS,
-} from './issue-labels';
+import { ISSUE_STATUS_COLORS, issueKindFilter, issueStatusFilter } from './issue-labels';
 import { LogIssueDrawer } from './log-issue-drawer';
 
 /** Formatted on the server, because Node and browsers name time zones differently. */
@@ -50,6 +44,7 @@ export function IssuesManager({
   isFiltered,
   header,
 }: IssuesManagerProps) {
+  const t = useTranslations('issue');
   const router = useRouter();
   const { issueId, open, close } = useOpenIssue();
   const [isLogging, setIsLogging] = useState(false);
@@ -62,27 +57,27 @@ export function IssuesManager({
       }}
     >
       <Plus aria-hidden />
-      Log an item
+      {t('logItem')}
     </Button>
   );
 
   const columns: DataColumn<IssueRow>[] = [
     {
       id: 'summary',
-      header: 'Report',
+      header: t('column.report'),
       isRowHeader: true,
       cell: (issue) => (
         <span className="flex flex-col whitespace-normal">
           <span className="flex flex-wrap items-center gap-2">
             {issue.priority === 'URGENT' && (
               <Chip color="danger" size="sm" variant="soft">
-                Urgent
+                {t('urgent')}
               </Chip>
             )}
             <span className="font-medium">{issue.summary}</span>
           </span>
           <span className="text-xs text-muted">
-            <span className="font-mono">{issue.reference}</span> · {ISSUE_KIND_LABELS[issue.kind]}
+            <span className="font-mono">{issue.reference}</span> · {t(`kind.${issue.kind}`)}
             {issue.item && ` · ${issue.item}`}
           </span>
         </span>
@@ -93,7 +88,7 @@ export function IssuesManager({
           {
             id: 'event',
             card: 'meta' as const,
-            header: 'Event',
+            header: t('column.event'),
             from: 'widest' as const,
             cell: ({ eventName }: IssueSummary) => (
               <span className="whitespace-normal">{eventName}</span>
@@ -104,30 +99,32 @@ export function IssuesManager({
     {
       id: 'reporter',
       card: 'meta' as const,
-      header: 'From',
+      header: t('column.from'),
       from: 'wide',
       cell: ({ reporterName, source }) => (
-        <span className="whitespace-normal">{source === 'STAFF' ? 'Your team' : reporterName}</span>
+        <span className="whitespace-normal">
+          {source === 'STAFF' ? t('yourTeam') : reporterName}
+        </span>
       ),
     },
     {
       id: 'assignee',
       card: 'off' as const,
-      header: 'Assigned',
+      header: t('column.assigned'),
       from: 'wide',
-      cell: ({ assigneeName }) => assigneeName || <span className="text-muted">Nobody</span>,
+      cell: ({ assigneeName }) => assigneeName || <span className="text-muted">{t('nobody')}</span>,
     },
     {
       id: 'status',
       card: 'state' as const,
-      header: 'Status',
+      header: t('column.status'),
       cell: ({ status, needsReply }) => (
         <span className="flex flex-col items-start gap-1">
           <Chip color={ISSUE_STATUS_COLORS[status]} size="sm" variant="soft">
-            {ISSUE_STATUS_LABELS[status]}
+            {t(`status.${status}`)}
           </Chip>
           {needsReply && status !== 'CLOSED' && (
-            <span className="text-xs text-warning">Waiting for a reply</span>
+            <span className="text-xs text-warning">{t('waiting')}</span>
           )}
         </span>
       ),
@@ -135,45 +132,44 @@ export function IssuesManager({
     {
       id: 'activity',
       card: 'meta' as const,
-      header: 'Last activity',
+      header: t('column.activity'),
       from: 'roomy',
       cell: ({ when }) => <span className="text-sm tabular-nums">{when}</span>,
     },
   ];
 
   return (
-    <ListPage aria-label="Issues">
+    <ListPage aria-label={t('title')}>
       {header}
       {page.total === 0 && !isFiltered ? (
-        <EmptyState action={logButton} icon={Flag} size="lg" title="Nothing to deal with">
-          Lost property and problems that attendees report from the event page appear here, with a
-          private thread for each.
+        <EmptyState action={logButton} icon={Flag} size="lg" title={t('noneTitle')}>
+          {t('noneHint')}
         </EmptyState>
       ) : (
         <ListScope>
           <ListToolbar
             filters={[
               ...(eventFilter ? [eventFilter] : []),
-              ISSUE_STATUS_FILTER,
-              ISSUE_KIND_FILTER,
+              issueStatusFilter(t),
+              issueKindFilter(t),
             ]}
-            searchLabel="Search reports"
+            searchLabel={t('search')}
           >
             <span className="hidden text-sm text-muted tabular-nums lg:inline">
-              {formatCount(counts.active)} to do
-              {counts.needsReply > 0 && `, ${formatCount(counts.needsReply)} waiting for a reply`}
+              {t('toDo', { count: counts.active })}
+              {counts.needsReply > 0 && t('waitingCount', { count: counts.needsReply })}
             </span>
             {logButton}
           </ListToolbar>
           <DataGrid
             columns={columns}
             empty={
-              <EmptyState isPlain icon={Flag} size="sm" title="No reports match">
-                Try another search, or choose Everything as the status.
+              <EmptyState isPlain icon={Flag} size="sm" title={t('noMatch')}>
+                {t('noMatchHint')}
               </EmptyState>
             }
             getRowId={({ id }) => id}
-            label="Reports"
+            label={t('reports')}
             page={page}
             onRowAction={({ id }) => {
               open(id);

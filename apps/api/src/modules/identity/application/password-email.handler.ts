@@ -61,6 +61,7 @@ export class PasswordEmailHandler implements OnModuleInit {
       ...(await renderPasswordResetEmail({
         site: this.email.site,
         name: firstName(user.name),
+        language: user.language,
         url: `${this.env.get('DASHBOARD_URL')}/reset-password#${token}`,
         minutes: RESET_LINK_MINUTES,
       })),
@@ -81,6 +82,7 @@ export class PasswordEmailHandler implements OnModuleInit {
       ...(await renderPasswordChangedEmail({
         site: this.email.site,
         name: firstName(user.name),
+        language: user.language,
         resetUrl: `${this.env.get('DASHBOARD_URL')}/forgot-password`,
       })),
     });

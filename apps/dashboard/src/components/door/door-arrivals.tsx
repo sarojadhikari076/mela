@@ -3,20 +3,21 @@
 import { Label, Paragraph, ProgressBar } from '@heroui/react';
 import type { CheckinStats, GateView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
+import { useTranslations } from 'next-intl';
 
 export type ArrivalsProps = { stats: CheckinStats; gates: GateView[] };
 
 export function Arrivals({ stats, gates }: ArrivalsProps) {
+  const t = useTranslations('door');
+
   return (
     <div className="flex flex-col gap-4">
       <ProgressBar
-        aria-label="Let in so far"
+        aria-label={t('letInSoFar')}
         maxValue={Math.max(stats.total, 1)}
         value={stats.admitted}
       >
-        <Label>
-          {formatCount(stats.admitted)} of {formatCount(stats.total)} in
-        </Label>
+        <Label>{t('inOf', { admitted: stats.admitted, total: stats.total })}</Label>
         <ProgressBar.Output />
         <ProgressBar.Track>
           <ProgressBar.Fill />
@@ -36,8 +37,7 @@ export function Arrivals({ stats, gates }: ArrivalsProps) {
       )}
       {stats.conflicts > 0 && (
         <Paragraph size="sm" className="text-warning">
-          {formatCount(stats.conflicts)} offline {stats.conflicts === 1 ? 'scan was' : 'scans were'}{' '}
-          of a ticket already used. Each order’s timeline shows where.
+          {t('conflicts', { count: stats.conflicts })}
         </Paragraph>
       )}
     </div>

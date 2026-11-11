@@ -14,6 +14,7 @@ import {
 import type { EventSales, Page } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
 import type { Route } from 'next';
+import { useTranslations } from 'next-intl';
 
 import { ListPagination } from '../../shared/data/list-pagination';
 import { TextLink } from '../../shared/text-link';
@@ -36,18 +37,24 @@ export type EventRevenueTableProps = {
  * fifty events gets through them the way they get through their orders (doc 04).
  */
 export function EventRevenueTable({ rows, page }: EventRevenueTableProps) {
+  const t = useTranslations('finance.revenue');
+
   return (
     <TableRoot className="grid-rows-[minmax(0,1fr)_auto]">
       <TableScrollContainer className="max-h-[32rem] overflow-auto overscroll-contain">
-        <TableContent aria-label="Revenue by event">
+        <TableContent aria-label={t('label')}>
           <TableHeader>
             <TableColumn className={STICKY_HEADER} isRowHeader>
-              Event
+              {t('event')}
             </TableColumn>
-            <TableColumn className={`${STICKY_HEADER} text-end ${SMALL_UP}`}>Orders</TableColumn>
-            <TableColumn className={`${STICKY_HEADER} text-end ${SMALL_UP}`}>Sold</TableColumn>
-            <TableColumn className={`${STICKY_HEADER} text-end`}>Buyers paid</TableColumn>
-            <TableColumn className={`${STICKY_HEADER} text-end`}>You receive</TableColumn>
+            <TableColumn className={`${STICKY_HEADER} text-end ${SMALL_UP}`}>
+              {t('orders')}
+            </TableColumn>
+            <TableColumn className={`${STICKY_HEADER} text-end ${SMALL_UP}`}>
+              {t('sold')}
+            </TableColumn>
+            <TableColumn className={`${STICKY_HEADER} text-end`}>{t('buyersPaid')}</TableColumn>
+            <TableColumn className={`${STICKY_HEADER} text-end`}>{t('youReceive')}</TableColumn>
           </TableHeader>
           <TableBody>
             {rows.map(({ eventId, slug, name, orders, items, gross, organiserReceives }) => (

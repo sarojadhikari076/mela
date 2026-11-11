@@ -2,9 +2,9 @@
 
 import { Plus } from '@gravity-ui/icons';
 import { Button, Heading, ListBox, SearchField, Select } from '@heroui/react';
-import type { EventView, TicketSalesState } from '@mela/contracts';
+import { TICKET_SALES_STATES, type EventView } from '@mela/contracts';
+import { useTranslations } from 'next-intl';
 
-import { TICKET_SALES_STATE_LABELS } from '../../lib/labels/ticket-labels';
 import type { BoardTicket } from '../../lib/ticket-timing';
 
 import { BoardSummary, FeeInfo } from './board-header';
@@ -31,6 +31,9 @@ export function BoardToolbar({
   canEdit,
   onAddCategory,
 }: BoardToolbarProps) {
+  const t = useTranslations('tickets');
+  const labels = useTranslations('ticketLabels');
+
   /*
    * Fixed widths put these on two rows on a phone: a 192px search, a 176px select and a 160px
    * button is 528px of controls in 358px of screen. Each gives way by how much it can afford
@@ -43,7 +46,7 @@ export function BoardToolbar({
       <div className="flex min-w-0 flex-col">
         <div className="flex items-center gap-1">
           <Heading level={1} className="text-lg leading-tight">
-            Tickets
+            {t('heading')}
           </Heading>
           <FeeInfo feeMode={feeMode} />
         </div>
@@ -51,19 +54,19 @@ export function BoardToolbar({
       </div>
       <div className="flex w-full items-center gap-2 @medium/board:ml-auto @medium/board:w-auto">
         <SearchField
-          aria-label="Search tickets"
+          aria-label={t('search')}
           className="min-w-32 flex-1 @medium/board:flex-none"
           value={query}
           onChange={onQueryChange}
         >
           <SearchField.Group>
             <SearchField.SearchIcon />
-            <SearchField.Input className="w-full @medium/board:w-48" placeholder="Search tickets" />
+            <SearchField.Input className="w-full @medium/board:w-48" placeholder={t('search')} />
             <SearchField.ClearButton />
           </SearchField.Group>
         </SearchField>
         <Select
-          aria-label="Filter by status"
+          aria-label={t('filterStatus')}
           className="w-36 shrink-0 @medium/board:w-44"
           value={stateFilter}
           onChange={(value) => {
@@ -76,13 +79,13 @@ export function BoardToolbar({
           </Select.Trigger>
           <Select.Popover>
             <ListBox>
-              <ListBox.Item id={SHOWN_BY_DEFAULT} textValue="All tickets">
-                All tickets
+              <ListBox.Item id={SHOWN_BY_DEFAULT} textValue={t('allTickets')}>
+                {t('allTickets')}
                 <ListBox.ItemIndicator />
               </ListBox.Item>
-              {(Object.keys(TICKET_SALES_STATE_LABELS) as TicketSalesState[]).map((state) => (
-                <ListBox.Item key={state} id={state} textValue={TICKET_SALES_STATE_LABELS[state]}>
-                  {TICKET_SALES_STATE_LABELS[state]}
+              {TICKET_SALES_STATES.map((state) => (
+                <ListBox.Item key={state} id={state} textValue={labels(`salesState.${state}`)}>
+                  {labels(`salesState.${state}`)}
                   <ListBox.ItemIndicator />
                 </ListBox.Item>
               ))}
@@ -92,7 +95,7 @@ export function BoardToolbar({
         {canEdit && (
           <Button className="shrink-0" variant="secondary" onPress={onAddCategory}>
             <Plus aria-hidden />
-            <span className="sr-only @medium/board:not-sr-only">Add category</span>
+            <span className="sr-only @medium/board:not-sr-only">{t('addCategory')}</span>
           </Button>
         )}
       </div>

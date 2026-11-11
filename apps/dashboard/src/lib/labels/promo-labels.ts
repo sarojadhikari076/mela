@@ -1,15 +1,11 @@
 import type { PromoCodeView, PromoState } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
+import type { useTranslations } from 'next-intl';
 
 const BASIS_POINTS_PER_PERCENT = 100;
 
-export const PROMO_STATE_LABELS: Record<PromoState, string> = {
-  ACTIVE: 'Active',
-  PAUSED: 'Paused',
-  SCHEDULED: 'Scheduled',
-  ENDED: 'Ended',
-  USED_UP: 'Used up',
-};
+/** The `promoLabels` messages, from `useTranslations` or `getTranslations`, which type alike. */
+export type PromoLabelWords = ReturnType<typeof useTranslations<'promoLabels'>>;
 
 export const PROMO_STATE_COLORS: Record<PromoState, 'default' | 'success' | 'warning' | 'danger'> =
   {
@@ -20,12 +16,12 @@ export const PROMO_STATE_COLORS: Record<PromoState, 'default' | 'success' | 'war
     USED_UP: 'danger',
   };
 
-export function describeDiscount({
-  discountType,
-  value,
-  currency,
-}: Pick<PromoCodeView, 'discountType' | 'value' | 'currency'>): string {
+/** "10% off", or "£2.00 off each ticket", in the account's language; the amount as receipts say it. */
+export function describeDiscount(
+  { discountType, value, currency }: Pick<PromoCodeView, 'discountType' | 'value' | 'currency'>,
+  t: PromoLabelWords,
+): string {
   return discountType === 'PERCENT'
-    ? `${String(value / BASIS_POINTS_PER_PERCENT)}% off`
-    : `${formatMoney({ amountMinor: value, currency })} off each ticket`;
+    ? t('percentOff', { percent: value / BASIS_POINTS_PER_PERCENT })
+    : t('amountOff', { amount: formatMoney({ amountMinor: value, currency }) });
 }

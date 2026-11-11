@@ -1,5 +1,6 @@
 import { listIssuesQuerySchema } from '@mela/contracts';
 import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { IssuesManager } from '../../../../../../components/issues/issues-manager';
 import { withWhen } from '../../../../../../lib/issue-rows';
@@ -8,9 +9,14 @@ import { requireEvent, type EventListRouteProps } from '../../../../../../lib/se
 import { getIssueCounts, getIssues } from '../../../../../../lib/server/session';
 import { ForbiddenSection } from '../../../../../../shared/shell/empty-section';
 
-export const metadata: Metadata = { title: 'Issues · Mela' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('issue');
+
+  return { title: `${t('title')} · Mela` };
+}
 
 export default async function EventIssuesPage({ params, searchParams }: EventListRouteProps) {
+  const [t, language] = await Promise.all([getTranslations('issue'), getLocale()]);
   const { eventSlug } = await params;
   const { organization, event } = await requireEvent(eventSlug, '/issues');
   const eventId = event.id;
@@ -26,9 +32,9 @@ export default async function EventIssuesPage({ params, searchParams }: EventLis
     return (
       <ForbiddenSection
         headingLevel={2}
-        description="Lost property and problems attendees report at this event."
-        emptyTitle="Your role can't see reports"
-        title="Issues"
+        description={t('eventDescription')}
+        emptyTitle={t('forbidden')}
+        title={t('title')}
       />
     );
   }
@@ -39,7 +45,7 @@ export default async function EventIssuesPage({ params, searchParams }: EventLis
       eventId={event.id}
       isFiltered={Boolean(query.q ?? query.kind ?? search.status)}
       organizationId={organization.id}
-      page={withWhen(issues)}
+      page={withWhen(issues, language)}
       showEvent={false}
     />
   );

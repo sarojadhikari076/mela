@@ -1,4 +1,5 @@
 import {
+  DEFAULT_LANGUAGE,
   ISSUE_KIND_LABELS,
   issueReferenceSchema,
   type ReportedIssue,
@@ -102,6 +103,7 @@ export class ReporterIssuesService {
         reporterName: input.name,
         reporterEmail: input.email,
         reporterPhone: input.phone,
+        language: input.language ?? DEFAULT_LANGUAGE,
       };
 
       /**
@@ -122,6 +124,7 @@ export class ReporterIssuesService {
               eventName: event.name,
               issueId: row.id,
               reference: row.reference,
+              issueKind: input.kind,
               kindLabel: ISSUE_KIND_LABELS[input.kind],
               summary: input.summary,
               location: input.location,

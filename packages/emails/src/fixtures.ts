@@ -183,194 +183,252 @@ function buyerFixtures(language: Language): Record<string, () => Promise<Rendere
   };
 }
 
+/** Attendee reports: the reporter's receipt and updates, and the team's urgent notice. */
+function reportFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
+  return {
+    'issue-received': () =>
+      renderIssueReceivedEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Ada',
+        reference: 'IR-7KQ2M9',
+        kindLabel: 'Lost something',
+        summary: 'Blue rucksack with a laptop, left by the main stage bar',
+        eventName: 'Riverside Festival 2027',
+        organiserName: 'Riverside Events',
+        isUrgent: false,
+        url: `${PREVIEW_SITE.webUrl}/issues/IR-7KQ2M9#preview-token`,
+      }),
+    'issue-reply': () =>
+      renderIssueUpdateEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Ada',
+        reference: 'IR-7KQ2M9',
+        eventName: 'Riverside Festival 2027',
+        organiserName: 'Riverside Events',
+        update: 'REPLY',
+        message:
+          'We have a blue rucksack at the information tent by the main gate. Bring your ticket and tell us what’s inside, and we’ll hand it over.',
+        url: `${PREVIEW_SITE.webUrl}/issues/IR-7KQ2M9#preview-token`,
+      }),
+    'issue-resolved': () =>
+      renderIssueUpdateEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Ada',
+        reference: 'IR-7KQ2M9',
+        eventName: 'Riverside Festival 2027',
+        organiserName: 'Riverside Events',
+        update: 'RESOLVED',
+        message: null,
+        url: `${PREVIEW_SITE.webUrl}/issues/IR-7KQ2M9#preview-token`,
+      }),
+    'issue-urgent': () =>
+      renderUrgentIssueEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Sam',
+        organizationName: 'Riverside Events',
+        reference: 'IR-3HV8WD',
+        kindLabel: 'Safety concern',
+        summary: 'Crowd crush near the front barrier at the main stage',
+        location: 'Main stage, front left',
+        eventName: 'Riverside Festival 2027',
+        url: `${PREVIEW_SITE.dashboardUrl}/issues?issue=preview`,
+      }),
+  };
+}
+
+/** A person’s own account: the welcome, passwords, two-step and sign-in methods. */
+function accountFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
+  return {
+    welcome: () => renderWelcomeEmail({ language, site: PREVIEW_SITE, name: 'Alex' }),
+    'password-reset': () =>
+      renderPasswordResetEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        url: `${PREVIEW_SITE.dashboardUrl}/reset-password#token`,
+        minutes: 30,
+      }),
+    'password-changed': () =>
+      renderPasswordChangedEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        resetUrl: `${PREVIEW_SITE.dashboardUrl}/forgot-password`,
+      }),
+    'two-factor-on': () =>
+      renderTwoFactorChangedEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        isEnabled: true,
+        when: '3 Nov 2026, 18:42 GMT',
+      }),
+    'two-factor-off': () =>
+      renderTwoFactorChangedEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        isEnabled: false,
+        when: '3 Nov 2026, 18:42 GMT',
+      }),
+    'sign-in-connected': () =>
+      renderSignInMethodEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        provider: 'google',
+        isConnected: true,
+        when: '3 Nov 2026, 18:42 GMT',
+      }),
+    'sign-in-disconnected': () =>
+      renderSignInMethodEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        provider: 'google',
+        isConnected: false,
+        when: '3 Nov 2026, 18:42 GMT',
+      }),
+  };
+}
+
+/** The team’s notices: invitations, roles, publishing, refunds and payouts. */
+function teamFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
+  return {
+    invitation: () =>
+      renderInvitationEmail({
+        language,
+        site: PREVIEW_SITE,
+        organizationName: 'Riverside Events',
+        inviterName: 'Alex Morgan',
+        role: 'door_staff',
+        url: `${PREVIEW_SITE.dashboardUrl}/invite#token`,
+      }),
+    'role-changed': () =>
+      renderRoleChangedEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Sam',
+        organizationName: 'Riverside Events',
+        before: 'door_staff',
+        after: 'event_manager',
+        changedBy: 'Alex Morgan',
+      }),
+    'removed-from-team': () =>
+      renderRemovedFromTeamEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Sam',
+        organizationName: 'Riverside Events',
+        removedBy: 'Alex Morgan',
+      }),
+    'publish-failed': () =>
+      renderPublishFailedEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        organizationName: 'Riverside Events',
+        eventName: 'Community Picnic',
+        scheduledFor: 'Tue, 3 Nov 2026, 09:00',
+        missing: ['Put at least one ticket on sale', 'Choose a refund policy'],
+        url: `${PREVIEW_SITE.dashboardUrl}/events/community-picnic`,
+      }),
+    'payouts-action-needed': () =>
+      renderPayoutsChangedEmail({
+        language,
+        site: PREVIEW_SITE,
+        url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
+        name: 'Alex',
+        organizationName: 'Riverside Events',
+        before: 'ACTIVE',
+        after: 'ACTION_NEEDED',
+      }),
+    'payouts-active': () =>
+      renderPayoutsChangedEmail({
+        language,
+        site: PREVIEW_SITE,
+        url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
+        name: 'Alex',
+        organizationName: 'Riverside Events',
+        before: 'IN_REVIEW',
+        after: 'ACTIVE',
+      }),
+    'refunds-owed': () =>
+      renderRefundsOwedEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        organizationName: 'Riverside Events',
+        eventName: 'Riverside Festival 2027',
+        orders: 495,
+        amount: '£54,234.17',
+        url: `${PREVIEW_SITE.dashboardUrl}/events/riverside-festival-2027`,
+      }),
+    'payouts-disconnected': () =>
+      renderPayoutsChangedEmail({
+        language,
+        site: PREVIEW_SITE,
+        url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
+        name: 'Alex',
+        organizationName: 'Riverside Events',
+        before: 'ACTIVE',
+        after: 'DISCONNECTED',
+      }),
+  };
+}
+
+/** Mela staff’s notices to the person they acted on. */
+function staffFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
+  return {
+    'platform-organization-suspended': () =>
+      renderOrganizationSuspendedEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        organizationName: 'Riverside Events',
+        reason: 'Chargebacks over the threshold for two months running',
+        supportEmail: SUPPORT_EMAIL,
+      }),
+    'platform-event-taken-down': () =>
+      renderEventTakenDownEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        organizationName: 'Riverside Events',
+        eventName: 'Riverside Festival 2027',
+        reason: 'Reported as a duplicate listing',
+        supportEmail: SUPPORT_EMAIL,
+      }),
+    'platform-account-disabled': () =>
+      renderAccountDisabledEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        reason: 'Signed up to resell tickets at a markup',
+        supportEmail: SUPPORT_EMAIL,
+      }),
+    'platform-two-factor-reset': () =>
+      renderTwoFactorResetEmail({
+        language,
+        site: PREVIEW_SITE,
+        name: 'Alex',
+        reason: 'Identity checked on a call, phone and backup codes lost',
+        supportEmail: SUPPORT_EMAIL,
+      }),
+  };
+}
+
 export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
-  'issue-received': () =>
-    renderIssueReceivedEmail({
-      site: PREVIEW_SITE,
-      name: 'Ada',
-      reference: 'IR-7KQ2M9',
-      kindLabel: 'Lost something',
-      summary: 'Blue rucksack with a laptop, left by the main stage bar',
-      eventName: 'Riverside Festival 2027',
-      organiserName: 'Riverside Events',
-      isUrgent: false,
-      url: `${PREVIEW_SITE.webUrl}/issues/IR-7KQ2M9#preview-token`,
-    }),
-  'issue-reply': () =>
-    renderIssueUpdateEmail({
-      site: PREVIEW_SITE,
-      name: 'Ada',
-      reference: 'IR-7KQ2M9',
-      eventName: 'Riverside Festival 2027',
-      organiserName: 'Riverside Events',
-      update: 'REPLY',
-      message:
-        'We have a blue rucksack at the information tent by the main gate. Bring your ticket and tell us what’s inside, and we’ll hand it over.',
-      url: `${PREVIEW_SITE.webUrl}/issues/IR-7KQ2M9#preview-token`,
-    }),
-  'issue-resolved': () =>
-    renderIssueUpdateEmail({
-      site: PREVIEW_SITE,
-      name: 'Ada',
-      reference: 'IR-7KQ2M9',
-      eventName: 'Riverside Festival 2027',
-      organiserName: 'Riverside Events',
-      update: 'RESOLVED',
-      message: null,
-      url: `${PREVIEW_SITE.webUrl}/issues/IR-7KQ2M9#preview-token`,
-    }),
-  'issue-urgent': () =>
-    renderUrgentIssueEmail({
-      site: PREVIEW_SITE,
-      name: 'Sam',
-      organizationName: 'Riverside Events',
-      reference: 'IR-3HV8WD',
-      kindLabel: 'Safety concern',
-      summary: 'Crowd crush near the front barrier at the main stage',
-      location: 'Main stage, front left',
-      eventName: 'Riverside Festival 2027',
-      url: `${PREVIEW_SITE.dashboardUrl}/issues?issue=preview`,
-    }),
+  ...reportFixtures('en'),
+  ...accountFixtures('en'),
+  ...teamFixtures('en'),
+  ...staffFixtures('en'),
   ...buyerFixtures('en'),
-  welcome: () => renderWelcomeEmail({ site: PREVIEW_SITE, name: 'Alex' }),
-  'password-reset': () =>
-    renderPasswordResetEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      url: `${PREVIEW_SITE.dashboardUrl}/reset-password#token`,
-      minutes: 30,
-    }),
-  'password-changed': () =>
-    renderPasswordChangedEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      resetUrl: `${PREVIEW_SITE.dashboardUrl}/forgot-password`,
-    }),
-  'two-factor-on': () =>
-    renderTwoFactorChangedEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      isEnabled: true,
-      when: '3 Nov 2026, 18:42 GMT',
-    }),
-  'two-factor-off': () =>
-    renderTwoFactorChangedEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      isEnabled: false,
-      when: '3 Nov 2026, 18:42 GMT',
-    }),
-  'sign-in-connected': () =>
-    renderSignInMethodEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      provider: 'google',
-      isConnected: true,
-      when: '3 Nov 2026, 18:42 GMT',
-    }),
-  'sign-in-disconnected': () =>
-    renderSignInMethodEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      provider: 'google',
-      isConnected: false,
-      when: '3 Nov 2026, 18:42 GMT',
-    }),
-  invitation: () =>
-    renderInvitationEmail({
-      site: PREVIEW_SITE,
-      organizationName: 'Riverside Events',
-      inviterName: 'Alex Morgan',
-      role: 'door_staff',
-      url: `${PREVIEW_SITE.dashboardUrl}/invite#token`,
-    }),
-  'role-changed': () =>
-    renderRoleChangedEmail({
-      site: PREVIEW_SITE,
-      name: 'Sam',
-      organizationName: 'Riverside Events',
-      before: 'door_staff',
-      after: 'event_manager',
-      changedBy: 'Alex Morgan',
-    }),
-  'removed-from-team': () =>
-    renderRemovedFromTeamEmail({
-      site: PREVIEW_SITE,
-      name: 'Sam',
-      organizationName: 'Riverside Events',
-      removedBy: 'Alex Morgan',
-    }),
-  'publish-failed': () =>
-    renderPublishFailedEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      organizationName: 'Riverside Events',
-      eventName: 'Community Picnic',
-      scheduledFor: 'Tue, 3 Nov 2026, 09:00',
-      missing: ['Put at least one ticket on sale', 'Choose a refund policy'],
-      url: `${PREVIEW_SITE.dashboardUrl}/events/community-picnic`,
-    }),
-  'payouts-action-needed': () =>
-    renderPayoutsChangedEmail({
-      site: PREVIEW_SITE,
-      url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
-      name: 'Alex',
-      organizationName: 'Riverside Events',
-      before: 'ACTIVE',
-      after: 'ACTION_NEEDED',
-    }),
-  'payouts-active': () =>
-    renderPayoutsChangedEmail({
-      site: PREVIEW_SITE,
-      url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
-      name: 'Alex',
-      organizationName: 'Riverside Events',
-      before: 'IN_REVIEW',
-      after: 'ACTIVE',
-    }),
-  'refunds-owed': () =>
-    renderRefundsOwedEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      organizationName: 'Riverside Events',
-      eventName: 'Riverside Festival 2027',
-      orders: 495,
-      amount: '£54,234.17',
-      url: `${PREVIEW_SITE.dashboardUrl}/events/riverside-festival-2027`,
-    }),
-  'payouts-disconnected': () =>
-    renderPayoutsChangedEmail({
-      site: PREVIEW_SITE,
-      url: `${PREVIEW_SITE.dashboardUrl}/settings?tab=payouts`,
-      name: 'Alex',
-      organizationName: 'Riverside Events',
-      before: 'ACTIVE',
-      after: 'DISCONNECTED',
-    }),
-  'platform-organization-suspended': () =>
-    renderOrganizationSuspendedEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      organizationName: 'Riverside Events',
-      reason: 'Chargebacks over the threshold for two months running',
-      supportEmail: SUPPORT_EMAIL,
-    }),
-  'platform-event-taken-down': () =>
-    renderEventTakenDownEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      organizationName: 'Riverside Events',
-      eventName: 'Riverside Festival 2027',
-      reason: 'Reported as a duplicate listing',
-      supportEmail: SUPPORT_EMAIL,
-    }),
-  'platform-account-disabled': () =>
-    renderAccountDisabledEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      reason: 'Signed up to resell tickets at a markup',
-      supportEmail: SUPPORT_EMAIL,
-    }),
+  // To Mela's own support inbox, which reads English, so it has no Nepali preview.
   'refund-by-hand': () =>
     renderRefundByHandEmail({
       site: PREVIEW_SITE,
@@ -382,14 +440,13 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       checkoutId: '0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b',
       reason: 'SOLD_OUT',
     }),
-  'platform-two-factor-reset': () =>
-    renderTwoFactorResetEmail({
-      site: PREVIEW_SITE,
-      name: 'Alex',
-      reason: 'Identity checked on a call, phone and backup codes lost',
-      supportEmail: SUPPORT_EMAIL,
-    }),
 };
 
-/** The buyer's emails in Nepali (decision 440), previewed beside the English as `ne-*`. */
-export const NEPALI_FIXTURES: Record<string, () => Promise<RenderedEmail>> = buyerFixtures('ne');
+/** Every email in Nepali (decisions 440 and 442), previewed beside the English as `ne-*`. */
+export const NEPALI_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
+  ...reportFixtures('ne'),
+  ...accountFixtures('ne'),
+  ...teamFixtures('ne'),
+  ...staffFixtures('ne'),
+  ...buyerFixtures('ne'),
+};

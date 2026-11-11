@@ -9,6 +9,12 @@ export type Language = (typeof LANGUAGES)[number];
 
 export const DEFAULT_LANGUAGE: Language = 'en';
 
+/**
+ * Where the dashboard keeps the language chosen before signing in. The API reads it once, when an
+ * account is made, so someone who signs up on the Nepali sign-in page starts in Nepali (442).
+ */
+export const LANGUAGE_COOKIE = 'mela_language';
+
 const isLanguage = (value: string): value is Language =>
   (LANGUAGES as readonly string[]).includes(value);
 

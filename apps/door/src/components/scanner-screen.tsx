@@ -2,10 +2,11 @@
 
 import { ArrowLeft, ChartColumn, CloudSlash, Magnifier, QrCode } from '@gravity-ui/icons';
 import { Button, Chip, Heading, Paragraph, Tabs } from '@heroui/react';
-import type { ScanResult } from '@mela/contracts';
-import { formatTime } from '@mela/i18n';
+import { languageOf, type ScanResult } from '@mela/contracts';
+import { formatTimeIn } from '@mela/i18n';
 import { IconButton } from '@mela/ui';
 import { useCallback, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'use-intl';
 
 import { arrivals } from '../lib/door-state';
 import { useDoorEvent, type ScanAnswer, type ScanInput } from '../lib/use-door-event';
@@ -25,9 +26,9 @@ const SAME_CODE_MS = 4000;
 type Tab = 'scan' | 'search' | 'stats';
 
 const TABS = [
-  { id: 'scan', label: 'Scan', icon: QrCode },
-  { id: 'search', label: 'Search', icon: Magnifier },
-  { id: 'stats', label: 'Stats', icon: ChartColumn },
+  { id: 'scan', icon: QrCode },
+  { id: 'search', icon: Magnifier },
+  { id: 'stats', icon: ChartColumn },
 ] as const;
 
 type Shown = { result: ScanResult; isOffline: boolean };
@@ -47,6 +48,8 @@ export function ScannerScreen({
   onBack,
   onSessionEnded,
 }: ScannerScreenProps) {
+  const t = useTranslations('scanner');
+  const language = languageOf(useLocale());
   const door = useDoorEvent({
     organizationId: event.organizationId,
     eventId: event.id,
@@ -67,7 +70,7 @@ export function ScannerScreen({
     setShown(null);
   }, []);
 
-  const answer = useCallback((reply: ScanAnswer) => {
+  function answer(reply: ScanAnswer) {
     if (reply.kind === 'problem') {
       setProblem(reply.message);
       signalScan(false);
@@ -84,7 +87,7 @@ export function ScannerScreen({
         setShown(null);
       }, ADMITTED_SHOWS_MS);
     }
-  }, []);
+  }
 
   async function check(input: ScanInput) {
     setIsChecking(true);
@@ -94,7 +97,7 @@ export function ScannerScreen({
     try {
       answer(await door.scan(input, gateId));
     } catch {
-      answer({ kind: 'problem', message: 'That scan didn’t work. Try it again.' });
+      answer({ kind: 'problem', message: t('failed') });
     } finally {
       setIsChecking(false);
     }
@@ -117,11 +120,9 @@ export function ScannerScreen({
         className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center"
         id="main"
       >
-        <Paragraph className="text-lg">
-          You’ve been taken off {event.name}, so its tickets have been removed from this phone.
-        </Paragraph>
+        <Paragraph className="text-lg">{t('removed', { event: event.name })}</Paragraph>
         <Button variant="secondary" onPress={onBack}>
-          Choose another event
+          {t('chooseAnother')}
         </Button>
       </main>
     );
@@ -131,13 +132,12 @@ export function ScannerScreen({
   const needsSignal =
     status === 'unavailable' && !state ? (
       <Paragraph className="flex flex-1 items-center justify-center p-6 text-center text-lg">
-        This phone needs signal once, to fetch the tickets for {event.name}. After that it can scan
-        without it.
+        {t('needsSignal', { event: event.name })}
       </Paragraph>
     ) : null;
   const gettingList = (
     <Paragraph className="flex flex-1 items-center justify-center p-6">
-      Getting the guest list…
+      {t('gettingList')}
     </Paragraph>
   );
 
@@ -153,7 +153,7 @@ export function ScannerScreen({
           <IconButton
             icon={ArrowLeft}
             iconClassName="size-6"
-            label="Choose another event"
+            label={t('chooseAnother')}
             size="lg"
             variant="ghost"
             onPress={onBack}
@@ -170,11 +170,11 @@ export function ScannerScreen({
           </div>
           {counts && (
             <Paragraph size="sm" className="shrink-0 tabular-nums">
-              <span className="sr-only">Let in so far: </span>
-              {Math.max(door.serverStats?.admitted ?? 0, counts.admitted).toLocaleString(
-                'en-GB',
-              )}{' '}
-              of {counts.total.toLocaleString('en-GB')}
+              <span className="sr-only">{t('letInSoFar')}</span>
+              {t('headerCount', {
+                admitted: Math.max(door.serverStats?.admitted ?? 0, counts.admitted),
+                total: counts.total,
+              })}
             </Paragraph>
           )}
         </header>
@@ -188,11 +188,13 @@ export function ScannerScreen({
           {!isOnline && <CloudSlash aria-hidden />}
           {isOnline
             ? door.lastSyncAt
-              ? `Online. Up to date at ${formatTime(door.lastSyncAt, { timeZone: event.timezone })}`
-              : 'Online'
-            : `No signal. Checking tickets on this phone${
-                state && state.queue.length > 0 ? `, ${String(state.queue.length)} to send` : ''
-              }.`}
+              ? t('onlineSynced', {
+                  time: formatTimeIn(door.lastSyncAt, { timeZone: event.timezone, language }),
+                })
+              : t('online')
+            : state && state.queue.length > 0
+              ? t('offlineQueued', { count: state.queue.length })
+              : t('offline')}
         </Paragraph>
 
         {problem && (
@@ -253,11 +255,11 @@ export function ScannerScreen({
 
           {/* At the bottom, where a thumb reaches them, and big enough for gloves. */}
           <Tabs.ListContainer className="pb-[env(safe-area-inset-bottom)]">
-            <Tabs.List aria-label="Scanner" className="w-full">
-              {TABS.map(({ id, label, icon: Icon }) => (
+            <Tabs.List aria-label={t('tabsLabel')} className="w-full">
+              {TABS.map(({ id, icon: Icon }) => (
                 <Tabs.Tab key={id} className="h-16 flex-1 gap-2 text-lg font-semibold" id={id}>
                   <Icon aria-hidden />
-                  {label}
+                  {t(id)}
                   {id === 'stats' && state && state.conflicts.length > 0 && (
                     <Chip color="warning" size="sm">
                       {state.conflicts.length}
