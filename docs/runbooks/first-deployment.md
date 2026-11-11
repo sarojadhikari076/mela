@@ -156,7 +156,7 @@ things to set are the root directory and the environment variables.
 |---|---|---|
 | web (storefront) | `apps/web` | `API_URL`, `WEB_URL`, `DASHBOARD_URL`, `STORAGE_PUBLIC_URL`, `LEGAL_*`, `TURNSTILE_SITE_KEY`, `SENTRY_DSN` |
 | dashboard | `apps/dashboard` | `API_URL`, `WEB_URL`, `DOOR_URL`, **`STORAGE_PUBLIC_URL`**, **`STORAGE_ENDPOINT`**, `SENTRY_DSN` |
-| door | `apps/door` | `API_URL`, `SENTRY_DSN` |
+| door | `apps/door` | `API_URL`, `DOOR_URL`, `SENTRY_DSN` |
 
 **The dashboard needs both storage variables, and the symptoms are not obvious.** `src/proxy.ts`
 builds the Content Security Policy from them: `STORAGE_PUBLIC_URL` goes into `img-src`, so without
@@ -164,6 +164,11 @@ it **every event cover is blocked by the browser while the storefront shows the 
 perfectly**; `STORAGE_ENDPOINT` goes into `connect-src`, so without it an image upload fails,
 because uploads go straight from the browser to storage. Neither produces a server error — the
 image is simply absent and the console says CSP.
+
+**Each app's policy asks the browser to upgrade insecure requests only when the app's own address
+is HTTPS** (decision 424): `WEB_URL` on the storefront, `DOOR_URL` on the door app, and the
+request's own scheme on the dashboard. A door project without `DOOR_URL` still works; its policy
+just leaves the upgrade out, which costs nothing while every request it makes is to itself.
 
 A quicker way to find the next one: compare `grep -rhoE "process\.env\.[A-Z_]+" apps/<app>/src`
 against the project's variables. That is how `WEB_URL` and `DOOR_URL` turned up missing on the

@@ -33,6 +33,8 @@ import { useEffect, useRef } from 'react';
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const SCRIPT_ID = 'cf-turnstile';
 const POLL_MS = 50;
+/** A blocked or failed script never defines the API, so the wait ends, as the API's own would. */
+const GIVE_UP_MS = 15_000;
 
 type TurnstileOptions = {
   sitekey: string;
@@ -54,22 +56,51 @@ declare global {
   var turnstile: TurnstileApi | undefined;
 }
 
-/** Resolves once the API is on the window, loading the script on the first caller. */
-function turnstileApi(): Promise<TurnstileApi> {
-  if (!document.getElementById(SCRIPT_ID)) {
-    const script = document.createElement('script');
+/**
+ * Resolves with the API once it is on the window, loading the script on the first caller, or with
+ * null if the script fails, takes too long, or the caller stops waiting. A failed script is taken
+ * off the page, so the next caller loads it afresh.
+ */
+function turnstileApi(isWanted: () => boolean): Promise<TurnstileApi | null> {
+  let script = document.getElementById(SCRIPT_ID);
 
-    script.id = SCRIPT_ID;
-    script.src = SCRIPT_URL;
-    script.async = true;
-    document.head.append(script);
+  if (!script) {
+    const added = document.createElement('script');
+
+    added.id = SCRIPT_ID;
+    added.src = SCRIPT_URL;
+    added.async = true;
+    document.head.append(added);
+    script = added;
   }
 
-  return new Promise<TurnstileApi>((resolve) => {
+  const loading = script;
+  const deadline = performance.now() + GIVE_UP_MS;
+  let hasFailed = false;
+
+  loading.addEventListener(
+    'error',
+    () => {
+      hasFailed = true;
+    },
+    { once: true },
+  );
+
+  return new Promise<TurnstileApi | null>((resolve) => {
     const check = () => {
       if (globalThis.turnstile) {
         resolve(globalThis.turnstile);
+        return;
+      }
 
+      if (hasFailed || performance.now() > deadline) {
+        loading.remove();
+        resolve(null);
+        return;
+      }
+
+      if (!isWanted()) {
+        resolve(null);
         return;
       }
 
@@ -109,8 +140,14 @@ export function BotCheck({ siteKey, onToken, resetRef }: BotCheckProps) {
     let widgetId: string | null = null;
     let isGone = false;
 
-    void turnstileApi().then((api) => {
+    void turnstileApi(() => !isGone).then((api) => {
       if (isGone) {
+        return;
+      }
+
+      // No widget, so no token: the API refuses the purchase in its own words.
+      if (!api) {
+        latest.current(null);
         return;
       }
 

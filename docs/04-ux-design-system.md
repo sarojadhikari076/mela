@@ -28,15 +28,15 @@ Mela should feel like a well-made physical ticket: tactile, confident and a litt
 | Personality | Dark, confident, music-first. The artwork brings the colour |
 | Base palette | The Netflix preset's neutrals, with no tint: `oklch(12%)` background and `oklch(21%)` surfaces in dark, `oklch(97%)` and white in light |
 | Primary action | Red `oklch(58.14% 0.2349 27.99)` with white text, at 4.67:1. It's the only accent, so red never means "fine" or "ready": those states are neutral or green |
-| Display type | Archivo at full width and weight, uppercase, on `h1` and `h2`. It's the closest free match to Shotgun's paid Monument Extended |
+| Display type | Archivo at full width and weight, uppercase, on `h1` and `h2`. It's the closest free match to Shotgun's paid Monument Extended. Every app that draws the Stage theme loads the font's width axis (decision 423). A section's or card's heading under it takes `plain-heading`, which sets it in the body face |
 | Body type | Space Grotesk |
 | Numbers | Tabular figures in all prices and tables |
 | Corners | `--radius` and `--field-radius` of `0.125rem`, which makes buttons and cards 6px and fields 2px, as the theme builder shows them |
 | Elevation | Surface steps and thin borders, with shadows reserved for overlays |
 | Imagery | Organiser artwork, beside the title on desktop and below it on phones |
 | Fields | The preset's own: no border, and a fill. On anything raised (cards, drawers, dialogs, tables) they take `--default`, the fill of HeroUI's secondary variant, through tokens, so no field sets a variant. They're 36px beside a 36px button, and 40px below `md`, where buttons are |
-| Links | `TextLink` inside a sentence or as a row's name, taking its size and weight from what's around it. `ActionLink` in a panel's header: small, muted, with a chevron, so it never competes with the heading. `BackLink` above a page's title |
-| Icons | Gravity UI icons on every button with a verb, every menu item and every tab. Icon-only buttons have an `aria-label` and a tooltip |
+| Links | `TextLink` inside a sentence or as a row's name, taking its size and weight from what's around it; elsewhere, the same look is the `text-link` utility. `ActionLink` in a panel's header: small, muted, with a chevron, so it never competes with the heading. `BackLink` above a page's title |
+| Icons | Gravity UI icons on every button with a verb, every menu item and every tab. An icon-only button is `IconButton`, whose label is its accessible name and its tooltip. A button that waits on the server is `PendingButton`, whose icon becomes the spinner. A row's spare actions are a `RowMenu`. A bin means delete: archiving has its own icon |
 | Page glow | The artwork blurred by 64px, behind the top 480px of the page and fading into the background |
 | Signature motif | The ticket stub, on issued tickets only |
 | Payment form | Stripe's Payment Element on its `night` appearance, matched to these tokens |
@@ -383,7 +383,7 @@ HeroUI's Command, DataGrid and Filters components are paid Pro items, so we buil
 
 An order opens in a drawer over its list, at `?order=`, with no page of its own. A question that comes with a ticket sits under that ticket, once per item, and extras appear under the tickets once one that offers them is chosen.
 
-A drawer's whole-form errors sit in its footer above the save button, because a long form can scroll its top out of view. In a long editor, a failed save also says there to check the fields marked in red, because a field's own message can land just out of view.
+A drawer's whole-form errors sit in its footer above the save button, because a long form can scroll its top out of view. Its Cancel closes through `SheetClose`, so it animates out like every other way out. When a drawer, panel or step replaces its own view, `useFocusOnChange` takes focus to the new heading. In a long editor, a failed save also says there to check the fields marked in red, because a field's own message can land just out of view.
 
 Event times are entered as wall-clock time in the event's timezone and stored in UTC. Use HeroUI's Autocomplete for long pick-lists, not ComboBox, whose popover closed unpredictably inside the event form.
 

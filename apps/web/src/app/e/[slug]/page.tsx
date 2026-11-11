@@ -190,10 +190,7 @@ export default async function PublicEventPage({ params }: Props) {
         className="mx-auto flex w-full max-w-site flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-8"
       >
         <div className="flex flex-col gap-0.5">
-          <Heading
-            level={2}
-            className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]"
-          >
+          <Heading level={2} className="text-base font-semibold plain-heading">
             Lost something, or need help?
           </Heading>
           <Paragraph size="sm" className="text-muted">

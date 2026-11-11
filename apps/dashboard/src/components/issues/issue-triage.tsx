@@ -7,7 +7,7 @@ import {
   TriangleExclamation,
   Xmark,
 } from '@gravity-ui/icons';
-import { Button, Label, ListBox, Select, Spinner } from '@heroui/react';
+import { Button, Label, ListBox, Select } from '@heroui/react';
 import { attempt, issuesControllerUpdate } from '@mela/api-client';
 import {
   issueDetailSchema,
@@ -17,7 +17,7 @@ import {
   type IssueSummary,
   type UpdateIssue,
 } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { Problem, PendingButton } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -98,20 +98,16 @@ export function Triage({ issue, organizationId, assignees, candidates, onChange 
           const Icon = ACTION_ICONS[to];
 
           return (
-            <Button
+            <PendingButton
+              icon={Icon}
               key={to}
               isPending={pending === to}
               size="sm"
               variant={to === 'RESOLVED' ? 'primary' : 'secondary'}
               onPress={() => void update({ status: to }, to)}
             >
-              {({ isPending }) => (
-                <>
-                  {isPending ? <Spinner color="current" size="sm" /> : <Icon aria-hidden />}
-                  {label}
-                </>
-              )}
-            </Button>
+              {label}
+            </PendingButton>
           );
         })}
         <Button

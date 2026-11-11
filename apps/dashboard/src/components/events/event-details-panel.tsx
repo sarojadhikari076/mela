@@ -50,7 +50,7 @@ export function EventDetailsPanel({
         <Fact label="Web address">
           {event.status === 'PUBLISHED' || event.status === 'CANCELLED' ? (
             <Link
-              className="break-all underline decoration-muted/50 hover:decoration-current"
+              className="break-all text-link"
               href={`${webUrl}/e/${event.slug}`}
               rel="noreferrer"
               target="_blank"

@@ -1,14 +1,14 @@
 'use client';
 
 import { Envelope, Key, Pencil } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
+import { Button, Form, Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   changePasswordSchema,
   PASSWORD_MIN_LENGTH,
   type ChangePasswordInput,
 } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, useFocusOnChange, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -87,14 +87,9 @@ function ChangePasswordForm({ onDone }: ChangePasswordFormProps) {
         changed.
       </Paragraph>
       <div className="flex gap-2">
-        <Button isPending={formState.isSubmitting} type="submit">
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <Key aria-hidden />}
-              Change password
-            </>
-          )}
-        </Button>
+        <PendingButton icon={Key} isPending={formState.isSubmitting} type="submit">
+          Change password
+        </PendingButton>
         <Button variant="ghost" onPress={onDone}>
           Cancel
         </Button>
@@ -145,20 +140,16 @@ function AddPassword({ email }: AddPasswordProps) {
         You sign in with Google or Apple, so there’s no password yet. Add one to sign in without
         them. We email a link to {email} first, to check it’s you.
       </Paragraph>
-      <Button
+      <PendingButton
+        icon={Envelope}
         className="self-start"
         isPending={state === 'sending'}
         size="sm"
         variant="secondary"
         onPress={() => void send()}
       >
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <Envelope aria-hidden />}
-            Email me a link
-          </>
-        )}
-      </Button>
+        Email me a link
+      </PendingButton>
     </div>
   );
 }
@@ -167,9 +158,11 @@ export type PasswordPanelProps = { email: string; hasPassword: boolean };
 
 export function PasswordPanel({ email, hasPassword }: PasswordPanelProps) {
   const [isChanging, setIsChanging] = useState(false);
+  const heading = useFocusOnChange(isChanging);
 
   return (
     <Panel
+      headingRef={heading}
       title="Password"
       description={hasPassword ? 'Change it here if you think someone else knows it.' : undefined}
       action={

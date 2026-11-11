@@ -7,13 +7,11 @@ import {
   AlertIndicator,
   AlertRoot,
   AlertTitle,
-  Button,
   Form,
-  Spinner,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { forgotPasswordSchema, type ForgotPasswordInput } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -77,14 +75,9 @@ export function ForgotPasswordForm() {
         type="email"
         autoComplete="email"
       />
-      <Button fullWidth type="submit" isPending={formState.isSubmitting}>
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <Envelope aria-hidden />}
-            Send reset link
-          </>
-        )}
-      </Button>
+      <PendingButton icon={Envelope} fullWidth type="submit" isPending={formState.isSubmitting}>
+        Send reset link
+      </PendingButton>
     </Form>
   );
 }

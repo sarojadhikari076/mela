@@ -5,7 +5,6 @@ import {
   BadgeAnchor,
   BadgeLabel,
   BadgeRoot,
-  Button,
   EmptyStateRoot,
   Paragraph,
   PopoverContent,
@@ -15,6 +14,7 @@ import {
   ScrollShadow,
 } from '@heroui/react';
 import type { AttentionItem, IssueCounts } from '@mela/contracts';
+import { IconButton } from '@mela/ui';
 import NextLink from 'next/link';
 import { useState } from 'react';
 
@@ -54,9 +54,7 @@ export function NotificationsMenu({ items, issues }: NotificationsMenuProps) {
   return (
     <PopoverRoot isOpen={isOpen} onOpenChange={setIsOpen}>
       <BadgeAnchor>
-        <Button isIconOnly aria-label={label} size="sm" variant="ghost">
-          <Bell aria-hidden />
-        </Button>
+        <IconButton icon={Bell} label={label} size="sm" variant="ghost" />
         {count > 0 && (
           <BadgeRoot color="danger" size="sm">
             <BadgeLabel>{count > 9 ? '9+' : count}</BadgeLabel>

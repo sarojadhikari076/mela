@@ -1,19 +1,9 @@
 'use client';
 
 import { ArrowRight } from '@gravity-ui/icons';
-import {
-  Button,
-  FieldError,
-  Form,
-  Heading,
-  Input,
-  Label,
-  Paragraph,
-  Spinner,
-  TextField,
-} from '@heroui/react';
+import { FieldError, Form, Heading, Input, Label, Paragraph, TextField } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Logo } from '@mela/ui';
+import { Logo, PendingButton } from '@mela/ui';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -78,7 +68,7 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
         <Heading level={1} className="text-3xl font-bold">
           Door scanner
         </Heading>
-        <Paragraph className="text-neutral-300">
+        <Paragraph className="text-muted">
           Sign in with your Mela account. You’ll see the events you’ve been put on.
         </Paragraph>
       </div>
@@ -88,12 +78,15 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
         onSubmit={(event) => void submit(event)}
       >
         {problem && (
-          <Paragraph className="rounded-lg bg-red-900/60 p-3" role="alert">
+          <Paragraph
+            className="rounded-lg bg-danger-soft p-3 text-danger-soft-foreground"
+            role="alert"
+          >
             {problem}
           </Paragraph>
         )}
         {needsCode && (
-          <Paragraph className="text-neutral-300">
+          <Paragraph className="text-muted">
             Open your authenticator app and enter the code for Mela.
           </Paragraph>
         )}
@@ -125,14 +118,15 @@ export function SignInScreen({ reason, onSignIn }: SignInScreenProps) {
             )}
           />
         ))}
-        <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <ArrowRight aria-hidden />}
-              {needsCode ? 'Verify' : 'Sign in'}
-            </>
-          )}
-        </Button>
+        <PendingButton
+          icon={ArrowRight}
+          fullWidth
+          isPending={formState.isSubmitting}
+          size="lg"
+          type="submit"
+        >
+          {needsCode ? 'Verify' : 'Sign in'}
+        </PendingButton>
       </Form>
     </main>
   );

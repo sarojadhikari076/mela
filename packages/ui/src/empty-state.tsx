@@ -68,9 +68,7 @@ export function EmptyState({
         </span>
       )}
       <div className="flex max-w-md flex-col gap-1">
-        <Heading className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]">
-          {title}
-        </Heading>
+        <Heading className="text-base font-semibold plain-heading">{title}</Heading>
         {children && (
           <Paragraph size="sm" className="text-balance text-muted">
             {children}

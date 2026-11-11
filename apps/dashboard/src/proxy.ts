@@ -12,9 +12,10 @@ export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const policy = contentSecurityPolicy({
     nonce,
-    // Image uploads go straight to storage, so its endpoint is reached as well as the API.
-    connect: originsOf(process.env.API_URL, process.env.STORAGE_ENDPOINT),
+    // Image uploads go straight to storage, the one origin the browser reaches besides this one.
+    connect: originsOf(process.env.STORAGE_ENDPOINT),
     images: originsOf(process.env.STORAGE_PUBLIC_URL),
+    isSecure: request.nextUrl.protocol === 'https:',
     isDevelopment: process.env.NODE_ENV === 'development',
   });
   const headers = new Headers(request.headers);
@@ -27,8 +28,6 @@ export function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers } });
 
   response.headers.set('Content-Security-Policy', policy);
-  response.headers.set('X-Content-Type-Options', 'nosniff');
-  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   return response;
 }

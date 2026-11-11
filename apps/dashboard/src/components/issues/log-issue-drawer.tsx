@@ -5,6 +5,7 @@ import {
   Form,
   Paragraph,
   SheetBody,
+  SheetClose,
   SheetFooter,
   SheetHeader,
   SheetHeading,
@@ -94,16 +95,20 @@ export function LogIssueDrawer({ organizationId, eventId, onClose, onSaved }: Lo
           <FormTextField control={control} label="Item" name="item" />
           <FormTextField control={control} label="Where" name="location" />
           <FormTextField multiline control={control} label="Details" name="details" />
-          {problem && <Problem message={problem} />}
         </Form>
       </SheetBody>
-      <SheetFooter>
-        <Button variant="tertiary" onPress={onClose}>
-          Cancel
-        </Button>
-        <Button form={FORM_ID} isPending={isSubmitting} type="submit">
-          Log it
-        </Button>
+      <SheetFooter className="flex-col items-stretch">
+        {/* Above the buttons, because a long form can scroll its top out of view (doc 04). */}
+        {problem && <Problem message={problem} />}
+        <div className="flex justify-end gap-2">
+          {/* Through the sheet's own close, so Cancel animates out like every other way out. */}
+          <SheetClose>
+            <Button variant="tertiary">Cancel</Button>
+          </SheetClose>
+          <Button form={FORM_ID} isPending={isSubmitting} type="submit">
+            Log it
+          </Button>
+        </div>
       </SheetFooter>
     </SheetPanel>
   );

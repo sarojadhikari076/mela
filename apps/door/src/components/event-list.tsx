@@ -30,19 +30,23 @@ export function EventList({ user, events, problem, onChoose, onSignOut }: EventL
         <Heading level={1} className="text-2xl font-bold">
           Which event are you scanning?
         </Heading>
-        <Paragraph size="sm" className="text-neutral-300">
+        <Paragraph size="sm" className="text-muted">
           Signed in as {user.email}
         </Paragraph>
       </div>
       {problem && (
-        <Paragraph size="sm" className="rounded-lg bg-amber-900/60 p-3" role="status">
+        <Paragraph
+          size="sm"
+          className="rounded-lg bg-warning-soft p-3 text-warning-soft-foreground"
+          role="status"
+        >
           {problem}
         </Paragraph>
       )}
       {events === null ? (
         <Spinner aria-label="Loading your events" />
       ) : events.length === 0 ? (
-        <Paragraph className="text-neutral-300">
+        <Paragraph className="text-muted">
           You haven’t been put on any live event. Ask the organiser to add you on the event’s Door
           page.
         </Paragraph>
@@ -61,11 +65,11 @@ export function EventList({ user, events, problem, onChoose, onSignOut }: EventL
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="text-lg font-semibold">{event.name}</span>
-                  <span className="text-sm text-neutral-300">
+                  <span className="text-sm text-muted">
                     {formatLongDate(event.startsAt, { timeZone: event.timezone })},{' '}
                     {formatTime(event.startsAt, { timeZone: event.timezone })} · {event.venueName}
                   </span>
-                  <span className="text-xs text-neutral-400">{event.organizationName}</span>
+                  <span className="text-xs text-muted">{event.organizationName}</span>
                 </span>
                 <ChevronRight aria-hidden className="shrink-0" />
               </Button>

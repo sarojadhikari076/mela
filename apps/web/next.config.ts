@@ -4,6 +4,7 @@ import { loadEnvFile } from 'node:process';
 
 import {
   contentSecurityPolicy,
+  isHttps,
   originsOf,
   securityHeaders,
 } from '@mela/ui/content-security-policy';
@@ -57,10 +58,11 @@ const TURNSTILE = process.env.TURNSTILE_SITE_KEY ? ['https://challenges.cloudfla
 
 // No nonce, because event pages are cached for everyone (doc 14, decisions 118 and 280).
 const policy = contentSecurityPolicy({
-  connect: [...originsOf(process.env.API_URL), 'https://api.stripe.com'],
+  connect: ['https://api.stripe.com'],
   images: [...originsOf(process.env.STORAGE_PUBLIC_URL), 'https://*.stripe.com'],
   scripts: [...STRIPE_SCRIPTS, ...TURNSTILE],
   frames: [...STRIPE_FRAMES, ...TURNSTILE],
+  isSecure: isHttps(process.env.WEB_URL),
   isDevelopment: process.env.NODE_ENV === 'development',
 });
 

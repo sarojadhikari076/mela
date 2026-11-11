@@ -1,23 +1,7 @@
 'use client';
 
-import {
-  ArrowUturnCcwLeft,
-  CircleCheck,
-  CircleXmark,
-  Ellipsis,
-  Eye,
-  StopFill,
-} from '@gravity-ui/icons';
-import {
-  Button,
-  DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
-  DropdownSection,
-  Label,
-  toast,
-} from '@heroui/react';
+import { ArrowUturnCcwLeft, CircleCheck, CircleXmark, Eye, StopFill } from '@gravity-ui/icons';
+import { DropdownItem, DropdownSection, Label, toast } from '@heroui/react';
 import {
   platformEventsControllerDecide,
   platformEventsControllerRestore,
@@ -28,6 +12,7 @@ import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+import { RowMenu } from '../../shared/row-menu';
 
 import { ReasonDialog } from './reason-dialog';
 import { run, useDone } from './use-staff-action';
@@ -150,72 +135,60 @@ export function EventActions({ event, canAct, webUrl }: EventActionsProps) {
 
   return (
     <>
-      <DropdownRoot>
-        <Button isIconOnly aria-label={`${event.name} actions`} size="sm" variant="ghost">
-          <Ellipsis aria-hidden />
-        </Button>
-        <DropdownPopover placement="bottom end">
-          <DropdownMenu
-            aria-label={`${event.name} actions`}
-            onAction={(key) => {
-              if (key === 'view') {
-                window.open(`${webUrl}/e/${event.slug}`, '_blank', 'noopener');
-              } else if (key === 'approve') {
-                void approve();
-              } else {
-                setDialog(key as EventDialog);
-              }
-            }}
-          >
-            <DropdownSection>
-              <DropdownItem id="view" textValue="Open its page">
-                <Eye aria-hidden />
-                <Label>Open its page</Label>
+      <RowMenu
+        label={`${event.name} actions`}
+        onAction={(key) => {
+          if (key === 'view') {
+            window.open(`${webUrl}/e/${event.slug}`, '_blank', 'noopener');
+          } else if (key === 'approve') {
+            void approve();
+          } else {
+            setDialog(key as EventDialog);
+          }
+        }}
+      >
+        <DropdownSection>
+          <DropdownItem id="view" textValue="Open its page">
+            <Eye aria-hidden />
+            <Label>Open its page</Label>
+          </DropdownItem>
+        </DropdownSection>
+        {canAct ? (
+          <DropdownSection>
+            {event.discovery !== 'APPROVED' ? (
+              <DropdownItem id="approve" textValue="List on Mela">
+                <CircleCheck aria-hidden />
+                <Label>List on Mela</Label>
               </DropdownItem>
-            </DropdownSection>
-            {canAct ? (
-              <DropdownSection>
-                {event.discovery !== 'APPROVED' ? (
-                  <DropdownItem id="approve" textValue="List on Mela">
-                    <CircleCheck aria-hidden />
-                    <Label>List on Mela</Label>
-                  </DropdownItem>
-                ) : null}
-                {event.discovery !== 'REJECTED' ? (
-                  <DropdownItem id="reject" textValue="Don’t list">
-                    <CircleXmark aria-hidden />
-                    <Label>Don’t list</Label>
-                  </DropdownItem>
-                ) : null}
-                {/*
-                 * The keys are load-bearing. These two are the same element type in the same
-                 * position, so without them React reuses the instance and only updates its props
-                 * — including `id`. A React Aria collection node cannot change id, so it throws
-                 * "Cannot change the id of an item", the whole page falls into the error boundary,
-                 * and the row the caller was looking at freezes on its old state. The pair above
-                 * is safe because `x ? <Item/> : null` unmounts rather than reuses.
-                 */}
-                {event.takenDownAt ? (
-                  <DropdownItem key="restore" id="restore" textValue="Restore">
-                    <ArrowUturnCcwLeft aria-hidden />
-                    <Label>Restore</Label>
-                  </DropdownItem>
-                ) : (
-                  <DropdownItem
-                    key="take-down"
-                    id="take-down"
-                    textValue="Take down"
-                    variant="danger"
-                  >
-                    <StopFill aria-hidden />
-                    <Label>Take down</Label>
-                  </DropdownItem>
-                )}
-              </DropdownSection>
             ) : null}
-          </DropdownMenu>
-        </DropdownPopover>
-      </DropdownRoot>
+            {event.discovery !== 'REJECTED' ? (
+              <DropdownItem id="reject" textValue="Don’t list">
+                <CircleXmark aria-hidden />
+                <Label>Don’t list</Label>
+              </DropdownItem>
+            ) : null}
+            {/*
+             * The keys are load-bearing. These two are the same element type in the same
+             * position, so without them React reuses the instance and only updates its props
+             * — including `id`. A React Aria collection node cannot change id, so it throws
+             * "Cannot change the id of an item", the whole page falls into the error boundary,
+             * and the row the caller was looking at freezes on its old state. The pair above
+             * is safe because `x ? <Item/> : null` unmounts rather than reuses.
+             */}
+            {event.takenDownAt ? (
+              <DropdownItem key="restore" id="restore" textValue="Restore">
+                <ArrowUturnCcwLeft aria-hidden />
+                <Label>Restore</Label>
+              </DropdownItem>
+            ) : (
+              <DropdownItem key="take-down" id="take-down" textValue="Take down" variant="danger">
+                <StopFill aria-hidden />
+                <Label>Take down</Label>
+              </DropdownItem>
+            )}
+          </DropdownSection>
+        ) : null}
+      </RowMenu>
 
       <EventActionDialog dialog={dialog} event={event} onClose={close} />
     </>

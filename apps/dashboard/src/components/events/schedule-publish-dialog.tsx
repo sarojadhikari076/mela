@@ -1,11 +1,11 @@
 'use client';
 
 import { Clock } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
+import { Form, Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, eventLifecycleControllerSchedule } from '@mela/api-client';
 import type { EventView } from '@mela/contracts';
-import { FormSheet, Problem } from '@mela/ui';
+import { FormSheet, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -80,14 +80,9 @@ export function SchedulePublishDialog({
         </Paragraph>
         <DateTimeField control={control} name="publishAt" label="Publish at" />
         {problem && <Problem message={problem} />}
-        <Button fullWidth type="submit" isPending={formState.isSubmitting}>
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <Clock aria-hidden />}
-              Schedule publish
-            </>
-          )}
-        </Button>
+        <PendingButton icon={Clock} fullWidth type="submit" isPending={formState.isSubmitting}>
+          Schedule publish
+        </PendingButton>
       </Form>
     </FormSheet>
   );

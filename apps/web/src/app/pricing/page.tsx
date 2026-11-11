@@ -123,10 +123,7 @@ export default function PricingPage() {
               className={`flex flex-col gap-6 rounded-xl border p-6 sm:p-8 ${name === 'Paid tickets' ? 'border-accent' : 'border-separator'}`}
             >
               <header className="flex items-center justify-between gap-3">
-                <Heading
-                  level={2}
-                  className="font-sans text-base font-semibold tracking-normal normal-case [font-stretch:100%]"
-                >
+                <Heading level={2} className="text-base font-semibold plain-heading">
                   {name}
                 </Heading>
                 {note === 'Coming soon' && (

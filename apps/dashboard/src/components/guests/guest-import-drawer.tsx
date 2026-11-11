@@ -5,6 +5,7 @@ import {
   Button,
   Paragraph,
   SheetBody,
+  SheetClose,
   SheetFooter,
   SheetHeader,
   SheetHeading,
@@ -154,22 +155,26 @@ export function GuestImportDrawer({
             <Rows rows={preview.rows} />
           </>
         )}
-        {problem && <Problem message={problem} />}
       </SheetBody>
-      <SheetFooter>
-        <Button variant="tertiary" onPress={onClose}>
-          Cancel
-        </Button>
-        <Button
-          isDisabled={!canConfirm || isChecking}
-          isPending={isSaving}
-          onPress={() => void confirm()}
-        >
-          <PersonPlus aria-hidden />
-          {preview && preview.ready > 0
-            ? `Add ${plural(preview.ready, 'guest', 'guests')}`
-            : 'Add guests'}
-        </Button>
+      <SheetFooter className="flex-col items-stretch">
+        {/* Above the buttons, because a long form can scroll its top out of view (doc 04). */}
+        {problem && <Problem message={problem} />}
+        <div className="flex justify-end gap-2">
+          {/* Through the sheet's own close, so Cancel animates out like every other way out. */}
+          <SheetClose>
+            <Button variant="tertiary">Cancel</Button>
+          </SheetClose>
+          <Button
+            isDisabled={!canConfirm || isChecking}
+            isPending={isSaving}
+            onPress={() => void confirm()}
+          >
+            <PersonPlus aria-hidden />
+            {preview && preview.ready > 0
+              ? `Add ${plural(preview.ready, 'guest', 'guests')}`
+              : 'Add guests'}
+          </Button>
+        </div>
       </SheetFooter>
     </SheetPanel>
   );

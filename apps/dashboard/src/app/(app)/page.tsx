@@ -1,4 +1,4 @@
-import { Calendar, ChartAreaStacked, Receipt } from '@gravity-ui/icons';
+import { Calendar, Receipt } from '@gravity-ui/icons';
 import { roleCan, type EventView, type SalesTrend } from '@mela/contracts';
 import {
   HOME_TIME_ZONE,
@@ -34,11 +34,9 @@ import { ActionLink } from '../../shared/action-link';
 import { AppLink } from '../../shared/app-link';
 import { ButtonLink } from '../../shared/button-link';
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
-import { RangeTabs } from '../../shared/charts/range-tabs';
-import { SalesChart } from '../../shared/charts/sales-chart';
+import { SalesPanel } from '../../shared/charts/sales-panel';
 import { Sparkline } from '../../shared/charts/sparkline';
 import { describeChange, TrendChip } from '../../shared/charts/trend-chip';
-import { ListScope } from '../../shared/data/list-scope';
 import { EventArtwork } from '../../shared/event-artwork';
 import { Panel } from '../../shared/panel';
 import { PageHeader } from '../../shared/shell/page-header';
@@ -186,21 +184,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       )}
 
       <div className="grid items-start gap-6 xl:grid-cols-3">
-        {trend && (
-          <section aria-label="Sales over time" className="min-w-0 xl:col-span-2">
-            <ListScope>
-              <Panel action={<RangeTabs />} title="Sales">
-                {trend.totals.orders === 0 ? (
-                  <EmptyState isPlain icon={ChartAreaStacked} title={`No sales in ${period}`}>
-                    Sales will chart here as they come in.
-                  </EmptyState>
-                ) : (
-                  <SalesChart points={trend.points} />
-                )}
-              </Panel>
-            </ListScope>
-          </section>
-        )}
+        {trend && <SalesPanel period={period} trend={trend} />}
 
         <div className={`flex min-w-0 flex-col gap-6 ${trend ? '' : 'xl:col-span-3'}`}>
           <Panel action={<ActionLink href="/events">All events</ActionLink>} title="Coming up">

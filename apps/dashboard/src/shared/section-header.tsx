@@ -1,5 +1,5 @@
 import { Heading, Paragraph } from '@heroui/react';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 export type SectionHeaderProps = {
   title: string;
@@ -8,6 +8,8 @@ export type SectionHeaderProps = {
   action?: ReactNode;
   /** `h3` inside something that already has an `h2`, so the outline stays in order. */
   level?: 2 | 3;
+  /** For `useFocusOnChange`, when the section's body is replaced in place. */
+  headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
 };
 
@@ -29,12 +31,18 @@ export function SectionHeader({
   description,
   action,
   level = 2,
+  headingRef,
   className = '',
 }: SectionHeaderProps) {
   return (
     <div className={`flex flex-col gap-0.5 ${className}`}>
       <div className="flex items-center justify-between gap-3">
-        <Heading level={level} className="min-w-0 text-base font-semibold">
+        <Heading
+          ref={headingRef}
+          level={level}
+          className="min-w-0 text-base font-semibold outline-none"
+          tabIndex={headingRef ? -1 : undefined}
+        >
           {title}
         </Heading>
         {Boolean(action) && <div className="flex shrink-0 items-center gap-2">{action}</div>}

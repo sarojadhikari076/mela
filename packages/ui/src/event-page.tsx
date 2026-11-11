@@ -230,7 +230,7 @@ export function EventPage({
             {links.map(({ label, href }) => (
               <Link
                 key={label}
-                className="text-sm underline underline-offset-4 hover:no-underline"
+                className="text-sm text-link"
                 href={href}
                 rel="noreferrer"
                 target="_blank"

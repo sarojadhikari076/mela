@@ -15,12 +15,7 @@ const COLUMNS: DataColumn<AuditRow>[] = [
     id: 'what',
     header: 'What happened',
     isRowHeader: true,
-    cell: (entry) => (
-      <span className="block whitespace-normal">
-        {describeAuditEntry(entry)}
-        <span className="block text-xs text-muted sm:hidden">{entry.when}</span>
-      </span>
-    ),
+    cell: (entry) => <span className="block whitespace-normal">{describeAuditEntry(entry)}</span>,
   },
   {
     id: 'who',

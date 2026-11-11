@@ -1,10 +1,10 @@
 'use client';
 
 import { FloppyDisk } from '@gravity-ui/icons';
-import { Button, Form, Spinner, toast } from '@heroui/react';
+import { Form, toast } from '@heroui/react';
 import { attempt, organizationsControllerChangeRole } from '@mela/api-client';
 import type { InvitableRole, Member, OrganizationRole } from '@mela/contracts';
-import { FormSheet, Problem } from '@mela/ui';
+import { FormSheet, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -70,14 +70,9 @@ export function ChangeRoleDialog({
           options={roleOptions(actorRole)}
         />
         {problem && <Problem message={problem} />}
-        <Button fullWidth type="submit" isPending={formState.isSubmitting}>
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <FloppyDisk aria-hidden />}
-              Save role
-            </>
-          )}
-        </Button>
+        <PendingButton icon={FloppyDisk} fullWidth type="submit" isPending={formState.isSubmitting}>
+          Save role
+        </PendingButton>
       </Form>
     </FormSheet>
   );

@@ -2,12 +2,9 @@
 
 import { toast } from '@heroui/react';
 import { attempt, guestsControllerConfirmImport, guestsControllerPreview } from '@mela/api-client';
-import {
-  GUEST_IMPORT_MAX_BYTES,
-  guestImportPreviewSchema,
-  type GuestImportPreview,
-} from '@mela/contracts';
-import { useEffect, useState } from 'react';
+import { GUEST_IMPORT_MAX_BYTES, guestImportPreviewSchema } from '@mela/contracts';
+import { skipToken, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import type { UseFormGetValues } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -34,56 +31,45 @@ export function useGuestImport({
 }: UseGuestImportArgs) {
   const path = { orgId: organizationId, eventId };
   const [upload, setUpload] = useState<Upload | null>(null);
-  const [preview, setPreview] = useState<GuestImportPreview | null>(null);
   const [clientKey, setClientKey] = useState(() => crypto.randomUUID());
-  const [isChecking, setIsChecking] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!upload) {
-      return;
-    }
+  /*
+   * The server reads the file and says what it would add. Keyed on the upload's own key rather
+   * than its text, which can be half a megabyte, and asked again when the ticket changes.
+   */
+  const checked = useQuery({
+    queryKey: ['guest-import-preview', organizationId, eventId, clientKey, ticketTypeId],
+    queryFn:
+      upload === null
+        ? skipToken
+        : async () => {
+            const result = await attempt(() =>
+              guestsControllerPreview({
+                client: browserApi,
+                path,
+                body: {
+                  csv: upload.text,
+                  fileName: upload.name,
+                  ticketTypeId: ticketTypeId || null,
+                },
+              }),
+            );
 
-    let isCurrent = true;
+            if (!result.ok) {
+              throw new Error(result.message);
+            }
 
-    async function check(file: Upload) {
-      setIsChecking(true);
-      setProblem(null);
-
-      const result = await attempt(() =>
-        guestsControllerPreview({
-          client: browserApi,
-          path,
-          body: { csv: file.text, fileName: file.name, ticketTypeId: ticketTypeId || null },
-        }),
-      );
-
-      if (!isCurrent) {
-        return;
-      }
-
-      setIsChecking(false);
-
-      if (result.ok) {
-        setPreview(guestImportPreviewSchema.parse(result.data));
-      } else {
-        setPreview(null);
-        setProblem(result.message);
-      }
-    }
-
-    void check(upload);
-
-    return () => {
-      isCurrent = false;
-    };
-    // The path is rebuilt each render from props that don't change while it's open.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [upload, ticketTypeId]);
+            return guestImportPreviewSchema.parse(result.data);
+          },
+    // A refusal is about the file, and asking again won't change it.
+    retry: false,
+  });
+  const preview = upload === null ? null : (checked.data ?? null);
 
   async function pick(file: File) {
-    setPreview(null);
+    setProblem(null);
 
     if (file.size > GUEST_IMPORT_MAX_BYTES) {
       setUpload(null);
@@ -91,8 +77,11 @@ export function useGuestImport({
       return;
     }
 
+    const text = await file.text();
+
+    // Together, so the preview's key never pairs a new upload's key with the old file.
     setClientKey(crypto.randomUUID());
-    setUpload({ name: file.name, text: await file.text() });
+    setUpload({ name: file.name, text });
   }
 
   async function confirm() {
@@ -130,5 +119,13 @@ export function useGuestImport({
     onSaved();
   }
 
-  return { upload, preview, isChecking, isSaving, problem, pick, confirm };
+  return {
+    upload,
+    preview,
+    isChecking: checked.isFetching,
+    isSaving,
+    problem: problem ?? checked.error?.message ?? null,
+    pick,
+    confirm,
+  };
 }

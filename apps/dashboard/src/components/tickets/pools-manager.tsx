@@ -4,7 +4,7 @@ import { Layers, Pencil, Plus } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
 import type { Page, PoolView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, IconButton } from '@mela/ui';
 import { useState } from 'react';
 
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
@@ -100,17 +100,15 @@ function poolColumns({ canEdit, onEdit }: PoolColumnsArgs): DataColumn<PoolView>
       align: 'end',
       cell: (pool) =>
         canEdit && (
-          <Button
-            aria-label={`Edit ${pool.name}`}
-            isIconOnly
+          <IconButton
+            icon={Pencil}
+            label={`Edit ${pool.name}`}
             size="sm"
             variant="ghost"
             onPress={() => {
               onEdit(pool);
             }}
-          >
-            <Pencil aria-hidden />
-          </Button>
+          />
         ),
     },
   ];

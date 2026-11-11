@@ -10,7 +10,7 @@ const COPY: Record<LiveStatus, { label: string; detail: string; dot: string }> =
   connecting: {
     label: 'Connecting',
     detail: 'Joining live updates.',
-    dot: 'bg-muted',
+    dot: 'border-2 border-muted',
   },
   live: {
     label: 'Live',
@@ -20,12 +20,12 @@ const COPY: Record<LiveStatus, { label: string; detail: string; dot: string }> =
   reconnecting: {
     label: 'Reconnecting',
     detail: 'Live updates dropped. Pages catch up as soon as they’re back.',
-    dot: 'bg-warning',
+    dot: 'border-2 border-warning',
   },
   offline: {
     label: 'Not live',
     detail: 'Live updates are off. Reload to see the latest figures.',
-    dot: 'bg-warning',
+    dot: 'border-2 border-warning',
   },
 };
 

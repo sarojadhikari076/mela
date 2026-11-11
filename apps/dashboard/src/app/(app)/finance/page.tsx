@@ -41,13 +41,14 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
   // against the whole set, so the page is cut here rather than asked for: the API's own list is a
   // lookup the Events page reads too (doc 14).
   const window = readListParams(pageQuerySchema, params);
-  const [sales, trend, byEvent] = organization
+  const [sales, trend, byEvent, events] = organization
     ? await Promise.all([
         getOrganizationSales(organization.id),
         getOrganizationTrend(organization.id, days),
         getSalesByEvent(organization.id),
+        getEventDirectory(organization.id),
       ])
-    : [null, null, null];
+    : [null, null, null, []];
 
   if (!organization || !sales || !trend || !byEvent) {
     return (
@@ -71,7 +72,6 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
     );
   }
 
-  const events = await getEventDirectory(organization.id);
   const byId = new Map(events.map((event) => [event.id, event]));
   const ranked = byEvent.items
     .map((row) => {

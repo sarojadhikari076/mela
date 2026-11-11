@@ -3,7 +3,7 @@
 import { ArrowUp, TrashBin } from '@gravity-ui/icons';
 import { Button, Paragraph } from '@heroui/react';
 import { MAX_CHOICES_PER_OPTION_GROUP, type OptionGroupScope } from '@mela/contracts';
-import { FormTextField } from '@mela/ui';
+import { FormTextField, IconButton } from '@mela/ui';
 import { useFieldArray, type Control } from 'react-hook-form';
 
 import { FormSection } from '../../shared/forms/form-section';
@@ -47,9 +47,9 @@ export function OptionChoices({ control, scope, taken }: OptionChoicesProps) {
               <div className="min-w-0 flex-1">
                 <FormTextField control={control} name={`choices.${index}.name`} label="Choice" />
               </div>
-              <Button
-                isIconOnly
-                aria-label={`Move choice ${String(index + 1)} up`}
+              <IconButton
+                icon={ArrowUp}
+                label={`Move choice ${String(index + 1)} up`}
                 className="mt-6"
                 isDisabled={index === 0}
                 size="sm"
@@ -57,21 +57,17 @@ export function OptionChoices({ control, scope, taken }: OptionChoicesProps) {
                 onPress={() => {
                   move(index, index - 1);
                 }}
-              >
-                <ArrowUp aria-hidden />
-              </Button>
-              <Button
-                isIconOnly
-                aria-label={`Remove choice ${String(index + 1)}`}
+              />
+              <IconButton
+                icon={TrashBin}
+                label={`Remove choice ${String(index + 1)}`}
                 className="mt-6"
                 size="sm"
                 variant="ghost"
                 onPress={() => {
                   remove(index);
                 }}
-              >
-                <TrashBin aria-hidden />
-              </Button>
+              />
             </div>
             {scope === 'PER_ITEM' && (
               <div className="grid grid-cols-2 gap-3">

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import {
   API,
@@ -40,6 +40,16 @@ test('a scan lets someone in once, online', async ({ page }) => {
   await expect(resultOf(page)).toContainText(DOOR.name);
 });
 
+/**
+ * A sheet slides up from below the screen, and its body is a scroll-snap container that closes
+ * when it is scrolled away. A click before it has arrived makes Playwright scroll the button into
+ * view, which dismisses the sheet, so this waits for the button to be on screen first.
+ */
+async function pressInSheet(button: Locator): Promise<void> {
+  await expect(button).toBeInViewport();
+  await button.click();
+}
+
 /** Every address the service worker has kept, as paths. */
 async function cachedPaths(page: Page): Promise<string[]> {
   return page.evaluate(async () => {
@@ -54,6 +64,11 @@ test('the service worker keeps the app and never an answer from the API', async 
   await signIn(page);
   await openMoonlight(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
+
+  // Installing keeps the page's built files as well as the page, before any reload.
+  await expect
+    .poll(async () => (await cachedPaths(page)).some((path) => path.startsWith('/_next/static/')))
+    .toBe(true);
 
   // Once the worker controls the page, a reload sends the session, the events and the manifest
   // through it, which is every read that names a person.
@@ -192,15 +207,12 @@ test('signing out with unsent scans says so first, then leaves nothing behind', 
   const dialog = page.getByRole('alertdialog');
 
   await expect(dialog).toContainText('1 scans haven’t been sent');
-  await dialog.getByRole('button', { name: 'Stay signed in' }).click();
+  await pressInSheet(dialog.getByRole('button', { name: 'Stay signed in' }));
   await expect(dialog).toBeHidden();
 
   await context.setOffline(false);
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', { name: /sign out/i })
-    .click();
+  await pressInSheet(page.getByRole('alertdialog').getByRole('button', { name: /sign out/i }));
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 
   const databases = await page.evaluate(async () =>

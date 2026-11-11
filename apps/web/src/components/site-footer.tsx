@@ -84,10 +84,7 @@ export function SiteFooter() {
         </div>
         {COLUMNS.map(({ title, links }) => (
           <nav key={title} aria-label={title} className="flex flex-col gap-3 text-sm">
-            <Heading
-              level={2}
-              className="font-sans text-sm font-semibold tracking-normal normal-case [font-stretch:100%]"
-            >
+            <Heading level={2} className="text-sm font-semibold plain-heading">
               {title}
             </Heading>
             <ul className={FOOTER_LIST}>
@@ -102,10 +99,7 @@ export function SiteFooter() {
           </nav>
         ))}
         <nav aria-label="Your account" className="flex flex-col gap-3 text-sm">
-          <Heading
-            level={2}
-            className="font-sans text-sm font-semibold tracking-normal normal-case [font-stretch:100%]"
-          >
+          <Heading level={2} className="text-sm font-semibold plain-heading">
             Your account
           </Heading>
           <ul className={FOOTER_LIST}>

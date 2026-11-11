@@ -4,6 +4,7 @@ import { ArrowLeft, ChartColumn, CloudSlash, Magnifier, QrCode } from '@gravity-
 import { Button, Chip, Heading, Paragraph, Tabs } from '@heroui/react';
 import type { ScanResult } from '@mela/contracts';
 import { formatTime } from '@mela/i18n';
+import { IconButton } from '@mela/ui';
 import { useCallback, useRef, useState } from 'react';
 
 import { arrivals } from '../lib/door-state';
@@ -149,21 +150,20 @@ export function ScannerScreen({
       */}
       <main className="flex h-dvh flex-col" id="main" inert={shown !== null}>
         <header className="flex items-center gap-2 p-3">
-          <Button
-            isIconOnly
-            aria-label="Choose another event"
+          <IconButton
+            icon={ArrowLeft}
+            iconClassName="size-6"
+            label="Choose another event"
             size="lg"
             variant="ghost"
             onPress={onBack}
-          >
-            <ArrowLeft aria-hidden className="size-6" />
-          </Button>
+          />
           <div className="flex min-w-0 flex-1 flex-col">
             <Heading level={1} className="truncate font-semibold">
               {event.name}
             </Heading>
             {gateName && (
-              <Paragraph size="sm" className="truncate text-neutral-300">
+              <Paragraph size="sm" className="truncate text-muted">
                 {gateName}
               </Paragraph>
             )}
@@ -181,7 +181,7 @@ export function ScannerScreen({
 
         <Paragraph
           className={`flex items-center justify-center gap-2 px-3 py-1.5 text-center text-sm ${
-            isOnline ? 'bg-neutral-900 text-neutral-300' : 'bg-amber-700 text-white'
+            isOnline ? 'bg-surface text-muted' : 'bg-warning text-warning-foreground'
           }`}
           role="status"
         >
@@ -196,7 +196,10 @@ export function ScannerScreen({
         </Paragraph>
 
         {problem && (
-          <Paragraph className="bg-red-700 p-3 text-center font-medium" role="alert">
+          <Paragraph
+            className="bg-danger p-3 text-center font-medium text-danger-foreground"
+            role="alert"
+          >
             {problem}
           </Paragraph>
         )}

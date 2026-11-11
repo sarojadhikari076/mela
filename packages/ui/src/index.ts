@@ -10,6 +10,8 @@ export {
   type GlobalErrorProps,
 } from './global-error-document.js';
 export { HydrationMarker } from './hydration-marker.js';
+export { IconButton, type IconButtonProps } from './icon-button.js';
+export { PendingButton, type PendingButtonProps } from './pending-button.js';
 export {
   CanopyMark,
   Logo,
@@ -37,6 +39,7 @@ export { Shown, type ShownProps } from './swap.js';
 export { useReducedMotion } from './use-reduced-motion.js';
 export { useBrowserValue, useIsBrowser } from './use-browser-value.js';
 export { useIsCompactWindow } from './use-compact-window.js';
+export { useFocusOnChange } from './use-focus-on-change.js';
 export {
   EventPage,
   EventTicketList,

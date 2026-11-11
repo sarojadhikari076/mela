@@ -1,17 +1,7 @@
 'use client';
 
-import { Ellipsis, Pencil, Receipt, Ticket } from '@gravity-ui/icons';
-import {
-  Button,
-  Card,
-  Chip,
-  DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
-  Label,
-  Paragraph,
-} from '@heroui/react';
+import { Pencil, Receipt, Ticket } from '@gravity-ui/icons';
+import { Card, Chip, DropdownItem, Label, Paragraph } from '@heroui/react';
 import type { EventSales, EventView } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
 import type { Route } from 'next';
@@ -19,6 +9,7 @@ import type { Route } from 'next';
 import { eventStatusChip } from '../../lib/labels/event-status';
 import { AppLink } from '../../shared/app-link';
 import { EventArtwork } from '../../shared/event-artwork';
+import { RowMenu } from '../../shared/row-menu';
 import { useProgressRouter } from '../../shared/use-progress-router';
 
 /** Labels are formatted on the server, because browsers name timezones differently. */
@@ -50,34 +41,27 @@ export function EventMenu({ event, canEdit }: EventMenuProps) {
   const router = useProgressRouter();
 
   return (
-    <DropdownRoot>
-      <Button isIconOnly aria-label={`${event.name} actions`} size="sm" variant="ghost">
-        <Ellipsis aria-hidden />
-      </Button>
-      <DropdownPopover>
-        <DropdownMenu
-          aria-label={`${event.name} actions`}
-          onAction={(key) => {
-            router.push(`/events/${event.slug}/${String(key)}` as Route);
-          }}
-        >
-          {canEdit ? (
-            <DropdownItem id="settings" textValue="Edit details">
-              <Pencil aria-hidden />
-              <Label>Edit details</Label>
-            </DropdownItem>
-          ) : null}
-          <DropdownItem id="tickets" textValue="Manage tickets">
-            <Ticket aria-hidden />
-            <Label>Manage tickets</Label>
-          </DropdownItem>
-          <DropdownItem id="orders" textValue="View orders">
-            <Receipt aria-hidden />
-            <Label>View orders</Label>
-          </DropdownItem>
-        </DropdownMenu>
-      </DropdownPopover>
-    </DropdownRoot>
+    <RowMenu
+      label={`${event.name} actions`}
+      onAction={(key) => {
+        router.push(`/events/${event.slug}/${String(key)}` as Route);
+      }}
+    >
+      {canEdit ? (
+        <DropdownItem id="settings" textValue="Edit details">
+          <Pencil aria-hidden />
+          <Label>Edit details</Label>
+        </DropdownItem>
+      ) : null}
+      <DropdownItem id="tickets" textValue="Manage tickets">
+        <Ticket aria-hidden />
+        <Label>Manage tickets</Label>
+      </DropdownItem>
+      <DropdownItem id="orders" textValue="View orders">
+        <Receipt aria-hidden />
+        <Label>View orders</Label>
+      </DropdownItem>
+    </RowMenu>
   );
 }
 

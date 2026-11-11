@@ -25,10 +25,7 @@ import {
  * "Layout across devices" has the reasoning; the numbers are Material 3's size classes, measured
  * against `@container/tickets` below.
  */
-const WIDE_ONLY = 'hidden @expanded/tickets:table-cell';
-const SMALL_UP = 'hidden @medium/tickets:table-cell';
-/** The ticket's own cell carries status and stock while the columns for them are away. */
-const COMPACT_ONLY = '@medium/tickets:hidden';
+const WIDE_ONLY = 'hidden @expanded/grid:table-cell';
 
 function priceOf({ kind, buyerPays }: TicketTypeView): string {
   if (kind === 'DONATION') {
@@ -64,7 +61,7 @@ function Stock({ ticket: { stock, name } }: StockProps) {
       <span className="text-sm tabular-nums">
         {formatCount(available)} <span className="text-muted">of {formatCount(capacity)}</span>
       </span>
-      <div aria-hidden className="h-1.5 overflow-hidden rounded-sm bg-default">
+      <div aria-hidden className="on-card-hidden h-1.5 overflow-hidden rounded-sm bg-default">
         <div className="h-full bg-accent" style={{ width: `${String(used)}%` }} />
       </div>
     </div>
@@ -89,16 +86,16 @@ export function EventTicketsTable({ categories, tickets, soldByTicket }: EventTi
   const columnCount = soldByTicket ? 6 : 5;
 
   return (
-    <TableRoot className="@container/tickets">
+    <TableRoot data-cards className="@container/grid">
       <TableScrollContainer>
         <TableContent aria-label="Tickets by category">
           <TableHeader>
             <TableColumn isRowHeader>Ticket</TableColumn>
-            <TableColumn className={SMALL_UP}>Status</TableColumn>
+            <TableColumn>Status</TableColumn>
             <TableColumn className="text-end">Buyers pay</TableColumn>
             <TableColumn className={`text-end ${WIDE_ONLY}`}>You receive</TableColumn>
-            {soldByTicket && <TableColumn className={`text-end ${SMALL_UP}`}>Sold</TableColumn>}
-            <TableColumn className={SMALL_UP}>Left to sell</TableColumn>
+            {soldByTicket && <TableColumn className="text-end">Sold</TableColumn>}
+            <TableColumn>Left to sell</TableColumn>
           </TableHeader>
           <TableBody>
             {groups.flatMap(({ category, items }) => [
@@ -112,30 +109,27 @@ export function EventTicketsTable({ categories, tickets, soldByTicket }: EventTi
               </TableRow>,
               ...items.map((ticket) => (
                 <TableRow key={ticket.id}>
-                  <TableCell>
-                    <div className="flex min-w-0 flex-col items-start gap-1">
-                      <span className="font-medium">{ticket.name}</span>
-                      <span className={`flex flex-wrap items-center gap-2 ${COMPACT_ONLY}`}>
-                        <StateChip ticket={ticket} />
-                        <span className="text-xs text-muted tabular-nums">
-                          {formatCount(ticket.stock.available)} left
-                        </span>
-                      </span>
-                    </div>
+                  <TableCell className="font-medium" data-card="title">
+                    {ticket.name}
                   </TableCell>
-                  <TableCell className={SMALL_UP}>
+                  <TableCell data-card="state">
                     <StateChip ticket={ticket} />
                   </TableCell>
-                  <TableCell className="text-end tabular-nums">{priceOf(ticket)}</TableCell>
-                  <TableCell className={`text-end tabular-nums text-muted ${WIDE_ONLY}`}>
+                  <TableCell className="text-end tabular-nums" data-card="amount">
+                    {priceOf(ticket)}
+                  </TableCell>
+                  <TableCell
+                    className={`text-end tabular-nums text-muted ${WIDE_ONLY}`}
+                    data-card="off"
+                  >
                     {ticket.kind === 'PAID' ? formatMoney(ticket.organiserReceives) : '–'}
                   </TableCell>
                   {soldByTicket && (
-                    <TableCell className={`text-end tabular-nums ${SMALL_UP}`}>
+                    <TableCell className="text-end tabular-nums" data-card="off">
                       {formatCount(soldByTicket.get(ticket.id) ?? 0)}
                     </TableCell>
                   )}
-                  <TableCell className={SMALL_UP}>
+                  <TableCell data-card="meta">
                     <Stock ticket={ticket} />
                   </TableCell>
                 </TableRow>

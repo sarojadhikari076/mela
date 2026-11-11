@@ -1,31 +1,23 @@
 'use client';
 
 import {
+  Archive,
   ArrowRotateLeft,
   CircleXmark,
   Clock,
   Copy,
-  Ellipsis,
   Pencil,
   Rocket,
   Ticket,
-  TrashBin,
 } from '@gravity-ui/icons';
-import {
-  Button,
-  buttonVariants,
-  DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
-  Label,
-  toast,
-} from '@heroui/react';
+import { Button, buttonVariants, DropdownItem, Label, toast } from '@heroui/react';
 import type { EventAction, EventReadiness, EventView } from '@mela/contracts';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+
+import { RowMenu } from '../../shared/row-menu';
 
 import { DuplicateEventDialog } from './duplicate-event-dialog';
 import { EventActionDialog } from './event-action-dialog';
@@ -42,7 +34,7 @@ const MENU_LABELS: Record<MenuAction, string> = {
 
 const MENU_ICONS: Record<MenuAction, typeof Copy> = {
   UNPUBLISH: ArrowRotateLeft,
-  ARCHIVE: TrashBin,
+  ARCHIVE: Archive,
   CANCEL: CircleXmark,
 };
 
@@ -142,55 +134,49 @@ export function EventHeaderActions({
         </Button>
       )}
       {canEdit && (
-        <DropdownRoot>
-          <Button isIconOnly aria-label="More event actions" variant="secondary">
-            <Ellipsis aria-hidden />
-          </Button>
-          <DropdownPopover>
-            <DropdownMenu
-              aria-label="More event actions"
-              onAction={(key) => {
-                if (key === DUPLICATE) {
-                  setIsDuplicating(true);
-                } else if (key === SCHEDULE) {
-                  setIsScheduling(true);
-                } else {
-                  setConfirming(key as MenuAction);
-                }
-              }}
-            >
-              <>
-                {canPublish && isReady && (
-                  <DropdownItem id={SCHEDULE} textValue={scheduleLabel}>
-                    <Clock aria-hidden />
-                    <Label>{scheduleLabel}</Label>
-                  </DropdownItem>
-                )}
-              </>
-              <DropdownItem id={DUPLICATE} textValue="Duplicate event">
-                <Copy aria-hidden />
-                <Label>Duplicate event</Label>
+        <RowMenu
+          label="More event actions"
+          variant="secondary"
+          onAction={(key) => {
+            if (key === DUPLICATE) {
+              setIsDuplicating(true);
+            } else if (key === SCHEDULE) {
+              setIsScheduling(true);
+            } else {
+              setConfirming(key as MenuAction);
+            }
+          }}
+        >
+          <>
+            {canPublish && isReady && (
+              <DropdownItem id={SCHEDULE} textValue={scheduleLabel}>
+                <Clock aria-hidden />
+                <Label>{scheduleLabel}</Label>
               </DropdownItem>
-              <>
-                {menuActions.map((action) => {
-                  const Icon = MENU_ICONS[action];
+            )}
+          </>
+          <DropdownItem id={DUPLICATE} textValue="Duplicate event">
+            <Copy aria-hidden />
+            <Label>Duplicate event</Label>
+          </DropdownItem>
+          <>
+            {menuActions.map((action) => {
+              const Icon = MENU_ICONS[action];
 
-                  return (
-                    <DropdownItem
-                      key={action}
-                      id={action}
-                      textValue={MENU_LABELS[action]}
-                      variant={action === 'CANCEL' ? 'danger' : 'default'}
-                    >
-                      <Icon aria-hidden />
-                      <Label>{MENU_LABELS[action]}</Label>
-                    </DropdownItem>
-                  );
-                })}
-              </>
-            </DropdownMenu>
-          </DropdownPopover>
-        </DropdownRoot>
+              return (
+                <DropdownItem
+                  key={action}
+                  id={action}
+                  textValue={MENU_LABELS[action]}
+                  variant={action === 'CANCEL' ? 'danger' : 'default'}
+                >
+                  <Icon aria-hidden />
+                  <Label>{MENU_LABELS[action]}</Label>
+                </DropdownItem>
+              );
+            })}
+          </>
+        </RowMenu>
       )}
       {isScheduling && (
         <SchedulePublishDialog

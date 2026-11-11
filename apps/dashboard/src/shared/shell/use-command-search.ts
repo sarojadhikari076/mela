@@ -1,12 +1,16 @@
 'use client';
 
-import { eventsControllerList, ordersControllerListAll } from '@mela/api-client';
+import {
+  eventsControllerListOptions,
+  ordersControllerListAllOptions,
+} from '@mela/api-client/query';
 import { orderListSchema, type EventView, type OrderSummary } from '@mela/contracts';
-import { useEffect, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useSettledValue } from '../query/use-settled-value';
 
-const EMPTY_ORDERS = { items: [], page: 1, pageSize: 1, total: 0 };
 const SEARCH_MIN_LENGTH = 2;
 const SEARCH_DELAY_MS = 200;
 const SEARCH_LIMIT = 8;
@@ -17,76 +21,44 @@ export type UseCommandSearchArgs = {
   isOpen: boolean;
 };
 
+type Found = { events: EventView[]; orders: OrderSummary[] };
+
 /** The events, read on first open, and the server's answers once a query is long enough. */
 export function useCommandSearch({ organizationId, canReadOrders, isOpen }: UseCommandSearchArgs) {
-  const [events, setEvents] = useState<EventView[] | null>(null);
   const [query, setQuery] = useState('');
-  const [found, setFound] = useState<{ events: EventView[]; orders: OrderSummary[] } | null>(null);
+  const path = { orgId: organizationId };
+  const q = useSettledValue(query.trim(), SEARCH_DELAY_MS);
+  const isSearching = isOpen && q.length >= SEARCH_MIN_LENGTH;
+  const search = { q, page: 1, pageSize: SEARCH_LIMIT };
 
-  // Loaded on first open, so the palette adds nothing to a page that never uses it.
-  useEffect(() => {
-    if (!isOpen || events !== null) {
-      return;
-    }
+  // Asked for on first open, so the palette adds nothing to a page that never uses it.
+  const listed = useQuery({
+    ...eventsControllerListOptions({ client: browserApi, path }),
+    enabled: isOpen,
+  });
+  // The first list only holds 25 events, so anything longer comes from a search. The last
+  // answer stays up while the next is on its way.
+  const eventHits = useQuery({
+    ...eventsControllerListOptions({ client: browserApi, path, query: search }),
+    enabled: isSearching,
+    placeholderData: keepPreviousData,
+  });
+  const orderHits = useQuery({
+    ...ordersControllerListAllOptions({ client: browserApi, path, query: search }),
+    enabled: isSearching && canReadOrders,
+    placeholderData: keepPreviousData,
+  });
 
-    let isCurrent = true;
-
-    eventsControllerList({ client: browserApi, path: { orgId: organizationId } })
-      .then(({ data }) => {
-        if (isCurrent) {
-          setEvents(data?.items ?? []);
-        }
-      })
-      .catch(() => {
-        // Pages and actions still work, so this isn't worth interrupting anyone for.
-        if (isCurrent) {
-          setEvents([]);
-        }
-      });
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [isOpen, events, organizationId]);
-
-  // The first list only holds 25 events, so anything longer comes from a search.
-  useEffect(() => {
-    const q = query.trim();
-
-    if (!isOpen || q.length < SEARCH_MIN_LENGTH) {
-      return;
-    }
-
-    let isCurrent = true;
-    const search = { q, page: 1, pageSize: SEARCH_LIMIT };
-    const path = { orgId: organizationId };
-    const timer = setTimeout(() => {
-      void Promise.all([
-        eventsControllerList({ client: browserApi, path, query: search }),
-        canReadOrders
-          ? ordersControllerListAll({ client: browserApi, path, query: search })
-          : { data: undefined },
-      ])
-        .then(([eventResults, orderResults]) => {
-          if (isCurrent) {
-            setFound({
-              events: eventResults.data?.items ?? [],
-              orders: orderListSchema.parse(orderResults.data ?? EMPTY_ORDERS).items,
-            });
-          }
-        })
-        .catch(() => {
-          // What's already listed still works, so this isn't worth interrupting anyone for.
-        });
-    }, SEARCH_DELAY_MS);
-
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [isOpen, query, organizationId, canReadOrders]);
-
-  const results = query.trim().length < SEARCH_MIN_LENGTH ? null : found;
+  // A failed read leaves pages and actions working, so it isn't worth interrupting anyone for.
+  const events = listed.data?.items ?? (listed.isError ? [] : null);
+  const hasAnswer = eventHits.data !== undefined || orderHits.data !== undefined;
+  const results: Found | null =
+    query.trim().length < SEARCH_MIN_LENGTH || !hasAnswer
+      ? null
+      : {
+          events: eventHits.data?.items ?? [],
+          orders: orderHits.data ? orderListSchema.parse(orderHits.data).items : [],
+        };
 
   return { events, query, setQuery, results };
 }

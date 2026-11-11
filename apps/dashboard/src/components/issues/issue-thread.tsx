@@ -1,21 +1,11 @@
 'use client';
 
 import { PaperPlane } from '@gravity-ui/icons';
-import {
-  Button,
-  Label,
-  Paragraph,
-  Radio,
-  RadioGroup,
-  Spinner,
-  TextArea,
-  TextField,
-  toast,
-} from '@heroui/react';
+import { Label, Paragraph, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
 import { attempt, issuesControllerAddMessage } from '@mela/api-client';
 import { ISSUE_TEXT_MAX, issueDetailSchema, type IssueDetail } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
-import { Problem } from '@mela/ui';
+import { Problem, PendingButton } from '@mela/ui';
 import { useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
@@ -176,14 +166,14 @@ export function Composer({ issue, organizationId, onSaved }: ComposerProps) {
           ? 'Only your team sees notes.'
           : `${issue.reporterName} is emailed this, and sees it on their report.`}
       </Paragraph>
-      <Button className="self-start" isPending={isSending} onPress={() => void send()}>
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <PaperPlane aria-hidden />}
-            {isNote ? 'Add note' : 'Send reply'}
-          </>
-        )}
-      </Button>
+      <PendingButton
+        icon={PaperPlane}
+        className="self-start"
+        isPending={isSending}
+        onPress={() => void send()}
+      >
+        {isNote ? 'Add note' : 'Send reply'}
+      </PendingButton>
     </div>
   );
 }

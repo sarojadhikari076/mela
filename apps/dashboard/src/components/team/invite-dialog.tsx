@@ -1,11 +1,11 @@
 'use client';
 
 import { PaperPlane } from '@gravity-ui/icons';
-import { Button, Form, Spinner, toast } from '@heroui/react';
+import { Form, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, invitationsControllerInvite } from '@mela/api-client';
 import { inviteMemberSchema, type InviteMemberInput, type OrganizationRole } from '@mela/contracts';
-import { FormSheet, FormTextField, Problem } from '@mela/ui';
+import { FormSheet, FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -72,14 +72,9 @@ export function InviteDialog({ organizationId, actorRole, onClose }: InviteDialo
           options={roleOptions(actorRole)}
         />
         {problem && <Problem message={problem} />}
-        <Button fullWidth type="submit" isPending={formState.isSubmitting}>
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <PaperPlane aria-hidden />}
-              Send invitation
-            </>
-          )}
-        </Button>
+        <PendingButton icon={PaperPlane} fullWidth type="submit" isPending={formState.isSubmitting}>
+          Send invitation
+        </PendingButton>
       </Form>
     </FormSheet>
   );

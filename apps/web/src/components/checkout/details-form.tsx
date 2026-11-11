@@ -1,7 +1,7 @@
 'use client';
 
 import { Person } from '@gravity-ui/icons';
-import { Button, Checkbox, Form, Label, Paragraph } from '@heroui/react';
+import { Button, Checkbox, FieldError, Form, Label, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, checkoutsControllerSaveDetails } from '@mela/api-client';
 import {
@@ -57,7 +57,7 @@ export function DetailsForm({
 }: DetailsFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [suggestion, setSuggestion] = useState<string | null>(null);
-  const { questions } = checkout;
+  const { questions, minimumAge } = checkout;
   const places = useMemo(() => ticketPlaces(checkout), [checkout]);
   const [showAttendees, setShowAttendees] = useState(
     places.length > 1 || places.some(({ attendee }) => attendee.name || attendee.email),
@@ -65,7 +65,15 @@ export function DetailsForm({
   // What's required depends on what's in this basket, so the shared schema can't know it.
   const schema = useMemo(
     () =>
-      checkoutDetailsSchema.superRefine(({ answers }, context) => {
+      checkoutDetailsSchema.superRefine(({ answers, ageConfirmed }, context) => {
+        if (minimumAge !== null && !ageConfirmed) {
+          context.addIssue({
+            code: 'custom',
+            path: ['ageConfirmed'],
+            message: `Confirm everyone is ${String(minimumAge)} or over to carry on.`,
+          });
+        }
+
         questions.forEach(({ isRequired }, index) => {
           const given = answers[index];
 
@@ -78,7 +86,7 @@ export function DetailsForm({
           }
         });
       }),
-    [questions],
+    [questions, minimumAge],
   );
   const { control, handleSubmit, formState, setValue } = useForm<CheckoutDetails>({
     resolver: zodResolver(schema),
@@ -269,20 +277,27 @@ export function DetailsForm({
         </FormSection>
       )}
 
-      {checkout.minimumAge !== null && (
+      {minimumAge !== null && (
         <Controller
           control={control}
           name="ageConfirmed"
-          render={({ field }) => (
-            <Checkbox isSelected={field.value} onChange={field.onChange}>
+          render={({ field, fieldState }) => (
+            <Checkbox
+              inputRef={field.ref}
+              isInvalid={fieldState.invalid}
+              isSelected={field.value}
+              validationBehavior="aria"
+              onChange={field.onChange}
+            >
               <Checkbox.Content>
                 <Checkbox.Control>
                   <Checkbox.Indicator />
                 </Checkbox.Control>
                 <Label>
-                  Everyone in this order will be {checkout.minimumAge} or over. ID may be checked.
+                  Everyone in this order will be {minimumAge} or over. ID may be checked.
                 </Label>
               </Checkbox.Content>
+              <FieldError>{fieldState.error?.message}</FieldError>
             </Checkbox>
           )}
         />

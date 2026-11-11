@@ -1,4 +1,4 @@
-import { ChartAreaStacked, Ticket } from '@gravity-ui/icons';
+import { Ticket } from '@gravity-ui/icons';
 import { Alert, Heading, Paragraph } from '@heroui/react';
 import { roleCan } from '@mela/contracts';
 import { formatDateTime, formatMoney } from '@mela/i18n';
@@ -33,11 +33,9 @@ import {
 import { ActionLink } from '../../../../../shared/action-link';
 import { ButtonLink } from '../../../../../shared/button-link';
 import { CapacityBars } from '../../../../../shared/charts/capacity-bars';
-import { RangeTabs } from '../../../../../shared/charts/range-tabs';
-import { SalesChart } from '../../../../../shared/charts/sales-chart';
+import { SalesPanel } from '../../../../../shared/charts/sales-panel';
 import { SalesStateSummary } from '../../../../../shared/charts/sales-state-summary';
 import { TicketSalesBars } from '../../../../../shared/charts/ticket-sales-bars';
-import { ListScope } from '../../../../../shared/data/list-scope';
 import { Panel } from '../../../../../shared/panel';
 import { TextLink } from '../../../../../shared/text-link';
 
@@ -156,24 +154,12 @@ export default async function EventPage({ params, searchParams }: EventPageProps
         <>
           <div className="grid gap-6 xl:grid-cols-3">
             {trend && sales && (
-              <section aria-label="Sales over time" className="min-w-0 xl:col-span-2">
-                <ListScope>
-                  <Panel
-                    action={<RangeTabs />}
-                    className="h-full"
-                    description={`${formatMoney(trend.totals.gross)} over ${period}`}
-                    title="Sales"
-                  >
-                    {trend.totals.orders === 0 ? (
-                      <EmptyState isPlain icon={ChartAreaStacked} title={`No sales in ${period}`}>
-                        Sales will chart here as they come in.
-                      </EmptyState>
-                    ) : (
-                      <SalesChart points={trend.points} />
-                    )}
-                  </Panel>
-                </ListScope>
-              </section>
+              <SalesPanel
+                className="h-full"
+                description={`${formatMoney(trend.totals.gross)} over ${period}`}
+                period={period}
+                trend={trend}
+              />
             )}
             <section
               aria-label="Coming up"

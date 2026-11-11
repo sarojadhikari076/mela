@@ -1,10 +1,10 @@
 'use client';
 
 import { Pencil } from '@gravity-ui/icons';
-import { Button, Chip, Heading, Link, Paragraph } from '@heroui/react';
+import { Chip, Heading, Link, Paragraph } from '@heroui/react';
 import { ORDER_STATUS_LABELS, type OrderDetail } from '@mela/contracts';
 import { formatDateTime, formatMoney } from '@mela/i18n';
-import { Breakable } from '@mela/ui';
+import { Breakable, IconButton } from '@mela/ui';
 import type { ReactNode } from 'react';
 
 import {
@@ -260,17 +260,15 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
                       {status === 'VALID' ? manualCode : `${manualCode} (void)`}
                     </span>
                     {status === 'VALID' && (
-                      <Button
-                        aria-label={`Edit the holder of ticket ${manualCode}`}
-                        isIconOnly
+                      <IconButton
+                        icon={Pencil}
+                        label={`Edit the holder of ticket ${manualCode}`}
                         size="sm"
                         variant="ghost"
                         onPress={() => {
                           onEditTicket(id);
                         }}
-                      >
-                        <Pencil aria-hidden />
-                      </Button>
+                      />
                     )}
                   </span>
                 </li>

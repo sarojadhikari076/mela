@@ -1,7 +1,7 @@
 import { Paragraph } from '@heroui/react';
 import NextLink from 'next/link';
 
-const LINK = 'underline underline-offset-4 hover:no-underline';
+const LINK = 'text-link';
 
 /**
  * Shown at the moment a buyer commits, which is the Pay button on a paid order and Get tickets on

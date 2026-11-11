@@ -1,19 +1,10 @@
 'use client';
 
 import { CreditCard } from '@gravity-ui/icons';
-import {
-  Button,
-  CardContent,
-  CardHeader,
-  CardRoot,
-  CardTitle,
-  Chip,
-  Paragraph,
-  Spinner,
-} from '@heroui/react';
+import { CardContent, CardHeader, CardRoot, CardTitle, Chip, Paragraph } from '@heroui/react';
 import { attempt, stripeControllerOnboardingLink, stripeControllerRefresh } from '@mela/api-client';
 import type { PayoutAccount, PayoutStatus } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
@@ -152,14 +143,9 @@ export function PayoutsCard({
           <Paragraph size="sm">Only the organisation’s owner can change this.</Paragraph>
         )}
         {canEdit && isAvailable && action && (
-          <Button isPending={isOpening} onPress={() => void open()}>
-            {({ isPending }) => (
-              <>
-                {isPending ? <Spinner color="current" size="sm" /> : <CreditCard aria-hidden />}
-                {action}
-              </>
-            )}
-          </Button>
+          <PendingButton icon={CreditCard} isPending={isOpening} onPress={() => void open()}>
+            {action}
+          </PendingButton>
         )}
       </CardContent>
     </CardRoot>

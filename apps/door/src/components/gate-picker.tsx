@@ -2,6 +2,7 @@
 
 import { ArrowLeft } from '@gravity-ui/icons';
 import { Button, Heading } from '@heroui/react';
+import { IconButton } from '@mela/ui';
 
 import type { ScannableEvent } from '../lib/use-session';
 
@@ -16,15 +17,14 @@ export function GatePicker({ event, onChoose, onBack }: GatePickerProps) {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-4" id="main">
       <header className="flex items-center gap-3 pt-2">
-        <Button
-          isIconOnly
-          aria-label="Choose another event"
+        <IconButton
+          icon={ArrowLeft}
+          iconClassName="size-6"
+          label="Choose another event"
           size="lg"
           variant="ghost"
           onPress={onBack}
-        >
-          <ArrowLeft aria-hidden className="size-6" />
-        </Button>
+        />
         <Heading level={1} className="min-w-0 flex-1 truncate font-semibold">
           {event.name}
         </Heading>

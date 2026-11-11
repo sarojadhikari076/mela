@@ -6,6 +6,7 @@ import {
   Form,
   Paragraph,
   SheetBody,
+  SheetClose,
   SheetFooter,
   SheetHeader,
   SheetHeading,
@@ -192,9 +193,9 @@ export function PromoCodeDrawer({
             Download them to print or mail merge. You can find them again any time under{' '}
             {generated.name} in Promotions.
           </Paragraph>
-          {problem && <Problem message={problem} />}
         </SheetBody>
         <SheetFooter className="flex-col items-stretch">
+          {problem && <Problem message={problem} />}
           <Button fullWidth isPending={isDownloading} onPress={() => void download(generated.name)}>
             {({ isPending }) => (
               <>
@@ -207,9 +208,11 @@ export function PromoCodeDrawer({
               </>
             )}
           </Button>
-          <Button fullWidth variant="ghost" onPress={onClose}>
-            Done
-          </Button>
+          <SheetClose>
+            <Button fullWidth variant="ghost">
+              Done
+            </Button>
+          </SheetClose>
         </SheetFooter>
       </SheetPanel>
     );

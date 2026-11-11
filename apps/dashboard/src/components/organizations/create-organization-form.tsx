@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from '@gravity-ui/icons';
-import { Button, Form, Spinner } from '@heroui/react';
+import { Form } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerCreate } from '@mela/api-client';
 import {
@@ -10,7 +10,7 @@ import {
   toSlug,
   type CreateOrganizationInput,
 } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -86,14 +86,9 @@ export function CreateOrganizationForm() {
         description={`How you're identified on Mela: ${slug || 'your-name'}`}
       />
 
-      <Button fullWidth type="submit" isPending={formState.isSubmitting}>
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <Plus aria-hidden />}
-            Create organisation
-          </>
-        )}
-      </Button>
+      <PendingButton icon={Plus} fullWidth type="submit" isPending={formState.isSubmitting}>
+        Create organisation
+      </PendingButton>
     </Form>
   );
 }

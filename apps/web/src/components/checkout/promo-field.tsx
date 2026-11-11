@@ -17,7 +17,7 @@ import {
   checkoutsControllerRemovePromoCode,
 } from '@mela/api-client';
 import { checkoutSchema, type CheckoutView } from '@mela/contracts';
-import { Announce } from '@mela/ui';
+import { Announce, IconButton } from '@mela/ui';
 import { useState, type SyntheticEvent } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
@@ -78,20 +78,16 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
             <Tag aria-hidden className="size-4 shrink-0 text-muted" />
             <span className="truncate font-medium">{checkout.promoCode}</span>
           </span>
-          <Button
-            isIconOnly
-            aria-label={`Remove ${checkout.promoCode}`}
+          <IconButton
+            icon={Xmark}
             isPending={isSending}
+            label={`Remove ${checkout.promoCode}`}
             size="sm"
             variant="ghost"
             onPress={() => {
               void send(() => checkoutsControllerRemovePromoCode({ ...request, headers }));
             }}
-          >
-            {({ isPending }) =>
-              isPending ? <Spinner color="current" size="sm" /> : <Xmark aria-hidden />
-            }
-          </Button>
+          />
         </div>
         {error && (
           <Paragraph size="xs" className="text-danger">

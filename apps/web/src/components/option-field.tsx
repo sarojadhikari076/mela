@@ -2,12 +2,12 @@
 
 import {
   Checkbox,
+  CheckboxGroup,
   Description,
   FieldError,
   Input,
   Label,
   ListBox,
-  Paragraph,
   Select,
   TextField,
 } from '@heroui/react';
@@ -55,8 +55,14 @@ export type OptionFieldProps = {
 /** One question: a list to pick from, boxes to tick, or a place to type. */
 export function OptionField({ question, context, answer, error, onChange }: OptionFieldProps) {
   const { name, description, type, isRequired, isSensitive, choices } = question;
-  const title = `${name}${isRequired ? '' : ' (optional)'}`;
-  const accessibleName = context ? `${name} for ${context}` : name;
+  // Named by the visible label alone: an `aria-label` beside it is read as well, so twice.
+  const title = (
+    <>
+      {name}
+      {isRequired ? '' : ' (optional)'}
+      {context && <span className="sr-only"> for {context}</span>}
+    </>
+  );
   const help = [description, isSensitive ? HEALTH_NOTE : ''].filter(Boolean).join(' ');
   const isInvalid = error !== undefined;
 
@@ -64,7 +70,6 @@ export function OptionField({ question, context, answer, error, onChange }: Opti
     return (
       <TextField
         fullWidth
-        aria-label={accessibleName}
         isInvalid={isInvalid}
         validationBehavior="aria"
         value={answer.text}
@@ -82,22 +87,19 @@ export function OptionField({ question, context, answer, error, onChange }: Opti
 
   if (type === 'MULTIPLE_CHOICE') {
     return (
-      <fieldset aria-label={accessibleName} className="flex flex-col gap-2">
-        <legend className="pb-1 text-sm font-medium">{title}</legend>
+      <CheckboxGroup
+        className="flex flex-col gap-2"
+        isInvalid={isInvalid}
+        validationBehavior="aria"
+        value={answer.choiceIds}
+        onChange={(choiceIds) => {
+          onChange({ text: '', choiceIds });
+        }}
+      >
+        <Label>{title}</Label>
+        {help && !isInvalid && <Description>{help}</Description>}
         {choices.map((choice) => (
-          <Checkbox
-            key={choice.id}
-            isDisabled={choice.isAvailable === false}
-            isSelected={answer.choiceIds.includes(choice.id)}
-            onChange={(isSelected) => {
-              onChange({
-                text: '',
-                choiceIds: isSelected
-                  ? [...answer.choiceIds, choice.id]
-                  : answer.choiceIds.filter((id) => id !== choice.id),
-              });
-            }}
-          >
+          <Checkbox key={choice.id} isDisabled={choice.isAvailable === false} value={choice.id}>
             <Checkbox.Content>
               <Checkbox.Control>
                 <Checkbox.Indicator />
@@ -106,24 +108,14 @@ export function OptionField({ question, context, answer, error, onChange }: Opti
             </Checkbox.Content>
           </Checkbox>
         ))}
-        {help && (
-          <Paragraph size="xs" className="text-muted">
-            {help}
-          </Paragraph>
-        )}
-        {error && (
-          <Paragraph size="xs" className="text-danger">
-            {error}
-          </Paragraph>
-        )}
-      </fieldset>
+        <FieldError>{error}</FieldError>
+      </CheckboxGroup>
     );
   }
 
   return (
     <Select
       fullWidth
-      aria-label={accessibleName}
       disabledKeys={choices.filter(({ isAvailable }) => isAvailable === false).map(({ id }) => id)}
       isInvalid={isInvalid}
       placeholder="Choose one"

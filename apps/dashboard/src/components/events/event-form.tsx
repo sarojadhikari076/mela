@@ -1,10 +1,10 @@
 'use client';
 
 import { Calendar, CircleInfo, FloppyDisk, Picture, Receipt } from '@gravity-ui/icons';
-import { Button, Form, Spinner, Tabs } from '@heroui/react';
+import { Form, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { EventView } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { Problem, PendingButton } from '@mela/ui';
 import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -92,14 +92,14 @@ export function EventForm({
   const problem = formError && <Problem message={formError} />;
   const saveLabel = event ? 'Save changes' : 'Create event';
   const saveButton = (className: string) => (
-    <Button className={className} type="submit" isPending={formState.isSubmitting}>
-      {({ isPending }) => (
-        <>
-          {isPending ? <Spinner color="current" size="sm" /> : <FloppyDisk aria-hidden />}
-          {saveLabel}
-        </>
-      )}
-    </Button>
+    <PendingButton
+      icon={FloppyDisk}
+      className={className}
+      type="submit"
+      isPending={formState.isSubmitting}
+    >
+      {saveLabel}
+    </PendingButton>
   );
 
   const submit: ComponentProps<typeof Form>['onSubmit'] = (submitEvent) => {

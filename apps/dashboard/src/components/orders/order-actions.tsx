@@ -1,24 +1,13 @@
 'use client';
 
-import {
-  ArrowDownToLine,
-  ArrowRotateLeft,
-  CircleXmark,
-  Ellipsis,
-  Envelope,
-  Pencil,
-} from '@gravity-ui/icons';
+import { ArrowDownToLine, ArrowRotateLeft, CircleXmark, Envelope, Pencil } from '@gravity-ui/icons';
 import {
   Button,
   Description,
   DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
   DropdownSection,
   Label,
   Paragraph,
-  Spinner,
   Switch,
   toast,
 } from '@heroui/react';
@@ -29,11 +18,12 @@ import {
   refundsControllerCancel,
 } from '@mela/api-client';
 import type { OrderDetail } from '@mela/contracts';
-import { ConfirmSheet, Problem } from '@mela/ui';
+import { ConfirmSheet, Problem, PendingButton } from '@mela/ui';
 import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
 import { saveBlob } from '../../lib/browser/download';
+import { RowMenu } from '../../shared/row-menu';
 
 const LIVE_STATUSES = new Set(['PAID', 'PARTIALLY_REFUNDED']);
 
@@ -198,60 +188,50 @@ export function OrderActions({
         </Button>
       )}
       {isLive && hasTickets && (
-        <Button isPending={isSending} size="sm" variant="secondary" onPress={() => void resend()}>
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <Envelope aria-hidden />}
-              Resend email
-            </>
-          )}
-        </Button>
+        <PendingButton
+          icon={Envelope}
+          isPending={isSending}
+          size="sm"
+          variant="secondary"
+          onPress={() => void resend()}
+        >
+          Resend email
+        </PendingButton>
       )}
       {hasTickets && (
-        <Button
+        <PendingButton
+          icon={ArrowDownToLine}
           isPending={isDownloading}
           size="sm"
           variant="secondary"
           onPress={() => void download()}
         >
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <ArrowDownToLine aria-hidden />}
-              Download
-            </>
-          )}
-        </Button>
+          Download
+        </PendingButton>
       )}
-      <DropdownRoot>
-        <Button isIconOnly aria-label="More order actions" size="sm" variant="ghost">
-          <Ellipsis aria-hidden />
-        </Button>
-        <DropdownPopover>
-          <DropdownMenu
-            aria-label="More order actions"
-            onAction={(key) => {
-              if (key === 'edit') {
-                onEdit();
-              } else if (key === 'cancel') {
-                setIsCancelling(true);
-              }
-            }}
-          >
-            <DropdownSection>
-              <DropdownItem id="edit" textValue="Edit buyer">
-                <Pencil aria-hidden />
-                <Label>Edit buyer</Label>
-              </DropdownItem>
-              {canCancel ? (
-                <DropdownItem id="cancel" textValue="Cancel order" variant="danger">
-                  <CircleXmark aria-hidden />
-                  <Label>Cancel order</Label>
-                </DropdownItem>
-              ) : null}
-            </DropdownSection>
-          </DropdownMenu>
-        </DropdownPopover>
-      </DropdownRoot>
+      <RowMenu
+        label="More order actions"
+        onAction={(key) => {
+          if (key === 'edit') {
+            onEdit();
+          } else if (key === 'cancel') {
+            setIsCancelling(true);
+          }
+        }}
+      >
+        <DropdownSection>
+          <DropdownItem id="edit" textValue="Edit buyer">
+            <Pencil aria-hidden />
+            <Label>Edit buyer</Label>
+          </DropdownItem>
+          {canCancel ? (
+            <DropdownItem id="cancel" textValue="Cancel order" variant="danger">
+              <CircleXmark aria-hidden />
+              <Label>Cancel order</Label>
+            </DropdownItem>
+          ) : null}
+        </DropdownSection>
+      </RowMenu>
       {isCancelling && (
         <CancelDialog
           order={order}

@@ -1,11 +1,13 @@
 'use client';
 
 import { attempt, refundsControllerQuote } from '@mela/api-client';
-import { refundQuoteSchema, type RefundQuote } from '@mela/contracts';
+import { refundQuoteSchema } from '@mela/contracts';
 import { parseAmount } from '@mela/pricing';
-import { useEffect, useMemo, useState } from 'react';
+import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
 import { browserApi } from '../../lib/browser/browser-api';
+import { useSettledValue } from '../../shared/query/use-settled-value';
 
 const QUOTE_DELAY_MS = 250;
 export const KINDS = [
@@ -38,9 +40,6 @@ export function useRefundQuote({
   includeFees,
   returnToSale,
 }: UseRefundQuoteArgs) {
-  const [quote, setQuote] = useState<RefundQuote | null>(null);
-  const [quoteProblem, setQuoteProblem] = useState<string | null>(null);
-
   const selection = useMemo(() => {
     if (kind === 'AMOUNT') {
       const amountMinor = parseAmount(typedAmount);
@@ -65,35 +64,37 @@ export function useRefundQuote({
       : null;
   }, [kind, typedAmount, ticketIds, addOns, includeFees, returnToSale]);
 
-  useEffect(() => {
-    if (!selection) {
-      return undefined;
-    }
+  // A quote is a read, sent as a POST because the selection is a body. It waits for a pause in
+  // typing, and the last quote stays up while the next is on its way.
+  const asked = useSettledValue(selection, QUOTE_DELAY_MS);
+  const quoted = useQuery({
+    queryKey: ['refund-quote', organizationId, orderId, asked],
+    queryFn:
+      asked === null
+        ? skipToken
+        : async () => {
+            const result = await attempt(() =>
+              refundsControllerQuote({
+                client: browserApi,
+                path: { orgId: organizationId, orderId },
+                body: asked,
+              }),
+            );
 
-    let isCurrent = true;
-    const timer = setTimeout(() => {
-      void attempt(() =>
-        refundsControllerQuote({
-          client: browserApi,
-          path: { orgId: organizationId, orderId },
-          body: selection,
-        }),
-      ).then((result) => {
-        if (isCurrent) {
-          setQuote(result.ok ? refundQuoteSchema.parse(result.data) : null);
-          setQuoteProblem(result.ok ? null : result.message);
-        }
-      });
-    }, QUOTE_DELAY_MS);
+            if (!result.ok) {
+              throw new Error(result.message);
+            }
 
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [selection, organizationId, orderId]);
+            return refundQuoteSchema.parse(result.data);
+          },
+    // Money: a quote is asked for again rather than reused, and a refusal is final.
+    staleTime: 0,
+    retry: false,
+    placeholderData: keepPreviousData,
+  });
 
-  const shownQuote = selection ? quote : null;
-  const shownProblem = selection ? quoteProblem : null;
+  const shownQuote = selection ? (quoted.data ?? null) : null;
+  const shownProblem = selection && quoted.error ? quoted.error.message : null;
 
   return { selection, shownQuote, shownProblem };
 }

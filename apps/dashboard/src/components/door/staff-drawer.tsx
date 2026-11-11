@@ -4,6 +4,7 @@ import {
   Button,
   Form,
   SheetBody,
+  SheetClose,
   SheetFooter,
   SheetHeader,
   SheetHeading,
@@ -120,16 +121,20 @@ export function StaffDrawer({
               placeholder="Any gate"
             />
           )}
-          {problem && <Problem message={problem} />}
         </Form>
       </SheetBody>
-      <SheetFooter>
-        <Button variant="tertiary" onPress={onClose}>
-          Cancel
-        </Button>
-        <Button form={FORM_ID} isPending={isSubmitting} type="submit">
-          {person ? 'Save' : 'Add to this event'}
-        </Button>
+      <SheetFooter className="flex-col items-stretch">
+        {/* Above the buttons, because a long form can scroll its top out of view (doc 04). */}
+        {problem && <Problem message={problem} />}
+        <div className="flex justify-end gap-2">
+          {/* Through the sheet's own close, so Cancel animates out like every other way out. */}
+          <SheetClose>
+            <Button variant="tertiary">Cancel</Button>
+          </SheetClose>
+          <Button form={FORM_ID} isPending={isSubmitting} type="submit">
+            {person ? 'Save' : 'Add to this event'}
+          </Button>
+        </div>
       </SheetFooter>
     </SheetPanel>
   );

@@ -1,10 +1,10 @@
 'use client';
 
 import { PersonPlus } from '@gravity-ui/icons';
-import { Button, Form, Spinner } from '@heroui/react';
+import { Form } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpInput } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -63,14 +63,9 @@ export function SignUpForm({ next = '/' }: SignUpFormProps) {
         description={`At least ${PASSWORD_MIN_LENGTH} characters.`}
       />
 
-      <Button fullWidth type="submit" isPending={formState.isSubmitting}>
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <PersonPlus aria-hidden />}
-            Create account
-          </>
-        )}
-      </Button>
+      <PendingButton icon={PersonPlus} fullWidth type="submit" isPending={formState.isSubmitting}>
+        Create account
+      </PendingButton>
     </Form>
   );
 }

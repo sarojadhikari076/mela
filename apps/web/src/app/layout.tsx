@@ -21,7 +21,11 @@ const bodyFont = Space_Grotesk({ subsets: ['latin'], variable: '--font-sans' });
  * fonts are two of the requests racing the event page's cover image, which is the LCP element
  * (doc 11): the image is only 5 KB and spends its time waiting for bandwidth, not for bytes.
  */
-const displayFont = Archivo({ subsets: ['latin'], variable: '--font-display-face' });
+const displayFont = Archivo({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  variable: '--font-display-face',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -32,8 +36,8 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  alternates: { canonical: '/' },
-  openGraph: { siteName: SITE_NAME, type: 'website', locale: 'en_GB', url: '/' },
+  // No canonical or share address here: every page without its own would inherit the home page's.
+  openGraph: { siteName: SITE_NAME, type: 'website', locale: 'en_GB' },
   twitter: { card: 'summary_large_image' },
 };
 

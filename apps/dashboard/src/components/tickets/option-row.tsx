@@ -1,21 +1,12 @@
 'use client';
 
-import { Ellipsis, Pencil, Sliders, TrashBin } from '@gravity-ui/icons';
-import {
-  Button,
-  Chip,
-  DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
-  Heading,
-  Label,
-  Paragraph,
-} from '@heroui/react';
+import { Pencil, Sliders, TrashBin } from '@gravity-ui/icons';
+import { Chip, DropdownItem, Heading, Label, Paragraph } from '@heroui/react';
 import type { OptionGroupView } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 
 import { OPTION_SCOPE_BADGES, OPTION_TYPE_BADGES } from '../../lib/labels/ticket-labels';
+import { RowMenu } from '../../shared/row-menu';
 
 function describeChoice({ name, priceChange, stock }: OptionGroupView['choices'][number]) {
   const parts = [name];
@@ -78,32 +69,25 @@ export function OptionRow({ group, ticketNames, canEdit, onEdit, onRemove }: Opt
         </Paragraph>
       </div>
       {canEdit && (
-        <DropdownRoot>
-          <Button isIconOnly aria-label={`${name} actions`} size="sm" variant="ghost">
-            <Ellipsis aria-hidden />
-          </Button>
-          <DropdownPopover>
-            <DropdownMenu
-              aria-label={`${name} actions`}
-              onAction={(key) => {
-                if (key === 'edit') {
-                  onEdit();
-                } else {
-                  onRemove();
-                }
-              }}
-            >
-              <DropdownItem id="edit" textValue="Edit">
-                <Pencil aria-hidden />
-                <Label>Edit</Label>
-              </DropdownItem>
-              <DropdownItem id="remove" textValue="Remove" variant="danger">
-                <TrashBin aria-hidden />
-                <Label>Remove</Label>
-              </DropdownItem>
-            </DropdownMenu>
-          </DropdownPopover>
-        </DropdownRoot>
+        <RowMenu
+          label={`${name} actions`}
+          onAction={(key) => {
+            if (key === 'edit') {
+              onEdit();
+            } else {
+              onRemove();
+            }
+          }}
+        >
+          <DropdownItem id="edit" textValue="Edit">
+            <Pencil aria-hidden />
+            <Label>Edit</Label>
+          </DropdownItem>
+          <DropdownItem id="remove" textValue="Remove" variant="danger">
+            <TrashBin aria-hidden />
+            <Label>Remove</Label>
+          </DropdownItem>
+        </RowMenu>
       )}
     </li>
   );

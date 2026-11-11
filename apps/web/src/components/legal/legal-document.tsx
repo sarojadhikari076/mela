@@ -29,7 +29,7 @@ export type LegalLinkProps = { href: Route; children: ReactNode };
 /** An inline link in prose, styled as the event pages style theirs. */
 export function LegalLink({ href, children }: LegalLinkProps) {
   return (
-    <NextLink className="underline underline-offset-4 hover:no-underline" href={href}>
+    <NextLink className="text-link" href={href}>
       {children}
     </NextLink>
   );

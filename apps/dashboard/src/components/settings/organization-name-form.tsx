@@ -1,11 +1,11 @@
 'use client';
 
 import { FloppyDisk } from '@gravity-ui/icons';
-import { Button, Form, Spinner, toast } from '@heroui/react';
+import { Form, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerUpdate } from '@mela/api-client';
 import { organizationNameSchema, type OrganizationNameInput } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -64,14 +64,14 @@ export function OrganizationNameForm({ organizationId, name }: OrganizationNameF
         label="Organisation name"
         name="name"
       />
-      <Button className="self-start" isPending={formState.isSubmitting} type="submit">
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <FloppyDisk aria-hidden />}
-            Save name
-          </>
-        )}
-      </Button>
+      <PendingButton
+        icon={FloppyDisk}
+        className="self-start"
+        isPending={formState.isSubmitting}
+        type="submit"
+      >
+        Save name
+      </PendingButton>
     </Form>
   );
 }

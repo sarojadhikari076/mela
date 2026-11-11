@@ -4,7 +4,7 @@ import { ArrowRightToSquare, Key } from '@gravity-ui/icons';
 import { Button, Checkbox, Form, Label, Spinner } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { backupCodeSchema, type BackupCodeInput } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -88,14 +88,9 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
           name="code"
         />
         {trust}
-        <Button fullWidth isPending={isVerifying} type="submit">
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <Key aria-hidden />}
-              Use backup code
-            </>
-          )}
-        </Button>
+        <PendingButton icon={Key} fullWidth isPending={isVerifying} type="submit">
+          Use backup code
+        </PendingButton>
         <Button
           variant="ghost"
           onPress={() => {

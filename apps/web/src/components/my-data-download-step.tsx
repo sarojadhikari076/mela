@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDownToLine } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, Spinner } from '@heroui/react';
+import { Form, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, buyerDataControllerExportFor } from '@mela/api-client';
 import {
@@ -9,7 +9,7 @@ import {
   type VerifyBuyerData,
   verifyBuyerDataSchema,
 } from '@mela/contracts';
-import { Announce, Problem, saveBlob } from '@mela/ui';
+import { Announce, Problem, saveBlob, PendingButton } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -68,14 +68,15 @@ export function DownloadStep({ email }: DownloadStepProps) {
           {DOWNLOADED}
         </Paragraph>
       )}
-      <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <ArrowDownToLine aria-hidden />}
-            Download my data
-          </>
-        )}
-      </Button>
+      <PendingButton
+        icon={ArrowDownToLine}
+        fullWidth
+        isPending={formState.isSubmitting}
+        size="lg"
+        type="submit"
+      >
+        Download my data
+      </PendingButton>
     </Form>
   );
 }

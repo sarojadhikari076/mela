@@ -3,7 +3,7 @@ import { buttonVariants, Heading, Paragraph, Skeleton } from '@heroui/react';
 import type { PublicEventCard } from '@mela/contracts';
 import { formatLongDate } from '@mela/i18n';
 import { arriveAfter, artworkGradient, EmptyState } from '@mela/ui';
-import type { Route } from 'next';
+import type { Metadata, Route } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { connection } from 'next/server';
@@ -14,6 +14,10 @@ import { HeroSection } from '../components/hero-section';
 import { getUpcomingEvents } from '../lib/public-events';
 
 const CARD_SKELETONS = 3;
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 /**
  * The soonest event, as a poster beside the hero's words. Doc 04 says the artwork brings the

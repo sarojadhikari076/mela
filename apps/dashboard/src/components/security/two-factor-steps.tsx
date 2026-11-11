@@ -4,7 +4,7 @@ import { ArrowDownToLine, Copy, ShieldCheck } from '@gravity-ui/icons';
 import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { confirmPasswordSchema, type ConfirmPasswordInput } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -195,19 +195,15 @@ export function ScanStep({ step, onVerified }: ScanStepProps) {
           }}
           onComplete={(value) => void verify(value)}
         />
-        <Button
+        <PendingButton
+          icon={ShieldCheck}
           className="self-start"
           isDisabled={code.length !== 6}
           isPending={isVerifying}
           type="submit"
         >
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <ShieldCheck aria-hidden />}
-              Turn on
-            </>
-          )}
-        </Button>
+          Turn on
+        </PendingButton>
       </Form>
     </div>
   );

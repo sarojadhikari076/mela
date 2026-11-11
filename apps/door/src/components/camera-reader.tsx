@@ -101,7 +101,7 @@ export function CameraReader({ isPaused, onCode }: CameraReaderProps) {
   }, []);
 
   return (
-    <div className="relative min-h-0 flex-1 overflow-hidden bg-neutral-950">
+    <div className="relative min-h-0 flex-1 overflow-hidden bg-background">
       <video
         ref={video}
         aria-label="Camera view"

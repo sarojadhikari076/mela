@@ -15,10 +15,10 @@ import {
   type CheckoutView,
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
-import { Problem } from '@mela/ui';
+import { Problem, useFocusOnChange } from '@mela/ui';
 import type { Route } from 'next';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
 
@@ -83,21 +83,12 @@ export function CheckoutFlow() {
   const [payment, setPayment] = useState<CheckoutPayment | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const shownStep = useRef(step);
+  const heading = useFocusOnChange(step);
 
   const isAwaitingPayment = redirectStatus === 'succeeded' || redirectStatus === 'pending';
   // Derived rather than stored, so reloading the same address says the same thing, and it clears
   // itself once starting a fresh payment has given us a new client secret.
   const problem = paymentError ?? (redirectStatus === 'failed' && !payment ? DECLINED : null);
-
-  // Keyboard and screen reader users start the new step at its top, not on a button that's gone.
-  useEffect(() => {
-    if (shownStep.current !== step) {
-      shownStep.current = step;
-      heading.current?.focus();
-    }
-  }, [step]);
 
   if (token === null || isMissing) {
     return (

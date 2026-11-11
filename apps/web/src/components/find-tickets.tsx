@@ -27,8 +27,8 @@ import {
   type VerifyTicketLookup,
   verifyTicketLookupSchema,
 } from '@mela/contracts';
-import { Announce, EmptyState, Problem } from '@mela/ui';
-import { useEffect, useRef, useState } from 'react';
+import { Announce, EmptyState, Problem, useFocusOnChange } from '@mela/ui';
+import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { browserApi } from '../lib/browser-api';
@@ -197,24 +197,10 @@ const SAID: Record<Step, string> = {
 export function FindTickets() {
   const [email, setEmail] = useState<string | null>(null);
   const [result, setResult] = useState<TicketLookupResult | null>(null);
-  const heading = useRef<HTMLElement>(null);
-  const isFirst = useRef(true);
   const hasOrders = result !== null && result.orders.length > 0;
   const step: Step = result ? (hasOrders ? 'orders' : 'none') : email ? 'code' : 'email';
-
-  /*
-   * This page is one step at a time and swaps the whole of itself, so a step change takes the
-   * focus to the new heading. Without it a reader is left standing where a form used to be, and
-   * the next Tab starts again from the top of the site.
-   */
-  useEffect(() => {
-    if (isFirst.current) {
-      isFirst.current = false;
-      return;
-    }
-
-    heading.current?.focus();
-  }, [step]);
+  // The page swaps the whole of itself, so a step change starts the reader at the new heading.
+  const heading = useFocusOnChange(step);
 
   return (
     <div className="flex flex-col gap-6">

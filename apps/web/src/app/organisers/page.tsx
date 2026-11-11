@@ -94,10 +94,7 @@ export default function OrganisersPage() {
           eyebrow="Honest prices"
           index="01"
           link={
-            <Link
-              className="font-medium text-foreground underline underline-offset-4"
-              href="/pricing"
-            >
+            <Link className="font-medium text-foreground text-link" href="/pricing">
               Work out your fees
             </Link>
           }
@@ -150,10 +147,7 @@ export default function OrganisersPage() {
           eyebrow="The door"
           index="04"
           link={
-            <Link
-              className="font-medium text-foreground underline underline-offset-4"
-              href="/organisers/check-in"
-            >
+            <Link className="font-medium text-foreground text-link" href="/organisers/check-in">
               How the door app works
             </Link>
           }

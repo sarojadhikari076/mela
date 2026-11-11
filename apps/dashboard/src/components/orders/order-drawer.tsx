@@ -8,7 +8,7 @@ import {
 } from '@mela/api-client/query';
 import { orderDetailSchema } from '@mela/contracts';
 import { formatDateTime } from '@mela/i18n';
-import { SheetPanel } from '@mela/ui';
+import { SheetPanel, useFocusOnChange } from '@mela/ui';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
@@ -98,6 +98,7 @@ export function OrderDrawer({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [view, setView] = useState<View>('details');
+  const heading = useFocusOnChange(view);
   const [ticketId, setTicketId] = useState<string | null>(null);
   const path = useMemo(() => ({ orgId: organizationId, orderId }), [organizationId, orderId]);
 
@@ -152,7 +153,7 @@ export function OrderDrawer({
   return (
     <SheetPanel label={order ? `Order ${order.code}` : 'Order'} width="md" onClose={onClose}>
       <SheetHeader>
-        <SheetHeading>
+        <SheetHeading ref={heading} className="outline-none" tabIndex={-1}>
           {view === 'details'
             ? (order?.code ?? 'Order')
             : `${VIEW_TITLES[view]} ${order?.code ?? ''}`}

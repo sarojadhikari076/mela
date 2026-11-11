@@ -4,7 +4,7 @@ import { Pencil, Persons, Plus, TrashBin } from '@gravity-ui/icons';
 import { Button, Chip } from '@heroui/react';
 import type { EventStaffList, GateView } from '@mela/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
-import { Breakable, EmptyState } from '@mela/ui';
+import { Breakable, EmptyState, IconButton } from '@mela/ui';
 
 import type { MultiSelectOption } from '../../shared/forms/form-multi-select-field';
 import { Panel } from '../../shared/panel';
@@ -62,30 +62,26 @@ export function DoorTeamPanel({
                     : ORGANIZATION_ROLE_LABELS[person.role]}
                 </Chip>
                 {person.role === 'door_staff' && gates.length > 0 && (
-                  <Button
-                    aria-label={`Change gates for ${person.name}`}
-                    isIconOnly
+                  <IconButton
+                    icon={Pencil}
+                    label={`Change gates for ${person.name}`}
                     size="sm"
                     variant="ghost"
                     onPress={() => {
                       setEditing({ kind: 'staff', person });
                     }}
-                  >
-                    <Pencil aria-hidden />
-                  </Button>
+                  />
                 )}
                 {canChange(person) && (
-                  <Button
-                    aria-label={`Take ${person.name} off this event`}
-                    isIconOnly
+                  <IconButton
+                    icon={TrashBin}
+                    label={`Take ${person.name} off this event`}
                     size="sm"
                     variant="ghost"
                     onPress={() => {
                       setEditing({ kind: 'remove-staff', person });
                     }}
-                  >
-                    <TrashBin aria-hidden />
-                  </Button>
+                  />
                 )}
               </span>
             </li>

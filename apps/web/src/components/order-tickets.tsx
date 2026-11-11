@@ -203,10 +203,7 @@ export function OrderTicketsView() {
 
       {others.length > 0 && (
         <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
-          <Heading
-            level={2}
-            className="text-sm font-semibold normal-case [font-family:inherit] [font-stretch:100%]"
-          >
+          <Heading level={2} className="text-sm font-semibold plain-heading">
             Also in your order
           </Heading>
           <ul className="text-sm">
@@ -240,12 +237,12 @@ export function OrderTicketsView() {
           )}
         </dl>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <NextLink className="underline underline-offset-4" href={`/e/${eventSlug}` as Route}>
+          <NextLink className="text-link" href={`/e/${eventSlug}` as Route}>
             About this event
           </NextLink>
           {/* The order's token rides in the fragment, so the report is linked to this order. */}
           <Link
-            className="underline underline-offset-4"
+            className="text-link"
             href={`/e/${eventSlug}/help?order=${order.code}${typeof window === 'undefined' ? '' : window.location.hash}`}
           >
             Lost something, or a problem? Report it

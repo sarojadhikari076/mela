@@ -1,16 +1,7 @@
 'use client';
 
-import { Ellipsis, PersonGear, Persons, PersonXmark } from '@gravity-ui/icons';
-import {
-  Button,
-  Chip,
-  DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
-  Label,
-  toast,
-} from '@heroui/react';
+import { PersonGear, Persons, PersonXmark } from '@gravity-ui/icons';
+import { Chip, DropdownItem, Label, toast } from '@heroui/react';
 import { attempt, organizationsControllerRemoveMember } from '@mela/api-client';
 import {
   canManageMember,
@@ -26,6 +17,7 @@ import { useState } from 'react';
 import { browserApi } from '../../lib/browser/browser-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
+import { RowMenu } from '../../shared/row-menu';
 
 import { ChangeRoleDialog } from './change-role-dialog';
 
@@ -63,14 +55,15 @@ export function MembersTable({ organizationId, page, actorRole }: MembersTablePr
       id: 'name',
       header: 'Name',
       isRowHeader: true,
-      cell: ({ name, email }) => (
-        <>
-          {name}
-          <Breakable className="block text-xs text-muted sm:hidden" value={email} />
-        </>
-      ),
+      cell: ({ name }) => name,
     },
-    { id: 'email', header: 'Email', from: 'roomy', cell: ({ email }) => email },
+    // The card's second line on a phone, so the address is never shown twice.
+    {
+      id: 'email',
+      header: 'Email',
+      from: 'roomy',
+      cell: ({ email }) => <Breakable value={email} />,
+    },
     {
       id: 'role',
       card: 'state',
@@ -88,28 +81,21 @@ export function MembersTable({ organizationId, page, actorRole }: MembersTablePr
       align: 'end',
       cell: (member) =>
         canManageMember(actorRole, member.role) && (
-          <DropdownRoot>
-            <Button isIconOnly aria-label={`Actions for ${member.name}`} size="sm" variant="ghost">
-              <Ellipsis aria-hidden />
-            </Button>
-            <DropdownPopover>
-              <DropdownMenu
-                aria-label={`Actions for ${member.name}`}
-                onAction={(key) => {
-                  (key === 'role' ? setChanging : setRemoving)(member);
-                }}
-              >
-                <DropdownItem id="role" textValue="Change role">
-                  <PersonGear aria-hidden />
-                  <Label>Change role</Label>
-                </DropdownItem>
-                <DropdownItem id="remove" textValue="Remove from team" variant="danger">
-                  <PersonXmark aria-hidden />
-                  <Label>Remove from team</Label>
-                </DropdownItem>
-              </DropdownMenu>
-            </DropdownPopover>
-          </DropdownRoot>
+          <RowMenu
+            label={`Actions for ${member.name}`}
+            onAction={(key) => {
+              (key === 'role' ? setChanging : setRemoving)(member);
+            }}
+          >
+            <DropdownItem id="role" textValue="Change role">
+              <PersonGear aria-hidden />
+              <Label>Change role</Label>
+            </DropdownItem>
+            <DropdownItem id="remove" textValue="Remove from team" variant="danger">
+              <PersonXmark aria-hidden />
+              <Label>Remove from team</Label>
+            </DropdownItem>
+          </RowMenu>
         ),
     },
   ];

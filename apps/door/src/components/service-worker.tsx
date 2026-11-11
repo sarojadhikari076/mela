@@ -9,7 +9,12 @@ import { useEffect } from 'react';
 export function ServiceWorker() {
   useEffect(() => {
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
-      void navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined);
+      // The build's name in the address makes each build a new worker, with its own cache.
+      const build = encodeURIComponent(process.env.NEXT_PUBLIC_BUILD_NAME ?? '');
+
+      void navigator.serviceWorker
+        .register(`/sw.js?build=${build}`, { scope: '/' })
+        .catch(() => undefined);
     }
   }, []);
 

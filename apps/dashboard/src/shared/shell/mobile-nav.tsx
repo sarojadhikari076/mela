@@ -2,7 +2,6 @@
 
 import { Bars } from '@gravity-ui/icons';
 import {
-  Button,
   SheetBackdrop,
   SheetBody,
   SheetCloseTrigger,
@@ -13,7 +12,7 @@ import {
   SheetHeading,
   SheetRoot,
 } from '@heroui/react';
-import { Logo, useIsCompactWindow } from '@mela/ui';
+import { Logo, useIsCompactWindow, IconButton } from '@mela/ui';
 import { useCallback, useState, type ReactNode } from 'react';
 
 import { ExpandedSidebarScope } from './sidebar-state';
@@ -37,17 +36,15 @@ export function MobileNav({ children }: MobileNavProps) {
 
   return (
     <SheetRoot isOpen={isOpen} placement={isCompact ? 'bottom' : 'right'} onOpenChange={setIsOpen}>
-      <Button
-        isIconOnly
-        aria-label="Open menu"
+      <IconButton
+        icon={Bars}
+        label="Open menu"
         size="sm"
         variant="ghost"
         onPress={() => {
           setIsOpen(true);
         }}
-      >
-        <Bars aria-hidden />
-      </Button>
+      />
       <SheetBackdrop>
         {/*
           Narrower than a panel of work. Doc 04's reason holds whichever edge it comes from: you

@@ -1,11 +1,11 @@
 'use client';
 
 import { TrashBin } from '@gravity-ui/icons';
-import { Button, Checkbox, Form, Heading, Label, Paragraph, Spinner } from '@heroui/react';
+import { Checkbox, Form, Heading, Label, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, buyerDataControllerErase } from '@mela/api-client';
 import { erasureResultSchema, type ErasureResult, verifyBuyerDataSchema } from '@mela/contracts';
-import { Problem } from '@mela/ui';
+import { Problem, PendingButton } from '@mela/ui';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -104,14 +104,16 @@ export function DeleteStep({ email }: DeleteStepProps) {
         )}
       />
       {error && <Problem message={error} />}
-      <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit" variant="danger">
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <TrashBin aria-hidden />}
-            Delete my data
-          </>
-        )}
-      </Button>
+      <PendingButton
+        icon={TrashBin}
+        fullWidth
+        isPending={formState.isSubmitting}
+        size="lg"
+        type="submit"
+        variant="danger"
+      >
+        Delete my data
+      </PendingButton>
     </Form>
   );
 }

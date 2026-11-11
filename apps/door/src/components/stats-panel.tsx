@@ -51,7 +51,7 @@ export function StatsPanel({
             <ProgressBar.Fill />
           </ProgressBar.Track>
         </ProgressBar>
-        <Paragraph size="sm" className="text-neutral-400">
+        <Paragraph size="sm" className="text-muted">
           {lastSyncAt
             ? `Every door, as of ${formatTime(lastSyncAt, { timeZone })}.`
             : 'From this phone only, until it has signal.'}
@@ -66,7 +66,7 @@ export function StatsPanel({
           <dl className="flex flex-col gap-1">
             {serverStats.byGate.map(({ gateId, name, admitted: atGate }) => (
               <div key={gateId ?? 'none'} className="flex justify-between">
-                <dt className="text-neutral-300">{name}</dt>
+                <dt className="text-muted">{name}</dt>
                 <dd className="tabular-nums">{count(atGate)}</dd>
               </div>
             ))}
@@ -78,7 +78,7 @@ export function StatsPanel({
         <Heading level={2} className="font-semibold">
           This phone
         </Heading>
-        <Paragraph className="text-neutral-300">
+        <Paragraph className="text-muted">
           {state.queue.length === 0
             ? 'Everything scanned here has reached the server.'
             : `${count(state.queue.length)} ${state.queue.length === 1 ? 'scan is' : 'scans are'} waiting for signal.`}
@@ -88,20 +88,23 @@ export function StatsPanel({
       {state.conflicts.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <Heading level={2} className="font-semibold text-amber-300">
+            <Heading level={2} className="font-semibold text-warning">
               Check these
             </Heading>
             <Button size="sm" variant="ghost" onPress={onDismissConflicts}>
               Clear
             </Button>
           </div>
-          <Paragraph size="sm" className="text-neutral-300">
+          <Paragraph size="sm" className="text-muted">
             These were let in with no signal, and the server has since said they shouldn’t have
             been.
           </Paragraph>
           <ul className="flex flex-col gap-2">
             {state.conflicts.map((conflict) => (
-              <li key={conflict.clientId} className="rounded-xl bg-amber-950/60 p-3 text-sm">
+              <li
+                key={conflict.clientId}
+                className="rounded-xl bg-warning-soft p-3 text-sm text-warning-soft-foreground"
+              >
                 <span className="block font-semibold">{conflict.holderName}</span>
                 <span className="block">
                   {conflict.ticketName}, let in here at{' '}

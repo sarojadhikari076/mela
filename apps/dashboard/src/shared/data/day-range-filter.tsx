@@ -12,6 +12,7 @@ import {
 } from '@heroui/react';
 import { parseDate } from '@internationalized/date';
 import { formatDayMonth } from '@mela/i18n';
+import { useBrowserValue } from '@mela/ui';
 import { useState } from 'react';
 
 import { useList } from './list-scope';
@@ -51,17 +52,23 @@ const PRESETS = [
 
 const asDay = (date: string) => formatDayMonth(`${date}T00:00:00.000Z`, { timeZone: 'UTC' });
 
+/** A range, and the reader's today, which is null until the browser has said what it is. */
+type DescribeArgs = { from: string | null; to: string | null; day: string | null };
+
 /** What the button says: the preset's name where one matches, the dates where none does. */
-function describe(from: string | null, to: string | null, allLabel: string): string {
+function describe({ from, to, day }: DescribeArgs, allLabel: string): string {
   if (!from && !to) {
     return allLabel;
   }
 
-  const named = PRESETS.find((preset) => {
-    const range = preset.of(today());
+  const named =
+    day === null
+      ? undefined
+      : PRESETS.find((preset) => {
+          const range = preset.of(day);
 
-    return range.from === from && range.to === to;
-  });
+          return range.from === from && range.to === to;
+        });
 
   if (named) {
     return named.label;
@@ -133,6 +140,12 @@ export function DayRangeFilter({
   const from = params.get(fromParam);
   const to = params.get(toParam);
   const isSet = Boolean(from ?? to);
+  /*
+   * Read in the browser only. The server is in another timezone, so naming a preset there would
+   * disagree with the browser for the hours either side of midnight; until then, the dates.
+   */
+  const day = useBrowserValue(today, null);
+  const shown = describe({ from, to, day }, allLabel);
 
   function set(next: DayRangeArgs) {
     change({ [fromParam]: next.from, [toParam]: next.to });
@@ -141,7 +154,7 @@ export function DayRangeFilter({
   return (
     <PopoverRoot isOpen={isOpen} onOpenChange={setIsOpen}>
       <Button
-        aria-label={`${label}: ${describe(from, to, allLabel)}`}
+        aria-label={`${label}: ${shown}`}
         className={`justify-between gap-2 ${className}`}
         // The same weight as the selects beside it, set or not: the label already says which
         // range is on, exactly as "All statuses" does, and a filled button in a row of outlined
@@ -149,7 +162,7 @@ export function DayRangeFilter({
         variant="secondary"
       >
         <Calendar aria-hidden />
-        <span className="truncate">{describe(from, to, allLabel)}</span>
+        <span className="truncate">{shown}</span>
       </Button>
       <PopoverContent className="w-80 max-w-[calc(100vw-2rem)]" placement="bottom start">
         <PopoverDialog aria-label={label} className="flex flex-col gap-3 p-3">

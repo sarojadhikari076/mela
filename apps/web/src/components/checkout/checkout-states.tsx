@@ -5,11 +5,11 @@ import { Button, buttonVariants, Heading, Paragraph, Spinner } from '@heroui/rea
 import { checkoutsControllerConfirmPayment } from '@mela/api-client';
 import { checkoutSchema, type CheckoutView } from '@mela/contracts';
 import { formatPlural } from '@mela/i18n';
-import { EmptyState } from '@mela/ui';
+import { Announce, EmptyState } from '@mela/ui';
 import { TicketFall } from '@mela/ui/ticket-fall';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { browserApi } from '../../lib/browser-api';
 
@@ -17,6 +17,8 @@ import { OrderSummary } from './order-summary';
 
 const CONFIRM_EVERY_MS = 2_000;
 const CONFIRM_ATTEMPTS = 15;
+const STILL_CHECKING =
+  "If it went through, your tickets will be emailed to you. You won't be charged twice.";
 
 export type CheckoutClosedProps = {
   slug: string;
@@ -132,6 +134,12 @@ export type ConfirmingPaymentProps = {
  */
 export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps) {
   const [hasGivenUp, setHasGivenUp] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // The pay button that was pressed has gone, so the reader starts on what is happening now.
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
 
   useEffect(() => {
     let attempts = 0;
@@ -166,14 +174,18 @@ export function ConfirmingPayment({ id, token, onDone }: ConfirmingPaymentProps)
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center gap-4 px-4 py-20 text-center">
       {!hasGivenUp && <Spinner />}
-      <Heading level={1} className="text-2xl normal-case">
+      <Heading ref={heading} level={1} className="text-2xl normal-case outline-none" tabIndex={-1}>
         {hasGivenUp ? "We're still checking your payment" : 'Confirming your payment'}
       </Heading>
       <Paragraph className="text-pretty text-muted">
         {hasGivenUp
-          ? "If it went through, your tickets will be emailed to you. You won't be charged twice."
+          ? STILL_CHECKING
           : 'This usually takes a few seconds. Please keep this page open.'}
       </Paragraph>
+      {/* Mounted from the start, so the change of news is spoken when it comes. */}
+      <Announce
+        message={hasGivenUp ? `We're still checking your payment. ${STILL_CHECKING}` : ''}
+      />
     </main>
   );
 }

@@ -26,7 +26,13 @@ export type OrdersPageProps = {
 export default async function OrdersPage({ searchParams }: OrdersPageProps) {
   const organization = await getActiveMembership();
   const query = readListParams(listOrganizationOrdersQuerySchema, await searchParams);
-  const orders = organization && (await getOrganizationOrders(organization.id, query));
+  // Beside the orders, not after them. The sidebar's read of the events is the same, cached one.
+  const [orders, options] = organization
+    ? await Promise.all([
+        getOrganizationOrders(organization.id, query),
+        getEventOptions(organization.id),
+      ])
+    : [null, []];
 
   if (!organization || !orders) {
     return (
@@ -52,7 +58,6 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
     );
   }
 
-  const options = await getEventOptions(organization.id);
   const eventFilter = {
     param: 'eventId',
     label: 'Filter by event',

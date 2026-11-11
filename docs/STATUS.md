@@ -13,7 +13,8 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **A second, whole-repository quality pass is under way**, at the owner's request. Doc 18 holds
-what the first settled; nothing it rejected is reopened. **Pushed through 422; CI green.**
+what the first settled; nothing it rejected is reopened. **Pushed through 422; 423 and 424 are
+committed, not pushed.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
   Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
@@ -26,22 +27,21 @@ what the first settled; nothing it rejected is reopened. **Pushed through 422; C
   order token; error logs print the error; an event manager's bell no longer 404s.
 - **Money and jobs (419).** A paid checkout that can't become an order is refunded, never kept;
   a promo code and a payment start can't both land; jobs catch up within a run.
-- **Hot paths (420).** Ticket list 27 statements to 13, checkout 43 to 26, door sync 17 a scan to
-  3, held by `query-budgets.test.ts`. The test databases of three sweep files were never their own.
-- **CI and size (421, 422).** CI on `d6095a6` failed twice: the ratchet ran unbuilt and the event
-  page took zod. Fixed in `7571677`, green. 47 files over the 300-line rule split; warnings 267→233.
+- **Hot paths (420).** Statements: ticket list 27→13, checkout 43→26, door sync 17→3 a scan.
+- **CI and size (421, 422).** The ratchet runs on built packages; 47 files split under 300 lines.
+- **Frontend (423, 424).** Icon buttons have tooltips, focus follows a replaced view, errors are
+  announced, every response has the headers, the door opens offline from its first visit.
+- **Comments (425), in the working tree.** About 300 rewritten to say what must stay true.
 
-**Every file has been read. What is not yet fixed is in doc 20, "Found by the whole-repository
-pass"**, about 45 items. **The push ran two migrations on deploy; sign in with Google once.**
+**Every file has been read; what is not fixed is in doc 20's "Found by the whole-repository pass".**
 
 ## Next step
 
-**The gate on the last commit:** `check`, `coverage` and `build` pass. `test:e2e`: dashboard 173
-of 174, the `issues.spec.ts` drawer flake (doc 20); door 7 of 7. The storefront has no browser
-suite, so its split is proved by its component tests only. **Stage explicit paths.**
+**The gate on the last commit:** `check`, `coverage`, `build` pass. `test:e2e`: door 7 of 7;
+dashboard 174 of 174, then 172 on a rerun, the `issues.spec.ts` flake (doc 20 has new evidence).
+**Push when the owner asks**; then sign in with Google once, and check doc 19's items 13 to 23.
 
-**Then work down doc 20's "Found by the whole-repository pass"**: the frontend findings, then the
-history-narrating comments. Check the storefront's checkout and order page by hand once (422).
+**Then work down doc 20's "Found by the whole-repository pass"**: the API group, then contracts.
 
 Behind it, as before: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser,
 then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and Apple Mail, LCP. **Going public
@@ -72,8 +72,8 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Whole-repository pass: database keys and CHECKs, the door worker's API cache, rate limits,
-  mismatched payments, catching-up jobs, query budgets, test isolation. 413 to 420.
+- Whole-repository pass: database keys, rate limits, mismatched payments, query budgets, file
+  splits, tooltips and focus, security headers, comments that state the rule. 413 to 425.
 - Found why CI went red on the sheets push and fixed it: a live beat no longer throws away a
   navigation the person asked for. 412.
 - A **page rail** under the header says a page is coming. 411.

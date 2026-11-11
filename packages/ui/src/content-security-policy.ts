@@ -10,12 +10,17 @@
 export type PolicyOptions = {
   /** A fresh value per response, for pages rendered on each request. */
   nonce?: string | null;
-  /** The API and anything else the browser fetches from, as origins. */
-  connect: string[];
+  /**
+   * Origins the browser fetches from besides the app's own. Not the API: every app proxies
+   * `/v1` through its own origin, so the browser never calls the API's.
+   */
+  connect?: string[];
   /** Where images come from beyond the app itself, such as public storage. */
   images?: string[];
   scripts?: string[];
   frames?: string[];
+  /** Whether the app itself is served over HTTPS, so asking to upgrade can't break it. */
+  isSecure: boolean;
   isDevelopment: boolean;
 };
 
@@ -37,15 +42,20 @@ export function originsOf(...urls: (string | undefined)[]): string[] {
   return urls.map(originOf).filter((origin): origin is string => origin !== null);
 }
 
+/** Whether a URL is served over HTTPS. A missing or broken one is not. */
+export function isHttps(url: string | undefined): boolean {
+  return originOf(url)?.startsWith('https:') ?? false;
+}
+
 export function contentSecurityPolicy({
   nonce,
-  connect,
+  connect = [],
   images = [],
   scripts = [],
   frames = [],
+  isSecure,
   isDevelopment,
 }: PolicyOptions): string {
-  const isSecure = connect.every((origin) => origin.startsWith('https:'));
   const directives: [string, string[]][] = [
     ['default-src', ["'self'"]],
     [
@@ -80,14 +90,29 @@ export function contentSecurityPolicy({
   ].join('; ');
 }
 
-/** The rest of the security headers every app sends with its policy. */
+/** No app records sound or knows where anyone is. The door app asks for the camera itself. */
+const NO_DEVICE_ACCESS = 'camera=(), microphone=(), geolocation=()';
+
+export type SecurityHeaderOptions = {
+  referrerPolicy?: string;
+  permissionsPolicy?: string;
+};
+
+/**
+ * The headers every response carries. The policy is left out where the app sets it per request
+ * with a nonce, so static files and prefetches still get the rest.
+ */
 export function securityHeaders(
-  policy: string,
-  { referrerPolicy = 'strict-origin-when-cross-origin' } = {},
+  policy: string | null,
+  {
+    referrerPolicy = 'strict-origin-when-cross-origin',
+    permissionsPolicy = NO_DEVICE_ACCESS,
+  }: SecurityHeaderOptions = {},
 ): { key: string; value: string }[] {
   return [
-    { key: 'Content-Security-Policy', value: policy },
+    ...(policy === null ? [] : [{ key: 'Content-Security-Policy', value: policy }]),
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'Referrer-Policy', value: referrerPolicy },
+    { key: 'Permissions-Policy', value: permissionsPolicy },
   ];
 }

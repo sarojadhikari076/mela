@@ -225,7 +225,7 @@ export function IssueDrawer({ organizationId, issueId, onOpen, onClose }: IssueD
               {issue.orderId && issue.orderCode && (
                 <Fact label="Order">
                   <NextLink
-                    className="inline-flex items-center gap-1 underline underline-offset-4"
+                    className="inline-flex items-center gap-1 text-link"
                     href={`/orders?order=${issue.orderId}` as Route}
                   >
                     <Receipt aria-hidden className="size-3.5" />

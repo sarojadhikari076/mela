@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { contentSecurityPolicy, originOf, originsOf } from './content-security-policy.js';
+import {
+  contentSecurityPolicy,
+  isHttps,
+  originOf,
+  originsOf,
+  securityHeaders,
+} from './content-security-policy.js';
 
 const directive = (policy: string, name: string) =>
   policy
@@ -10,7 +16,7 @@ const directive = (policy: string, name: string) =>
     .slice(1);
 
 describe('content security policy', () => {
-  const deployed = { connect: ['https://api.mela.com'], isDevelopment: false };
+  const deployed = { isSecure: true, isDevelopment: false };
 
   it('lets only scripts with the nonce run, and what they load', () => {
     const policy = contentSecurityPolicy({ ...deployed, nonce: 'abc123' });
@@ -36,25 +42,28 @@ describe('content security policy', () => {
     expect(directive(policy, 'frame-src')).toEqual(["'none'"]);
   });
 
-  it('reaches only the API it was given', () => {
-    expect(directive(contentSecurityPolicy(deployed), 'connect-src')).toEqual([
-      "'self'",
-      'https://api.mela.com',
-    ]);
+  it('reaches only its own origin unless told of another', () => {
+    expect(directive(contentSecurityPolicy(deployed), 'connect-src')).toEqual(["'self'"]);
+    expect(
+      directive(
+        contentSecurityPolicy({ ...deployed, connect: ['https://api.stripe.com'] }),
+        'connect-src',
+      ),
+    ).toEqual(["'self'", 'https://api.stripe.com']);
   });
 
-  it('upgrades insecure requests only when everything is served over HTTPS', () => {
+  it('upgrades insecure requests only when the app itself is served over HTTPS', () => {
     expect(contentSecurityPolicy(deployed)).toContain('upgrade-insecure-requests');
-    expect(
-      contentSecurityPolicy({ connect: ['http://localhost:4000'], isDevelopment: false }),
-    ).not.toContain('upgrade-insecure-requests');
+    expect(contentSecurityPolicy({ ...deployed, isSecure: false })).not.toContain(
+      'upgrade-insecure-requests',
+    );
+    expect(isHttps('https://app.mela.com')).toBe(true);
+    expect(isHttps('http://localhost:3001')).toBe(false);
+    expect(isHttps(undefined)).toBe(false);
   });
 
   it('allows what development needs, only in development', () => {
-    const policy = contentSecurityPolicy({
-      connect: ['http://localhost:4000'],
-      isDevelopment: true,
-    });
+    const policy = contentSecurityPolicy({ isSecure: false, isDevelopment: true });
 
     expect(directive(policy, 'script-src')).toContain("'unsafe-eval'");
     expect(directive(policy, 'connect-src')).toContain('ws:');
@@ -67,6 +76,19 @@ describe('content security policy', () => {
     [undefined, null],
   ])('reads the origin of %j as %j', (url, origin) => {
     expect(originOf(url)).toBe(origin);
+  });
+
+  it('sends the other headers with or without a policy, and no device access by default', () => {
+    const keys = (headers: { key: string }[]) => headers.map(({ key }) => key);
+
+    expect(keys(securityHeaders('default-src x'))).toEqual([
+      'Content-Security-Policy',
+      'X-Content-Type-Options',
+      'Referrer-Policy',
+      'Permissions-Policy',
+    ]);
+    expect(keys(securityHeaders(null))).not.toContain('Content-Security-Policy');
+    expect(securityHeaders(null).at(-1)?.value).toBe('camera=(), microphone=(), geolocation=()');
   });
 
   it('skips URLs that are missing or broken', () => {

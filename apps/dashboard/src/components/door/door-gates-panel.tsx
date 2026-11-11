@@ -1,9 +1,9 @@
 'use client';
 
-import { ArrowRightToSquare, Pencil, Plus, TrashBin } from '@gravity-ui/icons';
+import { ArrowRightToSquare, Pencil, Plus, Lock } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
 import type { GateView } from '@mela/contracts';
-import { EmptyState } from '@mela/ui';
+import { EmptyState, IconButton } from '@mela/ui';
 
 import type { MultiSelectOption } from '../../shared/forms/form-multi-select-field';
 import { Panel } from '../../shared/panel';
@@ -53,28 +53,24 @@ export function DoorGatesPanel({ gates, tickets, canManage, setEditing }: DoorGa
               </span>
               {canManage && (
                 <span className="flex shrink-0 gap-1">
-                  <Button
-                    aria-label={`Edit ${gate.name}`}
-                    isIconOnly
+                  <IconButton
+                    icon={Pencil}
+                    label={`Edit ${gate.name}`}
                     size="sm"
                     variant="ghost"
                     onPress={() => {
                       setEditing({ kind: 'gate', gate });
                     }}
-                  >
-                    <Pencil aria-hidden />
-                  </Button>
-                  <Button
-                    aria-label={`Close ${gate.name}`}
-                    isIconOnly
+                  />
+                  <IconButton
+                    icon={Lock}
+                    label={`Close ${gate.name}`}
                     size="sm"
                     variant="ghost"
                     onPress={() => {
                       setEditing({ kind: 'close-gate', gate });
                     }}
-                  >
-                    <TrashBin aria-hidden />
-                  </Button>
+                  />
                 </span>
               )}
             </li>

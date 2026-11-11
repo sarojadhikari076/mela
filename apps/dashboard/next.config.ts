@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { loadEnvFile } from 'node:process';
 
+import { securityHeaders } from '@mela/ui/content-security-policy';
 import type { NextConfig } from 'next';
 
 // Local settings live in one file at the repository root. Hosts set real environment variables.
@@ -26,6 +27,13 @@ const nextConfig: NextConfig = {
   rewrites: () =>
     Promise.resolve(apiUrl ? [{ source: '/v1/:path*', destination: `${apiUrl}/v1/:path*` }] : []),
   typedRoutes: true,
+  /*
+   * On every response, static files and prefetches included. The policy itself is set per page by
+   * `proxy.ts`, because it carries that request's nonce.
+   */
+  headers() {
+    return Promise.resolve([{ source: '/(.*)', headers: securityHeaders(null) }]);
+  },
 };
 
 export default nextConfig;

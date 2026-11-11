@@ -1,8 +1,8 @@
 'use client';
 
-import { Button, Card, Paragraph } from '@heroui/react';
+import { Card, Paragraph } from '@heroui/react';
 import type { BrandColorId, CategoryView, EventView, TicketTypeView } from '@mela/contracts';
-import { EventPage, EventTicketList } from '@mela/ui';
+import { EventPage, EventTicketList, Segmented, type SegmentedOption } from '@mela/ui';
 import { useState } from 'react';
 
 import { buildEventPage } from '../../lib/event-preview';
@@ -11,6 +11,11 @@ import { EventForm } from './event-form';
 import { toFormValues, type EventFormValues } from './event-form-values';
 
 type Pane = 'edit' | 'preview';
+
+const PANES: readonly SegmentedOption[] = [
+  { id: 'edit', label: 'Edit' },
+  { id: 'preview', label: 'Preview' },
+];
 
 export type EventPreviewWorkspaceProps = {
   organizationId: string;
@@ -59,19 +64,16 @@ export function EventPreviewWorkspace({
      */
     <div className="@container/workspace flex flex-col gap-4">
       {canEdit && (
-        <div className="flex gap-1 @expanded/workspace:hidden">
-          {(['edit', 'preview'] as const).map((option) => (
-            <Button
-              key={option}
-              size="sm"
-              variant={pane === option ? 'secondary' : 'ghost'}
-              onPress={() => {
-                setPane(option);
-              }}
-            >
-              {option === 'edit' ? 'Edit' : 'Preview'}
-            </Button>
-          ))}
+        // One choice of two, so a segmented control: the chosen pane is announced as pressed.
+        <div className="flex @expanded/workspace:hidden">
+          <Segmented
+            label="Show"
+            options={PANES}
+            value={pane}
+            onChange={(id) => {
+              setPane(id as Pane);
+            }}
+          />
         </div>
       )}
       <div

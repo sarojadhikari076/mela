@@ -1,10 +1,11 @@
 'use client';
 
-import { Disclosure, Paragraph } from '@heroui/react';
+import { ChevronDown } from '@gravity-ui/icons';
+import { Paragraph } from '@heroui/react';
 import type { CheckoutView } from '@mela/contracts';
 import { formatLongDate, formatMoney, formatTime } from '@mela/i18n';
 import { AnimatedNumber } from '@mela/ui';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { EventImage } from '../event-image';
 
@@ -82,38 +83,38 @@ export type OrderSummaryProps = { checkout: CheckoutView };
 /** Always in view on a wide screen, and one tap away on a phone, with the total always showing. */
 export function OrderSummary({ checkout }: OrderSummaryProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const body = useId();
 
   return (
-    <>
-      <Disclosure
-        className="rounded-lg border border-border bg-surface lg:hidden"
-        isExpanded={isOpen}
-        onExpandedChange={setIsOpen}
+    <section
+      aria-label="Order summary"
+      className="flex flex-col rounded-lg border border-border bg-surface lg:gap-3 lg:p-5"
+    >
+      <button
+        aria-controls={body}
+        aria-expanded={isOpen}
+        className="flex w-full items-center justify-between gap-4 rounded-lg p-4 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden"
+        type="button"
+        onClick={() => {
+          setIsOpen((open) => !open);
+        }}
       >
-        <Disclosure.Heading>
-          <Disclosure.Trigger className="flex w-full items-center justify-between gap-4 p-4 font-semibold">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              {isOpen ? 'Hide order summary' : 'Show order summary'}
-              <Disclosure.Indicator />
-            </span>
-            <span className="tabular-nums">{formatMoney(checkout.total)}</span>
-          </Disclosure.Trigger>
-        </Disclosure.Heading>
-        <Disclosure.Content>
-          <Disclosure.Body className="flex flex-col gap-3 px-4 pb-4">
-            <EventHeading checkout={checkout} />
-            <Lines checkout={checkout} />
-          </Disclosure.Body>
-        </Disclosure.Content>
-      </Disclosure>
-
-      <section
-        aria-label="Order summary"
-        className="hidden flex-col gap-3 rounded-lg border border-border bg-surface p-5 lg:flex"
+        <span className="flex items-center gap-2 text-sm font-medium">
+          {isOpen ? 'Hide order summary' : 'Show order summary'}
+          <ChevronDown
+            aria-hidden
+            className={`transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
+          />
+        </span>
+        <span className="tabular-nums">{formatMoney(checkout.total)}</span>
+      </button>
+      <div
+        className={`flex-col gap-3 px-4 pb-4 lg:flex lg:p-0 ${isOpen ? 'flex' : 'hidden'}`}
+        id={body}
       >
         <EventHeading checkout={checkout} />
         <Lines checkout={checkout} />
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

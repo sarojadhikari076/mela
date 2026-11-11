@@ -20,7 +20,7 @@ export type TextLinkProps = {
  */
 export function TextLink({
   href,
-  className = 'underline decoration-muted/50 hover:decoration-current',
+  className = 'text-link',
   prefetchOnHover = false,
   children,
 }: TextLinkProps) {

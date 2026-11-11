@@ -1,7 +1,8 @@
 'use client';
 
 import { ArrowDownToLine } from '@gravity-ui/icons';
-import { Button, Spinner, toast } from '@heroui/react';
+import { toast } from '@heroui/react';
+import { PendingButton } from '@mela/ui';
 import { useState } from 'react';
 
 import { downloadCsv } from '../../lib/browser/download';
@@ -30,13 +31,13 @@ export function DownloadButton({ fileName, request }: DownloadButtonProps) {
   }
 
   return (
-    <Button isPending={isBusy} variant="ghost" onPress={() => void download()}>
-      {({ isPending }) => (
-        <>
-          {isPending ? <Spinner color="current" size="sm" /> : <ArrowDownToLine aria-hidden />}
-          <ToolbarLabel>Download</ToolbarLabel>
-        </>
-      )}
-    </Button>
+    <PendingButton
+      icon={ArrowDownToLine}
+      isPending={isBusy}
+      variant="ghost"
+      onPress={() => void download()}
+    >
+      <ToolbarLabel>Download</ToolbarLabel>
+    </PendingButton>
   );
 }

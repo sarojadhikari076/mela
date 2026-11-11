@@ -498,6 +498,22 @@
 }
 
 /*
+ * A heading in the body's face, under the Stage theme: a section's or a card's heading reads as
+ * body text with weight, and the display type is kept for a page's own titles.
+ */
+@utility plain-heading {
+  font-family: inherit;
+  font-stretch: 100%;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* A link inside a sentence (doc 04's `TextLink`): underlined quietly, fully on hover. */
+@utility text-link {
+  @apply underline decoration-muted/50 underline-offset-4 hover:decoration-current;
+}
+
+/*
  * The ticket stub from doc 04: two notches and a torn line, drawn with a mask so the page behind
  * shows through them. On issued tickets only. Set `--stub-at` to where the tear falls.
  */

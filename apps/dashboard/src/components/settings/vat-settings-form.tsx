@@ -1,7 +1,7 @@
 'use client';
 
 import { FloppyDisk } from '@gravity-ui/icons';
-import { Button, Form, Paragraph, Spinner, toast } from '@heroui/react';
+import { Form, Paragraph, toast } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, organizationsControllerSetVatSettings } from '@mela/api-client';
 import { DEFAULT_CURRENCY } from '@mela/contracts';
@@ -13,7 +13,7 @@ import {
 } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import { calculatePrice, money, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -158,14 +158,14 @@ export function VatSettingsForm({ organizationId, settings, canEdit }: VatSettin
           />
         </>
       )}
-      <Button className="self-start" type="submit" isPending={formState.isSubmitting}>
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <FloppyDisk aria-hidden />}
-            Save VAT settings
-          </>
-        )}
-      </Button>
+      <PendingButton
+        icon={FloppyDisk}
+        className="self-start"
+        type="submit"
+        isPending={formState.isSubmitting}
+      >
+        Save VAT settings
+      </PendingButton>
     </Form>
   );
 }

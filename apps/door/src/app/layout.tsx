@@ -30,7 +30,7 @@ export type RootLayoutProps = { children: ReactNode };
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en-GB" className={`dark ${bodyFont.variable}`}>
-      <body className="flex min-h-dvh flex-col bg-black text-white">
+      <body className="flex min-h-dvh flex-col bg-background text-foreground">
         {/* First in the body, so it is the first thing a keyboard reaches (WCAG 2.4.1). */}
         <SkipLink />
         {children}

@@ -1,12 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { loadEnvFile } from 'node:process';
 
-import {
-  contentSecurityPolicy,
-  originsOf,
-  securityHeaders,
-} from '@mela/ui/content-security-policy';
+import { contentSecurityPolicy, isHttps, securityHeaders } from '@mela/ui/content-security-policy';
 import type { NextConfig } from 'next';
 
 // Local settings live in one file at the repository root. Hosts set real environment variables.
@@ -18,11 +15,18 @@ if (existsSync(rootEnvFile)) {
 
 // No nonce, because the service worker serves a cached shell when there's no signal.
 const policy = contentSecurityPolicy({
-  connect: originsOf(process.env.API_URL),
+  // Its own address. Every request the app makes is to it, so without one nothing is lost.
+  isSecure: isHttps(process.env.DOOR_URL),
   isDevelopment: process.env.NODE_ENV === 'development',
 });
 
 const apiUrl = process.env.API_URL ?? '';
+
+/**
+ * A name for this build, baked into the page, so the service worker keeps one cache per build and
+ * deletes every other (`public/sw.js`).
+ */
+const buildName = process.env.VERCEL_GIT_COMMIT_SHA ?? randomUUID();
 
 /**
  * The browser never calls the API's origin. It calls this app's, and Next proxies `/v1` on, which
@@ -33,7 +37,7 @@ const apiUrl = process.env.API_URL ?? '';
  */
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_API_URL: '' },
+  env: { NEXT_PUBLIC_API_URL: '', NEXT_PUBLIC_BUILD_NAME: buildName },
   rewrites: () =>
     Promise.resolve(apiUrl ? [{ source: '/v1/:path*', destination: `${apiUrl}/v1/:path*` }] : []),
   typedRoutes: true,
@@ -41,11 +45,11 @@ const nextConfig: NextConfig = {
     return Promise.resolve([
       {
         source: '/(.*)',
-        headers: [
-          ...securityHeaders(policy, { referrerPolicy: 'no-referrer' }),
-          // The camera is the point of this app, and nothing else is needed.
-          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' },
-        ],
+        // The camera is the point of this app, and nothing else is needed.
+        headers: securityHeaders(policy, {
+          referrerPolicy: 'no-referrer',
+          permissionsPolicy: 'camera=(self), microphone=(), geolocation=()',
+        }),
       },
       {
         // A stale worker would keep an old app running at the gate, so it's never cached.

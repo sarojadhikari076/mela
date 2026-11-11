@@ -2,6 +2,7 @@
 
 import { Key, ShieldCheck, TrashBin } from '@gravity-ui/icons';
 import { Button, Chip, Paragraph, toast } from '@heroui/react';
+import { useFocusOnChange } from '@mela/ui';
 import { useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
 import { useState } from 'react';
@@ -21,6 +22,7 @@ export type TwoFactorPanelProps = {
 export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactorPanelProps) {
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: 'idle' });
+  const heading = useFocusOnChange(step.kind);
   const cancel = () => {
     setStep({ kind: 'idle' });
   };
@@ -187,6 +189,7 @@ export function TwoFactorPanel({ isEnabled, hasPassword, isRequired }: TwoFactor
     <Panel
       action={status}
       description="A code from your phone when you sign in with a password."
+      headingRef={heading}
       title="Two-step verification"
     >
       {body}

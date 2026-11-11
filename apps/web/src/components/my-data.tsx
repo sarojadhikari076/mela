@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDownToLine, ArrowLeft, Envelope, TrashBin } from '@gravity-ui/icons';
-import { Button, Form, Heading, Paragraph, Spinner, Tabs } from '@heroui/react';
+import { Button, Form, Heading, Paragraph, Tabs } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, buyerDataControllerRequest } from '@mela/api-client';
 import {
@@ -10,7 +10,7 @@ import {
   type RequestBuyerDataInput,
   requestBuyerDataSchema,
 } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { type ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -67,14 +67,15 @@ function EmailStep({ purpose, submitLabel, onSent }: EmailStepProps) {
         type="email"
       />
       {error && <Problem message={error} />}
-      <Button fullWidth isPending={formState.isSubmitting} size="lg" type="submit">
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <Envelope aria-hidden />}
-            {submitLabel}
-          </>
-        )}
-      </Button>
+      <PendingButton
+        icon={Envelope}
+        fullWidth
+        isPending={formState.isSubmitting}
+        size="lg"
+        type="submit"
+      >
+        {submitLabel}
+      </PendingButton>
     </Form>
   );
 }

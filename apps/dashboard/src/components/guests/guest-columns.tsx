@@ -1,20 +1,13 @@
 'use client';
 
-import { Ellipsis, Pencil, PersonXmark } from '@gravity-ui/icons';
-import {
-  Button,
-  Chip,
-  DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
-  Label,
-} from '@heroui/react';
+import { Pencil, PersonXmark } from '@gravity-ui/icons';
+import { Chip, DropdownItem, Label } from '@heroui/react';
 import { fullName, type GuestView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 import { Breakable } from '@mela/ui';
 
 import type { DataColumn } from '../../shared/data/data-grid';
+import { RowMenu } from '../../shared/row-menu';
 
 export const STATUS_LABELS: Record<GuestView['status'], string> = {
   ACTIVE: 'On the list',
@@ -29,33 +22,26 @@ export type GuestActionsMenuProps = {
 
 function GuestActionsMenu({ guest, onEdit, onRevoke }: GuestActionsMenuProps) {
   return (
-    <DropdownRoot>
-      <Button isIconOnly aria-label={`Actions for ${fullName(guest)}`} size="sm" variant="ghost">
-        <Ellipsis aria-hidden />
-      </Button>
-      <DropdownPopover>
-        <DropdownMenu
-          aria-label={`Actions for ${fullName(guest)}`}
-          disabledKeys={guest.checkedIn > 0 ? ['revoke'] : []}
-          onAction={(key) => {
-            if (key === 'edit') {
-              onEdit(guest);
-            } else {
-              onRevoke(guest);
-            }
-          }}
-        >
-          <DropdownItem id="edit" textValue="Edit">
-            <Pencil aria-hidden />
-            <Label>Edit</Label>
-          </DropdownItem>
-          <DropdownItem id="revoke" textValue="Take off the list" variant="danger">
-            <PersonXmark aria-hidden />
-            <Label>Take off the list</Label>
-          </DropdownItem>
-        </DropdownMenu>
-      </DropdownPopover>
-    </DropdownRoot>
+    <RowMenu
+      label={`Actions for ${fullName(guest)}`}
+      disabledKeys={guest.checkedIn > 0 ? ['revoke'] : []}
+      onAction={(key) => {
+        if (key === 'edit') {
+          onEdit(guest);
+        } else {
+          onRevoke(guest);
+        }
+      }}
+    >
+      <DropdownItem id="edit" textValue="Edit">
+        <Pencil aria-hidden />
+        <Label>Edit</Label>
+      </DropdownItem>
+      <DropdownItem id="revoke" textValue="Take off the list" variant="danger">
+        <PersonXmark aria-hidden />
+        <Label>Take off the list</Label>
+      </DropdownItem>
+    </RowMenu>
   );
 }
 

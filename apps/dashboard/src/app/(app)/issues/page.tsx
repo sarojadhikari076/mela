@@ -22,9 +22,13 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
   const organization = await getActiveMembership();
   const params = await searchParams;
   const query = readListParams(listIssuesQuerySchema, params);
-  const [issues, counts] = organization
-    ? await Promise.all([getIssues(organization.id, query), getIssueCounts(organization.id)])
-    : [null, null];
+  const [issues, counts, options] = organization
+    ? await Promise.all([
+        getIssues(organization.id, query),
+        getIssueCounts(organization.id),
+        getEventOptions(organization.id),
+      ])
+    : [null, null, []];
 
   if (!organization || !issues || !counts) {
     return (
@@ -35,8 +39,6 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
       />
     );
   }
-
-  const options = await getEventOptions(organization.id);
 
   return (
     <IssuesManager

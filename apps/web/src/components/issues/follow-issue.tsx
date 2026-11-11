@@ -1,13 +1,9 @@
 'use client';
 
 import { CircleExclamation, PaperPlane } from '@gravity-ui/icons';
-import { Button, Chip, Form, Heading, Paragraph, Skeleton, Spinner } from '@heroui/react';
+import { Button, Chip, Form, Heading, Paragraph, Skeleton } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  attempt,
-  reporterIssuesControllerFind,
-  reporterIssuesControllerReply,
-} from '@mela/api-client';
+import { attempt, reporterIssuesControllerReply } from '@mela/api-client';
 import {
   ISSUE_KIND_LABELS,
   ISSUE_STATUS_LABELS,
@@ -17,14 +13,16 @@ import {
   type ReporterMessageInput,
 } from '@mela/contracts';
 import { HOME_TIME_ZONE, formatDateTime } from '@mela/i18n';
-import { EmptyState, FormTextField, Problem } from '@mela/ui';
+import { EmptyState, FormTextField, Problem, PendingButton } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { browserApi } from '../../lib/browser-api';
+
+import { useReporterIssue } from './use-reporter-issue';
 
 /** UK-first (doc 00). Reporters have no saved timezone, and the event's isn't sent to them. */
 const STATUS_COLORS: Record<ReporterIssue['status'], 'default' | 'warning' | 'success'> = {
@@ -91,55 +89,44 @@ function Reply({ reference, token, onSent }: ReplyProps) {
         label="Add a reply"
         name="body"
       />
-      <Button className="self-start" isPending={formState.isSubmitting} type="submit">
-        {({ isPending }) => (
-          <>
-            {isPending ? <Spinner color="current" size="sm" /> : <PaperPlane aria-hidden />}
-            Send reply
-          </>
-        )}
-      </Button>
+      <PendingButton
+        icon={PaperPlane}
+        className="self-start"
+        isPending={formState.isSubmitting}
+        type="submit"
+      >
+        Send reply
+      </PendingButton>
     </Form>
   );
 }
 
 export function FollowIssue() {
   const reference = decodeURIComponent(useParams<{ reference: string }>().reference).toUpperCase();
-  /** Undefined until the browser has read the fragment, which the server never sees. */
-  const [token, setToken] = useState<string | null | undefined>(undefined);
-  const [issue, setIssue] = useState<ReporterIssue | null | undefined>(undefined);
+  const { state, retry, replace } = useReporterIssue(reference);
 
-  useEffect(() => {
-    const read = window.location.hash.slice(1) || null;
-
-    queueMicrotask(() => {
-      setToken(read);
-    });
-
-    if (!read) {
-      return;
-    }
-
-    void attempt(() =>
-      reporterIssuesControllerFind({
-        client: browserApi,
-        path: { reference },
-        headers: { 'x-issue-token': read },
-      }),
-    ).then((result) => {
-      setIssue(result.ok ? reporterIssueSchema.parse(result.data) : null);
-    });
-  }, [reference]);
-
-  if (token === null || issue === null) {
+  if (state.kind === 'missing') {
     return (
-      <EmptyState icon={CircleExclamation} title="We can’t open this report">
+      <EmptyState headingLevel="h1" icon={CircleExclamation} title="We can’t open this report">
         Open it from the email we sent, because the link carries what proves it’s yours.
       </EmptyState>
     );
   }
 
-  if (token === undefined || issue === undefined) {
+  if (state.kind === 'unreachable') {
+    return (
+      <EmptyState
+        action={<Button onPress={retry}>Try again</Button>}
+        headingLevel="h1"
+        icon={CircleExclamation}
+        title="We couldn’t reach the server"
+      >
+        Your report is safe. Check your connection and try again.
+      </EmptyState>
+    );
+  }
+
+  if (state.kind === 'loading') {
     return (
       <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-4" role="status">
         <Skeleton className="h-8 w-64 rounded-md" />
@@ -148,11 +135,13 @@ export function FollowIssue() {
     );
   }
 
+  const { issue, token } = state;
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Paragraph size="sm" className="text-muted">
-          <Link className="underline underline-offset-4" href={`/e/${issue.eventSlug}` as Route}>
+          <Link className="text-link" href={`/e/${issue.eventSlug}` as Route}>
             {issue.eventName}
           </Link>{' '}
           · {issue.organiserName}
@@ -195,10 +184,7 @@ export function FollowIssue() {
       </dl>
 
       <section aria-label="Conversation" className="flex flex-col gap-3">
-        <Heading
-          level={2}
-          className="text-base font-semibold normal-case [font-family:inherit] [font-stretch:100%]"
-        >
+        <Heading level={2} className="text-base font-semibold plain-heading">
           Conversation
         </Heading>
         {issue.messages.length === 0 ? (
@@ -233,7 +219,7 @@ export function FollowIssue() {
         )}
       </section>
 
-      {issue.canReply && <Reply reference={reference} token={token} onSent={setIssue} />}
+      {issue.canReply && <Reply reference={reference} token={token} onSent={replace} />}
     </div>
   );
 }

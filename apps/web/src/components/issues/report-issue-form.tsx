@@ -1,7 +1,7 @@
 'use client';
 
 import { PaperPlane, TriangleExclamation } from '@gravity-ui/icons';
-import { Button, Form, Heading, Paragraph, Spinner } from '@heroui/react';
+import { Form, Heading, Paragraph } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { attempt, reporterIssuesControllerReport } from '@mela/api-client';
 import {
@@ -12,7 +12,7 @@ import {
   type ReportIssue,
   type ReportIssueInput,
 } from '@mela/contracts';
-import { FormTextField, Problem } from '@mela/ui';
+import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -257,14 +257,15 @@ export function ReportIssueForm({
           to deal with your report.
         </Paragraph>
 
-        <Button className="self-start" isPending={formState.isSubmitting} size="lg" type="submit">
-          {({ isPending }) => (
-            <>
-              {isPending ? <Spinner color="current" size="sm" /> : <PaperPlane aria-hidden />}
-              Send report
-            </>
-          )}
-        </Button>
+        <PendingButton
+          icon={PaperPlane}
+          className="self-start"
+          isPending={formState.isSubmitting}
+          size="lg"
+          type="submit"
+        >
+          Send report
+        </PendingButton>
       </Form>
     </div>
   );

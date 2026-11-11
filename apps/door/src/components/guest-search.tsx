@@ -31,12 +31,12 @@ export function GuestSearch({ state, timeZone, isBusy, onAdmit, onUndo }: GuestS
         <Input autoComplete="off" />
       </TextField>
       {found === null ? (
-        <Paragraph size="sm" className="text-neutral-400">
+        <Paragraph size="sm" className="text-muted">
           Type at least two letters. This searches the list on this phone, so it works without
           signal.
         </Paragraph>
       ) : found.length === 0 ? (
-        <Paragraph className="text-neutral-300">Nobody matches that on this event.</Paragraph>
+        <Paragraph className="text-muted">Nobody matches that on this event.</Paragraph>
       ) : (
         <ul className="flex flex-col gap-3">
           {found.map((ticket) => {
@@ -48,30 +48,30 @@ export function GuestSearch({ state, timeZone, isBusy, onAdmit, onUndo }: GuestS
             return (
               <li
                 key={ticket.id}
-                className="flex items-center justify-between gap-3 rounded-xl bg-neutral-900 p-4"
+                className="flex items-center justify-between gap-3 rounded-xl bg-surface p-4"
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-lg font-semibold">{ticket.holderName}</span>
-                  <span className="truncate text-sm text-neutral-300">
+                  <span className="truncate text-sm text-muted">
                     {ticket.ticketName}
                     {ticket.choices.length > 0 && `, ${ticket.choices.join(', ')}`}
                   </span>
-                  <span className="font-mono text-xs text-neutral-300">
+                  <span className="font-mono text-xs text-muted">
                     {ticket.manualCode} · {ticket.orderCode}
                   </span>
                   {ticket.holderName !== ticket.buyerName && (
-                    <span className="truncate text-xs text-neutral-300">
+                    <span className="truncate text-xs text-muted">
                       Booked by {ticket.buyerName}
                     </span>
                   )}
                   {admittedAt && (
-                    <span className="text-sm font-medium text-amber-300">
+                    <span className="text-sm font-medium text-warning">
                       In at {formatTime(admittedAt, { timeZone })}, by {byName}
                     </span>
                   )}
                 </span>
                 {ticket.status !== 'VALID' ? (
-                  <span className="shrink-0 font-semibold text-red-300">Cancelled</span>
+                  <span className="shrink-0 font-semibold text-danger">Cancelled</span>
                 ) : admittedAt ? (
                   <Button
                     isDisabled={isBusy}

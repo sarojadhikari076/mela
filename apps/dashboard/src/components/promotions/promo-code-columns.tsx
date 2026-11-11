@@ -1,15 +1,7 @@
 'use client';
 
-import { Ellipsis, Pencil, TrashBin } from '@gravity-ui/icons';
-import {
-  Button,
-  Chip,
-  DropdownItem,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownRoot,
-  Label,
-} from '@heroui/react';
+import { Pencil, TrashBin } from '@gravity-ui/icons';
+import { Chip, DropdownItem, Label } from '@heroui/react';
 import type { PromoCodeView, TicketTypeView } from '@mela/contracts';
 import { formatCount } from '@mela/i18n';
 
@@ -19,6 +11,7 @@ import {
   PROMO_STATE_LABELS,
 } from '../../lib/labels/promo-labels';
 import type { DataColumn } from '../../shared/data/data-grid';
+import { RowMenu } from '../../shared/row-menu';
 
 function appliesTo(code: PromoCodeView, tickets: TicketTypeView[]): string {
   const names = tickets.filter(({ id }) => code.ticketTypeIds.includes(id)).map(({ name }) => name);
@@ -89,33 +82,26 @@ export function promoCodeColumns({
       align: 'end',
       cell: (code) =>
         canEdit && (
-          <DropdownRoot>
-            <Button isIconOnly aria-label={`Actions for ${code.code}`} size="sm" variant="ghost">
-              <Ellipsis aria-hidden />
-            </Button>
-            <DropdownPopover>
-              <DropdownMenu
-                aria-label={`Actions for ${code.code}`}
-                disabledKeys={code.used > 0 ? ['delete'] : []}
-                onAction={(key) => {
-                  if (key === 'edit') {
-                    onEdit(code);
-                  } else {
-                    onRemove(code);
-                  }
-                }}
-              >
-                <DropdownItem id="edit" textValue="Edit">
-                  <Pencil aria-hidden />
-                  <Label>Edit</Label>
-                </DropdownItem>
-                <DropdownItem id="delete" textValue="Delete" variant="danger">
-                  <TrashBin aria-hidden />
-                  <Label>Delete</Label>
-                </DropdownItem>
-              </DropdownMenu>
-            </DropdownPopover>
-          </DropdownRoot>
+          <RowMenu
+            label={`Actions for ${code.code}`}
+            disabledKeys={code.used > 0 ? ['delete'] : []}
+            onAction={(key) => {
+              if (key === 'edit') {
+                onEdit(code);
+              } else {
+                onRemove(code);
+              }
+            }}
+          >
+            <DropdownItem id="edit" textValue="Edit">
+              <Pencil aria-hidden />
+              <Label>Edit</Label>
+            </DropdownItem>
+            <DropdownItem id="delete" textValue="Delete" variant="danger">
+              <TrashBin aria-hidden />
+              <Label>Delete</Label>
+            </DropdownItem>
+          </RowMenu>
         ),
     },
   ];
