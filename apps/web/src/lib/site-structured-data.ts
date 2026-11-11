@@ -3,10 +3,10 @@ import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from './site';
 /**
  * Who is selling, on every page.
  *
- * `eventStructuredData` in `event-structured-data.ts` describes one event; nothing described the
- * publisher, so a crawler had no way to tell that every event on the site comes from the same
- * seller. The two `@id`s are what tie them together: the `WebSite` points at the `Organization`,
- * and an event's `organizer` is the organiser, not us.
+ * `eventStructuredData` in `event-structured-data.ts` describes one event; this describes the
+ * publisher, so a crawler can tell that every event on the site comes from the same seller. The
+ * two `@id`s are what tie them together: the `WebSite` points at the `Organization`, and an
+ * event's `organizer` is the organiser, not Mela.
  *
  * The logo is the PNG in `public/`, not the app icon, because Next fingerprints `icon.svg` into a
  * hashed path and schema.org wants a URL that stays put.

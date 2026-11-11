@@ -9,13 +9,13 @@ export default defineConfig({
      * `"default": "./dist/core/*.js"` — which is what the compiled entry points need. A test must
      * run the TypeScript instead, and this alias is what makes it.
      *
-     * **`resolve.conditions` was the first answer and it silently did nothing.** It is Vite's
-     * *client* environment — browser mode and jsdom. A project in the `node` environment resolves
-     * through `ssr.resolve.conditions`, which defaults to `import` and `default` and inherits
-     * nothing from here, so `source` was never asked for and **every suite ran `dist/core/**`**
-     * (doc 20). Setting `ssr.resolve.conditions` is the documented fix and breaks 57 suites with
-     * `Class extends value [object Module] is not a constructor`, because the condition reaches
-     * every dependency and not just ours.
+     * **`resolve.conditions` silently does nothing here.** It is Vite's *client* environment —
+     * browser mode and jsdom. A project in the `node` environment resolves through
+     * `ssr.resolve.conditions`, which defaults to `import` and `default` and inherits nothing from
+     * here, so a `source` condition is never asked for and **every suite would run
+     * `dist/core/**`**. Setting `ssr.resolve.conditions` is the documented fix and breaks suites
+     * with `Class extends value [object Module] is not a constructor`, because the condition
+     * reaches every dependency and not just ours. Doc 14, decision 335.
      *
      * So the mapping is written out for the one specifier `package.json` declares, and nothing
      * else moves. `.dependency-cruiser.cjs` states the same mapping, for the same reason.

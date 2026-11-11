@@ -156,15 +156,15 @@ export function EventPage({
    * bar arrives through `tickets` — is pinned to the window but stacked *within* this article,
    * so it cannot paint over a later sibling on the page. `z-10` lifts the whole article above
    * whatever follows it, which is what puts the bar back on top: without it, the event page's
-   * "Report a problem" panel was drawn over the Continue button.
+   * "Report a problem" panel is drawn over the Continue button.
    */
   return (
     <article
       /*
        * `overflow-clip`, not `overflow-hidden`: the glow below is `scale-110`, so it reaches 5%
        * past each edge, and a hidden box with overflow is still a scroll container. Jumping to
-       * `#tickets` or focusing a quantity button scrolled it 19px right and left it there, which
-       * on a phone ate the whole left gutter and cut the headings. `clip` never scrolls.
+       * `#tickets` or focusing a quantity button would scroll it 19px right and leave it there,
+       * which on a phone eats the whole left gutter and cuts the headings. `clip` never scrolls.
        */
       className="@container relative isolate z-10 overflow-clip bg-background text-foreground"
       data-brand={brand}
@@ -206,7 +206,7 @@ export function EventPage({
             {/*
               **Measured against this page's own width, not the window's.** The storefront gives
               it the whole window, but the dashboard's Preview gives it a column beside a form,
-              and a 48px headline in a 296px column broke "RIVERSIDE" into "RIVERSI" over "DE".
+              and a 48px headline in a 296px column breaks "RIVERSIDE" into "RIVERSI" over "DE".
               `break-words` is right either way -- a word that cannot fit has to go somewhere --
               but it should not be reached because the type is sized for a screen the component
               was never given. The root is already a `@container` (doc 04, decision 394).

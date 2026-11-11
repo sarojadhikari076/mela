@@ -75,7 +75,7 @@ function poolColumns({ canEdit, onEdit }: PoolColumnsArgs): DataColumn<PoolView>
       header: 'On hold',
       align: 'end',
       allowsSorting: true,
-      // Five short numbers fit where a buyer's name and address did not, so only the one that is
+      // Five short numbers fit where a buyer's name and address do not, so only the one that is
       // usually zero waits for room.
       from: 'wide',
       cell: ({ held }) => <span className={NUMBER}>{formatCount(held)}</span>,

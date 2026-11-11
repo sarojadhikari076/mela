@@ -9,10 +9,10 @@ import {
 } from './order-tickets.js';
 
 /**
- * Doc 18's Phase 5, item 4. `ticketing` had no unit specs, and this file is where **issuing is
- * idempotent** (doc 00, rule 4). `missingTickets` is what makes a replayed `order.paid` job issue
- * nothing the second time: get it wrong and a buyer gets two of every ticket and the gate admits
- * each of them once, or gets none and the order is paid with nothing to show.
+ * Doc 18's Phase 5, item 4. This file is where **issuing is idempotent** (doc 00, rule 4).
+ * `missingTickets` is what makes a replayed `order.paid` job issue nothing the second time: get it
+ * wrong and a buyer gets two of every ticket and the gate admits each of them once, or gets none
+ * and the order is paid with nothing to show.
  *
  * It is also where add-ons stop being admissions. A T-shirt with a QR code is a T-shirt that
  * opens a gate.

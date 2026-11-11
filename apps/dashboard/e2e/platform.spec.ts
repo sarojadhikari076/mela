@@ -39,9 +39,9 @@ async function resetHarbour(request: APIRequestContext) {
  *
  * A row's accessible name here comes from `aria-labelledby` pointing at its name cell, and React
  * Aria regenerates those ids when the table re-renders — which is exactly what a `router.refresh()`
- * after Take down or Restore causes. The name-based locator resolved twice with the old text and
- * then stopped resolving at all, so the assertion failed with "element(s) not found" while the
- * product had done the right thing. `hasText` reads the row's own text, so a new id cannot hide it.
+ * after Take down or Restore causes. A name-based locator can then stop resolving at all, and fail
+ * with "element(s) not found" while the product has done the right thing. `hasText` reads the
+ * row's own text, so a new id cannot hide it.
  */
 const eventRow = (page: Page) => page.getByRole('row').filter({ hasText: HARBOUR.event });
 

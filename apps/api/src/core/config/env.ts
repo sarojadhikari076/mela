@@ -49,8 +49,8 @@ const envSchema = z
     /**
      * Cloudflare Turnstile, the bot check on the path to a purchase (doc 18, Phase 7 item 2).
      * Both unset — which is the case until the owner has keys — means the check does not exist:
-     * the storefront renders no widget and the API requires no token, exactly as before. The site
-     * key is public and reaches the browser; the secret key never leaves the API.
+     * the storefront renders no widget and the API requires no token (decision 331). The site key
+     * is public and reaches the browser; the secret key never leaves the API.
      */
     TURNSTILE_SITE_KEY: z.string().min(1).optional(),
     TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
@@ -115,8 +115,8 @@ const envSchema = z
     message: 'Production must send real email: set RESEND_API_KEY, or buyers get no tickets',
   })
   // Both default to `on`, so forgetting them is safe — but `.env.example` ships both `off` for
-  // local work, and a deployment made by copying it would have started with no sign-in limits and
-  // no two-step verification for owners, admins and finance. Refusing the boot is the only way
+  // local work, and a deployment made by copying it would start with no sign-in limits and no
+  // two-step verification for owners, admins and finance. Refusing the boot is the only way
   // that gets noticed, because nothing about a running API looks wrong.
   .refine(({ NODE_ENV, RATE_LIMITS }) => NODE_ENV !== 'production' || RATE_LIMITS === 'on', {
     path: ['RATE_LIMITS'],
@@ -142,7 +142,7 @@ const envSchema = z
   /**
    * The sender has a default, `hello@mela.local`, and that is the problem. The two switches above
    * default to the strict side, so forgetting them is safe; forgetting this one is not. A
-   * deployment that never set it booted, answered `/health/ready`, and then failed at Resend on
+   * deployment that never sets it boots, answers `/health/ready`, and then fails at Resend on
    * every ticket, confirmation and refund email — the failure as far from its cause as it gets.
    *
    * `.local`, `.localhost`, `.test` and `.invalid` are reserved by RFC 2606 and RFC 6762 and can

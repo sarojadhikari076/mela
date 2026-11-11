@@ -15,7 +15,7 @@ import { useList } from './list-scope';
  * How much room a column needs before it earns its place -- measured against **the table's own
  * width**, not the window's.
  *
- * The window was the wrong ruler, and the arithmetic says why. The table sits in the shell, so its
+ * The window is the wrong ruler, and the arithmetic says why. The table sits in the shell, so its
  * width is the window less the sidebar (`w-60`, 240px, and only from `lg`) and the page's padding
  * (`p-4`, then `lg:p-6`):
  *
@@ -27,21 +27,20 @@ import { useList } from './list-scope';
  * | 1440   | 240px   | 1152px         |
  *
  * At 768 and at 1024 the table is **the same 736px**, because the sidebar arrives at exactly the
- * width that was meant to pay for more columns. So `lg:table-cell` revealed a column into a space
- * that had not grown by one pixel -- that is the cramping, and it was worst on a laptop. The other
- * half of it: collapsing the sidebar hands the table 184px back and no window breakpoint notices,
- * so the room appears and nothing uses it.
+ * width that would pay for more columns, so `lg:table-cell` reveals a column into a space that has
+ * not grown by one pixel. And collapsing the sidebar hands the table 184px back, which no window
+ * breakpoint notices.
  *
  * A container query asks the table instead, which is the thing that actually has the space.
  *
  * The numbers are Material 3's window size classes -- compact under 600, medium to 839, expanded
  * to 1199, large above -- and they are the right numbers precisely because Material defines them
- * against *the window an app has been given* rather than the device it is on, which is the same
- * correction this makes. A phone and a laptop whose sidebar is open are both handed 736px, and
- * neither should pretend otherwise. The useful consequence: collapsing the sidebar now moves the
- * table a whole class, from medium to expanded, so the 184px it hands back buys a column.
+ * against *the window an app has been given* rather than the device it is on. A phone and a
+ * laptop whose sidebar is open are both handed 736px, and neither should pretend otherwise.
+ * Collapsing the sidebar moves the table a whole class, from medium to expanded, so the 184px it
+ * hands back buys a column.
  *
- * Doc 04 carries the rule; the short version is that the page skeleton is still media queries and
+ * Doc 04 carries the rule, and decision 394 the reasoning: the page skeleton is media queries and
  * what fills a cell of it is not.
  */
 const FROM = {
@@ -57,16 +56,16 @@ const FROM = {
  * What a cell becomes once the row is a card.
  *
  * Compact: the row stops being a row. Three columns in 358px is a table's remains, and keeping
- * them alive is what forced `break-all` to shred addresses down the page. The shape lives in
+ * them alive takes `break-all`, which shreds addresses down the page. The shape lives in
  * `globals.css`, keyed on `data-cards`, because it is the same markup restyled rather than a
  * second copy of the rows.
  *
- * **The card is a ledger line, not a list of labelled values.** Every responsive-table guide
- * says to print the column's name beside each cell, and that is what this did: five labels a
- * card, repeated down the page, with nothing to say which number mattered. It reads as a
- * spreadsheet that has lost its grid. A transaction list -- which is what these are -- puts the
- * most distinguishing thing on the left and the least on the right (Material's own guidance),
- * and labels nothing, because position and type say what each piece is.
+ * **The card is a ledger line, not a list of labelled values.** Most responsive-table guides say
+ * to print the column's name beside each cell, which puts five labels on a card, repeated down the
+ * page, with nothing to say which number matters: a spreadsheet that has lost its grid. A
+ * transaction list -- which is what these are -- puts the most distinguishing thing on the left
+ * and the least on the right (Material's own guidance), and labels nothing, because position and
+ * type say what each piece is.
  *
  * So a card has four places:
  *
@@ -205,8 +204,8 @@ export function DataGrid<Row>({
                     <Table.SortableColumnHeader
                       // The preset is `flex justify-between`, which parks the label at the start
                       // and the chevron at the end whatever the column says -- so a figures column
-                      // had a left heading over right-aligned numbers. A heading belongs over its
-                      // own values.
+                      // would have a left heading over right-aligned numbers. A heading belongs
+                      // over its own values.
                       className={column.align === 'end' ? 'justify-end gap-1' : ''}
                       sortDirection={sortDirection}
                     >

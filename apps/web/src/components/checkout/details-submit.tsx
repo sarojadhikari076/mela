@@ -25,8 +25,8 @@ export function DetailsSubmit({ isFree, isSubmitting }: DetailsSubmitProps) {
             {/*
               The icon sits inside the wording, not in a slot beside the stack. This button is
               full width and its widest wording is `Getting your tickets…`, so a slot outside
-              the stack left the arrow about 50px from the words it belongs to, and on the
-              left at that. It goes out to the right, which is what decision 341 asked for.
+              the stack would leave the arrow about 50px from the words it belongs to, and on
+              the left at that. It goes out to the right, as decision 341 asks.
             */}
             <span className="swap-label">
               <Shown from={LEAVES_RIGHT} is="ready" showing={showing}>

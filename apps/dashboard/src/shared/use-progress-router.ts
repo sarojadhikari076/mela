@@ -14,8 +14,8 @@ export type ProgressRouter = Pick<Router, 'push' | 'replace' | 'refresh' | 'back
  * A `<Link>` has `useLinkStatus` and `AppLink` uses it. Code that navigates by hand has nothing
  * equivalent, so it has to say so itself, and the transition is what gives it something true to
  * say: React keeps the old screen up and `isPending` is high for exactly as long as the next one
- * is being rendered. `ListScope` has done this since lists got their filters; this is the same
- * three lines, named, so a breadcrumb or a row click does not each reinvent them.
+ * is being rendered. `ListScope` does the same for a list's filters; this is those three lines,
+ * named, so a breadcrumb or a row click does not each reinvent them.
  *
  * It is a drop-in: swap `useRouter()` for `useProgressRouter()` and nothing else changes. What
  * the transition adds beyond the reporting is that the old page stays interactive while the next

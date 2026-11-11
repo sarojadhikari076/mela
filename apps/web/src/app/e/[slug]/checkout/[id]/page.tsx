@@ -18,8 +18,8 @@ export type CheckoutPageProps = { params: Promise<{ slug: string }> };
  * The checkout itself, once the address has been read and the organiser's colour fetched with it.
  *
  * It is a component of its own, and not the page, so that neither the address nor the fetch is
- * awaited while the route's shell is being rendered. Awaiting them there made the shell depend on
- * the URL and on uncached data, which is what Next.js reports as an insight: the route cannot be
+ * awaited while the route's shell is being rendered. Awaiting them there would make the shell
+ * depend on the URL and on uncached data, which Next.js reports as an insight: the route cannot be
  * prerendered and a navigation to it cannot be instant, so the buyer waits on the server for a
  * frame that could have been sent at once.
  */

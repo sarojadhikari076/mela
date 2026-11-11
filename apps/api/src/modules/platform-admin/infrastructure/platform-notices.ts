@@ -4,14 +4,12 @@ import { z } from 'zod';
 import { writeOutboxEvent } from '#core/outbox/outbox.js';
 
 /**
- * Doc 18's Phase 7, item 6: the four platform actions that change what somebody can do and told
- * them nothing. Until now an organiser found out by signing in and reading a banner, and a person
- * whose account was disabled found out by being unable to sign in at all.
+ * Doc 18's Phase 7, item 6: telling somebody about the four platform actions that change what
+ * they can do, rather than leaving them to find a banner or a sign-in that fails.
  *
- * **Every one of these emails names somewhere to appeal to**, which is the whole reason this was
- * blocked on the owner: an email saying "your account has been disabled" and nothing else is
- * worse than silence. So the handler sends nothing at all unless `SUPPORT_EMAIL` is set, and
- * `platform-notices.handler.ts` says so where it checks.
+ * **Every one of these emails names somewhere to appeal to**, because an email saying "your
+ * account has been disabled" and nothing else is worse than silence. So the handler sends nothing
+ * at all unless `SUPPORT_EMAIL` is set, and `platform-notices.handler.ts` says so where it checks.
  *
  * Written in the same transaction as the action and its platform log entry, so an email can never
  * claim something that did not happen.

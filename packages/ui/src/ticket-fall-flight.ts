@@ -42,9 +42,9 @@ export const LAUNCH = { x: 1.06, y: -1.18 } as const;
  *
  * It is a band and not a line, and that is the whole point. The floor is a share of the frame,
  * and a perspective camera puts the same share at the same height on screen whatever the depth —
- * so one floor for every stub laid the entire burst along a single pixel row, which looked like
- * a rendering fault rather than confetti coming to rest. Each stub gets its own, biased towards
- * the bottom, so the drift piles up the way settled paper does.
+ * so one floor for every stub would lay the entire burst along a single pixel row, which looks
+ * like a rendering fault rather than confetti coming to rest. Each stub gets its own, biased
+ * towards the bottom, so the drift piles up the way settled paper does.
  */
 export const FLOOR = { least: -0.88, most: -0.66 } as const;
 
@@ -79,9 +79,9 @@ const ROLL = { least: -2.2, most: 2.2 } as const;
 /**
  * The quad each stub is drawn on, in world units. Deliberately near square: the ticket inside it
  * is twice as wide as the quad is, because the signed distance function only fills part of its
- * height (`STUB_EXTENT`). A quad shaped like a ticket drew a sliver four times too long, which
- * on screen read as orange sticks rather than tickets, and `drawnAspect` is checked in the spec
- * so that cannot come back.
+ * height (`STUB_EXTENT`). A quad shaped like a ticket draws a sliver four times too long, which
+ * on screen reads as orange sticks rather than tickets, and the spec checks `drawnAspect` so the
+ * quad cannot drift that way.
  */
 export const QUAD = { width: 0.18, height: 0.171 } as const;
 

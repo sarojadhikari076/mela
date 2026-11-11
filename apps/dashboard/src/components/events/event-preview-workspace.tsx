@@ -55,12 +55,12 @@ export function EventPreviewWorkspace({
 
   return (
     /*
-     * **The split is this workspace's own width, not the window's** (doc 04, decision 394). It
-     * was `lg`, the window's 1024px -- which on an iPad is 1024 less a 240px sidebar and 48px of
-     * padding, so the page had 736px and handed the preview 296 of it: a form and a sliver, with
-     * the event's name broken across four lines. The form is a fixed 26rem, so the two of them
-     * need 840px before the preview has a column worth reading, and `--container-expanded` is
-     * exactly that number.
+     * **The split is this workspace's own width, not the window's** (doc 04, decision 394). A
+     * 1024px window on an iPad is 1024 less a 240px sidebar and 48px of padding, so a window
+     * breakpoint there would hand the preview 296px of 736: a form and a sliver, with the event's
+     * name broken across four lines. The form is a fixed 26rem, so the two of them need 840px
+     * before the preview has a column worth reading, and `--container-expanded` is exactly that
+     * number.
      */
     <div className="@container/workspace flex flex-col gap-4">
       {canEdit && (
@@ -86,7 +86,7 @@ export function EventPreviewWorkspace({
         {canEdit && (
           // Hidden rather than removed, so switching panes on a phone keeps what's been typed.
           // Written as "hidden, then shown once it splits", because Tailwind 4.3.3 emits no CSS
-          // at all for a `@max-[…]` container query (`list-toolbar.tsx` has the full story).
+          // at all for a `@max-[…]` container query (`list-toolbar.tsx` has the detail).
           <Card className={`p-4 ${pane === 'edit' ? '' : 'hidden @expanded/workspace:flex'}`}>
             <EventForm
               layout="panel"

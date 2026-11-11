@@ -8,8 +8,8 @@ import { createOpenApiDocument } from '#core/http/openapi.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 /**
- * Doc 18's Phase 1 guardrail for route response coverage, which nothing checked. **Every route
- * describes what a success looks like**, in one of the three ways this API actually answers:
+ * Doc 18's Phase 1 guardrail for route response coverage. **Every route describes what a success
+ * looks like**, in one of the three ways this API actually answers:
  *
  * | How it answers | What declares it | Checked by the compiler? |
  * |---|---|---|
@@ -17,20 +17,15 @@ import { createHttpApp } from './support/create-http-app.js';
  * | No body at all, 2xx | `@ApiNoContentResponse()`, `@ApiAcceptedResponse()` | No |
  * | A stream: CSV, PDF, SSE | `@ApiProduces` plus a 2xx schema | No |
  *
- * The audit counted 125 of 162 routes carrying `@ZodResponse` and called the other 37 gaps. That
- * conflated two different things: a `@Delete` answering 204 with `@ApiNoContentResponse()` is
- * complete, not missing anything, because it has no body to describe. The real hole was the
- * routes that set `@HttpCode(204)` and declared **nothing**.
+ * A `@Delete` answering 204 with `@ApiNoContentResponse()` is complete, because it has no body to
+ * describe. A route that sets `@HttpCode(204)` and declares **nothing** is the hole.
  *
- * **Why declaring it everywhere, rather than only where the document was wrong.**
+ * **Why declaring it everywhere, rather than only where the document is wrong.**
  * `@nestjs/swagger` infers a success response from `@HttpCode` — but only while no method-level
  * `@ApiResponse`-family decorator has written to that metadata first. Add `@ApiProblems` to
- * document a route's failures and the inferred success silently disappears. Measured on 6
- * November 2026: of 25 routes with an explicit `@HttpCode` and no success decorator, the 6 that
- * also carried a method-level `@ApiParam` or `@ApiProblems` shipped in `openapi.json` with no
- * success response at all, and the 19 that carried neither were fine. So the document got worse
- * the more carefully the errors were documented, which is the wrong way round. An explicit
- * declaration does not depend on that inference, so all 25 now have one (decision 322).
+ * document a route's failures and the inferred success silently disappears, so the document gets
+ * worse the more carefully the errors are documented. An explicit declaration does not depend on
+ * that inference (decision 323).
  *
  * `@ZodResponse` stays the preferred form wherever there is a body, because it is the only one of
  * the three that fails compilation when a handler's return type drifts from the schema it claims.
@@ -169,8 +164,8 @@ describe('route response contracts', () => {
 
   /**
    * The two above read the decorators. These read the document those decorators produce, which is
-   * the artefact every generated client is built from — and the place the inference above went
-   * wrong without anyone noticing.
+   * the artefact every generated client is built from — and the place where a lost inference
+   * shows, though nothing in the decorators would.
    */
   describe('the document it produces', () => {
     let operations: { route: string; statuses: string[] }[];

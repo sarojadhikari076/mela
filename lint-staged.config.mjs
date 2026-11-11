@@ -6,11 +6,11 @@
  * back on. Flat config resolves from the working directory, so the only correct way to lint a file
  * is from the workspace that owns it.
  *
- * Warnings are **not** fatal here, and `--max-warnings 0` was tried and taken out again. Doc 18's
- * guardrails land loud rules as warnings with a recorded count, so that the count can fall over
- * time, and making warnings fatal on every file you touch conflates two different things: adding
- * one, and editing a file that already had some. Removing a single unused `export` from a
- * 382-line service demanded the service be split before the commit could land, which is how a
+ * Warnings are **not** fatal here, so there is no `--max-warnings 0` (doc 14, decision 327). Doc
+ * 18's guardrails land loud rules as warnings with a recorded count, so that the count can fall
+ * over time, and making warnings fatal on every file you touch conflates two different things:
+ * adding one, and editing a file that already had some. Removing a single unused `export` from a
+ * long service would demand the service be split before the commit could land, which is how a
  * check gets bypassed rather than obeyed.
  *
  * `scripts/lint-ratchet.mjs` does the ratchet properly instead, against the per-file counts in

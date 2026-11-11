@@ -216,7 +216,6 @@ unless it says so. Delete a line when it is fixed.
 - **`webhook_event` is never deleted.** `refunds-owed.handler.ts` uses the outbox as its record of having sent, which retention removes after 7 days. `promo-rules.ts` hashes a buyer's email without a key, which a dictionary reverses, and erasure leaves it.
 - **A checkout with no hold rows converts to an order without taking capacity** (`holds.repository.ts` `convert`), reachable if the process stops between creating the checkout and placing its hold.
 - **Hard-coded values in the API**, which doc 18 measured at zero: `'GBP'` in `platform-admin/infrastructure/platform-sales.ts`, `'Europe/London'` there and in `platform-overview.repository.ts`. Proportional refund arithmetic (`refund-quote.ts` `shareOf`) lives outside `packages/pricing`.
-- **`platform-system.service.ts` reports the mail provider as `mailpit`** on every deployment.
 - **Written out more than once:** retry on a unique violation (4), the lookup-code email handler (2), an event's when and where for an email (3), nine scheduler processors of one shape.
 - **What is left of the API's size warnings is in scripts and one parser.** No API source file is over the 300-line limit since decision 422, and `createAuth` is a page of composed builders. Still over: the seed's `seedCatalog`, `seedOptions`, `seedGuests`, `seedIssues` and `seedOrders`, which are long lists of data, and `parseCsv`, whose branches are RFC 4180's own; `basket.spec.ts` has one long `describe`.
 
@@ -227,8 +226,8 @@ Decision 424 fixed the rest of this group. What it left:
 - **The storefront's headings now load Archivo's width axis** (decision 423), which decision 373 had dropped for the event page's LCP. The preloaded file is 90 KB with it, beside Space Grotesk's 22 KB; its effect on LCP is not measured, and `pnpm lighthouse` or the deployed page will say.
 - **The event's ticket table on a phone is untested by eye.** It now uses the dashboard's card layout (`data-cards`), and its category rows, which are a single cell across the row, have no slot of their own there, so they land as a plain muted line. Nothing automated looks at it.
 - **Icon-only buttons on touch screens show no tooltip**, which is React Aria's choice: a tooltip opens on hover and focus. Their names are still read out.
-- **No source file breaks the 300-line rule since decision 422, but fifteen are over 300 lines counted raw.** The rule skips blank lines and comments, as `max-lines` is configured; fourteen API files and `apps/door/src/lib/use-door-event.ts` pass it and still run past 300 lines with their comments, which is mostly the history-narrating comments listed below. `list-toolbar.tsx` stops at 284 because moving its filter select out would make an import cycle with `components/issues`.
-- **About a hundred comments narrate how a bug was found** rather than state what must stay true, which is what doc 14 is for. Two were false and are fixed.
+- **Fifteen files are over 300 lines counted raw**, though all pass the rule, which skips blank lines and comments as `max-lines` is configured: fourteen API services and repositories and `apps/door/src/lib/use-door-event.ts`. Their comments are short since decision 425, so what is left is code; bringing them under is a split along their seams, as in decision 422.
+- **History deliberately left in comments** (decision 425): the migration SQL under `packages/db/prisma/migrations`, whose checksums an edit would change, and one note inside `ticket-fall-scene.ts`'s shader source, where a comment is part of a string. A few comments still say "we" or "our".
 
 ### Contracts, emails, tooling and the docs themselves
 

@@ -48,8 +48,8 @@ type WhyNotArgs = { organizationId: string; poolId: string; eventId?: string };
  * it runs for every tenant.
  *
  * Data access only: `HoldsService` owns the transactions, the `hold.expired` events and the live
- * signals. Every statement that takes capacity keeps decision 004's guard, `held + sold + wanted
- * <= capacity`, in the same statement as the write.
+ * signals. Every statement that takes capacity keeps doc 07's guard, `held + sold + wanted <=
+ * capacity`, in the same statement as the write.
  */
 @Injectable()
 export class HoldsRepository {

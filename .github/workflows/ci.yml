@@ -17,13 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # `turbo.json` runs 20 tasks at once, which suits the machine this is developed on and
-      # **OOM-killed a runner**: a private repository gets 2 cores and 7 GB, and this job is the
+      # `turbo.json` runs 20 tasks at once, which suits the machine this is developed on and is
+      # more than a runner holds: a private repository gets 2 cores and 7 GB, and this job is the
       # one that builds all three Next.js apps and runs eight Vitest projects that fork workers of
-      # their own. The first run here died at 7m24s with "Force killed Turborepo tasks" and then
-      # "Killed", 39 of 49 tasks in and not one error reported. Turborepo's own guidance is
-      # turbo.json for the default and an environment variable for a per-environment override, so
-      # the repository keeps its 20 and the runner gets what it can hold. Doc 20 predicted this.
+      # their own. Out of memory, the runner kills tasks with "Force killed Turborepo tasks" and
+      # "Killed", and reports no error. Turborepo's own guidance is turbo.json for the default and
+      # an environment variable for a per-environment override, so the repository keeps its 20 and
+      # the runner gets what it can hold. Decision 381.
       TURBO_CONCURRENCY: 2
     steps:
       - uses: actions/checkout@v7
@@ -118,7 +118,7 @@ jobs:
       - run: pnpm --filter @mela/dashboard exec playwright install --with-deps chromium
       # `.env.e2e` holds the run's own database, Redis, buckets and ports, and is layered *over*
       # `.env` rather than replacing it — so the secrets and `NODE_ENV` still come from `.env`,
-      # which a fresh checkout does not have. Without it the seed refused with "The seed only runs
+      # which a fresh checkout does not have. Without it the seed refuses with "The seed only runs
       # in development, not undefined", which is the seed's local-only guard working correctly.
       # `scripts/e2e.sh` brings the containers up itself, so there is no `services:up` here.
       - run: cp .env.example .env
@@ -127,8 +127,8 @@ jobs:
         env:
           E2E_SHARD: ${{ matrix.shard }}/3
       # `test-results`, not `playwright-report`: both configs use `reporter: 'list'`, so the HTML
-      # report is never written and these two jobs uploaded nothing at all — which is how the first
-      # failing browser test in CI came with no trace to read it from. `trace: 'retain-on-failure'`
+      # report is never written, and uploading it would leave a failing browser test with no trace
+      # to read it from. `trace: 'retain-on-failure'`
       # puts a `trace.zip` and an `error-context.md` per failed test under `test-results`, and a
       # green run leaves that empty, hence `if-no-files-found: ignore`.
       - uses: actions/upload-artifact@v6
@@ -179,7 +179,7 @@ jobs:
           # it is prose and one import. No change to a page moves it (doc 11).
           node scripts/measure-page-js.mjs http://localhost:3000/terms --max 300
           # Each page's own weight, against the same reference. This is where a heavy dependency
-          # added to a buyer-facing page shows up, and the total never did.
+          # added to a buyer-facing page shows up, which a total would hide.
           node scripts/measure-page-js.mjs http://localhost:3000/e/riverside-festival-2027 \
             --shared-with http://localhost:3000/terms --max 22
           node scripts/measure-page-js.mjs http://localhost:3000/ \

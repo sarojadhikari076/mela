@@ -104,9 +104,9 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
   return (
     <div className="flex flex-col gap-4">
       {/*
-        **What this order is, in one glance.** The figure was the fourth of seven identical lines
-        in Payment, told apart only by being bold; a drawer is opened to find out what an order
-        came to and whether it went through, so those two lead and the breakdown follows.
+        **What this order is, in one glance.** A drawer is opened to find out what an order came
+        to and whether it went through, so those two lead and the breakdown follows, rather than
+        the total sitting among Payment's lines told apart only by being bold.
       */}
       <header className="flex flex-col gap-0.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -171,7 +171,7 @@ export function OrderDetails({ order, health, onEditTicket }: OrderDetailsProps)
             <Row label="Refunded" tone="minus" value={`−${formatMoney(order.refunded)}`} />
           )}
           {/* A subtraction, written as one: these are the lines between what the buyer paid and
-              what reaches the organiser, and a plain figure made them look like additions. */}
+              what reaches the organiser, and a plain figure makes them look like additions. */}
           <Row label="Mela fee" tone="minus" value={`−${formatMoney(order.platformFee)}`} />
           <Row label="You receive" tone="total" value={formatMoney(order.organiserReceives)} />
           <Row label="VAT included" value={formatMoney(order.vat)} />

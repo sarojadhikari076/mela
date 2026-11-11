@@ -21,10 +21,9 @@ export type EmptyStateProps = {
    * looks deliberate instead of a small box above a field of nothing.
    *
    * **Defaults to true at `lg`,** because `lg` is already how this component says "I am the whole
-   * page": every `lg` in the dashboard is a list's stand-in, inside a `ListPage`. Leaving the two
-   * to be paired by hand is what left Issues, Guests, Promotions, Events and two event tabs as a
-   * short dashed box at the top of a tall empty page. Pass `isFill={false}` for an `lg` that is
-   * genuinely a section.
+   * page": every `lg` in the dashboard is a list's stand-in, inside a `ListPage`. Left to be paired
+   * by hand, the two come apart, and a list is left as a short dashed box at the top of a tall
+   * empty page. Pass `isFill={false}` for an `lg` that is genuinely a section.
    */
   isFill?: boolean;
   /**
@@ -38,8 +37,8 @@ export type EmptyStateProps = {
  * Says what's missing and what to do about it. One action at most, and an icon only where it says
  * something the title doesn't. Bordered on a bare page, plain inside a card.
  *
- * Its heading is a plain element, not HeroUI's `Heading`, which aligns to the start and would sit
- * left of its own centred description.
+ * Its heading is a plain `h1`, `h2` or `h3`, as `headingLevel` says, and `plain-heading` keeps it
+ * in the body's face under the Stage theme.
  */
 export function EmptyState({
   icon: Icon,

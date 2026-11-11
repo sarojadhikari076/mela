@@ -7,10 +7,10 @@ import { inject } from 'vitest';
 /**
  * The containers' pooled endpoint, unless a run deliberately names another database.
  *
- * `Object.assign` below overwrites whatever the caller passed, which quietly broke the one proof
- * `runbooks/first-deployment.md` asks for at the release gate: that command passed Neon's pooled
- * endpoint to `transactions.test.ts`, the suite tested a local container instead, and it passed. A
- * proof that cannot fail proves nothing, and this one stands in front of every sale.
+ * `Object.assign` below overwrites whatever the caller passed, so `DATABASE_URL` alone would leave
+ * the proof `runbooks/first-deployment.md` asks for — `transactions.test.ts` against Neon's pooled
+ * endpoint — testing a local container instead, and passing. A proof that cannot fail proves
+ * nothing, and this one stands in front of every sale. Doc 14, decision 384.
  *
  * `TARGET_DATABASE_URL` is a separate name on purpose. `DATABASE_URL` is in every `.env` on every
  * machine, so honouring that one would mean a stray value could silently point the whole suite at

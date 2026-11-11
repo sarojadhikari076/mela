@@ -30,9 +30,9 @@ export const next = defineConfig(
     rules: { 'import-x/extensions': ['error', 'never', { ignorePackages: true }] },
   },
   jsxTypography,
-  // "No hard-coded business values" (doc 11). The API measured zero and has no need of this;
-  // the three apps had 26 between them, each one a place a second currency or a second home
-  // market would have been missed. `DEFAULT_CURRENCY` and `HOME_TIME_ZONE` are the two homes.
+  // "No hard-coded business values" (doc 11, decision 414). In the apps each such literal would
+  // be a place a second currency or a second home market is missed. `DEFAULT_CURRENCY` and
+  // `HOME_TIME_ZONE` are the two homes.
   //
   // After `jsxTypography`, and once per extension: `no-restricted-syntax` replaces its options
   // rather than merging them, so a block that came first would lose every `.tsx` file to the

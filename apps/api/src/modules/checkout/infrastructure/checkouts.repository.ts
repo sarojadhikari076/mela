@@ -277,12 +277,9 @@ export class CheckoutsRepository {
 
       const lines = [...attendees];
 
-      // One statement, not one per line. This sits inside an interactive transaction on the
-      // checkout's hot path, so each extra round trip held a PgBouncer server connection for
-      // another network hop — a six-line basket took seven, and the pool is twenty wide.
-      //
-      // It is also scoped to the checkout now. `where: { id: itemId }` on its own trusted the
-      // caller's item ids, so an id belonging to someone else's checkout would have been written.
+      // One statement, not one per line: this runs inside the checkout's transaction, where each
+      // round trip holds a PgBouncer server connection for another network hop. `checkout_id` is
+      // in the `WHERE`, so an item id from someone else's checkout writes nothing.
       if (lines.length > 0) {
         await transaction.$executeRaw`
           UPDATE "checkout_item" AS item

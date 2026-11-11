@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * Cache Components checks that a route's App Shell -- the part every link to it shares -- holds
- * nothing that belongs to one URL, and `next dev` reported this page as "URL data outside of
+ * nothing that belongs to one URL, and `next dev` reports a page like this as "URL data outside of
  * Suspense": `params` and `searchParams` are both read in the body.
  *
  * Next offers two fixes, stream or block, and this page is the blocking case. A shell can only

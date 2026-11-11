@@ -33,7 +33,7 @@ function calendarEventOf(order: OrderTickets, origin: string): CalendarEvent {
  * The token stays in the fragment and a header, so it never reaches a URL a server logs.
  *
  * Null when it worked, or what went wrong, as the dashboard's `downloadCsv` does: a swallowed
- * failure left the button looking as though it had saved the file.
+ * failure would leave the button looking as though it had saved the file.
  */
 async function downloadPdf(code: string): Promise<string | null> {
   const result = await attempt(

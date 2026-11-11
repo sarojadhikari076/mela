@@ -23,14 +23,12 @@ type Letter = RenderedEmail & { tag: string };
 
 /**
  * Doc 18's Phase 7, item 6: telling somebody when Mela staff act on their organisation,
- * their event or their account. Until now the only sign was a banner in the dashboard, and for a
- * disabled account not even that — they simply could not sign in.
+ * their event or their account. Without it the only sign is a banner in the dashboard, and for a
+ * disabled account not even that — they simply cannot sign in.
  *
- * **Nothing is sent unless `SUPPORT_EMAIL` is set.** That is the whole reason the item waited:
- * each of these emails tells somebody that something of theirs has stopped working, and a notice
- * with nowhere to appeal is worse than the banner. Until there is a domain and an address behind
- * it, the behaviour is exactly what it was, and the skip is logged once per notice so it is
- * visible rather than silent.
+ * **Nothing is sent unless `SUPPORT_EMAIL` is set**, because each of these emails tells somebody
+ * that something of theirs has stopped working, and a notice with nowhere to appeal is worse than
+ * the banner. Without it the skip is logged once per notice, so it is visible rather than silent.
  *
  * Who hears it follows what the action is about. An organisation's suspension and an event's
  * takedown go to the people who answer for the organisation — its owner and admins — because the

@@ -47,8 +47,8 @@ type InsertArgs = { sendEmail: boolean; guestImportId: string | null };
  * come from the same code, so the door can't tell them apart. Nothing here counts as a sale
  * (decision 237).
  *
- * `GuestsService` and `GuestImportsService` share this rather than each having their own copy,
- * which is how the two used to drift.
+ * `GuestsService` and `GuestImportsService` share this rather than each having their own copy, so
+ * the two can't drift apart.
  */
 @Injectable()
 export class GuestWriter {

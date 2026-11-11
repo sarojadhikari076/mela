@@ -4,12 +4,11 @@
  * `complexity` and the relaxed `strict-boolean-expressions`. None of them measured zero, so none
  * can be an error, and a rule nothing enforces decays — which is the whole point of doc 18.
  *
- * **Why this exists rather than `--max-warnings 0` on the files you touched.** That was the first
- * design, and it conflates two different things: adding a warning, and editing a file that already
- * had some. Removing a single unused `export` keyword from `issues.service.ts` demanded that a
- * 382-line service be split and a complexity of 31 brought under 12 before the commit could land.
- * A rule that expensive on a one-word change is a rule people turn off with `--no-verify`, and
- * then it protects nothing.
+ * **Why this exists rather than `--max-warnings 0` on the files you touched.** That conflates two
+ * different things: adding a warning, and editing a file that already had some. Removing one
+ * unused `export` from a long service would demand the service be split before the commit could
+ * land. A rule that expensive on a one-word change is a rule people turn off with `--no-verify`,
+ * and then it protects nothing. Doc 14, decision 327.
  *
  * So the count is recorded per file in `.eslint-ratchet.json`, and the rule is simply: **a file's
  * count may fall, and may not rise.** Fixing a warning and forgetting to refresh the baseline is

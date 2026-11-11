@@ -13,7 +13,7 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **A second, whole-repository quality pass is under way**, at the owner's request. Doc 18 holds
-what the first settled; nothing it rejected is reopened. **Pushed through 422; 423 and 424 are
+what the first settled; nothing it rejected is reopened. **Pushed through 422; 423 to 425 are
 committed, not pushed.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
@@ -31,7 +31,7 @@ committed, not pushed.**
 - **CI and size (421, 422).** The ratchet runs on built packages; 47 files split under 300 lines.
 - **Frontend (423, 424).** Icon buttons have tooltips, focus follows a replaced view, errors are
   announced, every response has the headers, the door opens offline from its first visit.
-- **Comments (425), in the working tree.** About 300 rewritten to say what must stay true.
+- **Comments (425).** About 300 now say what must stay true; more than 20 were false.
 
 **Every file has been read; what is not fixed is in doc 20's "Found by the whole-repository pass".**
 

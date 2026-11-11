@@ -3,9 +3,9 @@
  *
  * Deliberately free of three.js, and it has to stay that way. Both scene components import this
  * eagerly — they are in their pages' first payload, because they decide whether to fetch a scene
- * at all — so anything this file imports is in that payload too. It briefly lived beside the
- * colour helpers in `scene-palette`, which import `Color`, and that alone put 49 KB of three.js
- * into the storefront home page's initial scripts.
+ * at all — so anything this file imports is in that payload too. Beside the colour helpers in
+ * `scene-palette`, which import `Color`, it would put 49 KB of three.js into the storefront home
+ * page's initial scripts.
  */
 
 /** Either scene is a few hundred soft gradients, which a weak device should not be asked for. */

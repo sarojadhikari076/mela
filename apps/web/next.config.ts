@@ -24,11 +24,11 @@ if (existsSync(rootEnvFile)) {
  *
  * **This also fires during `lint` and `typecheck`**, because both run `next typegen`, which loads
  * this file. There is no way to tell them apart from here — during `next build` and during
- * `next typegen` alike, `NEXT_PHASE` is undefined and `NODE_ENV` is `production` (measured, after
- * a `NEXT_PHASE` gate silently disabled the guard altogether and let a blank `DASHBOARD_URL`
- * build). So every task that loads this config needs the settings, which is why `turbo.json`
- * declares them on `lint`, `typecheck` and `build`, and why CI copies `.env.example` before
- * running them — the same thing a fresh clone does.
+ * `next typegen` alike, `NEXT_PHASE` is undefined and `NODE_ENV` is `production`, so a
+ * `NEXT_PHASE` gate would silently switch the guard off for the build as well. So every task that
+ * loads this config needs the settings, which is why `turbo.json` declares them on `lint`,
+ * `typecheck` and `build`, and why CI copies `.env.example` before running them — the same thing
+ * a fresh clone does.
  */
 const REQUIRED = {
   API_URL: 'the browser calls this app and Next proxies /v1 to it, so without it every call 404s',
@@ -50,9 +50,8 @@ const STRIPE_SCRIPTS = ['https://js.stripe.com', 'https://*.js.stripe.com'];
 const STRIPE_FRAMES = [...STRIPE_SCRIPTS, 'https://hooks.stripe.com'];
 
 /**
- * Cloudflare Turnstile, and **only when there is a site key**. Doc 18 named opening the policy to
- * another origin as one of the three reasons this item waited; tying it to the key means a
- * deployment with no bot check does not carry the allowance for one (Phase 7, item 2).
+ * Cloudflare Turnstile, and **only when there is a site key**, so a deployment with no bot check
+ * does not carry the allowance for another origin (doc 18, Phase 7 item 2).
  */
 const TURNSTILE = process.env.TURNSTILE_SITE_KEY ? ['https://challenges.cloudflare.com'] : [];
 

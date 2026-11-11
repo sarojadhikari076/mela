@@ -24,10 +24,8 @@ const SCREENS: Record<ScanOutcome, { title: string; tone: Tone }> = {
 };
 
 /*
- * The theme's own measured pairs, not Tailwind's swatches, which went round `theme.css` entirely.
- * `bg-amber-600` under `text-white` was 3.19:1, and the holder's name, the first-entry line and
- * "Tap to scan the next one" all need 4.5 (WCAG 1.4.3) on a duplicate scan read in daylight at a
- * gate. On this always-dark app the tokens measure 10.0, 11.2 and 6.3.
+ * The theme's own measured pairs, not Tailwind's swatches: the holder's name, the first-entry line
+ * and "Tap to scan the next one" need 4.5:1 (WCAG 1.4.3) at a gate in daylight. Decision 376.
  */
 const SURFACES: Record<Tone, string> = {
   good: 'bg-success text-success-foreground',
@@ -109,7 +107,7 @@ export function ScanResultScreen({ result, isOffline, timeZone, onDone }: ScanRe
           <span className="text-lg">Send them to {allowedGateNames.join(' or ')}</span>
         )}
         {isOffline && (
-          // A fifth of black, not a third: on `--danger` a third took this line to 4.69:1.
+          // A fifth of black, not a third: on `--danger` a third takes this line to 4.69:1.
           <span className="flex items-center gap-2 rounded-full bg-black/20 px-3 py-1 text-base">
             <CloudSlash aria-hidden />
             Checked on this phone. It’ll be confirmed when there’s signal.

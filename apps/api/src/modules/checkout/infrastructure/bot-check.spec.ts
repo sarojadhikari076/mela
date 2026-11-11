@@ -7,10 +7,10 @@ import { BotCheckFailedError } from '../domain/checkout-errors.js';
 import { BotCheckService } from './bot-check.service.js';
 
 /**
- * Doc 18's Phase 7, item 2. The property that matters most here is the **off** position: until
- * the owner has Cloudflare keys, every deployment runs without a secret, and a checkout must
- * behave exactly as it did before this code existed. The second is that a third party being
- * down does not stand between a buyer and a ticket.
+ * Decision 331. The property that matters most here is the **off** position: until the owner has
+ * Cloudflare keys, every deployment runs without a secret, and a checkout must behave as if this
+ * code did not exist. The second is that a third party being down does not stand between a buyer
+ * and a ticket.
  */
 const withSecret = (secret: string | undefined) =>
   new BotCheckService({ get: () => secret } as unknown as EnvService);

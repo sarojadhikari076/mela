@@ -5,10 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Boundary rule 2 from doc 05, which nothing checked until now: **a module touches only its own
- * tables.** Doc 18's audit measured the decay at 7 foreign tables across 24 call sites in 5
- * modules, with the refunds module writing `order.status`, `order.refunded_minor` and
- * `order_item.refunded_quantity` — so orders did not own its own state machine any more.
+ * Boundary rule 2 from doc 05: **a module touches only its own tables**, so the module that owns
+ * a state machine is the only one that drives it. Doc 14, decision 322.
  *
  * The rule is enforced in two strengths, because the two directions carry different risk:
  *
@@ -305,7 +303,7 @@ describe('module table ownership', () => {
     const refunds = measured.find(({ module }) => module === 'refunds');
     const ticketing = measured.find(({ module }) => module === 'ticketing');
 
-    // The decay doc 18 named: both modules used to write `order` directly.
+    // Neither writes `order`: refunds and ticketing change an order only through `orders`.
     expect([...(refunds?.writes ?? [])].sort()).toEqual(['Refund', 'RefundRun']);
     expect([...(ticketing?.writes ?? [])].sort()).toEqual(['IssuedTicket', 'TicketLookup']);
   });

@@ -69,8 +69,8 @@ export function DeleteStep({ email }: DeleteStepProps) {
           <div className="flex flex-col gap-1">
             {/*
               This box is the gate on an erasure that can't be undone, so the reason for a refused
-              submit has to reach the box itself: a paragraph beside it left a screen reader with
-              a ticked-looking control and no word about why nothing happened.
+              submit has to reach the box itself: a paragraph beside it leaves a screen reader
+              with a ticked-looking control and no word about why nothing happened.
             */}
             <Checkbox
               aria-describedby={fieldState.error ? CONFIRM_ERROR_ID : undefined}

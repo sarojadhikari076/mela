@@ -121,11 +121,10 @@ export class OrdersRepository {
   }
 
   /**
-   * The same row, but only if the member asking may see it. `find` is unscoped because the buyer
-   * paths reach it with a signed token rather than a session, so an organiser route that used it
-   * and then compared `organizationId` by hand was checking the organisation and not the event —
-   * and an event manager is scoped to the events they are assigned (doc 03). The tenant client
-   * adds both, so this answers nothing for an event they do not work.
+   * The same row, but only if the member asking may see it. `find` is unscoped for the buyer paths,
+   * which carry a signed token rather than a session, and comparing `organizationId` after it
+   * checks the organisation but not the event an event manager is scoped to (doc 03). The tenant
+   * client adds both, so this answers nothing for an event they do not work.
    */
   findForOrganizer(id: string) {
     return this.tenantPrisma.client.order.findFirst({ where: { id }, include: WITH_ITEMS });

@@ -69,7 +69,7 @@ export function SortableCard({
               <button
                 ref={setActivatorNodeRef}
                 aria-label={`Reorder ${ticket.name}`}
-                // A bare 16px icon failed WCAG 2.2 2.5.8. 32px is the size of the menu button
+                // A bare 16px icon fails WCAG 2.2 2.5.8. 32px is the size of the menu button
                 // beside it, which the row's `-my-1.5` already makes room for, so nothing moves.
                 className={`flex size-8 shrink-0 cursor-grab items-center justify-center rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_CARD}`}
                 data-handle={ticket.id}
@@ -136,7 +136,7 @@ export function SortableColumn({
             <button
               ref={setActivatorNodeRef}
               aria-label={`Reorder ${category.name}`}
-              // The only way to drag a column on a touch screen, and it was a 16px icon. 32px is
+              // The only way to drag a column on a touch screen, so not a bare 16px icon. 32px is
               // the size of the menu and Add buttons beside it, inside this header's fixed 48px.
               className={`flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted focus-visible:outline-2 focus-visible:outline-focus ${REVEAL_ON_COLUMN}`}
               data-handle={category.id}

@@ -198,8 +198,8 @@ export class ErasureRepository {
 
   /**
    * Only the entries that name them, a few hundred to a statement. A long-standing buyer's timeline
-   * is thousands of entries, and one write each is a network round trip apiece inside the
-   * transaction, which is how this ran out of time.
+   * is thousands of entries, and one write each would be a network round trip apiece inside the
+   * transaction. Decision 419.
    */
   private async rewriteTimeline(
     transaction: Prisma.TransactionClient,

@@ -315,7 +315,7 @@ export const listAttendeesQuerySchema = pageQuerySchema.extend({
   q: searchTextSchema,
 });
 
-/** One person's way in. Until attendee details arrive, each ticket carries the buyer's name. */
+/** One person's way in: a ticket, and whoever it is for. */
 export const attendeeSchema = z.object({
   id: z.uuid(),
   ticketName: z.string(),

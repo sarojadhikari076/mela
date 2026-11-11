@@ -2,23 +2,22 @@
 /**
  * Doc 11's budgets, measured the same way every time.
  *
- * **Why this exists.** Doc 11 used to say "the first-load JavaScript Next.js reports for the
- * route", and Next.js 16 stopped printing a byte column, so that method is gone. The obvious
- * replacement, Lighthouse's `resource-summary:script:size`, turned out not to be stable: it
- * counts whatever the page fetched during the run, and Next.js prefetches the routes whose links
- * are on screen. The same build of the event page measured 344.8 KB over 18 scripts, then 432.0
- * KB over 27, with nothing changed but the run. A budget cannot sit on a number that moves.
+ * **Why this exists.** Next.js 16 prints no byte column for a route. Lighthouse's
+ * `resource-summary:script:size` is not stable enough to stand in: it counts whatever the page
+ * fetched during the run, and Next.js prefetches the routes whose links are on screen, so the same
+ * build of the event page can measure 344.8 KB over 18 scripts, then 432.0 KB over 27. A budget
+ * cannot sit on a number that moves.
  *
  * So this measures the page's **own** first load and nothing else: the scripts the document
  * itself references, plus the chunks it preloads, fetched with `Accept-Encoding: gzip` so the
  * figure is what a browser downloads. A link's prefetch is deliberately not counted — it is the
  * next page's weight, not this one's.
  *
- * **Two numbers, not one** (added 7 November 2026). Thirteen of the event page's seventeen chunks
- * are the same files every other page loads, so a single total says almost nothing about the
- * page: a route rendering one `<main>` and nothing else measured 301.4 KB, and the event page
- * 311.6 KB. `--shared-with <url>` names a reference route, and the output then separates what the
- * whole storefront costs from what this page adds — which is the figure a regression shows up in.
+ * **Two numbers, not one.** Most of the event page's chunks are the same files every other page
+ * loads, so a single total says almost nothing about the page: a route rendering one `<main>` and
+ * nothing else weighs nearly what the event page does. `--shared-with <url>` names a reference
+ * route, and the output then separates what the whole storefront costs from what this page adds —
+ * which is the figure a regression shows up in.
  *
  *   node scripts/measure-page-js.mjs http://localhost:3000/e/riverside-festival-2027
  *   node scripts/measure-page-js.mjs http://localhost:3000/e/riverside-festival-2027 \

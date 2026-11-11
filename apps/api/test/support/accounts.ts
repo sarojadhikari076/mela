@@ -47,7 +47,7 @@ export async function createOrganization(
   return { id: (response.body as { id: string }).id, slug };
 }
 
-/** Invites don't exist yet, so tests add members directly. */
+/** Adds a member directly, so a test that isn't about invitations needn't send one. */
 export async function addMember(
   app: INestApplication<App>,
   organizationId: string,

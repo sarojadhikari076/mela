@@ -54,8 +54,8 @@ type CopyTicketsArgs = {
 
 /**
  * Duplicating an event, which is a use case rather than a repository: it drives five other
- * modules' services inside one transaction and records the audit entry with them. It used to sit
- * in `infrastructure/`, which had it depending upwards on everything it calls.
+ * modules' services inside one transaction and records the audit entry with them. So it lives in
+ * `application/`, the layer that may depend on everything it calls.
  */
 @Injectable()
 export class EventCopier {

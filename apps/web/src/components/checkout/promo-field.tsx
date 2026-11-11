@@ -61,8 +61,8 @@ export function PromoField({ checkout, token, onChange }: PromoFieldProps) {
   }
 
   /*
-   * A failure is said out loud and a success wasn't: the total changes elsewhere on the page and
-   * this field is replaced by the chip, so nothing told anyone it had worked. It is in all three
+   * A success is said out loud, as a failure is: the total changes elsewhere on the page and this
+   * field is replaced by the chip, so nothing else tells anyone it worked. It is in all three
    * branches because a live region that arrives with its own words is often missed.
    */
   const applied = (

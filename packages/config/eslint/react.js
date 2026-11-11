@@ -7,8 +7,8 @@ import { jsxTypography } from './jsx-typography.js';
 
 /**
  * For packages that hold React components without being a Next.js app: `packages/ui` and
- * `packages/emails`. Both had no React linting at all, so a bad hook dependency or an unlabelled
- * control in the one place every app reuses was checked nowhere. The three Next.js apps get the
+ * `packages/emails`, so a bad hook dependency or an unlabelled control in the one place every app
+ * reuses is caught there. The three Next.js apps get the
  * same two plugins through `eslint-config-next`, so they use `eslint/next.js` instead.
  */
 export const react = defineConfig(

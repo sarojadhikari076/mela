@@ -63,9 +63,9 @@ test.describe('live updates', () => {
   });
 
   /**
-   * An event's own pages are addressed by the event's web address. While the matcher still looked
-   * for an id, every one of them was silently left out of live updates, and only the
-   * organisation-wide pages, as above, were covered here.
+   * An event's own pages are addressed by the event's web address (decision 275), so the live
+   * matcher has to read that address. One that looks for an id leaves every event page out of
+   * live updates while the organisation-wide pages above still pass.
    */
   test("a sale appears on the event's own Orders with no reload", async ({ page }) => {
     test.setTimeout(60_000);

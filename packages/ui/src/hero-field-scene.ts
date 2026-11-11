@@ -270,8 +270,8 @@ export function createHeroField({ canvas, host, isStill }: HeroFieldOptions): He
   /*
    * The camera is derived, not placed by eye, because the two things that matter are framing
    * rules rather than positions: the horizon belongs at HORIZON of the frame, and the nearest
-   * row belongs at its bottom edge. Placing it by hand got both right in a tall hero and wrong
-   * in a short one, which left a band of empty page under the field.
+   * row belongs at its bottom edge. Placed by hand, it gets both right in a tall hero and wrong
+   * in a short one, which leaves a band of empty page under the field.
    *
    * A horizon is infinitely far on the ground plane, so it lands at the camera's own pitch; the
    * bottom edge of the frame is half a field of view below that, and the height that puts the

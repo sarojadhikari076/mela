@@ -135,7 +135,8 @@ export function OrderTicketsView() {
 
   const { eventName, eventSlug, startsAt, timezone: timeZone, venueName, city, tickets } = order;
   // By the line each ticket was issued for, not by name: an add-on named the same as a ticket
-  // type — "Weekend Pass" parking beside a "Weekend Pass" — was taken for a ticket and hidden.
+  // type — "Weekend Pass" parking beside a "Weekend Pass" — would be taken for a ticket and
+  // hidden.
   const others = order.items.filter(
     ({ id }) => !tickets.some((ticket) => ticket.orderItemId === id),
   );

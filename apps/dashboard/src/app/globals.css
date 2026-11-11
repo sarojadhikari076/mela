@@ -4,16 +4,15 @@
  * A table whose rows become **ledger lines** when its own container is too narrow to be a table.
  *
  * It is the **same markup**, restyled -- not a second copy of the rows. Rendering a table and a
- * list and hiding one puts every value in the document twice, so anything reading the page finds
- * two of each; the e2e suite said so in the plainest words available, "strict mode violation:
- * resolved to 2 elements". One row, one set of values, told to sit differently.
+ * list and hiding one puts every value in the document twice, so anything reading the page, a
+ * screen reader or a test, finds two of each. One row, one set of values, told to sit differently.
  *
- * **Why a ledger and not labelled pairs.** Printing the column's name beside every cell is what
- * every responsive-table guide recommends, and it is what this did first: five labels a card,
- * repeated down the page, with nothing to say which number mattered. These lists are transaction
- * lists, and a transaction list puts the most distinguishing thing on the left and the least on
- * the right -- Material's own wording -- and labels none of it, because where a thing sits and
- * how it is set already say what it is.
+ * **Why a ledger and not labelled pairs.** Printing the column's name beside every cell, as most
+ * responsive-table guides recommend, puts five labels on a card, repeated down the page, with
+ * nothing to say which number matters. These lists are transaction lists, and a transaction list
+ * puts the most distinguishing thing on the left and the least on the right -- Material's own
+ * wording -- and labels none of it, because where a thing sits and how it is set already say what
+ * it is.
  *
  * The row is a wrapping flex line and `data-card` places each cell in it: `title` and `amount`
  * take the first line, the container's own `::after` forces the break, and `meta`, `state` and
@@ -72,9 +71,9 @@
 
     /*
      * A column that is empty for this row leaves the line entirely, separator and all. Without
-     * this the platform console read "Riverside · · £0.00 · · 9 Nov" -- a middot for every
-     * nullable column that happened to be null. `:empty` cannot see it, because every cell wraps
-     * its value in `.cell-value`, so the test is on the wrapper.
+     * this a line reads "Riverside · · £0.00 · · 9 Nov" -- a middot for every nullable column
+     * that happens to be null. `:empty` cannot see it, because every cell wraps its value in
+     * `.cell-value`, so the test is on the wrapper.
      */
     & .table__cell[data-card='meta']:has(> .cell-value:empty) {
       @apply hidden;
@@ -84,8 +83,7 @@
      * Several columns share the second line, so a piece with another piece before it says where
      * it starts. Both halves of the test matter: a column that is empty for this row is hidden
      * above, and a mark that counted it would float at the head of the line with nothing in
-     * front of it -- which is exactly what the platform console showed, a `·` on a line of its
-     * own under every order.
+     * front of it.
      */
     &
       .table__cell[data-card='meta']:not(:has(> .cell-value:empty))
@@ -135,7 +133,7 @@
 
 /*
  * A column heading is a label, not prose. HeroUI leaves it `white-space: normal`, so a narrow
- * column broke "On hold" into "On" over "hold" and gave every heading in the row that height --
+ * column breaks "On hold" into "On" over "hold" and gives every heading in the row that height --
  * the same fault as the chip in `theme.css`, in the one place where the text is guaranteed to be
  * two or three words. A heading that does not fit widens its column or scrolls with it.
  */
@@ -144,13 +142,11 @@
 }
 
 /*
- * **Room for a focus ring belongs on the element that scrolls, not inside it.** Ten forms carried
- * `p-1` for that, with no negative margin to pay it back, which set every field 4px inside the
- * heading above it. The first fix was worse: `-m-1 p-1` on the form pulls its edges 4px past the
- * body it sits in, and a box wider than the box it scrolls in is a scrollbar -- a horizontal one,
- * and then a vertical one to go with it. HeroUI already does this correctly one level up: a
+ * **Room for a focus ring belongs on the element that scrolls, not inside it.** `p-1` on a form
+ * sets every field 4px inside the heading above it, and `-m-1 p-1` pulls its edges 4px past the
+ * body it sits in -- a box wider than the box it scrolls in is a scrollbar, a horizontal one and
+ * then a vertical one to go with it. HeroUI already does this correctly one level up: a
  * `.sheet__body` carries its own `px-5` gutter *inside* the scroller, so a field has 20px of
  * clear room before the clip edge and a ring has nowhere to be cut off. So the forms carry
- * nothing at all. (The drawer this replaced reached the same end from the other direction, with
- * `p-[3px]` and `-m-[3px]` against a gutter that sat on the dialog, outside the scroller.)
+ * nothing at all.
  */

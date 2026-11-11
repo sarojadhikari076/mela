@@ -15,6 +15,7 @@
 - A nullable value in a contract is written `orNull(z.string())`, not `z.string().nullable()`: see doc 08's conventions and decision 297. `nullable-spelling.spec.ts` checks every exported schema.
 - Errors are typed domain errors, mapped to problem responses in one place.
 - No hard-coded business values: no event names, currencies or fee rates in code. The currency is `DEFAULT_CURRENCY` from `packages/contracts` or the one the data carries, and a time with no event of its own is shown in `HOME_TIME_ZONE` from `packages/i18n`; lint refuses the literals in the three apps (decision 414).
+- **A comment says what must stay true and why, in the present tense,** and names the decision when there is one ("Decision 273."). How it was found, what the code used to do, and before-and-after numbers go in the commit message and doc 14, where they are dated; in a comment they go stale and the next reader can't tell (decision 425).
 - Logs never include card data, tokens or personal data.
 - Dates through a single helper, using event timezone for display.
 - Money through a `Money` type from `packages/pricing`.

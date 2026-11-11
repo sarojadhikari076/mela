@@ -72,7 +72,7 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
   }, []);
 
   // Once per hold, not once per second: `left` changes on every tick, so an unguarded call here
-  // asked again every second for as long as the buyer stayed on the page.
+  // would ask again every second for as long as the buyer stays on the page.
   useEffect(() => {
     if (left <= 0 && ended.current !== expiresAt) {
       ended.current = expiresAt;
@@ -87,9 +87,9 @@ export function HoldTimer({ expiresAt, onEnd }: HoldTimerProps) {
   return (
     <>
       {/*
-        `Paragraph` aligns to the start, and the warning below makes this long enough to wrap: at
-        320px it became a three-line pill of ragged left-aligned text with the ring floating at its
-        middle. Centred, a wrapped pill still reads as one deliberate thing, and `text-balance`
+        The warning below makes this long enough to wrap: at 320px, left-aligned, it is a
+        three-line pill of ragged text with the ring floating at its middle. Centred, a wrapped
+        pill still reads as one deliberate thing, and `text-balance`
         splits the lines evenly rather than leaving a single orphaned word.
       */}
       <Paragraph

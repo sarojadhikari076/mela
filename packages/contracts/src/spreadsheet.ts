@@ -15,9 +15,9 @@ export function startsLikeFormula(text: string): boolean {
 /**
  * Minor units as the decimal string a download writes: `4130` is `'41.30'`.
  *
- * **Why this is not `(minor / 100).toFixed(2)`.** That was the expression, written out six times
- * in four services, and it converts to a float on the way: correct for the amounts this product
- * sees, and a rule the repository does not allow anyone to reason about again (doc 00, rule 1).
+ * **Why this is not `(minor / 100).toFixed(2)`.** That expression converts to a float on the way:
+ * correct for the amounts this product sees, and a rule the repository does not allow anyone to
+ * reason about again (doc 00, rule 1).
  * This divides the integer instead and pads the remainder, so the arithmetic never leaves the
  * integers and an accountant's spreadsheet gets the pence that are in the database.
  *

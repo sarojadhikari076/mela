@@ -81,10 +81,9 @@ test.describe('order actions', () => {
     await expect(actions.getByRole('button', { name: 'Refund' })).toHaveCount(0);
 
     /**
-     * Editing, downloading and cancelling live behind "More order actions" now: five buttons in a
-     * drawer wrapped onto three lines, so the occasional ones went into a menu and refunding and
-     * resending stayed in the open (decision 395). The menu closes on each choice, so it is
-     * opened again for each one.
+     * The occasional actions, editing a buyer and cancelling, live behind "More order actions"
+     * (decision 395); refunding, resending and downloading stay in the open. The menu closes on
+     * each choice, so it is opened again for each one.
      */
     const more = async (name: string) => {
       await actions.getByRole('button', { name: 'More order actions' }).click();
@@ -98,7 +97,7 @@ test.describe('order actions', () => {
 
     const download = page.waitForEvent('download');
 
-    // Out of the `...` and into the row: on a free order it was the only thing the menu held.
+    // In the row, not the menu: on a free order a menu holding only this is not worth a button.
     await actions.getByRole('button', { name: 'Download' }).click();
 
     const file = await (await download).path();

@@ -7,7 +7,7 @@
  * component and the organisation's list is a server one.** An import from a `'use client'`
  * module into a server component hands back a client *reference* rather than the function, so
  * calling it on the server throws and the page renders nothing at all. Typecheck sees a function
- * either way; the browser suite is what caught it.
+ * either way, so only the browser suite can catch it.
  */
 import type { OrderSummary, Page } from '@mela/contracts';
 import { formatDateTime, formatDayMonth, formatTime } from '@mela/i18n';

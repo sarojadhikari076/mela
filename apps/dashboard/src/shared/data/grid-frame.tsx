@@ -25,7 +25,7 @@ export type EmptyGridProps = {
  * and the fix that works on a desktop, giving the table `h-full` and letting the cell's
  * `vertical-align` do the rest, does nothing in card mode, where `globals.css` has already made
  * the table and its body `display: block` and left no table box for a percentage height to
- * resolve against. That is why this looked right on a laptop and wrong on a phone.
+ * resolve against.
  *
  * The frame, the footer and the pager stay, so a list does not change shape between one row and
  * none.

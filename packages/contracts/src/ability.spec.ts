@@ -7,9 +7,9 @@ const EVERY_ROLE = ['owner', 'admin', 'event_manager', 'finance', 'door_staff'] 
 const TOP = ['owner', 'admin'] as const;
 
 /**
- * The role sets the routes carried before CASL, written out here rather than imported, because
- * the constants that held them are gone. This is the record of what the table is supposed to say,
- * and it is the dual check doc 18's Phase 3 asked for: it is what let those constants be deleted.
+ * The role sets the routes carried before CASL, written out by hand: an independent record of what
+ * the table is supposed to say, so `GRANTS` is checked against something it did not produce. This
+ * is the dual check doc 18's Phase 3 asked for.
  */
 const BEFORE_CASL = [
   ['write', 'Event', ['owner', 'admin', 'event_manager']],

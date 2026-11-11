@@ -50,7 +50,7 @@ export const createCheckoutSchema = z.strictObject({
   /**
    * Cloudflare Turnstile's answer, when the storefront was given a site key. The API refuses a
    * checkout without one **only** when it has a secret key of its own, so a deployment with no
-   * keys behaves exactly as it did before the check existed (doc 18, Phase 7 item 2).
+   * keys asks for no token at all (decision 331).
    */
   botCheckToken: z.string().min(1).max(2048).optional(),
 });
@@ -313,7 +313,7 @@ export const orderTicketsSchema = z.object({
       /**
        * Which line of the order this ticket was issued for. Carried because the buyer's ticket
        * page lists "Also in your order" by taking the tickets away from the items, and matching
-       * those two by *name* hid any add-on that happened to share a ticket type's name.
+       * those two by *name* would hide any add-on that happened to share a ticket type's name.
        */
       orderItemId: z.uuid(),
       name: z.string(),

@@ -38,9 +38,9 @@ function assignRequestId(req: IncomingMessage, res: ServerResponse): string {
             /**
              * The path, never the query string, and no address. pino-http's default serializer
              * logs `url` whole plus `remoteAddress`, and the organiser search boxes put buyer
-             * names and email addresses in `q`: `/orders?q=ada@example.com` wrote a buyer's
-             * address into every log line for that request. An IP is personal data too, so the
-             * rule above rules it out as well; a request is followed by its id instead.
+             * names and email addresses in `q`, so `/orders?q=ada@example.com` would write a
+             * buyer's address into every log line for that request. An IP is personal data too,
+             * so the rule above rules it out as well; a request is followed by its id instead.
              */
             req: ({ id, method, url }: LoggedRequest) => ({
               id,

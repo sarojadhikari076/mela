@@ -17,16 +17,16 @@ export type ConfirmDialogProps = {
 };
 
 /**
- * The shared "are you sure, and here's what went wrong if it didn't work" question: the shape five
- * callers wanted, over `ConfirmSheet`, which is the sheet itself.
+ * The shared "are you sure, and here's what went wrong if it didn't work" question: the shape most
+ * callers want, over `ConfirmSheet`, which is the sheet itself.
  *
  * `onConfirm` resolves to what went wrong, or null when it worked.
  *
  * **A confirmed action closes at once, without the exit animation.** Every other way out of the
  * sheet -- the cancel button, Escape, a swipe down, the backdrop -- hands over after React Aria
- * has finished scrolling the panel off its edge, which is the animation the drawers never had.
- * Succeeding is different: the list behind this is already reloading, and sliding a sheet out over
- * content that is changing underneath reads as a glitch rather than a flourish.
+ * has finished scrolling the panel off its edge. Succeeding is different: the list behind this is
+ * already reloading, and sliding a sheet out over content that is changing underneath reads as a
+ * glitch rather than a flourish.
  */
 export function ConfirmDialog({
   title,

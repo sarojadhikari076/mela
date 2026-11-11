@@ -19,10 +19,9 @@ vi.hoisted(() => {
  *
  * Both halves matter and they pull against each other. Organisers' server-rendered reads all leave
  * the Next server from one address, so counting purely by address would stop them all at once;
- * that is why a session is the tracker. But the session has to be one Better Auth *signed*, and
- * reading the cookie without checking it meant a caller could open a fresh bucket per request by
- * varying it — no session required, because nothing established that one existed. See
- * `core/rate-limit/session-cookie.ts`.
+ * that is why a session is the tracker. But the session has to be one Better Auth *signed*, or a
+ * caller could open a fresh bucket per request by varying the cookie — no session required,
+ * because nothing would establish that one existed. See `core/rate-limit/session-cookie.ts`.
  */
 describe('who a rate limit counts', () => {
   let app: INestApplication<App>;

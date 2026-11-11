@@ -33,10 +33,10 @@ const EVENT_PAGES: Record<string, readonly LiveTopic[]> = {
 };
 
 /**
- * Event pages are addressed by the event's web address, not its id (decision 275). This matched a
- * 36-character id until that change, so from then until this fix no event page matched at all and
- * none of them updated live. `new` is the reserved address for creating one, and it is a form, so
- * it stays out by decision 230.
+ * Event pages are addressed by the event's web address, not its id (decision 275), so this matches
+ * the address: a pattern for an id would match no event page and none of them would update live.
+ * `new` is the reserved address for creating one, and it is a form, so it stays out by decision
+ * 230.
  */
 const EVENT_PATH = /^\/events\/(?!new$)([a-z\d][a-z\d-]*)(\/[a-z-]+)?$/;
 

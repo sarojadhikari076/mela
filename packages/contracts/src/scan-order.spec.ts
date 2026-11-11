@@ -8,13 +8,12 @@ import { SCAN_OUTCOMES } from './checkin.js';
 import { SCAN_ADMISSION_ORDER, SCAN_DECISION_ORDER } from './scan-order.js';
 
 /**
- * Doc 18's Phase 5: `checkin` is 1,316 lines with no unit specs and **no test that its server
- * rules agree with the door's**. This is that test.
+ * Doc 18's Phase 5: **the server's scan rules agree with the door's**.
  *
  * It reads both implementations rather than running them, because running them is not the gap:
  * the server's judge needs a database and the phone's needs a manifest, and both are already
- * exercised where they live. What nothing checked is that the two ask their questions in the
- * **same order** — and order is the whole difficulty here. A void ticket presented at the wrong
+ * exercised where they live. What this checks is that the two ask their questions in the **same
+ * order** — and order is the whole difficulty here. A void ticket presented at the wrong
  * gate must read `VOID`, not `WRONG_GATE`, because being refunded is true at every gate and is
  * the fact the person at the door needs. A ticket outside its window must be refused before it
  * is admitted, not after, or somebody is inside and a scan has to be undone.

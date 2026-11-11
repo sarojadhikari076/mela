@@ -86,8 +86,8 @@
 /*
  * Our only changes to the preset, each a measured contrast fix for text (doc 14, decisions 149, 163
  * and 262). Fields keep the preset's look: no border, and their own fill. The light fixes skip
- * `.dark`, because `:root` and `.dark` weigh the same and the later one wins: dark pages once got
- * light grey text at 3.5:1.
+ * `.dark`, because `:root` and `.dark` weigh the same and the later one wins, which would give dark
+ * pages light grey text at 3.5:1.
  */
 :root:not(.dark) {
   --muted: oklch(51% 0 27.99);
@@ -172,19 +172,16 @@
    * **A toast must not swallow a press meant for a sheet.** The preset puts the toast layer at
    * `--z-index-toast`, one above `--z-index-overlay`, so a toast paints over any sheet. That is a
    * fair default where a dialog is centred and a toast is at the bottom, because the two never
-   * meet. Here they always do: decision 410 moved every question and short form to the bottom
-   * edge, and on a phone every panel is there too, so a toast lands exactly on a sheet's footer
+   * meet. Here they always do: every question and short form sits on the bottom edge (decision
+   * 410), and on a phone every panel is there too, so a toast lands exactly on a sheet's footer
    * buttons.
    *
    * It is not only a visual overlap -- a toast is `pointer-events-auto`, so it *swallows the
-   * click*. Sixteen browser tests failed on it, every one of them "subtree intercepts pointer
-   * events" on a confirm button, and a person cancelling an order moments after an action that
-   * raised a toast would have met the same dead button.
+   * click*, and a person cancelling an order moments after an action that raised a toast would
+   * meet a dead button.
    *
-   * Moving the toasts was the alternative, and `top end` is where they would have gone. It does
-   * not work: HeroUI 3.2.7's top placements never clear their entry offset in Chromium, so the
-   * toast rests at `translateY(-100%)`, 32px above the viewport, with `--toast-enter` back at 0%
-   * and the computed transform still -48px. Measured in the browser, not guessed.
+   * Moving the toasts to `top end` does not work: HeroUI 3.2.7's top placements never clear their
+   * entry offset in Chromium, so a toast rests at `translateY(-100%)`, above the viewport.
    *
    * **It is fixed with `pointer-events`, not with `z-index`.** Raising the sheet above the toast
    * layer looks like the obvious answer and it breaks dropdowns, which is worse than the bug: the
@@ -210,10 +207,10 @@
 
   /*
    * **A sheet's cross, on the column everything else lines up on.** HeroUI pins it `top-3 right-3`
-   * while the parts below it are `px-5`, so the button sat 8px outside the heading and the fields
-   * -- visible as soon as a sheet is a form, which most of them are. The header's own gutter is
-   * the only edge in the box worth aligning to, and `top-3.5` centres the 32px square on the
-   * 28px line of the heading beside it.
+   * while the parts below it are `px-5`, so the button would sit 8px outside the heading and the
+   * fields -- visible as soon as a sheet is a form, which most of them are. The header's own
+   * gutter is the only edge in the box worth aligning to, and `top-3.5` centres the 32px square on
+   * the 28px line of the heading beside it.
    */
   .sheet__close-trigger {
     @apply end-5 top-3.5;
@@ -288,22 +285,22 @@
   /*
    * Every `Paragraph`, `Heading` and `Label` defaults to `align="start"`, and that default sets
    * `text-align: start` on the element itself. A class on the element beats inheritance, so a
-   * centred container never reached its own text: `EmptyState` centres its box, its icon and its
-   * action and left-aligned the sentence between them, and so did every "nothing here yet" panel
-   * built the same way. The default inherits instead, which is what a container that says
-   * `text-center` means. `align="center"`, `"end"` and `"justify"` are unchanged, and anything
-   * that wants to start against a centred parent says `text-start` for itself.
+   * centred container would never reach its own text: `EmptyState` would centre its box, its icon
+   * and its action and left-align the sentence between them, and so would every "nothing here
+   * yet" panel built the same way. The default inherits instead, which is what a container that
+   * says `text-center` means. `align="center"`, `"end"` and `"justify"` are unchanged, and
+   * anything that wants to start against a centred parent says `text-start` for itself.
    */
   .typography--align-start {
     text-align: inherit;
   }
 
   /*
-   * The preset stacks a pagination bar below the window's `sm`, which is the same mistake the
-   * column tiers had: a window breakpoint deciding the shape of something that sits in a cell of
-   * the page. In a list's footer it put the count and the page size on one line and the arrows on
-   * another, on every screen under 640px. It stays a row and wraps only when it has to; what a
-   * footer does with the room it has is then its own business, measured against itself.
+   * The preset stacks a pagination bar below the window's `sm`: a window breakpoint deciding the
+   * shape of something that sits in a cell of the page. In a list's footer that puts the count and
+   * the page size on one line and the arrows on another, on every screen under 640px. It stays a
+   * row and wraps only when it has to; what a footer does with the room it has is then its own
+   * business, measured against itself.
    */
   .pagination {
     @apply flex-row flex-wrap;
@@ -315,8 +312,8 @@
    * and `py-2` leave a content box exactly one `text-sm` line tall, so there is no slack for the
    * text to be wrong in. Change either -- a shorter padding, a taller minimum, a two-line value
    * -- and the words ride to the top of the box while the border stays where it was. The page
-   * size in a list's footer is `min-h-9 py-1` for the pagination buttons beside it, and that is
-   * where it showed: "25 per page" sitting 8px above the middle of its own field.
+   * size in a list's footer is `min-h-9 py-1` for the pagination buttons beside it, which without
+   * this puts "25 per page" 8px above the middle of its own field.
    *
    * A trigger is a row of a value and an indicator, so it centres them, and a caller can then
    * set whatever height it needs.
@@ -439,10 +436,11 @@
 
 /*
  * The preset derives `xs`, `xl`, `2xl`, `3xl` and `4xl` from `--radius`, and leaves `sm`, `md` and
- * `lg` at Tailwind's own 2px, 6px and 8px. So a hand-made `rounded-lg` box sat beside a HeroUI
- * Card with two different corners, 8px against 6px, which is the sort of thing you see without
- * being able to name it. Filling the three in from `--radius` puts every corner on one ladder, and
- * `lg` is the card's own radius, because that is what a bordered box on a page is standing in for.
+ * `lg` at Tailwind's own 2px, 6px and 8px. So a hand-made `rounded-lg` box would sit beside a
+ * HeroUI Card with two different corners, 8px against 6px, which is the sort of thing you see
+ * without being able to name it. Filling the three in from `--radius` puts every corner on one
+ * ladder, and `lg` is the card's own radius, because that is what a bordered box on a page is
+ * standing in for.
  */
 /*
  * The storefront's one column width. The header, the footer, both heroes, the marketing pages,
@@ -458,9 +456,9 @@
    * which are defined against *the window an app has been given* rather than the device -- the
    * same thing a container query asks.
    *
-   * They are tokens because they are a system, not a number: `600` appeared fourteen times across
-   * five components before this, so the boundary between compact and medium lived in five places
-   * and could drift in four of them. Tailwind reads the `--container-*` namespace for its own
+   * They are tokens because they are a system, not a number: written out, the boundary between
+   * compact and medium would live in every component that asks it and could drift in all but one.
+   * Tailwind reads the `--container-*` namespace for its own
    * container variants, so these spell `@medium/grid:`, `@expanded/grid:` and `@large/grid:`.
    *
    * Compact has no token: it is everything below `medium`, and a container query cannot read a

@@ -34,13 +34,13 @@ export const EVENTS: SeedEvent[] = [
     venueAddress: '12 Bennett Street',
     city: 'Bath',
     // Published, because buyers and the door app need a second live event, and the browser suite
-    // used to rely on someone having published this one by hand in a shared database.
+    // must find it live without anyone publishing it by hand.
     status: 'PUBLISHED',
     startsAt: '2027-03-12T19:30:00.000Z',
     endsAt: '2027-03-12T22:30:00.000Z',
     categories: ['Seats', 'Extras'],
-    // Sold and on-hold counts are set by hand until checkout exists, so these screens have
-    // something to show, and capacity can be tested against them.
+    // Sold and on-hold counts are set by hand rather than bought through checkout, so these
+    // screens have something to show, and capacity can be tested against them.
     pools: [{ name: 'Main room', capacity: 120, sold: 40, held: 3 }],
     tickets: [
       { name: 'Standard', category: 'Seats', kind: 'PAID', priceMinor: 2500, pools: ['Main room'] },

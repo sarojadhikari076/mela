@@ -100,7 +100,7 @@ export function EventHeaderActions({
     <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
       {/*
         Both of these are navigation, and below `lg` the tab row sits directly under this header
-        with Tickets and Settings in it -- so on a phone they were a second copy of two things
+        with Tickets and Settings in it -- so on a phone they would be a second copy of two things
         already one tap away, taking a whole row of a screen that has none to spare. They show
         from `lg`, where the tab row is gone and the sidebar is the only other way through.
         Publishing is a real action rather than a destination, so it stays at every width.

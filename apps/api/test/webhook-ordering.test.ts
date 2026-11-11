@@ -20,10 +20,10 @@ import { buyerPayload, eventPayload, ticketTypePayload } from './support/payload
 /**
  * Doc 11's must-have test 2: **each event delivered twice and out of order.**
  *
- * The repeat half was already covered — `checkout-payment.test.ts` races eight confirmations and
- * asserts one order. The **order** half was the gap doc 18 named, and it is the half that
- * actually happens: Stripe makes no promise about delivery order, retries for days, and a
- * connected account's events can arrive while the one that created the order is still queued.
+ * The repeat half is in `checkout-payment.test.ts`, which races eight confirmations and asserts
+ * one order. This is the **order** half, and it is the half that actually happens: Stripe makes no
+ * promise about delivery order, retries for days, and a connected account's events can arrive
+ * while the one that created the order is still queued.
  *
  * The property under test is the same one in every case: **intake stores, the processor decides,
  * and the decision is made from the current state rather than from the event's contents.** An
@@ -61,10 +61,9 @@ const processor = () => app.get(StripeWebhookProcessor, { strict: false });
  * One signed event, exactly as Stripe posts it. The id is ours, so repeats are deliberate.
  *
  * `account` is the connected account the event is *about*, and it is the envelope's field
- * rather than anything in `data`. Getting that wrong is easy and quiet: the first version of
- * the stranger test below put `acct_a_stranger` in `data.object.id` and left the envelope
- * naming this file's own account, so the processor dutifully disconnected it and the event read
- * as handled.
+ * rather than anything in `data`. Getting that wrong is easy and quiet: a stranger's id in
+ * `data.object.id`, with the envelope naming this file's own account, has the processor
+ * dutifully disconnect this file's account, and the event reads as handled.
  */
 function post(
   type: string,

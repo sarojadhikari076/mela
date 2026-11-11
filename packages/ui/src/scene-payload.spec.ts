@@ -12,9 +12,9 @@ import { describe, expect, it } from 'vitest';
  * 2. Nothing a scene's *component* imports statically may reach three.js — the components are in
  *    their pages' first payload, because they are what decides whether to fetch a scene at all.
  *
- * The second is easy to break by accident and silent when broken. Putting one capability check
- * in the same file as the colour helpers was enough to put 49 KB of three.js into the storefront
- * home page's initial scripts, and nothing said so until the build was weighed by hand.
+ * The second is easy to break by accident and silent when broken: one capability check in the
+ * same file as the colour helpers is enough to put 49 KB of three.js into the storefront home
+ * page's initial scripts, and nothing else in the toolchain says so.
  */
 
 /** Only what runs when the module is loaded: `import type` is erased and `import()` is a chunk. */

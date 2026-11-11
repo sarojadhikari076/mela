@@ -7,8 +7,8 @@ import { toCheckoutView, type CheckoutViewArgs } from './checkout-view.js';
 
 /**
  * Doc 18's Phase 5, item 4. The file says this function is "pure, so a test can check what a
- * buyer would see without a database or a renderer", and until now there was no such test: every
- * assertion about this page went through HTTP, a hold and a real clock.
+ * buyer would see without a database or a renderer", and this is that test: no HTTP, no hold and
+ * no real clock.
  *
  * Two things here are decisions rather than copying:
  *

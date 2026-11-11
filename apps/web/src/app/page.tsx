@@ -125,8 +125,8 @@ function EventCard({ event, position }: EventCardProps) {
 }
 
 async function UpcomingEvents() {
-  // Made on request, from the minute-long cache of events. Built ahead, the list was whatever the
-  // build saw, which with no API is nothing on sale, until a visit a minute later refreshed it.
+  // Made on request, from the minute-long cache of events. Built ahead, the list would be whatever
+  // the build saw, which with no API is nothing on sale.
   await connection();
 
   const events = await getUpcomingEvents();

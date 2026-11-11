@@ -489,7 +489,7 @@ describe('Stripe payouts', () => {
  * What a deployment's environment looks like. The suite runs with `RATE_LIMITS` and
  * `TWO_FACTOR_REQUIRED` off — one address pretending to be many buyers, and accounts signing in
  * with a password alone — and both default to `on`, so a production environment simply leaves them
- * unset. They are named here because production now refuses to boot with either off.
+ * unset. They are named here because production refuses to boot with either off.
  *
  * `EMAIL_FROM` is named for the same reason: it *defaults*, to `hello@mela.local`, so a deployment
  * that forgets it boots cleanly and then cannot deliver a single ticket.
@@ -524,8 +524,8 @@ describe('Stripe keys', () => {
 
   /**
    * Both switches exist for a laptop, and `.env.example` ships both `off`. A deployment made by
-   * copying that file would have run with no sign-in limits and no two-step verification for
-   * owners, admins and finance — and nothing about a running API would have looked wrong.
+   * copying that file would run with no sign-in limits and no two-step verification for owners,
+   * admins and finance — and nothing about a running API would look wrong.
    */
   it.each(['RATE_LIMITS', 'TWO_FACTOR_REQUIRED'])(
     'refuses production with %s switched off',
@@ -540,8 +540,8 @@ describe('Stripe keys', () => {
   /**
    * The one switch in this group that is **not** safe to forget. `RATE_LIMITS` and
    * `TWO_FACTOR_REQUIRED` default to the strict side; `EMAIL_FROM` defaults to `hello@mela.local`,
-   * a reserved name that can never receive or send mail. So the API booted, reported itself ready,
-   * and every ticket email failed at Resend — the failure furthest from the cause.
+   * a reserved name that can never receive or send mail. Left unset, the API boots, reports itself
+   * ready, and every ticket email fails at Resend — the failure furthest from the cause.
    */
   it.each(['hello@mela.local', 'tickets@mela.localhost', 'x@mela.test', 'x@mela.invalid'])(
     'refuses production sending from %s, which can never be delivered',

@@ -1,7 +1,6 @@
 /**
  * Which package may import which, across the whole repository. Doc 05 sets the direction, and
- * until now nothing checked it: a helper landing in the wrong package was exactly the "poor folder
- * architecture" the owner found by reading.
+ * this holds it, so a helper can't land in the wrong package unnoticed.
  *
  * The order, bottom to top:
  *   config                      Build and lint presets. Depends on nothing of ours.
@@ -19,8 +18,8 @@
 /**
  * Every spelling one of our packages appears under. A workspace dependency is reported by its bare
  * specifier, `@mela/pricing`, because pnpm links it and `doNotFollow` stops the cruise at
- * the link; the path forms are there for a file reached directly. Matching only the paths is why an
- * earlier version of this file passed without a single rule ever firing.
+ * the link; the path forms are there for a file reached directly. Matching only the paths would
+ * let every rule pass without ever firing.
  */
 const ours = (...names) => {
   const group = names.length === 1 ? names[0] : `(${names.join('|')})`;

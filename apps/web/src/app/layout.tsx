@@ -14,12 +14,8 @@ import './globals.css';
 
 const bodyFont = Space_Grotesk({ subsets: ['latin'], variable: '--font-sans' });
 /**
- * Weight only. `next/font` includes just the `wght` axis by default precisely to keep the file
- * small, and `axes: ['wdth']` asked for a width axis that nothing uses — there is no
- * `font-stretch`, no `font-variation-settings` and no width utility anywhere in the repository, so
- * every byte of that axis was downloaded and ignored. It matters here because the storefront's
- * fonts are two of the requests racing the event page's cover image, which is the LCP element
- * (doc 11): the image is only 5 KB and spends its time waiting for bandwidth, not for bytes.
+ * With the width axis: the Stage theme sets `h1` and `h2` at 125% width (`theme.css`, doc 04),
+ * and without the axis a browser draws them at normal width. Decision 423.
  */
 const displayFont = Archivo({
   subsets: ['latin'],

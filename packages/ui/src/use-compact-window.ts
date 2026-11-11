@@ -40,7 +40,7 @@ const readWidth = () => window.matchMedia(COMPACT).matches;
  * own width, and it names "the drawer-versus-page decision" as skeleton. An overlay is not in a
  * cell of anything: it is pinned to an edge of the window, so the window is its container and
  * asking about it is asking about itself. Everything *inside* a sheet still sizes from its own
- * container query, as it did before.
+ * container query.
  *
  * It is read in JavaScript rather than CSS because React Aria drives a sheet's gestures, snapping
  * and exit from a scroll container, and `sheet.css` says in as many words not to move the panel

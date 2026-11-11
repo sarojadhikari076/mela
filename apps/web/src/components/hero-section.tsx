@@ -19,9 +19,9 @@ export type HeroSectionProps = { children: ReactNode };
 export function HeroSection({ children }: HeroSectionProps) {
   return (
     <section className="relative overflow-hidden border-b border-separator">
-      {/* The hero's red glow, which the field used to carry. It belongs to the storefront's hero,
-          not to every page that wants a field, and it is what the hero looks like with no field
-          at all. */}
+      {/* The hero's red glow, drawn here and not by the field. It belongs to the storefront's
+          hero, not to every page that wants a field, and it is what the hero looks like with no
+          field at all. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 -top-40 h-[36rem] bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--accent)_28%,transparent),transparent_65%)]"

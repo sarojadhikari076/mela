@@ -177,19 +177,18 @@ describe('round trips on the hot paths', () => {
     expect(statements.length, listed(statements)).toBeLessThanOrEqual(budget);
   }
 
-  // Was 27: the event three times, the tickets twice, the options three times.
+  // The event, its tickets and their options are each read once, from one snapshot.
   it('lists the tickets for sale in 13', async () => {
     await expectAtMost(13, () =>
       http().get(`/v1/public/events/${event.slug}/availability`).expect(200),
     );
   });
 
-  // Was 43. The holds are one update per pool, in pool order, which is what stops a deadlock.
+  // The holds are one update per pool, in pool order, which is what stops a deadlock.
   it('starts a checkout in 26', async () => {
     await expectAtMost(26, () => startCheckout(basketOf({ event, paid, free, sizes })));
   });
 
-  // Was 14.
   it('saves the buyer’s details in 10, and starts payment in 8', async () => {
     const checkout = await startCheckout(basketOf({ event, paid, free, sizes }));
 
@@ -204,10 +203,9 @@ describe('round trips on the hot paths', () => {
   });
 
   /**
-   * Was 16 fixed and about 17 a scan, so a phone back from an hour offline with 500 scans waited on
-   * some 8,500 queries in a row. Now the reads are once a batch, and a scan is its own admission:
-   * the insert, the order's timeline and the commit, because the insert is what settles a race with
-   * another door.
+   * The reads are once a batch, so a phone back from an hour offline with 500 scans waits on their
+   * writes and a handful of reads. Each scan is its own admission: the insert, the order's timeline
+   * and the commit, because the insert is what settles a race with another door. Decision 420.
    */
   it('syncs offline scans in 17 and 3 a scan', async () => {
     const gate = await as('post', `${eventPath()}/gates`)

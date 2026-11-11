@@ -41,9 +41,8 @@ export class PublicEventsRepository {
       },
       orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
       take: limit,
-      // Named rather than included. `include` on the event pulled all of its columns to populate
-      // nine fields, and one of them is `description`, which has no length limit — so a listing of
-      // cards carried every listed event's full prose across the wire and then dropped it.
+      // Named rather than included, because `include` reads every column and `description` has no
+      // length limit: a listing of cards would carry each event's full prose and then drop it.
       select: {
         startsAt: true,
         event: {

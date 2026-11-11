@@ -195,9 +195,9 @@ describe('find my tickets', () => {
 
   /**
    * `spendAttempt` counts **before** the code is compared, and its comment says that is so
-   * parallel guesses cannot share one attempt. Nothing tested the parallel half, which is the
-   * only half that needed a test: counting after comparing would let a script fire fifty guesses
-   * at once and spend one attempt, which is the whole of the lockout gone.
+   * parallel guesses cannot share one attempt. This is the parallel half: counting after comparing
+   * would let a script fire fifty guesses at once and spend one attempt, which is the whole of the
+   * lockout gone.
    */
   it('spends one attempt per guess even when they arrive at once', async () => {
     const email = address();

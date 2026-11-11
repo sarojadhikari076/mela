@@ -204,7 +204,7 @@ describe('event managers', () => {
    * A ticket PDF carries working signed QR credentials, and the attendee routes rewrite the
    * address a live ticket is mailed to. None of the three paths carries an `:eventId`, so
    * `PolicyGuard` never gets to check the event: the tenant client is the only thing standing
-   * there. Before it did, an organisation check alone let a manager reach any event's tickets.
+   * there, and an organisation check alone would let a manager reach any event's tickets.
    */
   it('reaches no tickets of an event it does not manage', async () => {
     // Issued by hand, because the worker that normally does it isn't running here.

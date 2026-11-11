@@ -13,8 +13,8 @@ export function useCheckout(id: string) {
   const [isMissing, setIsMissing] = useState(false);
   const [isUnreachable, setIsUnreachable] = useState(false);
   // The countdown is only a display, and a phone's clock can run fast, so reaching zero asks the
-  // server rather than concluding. Doc 07: the hold ends when the server says it has. Before this,
-  // a fast clock shut a buyer out of a live hold with no way back.
+  // server rather than concluding. Doc 07: the hold ends when the server says it has, so a fast
+  // clock cannot shut a buyer out of a live hold.
   const endHold = useCallback(() => {
     void (async () => {
       const result = await attempt(() =>
@@ -59,8 +59,8 @@ export function useCheckout(id: string) {
       }
 
       // Only the server refusing means this link is wrong. No reply at all, or a 5xx, says nothing
-      // about the checkout, and telling a buyer their link can't be opened sent them back to the
-      // event to start again when their hold was still perfectly good.
+      // about the checkout, and telling a buyer their link can't be opened would send them back to
+      // the event to start again while their hold is still perfectly good.
       if (result.status !== null && result.status < 500) {
         setIsMissing(true);
 

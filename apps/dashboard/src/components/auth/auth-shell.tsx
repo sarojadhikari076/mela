@@ -7,11 +7,9 @@ export type AuthShellProps = { children: ReactNode };
 /**
  * The frame of every page someone reaches before or instead of the dashboard.
  *
- * One centred column on the storefront's field, rather than the half-page photograph this used
- * to be. The photograph was a stock stage: it said nothing about the product, it was the one
- * image in the whole system nobody could change, and it left the form crowded into half a
- * screen. The field says what Mela does — an event selling out — and it is the same
- * field as the two front doors, so arriving here from the marketing pages is continuous.
+ * One centred column on the storefront's field (decision 318), so the form has the whole screen
+ * rather than half of it. The field says what Mela does — an event selling out — and it is the
+ * same field as the two front doors, so arriving here from the marketing pages is continuous.
  *
  * Signing in is Mela's own surface, so the accent stays the house red (doc 04): there is
  * no organiser yet to be branded for.

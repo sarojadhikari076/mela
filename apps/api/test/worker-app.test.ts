@@ -12,8 +12,8 @@ import { TEAM_NOTICE_TOPIC } from '../src/modules/organizations/index.js';
 import { WorkerAppModule } from '../src/worker-app.module.js';
 
 /**
- * Boots the worker as `main-worker` does. Handler tests build each handler by hand, so a module
- * missing a provider only showed when the real worker failed to start.
+ * Boots the worker as `main-worker` does. Handler tests build each handler by hand, so without this
+ * a module missing a provider would only show when the real worker failed to start.
  */
 describe('the worker app', () => {
   let worker: INestApplicationContext;

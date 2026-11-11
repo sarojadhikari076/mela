@@ -36,13 +36,11 @@ const COLUMNS: readonly { title: string; links: readonly { href: Route; label: s
 ];
 
 /*
- * **44px is the size of a control, not of a word in a list**, and that is the distinction two
- * goes at this got wrong. Doc 04 asks 44px of a touch target, so a phone first got 44px links on
- * top of the list's own 8px -- a 52px pitch -- and then 44px with the gap taken away. Both are
- * wrong for the same reason: a footer link is 18px of text, so a 44px box pads it with 13px of
- * nothing above and below, and the space *between* two links ends up larger than the space
- * between a heading and the list it belongs to. The grouping inverts, and the column reads as a
- * scatter of links rather than three lists.
+ * **44px is the size of a control, not of a word in a list.** A footer link is 18px of text, so
+ * a 44px box -- with the list's 8px gap or without it -- pads it with 13px of nothing above and
+ * below, and the space *between* two links ends up larger than the space between a heading and
+ * the list it belongs to. The grouping inverts, and the column reads as a scatter of links rather
+ * than three lists.
  *
  * WCAG 2.2 has the right size for this: 2.5.8 Target Size (Minimum, AA) asks **24px**, and it is
  * the criterion written for exactly this case -- text links packed into a list. 2.5.5's 44px is

@@ -13,8 +13,8 @@ export type SignOutDialogProps = {
  * Signing out wipes the phone, so anything unsent would be lost. It says so first.
  *
  * The door app is a phone held at a gate, so this is always the bottom sheet: thumb-reachable, and
- * swipeable away. It gains the status mark every other question in the suite has -- red when there
- * are scans to lose, the plain accent mark when there is nothing at stake.
+ * swipeable away. It carries the status mark every other question in the suite has -- red when
+ * there are scans to lose, the plain accent mark when there is nothing at stake.
  */
 export function SignOutDialog({ unsent, onConfirm, onClose }: SignOutDialogProps) {
   const isRisky = unsent > 0;

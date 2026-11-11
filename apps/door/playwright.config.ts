@@ -17,12 +17,8 @@ export default defineConfig({
   use: {
     ...devices['Pixel 7'],
     // Every spec runs as someone who asked for less movement. It is the honest setting for a
-    // suite that asserts behaviour rather than pixels: nothing waits on an animation, nothing
-    // races one, and the hero field behind the auth pages renders a single still frame instead
-    // of running a sixty-a-second loop on every page a test signs in through. That loop is what
-    // tipped the slowest spec past its minute: it signs in three times and polls a mailbox.
-    //
-    // The cost is honest too, and doc 20 records it: no browser test exercises the field moving.
+    // suite that asserts behaviour rather than pixels: nothing waits on an animation, and nothing
+    // races one. The cost is that no browser test here sees the app's own motion.
     reducedMotion: 'reduce',
     baseURL: process.env.DOOR_URL ?? 'http://localhost:3002',
     locale: 'en-GB',

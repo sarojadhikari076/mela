@@ -5,10 +5,9 @@ import { useEffect, useRef } from 'react';
 /**
  * Cloudflare Turnstile, on the one step that starts a purchase. Doc 18's Phase 7, item 2.
  *
- * **It renders nothing, and loads nothing, without a site key** — which is how a deployment with
- * no keys, meaning every one of them until the owner has some, behaves exactly as it did before
- * this existed. The API is the other half: it requires a token only when it has a secret key, so
- * the two switch on together and neither can be left half-wired.
+ * **It renders nothing, and loads nothing, without a site key**, so a deployment with no keys has
+ * no bot check at all. The API is the other half: it requires a token only when it has a secret
+ * key, so the two switch on together and neither can be left half-wired.
  *
  * Managed mode with `interaction-only`, so most buyers never see anything: the challenge passes
  * in the background and the widget shows itself only when Cloudflare wants a tick. A token is
@@ -16,11 +15,10 @@ import { useEffect, useRef } from 'react';
  * its token and the next press needs a new one.
  *
  * The script is loaded here rather than through `next/script`, and the API is waited for by
- * polling for `window.turnstile`. Two other spellings were tried and both fail, which is worth
- * writing down because each looks right:
+ * polling for `window.turnstile`. Two other spellings look right and fail:
  *
  * - `next/script` with `onReady`: that fires when the tag has run, which is not the moment the
- *   API is usable, so the effect gave up and the page ended with `window.turnstile` defined and
+ *   API is usable, so the effect gives up and the page ends with `window.turnstile` defined and
  *   **no widget on it**.
  * - `turnstile.ready()`, which Cloudflare documents for exactly this: it **throws** when the
  *   script was loaded with `async` or `defer` — "Remove async/defer from the Turnstile api.js

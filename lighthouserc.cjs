@@ -1,13 +1,11 @@
 /**
  * Doc 11's timing budgets. The **byte** budgets are not here: see `scripts/measure-page-js.mjs`.
  *
- * Lighthouse's `resource-summary:script:size` was the obvious replacement for the method doc 11
- * used to name — Next.js 16 prints no byte column any more — and it turned out not to be stable
- * enough to gate on. It counts whatever the page fetched during the run, and Next.js prefetches
- * the routes whose links are on screen, so one unchanged build of the event page measured
- * 344.8 KB over 18 scripts and then 432.0 KB over 27. A budget cannot sit on a number that moves.
- * `scripts/measure-page-js.mjs` counts the page's own first load instead and gives the same
- * answer every time.
+ * Lighthouse's `resource-summary:script:size` is not stable enough to gate on. It counts whatever
+ * the page fetched during the run, and Next.js prefetches the routes whose links are on screen, so
+ * one unchanged build of the event page can measure 344.8 KB over 18 scripts and then 432.0 KB
+ * over 27. A budget cannot sit on a number that moves. `scripts/measure-page-js.mjs` counts the
+ * page's own first load instead and gives the same answer every time.
  *
  * So this file keeps what Lighthouse is good at and nothing else can give us: the timings and the
  * category scores, on a simulated mid-range phone.
@@ -24,11 +22,10 @@
  *
  * The event page's LCP is **4.72s across three runs against doc 11's 2.0s**, and 3.87s in the
  * single stored trace. The element is the cover image, and the reason is **not** that it queues
- * behind the framework, which is what this comment used to say: the trace puts the image at
- * `priority: High`, 5.3 KB transferred, and the 2.0s it costs is spent *in flight*. What it waits
- * for is the rest of the page on one connection — 27 scripts and 442 KB, two fonts and 114 KB,
- * two stylesheets and 54 KB — so the levers are request count and font bytes, not script
- * kilobytes. Doc 11 and doc 20 hold the full measurement.
+ * behind the framework: the trace puts the image at `priority: High`, 5.3 KB transferred, and the
+ * 2.0s it costs is spent *in flight*. What it waits for is the rest of the page on one connection
+ * — 27 scripts and 442 KB, two fonts and 114 KB, two stylesheets and 54 KB — so the levers are
+ * request count and font bytes, not script kilobytes. Doc 11 and doc 20 hold the full measurement.
  *
  * Setting the gate at the target would be red on every commit, which teaches people to ignore it,
  * so it warns at 2.0s and fails only on a regression.

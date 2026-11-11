@@ -9,8 +9,8 @@ export type PageBreadcrumbsProps = { items: { label: string; href?: Route }[] };
 
 /**
  * HeroUI makes every crumb `shrink-0`, so a long event name doesn't shorten in a narrow navbar:
- * it runs out of its own box and paints under the search field and the account menu beside it,
- * which is what a tablet-width window looked like. These crumbs truncate instead.
+ * it runs out of its own box and paints under the search field and the account menu beside it.
+ * These crumbs truncate instead.
  *
  * Which one gives way is the whole point. The first is the section and the last is the page
  * you're on, and both are short and worth reading, so the loss goes to whatever sits between

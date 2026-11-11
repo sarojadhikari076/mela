@@ -33,10 +33,10 @@ export default async function EventLayout({ params, children }: EventLayoutProps
   return (
     <div className="flex min-h-full flex-col gap-6 has-data-page-fill:h-full">
       {/*
-        No wrapping on a phone, where the actions are one `⋯` button: wrapped, it took a whole row
-        of a screen that has none to spare, for 44px of control. The title block shrinks instead
-        and the menu sits beside it. From `lg` the actions are three buttons and a menu, so the row
-        is allowed to wrap again rather than squeeze a long event name.
+        No wrapping on a phone, where the actions are one `⋯` button: wrapped, it would take a
+        whole row of a screen that has none to spare, for 44px of control. The title block
+        shrinks instead and the menu sits beside it. From `lg` the actions are three buttons and
+        a menu, so the row is allowed to wrap again rather than squeeze a long event name.
       */}
       <div className="flex flex-nowrap items-start justify-between gap-4 lg:flex-wrap">
         <div className="flex min-w-0 items-center gap-4">

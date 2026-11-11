@@ -42,8 +42,8 @@ export function ListScope({ children }: ListScopeProps) {
    * What the address is about to be, which is not always what it is. A change builds on this
    * rather than on the render it was called from, for two reasons: a debounced write fires long
    * after that render, and a change made while an earlier one is still rendering has to build on
-   * it. Searching and then choosing a filter inside the 300ms window used to apply the filter and
-   * then drop it, because the waiting timer rebuilt the query from the pre-filter address.
+   * it. Otherwise searching and then choosing a filter inside the 300ms window applies the filter
+   * and then drops it, because the waiting timer rebuilds the query from the pre-filter address.
    */
   const latest = useRef(new URLSearchParams(params));
 

@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # Fails when a migration depends on SQL newer than the oldest PostgreSQL we might deploy on.
 #
-# Why this exists: a backfill called uuidv7(), a PostgreSQL 18 built-in, at eight sites. Every
-# check passed, because the integration suite replays the whole migration chain against
-# postgres:18.6 and local development runs the same image. On Neon offering 17, the chain would
-# have stopped at that migration on the very first deploy, on a path CI has never run.
+# Why this exists: the integration suite replays the whole migration chain against postgres:18.6,
+# and local development runs the same image, so a PostgreSQL 18 built-in such as uuidv7() passes
+# every check. On an older server the chain would stop at that migration on the first deploy, on a
+# path CI never runs.
 #
-# The floor is PostgreSQL 17 until Neon's version is settled (doc 16). Raise it here, with a line
-# in doc 16 saying why, once the owner creates the project and knows what they have.
+# The floor is PostgreSQL 17. Raise it here, with a line in doc 16 saying why.
 #
 # This is a text check, so it is cheap and runs with everything else. It cannot catch a version
 # difference in behaviour, only in vocabulary. The real proof is replaying the chain against the

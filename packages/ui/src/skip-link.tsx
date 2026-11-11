@@ -3,7 +3,8 @@
  * instead of tabbed through on every page. Out of sight until it has focus, and then a real
  * control over the top-left corner, because something nobody can see is not a way past anything.
  *
- * It needs an `id="main"` on the page's main column. Both apps put it on their `<main>`.
+ * It needs an `id="main"` on the page's main column. The dashboard and the door app put it on their
+ * `<main>`; the storefront puts it on a wrapper that every route renders inside.
  */
 export function SkipLink() {
   return (

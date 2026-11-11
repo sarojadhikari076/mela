@@ -14,7 +14,7 @@ const cancelledSchema = z.object({ eventId: z.uuid(), organizationId: z.uuid() }
 
 /**
  * Cancelling doesn't refund anyone (decision 203), so the people who can are told what's owed.
- * Without this, only the event's own page said so, and buyers could wait for ever.
+ * Without this, only the event's own page would say so, and buyers could wait for ever.
  */
 @Injectable()
 export class RefundsOwedHandler implements OnModuleInit {

@@ -4,18 +4,17 @@ import { render } from 'vitest-browser-react';
 import { HoldTimer } from './hold-timer';
 
 /**
- * Doc 18's Phase 5, item 5. The first component test in the storefront.
+ * Doc 18's Phase 5, item 5.
  *
- * **Why this component first.** It is the one a buyer watches while deciding whether to pay, and
- * the one e2e cannot afford: the states that matter are two minutes and fifteen minutes away. Here
- * they are a prop and a clock this file owns.
+ * **Why this component.** It is the one a buyer watches while deciding whether to pay, and the one
+ * e2e cannot afford: the states that matter are two minutes and fifteen minutes away. Here they
+ * are a prop and a clock this file owns.
  *
  * Three of its rules are not visible from reading it once:
  *
  * - **`onEnd` fires once per hold, not once per second.** `left` changes on every tick, so the
- *   effect that calls it is guarded by a ref, and the component's own comment records that this
- *   was wrong before. A second call releases a hold the server has already released, and the
- *   buyer is thrown out of a checkout they were in the middle of.
+ *   effect that calls it is guarded by a ref. A second call releases a hold the server has already
+ *   released, and the buyer is thrown out of a checkout they were in the middle of.
  * - **the warning is in words as well as colour** (doc 04), because `bg-danger` tells only the
  *   people who can see it.
  * - **the live region is silent until it is not.** A `role="timer"` is not announced on its own,
@@ -23,10 +22,10 @@ import { HoldTimer } from './hold-timer';
  *   text only under two minutes — and WCAG 2.2.1 allows a hold to stay fixed on condition it
  *   warns.
  *
- * **The clock does not advance by itself.** `shouldAdvanceTime` was the first setting here and it
- * made three tests flake: `expect.element` polls, the clock moved while it polled, and a test
- * that asked for `3:09` was shown `2:41`. So time moves only where a test moves it, and a reading
- * that is not supposed to change is asserted against the element rather than through the poller.
+ * **The clock does not advance by itself.** With `shouldAdvanceTime` the clock moves while
+ * `expect.element` polls, so a test that asks for `3:09` can be shown `2:41`. Time moves only
+ * where a test moves it, and a reading that is not supposed to change is asserted against the
+ * element rather than through the poller.
  */
 const MINUTE = 60_000;
 
@@ -131,7 +130,7 @@ describe('the hold timer', () => {
 
       expect(onEnd).toHaveBeenCalledTimes(1);
 
-      // Ten more seconds of ticking. An unguarded effect asked again on every one of them.
+      // Ten more seconds of ticking. An unguarded effect would ask again on every one of them.
       await vi.advanceTimersByTimeAsync(10_000);
 
       expect(onEnd).toHaveBeenCalledTimes(1);

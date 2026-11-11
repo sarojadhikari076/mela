@@ -45,7 +45,7 @@ export function useRefundQuote({
       const amountMinor = parseAmount(typedAmount);
 
       // Null is "not a number yet" and zero is "£0.00", and both leave nothing to refund — but
-      // they are different things, and truthiness said so only by accident.
+      // they are different things, so each is tested for rather than left to truthiness.
       return amountMinor !== null && amountMinor > 0 ? { kind, amountMinor } : null;
     }
 

@@ -20,10 +20,10 @@ import {
 } from '../../lib/labels/ticket-labels';
 
 /*
- * This table is its own, not a `DataGrid`, but it sits in the same shell and so had the same
- * fault: window breakpoints on a component whose width is the window less the sidebar. Doc 04's
- * "Layout across devices" has the reasoning; the numbers are Material 3's size classes, measured
- * against `@container/tickets` below.
+ * Its own table rather than a `DataGrid`, for the category rows, but it opts into the same card
+ * layout (`globals.css`): one set of cells, restyled as a ledger line in a narrow container, so a
+ * status or a stock figure is never in the page twice. Widths are the table's own, not the
+ * window's (doc 04, "Layout across devices").
  */
 const WIDE_ONLY = 'hidden @expanded/grid:table-cell';
 

@@ -167,17 +167,16 @@ export function OrderActions({
     canRefund && order.kind === 'SALE' && order.status === 'PAID' && !isRefundInProgress;
 
   /*
-   * Five buttons in a drawer wrapped onto three lines, which reads as five equally weighty
-   * choices and is none of them. Refunding, resending and downloading are what someone opens an
-   * order to do, so they stay in the open; editing a buyer and cancelling are occasional, and
-   * occasional work belongs behind one button rather than in front of the frequent work.
+   * Five buttons in a drawer wrap onto three lines and read as five equally weighty choices.
+   * Refunding, resending and downloading are what someone opens an order to do, so they stay in
+   * the open; editing a buyer and cancelling are occasional, and occasional work belongs behind
+   * one button rather than in front of the frequent work (decision 395).
    *
-   * **Download came back out of the menu.** On a free order there is nothing to refund, which
-   * left Resend email alone beside the `...` and half a row of nothing: a menu is worth its own
-   * button when it is hiding several things from a full row, and not when it is hiding the only
-   * other thing there is. Its word is "Download" rather than "Download tickets" because the
-   * drawer it sits in has already said what the tickets are, and the three words would have put
-   * a paid order's row on two lines at a drawer's width.
+   * **Download stays out of the menu.** On a free order there is nothing to refund, and a menu is
+   * worth its own button when it hides several things from a full row, not when it hides the only
+   * other thing there is. Its word is "Download" rather than "Download tickets" because the drawer
+   * has already said what the tickets are, and three words put a paid order's row on two lines at
+   * a drawer's width.
    */
   return (
     <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Order actions">

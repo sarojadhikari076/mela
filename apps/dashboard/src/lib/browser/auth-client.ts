@@ -13,7 +13,7 @@ export const authClient = createAuthClient({
   // Empty, so Better Auth uses this app's own origin and Next proxies `/v1` to the API.
   baseURL: process.env.NEXT_PUBLIC_API_URL || undefined,
   basePath: AUTH_BASE_PATH,
-  // Same origin now, through the proxy, so the cookie is first-party. Kept for clarity.
+  // Through the proxy the API is same-origin and the cookie first-party. Kept for clarity.
   fetchOptions: { credentials: 'include' },
   // The sign-in form reads `twoFactorRedirect` itself, because it knows where to go next.
   plugins: [organizationClient(), twoFactorClient()],

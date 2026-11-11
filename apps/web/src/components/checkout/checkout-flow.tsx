@@ -41,15 +41,14 @@ const NO_PAYMENT = "We couldn't start your payment. You haven't been charged.";
 
 /**
  * Coming back from a bank that refused. Stripe appends `redirect_status` — `succeeded`, `pending`
- * or `failed` — and reading its *presence* rather than its value used to dead-end a declined
- * buyer: `failed` entered the confirmation poll, which waits for the checkout to leave `OPEN`, and
- * a declined payment never does. After thirty seconds the page said their tickets would be emailed
- * to them, which was untrue; the parameter stayed in the address, so a reload went straight back
- * in; and nothing led to the payment form again, so the hold simply ran out.
+ * or `failed` — and its *value* is what counts, not its presence. `failed` must not enter the
+ * confirmation poll, which waits for the checkout to leave `OPEN`, and a declined payment never
+ * does: the buyer would be told their tickets are on the way, a reload would go straight back in,
+ * and with no way back to the payment form the hold would simply run out.
  *
- * The poll's own timeout copy is right for what it was written for — a slow bank or a late webhook
- * on a payment that did go through — so it is left alone. Guessing "declined" there is how
- * somebody gets charged twice.
+ * The poll's own timeout copy is right for what it is for — a slow bank or a late webhook on a
+ * payment that did go through — so it says nothing about a decline. Guessing "declined" there is
+ * how somebody gets charged twice.
  */
 const DECLINED =
   'Your bank didn’t approve that payment, and nothing has left your account. ' +
@@ -169,8 +168,8 @@ export function CheckoutFlow() {
       setStep('payment');
     } else {
       // A free order is already placed, and its code is in this very reply. The confirmation is
-      // shown from that, never from the read below: when that read failed, a buyer who already
-      // owned tickets was put back on the details form and then told they hadn't been charged.
+      // shown from that, never from the read below: if that read fails, a buyer who already owns
+      // tickets would be put back on the details form and told they haven't been charged.
       setCheckout({ ...saved, status: 'COMPLETED', orderCode: started.orderCode });
     }
 

@@ -149,8 +149,8 @@ export function CommandPalette({
     <>
       {/*
         A button dressed as HeroUI's search field, so it reads as a place to type. It opens out at
-        `lg`, not `md`, because the breadcrumbs appear at `md` too and a 256px field left them
-        nothing: on a tablet the event's name was cut to a letter. A tablet has no ⌘K either.
+        `lg`, not `md`, because the breadcrumbs appear at `md` too and a 256px field would leave
+        them nothing, cutting the event's name to a letter on a tablet. A tablet has no ⌘K either.
       */}
       <AriaButton
         aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
@@ -170,11 +170,11 @@ export function CommandPalette({
       {/*
         A sheet from the top, not the bottom. The button that opens it is in the navbar, so the
         panel arrives from the edge it was asked for -- and a search field at the bottom of a
-        phone is a search field under the software keyboard. Capped and centred rather than
-        `isDetached`, for the reason given in `sheet.tsx`: detached is full width.
+        phone is a search field under the software keyboard. `isDetached`, and capped and centred
+        as well, for the reason given in `sheet.tsx`: `isDetached` alone is full width.
 
-        No cross and no handle, as the modal before it had none: Escape closes it, which its own
-        footer says, and so does the backdrop.
+        No cross and no handle: Escape closes it, which its own footer says, and so does the
+        backdrop.
       */}
       <SheetRoot
         isDetached

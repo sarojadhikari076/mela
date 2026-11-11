@@ -18,14 +18,14 @@ type TrackerArgs = { request: Record<string, unknown>; isPublic: boolean; secret
  * Who a request is counted as.
  *
  * **A route anyone may call is counted by address.** A session costs nothing to make and its
- * cookie stays signed after it expires, so counting those routes by session gave a caller a fresh
- * allowance for every sign-in: the report form, the ticket lookup and the promo code box are all
- * public, and all are limits on guessing or on sending email.
+ * cookie stays signed after it expires, so counting those routes by session would give a caller a
+ * fresh allowance for every sign-in: the report form, the ticket lookup and the promo code box are
+ * all public, and all are limits on guessing or on sending email. Decision 418.
  *
  * **A route that needs signing in is counted by session.** Pages render on the Next server, so
  * every organiser's server-side read arrives from one address, and only the session tells them
- * apart. It must be the *verified* session; `session-cookie.ts` says why the unverified cookie
- * this once returned defeated every limit in this file.
+ * apart. It must be the *verified* session; `session-cookie.ts` says why an unverified cookie
+ * would defeat every limit in this file.
  */
 function trackerFor({ request, isPublic, secret }: TrackerArgs): string {
   // `@nestjs/throttler` types the request as `Record<string, unknown>`, while what it passes is an

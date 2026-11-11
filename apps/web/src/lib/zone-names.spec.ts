@@ -7,9 +7,9 @@ import { describe, expect, it } from 'vitest';
  * **Why the same strings are written out twice.** `formatDateTime` asks `Intl` for a zone's short
  * name, and the answer comes from whichever ICU the runtime was built with. Node's says `GMT` for
  * `Europe/London` in winter and Chromium's says `GMT+0` — the one case in six where they differ,
- * and enough to make React throw away a table it had just hydrated. That is what happened when
- * the event's Orders list moved into the query cache: a row formatted by the server and formatted
- * again by the browser has to produce the same characters.
+ * and enough to make React throw away a table it has just hydrated. The event's Orders list reads
+ * from the query cache, so a row formatted by the server and formatted again by the browser has
+ * to produce the same characters.
  *
  * `format.ts` normalises the zero offset so they do. One spec cannot prove that, because a spec
  * can only see its own runtime: this file is the other half, and the two together are what fail

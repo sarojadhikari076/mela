@@ -121,8 +121,8 @@ describe('quoteRefund', () => {
     );
   });
 
-  // Named twice used to be valued twice: one £90 pass quoted at £186.50, while settlement voided
-  // the single ticket. The order's refunded total moved by the inflated figure.
+  // Settlement voids the one ticket, so a quote that valued it twice would move the order's
+  // refunded total by the inflated figure. Decision 369.
   it('refuses the same ticket chosen twice, rather than pricing it twice', () => {
     expect(() => quoteRefund(order, choose({ ticketIds: [FIRST, FIRST] }))).toThrow(
       RefundSelectionInvalidError,

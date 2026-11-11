@@ -14,8 +14,8 @@ function verificationRow(identifier: string) {
 
 /**
  * A second service writing inside someone else's transaction, which it can only do because the
- * client is an argument. Every one of the API's 93 transactions threads it this way: there is no
- * ambient context to forget to open, and a raw query goes through the same client as a model call.
+ * client is an argument. Every transaction in the API threads it this way: there is no ambient
+ * context to forget to open, and a raw query goes through the same client as a model call.
  */
 @Injectable()
 class AuditWriter {

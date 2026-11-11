@@ -26,10 +26,9 @@ async function codesAlreadySent(page: Page, to: string): Promise<Set<string>> {
  * code email to one address has the same recipient and a subject that is only the code, and
  * `.env.e2e` gives a run its own database, Redis and buckets but **not** its own Mailpit (doc 20).
  * So the two tests here that ask the same seeded buyer for a code — a copy and an erasure — are
- * indistinguishable by anything but identity: the old "anything newer than a second before this
- * test started" window let the erasure read the copy's code, which the server then refused because
- * a code is spent once and scoped to what it was asked for. That is a clock race, and it failed
- * only when the tests before it happened to run quickly.
+ * indistinguishable by anything but identity. A time window lets the erasure read the copy's code,
+ * which the server refuses because a code is spent once and scoped to what it was asked for: a
+ * clock race that fails only when the tests before it run quickly.
  */
 async function codeFor(page: Page, to: string, sent: ReadonlySet<string>): Promise<string> {
   let code = '';
@@ -67,7 +66,7 @@ test('a buyer downloads everything held about them', async ({ page }) => {
   await page.getByRole('button', { name: 'Download my data' }).click();
 
   // Fails here, saying the code was refused, rather than timing out on a download that is never
-  // coming. Which is how this test read the first time it failed.
+  // coming.
   await expect(page.getByText('That code didn’t work')).toBeHidden();
 
   const file = await download;
@@ -117,9 +116,9 @@ test('an address nobody has heard of is told the same thing, and gets nothing', 
 });
 
 /**
- * The first version of this form left `validationBehavior` at its default, so React Aria handed
- * validation to the browser and the message from the resolver was never rendered: an empty or
- * malformed address simply did nothing. Asserting the message is what stops that shipping again.
+ * With `validationBehavior` left at its default, React Aria hands validation to the browser and
+ * the resolver's message is never rendered: an empty or malformed address simply does nothing.
+ * Asserting the message is what proves the form says what is wrong.
  */
 test('says what is wrong with an address instead of doing nothing', async ({ page }) => {
   const problem = page.getByText('Enter an email address like you@example.com');

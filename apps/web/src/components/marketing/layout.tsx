@@ -66,8 +66,7 @@ export type StartLinkProps = { children?: ReactNode };
 /**
  * Sign-up lives on the dashboard, so this is a plain link, not a client-side route.
  *
- * It carried the Pay button's field of stubs; the owner did not want it, so it is an ordinary
- * link again (decision 355). The arrow still leans where the link goes.
+ * An ordinary link, with no field of stubs (decision 355). The arrow leans where the link goes.
  */
 export function StartLink({ children = 'Start selling, free' }: StartLinkProps) {
   return (

@@ -9,17 +9,16 @@
  *   lib/            Pure helpers, with server-only reads, browser-only code and label maps in
  *                   their own folders. Testable with no renderer.
  *
- * Every rule here is an error at zero violations, so a new violation is a new mistake. Before
- * Phase 2 the cross-area layer was four folders inside `components/` plus 22 loose files beside
- * the areas, and the rules had to name both shapes; now the location says it.
+ * Every rule here is an error at zero violations, so a new violation is a new mistake. A file's
+ * folder is its layer, so where it lives says which rules apply.
  *
  * @type {import('dependency-cruiser').IConfiguration}
  */
 
 /**
  * The one cross-area import the domain itself asks for. Doc 05: a guest is an order, so `orders`
- * owns the table and the guest list shows a guest by opening the order drawer. Phase 2 split that
- * drawer into a shell and its sections, and the guest list still opens the whole drawer.
+ * owns the table and the guest list shows a guest by opening the order drawer. The drawer is a
+ * shell and its sections, and the guest list opens the whole drawer.
  */
 const ORDER_DRAWER = '^src/components/orders/order-drawer\\.tsx$';
 

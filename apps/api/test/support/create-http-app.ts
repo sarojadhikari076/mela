@@ -16,8 +16,8 @@ import type { QueryLog } from './query-log.js';
 /**
  * The database as it is when the app is built. `ConfigModule` validates the environment once, when
  * its module is first imported, which is before `useOwnDatabase` points `DATABASE_URL` at a file's
- * own database. Without this, those files' apps stayed on the shared one, and their sweeps, run with
- * the clock moved forward, expired and refunded other files' rows mid-test.
+ * own database. Without this, those files' apps would stay on the shared one, and their sweeps, run
+ * with the clock moved forward, would expire and refund other files' rows mid-test.
  */
 class EnvAtBuild extends EnvService {
   constructor(

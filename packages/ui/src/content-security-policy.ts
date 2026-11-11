@@ -85,7 +85,7 @@ export function contentSecurityPolicy({
 
   return [
     ...directives.map(([name, values]) => `${name} ${values.join(' ')}`),
-    // Locally everything is plain HTTP, which upgrading would break.
+    // A local build is plain HTTP, which upgrading would break.
     ...(isSecure && !isDevelopment ? ['upgrade-insecure-requests'] : []),
   ].join('; ');
 }

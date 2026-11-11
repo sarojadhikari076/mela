@@ -54,10 +54,9 @@ test.describe('the brand colour', () => {
   test.use({ storageState: STORAGE_STATE });
 
   /**
-   * The swatches are HeroUI radios, and the first version of this screen rendered ten plain
-   * elements with no radio among them, so every check in the repository passed while clicking one
-   * did nothing (doc 20). Asking for the radio by role is what makes that impossible to ship
-   * again, so these assertions are deliberately about the control and not about a colour value.
+   * The swatches are HeroUI radios. Ten plain elements with no radio among them pass every other
+   * check in the repository while clicking one does nothing (doc 20), so asking for the radio by
+   * role is the guard, and these assertions are about the control and not about a colour value.
    */
   test('a colour can be picked, and it accents the whole dashboard', async ({ page }) => {
     const root = page.locator('html');
@@ -65,7 +64,7 @@ test.describe('the brand colour', () => {
      * The swatch, not the radio. `Radio.Content` draws a pressable label over the input: that is
      * what an organiser clicks and what React Aria listens to, so the input sits behind it and
      * Playwright rightly refuses to click it. The `radio` role is still asserted below, which is
-     * what guards against the version of this screen that had no radio at all.
+     * what proves the swatches are radios at all.
      */
     const swatch = (name: string) =>
       page.locator('label[data-slot="radio-content"]', { hasText: new RegExp(`^${name}$`) });

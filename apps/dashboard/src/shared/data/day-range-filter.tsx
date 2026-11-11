@@ -195,7 +195,7 @@ export function DayRangeFilter({
           </div>
           {/*
             One row, like the presets above it. From and To are a pair and read as a range when
-            they sit side by side; stacked, they were two unrelated fields that happened to share
+            they sit side by side; stacked, they read as two unrelated fields that happen to share
             a panel. A segmented `dd / mm / yyyy` needs about 130px, so the popover is wide
             enough to give each of them that and no wider.
           */}

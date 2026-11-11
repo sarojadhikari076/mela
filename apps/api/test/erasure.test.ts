@@ -412,7 +412,7 @@ describe('a buyer asks to be forgotten', () => {
 
     // A long-standing buyer's resends, each naming them, and some the team's own that don't. Too
     // few to time out here, where a write takes well under a millisecond; the deployed database is
-    // a network hop away, and a write per entry is what ran past the transaction's five seconds.
+    // a network hop away, where a write per entry would run past the transaction's time limit.
     await prisma.orderEvent.createMany({
       data: orders.flatMap(({ id }) =>
         Array.from({ length: 100 }, (_, index) => ({

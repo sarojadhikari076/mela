@@ -46,7 +46,7 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
     /*
      * Three things in a footer that a phone gives one line to: how much there is, how much to show
      * at once, and how to move. PatternFly's guidance for a narrow pagination bar is previous and
-     * next with the per-page selector, and **no numbered links** -- they are what wrapped this on
+     * next with the per-page selector, and **no numbered links** -- they are what wraps this on
      * to a second and third row, and they are the part a thumb is worst at anyway. The numbers
      * come back as soon as the footer is wide enough to hold them.
      *
@@ -80,8 +80,8 @@ export function ListPagination({ page, pageSize, total }: Omit<Page<unknown>, 'i
             }}
           >
             {/*
-              A field's height, `min-h-10`, next to 32px pagination buttons is what read as the
-              odd one out -- a tall pill beside small text. In a footer this is a small control,
+              A field's height, `min-h-10`, next to 32px pagination buttons reads as the odd one
+              out -- a tall pill beside small text. In a footer this is a small control,
               not a form field, so it takes the buttons' height at every width.
             */}
             <Select.Trigger className="min-h-9 gap-1 py-1 md:min-h-8">

@@ -25,12 +25,11 @@ export type PayButtonProps = {
  * (doc 14, decision 341).
  *
  * `press` gives it the 70ms doc 04 asks for, over the 250ms HeroUI ships. The slot and the label
- * are fixed-width stacks, so nothing shifts at the moment of commitment — before this, swapping a
- * padlock for a spinner grew the icon slot by 4px and slid the label sideways.
+ * are fixed-width stacks, so nothing shifts at the moment of commitment: swapping a padlock for a
+ * spinner would otherwise grow the icon slot by 4px and slide the label sideways.
  *
- * It is an ordinary button. It wore the notched ticket shape and held a canvas field of stubs;
- * the owner did not want either, so both are gone (decision 355). What is left is the part that
- * was a fix rather than a flourish: the press timing and the stacks that hold the width still.
+ * It is an ordinary button, with no ticket shape and no field of stubs (decision 355): the press
+ * timing and the stacks that hold the width still are all it adds.
  */
 export function PayButton({ total, isReady, isPaying, hasFailed }: PayButtonProps) {
   return (

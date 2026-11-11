@@ -20,11 +20,12 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { useIsCompactWindow } from './use-compact-window.js';
 
 /**
- * Every overlay in the dashboard and the door app is one of these three sheets. HeroUI v3's Sheet
- * is React Aria's scroll-snap sheet: a panel that lives in a scroll container, so a swipe moves it
- * natively, it can rest part-way open, and sheets stack. Modal, Drawer and AlertDialog are still
- * in HeroUI and were not deprecated by it -- we moved because one component with one responsive
- * rule beats three with none (decision 410).
+ * Every overlay in the dashboard and the door app is one of these three sheets, apart from the
+ * navigation drawer and the command palette, which put HeroUI's Sheet parts together themselves.
+ * HeroUI v3's Sheet is React Aria's scroll-snap sheet: a panel that lives in a scroll container,
+ * so a swipe moves it natively, it can rest part-way open, and sheets stack. HeroUI has not
+ * deprecated Modal, Drawer or AlertDialog; one component with one responsive rule beats three
+ * with none (decision 410).
  *
  * ## The one rule
  *
@@ -60,9 +61,8 @@ const PANEL_WIDTHS = {
 };
 
 /**
- * A question or a short form, once the window is not a phone: 28rem -- what `Modal size="md"` and
- * the alert dialog both were, so nothing changed measure in the move -- centred, and floated off
- * the bottom edge by `isDetached`.
+ * A question or a short form, once the window is not a phone: 28rem -- the measure of HeroUI's
+ * `Modal size="md"` and alert dialog -- centred, and floated off the bottom edge by `isDetached`.
  *
  * **The float has to come from `isDetached`, and the width has to come from here.** `isDetached`
  * alone is `m-2` plus full width, which on a 1440 laptop is a 1,424px strip holding one sentence
@@ -89,10 +89,9 @@ type SheetLifecycle = {
  *
  * Every call site in the repo is `{isOpen && <SheetPanel onClose={...} />}` -- the parent owns a
  * boolean and unmounts the overlay. Reporting the close the moment it is asked for would take the
- * panel off the screen mid-animation, which is what the drawers used to do. So the sheet closes
- * *itself* first, stays mounted while React Aria scrolls it off its edge, and only tells the
- * parent once that has finished. Call sites keep the state they already had and get an exit
- * animation they never had.
+ * panel off the screen mid-animation. So the sheet closes *itself* first, stays mounted while
+ * React Aria scrolls it off its edge, and only tells the parent once that has finished. Call sites
+ * keep a plain boolean and still get an exit animation.
  *
  * `onOpenChange`, never the root's own `onClose`: `SheetRoot` fires `onClose` from the same
  * handler that fires `onOpenChange`, the instant a close is *requested*, which is exactly the
@@ -183,18 +182,16 @@ function SheetShell({
             */}
             {isCompact && <SheetHandle />}
             {/*
-              **A sheet gets its cross from here, and exactly one.** Twelve drawers each rendered
-              their own and the filters sheet did not, which was the whole of that bug: a
-              full-width sheet leaves no page behind it to press, and a phone has no Escape key, so
-              the filters had nothing on them that would shut them. Twelve copies is also why one
-              could be missed, so the copies are gone and this is the only one.
+              **A sheet gets its cross from here, and exactly one.** A full-width sheet leaves no
+              page behind it to press, and a phone has no Escape key, so a sheet without a cross
+              has nothing on it that would shut it. A copy per sheet is a copy that can be missed;
+              one here cannot.
 
-              Just "Close". Naming it `Close ${label}` put the sheet's own name inside its close
-              button, so "Close Add option" and the Add option button that submits the form became
-              two controls with the same words in them -- ambiguous to anything matching by name,
-              which the e2e suite found at once and a screen reader user would meet as two things
-              called the same thing. The dialog already carries the name; the button inside it only
-              has to say what it does.
+              Just "Close". `Close ${label}` would put the sheet's own name inside its close
+              button, so "Close Add option" and the Add option button that submits the form would
+              be two controls with the same words in them -- ambiguous to anything matching by
+              name, and to a screen reader user two things called the same thing. The dialog
+              already carries the name; the button inside it only has to say what it does.
 
               `theme.css` puts it on the header's own gutter, drops it below the handle when there
               is one, keeps that corner of the header clear, and widens it to doc 04's 44px on a
@@ -262,7 +259,7 @@ export type ConfirmSheetProps = {
  * is and what the e2e suite looks for.
  *
  * Presentation only, on purpose: it takes `isPending` and a plain `onConfirm` rather than running
- * anything itself, because its seven callers disagree about what confirming means -- one resolves
+ * anything itself, because its callers disagree about what confirming means -- one resolves
  * to a failure message, one validates a field first, one flips two switches on the way. The
  * behaviour sits in those callers, or in `ConfirmDialog` where the "run it and show what went
  * wrong" shape is shared.
@@ -294,9 +291,8 @@ export function ConfirmSheet({
     >
       <SheetHeader className="gap-3">
         {/*
-          The alert dialog's own status mark. It takes no context from its old parent -- it is a
-          styled box around one of five icons -- so it came across unchanged, and a danger question
-          looks exactly as it did.
+          HeroUI's alert dialog status mark. It takes no context from a parent -- it is a styled
+          box around one of five icons -- so it works inside a sheet unchanged.
         */}
         <AlertDialogIcon status={status} />
         <SheetHeading>{title}</SheetHeading>

@@ -6,10 +6,10 @@ import type { ScanOutcome } from './checkin.js';
  * A ticket is judged twice in this product: by the API when a door has signal, and by the phone
  * itself when it does not (decision 320). Both run `isWithinEntryWindow` and `admitsTicketType`
  * from this package, so the *rules* already agree — but the **order they are asked in** lives in
- * two places, `CheckinService.judge` and `judgeOffline`, and nothing checked that those matched.
- * Order is not cosmetic: a void ticket at the wrong gate must read `VOID`, because that is the
- * fact worth telling the person at the door, and a ticket outside its window must be refused
- * before it is admitted rather than admitted and undone.
+ * two places, `ScanJudge.judge` and `judgeOffline`. Order is not cosmetic: a void ticket at the
+ * wrong gate must read `VOID`, because that is the fact worth telling the person at the door, and
+ * a ticket outside its window must be refused before it is admitted rather than admitted and
+ * undone.
  *
  * `scan-order.spec.ts` reads both implementations and asserts they ask in this order, so a new
  * outcome inserted in one of them fails until it is inserted in the other.

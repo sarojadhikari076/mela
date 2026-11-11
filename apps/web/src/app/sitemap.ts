@@ -6,8 +6,8 @@ import { siteUrl } from '../lib/site';
 
 /** Only what's on sale. A sitemap with past events tells crawlers to keep visiting them. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Made on request, from the minute-long cache of events. Built ahead, it was fixed at whatever the
-  // build saw, which with no API was no events at all, for good.
+  // Made on request, from the minute-long cache of events. Built ahead, it would be fixed at
+  // whatever the build saw, which with no API is no events at all.
   await connection();
 
   const base = siteUrl();

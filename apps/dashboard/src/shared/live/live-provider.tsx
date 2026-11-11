@@ -43,9 +43,8 @@ export type LiveProviderProps = {
  * again with `router.refresh()`, which keeps what's typed and what's open. A hidden tab waits
  * until it's shown.
  *
- * Until Phase 4 the parts of a page that load themselves subscribed to the signals through a
- * `useLiveSignal` hook and reloaded by hand. They are queries now, so the cache is the
- * subscription and this only has to say what went stale.
+ * The parts of a page that load themselves are queries, so the cache is their subscription and
+ * this only has to say what went stale.
  */
 export function LiveProvider({ organizationId, events, children }: LiveProviderProps) {
   const router = useRouter();
@@ -111,9 +110,9 @@ export function LiveProvider({ organizationId, events, children }: LiveProviderP
        * pending "before history updates" for exactly this reason. So a beat landing before that
        * commit supersedes the navigation.
        *
-       * **One beat is not the bug.** Measured with this guard removed, a single signal cost the
-       * navigation one round trip and it still landed. What breaks it is a stream of beats while
-       * each refetch takes longer than `REFRESH_GAP_MS`: every beat supersedes the one before it
+       * **One beat is harmless.** Without this guard, a single signal costs the navigation one
+       * round trip and it still lands. What breaks it is a stream of beats while each refetch
+       * takes longer than `REFRESH_GAP_MS`: every beat supersedes the one before it
        * before React can commit, so there is never a moment with nothing in flight and the
        * address is never written at all. A refresh also clears the router cache, so each beat has
        * the whole tree to fetch again and keeps itself slow. On a slow connection -- the case the

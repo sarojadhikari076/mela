@@ -304,7 +304,7 @@
      * A wording may carry its own trailing icon, so that the icon is beside the words rather
      * than beside the stack. The stack is as wide as its widest wording, so an icon parked
      * outside it sits a fixed distance from the box and a variable distance from the words —
-     * on `Get tickets` against `Getting your tickets…` that was about 50px of nothing
+     * on `Get tickets` against `Getting your tickets…` that is about 50px of nothing
      * (decision 356). With one child, `gap` does nothing and this is an ordinary label.
      */
     display: inline-flex;

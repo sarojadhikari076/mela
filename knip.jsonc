@@ -47,7 +47,7 @@
     "apps/web": {},
 
     "packages/api-client": {
-      // Two entry points on purpose: re-exporting the query options from `.` put
+      // Two entry points on purpose: re-exporting the query options from `.` would put
       // `@tanstack/react-query` in the storefront's graph and cost it 84 KB (decision 298). The
       // dependency is listed here because only the generated query options name it.
       "entry": ["src/index.ts", "src/query.ts"],

@@ -3,20 +3,16 @@ import { defineConfig } from 'eslint/config';
 import { CHECKED_STANDARDS, TEST_FILES } from './base.js';
 
 /**
- * Doc 18's native-JSX restriction. Complaint 5 in the audit was "vanilla HTML where a component
- * exists", and it was mostly wrong — there is not one native `button`, `input`, `select`,
- * `textarea`, `a`, `label`, `table` or `img` anywhere. The real gap was typography: 206 native
- * `p` and heading tags beside 78 `Paragraph` and 27 `Heading`, which is the same thing written
- * two ways.
+ * Doc 18's native-JSX restriction, which is about typography (doc 14, decision 325). A native `p`
+ * or heading beside HeroUI's `Paragraph` and `Heading` is the same thing written two ways.
  *
  * It is not only inconsistent, it renders differently. `<p className="text-sm">` is Tailwind's
  * `text-sm`, line-height 1.25rem; `<Paragraph size="sm">` is HeroUI's `typography--body-sm`,
- * line-height 1.5rem. So body copy was set at two different rhythms, and which one a reader got
- * depended on which file they happened to be looking at.
+ * line-height 1.5rem. So body copy would be set at two different rhythms, and which one a reader
+ * got would depend on which file they happened to be looking at.
  *
  * `dl`, `dt`, `dd`, `ul`, `ol` and `li` are **not** restricted: HeroUI 3 ships no list,
- * description-list or timeline component, so those tags are the correct answer and the audit was
- * right about that too.
+ * description-list or timeline component, so those tags are the correct answer.
  *
  * The way out, where a page is genuinely long-form prose, is HeroUI's `Prose`, which styles
  * native `p`, headings, lists, `code`, `a` and `blockquote` inside it. A file that does that, or
@@ -26,8 +22,8 @@ import { CHECKED_STANDARDS, TEST_FILES } from './base.js';
  *
  * `no-restricted-syntax` replaces its options rather than merging them, so this carries the base
  * entries with it — including, in the second block, the relaxation `base.js` gives test files for
- * `as unknown` casts. Setting the rule in one block without that would have quietly taken the
- * relaxation away from every test, which is how the first version of this file was wrong.
+ * `as unknown` casts. Setting the rule in one block without that would quietly take the
+ * relaxation away from every test.
  */
 const TAGS = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 

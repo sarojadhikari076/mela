@@ -120,8 +120,8 @@ describe('one stub thrown', () => {
 describe('the shape on screen', () => {
   it('is a ticket and not a sliver', () => {
     // The quad is not the ticket: the distance function fills less than a third of the quad's
-    // height and most of its width, so the two multiply. Shaping the quad like a ticket drew
-    // something four times too long, and a screen full of them read as orange sticks.
+    // height and most of its width, so the two multiply. Shaping the quad like a ticket draws
+    // something four times too long, and a screen full of them reads as orange sticks.
     expect(drawnAspect(QUAD)).toBeGreaterThan(1.8);
     expect(drawnAspect(QUAD)).toBeLessThan(2.6);
   });

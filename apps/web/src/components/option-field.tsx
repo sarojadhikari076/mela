@@ -86,6 +86,7 @@ export function OptionField({ question, context, answer, error, onChange }: Opti
   }
 
   if (type === 'MULTIPLE_CHOICE') {
+    // A group, so the error is the group's description and is read with it, as on a list.
     return (
       <CheckboxGroup
         className="flex flex-col gap-2"

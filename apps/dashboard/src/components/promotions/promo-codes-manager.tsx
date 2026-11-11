@@ -144,9 +144,9 @@ export function PromoCodesManager({
             label="Promo codes"
             page={page}
             // Every other list in the dashboard opens its row, and a card that looks pressable
-            // and does nothing is worse than one that does not. Editing was reachable only from
-            // the row's own menu, which is a column on a wide table and a line at the foot of a
-            // card. The menu keeps Delete, which should stay deliberate.
+            // and does nothing is worse than one that does not. The row's own menu is a column on
+            // a wide table and a line at the foot of a card, so editing is not left to it. The
+            // menu keeps Delete, which should stay deliberate.
             {...(canEdit && {
               onRowAction: (code: PromoCodeView) => {
                 setEditing({ promoCode: code });

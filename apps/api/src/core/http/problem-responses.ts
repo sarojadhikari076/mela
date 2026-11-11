@@ -14,9 +14,8 @@ import { createZodDto } from 'nestjs-zod';
 
 /**
  * Every failure reply in the API is one RFC 9457 problem, written by
- * `problem-details.filter.ts` (doc 08). There is one DTO for it, because 24 controllers used to
- * wrap the same schema under 24 names, and the generated OpenAPI then carried 24 identical
- * schemas for readers to tell apart.
+ * `problem-details.filter.ts` (doc 08). There is one DTO for it, so the generated OpenAPI carries
+ * one problem schema rather than an identical copy under each controller's name.
  */
 class ProblemDto extends createZodDto(problemSchema) {}
 

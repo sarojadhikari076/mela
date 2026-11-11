@@ -85,16 +85,16 @@ export function EventScheduleFields({ control, isDisabled }: EventFieldsProps) {
   return (
     <>
       {/*
-        Two date fields side by side need about 620px between them. `sm:` asked the **window**,
-        which inside a card on the settings tab is 300px or more wider than the card -- so between
-        roughly 640 and 900 the pair sat in columns too narrow for them, and since the field group
-        is `overflow: hidden` the first thing to go was the calendar button at the right-hand end.
-        The card is asked instead. Doc 04, "Layout across devices".
+        Two date fields side by side need about 620px between them, so the card is asked, not
+        the **window**: inside a card on the settings tab the window is 300px or more wider than
+        the card, so a window breakpoint puts the pair in columns too narrow for them, and since
+        the field group is `overflow: hidden` the first thing to go is the calendar button at the
+        right-hand end. Doc 04, "Layout across devices".
       */}
       <div className="@container/dates">
         {/* The query sits on a child, never on the container itself: an element cannot ask its own
-            width and then change it, which is the loop doc 04 warns about -- and asking it to was
-            why the pair stayed stacked at every width. */}
+            width and then change it, which is the loop doc 04 warns about -- and asking it to
+            leaves the pair stacked at every width. */}
         <div className="grid gap-4 @medium/dates:grid-cols-2">
           <DateTimeField control={control} name="startsAt" label="Starts" isDisabled={isDisabled} />
           <DateTimeField control={control} name="endsAt" label="Ends" isDisabled={isDisabled} />

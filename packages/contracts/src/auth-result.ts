@@ -1,7 +1,7 @@
 /**
  * What both apps do with a Better Auth reply. The client returns an API failure in `error`, but it
- * throws when the network fails, so every call site needs the same two branches. Both apps had
- * their own copy of these three, and they had already drifted.
+ * throws when the network fails, so every call site needs the same two branches. Both apps share
+ * these three, so the two can't drift apart.
  *
  * The messages are not here: the dashboard and the door app word them differently on purpose,
  * because one is read at a desk and the other at a gate with no signal.

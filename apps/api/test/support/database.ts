@@ -11,8 +11,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
  *
  * **Why a file would want one.** Most integration tests share one database happily: they create
  * their own organisation and never look outside it, and the tenant client makes that true rather
- * than hoped for. Five do not; doc 18's Phase 5 named the first three — the ones that drive a **global
- * sweep** with a **mocked clock**:
+ * than hoped for. The files that drive a **global sweep**, most with a **mocked clock**, do not:
  *
  * | File | What it drives |
  * |---|---|
@@ -23,12 +22,12 @@ import { PrismaService } from '#core/database/prisma.service.js';
  *
  * Both halves are needed for the damage. The sweep is unscoped, which is correct — in production
  * one worker expires everybody's holds. The clock is moved sixteen minutes forward, which is also
- * correct, since waiting is not a test. Together, on a shared database with 48 other files
- * running beside them, they expire **other files' live holds**, and the file that fails is
- * whichever one happened to be mid-checkout. It had not bitten yet, which is the worst kind of
- * bug to leave: it would arrive on a loaded machine, once, and look like a flake.
+ * correct, since waiting is not a test. Together, on a shared database with every other file
+ * running beside them, they would expire **other files' live holds**, and the file that failed
+ * would be whichever one happened to be mid-checkout: on a loaded machine, once, looking like a
+ * flake. Decision 420.
  *
- * Scoping the sweep was the other option and was rejected: a parameter that only tests pass makes
+ * Scoping the sweep instead is rejected: a parameter that only tests pass makes
  * the test prove something production never does, and the whole value of these tests is that the
  * sweep really is global.
  */
@@ -61,9 +60,9 @@ export async function useOwnDatabase(name: string): Promise<() => Promise<void>>
 }
 
 /**
- * Fails the file's setup unless its app really is on the database `useOwnDatabase` made. For a
- * long time it was not: the config had read `DATABASE_URL` before it was changed, so these three
- * files swept the shared database, and whichever file was mid-checkout failed as a "flake".
+ * Fails the file's setup unless its app really is on the database `useOwnDatabase` made. A config
+ * that read `DATABASE_URL` before it changed would leave these files sweeping the shared database,
+ * and whichever file was mid-checkout would fail as a "flake".
  */
 export async function assertOwnDatabase(app: INestApplication, name: string): Promise<void> {
   const [row] = await app.get(PrismaService).$queryRaw<

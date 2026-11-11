@@ -19,8 +19,8 @@ export type CatalogSnapshot = {
 };
 
 /**
- * Reads a snapshot once, for a request to hand to each part that needs one. Each part reading its
- * own made a buyer's ticket list 27 round trips and starting a checkout 43, the same rows each time.
+ * Reads a snapshot once, for a request to hand to each part that needs one, so a page reads each
+ * row once. `query-budgets.test.ts` holds the counts. Decision 420.
  */
 @Injectable()
 export class CatalogSnapshots {

@@ -80,7 +80,11 @@ function Lines({ checkout }: LinesProps) {
 
 export type OrderSummaryProps = { checkout: CheckoutView };
 
-/** Always in view on a wide screen, and one tap away on a phone, with the total always showing. */
+/**
+ * Always in view on a wide screen, and one tap away on a phone, with the total always showing.
+ * One region either way, restyled rather than rendered twice (doc 04): below `lg` a button opens
+ * its body, and from `lg` the body is always shown and the button is gone.
+ */
 export function OrderSummary({ checkout }: OrderSummaryProps) {
   const [isOpen, setIsOpen] = useState(false);
   const body = useId();

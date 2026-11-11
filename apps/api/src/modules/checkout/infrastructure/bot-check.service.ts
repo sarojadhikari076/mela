@@ -6,7 +6,7 @@ import { EnvService } from '#core/config/env.service.js';
 import { BotCheckFailedError } from '../domain/checkout-errors.js';
 
 /**
- * Doc 18's Phase 7, item 2, and doc 07's "prove a buyer is a person" before an on-sale.
+ * Doc 07's "prove a buyer is a person" before an on-sale. Doc 14, decision 331.
  *
  * Open checkouts are already limited to three per device and ten per address (decision 308), and
  * requests to twenty a minute per address. Neither stops a script with rotating addresses from
@@ -14,7 +14,7 @@ import { BotCheckFailedError } from '../domain/checkout-errors.js';
  * a sold-out event and a buyer their ticket.
  *
  * **It is off until it has a key**, and that is the whole shape of this: with no
- * `TURNSTILE_SECRET_KEY` the API accepts a checkout exactly as it did before, and with one it
+ * `TURNSTILE_SECRET_KEY` the API accepts a checkout with no token at all, and with one it
  * refuses any checkout whose token Cloudflare will not vouch for. So a deployment that has not
  * got keys yet is not broken by this existing, and the night before an on-sale is not the first
  * time anybody runs the code.

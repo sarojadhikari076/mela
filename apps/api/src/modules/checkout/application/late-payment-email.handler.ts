@@ -23,8 +23,8 @@ const payloadSchema = z.object({
 
 /**
  * Doc 07's rare case: money arrived for a checkout that could not become an order, most often
- * because the hold ended and the last places went to someone else. Without this, the buyer saw a
- * charge and a refund on their card and nothing from us.
+ * because the hold ended and the last places went to someone else. Without this, the buyer would
+ * see a charge and a refund on their card and nothing from us.
  */
 @Injectable()
 export class LatePaymentEmailHandler implements OnModuleInit {

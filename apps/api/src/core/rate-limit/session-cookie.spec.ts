@@ -6,7 +6,7 @@ import { verifiedSessionToken } from './session-cookie.js';
 
 /**
  * Words, not a random-looking string. Both of these are fixtures and neither is a secret, but
- * the commit hook's secret scanner judges by entropy, and a plausible-looking token failed it.
+ * the commit hook's secret scanner judges by entropy, and a plausible-looking token fails it.
  * Nothing here depends on the shape: the signature is computed over whatever the token is.
  */
 const SECRET = 'a-test-secret-of-at-least-32-characters';

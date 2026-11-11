@@ -19,9 +19,9 @@ export const TEST_FILES = [
 ];
 
 /**
- * The rules doc 11 states in prose and nothing used to check. Every one of these measured zero
- * violations when it was added, so each is a lock on a habit the codebase already keeps rather
- * than a backlog. See docs/18-codebase-hardening-plan.md for the measurements.
+ * The rules doc 11 states in prose. Each measured zero violations when it was added, so each is a
+ * lock on a habit the codebase already keeps rather than a backlog. See
+ * docs/18-codebase-hardening-plan.md for the measurements.
  */
 export const CHECKED_STANDARDS = {
   // "No `any` without a written reason" (doc 11). Zero in shipped code today, and a cast through
@@ -38,8 +38,8 @@ export const CHECKED_STANDARDS = {
     },
     /**
      * An argument shape written in the parameter list has no name, so nothing can refer to it and
-     * the next caller writes it out again. Phase 2 named all 422 of these: a component's gets
-     * `<Name>Props` and anything else `<Name>Args`, declared above the function it belongs to.
+     * the next caller writes it out again. A component's is named `<Name>Props` and anything
+     * else's `<Name>Args`, declared above the function it belongs to.
      */
     {
       selector: 'TSParameterProperty > Identifier > TSTypeAnnotation > TSTypeLiteral',
@@ -58,10 +58,10 @@ export const CHECKED_STANDARDS = {
      * shapes above applies: bundle them into a `<Name>Args` object.
      *
      * A **constructor** is excluded, because in NestJS a constructor's parameters are the
-     * collaborators the framework injects, not arguments anybody writes at a call site: 37 of the
-     * 42 hits `max-params` gave were those. A class with eleven collaborators is doing too much,
-     * which is true and worth fixing, but `max-lines` is the rule that says so — saying it twice
-     * would mean no service file could be touched without a constructor refactor first.
+     * collaborators the framework injects, not arguments anybody writes at a call site. A class
+     * with eleven collaborators is doing too much, which is true and worth fixing, but
+     * `max-lines` is the rule that says so — saying it twice would mean no service file could be
+     * touched without a constructor refactor first.
      */
     {
       selector:
@@ -72,22 +72,21 @@ export const CHECKED_STANDARDS = {
     },
   ],
   /**
-   * Doc 18's Phase 1 listed this at 35 violations and expected a ratchet. Measured properly it is
-   * **zero**, so it is an error like the rest of this set — but only once the vocabulary that is
-   * not ours is left alone, and that is most of the rule's configuration:
+   * This measures **zero**, so it is an error like the rest of this set — but only once the
+   * vocabulary that is not ours is left alone, and that is most of the rule's configuration
+   * (doc 14, decision 337):
    *
    * - **Every key and method of an object or type**, because those names come from somewhere else
    *   far more often than from us: Prisma's `_sum` and `_count`, Turnstile's `expired-callback`,
    *   the kebab-case email template names that Resend sees as tags, and a `Record` keyed by a
-   *   contract's enum values. A first pass without these flagged 50 things and every one of them
-   *   was a name we do not own.
+   *   contract's enum values.
    * - **`UPPER_CASE` on a parameter**, for the destructured environment: `{ NODE_ENV }` and
    *   `{ STRIPE_SECRET_KEY }` are shouted by universal convention, which `env.ts` follows.
    * - **`PascalCase` on a variable, function and parameter**, because a React component is one.
    *
    * What is left is the part that is ours: a type is `PascalCase`, a value is `camelCase` or a
-   * constant, an enum member is shouted. An `I`-prefixed interface or a `snake_case` local now
-   * fails the build.
+   * constant, an enum member is shouted. An `I`-prefixed interface or a `snake_case` local fails
+   * the build.
    */
   '@typescript-eslint/naming-convention': [
     'error',
@@ -138,18 +137,17 @@ export const CHECKED_STANDARDS = {
   /**
    * The written answer to "why do imports end in .js?". Everything here compiles with `tsc` under
    * `nodenext`, which never rewrites a specifier, so a relative import has to name the file that
-   * will exist at runtime. All 1,218 in `apps/api` and all 260 across the packages already do.
-   * The three Next.js apps are bundled instead, and `eslint/next.js` reverses this for them.
+   * will exist at runtime. The three Next.js apps are bundled instead, and `eslint/next.js`
+   * reverses this for them.
    */
   'import-x/extensions': ['error', 'always', { ignorePackages: true }],
   'import-x/no-duplicates': 'error',
   /**
-   * The order the repository already wrote by hand: Node's own modules, then everything from
-   * `node_modules` including our `@mela/*` packages, then `apps/api`'s `#core/*` subpath
-   * imports, then parent and then sibling imports, each block sorted and separated by a blank
-   * line. It is entirely auto-fixable, which is why it is an error rather than a ratchet: Phase
-   * 2's folder moves rewrote 500 relative paths, and a rule that sorts them means a move can never
-   * leave a file's imports in the order the old paths happened to fall in.
+   * Imports go in this order: Node's own modules, then everything from `node_modules` including
+   * our `@mela/*` packages, then `apps/api`'s `#core/*` subpath imports, then parent and then
+   * sibling imports, each block sorted and separated by a blank line. It is entirely auto-fixable,
+   * which is why it is an error rather than a ratchet, and a rule that sorts them means a folder
+   * move can never leave a file's imports in the order the old paths happened to fall in.
    */
   'import-x/order': [
     'error',
@@ -162,7 +160,7 @@ export const CHECKED_STANDARDS = {
   ],
   'unicorn/prefer-node-protocol': 'error',
   /**
-   * Every one of the 844 source files is already kebab-case, so this only has to keep it that way.
+   * Every source file is kebab-case, and this keeps it that way.
    * The ignored shapes are Next.js route conventions, where the folder name is not ours to choose:
    * `[eventSlug]` is the name the param arrives under in code, `(app)` groups routes without
    * appearing in the URL, and `@crumbs` is a parallel route slot.
@@ -189,7 +187,7 @@ export const RATCHETED = {
     'warn',
     {
       // The relaxed form doc 18 chose: it keeps the one real bug class, truthiness on a nullable
-      // number, which matters for a zero quantity and a zero price, and drops the 407 others.
+      // number, which matters for a zero quantity and a zero price, and drops the rest.
       allowString: true,
       allowNumber: false,
       allowNullableObject: true,
@@ -202,14 +200,14 @@ export const RATCHETED = {
   'max-lines-per-function': ['warn', { max: 100, skipBlankLines: true, skipComments: true }],
   complexity: ['warn', { max: 12 }],
   /**
-   * Six arguments means the next caller has to count commas. The convention from Phase 2's named
-   * shapes applies: bundle them into a `<Name>Args` object.
+   * Six arguments means the next caller has to count commas. The convention from the named shapes
+   * in `CHECKED_STANDARDS` applies: bundle them into a `<Name>Args` object.
    *
    * A **constructor** is excluded, because in NestJS a constructor's parameters are the
-   * collaborators the framework injects, not arguments anybody writes at a call site. 37 of the
-   * 42 hits were those. A class with eleven collaborators is doing too much, which is true and
-   * worth fixing — but `max-lines` is the rule that says so, and saying it twice would mean no
-   * service file could be touched without a constructor refactor first.
+   * collaborators the framework injects, not arguments anybody writes at a call site. A class
+   * with eleven collaborators is doing too much, which is true and worth fixing — but `max-lines`
+   * is the rule that says so, and saying it twice would mean no service file could be touched
+   * without a constructor refactor first.
    */
   'max-params': 'off',
 };
@@ -242,10 +240,10 @@ export const base = defineConfig(
   {
     files: TEST_FILES,
     rules: {
-      // A fake collaborator is built by casting a partial object into the real shape. That is the
-      // point of a test double, and the 49 of them here are all in this position. The named-shape
-      // selectors are not relaxed here, so they are repeated without the two cast rules: a test
-      // helper's argument shape is named like any other, and several are now shared because of it.
+      // A fake collaborator is built by casting a partial object into the real shape, which is the
+      // point of a test double. The named-shape selectors are not relaxed here, so they are
+      // repeated without the two cast rules: a test helper's argument shape is named like any
+      // other.
       'no-restricted-syntax': ['error', ...CHECKED_STANDARDS['no-restricted-syntax'].slice(3)],
     },
   },
@@ -274,9 +272,8 @@ export const base = defineConfig(
     rules: { 'no-console': 'off' },
   },
   {
-    // A React error boundary runs in the browser, where there is no pino to send to, and Next.js
-    // documents this very line. It is also where `Sentry.captureException` goes at the release
-    // gate, which is the point at which these should stop being a console call.
+    // A React error boundary runs in the browser, where there is no pino to send to and no Sentry
+    // SDK (decision 301), and Next.js documents this very line.
     files: ['**/error.tsx', '**/global-error.tsx'],
     rules: { 'no-console': ['error', { allow: ['error'] }] },
   },
@@ -286,8 +283,7 @@ export const base = defineConfig(
   },
   {
     // dependency-cruiser reads its config with `require`, so these stay CommonJS and need
-    // `module` and `require` to exist. Only the API's preset supplied Node's globals before, which
-    // is why its config linted and the three frontends' new ones did not.
+    // `module` and `require` to exist, in every workspace and not only the API's.
     files: ['**/*.cjs'],
     languageOptions: { sourceType: 'commonjs', globals: globals.node },
   },

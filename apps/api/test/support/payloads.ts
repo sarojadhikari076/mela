@@ -6,19 +6,18 @@ import type {
 import type { z } from 'zod';
 
 /**
- * Doc 18's Phase 5, item 2. The request bodies every integration test needs and no test is about.
+ * The request bodies every integration test needs and no test is about. Doc 14, decision 332.
  *
- * **Why these three were worth sharing.** The ticket-type body has 22 required fields, most of
+ * **Why these three are worth sharing.** The ticket-type body has 22 required fields, most of
  * them `null`, because the schema makes a nullable field explicit rather than optional — on
  * purpose, so the dashboard cannot quietly forget one. That is right for the product and
- * miserable for a test: 22 files each carried the same 14 lines of `null`, and a test about
- * `maxPerOrder` had the other 21 fields standing in front of it. jscpd counted 131 of this
- * repository's 205 clones in this folder. The event body and the buyer body repeat for the same
- * reason.
+ * miserable for a test: written out at each call site, a test about `maxPerOrder` would have the
+ * other 21 fields standing in front of it. The event body and the buyer body are shared for the
+ * same reason.
  *
  * **Why they are typed from the contracts.** Each factory returns the schema's own *input* type,
  * so a field the schema renames or adds breaks the build here, once, instead of becoming a 400 in
- * 22 files that nobody reads back to the schema. `z.input` and not `z.infer`, because a schema's
+ * every file that sends one. `z.input` and not `z.infer`, because a schema's
  * defaults are optional on the way in and present on the way out, and a test sends the way in.
  *
  * **What the bases are.** The dull case, and only that, so the override list at a call site is

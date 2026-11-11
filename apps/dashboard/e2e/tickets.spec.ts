@@ -255,7 +255,7 @@ test('columns can be reordered, and a drag can be cancelled', async ({ page }) =
 
   // Set up before the key, because the board moves the column optimistically: the order on screen
   // and the focus assertion below both pass before anything has been written, so reloading on the
-  // strength of them raced the save and sometimes beat it.
+  // strength of them would race the save.
   const saved = page.waitForResponse(
     (response) =>
       response.request().method() === 'PUT' &&

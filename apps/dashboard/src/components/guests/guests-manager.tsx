@@ -87,9 +87,9 @@ export function GuestsManager({
 
   /**
    * The same two buttons in two places. In the toolbar their words are `ToolbarLabel`'s, so they
-   * drop with every other toolbar word on a narrow row and leave the icons -- Download beside
-   * them already did, and one labelled button next to an unlabelled one is the thing that looked
-   * wrong. In the empty state the words stay: there is no row to save and nothing else to read.
+   * drop with every other toolbar word on a narrow row and leave the icons, as Download beside
+   * them does: one labelled button next to an unlabelled one looks wrong. In the empty state the
+   * words stay: there is no row to save and nothing else to read.
    */
   const addButtons = (isToolbar: boolean) =>
     canAdd && (

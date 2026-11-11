@@ -386,6 +386,8 @@ describe('platform console', () => {
 
       expect(system.readiness.checks.database).toBe('up');
       expect(system.database.migrations).toBeGreaterThan(0);
+      // The tests have no Resend key, so mail goes to Mailpit, and the console says so.
+      expect(system.environment.email).toBe('mailpit');
       expect(JSON.stringify(response.body)).not.toMatch(/sk_(test|live)_/);
     });
 

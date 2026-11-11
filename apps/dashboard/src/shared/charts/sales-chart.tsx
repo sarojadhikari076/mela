@@ -16,14 +16,14 @@ import {
 const CHART_HEIGHT = 240;
 
 /**
- * Recharts is the heaviest dependency in the dashboard, and it was a static import in the first
- * load of `/`, `/finance`, an event's page and the platform console — the four pages with a chart
- * on them, one of which is where every organiser lands after signing in. Nothing needs it until
- * there is a plot to draw.
+ * Recharts is the heaviest dependency in the dashboard, and a static import would put it in the
+ * first load of `/`, `/finance`, an event's page and the platform console — the four pages with a
+ * chart on them, one of which is where every organiser lands after signing in. Nothing needs it
+ * until there is a plot to draw.
  *
- * `ssr: false` costs nothing that wasn't already the case: Recharts measures its container in the
- * browser, so this component always rendered a skeleton on the server and swapped it in on mount.
- * The skeleton below is the same one, now serving as the loading state as well.
+ * `ssr: false` costs nothing: Recharts measures its container in the browser, so the server could
+ * only ever render a skeleton here. The skeleton below is that one, serving as the loading state as
+ * well.
  */
 const SalesPlot = dynamic(() => import('./sales-plot').then(({ SalesPlot: plot }) => plot), {
   ssr: false,
@@ -75,9 +75,9 @@ export function SalesChart({ points, measures = ORGANISER_METRICS }: SalesChartP
         The table is wrapped rather than hidden itself. `sr-only` works by shrinking a box to 1px
         and clipping it, and a `<table>` does not obey either: `height` is only a minimum to table
         layout, which grows to fit its rows, and `overflow` on a table box does not clip them. So
-        a month of sales stayed **744px tall** behind the chart, and because `sr-only` is also
-        `position: absolute` that height went on contributing to the page's scroll -- 137px of
-        blank under the last card on Finance, scrollable and empty. A `div` obeys both.
+        a month of sales would stay **744px tall** behind the chart, and because `sr-only` is also
+        `position: absolute` that height would add blank, scrollable space under the last card on
+        the page. A `div` obeys both.
       */}
       <div className="sr-only">
         <table>

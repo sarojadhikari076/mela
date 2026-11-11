@@ -1,6 +1,5 @@
 /**
- * Doc 11 requires Conventional Commits, and until now nothing checked it. All 96 commits before
- * this one already complied, so this records a habit rather than changing one.
+ * Doc 11 requires Conventional Commits, and this checks every commit message against it.
  *
  * The defaults are kept, with one exception: `body-max-line-length` is off. Commit bodies here
  * explain why a change was made and sometimes quote a rule name, a measured figure or a path that
@@ -13,8 +12,8 @@ export default {
     /**
      * Off because it cannot tell prose written in Sentence case, which it exists to catch, from a
      * subject that opens with a proper noun, which is normal here: HeroUI, Prisma, Stripe,
-     * PostgreSQL and NestJS all start subjects. One of the 96 commits before this already tripped
-     * it on "HeroUI components in place of native buttons", which was correctly written.
+     * PostgreSQL and NestJS all start subjects, and it would refuse "HeroUI components in place of
+     * native buttons", which is correctly written.
      */
     'subject-case': [0],
   },

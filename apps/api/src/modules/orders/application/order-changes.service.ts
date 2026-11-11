@@ -34,10 +34,10 @@ export class OrderChangesService {
 
   /**
    * A non-UUID must not become "any order in this organisation". Prisma drops an `undefined`
-   * filter, so `id: isUuid(id) ? id : undefined` collapsed the `where` to the organisation alone
-   * and `findFirst` answered with an arbitrary order — enough to resend someone else's tickets or
-   * rewrite their buyer details. `strictUndefinedChecks` is still a Prisma preview flag, so the
-   * guard belongs here rather than in the query.
+   * filter, so `id: isUuid(id) ? id : undefined` would collapse the `where` to the organisation
+   * alone and `findFirst` would answer with an arbitrary order — enough to resend someone else's
+   * tickets or rewrite their buyer details. `strictUndefinedChecks` is still a Prisma preview
+   * flag, so the guard belongs here rather than in the query.
    *
    * Read through the tenant client, which adds the event scope as well as the organisation, so an
    * event manager reaches only the orders of events they are assigned to (doc 03).

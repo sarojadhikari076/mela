@@ -17,8 +17,8 @@ import { OrdersTable } from './orders-table';
  * sooner is worth anything. Audience, the audit log, Finance and the platform console stay server
  * components, because nobody watches those and they would lose a first paint for nothing.
  *
- * **The first paint is not lost here either, and `initialData` is why.** The page is still a
- * server component: it resolves the organisation and the event, which is where tenancy and the
+ * **The first paint is not lost here either, and `initialData` is why.** The page is a server
+ * component: it resolves the organisation and the event, which is where tenancy and the
  * role check happen, reads the list parameters and fetches the page. That page arrives as
  * `initial` and goes straight into the cache under the key the browser would have read, so the
  * rows are in the HTML and `useQuery` has them before it renders. `LiveProvider` then invalidates

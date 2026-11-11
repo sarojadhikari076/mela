@@ -24,14 +24,13 @@ import { NO_REGISTRY } from './support/handlers.js';
 import { eventPayload } from './support/payloads.js';
 
 /**
- * Doc 18's Phase 7, item 6: the four platform actions that change what somebody can do and told
- * them nothing.
+ * Doc 18's Phase 7, item 6: telling somebody about the four platform actions that change what they
+ * can do.
  *
- * Two halves, and the second is the one that was blocked on the owner. The action writes its
- * notice in the same transaction as its platform log entry, so an email can never claim something
- * that did not happen — and the handler sends **nothing at all** without a `SUPPORT_EMAIL`,
- * because a notice telling somebody their account has stopped working with nowhere to appeal is
- * worse than the dashboard banner they already see.
+ * Two halves. The action writes its notice in the same transaction as its platform log entry, so
+ * an email can never claim something that did not happen — and the handler sends **nothing at
+ * all** without a `SUPPORT_EMAIL`, because a notice telling somebody their account has stopped
+ * working with nowhere to appeal is worse than the dashboard banner they already see.
  */
 
 const EVENT = eventPayload({

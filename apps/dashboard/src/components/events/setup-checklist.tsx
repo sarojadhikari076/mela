@@ -61,7 +61,7 @@ export function SetupChecklist({ event, readiness: { checks, isReady } }: SetupC
                 /*
                  * The visible word has to be part of the accessible name, or "click Open" does
                  * nothing (WCAG 2.5.3) — on a new organiser's first screen. An `aria-label`
-                 * replaced it; a hidden suffix adds the step to it, as the line above does.
+                 * would replace it; a hidden suffix adds the step to it, as the line above does.
                  */
                 <ActionLink href={LINKS[check](event.slug) as Route}>
                   Open<span className="sr-only">: {READINESS_LABELS[check]}</span>

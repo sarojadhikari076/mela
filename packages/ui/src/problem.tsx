@@ -7,8 +7,8 @@ export type ProblemProps = { message: string };
  * against one field. Every `attempt` failure in both apps comes through here, carrying the API's
  * own words from an RFC 9457 problem (doc 08), which is where the name comes from.
  *
- * `role="alert"` makes a screen reader say it as it appears: without it, someone who pressed Save
- * or Continue and heard nothing had no way to know the server had refused.
+ * `role="alert"` makes a screen reader say it as it appears: without it, someone who presses Save
+ * or Continue and hears nothing has no way to know the server refused.
  */
 export function Problem({ message }: ProblemProps) {
   return (

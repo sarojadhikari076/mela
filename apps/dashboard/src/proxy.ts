@@ -27,6 +27,7 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers } });
 
+  // The rest of the security headers come from `next.config.ts`, on every response.
   response.headers.set('Content-Security-Policy', policy);
 
   return response;

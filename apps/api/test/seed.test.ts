@@ -4,28 +4,24 @@ import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { seed } from '../src/seed/run.js';
 
 /**
- * The guardrail doc 20 asked for, after the seed broke `pnpm test:e2e` for two whole sessions
- * while every other check stayed green.
+ * The seed, run against a database with nothing in it. Doc 14, decision 324.
  *
- * The bug was a nested Prisma `create` passing `organizationId` under a parent that owns a
- * composite relation. Prisma treats that column as relation-managed and leaves it out of the
- * nested input type — but the generated type is `create?: XOR<A, B> | A[] | B[]`, and
- * TypeScript's excess-property check does not reach the elements of the array form, so `tsc`
- * accepted a key the query engine refuses at run time. `pnpm check`, `pnpm build`, the whole
- * integration suite and `pnpm --filter @mela/api typecheck` all passed on the broken code.
+ * A nested Prisma `create` passing `organizationId` under a parent that owns a composite relation
+ * is refused at run time and passes every static check. Prisma treats that column as
+ * relation-managed and leaves it out of the nested input type — but the generated type is
+ * `create?: XOR<A, B> | A[] | B[]`, and TypeScript's excess-property check does not reach the
+ * elements of the array form, so `tsc` accepts the key.
  *
- * **Only a seed against an empty database fails**, which means `pnpm test:e2e` or `pnpm db:reset`
- * — and `pnpm db:seed` on an already-seeded development database skips the guest path entirely,
- * so it kept reporting success. So the guardrail has to run the seed rather than read the types,
+ * **Only a seed against an empty database reaches that**, which means `pnpm test:e2e` or
+ * `pnpm db:reset` — `pnpm db:seed` on an already-seeded development database skips the guest path
+ * entirely and reports success. So the guardrail has to run the seed rather than read the types,
  * and it has to run it against a database with nothing in it.
  *
  * It gets one of its own on the same Postgres, migrated from the same chain, and drops it
- * afterwards. The schema has forty composite relations, so this covers the whole class and not
- * just the one that bit.
+ * afterwards. The schema has forty composite relations, so this covers the whole class.
  *
- * It also proves what `pnpm db:seed` promises and nothing checked: that a second run changes
- * nothing. That is what lets the owner re-run it over their own data without losing a choice they
- * made on screen.
+ * It also proves what `pnpm db:seed` promises: that a second run changes nothing. That is what
+ * lets the owner re-run it over their own data without losing a choice they made on screen.
  */
 
 const DATABASE = 'mela_seed_check';
@@ -92,8 +88,8 @@ describe('the seed against an empty database', () => {
   });
 
   /**
-   * The path that actually broke: a guest's order and its timeline entry, written as a nested
-   * create under a parent that owns a composite relation. Doc 11 keeps one event full, so these
+   * The nested-create path: a guest's order and its timeline entry, written as a nested create
+   * under a parent that owns a composite relation. Doc 11 keeps one event full, so these
    * are only ever written on a database that starts empty.
    */
   it('writes the rows that only an empty database reaches', async () => {
@@ -111,7 +107,7 @@ describe('the seed against an empty database', () => {
     };
 
     // Named rather than counted, so a seed step that silently stops writing is a failure with the
-    // step's name on it. The guest order and its timeline are where the nested-create trap was.
+    // step's name on it. The guest order and its timeline are the nested-create path.
     expect(Object.entries(counts).filter(([, count]) => count === 0)).toEqual([]);
   });
 

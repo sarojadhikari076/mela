@@ -33,7 +33,7 @@ const TAG_NAME = 'kind';
  *
  * One class rather than two providers behind a token, because `EmailSender` is injected in eight
  * modules and a factory in each would be ceremony for a choice that is made once at boot. See
- * doc 14, decision 096.
+ * doc 14, decisions 096 and 302.
  */
 @Injectable()
 export class EmailSender {

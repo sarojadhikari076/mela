@@ -26,7 +26,7 @@ async function isLaidOut(
  * An event that already has its first category keeps the catalogue it has: only options and newly
  * added tickets are filled in. That is deliberate, so a second `pnpm db:seed` never overwrites
  * what an organiser changed on screen — and it is also why a seeded ticket that someone paused or
- * re-opened by hand stays that way for good. `STATUS.md` had this down as a cause not found.
+ * re-opened by hand stays that way for good.
  */
 export async function seedEvent(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
   const { name, slug, description, venueName, venueAddress, city, status = 'DRAFT' } = seed;

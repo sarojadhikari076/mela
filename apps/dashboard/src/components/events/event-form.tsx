@@ -38,7 +38,8 @@ export type EventFormProps = {
   canEdit?: boolean;
   /**
    * A panel has one column, `tabs` splits the form up for Settings, and `steps` walks through
-   * those same groups one at a time for a first-time create. `page` is the old two-column sheet.
+   * those same groups one at a time for a first-time create. `page` puts every group on one
+   * two-column sheet.
    */
   layout?: 'page' | 'panel' | 'tabs' | 'steps';
   /** The Images tab, which saves each image as it's chosen. */

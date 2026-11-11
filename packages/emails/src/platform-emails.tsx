@@ -6,8 +6,8 @@ import { NoticeEmail } from './templates/notice-email.js';
  * What Mela itself tells somebody when staff act on their organisation, their event or
  * their account. Doc 18's Phase 7, item 6.
  *
- * Three rules shape every one of these, and they are why the item waited for a support address
- * rather than being written sooner:
+ * Three rules shape every one of these, and the third is why none is sent without a support
+ * address:
  *
  * 1. **Say what happened in the subject.** Somebody whose account stopped working is already
  *    confused; the inbox is where they should stop being confused.

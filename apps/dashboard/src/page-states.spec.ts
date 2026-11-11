@@ -6,8 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Doc 18's Phase 1 guardrail for page states, and doc 11's definition of done: **every state
- * handled — empty, loading, error.** The audit found 38 of 50 page directories with no
- * `loading.tsx` and two `error.tsx` for the whole app.
+ * handled — empty, loading, error.**
  *
  * Two rules, because the two files are not the same kind of thing:
  *

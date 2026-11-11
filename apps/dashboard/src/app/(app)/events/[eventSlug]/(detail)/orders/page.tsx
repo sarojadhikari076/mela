@@ -56,7 +56,7 @@ export default async function EventOrdersPage({ params, searchParams }: EventLis
         </ListToolbar>
         {/*
           The one table that reads from the query cache (doc 18 Phase 4, decision 339). Everything
-          above this line is still the server's: the organisation and the event, the role check,
+          above this line is the server's: the organisation and the event, the role check,
           the list parameters and this first page of rows, which `initial` seeds into the cache
           under the key the browser reads. So the rows are in the HTML and update from the live
           stream after it.

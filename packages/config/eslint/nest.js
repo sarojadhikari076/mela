@@ -14,8 +14,8 @@ export const nest = defineConfig(
   },
   {
     // pino serialises an error only under the key `err`. Under `error` a plain `Error` logs as
-    // `{}`, so the message and stack are lost on exactly the paths that page someone. Twelve
-    // sites did. Test files keep the base config's own relaxation, so this names source only.
+    // `{}`, so the message and stack are lost on exactly the paths that page someone (decision
+    // 416). Test files keep the base config's own relaxation, so this names source only.
     files: ['src/**/*.ts'],
     ignores: ['**/*.spec.ts'],
     rules: {

@@ -19,12 +19,11 @@ export type TabCardProps = { title: string; children: ReactNode; footer?: ReactN
  * as belonging to the page. The rule is full-bleed, so it meets both edges of the card instead of
  * stopping short inside the padding.
  *
- * **The card is the width of its fields.** It used to run the full width of the page with the
- * fields capped inside it, which put the card's right edge 500px past the last field: Save
- * changes was marooned in empty space, and the fix for that -- pulling it back to the fields'
- * left edge -- treated the symptom. A card is the box around a thing, so it is the size of the
- * thing; then a footer button lines up with the fields wherever it sits, and Back and Create
- * event can sit at the end of the row the way a wizard's buttons do.
+ * **The card is the width of its fields.** A full-width card with the fields capped inside it
+ * puts its right edge far past the last field and leaves Save changes in empty space. A card is
+ * the box around a thing, so it is the size of the thing; then a footer button lines up with the
+ * fields wherever it sits, and Back and Create event can sit at the end of the row the way a
+ * wizard's buttons do.
  */
 export function TabCard({ title, children, footer }: TabCardProps) {
   return (

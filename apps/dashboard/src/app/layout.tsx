@@ -10,6 +10,7 @@ import { requestBrandColor } from '../lib/server/brand';
 import './globals.css';
 
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-sans' });
+// With the width axis, for the event editor's preview, which is drawn in the Stage theme.
 const displayFont = Archivo({
   subsets: ['latin'],
   axes: ['wdth'],

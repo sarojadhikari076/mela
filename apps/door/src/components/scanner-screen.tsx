@@ -144,8 +144,8 @@ export function ScannerScreen({
   return (
     <>
       {/*
-        Everything behind the full-screen answer goes inert while it is up: the tab bar and the
-        camera below it stayed in the tab order and in a screen reader’s way (WCAG 2.4.3).
+        Everything behind the full-screen answer goes inert while it is up, or the tab bar and the
+        camera below it stay in the tab order and in a screen reader’s way (WCAG 2.4.3).
         `scan-result.tsx` takes the focus and hands it back on the way out.
       */}
       <main className="flex h-dvh flex-col" id="main" inert={shown !== null}>

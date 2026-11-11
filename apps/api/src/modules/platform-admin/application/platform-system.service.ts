@@ -84,8 +84,8 @@ export class PlatformSystemService implements OnModuleDestroy {
       nodeEnv: this.env.get('NODE_ENV'),
       uptimeSeconds: Math.round(process.uptime()),
       stripe: stripeKey.includes('_live_') ? 'live' : stripeKey ? 'test' : 'off',
-      // Resend replaces Mailpit at the release gate (decision 096).
-      email: 'mailpit',
+      // The same test `EmailSender` makes: Resend wherever there is a key (decision 302).
+      email: this.env.get('RESEND_API_KEY') ? 'resend' : 'mailpit',
       twoFactorRequired: this.env.get('TWO_FACTOR_REQUIRED') === 'on',
       rateLimits: this.env.get('RATE_LIMITS') === 'on',
       googleSignIn: Boolean(this.env.get('GOOGLE_CLIENT_ID')),

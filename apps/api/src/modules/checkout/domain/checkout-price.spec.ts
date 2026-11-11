@@ -4,8 +4,8 @@ import { priceOf } from './checkout-price.js';
 
 /**
  * Doc 18's Phase 5, item 4. `@mela/pricing` has its own specs for the arithmetic, and
- * `calculate.spec.ts` is thorough about fees, VAT and rounding. What nothing covered is the one
- * decision this file makes: **which lines a promo code reaches**.
+ * `calculate.spec.ts` is thorough about fees, VAT and rounding. This covers the one decision this
+ * file makes: **which lines a promo code reaches**.
  *
  * It matters because a code is often for one ticket type — a crew rate, an early-bird on the
  * weekend pass — and `discountTicketTypeIds` is the whole of that restriction. Drop the check and

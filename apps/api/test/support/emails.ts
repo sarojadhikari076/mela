@@ -4,21 +4,20 @@ import { type Mock, vi } from 'vitest';
 import type { EmailSender, OutgoingEmail } from '#core/email/email-sender.js';
 
 /**
- * Doc 18's Phase 5, item 2. A stand-in for `EmailSender` that records instead of sending.
+ * A stand-in for `EmailSender` that records instead of sending. Doc 14, decision 333.
  *
- * **Why one place for it.** Fourteen tests substituted the sender, and each wrote its own
- * `{ send, site } as unknown as EmailSender`. The cast is unavoidable — `EmailSender` is a class
- * with private fields, so no object literal satisfies it — but fourteen of them meant a method
- * added to `EmailSender` would be a type error in no file at all, and the tests would keep passing
- * against a sender the product no longer has. One cast is one place to break.
+ * **Why one place for it.** Every test that substitutes the sender takes it from here. The cast is
+ * unavoidable — `EmailSender` is a class with private fields, so no object literal satisfies it —
+ * but a cast in each test would make a method added to `EmailSender` a type error in no file at
+ * all, and the tests would keep passing against a sender the product no longer has. One cast is
+ * one place to break.
  *
- * Six of those tests recorded with a `vi.fn` and asserted on call counts; the other six pushed
- * into a `sent` array and read `sent[0]?.subject`. Both are served here, because a mock's calls
- * *are* the record: `send` for the first style, `sent` for the second.
+ * A test can assert on call counts or read what was sent, because a mock's calls *are* the record:
+ * `send` for the first style, `sent` for the second.
  *
- * `reset()` is the pair the `beforeEach` blocks were already writing by hand. It clears the record
- * and keeps the resolved value, which `mockReset()` alone does not — that drops the
- * implementation, and the next send returns `undefined` where a `Promise` was awaited.
+ * `reset()` clears the record and keeps the resolved value, which `mockReset()` alone does not —
+ * that drops the implementation, and the next send returns `undefined` where a `Promise` was
+ * awaited.
  */
 const EMAIL_SITE: EmailSite = {
   webUrl: 'http://localhost:3000',

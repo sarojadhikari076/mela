@@ -24,9 +24,9 @@ const EVERYTHING = 'all';
  * A toolbar button's words, kept for a screen reader and taken off the screen until the row is
  * wide enough to spend on them.
  *
- * Three actions with their labels is about 470px of button, which is how the promotions toolbar
- * came to be three rows deep on a phone -- and, until this moved, two rows on an iPad. `sr-only`
- * rather than `hidden` is the whole point: the word stays the button's accessible name, so
+ * Three actions with their labels is about 470px of button, which would put the promotions
+ * toolbar three rows deep on a phone and two on an iPad. `sr-only` rather than `hidden` is the
+ * whole point: the word stays the button's accessible name, so
  * nothing is lost to anyone who cannot read the icon -- it is only the screen that stops
  * spending a row on it.
  *
@@ -37,9 +37,9 @@ const EVERYTHING = 'all';
  * back at medium, and a row too full for both keeps the one that carries information.
  *
  * **Large, not expanded**, and promotions is why: its two filters, Clear filters and three
- * labelled actions come to 817px before the search has a pixel, so the row broke anywhere under
- * about 1,000 -- which includes an 840px toolbar, the width at which `@expanded` had just turned
- * the words on. Measured at 1,200 every toolbar in the dashboard clears it with 250px to spare.
+ * labelled actions come to 817px before the search has a pixel, so the row breaks anywhere under
+ * about 1,000 -- which includes an 840px toolbar, the width at which `@expanded` would turn the
+ * words on. At 1,200 every toolbar in the dashboard clears it with 250px to spare.
  * A 1440 laptop with the sidebar open is 1,152 and so keeps the icons; collapsing the sidebar
  * buys the words, which is the same trade the column tiers make.
  *
@@ -96,8 +96,8 @@ function FilterSelect({ param, label, allLabel, options, className = '' }: Filte
     <Select
       aria-label={label}
       // Full width in the sheet, its own width in the row -- set by whichever one rendered it
-      // rather than by a breakpoint, which got it wrong the moment the sheet started opening at
-      // widths the breakpoint called wide.
+      // rather than by a breakpoint, which gets it wrong whenever the sheet opens at a width the
+      // breakpoint calls wide.
       className={`min-w-0 ${className}`}
       // A value that isn't offered, from an old link, reads as no filter.
       value={options.some(({ value }) => value === current) ? current : EVERYTHING}
@@ -185,19 +185,19 @@ export function ListToolbar({ searchLabel, filters = [], children }: ListToolbar
      * across devices").
      *
      * **Compact keeps the search in the open and puts the filters in a sheet**, behind one button
-     * that carries the number applied. Laying them out in the row instead cost a row each: on the
-     * orders page a phone met a search, a status filter and a Download before a single order, and
-     * on promotions four rows of controls above the first code. The pattern is the usual answer
-     * for a list on a phone -- the search is what people reach for, the filters are occasional and
-     * worth a deliberate trip, and a count on the button says what is already on without spending
-     * a line to say it. The sheet is also where a filter has room to be a full-width control with
-     * its label, rather than a half-width select cut to fit.
+     * that carries the number applied. Laid out in the row instead they cost a row each: on the
+     * orders page a phone would meet a search, a status filter and a Download before a single
+     * order, and on promotions four rows of controls above the first code. The pattern is the
+     * usual answer for a list on a phone -- the search is what people reach for, the filters are
+     * occasional and worth a deliberate trip, and a count on the button says what is already on
+     * without spending a line to say it. The sheet is also where a filter has room to be a
+     * full-width control with its label, rather than a half-width select cut to fit.
      *
      * The filters come back into the row **once the row can hold them**, which is not one width
      * for every list. A select is about 110px, so two of them fit a medium toolbar beside a
      * search and an action and three do not: Orders at 736px -- an iPad, or a laptop with the
-     * sidebar open -- came to 288 + 331 + 119 and 32 of gaps, 770 in 736, and put Download on a
-     * row of its own. Three or more therefore wait for expanded, where the arithmetic clears,
+     * sidebar open -- comes to 288 + 331 + 119 and 32 of gaps, 770 in 736, which puts Download on
+     * a row of its own. Three or more therefore wait for expanded, where the arithmetic clears,
      * and until then they stay in the sheet, which is a shape that already works.
      */
     <div className="@container/toolbar">

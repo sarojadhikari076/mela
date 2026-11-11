@@ -609,10 +609,9 @@ describe('orders in the dashboard', () => {
     });
 
     /**
-     * Doc 18's Phase 5 named `exportSalesByEvent` — the Finance download — as a high-risk gap
-     * with no test. The risk is not the CSV: it is that the figures come back from SQL as
-     * `bigint` and are divided into pounds in JavaScript, which is the shape of bug that
-     * `inCurrency` was introduced to stop elsewhere (Phase 2, slice 5).
+     * `exportSalesByEvent`, the Finance download, which doc 18's Phase 5 rates high-risk. The
+     * risk is not the CSV: it is that the figures come back from SQL as `bigint` and are divided
+     * into pounds in JavaScript, which is the shape of bug `inCurrency` exists to stop.
      */
     it('gives Finance every event, with the fee as the difference between the two totals', async () => {
       await addOrder({ email: 'finance@example.com' });

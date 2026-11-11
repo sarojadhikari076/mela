@@ -8,8 +8,8 @@ const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=([^;]
  *
  * Rate limits are counted per client, and the client's identity is whatever this returns, so a
  * value a caller can choose freely is a value a caller can use to mint a fresh bucket per request.
- * Reading the cookie without checking it was exactly that hole: no session was needed, because
- * nothing established that one existed.
+ * Reading the cookie without checking it would be exactly that hole: no session would be needed,
+ * because nothing would establish that one existed.
  *
  * Verifying costs nothing here. Better Auth sets the cookie with `setSignedCookie`, which is
  * `encodeURIComponent(token + '.' + base64(HMAC-SHA256(token, secret)))`, so the same secret this
@@ -20,8 +20,8 @@ const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=([^;]
  * the guard that resolves sessions properly runs *after* the throttler and `AuthModule` is not
  * global, so its service cannot be injected into `core` without inverting the module boundary.
  * It fails closed: anything it cannot verify returns null and the caller counts by address
- * instead, which is safe but shares one bucket. `rate-limit.test.ts` asserts the granular half, so
- * a release that changes the format fails the suite rather than quietly degrading.
+ * instead, which is safe but shares one bucket. `rate-limit-tracker.test.ts` asserts the granular
+ * half, so a release that changes the format fails the suite rather than quietly degrading.
  */
 export function verifiedSessionToken(
   cookieHeader: string | undefined,

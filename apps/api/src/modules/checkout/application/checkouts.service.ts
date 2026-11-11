@@ -140,7 +140,7 @@ export class CheckoutsService {
    * `clientKey` never reaches here, so this only counts genuinely new checkouts.
    *
    * A script can mint a new device key per request, which is why the address limit is here too,
-   * and why doc 20 records the bot check as the remaining half of this.
+   * and why the bot check is the other half of this (decision 331).
    */
   private async assertNotHoarding(client: CheckoutClient): Promise<void> {
     // Locally and in tests every request comes from one address, which is what `RATE_LIMITS=off`

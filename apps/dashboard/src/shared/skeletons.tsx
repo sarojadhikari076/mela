@@ -148,11 +148,10 @@ export function DashboardSkeleton() {
 /**
  * The event's own header and tab strip, standing in for `(detail)/layout.tsx` while it loads.
  *
- * Without this, opening an event showed **the events list's card grid**: the layout is async, so
- * its nearest loading boundary was `events/loading.tsx` one segment up, and that is six event
- * cards. A skeleton is a promise about the layout, and that one promised the wrong page -- cards
- * that then vanished and became a header, a tab strip and a row of figures. This sits at the
- * `[eventSlug]` segment so the layout has a boundary of its own.
+ * Without this, opening an event would show **the events list's card grid**: the layout is
+ * async, so its nearest loading boundary would be `events/loading.tsx` one segment up, and that
+ * is six event cards. A skeleton is a promise about the layout, and that one promises the wrong
+ * page. This sits at the `[eventSlug]` segment so the layout has a boundary of its own.
  */
 export function EventPageSkeleton() {
   return (

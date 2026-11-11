@@ -67,9 +67,9 @@ fi
 
 pnpm services:up
 
-# The first version of this script seeded the development database while reporting success, because
-# Turborepo filters a task's environment to the variables it declares (decision 290). So prove it,
-# rather than trusting it: the right database before, and rows in it afterwards.
+# Turborepo filters a task's environment to the variables it declares (decision 290), so a run can
+# seed the development database while reporting success. So prove it, rather than trusting it: the
+# right database before, and rows in it afterwards.
 case "$DATABASE_URL" in
   *"/$E2E_DATABASE") ;;
   *)
@@ -106,10 +106,10 @@ pnpm turbo run build --filter=@mela/api --filter=@mela/web \
 LOGS="$(mktemp -d)"
 pids=()
 
-# Asking politely and then making sure. A plain `kill` and `wait` left a worker running after a
-# run: BullMQ drains in-flight jobs before it exits, which takes longer than the shell waits, and
-# the next run then had two workers racing for the same queues (doc 20). So: TERM, a few seconds
-# to go quietly, then KILL whatever is still there.
+# Asking politely and then making sure. A plain `kill` and `wait` can leave a worker running after
+# a run: BullMQ drains in-flight jobs before it exits, which takes longer than the shell waits, and
+# the next run would then have two workers racing for the same queues. So: TERM, a few seconds to
+# go quietly, then KILL whatever is still there.
 #
 # `pnpm --filter … exec next start` is backgrounded through pnpm, so `$!` is pnpm's pid and the
 # server is its child. Killing the parent alone orphans the server, which is why the children go
@@ -169,15 +169,15 @@ export E2E_WORKERS="${E2E_WORKERS:-3}"
 #
 # A plain string, not an array: macOS ships bash 3.2, where `"${arr[@]}"` on an **empty** array
 # under `set -u` is an unbound variable and kills the script after every app has been built and
-# started. That cost a whole run on 6 November 2026.
+# started.
 SHARD=""
 if [[ -n "${E2E_SHARD:-}" ]]; then
   SHARD="--shard=$E2E_SHARD"
   echo "Running shard $E2E_SHARD of each app's suite."
 fi
 
-# Both suites always run, and the script fails if either did. Stopping at the first failure meant
-# one dashboard flake skipped every door test, so a broken scanner could pass for a flaky list.
+# Both suites always run, and the script fails if either did. Stopping at the first failure would
+# let one dashboard flake skip every door test, so a broken scanner could pass for a flaky list.
 failed=0
 # shellcheck disable=SC2086 # deliberately unquoted: empty must expand to no argument at all
 pnpm --filter @mela/dashboard test:e2e $SHARD "$@" || failed=1

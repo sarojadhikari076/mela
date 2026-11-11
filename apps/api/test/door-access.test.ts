@@ -543,7 +543,7 @@ describe('door staff and gates', () => {
   });
 
   /**
-   * Doc 06's entry window, enforced at last (doc 18's Phase 7 item 4). It is the only thing that
+   * Doc 06's entry window (decision 320, doc 18's Phase 7 item 4). It is the only thing that
    * turns a real, valid, unused ticket away, so each case is proved rather than assumed.
    */
   describe('entry windows', () => {

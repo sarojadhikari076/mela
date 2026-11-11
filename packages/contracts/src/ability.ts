@@ -3,7 +3,7 @@ import { Ability, AbilityBuilder } from '@casl/ability';
 import { ORGANIZATION_ROLES, type OrganizationRole } from './organization.js';
 
 /**
- * What a member may do, as one table the API and the dashboard both read. Doc 14, decision 290.
+ * What a member may do, as one table the API and the dashboard both read. Doc 14, decision 294.
  *
  * `Ability`, not `createMongoAbility`: no rule here carries conditions, so the Mongo matcher is
  * never needed and tree-shakes out of the dashboard bundle. A rule's scope is not expressed here

@@ -51,9 +51,9 @@ export type SalesPlotProps = {
 /**
  * The plot, in a module of its own so that Recharts is a chunk the browser fetches when a chart is
  * on screen rather than part of the dashboard's first load. It is the heaviest dependency the
- * dashboard has, and it was in the first-load graph of the page every organiser lands on after
- * signing in; `sales-chart.tsx` loads this with `next/dynamic` behind the same skeleton the
- * component already showed while Recharts measured itself in the browser.
+ * dashboard has, and the page every organiser lands on after signing in has a chart on it;
+ * `sales-chart.tsx` loads this with `next/dynamic` behind the skeleton the chart shows anyway
+ * while Recharts measures itself in the browser.
  */
 export function SalesPlot({ data, metric, hasDrawn, onDrawn }: SalesPlotProps) {
   const gradientId = useId();

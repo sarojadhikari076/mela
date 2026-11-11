@@ -38,7 +38,7 @@ type ConfigurationRow = { label: string; value: string; valueClass?: string };
  *
  * **`min-w-0` on the cell and `break-all` on the release are both load-bearing.** A grid item's
  * minimum width is its content's, so a 40-character commit SHA -- which has nowhere to break --
- * made its cell wider than its column and drew straight over "Production" in the cell beside it.
+ * would make its cell wider than its column and draw over "Production" in the cell beside it.
  * The release is an identifier like the migration name under Services, so it wraps the same way.
  */
 function configuration(environment: PlatformSystem['environment']): ConfigurationRow[] {

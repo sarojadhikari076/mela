@@ -17,14 +17,14 @@ export type SectionHeaderProps = {
  * A section's title, its action, and a sentence under both.
  *
  * **The action belongs beside the title, not after the description.** The three of them in one
- * wrapping row reads well only while they fit, and a sentence like the one on Gates is three
- * lines wide on a phone -- so the row wrapped, and "Add gate" landed below the prose at the
- * start of its own line, a long way from the thing it adds to and lined up with nothing. A title
- * and an action are both short and always fit a row together at any width this dashboard is used
- * at; the prose is the part that wants the full width, and it reads better with it.
+ * wrapping row read well only while they fit, and a sentence like the one on Gates is three lines
+ * wide on a phone -- so the row would wrap and put "Add gate" below the prose, a long way from
+ * the thing it adds to and lined up with nothing. A title and an action are both short and always
+ * fit a row together at any width this dashboard is used at; the prose is the part that wants the
+ * full width, and it reads better with it.
  *
  * One component rather than a shape each place copies, so a card header, a panel and the capacity
- * page cannot drift apart again.
+ * page cannot drift apart.
  */
 export function SectionHeader({
   title,

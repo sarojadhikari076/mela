@@ -6,6 +6,10 @@ import type { LiveStatus } from '../../lib/browser/live-connection';
 
 import { useLiveStatus } from './live-provider';
 
+/**
+ * Below `sm` the dot stands alone, so its shape carries the state as well as its colour: filled
+ * only while live, a ring otherwise.
+ */
 const COPY: Record<LiveStatus, { label: string; detail: string; dot: string }> = {
   connecting: {
     label: 'Connecting',

@@ -11,8 +11,8 @@ import { shouldDraw } from './scene-support.js';
  *
  * - **Only an app that wants it pays for it.** It is reached at `@mela/ui/hero-field`
  *   rather than through the package's barrel, so three.js enters an app's build only where a
- *   page actually asks for a field. On the barrel it was emitted into the door app's output too,
- *   130 KB that an offline scanner at a gate can never use.
+ *   page actually asks for a field. On the barrel it would be emitted into the door app's output
+ *   too: 130 KB that an offline scanner at a gate can never use.
  * - **Nothing loads until it is on screen.** The scene and three.js are an `import()` behind an
  *   `IntersectionObserver`, so three.js is in a chunk of its own and a visitor who never reaches
  *   the hero never downloads it.

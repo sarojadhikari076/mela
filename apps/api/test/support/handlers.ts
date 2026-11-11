@@ -15,22 +15,22 @@ import { TicketPdfService } from '../../src/modules/ticketing/application/ticket
 import { TicketIssuer, TicketsRepository } from '../../src/modules/ticketing/index.js';
 
 /**
- * Doc 18's Phase 5, item 2.
+ * Doc 18's Phase 5, item 2, and doc 14, decision 333.
  *
  * **Why a handler is built by hand at all.** The email handlers live in the worker's modules, and
  * an integration test boots `HttpAppModule`, so `app.get(OrderPaidHandler)` has nothing to find.
- * Booting the worker instead would start its queue consumers alongside 52 other test files, which
+ * Booting the worker instead would start its queue consumers alongside every other test file, which
  * is the interference `support/database.ts` describes. So a test takes the real dependencies out
  * of the HTTP injector and assembles the handler itself, and `worker-app.test.ts` is what proves
  * the worker's own module wires the same thing — a provider missing there would otherwise only
- * show when the real worker failed to start.
+ * show when the real worker fails to start.
  */
 export const NO_REGISTRY = { on: () => undefined } as unknown as DomainEventRegistry;
 
 /**
  * The order-paid handler, with the sender you give it. Shared because it reaches ten providers
- * through `OrderEmailService`, and two files were carrying the same seventeen lines: a dependency
- * added to that service used to break both, identically, and now breaks one place.
+ * through `OrderEmailService`, so a dependency added to that service breaks one place rather than
+ * every file that builds the handler.
  */
 export function orderPaidHandler(
   app: INestApplicationContext,

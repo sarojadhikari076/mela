@@ -103,7 +103,7 @@ export class PublicEventsService {
         return { saleStatus: 'CANCELLED', fromPrice: null, categories: [], addOns: [] };
       }
 
-      // One snapshot serves the tickets, their prices and their options, which each read their own.
+      // One snapshot serves the tickets, their prices and their options, so each row is read once.
       const [catalog, categories] = await Promise.all([
         this.snapshots.of(id),
         this.categories.list(id),

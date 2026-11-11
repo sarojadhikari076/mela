@@ -28,7 +28,7 @@ export const Authenticated = () =>
 /**
  * Only a member of the `:orgId` organization whose role grants this action on this subject may
  * call the route. The grants are the `GRANTS` table in `packages/contracts`, which the dashboard
- * reads too, so a route and the button that calls it can't disagree (doc 14, decision 290).
+ * reads too, so a route and the button that calls it can't disagree (doc 14, decision 294).
  *
  * Which events a member may touch is not decided here. That is a per-request database read, so it
  * stays in `TenantContext` and in the tenant client's event scope.
@@ -54,7 +54,7 @@ export const AllowWhileSuspended = () => SetMetadata(SUSPENSION_KEY, true);
 
 /**
  * This route's `:eventId` may be the event's slug, as the dashboard's address for it is. Every
- * other route names an event by id: a slug there passed the event lookup and then reached a uuid
- * column, which answered 500.
+ * other route names an event by id, and `PolicyGuard` answers a slug there as a missing event
+ * rather than letting it reach a uuid column. Decision 420.
  */
 export const AcceptsEventSlug = () => SetMetadata(EVENT_SLUG_KEY, true);

@@ -148,7 +148,7 @@ export async function fillEvent(page: Page, name: string) {
  *
  * **Each pass waits for the footer to name a new step before asking for another Next.**
  * `isVisible` is a question about this instant and does not retry, so without the wait the loop
- * read the step it had just left, pressed Next a second time, and then sat for the whole test
+ * reads the step it has just left, presses Next a second time, and then sits for the whole test
  * timeout waiting for a button that the last step does not have.
  */
 export async function submitEvent(page: Page) {
@@ -194,9 +194,8 @@ export async function chooseFilter(page: Page, label: string, option: string) {
  * React's delegated listener at the root suppresses the browser's own navigation, and the Link
  * handler that should have taken its place does not exist yet. Nothing moves, and nothing retries.
  *
- * `data-hydrated` cannot close that window, because it reports the shell (see `untilHydrated`). In
- * the CI trace this helper was written from, the mark was set at 0.98s, the click went in at
- * 1.32s, and the row's own Link first prefetched — so first mounted — at 1.91s.
+ * `data-hydrated` cannot close that window, because it reports the shell (see `untilHydrated`):
+ * the mark can be set, and a click land, well before a row's own Link has mounted.
  */
 export async function followLink(page: Page, link: Locator) {
   const from = page.url();

@@ -146,11 +146,10 @@ const ZERO_OFFSET = /^GMT[+-]0(?::00)?$/;
  *
  * **Why the normalisation is here and not at a call site.** A date formatted on the server and
  * then formatted again in the browser has to produce the same characters, or React throws away
- * the tree and says so: one hydration mismatch per row of a table. That is what happened when the
- * event's Orders list moved into the query cache (doc 14, decision 339), and the browser suite
- * caught it — `31 Oct 2026, 13:44 GMT` against `31 Oct 2026, 13:44 GMT+0`. `format.spec.ts` and
- * `apps/web/src/lib/zone-names.spec.ts` assert the same strings in Node and in Chromium, so a
- * future divergence fails a test instead of a page.
+ * the tree and says so: one hydration mismatch per row of a table, such as `31 Oct 2026, 13:44 GMT`
+ * against `31 Oct 2026, 13:44 GMT+0` in the event's Orders list (doc 14, decisions 339 and 340).
+ * `format.spec.ts` and `apps/web/src/lib/zone-names.spec.ts` assert the same strings in Node and
+ * in Chromium, so a future divergence fails a test instead of a page.
  */
 function timeZoneName(value: Date | string, timeZone: string, locale: string): string {
   const parts = dateFormat(locale, { timeZone, timeZoneName: 'short' }).formatToParts(
