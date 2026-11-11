@@ -295,4 +295,20 @@ test.describe('in Nepali', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ne-NP');
   });
+
+  test('signed out, the sign-in page speaks the language this browser chose, errors too', async ({
+    page,
+    baseURL,
+  }) => {
+    await page.context().addCookies([{ name: 'mela_language', value: 'ne', url: baseURL ?? '' }]);
+    await page.goto('/sign-in');
+
+    await expect(page.getByRole('heading', { level: 1, name: 'फेरि स्वागत छ' })).toBeVisible();
+    // The shared schema writes English; the form says it in Nepali.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'साइन इन गर्नुहोस्' }).click();
+      await expect(page.getByText('मान्य इमेल ठेगाना हाल्नुहोस्')).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    await expect(page.getByText('आफ्नो पासवर्ड हाल्नुहोस्')).toBeVisible();
+  });
 });

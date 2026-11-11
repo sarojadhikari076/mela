@@ -9,6 +9,8 @@ import {
 import { organizationClient, twoFactorClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
+import en from '../../../messages/en.json';
+
 export const authClient = createAuthClient({
   // Empty, so Better Auth uses this app's own origin and Next proxies `/v1` to the API.
   baseURL: process.env.NEXT_PUBLIC_API_URL || undefined,
@@ -19,30 +21,8 @@ export const authClient = createAuthClient({
   plugins: [organizationClient(), twoFactorClient()],
 });
 
-const MESSAGES: AuthMessages = {
-  byCode: {
-    INVALID_EMAIL_OR_PASSWORD: "That email or password isn't right. Check them and try again.",
-    USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
-      'An account with this email already exists. Sign in instead.',
-    USER_ALREADY_EXISTS: 'An account with this email already exists. Sign in instead.',
-    INVALID_PASSWORD: "That password isn't right.",
-    INVALID_CODE: "That code isn't right. Codes change every 30 seconds, so try the newest one.",
-    INVALID_BACKUP_CODE: "That backup code isn't right, or it's been used.",
-    ACCOUNT_TEMPORARILY_LOCKED:
-      'Too many wrong codes, so this account is locked for 15 minutes. Then try again.',
-    INVALID_TWO_FACTOR_COOKIE: 'Your sign-in timed out. Sign in again.',
-    TOTP_ALREADY_ENABLED: 'Two-step verification is already on.',
-    SOCIAL_ACCOUNT_ALREADY_LINKED: 'That account is already connected to someone else.',
-    INVALID_TOKEN:
-      'This link has expired or been used. Ask for a new one, and use the newest email.',
-    PASSWORD_TOO_SHORT: 'Use at least 12 characters.',
-    PASSWORD_UNCHANGED: 'Choose a password you’re not using now.',
-    VALIDATION_FAILED: 'Check the form and try again.',
-    FAILED_TO_UNLINK_LAST_ACCOUNT: "This is your only way to sign in, so it can't be removed.",
-  },
-  unreachable: "We couldn't reach the server. Check your connection and try again.",
-  tooManyAttempts: 'Too many attempts. Wait a minute, then try again.',
-};
+/** Better Auth's refusals in English, for the callers not yet in the account's language (442). */
+const MESSAGES: AuthMessages = en.auth.errors;
 
 /** Runs a Better Auth call and returns its data, or what to tell the person. */
 export function runAuthCallFor<Data>(

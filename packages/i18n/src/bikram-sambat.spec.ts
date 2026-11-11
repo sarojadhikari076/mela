@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   bikramSambatFor,
+  formatDayMonthIn,
   formatEventDay,
   formatEventStart,
   formatEventWhen,
@@ -122,6 +123,14 @@ describe('formatEventDay and formatEventWhen', () => {
  * Our Nepali is written by hand so that a browser without Nepali data says the same thing. Node
  * has the full data, so it checks the hand against `Intl` every week for two years.
  */
+describe('formatDayMonthIn', () => {
+  it('gives a chart its day and month, in Nepali by our own words, by the zone asked', () => {
+    // 00:30 on the 4th in Kathmandu is still the 3rd in London.
+    expect(formatDayMonthIn('2027-07-03T18:45:00Z', { timeZone: 'Europe/London' })).toBe('3 Jul');
+    expect(formatDayMonthIn('2027-07-03T18:45:00Z', { ...NEPAL, language: 'ne' })).toBe('जुलाई ४');
+  });
+});
+
 describe('Nepali dates, against Intl', () => {
   const weeks = Array.from(
     { length: 104 },

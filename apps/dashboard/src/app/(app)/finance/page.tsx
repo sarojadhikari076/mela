@@ -3,6 +3,7 @@ import { Heading } from '@heroui/react';
 import { pageQuerySchema } from '@mela/contracts';
 import { formatCount, formatMoney } from '@mela/i18n';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { EventRevenueTable } from '../../../components/orders/event-revenue-table';
 import { FinanceDownload } from '../../../components/orders/finance-download';
@@ -87,7 +88,8 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
   );
   const start = (window.page - 1) * window.pageSize;
   const rows = ranked.slice(start, start + window.pageSize);
-  const period = describeRange(days);
+  const charts = await getTranslations('charts');
+  const period = describeRange(days, charts);
   const platformFee = {
     ...sales.gross,
     amountMinor: sales.gross.amountMinor - sales.organiserReceives.amountMinor,
@@ -123,7 +125,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
               {trend.previous && (
                 <TrendChip
                   current={trend.totals.gross.amountMinor}
-                  period="the period before"
+                  period={charts('trendPeriod')}
                   previous={trend.previous.gross.amountMinor}
                 />
               )}

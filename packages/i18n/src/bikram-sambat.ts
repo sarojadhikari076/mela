@@ -1,7 +1,18 @@
 import NepaliDate from 'nepali-date-converter';
 
-import { formatDateTime, formatLongDate, formatTime, timeZoneLabel } from './format.js';
-import { formatNepaliDay, formatNepaliTime, inNepaliDigits } from './nepali-dates.js';
+import {
+  formatDateTime,
+  formatDayMonth,
+  formatLongDate,
+  formatTime,
+  timeZoneLabel,
+} from './format.js';
+import {
+  formatNepaliDay,
+  formatNepaliDayMonth,
+  formatNepaliTime,
+  inNepaliDigits,
+} from './nepali-dates.js';
 
 /** Where Bikram Sambat is the calendar people date things by (decision 439). */
 export const NEPAL_TIME_ZONE = 'Asia/Kathmandu';
@@ -174,4 +185,14 @@ export function formatEventWhen(
       : formatDateTime(value, { timeZone });
 
   return withBikramSambat(when, value, { timeZone, language });
+}
+
+/** "3 Jul", or "जुलाई ३" in Nepali, for a chart's axis: the day alone, with no Bikram Sambat. */
+export function formatDayMonthIn(
+  value: Date | string,
+  { timeZone, language = 'en' }: ZoneArgs,
+): string {
+  return language === 'ne'
+    ? formatNepaliDayMonth(value, timeZone)
+    : formatDayMonth(value, { timeZone });
 }

@@ -4,6 +4,7 @@ import { needsTwoFactor, TWO_FACTOR_ROLES } from '@mela/contracts';
 import { Problem } from '@mela/ui';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { ConnectedAccountsPanel } from '../../../components/security/connected-accounts-panel';
 import { PasswordPanel } from '../../../components/security/password-panel';
@@ -35,7 +36,7 @@ export default async function SecurityPage({ searchParams }: SecurityPageProps) 
     user.twoFactor.enforced &&
     user.hasPassword &&
     memberships.some(({ role }) => TWO_FACTOR_ROLES.some((needed) => needed === role));
-  const providerError = providerErrorMessage(error);
+  const providerError = providerErrorMessage(error, await getTranslations('auth.provider'));
 
   return (
     <>

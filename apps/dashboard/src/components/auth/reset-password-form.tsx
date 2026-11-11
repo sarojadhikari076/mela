@@ -6,15 +6,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { PASSWORD_MIN_LENGTH, resetPasswordSchema, type ResetPasswordInput } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCallFor } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
 import { takeFragmentToken } from '../../lib/browser/fragment-token';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { TextLink } from '../../shared/text-link';
 
 const TOKEN_KEY = 'password-reset-token';
-const EXPIRED = 'This link has expired or been used. Ask for a new one, and use the newest email.';
+const RESOLVER = zodResolver(resetPasswordSchema);
 
 function clearToken() {
   try {
@@ -25,12 +28,15 @@ function clearToken() {
 }
 
 export function ResetPasswordForm() {
+  const t = useTranslations('auth.reset');
+  const hint = useTranslations('auth.signUp');
+  const { messages, runAuthCallFor } = useAuthCalls();
   const router = useRouter();
   /** Undefined until the browser has read the fragment, which the server never sees. */
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<ResetPasswordInput>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { password: '', confirmPassword: '' },
     mode: 'onTouched',
   });
@@ -70,17 +76,14 @@ export function ResetPasswordForm() {
     return <Spinner className="self-center" />;
   }
 
-  if (token === null || formError === EXPIRED) {
+  // Compared with the same words the call gave, so it holds in either language.
+  const expired = messages.byCode.INVALID_TOKEN;
+
+  if (token === null || formError === expired) {
     return (
       <div className="flex flex-col gap-4">
-        <Problem
-          message={
-            token === null
-              ? "This link isn't complete. Open it from the email again, or ask for a new one."
-              : EXPIRED
-          }
-        />
-        <TextLink href="/forgot-password">Send me a new link</TextLink>
+        <Problem message={token === null ? t('incomplete') : expired} />
+        <TextLink href="/forgot-password">{t('newLink')}</TextLink>
       </div>
     );
   }
@@ -96,20 +99,20 @@ export function ResetPasswordForm() {
       <FormTextField
         autoComplete="new-password"
         control={control}
-        description={`At least ${PASSWORD_MIN_LENGTH} characters.`}
-        label="New password"
+        description={hint('passwordHint', { count: PASSWORD_MIN_LENGTH })}
+        label={t('newPassword')}
         name="password"
         type="password"
       />
       <FormTextField
         autoComplete="new-password"
         control={control}
-        label="Type it again"
+        label={t('again')}
         name="confirmPassword"
         type="password"
       />
       <PendingButton icon={Key} fullWidth type="submit" isPending={formState.isSubmitting}>
-        Set new password
+        {t('submit')}
       </PendingButton>
     </Form>
   );

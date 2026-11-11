@@ -3,16 +3,16 @@ import { roleCan, type EventView, type SalesTrend } from '@mela/contracts';
 import {
   HOME_TIME_ZONE,
   formatCount,
-  formatDateTime,
-  formatLongDate,
+  formatEventDay,
+  formatEventWhen,
   formatMoney,
-  formatPlural,
 } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { useLocale, useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { describeCountdown, requestTime } from '../../lib/event-summary';
 import {
@@ -34,11 +34,12 @@ import {
 import { ActionLink } from '../../shared/action-link';
 import { AppLink } from '../../shared/app-link';
 import { ButtonLink } from '../../shared/button-link';
+import { describeChange } from '../../shared/charts/describe-change';
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
 import { SalesCurrencyNote } from '../../shared/charts/sales-currency-note';
 import { SalesPanel } from '../../shared/charts/sales-panel';
 import { Sparkline } from '../../shared/charts/sparkline';
-import { describeChange, TrendChip } from '../../shared/charts/trend-chip';
+import { TrendChip } from '../../shared/charts/trend-chip';
 import { EventArtwork } from '../../shared/event-artwork';
 import { Panel } from '../../shared/panel';
 import { PageHeader } from '../../shared/shell/page-header';
@@ -47,22 +48,31 @@ const WEEK = 7;
 const RECENT_ORDERS = 5;
 const UPCOMING_SHOWN = 3;
 
-/** Doc 04's five-second answer: how are sales, in one sentence. */
-function salesSentence({ totals, previous }: SalesTrend): string {
+type HomeWords = Awaited<ReturnType<typeof getTranslations<'home'>>>;
+
+/** Doc 04's five-second answer: how are sales, in one sentence, in the account's language. */
+function salesSentence({ totals, previous }: SalesTrend, t: HomeWords): string {
   if (totals.items === 0) {
-    return 'No sales this week yet';
+    return t('noSalesWeek');
   }
 
   const change = previous && describeChange(totals.items, previous.items);
-  const sold = `${formatPlural(totals.items, 'ticket')} sold this week`;
+  const sold = t('soldThisWeek', { count: totals.items });
 
-  return change ? `${sold}, ${change.isUp ? 'up' : 'down'} ${change.percent}` : sold;
+  return change
+    ? t('soldThisWeekChange', {
+        sold,
+        direction: change.isUp ? 'up' : 'down',
+        percent: change.percent,
+      })
+    : sold;
 }
 
 export type UpcomingEventProps = { event: EventView; now: number };
 
 function UpcomingEvent({ event, now }: UpcomingEventProps) {
-  const { label, value } = describeCountdown(event, now);
+  const language = useLocale();
+  const { label, value } = describeCountdown(event, now, useTranslations('countdown'));
 
   return (
     <li>
@@ -80,7 +90,7 @@ function UpcomingEvent({ event, now }: UpcomingEventProps) {
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium group-hover:underline">{event.name}</span>
           <span className="truncate text-xs text-muted">
-            {formatLongDate(event.startsAt, { timeZone: event.timezone })} · {event.city}
+            {formatEventDay(event.startsAt, { timeZone: event.timezone, language })} · {event.city}
           </span>
         </span>
         <span className="shrink-0 text-right text-xs text-muted">
@@ -105,6 +115,11 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
   const params = await searchParams;
   const attentionWords = await getTranslations('attention');
+  const t = await getTranslations('home');
+  const nav = await getTranslations('nav');
+  const notifications = await getTranslations('notifications');
+  const charts = await getTranslations('charts');
+  const language = await getLocale();
   const days = readSalesRange(params.days);
   const currency = readCurrency(params.currency);
   const [week, trend, recent, events, attention] = await Promise.all([
@@ -126,13 +141,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     .slice(0, UPCOMING_SHOWN);
   const canEdit = roleCan(organization.role, 'write', 'Event');
   const firstName = user?.name.split(/\s+/)[0] ?? '';
-  const period = describeRange(days);
+  const period = describeRange(days, charts);
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        description={`Welcome back, ${firstName}. You're managing ${organization.name}.`}
-        title={week ? salesSentence(week) : `Welcome, ${firstName}`}
+        description={t('welcomeBack', { name: firstName, organisation: organization.name })}
+        title={week ? salesSentence(week, t) : t('welcome', { name: firstName })}
       />
 
       {trend && <SalesCurrencyNote own={organization.currency} sold={trend.currencies} />}
@@ -140,13 +155,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       {trend && (
         <KpiGroup columns={3}>
           <Kpi
-            detail={rangeLabel(days)}
-            label="Revenue"
+            detail={rangeLabel(days, charts)}
+            label={t('revenue')}
             trend={
               trend.previous && (
                 <TrendChip
                   current={trend.totals.gross.amountMinor}
-                  period="the period before"
+                  period={charts('trendPeriod')}
                   previous={trend.previous.gross.amountMinor}
                 />
               )
@@ -156,13 +171,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             <Sparkline values={trend.points.map(({ gross }) => gross.amountMinor)} />
           </Kpi>
           <Kpi
-            detail={rangeLabel(days)}
-            label="Orders"
+            detail={rangeLabel(days, charts)}
+            label={t('orders')}
             trend={
               trend.previous && (
                 <TrendChip
                   current={trend.totals.orders}
-                  period="the period before"
+                  period={charts('trendPeriod')}
                   previous={trend.previous.orders}
                 />
               )
@@ -172,13 +187,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             <Sparkline values={trend.points.map(({ orders }) => orders)} />
           </Kpi>
           <Kpi
-            detail={rangeLabel(days)}
-            label="Tickets and items sold"
+            detail={rangeLabel(days, charts)}
+            label={t('itemsSold')}
             trend={
               trend.previous && (
                 <TrendChip
                   current={trend.totals.items}
-                  period="the period before"
+                  period={charts('trendPeriod')}
                   previous={trend.previous.items}
                 />
               )
@@ -194,16 +209,19 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         {trend && <SalesPanel period={period} trend={trend} />}
 
         <div className={`flex min-w-0 flex-col gap-6 ${trend ? '' : 'xl:col-span-3'}`}>
-          <Panel action={<ActionLink href="/events">All events</ActionLink>} title="Coming up">
+          <Panel
+            action={<ActionLink href="/events">{t('allEvents')}</ActionLink>}
+            title={t('comingUp')}
+          >
             {upcoming.length === 0 ? (
               <EmptyState
                 isPlain
-                action={canEdit && <ButtonLink href="/events/new">Create event</ButtonLink>}
+                action={canEdit && <ButtonLink href="/events/new">{nav('newEvent')}</ButtonLink>}
                 icon={Calendar}
                 size="sm"
-                title="Nothing on sale yet"
+                title={t('nothingOnSale')}
               >
-                Publish an event and it will appear here.
+                {t('publishHint')}
               </EmptyState>
             ) : (
               <ul className="flex flex-col gap-3">
@@ -215,7 +233,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           </Panel>
 
           {attention.length > 0 && (
-            <Panel title="Needs your attention">
+            <Panel title={notifications('heading')}>
               <ul className="flex flex-col gap-3">
                 {attention.slice(0, RECENT_ORDERS).map((item) => {
                   const Icon = ATTENTION_ICONS[item.kind];
@@ -247,12 +265,12 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
       {recent && (
         <Panel
-          action={recent.total > 0 && <ActionLink href="/orders">All orders</ActionLink>}
-          title="Latest orders"
+          action={recent.total > 0 && <ActionLink href="/orders">{t('allOrders')}</ActionLink>}
+          title={t('latestOrders')}
         >
           {recent.items.length === 0 ? (
-            <EmptyState isPlain icon={Receipt} size="sm" title="No orders yet">
-              Share an event’s link to start selling.
+            <EmptyState isPlain icon={Receipt} size="sm" title={t('noOrders')}>
+              {t('shareHint')}
             </EmptyState>
           ) : (
             <ul className="flex flex-col divide-y divide-separator">
@@ -271,7 +289,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                     <span className="shrink-0 text-right">
                       <span className="block text-sm tabular-nums">{formatMoney(total)}</span>
                       <span className="block text-xs text-muted">
-                        {formatDateTime(paidAt, { timeZone: HOME_TIME_ZONE })}
+                        {formatEventWhen(paidAt, { timeZone: HOME_TIME_ZONE, language })}
                       </span>
                     </span>
                   </NextLink>

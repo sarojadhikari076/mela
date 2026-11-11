@@ -1,4 +1,8 @@
 import { SALES_RANGES, SUPPORTED_CURRENCIES, type CurrencyCode } from '@mela/contracts';
+import type { useTranslations } from 'next-intl';
+
+/** The `charts` messages, from `useTranslations` or `getTranslations`, which type alike. */
+export type ChartWords = ReturnType<typeof useTranslations<'charts'>>;
 
 const DEFAULT_DAYS = 30;
 
@@ -14,12 +18,12 @@ export function readSalesRange(days: string | string[] | undefined): number | un
 }
 
 /** Finishes a sentence, such as "No sales in the last 30 days". */
-export function describeRange(days: number | undefined): string {
-  return days === undefined ? 'all time' : `the last ${String(days)} days`;
+export function describeRange(days: number | undefined, t: ChartWords): string {
+  return days === undefined ? t('periodAll') : t('periodDays', { count: days });
 }
 
-export function rangeLabel(days: number | undefined): string {
-  return days === undefined ? 'All time' : `Last ${String(days)} days`;
+export function rangeLabel(days: number | undefined, t: ChartWords): string {
+  return days === undefined ? t('allTime') : t('labelDays', { count: days });
 }
 
 /**

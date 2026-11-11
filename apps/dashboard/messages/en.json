@@ -32,7 +32,9 @@
     "close": "Close",
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
-    "askOwner": "Ask your organisation's owner if you need access."
+    "askOwner": "Ask your organisation's owner if you need access.",
+    "dashboardTitle": "Mela Dashboard",
+    "dashboardDescription": "Set up events, sell tickets and run the door."
   },
   "account": {
     "menu": "Account menu",
@@ -104,5 +106,165 @@
       "placeholder": "Choose an event",
       "new": "New event"
     }
+  },
+  "validation": {
+    "email": "Enter a valid email address",
+    "password": "Enter your password",
+    "currentPassword": "Enter your current password",
+    "name": "Enter your name",
+    "passwordShort": "Use at least 12 characters",
+    "passwordLong": "Use 128 characters or fewer",
+    "nameLong": "Use 100 characters or fewer",
+    "passwordsDiffer": "The passwords don't match",
+    "passwordUnchanged": "Choose a password you’re not using now",
+    "backupCode": "Enter one of your backup codes, like abcde-12345"
+  },
+  "auth": {
+    "signIn": {
+      "metaTitle": "Sign in",
+      "heading": "Welcome back",
+      "lead": "Sign in to manage your events and ticket sales.",
+      "resetDone": "Your password was changed, and every device was signed out. Sign in with the new one.",
+      "newToMela": "New to Mela? <link>Create an account</link>",
+      "email": "Email",
+      "password": "Password",
+      "forgot": "Forgot password?",
+      "submit": "Sign in"
+    },
+    "signUp": {
+      "metaTitle": "Create your account",
+      "heading": "Create your account",
+      "lead": "Set up events and start selling tickets.",
+      "haveAccount": "Already have an account? <link>Sign in</link>",
+      "name": "Your name",
+      "passwordHint": "At least {count, number, count} characters.",
+      "submit": "Create account"
+    },
+    "forgot": {
+      "metaTitle": "Forgot your password",
+      "heading": "Forgot your password?",
+      "lead": "Enter your email, and we’ll send you a link to choose a new one.",
+      "remembered": "Remembered it? <link>Sign in</link>",
+      "submit": "Send reset link",
+      "sentTitle": "Check your email",
+      "sentBody": "If {email} has a Mela account, a link to choose a new password is on its way. It works once, for 30 minutes. Nothing there? Check spam, or try again in a minute."
+    },
+    "reset": {
+      "metaTitle": "Choose a new password",
+      "heading": "Choose a new password",
+      "lead": "This signs you out on every device, so anyone else using your account is out too.",
+      "incomplete": "This link isn't complete. Open it from the email again, or ask for a new one.",
+      "newLink": "Send me a new link",
+      "newPassword": "New password",
+      "again": "Type it again",
+      "submit": "Set new password"
+    },
+    "verify": {
+      "metaTitle": "Two-step verification",
+      "heading": "Two-step verification",
+      "lead": "Open your authenticator app and enter the code for Mela.",
+      "appCode": "Code from your authenticator app",
+      "trust": "Don’t ask again on this device for 30 days",
+      "backupCode": "Backup code",
+      "backupHint": "Each one works once. You saved them when you set this up.",
+      "useBackup": "Use backup code",
+      "useApp": "Use the code from my app",
+      "signInAgain": "Sign in again",
+      "submit": "Verify and sign in",
+      "lostPhone": "Lost your phone? Use a backup code"
+    },
+    "social": {
+      "continueWith": "Continue with {provider}",
+      "signUpWith": "Sign up with {provider}",
+      "orEmail": "or with your email"
+    },
+    "errors": {
+      "byCode": {
+        "INVALID_EMAIL_OR_PASSWORD": "That email or password isn't right. Check them and try again.",
+        "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account with this email already exists. Sign in instead.",
+        "USER_ALREADY_EXISTS": "An account with this email already exists. Sign in instead.",
+        "INVALID_PASSWORD": "That password isn't right.",
+        "INVALID_CODE": "That code isn't right. Codes change every 30 seconds, so try the newest one.",
+        "INVALID_BACKUP_CODE": "That backup code isn't right, or it's been used.",
+        "ACCOUNT_TEMPORARILY_LOCKED": "Too many wrong codes, so this account is locked for 15 minutes. Then try again.",
+        "INVALID_TWO_FACTOR_COOKIE": "Your sign-in timed out. Sign in again.",
+        "TOTP_ALREADY_ENABLED": "Two-step verification is already on.",
+        "SOCIAL_ACCOUNT_ALREADY_LINKED": "That account is already connected to someone else.",
+        "INVALID_TOKEN": "This link has expired or been used. Ask for a new one, and use the newest email.",
+        "PASSWORD_TOO_SHORT": "Use at least 12 characters.",
+        "PASSWORD_UNCHANGED": "Choose a password you’re not using now.",
+        "VALIDATION_FAILED": "Check the form and try again.",
+        "FAILED_TO_UNLINK_LAST_ACCOUNT": "This is your only way to sign in, so it can't be removed."
+      },
+      "unreachable": "We couldn't reach the server. Check your connection and try again.",
+      "tooManyAttempts": "Too many attempts. Wait a minute, then try again."
+    },
+    "provider": {
+      "account_not_linked": "An account with this email already uses a password. Sign in with it, then connect this provider under Security.",
+      "email_does_not_match": "That account's email doesn't match yours. Choose the one with the same email address.",
+      "account_already_linked_to_different_user": "That account is already connected to someone else on Mela.",
+      "access_denied": "Sign-in was cancelled, so nothing changed.",
+      "state_not_found": "That sign-in took too long, or started in another tab. Try again.",
+      "state_mismatch": "That sign-in took too long, or started in another tab. Try again.",
+      "failed": "We couldn't sign you in with that account. Try again, or use your email."
+    }
+  },
+  "charts": {
+    "salesOverTime": "Sales over time",
+    "sales": "Sales",
+    "noSales": "No sales in {period}",
+    "noSalesHint": "Sales will chart here as they come in.",
+    "dateRange": "Date range",
+    "days": "{count, number, count} days",
+    "allTime": "All time",
+    "currency": "Currency",
+    "measure": "Measure",
+    "caption": "{measure} by day. Quiet days are left out.",
+    "metrics": {
+      "gross": "Revenue",
+      "orders": "Orders",
+      "items": "Sold",
+      "platformFee": "Our fees"
+    },
+    "trend": "{direction, select, up {Up} other {Down}} {percent} on {period}",
+    "trendPeriod": "the period before",
+    "periodAll": "all time",
+    "periodDays": "the last {count, number, count} days",
+    "labelDays": "Last {count, number, count} days",
+    "currencyNoteTitle": "Your sales so far are in {currencies}",
+    "currencyNoteBody": "New events sell in {currency}, your organisation’s currency. Their sales will show here beside these, never converted.",
+    "and": " and ",
+    "byDay": "{measure} by day"
+  },
+  "currencies": {
+    "GBP": "Pounds sterling (GBP)",
+    "AUD": "Australian dollars (AUD)",
+    "NPR": "Nepali rupees (NPR)"
+  },
+  "countdown": {
+    "finished": "Finished",
+    "ended": "Ended",
+    "happening": "Happening",
+    "now": "Now",
+    "startsIn": "Starts in",
+    "days": "{count, plural, one {{count, number, count} day} other {{count, number, count} days}}"
+  },
+  "home": {
+    "noSalesWeek": "No sales this week yet",
+    "soldThisWeek": "{count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}} sold this week",
+    "soldThisWeekChange": "{sold}, {direction, select, up {up} other {down}} {percent}",
+    "welcome": "Welcome, {name}",
+    "welcomeBack": "Welcome back, {name}. You're managing {organisation}.",
+    "revenue": "Revenue",
+    "orders": "Orders",
+    "itemsSold": "Tickets and items sold",
+    "allEvents": "All events",
+    "comingUp": "Coming up",
+    "nothingOnSale": "Nothing on sale yet",
+    "publishHint": "Publish an event and it will appear here.",
+    "allOrders": "All orders",
+    "latestOrders": "Latest orders",
+    "noOrders": "No orders yet",
+    "shareHint": "Share an event’s link to start selling."
   }
 }

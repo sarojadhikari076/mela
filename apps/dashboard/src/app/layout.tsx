@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { Archivo, Inter, Noto_Sans_Devanagari } from 'next/font/google';
 import { headers } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
 
@@ -28,12 +28,16 @@ const displayFont = Archivo({
   variable: '--font-display-face',
 });
 
-export const metadata: Metadata = {
-  title: 'Mela Dashboard',
-  description: 'Set up events, sell tickets and run the door.',
-  applicationName: 'Mela',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('nav');
+
+  return {
+    title: t('dashboardTitle'),
+    description: t('dashboardDescription'),
+    applicationName: 'Mela',
+    robots: { index: false, follow: false },
+  };
+}
 
 export type RootLayoutProps = { children: ReactNode };
 

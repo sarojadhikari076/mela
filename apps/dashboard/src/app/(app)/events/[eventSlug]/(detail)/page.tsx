@@ -4,6 +4,7 @@ import { roleCan } from '@mela/contracts';
 import { formatDateTime, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Metadata, Route } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { EventAttentionPanel } from '../../../../../components/events/event-attention-panel';
 import { EventDetailsPanel } from '../../../../../components/events/event-details-panel';
@@ -67,7 +68,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const rows = capacityRows(pools, live);
   const headline = headlineCapacity(rows, pools.length > 0);
   const onSale = live.filter(({ salesState }) => salesState === 'ON_SALE').length;
-  const countdown = describeCountdown(event, now);
+  const countdown = describeCountdown(event, now, await getTranslations('countdown'));
   const milestones = comingUp(event, live, now);
   // A failed publish has its own notice above, with what to do about it.
   const alerts = attention.filter(
@@ -79,7 +80,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const soldByTicket = sales
     ? new Map(sales.byTicket.map(({ ticketTypeId, sold }) => [ticketTypeId, sold]))
     : null;
-  const period = describeRange(days);
+  const period = describeRange(days, await getTranslations('charts'));
 
   return (
     <div className="flex flex-col gap-6">

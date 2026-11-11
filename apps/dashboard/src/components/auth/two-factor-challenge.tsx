@@ -7,19 +7,24 @@ import { backupCodeSchema, type BackupCodeInput } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { CodeInput } from '../../shared/forms/code-input';
 import { TextLink } from '../../shared/text-link';
 
-const TIMED_OUT = 'Your sign-in timed out. Sign in again.';
+const RESOLVER = zodResolver(backupCodeSchema);
 
 export type TwoFactorChallengeProps = { next: Route };
 
 /** The second step of signing in. Better Auth holds the half-finished sign-in in a cookie. */
 export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
+  const t = useTranslations('auth.verify');
+  const { messages, runAuthCall } = useAuthCalls();
   const router = useRouter();
   const [mode, setMode] = useState<'app' | 'backup'>('app');
   const [code, setCode] = useState('');
@@ -27,7 +32,7 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
   const [isVerifying, setIsVerifying] = useState(false);
   const [trustDevice, setTrustDevice] = useState(false);
   const backup = useForm<BackupCodeInput>({
-    resolver: zodResolver(backupCodeSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { code: '' },
     mode: 'onTouched',
   });
@@ -61,12 +66,13 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
         <Checkbox.Control>
           <Checkbox.Indicator />
         </Checkbox.Control>
-        <Label>Don’t ask again on this device for 30 days</Label>
+        <Label>{t('trust')}</Label>
       </Checkbox.Content>
     </Checkbox>
   );
 
-  const timedOut = error === TIMED_OUT;
+  // Compared with the same words the call gave, so it holds in either language.
+  const timedOut = error === messages.byCode.INVALID_TWO_FACTOR_COOKIE;
 
   if (mode === 'backup') {
     return (
@@ -83,13 +89,13 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
         <FormTextField
           autoComplete="one-time-code"
           control={backup.control}
-          description="Each one works once. You saved them when you set this up."
-          label="Backup code"
+          description={t('backupHint')}
+          label={t('backupCode')}
           name="code"
         />
         {trust}
         <PendingButton icon={Key} fullWidth isPending={isVerifying} type="submit">
-          Use backup code
+          {t('useBackup')}
         </PendingButton>
         <Button
           variant="ghost"
@@ -97,7 +103,7 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
             setMode('app');
           }}
         >
-          Use the code from my app
+          {t('useApp')}
         </Button>
       </Form>
     );
@@ -116,6 +122,7 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
       ) : (
         <CodeInput
           error={error}
+          label={t('appCode')}
           isDisabled={isVerifying}
           value={code}
           onChange={(value) => {
@@ -129,7 +136,7 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
         />
       )}
       {timedOut ? (
-        <TextLink href="/sign-in">Sign in again</TextLink>
+        <TextLink href="/sign-in">{t('signInAgain')}</TextLink>
       ) : (
         <>
           {trust}
@@ -141,7 +148,7 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
                 ) : (
                   <ArrowRightToSquare aria-hidden />
                 )}
-                Verify and sign in
+                {t('submit')}
               </>
             )}
           </Button>
@@ -151,7 +158,7 @@ export function TwoFactorChallenge({ next }: TwoFactorChallengeProps) {
               setMode('backup');
             }}
           >
-            Lost your phone? Use a backup code
+            {t('lostPhone')}
           </Button>
         </>
       )}

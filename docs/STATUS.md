@@ -12,12 +12,11 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**Doc 12's Phase N, Nepal and Nepalis abroad, is being built**, one slice at a time, at the
-owner's request (426 to 442). **Committed:** one currency per event (430); totals per currency
-(431); fees, limits and formatting per currency, NPR in lakh and crore (432); an organisation's
-currency (433); a payment-provider seam (434); every screen in its currency (435); Khalti (436);
-eSewa beside it (437); BS dates (439); buying in Nepali (440), and its emails and PDF (441); the
-dashboard's language on the account, with its shared frame in Nepali (442, slice 9c part 1).
+**Doc 12's Phase N, Nepal and Nepalis abroad, is being built**, a slice at a time (426 to 443).
+**Committed:** a currency per event (430); totals per currency (431); fees, limits and NPR's lakh
+and crore (432); an organisation's currency (433); a provider seam (434); every screen in its
+currency (435); Khalti (436); eSewa (437); BS dates (439); buying in Nepali (440), its emails and
+PDF (441); the dashboard's language on the account, frame, sign-in and Home in Nepali (442, 443).
 The quality pass below is paused with doc 20's list open. **Pushed through 425; 426 on are not.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
@@ -37,12 +36,13 @@ The quality pass below is paused with doc 20's list open. **Pushed through 425; 
   announced, every response has the headers, the door opens offline from its first visit.
 - **Comments (425).** About 300 now say what must stay true; more than 20 were false.
 
-**Every file has been read; what is not fixed is in doc 20's "Found by the whole-repository pass".**
+**What the whole-repository pass left unfixed is in doc 20.**
 
 ## Next step
 
-**Phase N's slice 9c, part 2: the dashboard's pages in Nepali**, area by area (442): sign-in and
-sign-up, home and events, then the rest. **Full gate once 9c is done.** Slice 7 waits (438).
+**Phase N's slice 9c, part 3: lists and the events area in Nepali** (442, 443): the shared list
+toolbar and table, then events, tickets, orders, the rest. **Full gate once 9c is done.** Slice
+7 waits for NCHL test accounts and a QR network (438, doc 20).
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: `issues.spec.ts`, an AU Stripe account in test mode (doc 16), **the oversell
@@ -74,6 +74,6 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Phase N slices 1 to 6, 9a, 9b, 9c part 1: currencies, wallets, BS, Nepali. 430-442.
+- Phase N slices 1 to 6, 9a, 9b, 9c parts 1-2: currencies, wallets, BS, Nepali. 430-443.
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
 - Whole-repository pass: keys, rate limits, payments, query budgets, splits, focus, headers. 413-425.

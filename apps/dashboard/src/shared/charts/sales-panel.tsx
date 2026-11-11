@@ -1,6 +1,7 @@
 import { ChartAreaStacked } from '@gravity-ui/icons';
 import type { CurrencyCode } from '@mela/contracts';
 import { EmptyState } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 import { ListScope } from '../data/list-scope';
 import { Panel } from '../panel';
@@ -24,18 +25,20 @@ export type SalesPanelProps = {
 
 /** Sales over the chosen range, with the range's tabs, on the home page and an event's page. */
 export function SalesPanel({ trend, period, description, className }: SalesPanelProps) {
+  const t = useTranslations('charts');
+
   return (
-    <section aria-label="Sales over time" className="min-w-0 xl:col-span-2">
+    <section aria-label={t('salesOverTime')} className="min-w-0 xl:col-span-2">
       <ListScope>
         <Panel
           action={<SalesControls currencies={trend.currencies} currency={trend.currency} />}
           className={className}
           description={description}
-          title="Sales"
+          title={t('sales')}
         >
           {trend.totals.orders === 0 ? (
-            <EmptyState isPlain icon={ChartAreaStacked} title={`No sales in ${period}`}>
-              Sales will chart here as they come in.
+            <EmptyState isPlain icon={ChartAreaStacked} title={t('noSales', { period })}>
+              {t('noSalesHint')}
             </EmptyState>
           ) : (
             <SalesChart currency={trend.currency} points={trend.points} />

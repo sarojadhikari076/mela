@@ -12,17 +12,24 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { forgotPasswordSchema, type ForgotPasswordInput } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { useResolver } from '../../lib/browser/use-resolver';
 
 /** Says the same for every address, so it can't be used to find out who has an account. */
+const RESOLVER = zodResolver(forgotPasswordSchema);
+
 export function ForgotPasswordForm() {
+  const t = useTranslations('auth');
+  const { runAuthCall } = useAuthCalls();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<ForgotPasswordInput>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { email: '' },
     mode: 'onTouched',
   });
@@ -50,11 +57,8 @@ export function ForgotPasswordForm() {
       <AlertRoot status="success">
         <AlertIndicator />
         <AlertContent>
-          <AlertTitle>Check your email</AlertTitle>
-          <AlertDescription>
-            If {sentTo} has a Mela account, a link to choose a new password is on its way. It works
-            once, for 30 minutes. Nothing there? Check spam, or try again in a minute.
-          </AlertDescription>
+          <AlertTitle>{t('forgot.sentTitle')}</AlertTitle>
+          <AlertDescription>{t('forgot.sentBody', { email: sentTo })}</AlertDescription>
         </AlertContent>
       </AlertRoot>
     );
@@ -71,12 +75,12 @@ export function ForgotPasswordForm() {
       <FormTextField
         control={control}
         name="email"
-        label="Email"
+        label={t('signIn.email')}
         type="email"
         autoComplete="email"
       />
       <PendingButton icon={Envelope} fullWidth type="submit" isPending={formState.isSubmitting}>
-        Send reset link
+        {t('forgot.submit')}
       </PendingButton>
     </Form>
   );

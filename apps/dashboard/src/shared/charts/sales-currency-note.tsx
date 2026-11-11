@@ -1,5 +1,6 @@
 import { Alert } from '@heroui/react';
-import { CURRENCY_NAMES, type CurrencyCode } from '@mela/contracts';
+import type { CurrencyCode } from '@mela/contracts';
+import { useTranslations } from 'next-intl';
 
 export type SalesCurrencyNoteProps = {
   /** The organisation's own, which its new events sell in (decision 433). */
@@ -14,22 +15,22 @@ export type SalesCurrencyNoteProps = {
  * converted (decision 431). Without this the figures read as a setting that didn't take.
  */
 export function SalesCurrencyNote({ own, sold }: SalesCurrencyNoteProps) {
+  const t = useTranslations('charts');
+  const names = useTranslations('currencies');
+
   if (sold.length === 0 || sold.includes(own)) {
     return null;
   }
 
-  const soldIn = sold.map((code) => CURRENCY_NAMES[code]).join(' and ');
+  const soldIn = sold.map((code) => names(code)).join(t('and'));
 
   return (
     // Neutral, not the accent: an organiser's accent can be red, and this is not a problem.
     <Alert>
       <Alert.Indicator />
       <Alert.Content>
-        <Alert.Title>Your sales so far are in {soldIn}</Alert.Title>
-        <Alert.Description>
-          New events sell in {CURRENCY_NAMES[own]}, your organisation’s currency. Their sales will
-          show here beside these, never converted.
-        </Alert.Description>
+        <Alert.Title>{t('currencyNoteTitle', { currencies: soldIn })}</Alert.Title>
+        <Alert.Description>{t('currencyNoteBody', { currency: names(own) })}</Alert.Description>
       </Alert.Content>
     </Alert>
   );

@@ -2,6 +2,7 @@
 
 import type { CurrencyCode } from '@mela/contracts';
 import { Segmented } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 
 import { useList } from '../data/list-scope';
 
@@ -18,6 +19,7 @@ export type CurrencyTabsProps = {
  * and the choice lives there like the range, so a chart can be shared as it's seen.
  */
 export function CurrencyTabs({ currency, currencies }: CurrencyTabsProps) {
+  const t = useTranslations('charts');
   const { change } = useList();
 
   if (currencies.length < 2) {
@@ -26,7 +28,7 @@ export function CurrencyTabs({ currency, currencies }: CurrencyTabsProps) {
 
   return (
     <Segmented
-      label="Currency"
+      label={t('currency')}
       options={currencies.map((code) => ({ id: code, label: code }))}
       value={currency}
       onChange={(next) => {

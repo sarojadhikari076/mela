@@ -4,10 +4,12 @@ import { Button, Separator, Spinner } from '@heroui/react';
 import type { SignInMethods, SocialProvider } from '@mela/contracts';
 import { Problem } from '@mela/ui';
 import type { Route } from 'next';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { nextQuery } from '../lib/auth-params';
-import { authClient, runAuthCall } from '../lib/browser/auth-client';
+import { authClient } from '../lib/browser/auth-client';
+import { useAuthCalls } from '../lib/browser/use-auth-calls';
 
 /** Google's mark in its own colours, which its guidelines ask for. */
 export function GoogleMark() {
@@ -49,14 +51,17 @@ const MARKS: Record<SocialProvider, () => React.JSX.Element> = {
 export type SocialSignInProps = {
   methods: SignInMethods;
   next: Route;
-  verb?: string;
+  /** What the buttons say: "Continue with Google", or "Sign up with Google" on the sign-up page. */
+  action?: 'continue' | 'signUp';
 };
 
 /**
  * Sends the browser to the provider, through the API. It comes back to `next` signed in, or to
  * the sign-in page with `?error=`. Both are absolute, because the API is on another origin.
  */
-export function SocialSignIn({ methods, next, verb = 'Continue' }: SocialSignInProps) {
+export function SocialSignIn({ methods, next, action = 'continue' }: SocialSignInProps) {
+  const t = useTranslations('auth.social');
+  const { runAuthCall } = useAuthCalls();
   const [pending, setPending] = useState<SocialProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
   const providers = (['google', 'apple'] as const).filter((provider) => methods[provider]);
@@ -105,7 +110,9 @@ export function SocialSignIn({ methods, next, verb = 'Continue' }: SocialSignInP
               {({ isPending }) => (
                 <>
                   {isPending ? <Spinner color="current" size="sm" /> : <Mark />}
-                  {verb} with {PROVIDER_LABELS[provider]}
+                  {t(action === 'signUp' ? 'signUpWith' : 'continueWith', {
+                    provider: PROVIDER_LABELS[provider],
+                  })}
                 </>
               )}
             </Button>
@@ -114,7 +121,7 @@ export function SocialSignIn({ methods, next, verb = 'Continue' }: SocialSignInP
       </div>
       <div className="flex items-center gap-3 text-xs text-muted">
         <Separator className="flex-1" />
-        or with your email
+        {t('orEmail')}
         <Separator className="flex-1" />
       </div>
     </div>

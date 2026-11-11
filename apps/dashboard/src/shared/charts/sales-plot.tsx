@@ -1,6 +1,7 @@
 'use client';
 
 import { DURATION } from '@mela/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
 import {
   Area,
@@ -28,6 +29,8 @@ function ChartTooltip({
   metric,
   currency,
 }: TooltipBody & { metric: Metric; currency: string }) {
+  const language = useLocale();
+
   const point = payload?.[0];
 
   if (!active || !point) {
@@ -39,7 +42,7 @@ function ChartTooltip({
       <span className="text-sm font-semibold tabular-nums">
         {METRICS[metric].format(Number(point.value ?? 0), currency)}
       </span>
-      <span className="text-xs text-muted">{dayLabel(point.payload?.date ?? '')}</span>
+      <span className="text-xs text-muted">{dayLabel(point.payload?.date ?? '', language)}</span>
     </div>
   );
 }
@@ -62,14 +65,16 @@ export type SalesPlotProps = {
  */
 export function SalesPlot({ data, metric, currency, hasDrawn, onDrawn }: SalesPlotProps) {
   const gradientId = useId();
-  const { tick, label } = METRICS[metric];
+  const t = useTranslations('charts');
+  const language = useLocale();
+  const { tick } = METRICS[metric];
 
   return (
     <ResponsiveContainer height="100%" width="100%">
       <AreaChart
         data={[...data]}
         margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-        title={`${label} by day`}
+        title={t('byDay', { measure: t(`metrics.${metric}`) })}
       >
         <defs>
           <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
@@ -84,7 +89,7 @@ export function SalesPlot({ data, metric, currency, hasDrawn, onDrawn }: SalesPl
           interval="preserveStartEnd"
           minTickGap={MIN_TICK_GAP}
           tick={{ fill: 'var(--muted)', fontSize: 12 }}
-          tickFormatter={dayLabel}
+          tickFormatter={(date: string) => dayLabel(date, language)}
           tickLine={false}
           tickMargin={8}
         />

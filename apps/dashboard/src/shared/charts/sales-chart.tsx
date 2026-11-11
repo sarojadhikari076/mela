@@ -3,6 +3,7 @@
 import { Skeleton } from '@heroui/react';
 import { Segmented } from '@mela/ui';
 import dynamic from 'next/dynamic';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import {
@@ -38,6 +39,8 @@ export type SalesChartProps = {
 };
 
 export function SalesChart({ points, currency, measures = ORGANISER_METRICS }: SalesChartProps) {
+  const t = useTranslations('charts');
+  const language = useLocale();
   const [metric, setMetric] = useState<Metric>('gross');
   /*
    * The area draws itself once, when the reader first sees it, and never again.
@@ -50,14 +53,14 @@ export function SalesChart({ points, currency, measures = ORGANISER_METRICS }: S
    * anything: this is the shape of your sales.
    */
   const [hasDrawn, setHasDrawn] = useState(false);
-  const { read, label } = METRICS[metric];
+  const { read } = METRICS[metric];
   const data = points.map((point) => ({ date: point.date, value: read(point) }));
 
   return (
     <div className="flex flex-col gap-3">
       <Segmented
-        label="Measure"
-        options={measures.map((id) => ({ id, label: METRICS[id].label }))}
+        label={t('measure')}
+        options={measures.map((id) => ({ id, label: t(`metrics.${id}`) }))}
         value={metric}
         onChange={(next) => {
           setMetric(next as Metric);
@@ -84,13 +87,13 @@ export function SalesChart({ points, currency, measures = ORGANISER_METRICS }: S
       */}
       <div className="sr-only">
         <table>
-          <caption>{label} by day. Quiet days are left out.</caption>
+          <caption>{t('caption', { measure: t(`metrics.${metric}`) })}</caption>
           <tbody>
             {data
               .filter(({ value }) => value > 0)
               .map(({ date, value }) => (
                 <tr key={date}>
-                  <th scope="row">{dayLabel(date)}</th>
+                  <th scope="row">{dayLabel(date, language)}</th>
                   <td>{METRICS[metric].format(value, currency)}</td>
                 </tr>
               ))}

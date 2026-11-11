@@ -1,5 +1,9 @@
 import type { EventView, PoolView, TicketSalesState, TicketTypeView } from '@mela/contracts';
 import { formatDateTime } from '@mela/i18n';
+import type { useTranslations } from 'next-intl';
+
+/** The `countdown` messages, from `useTranslations` or `getTranslations`, which type alike. */
+export type CountdownWords = ReturnType<typeof useTranslations<'countdown'>>;
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
 const COMING_UP_LIMIT = 5;
@@ -86,23 +90,21 @@ export const requestTime = (): number => Date.now();
 export function describeCountdown(
   { startsAt, endsAt }: Pick<EventView, 'startsAt' | 'endsAt'>,
   now: number,
+  t: CountdownWords,
 ) {
   const start = Date.parse(startsAt);
 
   if (now >= Date.parse(endsAt)) {
-    return { label: 'Finished', value: 'Ended' };
+    return { label: t('finished'), value: t('ended') };
   }
 
   if (now >= start) {
-    return { label: 'Happening', value: 'Now' };
+    return { label: t('happening'), value: t('now') };
   }
 
   const days = Math.ceil((start - now) / DAY_MS);
 
-  return {
-    label: 'Starts in',
-    value: `${days.toLocaleString('en-GB')} ${days === 1 ? 'day' : 'days'}`,
-  };
+  return { label: t('startsIn'), value: t('days', { count: days }) };
 }
 
 /** What happens next without anyone acting. Undated releases depend on sales, so they're left out. */

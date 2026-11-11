@@ -17,6 +17,7 @@ export {
   messageFormats,
   NUMBERING_SYSTEMS,
   bikramSambatFor,
+  formatDayMonthIn,
   formatEventDay,
   formatEventStart,
   formatEventWhen,

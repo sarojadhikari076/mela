@@ -72,6 +72,13 @@ export function formatNepaliDay(value: Date | string, timeZone: string): string 
   return `${inNepaliDigits(year)} ${MONTHS[month - 1] ?? ''} ${inNepaliDigits(day)}, ${WEEKDAYS[weekday] ?? ''}`;
 }
 
+/** "मार्च २०", for a chart's axis or a short list, where the year goes without saying. */
+export function formatNepaliDayMonth(value: Date | string, timeZone: string): string {
+  const { month, day } = partsIn(value, timeZone);
+
+  return `${MONTHS[month - 1] ?? ''} ${inNepaliDigits(day)}`;
+}
+
 /** "१८:००", on the 24-hour clock, as Nepal writes it. */
 export function formatNepaliTime(value: Date | string, timeZone: string): string {
   const { hour, minute } = partsIn(value, timeZone);

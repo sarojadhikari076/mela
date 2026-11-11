@@ -42,6 +42,8 @@ catalog:
   next-intl: 4.14.10
   # next-intl's core, for the emails, outside React's tree: the same messages and ICU format.
   use-intl: 4.14.10
+  # The ICU parser next-intl itself uses, at its version: the translation check reads messages with it.
+  '@formatjs/icu-messageformat-parser': 3.5.18
   react: 19.3.1
   react-dom: 19.3.1
   '@types/react': 19.3.0

@@ -1,5 +1,9 @@
+import { useTranslations } from 'next-intl';
+
 import { PageBreadcrumbs } from '../../../shared/shell/page-breadcrumbs';
 
 export default function HomeCrumbs() {
-  return <PageBreadcrumbs items={[{ label: 'Home' }]} />;
+  const t = useTranslations('nav');
+
+  return <PageBreadcrumbs items={[{ label: t('home') }]} />;
 }

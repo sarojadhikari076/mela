@@ -7,20 +7,27 @@ import { signInSchema, type SignInInput } from '@mela/contracts';
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { nextQuery } from '../../lib/auth-params';
-import { authClient, runAuthCallFor } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { useResolver } from '../../lib/browser/use-resolver';
 import { TextLink } from '../../shared/text-link';
 
 export type SignInFormProps = { next?: Route };
 
+const RESOLVER = zodResolver(signInSchema);
+
 export function SignInForm({ next = '/' }: SignInFormProps) {
+  const t = useTranslations('auth.signIn');
+  const { runAuthCallFor } = useAuthCalls();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<SignInInput>({
-    resolver: zodResolver(signInSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { email: '', password: '' },
     mode: 'onTouched',
   });
@@ -57,14 +64,14 @@ export function SignInForm({ next = '/' }: SignInFormProps) {
       <FormTextField
         control={control}
         name="email"
-        label="Email"
+        label={t('email')}
         type="email"
         autoComplete="email"
       />
       <FormTextField
         control={control}
         name="password"
-        label="Password"
+        label={t('password')}
         type="password"
         autoComplete="current-password"
       />
@@ -72,7 +79,7 @@ export function SignInForm({ next = '/' }: SignInFormProps) {
         className="-mt-2 self-end text-sm text-muted hover:text-foreground"
         href="/forgot-password"
       >
-        Forgot password?
+        {t('forgot')}
       </TextLink>
 
       <PendingButton
@@ -81,7 +88,7 @@ export function SignInForm({ next = '/' }: SignInFormProps) {
         type="submit"
         isPending={formState.isSubmitting}
       >
-        Sign in
+        {t('submit')}
       </PendingButton>
     </Form>
   );

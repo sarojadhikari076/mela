@@ -7,18 +7,25 @@ import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpInput } from '@mela/contr
 import { FormTextField, Problem, PendingButton } from '@mela/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+import { authClient } from '../../lib/browser/auth-client';
+import { useAuthCalls } from '../../lib/browser/use-auth-calls';
+import { useResolver } from '../../lib/browser/use-resolver';
 
 export type SignUpFormProps = { next?: Route };
 
+const RESOLVER = zodResolver(signUpSchema);
+
 export function SignUpForm({ next = '/' }: SignUpFormProps) {
+  const t = useTranslations('auth');
+  const { runAuthCall } = useAuthCalls();
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<SignUpInput>({
-    resolver: zodResolver(signUpSchema),
+    resolver: useResolver(RESOLVER),
     defaultValues: { name: '', email: '', password: '' },
     mode: 'onTouched',
   });
@@ -46,25 +53,25 @@ export function SignUpForm({ next = '/' }: SignUpFormProps) {
     >
       {formError && <Problem message={formError} />}
 
-      <FormTextField control={control} name="name" label="Your name" autoComplete="name" />
+      <FormTextField control={control} name="name" label={t('signUp.name')} autoComplete="name" />
       <FormTextField
         control={control}
         name="email"
-        label="Email"
+        label={t('signIn.email')}
         type="email"
         autoComplete="email"
       />
       <FormTextField
         control={control}
         name="password"
-        label="Password"
+        label={t('signIn.password')}
         type="password"
         autoComplete="new-password"
-        description={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+        description={t('signUp.passwordHint', { count: PASSWORD_MIN_LENGTH })}
       />
 
       <PendingButton icon={PersonPlus} fullWidth type="submit" isPending={formState.isSubmitting}>
-        Create account
+        {t('signUp.submit')}
       </PendingButton>
     </Form>
   );

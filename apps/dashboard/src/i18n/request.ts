@@ -11,15 +11,25 @@ import { LANGUAGE_COOKIE } from './language';
 
 const MESSAGES: Record<Language, typeof en> = { en, ne };
 
+/** The signed-in account's language, or null when nobody is, or the API can't say just now. */
+async function accountLanguage(): Promise<Language | null> {
+  try {
+    return (await getCurrentUser())?.language ?? null;
+  } catch {
+    // Choosing words must never take a page down: a page that needs the user fails on its own.
+    return null;
+  }
+}
+
 /**
  * The account's language when someone is signed in, which follows them to any device; before
  * that, the one this browser last chose; else English (decision 442). `getCurrentUser` is cached
  * for the request, and every signed-in page asks it anyway.
  */
 export default getRequestConfig(async () => {
-  const user = await getCurrentUser();
   const locale =
-    user?.language ?? languageOf((await cookies()).get(LANGUAGE_COOKIE)?.value ?? DEFAULT_LANGUAGE);
+    (await accountLanguage()) ??
+    languageOf((await cookies()).get(LANGUAGE_COOKIE)?.value ?? DEFAULT_LANGUAGE);
 
   return { locale, messages: MESSAGES[locale], formats: messageFormats(locale) };
 });
