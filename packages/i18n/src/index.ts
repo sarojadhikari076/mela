@@ -5,6 +5,7 @@ export {
   formatDateTime,
   formatDayMonth,
   formatLongDate,
+  currencySymbol,
   formatMoney,
   formatMoneyCompact,
   formatPercent,

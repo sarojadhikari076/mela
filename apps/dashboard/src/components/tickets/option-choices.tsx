@@ -2,7 +2,12 @@
 
 import { ArrowUp, TrashBin } from '@gravity-ui/icons';
 import { Button, Paragraph } from '@heroui/react';
-import { MAX_CHOICES_PER_OPTION_GROUP, type OptionGroupScope } from '@mela/contracts';
+import {
+  MAX_CHOICES_PER_OPTION_GROUP,
+  type CurrencyCode,
+  type OptionGroupScope,
+} from '@mela/contracts';
+import { currencySymbol } from '@mela/i18n';
 import { FormTextField, IconButton } from '@mela/ui';
 import { useFieldArray, type Control } from 'react-hook-form';
 
@@ -15,6 +20,8 @@ export type OptionChoicesProps = {
   scope: OptionGroupScope;
   /** How many of each choice are already sold or held, so stock can't be set below it. */
   taken: Map<string, number>;
+  /** The event's, which every extra cost is in (decision 430). */
+  currency: CurrencyCode;
 };
 
 /**
@@ -22,7 +29,7 @@ export type OptionChoicesProps = {
  * and stock of its own: a whole-order question is asked once, so there is nothing to charge for or
  * run out of.
  */
-export function OptionChoices({ control, scope, taken }: OptionChoicesProps) {
+export function OptionChoices({ control, scope, taken, currency }: OptionChoicesProps) {
   const { fields, append, remove, move } = useFieldArray({ control, name: 'choices' });
 
   return (
@@ -74,7 +81,7 @@ export function OptionChoices({ control, scope, taken }: OptionChoicesProps) {
                 <FormTextField
                   control={control}
                   name={`choices.${index}.price`}
-                  label="Extra cost (£)"
+                  label={`Extra cost (${currencySymbol(currency)})`}
                   isRequired={false}
                 />
                 <FormTextField

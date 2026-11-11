@@ -52,6 +52,25 @@ test('anyone can open a published event, with all-in prices', async ({ page }) =
   await expect(tickets).not.toContainText('1,240');
 });
 
+/**
+ * Decision 435's seeded Kathmandu organiser. Its prices and the basket's total are in rupees, the
+ * way Nepal writes them, never the pounds every other seeded event is in.
+ */
+test('a rupee event is priced, and totalled, in rupees', async ({ page }) => {
+  await page.goto(`${STOREFRONT}/e/dhun-nights-kathmandu-2027`);
+
+  const tickets = page.getByRole('region', { name: 'Tickets' });
+  const more = tickets.getByRole('button', { name: 'One more General entry' });
+
+  // Rs 1,500 with Nepal's 5% fee passed on.
+  await expect(tickets).toContainText(/Rs\s1,575\.00/);
+  await more.click();
+  await more.click();
+  await expect(page.getByRole('region', { name: 'Your basket' })).toContainText(
+    /Rs\s3,150\.00 all fees included/,
+  );
+});
+
 test('a share preview has a title and image', async ({ page }) => {
   await page.goto(`${STOREFRONT}/e/riverside-festival-2027`);
 

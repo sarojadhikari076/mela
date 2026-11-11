@@ -13,9 +13,9 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 ## Now
 
 **Doc 12's Phase N, Nepal and Nepalis abroad, is being built**, one slice at a time, at the
-owner's request (426 to 434). **Committed:** one currency per event, held by composite keys
-(430); totals per currency (431); fees, limits and formatting per currency, NPR in lakh and
-crore (432); an organisation's currency (433); payments through a provider seam, Stripe first (434).
+owner's request (426 to 435). **Committed:** one currency per event (430); totals per currency
+(431); fees, limits and formatting per currency, NPR in lakh and crore (432); an organisation's
+currency (433); a payment-provider seam, Stripe first (434); every screen in its currency (435).
 The whole-repository quality pass below is paused with doc 20's list open.
 **Pushed through 425; 426 onwards are committed, not pushed.**
 
@@ -63,8 +63,9 @@ secrets by hand (doc 20).
 
 ## Local data and test data
 
-- `pnpm db:seed`: 4 organisations, 5 role accounts, 3 Riverside events, each full, partial or
-  empty so every screen is seen in each state (19). **The deployed database is separate.**
+- `pnpm db:seed`: 6 organisations (Dhun Live sells in rupees, Saptarangi in dollars), 5 role
+  accounts, 3 Riverside events, each full, partial or empty so every screen is seen in each state
+  (19). **The deployed database is separate.**
 - `admin@mela.com`, `manager@`, `finance@`, `door@`, `support@mela.com`, all `Admin@123`.
   **`pnpm db:reset` restores the seed, taking anything made by hand with it.**
 
@@ -72,8 +73,7 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
-- Phase N slices 1 to 4: currencies, NPR, the organisation's own, the provider seam. 430-434.
-  Phone sheets: the title shares the cross's line, and the last thing ends 24px up (doc 04).
+- Phase N slices 1 to 4, rupees on every screen, phone sheet spacing (doc 04). 430 to 435.
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
 - Whole-repository pass: database keys, rate limits, mismatched payments, query budgets, file
   splits, tooltips and focus, security headers, comments that state the rule. 413 to 425.

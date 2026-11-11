@@ -32,7 +32,7 @@ export function FeeInfo({ feeMode }: FeeInfoProps) {
         <CircleInfo aria-hidden />
       </Button>
       <Tooltip.Content className="max-w-xs" placement="bottom start">
-        {FEE_NOTES[feeMode]} Stripe&apos;s processing fee is charged separately.
+        {FEE_NOTES[feeMode]} Any payment processing fee is charged separately.
       </Tooltip.Content>
     </Tooltip>
   );

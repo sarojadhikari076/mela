@@ -34,6 +34,11 @@ describe('reportCurrency', () => {
   it('falls back to the default before anything is sold', () => {
     expect(reportCurrency(undefined, [])).toBe(DEFAULT_CURRENCY);
   });
+
+  it('falls back to an organisation’s own currency when it names one', () => {
+    expect(reportCurrency(undefined, [], 'NPR')).toBe('NPR');
+    expect(reportCurrency(undefined, ['GBP'], 'NPR')).toBe('GBP');
+  });
 });
 
 describe('priceLimits', () => {

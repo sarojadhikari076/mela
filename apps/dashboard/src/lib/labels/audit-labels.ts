@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY } from '@mela/contracts';
+import { DEFAULT_CURRENCY, SUPPORTED_CURRENCIES } from '@mela/contracts';
 import {
   type AuditCategory,
   type AuditEntry,
@@ -41,8 +41,15 @@ function payoutName(values: AuditEntry['before']): string {
   return status ? PAYOUT_NAMES[status] : 'unknown';
 }
 
+/**
+ * In the currency the entry names. Entries written before refunds recorded one are pounds, the only
+ * currency anything had been sold in then.
+ */
 function moneyName(values: AuditEntry['after']): string {
-  return formatMoney({ amountMinor: Number(values?.amountMinor ?? 0), currency: DEFAULT_CURRENCY });
+  const currency =
+    SUPPORTED_CURRENCIES.find((known) => known === values?.currency) ?? DEFAULT_CURRENCY;
+
+  return formatMoney({ amountMinor: Number(values?.amountMinor ?? 0), currency });
 }
 
 const EXPORT_NAMES: Record<string, [one: string, many: string]> = {

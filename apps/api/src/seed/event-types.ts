@@ -1,4 +1,4 @@
-import type { EventType, RefundPolicy } from '@mela/contracts';
+import type { CurrencyCode, EventType, RefundPolicy } from '@mela/contracts';
 
 export type SeedTicket = {
   name: string;
@@ -41,6 +41,10 @@ export type SeedOption = {
 export type SeedArt = [from: string, to: string];
 
 export type SeedEvent = {
+  /** What its prices and orders are in. Left out, the default, as every Riverside event is. */
+  currency?: CurrencyCode;
+  /** Where its times are shown. Left out, the UK's. */
+  timezone?: string;
   cover?: SeedArt;
   logo?: SeedArt;
   ticketImages?: Record<string, SeedArt>;

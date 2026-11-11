@@ -19,6 +19,7 @@ import { getActiveMembership } from '../../../lib/server/session';
 import { Kpi, KpiGroup } from '../../../shared/charts/kpi';
 import { SalesChart } from '../../../shared/charts/sales-chart';
 import { SalesControls } from '../../../shared/charts/sales-controls';
+import { SalesCurrencyNote } from '../../../shared/charts/sales-currency-note';
 import { TrendChip } from '../../../shared/charts/trend-chip';
 import { ListScope } from '../../../shared/data/list-scope';
 import { Panel } from '../../../shared/panel';
@@ -97,10 +98,12 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
       <div className="flex flex-col gap-6">
         <PageHeader title={TITLE} description={DESCRIPTION} />
 
+        <SalesCurrencyNote own={organization.currency} sold={sales.currencies} />
+
         <KpiGroup columns={4}>
           <Kpi label="Buyers paid" value={formatMoney(sales.gross)} detail="All time" />
           <Kpi
-            detail="Stripe's processing fee comes off this"
+            detail="Before any payment processing fee"
             label="You receive"
             value={formatMoney(sales.organiserReceives)}
           />

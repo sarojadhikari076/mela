@@ -175,6 +175,7 @@ export class RefundsService {
         targetLabel: order.code,
         after: {
           amountMinor: String(amountMinor),
+          currency: order.currency,
           kind: selection.kind,
           reason,
         },

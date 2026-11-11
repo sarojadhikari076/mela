@@ -218,7 +218,11 @@ export class RefundSettlement {
       action: 'ORDER_REFUND_FAILED',
       targetId: order.id,
       targetLabel: order.code,
-      after: { amountMinor: String(refund.amountMinor), reason: data.failureReason },
+      after: {
+        amountMinor: String(refund.amountMinor),
+        currency: refund.currency,
+        reason: data.failureReason,
+      },
     });
     await this.orders.recordEvent(transaction, {
       order,

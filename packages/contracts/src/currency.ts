@@ -26,14 +26,15 @@ export const CURRENCY_NAMES: Readonly<Record<CurrencyCode, string>> = {
 
 /**
  * The currency a total across events answers in (decision 431): the one asked for, else the first
- * of those with sales, which come most orders first, else the default for a platform or organiser
- * that has sold nothing yet.
+ * of those with sales, which come most orders first, else `fallback` before anything is sold: an
+ * organisation's own currency, or the default for the platform as a whole.
  */
 export function reportCurrency(
   asked: CurrencyCode | undefined,
   sold: readonly CurrencyCode[],
+  fallback: CurrencyCode = DEFAULT_CURRENCY,
 ): CurrencyCode {
-  return asked ?? sold[0] ?? DEFAULT_CURRENCY;
+  return asked ?? sold[0] ?? fallback;
 }
 
 type PriceLimits = { readonly minPaidMinor: number; readonly maxMinor: number };

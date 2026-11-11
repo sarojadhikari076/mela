@@ -87,6 +87,20 @@ describe('the seed against an empty database', () => {
     );
   });
 
+  it('sells in rupees for a Kathmandu organiser, with tickets and orders to read', async () => {
+    const organization = await prisma.organization.findUniqueOrThrow({
+      where: { slug: 'dhun-live' },
+    });
+    const event = await prisma.event.findFirstOrThrow({
+      where: { organizationId: organization.id },
+    });
+
+    expect(organization.currency).toBe('NPR');
+    expect(event).toMatchObject({ currency: 'NPR', timezone: 'Asia/Kathmandu' });
+    expect(await prisma.ticketType.count({ where: { eventId: event.id } })).toBeGreaterThan(1);
+    expect(await prisma.order.count({ where: { eventId: event.id } })).toBeGreaterThan(10);
+  });
+
   /**
    * The nested-create path: a guest's order and its timeline entry, written as a nested create
    * under a parent that owns a composite relation. Doc 11 keeps one event full, so these

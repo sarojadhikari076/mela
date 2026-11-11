@@ -14,7 +14,6 @@ import {
 
 import { type ChartDatum, dayLabel, METRICS, type Metric } from './sales-metrics';
 
-const Y_AXIS_WIDTH = 44;
 const MIN_TICK_GAP = 48;
 
 type TooltipBody = {
@@ -95,7 +94,8 @@ export function SalesPlot({ data, metric, currency, hasDrawn, onDrawn }: SalesPl
           tick={{ fill: 'var(--muted)', fontSize: 12 }}
           tickFormatter={(value: number) => tick(value, currency)}
           tickLine={false}
-          width={Y_AXIS_WIDTH}
+          // Measured from the labels, because "£22K", "A$22K" and "Rs 2.2L" differ in width.
+          width="auto"
         />
         {/*
           The tooltip stays still on purpose, which is a different decision from the area

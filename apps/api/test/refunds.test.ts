@@ -227,7 +227,11 @@ describe('refunds and cancelling', () => {
 
     const entries = await prisma.auditLog.findMany({ where: { targetId: order.id } });
 
-    expect(entries.map(({ action }) => action)).toContain('ORDER_REFUNDED');
+    // In the order's own currency, so the audit log can write the amount the way it was paid.
+    expect(entries.find(({ action }) => action === 'ORDER_REFUNDED')?.after).toMatchObject({
+      amountMinor: String(order.totalMinor),
+      currency: 'GBP',
+    });
     await expect(
       prisma.outboxEvent.count({
         where: {

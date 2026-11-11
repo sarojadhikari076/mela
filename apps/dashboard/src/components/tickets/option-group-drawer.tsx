@@ -205,7 +205,9 @@ export function OptionGroupDrawer({
             />
           </FormSection>
 
-          {type !== 'TEXT' && <OptionChoices control={control} scope={scope} taken={taken} />}
+          {type !== 'TEXT' && (
+            <OptionChoices control={control} currency={currency} scope={scope} taken={taken} />
+          )}
         </Form>
       </SheetBody>
       <SheetFooter className="flex-col items-stretch">

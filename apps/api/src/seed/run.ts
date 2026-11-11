@@ -11,6 +11,7 @@ import { seedEvent } from './events.js';
 import { seedGuests } from './guests.js';
 import { createBuckets, emptyBuckets, seedArtwork } from './images.js';
 import { seedIssues } from './issues.js';
+import { seedKathmandu } from './kathmandu.js';
 import { seedAttendees, seedOrderAnswers, seedOrders } from './orders.js';
 import { seedSecondOrganization } from './organizations.js';
 import { seedPlatform } from './platform.js';
@@ -103,6 +104,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedPromoCodes(prisma, organization.id);
   await seedPlatform(prisma, password);
   await seedDiaspora(prisma, password);
+  await seedKathmandu(prisma, password);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

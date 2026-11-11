@@ -3,7 +3,6 @@
 import { Ticket } from '@gravity-ui/icons';
 import { buttonVariants } from '@heroui/react';
 import { attempt, checkoutsControllerCreate } from '@mela/api-client';
-import { DEFAULT_CURRENCY } from '@mela/contracts';
 import type { PublicAddOn, PublicTicket } from '@mela/contracts';
 import { formatMoney, formatPlural } from '@mela/i18n';
 import {
@@ -34,8 +33,6 @@ import { ContinueButton } from './continue-button';
 import { ItemOptions } from './item-options';
 import { QuantityStepper } from './quantity-stepper';
 
-const asPounds = (amountMinor: number) => formatMoney({ amountMinor, currency: DEFAULT_CURRENCY });
-
 // It can't promise that nothing was reserved: the server may have taken the hold and lost the
 // reply. Trying again is safe, because the same client key returns the same checkout.
 const UNREACHABLE = "We couldn't reach the server. Try again in a moment.";
@@ -55,6 +52,14 @@ export type TicketPickerProps = {
   addOns: PublicAddOn[];
   addOnRows: EventPageTicket[];
 };
+
+/**
+ * Every price on an event is in its one currency (decision 430), so any ticket's says which. The bar
+ * with the total only shows while something is on sale, so there is always one to ask.
+ */
+function currencyOf(onSale: readonly { price: { currency: string } }[]): string {
+  return onSale[0]?.price.currency ?? '';
+}
 
 /** Prices stay the API's. This only says what the buyer wants, and the hold decides the truth. */
 export function TicketPicker({
@@ -81,6 +86,8 @@ export function TicketPicker({
     (sum, { id, price }) => sum + price.amountMinor * quantityOf(basket, id),
     0,
   );
+  const currency = currencyOf(onSale);
+  const asTotal = (amountMinor: number) => formatMoney({ amountMinor, currency });
   const hasAddOn = selected.some(({ id }) => addOns.some((addOn) => addOn.id === id));
   // Next keeps this page's state while it's out of view, so a buyer who comes back has the same
   // basket. Their last attempt belongs to that checkout, and this one has to start its own.
@@ -255,7 +262,7 @@ export function TicketPicker({
                       figure that moved is the one the buyer just changed. */}
                   <span className="font-semibold">
                     {hasPricedChoice && 'From '}
-                    <AnimatedNumber format={asPounds} value={subtotal} />
+                    <AnimatedNumber format={asTotal} value={subtotal} />
                     <span className="text-sm font-normal text-muted"> all fees included</span>
                   </span>
                 </div>

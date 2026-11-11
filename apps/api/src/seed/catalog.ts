@@ -3,6 +3,16 @@ import type { Transaction } from './shared.js';
 
 type SeedCatalogArgs = { eventId: string; organizationId: string };
 
+/** The event's own currency, which every price on it must carry (decision 430). */
+async function currencyOf(transaction: Transaction, eventId: string): Promise<string> {
+  const { currency } = await transaction.event.findUniqueOrThrow({
+    where: { id: eventId },
+    select: { currency: true },
+  });
+
+  return currency;
+}
+
 /**
  * Lays out a seeded event's board. It only runs once per event, when the event's first category
  * is missing, so anything changed by hand in the dashboard survives the next `pnpm dev`.
@@ -13,6 +23,7 @@ export async function seedCatalog(
   seed: SeedEvent,
 ) {
   const { eventId } = scope;
+  const currency = await currencyOf(transaction, eventId);
   const legacyTickets = await transaction.ticketType.findMany({ where: { eventId } });
   const legacyCategories = await transaction.ticketCategory.findMany({ where: { eventId } });
   const poolIds = new Map<string, string>();
@@ -64,7 +75,7 @@ export async function seedCatalog(
     const existing = legacyTickets.find((legacy) => legacy.name === name);
     const { id } = existing
       ? await transaction.ticketType.update({ where: { id: existing.id }, data })
-      : await transaction.ticketType.create({ data: { ...data, currency: 'GBP', ...scope } });
+      : await transaction.ticketType.create({ data: { ...data, currency, ...scope } });
 
     ticketIds.set(name, id);
     await transaction.ticketTypePool.deleteMany({ where: { ticketTypeId: id } });
@@ -115,6 +126,8 @@ export async function seedOptions(
     return;
   }
 
+  const currency = await currencyOf(transaction, eventId);
+
   const tickets = await transaction.ticketType.findMany({ where: { eventId } });
 
   for (const option of options) {
@@ -152,7 +165,7 @@ export async function seedOptions(
           name: choice.name,
           position,
           priceChangeMinor: choice.priceChangeMinor ?? 0,
-          currency: 'GBP',
+          currency,
           poolId: pool?.id ?? null,
           ...scope,
         },
@@ -194,13 +207,14 @@ export async function seedAddedTickets(
     }
 
     const position = await transaction.ticketType.count({ where: { eventId: scope.eventId } });
+    const currency = await currencyOf(transaction, scope.eventId);
     const { id: ticketTypeId } = await transaction.ticketType.create({
       data: {
         name,
         description: description ?? '',
         kind,
         priceMinor,
-        currency: 'GBP',
+        currency,
         categoryId: categoryRow.id,
         position,
         ...scope,

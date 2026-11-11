@@ -34,6 +34,7 @@ import { ActionLink } from '../../shared/action-link';
 import { AppLink } from '../../shared/app-link';
 import { ButtonLink } from '../../shared/button-link';
 import { Kpi, KpiGroup } from '../../shared/charts/kpi';
+import { SalesCurrencyNote } from '../../shared/charts/sales-currency-note';
 import { SalesPanel } from '../../shared/charts/sales-panel';
 import { Sparkline } from '../../shared/charts/sparkline';
 import { describeChange, TrendChip } from '../../shared/charts/trend-chip';
@@ -131,6 +132,8 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         description={`Welcome back, ${firstName}. You're managing ${organization.name}.`}
         title={week ? salesSentence(week) : `Welcome, ${firstName}`}
       />
+
+      {trend && <SalesCurrencyNote own={organization.currency} sold={trend.currencies} />}
 
       {trend && (
         <KpiGroup columns={3}>

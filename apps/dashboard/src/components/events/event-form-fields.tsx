@@ -50,7 +50,7 @@ function feeExample(feeMode: EventFormValues['feeMode'], currency: CurrencyCode)
     feeScheduleFor(currency),
   );
 
-  return `Prices are in ${CURRENCY_NAMES[currency]}. On a ${display(EXAMPLE_PRICE_MINOR)} ticket, buyers pay ${display(buyerPaysMinor)} and you receive ${display(organiserReceivesMinor)}, before Stripe's processing fee. A change only affects future sales.`;
+  return `Prices are in ${CURRENCY_NAMES[currency]}. On a ${display(EXAMPLE_PRICE_MINOR)} ticket, buyers pay ${display(buyerPaysMinor)} and you receive ${display(organiserReceivesMinor)}, before any payment processing fee. A change only affects future sales.`;
 }
 
 export type EventFieldsProps = {

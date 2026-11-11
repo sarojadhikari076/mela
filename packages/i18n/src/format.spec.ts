@@ -1,7 +1,7 @@
 import { money } from '@mela/pricing';
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDateTime, formatMoney } from './format.js';
+import { currencySymbol, formatDate, formatDateTime, formatMoney } from './format.js';
 
 describe('formatDate', () => {
   it('uses the UK’s date, even near midnight UTC', () => {
@@ -33,6 +33,14 @@ describe('formatMoney', () => {
 
   it('shows pence exactly', () => {
     expect(formatMoney(money(1999, 'GBP'))).toBe('£19.99');
+  });
+});
+
+describe('currencySymbol', () => {
+  it('marks a field with the sign its prices are written with', () => {
+    expect(currencySymbol('GBP')).toBe('£');
+    expect(currencySymbol('AUD')).toBe('A$');
+    expect(currencySymbol('NPR')).toBe('Rs');
   });
 });
 

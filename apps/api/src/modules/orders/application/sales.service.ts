@@ -29,6 +29,7 @@ import { TenantContext } from '#core/tenancy/tenant-context.js';
 import { Clock } from '#core/time/clock.js';
 
 import { EventsService } from '../../events/index.js';
+import { OrganizationsService } from '../../organizations/index.js';
 import { OrderNotFoundError } from '../domain/order-errors.js';
 import { addDays, eachDay, localDate } from '../domain/sales-calendar.js';
 import { SalesReaderRepository } from '../infrastructure/sales-reader.repository.js';
@@ -65,6 +66,7 @@ export class SalesService {
   constructor(
     private readonly orders: SalesReaderRepository,
     private readonly events: EventsService,
+    private readonly organizations: OrganizationsService,
     private readonly audit: AuditLog,
     private readonly prisma: PrismaService,
     private readonly tenant: TenantContext,
@@ -261,10 +263,16 @@ export class SalesService {
     return { currency: code, currencies: [code] };
   }
 
-  /** Decision 431: the currency asked for, else the one with the most orders. */
+  /**
+   * Decision 431: the currency asked for, else the one with the most orders. Before anything is
+   * sold, the organisation's own (decision 435), so a new rupee organiser starts at Rs 0.00. Read
+   * only then, so the usual answer costs nothing more.
+   */
   private async chooseCurrency(asked: CurrencyCode | undefined): Promise<CurrencyChoice> {
     const currencies = (await this.orders.currencies()).map(toCurrencyCode);
+    const isNothingSold = asked === undefined && currencies.length === 0;
+    const own = isNothingSold ? (await this.organizations.current()).currency : undefined;
 
-    return { currency: reportCurrency(asked, currencies), currencies };
+    return { currency: reportCurrency(asked, currencies, own), currencies };
   }
 }

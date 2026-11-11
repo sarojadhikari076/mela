@@ -78,6 +78,17 @@ export function formatMoney(value: Money, locale?: string): string {
   return numberFormat(chosen, options).format(inMajorUnits(value, chosen));
 }
 
+/**
+ * The sign a price in this currency is written with, written the way `formatMoney` writes it: £,
+ * A$, Rs. For a field's label, so "Price (Rs)" names the same mark the price under it shows.
+ */
+export function currencySymbol(currency: string): string {
+  const { locale, options } = moneyOptions({ amountMinor: 0, currency }, undefined);
+  const parts = numberFormat(locale, options).formatToParts(0);
+
+  return parts.find(({ type }) => type === 'currency')?.value ?? currency;
+}
+
 /** For an axis or a tight headline, where £154k reads faster than £154,300.50. */
 export function formatMoneyCompact(value: Money, locale?: string): string {
   const { locale: chosen, options } = moneyOptions(value, locale);

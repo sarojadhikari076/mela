@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { PrismaClient } from '@mela/db';
-import { STANDARD_FEE_SCHEDULE, calculatePrice } from '@mela/pricing';
+import { calculatePrice, feeScheduleFor } from '@mela/pricing';
 
 import type { SeedEvent } from './event-data.js';
 import { SEEDED_STRIPE_ACCOUNT, SEEDED_VAT } from './shared.js';
@@ -47,10 +47,26 @@ function seededPaidAt(index: number, now: number): Date {
   return new Date(now - daysAgo * DAY_MS - ((index * 37) % 720) * 60_000);
 }
 
+/**
+ * How a seeded event's orders were paid: the VAT rate, and the account the money went to, which also
+ * marks an order as the seed's rather than a test run's. Riverside's are its seeded Stripe account's.
+ */
+export type SeedSale = { vatRateBp: number; paymentAccountId: string | null };
+
+const RIVERSIDE_SALE: SeedSale = {
+  vatRateBp: SEEDED_VAT.vatRateBp,
+  paymentAccountId: SEEDED_STRIPE_ACCOUNT,
+};
+
 /** Keeps the seeded charts about now, however old the local database is. */
-async function refreshSeededOrderDates(prisma: PrismaClient, eventId: string, now: number) {
+async function refreshSeededOrderDates(
+  prisma: PrismaClient,
+  eventId: string,
+  { paymentAccountId }: SeedSale,
+  now: number,
+) {
   const orders = await prisma.order.findMany({
-    where: { eventId, paymentAccountId: SEEDED_STRIPE_ACCOUNT },
+    where: { eventId, paymentAccountId },
     orderBy: { code: 'asc' },
     select: { id: true },
   });
@@ -79,16 +95,21 @@ const SEEDED_SOURCES = ['Friends', 'Social media', 'Came last year'];
  * 1,240. Seeding through the real services instead is Phase 5 work, and it would mean a Stripe test
  * account in the seed (doc 18's open question 4).
  */
-export async function seedOrders(prisma: PrismaClient, organizationId: string, seed: SeedEvent) {
+export async function seedOrders(
+  prisma: PrismaClient,
+  organizationId: string,
+  seed: SeedEvent,
+  sale: SeedSale = RIVERSIDE_SALE,
+) {
   const [firstPool] = seed.pools;
   const event = await prisma.event.findUniqueOrThrow({ where: { slug: seed.slug } });
   const hasOrders =
     (await prisma.order.count({
-      where: { eventId: event.id, paymentAccountId: SEEDED_STRIPE_ACCOUNT },
+      where: { eventId: event.id, paymentAccountId: sale.paymentAccountId },
     })) > 0;
 
   if (hasOrders) {
-    await refreshSeededOrderDates(prisma, event.id, Date.now());
+    await refreshSeededOrderDates(prisma, event.id, sale, Date.now());
     return;
   }
 
@@ -118,10 +139,10 @@ export async function seedOrders(prisma: PrismaClient, organizationId: string, s
     const itemId = randomUUID();
     const price = calculatePrice({
       lines: [{ unitPriceMinor: ticket.priceMinor, quantity }],
-      currency: 'GBP',
+      currency: event.currency,
       feeMode: event.feeMode,
-      feeSchedule: STANDARD_FEE_SCHEDULE,
-      vatRateBp: SEEDED_VAT.vatRateBp,
+      feeSchedule: feeScheduleFor(event.currency),
+      vatRateBp: sale.vatRateBp,
     });
     const firstName = FIRST_NAMES[index % FIRST_NAMES.length] ?? 'Ada';
     const lastName = LAST_NAMES[index % LAST_NAMES.length] ?? 'Byron';
@@ -145,11 +166,11 @@ export async function seedOrders(prisma: PrismaClient, organizationId: string, s
         vatMinor: price.vatMinor,
         totalMinor: price.totalMinor,
         platformFeeMinor: price.platformFeeMinor,
-        currency: 'GBP',
+        currency: event.currency,
         feeMode: event.feeMode,
-        vatRateBp: SEEDED_VAT.vatRateBp,
+        vatRateBp: sale.vatRateBp,
         pricingVersion: price.pricingVersion,
-        paymentAccountId: SEEDED_STRIPE_ACCOUNT,
+        paymentAccountId: sale.paymentAccountId,
         paidAt,
         emailSentAt: paidAt,
         items: {
@@ -163,7 +184,7 @@ export async function seedOrders(prisma: PrismaClient, organizationId: string, s
             quantity,
             discountMinor: 0,
             buyerFeeMinor: price.buyerFeeMinor,
-            vatRateBp: SEEDED_VAT.vatRateBp,
+            vatRateBp: sale.vatRateBp,
           },
         },
       },

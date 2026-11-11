@@ -9,7 +9,7 @@ import {
   type PoolView,
   type TicketKind,
 } from '@mela/contracts';
-import { formatMoney } from '@mela/i18n';
+import { currencySymbol, formatMoney } from '@mela/i18n';
 import { feeScheduleFor, money, parseAmount, quoteTicket } from '@mela/pricing';
 import { FormTextField } from '@mela/ui';
 import { Controller, type Control } from 'react-hook-form';
@@ -44,7 +44,7 @@ function QuotePreview({ kind, price, feeMode, currency }: QuotePreviewProps) {
   return (
     <Paragraph size="sm" className="text-muted">
       {kind === 'DONATION' ? 'At the minimum, buyers pay' : 'Buyers pay'} {display(buyerPaysMinor)}.
-      You receive {display(organiserReceivesMinor)}, before Stripe&apos;s processing fee.
+      You receive {display(organiserReceivesMinor)}, before any payment processing fee.
     </Paragraph>
   );
 }
@@ -96,7 +96,7 @@ export function TicketPriceFields({ control, event, kind, pools, price }: Ticket
           <FormTextField
             control={control}
             name="price"
-            label={kind === 'DONATION' ? 'Minimum amount (£)' : 'Price (£)'}
+            label={`${kind === 'DONATION' ? 'Minimum amount' : 'Price'} (${currencySymbol(event.currency)})`}
           />
         )}
         <QuotePreview currency={event.currency} feeMode={event.feeMode} kind={kind} price={price} />

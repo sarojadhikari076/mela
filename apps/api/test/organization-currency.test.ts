@@ -1,6 +1,8 @@
 import {
   auditListSchema,
   eventReadinessSchema,
+  salesSummarySchema,
+  salesTrendSchema,
   eventSchema,
   membershipListSchema,
   organizationSchema,
@@ -110,6 +112,22 @@ describe("an organisation's own currency", () => {
         actorEmail: owner.email,
       }),
     ]);
+  });
+
+  it('is what its figures answer in before anything is sold', async () => {
+    const { id } = await createOrganization(app, owner, 'NPR');
+
+    const sales = salesSummarySchema.parse((await read(org(id, '/sales')).expect(200)).body);
+    const trend = salesTrendSchema.parse(
+      (await read(org(id, '/sales/trend?days=7')).expect(200)).body,
+    );
+
+    expect(sales).toMatchObject({
+      currency: 'NPR',
+      currencies: [],
+      gross: { amountMinor: 0, currency: 'NPR' },
+    });
+    expect(trend.currency).toBe('NPR');
   });
 
   it('is changed only by those who manage the organisation', async () => {
