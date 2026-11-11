@@ -1,6 +1,6 @@
-import { currentUserSchema } from '@mela/contracts';
+import { currentUserSchema, updateMeSchema } from '@mela/contracts';
 import type { CurrentUser } from '@mela/contracts';
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
@@ -8,10 +8,11 @@ import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { Authenticated } from '#core/authorization/policy.js';
 import { ApiProblems } from '#core/http/problem-responses.js';
 
-import { TwoFactorPolicy, type SessionUser } from '../../identity/index.js';
+import { TwoFactorPolicy, UserDirectory, type SessionUser } from '../../identity/index.js';
 import { OrganizationsService } from '../application/organizations.service.js';
 
 class CurrentUserDto extends createZodDto(currentUserSchema) {}
+class UpdateMeDto extends createZodDto(updateMeSchema) {}
 
 type SessionWithOrganization = UserSession & {
   user: UserSession['user'] & SessionUser;
@@ -29,6 +30,7 @@ export class MeController {
   constructor(
     private readonly twoFactor: TwoFactorPolicy,
     private readonly organizations: OrganizationsService,
+    private readonly users: UserDirectory,
   ) {}
 
   @Get()
@@ -36,9 +38,10 @@ export class MeController {
   @ZodResponse({ type: CurrentUserDto })
   @ApiProblems('unauthorized')
   async me(@Session() { user, session }: SessionWithOrganization): Promise<CurrentUser> {
-    const [described, memberships] = await Promise.all([
+    const [described, memberships, language] = await Promise.all([
       this.twoFactor.describe(user),
       this.organizations.listMemberships(user.id),
+      this.users.language(user.id),
     ]);
 
     return {
@@ -47,7 +50,20 @@ export class MeController {
       email: user.email,
       activeOrganizationId: session.activeOrganizationId ?? null,
       ...described,
+      language,
       memberships,
     };
+  }
+
+  /** Their own settings, which so far is the language the dashboard speaks (decision 442). */
+  @Patch()
+  @Authenticated()
+  @HttpCode(204)
+  @ApiProblems('unauthorized', 'unprocessable')
+  async update(
+    @Session() { user }: SessionWithOrganization,
+    @Body() { language }: UpdateMeDto,
+  ): Promise<void> {
+    await this.users.setLanguage(user.id, language);
   }
 }

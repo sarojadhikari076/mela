@@ -1,6 +1,7 @@
 'use client';
 
 import { Calendar, Plus } from '@gravity-ui/icons';
+import { useTranslations } from 'next-intl';
 
 import type { SidebarEvent } from '../../lib/sidebar-event';
 import { EventArtwork } from '../event-artwork';
@@ -41,16 +42,22 @@ export function EventPicker({
   onChoose,
   onCreate,
 }: EventPickerProps) {
+  const t = useTranslations('pickers');
+
   return (
     <SidebarPicker
       emptyIcon={Calendar}
       isCollapsed={isCollapsed}
       items={events.map(toItem)}
-      label={`Event: ${selected?.name ?? 'none chosen'}. Choose an event`}
-      noun="events"
-      placeholder="Choose an event"
+      label={selected ? t('event', { name: selected.name }) : t('noEvent')}
       selected={selected && toItem(selected)}
-      {...(onCreate && { action: { id: NEW_EVENT, label: 'New event', icon: Plus } })}
+      words={{
+        search: t('events.search'),
+        list: t('events.list'),
+        noMatch: t('events.noMatch'),
+        placeholder: t('events.placeholder'),
+      }}
+      {...(onCreate && { action: { id: NEW_EVENT, label: t('events.new'), icon: Plus } })}
       onChoose={(id) => {
         if (id === NEW_EVENT) {
           onCreate?.();

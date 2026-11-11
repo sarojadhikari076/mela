@@ -1,28 +1,30 @@
 import type { Route } from 'next';
+import { getTranslations } from 'next-intl/server';
 
-import { eventFromPath } from '../../lib/navigation';
+import { eventFromPath, type NavWord } from '../../lib/navigation';
 import { getActiveMembership, getEvent } from '../../lib/server/session';
 
 import { PageBreadcrumbs } from './page-breadcrumbs';
 
-const LABELS: Record<string, string> = {
-  events: 'Events',
-  new: 'Create event',
-  tickets: 'Tickets',
-  options: 'Options',
-  capacity: 'Capacity',
-  orders: 'Orders',
-  attendees: 'Attendees',
-  guests: 'Guest list',
-  issues: 'Issues',
-  door: 'Door',
-  promotions: 'Promotions',
-  preview: 'Preview',
-  audience: 'Audience',
-  'audit-log': 'Audit log',
-  finance: 'Finance',
-  team: 'Team',
-  settings: 'Settings',
+/** Each part of an address the crumbs name, by the page's name in `nav`. */
+const LABELS: Partial<Record<string, NavWord>> = {
+  events: 'events',
+  new: 'newEvent',
+  tickets: 'tickets',
+  options: 'options',
+  capacity: 'capacity',
+  orders: 'orders',
+  attendees: 'attendees',
+  guests: 'guestList',
+  issues: 'issues',
+  door: 'door',
+  promotions: 'promotions',
+  preview: 'preview',
+  audience: 'audience',
+  'audit-log': 'auditLog',
+  finance: 'finance',
+  team: 'team',
+  settings: 'settings',
 };
 
 export type RouteCrumbsProps = { segments: string[] };
@@ -34,6 +36,7 @@ export type RouteCrumbsProps = { segments: string[] };
  */
 export async function RouteCrumbs({ segments }: RouteCrumbsProps) {
   const organization = await getActiveMembership();
+  const t = await getTranslations('nav');
 
   const items = await Promise.all(
     segments.map(async (segment, index) => {
@@ -42,8 +45,10 @@ export async function RouteCrumbs({ segments }: RouteCrumbsProps) {
       const event = isEvent && organization ? await getEvent(organization.id, segment) : null;
       const isLast = index === segments.length - 1;
 
+      const word = LABELS[segment];
+
       return {
-        label: event?.name ?? LABELS[segment] ?? segment,
+        label: event?.name ?? (word ? t(word) : segment),
         href: isLast ? undefined : (`/${segments.slice(0, index + 1).join('/')}` as Route),
       };
     }),

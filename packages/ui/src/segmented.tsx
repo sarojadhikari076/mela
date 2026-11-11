@@ -9,6 +9,8 @@ export type SegmentedOption = {
   label: string;
   /** With an icon, the label becomes a tooltip. */
   icon?: ComponentType<SVGProps<SVGSVGElement>>;
+  /** The label's own language, when it isn't the page's, as "नेपाली" is in an English one. */
+  lang?: string;
 };
 
 /** `md` matches a field or button, for sitting in a toolbar beside them. */
@@ -53,7 +55,7 @@ export function Segmented({ label, options, value, onChange, size = 'sm' }: Segm
         }
       }}
     >
-      {options.map(({ id, label: name, icon: Icon }) =>
+      {options.map(({ id, label: name, icon: Icon, lang }) =>
         Icon ? (
           <Tooltip key={id} delay={0}>
             <ToggleButton
@@ -70,7 +72,7 @@ export function Segmented({ label, options, value, onChange, size = 'sm' }: Segm
         ) : (
           <ToggleButton key={id} className={`${SEGMENT} ${SIZES[size].label}`} id={id}>
             <SelectionIndicator className={INDICATOR} />
-            {name}
+            <span lang={lang}>{name}</span>
           </ToggleButton>
         ),
       )}

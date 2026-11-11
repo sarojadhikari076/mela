@@ -15,11 +15,13 @@ import {
   toast,
 } from '@heroui/react';
 import type { OrganizationRole, PlatformRole } from '@mela/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
 import { ThemeSegment } from '@mela/ui';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
+
+import { LanguageSegment } from './language-segment';
 
 function initials(name: string): string {
   return name
@@ -39,6 +41,9 @@ export type UserMenuProps = {
 };
 
 export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
+  const t = useTranslations('account');
+  const nav = useTranslations('nav');
+  const roles = useTranslations('roles');
   const router = useRouter();
 
   async function signOut() {
@@ -69,7 +74,7 @@ export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
 
   return (
     <DropdownRoot>
-      <DropdownTrigger aria-label="Account menu" className="rounded-full">
+      <DropdownTrigger aria-label={t('menu')} className="rounded-full">
         <AvatarRoot size="sm">
           <AvatarFallback>{initials(name)}</AvatarFallback>
         </AvatarRoot>
@@ -82,44 +87,55 @@ export function UserMenu({ name, email, role, platformRole }: UserMenuProps) {
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex min-w-0 items-center justify-between gap-2">
               <span className="truncate text-sm font-medium">{name}</span>
-              {role && <Chip size="sm">{ORGANIZATION_ROLE_LABELS[role]}</Chip>}
+              {role && <Chip size="sm">{roles(role)}</Chip>}
             </div>
             <span className="truncate text-xs text-muted">{email}</span>
           </div>
         </div>
-        <div className="flex items-center justify-between gap-3 border-b border-separator px-3 py-2">
-          <span className="text-sm">Theme</span>
-          <ThemeSegment />
+        <div className="flex items-center justify-between gap-3 px-3 pt-2">
+          <span className="text-sm">{t('theme')}</span>
+          <ThemeSegment
+            labels={{
+              theme: t('theme'),
+              system: t('system'),
+              light: t('light'),
+              dark: t('dark'),
+            }}
+          />
         </div>
-        <DropdownMenu aria-label="Account" onAction={onAction}>
+        <div className="flex items-center justify-between gap-3 border-b border-separator px-3 py-2">
+          <span className="text-sm">{t('language')}</span>
+          <LanguageSegment />
+        </div>
+        <DropdownMenu aria-label={t('account')} onAction={onAction}>
           {role ? (
             <DropdownSection>
-              <DropdownItem id="team" textValue="Team">
+              <DropdownItem id="team" textValue={nav('team')}>
                 <Persons aria-hidden />
-                <Label>Team</Label>
+                <Label>{nav('team')}</Label>
               </DropdownItem>
-              <DropdownItem id="settings" textValue="Settings">
+              <DropdownItem id="settings" textValue={nav('settings')}>
                 <Gear aria-hidden />
-                <Label>Settings</Label>
+                <Label>{nav('settings')}</Label>
               </DropdownItem>
             </DropdownSection>
           ) : null}
           {platformRole ? (
             <DropdownSection>
-              <DropdownItem id="platform" textValue="Platform console">
+              <DropdownItem id="platform" textValue={t('platform')}>
                 <Server aria-hidden />
-                <Label>Platform console</Label>
+                <Label>{t('platform')}</Label>
               </DropdownItem>
             </DropdownSection>
           ) : null}
           <DropdownSection>
-            <DropdownItem id="security" textValue="Security">
+            <DropdownItem id="security" textValue={t('security')}>
               <Shield aria-hidden />
-              <Label>Security</Label>
+              <Label>{t('security')}</Label>
             </DropdownItem>
-            <DropdownItem id="sign-out" textValue="Sign out" variant="danger">
+            <DropdownItem id="sign-out" textValue={t('signOut')} variant="danger">
               <ArrowRightFromSquare aria-hidden />
-              <Label>Sign out</Label>
+              <Label>{t('signOut')}</Label>
             </DropdownItem>
           </DropdownSection>
         </DropdownMenu>

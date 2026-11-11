@@ -15,6 +15,19 @@ type Language = 'en' | 'ne';
 export const LANGUAGE_LOCALES: Record<Language, string> = { en: 'en-GB', ne: 'ne-NP' };
 
 /**
+ * The digits a message writes a number in, named rather than left to the locale. A browser with
+ * no Nepali data writes `ne` numbers in Latin digits, unlike the server, so a page drawn on one and
+ * hydrated on the other would disagree; with the numbering system named, every browser writes
+ * Devanagari for Nepali (decision 442).
+ */
+export const NUMBERING_SYSTEMS: Record<Language, 'latn' | 'deva'> = { en: 'latn', ne: 'deva' };
+
+/** next-intl's global formats: `{count, number, count}` in a message, wherever `#` would go. */
+export function messageFormats(language: Language) {
+  return { number: { count: { numberingSystem: NUMBERING_SYSTEMS[language] } } };
+}
+
+/**
  * As Nepali calendars such as Hamro Patro spell them, rather than the library's formal Sanskrit
  * (आश्विन, चैत्र), which nobody writes on a poster. Baisakh first.
  */

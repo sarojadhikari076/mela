@@ -44,7 +44,14 @@ export function SiteHeader() {
               </li>
             </ul>
           </nav>
-          <ThemeSegment />
+          <ThemeSegment
+            labels={{
+              theme: t('theme.theme'),
+              system: t('theme.system'),
+              light: t('theme.light'),
+              dark: t('theme.dark'),
+            }}
+          />
         </div>
       </div>
       <PageRail />

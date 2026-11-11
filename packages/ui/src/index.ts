@@ -33,7 +33,7 @@ export { Segmented, type SegmentedOption } from './segmented.js';
 export { SkipLink } from './skip-link.js';
 export { StatusScreen } from './status-screen.js';
 export { SystemStatus, SystemStatusSkeleton } from './system-status.js';
-export { ThemeSegment } from './theme-segment.js';
+export { ThemeSegment, type ThemeLabels } from './theme-segment.js';
 export { arriveAfter, DURATION, swapFrom } from './motion.js';
 export { Shown, type ShownProps } from './swap.js';
 export { useReducedMotion } from './use-reduced-motion.js';

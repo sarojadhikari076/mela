@@ -2,6 +2,7 @@
 
 import { BreadcrumbsItem, BreadcrumbsRoot, RouterProvider } from '@heroui/react';
 import type { Route } from 'next';
+import { useTranslations } from 'next-intl';
 
 import { useProgressRouter } from '../use-progress-router';
 
@@ -30,6 +31,7 @@ function itemClassName(index: number, count: number) {
 
 /** The last item is the current page, so it has no link. */
 export function PageBreadcrumbs({ items }: PageBreadcrumbsProps) {
+  const t = useTranslations('nav');
   const router = useProgressRouter();
 
   return (
@@ -38,7 +40,7 @@ export function PageBreadcrumbs({ items }: PageBreadcrumbsProps) {
         router.push(href as Route);
       }}
     >
-      <nav aria-label="Breadcrumb" className="min-w-0">
+      <nav aria-label={t('breadcrumb')} className="min-w-0">
         <BreadcrumbsRoot className="min-w-0 flex-nowrap">
           {items.map(({ label, href }, index) => (
             <BreadcrumbsItem key={label} className={itemClassName(index, items.length)} href={href}>

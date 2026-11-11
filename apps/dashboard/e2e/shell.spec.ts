@@ -1,4 +1,4 @@
-import { expect, openEvent, organizationPicker, test, STORAGE_STATE } from './support';
+import { expect, openEvent, organizationPicker, PASSWORD, test, STORAGE_STATE } from './support';
 
 test.use({ storageState: STORAGE_STATE });
 
@@ -261,5 +261,38 @@ test.describe('on a phone', () => {
     );
 
     expect(overflows).toBe(false);
+  });
+});
+
+// Decision 442. A brand-new account, because the admin's is shared by every test running beside
+// this one, and switching it would turn their pages Nepali too.
+test.describe('in Nepali', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('the account menu switches the dashboard to Nepali, and the account keeps it', async ({
+    page,
+  }) => {
+    await page.goto('/sign-up');
+    await page.getByLabel('Your name').fill('Bhasa Tester');
+    await page
+      .getByLabel('Email', { exact: true })
+      .fill(`language-${String(Date.now())}@example.com`);
+    await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page).toHaveURL('/organizations/new');
+
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Account menu' }).click();
+      await expect(page.getByRole('radio', { name: 'English' })).toBeChecked({ timeout: 1_000 });
+    }).toPass();
+    await page.getByRole('radio', { name: 'नेपाली' }).click();
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ne-NP');
+    await expect(page.getByRole('button', { name: 'खाता मेनु' })).toBeVisible();
+
+    // On the account, not only in this browser.
+    await page.context().clearCookies({ name: 'mela_language' });
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ne-NP');
   });
 });

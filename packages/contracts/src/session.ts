@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { TWO_FACTOR_ROLES } from './auth.js';
+import { LANGUAGES } from './languages.js';
 import { membershipSchema, type OrganizationRole } from './organization.js';
 
 export const currentUserSchema = z.object({
@@ -14,6 +15,8 @@ export const currentUserSchema = z.object({
   twoFactor: z.object({ enabled: z.boolean(), enforced: z.boolean() }),
   /** Mela staff, who can open the platform console. Null for everyone else. */
   platformRole: z.enum(['ADMIN', 'SUPPORT']).nullable(),
+  /** The language they read the dashboard in, chosen in the account menu (decision 442). */
+  language: z.enum(LANGUAGES),
   /**
    * Every organisation the person belongs to, with their role. Here rather than a second call,
    * because each dashboard page needs both (decision 286).
@@ -22,6 +25,11 @@ export const currentUserSchema = z.object({
 });
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;
+
+/** What someone may change about their own account from the dashboard. */
+export const updateMeSchema = z.strictObject({ language: z.enum(LANGUAGES) });
+
+export type UpdateMe = z.infer<typeof updateMeSchema>;
 
 /**
  * Whether this person must set up 2FA before working in an organisation where they hold `role`.

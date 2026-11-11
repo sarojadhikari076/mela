@@ -8,7 +8,7 @@ import { PrismaService } from '#core/database/prisma.service.js';
 
 import { SIGN_IN_LIMIT } from '../src/modules/identity/infrastructure/create-auth.js';
 
-import { anyAddress } from './support/accounts.js';
+import { anyAddress, DASHBOARD_ORIGIN } from './support/accounts.js';
 import { createHttpApp } from './support/create-http-app.js';
 
 // Before the imports, because the environment is read as the app's modules load. This file proves
@@ -88,6 +88,28 @@ describe('Better Auth inside NestJS', () => {
       email: credentials.email,
       activeOrganizationId: null,
     });
+  });
+
+  // Decision 442: the dashboard's language is the person's, on their account.
+  it('reads in English until the person chooses Nepali, and keeps only a language it knows', async () => {
+    const me = async () =>
+      currentUserSchema.parse(
+        (await request(app.getHttpServer()).get('/v1/me').set('Cookie', cookie).expect(200)).body,
+      );
+    const choose = (language: string) =>
+      request(app.getHttpServer())
+        .patch('/v1/me')
+        .set('Cookie', cookie)
+        .set('Origin', DASHBOARD_ORIGIN)
+        .send({ language });
+
+    expect((await me()).language).toBe('en');
+
+    await choose('ne').expect(204);
+    expect((await me()).language).toBe('ne');
+
+    await choose('fr').expect(422);
+    expect((await me()).language).toBe('ne');
   });
 
   it('stores the password as Argon2id', async () => {

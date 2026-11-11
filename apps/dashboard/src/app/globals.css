@@ -1,5 +1,11 @@
 @import '@mela/ui/theme.css';
 
+/* Inter, with Noto Sans Devanagari behind it for Nepali (decision 442). */
+@theme {
+  --font-sans:
+    var(--font-body-face), var(--font-devanagari-face), ui-sans-serif, system-ui, sans-serif;
+}
+
 /*
  * A table whose rows become **ledger lines** when its own container is too narrow to be a table.
  *

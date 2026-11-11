@@ -1,0 +1,108 @@
+{
+  "nav": {
+    "main": "मुख्य",
+    "breadcrumb": "पृष्ठको बाटो",
+    "workspace": "कार्यक्षेत्र",
+    "organisation": "संस्था",
+    "event": "कार्यक्रम",
+    "home": "गृहपृष्ठ",
+    "events": "कार्यक्रमहरू",
+    "orders": "अर्डरहरू",
+    "issues": "समस्याहरू",
+    "audience": "दर्शक",
+    "finance": "वित्त",
+    "team": "टोली",
+    "auditLog": "गतिविधि लग",
+    "settings": "सेटिङ",
+    "overview": "सारांश",
+    "tickets": "टिकट",
+    "options": "विकल्प",
+    "capacity": "क्षमता",
+    "attendees": "सहभागी",
+    "guestList": "अतिथि सूची",
+    "promotions": "प्रवर्द्धन",
+    "door": "ढोका",
+    "preview": "पूर्वावलोकन",
+    "newEvent": "कार्यक्रम बनाउनुहोस्",
+    "firstEvent": "पहिलो कार्यक्रम बनाउनुहोस्",
+    "eventPage": "{event}: {page}",
+    "melaHome": "Mela गृहपृष्ठ",
+    "openMenu": "मेनु खोल्नुहोस्",
+    "menu": "मेनु",
+    "close": "बन्द गर्नुहोस्",
+    "expandSidebar": "साइडबार फैलाउनुहोस्",
+    "collapseSidebar": "साइडबार साँघुरो पार्नुहोस्",
+    "askOwner": "पहुँच चाहिए भने आफ्नो संस्थाका मालिकलाई सोध्नुहोस्।"
+  },
+  "account": {
+    "menu": "खाता मेनु",
+    "account": "खाता",
+    "theme": "थिम",
+    "system": "प्रणाली अनुसार",
+    "light": "उज्यालो",
+    "dark": "अँध्यारो",
+    "language": "भाषा",
+    "languageFailed": "तपाईंको भाषा सुरक्षित हुन सकेन। फेरि प्रयास गर्नुहोस्।",
+    "platform": "प्लेटफर्म कन्सोल",
+    "security": "सुरक्षा",
+    "signOut": "साइन आउट"
+  },
+  "roles": {
+    "owner": "मालिक",
+    "admin": "एडमिन",
+    "event_manager": "कार्यक्रम व्यवस्थापक",
+    "finance": "वित्त",
+    "door_staff": "ढोकाका कर्मचारी"
+  },
+  "notifications": {
+    "label": "{count, plural, =0 {सूचनाहरू} other {सूचनाहरू, {count, number, count} वटामा ध्यान चाहिन्छ}}",
+    "title": "सूचनाहरू",
+    "heading": "तपाईंको ध्यान चाहिने",
+    "caughtUp": "हेर्नुपर्ने केही बाँकी छैन।",
+    "reports": "सहभागीका रिपोर्ट",
+    "urgent": "{count, number, count} अत्यावश्यक",
+    "needsReply": "{count, number, count} जवाफ पर्खँदै"
+  },
+  "attention": {
+    "REFUNDS_OWED": "रद्द भयो: {orders, plural, other {{orders, number, count} अर्डर}} मा {amount} फिर्ता दिन बाँकी",
+    "PUBLISH_FAILED": "तोकिएको समयमा प्रकाशित भएन",
+    "LOW_STOCK": "केवल {available, number, count} बाँकी",
+    "SALES_ENDING": "एक हप्ताभित्र बिक्री सकिन्छ",
+    "SOLD_OUT": "सबै बिकियो",
+    "PAUSED": "बिक्री रोकिएको छ"
+  },
+  "palette": {
+    "search": "खोज्नुहोस्",
+    "placeholder": "कार्यक्रम, पृष्ठ र कार्य खोज्नुहोस्",
+    "results": "नतिजा",
+    "noResults": "“{query}” का लागि कुनै नतिजा छैन।",
+    "inEvent": "{event} भित्र",
+    "orders": "अर्डरहरू",
+    "events": "कार्यक्रमहरू",
+    "pages": "पृष्ठहरू",
+    "actions": "कार्यहरू",
+    "move": "सार्नुहोस्",
+    "open": "खोल्नुहोस्",
+    "close": "बन्द गर्नुहोस्",
+    "loadingEvents": "कार्यक्रमहरू खुल्दै"
+  },
+  "pickers": {
+    "organisation": "संस्था: {name}। संस्था बदल्नुहोस्",
+    "organisations": {
+      "search": "संस्थाहरू खोज्नुहोस्",
+      "list": "संस्थाहरू",
+      "noMatch": "कुनै संस्था मिलेन।",
+      "placeholder": "संस्था छान्नुहोस्",
+      "new": "नयाँ संस्था"
+    },
+    "event": "कार्यक्रम: {name}। कार्यक्रम छान्नुहोस्",
+    "noEvent": "कार्यक्रम: छानिएको छैन। कार्यक्रम छान्नुहोस्",
+    "events": {
+      "search": "कार्यक्रमहरू खोज्नुहोस्",
+      "list": "कार्यक्रमहरू",
+      "noMatch": "कुनै कार्यक्रम मिलेन।",
+      "placeholder": "कार्यक्रम छान्नुहोस्",
+      "new": "नयाँ कार्यक्रम"
+    }
+  }
+}

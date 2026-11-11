@@ -9,6 +9,7 @@ import {
   TooltipContent,
   TooltipRoot,
 } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { useSidebar } from './sidebar-state';
@@ -36,8 +37,9 @@ export function DesktopSidebar({ header, children }: DesktopSidebarProps) {
 }
 
 export function SidebarToggle() {
+  const t = useTranslations('nav');
   const { isCollapsed, toggle } = useSidebar();
-  const label = isCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const label = t(isCollapsed ? 'expandSidebar' : 'collapseSidebar');
 
   return (
     <TooltipRoot delay={300}>

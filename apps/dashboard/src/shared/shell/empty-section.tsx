@@ -1,5 +1,6 @@
 import { Lock } from '@gravity-ui/icons';
 import { EmptyState } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { PageFill } from './page-fill';
@@ -53,10 +54,12 @@ export function ForbiddenSection({
   emptyTitle,
   headingLevel,
 }: ForbiddenSectionProps) {
+  const t = useTranslations('nav');
+
   return (
     <EmptySection
       description={description}
-      emptyHint="Ask your organisation's owner if you need access."
+      emptyHint={t('askOwner')}
       emptyTitle={emptyTitle}
       headingLevel={headingLevel}
       icon={Lock}

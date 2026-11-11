@@ -40,6 +40,12 @@
       "body": "समस्या हाम्रो तर्फ हो, तपाईंको होइन। तपाईं बीचमा गरिरहनुभएको कुनै पनि कुराको पैसा काटिएको छैन।",
       "retry": "फेरि प्रयास गर्नुहोस्",
       "home": "मेलामा फर्कनुहोस्"
+    },
+    "theme": {
+      "theme": "थिम",
+      "system": "प्रणाली अनुसार",
+      "light": "उज्यालो",
+      "dark": "अँध्यारो"
     }
   },
   "home": {
@@ -107,8 +113,8 @@
     "addToOrder": "अर्डरमा थप्नुहोस्",
     "basket": "तपाईंको टोकरी",
     "getTickets": "टिकट लिनुहोस्",
-    "tickets": "{count, plural, other {# टिकट}}",
-    "items": "{count, plural, other {# वटा}}",
+    "tickets": "{count, plural, other {{count, number, count} टिकट}}",
+    "items": "{count, plural, other {{count, number, count} वटा}}",
     "total": "<total></total>",
     "fromTotal": "<total></total> देखि",
     "allIn": "सबै शुल्क जोडेर",
@@ -165,7 +171,7 @@
       "keepOpen": "यसमा सामान्यतया केही सेकेन्ड लाग्छ। कृपया यो पृष्ठ खुलै राख्नुहोस्।",
       "stillCheckingMessage": "हामी अझै तपाईंको भुक्तानी जाँच्दैछौं। {detail}",
       "goingTitle": "तपाईं जाँदै हुनुहुन्छ!",
-      "goingBody": "तपाईंका {count, plural, other {# टिकट}} सुरक्षित भए, र <strong>{email}</strong> मा इमेल पठाउँदैछौं। तपाईंको अर्डर कोड <strong>{code}</strong> हो।"
+      "goingBody": "तपाईंका {count, plural, other {{count, number, count} टिकट}} सुरक्षित भए, र <strong>{email}</strong> मा इमेल पठाउँदैछौं। तपाईंको अर्डर कोड <strong>{code}</strong> हो।"
     },
     "summary": {
       "region": "अर्डरको सारांश",

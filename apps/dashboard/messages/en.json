@@ -1,0 +1,108 @@
+{
+  "nav": {
+    "main": "Main",
+    "breadcrumb": "Breadcrumb",
+    "workspace": "Workspace",
+    "organisation": "Organisation",
+    "event": "Event",
+    "home": "Home",
+    "events": "Events",
+    "orders": "Orders",
+    "issues": "Issues",
+    "audience": "Audience",
+    "finance": "Finance",
+    "team": "Team",
+    "auditLog": "Audit log",
+    "settings": "Settings",
+    "overview": "Overview",
+    "tickets": "Tickets",
+    "options": "Options",
+    "capacity": "Capacity",
+    "attendees": "Attendees",
+    "guestList": "Guest list",
+    "promotions": "Promotions",
+    "door": "Door",
+    "preview": "Preview",
+    "newEvent": "Create event",
+    "firstEvent": "Create your first event",
+    "eventPage": "{event}: {page}",
+    "melaHome": "Mela home",
+    "openMenu": "Open menu",
+    "menu": "Menu",
+    "close": "Close",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "askOwner": "Ask your organisation's owner if you need access."
+  },
+  "account": {
+    "menu": "Account menu",
+    "account": "Account",
+    "theme": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language",
+    "languageFailed": "Your language couldn't be saved. Try again.",
+    "platform": "Platform console",
+    "security": "Security",
+    "signOut": "Sign out"
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "event_manager": "Event manager",
+    "finance": "Finance",
+    "door_staff": "Door staff"
+  },
+  "notifications": {
+    "label": "{count, plural, =0 {Notifications} other {Notifications, {count, number, count} need attention}}",
+    "title": "Notifications",
+    "heading": "Needs your attention",
+    "caughtUp": "You're all caught up.",
+    "reports": "Attendee reports",
+    "urgent": "{count, number, count} urgent",
+    "needsReply": "{count, number, count} waiting for a reply"
+  },
+  "attention": {
+    "REFUNDS_OWED": "Cancelled: {amount} owed on {orders, plural, one {{orders, number, count} order} other {{orders, number, count} orders}}",
+    "PUBLISH_FAILED": "Didn’t publish as scheduled",
+    "LOW_STOCK": "Only {available, number, count} left",
+    "SALES_ENDING": "Sales end within a week",
+    "SOLD_OUT": "Sold out",
+    "PAUSED": "Sales are paused"
+  },
+  "palette": {
+    "search": "Search",
+    "placeholder": "Search events, pages and actions",
+    "results": "Results",
+    "noResults": "No results for “{query}”.",
+    "inEvent": "In {event}",
+    "orders": "Orders",
+    "events": "Events",
+    "pages": "Pages",
+    "actions": "Actions",
+    "move": "Move",
+    "open": "Open",
+    "close": "Close",
+    "loadingEvents": "Loading events"
+  },
+  "pickers": {
+    "organisation": "Organisation: {name}. Switch organisation",
+    "organisations": {
+      "search": "Search organisations",
+      "list": "Organisations",
+      "noMatch": "No organisations match that.",
+      "placeholder": "Choose an organisation",
+      "new": "New organisation"
+    },
+    "event": "Event: {name}. Choose an event",
+    "noEvent": "Event: none chosen. Choose an event",
+    "events": {
+      "search": "Search events",
+      "list": "Events",
+      "noMatch": "No events match that.",
+      "placeholder": "Choose an event",
+      "new": "New event"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { messageFormats } from '@mela/i18n';
 import { notFound } from 'next/navigation';
 import * as rootParams from 'next/root-params';
 import { hasLocale } from 'next-intl';
@@ -26,5 +27,6 @@ export default getRequestConfig(async ({ locale }) => {
   return {
     locale: requested,
     messages: (await MESSAGES[requested]()).default,
+    formats: messageFormats(requested),
   };
 });

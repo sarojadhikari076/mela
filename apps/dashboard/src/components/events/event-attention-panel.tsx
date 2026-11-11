@@ -1,5 +1,6 @@
 import type { AttentionItem } from '@mela/contracts';
 import type { Route } from 'next';
+import { useTranslations } from 'next-intl';
 
 import { ATTENTION_ICONS, describeAttention } from '../../lib/labels/attention-labels';
 import { ActionLink } from '../../shared/action-link';
@@ -8,6 +9,8 @@ import { Panel } from '../../shared/panel';
 export type EventAttentionPanelProps = { alerts: AttentionItem[]; base: string };
 
 export function EventAttentionPanel({ alerts, base }: EventAttentionPanelProps) {
+  const attention = useTranslations('attention');
+
   return (
     <Panel
       action={<ActionLink href={`${base}/tickets` as Route}>Review</ActionLink>}
@@ -22,7 +25,7 @@ export function EventAttentionPanel({ alerts, base }: EventAttentionPanelProps) 
               <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-medium">{item.ticketName}</span>
-                <span className="text-xs text-muted">{describeAttention(item)}</span>
+                <span className="text-xs text-muted">{describeAttention(item, attention)}</span>
               </span>
             </li>
           );

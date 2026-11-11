@@ -4,6 +4,7 @@ import { loadEnvFile } from 'node:process';
 
 import { securityHeaders } from '@mela/ui/content-security-policy';
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 // Local settings live in one file at the repository root. Hosts set real environment variables.
 const rootEnvFile = path.resolve(process.cwd(), '../../.env');
@@ -36,4 +37,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/** Its words in English or Nepali, the account's choice, with no language in the address (442). */
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+export default withNextIntl(nextConfig);

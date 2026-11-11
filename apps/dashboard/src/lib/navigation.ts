@@ -20,6 +20,8 @@ import {
 import type { Route } from 'next';
 import type { ComponentType, SVGProps } from 'react';
 
+import type en from '../../messages/en.json';
+
 /**
  * Read on the server too, so a collapsed sidebar doesn't jump open on every reload. It lives here
  * because a server component importing it from a client module gets a proxy, not this string.
@@ -31,9 +33,12 @@ export const SIDEBAR_EVENT_COOKIE = 'sidebar_event';
 
 export type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
+/** A page's name, as a key of the `nav` messages, so the sidebar says it in the account's language. */
+export type NavWord = keyof (typeof en)['nav'];
+
 export type NavItem = {
   href: Route;
-  label: string;
+  label: NavWord;
   icon: NavIcon;
   /** Only owners, admins and event managers see this. */
   needsEventEditor?: boolean;
@@ -41,27 +46,27 @@ export type NavItem = {
   isExact?: boolean;
 };
 
-export type NavGroup = { label: string; items: NavItem[] };
+export type NavGroup = { label: NavWord; items: NavItem[] };
 
 /** The organiser navigation from docs/04-ux-design-system.md. */
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Workspace',
+    label: 'workspace',
     items: [
-      { href: '/', label: 'Home', icon: House },
-      { href: '/events', label: 'Events', icon: Calendar, isExact: true },
-      { href: '/orders', label: 'Orders', icon: Receipt },
-      { href: '/issues', label: 'Issues', icon: Flag },
-      { href: '/audience', label: 'Audience', icon: Persons },
-      { href: '/finance', label: 'Finance', icon: CreditCard },
+      { href: '/', label: 'home', icon: House },
+      { href: '/events', label: 'events', icon: Calendar, isExact: true },
+      { href: '/orders', label: 'orders', icon: Receipt },
+      { href: '/issues', label: 'issues', icon: Flag },
+      { href: '/audience', label: 'audience', icon: Persons },
+      { href: '/finance', label: 'finance', icon: CreditCard },
     ],
   },
   {
-    label: 'Organisation',
+    label: 'organisation',
     items: [
-      { href: '/team', label: 'Team', icon: Person },
-      { href: '/audit-log', label: 'Audit log', icon: ClockArrowRotateLeft },
-      { href: '/settings', label: 'Settings', icon: Gear },
+      { href: '/team', label: 'team', icon: Person },
+      { href: '/audit-log', label: 'auditLog', icon: ClockArrowRotateLeft },
+      { href: '/settings', label: 'settings', icon: Gear },
     ],
   },
 ];
@@ -72,18 +77,18 @@ export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap(({ items }) => items);
 export function eventNavItems(eventSlug: string, canEditEvents: boolean): NavItem[] {
   const base = `/events/${eventSlug}`;
   const items: NavItem[] = [
-    { href: base as Route, label: 'Overview', icon: LayoutHeaderCellsLarge },
-    { href: `${base}/tickets` as Route, label: 'Tickets', icon: Ticket },
-    { href: `${base}/options` as Route, label: 'Options', icon: Sliders },
-    { href: `${base}/capacity` as Route, label: 'Capacity', icon: Layers },
-    { href: `${base}/orders` as Route, label: 'Orders', icon: Receipt },
-    { href: `${base}/attendees` as Route, label: 'Attendees', icon: Persons },
-    { href: `${base}/guests` as Route, label: 'Guest list', icon: PersonPlus },
-    { href: `${base}/promotions` as Route, label: 'Promotions', icon: Percent },
-    { href: `${base}/door` as Route, label: 'Door', icon: QrCode },
-    { href: `${base}/issues` as Route, label: 'Issues', icon: Flag },
-    { href: `${base}/preview` as Route, label: 'Preview', icon: Eye },
-    { href: `${base}/settings` as Route, label: 'Settings', icon: Gear, needsEventEditor: true },
+    { href: base as Route, label: 'overview', icon: LayoutHeaderCellsLarge },
+    { href: `${base}/tickets` as Route, label: 'tickets', icon: Ticket },
+    { href: `${base}/options` as Route, label: 'options', icon: Sliders },
+    { href: `${base}/capacity` as Route, label: 'capacity', icon: Layers },
+    { href: `${base}/orders` as Route, label: 'orders', icon: Receipt },
+    { href: `${base}/attendees` as Route, label: 'attendees', icon: Persons },
+    { href: `${base}/guests` as Route, label: 'guestList', icon: PersonPlus },
+    { href: `${base}/promotions` as Route, label: 'promotions', icon: Percent },
+    { href: `${base}/door` as Route, label: 'door', icon: QrCode },
+    { href: `${base}/issues` as Route, label: 'issues', icon: Flag },
+    { href: `${base}/preview` as Route, label: 'preview', icon: Eye },
+    { href: `${base}/settings` as Route, label: 'settings', icon: Gear, needsEventEditor: true },
   ];
 
   return items.filter(({ needsEventEditor }) => canEditEvents || !needsEventEditor);

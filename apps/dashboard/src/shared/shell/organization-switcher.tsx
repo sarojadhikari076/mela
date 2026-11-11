@@ -3,8 +3,8 @@
 import { Persons, Plus } from '@gravity-ui/icons';
 import { toast } from '@heroui/react';
 import type { Membership } from '@mela/contracts';
-import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { authClient, runAuthCall } from '../../lib/browser/auth-client';
 
@@ -13,11 +13,13 @@ import { useSidebar } from './sidebar-state';
 
 const NEW_ORGANIZATION = 'new-organization';
 
-function toItem({ id, name, role }: Membership): SidebarPickerItem {
+type RoleWords = ReturnType<typeof useTranslations<'roles'>>;
+
+function toItem({ id, name, role }: Membership, roles: RoleWords): SidebarPickerItem {
   return {
     id,
     name,
-    detail: ORGANIZATION_ROLE_LABELS[role],
+    detail: roles(role),
     thumbnail: (
       <span
         aria-hidden
@@ -35,6 +37,8 @@ export type OrganizationSwitcherProps = {
 };
 
 export function OrganizationSwitcher({ organizations, activeId }: OrganizationSwitcherProps) {
+  const t = useTranslations('pickers');
+  const roles = useTranslations('roles');
   const router = useRouter();
   const { isCollapsed, onNavigate } = useSidebar();
   const active = organizations.find(({ id }) => id === activeId);
@@ -52,14 +56,18 @@ export function OrganizationSwitcher({ organizations, activeId }: OrganizationSw
 
   return (
     <SidebarPicker
-      action={{ id: NEW_ORGANIZATION, label: 'New organisation', icon: Plus }}
+      action={{ id: NEW_ORGANIZATION, label: t('organisations.new'), icon: Plus }}
       emptyIcon={Persons}
       isCollapsed={isCollapsed}
-      items={organizations.map(toItem)}
-      label={`Organisation: ${active?.name ?? ''}. Switch organisation`}
-      noun="organisations"
-      placeholder="Choose an organisation"
-      selected={active && toItem(active)}
+      items={organizations.map((organization) => toItem(organization, roles))}
+      label={t('organisation', { name: active?.name ?? '' })}
+      selected={active && toItem(active, roles)}
+      words={{
+        search: t('organisations.search'),
+        list: t('organisations.list'),
+        noMatch: t('organisations.noMatch'),
+        placeholder: t('organisations.placeholder'),
+      }}
       onChoose={(id) => {
         onNavigate?.();
 

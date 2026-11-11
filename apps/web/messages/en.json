@@ -40,6 +40,12 @@
       "body": "It's on our side, not yours. You haven't been charged for anything you were in the middle of.",
       "retry": "Try again",
       "home": "Back to Mela"
+    },
+    "theme": {
+      "theme": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
     }
   },
   "home": {
@@ -107,8 +113,8 @@
     "addToOrder": "Add to your order",
     "basket": "Your basket",
     "getTickets": "Get tickets",
-    "tickets": "{count, plural, one {# ticket} other {# tickets}}",
-    "items": "{count, plural, one {# item} other {# items}}",
+    "tickets": "{count, plural, one {{count, number, count} ticket} other {{count, number, count} tickets}}",
+    "items": "{count, plural, one {{count, number, count} item} other {{count, number, count} items}}",
     "total": "<total></total>",
     "fromTotal": "From <total></total>",
     "allIn": "all fees included",
@@ -165,7 +171,7 @@
       "keepOpen": "This usually takes a few seconds. Please keep this page open.",
       "stillCheckingMessage": "We're still checking your payment. {detail}",
       "goingTitle": "You're going!",
-      "goingBody": "We've saved your {count, plural, one {ticket} other {# tickets}} and are emailing <strong>{email}</strong>. Your order code is <strong>{code}</strong>."
+      "goingBody": "We've saved your {count, plural, one {ticket} other {{count, number, count} tickets}} and are emailing <strong>{email}</strong>. Your order code is <strong>{code}</strong>."
     },
     "summary": {
       "region": "Order summary",

@@ -13,6 +13,7 @@ import {
   SheetRoot,
 } from '@heroui/react';
 import { Logo, useIsCompactWindow, IconButton } from '@mela/ui';
+import { useTranslations } from 'next-intl';
 import { useCallback, useState, type ReactNode } from 'react';
 
 import { ExpandedSidebarScope } from './sidebar-state';
@@ -28,6 +29,7 @@ export type MobileNavProps = { children: ReactNode };
  * whose call site renders them only while they are open, which is every other one.
  */
 export function MobileNav({ children }: MobileNavProps) {
+  const t = useTranslations('nav');
   const isCompact = useIsCompactWindow();
   const [isOpen, setIsOpen] = useState(false);
   const close = useCallback(() => {
@@ -38,7 +40,7 @@ export function MobileNav({ children }: MobileNavProps) {
     <SheetRoot isOpen={isOpen} placement={isCompact ? 'bottom' : 'right'} onOpenChange={setIsOpen}>
       <IconButton
         icon={Bars}
-        label="Open menu"
+        label={t('openMenu')}
         size="sm"
         variant="ghost"
         onPress={() => {
@@ -52,9 +54,9 @@ export function MobileNav({ children }: MobileNavProps) {
           tablet, above it on a phone.
         */}
         <SheetContent className={isCompact ? '' : 'w-[20rem] max-w-[85vw]'}>
-          <SheetDialog aria-label="Menu">
+          <SheetDialog aria-label={t('menu')}>
             {isCompact && <SheetHandle />}
-            <SheetCloseTrigger aria-label="Close" />
+            <SheetCloseTrigger aria-label={t('close')} />
             <SheetHeader>
               <SheetHeading>
                 <Logo />

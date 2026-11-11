@@ -2,6 +2,7 @@
 
 import { Plus } from '@gravity-ui/icons';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import {
@@ -31,6 +32,7 @@ export type EventNavProps = {
  * last in, so leaving for Orders or Finance doesn't take its navigation away.
  */
 export function EventNav({ events, defaultEventId, canEditEvents }: EventNavProps) {
+  const t = useTranslations('nav');
   const pathname = usePathname();
   const router = useProgressRouter();
   const { isCollapsed, onNavigate } = useSidebar();
@@ -70,12 +72,7 @@ export function EventNav({ events, defaultEventId, canEditEvents }: EventNavProp
 
   if (events.length === 0 && !inAddress) {
     return canEditEvents ? (
-      <SidebarLink
-        href="/events/new"
-        icon={Plus}
-        isCurrent={false}
-        label="Create your first event"
-      />
+      <SidebarLink href="/events/new" icon={Plus} isCurrent={false} label={t('firstEvent')} />
     ) : null;
   }
 
@@ -102,7 +99,11 @@ export function EventNav({ events, defaultEventId, canEditEvents }: EventNavProp
               href={href}
               icon={icon}
               isCurrent={isActive(href, pathname, index === 0)}
-              label={isCollapsed && selected ? `${selected.name}: ${label}` : label}
+              label={
+                isCollapsed && selected
+                  ? t('eventPage', { event: selected.name, page: t(label) })
+                  : t(label)
+              }
             />
           ))}
         </div>

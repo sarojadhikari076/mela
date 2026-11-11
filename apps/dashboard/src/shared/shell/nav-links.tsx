@@ -2,6 +2,7 @@
 
 import { Paragraph } from '@heroui/react';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { isActive, NAV_GROUPS, type NavGroup } from '../../lib/navigation';
 import type { SidebarEvent } from '../../lib/sidebar-event';
@@ -11,6 +12,7 @@ import { SidebarLink } from './sidebar-link';
 import { useSidebar } from './sidebar-state';
 
 function GroupLinks({ label, items }: NavGroup) {
+  const t = useTranslations('nav');
   const pathname = usePathname();
   const { isCollapsed } = useSidebar();
 
@@ -18,7 +20,7 @@ function GroupLinks({ label, items }: NavGroup) {
     <div className="flex flex-col gap-0.5">
       {!isCollapsed && (
         <Paragraph size="xs" className="px-2.5 pb-1 font-medium text-muted">
-          {label}
+          {t(label)}
         </Paragraph>
       )}
       {items.map(({ href, label: linkLabel, icon, isExact }) => (
@@ -27,7 +29,7 @@ function GroupLinks({ label, items }: NavGroup) {
           href={href}
           icon={icon}
           isCurrent={isActive(href, pathname, isExact)}
-          label={linkLabel}
+          label={t(linkLabel)}
         />
       ))}
     </div>
@@ -42,16 +44,17 @@ export type NavLinksProps = {
 
 /** The main navigation, shared by the sidebar and the phone drawer. */
 export function NavLinks({ canEditEvents, events, defaultEventId }: NavLinksProps) {
+  const t = useTranslations('nav');
   const { isCollapsed } = useSidebar();
   const [workspace, ...rest] = NAV_GROUPS;
 
   return (
-    <nav aria-label="Main" className="flex flex-col gap-5">
+    <nav aria-label={t('main')} className="flex flex-col gap-5">
       {workspace && <GroupLinks {...workspace} />}
       <div className="flex flex-col gap-0.5">
         {!isCollapsed && (
           <Paragraph size="xs" className="px-2.5 pb-1 font-medium text-muted">
-            Event
+            {t('event')}
           </Paragraph>
         )}
         <EventNav canEditEvents={canEditEvents} defaultEventId={defaultEventId} events={events} />

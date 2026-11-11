@@ -1,4 +1,4 @@
-import type { PlatformRole } from '@mela/contracts';
+import { languageOf, type Language, type PlatformRole } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -43,6 +43,17 @@ export class UserDirectory {
     });
 
     return user && { role: user.platformRole, isDisabled: user.disabledAt !== null };
+  }
+
+  /** The language they read the dashboard in (decision 442). */
+  async language(id: string): Promise<Language> {
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { language: true } });
+
+    return languageOf(user?.language ?? '');
+  }
+
+  async setLanguage(id: string, language: Language): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: { language } });
   }
 
   /** Better Auth keeps a password as an account whose provider is `credential`. */

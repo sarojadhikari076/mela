@@ -3,6 +3,7 @@
 import { RouterProvider, Tabs } from '@heroui/react';
 import type { Route } from 'next';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { eventNavItems } from '../../lib/navigation';
@@ -35,6 +36,7 @@ export type EventTabsProps = {
 export function EventTabs({ eventSlug, canEdit }: EventTabsProps) {
   const pathname = usePathname();
   const router = useProgressRouter();
+  const t = useTranslations('nav');
   const tabs = eventNavItems(eventSlug, canEdit);
   // A page under a tab, such as one ticket, keeps that tab marked rather than falling back to the
   // overview; the longest matching address wins, since every other one starts with the overview's.
@@ -67,11 +69,11 @@ export function EventTabs({ eventSlug, canEdit }: EventTabsProps) {
     >
       <Tabs ref={strip} className="w-full" selectedKey={current}>
         <Tabs.ListContainer className="max-w-full">
-          <Tabs.List aria-label="Event">
+          <Tabs.List aria-label={t('event')}>
             {tabs.map(({ href, label, icon: Icon }) => (
               <Tabs.Tab key={href} className="gap-1.5 whitespace-nowrap" href={href} id={href}>
                 <Icon aria-hidden />
-                {label}
+                {t(label)}
                 <Tabs.Indicator />
               </Tabs.Tab>
             ))}

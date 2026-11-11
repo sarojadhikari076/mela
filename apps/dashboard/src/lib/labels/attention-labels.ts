@@ -2,6 +2,7 @@ import { ArrowUturnCcwLeft, CircleExclamation, Clock, Pause, Ticket } from '@gra
 import type { AttentionItem, AttentionKind } from '@mela/contracts';
 import { formatMoney } from '@mela/i18n';
 import type { Route } from 'next';
+import type { useTranslations } from 'next-intl';
 
 import { eventHref, type NavIcon } from '../navigation';
 
@@ -14,20 +15,21 @@ export const ATTENTION_ICONS: Record<AttentionKind, NavIcon> = {
   PAUSED: Pause,
 };
 
-export function describeAttention({ kind, available, orders, amount }: AttentionItem): string {
+/** The `attention` messages, from `useTranslations` or `getTranslations`, which type alike. */
+export type AttentionWords = ReturnType<typeof useTranslations<'attention'>>;
+
+/** What needs doing, in the account's language (decision 442). Amounts stay as receipts write them. */
+export function describeAttention(
+  { kind, available, orders, amount }: AttentionItem,
+  t: AttentionWords,
+): string {
   switch (kind) {
     case 'REFUNDS_OWED':
-      return `Cancelled: ${amount ? formatMoney(amount) : ''} owed on ${String(orders ?? 0)} ${orders === 1 ? 'order' : 'orders'}`;
-    case 'PUBLISH_FAILED':
-      return 'Didn’t publish as scheduled';
+      return t('REFUNDS_OWED', { amount: amount ? formatMoney(amount) : '', orders: orders ?? 0 });
     case 'LOW_STOCK':
-      return `Only ${available.toLocaleString('en-GB')} left`;
-    case 'SALES_ENDING':
-      return 'Sales end within a week';
-    case 'SOLD_OUT':
-      return 'Sold out';
-    case 'PAUSED':
-      return 'Sales are paused';
+      return t('LOW_STOCK', { available });
+    default:
+      return t(kind);
   }
 }
 

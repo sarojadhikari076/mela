@@ -17,13 +17,22 @@ export type SidebarPickerAction = {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 };
 
+/** What the picker says about its list, in the account's language (decision 442). */
+export type SidebarPickerWords = {
+  /** The search field's, as in "Search events". */
+  search: string;
+  /** The list's name, as in "Events". */
+  list: string;
+  /** With nothing matching the search. */
+  noMatch: string;
+  /** The field with nothing chosen, as in "Choose an event". */
+  placeholder: string;
+};
+
 export type SidebarPickerProps = {
   /** Says what's chosen, for a screen reader or a collapsed rail. */
   label: string;
-  /** Plural, as in "Search events". */
-  noun: string;
-  /** What the field says with nothing chosen, as in "Choose an event". */
-  placeholder: string;
+  words: SidebarPickerWords;
   /**
    * What the collapsed rail shows with nothing chosen, in the thumbnail's place, because the
    * placeholder's words don't fit a rail 40px wide. Such as after switching to an organisation
@@ -44,8 +53,7 @@ export type SidebarPickerProps = {
  */
 export function SidebarPicker({
   label,
-  noun,
-  placeholder,
+  words,
   emptyIcon: EmptyIcon,
   items,
   selected,
@@ -59,7 +67,7 @@ export function SidebarPicker({
     <Autocomplete
       fullWidth
       aria-label={label}
-      placeholder={placeholder}
+      placeholder={words.placeholder}
       value={selected?.id ?? null}
       onChange={(key) => {
         if (typeof key === 'string') {
@@ -101,19 +109,19 @@ export function SidebarPicker({
       </Autocomplete.Trigger>
       <Autocomplete.Popover className="w-72 max-w-[calc(100vw-2rem)]" placement="bottom start">
         <Autocomplete.Filter filter={contains}>
-          <SearchField autoFocus aria-label={`Search ${noun}`}>
+          <SearchField autoFocus aria-label={words.search}>
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder={`Search ${noun}`} />
+              <SearchField.Input placeholder={words.search} />
             </SearchField.Group>
           </SearchField>
           {/* One list, because a second one inside this popover repeats the first. */}
           <ListBox
-            aria-label={noun}
+            aria-label={words.list}
             items={action ? [...items, action] : items}
             renderEmptyState={() => (
               <Paragraph size="sm" className="p-4 text-center text-muted">
-                No {noun} match that.
+                {words.noMatch}
               </Paragraph>
             )}
           >

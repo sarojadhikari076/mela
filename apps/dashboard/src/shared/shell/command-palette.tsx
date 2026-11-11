@@ -21,6 +21,7 @@ import {
 import { useBrowserValue } from '@mela/ui';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { Autocomplete, Button as AriaButton } from 'react-aria-components';
 
@@ -49,6 +50,8 @@ export function CommandPalette({
   canEditEvents,
   canReadOrders,
 }: CommandPaletteProps) {
+  const t = useTranslations('palette');
+  const nav = useTranslations('nav');
   const router = useRouter();
   const pathname = usePathname();
   const { isCollapsed, toggle } = useSidebar();
@@ -87,7 +90,7 @@ export function CommandPalette({
   const inThisEvent: CommandItem[] = currentEvent
     ? eventNavItems(currentEvent.slug, canEditEvents).map(({ href, label, icon }) => ({
         id: `${HERE_PREFIX}${href}`,
-        label,
+        label: nav(label),
         keywords: currentEvent.name,
         icon,
       }))
@@ -115,17 +118,17 @@ export function CommandPalette({
 
   const pages: CommandItem[] = NAV_ITEMS.map(({ href, label, icon }) => ({
     id: href,
-    label,
+    label: nav(label),
     icon,
   }));
 
   const actions: CommandItem[] = [
     ...(canEditEvents
-      ? [{ id: NEW_EVENT_HREF, label: 'Create event', keywords: 'new add', icon: CirclePlus }]
+      ? [{ id: NEW_EVENT_HREF, label: nav('newEvent'), keywords: 'new add', icon: CirclePlus }]
       : []),
     {
       id: COLLAPSE_SIDEBAR,
-      label: isCollapsed ? 'Expand sidebar' : 'Collapse sidebar',
+      label: nav(isCollapsed ? 'expandSidebar' : 'collapseSidebar'),
       keywords: 'toggle hide show',
       detail: isMac ? '⌘B' : 'Ctrl B',
       icon: LayoutSideContentLeft,
@@ -154,14 +157,16 @@ export function CommandPalette({
       */}
       <AriaButton
         aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-        aria-label="Search"
+        aria-label={t('search')}
         className="search-field__group w-10 shrink-0 cursor-(--cursor-interactive) justify-center gap-2 px-3 lg:w-64 lg:justify-start"
         onPress={() => {
           setIsOpen(true);
         }}
       >
         <Magnifier aria-hidden="true" className="size-4 shrink-0 text-field-placeholder" />
-        <span className="hidden flex-1 text-left text-field-placeholder lg:inline">Search</span>
+        <span className="hidden flex-1 text-left text-field-placeholder lg:inline">
+          {t('search')}
+        </span>
         <KbdRoot className="hidden lg:inline-flex">
           <KbdContent>{isMac ? '⌘K' : 'Ctrl K'}</KbdContent>
         </KbdRoot>
@@ -190,45 +195,45 @@ export function CommandPalette({
       >
         <SheetBackdrop>
           <SheetContent className="mx-auto w-[32rem] max-w-[calc(100%-1rem)]">
-            <SheetDialog aria-label="Search">
+            <SheetDialog aria-label={t('search')}>
               <Autocomplete filter={contains} inputValue={query} onInputChange={setQuery}>
                 <div className="p-3 pb-1">
-                  <SearchFieldRoot autoFocus aria-label="Search events, pages and actions">
+                  <SearchFieldRoot autoFocus aria-label={t('placeholder')}>
                     <SearchFieldGroup>
                       <SearchFieldSearchIcon />
-                      <SearchFieldInput placeholder="Search events, pages and actions" />
+                      <SearchFieldInput placeholder={t('placeholder')} />
                       <SearchFieldClearButton />
                     </SearchFieldGroup>
                   </SearchFieldRoot>
                 </div>
                 <ListBox
-                  aria-label="Results"
+                  aria-label={t('results')}
                   className="max-h-[min(24rem,50vh)] overflow-y-auto overscroll-contain p-2"
                   renderEmptyState={() => (
                     <Paragraph size="sm" className="p-6 text-center text-muted">
-                      No results for &ldquo;{query}&rdquo;.
+                      {t('noResults', { query })}
                     </Paragraph>
                   )}
                   selectionMode="none"
                   onAction={run}
                 >
                   <CommandSection
-                    title={currentEvent ? `In ${currentEvent.name}` : ''}
+                    title={currentEvent ? t('inEvent', { event: currentEvent.name }) : ''}
                     items={inThisEvent}
                   />
-                  <CommandSection title="Orders" items={orderItems} />
-                  <CommandSection title="Events" items={eventItems} />
-                  <CommandSection title="Pages" items={pages} />
-                  <CommandSection title="Actions" items={actions} />
+                  <CommandSection title={t('orders')} items={orderItems} />
+                  <CommandSection title={t('events')} items={eventItems} />
+                  <CommandSection title={t('pages')} items={pages} />
+                  <CommandSection title={t('actions')} items={actions} />
                 </ListBox>
                 <footer className="flex items-center gap-4 border-t border-separator bg-default/40 px-4 py-2 text-xs text-muted">
-                  <Hint keys="↑↓">Move</Hint>
-                  <Hint keys="↵">Open</Hint>
-                  <Hint keys="esc">Close</Hint>
+                  <Hint keys="↑↓">{t('move')}</Hint>
+                  <Hint keys="↵">{t('open')}</Hint>
+                  <Hint keys="esc">{t('close')}</Hint>
                   {events === null && (
                     <span className="ml-auto flex items-center gap-1.5">
                       <Spinner size="sm" />
-                      Loading events
+                      {t('loadingEvents')}
                     </span>
                   )}
                 </footer>

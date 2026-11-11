@@ -22,6 +22,8 @@ model User {
   // A disabled account can't sign in, and its sessions were removed when it was disabled.
   disabledAt       DateTime?     @map("disabled_at") @db.Timestamptz
   disabledReason   String?       @map("disabled_reason")
+  // The dashboard's language, `en` or `ne`, which a CHECK holds it to (decision 442).
+  language         String        @default("en")
   createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 

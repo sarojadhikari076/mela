@@ -53,7 +53,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Icons | @gravity-ui/icons | 2.23 | The set HeroUI's docs use |
 | Dashboard theme choice | next-themes | 0.4 | HeroUI's documented way to switch theme. No flash, and it follows the system by default |
 | Accessible primitives | react-aria-components | 1.22 | Already HeroUI's peer dependency. Used directly only where HeroUI doesn't export a part, such as `Autocomplete` |
-| Languages | next-intl | 4.14 | The storefront in English and Nepali, Nepali under `/ne`, its pages under `app/[locale]` and its messages in `apps/web/messages`. The extractor is not used (decision 440) |
+| Languages | next-intl | 4.14 | The storefront in English and Nepali, Nepali under `/ne`, its pages under `app/[locale]` and its messages in `apps/web/messages` (decision 440). The dashboard too, with no language in its addresses: the account's choice, its messages in `apps/dashboard/messages` (decision 442). Numbers in messages go through a named format with the numbering system set, never a bare `#`. The extractor is not used |
 | Languages in emails | use-intl | 4.14 | next-intl's own core, for a buyer's emails outside React's tree: `createTranslator` over the same ICU messages as the storefront, in `packages/emails/src/messages` (decision 441) |
 | Devanagari in PDFs | @fontsource/noto-sans-devanagari | 5.3 | Noto Sans Devanagari's Devanagari subset, embedded in ticket PDFs, whose built-in fonts stop at Latin. Its WOFF files, as fontkit's subsetter fails on WOFF2 (decision 441) |
 | Bikram Sambat | nepali-date-converter | 3.4 | Only its day arithmetic, in `@mela/i18n`: Intl has no Bikram Sambat calendar. Months are spelled by us, as Nepali calendars spell them (decision 439) |

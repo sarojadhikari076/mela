@@ -12,6 +12,7 @@ import { EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { describeCountdown, requestTime } from '../../lib/event-summary';
 import {
@@ -103,6 +104,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   }
 
   const params = await searchParams;
+  const attentionWords = await getTranslations('attention');
   const days = readSalesRange(params.days);
   const currency = readCurrency(params.currency);
   const [week, trend, recent, events, attention] = await Promise.all([
@@ -231,7 +233,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                       >
                         <span className="truncate text-sm font-medium">{attentionTitle(item)}</span>
                         <span className="truncate text-xs text-muted">
-                          {describeAttention(item)} · {item.eventName}
+                          {describeAttention(item, attentionWords)} · {item.eventName}
                         </span>
                       </AppLink>
                     </li>
