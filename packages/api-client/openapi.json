@@ -6427,6 +6427,18 @@
             }
           },
           {
+            "name": "currency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "GBP",
+                "AUD"
+              ]
+            }
+          },
+          {
             "name": "days",
             "required": false,
             "in": "query",
@@ -10032,6 +10044,18 @@
         "operationId": "OrdersController_sales",
         "parameters": [
           {
+            "name": "currency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "GBP",
+                "AUD"
+              ]
+            }
+          },
+          {
             "name": "orgId",
             "required": true,
             "in": "path",
@@ -10226,6 +10250,18 @@
       "get": {
         "operationId": "OrdersController_trend",
         "parameters": [
+          {
+            "name": "currency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "GBP",
+                "AUD"
+              ]
+            }
+          },
           {
             "name": "days",
             "required": false,
@@ -11545,7 +11581,20 @@
     "/v1/platform/overview": {
       "get": {
         "operationId": "PlatformController_overview",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "currency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "GBP",
+                "AUD"
+              ]
+            }
+          }
+        ],
         "responses": {
           "401": {
             "description": "",
@@ -13524,7 +13573,8 @@
           "currency": {
             "type": "string",
             "enum": [
-              "GBP"
+              "GBP",
+              "AUD"
             ]
           },
           "coverImageUrl": {
@@ -13715,7 +13765,8 @@
                 "currency": {
                   "type": "string",
                   "enum": [
-                    "GBP"
+                    "GBP",
+                    "AUD"
                   ]
                 },
                 "coverImageUrl": {
@@ -14096,7 +14147,8 @@
                 "currency": {
                   "type": "string",
                   "enum": [
-                    "GBP"
+                    "GBP",
+                    "AUD"
                   ]
                 },
                 "ticketTypeIds": {
@@ -14273,7 +14325,8 @@
           "currency": {
             "type": "string",
             "enum": [
-              "GBP"
+              "GBP",
+              "AUD"
             ]
           },
           "ticketTypeIds": {
@@ -14388,7 +14441,8 @@
           "currency": {
             "type": "string",
             "enum": [
-              "GBP"
+              "GBP",
+              "AUD"
             ]
           },
           "ticketTypeIds": {
@@ -14467,7 +14521,8 @@
           "currency": {
             "type": "string",
             "enum": [
-              "GBP"
+              "GBP",
+              "AUD"
             ]
           },
           "ticketTypeIds": {
@@ -14617,7 +14672,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -14840,7 +14896,8 @@
                           "currency": {
                             "type": "string",
                             "enum": [
-                              "GBP"
+                              "GBP",
+                              "AUD"
                             ]
                           }
                         },
@@ -14986,7 +15043,8 @@
                 "currency": {
                   "type": "string",
                   "enum": [
-                    "GBP"
+                    "GBP",
+                    "AUD"
                   ]
                 },
                 "capacity": {
@@ -15077,7 +15135,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -15992,7 +16051,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -16138,7 +16198,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -16159,7 +16220,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -16277,7 +16339,8 @@
           "currency": {
             "type": "string",
             "enum": [
-              "GBP"
+              "GBP",
+              "AUD"
             ]
           },
           "ownCapacity": {
@@ -16488,7 +16551,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -16634,7 +16698,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -16655,7 +16720,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -17537,6 +17603,23 @@
       "SalesSummaryDto_Output": {
         "type": "object",
         "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "GBP",
+              "AUD"
+            ]
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "GBP",
+                "AUD"
+              ]
+            }
+          },
           "orderCount": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -17558,7 +17641,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -17579,7 +17663,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -17618,7 +17703,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -17640,6 +17726,8 @@
           }
         },
         "required": [
+          "currency",
+          "currencies",
           "orderCount",
           "itemCount",
           "gross",
@@ -17651,6 +17739,23 @@
       "SalesTrendDto_Output": {
         "type": "object",
         "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "GBP",
+              "AUD"
+            ]
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "GBP",
+                "AUD"
+              ]
+            }
+          },
           "points": {
             "type": "array",
             "items": {
@@ -17682,7 +17787,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -17703,7 +17809,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -17748,7 +17855,8 @@
                   "currency": {
                     "type": "string",
                     "enum": [
-                      "GBP"
+                      "GBP",
+                      "AUD"
                     ]
                   }
                 },
@@ -17790,7 +17898,8 @@
                   "currency": {
                     "type": "string",
                     "enum": [
-                      "GBP"
+                      "GBP",
+                      "AUD"
                     ]
                   }
                 },
@@ -17811,6 +17920,8 @@
           }
         },
         "required": [
+          "currency",
+          "currencies",
           "points",
           "totals",
           "previous"
@@ -17851,7 +17962,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -17872,7 +17984,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -17946,7 +18059,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -18034,25 +18148,29 @@
                   "maximum": 9007199254740991
                 },
                 "spent": {
-                  "type": "object",
-                  "properties": {
-                    "amountMinor": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "amountMinor": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "currency": {
+                        "type": "string",
+                        "enum": [
+                          "GBP",
+                          "AUD"
+                        ]
+                      }
                     },
-                    "currency": {
-                      "type": "string",
-                      "enum": [
-                        "GBP"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "amountMinor",
-                    "currency"
-                  ],
-                  "additionalProperties": false
+                    "required": [
+                      "amountMinor",
+                      "currency"
+                    ],
+                    "additionalProperties": false
+                  }
                 },
                 "lastOrderAt": {
                   "type": "string",
@@ -18124,7 +18242,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18331,7 +18450,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18380,7 +18500,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18401,7 +18522,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18426,7 +18548,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18447,7 +18570,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18468,7 +18592,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18489,7 +18614,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18510,7 +18636,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18531,7 +18658,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -18589,7 +18717,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -18730,7 +18859,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -19327,7 +19457,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -19353,7 +19484,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -19395,7 +19527,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -19516,7 +19649,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -19537,7 +19671,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -19687,7 +19822,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -19810,7 +19946,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -20313,7 +20450,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -20334,7 +20472,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -20452,7 +20591,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -20473,7 +20613,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -20494,7 +20635,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -20734,7 +20876,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -20755,7 +20898,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -20873,7 +21017,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -20894,7 +21039,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -20915,7 +21061,8 @@
               "currency": {
                 "type": "string",
                 "enum": [
-                  "GBP"
+                  "GBP",
+                  "AUD"
                 ]
               }
             },
@@ -23424,6 +23571,23 @@
       "PlatformOverviewDto_Output": {
         "type": "object",
         "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "GBP",
+              "AUD"
+            ]
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "GBP",
+                "AUD"
+              ]
+            }
+          },
           "counts": {
             "type": "object",
             "properties": {
@@ -23499,7 +23663,8 @@
                   "currency": {
                     "type": "string",
                     "enum": [
-                      "GBP"
+                      "GBP",
+                      "AUD"
                     ]
                   }
                 },
@@ -23520,7 +23685,8 @@
                   "currency": {
                     "type": "string",
                     "enum": [
-                      "GBP"
+                      "GBP",
+                      "AUD"
                     ]
                   }
                 },
@@ -23557,7 +23723,8 @@
                   "currency": {
                     "type": "string",
                     "enum": [
-                      "GBP"
+                      "GBP",
+                      "AUD"
                     ]
                   }
                 },
@@ -23578,7 +23745,8 @@
                   "currency": {
                     "type": "string",
                     "enum": [
-                      "GBP"
+                      "GBP",
+                      "AUD"
                     ]
                   }
                 },
@@ -23615,7 +23783,8 @@
                   "currency": {
                     "type": "string",
                     "enum": [
-                      "GBP"
+                      "GBP",
+                      "AUD"
                     ]
                   }
                 },
@@ -23636,7 +23805,8 @@
                   "currency": {
                     "type": "string",
                     "enum": [
-                      "GBP"
+                      "GBP",
+                      "AUD"
                     ]
                   }
                 },
@@ -23680,7 +23850,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -23701,7 +23872,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -23774,7 +23946,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -23801,6 +23974,8 @@
           }
         },
         "required": [
+          "currency",
+          "currencies",
           "counts",
           "last30Days",
           "previous30Days",
@@ -23860,7 +24035,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -23881,7 +24057,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -24465,46 +24642,54 @@
                   "maximum": 9007199254740991
                 },
                 "gross": {
-                  "type": "object",
-                  "properties": {
-                    "amountMinor": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "amountMinor": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "currency": {
+                        "type": "string",
+                        "enum": [
+                          "GBP",
+                          "AUD"
+                        ]
+                      }
                     },
-                    "currency": {
-                      "type": "string",
-                      "enum": [
-                        "GBP"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "amountMinor",
-                    "currency"
-                  ],
-                  "additionalProperties": false
+                    "required": [
+                      "amountMinor",
+                      "currency"
+                    ],
+                    "additionalProperties": false
+                  }
                 },
                 "platformFee": {
-                  "type": "object",
-                  "properties": {
-                    "amountMinor": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "amountMinor": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "currency": {
+                        "type": "string",
+                        "enum": [
+                          "GBP",
+                          "AUD"
+                        ]
+                      }
                     },
-                    "currency": {
-                      "type": "string",
-                      "enum": [
-                        "GBP"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "amountMinor",
-                    "currency"
-                  ],
-                  "additionalProperties": false
+                    "required": [
+                      "amountMinor",
+                      "currency"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
@@ -24622,46 +24807,54 @@
                 "maximum": 9007199254740991
               },
               "gross": {
-                "type": "object",
-                "properties": {
-                  "amountMinor": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD"
+                      ]
+                    }
                   },
-                  "currency": {
-                    "type": "string",
-                    "enum": [
-                      "GBP"
-                    ]
-                  }
-                },
-                "required": [
-                  "amountMinor",
-                  "currency"
-                ],
-                "additionalProperties": false
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               },
               "platformFee": {
-                "type": "object",
-                "properties": {
-                  "amountMinor": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "AUD"
+                      ]
+                    }
                   },
-                  "currency": {
-                    "type": "string",
-                    "enum": [
-                      "GBP"
-                    ]
-                  }
-                },
-                "required": [
-                  "amountMinor",
-                  "currency"
-                ],
-                "additionalProperties": false
+                  "required": [
+                    "amountMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
               },
               "vatNumber": {
                 "type": "string",
@@ -24817,7 +25010,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },
@@ -25115,7 +25309,8 @@
                     "currency": {
                       "type": "string",
                       "enum": [
-                        "GBP"
+                        "GBP",
+                        "AUD"
                       ]
                     }
                   },

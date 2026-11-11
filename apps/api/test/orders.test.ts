@@ -434,7 +434,7 @@ describe('orders in the dashboard', () => {
         name: 'Rita Byron',
         orders: 2,
         items: 6,
-        spent: { amountMinor: 8260 },
+        spent: [{ amountMinor: 8260, currency: 'GBP' }],
       });
     });
 

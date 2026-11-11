@@ -1,4 +1,6 @@
-import type { PlatformOverview } from '@mela/contracts';
+import { reportCurrency, toCurrencyCode } from '@mela/contracts';
+import type { CurrencyCode, PlatformOverview } from '@mela/contracts';
+import { Prisma } from '@mela/db';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '#core/database/prisma.service.js';
@@ -8,8 +10,9 @@ import {
   DAY_MS,
   FEE,
   GROSS,
-  londonDate,
-  money,
+  HOME_TIMEZONE,
+  homeDate,
+  moneyIn,
   toSales,
   TOP_ORGANIZATIONS,
   TREND_DAYS,
@@ -19,15 +22,23 @@ import {
 /**
  * The figures on the console's front page: what buyers paid, our fees and orders over 30 days
  * against the 30 before, the daily trend, the organisations selling most, and what needs someone's
- * attention. All raw SQL across every organisation, because no tenant owns these numbers.
+ * attention. All raw SQL across every organisation, because no tenant owns these numbers. Every
+ * amount is in one currency, chosen as decision 431 says, and only that currency's orders count.
  */
 @Injectable()
 export class PlatformOverviewRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async overview(now: Date): Promise<Omit<PlatformOverview, 'attention'>> {
+  async overview(
+    now: Date,
+    asked: CurrencyCode | undefined,
+  ): Promise<Omit<PlatformOverview, 'attention'>> {
     const last30 = new Date(now.getTime() - TREND_DAYS * DAY_MS);
     const previous30 = new Date(now.getTime() - 2 * TREND_DAYS * DAY_MS);
+    const currencies = await this.currencies();
+    const currency = reportCurrency(asked, currencies);
+    const counted = Prisma.sql`${COUNTED} AND o.currency = ${currency}`;
+    const money = moneyIn(currency);
 
     const [counts, windows, trend, top] = await Promise.all([
       this.counts(now, last30),
@@ -35,18 +46,18 @@ export class PlatformOverviewRepository {
         SELECT
           CASE WHEN o.paid_at >= ${last30} THEN 'last' WHEN o.paid_at >= ${previous30} THEN 'previous' ELSE 'older' END AS key,
           count(*) AS orders, sum(${GROSS}) AS gross, sum(${FEE}) AS fee
-        FROM "order" o WHERE ${COUNTED}
+        FROM "order" o WHERE ${counted}
         GROUP BY 1`,
       this.prisma.$queryRaw<SalesRow[]>`
-        SELECT to_char(date_trunc('day', o.paid_at AT TIME ZONE 'Europe/London'), 'YYYY-MM-DD') AS key,
+        SELECT to_char(date_trunc('day', o.paid_at AT TIME ZONE ${HOME_TIMEZONE}), 'YYYY-MM-DD') AS key,
           count(*) AS orders, sum(${GROSS}) AS gross, sum(${FEE}) AS fee
-        FROM "order" o WHERE ${COUNTED} AND o.paid_at >= ${last30}
+        FROM "order" o WHERE ${counted} AND o.paid_at >= ${last30}
         GROUP BY 1`,
       this.prisma.$queryRaw<(SalesRow & { name: string })[]>`
         SELECT o.organization_id AS key, org.name, count(*) AS orders,
           sum(${GROSS}) AS gross, sum(${FEE}) AS fee
         FROM "order" o JOIN organization org ON org.id = o.organization_id
-        WHERE ${COUNTED} AND o.paid_at >= ${last30}
+        WHERE ${counted} AND o.paid_at >= ${last30}
         GROUP BY o.organization_id, org.name
         ORDER BY gross DESC NULLS LAST
         LIMIT ${TOP_ORGANIZATIONS}`,
@@ -64,14 +75,16 @@ export class PlatformOverviewRepository {
     const byDay = new Map(trend.map((row) => [row.key, row]));
 
     return {
+      currency,
+      currencies,
       counts,
-      last30Days: toSales(byWindow.get('last')),
-      previous30Days: toSales(byWindow.get('previous')),
-      allTime: toSales(allTime),
+      last30Days: toSales(byWindow.get('last'), currency),
+      previous30Days: toSales(byWindow.get('previous'), currency),
+      allTime: toSales(allTime, currency),
       trend: Array.from({ length: TREND_DAYS }, (_, index) => {
-        const date = londonDate(new Date(now.getTime() - (TREND_DAYS - 1 - index) * DAY_MS));
+        const date = homeDate(new Date(now.getTime() - (TREND_DAYS - 1 - index) * DAY_MS));
 
-        return { date, ...toSales(byDay.get(date)) };
+        return { date, ...toSales(byDay.get(date), currency) };
       }),
       topOrganizations: top.map(({ key, name, ...row }) => ({
         id: key,
@@ -80,6 +93,16 @@ export class PlatformOverviewRepository {
         gross: money(row.gross),
       })),
     };
+  }
+
+  /** Every currency with sales, most orders first (decision 431). */
+  private async currencies(): Promise<CurrencyCode[]> {
+    const rows = await this.prisma.$queryRaw<{ currency: string }[]>`
+      SELECT o.currency FROM "order" o WHERE ${COUNTED}
+      GROUP BY o.currency
+      ORDER BY count(*) DESC, o.currency`;
+
+    return rows.map(({ currency }) => toCurrencyCode(currency));
   }
 
   private async counts(now: Date, since: Date): Promise<PlatformOverview['counts']> {

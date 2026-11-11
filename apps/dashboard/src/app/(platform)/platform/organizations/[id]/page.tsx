@@ -6,7 +6,6 @@ import {
   formatDate,
   formatDateTime,
   formatLongDate,
-  formatMoney,
   formatPlural,
 } from '@mela/i18n';
 import type { Metadata, Route } from 'next';
@@ -15,6 +14,7 @@ import NextLink from 'next/link';
 import { NoteForm, OrganizationActions } from '../../../../../components/platform/platform-actions';
 import { AuditSentence } from '../../../../../components/platform/platform-audit-table';
 import { PlatformEventsList } from '../../../../../components/platform/platform-events-list';
+import { formatAmounts } from '../../../../../lib/amounts';
 import { PAYOUT_LABELS } from '../../../../../lib/labels/platform-labels';
 import { getPlatformOrganization } from '../../../../../lib/server/platform';
 import { getCurrentUser } from '../../../../../lib/server/session';
@@ -71,9 +71,9 @@ export default async function PlatformOrganizationPage({ params }: PlatformOrgan
         <Kpi
           detail={`${formatCount(organization.orders)} orders, all time`}
           label="Buyers paid"
-          value={formatMoney(organization.gross)}
+          value={formatAmounts(organization.gross)}
         />
-        <Kpi detail="All time" label="Our fees" value={formatMoney(organization.platformFee)} />
+        <Kpi detail="All time" label="Our fees" value={formatAmounts(organization.platformFee)} />
         <Kpi
           detail={`${formatCount(organization.eventCount)} in all`}
           label="Events on sale"

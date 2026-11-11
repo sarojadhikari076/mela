@@ -2,9 +2,10 @@
 
 import { Persons } from '@gravity-ui/icons';
 import type { AudienceMember, Page } from '@mela/contracts';
-import { formatCount, formatMoney } from '@mela/i18n';
+import { formatCount } from '@mela/i18n';
 import { Breakable, EmptyState } from '@mela/ui';
 
+import { formatAmounts } from '../../lib/amounts';
 import { DataGrid, type DataColumn } from '../../shared/data/data-grid';
 
 /** Formatted on the server, because browsers name timezones differently. */
@@ -45,7 +46,7 @@ const COLUMNS: DataColumn<AudienceRow>[] = [
     header: 'Spent',
     align: 'end',
     allowsSorting: true,
-    cell: ({ spent }) => <span className="tabular-nums">{formatMoney(spent)}</span>,
+    cell: ({ spent }) => <span className="tabular-nums">{formatAmounts(spent)}</span>,
   },
   {
     id: 'lastOrderAt',

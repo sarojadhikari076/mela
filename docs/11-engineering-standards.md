@@ -104,6 +104,7 @@ It keeps one example of each state a screen has to work in, so none of them has 
 | Community Picnic | Empty. A draft with no categories, pools or tickets, and no refund policy |
 | Lantern Rooms | The owner's second organisation, with no events at all |
 | Harbour Sound Co., Midnight Collective | Two other organisers, one suspended, for the platform console |
+| Saptarangi Events | A Sydney organiser with six orders in AUD, so the console has a second currency (decision 431) |
 
 Keep it that way. A new feature adds realistic data to the full event, and leaves the partial and
 empty ones alone: they are the only place those screens can be seen with little or nothing in them.

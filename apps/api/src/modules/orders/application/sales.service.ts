@@ -1,8 +1,9 @@
 import {
-  DEFAULT_CURRENCY,
   DEFAULT_TIMEZONE,
   isUuid,
   minorToDecimal,
+  moneySchema,
+  reportCurrency,
   TICKET_SALES_DAYS,
   toCurrencyCode,
 } from '@mela/contracts';
@@ -11,6 +12,7 @@ import type {
   CurrencyCode,
   EventSalesList,
   ListAudienceQuery,
+  SalesQuery,
   SalesSummary,
   SalesTrend,
   SalesTrendQuery,
@@ -31,11 +33,13 @@ import { OrderNotFoundError } from '../domain/order-errors.js';
 import { addDays, eachDay, localDate } from '../domain/sales-calendar.js';
 import { SalesReaderRepository } from '../infrastructure/sales-reader.repository.js';
 
-/**
- * An organisation's figures add every event together, which is one currency until an organiser can
- * choose another (doc 12, Phase N). One event's figures are always in its own (decision 430).
- */
-const ORGANIZATION_CURRENCY = DEFAULT_CURRENCY;
+/** The currency a set of figures is in, and every currency the scope has sold in (decision 431). */
+type CurrencyChoice = { currency: CurrencyCode; currencies: CurrencyCode[] };
+
+type PricedEvent = { currency: string };
+
+/** A buyer's spending, one amount per currency, as the audience query builds it. */
+const SPENT = moneySchema.array();
 
 type DayFigures = { orders: number; items: number; gross: bigint; net: bigint };
 
@@ -50,7 +54,8 @@ function totalOf(days: readonly DayFigures[], money: (amountMinor: bigint) => Mo
 /**
  * What Home, an event's overview and Finance show: takings, our fee, what the organiser receives,
  * and the same figures over time. Doc 04: only totals that are true, so every one of these reads
- * orders rather than stock, and a refund comes off as it happens.
+ * orders rather than stock, and a refund comes off as it happens. One event's figures are in its
+ * own currency (decision 430); an organisation's are in one currency at a time (decision 431).
  *
  * Separate from `OrdersService`, which answers about particular orders and the people on them.
  * These two share a repository and nothing else.
@@ -67,23 +72,23 @@ export class SalesService {
   ) {}
 
   async eventSales(eventId: string): Promise<SalesSummary> {
-    const { currency } = await this.events.find(eventId);
+    return this.sales(eventId, this.ownCurrency(await this.events.find(eventId)));
+  }
 
-    return this.sales(eventId, currency);
+  async organizationSales({ currency }: SalesQuery): Promise<SalesSummary> {
+    return this.sales(null, await this.chooseCurrency(currency));
   }
 
   /** Doc 04: only totals that are true, so this reads orders and never stock. */
-  async sales(
-    eventId: string | null,
-    currency: string = ORGANIZATION_CURRENCY,
-  ): Promise<SalesSummary> {
-    const money = inCurrency(toCurrencyCode(currency));
-    const { totals, tickets } = await this.orders.sales(eventId);
+  private async sales(eventId: string | null, choice: CurrencyChoice): Promise<SalesSummary> {
+    const money = inCurrency(choice.currency);
+    const { totals, tickets } = await this.orders.sales(eventId, choice.currency);
     const gross = (totals._sum.totalMinor ?? 0) - (totals._sum.refundedMinor ?? 0);
     const platformFee =
       (totals._sum.platformFeeMinor ?? 0) - (totals._sum.platformFeeRefundedMinor ?? 0);
 
     return {
+      ...choice,
       orderCount: totals._count._all,
       itemCount: tickets.reduce((total, { sold }) => total + sold, 0),
       gross: money(gross),
@@ -98,9 +103,14 @@ export class SalesService {
   }
 
   async eventTrend(eventId: string, query: SalesTrendQuery): Promise<SalesTrend> {
-    const { timezone, currency } = await this.events.find(eventId);
+    const event = await this.events.find(eventId);
 
-    return this.trend(eventId, timezone, query, currency);
+    return this.trend(eventId, event.timezone, query, this.ownCurrency(event));
+  }
+
+  /** A day across an organisation is the UK's. */
+  async organizationTrend(query: SalesTrendQuery): Promise<SalesTrend> {
+    return this.trend(null, DEFAULT_TIMEZONE, query, await this.chooseCurrency(query.currency));
   }
 
   async ticketSales(eventId: string, ticketTypeId: string): Promise<TicketSales> {
@@ -136,27 +146,35 @@ export class SalesService {
   }
 
   /** A day means the event's own calendar day, or the UK's across an organisation. */
-  async trend(
+  private async trend(
     eventId: string | null,
-    timeZone: string = DEFAULT_TIMEZONE,
-    { days }: SalesTrendQuery = {},
-    currency: string = ORGANIZATION_CURRENCY,
+    timeZone: string,
+    { days }: SalesTrendQuery,
+    choice: CurrencyChoice,
   ): Promise<SalesTrend> {
-    const money = inCurrency(toCurrencyCode(currency));
+    const { currency } = choice;
+    const money = inCurrency(currency);
     const today = localDate(this.clock.now(), timeZone);
     const from = days === undefined ? null : addDays(today, 1 - days);
-    const rows = await this.orders.days(eventId, timeZone, from, null);
+    const rows = await this.orders.days(eventId, timeZone, from, null, currency);
     const previous =
       days === undefined || from === null
         ? null
         : totalOf(
-            await this.orders.days(eventId, timeZone, addDays(from, -days), addDays(from, -1)),
+            await this.orders.days(
+              eventId,
+              timeZone,
+              addDays(from, -days),
+              addDays(from, -1),
+              currency,
+            ),
             money,
           );
     const byDay = new Map(rows.map((row) => [row.day, row]));
     const first = from ?? rows[0]?.day ?? today;
 
     return {
+      ...choice,
       points: eachDay(first, today).map((date) => {
         const { orders = 0, items = 0, gross = 0n, net = 0n } = byDay.get(date) ?? {};
 
@@ -219,8 +237,8 @@ export class SalesService {
   }
 
   async audience(query: ListAudienceQuery): Promise<AudienceList> {
-    const { rows, total } = await this.orders.audience(query);
-    const money = inCurrency(ORGANIZATION_CURRENCY);
+    const { currency: main } = await this.chooseCurrency(undefined);
+    const { rows, total } = await this.orders.audience(query, main);
 
     return toPage(
       rows.map(({ email, name, orders, items, spent, lastOrderAt }) => ({
@@ -228,11 +246,25 @@ export class SalesService {
         name,
         orders,
         items,
-        spent: money(spent),
+        spent: SPENT.parse(spent),
         lastOrderAt: lastOrderAt.toISOString(),
       })),
       total,
       query,
     );
+  }
+
+  /** One event's figures: in its own currency, which is the only one it can sell in. */
+  private ownCurrency({ currency }: PricedEvent): CurrencyChoice {
+    const code = toCurrencyCode(currency);
+
+    return { currency: code, currencies: [code] };
+  }
+
+  /** Decision 431: the currency asked for, else the one with the most orders. */
+  private async chooseCurrency(asked: CurrencyCode | undefined): Promise<CurrencyChoice> {
+    const currencies = (await this.orders.currencies()).map(toCurrencyCode);
+
+    return { currency: reportCurrency(asked, currencies), currencies };
   }
 }

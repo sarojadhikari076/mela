@@ -198,7 +198,7 @@ with fees per currency and NPR's lakh and crore, (4) the payment-provider seam, 
 **Shared foundation**
 
 - [x] An event sells in one currency, and the database refuses money in any other on it (decision 430)
-- [ ] Currency-correct totals: the platform console and reports add each currency separately. This is the first slice, because it unblocks NPR and the diaspora's currencies together
+- [x] Currency-correct totals: the platform console and reports add each currency separately, one currency at a time on a headline or chart and one amount per currency on a row (decision 431)
 - [ ] A payment-provider seam behind checkout, refunds, reconciliation and payouts, with Stripe as the first provider. It keeps room for an organiser's own merchant account, in case decision 427 changes
 
 **Nepal**

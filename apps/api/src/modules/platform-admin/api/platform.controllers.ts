@@ -13,6 +13,7 @@ import {
   platformOrderListSchema,
   platformOrganizationDetailSchema,
   platformOrganizationListSchema,
+  platformOverviewQuerySchema,
   platformOverviewSchema,
   platformReasonSchema,
   platformRetrySchema,
@@ -62,6 +63,7 @@ import { PlatformOrganizationsRepository } from '../infrastructure/platform-orga
 import { PlatformPeopleRepository } from '../infrastructure/platform-people.repository.js';
 
 class PlatformOverviewDto extends createZodDto(platformOverviewSchema) {}
+class PlatformOverviewQueryDto extends createZodDto(platformOverviewQuerySchema) {}
 class PlatformOrganizationListDto extends createZodDto(platformOrganizationListSchema) {}
 class PlatformOrganizationDetailDto extends createZodDto(platformOrganizationDetailSchema) {}
 class PlatformListOrganizationsQueryDto extends createZodDto(
@@ -124,8 +126,8 @@ export class PlatformController {
 
   @Get('overview')
   @ZodResponse({ type: PlatformOverviewDto })
-  overview(): Promise<PlatformOverview> {
-    return this.reads.overview();
+  overview(@Query() query: PlatformOverviewQueryDto): Promise<PlatformOverview> {
+    return this.reads.overview(query);
   }
 
   @Get('orders')

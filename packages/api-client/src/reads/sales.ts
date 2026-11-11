@@ -1,3 +1,5 @@
+import type { CurrencyCode } from '@mela/contracts';
+
 import { signedIn, unlessForbidden, type ApiClient } from '../client.js';
 import {
   ordersControllerAttendees,
@@ -89,14 +91,20 @@ export async function getEventSales(
   );
 }
 
+/** `currency` chooses which one to total, or leaves it to the API's main one (decision 431). */
 export async function getOrganizationSales(
   client: ApiClient,
   cookie: string,
   orgId: string,
+  currency?: CurrencyCode,
 ): Promise<SalesSummaryDtoOutput | null> {
   return unlessForbidden(
     'sales',
-    await ordersControllerSales({ ...signedIn(client, cookie), path: { orgId } }),
+    await ordersControllerSales({
+      ...signedIn(client, cookie),
+      path: { orgId },
+      ...(currency !== undefined && { query: { currency } }),
+    }),
   );
 }
 
@@ -122,13 +130,17 @@ export async function getOrganizationTrend(
   cookie: string,
   orgId: string,
   days?: number,
+  currency?: CurrencyCode,
 ): Promise<SalesTrendDtoOutput | null> {
   return unlessForbidden(
     'sales over time',
     await ordersControllerTrend({
       ...signedIn(client, cookie),
       path: { orgId },
-      ...(days !== undefined && { query: { days } }),
+      query: {
+        ...(days !== undefined && { days }),
+        ...(currency !== undefined && { currency }),
+      },
     }),
   );
 }

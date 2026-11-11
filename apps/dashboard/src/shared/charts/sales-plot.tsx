@@ -23,7 +23,12 @@ type TooltipBody = {
 };
 
 /** The value leads, because the reader already knows which series this is. */
-function ChartTooltip({ active, payload, metric }: TooltipBody & { metric: Metric }) {
+function ChartTooltip({
+  active,
+  payload,
+  metric,
+  currency,
+}: TooltipBody & { metric: Metric; currency: string }) {
   const point = payload?.[0];
 
   if (!active || !point) {
@@ -33,7 +38,7 @@ function ChartTooltip({ active, payload, metric }: TooltipBody & { metric: Metri
   return (
     <div className="flex flex-col gap-0.5 rounded-md bg-overlay px-3 py-2 shadow-overlay">
       <span className="text-sm font-semibold tabular-nums">
-        {METRICS[metric].format(Number(point.value ?? 0))}
+        {METRICS[metric].format(Number(point.value ?? 0), currency)}
       </span>
       <span className="text-xs text-muted">{dayLabel(point.payload?.date ?? '')}</span>
     </div>
@@ -43,6 +48,7 @@ function ChartTooltip({ active, payload, metric }: TooltipBody & { metric: Metri
 export type SalesPlotProps = {
   data: readonly ChartDatum[];
   metric: Metric;
+  currency: string;
   /** Whether the area has already grown once. See `sales-chart.tsx` for why it only does so once. */
   hasDrawn: boolean;
   onDrawn: () => void;
@@ -55,7 +61,7 @@ export type SalesPlotProps = {
  * `sales-chart.tsx` loads this with `next/dynamic` behind the skeleton the chart shows anyway
  * while Recharts measures itself in the browser.
  */
-export function SalesPlot({ data, metric, hasDrawn, onDrawn }: SalesPlotProps) {
+export function SalesPlot({ data, metric, currency, hasDrawn, onDrawn }: SalesPlotProps) {
   const gradientId = useId();
   const { tick, label } = METRICS[metric];
 
@@ -87,7 +93,7 @@ export function SalesPlot({ data, metric, hasDrawn, onDrawn }: SalesPlotProps) {
           allowDecimals={false}
           axisLine={false}
           tick={{ fill: 'var(--muted)', fontSize: 12 }}
-          tickFormatter={tick}
+          tickFormatter={(value: number) => tick(value, currency)}
           tickLine={false}
           width={Y_AXIS_WIDTH}
         />
@@ -97,7 +103,7 @@ export function SalesPlot({ data, metric, hasDrawn, onDrawn }: SalesPlotProps) {
           pointer reads as lag rather than as motion explaining anything.
         */}
         <Tooltip
-          content={<ChartTooltip metric={metric} />}
+          content={<ChartTooltip currency={currency} metric={metric} />}
           cursor={{ stroke: 'var(--muted)', strokeWidth: 1 }}
           isAnimationActive={false}
         />

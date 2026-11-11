@@ -96,6 +96,21 @@ test.describe('the platform console, as a platform admin', () => {
     await expect(page.getByRole('grid', { name: 'Background queues' })).toContainText('heartbeat');
   });
 
+  test('totals one currency at a time, with a switch to the others', async ({ page }) => {
+    // Seeded: Riverside sells in pounds and Saptarangi Events in Sydney in dollars. The two are
+    // never added (decision 431), and pounds, with the most orders, is what the console opens on.
+    await page.goto('/platform');
+
+    const currency = page.getByRole('radiogroup', { name: 'Currency' });
+
+    await expect(currency.getByRole('radio', { name: 'GBP' })).toBeChecked();
+    await currency.getByRole('radio', { name: 'AUD' }).click();
+
+    await expect(page).toHaveURL(/currency=AUD/);
+    await expect(currency.getByRole('radio', { name: 'AUD' })).toBeChecked();
+    await expect(page.getByText(/A\$/).first()).toBeVisible();
+  });
+
   test('suspends an organisation, which stops its event page, and reinstates it', async ({
     page,
   }) => {

@@ -1,4 +1,4 @@
-import { organizationRoleSchema } from '@mela/contracts';
+import { organizationRoleSchema, toCurrencyCode } from '@mela/contracts';
 import type {
   ListPlatformEventsQuery,
   ListPlatformOrganizationsQuery,
@@ -16,7 +16,14 @@ import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
 
 import { payoutStatus } from '../../payments/index.js';
 
-import { COUNTED, FEE, GROSS, toSales, type SalesRow } from './platform-sales.js';
+import {
+  COUNTED,
+  FEE,
+  GROSS,
+  salesByCurrency,
+  toSales,
+  type CurrencySalesRow,
+} from './platform-sales.js';
 
 const ORGANIZATION_EVENTS = 50;
 const ORGANIZATION_SEARCH = ['name', 'slug'] as const;
@@ -126,17 +133,19 @@ export class PlatformOrganizationsRepository {
     const sales =
       ids.length === 0
         ? []
-        : await this.prisma.$queryRaw<SalesRow[]>`
-          SELECT o.organization_id::text AS key, count(*) AS orders,
+        : await this.prisma.$queryRaw<CurrencySalesRow[]>`
+          SELECT o.organization_id::text AS key, o.currency, count(*) AS orders,
             sum(${GROSS}) AS gross, sum(${FEE}) AS fee
           FROM "order" o
           WHERE ${COUNTED} AND o.organization_id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))})
-          GROUP BY o.organization_id`;
-    const byId = new Map(sales.map((row) => [row.key, row]));
+          GROUP BY o.organization_id, o.currency
+          ORDER BY count(*) DESC, o.currency`;
 
     return rows.map((row) => {
       const owner = row.members[0]?.user ?? null;
-      const { orders, gross, platformFee } = toSales(byId.get(row.id));
+      const { orders, gross, platformFee } = salesByCurrency(
+        sales.filter(({ key }) => key === row.id),
+      );
 
       return {
         id: row.id,
@@ -183,6 +192,7 @@ export class PlatformOrganizationsRepository {
           organizationId: true,
           venueName: true,
           city: true,
+          currency: true,
           createdAt: true,
           organization: { select: { name: true } },
           occurrences: { take: 1, orderBy: { startsAt: 'asc' }, select: { startsAt: true } },
@@ -194,17 +204,18 @@ export class PlatformOrganizationsRepository {
     const sales =
       ids.length === 0
         ? []
-        : await this.prisma.$queryRaw<SalesRow[]>`
-          SELECT o.event_id::text AS key, count(*) AS orders,
+        : await this.prisma.$queryRaw<CurrencySalesRow[]>`
+          SELECT o.event_id::text AS key, o.currency, count(*) AS orders,
             sum(${GROSS}) AS gross, sum(${FEE}) AS fee
           FROM "order" o
           WHERE ${COUNTED} AND o.event_id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))})
-          GROUP BY o.event_id`;
+          GROUP BY o.event_id, o.currency`;
     const byId = new Map(sales.map((row) => [row.key, row]));
 
     return toPage(
       rows.map((row): PlatformEvent => {
-        const { orders, gross } = toSales(byId.get(row.id));
+        // One event sells in one currency (decision 430), so its total is one amount.
+        const { orders, gross } = toSales(byId.get(row.id), toCurrencyCode(row.currency));
 
         return {
           id: row.id,

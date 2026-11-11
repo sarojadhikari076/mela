@@ -12,12 +12,23 @@ import { dayRange, startOfDay } from '../domain/sales-calendar.js';
 /** A refunded or cancelled order isn't a sale, so every total leaves it out, as it does guests. */
 const COUNTED_STATUSES = ['PAID', 'PARTIALLY_REFUNDED'] satisfies OrderStatus[];
 
-const AUDIENCE_ORDER: Record<ListAudienceQuery['sort'], Prisma.Sql> = {
-  lastOrderAt: Prisma.sql`max(o.paid_at)`,
-  spent: Prisma.sql`sum(o.total_minor - o.refunded_minor)`,
-  orders: Prisma.sql`count(*)`,
-  name: Prisma.sql`min(o.last_name)`,
-};
+/**
+ * How the audience sorts, over one row per buyer and currency. Amounts in two currencies can't be
+ * compared, so "spent" sorts by the organisation's main currency, the one with the most orders
+ * (decision 431).
+ */
+function audienceOrder(sort: ListAudienceQuery['sort'], main: string): Prisma.Sql {
+  switch (sort) {
+    case 'lastOrderAt':
+      return Prisma.sql`max(per.last_order_at)`;
+    case 'spent':
+      return Prisma.sql`coalesce(sum(per.spent) FILTER (WHERE per.currency = ${main}), 0)`;
+    case 'orders':
+      return Prisma.sql`sum(per.orders)`;
+    case 'name':
+      return Prisma.sql`min(per.last_name)`;
+  }
+}
 
 /** What a partly refunded order still counts for. Refunds by amount touch no single line. */
 const SOLD = Prisma.sql`(i.quantity - i.refunded_quantity)`;
@@ -52,7 +63,8 @@ type TicketOrderRow = {
   quantity: number;
 };
 type AudienceRow = Pick<AudienceMember, 'email' | 'name' | 'orders' | 'items'> & {
-  spent: bigint;
+  /** One entry per currency, the organisation's main one first, as `jsonb_agg` builds it. */
+  spent: unknown;
   lastOrderAt: Date;
 };
 
@@ -69,7 +81,19 @@ export class SalesReaderRepository {
     private readonly tenant: TenantContext,
   ) {}
 
-  private counted(eventId: string | null): Prisma.Sql {
+  /** Every currency the organisation (or an event manager's events) has sold in, most orders first. */
+  async currencies(): Promise<string[]> {
+    const rows = await this.database.$queryRaw<{ currency: string }[]>`
+      SELECT o.currency FROM "order" o
+      WHERE ${this.counted(null)}
+      GROUP BY o.currency
+      ORDER BY count(*) DESC, o.currency`;
+
+    return rows.map(({ currency }) => currency);
+  }
+
+  /** `currency` narrows to one, which every total across events needs (decision 431). */
+  private counted(eventId: string | null, currency: string | null = null): Prisma.Sql {
     const statuses = Prisma.join(COUNTED_STATUSES.map((status) => Prisma.sql`${status}`));
     const event = eventId === null ? Prisma.empty : Prisma.sql`AND o.event_id = ${eventId}::uuid`;
     const scope = this.tenant.eventScope;
@@ -80,15 +104,18 @@ export class SalesReaderRepository {
           ? Prisma.sql`AND false`
           : Prisma.sql`AND o.event_id IN (${Prisma.join(scope.map((id) => Prisma.sql`${id}::uuid`))})`;
 
+    const inCurrency = currency === null ? Prisma.empty : Prisma.sql`AND o.currency = ${currency}`;
+
     return Prisma.sql`o.organization_id = ${this.tenant.organizationId}::uuid
-      AND o.kind = 'SALE' AND o.status::text IN (${statuses}) ${event} ${assigned}`;
+      AND o.kind = 'SALE' AND o.status::text IN (${statuses}) ${event} ${assigned} ${inCurrency}`;
   }
 
-  async sales(eventId: string | null) {
+  async sales(eventId: string | null, currency: string) {
     const [totals, tickets] = await Promise.all([
       this.prisma.client.order.aggregate({
         where: {
           ...(eventId !== null && { eventId }),
+          currency,
           kind: 'SALE',
           status: { in: COUNTED_STATUSES },
         },
@@ -107,7 +134,7 @@ export class SalesReaderRepository {
                sum(${KEPT_REVENUE})::bigint AS revenue
         FROM order_item i
         JOIN "order" o ON o.id = i.order_id
-        WHERE ${this.counted(eventId)}
+        WHERE ${this.counted(eventId, currency)}
         GROUP BY i.ticket_type_id
         ORDER BY revenue DESC`,
     ]);
@@ -149,7 +176,13 @@ export class SalesReaderRepository {
    * Days with no sales aren't here, so the caller fills them in. The range is two instants on
    * `paid_at`, which its indexes serve; the local day is worked out only to group what they find.
    */
-  days(eventId: string | null, timeZone: string, from: string | null, to: string | null) {
+  days(
+    eventId: string | null,
+    timeZone: string,
+    from: string | null,
+    to: string | null,
+    currency: string,
+  ) {
     const day = Prisma.sql`(o.paid_at AT TIME ZONE ${timeZone})::date`;
     const paidAt = dayRange(from ?? undefined, to ?? undefined, timeZone);
     const since = paidAt?.gte ? Prisma.sql`AND o.paid_at >= ${paidAt.gte}` : Prisma.empty;
@@ -165,7 +198,7 @@ export class SalesReaderRepository {
       CROSS JOIN LATERAL (
         SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
       ) lines
-      WHERE ${this.counted(eventId)} ${since} ${until}
+      WHERE ${this.counted(eventId, currency)} ${since} ${until}
       GROUP BY 1
       ORDER BY 1`;
   }
@@ -207,7 +240,7 @@ export class SalesReaderRepository {
   }
 
   /** One row per email address, because guests have no account to group by. */
-  async audience({ q, sort, dir, ...page }: ListAudienceQuery) {
+  async audience({ q, sort, dir, ...page }: ListAudienceQuery, main: string) {
     const words = q?.split(/\s+/).filter(Boolean) ?? [];
     const matches = words.map((word) => {
       const pattern = `%${escapeLike(word)}%`;
@@ -220,19 +253,34 @@ export class SalesReaderRepository {
     const { skip, take } = pageWindow(page);
     const [rows, [count]] = await Promise.all([
       this.database.$queryRaw<AudienceRow[]>`
-        SELECT o.email,
-               (array_agg(o.first_name || ' ' || o.last_name ORDER BY o.paid_at DESC))[1] AS name,
-               count(*)::int AS orders,
-               coalesce(sum(lines.quantity), 0)::int AS items,
-               coalesce(sum(${GROSS}), 0)::bigint AS spent,
-               max(o.paid_at) AS "lastOrderAt"
-        FROM "order" o
-        CROSS JOIN LATERAL (
-          SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
-        ) lines
-        WHERE ${this.counted(null)} ${search}
-        GROUP BY o.email
-        ORDER BY ${AUDIENCE_ORDER[sort]} ${direction}, o.email ASC
+        WITH per AS (
+          SELECT o.email,
+                 o.currency,
+                 (array_agg(o.first_name || ' ' || o.last_name ORDER BY o.paid_at DESC))[1] AS name,
+                 min(o.last_name) AS last_name,
+                 count(*)::int AS orders,
+                 coalesce(sum(lines.quantity), 0)::int AS items,
+                 coalesce(sum(${GROSS}), 0)::bigint AS spent,
+                 max(o.paid_at) AS last_order_at
+          FROM "order" o
+          CROSS JOIN LATERAL (
+            SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
+          ) lines
+          WHERE ${this.counted(null)} ${search}
+          GROUP BY o.email, o.currency
+        )
+        SELECT per.email,
+               (array_agg(per.name ORDER BY per.last_order_at DESC))[1] AS name,
+               sum(per.orders)::int AS orders,
+               sum(per.items)::int AS items,
+               jsonb_agg(
+                 jsonb_build_object('amountMinor', per.spent, 'currency', per.currency)
+                 ORDER BY per.currency = ${main} DESC, per.orders DESC, per.currency
+               ) AS spent,
+               max(per.last_order_at) AS "lastOrderAt"
+        FROM per
+        GROUP BY per.email
+        ORDER BY ${audienceOrder(sort, main)} ${direction}, per.email ASC
         LIMIT ${take} OFFSET ${skip}`,
       this.database.$queryRaw<[{ total: number }]>`
         SELECT count(DISTINCT o.email)::int AS total

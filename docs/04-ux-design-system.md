@@ -404,7 +404,7 @@ It answers the same three questions for one event, in the order an organiser ask
 4. Capacity, Top sellers and Ticket line-up, side by side on a wide screen.
 5. A table of tickets grouped by category, beside the event's details. Images are in the event's Settings.
 
-**Only show totals that are true.** A ticket's `stock` is its tightest pool, so tickets on a shared pool report the same numbers, and pools can overlap. Never add `stock.sold` up across tickets, and never multiply it by a price. Stock totals come from one pool, and each ticket shows only what's left of it. Sold per ticket, revenue and sales over time come from orders, never from stock, and a refunded or cancelled order counts in none of them. Empty categories are left out.
+**Only show totals that are true.** A ticket's `stock` is its tightest pool, so tickets on a shared pool report the same numbers, and pools can overlap. Never add `stock.sold` up across tickets, and never multiply it by a price. Stock totals come from one pool, and each ticket shows only what's left of it. Sold per ticket, revenue and sales over time come from orders, never from stock, and a refunded or cancelled order counts in none of them. Empty categories are left out. **Never add two currencies** (decision 431): a headline or chart shows one, with a currency switch beside the range only when there are several, and a row across events shows each currency's amount side by side, "£82.60 · A$99.00".
 
 Charts use `--accent` for sold, `--muted` for on hold and `--default` for what's left. `--warning` beside `--accent` fails a colour-blind check in light mode, with a ΔE of 2.1. Every chart states its numbers in text. A stacked bar per pool beats a donut, because a pool is a ratio against a limit.
 

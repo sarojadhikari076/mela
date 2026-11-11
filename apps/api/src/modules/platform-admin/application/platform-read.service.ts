@@ -1,6 +1,7 @@
 import type {
   PlatformOrganizationDetail,
   PlatformOverview,
+  PlatformOverviewQuery,
   PlatformUserDetail,
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
@@ -28,9 +29,9 @@ export class PlatformReadService {
     private readonly clock: Clock,
   ) {}
 
-  async overview(): Promise<PlatformOverview> {
+  async overview({ currency }: PlatformOverviewQuery = {}): Promise<PlatformOverview> {
     const [overview, counts, readiness] = await Promise.all([
-      this.overviews.overview(this.clock.now()),
+      this.overviews.overview(this.clock.now(), currency),
       this.overviews.attentionCounts(),
       this.health.readiness(),
     ]);

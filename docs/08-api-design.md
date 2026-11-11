@@ -154,9 +154,9 @@ routes use. `GET /v1/me` is a different thing entirely — the signed-in **organ
 /v1/organizations/:orgId/attention                 GET, the bell: alerts, and attendee report counts for roles that work reports
 /v1/organizations/:orgId/orders
 /v1/organizations/:orgId/audience
-/v1/organizations/:orgId/sales
+/v1/organizations/:orgId/sales?currency=           one currency at a time; left out, the one with the most orders (decision 431)
 /v1/organizations/:orgId/sales/events/export      GET, CSV of every event's takings, fee and what the organiser receives
-/v1/organizations/:orgId/sales/trend?days=
+/v1/organizations/:orgId/sales/trend?days=&currency=
 /v1/organizations/:orgId/sales/events
 /v1/organizations/:orgId/events/:eventId/sales/trend?days=
 /v1/organizations/:orgId/events/:eventId/ticket-types/:ticketTypeId/sales

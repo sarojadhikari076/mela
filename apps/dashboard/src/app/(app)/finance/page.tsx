@@ -6,8 +6,9 @@ import type { Metadata } from 'next';
 
 import { EventRevenueTable } from '../../../components/orders/event-revenue-table';
 import { FinanceDownload } from '../../../components/orders/finance-download';
+import { rankByRevenue } from '../../../lib/event-revenue';
 import { readListParams, type ListQuery } from '../../../lib/list-params';
-import { describeRange, readSalesRange } from '../../../lib/sales-range';
+import { describeRange, readCurrency, readSalesRange } from '../../../lib/sales-range';
 import { getEventDirectory } from '../../../lib/server/event-directory';
 import {
   getOrganizationSales,
@@ -16,8 +17,8 @@ import {
 } from '../../../lib/server/sales';
 import { getActiveMembership } from '../../../lib/server/session';
 import { Kpi, KpiGroup } from '../../../shared/charts/kpi';
-import { RangeTabs } from '../../../shared/charts/range-tabs';
 import { SalesChart } from '../../../shared/charts/sales-chart';
+import { SalesControls } from '../../../shared/charts/sales-controls';
 import { TrendChip } from '../../../shared/charts/trend-chip';
 import { ListScope } from '../../../shared/data/list-scope';
 import { Panel } from '../../../shared/panel';
@@ -30,21 +31,22 @@ const TITLE = 'Finance';
 const DESCRIPTION = 'Track sales, fees and what reaches your bank.';
 
 export type FinancePageProps = {
-  searchParams: Promise<ListQuery & { days?: string | string[] }>;
+  searchParams: Promise<ListQuery & { days?: string | string[]; currency?: string | string[] }>;
 };
 
 export default async function FinancePage({ searchParams }: FinancePageProps) {
   const organization = await getActiveMembership();
   const params = await searchParams;
   const days = readSalesRange(params.days);
+  const currency = readCurrency(params.currency);
   // Revenue by event is a summary of what's already been fetched, and the figures are ranked
   // against the whole set, so the page is cut here rather than asked for: the API's own list is a
   // lookup the Events page reads too (doc 14).
   const window = readListParams(pageQuerySchema, params);
   const [sales, trend, byEvent, events] = organization
     ? await Promise.all([
-        getOrganizationSales(organization.id),
-        getOrganizationTrend(organization.id, days),
+        getOrganizationSales(organization.id, currency),
+        getOrganizationTrend(organization.id, days, currency),
         getSalesByEvent(organization.id),
         getEventDirectory(organization.id),
       ])
@@ -60,7 +62,8 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
     );
   }
 
-  if (sales.orderCount === 0) {
+  // Nothing in any currency. One currency with no sales still shows, with the others to switch to.
+  if (sales.currencies.length === 0) {
     return (
       <EmptySection
         description={DESCRIPTION}
@@ -73,13 +76,14 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
   }
 
   const byId = new Map(events.map((event) => [event.id, event]));
-  const ranked = byEvent.items
-    .map((row) => {
+  const ranked = rankByRevenue(
+    byEvent.items.map((row) => {
       const event = byId.get(row.eventId);
 
       return { ...row, name: event?.name ?? 'Archived event', slug: event?.slug ?? null };
-    })
-    .sort((first, second) => second.gross.amountMinor - first.gross.amountMinor);
+    }),
+    sales.currency,
+  );
   const start = (window.page - 1) * window.pageSize;
   const rows = ranked.slice(start, start + window.pageSize);
   const period = describeRange(days);
@@ -109,7 +113,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
         </KpiGroup>
 
         <Panel
-          action={<RangeTabs />}
+          action={<SalesControls currencies={trend.currencies} currency={trend.currency} />}
           description={
             <>
               {formatMoney(trend.totals.gross)} over {period}{' '}
@@ -124,7 +128,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps) {
           }
           title="Sales"
         >
-          <SalesChart points={trend.points} />
+          <SalesChart currency={trend.currency} points={trend.points} />
         </Panel>
 
         <section aria-label="Revenue by event" className="flex flex-col gap-3">

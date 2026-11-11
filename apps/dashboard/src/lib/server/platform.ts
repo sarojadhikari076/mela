@@ -25,6 +25,7 @@ import {
   type ListPlatformOrdersQuery,
   type ListPlatformOrganizationsQuery,
   type ListPlatformUsersQuery,
+  type CurrencyCode,
 } from '@mela/contracts';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -63,11 +64,15 @@ async function read<Schema extends z.ZodType>(
   return schema.parse(data);
 }
 
-export async function getPlatformOverview() {
+/** In one currency at a time; left out, the one with the most orders (decision 431). */
+export async function getPlatformOverview(currency?: CurrencyCode) {
   return read(
     platformOverviewSchema,
     'the platform overview',
-    platformControllerOverview(await signedIn()),
+    platformControllerOverview({
+      ...(await signedIn()),
+      ...(currency !== undefined && { query: { currency } }),
+    }),
   );
 }
 

@@ -1,4 +1,4 @@
-import { SALES_RANGES } from '@mela/contracts';
+import { SALES_RANGES, SUPPORTED_CURRENCIES, type CurrencyCode } from '@mela/contracts';
 
 const DEFAULT_DAYS = 30;
 
@@ -20,4 +20,12 @@ export function describeRange(days: number | undefined): string {
 
 export function rangeLabel(days: number | undefined): string {
   return days === undefined ? 'All time' : `Last ${String(days)} days`;
+}
+
+/**
+ * A currency from the address. Undefined, or anything Mela doesn't sell in, leaves the choice to
+ * the API, which answers in the main one (decision 431).
+ */
+export function readCurrency(value: string | string[] | undefined): CurrencyCode | undefined {
+  return SUPPORTED_CURRENCIES.find((code) => code === value);
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { moneySchema } from './catalog.js';
+import { currencyChoiceShape, currencyQuerySchema, moneySchema } from './catalog.js';
 import {
   ADDRESS_LINE_MAX_LENGTH,
   answeredQuestionSchema,
@@ -339,6 +339,7 @@ export const sensitiveAnswersSchema = z.object({
 });
 
 export const salesSummarySchema = z.object({
+  ...currencyChoiceShape,
   orderCount: z.number().int(),
   itemCount: z.number().int(),
   /** Everything buyers paid. */
@@ -370,13 +371,17 @@ const salesTotalsSchema = z.object({
 });
 
 export const salesTrendSchema = z.object({
+  ...currencyChoiceShape,
   points: z.array(salesPointSchema),
   totals: salesTotalsSchema,
   /** The same number of days before these. Null when no range was asked for. */
   previous: salesTotalsSchema.nullable(),
 });
 
-export const salesTrendQuerySchema = z.object({
+/** An organisation's figures, in one currency at a time (decision 431). */
+export const salesQuerySchema = currencyQuerySchema;
+
+export const salesTrendQuerySchema = currencyQuerySchema.extend({
   days: z.coerce
     .number()
     .int()
@@ -423,7 +428,8 @@ export const audienceMemberSchema = z.object({
   name: z.string(),
   orders: z.number().int(),
   items: z.number().int(),
-  spent: moneySchema,
+  /** One amount per currency they paid in, the organisation's main one first (decision 431). */
+  spent: z.array(moneySchema),
   lastOrderAt: z.iso.datetime(),
 });
 
@@ -465,3 +471,4 @@ export type AudienceMember = z.infer<typeof audienceMemberSchema>;
 export type AudienceList = z.infer<typeof audienceListSchema>;
 export type ListAudienceQuery = z.infer<typeof listAudienceQuerySchema>;
 export type SalesSummary = z.infer<typeof salesSummarySchema>;
+export type SalesQuery = z.infer<typeof salesQuerySchema>;

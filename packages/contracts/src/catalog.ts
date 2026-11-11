@@ -66,6 +66,21 @@ export const moneySchema = z.object({
   currency: z.enum(SUPPORTED_CURRENCIES),
 });
 
+/**
+ * Which currency a total across events answers in (decision 431). Left out, it is the one with the
+ * most orders, so a single-currency organiser never has to choose.
+ */
+export const currencyQuerySchema = z.object({ currency: z.enum(SUPPORTED_CURRENCIES).optional() });
+
+/**
+ * What a total across events says about its currency: the one every amount in it is in, and every
+ * currency with sales, most orders first. A screen offers a choice only when there are several.
+ */
+export const currencyChoiceShape = {
+  currency: z.enum(SUPPORTED_CURRENCIES),
+  currencies: z.array(z.enum(SUPPORTED_CURRENCIES)),
+};
+
 const instantSchema = z.iso.datetime({ offset: true });
 
 /** Both ends can be left open. The first error's path is the field an organiser would change. */

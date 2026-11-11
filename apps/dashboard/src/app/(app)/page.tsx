@@ -21,7 +21,7 @@ import {
   describeAttention,
 } from '../../lib/labels/attention-labels';
 import { eventHref } from '../../lib/navigation';
-import { describeRange, rangeLabel, readSalesRange } from '../../lib/sales-range';
+import { describeRange, rangeLabel, readCurrency, readSalesRange } from '../../lib/sales-range';
 import { getEventDirectory } from '../../lib/server/event-directory';
 import { getOrganizationTrend } from '../../lib/server/sales';
 import {
@@ -91,7 +91,7 @@ function UpcomingEvent({ event, now }: UpcomingEventProps) {
 }
 
 export type DashboardPageProps = {
-  searchParams: Promise<{ days?: string | string[] }>;
+  searchParams: Promise<{ days?: string | string[]; currency?: string | string[] }>;
 };
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
@@ -101,10 +101,12 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     redirect('/organizations/new');
   }
 
-  const days = readSalesRange((await searchParams).days);
+  const params = await searchParams;
+  const days = readSalesRange(params.days);
+  const currency = readCurrency(params.currency);
   const [week, trend, recent, events, attention] = await Promise.all([
-    getOrganizationTrend(organization.id, WEEK),
-    getOrganizationTrend(organization.id, days),
+    getOrganizationTrend(organization.id, WEEK, currency),
+    getOrganizationTrend(organization.id, days, currency),
     getOrganizationOrders(organization.id, {
       page: 1,
       pageSize: RECENT_ORDERS,

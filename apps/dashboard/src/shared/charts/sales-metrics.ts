@@ -1,9 +1,8 @@
-import { DEFAULT_CURRENCY } from '@mela/contracts';
 import type { SalesPoint } from '@mela/contracts';
 import { formatCount, formatDayMonth, formatMoney, formatMoneyCompact } from '@mela/i18n';
 
-const CURRENCY = DEFAULT_CURRENCY;
-const money = (amountMinor: number) => ({ amountMinor, currency: CURRENCY });
+/** A chart plots one currency, the one its figures came in (decision 431). */
+const money = (amountMinor: number, currency: string) => ({ amountMinor, currency });
 
 const count = (value: number) => formatCount(value);
 
@@ -22,8 +21,8 @@ export const METRICS = {
   gross: {
     label: 'Revenue',
     read: ({ gross }: ChartPoint) => gross.amountMinor,
-    format: (value: number) => formatMoney(money(value)),
-    tick: (value: number) => formatMoneyCompact(money(value)),
+    format: (value: number, currency: string) => formatMoney(money(value, currency)),
+    tick: (value: number, currency: string) => formatMoneyCompact(money(value, currency)),
   },
   orders: {
     label: 'Orders',
@@ -40,8 +39,8 @@ export const METRICS = {
   platformFee: {
     label: 'Our fees',
     read: ({ platformFee }: ChartPoint) => platformFee?.amountMinor ?? 0,
-    format: (value: number) => formatMoney(money(value)),
-    tick: (value: number) => formatMoneyCompact(money(value)),
+    format: (value: number, currency: string) => formatMoney(money(value, currency)),
+    tick: (value: number, currency: string) => formatMoneyCompact(money(value, currency)),
   },
 };
 

@@ -8,6 +8,7 @@ import { Breakable } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
 
+import { formatAmounts } from '../../lib/amounts';
 import {
   DISCOVERY_COLORS,
   DISCOVERY_LABELS,
@@ -89,7 +90,7 @@ const ORGANIZATION_COLUMNS: DataColumn<Dated<PlatformOrganization>>[] = [
     align: 'end',
     cell: ({ gross, orders }) => (
       <span className="flex flex-col items-end tabular-nums">
-        <span>{formatMoney(gross)}</span>
+        <span>{formatAmounts(gross)}</span>
         <span className="on-card-hidden text-xs text-muted">{formatCount(orders)} orders</span>
       </span>
     ),
@@ -100,7 +101,7 @@ const ORGANIZATION_COLUMNS: DataColumn<Dated<PlatformOrganization>>[] = [
     header: 'Our fees',
     align: 'end',
     from: 'roomy',
-    cell: ({ platformFee }) => <span className="tabular-nums">{formatMoney(platformFee)}</span>,
+    cell: ({ platformFee }) => <span className="tabular-nums">{formatAmounts(platformFee)}</span>,
   },
   {
     id: 'joined',

@@ -1,6 +1,7 @@
 import {
   organizationRoleSchema,
   SIGN_IN_METHODS,
+  toCurrencyCode,
   type ListPlatformOrdersQuery,
   type ListPlatformUsersQuery,
   type PlatformOrderList,
@@ -14,7 +15,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '#core/database/prisma.service.js';
 import { everyWord, pageWindow, toPage } from '#core/http/pagination.js';
 
-import { money } from './platform-sales.js';
+import { moneyIn } from './platform-sales.js';
 
 const USER_SEARCH = ['name', 'email'] as const;
 const ORDER_SEARCH = ['code', 'email', 'firstName', 'lastName', 'paymentIntentId'] as const;
@@ -147,6 +148,7 @@ export class PlatformPeopleRepository {
           email: true,
           totalMinor: true,
           platformFeeMinor: true,
+          currency: true,
           paidAt: true,
           paymentIntentId: true,
           organizationId: true,
@@ -166,8 +168,8 @@ export class PlatformPeopleRepository {
         kind: row.kind,
         buyerName: `${row.firstName} ${row.lastName}`.trim(),
         buyerEmail: row.email,
-        total: money(row.totalMinor),
-        platformFee: money(row.platformFeeMinor),
+        total: moneyIn(toCurrencyCode(row.currency))(row.totalMinor),
+        platformFee: moneyIn(toCurrencyCode(row.currency))(row.platformFeeMinor),
         itemCount: row.items.reduce((sum, { quantity }) => sum + quantity, 0),
         organizationId: row.organizationId,
         organizationName: row.event.organization.name,

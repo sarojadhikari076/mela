@@ -32,10 +32,12 @@ const SalesPlot = dynamic(() => import('./sales-plot').then(({ SalesPlot: plot }
 
 export type SalesChartProps = {
   points: readonly ChartPoint[];
+  /** What every amount in `points` is in. A chart never plots two (decision 431). */
+  currency: string;
   measures?: readonly Metric[];
 };
 
-export function SalesChart({ points, measures = ORGANISER_METRICS }: SalesChartProps) {
+export function SalesChart({ points, currency, measures = ORGANISER_METRICS }: SalesChartProps) {
   const [metric, setMetric] = useState<Metric>('gross');
   /*
    * The area draws itself once, when the reader first sees it, and never again.
@@ -63,6 +65,7 @@ export function SalesChart({ points, measures = ORGANISER_METRICS }: SalesChartP
       />
       <div style={{ height: CHART_HEIGHT }}>
         <SalesPlot
+          currency={currency}
           data={data}
           hasDrawn={hasDrawn}
           metric={metric}
@@ -88,7 +91,7 @@ export function SalesChart({ points, measures = ORGANISER_METRICS }: SalesChartP
               .map(({ date, value }) => (
                 <tr key={date}>
                   <th scope="row">{dayLabel(date)}</th>
-                  <td>{METRICS[metric].format(value)}</td>
+                  <td>{METRICS[metric].format(value, currency)}</td>
                 </tr>
               ))}
           </tbody>

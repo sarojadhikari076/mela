@@ -5,17 +5,24 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 
 import { ATTENTION } from '../../../lib/labels/platform-labels';
+import { readCurrency } from '../../../lib/sales-range';
 import { getPlatformOverview } from '../../../lib/server/platform';
+import { CurrencyTabs } from '../../../shared/charts/currency-tabs';
 import { Kpi, KpiGroup } from '../../../shared/charts/kpi';
 import { SalesChart } from '../../../shared/charts/sales-chart';
 import { TrendChip } from '../../../shared/charts/trend-chip';
+import { ListScope } from '../../../shared/data/list-scope';
 import { Panel } from '../../../shared/panel';
 import { PageHeader } from '../../../shared/shell/page-header';
 
 const PERIOD = 'the 30 days before';
 
-export default async function PlatformOverviewPage() {
-  const overview = await getPlatformOverview();
+export type PlatformOverviewPageProps = {
+  searchParams: Promise<{ currency?: string | string[] }>;
+};
+
+export default async function PlatformOverviewPage({ searchParams }: PlatformOverviewPageProps) {
+  const overview = await getPlatformOverview(readCurrency((await searchParams).currency));
   const { counts, last30Days, previous30Days, allTime } = overview;
 
   return (
@@ -70,13 +77,20 @@ export default async function PlatformOverviewPage() {
       </KpiGroup>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel
-          className="lg:col-span-2"
-          description="Paid orders, less refunds, by day in London"
-          title="Sales"
-        >
-          <SalesChart measures={['gross', 'platformFee', 'orders']} points={overview.trend} />
-        </Panel>
+        <ListScope>
+          <Panel
+            action={<CurrencyTabs currencies={overview.currencies} currency={overview.currency} />}
+            className="lg:col-span-2"
+            description="Paid orders, less refunds, by day in London"
+            title="Sales"
+          >
+            <SalesChart
+              currency={overview.currency}
+              measures={['gross', 'platformFee', 'orders']}
+              points={overview.trend}
+            />
+          </Panel>
+        </ListScope>
 
         <Panel title="Needs attention">
           {overview.attention.length === 0 ? (

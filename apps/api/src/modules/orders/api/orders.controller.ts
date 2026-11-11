@@ -10,6 +10,7 @@ import {
   orderDetailSchema,
   orderListSchema,
   salesSummarySchema,
+  salesQuerySchema,
   salesTrendQuerySchema,
   salesTrendSchema,
   sensitiveAnswersSchema,
@@ -65,6 +66,7 @@ class ListAudienceQueryDto extends createZodDto(listAudienceQuerySchema) {}
 class ListAttendeesQueryDto extends createZodDto(listAttendeesQuerySchema) {}
 class AttendeeListDto extends createZodDto(attendeeListSchema) {}
 class ExportOrdersQueryDto extends createZodDto(exportOrdersQuerySchema) {}
+class SalesQueryDto extends createZodDto(salesQuerySchema) {}
 class SalesTrendQueryDto extends createZodDto(salesTrendQuerySchema) {}
 class OrderListDto extends createZodDto(orderListSchema) {}
 class OrderDetailDto extends createZodDto(orderDetailSchema) {}
@@ -91,15 +93,15 @@ export class OrdersController {
   @Get('sales')
   @RequireAbility('read', 'Order')
   @ZodResponse({ type: SalesSummaryDto })
-  sales(): Promise<SalesSummary> {
-    return this.figures.sales(null);
+  sales(@Query() query: SalesQueryDto): Promise<SalesSummary> {
+    return this.figures.organizationSales(query);
   }
 
   @Get('sales/trend')
   @RequireAbility('read', 'Order')
   @ZodResponse({ type: SalesTrendDto })
   trend(@Query() query: SalesTrendQueryDto): Promise<SalesTrend> {
-    return this.figures.trend(null, undefined, query);
+    return this.figures.organizationTrend(query);
   }
 
   @Get('sales/events')

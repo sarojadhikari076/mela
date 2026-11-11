@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { moneySchema } from './catalog.js';
+import { currencyChoiceShape, currencyQuerySchema, moneySchema } from './catalog.js';
 import { EVENT_STATUSES } from './event.js';
 import { readinessSchema } from './health.js';
 import { orNull } from './nullable.js';
@@ -102,7 +102,11 @@ export const PLATFORM_ATTENTION_KINDS = [
   'WORKER_STOPPED',
 ] as const;
 
+/** The console's front page, in one currency at a time (decision 431). */
+export const platformOverviewQuerySchema = currencyQuerySchema;
+
 export const platformOverviewSchema = z.object({
+  ...currencyChoiceShape,
   counts: z.object({
     organizations: z.number().int(),
     /** With a paid order in the last 30 days. */
@@ -138,8 +142,9 @@ export const platformOrganizationSchema = z.object({
   publishedEventCount: z.number().int(),
   payouts: z.enum(PAYOUT_STATUSES),
   orders: z.number().int(),
-  gross: moneySchema,
-  platformFee: moneySchema,
+  /** One amount per currency it sells in, most orders first (decision 431). */
+  gross: z.array(moneySchema),
+  platformFee: z.array(moneySchema),
 });
 
 export const PLATFORM_ORGANIZATION_FILTERS = ['active', 'suspended'] as const;
@@ -346,6 +351,7 @@ export type PlatformTarget = (typeof PLATFORM_TARGETS)[number];
 export type EventDiscovery = (typeof EVENT_DISCOVERY_STATES)[number];
 export type PlatformAttentionKind = (typeof PLATFORM_ATTENTION_KINDS)[number];
 export type PlatformOverview = z.infer<typeof platformOverviewSchema>;
+export type PlatformOverviewQuery = z.infer<typeof platformOverviewQuerySchema>;
 export type PlatformOrganization = z.infer<typeof platformOrganizationSchema>;
 export type PlatformOrganizationDetail = z.infer<typeof platformOrganizationDetailSchema>;
 export type PlatformOrganizationList = z.infer<typeof platformOrganizationListSchema>;

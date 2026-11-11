@@ -6,7 +6,7 @@ import {
   getOrganizationTrend as fetchOrganizationTrend,
   getSalesByEvent as fetchSalesByEvent,
 } from '@mela/api-client';
-import { salesTrendSchema } from '@mela/contracts';
+import { salesTrendSchema, type CurrencyCode } from '@mela/contracts';
 
 import { getCookie } from './request-cookie';
 
@@ -14,8 +14,8 @@ export async function getEventSales(organizationId: string, eventId: string) {
   return fetchEventSales(getApiClient(), await getCookie(), organizationId, eventId);
 }
 
-export async function getOrganizationSales(organizationId: string) {
-  return fetchOrganizationSales(getApiClient(), await getCookie(), organizationId);
+export async function getOrganizationSales(organizationId: string, currency?: CurrencyCode) {
+  return fetchOrganizationSales(getApiClient(), await getCookie(), organizationId, currency);
 }
 
 export async function getEventTrend(organizationId: string, eventId: string, days?: number) {
@@ -30,12 +30,17 @@ export async function getEventTrend(organizationId: string, eventId: string, day
   return trend && salesTrendSchema.parse(trend);
 }
 
-export async function getOrganizationTrend(organizationId: string, days?: number) {
+export async function getOrganizationTrend(
+  organizationId: string,
+  days?: number,
+  currency?: CurrencyCode,
+) {
   const trend = await fetchOrganizationTrend(
     getApiClient(),
     await getCookie(),
     organizationId,
     days,
+    currency,
   );
 
   return trend && salesTrendSchema.parse(trend);
