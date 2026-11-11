@@ -40,9 +40,9 @@ every page, the door app and every email in Nepali (443, 444). **Pushed through 
 
 ## Next step
 
-**Slice 9c and the `issues.spec.ts` fix are pushed** (`b2d5bda`); the spec passed five runs in a
-row and the full suite. A retried click scrolls a sheet shut, and slow RSC answers can make Next
-reload mid-save (doc 20, traps and "Unproven"; doc 16). Phase N's next slice is in doc 12.
+**CI failed on `b2d5bda`'s push:** since eSewa (`b26321c`) Stripe needs the server's keys and CI
+has none, so ~12 paid-publish and checkout specs fail. A fix is in progress, uncommitted, in
+`stripe-payments.ts`: land it, get CI green. Slow RSC answers can reload a page (doc 20, 16).
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
