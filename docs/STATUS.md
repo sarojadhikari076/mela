@@ -74,6 +74,7 @@ secrets by hand (doc 20).
 Newest first. Keep the last three. `git log` is the full record.
 
 - Phase N slices 1 to 6, 9a and 9b: currencies, providers, Khalti, eSewa, BS, Nepali. 430-440.
+  The event picker follows an organisation switch, and offers New event.
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
 - Whole-repository pass: database keys, rate limits, mismatched payments, query budgets, file
   splits, tooltips and focus, security headers, comments that state the rule. 413 to 425.

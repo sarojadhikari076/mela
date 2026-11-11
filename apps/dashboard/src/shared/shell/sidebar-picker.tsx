@@ -22,6 +22,14 @@ export type SidebarPickerProps = {
   label: string;
   /** Plural, as in "Search events". */
   noun: string;
+  /** What the field says with nothing chosen, as in "Choose an event". */
+  placeholder: string;
+  /**
+   * What the collapsed rail shows with nothing chosen, in the thumbnail's place, because the
+   * placeholder's words don't fit a rail 40px wide. Such as after switching to an organisation
+   * whose events you haven't opened.
+   */
+  emptyIcon: ComponentType<SVGProps<SVGSVGElement>>;
   items: SidebarPickerItem[];
   selected: SidebarPickerItem | undefined;
   isCollapsed: boolean;
@@ -37,6 +45,8 @@ export type SidebarPickerProps = {
 export function SidebarPicker({
   label,
   noun,
+  placeholder,
+  emptyIcon: EmptyIcon,
   items,
   selected,
   isCollapsed,
@@ -49,7 +59,7 @@ export function SidebarPicker({
     <Autocomplete
       fullWidth
       aria-label={label}
-      placeholder={`Choose ${noun}`}
+      placeholder={placeholder}
       value={selected?.id ?? null}
       onChange={(key) => {
         if (typeof key === 'string') {
@@ -65,16 +75,27 @@ export function SidebarPicker({
           The value centres its own contents instead.
         */}
         <Autocomplete.Value className={`min-w-0 ${isCollapsed ? 'flex justify-center' : ''}`}>
-          {({ defaultChildren }) =>
-            selected ? (
-              <span className="flex min-w-0 items-center gap-2">
-                {selected.thumbnail}
-                {!isCollapsed && <span className="truncate font-medium">{selected.name}</span>}
+          {({ defaultChildren }) => {
+            if (selected) {
+              return (
+                <span className="flex min-w-0 items-center gap-2">
+                  {selected.thumbnail}
+                  {!isCollapsed && <span className="truncate font-medium">{selected.name}</span>}
+                </span>
+              );
+            }
+
+            return isCollapsed ? (
+              <span
+                aria-hidden
+                className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-dashed border-border text-muted"
+              >
+                <EmptyIcon className="size-3.5" />
               </span>
             ) : (
               defaultChildren
-            )
-          }
+            );
+          }}
         </Autocomplete.Value>
         {!isCollapsed && <Autocomplete.Indicator />}
       </Autocomplete.Trigger>

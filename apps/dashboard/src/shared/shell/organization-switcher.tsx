@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus } from '@gravity-ui/icons';
+import { Persons, Plus } from '@gravity-ui/icons';
 import { toast } from '@heroui/react';
 import type { Membership } from '@mela/contracts';
 import { ORGANIZATION_ROLE_LABELS } from '@mela/contracts';
@@ -53,10 +53,12 @@ export function OrganizationSwitcher({ organizations, activeId }: OrganizationSw
   return (
     <SidebarPicker
       action={{ id: NEW_ORGANIZATION, label: 'New organisation', icon: Plus }}
+      emptyIcon={Persons}
       isCollapsed={isCollapsed}
       items={organizations.map(toItem)}
       label={`Organisation: ${active?.name ?? ''}. Switch organisation`}
       noun="organisations"
+      placeholder="Choose an organisation"
       selected={active && toItem(active)}
       onChoose={(id) => {
         onNavigate?.();

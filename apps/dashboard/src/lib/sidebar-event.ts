@@ -29,3 +29,29 @@ export function chooseSidebarEvent(
     null
   );
 }
+
+type ShownSidebarEventArgs = {
+  /** The event's web address, when the page is one of its own. */
+  slug: string | undefined;
+  /** The one chosen in this sidebar since it mounted. */
+  chosen: string | null;
+  /** The server's choice, from `chooseSidebarEvent`. */
+  fallback: string | null;
+};
+
+/**
+ * The event the sidebar shows: the page's own, else the one chosen here, else the server's
+ * choice. The last is what switching organisation needs: the page's data is the new
+ * organisation's, but the sidebar stays mounted, so the event it last held is the old one's and
+ * isn't in the list. Without it the picker would show nothing chosen.
+ */
+export function shownSidebarEvent(
+  events: readonly SidebarEvent[],
+  { slug, chosen, fallback }: ShownSidebarEventArgs,
+): SidebarEvent | undefined {
+  if (slug !== undefined) {
+    return events.find((event) => event.slug === slug);
+  }
+
+  return events.find(({ id }) => id === chosen) ?? events.find(({ id }) => id === fallback);
+}

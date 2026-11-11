@@ -104,6 +104,19 @@ test('the sidebar collapses to a rail, and remembers across a reload', async ({ 
   }).toPass();
 });
 
+test('the event picker can start a new event, as the organisation picker can', async ({ page }) => {
+  await page.goto('/orders');
+
+  const nav = page.getByRole('navigation', { name: 'Main' });
+
+  await nav
+    .getByRole('group')
+    .filter({ has: page.getByRole('button', { name: /Choose an event$/ }) })
+    .click();
+  await page.getByRole('option', { name: 'New event' }).click();
+  await expect(page).toHaveURL('/events/new');
+});
+
 test('notifications list what needs attention and link to it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^Notifications/ }).click();

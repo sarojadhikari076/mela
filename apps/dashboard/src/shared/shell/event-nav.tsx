@@ -11,7 +11,7 @@ import {
   isActive,
   SIDEBAR_EVENT_COOKIE,
 } from '../../lib/navigation';
-import type { SidebarEvent } from '../../lib/sidebar-event';
+import { shownSidebarEvent, type SidebarEvent } from '../../lib/sidebar-event';
 import { useProgressRouter } from '../use-progress-router';
 
 import { EventPicker } from './event-picker';
@@ -37,9 +37,11 @@ export function EventNav({ events, defaultEventId, canEditEvents }: EventNavProp
   const inAddress = eventFromPath(pathname);
   const [remembered, setRemembered] = useState(defaultEventId);
   // The address names the event by its web address. The cookie remembers it by id, which never changes.
-  const selected = inAddress
-    ? events.find(({ slug }) => slug === inAddress.slug)
-    : events.find(({ id }) => id === remembered);
+  const selected = shownSidebarEvent(events, {
+    slug: inAddress?.slug,
+    chosen: remembered,
+    fallback: defaultEventId,
+  });
   const eventSlug = inAddress?.slug ?? selected?.slug;
   const eventId = selected?.id;
   // An archived event stays reachable by its address, without crowding the list.
@@ -84,6 +86,12 @@ export function EventNav({ events, defaultEventId, canEditEvents }: EventNavProp
         isCollapsed={isCollapsed}
         selected={selected}
         onChoose={choose}
+        {...(canEditEvents && {
+          onCreate: () => {
+            onNavigate?.();
+            router.push('/events/new');
+          },
+        })}
       />
       {eventSlug && (
         <div className="flex flex-col gap-0.5">
