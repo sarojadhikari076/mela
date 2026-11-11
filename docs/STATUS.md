@@ -17,7 +17,7 @@ a currency per event (430), totals per currency (431), fees and NPR's lakh and c
 organisation's currency (433), a provider seam (434), every screen in its currency (435), Khalti
 (436), eSewa (437), BS dates (439), buying in Nepali (440) with its emails and PDF (441), the
 dashboard's language with its frame, sign-in and Home (442, 443), messages per area (`bf4ab9c`).
-every page, the door app and every email in Nepali (443, 444). **Pushed through 425 only.**
+every page, the door app and every email in Nepali (443, 444). **Pushed through `b2d5bda`.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
   Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
@@ -40,14 +40,14 @@ every page, the door app and every email in Nepali (443, 444). **Pushed through 
 
 ## Next step
 
-**Slice 9c is committed, not pushed.** `issues.spec.ts` gets the drawer fix from stash@{0}: its
-checks passed before a save answered, and Playwright's retried clicks scrolled the sheet shut.
-`openapi.json` is regenerated. Then the spec run alone, `pnpm coverage` in full, commit, push.
+**Slice 9c and the `issues.spec.ts` fix are pushed** (`b2d5bda`); the spec passed five runs in a
+row and the full suite. A retried click scrolls a sheet shut, and slow RSC answers can make Next
+reload mid-save (doc 20, traps and "Unproven"; doc 16). Phase N's next slice is in doc 12.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
-to 23. Still open: `issues.spec.ts`, an AU Stripe account in test mode (doc 16), **the oversell
-gate** (2FA off on a deployed organiser, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook
-and Apple Mail, LCP. **Going public waits on the name** (doc 16).
+to 23. Still open: the slow-connection reload, an AU Stripe account in test mode (doc 16), **the
+oversell gate** (2FA off on a deployed organiser, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`),
+Outlook and Apple Mail, LCP. **Going public waits on the name** (doc 16).
 
 ## The deployment
 
