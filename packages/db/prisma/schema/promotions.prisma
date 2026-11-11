@@ -42,6 +42,8 @@ model PromoCode {
   tickets     PromoCodeTicket[]
   redemptions PromoRedemption[]
 
+  eventCurrency Event @relation("PromoCodeCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
+
   @@unique([eventId, code])
   // The target of the composite foreign keys below.
   @@unique([id, eventId, organizationId])

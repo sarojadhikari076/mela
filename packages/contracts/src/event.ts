@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { brandColorSchema } from './branding.js';
 import { FEE_MODES, OPTION_GROUP_TYPES } from './catalog.js';
+import { SUPPORTED_CURRENCIES } from './currency.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 
 export const EVENT_STATUSES = ['DRAFT', 'PUBLISHED', 'CANCELLED', 'ARCHIVED'] as const;
@@ -171,6 +172,8 @@ export const eventSchema = z.object({
   refundPolicy: z.enum(REFUND_POLICIES).nullable(),
   refundPolicyDetails: z.string(),
   feeMode: z.enum(FEE_MODES),
+  /** Every price, order and refund on the event is in this one currency (decision 430). */
+  currency: z.enum(SUPPORTED_CURRENCIES),
   coverImageUrl: z.url().nullable(),
   logoImageUrl: z.url().nullable(),
   startsAt: z.iso.datetime(),

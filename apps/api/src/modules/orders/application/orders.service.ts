@@ -1,4 +1,4 @@
-import { DEFAULT_TIMEZONE, isUuid, minorToDecimal, SUPPORTED_CURRENCIES } from '@mela/contracts';
+import { DEFAULT_TIMEZONE, isUuid, minorToDecimal, toCurrencyCode } from '@mela/contracts';
 import type {
   AttendeeList,
   ExportOrdersQuery,
@@ -41,12 +41,7 @@ type SummaryRow = {
   items: { quantity: number }[];
 };
 
-const CURRENCY = SUPPORTED_CURRENCIES[0];
-const currencySchema = z.enum(SUPPORTED_CURRENCIES);
 const addOnRefundsSchema = z.array(z.object({ orderItemId: z.uuid(), quantity: z.number().int() }));
-
-/** One currency for now, so summing across orders is safe. See doc 16 before adding another. */
-const money = inCurrency(CURRENCY);
 
 function toSummary(row: SummaryRow): OrderSummary {
   const { id, code, status, firstName, lastName, email, totalMinor, paidAt, items } = row;
@@ -58,7 +53,7 @@ function toSummary(row: SummaryRow): OrderSummary {
     buyerName: `${firstName} ${lastName}`,
     email,
     itemCount: items.reduce((total, { quantity }) => total + quantity, 0),
-    total: { amountMinor: totalMinor, currency: currencySchema.parse(row.currency) },
+    total: { amountMinor: totalMinor, currency: toCurrencyCode(row.currency) },
     paidAt: paidAt.toISOString(),
     eventId: row.eventId,
     eventName: row.event.name,
@@ -229,6 +224,7 @@ export class OrdersService {
     }
 
     const { refunds, refundedMinor, platformFeeRefundedMinor } = order;
+    const money = inCurrency(toCurrencyCode(order.currency));
     const pending = refunds.filter(({ status }) => status === 'PENDING');
     const refunding = new Set(pending.flatMap(({ ticketIds }) => ticketIds));
     const pendingItems = pending.flatMap(({ items }) => addOnRefundsSchema.parse(items));

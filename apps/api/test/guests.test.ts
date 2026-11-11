@@ -495,6 +495,7 @@ describe('guest lists', () => {
           organizationId,
           name: 'Long gone',
           slug: `long-gone-${randomUUID()}`,
+          currency: 'GBP',
           status: 'PUBLISHED',
           timezone: 'Europe/London',
           description: '',

@@ -13521,6 +13521,12 @@
               "PASS_ON"
             ]
           },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "GBP"
+            ]
+          },
           "coverImageUrl": {
             "type": "string",
             "format": "uri",
@@ -13595,6 +13601,7 @@
           "refundPolicy",
           "refundPolicyDetails",
           "feeMode",
+          "currency",
           "coverImageUrl",
           "logoImageUrl",
           "startsAt",
@@ -13705,6 +13712,12 @@
                     "PASS_ON"
                   ]
                 },
+                "currency": {
+                  "type": "string",
+                  "enum": [
+                    "GBP"
+                  ]
+                },
                 "coverImageUrl": {
                   "type": "string",
                   "format": "uri",
@@ -13779,6 +13792,7 @@
                 "refundPolicy",
                 "refundPolicyDetails",
                 "feeMode",
+                "currency",
                 "coverImageUrl",
                 "logoImageUrl",
                 "startsAt",

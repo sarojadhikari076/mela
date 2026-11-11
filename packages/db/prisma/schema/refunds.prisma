@@ -81,6 +81,8 @@ model Refund {
   run   RefundRun? @relation(fields: [runId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict, onUpdate: NoAction)
   event Event      @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
+  eventCurrency Event @relation("RefundCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
+
   @@unique([orderId, clientKey])
   @@index([organizationId])
   // A refund run counts and lists its event's refunds on every step.

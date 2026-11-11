@@ -30,7 +30,14 @@ const RECENT_TICKET_ORDERS = 5;
 const escapeLike = (word: string) => word.replace(/[\\%_]/g, '\\$&');
 
 type DayRow = { day: string; orders: number; items: number; gross: bigint; net: bigint };
-type EventRow = { eventId: string; orders: number; items: number; gross: bigint; net: bigint };
+type EventRow = {
+  eventId: string;
+  currency: string;
+  orders: number;
+  items: number;
+  gross: bigint;
+  net: bigint;
+};
 type NamedEventRow = EventRow & { name: string };
 type TicketRow = { ticketTypeId: string; name: string; sold: number; revenue: bigint };
 type TicketTotalsRow = { orders: number; sold: number; revenue: bigint; lastSoldAt: Date | null };
@@ -166,6 +173,7 @@ export class SalesReaderRepository {
   byEvent() {
     return this.database.$queryRaw<EventRow[]>`
       SELECT o.event_id AS "eventId",
+             o.currency,
              count(*)::int AS orders,
              coalesce(sum(lines.quantity), 0)::int AS items,
              coalesce(sum(${GROSS}), 0)::bigint AS gross,
@@ -175,7 +183,7 @@ export class SalesReaderRepository {
         SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
       ) lines
       WHERE ${this.counted(null)}
-      GROUP BY o.event_id`;
+      GROUP BY o.event_id, o.currency`;
   }
 
   /** The Finance download. The event's name is read in the same query, as the order export does. */
@@ -183,6 +191,7 @@ export class SalesReaderRepository {
     return this.database.$queryRaw<NamedEventRow[]>`
       SELECT o.event_id AS "eventId",
              e.name,
+             o.currency,
              count(*)::int AS orders,
              coalesce(sum(lines.quantity), 0)::int AS items,
              coalesce(sum(${GROSS}), 0)::bigint AS gross,
@@ -193,7 +202,7 @@ export class SalesReaderRepository {
         SELECT coalesce(sum(quantity - refunded_quantity), 0) AS quantity FROM order_item WHERE order_id = o.id
       ) lines
       WHERE ${this.counted(null)}
-      GROUP BY o.event_id, e.name
+      GROUP BY o.event_id, e.name, o.currency
       ORDER BY e.name, o.event_id`;
   }
 

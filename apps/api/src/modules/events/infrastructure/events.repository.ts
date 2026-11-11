@@ -1,6 +1,6 @@
 import { randomUUIDv7 } from 'node:crypto';
 
-import { isEventScoped } from '@mela/contracts';
+import { DEFAULT_CURRENCY, isEventScoped } from '@mela/contracts';
 import type {
   EventArtworkInput,
   EventInput,
@@ -53,6 +53,8 @@ export class EventsRepository {
           id,
           organizationId: this.tenant.organizationId,
           slug,
+          // Until an organiser can choose (doc 12, Phase N), every new event sells in the default.
+          currency: DEFAULT_CURRENCY,
           occurrences: {
             create: { startsAt: new Date(input.startsAt), endsAt: new Date(input.endsAt) },
           },
@@ -224,7 +226,7 @@ export class EventsRepository {
     const source = await transaction.event.findUniqueOrThrow({ where: { id: sourceId } });
     const { eventType, summary, description, venueName, venueAddress, city } = source;
     const { timezone, minimumAge, refundPolicy, refundPolicyDetails, feeMode } = source;
-    const { isListed } = source;
+    const { isListed, currency } = source;
     const { id } = await transaction.event.create({
       data: {
         id: this.newEventId(),
@@ -238,6 +240,7 @@ export class EventsRepository {
         venueAddress,
         city,
         timezone,
+        currency,
         minimumAge,
         refundPolicy,
         refundPolicyDetails,

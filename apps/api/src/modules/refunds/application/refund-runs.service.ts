@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { minorToDecimal, type RefundRun, SUPPORTED_CURRENCIES } from '@mela/contracts';
+import { minorToDecimal, type RefundRun, toCurrencyCode } from '@mela/contracts';
 import { inCurrency } from '@mela/pricing';
 import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
@@ -22,8 +22,6 @@ const BATCH_SIZE = 20;
 /** Under the sweep's interval, so one huge event can't hold up the next. */
 const TIME_BUDGET_MS = 25_000;
 const LIVE_ORDERS = new Set(['PAID', 'PARTIALLY_REFUNDED']);
-
-const money = inCurrency(SUPPORTED_CURRENCIES[0]);
 
 /** The same order in the same attempt gets the same key, so a crash can't refund it twice. */
 function keyFor(runId: string, attempt: number, orderId: string): string {
@@ -66,11 +64,13 @@ export class RefundRunsService {
   ) {}
 
   private async viewOf(eventId: string, run: Run | null): Promise<RefundRun> {
-    const [remaining, manualOrders, refunds] = await Promise.all([
+    const [{ currency }, remaining, manualOrders, refunds] = await Promise.all([
+      this.events.find(eventId),
       this.runs.remaining(eventId),
       this.runs.manualOrders(eventId),
       run ? this.runs.refunds(run.id) : [],
     ]);
+    const money = inCurrency(toCurrencyCode(currency));
     const done = refunds.filter(({ status }) => status === 'SUCCEEDED');
     const failed = refunds.filter(
       ({ status, runAttempt, order }) =>

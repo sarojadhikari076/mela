@@ -85,6 +85,8 @@ model Order {
 
   // The target of the composite foreign keys on an order's answers, timeline and refunds, so a
   // row can't point at an order in another organization. See doc 06.
+  eventCurrency Event @relation("OrderCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
+
   @@unique([id, organizationId])
   @@index([organizationId, createdAt])
   @@index([eventId, paidAt(sort: Desc), id(sort: Desc)])

@@ -1,5 +1,5 @@
 import type { AttentionItem, AttentionKind, AttentionList, IssueCounts } from '@mela/contracts';
-import { roleCan, SUPPORTED_CURRENCIES } from '@mela/contracts';
+import { roleCan } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { TenantContext } from '#core/tenancy/tenant-context.js';
@@ -141,7 +141,7 @@ export class AttentionService {
           eventSlug: event.slug,
           eventName: event.name,
           orders,
-          amount: { amountMinor, currency: SUPPORTED_CURRENCIES[0] },
+          amount: { amountMinor, currency: event.currency },
         };
       }),
     );

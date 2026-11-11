@@ -138,6 +138,8 @@ model TicketType {
   promoCodes   PromoCodeTicket[]
 
   // The target of TicketTypePool's composite foreign key.
+  eventCurrency Event @relation("TicketTypeCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
+
   @@unique([id, eventId, organizationId])
   @@index([categoryId, position])
   @@index([eventId])
@@ -221,6 +223,8 @@ model OptionChoice {
 
   group OptionGroup    @relation(fields: [groupId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Cascade)
   pool  InventoryPool? @relation(fields: [poolId, eventId, organizationId], references: [id, eventId, organizationId], onDelete: Restrict, onUpdate: NoAction)
+
+  eventCurrency Event @relation("OptionChoiceCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([groupId, position])
   @@index([eventId])

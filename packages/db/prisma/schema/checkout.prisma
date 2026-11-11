@@ -58,6 +58,8 @@ model Checkout {
   items CheckoutItem[]
   event Event          @relation(fields: [eventId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
+  eventCurrency Event @relation("CheckoutCurrency", fields: [eventId, currency], references: [id, currency], onDelete: NoAction, onUpdate: NoAction)
+
   @@unique([eventId, clientKey])
   @@index([organizationId])
   // Counting what one device or one address is holding, on every checkout a buyer starts.

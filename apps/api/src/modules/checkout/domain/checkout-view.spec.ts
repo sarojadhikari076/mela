@@ -36,6 +36,7 @@ const EVENT: EventView = {
   refundPolicy: 'UP_TO_7_DAYS',
   refundPolicyDetails: '',
   feeMode: 'PASS_ON',
+  currency: 'GBP',
   coverImageUrl: null,
   logoImageUrl: null,
   startsAt: '2030-07-02T15:00:00.000Z',

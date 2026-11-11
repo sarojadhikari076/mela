@@ -13,6 +13,7 @@ import type {
 import { quoteTicket, STANDARD_FEE_SCHEDULE } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
 
+import { assertEventCurrency } from '#core/errors/currency-mismatch-error.js';
 import { parseVersion } from '#core/http/if-match.js';
 import { Clock } from '#core/time/clock.js';
 
@@ -254,6 +255,7 @@ export class TicketTypesService {
   async create(eventId: string, input: TicketTypeInput): Promise<TicketTypeView> {
     const event = await this.events.find(eventId);
 
+    assertEventCurrency(event, [input.currency]);
     await this.assertLinksValid(eventId, input, null);
 
     const { id } = await this.ticketTypes.create(eventId, input);
@@ -269,6 +271,7 @@ export class TicketTypesService {
   ): Promise<TicketTypeView> {
     const event = await this.events.find(eventId);
 
+    assertEventCurrency(event, [input.currency]);
     requireUuid(ticketTypeId, () => new TicketTypeNotFoundError());
 
     const version = parseVersion(ifMatch);

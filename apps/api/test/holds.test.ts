@@ -57,6 +57,7 @@ describe('inventory holds', () => {
         organizationId: tenantId,
         name: 'Holds',
         slug: `holds-${randomUUID()}`,
+        currency: 'GBP',
         description: '',
         venueName: 'Venue',
         venueAddress: 'Address',

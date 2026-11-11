@@ -6,6 +6,7 @@ import type {
 } from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
+import { assertEventCurrency } from '#core/errors/currency-mismatch-error.js';
 import { parseVersion } from '#core/http/if-match.js';
 
 import { EventsService } from '../../events/index.js';
@@ -88,7 +89,12 @@ export class OptionGroupsService {
   }
 
   async create(eventId: string, input: OptionGroupInput): Promise<OptionGroupView> {
-    await this.events.find(eventId);
+    const event = await this.events.find(eventId);
+
+    assertEventCurrency(
+      event,
+      input.choices.map(({ currency }) => currency),
+    );
 
     return this.view(await this.optionGroups.create(eventId, input));
   }
@@ -99,8 +105,12 @@ export class OptionGroupsService {
     ifMatch: string | undefined,
     input: OptionGroupInput,
   ): Promise<OptionGroupView> {
-    await this.events.find(eventId);
+    const event = await this.events.find(eventId);
 
+    assertEventCurrency(
+      event,
+      input.choices.map(({ currency }) => currency),
+    );
     requireUuid(groupId, () => new OptionGroupNotFoundError());
 
     return this.view(

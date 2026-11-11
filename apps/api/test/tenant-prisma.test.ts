@@ -47,6 +47,7 @@ describe('tenant-scoped Prisma client', () => {
           venueAddress: 'Address',
           city: 'City',
           timezone: 'Europe/London',
+          currency: 'GBP',
         },
       }),
     );
@@ -63,6 +64,7 @@ describe('tenant-scoped Prisma client', () => {
           venueAddress: 'Address',
           city: 'City',
           timezone: 'Europe/London',
+          currency: 'GBP',
         },
       }),
     );

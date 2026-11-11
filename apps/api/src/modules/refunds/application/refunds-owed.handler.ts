@@ -1,4 +1,4 @@
-import { SUPPORTED_CURRENCIES } from '@mela/contracts';
+import { toCurrencyCode } from '@mela/contracts';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
 
@@ -38,8 +38,10 @@ export class RefundsOwedHandler implements OnModuleInit {
     }
 
     await this.prisma.$transaction(async (transaction) => {
-      const [event] = await transaction.$queryRaw<{ name: string; slug: string }[]>`
-        SELECT name, slug FROM event WHERE id = ${eventId}::uuid FOR UPDATE`;
+      const [event] = await transaction.$queryRaw<
+        { name: string; slug: string; currency: string }[]
+      >`
+        SELECT name, slug, currency FROM event WHERE id = ${eventId}::uuid FOR UPDATE`;
       const already = await transaction.outboxEvent.count({
         where: {
           topic: 'team.notice',
@@ -62,7 +64,7 @@ export class RefundsOwedHandler implements OnModuleInit {
         eventName: event.name,
         orders: owed.orders,
         amountMinor: owed.amountMinor,
-        currency: SUPPORTED_CURRENCIES[0],
+        currency: toCurrencyCode(event.currency),
       });
     });
   }

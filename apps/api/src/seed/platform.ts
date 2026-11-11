@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import type { PrismaClient } from '@mela/db';
 
 import { EVENTS } from './event-data.js';
@@ -107,6 +108,7 @@ export async function seedPlatform(prisma: PrismaClient, password: string) {
         organizationId: created.id,
         name: event.name,
         slug: event.slug,
+        currency: DEFAULT_CURRENCY,
         description: `${event.name}, at ${event.venueName}.`,
         summary: `${event.name}, at ${event.venueName}.`,
         venueName: event.venueName,

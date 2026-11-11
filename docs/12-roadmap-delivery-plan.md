@@ -188,8 +188,16 @@ The diaspora half runs on the Stripe stack that exists, so it goes alongside the
 - [ ] A Nepali lawyer's written view on collecting buyers' money (decision 427) and on hosting data in Nepal
 - [ ] A trademark search in Nepal (decision 429)
 
+**Order of slices.** Each is one vertical slice, committed when it passes the gate: (1) an event
+sells in one currency, (2) totals add each currency apart, (3) an organiser chooses the currency,
+with fees per currency and NPR's lakh and crore, (4) the payment-provider seam, (5) Khalti,
+(6) eSewa, (7) Fonepay or NepalPay QR and ConnectIPS, (8) phone checkout and SMS tickets,
+(9) Nepali and Bikram Sambat dates, (10) organiser checks and NPR payouts, (11) box office,
+(12) invoices, tax and complaints. The diaspora's currencies arrive with (3).
+
 **Shared foundation**
 
+- [x] An event sells in one currency, and the database refuses money in any other on it (decision 430)
 - [ ] Currency-correct totals: the platform console and reports add each currency separately. This is the first slice, because it unblocks NPR and the diaspora's currencies together
 - [ ] A payment-provider seam behind checkout, refunds, reconciliation and payouts, with Stripe as the first provider. It keeps room for an organiser's own merchant account, in case decision 427 changes
 

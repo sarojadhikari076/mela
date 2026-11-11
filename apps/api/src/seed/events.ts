@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '@mela/contracts';
 import type { PrismaClient } from '@mela/db';
 
 import { seedAddedTickets, seedCatalog, seedOptions } from './catalog.js';
@@ -58,6 +59,7 @@ export async function seedEvent(prisma: PrismaClient, organizationId: string, se
           organizationId,
           name,
           slug,
+          currency: DEFAULT_CURRENCY,
           description,
           venueName,
           venueAddress,

@@ -12,9 +12,10 @@ The live state of the build, loaded into every AI session. **Keep it under 80 li
 
 ## Now
 
-**A second, whole-repository quality pass is under way**, at the owner's request. Doc 18 holds
-what the first settled; nothing it rejected is reopened. **Pushed through 425; 426 to 429,
-docs only, are committed, not pushed.**
+**Doc 12's Phase N, Nepal and Nepalis abroad, is being built**, one slice at a time, at the
+owner's request (426 to 430). **Slice 1 is committed: an event sells in one currency**, held by
+composite keys (430). The whole-repository quality pass below is paused with doc 20's list open.
+**Pushed through 425; 426 onwards are committed, not pushed.**
 
 - **Database (413).** Composite tenant keys, CHECKs on three text vocabularies, two indexes.
   Two migrations, deployed with 420. Packages (414): `'GBP'` and London spelled once.
@@ -37,16 +38,16 @@ docs only, are committed, not pushed.**
 
 ## Next step
 
-**CI on `56b6778` is green**, with one browser shard rerun (doc 20, `my-data.spec.ts`). **Push
-`d5c3da2` and this when the owner asks.** On the deploy: sign in with Google once, and check doc
-19's items 13 to 23.
+**Phase N's slice 2: totals add each currency apart (decision 431).** Headlines and charts across
+events (Home, Finance, the console) take `?currency=` and answer with `currency` and `currencies`,
+with a switch when there are several; rows across events (console organisations, the audience)
+carry an amount per currency. Fix `platform-sales.ts`, `platform-overview.repository.ts`,
+`SalesService`'s organisation totals and `sales-metrics.ts`; add AUD and a Sydney organiser.
 
-**Then work down doc 20's "Found by the whole-repository pass"**: the API group, then contracts.
-
-Behind it: **doc 12's Phase N, Nepal and Nepalis abroad** (426 to 429), now before payment plans;
-its first slice makes totals currency-correct. Still open: `issues.spec.ts`, **the oversell gate**
-(2FA off on a deployed organiser, then `BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and
-Apple Mail, LCP. **Going public waits on the name** (doc 16).
+**Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
+to 23. Still open: `issues.spec.ts`, **the oversell gate** (2FA off on a deployed organiser, then
+`BUYERS=100 CAPACITY=1 pnpm load:oversell`), Outlook and Apple Mail, LCP. **Going public waits
+on the name** (doc 16).
 
 ## The deployment
 
@@ -72,8 +73,7 @@ secrets by hand (doc 20).
 
 Newest first. Keep the last three. `git log` is the full record.
 
+- Phase N slice 1: an event sells in one currency; per-event money reads it from the row. 430.
 - Nepal strategy: research in doc 02; Nepal and the diaspora come first, as Phase N. 426 to 429.
 - Whole-repository pass: database keys, rate limits, mismatched payments, query budgets, file
   splits, tooltips and focus, security headers, comments that state the rule. 413 to 425.
-- Found why CI went red on the sheets push and fixed it: a live beat no longer throws away a
-  navigation the person asked for. 412.

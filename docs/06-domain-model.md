@@ -7,6 +7,7 @@
 | Primary keys | UUIDv7, time-ordered and not guessable by counting |
 | Public references | Short human codes for orders, such as `ME-7K3M9Q` |
 | Money | `amount_minor INTEGER` + `currency CHAR(3)` |
+| One currency per event | `event.currency`, and a composite key `(event_id, currency)` → `event(id, currency)` on `ticket_type`, `option_choice`, `promo_code`, `checkout`, `order` and `refund`, so no row carries another currency and a sum over one event is one currency (decision 430). The keys are `NO ACTION`, so a draft deleted with its tickets is checked after the cascade, and an event's currency is fixed once anything refers to it |
 | Time | `timestamptz` in UTC, plus an IANA timezone on the event |
 | Tenancy | `organization_id` on every tenant-owned table |
 | Deletion | Soft delete only for user-managed content. Financial rows are never deleted |

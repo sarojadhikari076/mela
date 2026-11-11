@@ -14,6 +14,7 @@ import {
 import { Injectable } from '@nestjs/common';
 
 import { AuditLog } from '#core/audit/audit-log.js';
+import { assertEventCurrency } from '#core/errors/currency-mismatch-error.js';
 import { toCsv } from '#core/http/csv.js';
 import { parseVersion } from '#core/http/if-match.js';
 import { toPage } from '#core/http/pagination.js';
@@ -114,7 +115,7 @@ export class PromoCodesService {
   }
 
   async generate(eventId: string, input: PromoBatchInput): Promise<PromoBatchResult> {
-    await this.events.find(eventId);
+    assertEventCurrency(await this.events.find(eventId), [input.currency]);
 
     if ((await this.codes.count(eventId)) + input.quantity > MAX_CODES_PER_EVENT) {
       throw new PromoBatchTooLargeError();
@@ -158,7 +159,7 @@ export class PromoCodesService {
   }
 
   async create(eventId: string, input: PromoCodeInput): Promise<PromoCodeView> {
-    await this.events.find(eventId);
+    assertEventCurrency(await this.events.find(eventId), [input.currency]);
 
     const record = await this.write(async () =>
       this.prisma.client.$transaction(async (transaction) => {
@@ -186,7 +187,7 @@ export class PromoCodesService {
     ifMatch: string | undefined,
     input: PromoCodeInput,
   ): Promise<PromoCodeView> {
-    await this.events.find(eventId);
+    assertEventCurrency(await this.events.find(eventId), [input.currency]);
 
     if (!isUuid(id)) {
       throw new PromoCodeNotFoundError();
