@@ -1,0 +1,14 @@
+{
+  "validation": {
+    "email": "Enter a valid email address",
+    "password": "Enter your password",
+    "currentPassword": "Enter your current password",
+    "name": "Enter your name",
+    "passwordShort": "Use at least 12 characters",
+    "passwordLong": "Use 128 characters or fewer",
+    "nameLong": "Use 100 characters or fewer",
+    "passwordsDiffer": "The passwords don't match",
+    "passwordUnchanged": "Choose a password you’re not using now",
+    "backupCode": "Enter one of your backup codes, like abcde-12345"
+  }
+}

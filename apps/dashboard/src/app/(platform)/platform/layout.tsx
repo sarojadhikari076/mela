@@ -8,8 +8,8 @@ import { notFound, redirect } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import en from '../../../../messages/en.json';
 import { PlatformNav } from '../../../components/platform/platform-nav';
+import { en } from '../../../i18n/messages';
 import { SIDEBAR_COOKIE } from '../../../lib/navigation';
 import { getPlatformEvents } from '../../../lib/server/platform';
 import { signInReturningHere } from '../../../lib/server/return-path';

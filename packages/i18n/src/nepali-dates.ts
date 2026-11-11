@@ -72,6 +72,13 @@ export function formatNepaliDay(value: Date | string, timeZone: string): string 
   return `${inNepaliDigits(year)} ${MONTHS[month - 1] ?? ''} ${inNepaliDigits(day)}, ${WEEKDAYS[weekday] ?? ''}`;
 }
 
+/** "२०२७ मार्च २०", a date on its own, as a list or a record says when something happened. */
+export function formatNepaliDate(value: Date | string, timeZone: string): string {
+  const { year, month, day } = partsIn(value, timeZone);
+
+  return `${inNepaliDigits(year)} ${MONTHS[month - 1] ?? ''} ${inNepaliDigits(day)}`;
+}
+
 /** "मार्च २०", for a chart's axis or a short list, where the year goes without saying. */
 export function formatNepaliDayMonth(value: Date | string, timeZone: string): string {
   const { month, day } = partsIn(value, timeZone);

@@ -1,0 +1,57 @@
+import type { Language } from '@mela/contracts';
+
+import enCore from '../../messages/en/core.json';
+import enEvents from '../../messages/en/events.json';
+import enOrders from '../../messages/en/orders.json';
+import enSettings from '../../messages/en/settings.json';
+import enShared from '../../messages/en/shared.json';
+import enValidation from '../../messages/en/validation.json';
+import neCore from '../../messages/ne/core.json';
+import neEvents from '../../messages/ne/events.json';
+import neOrders from '../../messages/ne/orders.json';
+import neSettings from '../../messages/ne/settings.json';
+import neShared from '../../messages/ne/shared.json';
+import neValidation from '../../messages/ne/validation.json';
+
+/**
+ * The dashboard's words, one file per area (decision 442): `core` is the frame, sign-in and Home;
+ * `shared` the lists, forms and pages every area uses; `validation` the shared schemas' messages;
+ * then one per area of the product. A namespace lives in one file, which `messages.spec.ts` checks,
+ * so areas are translated apart and a merge never meets the same key twice.
+ */
+export const MESSAGE_FILES = {
+  en: {
+    core: enCore,
+    shared: enShared,
+    validation: enValidation,
+    events: enEvents,
+    orders: enOrders,
+    settings: enSettings,
+  },
+  ne: {
+    core: neCore,
+    shared: neShared,
+    validation: neValidation,
+    events: neEvents,
+    orders: neOrders,
+    settings: neSettings,
+  },
+} as const;
+
+/** English, the source: every key the code uses has to be in it, or the build fails. */
+export const en = {
+  ...enCore,
+  ...enShared,
+  ...enValidation,
+  ...enEvents,
+  ...enOrders,
+  ...enSettings,
+};
+
+export type Messages = typeof en;
+
+/** Read on the server only: a client component gets its words from the provider. */
+export const MESSAGES: Record<Language, Messages> = {
+  en,
+  ne: { ...neCore, ...neShared, ...neValidation, ...neEvents, ...neOrders, ...neSettings },
+};

@@ -24,4 +24,5 @@ export {
   NEPAL_TIME_ZONE,
   withBikramSambat,
 } from './bikram-sambat.js';
+export { formatDateIn, formatDateTimeIn, formatLongDateIn, formatTimeIn } from './dates-in.js';
 export { translationProblems, type MessageTree } from './translation.js';

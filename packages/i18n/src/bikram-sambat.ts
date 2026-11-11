@@ -17,7 +17,7 @@ import {
 /** Where Bikram Sambat is the calendar people date things by (decision 439). */
 export const NEPAL_TIME_ZONE = 'Asia/Kathmandu';
 
-type Language = 'en' | 'ne';
+export type Language = 'en' | 'ne';
 
 /**
  * The `Intl` locale for each language, for names a browser may know, such as countries. Never for

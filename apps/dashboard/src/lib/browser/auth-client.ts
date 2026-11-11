@@ -9,7 +9,7 @@ import {
 import { organizationClient, twoFactorClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 
-import en from '../../../messages/en.json';
+import en from '../../../messages/en/core.json';
 
 export const authClient = createAuthClient({
   // Empty, so Better Auth uses this app's own origin and Next proxies `/v1` to the API.

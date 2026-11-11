@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import type { FieldValues, Resolver } from 'react-hook-form';
 
-import en from '../../../messages/en.json';
+import en from '../../../messages/en/validation.json';
 
 type ValidationKey = keyof (typeof en)['validation'];
 

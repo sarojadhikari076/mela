@@ -3,13 +3,10 @@ import { messageFormats } from '@mela/i18n';
 import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
 
-import en from '../../messages/en.json';
-import ne from '../../messages/ne.json';
 import { getCurrentUser } from '../lib/server/session';
 
 import { LANGUAGE_COOKIE } from './language';
-
-const MESSAGES: Record<Language, typeof en> = { en, ne };
+import { MESSAGES } from './messages';
 
 /** The signed-in account's language, or null when nobody is, or the API can't say just now. */
 async function accountLanguage(): Promise<Language | null> {

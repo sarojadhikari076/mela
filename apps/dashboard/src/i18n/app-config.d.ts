@@ -1,6 +1,6 @@
 import type { Language } from '@mela/contracts';
 
-import type en from '../../messages/en.json';
+import type { Messages as DashboardMessages } from './messages';
 
 /**
  * English is the source of every message, so a key used in code and missing from it fails the
@@ -11,6 +11,6 @@ declare module 'next-intl' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface AppConfig {
     Locale: Language;
-    Messages: typeof en;
+    Messages: DashboardMessages;
   }
 }

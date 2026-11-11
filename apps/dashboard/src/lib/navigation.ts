@@ -20,7 +20,7 @@ import {
 import type { Route } from 'next';
 import type { ComponentType, SVGProps } from 'react';
 
-import type en from '../../messages/en.json';
+import type en from '../../messages/en/core.json';
 
 /**
  * Read on the server too, so a collapsed sidebar doesn't jump open on every reload. It lives here

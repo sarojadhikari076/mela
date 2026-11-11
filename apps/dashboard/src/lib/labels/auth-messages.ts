@@ -1,6 +1,6 @@
 import type { useTranslations } from 'next-intl';
 
-import en from '../../../messages/en.json';
+import en from '../../../messages/en/core.json';
 
 /** The `auth.provider` messages, from `useTranslations` or `getTranslations`, which type alike. */
 export type ProviderWords = ReturnType<typeof useTranslations<'auth.provider'>>;

@@ -10,7 +10,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
-import en from '../../../messages/en.json';
+import en from '../../../messages/en/core.json';
 
 type AuthErrorCode = keyof (typeof en)['auth']['errors']['byCode'];
 
