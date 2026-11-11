@@ -1058,6 +1058,9 @@
           }
         },
         "responses": {
+          "204": {
+            "description": ""
+          },
           "401": {
             "description": "",
             "content": {

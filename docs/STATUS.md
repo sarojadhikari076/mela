@@ -40,9 +40,9 @@ every page, the door app and every email in Nepali (443, 444). **Pushed through 
 
 ## Next step
 
-**Slice 9c is committed, not pushed.** Before pushing: `issues.spec.ts` fails both tests run
-alone (after a triage change the drawer's controls stay disabled; see `issue-triage.tsx`, and
-stash@{0}); then `pnpm openapi` (PATCH /v1/me now declares 204), `pnpm coverage` in full, push.
+**Slice 9c is committed, not pushed.** `issues.spec.ts` gets the drawer fix from stash@{0}: its
+checks passed before a save answered, and Playwright's retried clicks scrolled the sheet shut.
+`openapi.json` is regenerated. Then the spec run alone, `pnpm coverage` in full, commit, push.
 
 **Push when the owner asks**; on the deploy, sign in with Google once and check doc 19's items 13
 to 23. Still open: `issues.spec.ts`, an AU Stripe account in test mode (doc 16), **the oversell

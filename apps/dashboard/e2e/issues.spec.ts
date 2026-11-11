@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import {
   expect,
   FINANCE,
@@ -37,6 +39,31 @@ async function linkFrom(page: Page, email: string, subject: string): Promise<str
   }).toPass({ timeout: 20_000 });
 
   return link;
+}
+
+/**
+ * Presses a control in a drawer, at the first attempt.
+ *
+ * **A drawer is dismissed by a retried click, not by a save.** It is React Aria's scroll-snap
+ * sheet, and when a click has to wait — for a save still in flight to enable the control, for a
+ * toast to move off it, for the sheet to finish sliding in — Playwright retries, and each retry
+ * scrolls the control into view with a forced alignment: `end`, then `center`, then `start`, on
+ * both axes. The inline half scrolls the sheet's own container toward its closed snap point,
+ * which is exactly what a swipe away does: the sheet closes itself, the address loses `?issue=`,
+ * and the control is "outside of the viewport" and then detached. Measured, with every save's
+ * `router.refresh()` leaving the drawer's own elements in place (doc 20).
+ *
+ * So the drawer is at rest, all of it on screen, and the control is enabled before the press, and
+ * the control is brought to the middle of the drawer along the drawer's own axis only, clear of
+ * the toasts along the bottom edge. The door's `pressInSheet` is the same idea.
+ */
+async function pressInDrawer(drawer: Locator, control: Locator): Promise<void> {
+  await expect(drawer).toBeInViewport({ ratio: 1 });
+  await expect(control).toBeEnabled();
+  await control.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', inline: 'nearest' });
+  });
+  await control.click();
 }
 
 type ReportArgs = { summary: string; email: string };
@@ -98,25 +125,26 @@ test.describe('attendee reports', () => {
     await expect(drawer).toContainText(email);
     await expect(drawer).toContainText('Green metal water bottle');
 
-    await drawer
-      .getByRole('radiogroup', { name: 'Who sees it' })
-      .getByText('Note for the team')
-      .click();
-    await drawer.getByRole('textbox', { name: 'Note' }).fill('Checking the lost property box.');
-    await drawer.getByRole('button', { name: 'Add note' }).click();
-    await expect(drawer.getByText('Checking the lost property box.')).toBeVisible();
+    const whoSeesIt = drawer.getByRole('radiogroup', { name: 'Who sees it' });
+    const note = drawer.getByRole('textbox', { name: 'Note' });
 
-    await drawer
-      .getByRole('radiogroup', { name: 'Who sees it' })
-      .getByText(/^Reply to/)
-      .click();
-    await drawer
-      .getByRole('textbox', { name: 'Reply' })
-      .fill('We have a green bottle at the information tent.');
-    await drawer.getByRole('button', { name: 'Send reply' }).click();
+    await pressInDrawer(drawer, whoSeesIt.getByText('Note for the team'));
+    await note.fill('Checking the lost property box.');
+    await pressInDrawer(drawer, drawer.getByRole('button', { name: 'Add note' }));
+    await expect(drawer.getByText('Checking the lost property box.')).toBeVisible();
+    // The live update can show the note before its own request has answered, and until it has the
+    // composer's one button is still pending. The box empties when it answers.
+    await expect(note).toHaveValue('');
+
+    const reply = drawer.getByRole('textbox', { name: 'Reply' });
+
+    await pressInDrawer(drawer, whoSeesIt.getByText(/^Reply to/));
+    await reply.fill('We have a green bottle at the information tent.');
+    await pressInDrawer(drawer, drawer.getByRole('button', { name: 'Send reply' }));
+    await expect(reply).toHaveValue('');
     await expect(drawer.getByText('In progress', { exact: true })).toBeVisible();
 
-    await drawer.getByRole('button', { name: 'Resolve' }).click();
+    await pressInDrawer(drawer, drawer.getByRole('button', { name: 'Resolve' }));
     await expect(drawer.getByText('Resolved', { exact: true }).first()).toBeVisible();
 
     // The reply and the resolution each reach the attendee.
@@ -176,7 +204,7 @@ test.describe('attendee reports', () => {
 
     await logDrawer.getByLabel('Summary').fill(summary);
     await logDrawer.getByLabel('Item').fill('Black camera');
-    await logDrawer.getByRole('button', { name: 'Log it' }).click();
+    await pressInDrawer(logDrawer, logDrawer.getByRole('button', { name: 'Log it' }));
 
     const drawer = page.getByRole('dialog', { name: /^Report IR-/ });
 
@@ -187,12 +215,18 @@ test.describe('attendee reports', () => {
     await expect(drawer.getByRole('radiogroup', { name: 'Who sees it' })).toHaveCount(0);
     await expect(drawer.getByRole('button', { name: 'Add note' })).toBeVisible();
 
-    await drawer.getByRole('button', { name: 'Matches a lost report' }).click();
+    const match = drawer.getByRole('button', { name: 'Matches a lost report' });
+
+    await pressInDrawer(drawer, match);
     await page.getByRole('option', { name: /IR-SEEDA2/ }).click();
-    await expect(drawer).toContainText('Lost a black Canon camera');
+    // Matched once the report names its match. The lost report's summary is in the drawer from the
+    // start, as an option of the select's hidden native twin, so finding that text proves nothing.
+    await expect(
+      drawer.getByRole('button', { name: 'IR-SEEDA2: Lost a black Canon camera' }),
+    ).toBeVisible();
 
     // Undo, so the seeded camera stays unmatched for the owner's own test.
-    await drawer.getByRole('button', { name: 'Matches a lost report' }).click();
+    await pressInDrawer(drawer, match);
     await page.getByRole('option', { name: 'Not matched' }).click();
     await expect(drawer).not.toContainText('Matched with');
   });
