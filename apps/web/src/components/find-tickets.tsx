@@ -66,6 +66,7 @@ export type EmailStepProps = { onSent: (email: string) => void };
 
 function EmailStep({ onSent }: EmailStepProps) {
   const t = useTranslations('tickets.find');
+  const language = useLocale();
   const problemText = useProblemText();
   const emailError = useFieldError('emailError');
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +79,7 @@ function EmailStep({ onSent }: EmailStepProps) {
     setError(null);
 
     const result = await attempt(
-      () => ticketLookupsControllerRequest({ client: browserApi, body }),
+      () => ticketLookupsControllerRequest({ client: browserApi, body: { ...body, language } }),
       t('unreachable'),
     );
 

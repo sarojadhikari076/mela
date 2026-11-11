@@ -171,7 +171,11 @@ export const lookupCodeSchema = z
   .toUpperCase()
   .length(LOOKUP_CODE_LENGTH, `Enter the ${String(LOOKUP_CODE_LENGTH)} characters we emailed`);
 
-export const requestTicketLookupSchema = z.strictObject({ email: lookupEmailSchema });
+export const requestTicketLookupSchema = z.strictObject({
+  email: lookupEmailSchema,
+  /** The page's, so the code arrives in the language it will be typed into (decision 440). */
+  language: z.enum(LANGUAGES).optional(),
+});
 
 export const verifyTicketLookupSchema = z.strictObject({
   email: lookupEmailSchema,

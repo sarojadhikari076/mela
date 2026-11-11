@@ -122,7 +122,24 @@ describe('find my tickets', () => {
       orderBy: { id: 'desc' },
     });
 
-    expect(Object.keys(event.payload as object)).toEqual(['email']);
+    // The address and the page's language, and never a code.
+    expect(event.payload).toEqual({ email: expect.any(String) as string, language: 'en' });
+  });
+
+  it('sends the code in the language of the page it was asked from', async () => {
+    const email = address();
+
+    await addOrder(email);
+    await http().post('/v1/ticket-lookups').send({ email, language: 'ne' }).expect(202);
+
+    const event = await prisma.outboxEvent.findFirstOrThrow({
+      where: { topic: TICKET_LOOKUP_REQUESTED_TOPIC },
+      orderBy: { id: 'desc' },
+    });
+
+    await handler.handle(event.payload);
+
+    expect(send.mock.calls[0]?.[0].subject).toMatch(/^[A-Z0-9]+ तपाईंको मेला कोड हो$/);
   });
 
   it('emails a code to a buyer, and nothing to anyone else', async () => {

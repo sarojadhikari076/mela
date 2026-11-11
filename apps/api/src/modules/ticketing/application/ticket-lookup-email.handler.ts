@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, LANGUAGES } from '@mela/contracts';
 import { renderTicketLookupEmail } from '@mela/emails';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { z } from 'zod';
@@ -17,7 +18,11 @@ const LOOKUP_CODE_MINUTES = 15;
 
 const MINUTE_MS = 60_000;
 
-const payloadSchema = z.object({ email: z.email() });
+// A request queued before decision 440 has no language, and is English.
+const payloadSchema = z.object({
+  email: z.email(),
+  language: z.enum(LANGUAGES).default(DEFAULT_LANGUAGE),
+});
 
 /**
  * Here and not in the request, so the answer takes as long whether or not the address has orders.
@@ -40,7 +45,7 @@ export class TicketLookupEmailHandler implements OnModuleInit {
   }
 
   async handle(payload: unknown): Promise<void> {
-    const { email } = payloadSchema.parse(payload);
+    const { email, language } = payloadSchema.parse(payload);
     const now = this.clock.now();
     const secret = this.env.get('TICKET_SIGNING_SECRET');
     const emailHash = hashLookupEmail(email, secret, 'tickets');
@@ -70,6 +75,7 @@ export class TicketLookupEmailHandler implements OnModuleInit {
         tag: 'find-my-tickets-code',
         ...(await renderTicketLookupEmail({
           site: this.email.site,
+          language,
           code,
           minutes: LOOKUP_CODE_MINUTES,
         })),

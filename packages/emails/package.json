@@ -21,9 +21,11 @@
   },
   "dependencies": {
     "@mela/contracts": "workspace:*",
+    "@mela/i18n": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-email": "catalog:"
+    "react-email": "catalog:",
+    "use-intl": "catalog:"
   },
   "devDependencies": {
     "@mela/config": "workspace:*",

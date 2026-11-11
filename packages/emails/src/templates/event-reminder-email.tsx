@@ -2,18 +2,29 @@ import { Actions, Button, TextLink } from '../components/actions.js';
 import { Block, Divider, Heading, Paragraph, SectionTitle, Steps } from '../components/blocks.js';
 import { EventFactList, EventHero, type EventFacts } from '../components/event.js';
 import { EmailLayout, type EmailSite } from '../components/layout.js';
+import { useWords, type EmailTranslator } from '../i18n.js';
+
+/** How far off the event is, by the calendar where it happens. */
+export type StartsIn = { when: 'today' | 'tomorrow' } | { when: 'on'; date: string };
 
 export type EventReminderEmailProps = EventFacts & {
   site: EmailSite;
   firstName: string;
   organiserName: string;
   orderCode: string;
-  /** How far off it is, such as "tomorrow" or "in 2 days". */
-  startsIn: string;
+  startsIn: StartsIn;
   ticketCount: number;
   url: string;
   minimumAge: number | null;
 };
+
+/** "tomorrow", "today" or "on Sun, 4 Jul 2027", or "भोलि" in Nepali, to set inside a sentence. */
+export function startsInWords(t: EmailTranslator, startsIn: StartsIn): string {
+  return t('reminder.startsIn', {
+    when: startsIn.when,
+    date: startsIn.when === 'on' ? startsIn.date : '',
+  });
+}
 
 /**
  * The day before, so a buyer has their tickets, the time and the way there to hand. No QR codes,
@@ -37,34 +48,39 @@ export function EventReminderEmail({
   url,
   minimumAge,
 }: EventReminderEmailProps) {
-  const tickets = ticketCount === 1 ? 'your ticket' : `your ${String(ticketCount)} tickets`;
+  const t = useWords();
+  const words = {
+    event: eventName,
+    organiser: organiserName,
+    code: orderCode,
+    name: firstName,
+    count: ticketCount,
+    startsIn: startsInWords(t, startsIn),
+  };
 
   return (
     <EmailLayout
       audience="buyer"
       brand={brand}
-      footer={`Sold by ${organiserName}. You booked with this address, order ${orderCode}. We send one reminder before each event.`}
+      footer={t('reminder.footer', words)}
       hero={
         <EventHero
           eventName={eventName}
-          eyebrow={`See you ${startsIn}`}
+          eyebrow={t('reminder.eyebrow', words)}
           imageUrl={imageUrl}
           venueName={venueName}
           when={when}
         />
       }
       label={orderCode}
-      preview={`${eventName} is ${startsIn}. Your tickets, the time and the way there, all in one place.`}
+      preview={t('reminder.preview', words)}
       site={site}
     >
       <Block isFirst>
-        <Heading>Nearly time, {firstName}</Heading>
-        <Paragraph>
-          {eventName} is {startsIn}. Keep {tickets} handy: the button opens them, ready to show at
-          the door.
-        </Paragraph>
+        <Heading>{t('reminder.heading', words)}</Heading>
+        <Paragraph>{t('reminder.body', words)}</Paragraph>
         <Actions>
-          <Button href={url}>Open your tickets</Button>
+          <Button href={url}>{t('reminder.openTickets')}</Button>
         </Actions>
         <EventFactList
           calendarUrl={calendarUrl}
@@ -76,34 +92,25 @@ export function EventReminderEmail({
       </Block>
       <Block isLast>
         <Divider />
-        <SectionTitle>Before you go</SectionTitle>
+        <SectionTitle>{t('reminder.beforeYouGo')}</SectionTitle>
         <Steps
           steps={[
-            {
-              title: 'Have your tickets ready',
-              detail:
-                'Open them before you arrive, in case signal is poor at the gate. A printout works too.',
-            },
-            {
-              title: 'One code per person',
-              detail:
-                'Each QR code lets one person in, once. Send friends their own from your tickets page.',
-            },
+            { title: t('reminder.readyTitle'), detail: t('reminder.readyDetail') },
+            { title: t('reminder.oneEachTitle'), detail: t('reminder.oneEachDetail') },
             ...(minimumAge === null
               ? []
               : [
                   {
-                    title: `Bring ID if you look under 25`,
-                    detail: `It’s ${String(minimumAge)} and over, and the door may check.`,
+                    title: t('reminder.idTitle'),
+                    detail: t('reminder.idDetail', { age: minimumAge }),
                   },
                 ]),
             {
-              title: 'Plan the journey',
-              detail: (
-                <>
-                  <TextLink href={directionsUrl}>Get directions</TextLink> to {venueName}.
-                </>
-              ),
+              title: t('reminder.journeyTitle'),
+              detail: t.rich('reminder.journeyDetail', {
+                venue: venueName,
+                link: (chunks) => <TextLink href={directionsUrl}>{chunks}</TextLink>,
+              }),
             },
           ]}
         />

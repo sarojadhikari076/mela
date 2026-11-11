@@ -4,6 +4,7 @@ import { Actions, Button } from '../components/actions.js';
 import { Block, Callout, Details, Eyebrow, Heading, Paragraph } from '../components/blocks.js';
 import { EmailLayout, type EmailSite } from '../components/layout.js';
 import { COLORS } from '../components/theme.js';
+import { useWords } from '../i18n.js';
 
 export type OrderNoticeEmailProps = {
   site: EmailSite;
@@ -41,13 +42,15 @@ export function OrderNoticeEmail({
   brand,
   orderCode,
   url,
-  urlLabel = 'View your tickets',
+  urlLabel,
 }: OrderNoticeEmailProps) {
+  const t = useWords();
+
   return (
     <EmailLayout
       audience="buyer"
       brand={brand}
-      footer={`Questions about this booking? Ask ${organiserName}, who runs ${eventName}. Mela sells tickets on their behalf.`}
+      footer={t('notice.footer', { organiser: organiserName, event: eventName })}
       {...(orderCode && { label: orderCode })}
       preview={paragraphs[0] ? `${heading}. ${paragraphs[0]}` : heading}
       site={site}
@@ -61,15 +64,15 @@ export function OrderNoticeEmail({
         <Details
           rows={[
             ...(highlight ? [{ label: highlight.label, value: highlight.value }] : []),
-            { label: 'Event', value: eventName },
-            ...(orderCode ? [{ label: 'Order', value: orderCode }] : []),
-            { label: 'Organiser', value: organiserName },
+            { label: t('notice.event'), value: eventName },
+            ...(orderCode ? [{ label: t('notice.order'), value: orderCode }] : []),
+            { label: t('notice.organiser'), value: organiserName },
           ]}
         />
         {note && <Callout tone="warning">{note}</Callout>}
         {url && (
           <Actions>
-            <Button href={url}>{urlLabel}</Button>
+            <Button href={url}>{urlLabel ?? t('notice.viewTickets')}</Button>
           </Actions>
         )}
       </Block>

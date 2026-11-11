@@ -7,7 +7,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { EMAIL_FIXTURES } from '../dist/fixtures.js';
+import { EMAIL_FIXTURES, NEPALI_FIXTURES } from '../dist/fixtures.js';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const out = join(root, 'preview');
@@ -22,7 +22,12 @@ await mkdir(out, { recursive: true });
 
 const rendered = [];
 
-for (const [name, render] of Object.entries(EMAIL_FIXTURES)) {
+const fixtures = [
+  ...Object.entries(EMAIL_FIXTURES),
+  ...Object.entries(NEPALI_FIXTURES).map(([name, render]) => [`ne-${name}`, render]),
+];
+
+for (const [name, render] of fixtures) {
   const email = await render();
   const imageIds = [...email.html.matchAll(/src="cid:([^"]+)"/g)].map(([, id]) => id);
 

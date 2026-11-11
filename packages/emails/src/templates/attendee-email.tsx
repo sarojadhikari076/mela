@@ -7,6 +7,7 @@ import {
 } from '../components/event.js';
 import { EmailLayout, type EmailSite } from '../components/layout.js';
 import { CLASS, COLORS } from '../components/theme.js';
+import { useWords } from '../i18n.js';
 
 import { GoodToKnow, TicketList } from './order-email.js';
 
@@ -42,30 +43,34 @@ export function AttendeeEmail({
   refundPolicy,
   minimumAge,
 }: AttendeeEmailProps) {
+  const t = useWords();
+  const words = {
+    buyer: buyerName,
+    event: eventName,
+    organiser: organiserName,
+    count: tickets.length + ticketsLeftOut,
+  };
+
   return (
     <EmailLayout
       audience="buyer"
       brand={brand}
-      footer={`Sold by ${organiserName}. Mela issues these tickets on their behalf, and sent this because ${buyerName} gave us your address. Please keep this email private: anyone with its QR codes can use your tickets.`}
+      footer={t('attendee.footer', words)}
       hero={
         <EventHero
           eventName={eventName}
-          eyebrow={`From ${buyerName}`}
+          eyebrow={t('attendee.eyebrow', words)}
           imageUrl={imageUrl}
           venueName={venueName}
           when={when}
         />
       }
-      preview={`${buyerName} sent you tickets for ${eventName}.`}
+      preview={t('attendee.preview', words)}
       site={site}
     >
       <Block isFirst>
-        <Heading>You’re going to {eventName}</Heading>
-        <Paragraph>
-          {buyerName} booked this and asked us to send it to you. Your{' '}
-          {tickets.length + ticketsLeftOut === 1 ? 'ticket is' : 'tickets are'} below, and in the
-          attached PDF.
-        </Paragraph>
+        <Heading>{t('attendee.heading', words)}</Heading>
+        <Paragraph>{t('attendee.body', words)}</Paragraph>
         <EventFactList
           calendarUrl={calendarUrl}
           directionsUrl={directionsUrl}
@@ -77,16 +82,12 @@ export function AttendeeEmail({
 
       <Block>
         <Divider />
-        <TicketList
-          leftOutNote="in the attached PDF."
-          tickets={tickets}
-          ticketsLeftOut={ticketsLeftOut}
-        />
+        <TicketList leftOutIn="pdf" tickets={tickets} ticketsLeftOut={ticketsLeftOut} />
       </Block>
 
       <Block isLast>
         <Divider />
-        <SectionTitle>Good to know</SectionTitle>
+        <SectionTitle>{t('tickets.goodToKnow')}</SectionTitle>
         <GoodToKnow
           minimumAge={minimumAge}
           refundPolicy={
@@ -94,7 +95,7 @@ export function AttendeeEmail({
               {refundPolicy}
               <br />
               <span className={CLASS.muted} style={{ color: COLORS.muted, fontWeight: 400 }}>
-                Ask {buyerName}, who made the booking.
+                {t('attendee.askBuyer', words)}
               </span>
             </>
           }

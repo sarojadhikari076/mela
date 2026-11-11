@@ -1,23 +1,22 @@
 import {
-  describeRefundPolicy,
   googleCalendarUrl,
-  SUPPORTED_CURRENCIES,
+  languageOf,
+  storefrontPath,
   toIcs,
-  type BrandColorId,
   type CalendarEvent,
-  type EventView,
+  type Language,
 } from '@mela/contracts';
 import {
+  attendeeCalendarNoteIn,
+  calendarNoteIn,
+  refundPolicyIn,
   renderAttendeeEmail,
   renderEventReminderEmail,
   renderOrderEmail,
-  type OrderEmailProps,
 } from '@mela/emails';
-import { formatDate, formatEventStart, formatLongDate, formatMoney } from '@mela/i18n';
-import { inCurrency } from '@mela/pricing';
+import { formatEventDay, formatEventStart } from '@mela/i18n';
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
-import { z } from 'zod';
 
 import { EnvService } from '#core/config/env.service.js';
 import { EmailSender, type EmailAttachment } from '#core/email/email-sender.js';
@@ -31,18 +30,16 @@ import { signTicket } from '../domain/ticket-credential.js';
 import { renderTicketQr } from '../infrastructure/ticket-qr.js';
 import { TicketsRepository } from '../infrastructure/tickets.repository.js';
 
+import {
+  MAX_TICKETS_IN_EMAIL,
+  orderEmailDetails,
+  whereOf,
+  type IssuedTicket,
+} from './order-email-details.js';
 import { TicketIssuer } from './ticket-issuer.service.js';
 import { TicketPdfService } from './ticket-pdf.service.js';
 
-/** Enough to get a group in. Beyond this, a mail client would clip the message. */
-/** Who sells the event an email is about, and the colour it is accented with. */
-type Organiser = { name: string; brandColor: BrandColorId };
-
-const MAX_TICKETS_IN_EMAIL = 20;
-
 const CALENDAR_FILE = 'event.ics';
-
-type IssuedTicket = Awaited<ReturnType<TicketsRepository['listForOrder']>>[number];
 
 /**
  * Tickets first, then the email, because the email leads to them. The link is rebuilt here, and
@@ -50,23 +47,6 @@ type IssuedTicket = Awaited<ReturnType<TicketsRepository['listForOrder']>>[numbe
  * inline attachments, not hosted images, because a credential must never sit in a URL.
  * The PDF goes with it, so a group past the email's limit still has every ticket.
  */
-/** Everything one confirmation email is rendered from. */
-type OrderEmailArgs = {
-  order: OrderRecord;
-  event: EventView;
-  organiser: Organiser;
-  tickets: readonly IssuedTicket[];
-  url: string;
-  calendar: CalendarEvent;
-};
-
-/**
- * What a calendar entry says about the tickets. Never the order's own link: its fragment is the
- * credential, and a calendar entry is sent to Google in a query string, synced and shared.
- */
-const calendarNote = (orderCode: string) =>
-  `Your tickets are order ${orderCode}. Open them from your confirmation email.`;
-
 @Injectable()
 export class OrderEmailService {
   constructor(
@@ -82,9 +62,16 @@ export class OrderEmailService {
     private readonly clock: Clock,
   ) {}
 
-  /** Where a buyer proves their email and gets their tickets again, with no token in it. */
-  private get findTicketsUrl(): string {
-    return `${this.env.get('WEB_URL')}/find-tickets`;
+  /** A storefront page in the buyer's language (decision 440). */
+  private webUrl(language: Language, path: `/${string}`): string {
+    return `${this.env.get('WEB_URL')}${storefrontPath(language, path)}`;
+  }
+
+  /** The order's tickets page. The token is in the fragment, which a browser never sends. */
+  private orderUrl(order: OrderRecord): string {
+    const token = signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET'));
+
+    return `${this.webUrl(languageOf(order.language), `/orders/${order.code}`)}#${token}`;
   }
 
   private async ticketImages(tickets: readonly IssuedTicket[]): Promise<EmailAttachment[]> {
@@ -102,58 +89,6 @@ export class OrderEmailService {
         };
       }),
     );
-  }
-
-  private details({
-    order,
-    event,
-    organiser,
-    tickets,
-    url,
-    calendar,
-  }: OrderEmailArgs): OrderEmailProps {
-    const site = this.email.site;
-    const { timezone: timeZone, venueName, venueAddress, city } = event;
-    const currency = z.enum(SUPPORTED_CURRENCIES).parse(order.currency);
-    const money = inCurrency(currency);
-    const shown = tickets.slice(0, MAX_TICKETS_IN_EMAIL);
-    const place = [venueName, venueAddress, city].filter((part) => part !== '').join(', ');
-
-    return {
-      site,
-      firstName: order.firstName,
-      eventName: event.name,
-      organiserName: organiser.name,
-      brand: organiser.brandColor,
-      imageUrl: event.coverImageUrl,
-      when: formatEventStart(event.startsAt, { timeZone }),
-      venueName,
-      venueAddress: [venueAddress, city].filter((part) => part !== '').join(', '),
-      directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
-      calendarUrl: googleCalendarUrl(calendar),
-      orderCode: order.code,
-      paidOn: formatDate(order.paidAt),
-      lines: order.items.map(({ nameSnapshot, quantity, choiceNames, ...item }) => ({
-        name: nameSnapshot,
-        quantity,
-        choices: choiceNames,
-        total: formatMoney(money(item.unitPriceMinor * quantity - item.discountMinor)),
-      })),
-      bookingFee: order.buyerFeeMinor > 0 ? formatMoney(money(order.buyerFeeMinor)) : null,
-      vat: order.vatMinor > 0 ? formatMoney(money(order.vatMinor)) : null,
-      total: formatMoney(money(order.totalMinor)),
-      tickets: shown.map(({ id, name, manualCode, attendeeName }) => ({
-        name,
-        code: manualCode,
-        imageId: id,
-        holderName: attendeeName || null,
-      })),
-      ticketsLeftOut: tickets.length - shown.length,
-      url,
-      refundPolicy: describeRefundPolicy(event),
-      minimumAge: event.minimumAge,
-      isGuest: order.kind === 'GUEST',
-    };
   }
 
   private eventOf({ organizationId, eventId }: OrderRecord) {
@@ -177,16 +112,18 @@ export class OrderEmailService {
 
     const event = await this.eventOf(order);
     const organiser = await this.events.organiser(order.eventId);
-    const { timezone: timeZone, venueName, venueAddress, city } = event;
-    const place = [venueName, venueAddress, city].filter((part) => part !== '').join(', ');
+    // The buyer's, which they chose for the people they bought for too.
+    const language = languageOf(order.language);
+    const { timezone: timeZone } = event;
+    const { place } = whereOf(event);
     const calendar: CalendarEvent = {
       id: order.code,
       title: event.name,
       startsAt: event.startsAt,
       endsAt: event.endsAt,
       location: place,
-      description: `Your ticket for ${event.name}.`,
-      url: this.env.get('WEB_URL'),
+      description: attendeeCalendarNoteIn(language, event.name),
+      url: this.webUrl(language, '/'),
     };
 
     for (const [to, theirs] of Map.groupBy(tickets, ({ attendeeEmail }) => attendeeEmail)) {
@@ -199,15 +136,14 @@ export class OrderEmailService {
         tag: 'attendee-tickets',
         ...(await renderAttendeeEmail({
           site: this.email.site,
+          language,
           buyerName: `${order.firstName} ${order.lastName}`,
           eventName: event.name,
           organiserName: organiser.name,
           brand: organiser.brandColor,
           imageUrl: event.coverImageUrl,
-          when: formatEventStart(event.startsAt, { timeZone }),
-          venueName,
-          venueAddress: [venueAddress, city].filter((part) => part !== '').join(', '),
-          directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
+          when: formatEventStart(event.startsAt, { timeZone, language }),
+          ...whereOf(event).venue,
           calendarUrl: googleCalendarUrl(calendar),
           tickets: shown.map(({ id, name, manualCode, attendeeName }) => ({
             name,
@@ -216,7 +152,7 @@ export class OrderEmailService {
             holderName: attendeeName || null,
           })),
           ticketsLeftOut: theirs.length - shown.length,
-          refundPolicy: describeRefundPolicy(event),
+          refundPolicy: refundPolicyIn(language, event),
           minimumAge: event.minimumAge,
         })),
         attachments: [
@@ -257,10 +193,9 @@ export class OrderEmailService {
     }
 
     const organiser = await this.events.organiser(order.eventId);
-    const token = signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET'));
-    const url = `${this.env.get('WEB_URL')}/orders/${order.code}#${token}`;
-    const { timezone: timeZone, venueName, venueAddress, city } = event;
-    const place = [venueName, venueAddress, city].filter((part) => part !== '').join(', ');
+    const language = languageOf(order.language);
+    const { timezone: timeZone } = event;
+    const { place } = whereOf(event);
     const now = this.clock.now();
 
     await this.email.send({
@@ -268,30 +203,29 @@ export class OrderEmailService {
       tag: 'event-reminder',
       ...(await renderEventReminderEmail({
         site: this.email.site,
+        language,
         firstName: order.firstName,
         eventName: event.name,
         organiserName: organiser.name,
         brand: organiser.brandColor,
         imageUrl: event.coverImageUrl,
-        when: formatEventStart(event.startsAt, { timeZone }),
-        venueName,
-        venueAddress: [venueAddress, city].filter((part) => part !== '').join(', '),
-        directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
+        when: formatEventStart(event.startsAt, { timeZone, language }),
+        ...whereOf(event).venue,
         calendarUrl: googleCalendarUrl({
           id: order.code,
           title: event.name,
           startsAt: event.startsAt,
           endsAt: event.endsAt,
           location: place,
-          description: calendarNote(order.code),
-          url: this.findTicketsUrl,
+          description: calendarNoteIn(language, order.code),
+          url: this.webUrl(language, '/find-tickets'),
         }),
         orderCode: order.code,
         startsIn: startsIn(new Date(event.startsAt), now, timeZone, (value) =>
-          formatLongDate(value, { timeZone }),
+          formatEventDay(value, { timeZone, language }),
         ),
         ticketCount: tickets.length,
-        url,
+        url: this.orderUrl(order),
         minimumAge: event.minimumAge,
       })),
     });
@@ -305,16 +239,16 @@ export class OrderEmailService {
     const tickets = (await this.tickets.listForOrder(order.id)).filter(
       ({ status }) => status === 'VALID',
     );
-    const token = signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET'));
-    const url = `${this.env.get('WEB_URL')}/orders/${order.code}#${token}`;
+    const language = languageOf(order.language);
+    const url = this.orderUrl(order);
     const calendar: CalendarEvent = {
       id: order.code,
       title: event.name,
       startsAt: event.startsAt,
       endsAt: event.endsAt,
-      location: [event.venueName, event.venueAddress, event.city].join(', '),
-      description: calendarNote(order.code),
-      url: this.findTicketsUrl,
+      location: whereOf(event).place,
+      description: calendarNoteIn(language, order.code),
+      url: this.webUrl(language, '/find-tickets'),
     };
     const pdf = await this.pdf.forOrder(order);
 
@@ -322,7 +256,15 @@ export class OrderEmailService {
       to: order.email,
       tag: order.kind === 'GUEST' ? 'guest-list' : 'order-confirmation',
       ...(await renderOrderEmail(
-        this.details({ order, event, organiser, tickets, url, calendar }),
+        orderEmailDetails({
+          site: this.email.site,
+          order,
+          event,
+          organiser,
+          tickets,
+          url,
+          calendar,
+        }),
       )),
       attachments: [
         ...(await this.ticketImages(tickets.slice(0, MAX_TICKETS_IN_EMAIL))),

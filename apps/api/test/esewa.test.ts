@@ -14,12 +14,18 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { EnvService } from '#core/config/env.service.js';
 import { PrismaService } from '#core/database/prisma.service.js';
+import type { EmailSender } from '#core/email/email-sender.js';
 import { TenantContext } from '#core/tenancy/tenant-context.js';
+import { Clock } from '#core/time/clock.js';
 
 import { LatePaymentEmailHandler } from '../src/modules/checkout/application/late-payment-email.handler.js';
 import { LATE_PAYMENT_REFUNDED_TOPIC } from '../src/modules/checkout/domain/checkout-topics.js';
 import { CheckoutsRepository } from '../src/modules/checkout/infrastructure/checkouts.repository.js';
 import { EventsService } from '../src/modules/events/index.js';
+import { OrdersRepository, OrderTimeline } from '../src/modules/orders/index.js';
+import { OrderEmailService } from '../src/modules/ticketing/application/order-email.service.js';
+import { TicketPdfService } from '../src/modules/ticketing/application/ticket-pdf.service.js';
+import { TicketIssuer, TicketsRepository } from '../src/modules/ticketing/index.js';
 
 import { createHttpApp } from './support/create-http-app.js';
 import { fakeEmails } from './support/emails.js';
@@ -55,6 +61,21 @@ const checkoutRow = ({ id }: CreatedCheckout) =>
   prisma.checkout.findUniqueOrThrow({ where: { id } });
 const transactionOf = ({ id }: CreatedCheckout) => esewa.latestFor(id)?.[0] ?? '';
 const checkout = () => rupeeCheckout(app, sale);
+
+/** The confirmation email, as the worker would send it, into `sender`. */
+const orderEmails = (sender: EmailSender) =>
+  new OrderEmailService(
+    app.get(OrderTimeline, { strict: false }),
+    app.get(TicketsRepository, { strict: false }),
+    app.get(TicketIssuer, { strict: false }),
+    app.get(EventsService, { strict: false }),
+    sender,
+    app.get(TicketPdfService, { strict: false }),
+    app.get(TenantContext, { strict: false }),
+    app.get(ClsService, { strict: false }),
+    app.get(EnvService, { strict: false }),
+    app.get(Clock, { strict: false }),
+  );
 
 async function refusal(call: request.Test) {
   return problemSchema.parse((await call.expect(409)).body).code;
@@ -201,6 +222,34 @@ describe("eSewa: the buyer's language", () => {
     expect(
       await prisma.order.findUniqueOrThrow({ where: { checkoutId: started.id } }),
     ).toMatchObject({ language: 'ne' });
+  });
+
+  it('sends their tickets in Nepali, linking to the Nepali pages, with a PDF that prints it', async () => {
+    const started = await rupeeCheckout(app, sale, 'ne');
+
+    await startPayment(started, 'ESEWA').expect(200);
+    esewa.pay(transactionOf(started));
+    await confirm(started).expect(200);
+
+    const { id } = await prisma.order.findUniqueOrThrow({ where: { checkoutId: started.id } });
+    const order = (await app.get(OrdersRepository, { strict: false }).find(id)) ?? expect.fail();
+    const { sent, sender } = fakeEmails();
+
+    // As the worker does, from the outbox, before the email that carries them.
+    await app.get(TicketIssuer, { strict: false }).issue(order);
+    await orderEmails(sender).send(order);
+
+    const [email] = sent;
+    const pdf = email?.attachments?.find(({ contentType }) => contentType === 'application/pdf');
+
+    expect(email?.subject).toMatch(/ का लागि तपाईंका टिकट$/);
+    expect(email?.html).toContain('lang="ne-NP"');
+    expect(email?.html).toMatch(new RegExp(`/ne/orders/${order.code}#`));
+    expect(email?.text).toContain('तपाईंको टिकट');
+    // The labels are Nepali, so the Devanagari face is embedded rather than a page of `?`.
+    expect(Buffer.from(pdf?.content ?? '', 'base64').toString('latin1')).toContain(
+      'NotoSansDevanagari',
+    );
   });
 
   it('follows a buyer who changed language before paying', async () => {

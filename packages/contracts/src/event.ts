@@ -34,23 +34,6 @@ export const REFUND_POLICY_LABELS: Record<(typeof REFUND_POLICIES)[number], stri
   CUSTOM: 'My own policy',
 };
 
-type DescribeRefundPolicyArgs = {
-  refundPolicy: (typeof REFUND_POLICIES)[number] | null;
-  refundPolicyDetails: string;
-};
-
-/** In the buyer's words: the organiser's own text, or what the standard choice means. */
-export function describeRefundPolicy({
-  refundPolicy,
-  refundPolicyDetails,
-}: DescribeRefundPolicyArgs): string {
-  if (refundPolicy === null) {
-    return 'Ask the organiser';
-  }
-
-  return refundPolicy === 'CUSTOM' ? refundPolicyDetails : REFUND_POLICY_LABELS[refundPolicy];
-}
-
 export const EVENT_ACTIONS = ['PUBLISH', 'UNPUBLISH', 'CANCEL', 'ARCHIVE'] as const;
 
 export const EVENT_READINESS_CHECKS = [

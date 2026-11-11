@@ -197,7 +197,7 @@ routes use. `GET /v1/me` is a different thing entirely — the signed-in **organ
 /v1/organizations/:orgId/events/:eventId/attendees/export
 PATCH /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId        who a ticket is for, with If-Match
 POST  /v1/organizations/:orgId/orders/:orderId/tickets/:ticketId/send   emails it to that person
-POST  /v1/ticket-lookups          public, always 202, emails a code if the address has orders
+POST  /v1/ticket-lookups          public, always 202, emails a code if the address has orders, in the page's `language`
 POST  /v1/ticket-lookups/verify   public, swaps a code for that address's orders and their tokens
 POST  /v1/buyer-data              public, always 202, emails a code if the address is known at all
                                   takes purpose: access | erasure, and emails that purpose's code

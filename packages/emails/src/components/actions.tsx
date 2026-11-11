@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Button as EmailButton, Link, Section, Text } from 'react-email';
 
+import { useWords } from '../i18n.js';
+
 import { useAccent } from './brand.js';
 import { CLASS, COLORS, FONTS, text } from './theme.js';
 
@@ -51,10 +53,12 @@ export type FallbackLinkProps = {
 };
 
 /** A plain link for the line under a button, for a client that hides buttons. */
-export function FallbackLink({ href, label = 'Or open this link' }: FallbackLinkProps) {
+export function FallbackLink({ href, label }: FallbackLinkProps) {
+  const t = useWords();
+
   return (
     <Text className={CLASS.muted} style={{ ...text.small, fontSize: '13px', marginTop: '16px' }}>
-      {label}:{' '}
+      {label ?? t('layout.orOpen')}:{' '}
       <Link
         href={href}
         style={{ color: COLORS.muted, textDecoration: 'underline', wordBreak: 'break-all' }}

@@ -1,4 +1,5 @@
-import { describeRefundPolicy } from '@mela/contracts';
+import { languageOf } from '@mela/contracts';
+import { refundPolicyIn } from '@mela/emails';
 import { formatEventStart } from '@mela/i18n';
 import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
@@ -72,15 +73,17 @@ export class TicketPdfService {
       return this.events.find(order.eventId);
     });
     const { timezone: timeZone, startsAt } = event;
+    const language = languageOf(order.language);
 
     return renderTicketPdf({
+      language,
       eventName: event.name,
       organiserName: (await this.events.organiser(order.eventId)).name,
-      when: formatEventStart(startsAt, { timeZone }),
+      when: formatEventStart(startsAt, { timeZone, language }),
       venueName: event.venueName,
       venueAddress: [event.venueAddress, event.city].filter((part) => part !== '').join(', '),
       orderCode: order.code,
-      refundPolicy: describeRefundPolicy(event),
+      refundPolicy: refundPolicyIn(language, event),
       minimumAge: event.minimumAge,
       cover: await this.cover(event.coverImageUrl),
       tickets: await Promise.all(

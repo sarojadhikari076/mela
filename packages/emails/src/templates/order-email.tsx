@@ -1,3 +1,4 @@
+import { storefrontPath } from '@mela/contracts';
 import { Text } from 'react-email';
 
 import { Actions, Button, TextLink } from '../components/actions.js';
@@ -21,6 +22,7 @@ import {
 } from '../components/event.js';
 import { EmailLayout, type EmailSite } from '../components/layout.js';
 import { CLASS, text } from '../components/theme.js';
+import { useLanguage, useWords } from '../i18n.js';
 
 export type OrderEmailTicket = EmailTicket;
 export type OrderEmailLine = ReceiptLine;
@@ -50,24 +52,30 @@ export type OrderEmailProps = EventFacts & {
 export type TicketListProps = {
   tickets: readonly EmailTicket[];
   ticketsLeftOut: number;
-  leftOutNote: React.ReactNode;
+  /** Where the tickets left out are: on the tickets page too, or only in the PDF. */
+  leftOutIn: 'page' | 'pdf';
+  url?: string;
 };
 
 /** The tickets, then what to know before going. Shared by every email that carries tickets. */
-export function TicketList({ tickets, ticketsLeftOut, leftOutNote }: TicketListProps) {
+export function TicketList({ tickets, ticketsLeftOut, leftOutIn, url }: TicketListProps) {
+  const t = useWords();
   const count = tickets.length + ticketsLeftOut;
 
   return (
     <>
-      <SectionTitle detail="Show one QR code per person at the door, on your phone or printed. Screenshots work too.">
-        {count === 1 ? 'Your ticket' : `Your ${String(count)} tickets`}
-      </SectionTitle>
+      <SectionTitle detail={t('tickets.detail')}>{t('tickets.title', { count })}</SectionTitle>
       {tickets.map((ticket, index) => (
         <TicketStub key={ticket.code} count={count} position={index + 1} ticket={ticket} />
       ))}
       {ticketsLeftOut > 0 && (
         <Text className={CLASS.muted} style={{ ...text.small, marginTop: '14px' }}>
-          {ticketsLeftOut} more {ticketsLeftOut === 1 ? 'ticket is' : 'tickets are'} {leftOutNote}
+          {leftOutIn === 'page' && url
+            ? t.rich('tickets.leftOutOnPage', {
+                count: ticketsLeftOut,
+                link: (chunks) => <TextLink href={url}>{chunks}</TextLink>,
+              })
+            : t('tickets.leftOutInPdf', { count: ticketsLeftOut })}
         </Text>
       )}
     </>
@@ -80,22 +88,16 @@ export type GoodToKnowProps = {
 };
 
 export function GoodToKnow({ minimumAge, refundPolicy }: GoodToKnowProps) {
+  const t = useWords();
+
   return (
     <Details
       rows={[
         ...(minimumAge === null
           ? []
-          : [
-              {
-                label: 'Age limit',
-                value: `${String(minimumAge)} and over. ID may be checked at the door.`,
-              },
-            ]),
-        ...(refundPolicy === null ? [] : [{ label: 'Refunds', value: refundPolicy }]),
-        {
-          label: 'At the door',
-          value: 'Each code lets one person in, once. Keep this email to yourself.',
-        },
+          : [{ label: t('tickets.ageLimit'), value: t('tickets.ageValue', { age: minimumAge }) }]),
+        ...(refundPolicy === null ? [] : [{ label: t('tickets.refunds'), value: refundPolicy }]),
+        { label: t('tickets.atTheDoor'), value: t('tickets.atTheDoorValue') },
       ]}
     />
   );
@@ -130,41 +132,34 @@ export function OrderEmail({
   minimumAge,
   isGuest = false,
 }: OrderEmailProps) {
+  const t = useWords();
+  const language = useLanguage();
   const hasTickets = tickets.length + ticketsLeftOut > 0;
+  const words = { event: eventName, organiser: organiserName, name: firstName, code: orderCode };
 
   return (
     <EmailLayout
       audience="buyer"
       brand={brand}
-      footer={`${isGuest ? 'Given' : 'Sold'} by ${organiserName}. Mela issues these tickets on their behalf. Please keep this email private: anyone with its link or QR codes can use your tickets.`}
+      footer={t(isGuest ? 'order.guestFooter' : 'order.footer', words)}
       hero={
         <EventHero
           eventName={eventName}
-          eyebrow={isGuest ? 'You’re on the guest list' : 'Order confirmed'}
+          eyebrow={t(isGuest ? 'order.guestEyebrow' : 'order.eyebrow')}
           imageUrl={imageUrl}
           venueName={venueName}
           when={when}
         />
       }
-      label={isGuest ? 'Guest list' : orderCode}
-      preview={
-        isGuest
-          ? `${organiserName} has put you on the guest list for ${eventName}.`
-          : `You're going to ${eventName}. Order ${orderCode}, with your tickets inside.`
-      }
+      label={isGuest ? t('order.guestLabel') : orderCode}
+      preview={t(isGuest ? 'order.guestPreview' : 'order.preview', words)}
       site={site}
     >
       <Block isFirst>
-        <Heading>
-          {isGuest ? `You’re on the guest list, ${firstName}!` : `You’re going, ${firstName}!`}
-        </Heading>
-        <Paragraph>
-          {isGuest
-            ? `${organiserName} has put you on the guest list for ${eventName}. Your tickets are below, and in the attached PDF.`
-            : `Your order for ${eventName} is confirmed. Your tickets are below, and in the attached PDF.`}
-        </Paragraph>
+        <Heading>{t(isGuest ? 'order.guestHeading' : 'order.heading', words)}</Heading>
+        <Paragraph>{t(isGuest ? 'order.guestBody' : 'order.body', words)}</Paragraph>
         <Actions>
-          <Button href={url}>View your tickets</Button>
+          <Button href={url}>{t('order.viewTickets')}</Button>
         </Actions>
         <EventFactList
           calendarUrl={calendarUrl}
@@ -179,13 +174,10 @@ export function OrderEmail({
         <Block>
           <Divider />
           <TicketList
-            leftOutNote={
-              <>
-                on <TextLink href={url}>your tickets page</TextLink> and in the PDF.
-              </>
-            }
+            leftOutIn="page"
             tickets={tickets}
             ticketsLeftOut={ticketsLeftOut}
+            url={url}
           />
         </Block>
       )}
@@ -193,8 +185,10 @@ export function OrderEmail({
       {!isGuest && (
         <Block>
           <Divider />
-          <SectionTitle detail={`Paid ${paidOn}, to ${organiserName}`}>
-            Order {orderCode}
+          <SectionTitle
+            detail={t('order.receiptDetail', { date: paidOn, organiser: organiserName })}
+          >
+            {t('order.receiptTitle', { code: orderCode })}
           </SectionTitle>
           <Receipt bookingFee={bookingFee} lines={lines} total={total} vat={vat} />
         </Block>
@@ -202,12 +196,17 @@ export function OrderEmail({
 
       <Block isLast>
         <Divider />
-        <SectionTitle>Good to know</SectionTitle>
+        <SectionTitle>{t('tickets.goodToKnow')}</SectionTitle>
         <GoodToKnow minimumAge={minimumAge} refundPolicy={isGuest ? null : refundPolicy} />
-        <Callout title="Need to change something?">
-          {organiserName} runs this event, so ask them about refunds or changes. Lost this email?
-          Use <TextLink href={`${site.webUrl}/find-tickets`}>Find my tickets</TextLink> with this
-          address.
+        <Callout title={t('order.changeTitle')}>
+          {t.rich('order.changeBody', {
+            organiser: organiserName,
+            link: (chunks) => (
+              <TextLink href={`${site.webUrl}${storefrontPath(language, '/find-tickets')}`}>
+                {chunks}
+              </TextLink>
+            ),
+          })}
         </Callout>
       </Block>
     </EmailLayout>

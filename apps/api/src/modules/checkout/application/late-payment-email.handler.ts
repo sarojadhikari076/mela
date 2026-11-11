@@ -1,4 +1,10 @@
-import { PAYMENT_PROVIDER_NAMES, PAYMENT_PROVIDERS, SUPPORTED_CURRENCIES } from '@mela/contracts';
+import {
+  languageOf,
+  PAYMENT_PROVIDER_NAMES,
+  PAYMENT_PROVIDERS,
+  storefrontPath,
+  SUPPORTED_CURRENCIES,
+} from '@mela/contracts';
 import { renderLatePaymentRefundEmail, renderRefundByHandEmail } from '@mela/emails';
 import { formatMoney } from '@mela/i18n';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
@@ -74,6 +80,8 @@ export class LatePaymentEmailHandler implements OnModuleInit {
       return this.events.find(checkout.eventId);
     });
     const site = this.email.site;
+    // The checkout's, which is the language the buyer paid in (decision 440).
+    const language = languageOf(checkout.language);
     const organiserName = (await this.events.organiser(checkout.eventId)).name;
     // What was paid, which for a payment that didn't match its basket is not the basket's price.
     const amount = formatMoney({
@@ -92,11 +100,12 @@ export class LatePaymentEmailHandler implements OnModuleInit {
       tag: 'late-payment-refund',
       ...(await renderLatePaymentRefundEmail({
         site,
-        firstName: checkout.firstName || 'there',
+        language,
+        firstName: checkout.firstName || null,
         eventName: event.name,
         organiserName,
         amount,
-        eventUrl: `${site.webUrl}/e/${event.slug}`,
+        eventUrl: `${site.webUrl}${storefrontPath(language, `/e/${event.slug}`)}`,
         reason,
         ...(byHandThrough !== undefined && { byHandThrough }),
       })),

@@ -1,4 +1,5 @@
-import type { BrandColorId } from '@mela/contracts';
+import { storefrontPath, type BrandColorId } from '@mela/contracts';
+import { LANGUAGE_LOCALES } from '@mela/i18n';
 import type { ReactNode } from 'react';
 import {
   Body,
@@ -14,6 +15,8 @@ import {
   Text,
 } from 'react-email';
 
+import { useLanguage, useWords } from '../i18n.js';
+
 import { accentOf, BrandProvider } from './brand.js';
 import { CLASS, COLORS, DARK_MODE_CSS, FONT_STYLESHEET, FONTS, text } from './theme.js';
 
@@ -26,16 +29,22 @@ export type EmailSite = { webUrl: string; dashboardUrl: string };
  */
 export type EmailAudience = 'buyer' | 'organiser';
 
-const FOOTER_LINKS: Record<EmailAudience, { label: string; path: string; isDashboard?: true }[]> = {
+type FooterLink = {
+  word: 'findTickets' | 'whatsOn' | 'sell' | 'dashboard' | 'security' | 'pricing';
+  path: `/${string}`;
+  isDashboard?: true;
+};
+
+const FOOTER_LINKS: Record<EmailAudience, FooterLink[]> = {
   buyer: [
-    { label: 'Find my tickets', path: '/find-tickets' },
-    { label: 'What’s on', path: '/' },
-    { label: 'Sell tickets with Mela', path: '/organisers' },
+    { word: 'findTickets', path: '/find-tickets' },
+    { word: 'whatsOn', path: '/' },
+    { word: 'sell', path: '/organisers' },
   ],
   organiser: [
-    { label: 'Dashboard', path: '/', isDashboard: true },
-    { label: 'Security', path: '/security', isDashboard: true },
-    { label: 'Pricing', path: '/pricing' },
+    { word: 'dashboard', path: '/', isDashboard: true },
+    { word: 'security', path: '/security', isDashboard: true },
+    { word: 'pricing', path: '/pricing' },
   ],
 };
 
@@ -107,11 +116,24 @@ export function EmailLayout({
   brand,
   children,
 }: EmailLayoutProps) {
+  const language = useLanguage();
+  const t = useWords();
   const links = FOOTER_LINKS[audience];
   const accent = accentOf(brand);
 
+  /** The dashboard's own, or the storefront's in the email's language (decision 440). */
+  function hrefOf({ path, isDashboard }: FooterLink) {
+    if (isDashboard) {
+      return `${site.dashboardUrl}${path === '/' ? '' : path}`;
+    }
+
+    const localised = storefrontPath(language, path);
+
+    return `${site.webUrl}${localised === '/' ? '' : localised}`;
+  }
+
   return (
-    <Html dir="ltr" lang="en-GB">
+    <Html dir="ltr" lang={LANGUAGE_LOCALES[language]}>
       <Head>
         <meta content="width=device-width, initial-scale=1" name="viewport" />
         <meta content="light dark" name="color-scheme" />
@@ -196,15 +218,15 @@ export function EmailLayout({
               {footer}
             </Text>
             <Text style={{ ...text.small, fontSize: '13px', marginTop: '16px' }}>
-              {links.map(({ label: linkLabel, path, isDashboard }, index) => (
-                <span key={path + linkLabel}>
+              {links.map((link, index) => (
+                <span key={link.word}>
                   {index > 0 && <span style={{ color: COLORS.line, padding: '0 8px' }}>|</span>}
                   <Link
                     className={CLASS.muted}
-                    href={`${isDashboard ? site.dashboardUrl : site.webUrl}${path === '/' ? '' : path}`}
+                    href={hrefOf(link)}
                     style={{ color: COLORS.muted, textDecoration: 'underline' }}
                   >
-                    {linkLabel}
+                    {t(`layout.${link.word}`)}
                   </Link>
                 </span>
               ))}
@@ -213,8 +235,7 @@ export function EmailLayout({
               className={CLASS.muted}
               style={{ ...text.small, fontSize: '12px', lineHeight: '18px', marginTop: '16px' }}
             >
-              A service email from Mela, about something you did or that affects you. It carries no
-              marketing, so there’s nothing to unsubscribe from.
+              {t('layout.service')}
             </Text>
           </Section>
         </Container>

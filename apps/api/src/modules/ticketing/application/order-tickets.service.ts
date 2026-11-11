@@ -1,10 +1,11 @@
 import {
-  describeRefundPolicy,
   isUuid,
+  languageOf,
   type OrderTickets,
   SUPPORTED_CURRENCIES,
   type TicketAttendee,
 } from '@mela/contracts';
+import { refundPolicyIn } from '@mela/emails';
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { z } from 'zod';
@@ -231,7 +232,8 @@ export class OrderTicketsService {
         venueAddress: event.venueAddress,
         city: event.city,
         coverImageUrl: event.coverImageUrl,
-        refundPolicy: describeRefundPolicy(event),
+        // In the language the order was bought in, which is the page's for its buyer (440).
+        refundPolicy: refundPolicyIn(languageOf(order.language), event),
         minimumAge: event.minimumAge,
         total: { amountMinor: order.totalMinor, currency },
         items: order.items.map(({ id, nameSnapshot, choiceNames, quantity }) => ({

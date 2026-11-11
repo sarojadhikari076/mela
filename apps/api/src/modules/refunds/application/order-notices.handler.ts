@@ -1,5 +1,18 @@
-import { SUPPORTED_CURRENCIES, type BrandColorId } from '@mela/contracts';
-import { renderOrderNoticeEmail, renderTicketHolderRefundEmail } from '@mela/emails';
+import {
+  languageOf,
+  PAYMENT_PROVIDERS,
+  storefrontPath,
+  SUPPORTED_CURRENCIES,
+  type BrandColorId,
+  type Language,
+} from '@mela/contracts';
+import {
+  renderOrderCancelledEmail,
+  renderRefundNoticeEmail,
+  renderTicketHolderRefundEmail,
+  type OrderNoticeFacts,
+  type RenderedEmail,
+} from '@mela/emails';
 import { formatMoney } from '@mela/i18n';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
@@ -31,18 +44,20 @@ const EVENT_CANCELLED = 'EVENT_CANCELLED';
 const refundedSchema = z.object({ refundId: z.uuid() });
 const cancelledSchema = z.object({ orderId: z.uuid() });
 
-type TellHoldersArgs = { eventName: string; organiserName: string; brand: BrandColorId };
+type TellHoldersArgs = {
+  language: Language;
+  eventName: string;
+  organiserName: string;
+  brand: BrandColorId;
+};
 
 type SendArgs = {
   tag: string;
-  subject: string;
-  eyebrow: string;
-  heading: string;
-  paragraphs: string[];
-  highlight?: { label: string; value: string };
   hasTickets: boolean;
   /** Null for every ticket on the order. */
   voidedTicketIds: readonly string[] | null;
+  /** The notice itself, worded by the email in the buyer's language (decision 440). */
+  render: (facts: OrderNoticeFacts) => Promise<RenderedEmail>;
 };
 
 /** Tells the buyer. Each email is marked as sent, so a repeated event doesn't send it twice. */
@@ -79,26 +94,29 @@ export class OrderNoticesHandler implements OnModuleInit {
 
   private async send(
     order: OrderRecord,
-    { tag, hasTickets, voidedTicketIds, ...notice }: SendArgs,
+    { tag, hasTickets, voidedTicketIds, render }: SendArgs,
   ): Promise<void> {
     const { name: eventName } = await this.eventOf(order);
     const organiser = await this.events.organiser(order.eventId);
     const token = signOrder(order.id, this.env.get('TICKET_SIGNING_SECRET'));
+    const language = languageOf(order.language);
+    const tickets = `${this.env.get('WEB_URL')}${storefrontPath(language, `/orders/${order.code}`)}`;
 
     await this.email.send({
       to: order.email,
       tag,
-      ...(await renderOrderNoticeEmail({
-        ...notice,
+      ...(await render({
         site: this.email.site,
+        language,
         eventName,
         organiserName: organiser.name,
         brand: organiser.brandColor,
         orderCode: order.code,
-        url: hasTickets ? `${this.env.get('WEB_URL')}/orders/${order.code}#${token}` : null,
+        url: hasTickets ? `${tickets}#${token}` : null,
       })),
     });
     await this.tellHolders(order, voidedTicketIds, {
+      language,
       eventName,
       organiserName: organiser.name,
       brand: organiser.brandColor,
@@ -112,7 +130,7 @@ export class OrderNoticesHandler implements OnModuleInit {
   private async tellHolders(
     order: OrderRecord,
     voidedTicketIds: readonly string[] | null,
-    { eventName, organiserName, brand }: TellHoldersArgs,
+    { language, eventName, organiserName, brand }: TellHoldersArgs,
   ): Promise<void> {
     const voided = (await this.tickets.listForOrder(order.id)).filter(
       ({ id, attendeeEmail, attendeeEmailSentAt }) =>
@@ -127,7 +145,8 @@ export class OrderNoticesHandler implements OnModuleInit {
         tag: 'ticket-holder-refund',
         ...(await renderTicketHolderRefundEmail({
           site: this.email.site,
-          holderName: theirs[0]?.attendeeName.split(/\s+/)[0] || 'there',
+          language,
+          holderName: theirs[0]?.attendeeName.split(/\s+/)[0] || null,
           buyerName: `${order.firstName} ${order.lastName}`,
           eventName,
           organiserName,
@@ -155,23 +174,18 @@ export class OrderNoticesHandler implements OnModuleInit {
 
     await this.send(order, {
       tag: 'refund',
-      subject: `Your refund of ${amount}`,
-      eyebrow: refund.reason === EVENT_CANCELLED ? 'Event cancelled' : 'Refund',
-      heading: `We’ve refunded ${amount}`,
-      highlight: { label: 'Refunded', value: amount },
-      paragraphs: [
-        ...(refund.reason === EVENT_CANCELLED ? ['This event has been cancelled.'] : []),
-        'It goes back to the card you paid with, and usually arrives within 5 to 10 working days.',
-        ...(voided > 0
-          ? [
-              isWhole
-                ? 'Your tickets for this order no longer work.'
-                : `${String(voided)} of your tickets no longer work. Any others are still valid.`,
-            ]
-          : []),
-      ],
       hasTickets: !isWhole,
       voidedTicketIds: refund.ticketIds,
+      render: (facts) =>
+        renderRefundNoticeEmail({
+          ...facts,
+          amount,
+          isEventCancelled: refund.reason === EVENT_CANCELLED,
+          // A wallet's refund goes back to the wallet, not to a card (decision 440).
+          provider: z.enum(PAYMENT_PROVIDERS).nullable().parse(order.paymentProvider),
+          voided,
+          isWhole,
+        }),
     });
     await this.prisma.$transaction(async (transaction) => {
       await this.refunds.markNoticed(transaction, refund.id, this.clock.now());
@@ -196,15 +210,10 @@ export class OrderNoticesHandler implements OnModuleInit {
 
     await this.send(order, {
       tag: 'order-cancelled',
-      subject: `Your order ${order.code} was cancelled`,
-      eyebrow: event.status === 'CANCELLED' ? 'Event cancelled' : 'Order cancelled',
-      heading: 'Your order was cancelled',
-      paragraphs: [
-        ...(event.status === 'CANCELLED' ? ['This event has been cancelled.'] : []),
-        'Your tickets for this order no longer work.',
-      ],
       hasTickets: false,
       voidedTicketIds: null,
+      render: (facts) =>
+        renderOrderCancelledEmail({ ...facts, isEventCancelled: event.status === 'CANCELLED' }),
     });
     await this.timeline.markCancelEmailed(order, this.clock.now());
   }

@@ -1,6 +1,8 @@
 import type { BrandColorId } from '@mela/contracts';
 import { Column, Img, Row, Section, Text } from 'react-email';
 
+import { useWords } from '../i18n.js';
+
 import { TextLink } from './actions.js';
 import { Details, Eyebrow } from './blocks.js';
 import { useAccent } from './brand.js';
@@ -78,21 +80,23 @@ export function EventFactList({
   directionsUrl,
   calendarUrl,
 }: Omit<EventFacts, 'eventName' | 'imageUrl'>) {
+  const t = useWords();
+
   return (
     <Details
       rows={[
         {
-          label: 'When',
+          label: t('event.when'),
           value: (
             <>
               {when}
               <br />
-              <TextLink href={calendarUrl}>Add to Google Calendar</TextLink>
+              <TextLink href={calendarUrl}>{t('event.addToCalendar')}</TextLink>
             </>
           ),
         },
         {
-          label: 'Where',
+          label: t('event.where'),
           value: (
             <>
               {venueName}
@@ -105,7 +109,7 @@ export function EventFactList({
                 </>
               )}
               <br />
-              <TextLink href={directionsUrl}>Get directions</TextLink>
+              <TextLink href={directionsUrl}>{t('event.directions')}</TextLink>
             </>
           ),
         },
@@ -143,6 +147,7 @@ export function TicketStub({
   count,
 }: TicketStubProps) {
   const accent = useAccent();
+  const t = useWords();
 
   return (
     <Section
@@ -151,7 +156,7 @@ export function TicketStub({
     >
       <Row>
         <Column style={{ padding: '18px 20px 16px', verticalAlign: 'top' }}>
-          <Text style={{ ...text.label, color: accent }}>Admit one</Text>
+          <Text style={{ ...text.label, color: accent }}>{t('event.admitOne')}</Text>
           <Text className={CLASS.ink} style={{ ...text.title, marginTop: '4px' }}>
             {name}
           </Text>
@@ -160,7 +165,7 @@ export function TicketStub({
               className={CLASS.ink}
               style={{ ...text.small, color: COLORS.ink, marginTop: '2px' }}
             >
-              For {holderName}
+              {t('event.holder', { name: holderName })}
             </Text>
           )}
         </Column>
@@ -172,7 +177,7 @@ export function TicketStub({
             className={CLASS.muted}
             style={{ ...text.small, textAlign: 'right', whiteSpace: 'nowrap' }}
           >
-            Ticket {position} of {count}
+            {t('event.position', { position, count })}
           </Text>
         </Column>
       </Row>
@@ -181,7 +186,7 @@ export function TicketStub({
         style={{ borderTop: `2px dashed ${COLORS.line}`, padding: '20px', textAlign: 'center' }}
       >
         <Img
-          alt={`QR code for ${name}`}
+          alt={t('event.qrAlt', { name })}
           height={QR_SIZE}
           src={`cid:${imageId}`}
           style={{
@@ -194,7 +199,7 @@ export function TicketStub({
           width={QR_SIZE}
         />
         <Text className={CLASS.muted} style={{ ...text.label, marginTop: '14px' }}>
-          Door code
+          {t('event.doorCode')}
         </Text>
         <Text
           className={CLASS.ink}
@@ -262,6 +267,8 @@ export type ReceiptProps = {
 
 /** A receipt: each line, the fee, then the total with any VAT it includes. */
 export function Receipt({ lines, bookingFee, total, vat }: ReceiptProps) {
+  const t = useWords();
+
   return (
     <Section
       className={CLASS.panel}
@@ -280,15 +287,15 @@ export function Receipt({ lines, bookingFee, total, vat }: ReceiptProps) {
           {...(choices.length > 0 && { detail: choices.join(', ') })}
         />
       ))}
-      {bookingFee && <ReceiptRow label="Booking fee" value={bookingFee} />}
+      {bookingFee && <ReceiptRow label={t('event.bookingFee')} value={bookingFee} />}
       <Section
         className={CLASS.rule}
         style={{ borderTop: `1px solid ${COLORS.line}`, marginTop: '14px', paddingTop: '4px' }}
       >
-        <ReceiptRow isStrong label="Total paid" value={total} />
+        <ReceiptRow isStrong label={t('event.totalPaid')} value={total} />
         {vat && (
           <Text className={CLASS.muted} style={{ ...text.small, marginTop: '2px' }}>
-            Includes {vat} VAT
+            {t('event.includesVat', { vat })}
           </Text>
         )}
       </Section>

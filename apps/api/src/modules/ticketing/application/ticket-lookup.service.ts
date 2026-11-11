@@ -1,4 +1,9 @@
-import type { RequestTicketLookup, TicketLookupResult, VerifyTicketLookup } from '@mela/contracts';
+import {
+  DEFAULT_LANGUAGE,
+  type RequestTicketLookup,
+  type TicketLookupResult,
+  type VerifyTicketLookup,
+} from '@mela/contracts';
 import { Injectable } from '@nestjs/common';
 
 import { EnvService } from '#core/config/env.service.js';
@@ -22,9 +27,9 @@ export class TicketLookupService {
   ) {}
 
   /** Answers the same for every address, so nobody can test who has bought what. */
-  async request({ email }: RequestTicketLookup): Promise<void> {
+  async request({ email, language = DEFAULT_LANGUAGE }: RequestTicketLookup): Promise<void> {
     await this.prisma.$transaction((transaction) =>
-      writeOutboxEvent(transaction, TICKET_LOOKUP_REQUESTED_TOPIC, { email }),
+      writeOutboxEvent(transaction, TICKET_LOOKUP_REQUESTED_TOPIC, { email, language }),
     );
   }
 

@@ -8,16 +8,25 @@ export {
   renderWelcomeEmail,
 } from './account-emails.js';
 export {
+  attendeeCalendarNoteIn,
+  calendarNoteIn,
+  refundPolicyIn,
   renderAttendeeEmail,
   renderEventReminderEmail,
-  renderLatePaymentRefundEmail,
   renderOrderEmail,
-  renderOrderNoticeEmail,
-  renderTicketHolderRefundEmail,
   renderBuyerDataEmail,
   renderErasureCodeEmail,
   renderTicketLookupEmail,
 } from './buyer-emails.js';
+export {
+  renderLatePaymentRefundEmail,
+  renderOrderCancelledEmail,
+  renderOrderNoticeEmail,
+  renderRefundNoticeEmail,
+  renderTicketHolderRefundEmail,
+  type OrderNoticeFacts,
+} from './buyer-notices.js';
+export { translatorFor, type EmailTranslator } from './i18n.js';
 export {
   renderIssueReceivedEmail,
   renderIssueUpdateEmail,
@@ -42,6 +51,6 @@ export {
   type TeamRole,
 } from './team-emails.js';
 export type { AttendeeEmailProps } from './templates/attendee-email.js';
-export type { EventReminderEmailProps } from './templates/event-reminder-email.js';
+export type { EventReminderEmailProps, StartsIn } from './templates/event-reminder-email.js';
 export type { OrderEmailProps, OrderEmailTicket } from './templates/order-email.js';
 export type { OrderNoticeEmailProps } from './templates/order-notice-email.js';

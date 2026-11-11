@@ -9,12 +9,15 @@ import {
 import {
   renderAttendeeEmail,
   renderEventReminderEmail,
-  renderLatePaymentRefundEmail,
   renderOrderEmail,
-  renderTicketHolderRefundEmail,
   renderTicketLookupEmail,
 } from './buyer-emails.js';
-import { EMAIL_FIXTURES, ORDER_FIXTURE, PREVIEW_SITE } from './fixtures.js';
+import {
+  renderLatePaymentRefundEmail,
+  renderRefundNoticeEmail,
+  renderTicketHolderRefundEmail,
+} from './buyer-notices.js';
+import { EMAIL_FIXTURES, NEPALI_FIXTURES, ORDER_FIXTURE, PREVIEW_SITE } from './fixtures.js';
 import {
   renderInvitationEmail,
   renderPayoutsChangedEmail,
@@ -118,6 +121,7 @@ describe('order email', () => {
 describe('attendee email', () => {
   const props = {
     site,
+    language: 'en' as const,
     buyerName: 'Ada Byron',
     eventName: 'Riverside Festival',
     organiserName: 'Riverside Events',
@@ -161,6 +165,7 @@ describe('attendee email', () => {
 describe('event reminder', () => {
   const props = {
     site,
+    language: 'en' as const,
     eventName: 'Riverside Festival 2027',
     imageUrl: null,
     when: 'Fri, 2 Jul 2027, 16:00',
@@ -171,7 +176,7 @@ describe('event reminder', () => {
     firstName: 'Ada',
     organiserName: 'Riverside Events',
     orderCode: 'ME-7K3M9Q',
-    startsIn: 'tomorrow',
+    startsIn: { when: 'tomorrow' as const },
     ticketCount: 2,
     url: ORDER_FIXTURE.url,
     minimumAge: null,
@@ -197,6 +202,7 @@ describe('event reminder', () => {
 describe('buyer notices', () => {
   const lateRefund = {
     site,
+    language: 'en' as const,
     firstName: 'Ada',
     eventName: 'Riverside Festival',
     organiserName: 'Riverside Events',
@@ -242,6 +248,7 @@ describe('buyer notices', () => {
   it('tells a named holder their ticket no longer works, and who to ask', async () => {
     const { subject, text } = await renderTicketHolderRefundEmail({
       site,
+      language: 'en',
       holderName: 'Grace',
       buyerName: 'Ada Byron',
       eventName: 'Riverside Festival',
@@ -254,8 +261,35 @@ describe('buyer notices', () => {
     expect(text).not.toContain('£');
   });
 
+  it('says a card refund takes working days, and a wallet’s goes back to the wallet', async () => {
+    const notice = {
+      site,
+      language: 'en' as const,
+      amount: 'Rs 1,575.00',
+      isEventCancelled: false,
+      voided: 1,
+      isWhole: true,
+      eventName: 'Dhun Nights',
+      organiserName: 'Dhun Live',
+      orderCode: 'ME-7K3M9Q',
+      url: null,
+    };
+    const card = await renderRefundNoticeEmail({ ...notice, provider: 'STRIPE' });
+    const wallet = await renderRefundNoticeEmail({ ...notice, provider: 'KHALTI' });
+
+    expect(card.text).toContain('back to the card you paid with');
+    expect(wallet.text).toContain('back to the Khalti account you paid from');
+    expect(wallet.text).not.toContain('card');
+    expect(wallet.text).toContain('Your tickets for this order no longer work.');
+  });
+
   it('shows the lookup code as text', async () => {
-    const { subject, text } = await renderTicketLookupEmail({ site, code: 'K7M2QX', minutes: 15 });
+    const { subject, text } = await renderTicketLookupEmail({
+      site,
+      language: 'en',
+      code: 'K7M2QX',
+      minutes: 15,
+    });
 
     expect(subject).toBe('K7M2QX is your Mela code');
     expect(text).toContain('K7M2QX');
@@ -421,5 +455,76 @@ describe('team emails', () => {
     });
 
     expect(email.subject).toBe(subject);
+  });
+});
+
+/** Phrases that would mean a piece of a Nepali email was left in English. */
+const ENGLISH = [
+  'Your ticket',
+  'View your tickets',
+  'Find my tickets',
+  'Good to know',
+  'Door code',
+  'It carries no marketing',
+  'Questions about this booking',
+];
+
+describe.each(Object.entries(NEPALI_FIXTURES))('%s in Nepali', (_, render) => {
+  it('is Nepali from the subject to the footer, with the frame’s language set', async () => {
+    const { subject, html, text } = await render();
+
+    expect(subject).toMatch(/[\u0900-\u097F]/);
+    expect(html).toContain('lang="ne-NP"');
+    expect(text).toContain('यसमा कुनै विज्ञापन छैन');
+
+    for (const phrase of ENGLISH) {
+      expect(text).not.toContain(phrase);
+    }
+  });
+});
+
+describe('a buyer’s email in Nepali', () => {
+  it('links to the Nepali pages, and counts in Nepali digits', async () => {
+    const { subject, html, text } = await renderOrderEmail({ ...ORDER_FIXTURE, language: 'ne' });
+
+    expect(subject).toBe('Riverside Festival 2027 का लागि तपाईंका टिकट');
+    expect(html).toContain(`href="${site.webUrl}/ne/find-tickets"`);
+    expect(html).toContain(`href="${site.webUrl}/ne/organisers"`);
+    expect(text).toContain('२ मध्ये २ औं टिकट');
+    expect(text).toContain('Grace Hopper का लागि');
+    expect(text).toContain('£269.30');
+  });
+
+  it('says when the event is in a Nepali sentence', async () => {
+    const reminder = {
+      site,
+      language: 'ne' as const,
+      eventName: 'Dhun Nights',
+      imageUrl: null,
+      when: '२०२७ मार्च २०, शनि, १८:००',
+      venueName: 'Jhamsikhel',
+      venueAddress: '',
+      directionsUrl: 'https://maps.example.com',
+      calendarUrl: 'https://calendar.example.com',
+      firstName: 'सरोज',
+      organiserName: 'Dhun Live',
+      orderCode: 'ME-7K3M9Q',
+      ticketCount: 3,
+      url: ORDER_FIXTURE.url,
+      minimumAge: 18,
+    };
+    const tomorrow = await renderEventReminderEmail({
+      ...reminder,
+      startsIn: { when: 'tomorrow' },
+    });
+    const later = await renderEventReminderEmail({
+      ...reminder,
+      startsIn: { when: 'on', date: '२०२७ मार्च २०, शनि' },
+    });
+
+    expect(tomorrow.subject).toBe('Dhun Nights भोलि छ: तपाईंका टिकट');
+    expect(tomorrow.text).toContain('आफ्ना ३ टिकट तयार राख्नुहोस्');
+    expect(tomorrow.text).toContain('१८ वर्ष वा माथिका लागि');
+    expect(later.subject).toBe('Dhun Nights २०२७ मार्च २०, शनि मा छ: तपाईंका टिकट');
   });
 });

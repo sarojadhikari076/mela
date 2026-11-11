@@ -1,3 +1,5 @@
+import type { Language } from '@mela/contracts';
+
 import {
   renderPasswordChangedEmail,
   renderPasswordResetEmail,
@@ -8,12 +10,15 @@ import {
 import {
   renderAttendeeEmail,
   renderEventReminderEmail,
-  renderLatePaymentRefundEmail,
   renderOrderEmail,
-  renderOrderNoticeEmail,
-  renderTicketHolderRefundEmail,
   renderTicketLookupEmail,
 } from './buyer-emails.js';
+import {
+  renderLatePaymentRefundEmail,
+  renderOrderCancelledEmail,
+  renderRefundNoticeEmail,
+  renderTicketHolderRefundEmail,
+} from './buyer-notices.js';
 import type { EmailSite } from './components/layout.js';
 import {
   renderIssueReceivedEmail,
@@ -67,8 +72,9 @@ const event = {
   calendarUrl: 'https://calendar.google.com/calendar/render?action=TEMPLATE',
 };
 
-export const ORDER_FIXTURE: OrderEmailProps = {
+export const ORDER_FIXTURE: OrderEmailProps & { language: Language } = {
   site: PREVIEW_SITE,
+  language: 'en',
   ...event,
   firstName: 'Ada',
   organiserName: 'Riverside Events',
@@ -90,6 +96,92 @@ export const ORDER_FIXTURE: OrderEmailProps = {
   refundPolicy: 'Refunds up to 14 days before the event.',
   minimumAge: 18,
 };
+
+/** Every email a buyer gets, in one language: English for the checks below, Nepali beside it. */
+function buyerFixtures(language: Language): Record<string, () => Promise<RenderedEmail>> {
+  return {
+    'order-confirmation': () => renderOrderEmail({ ...ORDER_FIXTURE, language }),
+    'guest-list': () =>
+      renderOrderEmail({
+        ...ORDER_FIXTURE,
+        language,
+        isGuest: true,
+        tickets: ORDER_FIXTURE.tickets.slice(0, 1),
+      }),
+    'attendee-tickets': () =>
+      renderAttendeeEmail({
+        site: PREVIEW_SITE,
+        language,
+        ...event,
+        buyerName: 'Ada Byron',
+        organiserName: 'Riverside Events',
+        tickets: [GRACE],
+        ticketsLeftOut: 0,
+        refundPolicy: 'Refunds up to 14 days before the event.',
+        minimumAge: 18,
+      }),
+    'event-reminder': () =>
+      renderEventReminderEmail({
+        site: PREVIEW_SITE,
+        language,
+        ...event,
+        firstName: 'Ada',
+        organiserName: 'Riverside Events',
+        orderCode: 'ME-7K3M9Q',
+        startsIn: { when: 'tomorrow' },
+        ticketCount: 2,
+        url: ORDER_FIXTURE.url,
+        minimumAge: 18,
+      }),
+    refund: () =>
+      renderRefundNoticeEmail({
+        site: PREVIEW_SITE,
+        language,
+        amount: '£120.00',
+        isEventCancelled: false,
+        provider: 'STRIPE',
+        voided: 1,
+        isWhole: false,
+        eventName: event.eventName,
+        organiserName: 'Riverside Events',
+        orderCode: 'ME-7K3M9Q',
+        url: ORDER_FIXTURE.url,
+      }),
+    'order-cancelled': () =>
+      renderOrderCancelledEmail({
+        site: PREVIEW_SITE,
+        language,
+        isEventCancelled: true,
+        eventName: event.eventName,
+        organiserName: 'Riverside Events',
+        orderCode: 'ME-7K3M9Q',
+        url: null,
+      }),
+    'late-payment-refund': () =>
+      renderLatePaymentRefundEmail({
+        site: PREVIEW_SITE,
+        language,
+        firstName: 'Ada',
+        eventName: event.eventName,
+        organiserName: 'Riverside Events',
+        amount: '£122.15',
+        eventUrl: `${PREVIEW_SITE.webUrl}/e/riverside-festival-2027`,
+        reason: 'SOLD_OUT',
+      }),
+    'ticket-holder-refund': () =>
+      renderTicketHolderRefundEmail({
+        site: PREVIEW_SITE,
+        language,
+        holderName: 'Grace',
+        buyerName: 'Ada Byron',
+        eventName: event.eventName,
+        organiserName: 'Riverside Events',
+        ticketCount: 1,
+      }),
+    'find-my-tickets-code': () =>
+      renderTicketLookupEmail({ site: PREVIEW_SITE, language, code: 'K7M2QX', minutes: 15 }),
+  };
+}
 
 export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
   'issue-received': () =>
@@ -139,85 +231,7 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       eventName: 'Riverside Festival 2027',
       url: `${PREVIEW_SITE.dashboardUrl}/issues?issue=preview`,
     }),
-  'order-confirmation': () => renderOrderEmail(ORDER_FIXTURE),
-  'guest-list': () =>
-    renderOrderEmail({
-      ...ORDER_FIXTURE,
-      isGuest: true,
-      tickets: ORDER_FIXTURE.tickets.slice(0, 1),
-    }),
-  'attendee-tickets': () =>
-    renderAttendeeEmail({
-      site: PREVIEW_SITE,
-      ...event,
-      buyerName: 'Ada Byron',
-      organiserName: 'Riverside Events',
-      tickets: [GRACE],
-      ticketsLeftOut: 0,
-      refundPolicy: 'Refunds up to 14 days before the event.',
-      minimumAge: 18,
-    }),
-  'event-reminder': () =>
-    renderEventReminderEmail({
-      site: PREVIEW_SITE,
-      ...event,
-      firstName: 'Ada',
-      organiserName: 'Riverside Events',
-      orderCode: 'ME-7K3M9Q',
-      startsIn: 'tomorrow',
-      ticketCount: 2,
-      url: ORDER_FIXTURE.url,
-      minimumAge: 18,
-    }),
-  refund: () =>
-    renderOrderNoticeEmail({
-      site: PREVIEW_SITE,
-      subject: 'Your refund of £120.00',
-      eyebrow: 'Refund',
-      heading: 'We’ve refunded £120.00',
-      paragraphs: [
-        'It goes back to the card you paid with, and usually arrives within 5 to 10 working days.',
-        '1 of your tickets no longer works. Any others are still valid.',
-      ],
-      highlight: { label: 'Refunded', value: '£120.00' },
-      eventName: event.eventName,
-      organiserName: 'Riverside Events',
-      orderCode: 'ME-7K3M9Q',
-      url: ORDER_FIXTURE.url,
-    }),
-  'order-cancelled': () =>
-    renderOrderNoticeEmail({
-      site: PREVIEW_SITE,
-      subject: 'Your order ME-7K3M9Q was cancelled',
-      eyebrow: 'Order cancelled',
-      heading: 'Your order was cancelled',
-      paragraphs: ['This event has been cancelled.', 'Your tickets for this order no longer work.'],
-      eventName: event.eventName,
-      organiserName: 'Riverside Events',
-      orderCode: 'ME-7K3M9Q',
-      url: null,
-    }),
-  'late-payment-refund': () =>
-    renderLatePaymentRefundEmail({
-      site: PREVIEW_SITE,
-      firstName: 'Ada',
-      eventName: event.eventName,
-      organiserName: 'Riverside Events',
-      amount: '£122.15',
-      eventUrl: `${PREVIEW_SITE.webUrl}/e/riverside-festival-2027`,
-      reason: 'SOLD_OUT',
-    }),
-  'ticket-holder-refund': () =>
-    renderTicketHolderRefundEmail({
-      site: PREVIEW_SITE,
-      holderName: 'Grace',
-      buyerName: 'Ada Byron',
-      eventName: event.eventName,
-      organiserName: 'Riverside Events',
-      ticketCount: 1,
-    }),
-  'find-my-tickets-code': () =>
-    renderTicketLookupEmail({ site: PREVIEW_SITE, code: 'K7M2QX', minutes: 15 }),
+  ...buyerFixtures('en'),
   welcome: () => renderWelcomeEmail({ site: PREVIEW_SITE, name: 'Alex' }),
   'password-reset': () =>
     renderPasswordResetEmail({
@@ -376,3 +390,6 @@ export const EMAIL_FIXTURES: Record<string, () => Promise<RenderedEmail>> = {
       supportEmail: SUPPORT_EMAIL,
     }),
 };
+
+/** The buyer's emails in Nepali (decision 440), previewed beside the English as `ne-*`. */
+export const NEPALI_FIXTURES: Record<string, () => Promise<RenderedEmail>> = buyerFixtures('ne');

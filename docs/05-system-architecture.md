@@ -54,6 +54,8 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Dashboard theme choice | next-themes | 0.4 | HeroUI's documented way to switch theme. No flash, and it follows the system by default |
 | Accessible primitives | react-aria-components | 1.22 | Already HeroUI's peer dependency. Used directly only where HeroUI doesn't export a part, such as `Autocomplete` |
 | Languages | next-intl | 4.14 | The storefront in English and Nepali, Nepali under `/ne`, its pages under `app/[locale]` and its messages in `apps/web/messages`. The extractor is not used (decision 440) |
+| Languages in emails | use-intl | 4.14 | next-intl's own core, for a buyer's emails outside React's tree: `createTranslator` over the same ICU messages as the storefront, in `packages/emails/src/messages` (decision 441) |
+| Devanagari in PDFs | @fontsource/noto-sans-devanagari | 5.3 | Noto Sans Devanagari's Devanagari subset, embedded in ticket PDFs, whose built-in fonts stop at Latin. Its WOFF files, as fontkit's subsetter fails on WOFF2 (decision 441) |
 | Bikram Sambat | nepali-date-converter | 3.4 | Only its day arithmetic, in `@mela/i18n`: Intl has no Bikram Sambat calendar. Months are spelled by us, as Nepali calendars spell them (decision 439) |
 | Dates in forms | @internationalized/date | 3.12 | HeroUI's date components use it, and it converts wall-clock time safely across timezones |
 | Dashboard tables | Our `DataGrid` on HeroUI's Table | - | HeroUI's DataGrid is a paid Pro component. The server sorts and pages, so no table library is needed |

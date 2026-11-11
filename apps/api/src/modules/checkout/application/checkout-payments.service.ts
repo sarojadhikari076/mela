@@ -1,5 +1,7 @@
 import {
+  languageOf,
   PAYMENT_PROVIDER_NAMES,
+  storefrontPath,
   type CheckoutPayment,
   type CheckoutView,
   type CurrencyCode,
@@ -155,7 +157,7 @@ export class CheckoutPayments {
             currency: event.currency,
             description: event.name,
             attempt,
-            returnUrl: `${this.env.get('WEB_URL')}${language === 'en' ? '' : `/${language}`}/e/${event.slug}/checkout/${id}`,
+            returnUrl: `${this.env.get('WEB_URL')}${storefrontPath(language, `/e/${event.slug}/checkout/${id}`)}`,
           },
           payee,
           open,
@@ -193,7 +195,7 @@ export class CheckoutPayments {
    * buyer can switch on the way, and a wallet returns them to, and emails them in, this one.
    */
   private async languageFor(record: CheckoutRecord, asked: Language | undefined) {
-    const language = asked ?? (record.language as Language);
+    const language = asked ?? languageOf(record.language);
 
     if (language !== record.language) {
       await this.checkouts.saveLanguage(record.organizationId, record.id, language);

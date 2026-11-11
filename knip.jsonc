@@ -30,8 +30,9 @@
       "project": ["src/**/*.ts", "test/**/*.ts"],
       // `pino-pretty` is named in a transport string, not imported; `resend` is in the image for
       // the same reason the transport is, and `EmailSender` calls its REST API with `fetch`
-      // rather than the SDK (decision 302).
-      "ignoreDependencies": ["pino-pretty", "resend"],
+      // rather than the SDK (decision 302). The ticket PDF reads Noto's font files by path,
+      // through `import.meta.resolve`, which knip cannot follow (decision 441).
+      "ignoreDependencies": ["pino-pretty", "resend", "@fontsource/noto-sans-devanagari"],
     },
 
     "apps/dashboard": {
