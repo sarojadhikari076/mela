@@ -1,5 +1,5 @@
 import { describeRefundPolicy } from '@mela/contracts';
-import { formatLongDate, formatTime } from '@mela/i18n';
+import { formatEventStart } from '@mela/i18n';
 import { Injectable, Logger } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import sharp from 'sharp';
@@ -76,7 +76,7 @@ export class TicketPdfService {
     return renderTicketPdf({
       eventName: event.name,
       organiserName: (await this.events.organiser(order.eventId)).name,
-      when: `${formatLongDate(startsAt, { timeZone })}, ${formatTime(startsAt, { timeZone })}`,
+      when: formatEventStart(startsAt, { timeZone }),
       venueName: event.venueName,
       venueAddress: [event.venueAddress, event.city].filter((part) => part !== '').join(', '),
       orderCode: order.code,

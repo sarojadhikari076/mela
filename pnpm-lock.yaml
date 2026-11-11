@@ -225,6 +225,9 @@ catalogs:
     msw:
       specifier: 3.0.3
       version: 3.0.3
+    nepali-date-converter:
+      specifier: 3.4.2
+      version: 3.4.2
     nestjs-cls:
       specifier: 7.0.2
       version: 7.0.2
@@ -1003,6 +1006,9 @@ importers:
       '@mela/pricing':
         specifier: workspace:*
         version: link:../pricing
+      nepali-date-converter:
+        specifier: 'catalog:'
+        version: 3.4.2
     devDependencies:
       '@mela/config':
         specifier: workspace:*
@@ -7088,6 +7094,10 @@ packages:
   negotiator@1.1.0:
     resolution: {integrity: sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==}
     engines: {node: '>=18'}
+
+  nepali-date-converter@3.4.2:
+    resolution: {integrity: sha512-PB1xewtM/TTVMSpJCdNHcYYQkZhRk1GY2bKlU3jlJ9ViRuwDpTuGpkiUM0kWdoKQBuuvNkbroAcuI1p9/2sC6Q==}
+    engines: {node: '>=6.0.0'}
 
   nestjs-cls@7.0.2:
     resolution: {integrity: sha512-rfG5z6MZ5fQNfjIhTS+9+SPXPRfvY2a52QfzSvrcBDvVuyLK6Ss8cCRBQ+OJEvnZtG3YmYGZAAYoZBWZpJ5L7w==}
@@ -14948,6 +14958,8 @@ snapshots:
   negotiator@1.1.0:
     dependencies:
       content-type: 2.1.0
+
+  nepali-date-converter@3.4.2: {}
 
   nestjs-cls@7.0.2(@nestjs/common@11.2.8(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@11.2.8)(reflect-metadata@0.2.2)(rxjs@7.8.2):
     dependencies:

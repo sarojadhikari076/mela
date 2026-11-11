@@ -59,6 +59,10 @@ catalog:
   three: 0.187.0
   '@types/three': 0.187.0
 
+  # Bikram Sambat dates beside AD ones (decision 439). Only its day arithmetic is used; months are
+  # spelled in @mela/i18n as Nepali calendars spell them.
+  nepali-date-converter: 3.4.2
+
   # Validation and contracts
   zod: 4.6.7
   # The plain `Ability` class only, so @ucast/mongo2js tree-shakes out (doc 18, Phase 3).

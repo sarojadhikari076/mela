@@ -17,7 +17,7 @@ import type {
   PublicEventCard,
   PublicTicket,
 } from '@mela/contracts';
-import { formatDateTime, formatMoney } from '@mela/i18n';
+import { formatDateTime, formatMoney, withBikramSambat } from '@mela/i18n';
 import type { EventPageContent, EventPageSection, EventPageTicket } from '@mela/ui';
 import { cacheLife, cacheTag } from 'next/cache';
 import { connection } from 'next/server';
@@ -74,7 +74,11 @@ export function toPageContent(event: PublicEvent): EventPageContent {
     coverImageUrl,
     logoImageUrl,
     organiser: event.organiserName,
-    when: formatDateTime(event.startsAt, { timeZone: event.timezone }),
+    when: withBikramSambat(
+      formatDateTime(event.startsAt, { timeZone: event.timezone }),
+      event.startsAt,
+      { timeZone: event.timezone },
+    ),
     venue: venueName,
     address: [event.venueAddress, event.city].filter((part) => part !== '').join(', '),
     facts: [

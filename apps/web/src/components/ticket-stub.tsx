@@ -3,7 +3,7 @@
 import { CircleExclamation } from '@gravity-ui/icons';
 import { Heading, Paragraph, Skeleton } from '@heroui/react';
 import type { OrderTickets } from '@mela/contracts';
-import { formatLongDate, formatTime } from '@mela/i18n';
+import { formatEventStart } from '@mela/i18n';
 import { arriveAfter } from '@mela/ui';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
@@ -74,8 +74,7 @@ export function TicketStub({
               {name} · {holderName}
             </Paragraph>
             <Paragraph size="sm" className="truncate text-muted">
-              {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })} ·{' '}
-              {venueName}, {city}
+              {formatEventStart(startsAt, { timeZone })} · {venueName}, {city}
             </Paragraph>
           </div>
         </div>

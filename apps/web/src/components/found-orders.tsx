@@ -1,5 +1,5 @@
 import { ORDER_STATUS_LABELS, type TicketLookupResult } from '@mela/contracts';
-import { formatLongDate, formatTime } from '@mela/i18n';
+import { formatEventStart } from '@mela/i18n';
 import Link from 'next/link';
 
 export function Orders({ orders }: TicketLookupResult) {
@@ -14,8 +14,7 @@ export function Orders({ orders }: TicketLookupResult) {
           >
             <span className="font-semibold">{eventName}</span>
             <span className="text-sm text-muted">
-              {startsAt &&
-                `${formatLongDate(startsAt, { timeZone })}, ${formatTime(startsAt, { timeZone })} · `}
+              {startsAt && `${formatEventStart(startsAt, { timeZone })} · `}
               {place.venueName}, {place.city}
             </span>
             <span className="text-xs text-muted">

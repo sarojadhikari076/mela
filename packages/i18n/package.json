@@ -19,7 +19,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mela/pricing": "workspace:*"
+    "@mela/pricing": "workspace:*",
+    "nepali-date-converter": "catalog:"
   },
   "devDependencies": {
     "@mela/config": "workspace:*",

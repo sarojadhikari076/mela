@@ -306,6 +306,7 @@ its three.js chunk: the second scene in the storefront costs **2.8 KB** on top o
 ### Event page
 
 - Mobile: full-bleed image, title, date, place, all-in "from" price, sticky "Get tickets" bar.
+- An event in Nepal gives its date in Bikram Sambat after the AD one, as "Sat, 20 Mar 2027, 18:00 · 6 Chaitra 2083 BS", wherever a buyer sees it. Months are spelled as Nepali calendars spell them (decision 439).
 - Desktop: one column, with tickets edge to edge and a bar pinned to the bottom for the basket.
 - Sections: tickets, about, lineup or timetable, location, FAQs, organiser, refund policy. Built so far: tickets, about, organiser, age and refund policy, in `EventPage` from `packages/ui`.
 - Its columns follow its own width, not the window's, so the dashboard's preview matches.

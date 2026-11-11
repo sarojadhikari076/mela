@@ -1,7 +1,7 @@
 import { Calendar } from '@gravity-ui/icons';
 import { buttonVariants, Heading, Paragraph, Skeleton } from '@heroui/react';
 import type { PublicEventCard } from '@mela/contracts';
-import { formatLongDate } from '@mela/i18n';
+import { formatLongDate, withBikramSambat } from '@mela/i18n';
 import { arriveAfter, artworkGradient, EmptyState } from '@mela/ui';
 import type { Metadata, Route } from 'next';
 import Image from 'next/image';
@@ -71,7 +71,8 @@ async function FeaturedEvent() {
             {name}
           </Heading>
           <Paragraph size="sm" className="text-white/80">
-            {formatLongDate(startsAt, { timeZone })} · {venueName}, {city}
+            {withBikramSambat(formatLongDate(startsAt, { timeZone }), startsAt, { timeZone })} ·{' '}
+            {venueName}, {city}
           </Paragraph>
         </div>
       </article>
@@ -110,7 +111,7 @@ function EventCard({ event, position }: EventCardProps) {
         </div>
         <div className="flex flex-col gap-0.5">
           <Paragraph size="sm" className="font-medium text-muted">
-            {formatLongDate(startsAt, { timeZone })}
+            {withBikramSambat(formatLongDate(startsAt, { timeZone }), startsAt, { timeZone })}
           </Paragraph>
           <Paragraph className="text-lg font-semibold break-words group-hover:underline">
             {name}

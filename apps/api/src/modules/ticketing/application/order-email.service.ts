@@ -13,7 +13,7 @@ import {
   renderOrderEmail,
   type OrderEmailProps,
 } from '@mela/emails';
-import { formatDate, formatLongDate, formatMoney, formatTime } from '@mela/i18n';
+import { formatDate, formatEventStart, formatLongDate, formatMoney } from '@mela/i18n';
 import { inCurrency } from '@mela/pricing';
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
@@ -126,7 +126,7 @@ export class OrderEmailService {
       organiserName: organiser.name,
       brand: organiser.brandColor,
       imageUrl: event.coverImageUrl,
-      when: `${formatLongDate(event.startsAt, { timeZone })}, ${formatTime(event.startsAt, { timeZone })}`,
+      when: formatEventStart(event.startsAt, { timeZone }),
       venueName,
       venueAddress: [venueAddress, city].filter((part) => part !== '').join(', '),
       directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
@@ -204,7 +204,7 @@ export class OrderEmailService {
           organiserName: organiser.name,
           brand: organiser.brandColor,
           imageUrl: event.coverImageUrl,
-          when: `${formatLongDate(event.startsAt, { timeZone })}, ${formatTime(event.startsAt, { timeZone })}`,
+          when: formatEventStart(event.startsAt, { timeZone }),
           venueName,
           venueAddress: [venueAddress, city].filter((part) => part !== '').join(', '),
           directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
@@ -273,7 +273,7 @@ export class OrderEmailService {
         organiserName: organiser.name,
         brand: organiser.brandColor,
         imageUrl: event.coverImageUrl,
-        when: `${formatLongDate(event.startsAt, { timeZone })}, ${formatTime(event.startsAt, { timeZone })}`,
+        when: formatEventStart(event.startsAt, { timeZone }),
         venueName,
         venueAddress: [venueAddress, city].filter((part) => part !== '').join(', '),
         directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,

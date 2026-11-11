@@ -193,7 +193,9 @@ sells in one currency, (2) totals add each currency apart, (3) an organiser choo
 with fees per currency and NPR's lakh and crore, (4) the payment-provider seam, (5) Khalti,
 (6) eSewa, (7) Fonepay or NepalPay QR and ConnectIPS, (8) phone checkout and SMS tickets,
 (9) Nepali and Bikram Sambat dates, (10) organiser checks and NPR payouts, (11) box office,
-(12) invoices, tax and complaints. The diaspora's currencies arrive with (3).
+(12) invoices, tax and complaints. The diaspora's currencies arrive with (3). Slice (9) comes before
+(7), which waits for test accounts from NCHL and the owner's choice of QR network (decision 438),
+and is three: (9a) Bikram Sambat dates, (9b) Nepali for buyers, (9c) Nepali in the dashboard (439).
 
 **Shared foundation**
 
@@ -211,7 +213,9 @@ with fees per currency and NPR's lakh and crore, (4) the payment-provider seam, 
 - [ ] Refunds of rupee orders, which come with payouts
 - [ ] NPR throughout, with lakh and crore grouping
 - [ ] Checkout with a phone number and a one-time code, and tickets by SMS with WhatsApp and Viber links
-- [ ] Nepali language, and Bikram Sambat dates beside AD
+- [x] Bikram Sambat dates beside AD, for events in Nepal, wherever a buyer sees the date (decision 439)
+- [ ] Nepali on the buyer's pages and in their emails (slice 9b)
+- [ ] Nepali in the dashboard (slice 9c)
 - [ ] Organiser identity checks, NPR payouts, holds for new organisers and advances for trusted ones
 - [ ] Box office sale mode: cash and QR at the door, allocations for outlets and agents, printable QR tickets
 - [ ] PAN and VAT e-invoices, an entertainment-tax report, the refund policy and a complaints desk

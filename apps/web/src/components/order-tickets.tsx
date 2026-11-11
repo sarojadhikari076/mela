@@ -5,7 +5,7 @@ import { Button, buttonVariants, Heading, Link, Paragraph, Skeleton, Spinner } f
 import { attempt, orderTicketsControllerFind } from '@mela/api-client';
 import { orderTicketsSchema } from '@mela/contracts';
 import type { OrderTickets } from '@mela/contracts';
-import { formatLongDate, formatMoney, formatTime } from '@mela/i18n';
+import { formatEventStart, formatMoney } from '@mela/i18n';
 import { EmptyState } from '@mela/ui';
 import type { Route } from 'next';
 import NextLink from 'next/link';
@@ -148,9 +148,7 @@ export function OrderTicketsView() {
           <Heading level={1} className="text-2xl sm:text-3xl">
             {eventName}
           </Heading>
-          <Paragraph>
-            {formatLongDate(startsAt, { timeZone })}, {formatTime(startsAt, { timeZone })}
-          </Paragraph>
+          <Paragraph>{formatEventStart(startsAt, { timeZone })}</Paragraph>
           <Paragraph className="text-muted">
             {[venueName, city].filter(Boolean).join(', ')}
           </Paragraph>

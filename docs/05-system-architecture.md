@@ -53,6 +53,7 @@ The table below is a tested set, and the exact pins live in the `catalog:` in `p
 | Icons | @gravity-ui/icons | 2.23 | The set HeroUI's docs use |
 | Dashboard theme choice | next-themes | 0.4 | HeroUI's documented way to switch theme. No flash, and it follows the system by default |
 | Accessible primitives | react-aria-components | 1.22 | Already HeroUI's peer dependency. Used directly only where HeroUI doesn't export a part, such as `Autocomplete` |
+| Bikram Sambat | nepali-date-converter | 3.4 | Only its day arithmetic, in `@mela/i18n`: Intl has no Bikram Sambat calendar. Months are spelled by us, as Nepali calendars spell them (decision 439) |
 | Dates in forms | @internationalized/date | 3.12 | HeroUI's date components use it, and it converts wall-clock time safely across timezones |
 | Dashboard tables | Our `DataGrid` on HeroUI's Table | - | HeroUI's DataGrid is a paid Pro component. The server sorts and pages, so no table library is needed |
 | Fonts | Space Grotesk and Archivo on the storefront, Inter on the dashboard | n/a | Free fonts, self-hosted through `next/font` |
@@ -124,7 +125,7 @@ mela/
 │   ├── pricing/          # Pure pricing and fee calculations
 │   ├── ui/               # Theme, tokens, shared components
 │   ├── emails/           # React Email templates
-│   ├── i18n/             # Formatting for money, dates, timezones
+│   ├── i18n/             # Formatting for money, dates, timezones, and Bikram Sambat
 │   └── config/           # Shared TypeScript, lint and test config
 ├── infra/                # Docker Compose, Dockerfiles, deployment config
 ├── scripts/              # Repository scripts, such as the one behind `pnpm dev`
