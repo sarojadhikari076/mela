@@ -26,7 +26,7 @@ CI regenerates the OpenAPI document and fails if the committed copy is out of da
 | Money | `{ "amountMinor": 2500, "currency": "GBP" }` |
 | Dates | ISO 8601 UTC, and the event carries its timezone |
 | Pagination | Organiser lists page by number: `?page=2&pageSize=25&q=&sort=&dir=`, returning `items`, `page`, `pageSize` and `total`, from `pageSchema` in contracts. Buyer-facing feeds stay cursor based: `?limit=50&cursor=...` |
-| Filtering | Explicit query parameters |
+| Filtering | Explicit query parameters, in a `strictObject` schema: a parameter the route doesn't know is a 400, not ignored (decision 551) |
 | Errors | RFC 9457 `application/problem+json` with a stable `code` |
 | Idempotency | **No route reads an `Idempotency-Key` header**, and none should be sent. The property is held where it can be checked instead: a checkout carries the browser's `clientKey`, unique per event, so a retry returns the very checkout it made rather than a second one; Stripe is called with keys derived from our own ids; and nine invariants are unique or partial-unique indexes rather than code. This row used to claim the header was required, which was never true |
 | Concurrency | `If-Match` with a version on organiser edits, so edits don't silently overwrite |

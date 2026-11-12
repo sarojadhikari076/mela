@@ -68,7 +68,9 @@ export const moneySchema = z.object({
  * Which currency a total across events answers in (decision 431). Left out, it is the one with the
  * most orders, so a single-currency organiser never has to choose.
  */
-export const currencyQuerySchema = z.object({ currency: z.enum(SUPPORTED_CURRENCIES).optional() });
+export const currencyQuerySchema = z.strictObject({
+  currency: z.enum(SUPPORTED_CURRENCIES).optional(),
+});
 
 /**
  * What a total across events says about its currency: the one every amount in it is in, and every

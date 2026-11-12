@@ -10,6 +10,7 @@ import { orNull } from './nullable.js';
 import { PAYMENT_PROVIDERS } from './payments.js';
 import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
 import { PROMO_CODE_MAX_LENGTH } from './promotion.js';
+import { optionalEmailInput, singleLine } from './text.js';
 
 const MAX_LINES = 20;
 const MAX_LINE_QUANTITY = 50;
@@ -70,12 +71,8 @@ export const applyPromoCodeSchema = z.strictObject({
 });
 
 const attendeeFields = {
-  name: z.string().trim().max(BUYER_NAME_MAX_LENGTH, 'Use a shorter name'),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.union([z.literal(''), z.email('Enter an email address like friend@example.com')])),
+  name: singleLine(BUYER_NAME_MAX_LENGTH, 'Use a shorter name'),
+  email: optionalEmailInput('Enter an email address like friend@example.com'),
 };
 
 /** Who a ticket is for. Both can be blank, and then it's the buyer's. */
@@ -115,31 +112,26 @@ export const orderAnswerInputSchema = z.strictObject({
 
 export const checkoutDetailsSchema = z
   .strictObject({
-    firstName: z.string().trim().min(1, 'Enter your first name').max(BUYER_NAME_MAX_LENGTH),
-    lastName: z.string().trim().min(1, 'Enter your last name').max(BUYER_NAME_MAX_LENGTH),
+    firstName: singleLine(BUYER_NAME_MAX_LENGTH).min(1, 'Enter your first name'),
+    lastName: singleLine(BUYER_NAME_MAX_LENGTH).min(1, 'Enter your last name'),
     /**
      * Blank only for a buyer who proved a phone to get their tickets on instead (decision 453).
      * Whether that phone counts depends on the order, so starting a payment decides.
      */
-    email: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .pipe(z.union([z.literal(''), z.email('Enter an email address like you@example.com')])),
+    email: optionalEmailInput('Enter an email address like you@example.com'),
     phone: phoneSchema,
     /** The country the phone field was set to, which a number to text is read in (decision 454). */
     phoneCountry: z.enum(SMS_COUNTRY_CODES).optional(),
     /** The paid channel the buyer wants their tickets on, or null for email alone (decision 453). */
     phoneChannel: z.enum(PHONE_CHANNELS).nullable().optional(),
-    addressLine1: z
-      .string()
-      .trim()
-      .min(1, 'Enter the first line of your address')
-      .max(ADDRESS_LINE_MAX_LENGTH),
-    addressLine2: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
-    city: z.string().trim().min(1, 'Enter your town or city').max(ADDRESS_LINE_MAX_LENGTH),
+    addressLine1: singleLine(ADDRESS_LINE_MAX_LENGTH).min(
+      1,
+      'Enter the first line of your address',
+    ),
+    addressLine2: singleLine(ADDRESS_LINE_MAX_LENGTH),
+    city: singleLine(ADDRESS_LINE_MAX_LENGTH).min(1, 'Enter your town or city'),
     /** Required and checked only for a UK address: many Nepali buyers don't know theirs (450). */
-    postcode: z.string().trim().toUpperCase().max(POSTCODE_MAX_LENGTH),
+    postcode: singleLine(POSTCODE_MAX_LENGTH).toUpperCase(),
     country: z.enum(COUNTRY_CODES),
     ageConfirmed: z.boolean(),
     answers: z.array(orderAnswerInputSchema).max(MAX_ORDER_QUESTIONS),

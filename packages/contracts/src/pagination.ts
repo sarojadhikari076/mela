@@ -8,10 +8,13 @@ const SEARCH_MAX_LENGTH = 100;
 export const SORT_DIRECTIONS = ['asc', 'desc'] as const;
 
 /**
+ * Every query schema is strict (decision 551): a misspelt filter is a 400 and not a filter that was
+ * dropped in silence, as `…/orders/export?evnetId=` once exported every event's orders.
+ *
  * Every organiser table pages by number, because people jump to a page and read a total. A tenant's
  * lists are small enough for that to stay fast. Buyer-facing feeds keep cursors (doc 14, decision 150).
  */
-export const pageQuerySchema = z.object({
+export const pageQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
 });

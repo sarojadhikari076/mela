@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { BUYER_NAME_MAX_LENGTH } from './checkout.js';
 import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
+import { optionalEmailInput, singleLine } from './text.js';
 
 /** Doc 03 keeps a guest's group small. A larger party is a few guests. */
 export const GUEST_MAX_QUANTITY = 10;
@@ -31,14 +32,11 @@ export const GUEST_FORBIDDEN_START = /^[=@\t\r]/;
 export const GUEST_STATUSES = ['ACTIVE', 'REVOKED'] as const;
 
 const nameField = (label: string, min: number) =>
-  z
-    .string()
-    .trim()
+  singleLine(
+    BUYER_NAME_MAX_LENGTH,
+    `Keep the ${label} under ${String(BUYER_NAME_MAX_LENGTH)} characters`,
+  )
     .min(min, `Enter the ${label}`)
-    .max(
-      BUYER_NAME_MAX_LENGTH,
-      `Keep the ${label} under ${String(BUYER_NAME_MAX_LENGTH)} characters`,
-    )
     .refine((value) => !GUEST_FORBIDDEN_START.test(value), {
       message: `The ${label} can't start with = or @`,
     });
@@ -48,11 +46,7 @@ const guestDetailsShape = {
   /** Optional, because a guest list often has a stage name or one name only. */
   lastName: nameField('last name', 0),
   /** Optional, unless the ticket is to be emailed. */
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.union([z.literal(''), z.email('Enter a valid email address')])),
+  email: optionalEmailInput(),
   note: z
     .string()
     .trim()

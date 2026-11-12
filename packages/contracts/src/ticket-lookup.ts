@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { LANGUAGES } from './languages.js';
 import { ORDER_STATUSES } from './order-status.js';
 import { smsNumberFields, type SmsCountry } from './phone.js';
+import { emailInput } from './text.js';
 
 /**
  * Finding one's tickets with a code sent to the email or the mobile they bought with, apart from
@@ -16,11 +17,7 @@ export const LOOKUP_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const LOOKUP_CODE_LENGTH = 6;
 
 /** Exported because a privacy request proves an address the same way a ticket lookup does. */
-export const lookupEmailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .pipe(z.email('Enter an email address like you@example.com'));
+export const lookupEmailSchema = emailInput('Enter an email address like you@example.com');
 
 /** Letters and digits by email; digits alone by SMS, which a phone's keypad types (decision 455). */
 export const lookupCodeSchema = z

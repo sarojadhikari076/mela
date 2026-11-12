@@ -132,7 +132,7 @@ export const scanResultSchema = z.object({
   entryWindow: entryWindowViewSchema.nullable(),
 });
 
-export const checkinSearchQuerySchema = z.object({ q: z.string().trim().min(2).max(100) });
+export const checkinSearchQuerySchema = z.strictObject({ q: z.string().trim().min(2).max(100) });
 
 /** Enough to find someone and let them in, with no email, phone, address or money (doc 03). */
 export const checkinSearchSchema = z.object({
@@ -160,7 +160,7 @@ export const checkinStatsSchema = z.object({
 /** How much one sync may carry. A device sends again if it has more. */
 export const MAX_SYNC_SCANS = 500;
 
-export const manifestQuerySchema = z.object({
+export const manifestQuerySchema = z.strictObject({
   /** The `cursor` from the last manifest. Without it, everything comes. */
   since: z.iso.datetime().optional(),
 });

@@ -119,6 +119,9 @@
     "slugFormat": "Use lowercase letters, numbers and hyphens",
     "nameRequired": "Enter the name",
     "nepaliNameRequired": "Enter the Nepali name",
-    "countryCode": "Use a two-letter country code, such as NP"
+    "countryCode": "Use a two-letter country code, such as NP",
+    "refundNothing": "Choose at least one ticket or add-on to refund",
+    "singleLine": "Use one line of text",
+    "refundOnlyWhatItUses": "Send only what this kind of refund uses"
   }
 }

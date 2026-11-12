@@ -13,8 +13,9 @@ const single = (params: ListQuery) =>
   );
 
 /**
- * Reads a list's address against its API schema. A hand-edited or out-of-date value is dropped, so
- * the page falls back to its default for that one setting instead of an error.
+ * Reads a list's address against its API schema. A hand-edited or out-of-date value, and any
+ * parameter the schema doesn't know, is dropped, so the page falls back to its default for that one
+ * setting instead of an error.
  */
 export function readListParams<Schema extends z.ZodType<object>>(
   schema: Schema,
@@ -27,7 +28,13 @@ export function readListParams<Schema extends z.ZodType<object>>(
     return parsed.data;
   }
 
-  const refused = new Set(parsed.error.issues.map(({ path }) => path[0]));
+  // The query schemas are strict (decision 551), so an address with a parameter they don't know,
+  // such as `?order=` on a link to an order, is refused as a whole. Here it is only dropped.
+  const refused = new Set(
+    parsed.error.issues.flatMap((issue) =>
+      issue.code === 'unrecognized_keys' ? issue.keys : [issue.path[0]],
+    ),
+  );
 
   return schema.parse(
     Object.fromEntries(Object.entries(values).filter(([key]) => !refused.has(key))),

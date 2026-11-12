@@ -236,9 +236,6 @@ Decision 424 fixed the rest of this group. What it left:
 
 ### Contracts, emails, tooling and the docs themselves
 
-- **Inputs with no upper bound.** No email input has a maximum length, so up to the 1 MB body limit reaches the database and the mail provider; passwords on sign-in, the VAT number, the phone number and the timezone are unbounded before their own checks. Single-line names accept line breaks and other control characters, which go into email subjects, PDFs and CSV cells. One `emailInput` and one `singleLine` helper in `packages/contracts` would close both.
-- **Query schemas are `z.object`, so a misspelt filter is dropped in silence**: `…/orders/export?evnetId=…` exports every event's orders. Write bodies are `strictObject`; queries are not.
-- **A refund request can contradict itself**: `kind: 'FULL'` with an amount, or `'ITEMS'` naming nothing, passes the schema (`orders.ts`).
 - **Editing a buyer re-splits their name.** The order drawer receives `buyerName` only and splits it on the first space, so "Mary Jane" + "Watson" saves as "Mary" + "Jane Watson" when only the phone changed.
 - **A calendar file breaks on an emoji at column 74.** `calendar.ts` folds by UTF-16 unit, not octet, so a surrogate pair can be cut in two, which throws `URIError` in the storefront's order page. `DTSTAMP` is the event's start, not when the file was made.
 - **Email accent, danger and muted text keep their light colours in dark mode**, at 2.4:1 to 3.6:1 on the dark card (`blocks.tsx` `Eyebrow`, `FallbackLink`, the footer wordmark). Every email also links a Google Fonts stylesheet, which tells Google the reader's address in clients that fetch it, and the privacy page does not say so.

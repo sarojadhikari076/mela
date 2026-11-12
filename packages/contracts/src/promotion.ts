@@ -134,7 +134,7 @@ export const promoCodeSchema = z.object({
 
 export const promoCodeListSchema = pageSchema(promoCodeSchema);
 
-const promoCodeFiltersSchema = z.object({
+const promoCodeFiltersSchema = z.strictObject({
   q: searchTextSchema,
   state: z.enum(PROMO_STATES).optional(),
   batch: promoBatchNameSchema.optional(),

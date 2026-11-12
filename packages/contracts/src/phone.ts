@@ -7,11 +7,15 @@ import { z } from 'zod';
  */
 
 /** E.164 allows 15 digits, and the shortest real numbers have about 7. */
+/** Longer than any number with the punctuation people put in it, and nothing like a megabyte. */
+const PHONE_MAX_LENGTH = 40;
+
 const PHONE_PATTERN = /^\+?\d{7,15}$/;
 
 /** A phone number as typed, less the spaces, dashes and brackets people put in. */
 export const phoneSchema = z
   .string()
+  .max(PHONE_MAX_LENGTH, `Use ${String(PHONE_MAX_LENGTH)} characters or fewer`)
   .transform((phone) => phone.replace(/[\s().-]/g, ''))
   .pipe(z.string().regex(PHONE_PATTERN, 'Enter a phone number, like 07700 900123'));
 

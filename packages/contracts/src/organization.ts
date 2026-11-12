@@ -5,6 +5,7 @@ import { SUPPORTED_CURRENCIES } from './currency.js';
 import { featureMapSchema } from './features.js';
 import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema } from './pagination.js';
+import { emailInput, singleLine } from './text.js';
 
 /** The organization roles from docs/03-product-requirements.md. */
 export const ORGANIZATION_ROLES = [
@@ -53,11 +54,7 @@ export const ORGANIZATION_SLUG_MAX_LENGTH = 60;
 const organizationCurrencySchema = z.enum(SUPPORTED_CURRENCIES, { error: 'Choose a currency' });
 
 export const createOrganizationSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Enter your organisation name')
-    .max(ORGANIZATION_NAME_MAX_LENGTH, `Use ${ORGANIZATION_NAME_MAX_LENGTH} characters or fewer`),
+  name: singleLine(ORGANIZATION_NAME_MAX_LENGTH).min(1, 'Enter your organisation name'),
   slug: z
     .string()
     .min(ORGANIZATION_SLUG_MIN_LENGTH, `Use at least ${ORGANIZATION_SLUG_MIN_LENGTH} characters`)
@@ -137,7 +134,7 @@ export const invitableRoleSchema = z.enum(INVITABLE_ROLES);
 export const INVITATION_STATES = ['PENDING', 'EXPIRED', 'REVOKED', 'ACCEPTED'] as const;
 
 export const inviteMemberSchema = z.strictObject({
-  email: z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address')),
+  email: emailInput(),
   role: invitableRoleSchema,
 });
 
@@ -172,6 +169,9 @@ export const invitationPreviewSchema = z.object({
 export const VAT_RATES_BP = [2000, 1300, 500, 0] as const;
 
 export type VatRateBp = (typeof VAT_RATES_BP)[number];
+
+/** A GB number is 14 characters, and people type spaces in it. */
+const VAT_NUMBER_MAX_LENGTH = 30;
 
 const compact = (value: string) => value.toUpperCase().replace(/[\s.-]/g, '');
 
@@ -219,6 +219,7 @@ export function taxRulesFor(currency: string): TaxRules {
 /** A UK VAT number, as the form for a pound organisation takes it. */
 export const vatNumberSchema = z
   .string()
+  .max(VAT_NUMBER_MAX_LENGTH, `Use ${String(VAT_NUMBER_MAX_LENGTH)} characters or fewer`)
   .overwrite(UK_TAX.normalise)
   .regex(UK_TAX.pattern, UK_TAX.message);
 
@@ -234,7 +235,7 @@ const onlyIfRegistered = {
  */
 export const vatSettingsSchema = z
   .strictObject({
-    vatNumber: orNull(z.string().trim().min(1).max(20)),
+    vatNumber: orNull(z.string().trim().min(1).max(VAT_NUMBER_MAX_LENGTH)),
     vatRateBp: z.literal(VAT_RATES_BP),
   })
   .refine(({ vatNumber, vatRateBp }) => vatNumber !== null || vatRateBp === 0, onlyIfRegistered);
@@ -245,7 +246,13 @@ export function vatSettingsFor(currency: string) {
 
   return z
     .strictObject({
-      vatNumber: orNull(z.string().overwrite(rules.normalise).regex(rules.pattern, rules.message)),
+      vatNumber: orNull(
+        z
+          .string()
+          .max(VAT_NUMBER_MAX_LENGTH, `Use ${String(VAT_NUMBER_MAX_LENGTH)} characters or fewer`)
+          .overwrite(rules.normalise)
+          .regex(rules.pattern, rules.message),
+      ),
       vatRateBp: z.literal(rules.ratesBp),
     })
     .refine(({ vatNumber, vatRateBp }) => vatNumber !== null || vatRateBp === 0, onlyIfRegistered);

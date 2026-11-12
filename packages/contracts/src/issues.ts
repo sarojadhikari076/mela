@@ -4,6 +4,7 @@ import { LANGUAGES } from './languages.js';
 import { orNull } from './nullable.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 import { phoneSchema } from './phone.js';
+import { emailInput, singleLine } from './text.js';
 
 /**
  * Attendee reports about one event: lost and found, safety and other problems. See doc 06,
@@ -93,16 +94,8 @@ export const reportIssueSchema = z.strictObject({
   location: shortText.default(''),
   /** In their own words, such as "around 9pm on Saturday". */
   when: shortText.default(''),
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Enter your name')
-    .max(ISSUE_NAME_MAX, `Use ${String(ISSUE_NAME_MAX)} characters or fewer`),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.email('Enter an email address, like you@example.com')),
+  name: singleLine(ISSUE_NAME_MAX).min(1, 'Enter your name'),
+  email: emailInput('Enter an email address, like you@example.com'),
   phone: z.union([z.literal(''), phoneSchema]).default(''),
   /** The page's, which every email about the report is written in (decision 441). */
   language: z.enum(LANGUAGES).optional(),

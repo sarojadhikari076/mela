@@ -4,6 +4,7 @@ import { moneySchema } from './catalog.js';
 import { LANGUAGES } from './languages.js';
 import { DOOR_PAYMENTS } from './orders.js';
 import { phoneSchema, SMS_COUNTRY_CODES } from './phone.js';
+import { optionalEmailInput, singleLine } from './text.js';
 
 /**
  * Selling at the gate, at a counter and through outlets and agents (doc 07, "Box office",
@@ -42,19 +43,14 @@ export const boxOfficeEventSchema = z.object({
 
 export const boxOfficeEventListSchema = z.object({ items: z.array(boxOfficeEventSchema) });
 
-const buyerNameSchema = z.string().trim().max(100);
+const buyerNameSchema = singleLine(100);
 
 /** Who bought it, all optional: a queue at the gate can't wait for a form. */
 export const boxOfficeBuyerSchema = z.strictObject({
   firstName: buyerNameSchema.default(''),
   lastName: buyerNameSchema.default(''),
   /** Emails the tickets as well. */
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.union([z.literal(''), z.email('Enter an email address like you@example.com')]))
-    .default(''),
+  email: optionalEmailInput('Enter an email address like you@example.com').default(''),
   /** Texts the tickets as well, to a mobile in a country Mela texts (decision 458). */
   phone: z.union([z.literal(''), phoneSchema]).default(''),
   phoneCountry: z.enum(SMS_COUNTRY_CODES).optional(),

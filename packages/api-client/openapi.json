@@ -17549,7 +17549,8 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "role": {
             "type": "string",
@@ -18435,7 +18436,7 @@
           "vatNumber": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 20,
+            "maxLength": 30,
             "nullable": true
           },
           "vatRateBp": {
@@ -18460,7 +18461,7 @@
           "vatNumber": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 20,
+            "maxLength": 30,
             "nullable": true
           },
           "vatRateBp": {
@@ -20447,7 +20448,8 @@
             "maxLength": 100
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "phone": {
             "anyOf": [
@@ -20456,7 +20458,8 @@
                 "const": ""
               },
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 40
               }
             ]
           },
@@ -21439,7 +21442,8 @@
             "maxLength": 200
           },
           "timezone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 64
           },
           "minimumAge": {
             "type": "integer",
@@ -27222,7 +27226,8 @@
             "maxLength": 100
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "phone": {
             "anyOf": [
@@ -27231,7 +27236,8 @@
                 "const": ""
               },
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 40
               }
             ]
           },
@@ -28488,7 +28494,8 @@
             "maxLength": 100
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           }
         },
         "required": [
@@ -28501,10 +28508,12 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 40
           },
           "country": {
             "type": "string",
@@ -28532,10 +28541,12 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 40
           },
           "country": {
             "type": "string",
@@ -29868,10 +29879,12 @@
             "maxLength": 100
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 40
           },
           "phoneCountry": {
             "type": "string",
@@ -30222,7 +30235,8 @@
                   "maxLength": 100
                 },
                 "email": {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 254
                 },
                 "sendTicket": {
                   "type": "boolean"
@@ -30273,7 +30287,8 @@
         "type": "object",
         "properties": {
           "phone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 40
           },
           "country": {
             "type": "string",
@@ -30433,10 +30448,12 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 40
           },
           "country": {
             "type": "string",
@@ -30472,10 +30489,12 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "phone": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 40
           },
           "country": {
             "type": "string",
@@ -31089,7 +31108,8 @@
               },
               "email": {
                 "default": "",
-                "type": "string"
+                "type": "string",
+                "maxLength": 254
               },
               "phone": {
                 "anyOf": [
@@ -31098,7 +31118,8 @@
                     "const": ""
                   },
                   {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 40
                   }
                 ]
               },
@@ -32664,7 +32685,8 @@
             "maxLength": 100
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "note": {
             "type": "string",
@@ -33030,7 +33052,8 @@
             "maxLength": 100
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "note": {
             "type": "string",

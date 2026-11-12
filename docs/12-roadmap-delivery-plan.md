@@ -293,7 +293,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
 
 **D, gaps and currencies (decisions 550-579)**
 
-- [ ] D1: bounded, single-line inputs in `packages/contracts`, strict query schemas, a refund
+- [x] D1: bounded, single-line inputs in `packages/contracts`, strict query schemas, a refund
   request that can't contradict itself
 - [ ] D2: doc 20's bugs: the event's minimum age, the buyer name split, calendar folding, email
   suggestions, server field errors on forms, input lost before hydration, email dark mode

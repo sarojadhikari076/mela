@@ -38,7 +38,7 @@ class IssueDetailDto extends createZodDto(issueDetailSchema) {}
 class IssueListDto extends createZodDto(issueListSchema) {}
 class IssueCountsDto extends createZodDto(issueCountsSchema) {}
 class ListIssuesQueryDto extends createZodDto(listIssuesQuerySchema) {}
-class IssueCountsQueryDto extends createZodDto(z.object({ eventId: z.uuid().optional() })) {}
+class IssueCountsQueryDto extends createZodDto(z.strictObject({ eventId: z.uuid().optional() })) {}
 class UpdateIssueDto extends createZodDto(updateIssueSchema) {}
 class IssueMessageInputDto extends createZodDto(issueMessageInputSchema) {}
 class LogIssueDto extends createZodDto(logIssueSchema) {}

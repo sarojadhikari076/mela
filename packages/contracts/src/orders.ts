@@ -16,6 +16,7 @@ import { ORDER_STATUSES } from './order-status.js';
 import { pageQuerySchema, pageSchema, searchTextSchema, sortQuery } from './pagination.js';
 import { paymentSummarySchema } from './payments.js';
 import { phoneSchema } from './phone.js';
+import { optionalEmailInput, singleLine } from './text.js';
 
 /**
  * A guest is an order nobody paid for, so it never counts as a sale (doc 14). A box office order
@@ -110,6 +111,10 @@ export const refundSchema = z.object({
 /** Chosen twice is counted twice, and what is counted here is money. See `refund-quote.ts`. */
 const isDistinct = (values: string[]) => new Set(values).size === values.length;
 
+const AMOUNT_NEEDED = 'Enter an amount to refund';
+const NAMES_NOTHING = 'Choose at least one ticket or add-on to refund';
+const NOT_FOR_THIS_KIND = 'Send only what this kind of refund uses';
+
 const refundSelectionShape = z.strictObject({
   /** Everything left, chosen tickets and add-ons, or money only with the tickets left valid. */
   kind: z.enum(REFUND_KINDS),
@@ -133,16 +138,51 @@ const refundSelectionShape = z.strictObject({
   amountMinor: z.number().int().min(1).optional(),
 });
 
-const AMOUNT_NEEDED = {
-  path: ['amountMinor'],
-  message: 'Enter an amount to refund',
-};
-type HasAmountArgs = { kind: string; amountMinor?: number | undefined };
+type RefundSelectionFields = z.output<typeof refundSelectionShape>;
 
-const hasAmount = ({ kind, amountMinor }: HasAmountArgs) =>
-  kind !== 'AMOUNT' || amountMinor !== undefined;
+/**
+ * What each `kind` may say (decision 552), so a request can't contradict itself: `FULL` is
+ * everything left and names no tickets, add-ons or amount; `ITEMS` names at least one ticket or
+ * add-on and no amount; `AMOUNT` is money only, with an amount and nothing else to choose.
+ *
+ * One object with these rules, not a union of three objects: nestjs-zod's DTO classes extend the
+ * schema's type, which a union can't be, and the OpenAPI document stays one shape for the generated
+ * client.
+ */
+function refundKindRules(selection: RefundSelectionFields, context: z.RefinementCtx) {
+  const { kind, ticketIds, items, includeFees, returnToSale, amountMinor } = selection;
+  const namesTickets = ticketIds.length + items.length > 0;
 
-export const refundSelectionSchema = refundSelectionShape.refine(hasAmount, AMOUNT_NEEDED);
+  if (kind === 'ITEMS') {
+    if (!namesTickets) {
+      context.addIssue({ code: 'custom', path: ['ticketIds'], message: NAMES_NOTHING });
+    }
+
+    if (amountMinor !== undefined) {
+      context.addIssue({ code: 'custom', path: ['amountMinor'], message: NOT_FOR_THIS_KIND });
+    }
+
+    return;
+  }
+
+  if (kind === 'AMOUNT') {
+    if (amountMinor === undefined) {
+      context.addIssue({ code: 'custom', path: ['amountMinor'], message: AMOUNT_NEEDED });
+    }
+
+    if (namesTickets || includeFees || returnToSale) {
+      context.addIssue({ code: 'custom', path: ['kind'], message: NOT_FOR_THIS_KIND });
+    }
+
+    return;
+  }
+
+  if (namesTickets || amountMinor !== undefined) {
+    context.addIssue({ code: 'custom', path: ['kind'], message: NOT_FOR_THIS_KIND });
+  }
+}
+
+export const refundSelectionSchema = refundSelectionShape.superRefine(refundKindRules);
 
 export const createRefundSchema = refundSelectionShape
   .extend({
@@ -152,7 +192,7 @@ export const createRefundSchema = refundSelectionShape
     /** Doc 07: a ticket that's been used can only be refunded on purpose. */
     overrideScanned: z.boolean().default(false),
   })
-  .refine(hasAmount, AMOUNT_NEEDED);
+  .superRefine(refundKindRules);
 
 /** What a choice would give back, before anyone commits to it. */
 export const refundQuoteSchema = z.object({ amount: moneySchema, maximum: moneySchema });
@@ -325,18 +365,14 @@ export const orderDetailSchema = orderSummarySchema.extend({
  */
 export const updateOrderBuyerSchema = z
   .strictObject({
-    firstName: z.string().trim().min(1, 'Enter a first name').max(BUYER_NAME_MAX_LENGTH),
-    lastName: z.string().trim().min(1, 'Enter a last name').max(BUYER_NAME_MAX_LENGTH),
-    email: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .pipe(z.union([z.literal(''), z.email('Enter an email address like you@example.com')])),
+    firstName: singleLine(BUYER_NAME_MAX_LENGTH).min(1, 'Enter a first name'),
+    lastName: singleLine(BUYER_NAME_MAX_LENGTH).min(1, 'Enter a last name'),
+    email: optionalEmailInput('Enter an email address like you@example.com'),
     phone: z.union([z.literal(''), phoneSchema]),
-    addressLine1: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
-    addressLine2: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
-    city: z.string().trim().max(ADDRESS_LINE_MAX_LENGTH),
-    postcode: z.string().trim().toUpperCase().max(POSTCODE_MAX_LENGTH),
+    addressLine1: singleLine(ADDRESS_LINE_MAX_LENGTH),
+    addressLine2: singleLine(ADDRESS_LINE_MAX_LENGTH),
+    city: singleLine(ADDRESS_LINE_MAX_LENGTH),
+    postcode: singleLine(POSTCODE_MAX_LENGTH).toUpperCase(),
     country: z.union([z.literal(''), z.enum(COUNTRY_CODES)]),
   })
   .refine(
@@ -346,7 +382,7 @@ export const updateOrderBuyerSchema = z
   );
 
 /** A download is the whole filtered set, so it takes the list's filters and no paging. */
-export const exportOrdersQuerySchema = z.object({
+export const exportOrdersQuerySchema = z.strictObject({
   q: searchTextSchema,
   status: z.enum(ORDER_STATUSES).optional(),
   eventId: z.uuid().optional(),

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { emailInput, singleLine } from './text.js';
+
 /** Better Auth serves its own routes here, on the API. See docs/08-api-design.md. */
 export const AUTH_BASE_PATH = '/v1/auth';
 
@@ -7,24 +9,26 @@ export const NAME_MAX_LENGTH = 100;
 export const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
 
-const emailSchema = z.email('Enter a valid email address');
+const emailSchema = emailInput();
 
 const newPasswordSchema = z
   .string()
   .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters`)
   .max(PASSWORD_MAX_LENGTH, `Use ${PASSWORD_MAX_LENGTH} characters or fewer`);
 
+/** Sign-in takes whatever length an old password was, up to the longest one can now be. */
+const existingPasswordSchema = z
+  .string()
+  .min(1, 'Enter your password')
+  .max(PASSWORD_MAX_LENGTH, `Use ${PASSWORD_MAX_LENGTH} characters or fewer`);
+
 export const signInSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, 'Enter your password'),
+  password: existingPasswordSchema,
 });
 
 export const signUpSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Enter your name')
-    .max(NAME_MAX_LENGTH, `Use ${NAME_MAX_LENGTH} characters or fewer`),
+  name: singleLine(NAME_MAX_LENGTH).min(1, 'Enter your name'),
   email: emailSchema,
   password: newPasswordSchema,
 });
@@ -41,7 +45,7 @@ export const resetPasswordSchema = z
 /** What Security's form checks. The API checks the same rules on `/change-password`. */
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Enter your current password'),
+    currentPassword: existingPasswordSchema.min(1, 'Enter your current password'),
     password: newPasswordSchema,
     confirmPassword: z.string(),
   })
@@ -57,7 +61,7 @@ export const changePasswordSchema = z
 /** The body Better Auth's `/change-password` takes, as the API checks it. */
 export const changePasswordRequestSchema = z
   .object({
-    currentPassword: z.string().min(1),
+    currentPassword: existingPasswordSchema,
     newPassword: newPasswordSchema,
   })
   .refine(({ newPassword, currentPassword }) => newPassword !== currentPassword, {
@@ -101,7 +105,7 @@ export const backupCodeSchema = z.object({
 });
 
 export const confirmPasswordSchema = z.object({
-  password: z.string().min(1, 'Enter your password'),
+  password: existingPasswordSchema,
 });
 
 export type TotpCodeInput = z.input<typeof totpCodeSchema>;
