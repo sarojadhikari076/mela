@@ -5,6 +5,7 @@ import {
   type OrganizationRole,
 } from '@mela/contracts';
 import {
+  renderPayoutCheckEmail,
   renderPayoutsChangedEmail,
   renderPublishFailedEmail,
   renderRefundsOwedEmail,
@@ -49,6 +50,7 @@ function isReadinessCheck(item: string): item is EventReadinessCheck {
 const RECIPIENTS: Record<TeamNotice['kind'], readonly OrganizationRole[]> = {
   PUBLISH_FAILED: ['owner', 'admin', 'event_manager'],
   PAYOUTS_CHANGED: ['owner', 'finance'],
+  PAYOUT_CHECK_DECIDED: ['owner', 'finance'],
   // Decision 199: the roles that can move money, because only they can press Refund everyone.
   REFUNDS_OWED: ['owner', 'admin', 'finance'],
   // Decision 268: the people who run events, because safety can't wait for the inbox.
@@ -161,6 +163,19 @@ export class TeamNoticesHandler implements OnModuleInit {
             orders: notice.orders,
             amount: formatMoney({ amountMinor: notice.amountMinor, currency: notice.currency }),
             url: this.link(notice, `/events/${notice.eventSlug}`),
+          })),
+        };
+      case 'PAYOUT_CHECK_DECIDED':
+        return {
+          tag: 'payout-check',
+          ...(await renderPayoutCheckEmail({
+            site,
+            language,
+            name,
+            organizationName,
+            decision: notice.decision,
+            note: notice.note,
+            url: this.link(notice, '/settings?tab=payouts'),
           })),
         };
       case 'PAYOUTS_CHANGED':

@@ -95,6 +95,13 @@
     "note": "Write a note",
     "reason": "Say why, in at least {count, number, count} characters",
     "phoneCode": "Enter the 6-digit code",
-    "eachTicketOnce": "Name each ticket once"
+    "eachTicketOnce": "Name each ticket once",
+    "organiserNote": "Say what the organiser needs to do, in at least {count, number, count} characters",
+    "fileOfMegabytes": "Send a file of {count, number, count} MB or less",
+    "fileTypeDocument": "Send a JPEG, PNG or PDF",
+    "fileName": "Name the file",
+    "oneLine": "Use a single line, without special characters",
+    "accountNumber": "Use the account number as your bank writes it, {min, number, count} to {max, number, count} characters",
+    "pan": "A PAN is nine digits"
   }
 }

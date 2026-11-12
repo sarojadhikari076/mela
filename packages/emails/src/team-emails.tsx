@@ -230,4 +230,8 @@ export function renderRefundsOwedEmail({
   );
 }
 
-export { renderPayoutsChangedEmail, type PayoutState } from './payout-emails.js';
+export {
+  renderPayoutCheckEmail,
+  renderPayoutsChangedEmail,
+  type PayoutState,
+} from './payout-emails.js';

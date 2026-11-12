@@ -716,7 +716,9 @@
       "ORGANIZATION_CURRENCY_CHANGED": "Changed the currency for new events from {from} to {to}",
       "VAT_SETTINGS_CHANGED": "Changed the VAT settings from {from} to {to}",
       "PAYOUTS_CONNECTED": "Started connecting Stripe for {target}",
-      "PAYOUTS_STATUS_CHANGED": "Payouts for {target} changed from {from} to {to}"
+      "PAYOUTS_STATUS_CHANGED": "Payouts for {target} changed from {from} to {to}",
+      "PAYOUT_DETAILS_CHANGED": "Changed the identity and bank details{account, select, other { (account {account})} none {}}",
+      "PAYOUT_CHECK_SUBMITTED": "Sent the identity check to Mela"
     }
   },
   "boxOffice": {

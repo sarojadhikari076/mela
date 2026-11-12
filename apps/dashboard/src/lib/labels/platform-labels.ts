@@ -6,9 +6,12 @@ import {
   Persons,
   Receipt,
   Server,
+  ShieldCheck,
 } from '@gravity-ui/icons';
 import type {
   EventDiscovery,
+  OrganizerCheckStatus,
+  VerificationDocumentKind,
   PayoutStatus,
   PlatformAction,
   PlatformAttentionKind,
@@ -24,6 +27,7 @@ export const PLATFORM_NAV: { href: Route; label: string; icon: NavIcon; isExact?
   { href: '/platform/organizations', label: 'Organisations', icon: Briefcase },
   { href: '/platform/events', label: 'Events', icon: Calendar },
   { href: '/platform/users', label: 'People', icon: Persons },
+  { href: '/platform/checks', label: 'Organiser checks', icon: ShieldCheck },
   { href: '/platform/orders', label: 'Orders', icon: Receipt },
   { href: '/platform/audit-log', label: 'Platform log', icon: ClockArrowRotateLeft },
   { href: '/platform/system', label: 'System', icon: Server },
@@ -72,6 +76,33 @@ export const PLATFORM_ACTION_LABELS: Record<PlatformAction, string> = {
   USER_TWO_FACTOR_RESET: 'Reset two-step verification for',
   USER_PLATFORM_ROLE_CHANGED: 'Changed platform access for',
   QUEUE_FAILURES_RETRIED: 'Retried failed jobs in',
+  ORGANIZER_CHECK_APPROVED: 'Approved the identity check of',
+  ORGANIZER_CHECK_CHANGES_REQUESTED: 'Asked for changes to the identity check of',
+  ORGANIZER_CHECK_REJECTED: 'Refused the identity check of',
+  ORGANIZER_ACCOUNT_REVEALED: 'Opened the bank account number of',
+};
+
+export const CHECK_STATUS_LABELS: Record<OrganizerCheckStatus, string> = {
+  DRAFT: 'Not sent',
+  SUBMITTED: 'Waiting',
+  CHANGES_REQUESTED: 'Changes asked for',
+  APPROVED: 'Approved',
+  REJECTED: 'Refused',
+};
+
+export const CHECK_STATUS_COLORS: Record<OrganizerCheckStatus, ChipColor> = {
+  DRAFT: 'default',
+  SUBMITTED: 'warning',
+  CHANGES_REQUESTED: 'accent',
+  APPROVED: 'success',
+  REJECTED: 'danger',
+};
+
+export const CHECK_DOCUMENT_LABELS: Record<VerificationDocumentKind, string> = {
+  IDENTITY: 'Citizenship certificate or passport',
+  COMPANY_REGISTRATION: 'Company registration certificate',
+  PAN_CERTIFICATE: 'PAN certificate',
+  BANK_PROOF: 'Cheque or bank statement',
 };
 
 export const ATTENTION: Record<

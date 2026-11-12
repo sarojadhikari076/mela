@@ -306,6 +306,21 @@ Decision 463. For the owner, admins and finance (`read PayoutAccount`):
 /v1/organizations/:orgId/ledger/export?currency=         GET, CSV of the whole statement, oldest first
 ```
 
+### Organiser checks
+
+Decision 464. The owner writes (`write PayoutAccount`); admins and finance read:
+
+```
+/v1/organizations/:orgId/payout-check                          GET; PUT (If-Match, 0 for none) the details, never sent back with the account number
+/v1/organizations/:orgId/payout-check/documents                POST { kind, fileName, contentType, sizeBytes }: a signed upload link
+/v1/organizations/:orgId/payout-check/documents/:id/confirm    POST, once the file is in storage
+/v1/organizations/:orgId/payout-check/submit                   POST, refused ORGANIZER_CHECK_INCOMPLETE (422) with meta.missing
+/v1/platform/organizer-checks?status=&page=                    GET, staff's queue, waiting first
+/v1/platform/organizer-checks/:id                           GET, with each document behind a five-minute link
+/v1/platform/organizer-checks/:id/reveal-account            POST, ADMIN, logged
+/v1/platform/organizer-checks/:id/decision                  POST { decision, note }, ADMIN; a note of 10+ characters to refuse or ask for changes
+```
+
 ### Live updates
 
 ```

@@ -231,6 +231,9 @@ const DESCRIBE: Record<AuditAction, Describe> = {
     t('action.VAT_SETTINGS_CHANGED', { from: vatName(before, t), to: vatName(after, t) }),
   PAYOUTS_CONNECTED: ({ targetLabel }, { t }) =>
     t('action.PAYOUTS_CONNECTED', { target: targetLabel }),
+  PAYOUT_DETAILS_CHANGED: ({ after }, { t }) =>
+    t('action.PAYOUT_DETAILS_CHANGED', { account: after?.account ?? '' }),
+  PAYOUT_CHECK_SUBMITTED: (_entry, { t }) => t('action.PAYOUT_CHECK_SUBMITTED'),
   PAYOUTS_STATUS_CHANGED: ({ targetLabel, before, after }, { t }) =>
     t('action.PAYOUTS_STATUS_CHANGED', {
       target: targetLabel,

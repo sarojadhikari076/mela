@@ -2,10 +2,12 @@ import {
   getApiClient,
   getLedgerStatement as fetchLedgerStatement,
   getLedgerSummary as fetchLedgerSummary,
+  getOrganizerCheck as fetchOrganizerCheck,
 } from '@mela/api-client';
 import {
   ledgerStatementSchema,
   ledgerSummarySchema,
+  organizerCheckSchema,
   type LedgerStatementQuery,
 } from '@mela/contracts';
 
@@ -28,4 +30,11 @@ export async function getLedgerStatement(organizationId: string, query: LedgerSt
 
   // The generated client types a plain nullable string as unknown.
   return statement && ledgerStatementSchema.parse(statement);
+}
+
+/** Null for a role that may not read the organisation's payout details (decision 464). */
+export async function getOrganizerCheck(organizationId: string) {
+  const check = await fetchOrganizerCheck(getApiClient(), await getCookie(), organizationId);
+
+  return check && organizerCheckSchema.parse(check);
 }

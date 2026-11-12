@@ -80,3 +80,69 @@ export function renderPayoutsChangedEmail({
     />,
   );
 }
+
+type RenderPayoutCheckEmailArgs = {
+  site: EmailSite;
+  language: Language;
+  name: string;
+  organizationName: string;
+  decision: 'APPROVE' | 'REQUEST_CHANGES' | 'REJECT';
+  /** What staff wrote. Shown as it was written, in whatever language they wrote it. */
+  note: string;
+  /** Settings' Payouts tab, in this organisation. */
+  url: string;
+};
+
+const CHECK_TONES: Record<RenderPayoutCheckEmailArgs['decision'], NoticeTone> = {
+  APPROVE: 'success',
+  REQUEST_CHANGES: 'warning',
+  REJECT: 'danger',
+};
+
+/** To the owner and finance, when Mela decides the organisation's identity check (decision 464). */
+export function renderPayoutCheckEmail({
+  site,
+  language,
+  name,
+  organizationName: organisation,
+  decision,
+  note,
+  url,
+}: RenderPayoutCheckEmailArgs): Promise<RenderedEmail> {
+  const t = translatorFor(language);
+  const words = { name, organisation };
+  const callout =
+    decision === 'APPROVE'
+      ? { tone: CHECK_TONES[decision], body: t('payoutCheck.APPROVE.calloutBody') }
+      : {
+          tone: CHECK_TONES[decision],
+          title: t(`payoutCheck.${decision}.calloutTitle`),
+          body: note,
+        };
+
+  return renderEmailIn(
+    language,
+    t(`payoutCheck.${decision}.subject`, words),
+    <NoticeEmail
+      action={{
+        label:
+          decision === 'REQUEST_CHANGES'
+            ? t('payoutCheck.REQUEST_CHANGES.action')
+            : t('payoutCheck.open'),
+        url,
+      }}
+      audience="organiser"
+      callout={callout}
+      details={[{ label: t('team.organisation'), value: organisation }]}
+      eyebrow={t('payoutCheck.eyebrow')}
+      footer={t('payoutCheck.footer', { organisation })}
+      heading={t(`payoutCheck.${decision}.heading`)}
+      paragraphs={[t(`payoutCheck.${decision}.body`, words)]}
+      preview={t('payoutCheck.preview', {
+        organisation,
+        state: t(`payoutCheck.states.${decision}`),
+      })}
+      site={site}
+    />,
+  );
+}

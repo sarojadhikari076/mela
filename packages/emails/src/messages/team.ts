@@ -202,6 +202,36 @@ export const teamEn = {
       preview: '{event} was cancelled. {amount} is owed to buyers.',
     },
   },
+  payoutCheck: {
+    eyebrow: 'Identity check',
+    open: 'Open the check',
+    footer: 'Sent to the owner and finance at {organisation} when Mela reviews its identity check.',
+    preview: 'Your identity check for {organisation}: {state}.',
+    states: {
+      APPROVE: 'approved',
+      REQUEST_CHANGES: 'changes needed',
+      REJECT: 'refused',
+    },
+    APPROVE: {
+      subject: 'Mela has approved {organisation} for payouts',
+      heading: 'You can be paid out',
+      body: 'Hi {name}, Mela has checked who {organisation} is and the bank account it gave. Rupees Mela collects for you can now be paid out to that account.',
+      calloutBody: 'Changing these details later pauses payouts until Mela checks them again.',
+    },
+    REQUEST_CHANGES: {
+      subject: 'Mela needs a change to {organisation}’s identity check',
+      heading: 'One more thing before Mela can pay you',
+      body: 'Hi {name}, Mela looked at the identity check for {organisation} and needs something changed before it can approve it.',
+      calloutTitle: 'What Mela asked for',
+      action: 'Change and send again',
+    },
+    REJECT: {
+      subject: 'Mela could not approve {organisation} for payouts',
+      heading: 'Your identity check was refused',
+      body: 'Hi {name}, Mela could not approve the identity check for {organisation}, so it can’t pay out to the account given. Reply to this email if you think this is wrong.',
+      calloutTitle: 'Why',
+    },
+  },
   payouts: {
     eyebrow: 'Payouts',
     open: 'Open Payouts',

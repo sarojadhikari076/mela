@@ -716,7 +716,9 @@
       "ORGANIZATION_CURRENCY_CHANGED": "नयाँ कार्यक्रमको मुद्रा {from} बाट {to} मा परिवर्तन गरियो",
       "VAT_SETTINGS_CHANGED": "VAT सेटिङ {from} बाट {to} मा परिवर्तन गरियो",
       "PAYOUTS_CONNECTED": "{target} का लागि Stripe जोड्न सुरु गरियो",
-      "PAYOUTS_STATUS_CHANGED": "{target} को रकम प्राप्ति {from} बाट {to} मा परिवर्तन भयो"
+      "PAYOUTS_STATUS_CHANGED": "{target} को रकम प्राप्ति {from} बाट {to} मा परिवर्तन भयो",
+      "PAYOUT_DETAILS_CHANGED": "पहिचान र बैंक विवरण बदलियो{account, select, other { (खाता {account})} none {}}",
+      "PAYOUT_CHECK_SUBMITTED": "पहिचान जाँच Mela लाई पठाइयो"
     }
   },
   "boxOffice": {

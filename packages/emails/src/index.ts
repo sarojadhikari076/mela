@@ -42,6 +42,7 @@ export {
 } from './platform-emails.js';
 export {
   renderInvitationEmail,
+  renderPayoutCheckEmail,
   renderPayoutsChangedEmail,
   renderRefundsOwedEmail,
   renderPublishFailedEmail,

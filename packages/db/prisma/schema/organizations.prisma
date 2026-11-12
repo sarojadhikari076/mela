@@ -43,6 +43,7 @@ model Organization {
   events         Event[]
   paymentAccount PaymentAccount?
   ledgerEntries  LedgerEntry[]
+  verification   OrganizerVerification?
 
   @@map("organization")
 }

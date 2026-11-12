@@ -80,6 +80,22 @@ export class ObjectStorage {
     );
   }
 
+  /**
+   * A link that reads one private upload for `seconds`, opening in the browser under its own name,
+   * for staff looking at an organiser's documents (decision 464). Nothing else is ever read back.
+   */
+  presignDownload(key: string, fileName: string, seconds: number): Promise<string> {
+    return getSignedUrl(
+      this.client,
+      new GetObjectCommand({
+        Bucket: this.uploadsBucket,
+        Key: key,
+        ResponseContentDisposition: `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+      }),
+      { expiresIn: seconds },
+    );
+  }
+
   async uploadSize(key: string): Promise<number | null> {
     try {
       const { ContentLength } = await this.client.send(

@@ -205,6 +205,36 @@ export const teamNe: Translation<typeof teamEn> = {
       preview: '{event} रद्द भयो। किन्नेहरूलाई {amount} तिर्नुपर्छ।',
     },
   },
+  payoutCheck: {
+    eyebrow: 'पहिचान जाँच',
+    open: 'जाँच खोल्नुहोस्',
+    footer: '{organisation} को पहिचान जाँच Mela ले हेरेपछि मालिक र वित्त टोलीलाई पठाइएको।',
+    preview: '{organisation} को पहिचान जाँच: {state}।',
+    states: {
+      APPROVE: 'स्वीकृत',
+      REQUEST_CHANGES: 'परिवर्तन चाहिन्छ',
+      REJECT: 'अस्वीकृत',
+    },
+    APPROVE: {
+      subject: 'Mela ले {organisation} लाई भुक्तानीका लागि स्वीकृत गर्‍यो',
+      heading: 'अब भुक्तानी पाउन सक्नुहुन्छ',
+      body: 'नमस्ते {name}, Mela ले {organisation} को पहिचान र दिइएको बैंक खाता जाँच्यो। Mela ले तपाईंका लागि उठाएको रुपैयाँ अब त्यही खातामा भुक्तानी हुन सक्छ।',
+      calloutBody: 'पछि यी विवरण बदलेमा Mela ले फेरि नजाँचेसम्म भुक्तानी रोकिन्छ।',
+    },
+    REQUEST_CHANGES: {
+      subject: '{organisation} को पहिचान जाँचमा Mela लाई परिवर्तन चाहिन्छ',
+      heading: 'भुक्तानीअघि अझै एउटा कुरा',
+      body: 'नमस्ते {name}, Mela ले {organisation} को पहिचान जाँच हेर्‍यो र स्वीकृत गर्नुअघि केही परिवर्तन चाहिन्छ।',
+      calloutTitle: 'Mela ले मागेको कुरा',
+      action: 'बदलेर फेरि पठाउनुहोस्',
+    },
+    REJECT: {
+      subject: 'Mela ले {organisation} लाई भुक्तानीका लागि स्वीकृत गर्न सकेन',
+      heading: 'तपाईंको पहिचान जाँच अस्वीकृत भयो',
+      body: 'नमस्ते {name}, Mela ले {organisation} को पहिचान जाँच स्वीकृत गर्न सकेन, त्यसैले दिइएको खातामा भुक्तानी गर्न सक्दैन। यो गलत हो जस्तो लागे यही इमेलमा जवाफ दिनुहोस्।',
+      calloutTitle: 'कारण',
+    },
+  },
   payouts: {
     eyebrow: 'रकम प्राप्ति',
     open: 'रकम प्राप्ति खोल्नुहोस्',

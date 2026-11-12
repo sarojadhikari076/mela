@@ -62,7 +62,7 @@ const MODULE_TABLES: Record<string, readonly string[]> = {
   orders: ['Order', 'OrderAnswer', 'OrderEvent', 'OrderItem'],
   organizations: ['EventStaff', 'Invitation', 'Member', 'Organization'],
   payments: ['PaymentAccount', 'WebhookEvent'],
-  payouts: ['LedgerEntry'],
+  payouts: ['LedgerEntry', 'OrganizerVerification', 'VerificationDocument'],
   'platform-admin': ['PlatformAuditEntry', 'PlatformNote'],
   privacy: [],
   promotions: ['PromoCode', 'PromoCodeTicket', 'PromoRedemption'],
@@ -121,6 +121,8 @@ const FOREIGN_READS: Record<string, string> = {
   'payouts:Occurrence':
     'Proceeds are held until a number of days after their event’s last night (decision 463), ' +
     'so the balance reads when each event ends, in the same statement.',
+  'payouts:Organization':
+    'The console names whose check it is, and links to the organisation (decision 464).',
   'payouts:Order':
     'A ledger row names its order: the balance groups proceeds by the event they came from, and ' +
     'the statement shows the order’s code. Writes to the ledger come from the order’s own ' +

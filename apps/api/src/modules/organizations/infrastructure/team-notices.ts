@@ -1,5 +1,6 @@
 import {
   ISSUE_KINDS,
+  ORGANIZER_CHECK_DECISIONS,
   organizationRoleSchema,
   PAYOUT_STATUSES,
   SUPPORTED_CURRENCIES,
@@ -51,6 +52,12 @@ export const teamNoticeSchema = z.discriminatedUnion('kind', [
     orders: z.number().int().positive(),
     amountMinor: z.number().int().positive(),
     currency: z.enum(SUPPORTED_CURRENCIES),
+  }),
+  z.object({
+    kind: z.literal('PAYOUT_CHECK_DECIDED'),
+    organizationId: z.uuid(),
+    decision: z.enum(ORGANIZER_CHECK_DECISIONS),
+    note: z.string(),
   }),
   z.object({
     kind: z.literal('PAYOUTS_CHANGED'),

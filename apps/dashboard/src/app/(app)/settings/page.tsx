@@ -7,11 +7,13 @@ import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { OrganizerCheckPanel } from '../../../components/payouts/organizer-check-panel';
 import { BrandColorForm } from '../../../components/settings/brand-color-form';
 import { OrganizationCurrencyForm } from '../../../components/settings/organization-currency-form';
 import { OrganizationNameForm } from '../../../components/settings/organization-name-form';
 import { PayoutsCard } from '../../../components/settings/payouts-card';
 import { VatSettingsForm } from '../../../components/settings/vat-settings-form';
+import { getOrganizerCheck } from '../../../lib/server/ledger';
 import {
   getActiveMembership,
   getOrganizationPayouts,
@@ -46,12 +48,16 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const roles = await getTranslations('roles');
   const currencies = await getTranslations('currencies');
   const organization = await getActiveMembership();
-  const [vat, payouts] = organization
+  // Mela collects rupees itself and pays organisers out (decision 427), so it checks who they are
+  // first (decision 464). Elsewhere Stripe does that, and the card below is all there is.
+  const collectsRupees = organization?.currency === 'NPR';
+  const [vat, payouts, check] = organization
     ? await Promise.all([
         getOrganizationVat(organization.id),
         getOrganizationPayouts(organization.id),
+        collectsRupees ? getOrganizerCheck(organization.id) : null,
       ])
-    : [null, null];
+    : [null, null, null];
 
   const tabs = [
     {
@@ -111,7 +117,14 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             label: t('tabs.payouts'),
             icon: <CreditCard aria-hidden className={TAB_ICON} />,
             content: (
-              <div className="max-w-3xl">
+              <div className="flex max-w-3xl flex-col gap-6">
+                {check && (
+                  <OrganizerCheckPanel
+                    canEdit={roleCan(organization.role, 'write', 'PayoutAccount')}
+                    check={check}
+                    organizationId={organization.id}
+                  />
+                )}
                 <PayoutsCard
                   canEdit={roleCan(organization.role, 'write', 'PayoutAccount')}
                   currency={organization.currency}

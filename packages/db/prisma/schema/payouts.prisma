@@ -47,3 +47,88 @@ model LedgerEntry {
   @@index([orderId])
   @@map("ledger_entry")
 }
+
+// Who an organiser is and where Mela sends their money, checked by Mela's staff before any payout
+// (decision 464). One per organisation. Only the owner fills it in.
+enum VerificationStatus {
+  DRAFT
+  SUBMITTED
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+
+  @@map("verification_status")
+}
+
+enum OrganizerKind {
+  INDIVIDUAL
+  COMPANY
+
+  @@map("organizer_kind")
+}
+
+model OrganizerVerification {
+  organizationId      String             @id @map("organization_id") @db.Uuid
+  status              VerificationStatus @default(DRAFT)
+  kind                OrganizerKind      @default(INDIVIDUAL)
+  legalName           String             @default("") @map("legal_name")
+  // Nepal's Permanent Account Number: nine digits.
+  panNumber           String             @default("") @map("pan_number")
+  // A company's registration number at the Office of the Company Registrar. Empty for a person.
+  registrationNumber  String             @default("") @map("registration_number")
+  address             String             @default("")
+  phone               String             @default("")
+  bankName            String             @default("") @map("bank_name")
+  bankBranch          String             @default("") @map("bank_branch")
+  accountName         String             @default("") @map("account_name")
+  // AES-256-GCM, bound to the organisation, under a key derived for this purpose alone. The last
+  // four digits are kept apart so a screen can name the account without decrypting it.
+  accountNumberSealed String?            @map("account_number_sealed")
+  accountNumberLast4  String             @default("") @map("account_number_last4")
+  // Why staff asked for changes or refused, shown to the owner.
+  reviewNote          String             @default("") @map("review_note")
+  submittedAt         DateTime?          @map("submitted_at") @db.Timestamptz
+  reviewedAt          DateTime?          @map("reviewed_at") @db.Timestamptz
+  reviewedById        String?            @map("reviewed_by_id") @db.Uuid
+  // When it was last approved, kept through a later change, so staff can see it was once.
+  approvedAt          DateTime?          @map("approved_at") @db.Timestamptz
+  version             Int                @default(1)
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  documents    VerificationDocument[]
+
+  @@index([status, submittedAt])
+  @@map("organizer_verification")
+}
+
+enum VerificationDocumentKind {
+  // Citizenship certificate, passport or national ID card of the person.
+  IDENTITY
+  COMPANY_REGISTRATION
+  PAN_CERTIFICATE
+  // A cheque or statement showing the account in the organiser's own name.
+  BANK_PROOF
+
+  @@map("verification_document_kind")
+}
+
+// A file in the private uploads bucket, which nobody but staff ever reads, by a short-lived link.
+model VerificationDocument {
+  id             String                   @id @default(uuid(7)) @db.Uuid
+  organizationId String                   @map("organization_id") @db.Uuid
+  kind           VerificationDocumentKind
+  fileName       String                   @map("file_name")
+  contentType    String                   @map("content_type")
+  sizeBytes      Int                      @map("size_bytes")
+  storageKey     String                   @unique @map("storage_key")
+  // Set once the upload is confirmed in storage. Until then the row is only a promise.
+  uploadedAt     DateTime?                @map("uploaded_at") @db.Timestamptz
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+
+  verification OrganizerVerification @relation(fields: [organizationId], references: [organizationId], onDelete: Restrict)
+
+  @@index([organizationId, kind])
+  @@map("verification_document")
+}

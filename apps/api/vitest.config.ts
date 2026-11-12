@@ -75,6 +75,8 @@ export default defineConfig({
         'src/modules/refunds/**': { statements: 96, branches: 85, functions: 95, lines: 97 },
         'src/modules/orders/**': { statements: 98, branches: 90, functions: 98, lines: 98 },
         'src/modules/checkout/**': { statements: 96, branches: 85, functions: 96, lines: 96 },
+        // What Mela owes organisers and who it pays (decisions 463 and 464).
+        'src/modules/payouts/**': { statements: 95, branches: 82, functions: 100, lines: 95 },
 
         // Inventory. The database constraint is the last guard, and this is everything above it.
         'src/modules/inventory/**': { statements: 99, branches: 88, functions: 100, lines: 99 },

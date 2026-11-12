@@ -33,7 +33,7 @@ import type { z } from 'zod';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
-async function signedIn() {
+export async function signedIn() {
   return {
     client: getApiClient(),
     cache: 'no-store' as const,
@@ -46,7 +46,7 @@ async function signedIn() {
  * Parsed with the shared schema, which also gives nullable strings back their type. A 404 is a
  * missing record, or someone who isn't staff, and both show Not found. Anything else is an error.
  */
-async function read<Schema extends z.ZodType>(
+export async function read<Schema extends z.ZodType>(
   schema: Schema,
   what: string,
   request: Promise<{ data?: unknown; response?: Response }>,

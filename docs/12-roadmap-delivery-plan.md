@@ -253,7 +253,7 @@ following and alerts are not in this round. Tick an item in the commit that fini
   orders) and fees owed to it (box office): sale proceeds, refunds, box office fees, payouts and
   returned payouts, and audited adjustments, unique per source so a replay changes nothing.
   Backfilled. A Payouts page with balance, held amounts, statement and CSV. Stripe orders stay out
-- [ ] A2: organiser identity checks: individual or company, PAN, documents in the private bucket,
+- [x] A2: organiser identity checks: individual or company, PAN, documents in the private bucket,
   bank account encrypted; a Checks queue in the platform console; bank changes go back to review
 - [ ] A3: payouts (asked for or weekly, only once checked; requested, approved, sent with a bank
   CSV, paid or failed), holds by trust level from B1's policy, advances for trusted organisers,

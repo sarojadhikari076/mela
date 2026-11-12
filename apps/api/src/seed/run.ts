@@ -16,6 +16,7 @@ import { seedKathmandu } from './kathmandu.js';
 import { seedLedger } from './ledger.js';
 import { seedAttendees, seedOrderAnswers, seedOrders } from './orders.js';
 import { seedSecondOrganization } from './organizations.js';
+import { seedOrganizerChecks } from './organizer-checks.js';
 import { seedPlatform } from './platform.js';
 import { seedPromoCodes } from './promotions.js';
 import { ORGANIZATION, PASSWORD, SEEDED_STRIPE_ACCOUNT, SEEDED_VAT, USERS } from './shared.js';
@@ -111,6 +112,7 @@ export async function seed(prisma: PrismaClient, resetStorage: boolean): Promise
   await seedTicketsBySms(prisma);
   await seedBoxOffice(prisma, password);
   await seedLedger(prisma);
+  await seedOrganizerChecks(prisma, storage);
 
   console.log(`Seeded ${organization.name}. Sign in as ${USERS[0].email}.`);
 }

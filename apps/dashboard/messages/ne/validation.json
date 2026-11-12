@@ -95,6 +95,13 @@
     "note": "टिप्पणी लेख्नुहोस्",
     "reason": "कारण कम्तीमा {count, number, count} अक्षरमा भन्नुहोस्",
     "phoneCode": "६ अङ्कको कोड हाल्नुहोस्",
-    "eachTicketOnce": "प्रत्येक टिकट एक पटक मात्र लेख्नुहोस्"
+    "eachTicketOnce": "प्रत्येक टिकट एक पटक मात्र लेख्नुहोस्",
+    "organiserNote": "आयोजकले के गर्नुपर्छ, कम्तीमा {count, number, count} अक्षरमा लेख्नुहोस्",
+    "fileOfMegabytes": "{count, number, count} MB वा सोभन्दा सानो फाइल पठाउनुहोस्",
+    "fileTypeDocument": "JPEG, PNG वा PDF पठाउनुहोस्",
+    "fileName": "फाइलको नाम दिनुहोस्",
+    "oneLine": "विशेष चिह्नबिना एउटै लाइनमा लेख्नुहोस्",
+    "accountNumber": "बैंकले लेखेजस्तै {min, number, count} देखि {max, number, count} अक्षरको खाता नम्बर लेख्नुहोस्",
+    "pan": "प्यान नौ अंकको हुन्छ"
   }
 }

@@ -213,6 +213,26 @@ a balance is the sum of the rows and a mistake is put right by another row. An o
 by Mela when it names a provider and no account of the organiser's (`payment_account_id` null).
 A Stripe order never appears here. Amounts are `BIGINT` because a festival's rupees pass an int.
 
+### Organiser checks
+
+Decision 464. One per organisation, before any rupee payout:
+
+```
+organizer_verification  organization_id PK, status, kind, legal_name, pan_number, registration_number,
+                        address, phone, bank_name, bank_branch, account_name, account_number_sealed,
+                        account_number_last4, review_note, submitted_at, reviewed_at, reviewed_by_id,
+                        approved_at, version
+verification_document   organization_id, kind, file_name, content_type, size_bytes, storage_key UNIQUE,
+                        uploaded_at
+```
+
+`status` is `DRAFT`, `SUBMITTED`, `CHANGES_REQUESTED`, `APPROVED` or `REJECTED`. CHECKs hold a PAN
+to nine digits, a submitted or approved check complete, a decision to a reviewer and a refusal or
+request for changes to a note, and a document to JPEG, PNG or PDF of 10 MB or less. The account
+number is sealed (`v1.` + nonce, tag and ciphertext, AES-256-GCM bound to the organisation) and
+only its last four are ever read back. A document is a promise until `uploaded_at` is set, which
+happens only when storage holds a file of the size signed for.
+
 ### Attendees
 
 `checkout_item.attendees` and `order_item.attendees` hold `{ position, name, email, sendTicket }` for each ticket the buyer named. `resolveAttendees` refuses a line, a position or a duplicate that doesn't match what's paid for, so an attendee can only describe a ticket. Tickets copy them when they're issued: `ticket.attendee_name` and `attendee_email`, which are empty for the buyer, and which the order's `version` guards when an organiser edits them. `attendee_email_requested` with no `attendee_email_sent_at` is what a worker sends. `ticket.name` is still the ticket type's name.

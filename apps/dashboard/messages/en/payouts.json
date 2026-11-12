@@ -36,5 +36,81 @@
       "title": "No entries",
       "none": "Nothing has been added in this currency yet."
     }
+  },
+  "payoutCheck": {
+    "title": "Identity and bank account",
+    "kind": "Who gets paid",
+    "kinds": {
+      "INDIVIDUAL": "A person",
+      "COMPANY": "A company or firm"
+    },
+    "legalName": "Legal name",
+    "legalNamePerson": "As on your citizenship certificate",
+    "legalNameCompany": "As registered with the Office of the Company Registrar",
+    "pan": "PAN",
+    "panDescription": "Nine digits, from your PAN certificate",
+    "registrationNumber": "Company registration number",
+    "address": "Address",
+    "phone": "Mobile number",
+    "bankName": "Bank",
+    "bankBranch": "Branch",
+    "accountName": "Account holder",
+    "accountNameDescription": "Must be the same person or company as above",
+    "accountNumber": "Account number",
+    "accountNumberDescription": "As your bank writes it",
+    "accountNumberSaved": "Saved, ending {last4}. Type a new one only to change it",
+    "save": "Save",
+    "saved": "Saved",
+    "send": "Send to Mela for checking",
+    "sent": "Sent. Mela will check it and email you",
+    "stillNeeded": "{count, plural, one {# thing} other {# things}} still to fill in or add before you can send this.",
+    "reviewNote": "What Mela asked for",
+    "ownerOnly": "Only the owner can change these.",
+    "status": {
+      "DRAFT": {
+        "label": "Not sent",
+        "description": "Mela pays rupees out only once it has checked who it is paying. Fill this in and send it."
+      },
+      "SUBMITTED": {
+        "label": "Being checked",
+        "description": "Mela is checking these details. Payouts start once they are approved."
+      },
+      "CHANGES_REQUESTED": {
+        "label": "Changes needed",
+        "description": "Mela needs something changed before it can approve these details."
+      },
+      "APPROVED": {
+        "label": "Approved",
+        "description": "Mela can pay you out to this account. Changing anything here pauses payouts until Mela checks again."
+      },
+      "REJECTED": {
+        "label": "Refused",
+        "description": "Mela could not approve these details. Contact support."
+      }
+    },
+    "documents": {
+      "title": "Documents",
+      "add": "Add",
+      "replace": "Replace",
+      "added": "Added",
+      "failed": "That file didn't upload. Check your connection and try again.",
+      "wrongType": "Send a JPEG, PNG or PDF.",
+      "tooBig": "Send a file of 10 MB or less.",
+      "uploaded": "{file}, added {date}",
+      "kinds": {
+        "IDENTITY": "Citizenship certificate or passport",
+        "COMPANY_REGISTRATION": "Company registration certificate",
+        "PAN_CERTIFICATE": "PAN certificate",
+        "BANK_PROOF": "Cheque or bank statement"
+      },
+      "hints": {
+        "IDENTITY": "Both sides, so the name and number can be read",
+        "COMPANY_REGISTRATION": "From the Office of the Company Registrar",
+        "PAN_CERTIFICATE": "Showing the PAN you gave above",
+        "BANK_PROOF": "Showing the account holder and number"
+      }
+    },
+    "checkNeeded": "Before Mela can pay you, it needs to check who you are and where to send the money.",
+    "checkOpen": "Identity and bank account"
   }
 }
